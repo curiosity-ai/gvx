@@ -9,7 +9,7 @@ This file tracks the C# port of `.references/` (about 971,000 non-test Go lines 
 - [x] Go oracle module (`oracle/`) with golden-data writer and generated C# (`Errno.g.cs`).
 - [x] Differential test harness (`tests/Gvx.Tests`, `tests/golden`).
 - [x] Benchmark harness and Go comparison gate (`bench/`, `scripts/bench-compare.sh`).
-- [ ] New C# CI workflow (`.github/workflows/dotnet.yml`): build, test, `gen.sh` cleanliness, benchmark smoke run on linux-x64, linux-arm64, win-x64, win-arm64, osx-arm64.
+- [x] New C# CI workflow (`.github/workflows/dotnet.yml`): build, test, `gen.sh` cleanliness, benchmark smoke run on linux-x64, linux-arm64, win-x64, win-arm64, osx-arm64.
 - [ ] Code generator replacing `tools/gostateify` (`*_state_autogen.go`): a Roslyn source generator that emits checkpoint save and load code.
 - [x] Replace `go_marshal` (`*_abi_autogen_unsafe.go`): `oracle/abigen.go` emits blittable structs; `Marshaller` generics replace per-type methods.
 - [ ] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist`, `segment` sets, `refs`.

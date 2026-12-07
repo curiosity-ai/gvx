@@ -10,7 +10,10 @@ public sealed class PortConfig : ManualConfig
 {
     public PortConfig()
     {
-        AddJob(Job.Default.WithWarmupCount(3).WithIterationCount(10).WithId("port"));
+        // CI sets GVX_BENCH_SMOKE=1 to run each benchmark once as a smoke test.
+        AddJob(Environment.GetEnvironmentVariable("GVX_BENCH_SMOKE") == "1"
+            ? Job.Dry.WithId("port")
+            : Job.Default.WithWarmupCount(3).WithIterationCount(10).WithId("port"));
         AddDiagnoser(MemoryDiagnoser.Default);
         AddExporter(JsonExporter.Full);
     }

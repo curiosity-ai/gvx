@@ -1,0 +1,49 @@
+# CI for the C# port. The original Go workflows stay disabled.
+name: dotnet
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-quality: preview
+      - name: Build
+        run: dotnet build gvx.slnx -c Release
+      - name: Test
+        run: dotnet test --solution gvx.slnx -c Release --no-build
+      - name: Benchmark smoke run
+        # One quick pass of every benchmark proves the twins still run.
+        env:
+          GVX_BENCH_SMOKE: "1"
+        run: dotnet run -c Release --project bench/Gvx.Benchmarks -- --filter "*"
+
+  oracle:
+    # The golden data and generated C# must match what the Go oracle emits.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: oracle/go.mod
+          cache-dependency-path: oracle/go.sum
+      - name: Vet
+        working-directory: oracle
+        run: go vet ./...
+      - name: Regenerate
+        run: scripts/gen.sh
+      - name: Check generated files are committed
+        run: git diff --exit-code && test -z "$(git status --porcelain)"
