@@ -12,6 +12,11 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `bitmap.Bitmap.FirstZero/FirstOne` | Return `(MaxBitEntryLimit, error)`. | `TryFirstZero/TryFirstOne` return `false` and `MaxBitEntryLimit`. | Single failure meaning. | `BitmapGoldenTests` |
 | `abi.ValueSet.ParseName` | Iterates a map, so a duplicated name returns a random value. | Returns the first value added with that name. | Deterministic. Identical when names are unique. | `AbiFuncsGoldenTests` |
 | `abi/linux` durations | `time.Duration`. | `long` nanoseconds. | Same arithmetic; `TimeSpan` cannot hold nanoseconds. | `AbiFuncsGoldenTests` |
+| `abi/linux` FUSE request headers | `MarshalBytes` of `FUSECreateMeta` and similar skips padding, so `dst` keeps its old bytes there. | Writes the struct's padding field, which is zero unless set. | One generic marshaller for all structs. Identical on zeroed buffers, which every caller uses. | `AbiDynamicGoldenTests` (zeroed buffers) |
+| `abi/linux` fixed headers in dynamic types | A short buffer makes `MarshalUnsafe` and `UnmarshalUnsafe` copy past the slice end, then panic; `MarshalBytes` writes some fields, then panics. | Throws `ArgumentOutOfRangeException` before writing. | Memory safety. CString, ByteSlice, and xattr value copies keep Go's partial-copy behavior. | `AbiDynamicGoldenTests` (`cs`, `fx`, `fw`, `k4m`) |
+| `abi/linux` FUSE and netfilter names | `CString`, `FUSEDirent.Name`, and `ExtensionName.String` are Go strings. | `ByteString`; the `String` methods are `Linux.ExtensionNameString`, `TableNameString`, and `ErrorNameString`. | Guest bytes need not be UTF-8. The name arrays are generated inline arrays. | `AbiDynamicGoldenTests` |
+| `abi/linux` unimplemented FUSE directions | `panic` with a string. | Throws `NotSupportedException` with the same text, including Go's copy-pasted type names. | No exceptions are caught on these paths. | `AbiDynamicGoldenTests` (`up`) |
+| `abi/linux.FUSEWritePayloadIn.SizeBytes` | Accepts a nil receiver and returns the header size. | A struct; `default` returns the header size. | Value type. | `AbiDynamicGoldenTests` (`fn`) |
 
 ## Upstream Defects Reproduced on Purpose
 
