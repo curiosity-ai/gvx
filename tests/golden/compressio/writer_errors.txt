@@ -1,0 +1,6 @@
+level-3	512	-3	3000	flate: invalid compression level -3: want value in range [-2, 9]	00000200
+level10	512	10	3000	flate: invalid compression level 10: want value in range [-2, 9]	00000200
+write-after-close	512	1	1	unexpected EOF	00000200
+close-after-close	512	1	0	unexpected EOF	00000200
+simple-write-after-close	512	0	1	unexpected EOF	-
+simple-close-after-close	512	0	0	unexpected EOF	-
