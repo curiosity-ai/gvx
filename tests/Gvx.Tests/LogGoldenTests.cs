@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace Gvx.Tests;
 
+[Collection(CpuidLogCollection.Name)]
 public sealed partial class LogGoldenTests
 {
     private static string GoQuote(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";

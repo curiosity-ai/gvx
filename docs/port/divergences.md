@@ -85,13 +85,12 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `sync/locking` | Lock-order validator in `lockdep` builds; no-op stubs otherwise. | Not ported. Ports of generated `*_mutex.go` wrappers use `RWMutex` or `Lock` directly, without `AddGLock` and `DelGLock`. | Debug-only; the default build does nothing. | None. |
 | `sleep.Sleeper` blocking fetch | Parks at once; `goready` and `AssertAndFetch` hand the P to the woken goroutine. | Polls the shared list for about 200 `Thread.SpinWait(1)` rounds, then parks the thread. `wakep` hints are dropped. | OS thread wake-ups cost microseconds. | `SleepGoldenTests.PingPongBetweenThreads` |
 | `sleep.Sleeper`, `Waker` | Structs embedded in other structs; stateify saves them. | Sealed classes; not saved. | Wakers and sleepers need stable identity; checkpointing is a later phase. | `SleepGoldenTests` |
-
-## Upstream Defects Reproduced on Purpose
-
-| Area | Defect | Port behavior |
-| :--- | :--- | :--- |
-| `bitmap.FlipRange`, `bitmap.ClearRange` | Panic when `end == Size()`, because `countOnesForBlocks` reads block `end/64`. | Throws `IndexOutOfRangeException` (`BitmapGoldenTests.FlipRangeEndingAtSizeThrowsLikeGoPanics`). |
-| `checksum.calculateChecksum` | Panics when `odd` is set and the buffer is empty. `Checksumer.Add` never does this. | Throws `IndexOutOfRangeException`. |
+| `cpuid.FeatureSet.ToStatic` (amd64) and its callers `Fixed`, `UnsetFSGSBASE`, `RestrictXSAVE`, `RestrictToProfile`, `Intersect`, `saveFunction` | Iterates the `allFeatures` map. Setting any XSAVE sub-feature (block 4) also sets the XSAVE bit, so when XSAVE is absent the result has it at random. | Applies XSAVE last, so the XSAVE bit of the result equals that of the input. This is one of Go's outcomes. | Deterministic. | `CpuidAmd64GoldenTests` (the oracle repeats each call and emits the matching outcome), `CpuidAmd64GoldenTests.ToStaticKeepsAnAbsentXsave` |
+| `cpuid.FeatureSet.AMXExtendedStateSize` (amd64) | Reads XCR0 with `XGETBV`. | .NET has no `XGETBV`; `HostXsave.Xcr0` counts a component as enabled when it ends within CPUID leaf 0xD sub-leaf 0 EBX. Exact for TILEDATA, the only bit it reads. | No intrinsic and no unsafe code outside `Gvx.Interop`. | `CpuidAmd64GoldenTests.HostFeatureSetIsConsistentWithTheHost` |
+| `cpuid` host file errors (`readHWCap`, `readMaxCPUFreq`, `initCPUInfo`) | Print Go `os` error text. | Print the .NET exception message after the same prefix. | Host error text differs by runtime. | `CpuidAmd64GoldenTests` (`auxvmissing` prefix) |
+| `cpuid` arm64 hosts other than Linux and Android | darwin reads `hw.optional` sysctls; windows reads `IsProcessorFeaturePresent` and the registry, then limits to the whpx guest ID registers. `CNTFRQ_EL0` gives BogoMIPS. | AT_HWCAP comes from the .NET Arm intrinsics (FP, AdvSIMD, AES, PMULL, SHA1, SHA256, CRC32, RDM, DotProd). BogoMIPS uses 24 MHz on macOS and `Stopwatch.Frequency` on Windows. The MIDR values match Go. | .NET exposes no sysctl, registry, or `MRS` access without P/Invoke. | None (needs such a host). |
+| `cpuid` API shapes | `Static` is a map; `Feature` is an `int` with `String`; `ErrIncompatible`, `ProfileError`, and other `error` results; `WriteCPUInfoTo` takes `io.Writer`. | `Static` is a class (`Delete` for `delete`); per-architecture `Feature` enums in `Gvx.Cpuid.Amd64` and `Gvx.Cpuid.Arm64` with `Name()`; `IncompatibleException?` results and `out Exception? err` with Go's messages; `Stream` or `IBufferWriter<byte>`. | One assembly serves both architectures. | `CpuidAmd64GoldenTests`, `CpuidArm64GoldenTests` |
+| `cpuid` %q of feature names | `strconv.Quote` uses Go's Unicode tables. | `GoText.Quote` uses .NET Unicode categories for non-ASCII runes. | Feature names are ASCII. | `CpuidAmd64GoldenTests` (`maskfromnames`) |
 | `log` call sites | `Debugf(format, args...)` with fmt verbs; the emitter finds the caller with `runtime.Caller(depth)`. | Interpolated strings; `CallerFilePath` and `CallerLineNumber` give the caller. `Emitter.Emit` takes the formatted message, file, and line instead of a depth and format. | No runtime format parsing or stack walk; disabled levels never format. Value formatting follows .NET, not fmt. | `LogGoldenTests` |
 | `log` timestamps | `time.Time` with nanoseconds. | `DateTimeOffset` with 100 ns ticks; JSON times lose the last two fraction digits. | .NET clock resolution. glog lines print microseconds and match. | `LogGoldenTests` (JSON vectors use whole 100 ns) |
 | `log.Writer` | Retries `os.PathError` timeouts; any other `Write` error counts a dropped message. | Wraps a `Stream`; an `IOException` counts a dropped message, with no timeout retry. Named `LogWriter`. | .NET streams block instead of timing out. | `LogGoldenTests` (`w` vectors) |
@@ -103,10 +102,19 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `interrupt.Forwarder.Enable` | Panics "already forwarding interrupts". | Throws `InvalidOperationException` with the same text. | Panic mapping. | `SecioSchedGoldenTests.ForwarderFollowsGoStateMachine` |
 | `hostcpu.GetCPU` | Assembly (`RDTSCP` or `MRS TPIDRRO_EL0`), `GetCurrentProcessorNumberEx`, or `pthread_cpu_number_np`. | `Thread.GetCurrentProcessorId`, which the runtime may cache briefly. | No managed instruction access; callers treat the value as a hint. | `HostCpuTests.HostValuesAreConsistent` |
 | `hostcpu.MaxPossibleCPU` on Windows and macOS | Counts processor groups or reads `hw.ncpu`; returns an error on failure. | `Environment.ProcessorCount - 1`; Linux still parses sysfs and throws `FormatException` with Go's text. | Managed API. | `HostCpuTests` (`maxValueInLinuxBitmap` is unexported, so expected values are hand-derived) |
+| `goid.Get` | The goroutine id from the runtime. | `HostThread.ManagedId`, the managed thread id. | .NET has no goroutines; callers only need a per-thread key. | `HostThreadTests` |
+| `hosttid.Current` | Reads `m.procid` from the runtime. | Calls the host API once per thread and caches it. | No runtime internals; managed threads stay on one OS thread. | `HostThreadTests` |
+
+## Upstream Defects Reproduced on Purpose
+
+| Area | Defect | Port behavior |
+| :--- | :--- | :--- |
+| `bitmap.FlipRange`, `bitmap.ClearRange` | Panic when `end == Size()`, because `countOnesForBlocks` reads block `end/64`. | Throws `IndexOutOfRangeException` (`BitmapGoldenTests.FlipRangeEndingAtSizeThrowsLikeGoPanics`). |
+| `checksum.calculateChecksum` | Panics when `odd` is set and the buffer is empty. `Checksumer.Add` never does this. | Throws `IndexOutOfRangeException`. |
 | `header.IPv6.TryParseTransportProtocol`, IPv6 payload iterator | Compute extension header lengths in `uint8`, so `(len+1)*8` wraps. | Same wrap (`TcpipHeaderGoldenTests.IPv6`). |
 | `header.IPv6PayloadIterator` | Some malformed inputs make `TryParseTransportProtocol` loop forever. | Same; the oracle skips those inputs. |
 | `header.UDPValid` | Computes `payloadSize + 8` in `uint16`, so it wraps. | Same wrap (`TcpipHeaderGoldenTests.UDPAndICMP`). |
 | `header.VirtioNetHeader` | Encodes fields in host byte order rather than little endian. | Same (little endian on all supported hosts). |
 | `header.IPv6SerializableFragmentExtHdr` | Serialize leaves byte 1 (reserved) untouched. | Same (`TcpipHeaderGoldenTests.IPv6`). |
-| `goid.Get` | The goroutine id from the runtime. | `HostThread.ManagedId`, the managed thread id. | .NET has no goroutines; callers only need a per-thread key. | `HostThreadTests` |
-| `hosttid.Current` | Reads `m.procid` from the runtime. | Calls the host API once per thread and caches it. | No runtime internals; managed threads stay on one OS thread. | `HostThreadTests` |
+| `cpuid.regsFromVendorID` (amd64) | Builds EDX from byte 10 twice and never reads byte 11. | Same. |
+| `cpuid.FeatureSet.ToStatic` (amd64) | Bounds the leaf 4 loop by CPUID leaf 1 ECX, a feature register. | Same; the loop still stops at the first null cache. |
