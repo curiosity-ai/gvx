@@ -114,6 +114,11 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `refs` template (`*_refs.go`) | Generated per type with an embedded counter. | One `AtomicRefCount` struct that takes the owner as `ICheckedObject`. `DecRef` returns true at zero instead of taking a destroy callback. | No per-type code generation. | `StackDepsTests.RefCountTemplateAndLeakCheck` |
 | `internal/weakmap.Map` | `weak.Pointer` keys and `runtime.AddCleanup`. | `ConditionalWeakTable` plus an entry finalizer that keeps `Len` exact. | Closest .NET equivalent. | `StackDepsTests.WeakMap*` |
 | `tcpconntrack.TCB` | Calling `UpdateState*` before `Init` panics on a nil handler. | Treats the zero TCB as in the SYN-sent phase. | Handlers are a phase flag, not function pointers. | `StackDepsTests.Golden` (initialized TCBs) |
+| `stack.PacketHeader.View` | Returns a clone that shares the packet's chunk. | Returns a new view with a copy of the header bytes. | `Buffer.TryPullUp` returns memory, not a view; headers are small. | `StackPacketTests.Golden` (since, exp) |
+| `stack.PacketBuffer.Network` | Returns a `header.Network` interface over the network header. | Not ported; callers wrap `NetworkHeader().Slice()` in `IPv4` or `IPv6`. | Header views are ref structs and cannot be boxed. | None |
+| `stack.PacketBuffer.ID` | The packet address. | `RuntimeHelpers.GetHashCode`. | No stable addresses in .NET. | None |
+| `stack.PacketBuffer` header and data slices | `[]byte` into the buffer. | `Span<byte>` into the buffer; `AsSlices` returns `ArraySegment<byte>` items. | Same memory, no copies. | `StackPacketTests.Golden` |
+| `stack.PacketBuffer` pool | `sync.Pool`. | `TieredPool` (now public in `Gvx.Buffer`). | Bounded per-thread and shared stacks, as for buffer chunks. | `StackPacketAllocationTests` |
 
 ## Upstream Defects Reproduced on Purpose
 
