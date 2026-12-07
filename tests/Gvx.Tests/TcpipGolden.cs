@@ -13,11 +13,15 @@ internal static class TcpipGolden
 {
     public delegate string Handler(string[] f);
 
-    public static void Replay(string file, int minLines, Dictionary<string, Handler> handlers)
+    public static void Replay(string file, int minLines, Dictionary<string, Handler> handlers) =>
+        Replay("tcpip", file, minLines, handlers);
+
+    /// <summary>Replays a file of another golden directory, such as tcpipext.</summary>
+    public static void Replay(string dir, string file, int minLines, Dictionary<string, Handler> handlers)
     {
         var failures = new List<string>();
         int count = 0;
-        foreach (string line in Golden.Lines("tcpip", file))
+        foreach (string line in Golden.Lines(dir, file))
         {
             int sep = line.IndexOf(" => ", StringComparison.Ordinal);
             Assert.True(sep > 0, line);

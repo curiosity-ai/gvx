@@ -54,7 +54,12 @@ PORTED = {
     "pkg/sync/locking": "not needed: debug-only lock-order checker, no-ops in normal builds",
     "pkg/sleep": "Gvx.Base/Sleep/",
     "pkg/cpuid": "Gvx.Base/Cpuid/ (Darwin and Windows arm64 probing uses .NET intrinsics)",
-    "pkg/tcpip/header": "Gvx.Tcpip/Header/ (buffer-based IPv6 iterator APIs pending)",
+    "pkg/tcpip": "Gvx.Tcpip/*.cs",
+    "pkg/tcpip/header": "Gvx.Tcpip/Header/",
+    "pkg/tcpip/faketime": "Gvx.Tcpip/Faketime/",
+    "pkg/tcpip/ports": "Gvx.Tcpip/Ports/",
+    "pkg/tcpip/transport": "Gvx.Tcpip/Transport/",
+    "pkg/tcpip/internal/tcp": "Gvx.Tcpip/Internal/Tcp/",
     "pkg/secio": "Gvx.Base/Secio/Secio.cs",
     "pkg/goid": "Gvx.Interop/HostThread.cs (ManagedId)",
     "pkg/hosttid": "Gvx.Interop/HostThread.cs (Current)",
@@ -67,7 +72,6 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
-    "pkg/tcpip": "Gvx.Tcpip/*.cs (addresses, errors, options, routes, stats); remaining: Endpoint, Payloader, writers, RouteEntry list, SockError.Payload",
 }
 
 

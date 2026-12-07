@@ -3,7 +3,9 @@
 //
 // Go iterates over a buffer.Buffer and copies each header body into a pooled
 // buffer.View. Here the iterators walk a ReadOnlyMemory<byte> and headers
-// expose slices of it without copying. Error messages match Go exactly.
+// expose slices of it without copying. The buffer.Buffer overload of
+// MakeIPv6PayloadIterator owns the buffer until Release, as in Go; headers
+// borrow its memory until then. Error messages match Go exactly.
 
 using System.Buffers.Binary;
 using Gvx.Errors;
@@ -108,6 +110,24 @@ public static partial class Header
     /// <summary>An iterator over the extension headers in payload, starting with nextHdrIdentifier.</summary>
     public static IPv6PayloadIterator MakeIPv6PayloadIterator(IPv6ExtensionHeaderIdentifier nextHdrIdentifier, ReadOnlyMemory<byte> payload) =>
         new(nextHdrIdentifier, payload);
+
+    /// <summary>
+    /// An iterator over the extension headers in payload, which it takes
+    /// ownership of. Call <see cref="IPv6PayloadIterator.Release"/> when done.
+    /// A single-view payload is read in place; a multi-view payload is flattened once.
+    /// </summary>
+    public static IPv6PayloadIterator MakeIPv6PayloadIterator(IPv6ExtensionHeaderIdentifier nextHdrIdentifier, Buffer payload)
+    {
+        ViewList views = payload.AsViewList();
+        View? front = views.Front;
+        if (front is not null && ReferenceEquals(front, views.Back))
+        {
+            return new IPv6PayloadIterator(nextHdrIdentifier, front.AsSegment(), payload);
+        }
+        byte[]? flat = payload.Flatten();
+        payload.Release();
+        return new IPv6PayloadIterator(nextHdrIdentifier, flat, default);
+    }
 }
 
 /// <summary>A header in the payload of an IPv6 packet (header.IPv6PayloadHeader).</summary>
@@ -120,9 +140,18 @@ public interface IPv6PayloadHeader
 /// <summary>The remaining payload, not parsed as an extension header (header.IPv6RawPayloadHeader).</summary>
 public readonly record struct IPv6RawPayloadHeader(IPv6ExtensionHeaderIdentifier Identifier, ReadOnlyMemory<byte> Buf) : IPv6PayloadHeader
 {
+    /// <summary>The buffer that backs Buf when the header took ownership of it from an iterator.</summary>
+    internal Buffer Owner { get; init; }
+
+    /// <summary>Releases the payload buffer if this header owns one.</summary>
     public void Release()
     {
+        Buffer owner = Owner;
+        owner.Release();
     }
+
+    /// <summary>A new buffer holding a copy of Buf (the Go Buf field is a buffer.Buffer).</summary>
+    public Buffer ToBuffer() => Buffer.MakeWithData(Buf.Span);
 }
 
 /// <summary>An extension header option (header.IPv6ExtHdrOption).</summary>
@@ -483,12 +512,14 @@ public struct IPv6PayloadIterator
     private uint _headerOffset;
     private uint _parseOffset;
     private uint _nextOffset;
+    private Buffer _owner;
 
-    internal IPv6PayloadIterator(IPv6ExtensionHeaderIdentifier nextHdrIdentifier, ReadOnlyMemory<byte> payload)
+    internal IPv6PayloadIterator(IPv6ExtensionHeaderIdentifier nextHdrIdentifier, ReadOnlyMemory<byte> payload, Buffer owner = default)
     {
         _nextHdrIdentifier = nextHdrIdentifier;
         _payload = payload;
         _nextOffset = Header.IPv6FixedHeaderSize;
+        _owner = owner;
     }
 
     /// <summary>The offset of the last returned header from the start of the IPv6 header.</summary>
@@ -500,10 +531,8 @@ public struct IPv6PayloadIterator
     /// <summary>The identifier of the next header.</summary>
     public readonly IPv6ExtensionHeaderIdentifier NextHeaderIdentifier() => _nextHdrIdentifier;
 
-    /// <summary>Kept for API parity; nothing to release.</summary>
-    public void Release()
-    {
-    }
+    /// <summary>Releases the payload buffer the iterator owns, if any.</summary>
+    public void Release() => _owner.Release();
 
     /// <summary>Returns the remaining payload as a raw header. With consume, the iterator ends.</summary>
     public IPv6RawPayloadHeader AsRawHeader(bool consume)
@@ -512,12 +541,15 @@ public struct IPv6PayloadIterator
         ReadOnlyMemory<byte> buf = _payload;
         if (consume)
         {
+            // The header takes ownership of the payload buffer, as in Go.
+            Buffer owner = _owner;
             this = new IPv6PayloadIterator
             {
                 _nextHdrIdentifier = IPv6ExtensionHeaderIdentifier.IPv6NoNextHeaderIdentifier,
                 _headerOffset = _headerOffset,
                 _nextOffset = _nextOffset,
             };
+            return new IPv6RawPayloadHeader(identifier, buf) { Owner = owner };
         }
         return new IPv6RawPayloadHeader(identifier, buf);
     }
