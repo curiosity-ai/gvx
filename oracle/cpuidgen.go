@@ -38,7 +38,8 @@ func genCpuidCS(dir string) error {
 
 type cpuidConst struct {
 	name string
-	pos  token.Pos
+	file string
+	off  int
 	typ  string
 	val  string
 }
@@ -68,7 +69,8 @@ func cpuidArchCS(arch string) ([]byte, error) {
 		if v.Kind() != constant.Int {
 			continue
 		}
-		cc := cpuidConst{name: name, pos: c.Pos(), val: v.ExactString()}
+		pos := p.Fset.Position(c.Pos())
+		cc := cpuidConst{name: name, file: filepath.Base(pos.Filename), off: pos.Offset, val: v.ExactString()}
 		if u, exact := constant.Uint64Val(v); exact && u >= 256 {
 			cc.val = fmt.Sprintf("0x%x", u)
 		}
@@ -103,7 +105,13 @@ func cpuidArchCS(arch string) ([]byte, error) {
 		}
 	}
 	byPos := func(cs []cpuidConst) {
-		sort.Slice(cs, func(i, j int) bool { return cs[i].pos < cs[j].pos })
+		// Source order: package loading does not fix the order of files.
+		sort.Slice(cs, func(i, j int) bool {
+			if cs[i].file != cs[j].file {
+				return cs[i].file < cs[j].file
+			}
+			return cs[i].off < cs[j].off
+		})
 	}
 	byPos(features)
 	byPos(consts)

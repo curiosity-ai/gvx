@@ -198,7 +198,6 @@ public enum CacheType : byte
 
 public static partial class Cpuid
 {
-    internal const ulong staticEntrySize = 24;
     internal const ulong _AT_HWCAP = 16;
     internal const ulong _AT_HWCAP2 = 26;
     internal const ulong amxTileCfgComponent = 17;
@@ -248,6 +247,7 @@ public static partial class Cpuid
     internal const ulong amdMemoryEncryptionFeatureMask = 3;
     internal const ulong amdPhysAddrReductionShift = 6;
     internal const ulong amdPhysAddrReductionMask = 63;
+    internal const ulong staticEntrySize = 24;
 
     /// <summary>The entries of allFeatures in source order: feature, display name, shown in cpuinfo.</summary>
     internal static readonly (Feature Feature, string Name, bool ShouldAppear)[] AllFeatureInfo =

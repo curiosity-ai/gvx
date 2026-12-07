@@ -40,9 +40,6 @@ public enum Feature : long
 
 public static partial class Cpuid
 {
-    internal const ulong armv80HWCap1 = 251;
-    internal const ulong armv81HWCap1 = 0x11fb;
-    internal const ulong armv82HWCap1 = 0x1197fb;
     internal const ulong _AT_HWCAP = 16;
     internal const ulong _AT_HWCAP2 = 26;
     public const ulong HWCAP_FP = 1;
@@ -104,6 +101,9 @@ public static partial class Cpuid
     internal const ulong idRegISAR1 = 2;
     internal const ulong idRegMMFR2 = 3;
     internal const ulong idRegCount = 4;
+    internal const ulong armv80HWCap1 = 251;
+    internal const ulong armv81HWCap1 = 0x11fb;
+    internal const ulong armv82HWCap1 = 0x1197fb;
 
     /// <summary>The entries of allFeatures in source order: feature, display name, shown in cpuinfo.</summary>
     internal static readonly (Feature Feature, string Name, bool ShouldAppear)[] AllFeatureInfo =

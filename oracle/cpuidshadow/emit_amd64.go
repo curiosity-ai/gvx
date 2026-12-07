@@ -24,7 +24,7 @@ import (
 
 // hostXsave holds the package variables that native CPUID fills.
 type hostXsave struct {
-	name                                                   string
+	name                                                     string
 	size, maxSize, tileCfgSize, tileDataSize, tileDataOffset uint32
 }
 
