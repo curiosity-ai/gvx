@@ -15,6 +15,11 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `safecopy` on Linux hosts | Recovers from SIGSEGV and SIGBUS and returns EFAULT. | Copies directly, like Go's non-Linux build; a fault crashes the process. | .NET cannot resume after a fault in managed code. | `SafememGoldenTests` |
 | `safemem.Block` | Always a raw pointer; `Addr` works for slices. | Holds an array and offset for managed memory; `Addr` throws for array blocks. | Managed arrays can move. | `SafememGoldenTests` |
 | `safemem.FromIOReader` | Uses `io.Reader`, which may return data and `io.EOF` together. | Uses `Stream`; a zero-byte read means EOF. | .NET stream contract. | None yet. |
+| `abi/linux` FUSE request headers | `MarshalBytes` of `FUSECreateMeta` and similar skips padding, so `dst` keeps its old bytes there. | Writes the struct's padding field, which is zero unless set. | One generic marshaller for all structs. Identical on zeroed buffers, which every caller uses. | `AbiDynamicGoldenTests` (zeroed buffers) |
+| `abi/linux` fixed headers in dynamic types | A short buffer makes `MarshalUnsafe` and `UnmarshalUnsafe` copy past the slice end, then panic; `MarshalBytes` writes some fields, then panics. | Throws `ArgumentOutOfRangeException` before writing. | Memory safety. CString, ByteSlice, and xattr value copies keep Go's partial-copy behavior. | `AbiDynamicGoldenTests` (`cs`, `fx`, `fw`, `k4m`) |
+| `abi/linux` FUSE and netfilter names | `CString`, `FUSEDirent.Name`, and `ExtensionName.String` are Go strings. | `ByteString`; the `String` methods are `Linux.ExtensionNameString`, `TableNameString`, and `ErrorNameString`. | Guest bytes need not be UTF-8. The name arrays are generated inline arrays. | `AbiDynamicGoldenTests` |
+| `abi/linux` unimplemented FUSE directions | `panic` with a string. | Throws `NotSupportedException` with the same text, including Go's copy-pasted type names. | No exceptions are caught on these paths. | `AbiDynamicGoldenTests` (`up`) |
+| `abi/linux.FUSEWritePayloadIn.SizeBytes` | Accepts a nil receiver and returns the header size. | A struct; `default` returns the header size. | Value type. | `AbiDynamicGoldenTests` (`fn`) |
 
 ## Upstream Defects Reproduced on Purpose
 
