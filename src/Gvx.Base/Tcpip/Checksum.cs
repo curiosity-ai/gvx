@@ -1,5 +1,8 @@
 // Port of pkg/tcpip/checksum.
 //
+// The file lives in Gvx.Base, not Gvx.Tcpip, because pkg/buffer (Gvx.Buffer)
+// depends on it and the netstack in Gvx.Tcpip depends on Gvx.Buffer.
+//
 // Go sums 64-bit words with add-with-carry and byte-swaps the accumulator
 // (RFC 1071 section 1.2.B). The port sums 32-bit little-endian halves into
 // 64-bit vector lanes, which never overflow for spans below 2 GiB, then folds
