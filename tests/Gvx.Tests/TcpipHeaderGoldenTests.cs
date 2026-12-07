@@ -255,9 +255,11 @@ public sealed class TcpipHeaderGoldenTests
         return Join(",", items);
     }
 
-    private static string IPv6PayloadItems(byte next, byte[] payload)
+    private static string IPv6PayloadItems(byte next, byte[] payload) =>
+        IPv6PayloadItems(MakeIPv6PayloadIterator((IPv6ExtensionHeaderIdentifier)next, payload));
+
+    private static string IPv6PayloadItems(IPv6PayloadIterator it)
     {
-        IPv6PayloadIterator it = MakeIPv6PayloadIterator((IPv6ExtensionHeaderIdentifier)next, payload);
         var items = new List<string>();
         for (int k = 0; k < 64; k++)
         {
@@ -284,8 +286,51 @@ public sealed class TcpipHeaderGoldenTests
                 _ => $"unknown {h}",
             };
             items.Add(s + pos);
+            h!.Release();
         }
+        it.Release();
         return Join(" | ", items);
+    }
+
+    /// <summary>
+    /// Replays the "it6" lines of ipv6.txt through the buffer.Buffer overload,
+    /// with the payload split into one to four views.
+    /// </summary>
+    [Fact]
+    public void IPv6PayloadIteratorOverBuffer()
+    {
+        var failures = new List<string>();
+        int count = 0;
+        foreach (string line in Golden.Lines("tcpip", "ipv6.txt"))
+        {
+            if (!line.StartsWith("it6 ", StringComparison.Ordinal))
+            {
+                continue;
+            }
+            int sep = line.IndexOf(" => ", StringComparison.Ordinal);
+            string[] f = line[..sep].Split(' ');
+            byte[] payload = Unhex(f[2]);
+            int views = 1 + count % 4;
+            Gvx.Buffer buf = default;
+            int at = 0;
+            for (int v = 0; v < views; v++)
+            {
+                int end = v == views - 1 ? payload.Length : Math.Min(payload.Length, at + (payload.Length / views));
+                if (end > at)
+                {
+                    buf.Append(View.NewWithData(payload.AsSpan(at, end - at)));
+                }
+                at = end;
+            }
+            string got = IPv6PayloadItems(MakeIPv6PayloadIterator((IPv6ExtensionHeaderIdentifier)L(f[1]), buf));
+            if (got != line[(sep + 4)..] && failures.Count < 5)
+            {
+                failures.Add($"{line[..sep]} views={views}\n  want: {line[(sep + 4)..]}\n  got:  {got}");
+            }
+            count++;
+        }
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
+        Assert.True(count >= 500, $"only {count} it6 lines");
     }
 
     [Fact]
