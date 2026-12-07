@@ -27,9 +27,13 @@ public static class GoErr
     /// <summary>usermem.ErrEndOfIOSequence.</summary>
     public const Errno EndOfIOSequence = (Errno)(Base + 5);
 
+    /// <summary>secio.ErrReachedLimit.</summary>
+    public const Errno ReachedLimit = (Errno)(Base + 6);
+
     private static readonly string[] s_messages =
     [
         "", "EOF", "unexpected EOF", "short write", "write beyond end of BlockSeq", "write beyond end of IOSequence",
+        "reached limit",
     ];
 
     /// <summary>Reports whether e is a Go sentinel rather than a Linux errno.</summary>

@@ -49,6 +49,10 @@ PORTED = {
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
     "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
     "pkg/log": "Gvx.Base/Log/",
+    "pkg/secio": "Gvx.Base/Secio/Secio.cs",
+    "pkg/sentry/kernel/sched": "Gvx.Sentry/Kernel/Sched.cs",
+    "pkg/sentry/kernel/version": "Gvx.Sentry/Kernel/Version.cs",
+    "pkg/sentry/platform/interrupt": "Gvx.Sentry/Platform/Interrupt.cs",
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {

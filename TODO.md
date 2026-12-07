@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 35 of 425 packages, 90439 of 971148 non-test Go lines (9.31%).
+Ported: 39 of 425 packages, 90889 of 971148 non-test Go lines (9.36%).
 
 ### Level 0
 
@@ -79,15 +79,15 @@ Ported: 35 of 425 packages, 90439 of 971148 non-test Go lines (9.31%).
 - [ ] `pkg/hosttid` (33 lines)
 - [ ] `pkg/metric/metric_go_proto` (701 lines)
 - [x] `pkg/ringdeque` (154 lines): `Gvx.Base/Ringdeque/`
-- [ ] `pkg/secio` (142 lines)
+- [x] `pkg/secio` (142 lines): `Gvx.Base/Secio/Secio.cs`
 - [ ] `pkg/sentry/arch/registers_go_proto` (804 lines)
 - [ ] `pkg/sentry/control/control_api_go_proto` (358 lines)
 - [ ] `pkg/sentry/control/tpu_control_proto_go_proto` (906 lines)
 - [ ] `pkg/sentry/fscheckpoint/fscheckpoint_proto_go_proto` (371 lines)
 - [ ] `pkg/sentry/hostcpu` (324 lines)
 - [ ] `pkg/sentry/kernel/memevent/memory_events_go_proto` (131 lines)
-- [ ] `pkg/sentry/kernel/sched` (122 lines)
-- [ ] `pkg/sentry/kernel/version` (62 lines)
+- [x] `pkg/sentry/kernel/sched` (122 lines): `Gvx.Sentry/Kernel/Sched.cs`
+- [x] `pkg/sentry/kernel/version` (62 lines): `Gvx.Sentry/Kernel/Version.cs`
 - [ ] `pkg/sentry/loader/vdsodata` (70 lines)
 - [ ] `pkg/sentry/pgalloc/pgalloc_metadata_go_proto` (448 lines)
 - [ ] `pkg/sentry/platform/systrap/rseqarea` (91 lines)
@@ -189,7 +189,7 @@ Ported: 35 of 425 packages, 90439 of 971148 non-test Go lines (9.31%).
 - [x] `pkg/marshal` (273 lines): `Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)`
 - [ ] `pkg/sentry/devices/nvproxy/nvconf` (586 lines)
 - [ ] `pkg/sentry/fscheckpoint` (318 lines)
-- [ ] `pkg/sentry/platform/interrupt` (124 lines)
+- [x] `pkg/sentry/platform/interrupt` (124 lines): `Gvx.Sentry/Platform/Interrupt.cs`
 - [ ] `pkg/sentry/usage` (880 lines)
 - [ ] `pkg/syncevent` (652 lines)
 - [ ] `pkg/tcpip/link/sharedmem/pipe` (502 lines)

@@ -17,5 +17,6 @@
     <ProjectReference Include="..\..\src\Gvx.Erofs\Gvx.Erofs.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Memory\Gvx.Memory.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Oci\Gvx.Oci.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Sentry\Gvx.Sentry.csproj" />
   </ItemGroup>
 </Project>

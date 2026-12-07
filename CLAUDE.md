@@ -22,13 +22,14 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | Assembly | Go packages | Notes |
 | :--- | :--- | :--- |
 | `Gvx.Interop` | none (host glue) | The only project with `AllowUnsafeBlocks`. Memory maps, P/Invoke, raw pointers. |
-| `Gvx.Base` | `bits`, `bitmap`, `hostarch`, `errors`, `errors/linuxerr`, `abi/linux/errno`, `log`, `tcpip/checksum`, and other level-0 utilities | No dependencies. The checksum lives here because `Gvx.Buffer` needs it. |
+| `Gvx.Base` | `bits`, `bitmap`, `hostarch`, `errors`, `errors/linuxerr`, `abi/linux/errno`, `log`, `secio`, `tcpip/checksum`, and other level-0 utilities | No dependencies. The checksum lives here because `Gvx.Buffer` needs it. |
 | `Gvx.Abi` | `abi/**` | Linux and device ABIs. `Generated/<Package>/` comes from `oracle/abigen.go`; hand-written partial files add methods. |
 | `Gvx.Buffer` | `buffer` | Pooled, reference-counted packet and I/O buffers. |
 | `Gvx.Tcpip` | `tcpip/**` except `checksum` | Netstack. |
 | `Gvx.Erofs` | `erofs` | EROFS image reader. |
 | `Gvx.Memory` | `safecopy`, `safemem`, `usermem` | Guest and host memory access. Host pointers go through `Gvx.Interop.HostMemory`. |
 | `Gvx.Oci` | `oci` (compile path only) | OCI layer tar to EROFS compiler. References Gvx.Base, Gvx.Abi, and Gvx.Erofs. Registry, store, and cache code is not ported yet. |
+| `Gvx.Sentry` | `sentry/**` | The sandbox kernel. Starts with `kernel/sched`, `kernel/version`, and `platform/interrupt`. |
 
 Add an assembly only when a new architectural layer starts (Sentry, platform engines, OCI, CLI). Record it here.
 
