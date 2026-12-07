@@ -1,0 +1,451 @@
+# Tier 3 patch registry (SPEC section 2.2 and 2.3).
+#
+# Every upstream file that differs from the commit in UPSTREAM_COMMIT must appear here.
+# `tools/upstream -mode=retag` applies these rules. `-mode=audit` proves the tree obeys them.
+#
+# Directives:
+#   <path>                           widen //go:build to "linux || windows || darwin"
+#   expand <path>                    same as a bare path
+#   expr <path> <expression>         set //go:build to the given expression
+#   linux-only <file>                narrow //go:build so that only Linux targets compile the file
+#   linux-only <dir>/ [<expression>] same for every Go and assembly file directly in dir
+#   seam <path>                      register a content edit that is not a build constraint
+#
+# A linux-only rule edits a file only when a Windows or macOS target would compile it.
+# Each group below names the compile error that makes the fence necessary.
+
+# Pure-Go Sentry and Netstack core. SPEC 3.1 requires these files to build on all four
+# Priority-0 targets. Upstream gives them no //go:build line, so retag edits nothing today.
+# The audit still fails if any of them stops building on a target.
+pkg/sentry/kernel/kernel.go
+pkg/sentry/arch/arch.go
+pkg/ring0/ring0.go
+pkg/sentry/vfs/vfs.go
+pkg/sentry/fsimpl/tmpfs/tmpfs.go
+seam pkg/tcpip/tcpip.go
+seam pkg/tcpip/tcpip_state_autogen.go
+
+# Content seams: EROFS inline xattr, device node, and listxattr support (SPEC 3.6).
+# Upstream rejects any inode with xattrs, which breaks OCI layers that carry capabilities.
+seam pkg/erofs/erofs.go
+seam pkg/erofs/erofs_state_autogen.go
+seam pkg/sentry/fsimpl/erofs/erofs.go
+seam pkg/sentry/fsimpl/erofs/erofs_state_autogen.go
+seam pkg/sentry/fsimpl/erofs/filesystem.go
+# An image can count its file reads as the reads of a disk
+# (pkg/sentry/fsimpl/erofs/blockstats_xplat.go).
+seam pkg/sentry/fsimpl/erofs/regular_file.go
+# afterLoad deletes the restore-map entry of the descriptor that the image file
+# takes, so gvx.Restore closes only unclaimed descriptors
+# (pkg/sentry/fsimpl/erofs/save_restore.go).
+seam pkg/sentry/fsimpl/erofs/save_restore.go
+
+# pkg/hostarch: 16 KB hosts (darwin/arm64, linux/arm64-16k, android/arm64-16k) keep
+# 4 KB guest pages (pkg/hostarch/hostarch_arm64_xplat.go), and darwin/arm64 avoids
+# emitting a stderr warning at init.
+seam pkg/hostarch/hostarch_arm64.go
+
+# Content seam: the overlay keeps unused dentries for later lookups
+# (pkg/sentry/fsimpl/overlay/dentry_cache_xplat.go), layerIdentifiesFilesByInode
+# recognizes ext4 and hostfs upper layers (pkg/sentry/fsimpl/overlay/upper_xplat.go),
+# and stripBenignMountOptions accepts Linux no-op mount options
+# (pkg/sentry/fsimpl/overlay/mountopts_xplat.go).
+# Upstream destroys a dentry at its last reference, so every path resolution looks up
+# each component in each layer again.
+seam pkg/sentry/fsimpl/overlay/overlay.go
+# The directories of an overlay can report the numbers of a disk
+# (pkg/sentry/fsimpl/overlay/dirdev_xplat.go), and Scratch mode relaxes
+# write permission checks across overlay operations (scratch_xplat.go).
+seam pkg/sentry/fsimpl/overlay/filesystem.go
+seam pkg/sentry/fsimpl/overlay/regular_file.go
+seam pkg/sentry/fsimpl/overlay/overlay_state_autogen.go
+
+# Content seam: SetEntries gives the Stack to the matchers that need it
+# (pkg/sentry/socket/netfilter/addrtype_matcher_xplat.go). stack.Matcher.Match gets only the packet.
+# A bind can fail, as the match set fails for a set that does not exist
+# (pkg/sentry/socket/netfilter/set_matcher_xplat.go), and a rule revision with a registered
+# maker selects that maker.
+# SetEntries also gives each matcher the set of hooks that reach its rule, as the physdev match needs
+# (pkg/sentry/socket/netfilter/physdev_matcher_xplat.go).
+seam pkg/sentry/socket/netfilter/netfilter.go
+
+# Content seam: getEntries4 and getEntries6 report the inverted input interface flag ("! -i").
+seam pkg/sentry/socket/netfilter/ipv4.go
+seam pkg/sentry/socket/netfilter/ipv6.go
+
+# Content seam: host errno translation on Windows and macOS (pkg/syserr/linux_errno_xplat.go).
+seam pkg/syserr/syserr.go
+
+# Content seam: hosts without /proc/self/auxv read HWCAP from the platform
+# (pkg/cpuid/hwcap_darwin_arm64.go, hwcap_windows_arm64.go, and hwcap_xplat.go).
+seam pkg/cpuid/cpuid.go
+
+# Content seam: the memory manager keeps mappings out of the address hole of a platform
+# (pkg/sentry/platform/addrhole_xplat.go and pkg/sentry/mm/addrhole_xplat.go). The Windows engine
+# has a low guest window and a high guest window, and the host owns the range between them.
+seam pkg/sentry/mm/vma.go
+seam pkg/sentry/mm/pma.go
+
+# Content seam: the ELF loader gives a host page that holds parts of two PT_LOAD segments
+# the union of their permissions (pkg/sentry/loader/elf_sharedpage_xplat.go). A host with
+# 16KB pages needs this for guests that link with 4KB segment alignment.
+seam pkg/sentry/loader/elf.go
+
+# Content seam: MemoryFile splits decommits at host page boundaries and merges released
+# sub-pages into whole host pages before punching holes (pkg/sentry/pgalloc/pgalloc.go).
+# UpdateUsage also scans a single memory cgroup on hosts where the file block count lags
+# or the host page exceeds 4 KB. mincoreGuestPages expands host-page residency to 4 KB
+# guest pages (pkg/sentry/pgalloc/usage_scan_xplat.go). A sandbox of a process with
+# several sandboxes charges the usage accounting of its own memory file, so the global
+# accounting does not sum the memory of every sandbox (MemoryFile.Accounting in
+# pkg/sentry/pgalloc/usage_scan_xplat.go). MapInternal also reports a write request to
+# the observers of the Windows systrap engine (pkg/sentry/pgalloc/hostwrite_windows.go
+# and memory_file_xplat.go). Chunk mapping and destruction route through
+# save_restore_xplat.go so Windows maps one view per 1 GiB chunk.
+seam pkg/sentry/pgalloc/pgalloc.go
+
+# Content seams: Docker with --userland-proxy=false, docker stats, and iptables-legacy-save.
+# /proc/sys/net/ipv4/conf and ipv6/conf list the links, and /proc/sys/net/bridge exists
+# (pkg/sentry/fsimpl/proc/tasks_sys_xplat.go). /proc/net lists the iptables tables
+# (pkg/sentry/fsimpl/proc/task_net_xplat.go).
+seam pkg/sentry/fsimpl/proc/tasks_sys.go
+seam pkg/sentry/fsimpl/proc/task_net.go
+# Content seams: RTM_SETLINK accepts the hairpin mode of a bridge port
+# (pkg/sentry/socket/netstack/bridgeport_xplat.go), and RTM_NEWLINK of a link kind
+# that the stack does not create calls the registry of pkg/sentry/socket/netstack/linkkind_xplat.go.
+# newVeth wraps each veth end with newHostFilterEndpoint (pkg/sentry/socket/netstack/hostfilter_xplat.go).
+# newVeth and newBridge set the Linux MTU range of the link, and newVeth counts the Ethernet header
+# in the MTU of the pair (pkg/sentry/socket/netstack/linkmtu_xplat.go).
+# combineLinkFlags checks flags against linuxFlags(nicInfo) so LinkKind.Flags (such as IFF_NOARP) round-trip.
+# netstack_state.go rebinds the proxy ARP and reverse-path policies after load.
+seam pkg/sentry/socket/netstack/stack.go
+seam pkg/sentry/socket/netstack/netstack_state.go
+seam pkg/sentry/socket/netstack/netstack_state_autogen.go
+# Content seam: RTM_GETLINK reports IFLA_STATS64 (pkg/sentry/socket/netlink/route/link_stats_xplat.go).
+seam pkg/sentry/socket/netlink/route/protocol.go
+# Content seam: cgroup2 memory.stat, memory.events counters, and the enforcement of memory.max
+# (pkg/sentry/fsimpl/cgroup2fs/memory_xplat.go).
+seam pkg/sentry/fsimpl/cgroup2fs/memory.go
+# Content seams: the readers of memory.current and of the memory usage of a kernel read the
+# accounting of its own memory file (MemoryFile.Accounting in pkg/sentry/pgalloc/usage_scan_xplat.go).
+# SaveTo scans pages directly when SEEK_DATA returns an unsupported error, decommits zero pages through
+# decommitRange, and LoadFrom maps chunks through save_restore_xplat.go.
+seam pkg/sentry/pgalloc/save_restore.go
+seam pkg/sentry/fsimpl/cgroupfs/memory.go
+seam pkg/sentry/kernel/memevent/memory_events.go
+# Content seam: cgroup2 cpu.max enforcement and the cpu.stat throttle counters. The budget lives
+# in pkg/sentry/kernel/cpu_bandwidth_xplat.go. The CPU clock ticker charges it, and the run loop
+# of a task blocks a task whose cgroup spent its quota
+# (pkg/sentry/kernel/task_cpu_bandwidth_xplat.go, pkg/sentry/fsimpl/cgroup2fs/cpu_xplat.go).
+# Cgroup2IO adds the block I/O controller (pkg/sentry/fsimpl/cgroup2fs/io_xplat.go).
+seam pkg/sentry/fsimpl/cgroup2fs/cpu.go
+seam pkg/sentry/fsimpl/cgroup2fs/cgroup.go
+seam pkg/sentry/kernel/cgroup2.go
+# The enforcer of memory.max belongs to the filesystem, so it ends with the kernel
+# (pkg/sentry/fsimpl/cgroup2fs/memory_xplat.go). The seam is one field of the filesystem
+# and one releaseXplat call in Release.
+seam pkg/sentry/fsimpl/cgroup2fs/filesystem.go
+seam pkg/sentry/kernel/task.go
+# The run loop of a task keeps the cause of an engine fault in its kernel
+# (pkg/sentry/kernel/engine_fault_xplat.go), so a process with several sandboxes tells the faults apart.
+seam pkg/sentry/kernel/task_run.go
+seam pkg/sentry/kernel/task_sched.go
+# Content seam: route_localnet of one IPv4 endpoint (pkg/tcpip/network/ipv4/martian_xplat.go).
+# conf/<link>/route_localnet must not change the martian filter of other links.
+seam pkg/tcpip/network/ipv4/ipv4.go
+
+# Content seam: the memory manager reports each Sentry write into guest memory to the memory
+# file after it completes, so that the Windows systrap engine drops the patched copies of the
+# written pages (pkg/sentry/mm/hostwrite_windows.go and hostwrite_xplat.go).
+seam pkg/sentry/mm/io.go
+
+# Content seams: New TCP endpoints start with the keepalive defaults of the stack, which
+# net.ipv4.tcp_keepalive_time, tcp_keepalive_intvl, and tcp_keepalive_probes set
+# (pkg/tcpip/transport/tcp/keepalive_xplat.go and pkg/tcpip/keepalive_xplat.go).
+seam pkg/tcpip/transport/tcp/protocol.go
+seam pkg/tcpip/transport/tcp/endpoint.go
+# Content seam: the sender starts the retransmit timer while it has unacked data, whatever the
+# estimate of outstanding packets says. The seam is one condition in postXmit. Loss recovery can
+# leave the estimate at zero, and no timer then runs for the lost tail of a stream.
+seam pkg/tcpip/transport/tcp/snd.go
+
+# Content seams: kernel interfaces of a Kubernetes node agent (GVXIP-005, P1).
+# bind(2) checks ip_unprivileged_port_start (pkg/sentry/socket/netstack/bindport_xplat.go).
+# getsockopt(SOL_IP, SO_IP_SET) resolves set names for iptables
+# (pkg/sentry/socket/netfilter/ipset_sockopt_xplat.go).
+seam pkg/sentry/socket/netstack/netstack.go
+# /sys/class/net and /sys/module/nf_conntrack (pkg/sentry/fsimpl/sys/netclass_xplat.go).
+# /sys/block, /sys/class/block, and /sys/dev/block list the disks of the sandbox
+# (pkg/sentry/fsimpl/sys/blockclass_xplat.go).
+# /sys/devices/system/node/node0/cpuN links each CPU (pkg/sentry/fsimpl/sys/numa_xplat.go).
+seam pkg/sentry/fsimpl/sys/sys.go
+# /proc/diskstats and /proc/partitions list the disks of the sandbox
+# (pkg/sentry/fsimpl/proc/diskstats_xplat.go).
+seam pkg/sentry/fsimpl/proc/tasks.go
+# /proc/mounts and mountinfo show the device of a file system on a disk as the mount source
+# (pkg/sentry/vfs/mount_source_xplat.go). mountHasExpectedRefs accepts callerRefs so
+# arePropMountsBusy checks propagated mounts without counting the UmountAt caller ref.
+seam pkg/sentry/vfs/mount.go
+seam pkg/sentry/vfs/propagation.go
+# /proc/meminfo asks the kernel for the total memory, which a sandbox with a memory
+# limit sets for its own kernel (pkg/sentry/kernel/total_memory_xplat.go).
+seam pkg/sentry/fsimpl/proc/tasks_files.go
+
+# Content seams: the kernel log and conntrack limits (GVXIP-005, P1).
+# A target that logs the interfaces of a packet runs through InterfaceTarget
+# (pkg/tcpip/stack/iptables_target_xplat.go). The seam is one call in checkRule.
+# The OUTPUT and PREROUTING hooks drop a packet that needs a new connection when the table is
+# full (pkg/tcpip/stack/conntrack_limits_xplat.go). The seam is one call in each hook.
+seam pkg/tcpip/stack/iptables.go
+
+# Content seams: the service data path of a Kubernetes node (GVXIP-005, P2).
+# A bridge that forwards an IP frame runs the iptables hooks first when bridge-nf-call-iptables is 1
+# (pkg/tcpip/stack/bridge_netfilter_xplat.go). The forwarding decisions of the bridge live in
+# pkg/tcpip/stack/bridge_forward_xplat.go.
+seam pkg/tcpip/stack/bridge.go
+# A bridged frame carries the port names that the physdev match reads, in three fields of
+# PacketBuffer (pkg/sentry/socket/netfilter/physdev_matcher_xplat.go). The bridge sets them in
+# pkg/tcpip/stack/bridge_netfilter_xplat.go. DeepCopyForForwarding releases the BufferSince view and
+# reads header lengths without pulling up the source packet buffer.
+seam pkg/tcpip/stack/packet_buffer.go
+# A SYN on a TCP connection in TIME_WAIT or CLOSE starts a new connection
+# (pkg/tcpip/stack/conntrack_xplat.go). The seam is one call in getConnAndUpdate.
+# Each connection has the timeout of its state (pkg/tcpip/stack/conntrack_proto_xplat.go) and
+# counts against nf_conntrack_max (pkg/tcpip/stack/conntrack_limits_xplat.go). The seams are the
+# fields of conn and ConnTrack, trackPacket, and the release of a removed connection.
+seam pkg/tcpip/stack/conntrack.go
+# A reply that the stack sends for a packet from another NIC uses the weak host model of Linux
+# (pkg/tcpip/stack/route_xplat.go). The seam is one call in FindRoute. The delivery of a forwarded
+# packet to a local address of another NIC lives in pkg/tcpip/network/ipv4/local_delivery_xplat.go
+# (the seam in pkg/tcpip/network/ipv4/ipv4.go).
+# save_restore.go preserves policy routes and reseeds the connection-tracking generator after load.
+seam pkg/tcpip/stack/stack.go
+seam pkg/tcpip/stack/save_restore.go
+seam pkg/tcpip/stack/stack_state_autogen.go
+# Content seam: a weak host reply route may leave through another NIC than the NIC of its local
+# address without forwarding, as in Linux. The seam is the field Route.weakHost and one condition
+# in isValidForOutgoingRLocked; route_xplat.go sets the field.
+seam pkg/tcpip/stack/route.go
+# Content seams: the private NAT peer meters packet-only traffic through
+# nat_bandwidth_xplat.go. Reassembly keeps original IP byte counts. The UDP
+# forwarder sets the relay owner before registration.
+seam pkg/tcpip/transport/udp/forwarder.go
+# The private NAT peer can abort a pending TCP handshake on cancellation.
+seam pkg/tcpip/transport/tcp/accept.go
+# A NIC with MTU bounds loses IPv6 below an MTU of 1280, as in Linux
+# (pkg/tcpip/stack/nic_mtu_xplat.go). The seams are one call in SetNICMTU (stack.go), one test
+# in enable, and one in addAddress (nic.go).
+seam pkg/tcpip/stack/nic.go
+# Content seam: the IPv6 delivery of a forwarded packet to a local address of another NIC keeps the
+# receiving NIC (pkg/tcpip/network/ipv6/local_delivery_xplat.go). The seam is one call in
+# forwardUnicastPacket.
+seam pkg/tcpip/network/ipv6/ipv6.go
+# NETLINK_NETFILTER opens without nftables and serves the subsystem CTNETLINK
+# (pkg/sentry/socket/netlink/netfilter/ctnetlink_xplat.go).
+seam pkg/sentry/socket/netlink/netfilter/protocol.go
+# A netlink dump sends one chunk for each datagram that a reader consumes, as Linux does
+# (pkg/sentry/socket/netlink/dump_xplat.go). The seams are the dump field of the socket, one call
+# each in Release, Read, and RecvMsg, and the start of a dump in ProcessMessages. ProcessMessages
+# sends no acknowledgement after an error message that a handler wrote itself, as the subsystem
+# IPSET does (pkg/sentry/socket/netlink/netfilter/ipset_xplat.go). A checkpoint records a dump in
+# progress in the dumpResume field, and the restored socket ends it with NLMSG_DONE and
+# NLM_F_DUMP_INTR. The socket.go seams add the field and the beforeSave and afterLoad hooks that
+# call dump_xplat.go. The generator emits the hooks and the field into netlink_state_autogen.go.
+seam pkg/sentry/socket/netlink/socket.go
+seam pkg/sentry/socket/netlink/netlink_state_autogen.go
+
+# Content seam: neighbor tables obey gc_thresh1 to gc_thresh3 as Linux does
+# (pkg/tcpip/stack/neighbor_gc_xplat.go). getOrCreateEntry delegates dynamic
+# allocation to getOrCreateDynamicEntry, entry and handleProbe guard nil
+# allocations, and nic.remove unregisters removed links under the nic.go seam.
+seam pkg/tcpip/stack/neighbor_cache.go
+
+# pkg/memutil: upstream files build on Linux only; darwin has its own siblings.
+expr pkg/memutil/memutil_unsafe.go linux || darwin
+expr pkg/memutil/mmap.go linux || darwin
+
+# Host primitives that the _windows and _darwin siblings replace.
+linux-only pkg/sentry/hostcpu/hostcpu.go
+linux-only pkg/sentry/hostcpu/getcpu_amd64.s
+linux-only pkg/sentry/hostcpu/getcpu_arm64.s
+linux-only pkg/sentry/time/vdso.go
+linux-only pkg/sentry/time/vdso_asm_impl_amd64.s
+linux-only pkg/sentry/time/vdso_asm_impl_arm64.s
+# Android denies apps the read of vm.mmap_min_addr, so mmap_min_addr_android_xplat.go measures it.
+linux-only pkg/sentry/platform/mmap_min_addr.go !android
+# Signal handlers in pkg/safecopy target Linux; safecopy_xplat.go serves Windows and macOS.
+linux-only pkg/safecopy/safecopy.go
+linux-only pkg/safecopy/sighandler_amd64.s
+linux-only pkg/safecopy/sighandler_arm64.s
+linux-only pkg/rawfile/blockingpoll_amd64.s
+linux-only pkg/rawfile/blockingpoll_arm64.s
+linux-only pkg/ring0/pagetables/pcids_aarch64.go
+linux-only pkg/ring0/pagetables/pcids_aarch64.s
+
+# pkg/coretag: undefined: unix.Gettid on darwin.
+linux-only pkg/coretag/
+# pkg/hostsyscall: raw Linux syscall stubs; every file is Linux-specific.
+linux-only pkg/hostsyscall/
+# pkg/p9: cannot use s.Rdev (int32) as uint64 on darwin.
+linux-only pkg/p9/
+# pkg/sigframe: imports pkg/hostsyscall.
+linux-only pkg/sigframe/
+# pkg/xdp: undefined: unix.XDPDesc.
+linux-only pkg/xdp/
+
+# pkg/tcpip link endpoints that need Linux file descriptors.
+# fdbased: mmap_nonlinux.go refers to endpoint, which only Linux files define.
+linux-only pkg/tcpip/link/fdbased/
+linux-only pkg/tcpip/link/sharedmem/
+
+# pkg/sentry/devices/tpuproxy: imports accel, which uses Linux ioctls.
+linux-only pkg/sentry/devices/tpuproxy/
+linux-only pkg/sentry/devices/tpuproxy/accel/
+
+# Upstream Linux-only platforms and their shared stub subpackages.
+# kvm and slimvm import pkg/hostsyscall; ptrace uses unix.SYS_RT_TGSIGQUEUEINFO.
+# slimvm exists for amd64 only, so its fence also keeps arm64 Linux builds clean.
+linux-only pkg/sentry/platform/kvm/
+# Content seams: defer arm64 SIGILL replacement from init() to KVM initialization
+# and restrict sighandler to bluepill's MRS TPIDR_EL1, R10 instruction so non-KVM
+# processes and unrelated SIGILL faults stay unaffected.
+seam pkg/sentry/platform/kvm/bluepill_arm64.go
+seam pkg/sentry/platform/kvm/bluepill_arm64.s
+seam pkg/sentry/platform/kvm/kvm_arm64.go
+linux-only pkg/sentry/platform/ptrace/
+linux-only pkg/sentry/platform/slimvm/ amd64
+# systrap: imports pkg/hostsyscall. The _windows, _darwin, and _xplat siblings supply the other hosts.
+linux-only pkg/sentry/platform/systrap/
+linux-only pkg/sentry/platform/systrap/sysmsg/
+linux-only pkg/sentry/platform/systrap/usertrap/
+# Content seam: renderStubFilter looks the program up through lookupStubFilter. The go branch checks in
+# programs that its generator built on amd64, so other architectures build them from the rules.
+seam pkg/sentry/platform/systrap/stub_unsafe.go
+# Content seam: init installs the seccomp listener through installSeccompNotifyIfFree, which falls back to
+# the futex loop on EBUSY when a parent sandbox owns the only listener of the filter chain.
+seam pkg/sentry/platform/systrap/syscall_thread.go
+# Content seams: the regions of the engine start and end on host pages (hostpage_xplat.go), so stubInit,
+# the syscall thread messages, and the sysmsg private stacks work on a host with 16 KB pages (GVXIP-006).
+# detach sends SIGCONT before PTRACE_DETACH(0) so the syscall thread never stops on a late SIGSTOP.
+seam pkg/sentry/platform/systrap/syscall_thread_amd64.go
+seam pkg/sentry/platform/systrap/syscall_thread_arm64.go
+seam pkg/sentry/platform/systrap/syscall_thread_unsafe.go
+# Seccomp filter builders of the stub processes: undefined: unix.SYS_CLONE and unix.PR_SET_PDEATHSIG on darwin.
+linux-only pkg/sentry/platform/kvm/mmapfilter/
+linux-only pkg/sentry/platform/ptrace/stubfilter/
+linux-only pkg/sentry/platform/systrap/stubfilter/
+
+# pkg/sentry/seccheck sink: undefined: unix.Writev on windows.
+linux-only pkg/sentry/seccheck/sinks/remote/
+
+# pkg/sentry/socket: hostinet uses syscall.NetlinkRIB; plugin/cgo uses syscall.EpollEvent.
+linux-only pkg/sentry/socket/hostinet/
+linux-only pkg/sentry/socket/plugin/cgo/
+linux-only pkg/sentry/socket/plugin/stack/
+
+# Linux container runtime trees. gvx keeps them so that `git merge upstream/go` stays
+# conflict-free. They use cgroups, namespaces, and unix sockets, so no Windows or macOS
+# target compiles them. SPEC 3.7: hostfs replaces fsimpl/gofer for /workspace on those hosts.
+linux-only runsc/**
+linux-only sandboxexec/**
+linux-only shim/**
+linux-only webhook/**
+linux-only pkg/shim/**
+linux-only tools/xdp/**
+linux-only pkg/sentry/fsimpl/gofer/
+
+# Content seams: routing rules, route tables, and route types of the guest
+# (pkg/tcpip/stack/fib_xplat.go, pkg/tcpip/route_xplat.go). RouteAttrs joins tcpip.Route,
+# a lookup carries the mark of the socket, and a reject route has its own errors with
+# the errno of Linux. inet.Route gets the metric, the preferred source, and the MTU.
+# hostinet keeps its table of the host through the wider type. RestoreRootStack and
+# afterLoad preserve saved child network namespaces and abstract sockets on restore
+# (pkg/sentry/inet/namespace_restore_xplat.go).
+seam pkg/sentry/inet/inet.go
+seam pkg/sentry/inet/inet_state_autogen.go
+seam pkg/sentry/inet/namespace.go
+seam pkg/sentry/socket/hostinet/netlink.go
+seam pkg/syserr/netstack.go
+seam pkg/tcpip/transport/internal/network/endpoint.go
+
+# Content seam: the ARP endpoint answers for an address that the host routes through another link
+# (pkg/tcpip/stack/proxyarp_xplat.go). Goto rules use GotoTarget in pkg/sentry/socket/netfilter/goto_xplat.go.
+seam pkg/tcpip/network/arp/arp.go
+
+# Content seams for a Sentry that runs inside another Sentry (docs/cli.md, section 11). The host
+# address space size is a search in an init function (pkg/abi/linux/mm_tasksize_xplat.go). The upstream
+# initializer returns 0 where it panicked. An unaligned MAP_FIXED mapping above the task size fails with ENOMEM, as in Linux. The arm64 signal frame holds the
+# fpsimd record, the ESR record, and the end marker (pkg/sentry/arch/signal_arm64_fpsimd_xplat.go).
+# The sysmsg thread may wake the Sentry with any val3.
+seam pkg/abi/linux/mm.go
+seam pkg/sentry/mm/syscalls.go
+seam pkg/sentry/arch/arch_arm64.go
+seam pkg/sentry/arch/signal_arm64.go
+seam pkg/sentry/platform/systrap/stubfilter/stubfilter.go
+# A host kernel can seal a mapping that its Sentry owns. The stub of a nested Sentry then unmaps its
+# address space mapping by mapping (pkg/sentry/platform/systrap/unmap_regions_xplat.go).
+seam pkg/sentry/platform/systrap/subprocess.go
+# The pool of idle stubs keeps at most idleStubLimit() stubs, and a release that finds it full destroys
+# the stub (pkg/sentry/platform/systrap/subprocess_destroy_xplat.go, GVXIP-006 section 2.3).
+# interruptStub holds aliveMu for reading, so a late interrupt never touches a destroyed stub.
+seam pkg/sentry/platform/systrap/subprocess_pool.go
+seam pkg/sentry/platform/systrap/shared_context.go
+
+# A tracer that sets the GS base of a tracee with PTRACE_SETREGS, PTRACE_SETREGSET, or
+# PTRACE_POKEUSER tells the address space, as arch_prctl(ARCH_SET_GS) does
+# (pkg/sentry/kernel/ptrace_gs_xplat.go). The engine removes its syscall patches that use GS.
+seam pkg/sentry/kernel/ptrace.go
+seam pkg/sentry/kernel/ptrace_amd64.go
+
+# The amd64 signal frame of a SIGSEGV or SIGBUS from a user fault holds the trap number 14 and the
+# page fault error code, as in Linux (pkg/sentry/arch/signal_amd64_fault_xplat.go). A nested Sentry
+# reads them to learn the access of the fault.
+seam pkg/sentry/arch/signal_amd64.go
+
+# A host kernel that is a Sentry may give a page fault no error code or ESR value. The platform context
+# infers the access of such a fault (pkg/sentry/platform/systrap/fault_access_xplat.go).
+seam pkg/sentry/platform/systrap/systrap.go
+# Content seam: the three writes of one syscall patch or unpatch all reach the frames that back the
+# site, even when another thread replaces the mapping between two writes (usertrap rewriteSite). The
+# call goes through platform.MemoryManager.WithPinnedMappings, which pkg/sentry/mm/pinned_xplat.go
+# implements.
+seam pkg/sentry/platform/platform.go
+seam pkg/sentry/platform/systrap/usertrap/usertrap_amd64.go
+# Content seam: uc_stack.ss_flags of a signal frame has SS_ONSTACK only when the interrupted code
+# ran on the alternate stack, as __save_altstack in Linux sets it. The seam is in
+# deliverSignalToHandler.
+seam pkg/sentry/kernel/task_signals.go
+
+# Content seams: Waiter, Sleeper, and the systrap fast-path monitor use atomic RMW swaps before
+# their paired loads. QEMU TCG on arm64 then emits a full barrier between the store and the load.
+seam pkg/syncevent/waiter_unsafe.go
+seam pkg/sleep/sleep_unsafe.go
+seam pkg/sentry/platform/systrap/metrics.go
+
+# Content seam: ParseDirents decodes the fixed header fields within the record bounds instead of
+# dereferencing a full unix.Dirent struct past the end of the caller buffer.
+seam pkg/fsutil/fsutil_unsafe.go
+
+# Content seams: Stack owns per-sandbox extension state and pre-save hooks across
+# checkpoint and restore, and shm.Registry owns per-namespace shm_rmid_forced
+# (pkg/tcpip/stack/ext_state_xplat.go, pkg/sentry/kernel/shm/rmid_xplat.go).
+seam pkg/sentry/kernel/shm/shm.go
+seam pkg/sentry/kernel/shm/shm_state_autogen.go
+
+# Content seams: replicaFileDescription and masterFileDescription delegate non-canonical
+# VMIN and VTIME reads, master-close hangup readiness and wakeups, and master job-control
+# ioctls to pkg/sentry/fsimpl/devpts/vmin_xplat.go.
+seam pkg/sentry/fsimpl/devpts/master.go
+seam pkg/sentry/fsimpl/devpts/replica.go
+
+# Host NVIDIA GPU proxy code is unused by gvx sandboxes on all platforms.
+# Gate it behind linux && nvproxy with Tier 2 xplat helpers in proc, nvconf,
+# and runsc/boot/filter/config (nvproxy_stub_xplat.go, hostdriver_stub_xplat.go,
+# and nvproxy_filters_xplat.go) so default builds exclude nvproxy and abi/nvgpu.
+expr pkg/sentry/fsimpl/proc/nvproxy.go linux && nvproxy
+expr pkg/sentry/devices/nvproxy/nvconf/hostdriver_unsafe.go linux && nvproxy
+seam runsc/boot/filter/config/config.go
+
+# Content seam: hashTypeSig hashes interface types with NumMethod and String rather than
+# reflect.Type.Method, keeping cmd/link dead-method elimination active across the binary.
+seam pkg/state/graph_typecache_unsafe.go
