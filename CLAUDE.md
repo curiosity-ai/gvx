@@ -89,6 +89,7 @@ Install the SDK with `dotnet-install.sh --channel 11.0` if `dotnet` is missing.
 | `defer` | `try/finally`, `using` | |
 | `go:linkname`, assembly stubs | `System.Runtime.Intrinsics`, `BitOperations` | |
 | `unsafe.Pointer` casts over byte slices | `MemoryMarshal.Read<T>`, `BinaryPrimitives` | Safe and as fast on little-endian hosts. |
+| `log.Debugf(format, args...)` | `Log.Debugf($"...")` or `logger.Debugf($"...")` | Interpolated handlers skip formatting when the level is off; caller attributes replace `runtime.Caller`. |
 | `log.Warningf` in a hot function | `Cold.Warn(errno, template, args)` (`[NoInlining]`) | Keeps hot frames small; see `src/Gvx.Erofs/Cold.cs`. |
 | `+marshal` struct and go_marshal methods | Blittable struct (generated) plus `Gvx.Marshalling.Marshaller` generics | `tests/golden/abi` proves byte equality with go_marshal. Layout is packed (no implicit padding), as go_marshal and C define it. |
 | `+marshal dynamic` types | Hand-written `partial struct` or class with explicit marshal methods | Variable-size wire formats. |

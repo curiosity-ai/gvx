@@ -12,11 +12,12 @@ namespace Gvx.Erofs;
 internal static class Cold
 {
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public static Errno Warn(Errno e, string template, ulong a = 0, ulong b = 0, ulong c = 0)
+    public static Errno Warn(Errno e, string template, ulong a = 0, ulong b = 0, ulong c = 0,
+        [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {
         if (Log.IsLogging(LogLevel.Warning))
         {
-            Log.Sink(LogLevel.Warning, string.Format(CultureInfo.InvariantCulture, template, a, b, c));
+            Log.Emit(LogLevel.Warning, string.Format(CultureInfo.InvariantCulture, template, a, b, c), file, line);
         }
         return e;
     }

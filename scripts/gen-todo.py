@@ -48,10 +48,10 @@ PORTED = {
     "pkg/pool": "Gvx.Base/Pool.cs",
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
     "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
+    "pkg/log": "Gvx.Base/Log/",
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
-    "pkg/log": "Gvx.Base/Log.cs (minimal leveled logger)",
 }
 
 

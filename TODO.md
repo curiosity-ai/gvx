@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 34 of 425 packages, 89506 of 971148 non-test Go lines (9.22%).
+Ported: 35 of 425 packages, 90439 of 971148 non-test Go lines (9.31%).
 
 ### Level 0
 
@@ -169,7 +169,7 @@ Ported: 34 of 425 packages, 89506 of 971148 non-test Go lines (9.22%).
 - [x] `pkg/bitmap` (496 lines): `Gvx.Base/Bitmap.cs`
 - [x] `pkg/hostarch` (1278 lines): `Gvx.Base/HostArch/`
 - [x] `pkg/ilist` (328 lines): `Gvx.Base/Ilist/List.cs`
-- [ ] `pkg/log` (933 lines): partial, `Gvx.Base/Log.cs (minimal leveled logger)`
+- [x] `pkg/log` (933 lines): `Gvx.Base/Log/`
 - [ ] `pkg/sentry/checkpoint` (86 lines)
 - [ ] `pkg/sentry/socket/netlink/port` (160 lines)
 - [ ] `pkg/sleep` (608 lines)
