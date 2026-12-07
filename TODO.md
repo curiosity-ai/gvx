@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 45 of 425 packages, 99891 of 971148 non-test Go lines (10.29%).
+Ported: 50 of 425 packages, 109256 of 971148 non-test Go lines (11.25%).
 
 ### Level 0
 
@@ -143,7 +143,7 @@ Ported: 45 of 425 packages, 99891 of 971148 non-test Go lines (10.29%).
 - [ ] `pkg/shim/v1/runsccmd` (938 lines)
 - [ ] `pkg/shim/v1/taskserver` (134 lines)
 - [ ] `pkg/state/wire` (839 lines)
-- [ ] `pkg/sync` (1823 lines)
+- [x] `pkg/sync` (1823 lines): `Gvx.Base/Sync/`
 - [ ] `runsc/console` (109 lines)
 - [ ] `runsc/coretagprime` (85 lines)
 - [ ] `tools/checklocks/cmd/checklocks` (23 lines)
@@ -161,18 +161,18 @@ Ported: 45 of 425 packages, 99891 of 971148 non-test Go lines (10.29%).
 - [x] `pkg/pool` (78 lines): `Gvx.Base/Pool.cs`
 - [x] `pkg/rand` (268 lines): `Gvx.Base/Rand/Rand.cs`
 - [ ] `pkg/state` (11220 lines)
-- [ ] `pkg/sync/locking` (1221 lines)
+- [x] `pkg/sync/locking` (1221 lines): `not needed: debug-only lock-order checker, no-ops in normal builds`
 
 ### Level 3
 
-- [ ] `pkg/atomicbitops` (1783 lines)
+- [x] `pkg/atomicbitops` (1783 lines): `Gvx.Base/AtomicBitops/`
 - [x] `pkg/bitmap` (496 lines): `Gvx.Base/Bitmap.cs`
 - [x] `pkg/hostarch` (1278 lines): `Gvx.Base/HostArch/`
 - [x] `pkg/ilist` (328 lines): `Gvx.Base/Ilist/List.cs`
 - [x] `pkg/log` (933 lines): `Gvx.Base/Log/`
 - [ ] `pkg/sentry/checkpoint` (86 lines)
 - [ ] `pkg/sentry/socket/netlink/port` (160 lines)
-- [ ] `pkg/sleep` (608 lines)
+- [x] `pkg/sleep` (608 lines): `Gvx.Base/Sleep/`
 - [ ] `pkg/state/pretty` (341 lines)
 - [ ] `pkg/state/statefile` (363 lines)
 - [ ] `pkg/tcpip/link/stopfd` (114 lines)
@@ -182,7 +182,7 @@ Ported: 45 of 425 packages, 99891 of 971148 non-test Go lines (10.29%).
 ### Level 4
 
 - [x] `pkg/context` (284 lines): `Gvx.Base/Context/Context.cs`
-- [ ] `pkg/cpuid` (3930 lines)
+- [x] `pkg/cpuid` (3930 lines): `Gvx.Base/Cpuid/ (Darwin and Windows arm64 probing uses .NET intrinsics)`
 - [ ] `pkg/fd` (909 lines)
 - [ ] `pkg/fdnotifier` (568 lines)
 - [ ] `pkg/gomaxprocs` (173 lines)

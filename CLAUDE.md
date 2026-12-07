@@ -22,7 +22,7 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | Assembly | Go packages | Notes |
 | :--- | :--- | :--- |
 | `Gvx.Interop` | none (host glue) | The only project with `AllowUnsafeBlocks`. Memory maps, P/Invoke, raw pointers. |
-| `Gvx.Base` | `bits`, `bitmap`, `hostarch`, `errors`, `errors/linuxerr`, `abi/linux/errno`, `log`, `secio`, `tcpip/checksum`, and other level-0 utilities | No dependencies. The checksum lives here because `Gvx.Buffer` needs it. |
+| `Gvx.Base` | `bits`, `bitmap`, `hostarch`, `errors`, `errors/linuxerr`, `abi/linux/errno`, `log`, `secio`, `atomicbitops`, `sync`, `sleep`, `cpuid` (both architectures, namespaces `Gvx.Cpuid.Amd64` and `Gvx.Cpuid.Arm64`), `tcpip/checksum`, and other level-0 utilities | No dependencies. The checksum lives here because `Gvx.Buffer` needs it. |
 | `Gvx.Abi` | `abi/**` | Linux and device ABIs. `Generated/<Package>/` comes from `oracle/abigen.go`; hand-written partial files add methods. |
 | `Gvx.Buffer` | `buffer` | Pooled, reference-counted packet and I/O buffers. |
 | `Gvx.Tcpip` | `tcpip/**` except `checksum` | Netstack. |
@@ -38,6 +38,8 @@ Add an assembly only when a new architectural layer starts (Sentry, platform eng
 Map `pkg/a/b` to namespace `Gvx.A.B` in PascalCase. If the Go package exports a type or static class with the same name as its last path segment, drop that segment from the namespace (`pkg/bitmap` becomes type `Gvx.Bitmap`; `pkg/tcpip/checksum` becomes static class `Gvx.Tcpip.Checksum`). Package-level functions and constants go in a static class named after the package (`pkg/abi/linux` becomes `Gvx.Abi.Linux`, a partial static class).
 
 `pkg/abi/linux` is the base ABI, so its types live directly in `Gvx.Abi`. Other `pkg/abi/<x>` packages keep their own namespace, with the package class inside it: `pkg/abi/nvgpu` becomes types in `Gvx.Abi.Nvgpu` and constants in `Gvx.Abi.Nvgpu.Nvgpu`. Go interfaces take an `I` prefix (`nvgpu.HasStatus` becomes `IHasStatus`).
+
+A package class shares its name with a namespace segment (`Gvx.Sync.Sync`, `Gvx.Cpuid.Amd64.Cpuid`). Inside any `Gvx.*` namespace, `Sync.X` binds to the namespace and fails. Use an alias such as `using X86 = Gvx.Cpuid.Amd64.Cpuid;`.
 
 ## 2. Porting Workflow
 
@@ -84,6 +86,12 @@ Install the SDK with `dotnet-install.sh --channel 11.0` if `dotnet` is missing.
 | Value-type struct with methods | `struct` with `readonly` members where possible | Keep Go copy semantics. |
 | `time.Duration` | `long` nanoseconds | Keeps Go's wrapping and truncation rules. `TimeSpan` has 100 ns ticks. |
 | `sync.Mutex` | `System.Threading.Lock` | |
+| `sync.RWMutex`, `sync.CrossGoroutineMutex`, `sync.Gate`, `sync.SeqCount`, `seqatomic` | `Gvx.Sync.RWMutex`, `CrossGoroutineMutex`, `Gate`, `SeqCount`, `SeqAtomic<T>` | Mutable structs: never store them in `readonly` fields, or C# calls methods on a copy. |
+| `atomicbitops.*` | `Gvx.AtomicBitops.*` structs | Same rule about `readonly` fields. |
+| Generated `*_mutex.go` lock wrappers | Plain `Lock` or `RWMutex` fields | `sync/locking` is a debug-only lock-order checker and is not ported. |
+| `sync.Once`, `OnceValue`, `WaitGroup`, `sync.Map`, `sync.Cond` | `Lazy<T>`, `CountdownEvent`, `ConcurrentDictionary`, `Monitor.Wait`/`Pulse` | |
+| `gopark`/`goready` | `Gvx.Sync.Parker` (internal) | |
+| Go map iteration whose order changes a result | Pick one of Go's possible outcomes | The oracle repeats the call and records the matching outcome. Add a divergence row. |
 | `atomic.*` | `Interlocked`, `Volatile` | |
 | `make(chan struct{}, 1)` used as a wakeup | `Gvx.Sync.Notification` | Non-blocking send, one pending signal. `ReceiveAny` replaces a two-way `select`. |
 | goroutine and channel | `Thread` or `Task`, `System.Threading.Channels` | Prefer dedicated threads for vCPU loops. |
@@ -101,6 +109,8 @@ Install the SDK with `dotnet-install.sh --channel 11.0` if `dotnet` is missing.
 Generate rather than transcribe whenever Go's type checker knows the answer. `oracle/abigen.go` emits every exported constant and fixed-layout struct of `pkg/abi/linux` for `linux/amd64` and `linux/arm64`. Values that agree on both architectures become `public const` members of `Gvx.Abi.Linux`; differing values live in `Linux.Amd64` and `Linux.Arm64`, with a `static readonly` selector in `Linux`. Structs that differ live in `Gvx.Abi.Amd64` and `Gvx.Abi.Arm64`.
 
 The generator covers every package in `abiPackages` (`linux`, `sentry`, `gasket`, `tpu`, `ib`, `nvgpu`), each in its own `Generated/<Package>/` folder. Add a package there rather than writing a new generator. For packages with `methods` enabled it also emits trivial field accessors (`return p.F`, `p.F = v`, with integer conversions), forwarders for methods promoted from embedded structs, and the list of local interfaces each struct implements. Every other declared function goes into `abiMethods` in `oracle/abi_registry_gen.go`; `AbiExtGoldenTests` fails if its hand-written C# counterpart is missing. Apply the same technique to other constant-heavy packages.
+
+`oracle/cpuidgen.go` (`go run . cpuid-cs`) is a second table generator. To reach unexported helpers or another architecture's files, `oracle/golden_cpuid.go` copies a package's sources without build tags into a temporary main package with emitter files (`oracle/cpuidshadow/`). Reuse that shadow-package technique where real Go code is otherwise unreachable.
 
 ## 4. Performance Rules
 
