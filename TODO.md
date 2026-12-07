@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 10 of 425 packages, 7140 of 971148 non-test Go lines (0.74%).
+Ported: 15 of 425 packages, 35106 of 971148 non-test Go lines (3.61%).
 
 ### Level 0
 
@@ -65,8 +65,8 @@ Ported: 10 of 425 packages, 7140 of 971148 non-test Go lines (0.74%).
 - [ ] `internal/xsys/unix` (53978 lines)
 - [ ] `pkg/abi` (172 lines)
 - [x] `pkg/abi/linux/errno` (190 lines): `Gvx.Base/Errors/Errno.g.cs`
-- [ ] `pkg/abi/sentry` (39 lines)
-- [ ] `pkg/abi/tpu` (166 lines)
+- [x] `pkg/abi/sentry` (39 lines): `Gvx.Abi/Generated/Sentry (1 constant)`
+- [x] `pkg/abi/tpu` (166 lines): `Gvx.Abi/Generated/Tpu (14 constants), Gvx.Abi/Tpu/Tpu.cs (interrupt maps)`
 - [ ] `pkg/binary` (269 lines)
 - [x] `pkg/bits` (178 lines): `Gvx.Base/Bits.cs`
 - [ ] `pkg/cleanup` (64 lines)
@@ -199,7 +199,7 @@ Ported: 10 of 425 packages, 7140 of 971148 non-test Go lines (0.74%).
 
 ### Level 5
 
-- [ ] `pkg/abi/nvgpu` (26138 lines)
+- [x] `pkg/abi/nvgpu` (26138 lines): `Gvx.Abi/Generated/Nvgpu (555 constants, 174 structs, 188 accessors), Gvx.Abi/Nvgpu/Nvgpu.cs (interfaces, 12 hand-ported methods, sizes)`
 - [x] `pkg/marshal/primitive` (1742 lines): `Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)`
 - [ ] `pkg/refs` (378 lines)
 - [ ] `pkg/ring0/pagetables` (5904 lines)
@@ -220,8 +220,8 @@ Ported: 10 of 425 packages, 7140 of 971148 non-test Go lines (0.74%).
 
 ### Level 7
 
-- [ ] `pkg/abi/gasket` (514 lines)
-- [ ] `pkg/abi/ib` (1109 lines)
+- [x] `pkg/abi/gasket` (514 lines): `Gvx.Abi/Generated/Gasket (4 structs, Ioctl type), Gvx.Abi/Gasket/Gasket.cs (ioctls, Ioctl.ToString)`
+- [x] `pkg/abi/ib` (1109 lines): `Gvx.Abi/Generated/Ib (163 constants, 6 structs), Gvx.Abi/Ib/Ib.cs (RDMAVerbsIoctl, sizes)`
 - [ ] `pkg/aio` (517 lines)
 - [ ] `pkg/bpf` (2469 lines)
 - [ ] `pkg/coretag` (107 lines)
