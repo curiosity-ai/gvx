@@ -124,7 +124,8 @@ public static class Checksum
             }
             sum += Vector256.Sum(a0 + a1);
         }
-        if (Vector128.IsHardwareAccelerated && n - i >= 16)
+        // Small buffers (headers) stay scalar: a wide load over fresh narrow stores stalls store forwarding.
+        if (Vector128.IsHardwareAccelerated && n >= 32 && n - i >= 16)
         {
             var a0 = Vector128<ulong>.Zero;
             var lo = Vector128.Create(0xffff_ffffUL);
@@ -161,7 +162,7 @@ public struct Checksumer
     {
         if (b.Length > 0)
         {
-            _sum = Tcpip.Checksum.Calculate(b, _odd, _sum, out _odd);
+            _sum = global::Gvx.Tcpip.Checksum.Calculate(b, _odd, _sum, out _odd);
         }
     }
 

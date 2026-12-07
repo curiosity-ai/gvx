@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 40 of 425 packages, 91213 of 971148 non-test Go lines (9.39%).
+Ported: 41 of 425 packages, 99638 of 971148 non-test Go lines (10.26%).
 
 ### Level 0
 
@@ -237,7 +237,7 @@ Ported: 40 of 425 packages, 91213 of 971148 non-test Go lines (9.39%).
 - [ ] `pkg/sentry/limits` (466 lines)
 - [ ] `pkg/sentry/socket/netlink/nlmsg` (546 lines)
 - [ ] `pkg/sighandling` (268 lines)
-- [ ] `pkg/tcpip` (9312 lines)
+- [ ] `pkg/tcpip` (9312 lines): partial, `Gvx.Tcpip/*.cs (addresses, errors, options, routes, stats); remaining: Endpoint, Payloader, writers, RouteEntry list, SockError.Payload`
 - [ ] `runsc/cgroup` (3178 lines)
 - [ ] `runsc/cmd/metricserver/metricservercmd` (66 lines)
 - [ ] `runsc/cmd/nvproxy` (155 lines)
@@ -250,7 +250,7 @@ Ported: 40 of 425 packages, 91213 of 971148 non-test Go lines (9.39%).
 - [ ] `pkg/safecopy` (675 lines)
 - [ ] `pkg/seccomp` (3387 lines)
 - [ ] `pkg/tcpip/faketime` (456 lines)
-- [ ] `pkg/tcpip/header` (8425 lines)
+- [x] `pkg/tcpip/header` (8425 lines): `Gvx.Tcpip/Header/ (buffer-based IPv6 iterator APIs pending)`
 - [ ] `pkg/tcpip/internal/tcp` (86 lines)
 - [ ] `pkg/tcpip/ports` (850 lines)
 - [ ] `pkg/tcpip/transport` (68 lines)

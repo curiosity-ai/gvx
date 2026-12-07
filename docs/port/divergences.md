@@ -58,6 +58,17 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `oci.Limits.validate` | Iterates a map, so the reported field is random when several are invalid. | Reports the first invalid field in declaration order. | Deterministic. | `OciGoldenTests.ValidateReportsFirstInvalidFieldInDeclarationOrder` |
 | `oci` I/O errors | Wraps `*os.PathError` and other Go I/O error text. | Wraps the .NET `IOException` message under the same `oci:` prefix. | Host error text differs by runtime. | None (needs a failing file). |
 | `oci.CompileTarToEROFS*` | Returns `(CompileStats, error)`; `ImageFile.WriteAt` returns an error. | Returns `CompileStats` and throws `OciException` (`LimitException`, `DigestMismatchException`) with the Go message; `IImageFile.WriteAt` throws. `CompileStats.OpaqueDirs` and `Whiteouts` hold `ByteString` paths. | API boundary; tar paths are bytes. | `OciGoldenTests` |
+| `tcpip.LinkAddress` | A Go `string` of any length. | Holds at most 16 bytes inline; longer input throws. | No allocation; link addresses are 6 (MAC) or at most 16 bytes. | `TcpipHeaderGoldenTests.Link` |
+| `tcpip.Clock.Now` | Returns `time.Time`. | Returns `DateTime` (UTC); monotonic time stays `MonotonicTime` in nanoseconds. | .NET has no wall-clock type with Go's monotonic reading. | `TcpipGoldenTests.Misc` |
+| `tcpip` socket option types | Small structs passed through `SettableSocketOption` interfaces. | Sealed classes implementing the option interfaces. | Avoids boxing at the interface boundary. | `TcpipGoldenTests` |
+| `tcpip.SockError` | Carries the offending packet in `Payload`. | No `Payload` member. | Pending `pkg/buffer`. | None (pending). |
+| `header.IPv4Option*` | Each option kind is its own Go type behind an interface. | One `IPv4Option` ref struct with a `Kind` discriminator and `As*` views; serializable options are classes. | Ref structs cannot implement interfaces used as values. | `TcpipHeaderGoldenTests.IPv4` |
+| `header.IPv6PayloadIterator` | Works over `buffer.Buffer` and copies extension header views. | Works over `ReadOnlyMemory<byte>`; returned views borrow the input. | Zero copy; `buffer.Buffer` overloads are pending. | `TcpipHeaderGoldenTests.IPv6` |
+| `header.NDPOption*` | One interface type for parsed and serializable options. | Parsed options are `NDPOption` ref struct views; serializable options are `NDPSerializableOption` objects. | Ref structs cannot be stored in serializer arrays. | `TcpipHeaderGoldenTests.NDP` |
+| `header.TCPValid`, `header.UDPValid` | Take a `func() uint16` payload checksum and return several values. | Take `Func<ushort>` and return a tuple. | Same laziness; tuples replace multiple results. | `TcpipHeaderGoldenTests.TCP`, `.UDPAndICMP` |
+| `header.SACKBlock` slices | `[]SACKBlock`, nil or empty. | `SACKBlockList` keeps 4 blocks inline and spills to the heap; `IsNil` keeps the nil versus empty distinction. | No allocation for the usual 4 or fewer blocks. | `TcpipHeaderGoldenTests.TCP` |
+| `header.AppendOpaqueInterfaceIdentifier` | Appends to the caller's slice. | Returns a new array holding the input plus the identifier. | Span inputs cannot grow; the bytes match Go. | `TcpipHeaderGoldenTests.IPv6` |
+| `header.IPv4.Encode` | Writes field by field, so a short buffer panics after partial writes. | Slices the 20-byte header first, so a short buffer throws before any write. | One bounds check and word stores; valid input is identical. | `TcpipHeaderGoldenTests.IPv4` |
 
 ## Upstream Defects Reproduced on Purpose
 
@@ -76,3 +87,8 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `interrupt.Forwarder.Enable` | Panics "already forwarding interrupts". | Throws `InvalidOperationException` with the same text. | Panic mapping. | `SecioSchedGoldenTests.ForwarderFollowsGoStateMachine` |
 | `hostcpu.GetCPU` | Assembly (`RDTSCP` or `MRS TPIDRRO_EL0`), `GetCurrentProcessorNumberEx`, or `pthread_cpu_number_np`. | `Thread.GetCurrentProcessorId`, which the runtime may cache briefly. | No managed instruction access; callers treat the value as a hint. | `HostCpuTests.HostValuesAreConsistent` |
 | `hostcpu.MaxPossibleCPU` on Windows and macOS | Counts processor groups or reads `hw.ncpu`; returns an error on failure. | `Environment.ProcessorCount - 1`; Linux still parses sysfs and throws `FormatException` with Go's text. | Managed API. | `HostCpuTests` (`maxValueInLinuxBitmap` is unexported, so expected values are hand-derived) |
+| `header.IPv6.TryParseTransportProtocol`, IPv6 payload iterator | Compute extension header lengths in `uint8`, so `(len+1)*8` wraps. | Same wrap (`TcpipHeaderGoldenTests.IPv6`). |
+| `header.IPv6PayloadIterator` | Some malformed inputs make `TryParseTransportProtocol` loop forever. | Same; the oracle skips those inputs. |
+| `header.UDPValid` | Computes `payloadSize + 8` in `uint16`, so it wraps. | Same wrap (`TcpipHeaderGoldenTests.UDPAndICMP`). |
+| `header.VirtioNetHeader` | Encodes fields in host byte order rather than little endian. | Same (little endian on all supported hosts). |
+| `header.IPv6SerializableFragmentExtHdr` | Serialize leaves byte 1 (reserved) untouched. | Same (`TcpipHeaderGoldenTests.IPv6`). |

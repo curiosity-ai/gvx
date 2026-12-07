@@ -49,6 +49,7 @@ PORTED = {
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
     "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
     "pkg/log": "Gvx.Base/Log/",
+    "pkg/tcpip/header": "Gvx.Tcpip/Header/ (buffer-based IPv6 iterator APIs pending)",
     "pkg/secio": "Gvx.Base/Secio/Secio.cs",
     "pkg/sentry/hostcpu": "Gvx.Sentry/HostCpu.cs",
     "pkg/sentry/kernel/sched": "Gvx.Sentry/Kernel/Sched.cs",
@@ -57,6 +58,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/tcpip": "Gvx.Tcpip/*.cs (addresses, errors, options, routes, stats); remaining: Endpoint, Payloader, writers, RouteEntry list, SockError.Payload",
 }
 
 
