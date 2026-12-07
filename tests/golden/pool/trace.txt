@@ -1,0 +1,4020 @@
+new 18446744073709551613 18446744073709551615
+get 18446744073709551613 true
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551613
+get 18446744073709551613 true
+get 18446744073709551614 true
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551613
+put 18446744073709551614
+get 18446744073709551614 true
+put 18446744073709551614
+get 18446744073709551614 true
+get 18446744073709551613 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+put 18446744073709551614
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551613
+get 18446744073709551613 true
+get 18446744073709551614 true
+get 0 false
+get 0 false
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+put 18446744073709551614
+put 18446744073709551613
+get 18446744073709551613 true
+get 18446744073709551614 true
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551613
+put 18446744073709551614
+get 18446744073709551614 true
+get 18446744073709551613 true
+get 0 false
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551614
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551613
+get 18446744073709551613 true
+get 18446744073709551614 true
+put 18446744073709551614
+get 18446744073709551614 true
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551613
+get 18446744073709551613 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551613
+get 18446744073709551613 true
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551614
+get 18446744073709551614 true
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551614
+get 18446744073709551614 true
+put 18446744073709551613
+get 18446744073709551613 true
+get 0 false
+get 0 false
+put 18446744073709551614
+put 18446744073709551613
+get 18446744073709551613 true
+get 18446744073709551614 true
+get 0 false
+put 18446744073709551614
+put 18446744073709551613
+get 18446744073709551613 true
+get 18446744073709551614 true
+get 0 false
+get 0 false
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551613
+get 18446744073709551613 true
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551614
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551613
+get 18446744073709551613 true
+get 18446744073709551614 true
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551613
+put 18446744073709551614
+get 18446744073709551614 true
+get 18446744073709551613 true
+get 0 false
+get 0 false
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551614
+get 18446744073709551614 true
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551614
+put 18446744073709551613
+get 18446744073709551613 true
+put 18446744073709551613
+get 18446744073709551613 true
+get 18446744073709551614 true
+get 0 false
+get 0 false
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+get 0 false
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551613
+get 18446744073709551613 true
+get 0 false
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+get 0 false
+get 0 false
+put 18446744073709551613
+get 18446744073709551613 true
+get 0 false
+put 18446744073709551614
+get 18446744073709551614 true
+get 0 false
+new 66 74
+get 66 true
+get 67 true
+put 66
+put 67
+get 67 true
+get 66 true
+put 67
+get 67 true
+get 68 true
+get 69 true
+get 70 true
+put 68
+get 68 true
+get 71 true
+get 72 true
+get 73 true
+get 0 false
+get 0 false
+put 69
+get 69 true
+put 72
+put 69
+get 69 true
+get 72 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 72
+get 72 true
+get 0 false
+put 73
+get 73 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 71
+get 71 true
+get 0 false
+get 0 false
+put 66
+get 66 true
+put 73
+get 73 true
+put 66
+get 66 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 68
+get 68 true
+put 68
+get 68 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 67
+get 67 true
+put 70
+get 70 true
+put 72
+get 72 true
+get 0 false
+put 71
+put 67
+get 67 true
+get 71 true
+put 73
+get 73 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 66
+put 72
+get 72 true
+put 69
+put 73
+get 73 true
+put 72
+put 73
+put 71
+put 70
+get 70 true
+get 71 true
+get 73 true
+get 72 true
+put 68
+get 68 true
+get 69 true
+put 68
+put 69
+get 69 true
+get 68 true
+put 73
+get 73 true
+get 66 true
+put 66
+put 73
+get 73 true
+put 70
+get 70 true
+get 66 true
+get 0 false
+get 0 false
+put 69
+get 69 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 66
+get 66 true
+put 70
+put 73
+put 67
+get 67 true
+put 66
+put 68
+put 71
+put 67
+get 67 true
+put 69
+put 72
+get 72 true
+get 69 true
+get 71 true
+get 68 true
+get 66 true
+get 73 true
+get 70 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 72
+put 70
+put 67
+get 67 true
+get 70 true
+get 72 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 67
+put 69
+get 69 true
+get 67 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 71
+put 68
+get 68 true
+put 73
+get 73 true
+put 72
+get 72 true
+get 71 true
+put 72
+get 72 true
+get 0 false
+put 70
+get 70 true
+get 0 false
+put 66
+get 66 true
+get 0 false
+put 72
+put 71
+get 71 true
+get 72 true
+get 0 false
+get 0 false
+get 0 false
+put 72
+get 72 true
+put 66
+put 70
+get 70 true
+new 70 77
+get 70 true
+get 71 true
+get 72 true
+get 73 true
+put 73
+put 71
+put 70
+put 72
+get 72 true
+put 72
+get 72 true
+get 70 true
+get 71 true
+get 73 true
+get 74 true
+get 75 true
+put 75
+put 71
+get 71 true
+get 75 true
+get 76 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 71
+get 71 true
+put 70
+get 70 true
+get 0 false
+get 0 false
+get 0 false
+put 73
+get 73 true
+put 72
+get 72 true
+put 72
+get 72 true
+get 0 false
+put 72
+put 76
+get 76 true
+get 72 true
+put 74
+put 72
+get 72 true
+put 76
+put 70
+get 70 true
+get 76 true
+get 74 true
+get 0 false
+get 0 false
+get 0 false
+put 70
+get 70 true
+get 0 false
+get 0 false
+get 0 false
+put 72
+put 74
+get 74 true
+get 72 true
+put 72
+get 72 true
+get 0 false
+put 73
+get 73 true
+get 0 false
+get 0 false
+put 71
+put 73
+put 75
+get 75 true
+get 73 true
+put 74
+put 70
+get 70 true
+put 75
+put 70
+put 72
+put 76
+get 76 true
+get 72 true
+get 70 true
+put 76
+get 76 true
+get 75 true
+get 74 true
+get 71 true
+get 0 false
+put 73
+get 73 true
+put 75
+get 75 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 70
+get 70 true
+get 0 false
+get 0 false
+put 72
+put 75
+get 75 true
+put 70
+get 70 true
+get 72 true
+put 70
+put 71
+put 72
+put 73
+get 73 true
+put 74
+put 76
+put 75
+get 75 true
+put 75
+get 75 true
+get 76 true
+get 74 true
+put 74
+put 75
+put 73
+get 73 true
+get 75 true
+get 74 true
+get 72 true
+get 71 true
+get 70 true
+get 0 false
+put 76
+get 76 true
+get 0 false
+get 0 false
+get 0 false
+put 71
+get 71 true
+put 75
+get 75 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 72
+put 71
+get 71 true
+get 72 true
+put 76
+get 76 true
+get 0 false
+put 71
+put 75
+get 75 true
+get 71 true
+put 73
+get 73 true
+put 71
+get 71 true
+put 74
+get 74 true
+get 0 false
+put 75
+put 71
+get 71 true
+get 75 true
+put 76
+get 76 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 76
+get 76 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 70
+get 70 true
+put 72
+put 74
+put 70
+get 70 true
+get 74 true
+get 72 true
+put 71
+get 71 true
+get 0 false
+put 73
+get 73 true
+put 74
+get 74 true
+put 71
+get 71 true
+new 64 70
+get 64 true
+get 65 true
+get 66 true
+get 67 true
+get 68 true
+get 69 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 65
+put 67
+get 67 true
+put 66
+put 68
+get 68 true
+get 66 true
+get 65 true
+put 65
+get 65 true
+get 0 false
+put 66
+get 66 true
+get 0 false
+put 69
+put 68
+put 66
+put 67
+put 65
+get 65 true
+get 67 true
+get 66 true
+put 67
+get 67 true
+get 68 true
+get 69 true
+get 0 false
+put 69
+get 69 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 66
+get 66 true
+get 0 false
+get 0 false
+put 64
+get 64 true
+put 68
+put 66
+get 66 true
+get 68 true
+put 67
+get 67 true
+get 0 false
+put 64
+get 64 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 65
+get 65 true
+get 0 false
+get 0 false
+get 0 false
+put 66
+put 64
+get 64 true
+get 66 true
+get 0 false
+get 0 false
+put 68
+get 68 true
+put 69
+get 69 true
+put 69
+get 69 true
+get 0 false
+get 0 false
+get 0 false
+put 67
+get 67 true
+put 69
+get 69 true
+get 0 false
+get 0 false
+get 0 false
+put 66
+get 66 true
+put 66
+get 66 true
+get 0 false
+put 69
+put 65
+put 66
+get 66 true
+put 67
+get 67 true
+get 65 true
+put 68
+put 67
+get 67 true
+get 68 true
+put 67
+put 68
+get 68 true
+get 67 true
+put 66
+get 66 true
+put 68
+put 66
+get 66 true
+put 64
+put 65
+get 65 true
+put 67
+get 67 true
+get 64 true
+get 68 true
+get 69 true
+get 0 false
+get 0 false
+put 67
+get 67 true
+put 69
+get 69 true
+get 0 false
+put 65
+put 64
+put 66
+get 66 true
+put 68
+get 68 true
+put 68
+put 67
+put 66
+put 69
+get 69 true
+get 66 true
+get 67 true
+get 68 true
+put 66
+put 67
+get 67 true
+get 66 true
+get 64 true
+get 65 true
+put 65
+get 65 true
+put 68
+get 68 true
+get 0 false
+put 67
+put 69
+put 64
+get 64 true
+get 69 true
+put 66
+get 66 true
+get 67 true
+get 0 false
+get 0 false
+put 66
+put 65
+put 67
+put 68
+get 68 true
+get 67 true
+get 65 true
+put 68
+put 67
+get 67 true
+get 68 true
+put 64
+get 64 true
+put 68
+put 69
+get 69 true
+get 68 true
+get 66 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 64
+put 68
+new 61 61
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+new 9 18
+get 9 true
+get 10 true
+get 11 true
+get 12 true
+get 13 true
+put 12
+get 12 true
+get 14 true
+get 15 true
+put 13
+get 13 true
+get 16 true
+put 10
+get 10 true
+get 17 true
+get 0 false
+put 11
+put 17
+get 17 true
+get 11 true
+get 0 false
+get 0 false
+put 14
+put 9
+put 13
+put 10
+put 16
+get 16 true
+put 16
+put 12
+get 12 true
+put 17
+get 17 true
+get 16 true
+get 10 true
+get 13 true
+get 9 true
+put 13
+put 17
+get 17 true
+put 16
+get 16 true
+get 13 true
+get 14 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 10
+get 10 true
+put 12
+get 12 true
+get 0 false
+put 15
+get 15 true
+get 0 false
+put 16
+get 16 true
+put 14
+get 14 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 14
+get 14 true
+get 0 false
+put 10
+put 16
+get 16 true
+put 13
+put 11
+get 11 true
+get 13 true
+get 10 true
+get 0 false
+get 0 false
+put 15
+get 15 true
+put 10
+get 10 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 13
+put 10
+get 10 true
+get 13 true
+put 12
+put 16
+put 14
+get 14 true
+put 11
+put 17
+get 17 true
+put 14
+get 14 true
+get 11 true
+get 16 true
+get 12 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 15
+put 9
+put 12
+get 12 true
+get 9 true
+put 14
+put 10
+get 10 true
+put 9
+put 17
+get 17 true
+get 9 true
+put 12
+put 13
+put 17
+get 17 true
+get 13 true
+get 12 true
+get 14 true
+put 17
+put 9
+get 9 true
+get 17 true
+get 15 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 17
+get 17 true
+put 14
+put 16
+get 16 true
+get 14 true
+get 0 false
+put 13
+get 13 true
+get 0 false
+get 0 false
+put 13
+get 13 true
+get 0 false
+get 0 false
+put 16
+get 16 true
+put 16
+get 16 true
+get 0 false
+put 15
+get 15 true
+put 13
+put 11
+get 11 true
+get 13 true
+get 0 false
+put 11
+put 12
+put 10
+get 10 true
+get 12 true
+put 15
+get 15 true
+put 15
+put 13
+get 13 true
+get 15 true
+put 14
+get 14 true
+get 11 true
+get 0 false
+put 13
+put 15
+put 16
+put 14
+put 10
+get 10 true
+get 14 true
+get 16 true
+new 8 41
+get 8 true
+get 9 true
+get 10 true
+get 11 true
+put 11
+get 11 true
+get 12 true
+get 13 true
+get 14 true
+get 15 true
+get 16 true
+get 17 true
+put 17
+get 17 true
+get 18 true
+get 19 true
+put 18
+get 18 true
+put 15
+get 15 true
+get 20 true
+get 21 true
+put 14
+get 14 true
+put 21
+get 21 true
+put 16
+get 16 true
+get 22 true
+put 20
+get 20 true
+put 10
+put 13
+put 12
+get 12 true
+get 13 true
+get 10 true
+put 20
+get 20 true
+get 23 true
+get 24 true
+put 9
+get 9 true
+get 25 true
+get 26 true
+get 27 true
+get 28 true
+get 29 true
+put 27
+get 27 true
+put 25
+put 9
+get 9 true
+get 25 true
+get 30 true
+get 31 true
+put 23
+put 30
+put 8
+put 15
+get 15 true
+put 17
+put 10
+put 20
+get 20 true
+put 18
+get 18 true
+get 10 true
+get 17 true
+get 8 true
+get 30 true
+put 31
+get 31 true
+put 14
+get 14 true
+get 23 true
+get 32 true
+put 23
+get 23 true
+get 33 true
+put 25
+put 15
+get 15 true
+put 15
+get 15 true
+put 29
+get 29 true
+put 15
+get 15 true
+get 25 true
+get 34 true
+get 35 true
+get 36 true
+get 37 true
+get 38 true
+get 39 true
+get 40 true
+put 19
+get 19 true
+put 19
+get 19 true
+put 22
+put 23
+put 28
+get 28 true
+get 23 true
+get 22 true
+put 10
+get 10 true
+get 0 false
+put 9
+put 32
+put 11
+put 39
+put 33
+put 27
+put 18
+get 18 true
+get 27 true
+get 33 true
+put 13
+get 13 true
+put 16
+get 16 true
+get 39 true
+put 22
+get 22 true
+get 11 true
+put 20
+put 29
+get 29 true
+get 20 true
+put 35
+put 30
+put 36
+put 33
+put 8
+get 8 true
+get 33 true
+get 36 true
+get 30 true
+get 35 true
+get 32 true
+get 9 true
+get 0 false
+get 0 false
+put 8
+get 8 true
+get 0 false
+put 33
+put 39
+get 39 true
+get 33 true
+get 0 false
+put 37
+put 14
+put 17
+put 31
+put 27
+put 22
+get 22 true
+put 15
+get 15 true
+get 27 true
+get 31 true
+put 28
+get 28 true
+get 17 true
+get 14 true
+get 37 true
+get 0 false
+get 0 false
+get 0 false
+put 8
+get 8 true
+put 36
+get 36 true
+put 23
+get 23 true
+get 0 false
+get 0 false
+put 38
+get 38 true
+put 18
+get 18 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 28
+put 22
+get 22 true
+get 28 true
+put 30
+get 30 true
+new 93 120
+get 93 true
+put 93
+get 93 true
+get 94 true
+put 93
+put 94
+get 94 true
+get 93 true
+get 95 true
+get 96 true
+get 97 true
+get 98 true
+get 99 true
+get 100 true
+put 97
+get 97 true
+get 101 true
+get 102 true
+get 103 true
+put 95
+get 95 true
+get 104 true
+get 105 true
+put 93
+get 93 true
+put 97
+put 102
+get 102 true
+put 105
+get 105 true
+get 97 true
+put 93
+put 101
+get 101 true
+get 93 true
+get 106 true
+get 107 true
+get 108 true
+put 96
+get 96 true
+get 109 true
+put 95
+get 95 true
+get 110 true
+put 95
+get 95 true
+put 106
+get 106 true
+get 111 true
+put 110
+get 110 true
+get 112 true
+get 113 true
+get 114 true
+put 104
+get 104 true
+get 115 true
+put 94
+get 94 true
+get 116 true
+get 117 true
+put 98
+get 98 true
+put 114
+put 109
+put 113
+get 113 true
+put 115
+get 115 true
+get 109 true
+put 116
+get 116 true
+get 114 true
+put 109
+get 109 true
+get 118 true
+put 100
+put 95
+get 95 true
+get 100 true
+get 119 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 110
+get 110 true
+get 0 false
+put 94
+put 103
+get 103 true
+get 94 true
+get 0 false
+put 99
+get 99 true
+put 108
+get 108 true
+put 104
+get 104 true
+get 0 false
+put 118
+get 118 true
+get 0 false
+get 0 false
+put 98
+get 98 true
+get 0 false
+get 0 false
+put 110
+get 110 true
+get 0 false
+put 104
+put 111
+get 111 true
+get 104 true
+get 0 false
+put 96
+put 110
+get 110 true
+get 96 true
+get 0 false
+get 0 false
+put 97
+get 97 true
+put 118
+put 93
+put 105
+get 105 true
+get 93 true
+get 118 true
+get 0 false
+put 113
+get 113 true
+get 0 false
+get 0 false
+put 107
+get 107 true
+get 0 false
+put 114
+get 114 true
+put 97
+put 105
+get 105 true
+get 97 true
+put 94
+put 119
+get 119 true
+get 94 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 118
+put 101
+put 115
+put 119
+get 119 true
+get 115 true
+get 101 true
+put 101
+get 101 true
+get 118 true
+get 0 false
+put 111
+put 94
+get 94 true
+get 111 true
+get 0 false
+put 97
+put 113
+put 119
+get 119 true
+get 113 true
+put 99
+get 99 true
+get 97 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 112
+get 112 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 108
+get 108 true
+get 0 false
+put 101
+get 101 true
+put 104
+new 46 84
+get 46 true
+get 47 true
+get 48 true
+put 46
+get 46 true
+get 49 true
+get 50 true
+put 50
+get 50 true
+get 51 true
+get 52 true
+get 53 true
+put 47
+get 47 true
+get 54 true
+get 55 true
+get 56 true
+get 57 true
+get 58 true
+put 54
+put 50
+get 50 true
+put 50
+put 48
+get 48 true
+get 50 true
+get 54 true
+get 59 true
+get 60 true
+get 61 true
+get 62 true
+get 63 true
+get 64 true
+put 56
+get 56 true
+get 65 true
+put 61
+get 61 true
+get 66 true
+get 67 true
+put 51
+put 60
+put 63
+get 63 true
+get 60 true
+get 51 true
+get 68 true
+get 69 true
+get 70 true
+get 71 true
+put 57
+get 57 true
+get 72 true
+get 73 true
+get 74 true
+get 75 true
+get 76 true
+get 77 true
+get 78 true
+put 50
+put 61
+get 61 true
+get 50 true
+put 53
+get 53 true
+get 79 true
+put 78
+get 78 true
+get 80 true
+get 81 true
+get 82 true
+get 83 true
+put 66
+get 66 true
+put 69
+get 69 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 53
+put 46
+put 54
+put 48
+get 48 true
+get 54 true
+get 46 true
+put 62
+put 64
+put 83
+get 83 true
+put 46
+get 46 true
+put 65
+put 69
+put 77
+get 77 true
+put 47
+get 47 true
+get 69 true
+get 65 true
+put 75
+get 75 true
+get 64 true
+get 62 true
+put 50
+put 62
+put 47
+get 47 true
+get 62 true
+get 50 true
+put 51
+put 78
+put 67
+get 67 true
+get 78 true
+get 51 true
+get 53 true
+put 56
+get 56 true
+put 57
+put 54
+get 54 true
+get 57 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 55
+put 56
+put 80
+get 80 true
+get 56 true
+get 55 true
+put 54
+put 70
+get 70 true
+put 61
+get 61 true
+put 74
+get 74 true
+get 54 true
+put 81
+put 47
+get 47 true
+get 81 true
+get 0 false
+put 74
+get 74 true
+put 58
+get 58 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 72
+get 72 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 65
+get 65 true
+put 63
+get 63 true
+put 80
+get 80 true
+get 0 false
+put 63
+put 78
+put 51
+get 51 true
+put 51
+get 51 true
+get 78 true
+put 46
+get 46 true
+new 47 74
+get 47 true
+put 47
+get 47 true
+get 48 true
+get 49 true
+get 50 true
+put 50
+get 50 true
+get 51 true
+get 52 true
+get 53 true
+get 54 true
+get 55 true
+get 56 true
+get 57 true
+put 47
+put 53
+get 53 true
+put 55
+put 57
+get 57 true
+put 52
+put 49
+put 51
+put 48
+get 48 true
+get 51 true
+get 49 true
+put 57
+get 57 true
+put 56
+get 56 true
+put 50
+get 50 true
+put 50
+get 50 true
+get 52 true
+get 55 true
+get 47 true
+get 58 true
+get 59 true
+get 60 true
+get 61 true
+put 51
+get 51 true
+get 62 true
+get 63 true
+get 64 true
+put 54
+get 54 true
+get 65 true
+get 66 true
+get 67 true
+put 60
+put 58
+put 63
+get 63 true
+get 58 true
+get 60 true
+get 68 true
+get 69 true
+put 62
+get 62 true
+get 70 true
+put 64
+get 64 true
+get 71 true
+put 61
+get 61 true
+put 58
+get 58 true
+put 56
+get 56 true
+put 66
+put 62
+put 61
+put 69
+get 69 true
+get 61 true
+get 62 true
+put 61
+get 61 true
+get 66 true
+put 56
+get 56 true
+put 55
+put 56
+get 56 true
+get 55 true
+put 48
+get 48 true
+get 72 true
+get 73 true
+get 0 false
+put 56
+get 56 true
+get 0 false
+get 0 false
+put 72
+put 70
+get 70 true
+get 72 true
+get 0 false
+put 50
+get 50 true
+get 0 false
+get 0 false
+put 68
+get 68 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 54
+get 54 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 69
+put 61
+put 57
+put 59
+get 59 true
+get 57 true
+get 61 true
+get 69 true
+put 49
+get 49 true
+get 0 false
+put 48
+get 48 true
+get 0 false
+get 0 false
+get 0 false
+put 59
+get 59 true
+get 0 false
+put 66
+get 66 true
+put 49
+get 49 true
+put 49
+get 49 true
+get 0 false
+get 0 false
+put 59
+get 59 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 61
+put 58
+get 58 true
+get 61 true
+get 0 false
+get 0 false
+get 0 false
+put 59
+get 59 true
+get 0 false
+get 0 false
+put 69
+get 69 true
+put 67
+get 67 true
+put 70
+put 68
+put 47
+put 56
+put 53
+get 53 true
+get 56 true
+get 47 true
+put 48
+put 69
+get 69 true
+get 48 true
+put 56
+get 56 true
+put 67
+get 67 true
+get 68 true
+get 70 true
+get 0 false
+put 59
+put 55
+get 55 true
+put 73
+get 73 true
+new 44 53
+get 44 true
+get 45 true
+put 44
+get 44 true
+put 44
+get 44 true
+get 46 true
+get 47 true
+put 46
+get 46 true
+get 48 true
+put 46
+get 46 true
+get 49 true
+put 47
+get 47 true
+put 45
+get 45 true
+get 50 true
+get 51 true
+get 52 true
+get 0 false
+get 0 false
+get 0 false
+put 48
+put 46
+get 46 true
+get 48 true
+get 0 false
+put 49
+put 44
+get 44 true
+get 49 true
+put 48
+get 48 true
+put 44
+get 44 true
+put 45
+put 52
+get 52 true
+get 45 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 46
+get 46 true
+put 44
+put 52
+put 46
+put 48
+get 48 true
+get 46 true
+get 52 true
+get 44 true
+put 47
+put 46
+get 46 true
+get 47 true
+get 0 false
+put 48
+get 48 true
+put 44
+get 44 true
+get 0 false
+put 51
+put 44
+get 44 true
+get 51 true
+put 51
+put 45
+get 45 true
+put 45
+get 45 true
+put 44
+get 44 true
+get 51 true
+get 0 false
+put 52
+put 48
+put 50
+put 44
+get 44 true
+get 50 true
+get 48 true
+put 46
+get 46 true
+get 52 true
+get 0 false
+put 50
+get 50 true
+get 0 false
+put 52
+get 52 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 44
+get 44 true
+put 48
+get 48 true
+put 45
+put 50
+get 50 true
+get 45 true
+get 0 false
+get 0 false
+get 0 false
+put 45
+get 45 true
+put 52
+get 52 true
+get 0 false
+put 50
+get 50 true
+put 52
+get 52 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 44
+get 44 true
+get 0 false
+get 0 false
+put 52
+put 50
+get 50 true
+get 52 true
+put 51
+get 51 true
+get 0 false
+put 51
+get 51 true
+get 0 false
+get 0 false
+get 0 false
+put 49
+get 49 true
+put 48
+get 48 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 47
+get 47 true
+put 49
+put 45
+put 48
+put 47
+get 47 true
+put 51
+get 51 true
+put 50
+get 50 true
+get 48 true
+put 46
+put 51
+put 44
+put 52
+get 52 true
+get 44 true
+put 47
+put 48
+get 48 true
+get 47 true
+get 51 true
+get 46 true
+get 45 true
+put 48
+put 52
+get 52 true
+get 48 true
+put 52
+get 52 true
+get 49 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 49
+get 49 true
+get 0 false
+get 0 false
+get 0 false
+new 57 61
+get 57 true
+get 58 true
+put 57
+put 58
+get 58 true
+put 58
+get 58 true
+get 57 true
+get 59 true
+get 60 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 58
+get 58 true
+put 57
+get 57 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 59
+get 59 true
+get 0 false
+put 59
+get 59 true
+get 0 false
+get 0 false
+put 57
+get 57 true
+put 57
+get 57 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 60
+get 60 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 58
+put 60
+get 60 true
+get 58 true
+get 0 false
+put 57
+put 60
+get 60 true
+get 57 true
+put 59
+get 59 true
+get 0 false
+put 58
+get 58 true
+put 59
+get 59 true
+get 0 false
+get 0 false
+get 0 false
+put 59
+get 59 true
+put 59
+get 59 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 58
+get 58 true
+get 0 false
+get 0 false
+get 0 false
+put 60
+put 59
+put 57
+put 58
+get 58 true
+put 58
+get 58 true
+put 58
+get 58 true
+put 58
+get 58 true
+get 57 true
+get 59 true
+put 57
+get 57 true
+get 60 true
+get 0 false
+put 58
+put 57
+put 59
+get 59 true
+get 57 true
+put 59
+get 59 true
+get 58 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 58
+get 58 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 57
+get 57 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 58
+get 58 true
+get 0 false
+get 0 false
+put 58
+get 58 true
+get 0 false
+get 0 false
+put 57
+get 57 true
+get 0 false
+get 0 false
+get 0 false
+put 57
+put 59
+get 59 true
+put 60
+put 58
+get 58 true
+get 60 true
+get 57 true
+put 60
+put 57
+get 57 true
+get 60 true
+get 0 false
+put 59
+put 57
+get 57 true
+get 59 true
+get 0 false
+put 57
+put 60
+get 60 true
+put 58
+get 58 true
+put 60
+get 60 true
+put 60
+get 60 true
+get 57 true
+put 60
+get 60 true
+get 0 false
+get 0 false
+put 59
+put 60
+get 60 true
+get 59 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 59
+get 59 true
+put 60
+get 60 true
+get 0 false
+put 57
+get 57 true
+get 0 false
+get 0 false
+put 60
+get 60 true
+get 0 false
+put 57
+get 57 true
+get 0 false
+get 0 false
+get 0 false
+new 38 46
+get 38 true
+get 39 true
+get 40 true
+get 41 true
+get 42 true
+get 43 true
+put 42
+get 42 true
+put 41
+put 39
+get 39 true
+put 43
+get 43 true
+get 41 true
+put 38
+get 38 true
+get 44 true
+get 45 true
+get 0 false
+put 39
+get 39 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 39
+get 39 true
+put 42
+get 42 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 44
+put 43
+put 39
+put 41
+get 41 true
+put 45
+get 45 true
+get 39 true
+get 43 true
+put 39
+get 39 true
+get 44 true
+put 44
+put 39
+get 39 true
+get 44 true
+get 0 false
+get 0 false
+put 43
+get 43 true
+put 43
+get 43 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 44
+put 40
+put 38
+get 38 true
+get 40 true
+get 44 true
+get 0 false
+put 42
+get 42 true
+get 0 false
+put 40
+put 39
+put 45
+put 42
+get 42 true
+put 43
+put 38
+get 38 true
+put 38
+get 38 true
+put 38
+get 38 true
+put 41
+get 41 true
+put 41
+get 41 true
+get 43 true
+put 43
+get 43 true
+put 42
+put 41
+put 43
+get 43 true
+get 41 true
+get 42 true
+get 45 true
+get 39 true
+put 45
+get 45 true
+get 40 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 41
+get 41 true
+put 43
+get 43 true
+put 43
+put 41
+get 41 true
+get 43 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 44
+get 44 true
+get 0 false
+get 0 false
+get 0 false
+put 43
+get 43 true
+put 39
+put 41
+get 41 true
+put 42
+get 42 true
+get 39 true
+put 40
+get 40 true
+get 0 false
+put 43
+get 43 true
+get 0 false
+get 0 false
+put 40
+get 40 true
+get 0 false
+get 0 false
+put 39
+get 39 true
+put 45
+get 45 true
+put 45
+get 45 true
+get 0 false
+put 45
+put 42
+put 39
+get 39 true
+get 42 true
+get 45 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 38
+get 38 true
+put 40
+put 45
+get 45 true
+get 40 true
+get 0 false
+put 45
+put 41
+put 40
+get 40 true
+put 44
+put 43
+get 43 true
+put 39
+get 39 true
+get 44 true
+get 41 true
+get 45 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+new 28 52
+get 28 true
+get 29 true
+get 30 true
+get 31 true
+get 32 true
+get 33 true
+put 30
+get 30 true
+get 34 true
+put 28
+get 28 true
+get 35 true
+get 36 true
+get 37 true
+get 38 true
+get 39 true
+put 33
+put 32
+get 32 true
+get 33 true
+put 32
+get 32 true
+put 36
+put 28
+get 28 true
+put 28
+put 38
+put 35
+put 32
+get 32 true
+get 35 true
+get 38 true
+get 28 true
+get 36 true
+put 39
+put 35
+get 35 true
+put 32
+get 32 true
+get 39 true
+put 39
+get 39 true
+get 40 true
+get 41 true
+get 42 true
+get 43 true
+get 44 true
+put 31
+get 31 true
+get 45 true
+put 29
+get 29 true
+put 35
+put 39
+get 39 true
+get 35 true
+get 46 true
+get 47 true
+put 34
+put 36
+put 30
+get 30 true
+put 41
+get 41 true
+get 36 true
+get 34 true
+get 48 true
+get 49 true
+put 31
+put 48
+get 48 true
+get 31 true
+put 35
+get 35 true
+get 50 true
+get 51 true
+put 50
+get 50 true
+put 28
+put 33
+put 45
+get 45 true
+get 33 true
+get 28 true
+get 0 false
+get 0 false
+put 30
+get 30 true
+put 41
+put 44
+get 44 true
+put 48
+put 31
+put 29
+get 29 true
+get 31 true
+get 48 true
+get 41 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 47
+get 47 true
+get 0 false
+get 0 false
+put 33
+get 33 true
+get 0 false
+get 0 false
+put 45
+put 36
+get 36 true
+get 45 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 39
+get 39 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 38
+get 38 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 50
+get 50 true
+get 0 false
+put 44
+get 44 true
+put 40
+get 40 true
+put 48
+get 48 true
+put 40
+get 40 true
+get 0 false
+put 49
+get 49 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 45
+get 45 true
+put 36
+get 36 true
+get 0 false
+put 45
+get 45 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 29
+get 29 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 29
+put 33
+get 33 true
+put 36
+put 34
+get 34 true
+put 39
+put 40
+get 40 true
+get 39 true
+put 50
+get 50 true
+put 41
+get 41 true
+get 36 true
+get 29 true
+put 33
+get 33 true
+get 0 false
+put 39
+put 51
+put 28
+get 28 true
+put 44
+get 44 true
+get 51 true
+put 51
+put 44
+put 36
+new 56 93
+get 56 true
+put 56
+get 56 true
+put 56
+get 56 true
+put 56
+get 56 true
+get 57 true
+get 58 true
+get 59 true
+get 60 true
+put 57
+get 57 true
+get 61 true
+get 62 true
+get 63 true
+put 58
+put 63
+get 63 true
+get 58 true
+put 58
+put 63
+get 63 true
+get 58 true
+get 64 true
+get 65 true
+put 58
+get 58 true
+get 66 true
+get 67 true
+get 68 true
+put 67
+get 67 true
+get 69 true
+get 70 true
+get 71 true
+get 72 true
+get 73 true
+get 74 true
+put 62
+get 62 true
+put 74
+get 74 true
+get 75 true
+get 76 true
+get 77 true
+put 65
+put 76
+put 73
+get 73 true
+get 76 true
+put 61
+get 61 true
+get 65 true
+get 78 true
+get 79 true
+put 59
+get 59 true
+get 80 true
+get 81 true
+get 82 true
+get 83 true
+get 84 true
+get 85 true
+get 86 true
+get 87 true
+get 88 true
+get 89 true
+get 90 true
+get 91 true
+get 92 true
+put 57
+get 57 true
+get 0 false
+put 70
+get 70 true
+put 70
+get 70 true
+get 0 false
+get 0 false
+get 0 false
+put 57
+put 87
+get 87 true
+get 57 true
+get 0 false
+put 60
+get 60 true
+get 0 false
+put 58
+put 64
+get 64 true
+get 58 true
+put 84
+put 59
+get 59 true
+get 84 true
+put 77
+get 77 true
+get 0 false
+get 0 false
+put 80
+get 80 true
+get 0 false
+put 63
+get 63 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 70
+put 66
+get 66 true
+get 70 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 59
+put 89
+get 89 true
+get 59 true
+put 64
+get 64 true
+put 61
+get 61 true
+put 73
+get 73 true
+get 0 false
+get 0 false
+put 68
+put 65
+put 86
+get 86 true
+put 67
+put 64
+get 64 true
+get 67 true
+get 65 true
+get 68 true
+get 0 false
+put 71
+put 88
+get 88 true
+get 71 true
+get 0 false
+put 86
+get 86 true
+get 0 false
+put 62
+get 62 true
+put 67
+get 67 true
+get 0 false
+put 69
+get 69 true
+get 0 false
+get 0 false
+put 85
+get 85 true
+get 0 false
+get 0 false
+get 0 false
+put 67
+get 67 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 64
+put 79
+get 79 true
+get 64 true
+get 0 false
+put 60
+put 67
+get 67 true
+put 91
+put 74
+put 83
+put 72
+get 72 true
+put 76
+get 76 true
+get 83 true
+get 74 true
+put 85
+get 85 true
+get 91 true
+get 60 true
+get 0 false
+put 75
+get 75 true
+new 28 54
+get 28 true
+put 28
+get 28 true
+put 28
+get 28 true
+put 28
+get 28 true
+get 29 true
+get 30 true
+get 31 true
+put 29
+get 29 true
+put 29
+put 28
+put 30
+put 31
+get 31 true
+get 30 true
+get 28 true
+get 29 true
+get 32 true
+get 33 true
+put 30
+get 30 true
+get 34 true
+put 33
+get 33 true
+get 35 true
+get 36 true
+put 32
+get 32 true
+get 37 true
+put 30
+get 30 true
+put 34
+put 37
+get 37 true
+get 34 true
+get 38 true
+put 37
+get 37 true
+put 36
+get 36 true
+get 39 true
+get 40 true
+put 30
+put 32
+get 32 true
+put 38
+put 35
+get 35 true
+put 34
+get 34 true
+get 38 true
+get 30 true
+get 41 true
+put 36
+get 36 true
+put 40
+put 33
+get 33 true
+put 39
+put 37
+get 37 true
+put 30
+put 36
+put 38
+get 38 true
+put 31
+get 31 true
+put 28
+get 28 true
+put 37
+get 37 true
+put 28
+put 32
+put 34
+get 34 true
+put 31
+get 31 true
+get 32 true
+get 28 true
+get 36 true
+put 38
+put 34
+put 35
+get 35 true
+get 34 true
+get 38 true
+get 30 true
+put 37
+get 37 true
+get 39 true
+get 40 true
+get 42 true
+get 43 true
+put 31
+get 31 true
+get 44 true
+get 45 true
+put 30
+get 30 true
+get 46 true
+put 34
+get 34 true
+put 31
+put 32
+put 37
+get 37 true
+get 32 true
+get 31 true
+put 38
+put 30
+put 28
+get 28 true
+put 36
+put 32
+get 32 true
+put 29
+put 39
+get 39 true
+put 44
+get 44 true
+get 29 true
+put 41
+get 41 true
+put 35
+get 35 true
+put 41
+put 40
+get 40 true
+get 41 true
+get 36 true
+put 46
+get 46 true
+get 30 true
+get 38 true
+get 47 true
+get 48 true
+get 49 true
+get 50 true
+get 51 true
+put 43
+put 37
+get 37 true
+get 43 true
+put 45
+get 45 true
+get 52 true
+get 53 true
+put 52
+put 37
+get 37 true
+put 32
+get 32 true
+get 52 true
+put 29
+get 29 true
+get 0 false
+get 0 false
+put 29
+get 29 true
+put 53
+get 53 true
+put 49
+get 49 true
+get 0 false
+put 34
+get 34 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 47
+put 39
+get 39 true
+put 35
+put 40
+get 40 true
+get 35 true
+get 47 true
+put 37
+put 47
+get 47 true
+get 37 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 46
+put 29
+get 29 true
+put 33
+get 33 true
+put 32
+put 49
+put 47
+get 47 true
+new 96 131
+get 96 true
+get 97 true
+get 98 true
+get 99 true
+get 100 true
+get 101 true
+get 102 true
+get 103 true
+get 104 true
+get 105 true
+get 106 true
+put 106
+put 99
+put 105
+put 100
+put 102
+get 102 true
+get 100 true
+put 100
+get 100 true
+put 96
+get 96 true
+get 105 true
+get 99 true
+get 106 true
+get 107 true
+get 108 true
+get 109 true
+get 110 true
+put 108
+get 108 true
+get 111 true
+put 99
+get 99 true
+get 112 true
+get 113 true
+put 105
+get 105 true
+put 108
+get 108 true
+get 114 true
+get 115 true
+get 116 true
+get 117 true
+put 96
+put 103
+get 103 true
+get 96 true
+get 118 true
+put 115
+get 115 true
+get 119 true
+get 120 true
+get 121 true
+get 122 true
+get 123 true
+put 105
+get 105 true
+get 124 true
+get 125 true
+get 126 true
+get 127 true
+put 108
+put 119
+put 96
+get 96 true
+put 107
+get 107 true
+put 121
+get 121 true
+put 113
+put 111
+put 100
+get 100 true
+get 111 true
+get 113 true
+get 119 true
+put 106
+get 106 true
+get 108 true
+get 128 true
+get 129 true
+get 130 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 119
+get 119 true
+put 124
+get 124 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 96
+get 96 true
+get 0 false
+get 0 false
+get 0 false
+put 126
+put 111
+get 111 true
+put 115
+get 115 true
+get 126 true
+get 0 false
+get 0 false
+put 108
+get 108 true
+put 103
+put 108
+get 108 true
+get 103 true
+get 0 false
+put 98
+get 98 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 112
+get 112 true
+get 0 false
+get 0 false
+put 116
+get 116 true
+put 122
+get 122 true
+get 0 false
+get 0 false
+put 116
+get 116 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 121
+get 121 true
+put 127
+get 127 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 111
+get 111 true
+put 122
+get 122 true
+get 0 false
+get 0 false
+get 0 false
+put 113
+get 113 true
+get 0 false
+put 102
+get 102 true
+get 0 false
+get 0 false
+put 120
+get 120 true
+put 107
+get 107 true
+put 101
+get 101 true
+put 115
+put 117
+get 117 true
+get 115 true
+put 123
+get 123 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 108
+get 108 true
+get 0 false
+put 111
+get 111 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+new 8 43
+get 8 true
+get 9 true
+get 10 true
+put 9
+get 9 true
+get 11 true
+put 8
+get 8 true
+get 12 true
+put 10
+put 12
+get 12 true
+get 10 true
+put 12
+put 10
+get 10 true
+get 12 true
+put 10
+put 12
+put 8
+get 8 true
+get 12 true
+get 10 true
+put 11
+get 11 true
+put 12
+put 8
+put 11
+get 11 true
+get 8 true
+get 12 true
+put 11
+get 11 true
+get 13 true
+put 8
+get 8 true
+get 14 true
+put 14
+get 14 true
+put 14
+put 12
+put 8
+put 10
+get 10 true
+get 8 true
+get 12 true
+put 9
+get 9 true
+put 11
+get 11 true
+put 9
+put 8
+get 8 true
+get 9 true
+get 14 true
+get 15 true
+put 10
+get 10 true
+get 16 true
+get 17 true
+get 18 true
+get 19 true
+put 19
+put 8
+get 8 true
+get 19 true
+put 13
+get 13 true
+get 20 true
+get 21 true
+get 22 true
+get 23 true
+get 24 true
+get 25 true
+get 26 true
+get 27 true
+get 28 true
+get 29 true
+get 30 true
+get 31 true
+get 32 true
+get 33 true
+put 13
+get 13 true
+get 34 true
+get 35 true
+get 36 true
+get 37 true
+put 36
+get 36 true
+get 38 true
+get 39 true
+get 40 true
+put 27
+get 27 true
+get 41 true
+get 42 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 16
+get 16 true
+put 8
+get 8 true
+get 0 false
+put 21
+get 21 true
+get 0 false
+put 33
+get 33 true
+get 0 false
+get 0 false
+get 0 false
+put 15
+put 17
+put 33
+get 33 true
+put 36
+put 37
+put 33
+get 33 true
+get 37 true
+get 36 true
+get 17 true
+get 15 true
+get 0 false
+get 0 false
+get 0 false
+put 25
+put 24
+get 24 true
+get 25 true
+put 42
+get 42 true
+get 0 false
+put 29
+put 16
+get 16 true
+put 28
+get 28 true
+get 29 true
+get 0 false
+get 0 false
+put 12
+get 12 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 35
+get 35 true
+put 15
+get 15 true
+get 0 false
+get 0 false
+put 17
+get 17 true
+put 29
+put 42
+put 9
+get 9 true
+get 42 true
+get 29 true
+get 0 false
+get 0 false
+put 37
+put 33
+get 33 true
+put 14
+put 25
+get 25 true
+get 14 true
+get 37 true
+get 0 false
+put 10
+get 10 true
+put 25
+get 25 true
+get 0 false
+put 31
+get 31 true
+put 33
+put 26
+put 35
+put 39
+get 39 true
+put 21
+put 36
+put 38
+put 9
+get 9 true
+get 38 true
+get 36 true
+put 37
+put 11
+get 11 true
+put 12
+get 12 true
+get 37 true
+new 95 114
+get 95 true
+get 96 true
+get 97 true
+get 98 true
+get 99 true
+get 100 true
+get 101 true
+put 97
+get 97 true
+put 99
+get 99 true
+get 102 true
+put 99
+get 99 true
+put 100
+put 98
+put 95
+get 95 true
+put 97
+get 97 true
+get 98 true
+put 101
+get 101 true
+get 100 true
+get 103 true
+put 98
+get 98 true
+get 104 true
+put 101
+get 101 true
+get 105 true
+get 106 true
+put 106
+put 96
+put 95
+get 95 true
+get 96 true
+put 100
+put 104
+get 104 true
+put 103
+put 95
+get 95 true
+get 103 true
+put 99
+get 99 true
+get 100 true
+get 106 true
+put 97
+put 98
+put 101
+get 101 true
+get 98 true
+get 97 true
+get 107 true
+get 108 true
+put 104
+get 104 true
+get 109 true
+get 110 true
+get 111 true
+get 112 true
+get 113 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 110
+get 110 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 102
+get 102 true
+get 0 false
+get 0 false
+put 104
+put 110
+put 109
+get 109 true
+get 110 true
+get 104 true
+put 98
+get 98 true
+put 112
+put 102
+get 102 true
+put 106
+get 106 true
+get 112 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 95
+get 95 true
+get 0 false
+put 106
+get 106 true
+put 98
+put 109
+put 102
+get 102 true
+get 109 true
+put 110
+put 96
+get 96 true
+get 110 true
+get 98 true
+put 103
+get 103 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 112
+get 112 true
+get 0 false
+put 106
+get 106 true
+put 101
+get 101 true
+get 0 false
+get 0 false
+get 0 false
+put 106
+put 98
+get 98 true
+get 106 true
+put 95
+put 102
+put 110
+get 110 true
+get 102 true
+put 109
+get 109 true
+get 95 true
+put 95
+get 95 true
+get 0 false
+get 0 false
+get 0 false
+put 108
+get 108 true
+get 0 false
+get 0 false
+put 103
+put 106
+put 110
+get 110 true
+put 97
+put 95
+get 95 true
+put 111
+get 111 true
+get 97 true
+get 106 true
+get 103 true
+get 0 false
+put 107
+put 106
+put 104
+put 105
+get 105 true
+get 104 true
+put 103
+get 103 true
+put 97
+get 97 true
+get 106 true
+get 107 true
+get 0 false
+put 111
+get 111 true
+put 105
+get 105 true
+get 0 false
+put 112
+put 102
+put 113
+get 113 true
+get 102 true
+get 112 true
+get 0 false
+put 99
+put 95
+get 95 true
+get 99 true
+put 109
+get 109 true
+get 0 false
+get 0 false
+put 112
+get 112 true
+get 0 false
+get 0 false
+get 0 false
+put 113
+new 55 94
+get 55 true
+get 56 true
+put 55
+get 55 true
+get 57 true
+get 58 true
+get 59 true
+get 60 true
+get 61 true
+get 62 true
+put 61
+get 61 true
+get 63 true
+put 63
+get 63 true
+get 64 true
+get 65 true
+get 66 true
+get 67 true
+get 68 true
+get 69 true
+get 70 true
+put 67
+get 67 true
+get 71 true
+put 66
+put 60
+get 60 true
+put 68
+get 68 true
+get 66 true
+put 71
+get 71 true
+get 72 true
+put 72
+get 72 true
+get 73 true
+put 69
+get 69 true
+get 74 true
+get 75 true
+get 76 true
+get 77 true
+get 78 true
+get 79 true
+put 60
+get 60 true
+get 80 true
+get 81 true
+get 82 true
+put 79
+get 79 true
+put 72
+get 72 true
+get 83 true
+put 82
+get 82 true
+get 84 true
+put 59
+get 59 true
+get 85 true
+put 56
+put 66
+get 66 true
+put 63
+get 63 true
+get 56 true
+put 59
+get 59 true
+get 86 true
+get 87 true
+get 88 true
+get 89 true
+put 68
+get 68 true
+put 61
+get 61 true
+get 90 true
+put 88
+put 87
+get 87 true
+get 88 true
+get 91 true
+get 92 true
+get 93 true
+put 85
+get 85 true
+get 0 false
+get 0 false
+put 80
+get 80 true
+put 88
+get 88 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 93
+get 93 true
+get 0 false
+get 0 false
+put 85
+get 85 true
+get 0 false
+get 0 false
+get 0 false
+put 71
+get 71 true
+get 0 false
+put 55
+get 55 true
+get 0 false
+get 0 false
+get 0 false
+put 55
+put 59
+get 59 true
+get 55 true
+put 83
+get 83 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 72
+get 72 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 73
+get 73 true
+get 0 false
+get 0 false
+put 65
+get 65 true
+get 0 false
+put 58
+get 58 true
+put 93
+get 93 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 63
+get 63 true
+put 56
+get 56 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 93
+put 57
+get 57 true
+get 93 true
+put 93
+put 87
+get 87 true
+put 63
+get 63 true
+get 93 true
+get 0 false
+get 0 false
+get 0 false
+put 57
+get 57 true
+put 74
+get 74 true
+get 0 false
+put 64
+get 64 true
+get 0 false
+put 61
+get 61 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 85
+put 69
+get 69 true
+get 85 true
+get 0 false
+get 0 false
+get 0 false
+get 0 false
+put 85
