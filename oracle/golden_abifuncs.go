@@ -185,6 +185,42 @@ func goldenABIFuncs(dir string) error {
 		}
 		sq, cq := linux.PreComputedIOSqRingOffsets(), linux.PreComputedIOCqRingOffsets()
 		fmt.Fprintf(w, "ur %v %v\n", sq, cq)
+		// xattr.go, msgqueue.go (dynamic marshal types)
+		for i := 0; i < 20; i++ {
+			src := make([]byte, 4+r.IntN(40))
+			for j := range src {
+				src[j] = byte(r.Uint32())
+			}
+			var a linux.PosixACLXattr
+			rest := a.UnmarshalBytes(src)
+			out := make([]byte, a.SizeBytes())
+			a.MarshalBytes(out)
+			fmt.Fprintf(w, "acl %x %d %d %d %x\n", src, len(rest), a.Version, len(a.Entries), out)
+		}
+		for i := 0; i < 10; i++ {
+			src := make([]byte, 8+r.IntN(20))
+			for j := range src {
+				src[j] = byte(r.Uint32())
+			}
+			b := linux.MsgBuf{Text: make([]byte, r.IntN(24))}
+			rest := b.UnmarshalBytes(src)
+			out := make([]byte, b.SizeBytes())
+			b.MarshalBytes(out)
+			fmt.Fprintf(w, "mb %x %d %d %d %x\n", src, len(b.Text), len(rest), b.Type, out)
+		}
+		// netlink_rdma.go, netlink_netfilter.go, nf_tables.go
+		for i := 0; i < 30; i++ {
+			h := linux.NetlinkMessageHeader{Type: uint16(r.Uint32())}
+			if i < 5 {
+				h.Type = uint16(i)
+			}
+			op := uint16(r.Uint32())
+			ma, mi := r.Uint32(), r.Uint32()
+			fmt.Fprintf(w, "nl %d %d %d %d %d %s %d %d %d %d %d\n", h.Type, h.RDMANetlinkClient(), h.RDMANetlinkOp(), h.NetFilterSubsysID(), h.NetFilterMsgType(), h.NetFilterMsgType(), op, linux.RDMANetlinkTypeFor(op), ma, mi, linux.HugeEncodeDev(ma, mi))
+		}
+		for m := 0; m < 40; m++ {
+			fmt.Fprintf(w, "nf %d %s\n", m, linux.NfTableMsgType(m))
+		}
 		// pkg/abi flag.go
 		fs := abi.FlagSet{{Flag: 1, Name: "A"}, {Flag: 2, Name: "B"}, {Flag: 6, Name: "BC"}, {Flag: 0x100, Name: "D"}}
 		vs := abi.ValueSet{0: "zero", 7: "seven", 1 << 63: "top"}

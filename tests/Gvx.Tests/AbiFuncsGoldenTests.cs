@@ -212,6 +212,34 @@ public sealed class AbiFuncsGoldenTests
                 var cq = Linux.PreComputedIOCqRingOffsets();
                 return $"ur {{{{{{}}}} {sq.Head} {sq.Tail} {sq.RingMask} {sq.RingEntries} {sq.Flags} {sq.Dropped} {sq.Array} {sq.Resv1} {sq.Resv2}}} {{{{{{}}}} {cq.Head} {cq.Tail} {cq.RingMask} {cq.RingEntries} {cq.Overflow} {cq.Cqes} {cq.Flags} {cq.Resv1} {cq.Resv2}}}";
             }
+            case "acl":
+            {
+                byte[] src = Convert.FromHexString(f[1]);
+                var a = new PosixACLXattr();
+                int rest = a.UnmarshalBytes(src).Length;
+                byte[] outb = Gvx.Marshalling.MarshallableExtensions.Marshal(a);
+                return $"acl {f[1]} {rest} {a.Version} {a.Entries.Count} {Hex(outb)}";
+            }
+            case "mb":
+            {
+                byte[] src = Convert.FromHexString(f[1]);
+                var b = new MsgBuf(new byte[int.Parse(f[2])]);
+                int rest = b.UnmarshalBytes(src).Length;
+                byte[] outb = Gvx.Marshalling.MarshallableExtensions.Marshal(b);
+                return $"mb {f[1]} {b.Text.Length} {rest} {b.Type} {Hex(outb)}";
+            }
+            case "nl":
+            {
+                var h = new NetlinkMessageHeader { Type = ushort.Parse(f[1]) };
+                ushort op = ushort.Parse(f[7]);
+                uint ma = uint.Parse(f[9]), mi = uint.Parse(f[10]);
+                return $"nl {h.Type} {h.RDMANetlinkClient()} {h.RDMANetlinkOp()} {h.NetFilterSubsysID()} {h.NetFilterMsgType().Value} {h.NetFilterMsgType()} {op} {Linux.RDMANetlinkTypeFor(op)} {ma} {mi} {Linux.HugeEncodeDev(ma, mi)}";
+            }
+            case "nf":
+            {
+                NfTableMsgType m = ushort.Parse(f[1]);
+                return $"nf {m.Value} {m}";
+            }
             case "fs":
             {
                 ulong v = ulong.Parse(f[1]);
