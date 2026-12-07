@@ -12,6 +12,9 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `bitmap.Bitmap.FirstZero/FirstOne` | Return `(MaxBitEntryLimit, error)`. | `TryFirstZero/TryFirstOne` return `false` and `MaxBitEntryLimit`. | Single failure meaning. | `BitmapGoldenTests` |
 | `abi.ValueSet.ParseName` | Iterates a map, so a duplicated name returns a random value. | Returns the first value added with that name. | Deterministic. Identical when names are unique. | `AbiFuncsGoldenTests` |
 | `abi/linux` durations | `time.Duration`. | `long` nanoseconds. | Same arithmetic; `TimeSpan` cannot hold nanoseconds. | `AbiFuncsGoldenTests` |
+| `safecopy` on Linux hosts | Recovers from SIGSEGV and SIGBUS and returns EFAULT. | Copies directly, like Go's non-Linux build; a fault crashes the process. | .NET cannot resume after a fault in managed code. | `SafememGoldenTests` |
+| `safemem.Block` | Always a raw pointer; `Addr` works for slices. | Holds an array and offset for managed memory; `Addr` throws for array blocks. | Managed arrays can move. | `SafememGoldenTests` |
+| `safemem.FromIOReader` | Uses `io.Reader`, which may return data and `io.EOF` together. | Uses `Stream`; a zero-byte read means EOF. | .NET stream contract. | None yet. |
 
 ## Upstream Defects Reproduced on Purpose
 

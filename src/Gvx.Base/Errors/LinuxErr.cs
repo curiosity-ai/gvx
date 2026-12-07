@@ -19,7 +19,7 @@ public static partial class LinuxErr
         {
             return m;
         }
-        return "not a valid error";
+        return GoErr.MessageOf(e) ?? "not a valid error";
     }
 
     /// <summary>Reports whether e is a value that linuxerr defines.</summary>

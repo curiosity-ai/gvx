@@ -13,3 +13,4 @@ BenchmarkDotNet.Artifacts/
 
 # Go reference build output
 .references/**/*.test
+bench/Gvx.Benchmarks/.bdn/

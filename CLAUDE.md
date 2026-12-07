@@ -26,6 +26,7 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | `Gvx.Abi` | `abi/**` | Linux ABI. `Generated/` comes from `oracle/abigen.go`; hand-written partial files add methods. |
 | `Gvx.Tcpip` | `tcpip/**` | Netstack. |
 | `Gvx.Erofs` | `erofs` | EROFS image reader. |
+| `Gvx.Memory` | `safecopy`, `safemem`, `usermem` | Guest and host memory access. Host pointers go through `Gvx.Interop.HostMemory`. |
 
 Add an assembly only when a new architectural layer starts (Sentry, platform engines, OCI, CLI). Record it here.
 
@@ -70,6 +71,7 @@ Install the SDK with `dotnet-install.sh --channel 11.0` if `dotnet` is missing.
 | `string` holding guest bytes | `ReadOnlySpan<byte>` (borrowed) or `ByteString` (owned) | Go strings are bytes. `System.String` cannot round-trip invalid UTF-8. Use `u8` literals. |
 | `[]byte` | `Span<byte>`, `ReadOnlySpan<byte>`, `Memory<byte>`; pooled arrays for buffers | Never allocate per call on hot paths. |
 | `(T, error)` with errno | `Errno Method(..., out T)` | `Errno.NOERRNO` is the nil error. No exceptions on kernel paths. |
+| `io.EOF`, `io.ErrUnexpectedEOF`, other Go sentinels | `GoErr.EOF` and friends | `Errno` values above 0xFFFF, so kernel paths keep one error type. |
 | `(T, error)` with one failure meaning | `bool TryMethod(..., out T)` | |
 | `fmt.Errorf` at API boundaries | Exception with the Go message text | Tests compare messages. |
 | `panic` | Throw; keep the same trigger condition | Index panics map to the natural `IndexOutOfRangeException`. |
@@ -107,6 +109,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | Member | Why |
 | :--- | :--- |
 | `Gvx.Interop.MappedRegion` | Views a memory-mapped file or pinned array as spans with 64-bit offsets. No managed alternative exists. |
+| `Gvx.Interop.HostMemory` | Spans and atomic references over raw host addresses for `safemem.Block`. |
 | `Gvx.Interop.RegionView` | Inline pointer and length copy of a `MappedRegion` for hot readers. |
 | `Gvx.Tcpip.Checksum.SumLittleEndian` | Uses `LoadUnsafe` and `Unsafe.ReadUnaligned`; bounds proven in its remarks. |
 

@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\src\Gvx.Interop\Gvx.Interop.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Tcpip\Gvx.Tcpip.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Erofs\Gvx.Erofs.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Memory\Gvx.Memory.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

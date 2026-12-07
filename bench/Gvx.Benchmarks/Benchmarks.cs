@@ -2,6 +2,7 @@ using System.IO.Compression;
 using BenchmarkDotNet.Attributes;
 using Gvx.Erofs;
 using Gvx.Errors;
+using Gvx.Safemem;
 using Gvx.Tcpip;
 
 namespace Gvx.Benchmarks;
@@ -200,5 +201,50 @@ public class ErofsBench
             off = e.Off + e.Length;
         }
         return off;
+    }
+}
+
+[Config(typeof(PortConfig))]
+public class SafememBench
+{
+    private BlockSeq _seq;
+    private BlockSeq _dst;
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        var src = new byte[8192];
+        var blocks = new Block[16];
+        for (int i = 0; i < blocks.Length; i++)
+        {
+            blocks[i] = Block.FromSafeSlice(src, i * 512, 256);
+        }
+        _seq = BlockSeq.FromSlice(blocks);
+        _dst = BlockSeq.Of(Block.FromSafeSlice(new byte[4096]));
+    }
+
+    [Benchmark(Description = "Safemem/CopySeq")]
+    public ulong CopySeq()
+    {
+        BlockSeq.CopySeq(_dst, _seq, out ulong n);
+        return n;
+    }
+
+    [Benchmark(Description = "Safemem/DropFirstWalk")]
+    public ulong DropFirstWalk()
+    {
+        ulong sink = 0;
+        for (var s = _seq; !s.IsEmpty; s = s.DropFirst64(100))
+        {
+            sink += s.NumBytes;
+        }
+        return sink;
+    }
+
+    [Benchmark(Description = "Safemem/ZeroSeq")]
+    public ulong ZeroSeq()
+    {
+        BlockSeq.ZeroSeq(_seq, out ulong n);
+        return n;
     }
 }

@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"z.gfire.dev/gvx/pkg/safemem"
 
 	"z.gfire.dev/gvx/pkg/bitmap"
 	"z.gfire.dev/gvx/pkg/erofs"
@@ -155,6 +156,35 @@ func BenchmarkErofs(b *testing.B) {
 				e, _ := sparse.MapBlocks(off)
 				off = e.Off + e.Length
 			}
+		}
+	})
+}
+
+func BenchmarkSafemem(b *testing.B) {
+	src := make([]byte, 8192)
+	blocks := make([]safemem.Block, 16)
+	for i := range blocks {
+		blocks[i] = safemem.BlockFromSafeSlice(src[i*512 : i*512+256])
+	}
+	seq := safemem.BlockSeqFromSlice(blocks)
+	dst := safemem.BlockSeqOf(safemem.BlockFromSafeSlice(make([]byte, 4096)))
+	b.Run("CopySeq", func(b *testing.B) {
+		for b.Loop() {
+			safemem.CopySeq(dst, seq)
+		}
+	})
+	b.Run("DropFirstWalk", func(b *testing.B) {
+		var sink uint64
+		for b.Loop() {
+			for s := seq; !s.IsEmpty(); s = s.DropFirst64(100) {
+				sink += s.NumBytes()
+			}
+		}
+		_ = sink
+	})
+	b.Run("ZeroSeq", func(b *testing.B) {
+		for b.Loop() {
+			safemem.ZeroSeq(seq)
 		}
 	})
 }
