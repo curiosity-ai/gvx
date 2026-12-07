@@ -278,6 +278,36 @@ func goldenHostarch(dir string) error {
 			is := r1.Intersect(r2)
 			fmt.Fprintf(w, "r %d %d %d %d %t %t %d %d %t\n", r1.Start, r1.End, r2.Start, r2.End, r1.Overlaps(r2), r1.IsSupersetOf(r2), is.Start, is.End, r1.CanSplitAt(r2.Start))
 		}
+		for i := 0; i < 300; i++ {
+			var ars []hostarch.AddrRange
+			for j := r.IntN(5); j > 0; j-- {
+				s := hostarch.Addr(r.Uint64() % 1000)
+				ars = append(ars, hostarch.AddrRange{Start: s, End: s + hostarch.Addr(r.Uint64()%50*uint64(r.IntN(2)))})
+			}
+			var seq hostarch.AddrRangeSeq
+			if len(ars) == 1 && i%2 == 0 {
+				seq = hostarch.AddrRangeSeqOf(ars[0])
+			} else {
+				seq = hostarch.AddrRangeSeqFromSlice(ars)
+			}
+			fmt.Fprintf(w, "q %d", len(ars))
+			for _, ar := range ars {
+				fmt.Fprintf(w, " %d %d", ar.Start, ar.End)
+			}
+			fmt.Fprintf(w, " : %d %d %s", seq.NumRanges(), seq.NumBytes(), strings.ReplaceAll(seq.String(), " ", "_"))
+			for j := r.IntN(6); j >= 0; j-- {
+				n := int64(r.IntN(int(seq.NumBytes()) + 5))
+				if r.IntN(2) == 0 {
+					seq = seq.DropFirst64(n)
+					fmt.Fprintf(w, " d%d", n)
+				} else {
+					seq = seq.TakeFirst64(n)
+					fmt.Fprintf(w, " t%d", n)
+				}
+				fmt.Fprintf(w, "=%d/%d/%s", seq.NumRanges(), seq.NumBytes(), strings.ReplaceAll(seq.String(), " ", "_"))
+			}
+			fmt.Fprintln(w)
+		}
 		for bits := 0; bits < 8; bits++ {
 			a := hostarch.AccessType{Read: bits&1 != 0, Write: bits&2 != 0, Execute: bits&4 != 0}
 			fmt.Fprintf(w, "t %d %s %s %d\n", bits, a, a.Effective(), a.Prot())

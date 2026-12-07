@@ -38,6 +38,33 @@ public sealed class HostArchGoldenTests
                     Assert.Equal(line, got);
                     break;
                 }
+                case "q":
+                {
+                    int cnt = int.Parse(f[1]);
+                    var ars = new AddrRange[cnt];
+                    for (int j = 0; j < cnt; j++)
+                    {
+                        ars[j] = new AddrRange(ulong.Parse(f[2 + 2 * j]), ulong.Parse(f[3 + 2 * j]));
+                    }
+                    int k = 2 + 2 * cnt;
+                    // The oracle uses AddrRangeSeqOf for every other single-range line; both forms agree.
+                    var seq = AddrRangeSeq.FromSlice(ars);
+                    static string S(AddrRangeSeq q) => q.ToString().Replace(' ', '_');
+                    string got = string.Join(' ', f[..k]) + $" : {seq.NumRanges} {seq.NumBytes} {S(seq)}";
+                    for (int j = k + 4; j < f.Length; j++)
+                    {
+                        string op = f[j][..f[j].IndexOf('=')];
+                        long n = long.Parse(op[1..]);
+                        seq = op[0] == 'd' ? seq.DropFirst(n) : seq.TakeFirst(n);
+                        got += $" {op}={seq.NumRanges}/{seq.NumBytes}/{S(seq)}";
+                    }
+                    Assert.Equal(line, got);
+                    if (cnt == 1)
+                    {
+                        Assert.Equal(S(AddrRangeSeq.FromSlice(ars)), S(AddrRangeSeq.Of(ars[0])));
+                    }
+                    break;
+                }
                 case "t":
                 {
                     int bits = int.Parse(f[1]);
