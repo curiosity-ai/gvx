@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Abi\Gvx.Abi.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Interop\Gvx.Interop.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Tcpip\Gvx.Tcpip.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Erofs\Gvx.Erofs.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

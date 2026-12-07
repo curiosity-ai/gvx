@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsBenchmarkProject>true</IsBenchmarkProject>
+    <OutputType>Exe</OutputType>
+    <Optimize>true</Optimize>
+    <IsPackable>false</IsPackable>
+    <!-- BenchmarkDotNet generated code trips some analyzers. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Tcpip\Gvx.Tcpip.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Erofs\Gvx.Erofs.csproj" />
+  </ItemGroup>
+</Project>

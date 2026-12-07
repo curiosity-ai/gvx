@@ -1,0 +1,554 @@
+# Port To-Do List
+
+This file tracks the C# port of `.references/` (about 971,000 non-test Go lines in 425 packages for `linux/amd64`, plus host-specific files for Windows, macOS, and Android). Work top to bottom. Section 3 lists every Go package in dependency order. Regenerate it with `python3 scripts/gen-todo.py` after a package lands, then paste the output over Section 3.
+
+## 1. Infrastructure
+
+- [x] Move the Go tree into `.references/` and disable `.github/workflows/*.yml`.
+- [x] Install the .NET 11 SDK; create `gvx.slnx`, `Directory.Build.props`, central package versions.
+- [x] Go oracle module (`oracle/`) with golden-data writer and generated C# (`Errno.g.cs`).
+- [x] Differential test harness (`tests/Gvx.Tests`, `tests/golden`).
+- [x] Benchmark harness and Go comparison gate (`bench/`, `scripts/bench-compare.sh`).
+- [ ] New C# CI workflow (`.github/workflows/dotnet.yml`): build, test, `gen.sh` cleanliness, benchmark smoke run on linux-x64, linux-arm64, win-x64, win-arm64, osx-arm64.
+- [ ] Code generator replacing `tools/gostateify` (`*_state_autogen.go`): a Roslyn source generator that emits checkpoint save and load code.
+- [ ] Code generator replacing `go_marshal` (`*_abi_autogen_unsafe.go`): a source generator emitting `SizeBytes`, `MarshalBytes`, `UnmarshalBytes` over `MemoryMarshal`.
+- [ ] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist`, `segment` sets, `refs`.
+- [ ] Native AOT publishing for `rungvx` with trimming warnings as errors.
+
+## 2. Phases
+
+Each phase ends with its subsystem passing differential tests against the Go oracle and the benchmark gate.
+
+1. **Foundations (levels 0 to 4).** Utilities, ABI, errors, sync primitives, atomics, buffers, logging, `safemem`, `usermem`, `marshal`, `state`.
+2. **Netstack (`pkg/tcpip/**`).** Headers, buffer views, link endpoints, IPv4/IPv6, TCP, UDP, ICMP, NAT. Golden data: packets produced by the Go stack; benchmark: TCP throughput over a loopback pair.
+3. **Images (`pkg/oci`, `pkg/erofs`).** Tar to EROFS compiler, layer cache, registry pull. Golden data: byte-identical `.erofs` output for the same tar.
+4. **Sentry core (`pkg/sentry/kernel`, `mm`, `vfs`, `fsimpl/*`, `syscalls/linux`).** The largest phase. Golden data: syscall traces from guest probes in `internal/acceptprog`.
+5. **Platforms.** `kvm` and `systrap` (Linux, Android), `whpx` and `winsystrap` (Windows, P/Invoke to `WinHvPlatform.dll`), `hvf` (macOS, `Hypervisor.framework`). These need `Gvx.Interop`.
+6. **Host lockdown (`pkg/hostlockdown`), networking backend (`pkg/netbackend`), `pkg/gvx` sandbox API, control protocol `gvx-ctrl/2`.**
+7. **Front ends.** `cmd/rungvx` CLI, containerd shim (`internal/gvxshim`), `ext/` GPU extension, Android packaging.
+8. **End-to-end.** Port `e2e/` black-box tests to xUnit; run the same suite against the Go and C# binaries.
+
+## 3. Package Checklist
+
+Ported: 8 of 425 packages, 5125 of 971148 non-test Go lines (0.53%).
+
+### Level 0
+
+- [ ] `e2e` (72 lines)
+- [ ] `internal/acceptprog` (1573 lines)
+- [ ] `internal/acceptprog/brkgrow` (71 lines)
+- [ ] `internal/acceptprog/checkpointprobe` (1334 lines)
+- [ ] `internal/acceptprog/codewrite` (1243 lines)
+- [ ] `internal/acceptprog/compatprobe/report` (128 lines)
+- [ ] `internal/acceptprog/cowprobe` (332 lines)
+- [ ] `internal/acceptprog/cpumaxprobe` (1014 lines)
+- [ ] `internal/acceptprog/ctprobe` (441 lines)
+- [ ] `internal/acceptprog/eintrprobe` (462 lines)
+- [ ] `internal/acceptprog/gostatic` (128 lines)
+- [ ] `internal/acceptprog/guestcpu` (1364 lines)
+- [ ] `internal/acceptprog/membarrierprobe` (312 lines)
+- [ ] `internal/acceptprog/microbench` (474 lines)
+- [ ] `internal/acceptprog/nodeprobe` (8025 lines)
+- [ ] `internal/acceptprog/parityprobe` (3375 lines)
+- [ ] `internal/acceptprog/ptracegs` (237 lines)
+- [ ] `internal/acceptprog/spareprobe` (375 lines)
+- [ ] `internal/acceptprog/statprobe` (226 lines)
+- [ ] `internal/acceptprog/svcprobe` (238 lines)
+- [ ] `internal/acceptprog/warmhttp` (82 lines)
+- [ ] `internal/benchreport` (421 lines)
+- [ ] `internal/hvtest` (121 lines)
+- [ ] `internal/pjdfsreport` (284 lines)
+- [ ] `internal/testdns` (149 lines)
+- [ ] `internal/testelf` (1022 lines)
+- [ ] `internal/testimage` (322 lines)
+- [ ] `internal/weakmap` (184 lines)
+- [ ] `internal/xsys/unix` (53978 lines)
+- [ ] `pkg/abi` (172 lines)
+- [x] `pkg/abi/linux/errno` (190 lines): `Gvx.Base/Errors/Errno.g.cs`
+- [ ] `pkg/abi/sentry` (39 lines)
+- [ ] `pkg/abi/tpu` (166 lines)
+- [ ] `pkg/binary` (269 lines)
+- [x] `pkg/bits` (178 lines): `Gvx.Base/Bits.cs`
+- [ ] `pkg/cleanup` (64 lines)
+- [ ] `pkg/coverage` (491 lines)
+- [ ] `pkg/eventchannel/eventchannel_go_proto` (132 lines)
+- [ ] `pkg/gohacks` (122 lines)
+- [ ] `pkg/goid` (28 lines)
+- [ ] `pkg/gvx/hostcerts` (1031 lines)
+- [ ] `pkg/gvx/tuning` (556 lines)
+- [ ] `pkg/hosttid` (33 lines)
+- [ ] `pkg/metric/metric_go_proto` (701 lines)
+- [ ] `pkg/ringdeque` (154 lines)
+- [ ] `pkg/secio` (142 lines)
+- [ ] `pkg/sentry/arch/registers_go_proto` (804 lines)
+- [ ] `pkg/sentry/control/control_api_go_proto` (358 lines)
+- [ ] `pkg/sentry/control/tpu_control_proto_go_proto` (906 lines)
+- [ ] `pkg/sentry/fscheckpoint/fscheckpoint_proto_go_proto` (371 lines)
+- [ ] `pkg/sentry/hostcpu` (324 lines)
+- [ ] `pkg/sentry/kernel/memevent/memory_events_go_proto` (131 lines)
+- [ ] `pkg/sentry/kernel/sched` (122 lines)
+- [ ] `pkg/sentry/kernel/version` (62 lines)
+- [ ] `pkg/sentry/loader/vdsodata` (70 lines)
+- [ ] `pkg/sentry/pgalloc/pgalloc_metadata_go_proto` (448 lines)
+- [ ] `pkg/sentry/platform/systrap/rseqarea` (91 lines)
+- [ ] `pkg/sentry/seccheck/points/points_go_proto` (5142 lines)
+- [ ] `pkg/sentry/socket/netstack/events_go_proto` (124 lines)
+- [ ] `pkg/sentry/socket/plugin/cgo` (731 lines)
+- [ ] `pkg/sentry/state/checkpointfiles` (61 lines)
+- [ ] `pkg/sentry/strace/strace_go_proto` (318 lines)
+- [ ] `pkg/sentry/vfs/events_go_proto` (122 lines)
+- [ ] `pkg/shim/v1/extension` (108 lines)
+- [ ] `pkg/shim/v1/runtimeoptions` (430 lines)
+- [ ] `pkg/shim/v1/taskserver/task_server_go_proto` (993 lines)
+- [x] `pkg/tcpip/checksum` (256 lines): `Gvx.Tcpip/Checksum.cs`
+- [ ] `pkg/tcpip/hash/jenkins` (82 lines)
+- [ ] `pkg/tcpip/seqnum` (65 lines)
+- [ ] `runsc/boot/pprof` (27 lines)
+- [ ] `runsc/flag` (63 lines)
+- [ ] `runsc/mitigate` (436 lines)
+- [ ] `runsc/sandbox/bpf` (37 lines)
+- [ ] `runsc/version` (34 lines)
+- [ ] `sandboxexec/proto/sandbox_options_go_proto` (833 lines)
+- [ ] `tools/checklocks` (3383 lines)
+- [ ] `tools/gostateify/stateify` (2565 lines)
+- [ ] `tools/gvisorlint/checkconst` (524 lines)
+- [ ] `tools/gvisorlint/checklinkname` (634 lines)
+- [ ] `tools/licenses` (1885 lines)
+- [ ] `tools/slimlink` (618 lines)
+- [ ] `tools/snapshotimage` (1050 lines)
+
+### Level 1
+
+- [ ] `internal/acceptprog/compatprobe` (1654 lines)
+- [ ] `internal/acceptprog/forkprobe` (325 lines)
+- [ ] `internal/acceptprog/fsfeatures` (383 lines)
+- [ ] `internal/acceptprog/regprobe` (279 lines)
+- [ ] `internal/acceptprog/sigframeprobe` (557 lines)
+- [ ] `internal/acceptprog/voltree` (189 lines)
+- [ ] `internal/gvxshim` (4007 lines)
+- [ ] `internal/testelf/cmd/mkelf` (47 lines)
+- [x] `pkg/errors` (43 lines): `Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)`
+- [ ] `pkg/fdchannel` (199 lines)
+- [ ] `pkg/fspath` (299 lines)
+- [ ] `pkg/gvx/control` (4128 lines)
+- [ ] `pkg/hostlockdown` (4769 lines)
+- [ ] `pkg/hostos` (140 lines)
+- [ ] `pkg/hostsyscall` (49 lines)
+- [ ] `pkg/memutil` (839 lines)
+- [ ] `pkg/prometheus` (1982 lines)
+- [ ] `pkg/rawfile` (777 lines)
+- [ ] `pkg/sentry/devices/tpuproxy/util` (59 lines)
+- [ ] `pkg/sentry/kernel/uncaught_signal_go_proto` (162 lines)
+- [ ] `pkg/sentry/unimpl/unimplemented_syscall_go_proto` (134 lines)
+- [ ] `pkg/shim/v1/runsccmd` (938 lines)
+- [ ] `pkg/shim/v1/taskserver` (134 lines)
+- [ ] `pkg/state/wire` (839 lines)
+- [ ] `pkg/sync` (1823 lines)
+- [ ] `runsc/console` (109 lines)
+- [ ] `runsc/coretagprime` (85 lines)
+- [ ] `tools/checklocks/cmd/checklocks` (23 lines)
+- [ ] `tools/gostateify` (65 lines)
+- [ ] `tools/gvisorlint` (235 lines)
+- [ ] `tools/upstream` (6651 lines)
+
+### Level 2
+
+- [ ] `cmd/containerd-shim-gvx-v2` (7 lines)
+- [ ] `internal/lockdownprobe` (75 lines)
+- [ ] `pkg/compressio` (1472 lines)
+- [x] `pkg/errors/linuxerr` (500 lines): `Gvx.Base/Errors/LinuxErr.cs`
+- [ ] `pkg/linewriter` (84 lines)
+- [ ] `pkg/pool` (78 lines)
+- [ ] `pkg/rand` (268 lines)
+- [ ] `pkg/state` (11220 lines)
+- [ ] `pkg/sync/locking` (1221 lines)
+
+### Level 3
+
+- [ ] `pkg/atomicbitops` (1783 lines)
+- [x] `pkg/bitmap` (496 lines): `Gvx.Base/Bitmap.cs`
+- [x] `pkg/hostarch` (1278 lines): `Gvx.Base/HostArch/`
+- [ ] `pkg/ilist` (328 lines)
+- [ ] `pkg/log` (933 lines): partial, `Gvx.Base/Log.cs (minimal leveled logger)`
+- [ ] `pkg/sentry/checkpoint` (86 lines)
+- [ ] `pkg/sentry/socket/netlink/port` (160 lines)
+- [ ] `pkg/sleep` (608 lines)
+- [ ] `pkg/state/pretty` (341 lines)
+- [ ] `pkg/state/statefile` (363 lines)
+- [ ] `pkg/tcpip/link/stopfd` (114 lines)
+- [ ] `pkg/waiter` (707 lines)
+- [ ] `tools/gostateify/internal/testfixture` (339 lines)
+
+### Level 4
+
+- [ ] `pkg/context` (284 lines)
+- [ ] `pkg/cpuid` (3930 lines)
+- [ ] `pkg/fd` (909 lines)
+- [ ] `pkg/fdnotifier` (568 lines)
+- [ ] `pkg/gomaxprocs` (173 lines)
+- [ ] `pkg/marshal` (273 lines)
+- [ ] `pkg/sentry/devices/nvproxy/nvconf` (586 lines)
+- [ ] `pkg/sentry/fscheckpoint` (318 lines)
+- [ ] `pkg/sentry/platform/interrupt` (124 lines)
+- [ ] `pkg/sentry/usage` (880 lines)
+- [ ] `pkg/syncevent` (652 lines)
+- [ ] `pkg/tcpip/link/sharedmem/pipe` (502 lines)
+- [ ] `pkg/timing` (990 lines)
+- [ ] `pkg/xdp` (1099 lines)
+- [ ] `webhook/pkg/injector` (266 lines)
+
+### Level 5
+
+- [ ] `pkg/abi/nvgpu` (26138 lines)
+- [ ] `pkg/marshal/primitive` (1742 lines)
+- [ ] `pkg/refs` (378 lines)
+- [ ] `pkg/ring0/pagetables` (5904 lines)
+- [ ] `pkg/sentry/platform/platformdesc` (136 lines)
+- [ ] `pkg/sentry/seccheck/sinks/remote/wire` (156 lines)
+- [ ] `pkg/sentry/unimpl` (48 lines)
+- [ ] `pkg/sentry/uniqueid` (63 lines)
+- [ ] `pkg/tcpip/link/sharedmem/queue` (390 lines)
+- [ ] `runsc/starttime` (136 lines)
+- [ ] `webhook/pkg/cli` (122 lines)
+
+### Level 6
+
+- [ ] `pkg/abi/linux` (38348 lines): partial, `Gvx.Abi/ (file modes, dev, xattr names only)`
+- [ ] `pkg/buffer` (1779 lines)
+- [ ] `runsc/config` (3011 lines)
+- [ ] `webhook` (26 lines)
+
+### Level 7
+
+- [ ] `pkg/abi/gasket` (514 lines)
+- [ ] `pkg/abi/ib` (1109 lines)
+- [ ] `pkg/aio` (517 lines)
+- [ ] `pkg/bpf` (2469 lines)
+- [ ] `pkg/coretag` (107 lines)
+- [ ] `pkg/ebpf` (307 lines)
+- [x] `pkg/erofs` (2184 lines): `Gvx.Erofs/`
+- [ ] `pkg/flipcall` (1094 lines)
+- [ ] `pkg/p9` (625 lines)
+- [ ] `pkg/pinring` (155 lines)
+- [ ] `pkg/rdma` (713 lines)
+- [ ] `pkg/sentry/fsimpl/lock` (3038 lines)
+- [ ] `pkg/sentry/kernel/auth` (5219 lines)
+- [ ] `pkg/sentry/ktime` (4070 lines)
+- [ ] `pkg/sentry/limits` (466 lines)
+- [ ] `pkg/sentry/socket/netlink/nlmsg` (546 lines)
+- [ ] `pkg/sighandling` (268 lines)
+- [ ] `pkg/tcpip` (9312 lines)
+- [ ] `runsc/cgroup` (3178 lines)
+- [ ] `runsc/cmd/metricserver/metricservercmd` (66 lines)
+- [ ] `runsc/cmd/nvproxy` (155 lines)
+- [ ] `runsc/cmd/util` (299 lines)
+- [ ] `tools/androidprobe` (422 lines)
+
+### Level 8
+
+- [ ] `pkg/oci` (8802 lines)
+- [ ] `pkg/safecopy` (675 lines)
+- [ ] `pkg/seccomp` (3387 lines)
+- [ ] `pkg/tcpip/faketime` (456 lines)
+- [ ] `pkg/tcpip/header` (8425 lines)
+- [ ] `pkg/tcpip/internal/tcp` (86 lines)
+- [ ] `pkg/tcpip/ports` (850 lines)
+- [ ] `pkg/tcpip/transport` (68 lines)
+- [ ] `runsc/boot/procfs` (113 lines)
+- [ ] `runsc/specutils` (3437 lines)
+
+### Level 9
+
+- [ ] `pkg/eventfd` (225 lines)
+- [ ] `pkg/safemem` (984 lines)
+- [ ] `pkg/seccomp/precompiledseccomp` (614 lines)
+- [ ] `pkg/sentry/arch/fpu` (819 lines)
+- [ ] `pkg/shim/v1/utils` (1090 lines)
+- [ ] `pkg/syserr` (784 lines)
+- [ ] `pkg/tcpip/transport/tcpconntrack` (508 lines)
+- [ ] `runsc/autoplatform` (242 lines)
+- [ ] `runsc/donation` (136 lines)
+- [ ] `runsc/gofer/net/egressfilter` (149 lines)
+- [ ] `runsc/gvisorbinaries` (390 lines)
+- [ ] `sandboxexec/sandbox` (1470 lines)
+
+### Level 10
+
+- [ ] `pkg/fsutil` (317 lines)
+- [ ] `pkg/sentry/hostfd` (273 lines)
+- [ ] `pkg/sentry/hostmm` (392 lines)
+- [ ] `pkg/sentry/memmap` (3478 lines)
+- [ ] `pkg/sentry/platform/kvm/mmapfilter` (68 lines)
+- [ ] `pkg/sentry/platform/ptrace/stubfilter` (199 lines)
+- [ ] `pkg/sentry/platform/systrap/stubfilter` (378 lines)
+- [ ] `pkg/shim/v1/proc` (2214 lines)
+- [ ] `pkg/tcpip/stack` (26632 lines)
+- [ ] `pkg/unet` (839 lines)
+- [ ] `pkg/usermem` (849 lines)
+- [ ] `runsc/cli` (584 lines)
+- [ ] `runsc/cmd/alias/bwrap` (1227 lines)
+- [ ] `runsc/gofer/filter` (401 lines)
+
+### Level 11
+
+- [ ] `pkg/eventchannel` (419 lines)
+- [ ] `pkg/gvx/shm` (751 lines)
+- [ ] `pkg/ipset` (3644 lines)
+- [ ] `pkg/lisafs` (14013 lines)
+- [ ] `pkg/sentry/arch` (4458 lines)
+- [ ] `pkg/sentry/kernel/futex` (1427 lines)
+- [ ] `pkg/sentry/platform/hvcommon` (2323 lines)
+- [ ] `pkg/sentry/socket/unix/transport` (4749 lines)
+- [ ] `pkg/sentry/state/stateio` (1916 lines)
+- [ ] `pkg/shim/v1/runsc` (2540 lines)
+- [ ] `pkg/tcpip/header/parse` (256 lines)
+- [ ] `pkg/tcpip/link/channel` (741 lines)
+- [ ] `pkg/tcpip/link/loopback` (300 lines)
+- [ ] `pkg/tcpip/link/muxed` (325 lines)
+- [ ] `pkg/tcpip/link/nested` (238 lines)
+- [ ] `pkg/tcpip/link/pipe` (311 lines)
+- [ ] `pkg/tcpip/link/qdisc` (152 lines)
+- [ ] `pkg/tcpip/link/sharedmem` (2554 lines)
+- [ ] `pkg/tcpip/link/veth` (661 lines)
+- [ ] `pkg/tcpip/link/waitable` (351 lines)
+- [ ] `pkg/tcpip/network/internal/fragmentation` (1163 lines)
+- [ ] `pkg/tcpip/network/internal/ip` (2601 lines)
+- [ ] `pkg/tcpip/network/internal/multicast` (580 lines)
+- [ ] `pkg/tcpip/nftables` (12090 lines)
+- [ ] `pkg/tcpip/stack/gro` (1023 lines)
+- [ ] `pkg/tcpip/transport/internal/network` (1363 lines)
+- [ ] `pkg/tcpip/transport/internal/noop` (218 lines)
+- [ ] `pkg/tcpip/transport/packet` (1480 lines)
+- [ ] `pkg/urpc` (749 lines)
+- [ ] `runsc/cmd/alias` (58 lines)
+- [ ] `runsc/gofer/fs/filter/config` (837 lines)
+- [ ] `runsc/gofer/net/filter/config` (605 lines)
+- [ ] `runsc/hostsettings` (374 lines)
+
+### Level 12
+
+- [ ] `pkg/control/api` (41 lines)
+- [ ] `pkg/control/client` (36 lines)
+- [ ] `pkg/control/server` (172 lines)
+- [ ] `pkg/devutil` (198 lines)
+- [ ] `pkg/metric` (2776 lines)
+- [ ] `pkg/ring0` (2175 lines)
+- [ ] `pkg/sentry/control/controlapi` (788 lines)
+- [ ] `pkg/sentry/pgalloc` (18402 lines)
+- [ ] `pkg/sentry/platform` (1269 lines)
+- [ ] `pkg/sentry/state/stateipc` (2761 lines)
+- [ ] `pkg/shim/v1` (832 lines)
+- [ ] `pkg/sigframe` (108 lines)
+- [ ] `pkg/tcpip/link/ethernet` (175 lines)
+- [ ] `pkg/tcpip/link/fdbased` (2764 lines)
+- [ ] `pkg/tcpip/link/packetsocket` (98 lines)
+- [ ] `pkg/tcpip/link/qdisc/fifo` (309 lines)
+- [ ] `pkg/tcpip/link/qdisc/tbf` (374 lines)
+- [ ] `pkg/tcpip/link/sniffer` (531 lines)
+- [ ] `pkg/tcpip/network/arp` (729 lines)
+- [ ] `pkg/tcpip/network/ipv4` (5309 lines)
+- [ ] `pkg/tcpip/network/ipv6` (8247 lines)
+- [ ] `pkg/tcpip/transport/raw` (1347 lines)
+- [ ] `runsc/checkpointgofer/gcs` (1879 lines)
+- [ ] `runsc/gofer/fs` (1580 lines)
+- [ ] `runsc/gofer/fs/extension` (124 lines)
+- [ ] `runsc/gofer/fs/filter` (103 lines)
+- [ ] `runsc/gofer/net/filter` (95 lines)
+
+### Level 13
+
+- [ ] `pkg/sentry/fsmetric` (143 lines)
+- [ ] `pkg/sentry/fsutil` (13302 lines)
+- [ ] `pkg/sentry/platform/hvf` (5037 lines)
+- [ ] `pkg/sentry/platform/ptrace` (2670 lines)
+- [ ] `pkg/sentry/platform/slimvm` (3125 lines)
+- [ ] `pkg/sentry/platform/systrap/sysmsg` (788 lines)
+- [ ] `pkg/sentry/platform/whpx` (6328 lines)
+- [ ] `pkg/sentry/seccheck` (1782 lines)
+- [ ] `pkg/sentry/time` (2367 lines)
+- [ ] `pkg/shim/v1/plugin` (55 lines)
+- [ ] `pkg/tcpip/link/tun` (1111 lines)
+- [ ] `pkg/tcpip/link/wgtun` (242 lines)
+- [ ] `pkg/tcpip/link/xdp` (588 lines)
+- [ ] `pkg/tcpip/transport/icmp` (1474 lines)
+- [ ] `pkg/tcpip/transport/tcp` (17342 lines)
+- [ ] `pkg/tcpip/transport/udp` (2020 lines)
+- [ ] `runsc/checkpointgofer` (177 lines)
+- [ ] `runsc/profile` (288 lines)
+- [ ] `tools/xdp/cmd` (730 lines)
+
+### Level 14
+
+- [ ] `pkg/sentry/platform/kvm` (8858 lines)
+- [ ] `pkg/sentry/seccheck/sinks/null` (49 lines)
+- [ ] `pkg/sentry/seccheck/sinks/remote` (298 lines)
+- [ ] `pkg/sentry/vfs` (19123 lines)
+- [ ] `pkg/tcpip/adapters/gonet` (744 lines)
+- [ ] `pkg/tcpip/link/vxlan` (1721 lines)
+- [ ] `shim/v1/cli` (37 lines)
+
+### Level 15
+
+- [ ] `pkg/netbackend` (9880 lines)
+- [ ] `pkg/sentry/blockdev` (1132 lines)
+- [ ] `pkg/sentry/fdcollector` (116 lines)
+- [ ] `pkg/sentry/fsimpl/ebpffd` (119 lines)
+- [ ] `pkg/sentry/fsimpl/eventfd` (502 lines)
+- [ ] `pkg/sentry/fsimpl/fsconfigfd` (702 lines)
+- [ ] `pkg/sentry/fsimpl/fsutilx` (489 lines)
+- [ ] `pkg/sentry/fsimpl/kernfs` (6326 lines)
+- [ ] `pkg/sentry/fsimpl/mountfd` (125 lines)
+- [ ] `pkg/sentry/fsimpl/rpcfs` (2742 lines)
+- [ ] `pkg/sentry/fsimpl/timerfd` (213 lines)
+- [ ] `pkg/sentry/kernel/ipc` (521 lines)
+- [ ] `pkg/sentry/kernel/mq` (957 lines)
+- [ ] `pkg/sentry/kernel/pipe` (1521 lines)
+- [ ] `pkg/sentry/vfs/memxattr` (219 lines)
+- [ ] `runsc/boot/portforward` (1016 lines)
+- [ ] `runsc/boot/sentryapi` (1484 lines)
+- [ ] `shim` (26 lines)
+
+### Level 16
+
+- [ ] `pkg/sentry/fsimpl/chunkcache` (1000 lines)
+- [ ] `pkg/sentry/fsimpl/erofs` (3195 lines)
+- [ ] `pkg/sentry/fsimpl/mqfs` (917 lines)
+- [ ] `pkg/sentry/fsimpl/nsfs` (567 lines)
+- [ ] `pkg/sentry/fsimpl/overlay` (7705 lines)
+- [ ] `pkg/sentry/fsimpl/pipefs` (337 lines)
+- [ ] `pkg/sentry/fsimpl/sockfs` (237 lines)
+- [ ] `pkg/sentry/fsimpl/tmpfs` (6897 lines)
+- [ ] `pkg/sentry/kernel/msgqueue` (1096 lines)
+- [ ] `pkg/sentry/kernel/semaphore` (1200 lines)
+- [ ] `pkg/sentry/kernel/shm` (1083 lines)
+- [ ] `runsc/cmd/sandboxsetup` (1770 lines)
+- [ ] `runsc/cmd/sentry/forwardcmd` (845 lines)
+- [ ] `runsc/sandbox` (5754 lines)
+
+### Level 17
+
+- [ ] `pkg/sentry/fsimpl/dev` (267 lines)
+- [ ] `pkg/sentry/fsimpl/ext4lite` (15207 lines)
+- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines)
+- [ ] `pkg/sentry/inet` (2165 lines)
+- [ ] `pkg/sentry/mm` (13929 lines)
+- [ ] `runsc/container` (4099 lines)
+- [ ] `runsc/gofer/net` (1071 lines)
+
+### Level 18
+
+- [ ] `pkg/sentry/fsimpl/devtmpfs` (147 lines)
+- [ ] `pkg/sentry/loader` (1905 lines)
+- [ ] `pkg/sentry/socket/plugin` (135 lines)
+- [ ] `runsc/client` (130 lines)
+- [ ] `runsc/cmd/netgofer` (31 lines)
+- [ ] `runsc/cmd/profile` (694 lines)
+- [ ] `runsc/cmd/trace` (557 lines)
+- [ ] `runsc/metricserver/containermetrics` (101 lines)
+
+### Level 19
+
+- [ ] `pkg/sentry/kernel` (35965 lines)
+- [ ] `runsc/cmd` (7729 lines)
+- [ ] `runsc/metricserver` (1581 lines)
+
+### Level 20
+
+- [ ] `pkg/sentry/devices/memdev` (957 lines)
+- [ ] `pkg/sentry/devices/nvproxy` (8470 lines)
+- [ ] `pkg/sentry/devices/rdmaproxy` (1978 lines)
+- [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines)
+- [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines)
+- [ ] `pkg/sentry/devices/ttydev` (95 lines)
+- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines)
+- [ ] `pkg/sentry/fsimpl/cgroupfs` (4358 lines)
+- [ ] `pkg/sentry/fsimpl/devpts` (3641 lines)
+- [ ] `pkg/sentry/fsimpl/fuse` (6024 lines)
+- [ ] `pkg/sentry/fsimpl/iouringfs` (1042 lines)
+- [ ] `pkg/sentry/fsimpl/signalfd` (233 lines)
+- [ ] `pkg/sentry/fsimpl/user` (564 lines)
+- [ ] `pkg/sentry/kernel/fasync` (501 lines)
+- [ ] `pkg/sentry/kernel/memevent` (119 lines)
+- [ ] `pkg/sentry/platform/systrap/usertrap` (1315 lines)
+- [ ] `pkg/sentry/socket` (743 lines)
+- [ ] `pkg/sentry/socket/netfilter` (10680 lines)
+- [ ] `pkg/sentry/syscalls` (131 lines)
+- [ ] `pkg/sentry/watchdog` (496 lines)
+- [ ] `runsc/cli/maincli` (117 lines)
+- [ ] `runsc/cmd/metricserver` (74 lines)
+
+### Level 21
+
+- [ ] `pkg/sentry/devices/rdmaproxy/cxproxy` (124 lines)
+- [ ] `pkg/sentry/devices/rdmaproxy/efaproxy` (74 lines)
+- [ ] `pkg/sentry/devices/rdmaproxy/genericproxy` (51 lines)
+- [ ] `pkg/sentry/devices/tpuproxy` (246 lines)
+- [ ] `pkg/sentry/platform/systrap` (29706 lines)
+- [ ] `pkg/sentry/socket/control` (821 lines)
+- [ ] `pkg/sentry/socket/netstack/packetmmap` (885 lines)
+- [ ] `pkg/sentry/socket/plugin/stack` (1479 lines)
+- [ ] `pkg/sentry/state` (398 lines)
+- [ ] `runsc` (68 lines)
+
+### Level 22
+
+- [ ] `internal/systraptest` (145 lines)
+- [ ] `pkg/sentry/platform/platforms` (99 lines)
+- [ ] `pkg/sentry/socket/hostinet` (2975 lines)
+- [ ] `pkg/sentry/socket/netstack` (10400 lines)
+
+### Level 23
+
+- [ ] `pkg/sentry/devices/tundev` (284 lines)
+- [ ] `pkg/sentry/fsimpl/sys` (4691 lines)
+- [ ] `pkg/sentry/socket/unix` (1334 lines)
+- [ ] `runsc/boot/filter/config` (1740 lines)
+
+### Level 24
+
+- [ ] `pkg/sentry/fsimpl/host` (2371 lines)
+- [ ] `pkg/sentry/fsimpl/proc` (13497 lines)
+- [ ] `pkg/sentry/socket/netlink` (1947 lines)
+- [ ] `runsc/boot/filter` (162 lines)
+
+### Level 25
+
+- [ ] `pkg/sentry/fdimport` (259 lines)
+- [ ] `pkg/sentry/fsimpl/gofer` (12619 lines)
+- [ ] `pkg/sentry/socket/netlink/genetlink` (724 lines)
+- [ ] `pkg/sentry/socket/netlink/netfilter` (3336 lines)
+- [ ] `pkg/sentry/socket/netlink/rdma` (322 lines)
+- [ ] `pkg/sentry/socket/netlink/route` (2214 lines)
+- [ ] `pkg/sentry/socket/netlink/uevent` (101 lines)
+- [ ] `pkg/sentry/syscalls/linux` (18338 lines)
+
+### Level 26
+
+- [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines)
+- [ ] `pkg/sentry/strace` (3595 lines)
+- [ ] `runsc/specutils/seccomp` (455 lines)
+
+### Level 27
+
+- [ ] `pkg/gvx` (24901 lines)
+- [ ] `pkg/sentry/control` (3372 lines)
+
+### Level 28
+
+- [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
+- [ ] `pkg/gvx/exttest` (222 lines)
+- [ ] `pkg/rungvx` (12888 lines)
+- [ ] `runsc/boot` (10600 lines)
+
+### Level 29
+
+- [ ] `cmd/rungvx` (26 lines)
+- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines)
+
+### Level 30
+
+- [ ] `runsc/cli/sentrycli` (46 lines)
+
+### Level 31
+
+- [ ] `runsc/cmd/sentry` (57 lines)

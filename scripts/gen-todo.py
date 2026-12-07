@@ -1,0 +1,82 @@
+"""Generate the package checklist section of TODO.md from the Go import graph.
+
+Usage: python3 scripts/gen-todo.py > /tmp/pkgs.md
+Packages are grouped by dependency level (0 = imports no gvx package), so
+porting in level order never needs an unported dependency. Status comes from
+PORTED below; update it when a package lands.
+"""
+import os
+import subprocess
+import sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+REF = os.path.join(ROOT, ".references")
+P = "z.gfire.dev/gvx/"
+
+# Package path -> C# location. "partial" marks packages only partly ported.
+PORTED = {
+    "pkg/bits": "Gvx.Base/Bits.cs",
+    "pkg/bitmap": "Gvx.Base/Bitmap.cs",
+    "pkg/hostarch": "Gvx.Base/HostArch/",
+    "pkg/abi/linux/errno": "Gvx.Base/Errors/Errno.g.cs",
+    "pkg/errors/linuxerr": "Gvx.Base/Errors/LinuxErr.cs",
+    "pkg/errors": "Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)",
+    "pkg/tcpip/checksum": "Gvx.Tcpip/Checksum.cs",
+    "pkg/erofs": "Gvx.Erofs/",
+}
+PARTIAL = {
+    "pkg/abi/linux": "Gvx.Abi/ (file modes, dev, xattr names only)",
+    "pkg/log": "Gvx.Base/Log.cs (minimal leveled logger)",
+}
+
+
+def main():
+    env = dict(os.environ, GOOS="linux", GOARCH="amd64")
+    out = subprocess.run(["go", "list", "-f", "{{.ImportPath}}|{{join .Imports \" \"}}", "./..."],
+                         cwd=REF, env=env, capture_output=True, text=True, check=True).stdout
+    deps = {}
+    for line in out.splitlines():
+        p, imps = line.split("|")
+        deps[p] = [i for i in imps.split() if i.startswith(P)]
+    lvl = {}
+
+    def level(p, stack=()):
+        if p in lvl:
+            return lvl[p]
+        if p in stack:
+            return 0
+        ds = [d for d in deps.get(p, []) if d in deps]
+        lvl[p] = 0 if not ds else 1 + max(level(d, stack + (p,)) for d in ds)
+        return lvl[p]
+
+    for p in deps:
+        level(p)
+
+    def lines(rel):
+        d = os.path.join(REF, rel)
+        return sum(sum(1 for _ in open(os.path.join(d, f)))
+                   for f in os.listdir(d) if f.endswith(".go") and not f.endswith("_test.go"))
+
+    by_level = {}
+    for p in deps:
+        by_level.setdefault(lvl[p], []).append(p[len(P):])
+    total = done = 0
+    body = []
+    for L in sorted(by_level):
+        body.append(f"\n### Level {L}\n")
+        for rel in sorted(by_level[L]):
+            n = lines(rel)
+            total += n
+            if rel in PORTED:
+                done += n
+                body.append(f"- [x] `{rel}` ({n} lines): `{PORTED[rel]}`")
+            elif rel in PARTIAL:
+                body.append(f"- [ ] `{rel}` ({n} lines): partial, `{PARTIAL[rel]}`")
+            else:
+                body.append(f"- [ ] `{rel}` ({n} lines)")
+    print(f"Ported: {len(PORTED)} of {len(deps)} packages, {done} of {total} non-test Go lines ({100 * done / total:.2f}%).")
+    print("\n".join(body))
+
+
+if __name__ == "__main__":
+    main()
