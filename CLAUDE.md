@@ -120,6 +120,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.MappedRegion` | Views a memory-mapped file or pinned array as spans with 64-bit offsets. No managed alternative exists. |
 | `Gvx.Interop.HostMemory` | Spans and atomic references over raw host addresses for `safemem.Block`. |
 | `Gvx.Interop.RegionView` | Inline pointer and length copy of a `MappedRegion` for hot readers. |
+| `Gvx.Interop.HostThread` | P/Invoke to `gettid`, `GetCurrentThreadId`, and `pthread_threadid_np` for host thread ids. |
 | `Gvx.Tcpip.Checksum.SumLittleEndian` | Uses `LoadUnsafe` and `Unsafe.ReadUnaligned`; bounds proven in its remarks. |
 
 ## 6. Writing Rules

@@ -92,3 +92,5 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `header.UDPValid` | Computes `payloadSize + 8` in `uint16`, so it wraps. | Same wrap (`TcpipHeaderGoldenTests.UDPAndICMP`). |
 | `header.VirtioNetHeader` | Encodes fields in host byte order rather than little endian. | Same (little endian on all supported hosts). |
 | `header.IPv6SerializableFragmentExtHdr` | Serialize leaves byte 1 (reserved) untouched. | Same (`TcpipHeaderGoldenTests.IPv6`). |
+| `goid.Get` | The goroutine id from the runtime. | `HostThread.ManagedId`, the managed thread id. | .NET has no goroutines; callers only need a per-thread key. | `HostThreadTests` |
+| `hosttid.Current` | Reads `m.procid` from the runtime. | Calls the host API once per thread and caches it. | No runtime internals; managed threads stay on one OS thread. | `HostThreadTests` |

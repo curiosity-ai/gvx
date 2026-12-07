@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 42 of 425 packages, 99708 of 971148 non-test Go lines (10.27%).
+Ported: 45 of 425 packages, 99891 of 971148 non-test Go lines (10.29%).
 
 ### Level 0
 
@@ -72,11 +72,11 @@ Ported: 42 of 425 packages, 99708 of 971148 non-test Go lines (10.27%).
 - [x] `pkg/cleanup` (64 lines): `Gvx.Base/Cleanup.cs`
 - [ ] `pkg/coverage` (491 lines)
 - [ ] `pkg/eventchannel/eventchannel_go_proto` (132 lines)
-- [ ] `pkg/gohacks` (122 lines)
-- [ ] `pkg/goid` (28 lines)
+- [x] `pkg/gohacks` (122 lines): `not needed: spans, MemoryMarshal, and Encoding replace the unsafe string and slice casts`
+- [x] `pkg/goid` (28 lines): `Gvx.Interop/HostThread.cs (ManagedId)`
 - [ ] `pkg/gvx/hostcerts` (1031 lines)
 - [ ] `pkg/gvx/tuning` (556 lines)
-- [ ] `pkg/hosttid` (33 lines)
+- [x] `pkg/hosttid` (33 lines): `Gvx.Interop/HostThread.cs (Current)`
 - [ ] `pkg/metric/metric_go_proto` (701 lines)
 - [x] `pkg/ringdeque` (154 lines): `Gvx.Base/Ringdeque/`
 - [x] `pkg/secio` (142 lines): `Gvx.Base/Secio/Secio.cs`
