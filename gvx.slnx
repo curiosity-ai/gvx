@@ -5,6 +5,7 @@
     <Project Path="src/Gvx.Abi/Gvx.Abi.csproj" />
     <Project Path="src/Gvx.Tcpip/Gvx.Tcpip.csproj" />
     <Project Path="src/Gvx.Erofs/Gvx.Erofs.csproj" />
+    <Project Path="src/Gvx.Oci/Gvx.Oci.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Gvx.Tests/Gvx.Tests.csproj" />
