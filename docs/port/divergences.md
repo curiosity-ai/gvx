@@ -47,6 +47,11 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `ringdeque.Deque` peeks | Panic `peek of empty Deque`; `Peek*Ptr` return pointers. | Throw `InvalidOperationException` with the same text; `Peek*Ref` return refs. | C# has no panics or interior pointers. | `RingdequeGoldenTests` |
 | `syserr.Error.ToError`, `FromError` | Return and accept Go `error` values (`unix.Errno`, linuxerr errors). | Return and accept `Errno`; `NOERRNO` stands for nil. | linuxerr errors are `Errno` values in the port; every Go result carries the same errno. | `SyserrGoldenTests` |
 | `syserr.FromHost`, `IsValid` | Use the host OS errno table (Linux, macOS, or Windows numbering). | Use Linux numbering only. `FromError` cases for `safecopy` errors and `netstack.go` (pkg/tcpip errors) are not ported yet. | Host errno types and pkg/tcpip are not ported. | `SyserrGoldenTests.FromHostMatchesGo` |
+| go_marshal blank fields | `UnmarshalBytes` skips `_` fields and `MarshalBytes` leaves their bytes unwritten, so they read back as zero. | `Marshaller` copies the whole struct, so `_` fields (`_padN`) round-trip. | One blittable copy replaces generated code. Identical when blank fields are zero, as the ABI requires. | `AbiExtGoldenTests.BlankFieldsRoundTrip` |
+| `nvgpu.NVOS21_PARAMETERS.GetPointer`, `NVOS64_PARAMETERS.GetPointer` | Return the struct's address. | Not ported; `IRmAllocParamType` also omits `marshal.Marshallable`. | A C# struct has no stable address. Callers marshal through spans. | `AbiExtGoldenTests` (`mt` vectors) |
+| `nvgpu.GetRmAllocParamObj` | Returns a pointer to a new struct. | Returns the struct boxed as `IRmAllocParamType`. | Interface calls mutate the box, as Go's pointer methods do. | `AbiExtGoldenTests.RmAllocParamObjIsMutableThroughInterface` |
+| `nvgpu.NVOS21_PARAMETERS.SetPRightsRequested` | Panics with "impossible". | Throws `InvalidOperationException("impossible")`. | Panic mapping. | `AbiExtGoldenTests` (`ra` vectors) |
+| `tpu.TPUV4InterruptsMap`, `TPUV4liteInterruptsMap` | Mutable `map[uint64]map[uint64]struct{}`. | `FrozenDictionary<ulong, FrozenSet<ulong>>`. | Read-only tables; Go never writes them. | `AbiExtGoldenTests` (`tm`, `tl` vectors) |
 
 ## Upstream Defects Reproduced on Purpose
 
