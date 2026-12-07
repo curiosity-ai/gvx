@@ -62,6 +62,7 @@ scripts/gen.sh                         # regenerate golden data and generated C#
 dotnet build gvx.slnx                  # warnings are errors
 dotnet test --solution gvx.slnx        # unit and differential tests
 scripts/bench-compare.sh               # Go vs C# performance gate; rewrites docs/port/benchmarks.md
+scripts/bench-compare.sh '*Sync*' 'Sync'  # filtered run: C# glob, then Go -bench regexp
 (cd oracle && go vet ./...)            # oracle hygiene
 ```
 

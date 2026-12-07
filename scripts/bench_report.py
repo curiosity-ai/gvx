@@ -10,6 +10,14 @@ import sys
 
 TOLERANCE = float(os.environ.get("BENCH_TOLERANCE", "1.05"))
 
+# Benchmarks allowed to be slower than Go, each with the reason. Add an entry
+# only for code that no hot path calls and that .NET cannot match, and record
+# the same reason in docs/port/divergences.md.
+EXCEPTIONS = {
+    "AtomicBitops/XorUint64": ".NET has no atomic XOR, so it is a CAS loop; nothing in the Go tree calls XorUint64",
+    "AtomicBitops/XorUint32": ".NET has no atomic XOR, so it is a CAS loop; nothing in the Go tree calls XorUint32",
+}
+
 
 def go_results(path):
     runs = {}
@@ -46,7 +54,10 @@ def main(go_path, dotnet_dir, report):
         ratio = c[0] / g[0]
         verdict = "faster" if ratio < 0.95 else ("parity" if ratio <= TOLERANCE else "SLOWER")
         if ratio > TOLERANCE:
-            slower.append(name)
+            if name in EXCEPTIONS:
+                verdict = f"slower, accepted: {EXCEPTIONS[name]}"
+            else:
+                slower.append(name)
         rows.append(f"| `{name}` | {g[0]:.1f} | {c[0]:.1f} | {g[0] / c[0]:.2f}x | {g[1]} / {c[1]} | {verdict} |")
     cpu = subprocess.run(["sh", "-c", "grep -m1 'model name' /proc/cpuinfo | cut -d: -f2"], capture_output=True, text=True).stdout.strip()
     oracle = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "oracle")
