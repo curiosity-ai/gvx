@@ -75,6 +75,7 @@ Install the SDK with `dotnet-install.sh --channel 11.0` if `dotnet` is missing.
 | `panic` | Throw; keep the same trigger condition | Index panics map to the natural `IndexOutOfRangeException`. |
 | Callback `func(...) bool` | Generic struct visitor: `M<TVisitor>(ref TVisitor v) where TVisitor : IVisitor, allows ref struct` | The JIT specializes per visitor; no delegate allocation. Offer a delegate overload for cold callers. |
 | Value-type struct with methods | `struct` with `readonly` members where possible | Keep Go copy semantics. |
+| `time.Duration` | `long` nanoseconds | Keeps Go's wrapping and truncation rules. `TimeSpan` has 100 ns ticks. |
 | `sync.Mutex` | `System.Threading.Lock` | |
 | `atomic.*` | `Interlocked`, `Volatile` | |
 | goroutine and channel | `Thread` or `Task`, `System.Threading.Channels` | Prefer dedicated threads for vCPU loops. |

@@ -268,6 +268,7 @@ func intLit(v constant.Value, cs string) string {
 }
 
 type archDecls struct {
+	named   map[string]string    // named integer type -> C# underlying type
 	consts  map[string][2]string // name -> {type, literal}
 	structs map[string]string    // name -> C# definition
 	deps    map[string]map[string]bool
@@ -279,7 +280,7 @@ func (g *abiGen) collect(arch string) (*archDecls, error) {
 	if err != nil {
 		return nil, err
 	}
-	d := &archDecls{consts: map[string][2]string{}, structs: map[string]string{}, deps: map[string]map[string]bool{}, marsh: map[string]bool{}}
+	d := &archDecls{named: map[string]string{}, consts: map[string][2]string{}, structs: map[string]string{}, deps: map[string]map[string]bool{}, marsh: map[string]bool{}}
 	scope := pkg.Scope()
 	for _, name := range scope.Names() {
 		obj := scope.Lookup(name)
@@ -297,6 +298,12 @@ func (g *abiGen) collect(arch string) (*archDecls, error) {
 			}
 			n, ok := o.Type().(*types.Named)
 			if !ok || n.TypeParams().Len() > 0 {
+				continue
+			}
+			if b, isBasic := n.Underlying().(*types.Basic); isBasic && b.Info()&types.IsInteger != 0 {
+				if cs, ok := basicCS(b); ok {
+					d.named[name] = cs
+				}
 				continue
 			}
 			st, ok := n.Underlying().(*types.Struct)
@@ -411,6 +418,21 @@ func genABICS(outDir, registryPath string) error {
 		s.WriteString("}\n")
 	}
 
+	// Named integer types: thin wrappers with implicit conversions, so
+	// constants stay plain integers and methods live in partial files.
+	var nt bytes.Buffer
+	nt.WriteString(hdr)
+	nt.WriteString("using System.Runtime.CompilerServices;\n\nnamespace Gvx.Abi;\n")
+	for _, n := range sortedKeys(amd.named, nil) {
+		u := amd.named[n]
+		if arm.named[n] != u {
+			return fmt.Errorf("named type %s differs across arches (%s vs %s)", n, u, arm.named[n])
+		}
+		fmt.Fprintf(&nt, "\n/// <summary>linux.%s (Go: type %s %s).</summary>\npublic readonly partial record struct %s(%s Value)\n{\n", n, n, u, n, u)
+		fmt.Fprintf(&nt, "    [MethodImpl(MethodImplOptions.AggressiveInlining)]\n    public static implicit operator %s(%s v) => v.Value;\n\n", u, n)
+		fmt.Fprintf(&nt, "    [MethodImpl(MethodImplOptions.AggressiveInlining)]\n    public static implicit operator %s(%s v) => new(v);\n}\n", n, u)
+	}
+
 	// Inline arrays.
 	var arr bytes.Buffer
 	arr.WriteString(hdr)
@@ -444,6 +466,7 @@ func genABICS(outDir, registryPath string) error {
 		filepath.Join(outDir, "Linux.Consts.g.cs"):  c.Bytes(),
 		filepath.Join(outDir, "Linux.Structs.g.cs"): s.Bytes(),
 		filepath.Join(outDir, "InlineArrays.g.cs"):  arr.Bytes(),
+		filepath.Join(outDir, "Linux.Types.g.cs"):   nt.Bytes(),
 		registryPath: r.Bytes(),
 	} {
 		if err := os.WriteFile(p, b, 0o644); err != nil {

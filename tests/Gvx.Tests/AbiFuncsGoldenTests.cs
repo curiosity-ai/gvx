@@ -1,0 +1,148 @@
+using Gvx.Abi;
+using FileMode = Gvx.Abi.FileMode;
+
+namespace Gvx.Tests;
+
+/// <summary>Replays hand-written pkg/abi/linux helpers from tests/golden/abifuncs.</summary>
+public sealed class AbiFuncsGoldenTests
+{
+    private static string B(bool b) => b ? "true" : "false";
+
+    private static readonly FlagSet s_fs = new() { { 1, "A" }, { 2, "B" }, { 6, "BC" }, { 0x100, "D" } };
+
+    private static readonly ValueSet s_vs = new() { { 0, "zero" }, { 7, "seven" }, { 1UL << 63, "top" } };
+
+    [Fact]
+    public void MatchesGoVectors()
+    {
+        int n = 0;
+        foreach (string line in Golden.Lines("abifuncs", "vectors.txt"))
+        {
+            Assert.Equal(line, Replay(line));
+            n++;
+        }
+        Assert.True(n > 900);
+    }
+
+    private static string Replay(string line)
+    {
+        string[] f = line.Split(' ');
+        switch (f[0])
+        {
+            case "tn":
+            {
+                long v = long.Parse(f[1]);
+                var ts = Linux.NsecToTimespec(v);
+                var tv = Linux.NsecToTimeval(v);
+                var sx = Linux.NsecToStatxTimestamp(v);
+                return $"tn {v} {Linux.NsecToTimeT(v).Value} {ts.Sec} {ts.Nsec} {tv.Sec} {tv.Usec} {sx.Sec} {sx.Nsec} {Linux.ClockTFromDuration(v).Value} {Linux.ClockTick}";
+            }
+            case "ts":
+            {
+                long s = long.Parse(f[1]), ns = long.Parse(f[2]);
+                var ts = new Timespec { Sec = s, Nsec = ns };
+                var tv = new Timeval { Sec = s, Usec = ns };
+                var sx = new StatxTimestamp { Sec = s, Nsec = (uint)ns };
+                var its = new Itimerspec { Interval = ts, Value = new Timespec { Sec = ns, Nsec = s } };
+                return $"ts {s} {ns} {ts.ToNsec()} {ts.ToNsecCapped()} {B(ts.Valid())} {tv.ToNsecCapped()} {sx.ToNsec()} {sx.ToNsecCapped()} {B(its.Valid())}";
+            }
+            case "ws":
+            {
+                uint v = uint.Parse(f[1]);
+                WaitStatus s = v;
+                return $"ws {v} {s.WithCoreDump().Value} {B(s.Exited())} {B(s.Signaled())} {B(s.CoreDumped())} {B(s.Stopped())} {B(s.Continued())} {s.ExitStatus()} {s.TerminationSignal().Value} {s.StopSignal().Value} {s.PtraceEvent()} {s}";
+            }
+            case "wc":
+            {
+                int i = int.Parse(f[1]);
+                return $"wc {i} {Linux.WaitStatusExit(i).Value} {Linux.WaitStatusTerminationSignal(i).Value} {Linux.WaitStatusStopped((uint)i).Value} {Linux.WaitStatusContinued().Value}";
+            }
+            case "sg":
+            {
+                Signal s = long.Parse(f[1]);
+                string got = $"sg {s.Value} {B(s.IsValid())} {B(s.IsStandard())} {B(s.IsRealtime())} {s.Index()}";
+                return s.Value >= 1 ? got + $" {Linux.SignalSetOf(s).Value}" : got;
+            }
+            case "ss":
+            {
+                int colon = Array.IndexOf(f, ":");
+                var sigs = new Signal[colon - 2];
+                for (int i = 0; i < sigs.Length; i++)
+                {
+                    sigs[i] = long.Parse(f[2 + i]);
+                }
+                var set = Linux.MakeSignalSet(sigs);
+                string got = $"ss {set.Value}";
+                foreach (var s in sigs) got += $" {s.Value}";
+                got += " :";
+                foreach (var s in Linux.ForEachSignal(set)) got += $" {s.Value}";
+                return got;
+            }
+            case "st":
+            {
+                var st = new SignalStack { Addr = ulong.Parse(f[1]), Flags = uint.Parse(f[2]), Size = ulong.Parse(f[3]) };
+                string got = $"st {st.Addr} {st.Flags} {st.Size} {st.Top().Value} {B(st.IsEnabled())}";
+                for (int i = 6; i < f.Length; i += 2)
+                {
+                    ulong p = ulong.Parse(f[i]);
+                    got += $" {p} {B(st.Contains(new Addr(p)))}";
+                }
+                return got;
+            }
+            case "si":
+            {
+                // Rebuild from the recorded fields bytes, then check every accessor.
+                var si = new SignalInfo { Code = int.Parse(f[1]) };
+                Convert.FromHexString(f[3]).CopyTo((Span<byte>)si.Fields);
+                int code = si.Code;
+                si.FixSignalCodeForUser();
+                var probe = new SignalInfo();
+                probe.SetPID(si.PID());
+                probe.SetUID(si.UID());
+                probe.SetSigval(si.Sigval());
+                probe.SetArch(si.Arch());
+                Assert.True(((ReadOnlySpan<byte>)probe.Fields).SequenceEqual(si.Fields));
+                string hex = Convert.ToHexStringLower((ReadOnlySpan<byte>)si.Fields);
+                return $"si {code} {si.Code} {hex} {si.PID()} {si.UID()} {si.Sigval()} {si.TimerID().Value} {si.Overrun()} {si.Addr()} {si.Status()} {si.CallAddr()} {si.Syscall()} {si.Arch()} {si.Band()} {si.FD()} 0";
+            }
+            case "ft":
+            {
+                byte t = byte.Parse(f[1]);
+                return $"ft {t} {Linux.FileTypeToDirentType(t)}";
+            }
+            case "fm":
+            {
+                FileMode m = ushort.Parse(f[1]);
+                return $"fm {m.Value} {m.Permissions().Value} {m.FileType().Value} {m.ExtraBits().Value} {B(m.IsDir())} {B(m.IsSpecialFile())} {m.DirentType()} {m}";
+            }
+            case "dt":
+            {
+                ulong v = ulong.Parse(f[1]);
+                return $"dt {v} {Linux.DirentType.Parse(v)}";
+            }
+            case "fs":
+            {
+                ulong v = ulong.Parse(f[1]);
+                return $"fs {v} {s_fs.Parse(v)}";
+            }
+            case "vh":
+            {
+                ulong v = ulong.Parse(f[1]);
+                return $"vh {v} {s_vs.Parse(v)}";
+            }
+            case "vd":
+            {
+                ulong v = ulong.Parse(f[1]);
+                return $"vd {v} {s_vs.ParseDecimal(v)}";
+            }
+            case "vn":
+            {
+                string name = f.Length > 3 ? f[3] : "";
+                bool ok = s_vs.ParseName(name, out ulong v);
+                return $"vn {v} {B(ok)} {name}";
+            }
+            default:
+                throw new InvalidDataException(line);
+        }
+    }
+}
