@@ -8,6 +8,7 @@
     <Project Path="src/Gvx.Erofs/Gvx.Erofs.csproj" />
     <Project Path="src/Gvx.Memory/Gvx.Memory.csproj" />
     <Project Path="src/Gvx.Oci/Gvx.Oci.csproj" />
+    <Project Path="src/Gvx.State/Gvx.State.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Gvx.Tests/Gvx.Tests.csproj" />

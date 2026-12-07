@@ -1,0 +1,12 @@
+nil	unknown type: <nil>
+struct-unset	unknown type: <nil>
+struct-one-unset	unknown type: <nil>
+struct-many-unset	unknown type: <nil>
+alloc-negative	Alloc called with negative slots -1?
+field-after-alloc-zero	Field called inappropriately, wrong Alloc?
+field-out-of-range	runtime error: index out of range [2] with length 2
+map-mismatch	mismatched keys (2) and values (1)
+ref-nil-type	unknown type <nil>
+interface-nil-type	unknown type <nil>
+interface-nil-value	unknown type: <nil>
+array-nil-element	unknown type: <nil>
