@@ -265,6 +265,11 @@ public sealed class AbiFuncsGoldenTests
                 var rt = Linux.DefaultReplicaTermios;
                 return $"tr {Hex(Gvx.Marshalling.Marshaller.Marshal(mt))} {Hex(Gvx.Marshalling.Marshaller.Marshal(rt))}";
             }
+            case "os":
+            {
+                var o = (OS)long.Parse(f[1]);
+                return $"os {(long)o} {o.GoString()}";
+            }
             case "fs":
             {
                 ulong v = ulong.Parse(f[1]);

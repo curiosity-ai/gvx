@@ -267,6 +267,9 @@ func goldenABIFuncs(dir string) error {
 			fmt.Fprintf(w, "vh %d %s\n", v, vs.Parse(v))
 			fmt.Fprintf(w, "vd %d %s\n", v, vs.ParseDecimal(v))
 		}
+		for _, o := range []abi.OS{abi.Linux, 1, -1, 7} {
+			fmt.Fprintf(w, "os %d %s\n", o, o)
+		}
 		for _, n := range []string{"zero", "seven", "top", "none", ""} {
 			v, ok := vs.ParseName(n)
 			fmt.Fprintf(w, "vn %d %t %s\n", v, ok, n)
