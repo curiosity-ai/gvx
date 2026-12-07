@@ -109,7 +109,7 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `tcpip.Route` | A value type with an embedded `RouteEntry`. | A sealed class with a `RouteEntry` field; `Copy` gives the value copy, links included. `RouteList` wraps `Ilist.List<Route, RouteLinker>`. | Intrusive lists need references. | `TcpipRootExtTests.RouteListKeepsGoOrder` |
 | `faketime.ManualClock` | Keeps a `time.Time`; panics print times in UTC and a timer pointer. | Keeps nanoseconds since the Unix epoch; `Now` truncates to 100 ns ticks and `NowNanoseconds` is exact. Panic text prints nanoseconds. | `DateTime` has 100 ns ticks. | `TcpipExtGoldenTests.Faketime` |
 | `faketime.NullClock.Now` | Returns the zero `time.Time`. | Returns `DateTime.MinValue`, the same instant. | | `TcpipExtGoldenTests.NullClockNeverMoves` |
-| `ports.PortTester`, `PortManager.ReservePort` | Return `(bool, tcpip.Error)` and `(uint16, tcpip.Error)`. | Return `Error?` with `out` results. `sync.RWMutex` is `ReaderWriterLockSlim` until `pkg/sync` lands. | C# has no multiple results. | `TcpipExtGoldenTests.Ports` |
+| `ports.PortTester`, `PortManager.ReservePort` | Return `(bool, tcpip.Error)` and `(uint16, tcpip.Error)`. | Return `Error?` with `out` results. | C# has no multiple results. | `TcpipExtGoldenTests.Ports` |
 
 ## Upstream Defects Reproduced on Purpose
 
