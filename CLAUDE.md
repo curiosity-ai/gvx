@@ -81,6 +81,7 @@ Install the SDK with `dotnet-install.sh --channel 11.0` if `dotnet` is missing.
 | `time.Duration` | `long` nanoseconds | Keeps Go's wrapping and truncation rules. `TimeSpan` has 100 ns ticks. |
 | `sync.Mutex` | `System.Threading.Lock` | |
 | `atomic.*` | `Interlocked`, `Volatile` | |
+| `make(chan struct{}, 1)` used as a wakeup | `Gvx.Sync.Notification` | Non-blocking send, one pending signal. `ReceiveAny` replaces a two-way `select`. |
 | goroutine and channel | `Thread` or `Task`, `System.Threading.Channels` | Prefer dedicated threads for vCPU loops. |
 | `defer` | `try/finally`, `using` | |
 | `go:linkname`, assembly stubs | `System.Runtime.Intrinsics`, `BitOperations` | |

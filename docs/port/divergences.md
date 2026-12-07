@@ -47,6 +47,8 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `ringdeque.Deque` peeks | Panic `peek of empty Deque`; `Peek*Ptr` return pointers. | Throw `InvalidOperationException` with the same text; `Peek*Ref` return refs. | C# has no panics or interior pointers. | `RingdequeGoldenTests` |
 | `syserr.Error.ToError`, `FromError` | Return and accept Go `error` values (`unix.Errno`, linuxerr errors). | Return and accept `Errno`; `NOERRNO` stands for nil. | linuxerr errors are `Errno` values in the port; every Go result carries the same errno. | `SyserrGoldenTests` |
 | `syserr.FromHost`, `IsValid` | Use the host OS errno table (Linux, macOS, or Windows numbering). | Use Linux numbering only. `FromError` cases for `safecopy` errors and `netstack.go` (pkg/tcpip errors) are not ported yet. | Host errno types and pkg/tcpip are not ported. | `SyserrGoldenTests.FromHostMatchesGo` |
+| `context.NoTask.Block` | `select` picks randomly when an interrupt and the channel are both ready. | The interrupt wins. Timeouts return `ETIMEDOUT` rather than a plain "timeout expired" error. | Deterministic; callers only test for nil. | `WaiterContextTests` |
+| `context.Context` | Embeds `log.Logger` and Go's `context.Context`. | `IContext` has `Value` and the blocker methods; logging uses `Gvx.Log`. | One process-wide logger. | `WaiterContextTests` |
 
 ## Upstream Defects Reproduced on Purpose
 

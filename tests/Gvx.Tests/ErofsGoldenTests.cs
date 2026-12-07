@@ -254,13 +254,14 @@ public sealed class ErofsGoldenTests
         Assert.Equal(Errno.NOERRNO, etc.Lookup("many"u8, out ulong manyNid));
         Assert.Equal(Errno.NOERRNO, img.Inode(manyNid, out Inode many));
         var counter = new CountVisitor();
-        Warm(many, ref counter);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++)
+        long allocated = Alloc.Min(() =>
         {
-            Warm(many, ref counter);
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 100; i++)
+            {
+                Warm(many, ref counter);
+            }
+        });
+        Assert.Equal(0, allocated);
     }
 
     // Plain comparisons: xunit's Assert.Equal allocates for enums.
