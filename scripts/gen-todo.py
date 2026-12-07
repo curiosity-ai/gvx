@@ -25,6 +25,11 @@ PORTED = {
     "pkg/erofs": "Gvx.Erofs/",
     "pkg/marshal": "Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)",
     "pkg/marshal/primitive": "Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)",
+    "pkg/abi/sentry": "Gvx.Abi/Generated/Sentry (1 constant)",
+    "pkg/abi/gasket": "Gvx.Abi/Generated/Gasket (4 structs, Ioctl type), Gvx.Abi/Gasket/Gasket.cs (ioctls, Ioctl.ToString)",
+    "pkg/abi/tpu": "Gvx.Abi/Generated/Tpu (14 constants), Gvx.Abi/Tpu/Tpu.cs (interrupt maps)",
+    "pkg/abi/ib": "Gvx.Abi/Generated/Ib (163 constants, 6 structs), Gvx.Abi/Ib/Ib.cs (RDMAVerbsIoctl, sizes)",
+    "pkg/abi/nvgpu": "Gvx.Abi/Generated/Nvgpu (555 constants, 174 structs, 188 accessors), Gvx.Abi/Nvgpu/Nvgpu.cs (interfaces, 12 hand-ported methods, sizes)",
 }
 PARTIAL = {
     "pkg/abi/linux": "Gvx.Abi/Generated (all 3128 constants and 180 fixed-layout structs, verified against go_marshal); remaining: 229 functions and methods, 23 dynamic marshal types",

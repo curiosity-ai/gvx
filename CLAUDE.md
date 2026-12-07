@@ -23,7 +23,7 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | :--- | :--- | :--- |
 | `Gvx.Interop` | none (host glue) | The only project with `AllowUnsafeBlocks`. Memory maps, P/Invoke, raw pointers. |
 | `Gvx.Base` | `bits`, `bitmap`, `hostarch`, `errors`, `errors/linuxerr`, `abi/linux/errno`, `log`, and other level-0 utilities | No dependencies. |
-| `Gvx.Abi` | `abi/**` | Linux ABI. `Generated/` comes from `oracle/abigen.go`; hand-written partial files add methods. |
+| `Gvx.Abi` | `abi/**` | Linux and device ABIs. `Generated/<Package>/` comes from `oracle/abigen.go`; hand-written partial files add methods. |
 | `Gvx.Tcpip` | `tcpip/**` | Netstack. |
 | `Gvx.Erofs` | `erofs` | EROFS image reader. |
 
@@ -32,6 +32,8 @@ Add an assembly only when a new architectural layer starts (Sentry, platform eng
 ### 1.2 Namespace Rule
 
 Map `pkg/a/b` to namespace `Gvx.A.B` in PascalCase. If the Go package exports a type or static class with the same name as its last path segment, drop that segment from the namespace (`pkg/bitmap` becomes type `Gvx.Bitmap`; `pkg/tcpip/checksum` becomes static class `Gvx.Tcpip.Checksum`). Package-level functions and constants go in a static class named after the package (`pkg/abi/linux` becomes `Gvx.Abi.Linux`, a partial static class).
+
+`pkg/abi/linux` is the base ABI, so its types live directly in `Gvx.Abi`. Other `pkg/abi/<x>` packages keep their own namespace, with the package class inside it: `pkg/abi/nvgpu` becomes types in `Gvx.Abi.Nvgpu` and constants in `Gvx.Abi.Nvgpu.Nvgpu`. Go interfaces take an `I` prefix (`nvgpu.HasStatus` becomes `IHasStatus`).
 
 ## 2. Porting Workflow
 
@@ -89,7 +91,9 @@ Install the SDK with `dotnet-install.sh --channel 11.0` if `dotnet` is missing.
 
 ### 3.1 Generated Code
 
-Generate rather than transcribe whenever Go's type checker knows the answer. `oracle/abigen.go` emits every exported constant and fixed-layout struct of `pkg/abi/linux` for `linux/amd64` and `linux/arm64`. Values that agree on both architectures become `public const` members of `Gvx.Abi.Linux`; differing values live in `Linux.Amd64` and `Linux.Arm64`, with a `static readonly` selector in `Linux`. Structs that differ live in `Gvx.Abi.Amd64` and `Gvx.Abi.Arm64`. Apply the same technique to other constant-heavy packages.
+Generate rather than transcribe whenever Go's type checker knows the answer. `oracle/abigen.go` emits every exported constant and fixed-layout struct of `pkg/abi/linux` for `linux/amd64` and `linux/arm64`. Values that agree on both architectures become `public const` members of `Gvx.Abi.Linux`; differing values live in `Linux.Amd64` and `Linux.Arm64`, with a `static readonly` selector in `Linux`. Structs that differ live in `Gvx.Abi.Amd64` and `Gvx.Abi.Arm64`.
+
+The generator covers every package in `abiPackages` (`linux`, `sentry`, `gasket`, `tpu`, `ib`, `nvgpu`), each in its own `Generated/<Package>/` folder. Add a package there rather than writing a new generator. For packages with `methods` enabled it also emits trivial field accessors (`return p.F`, `p.F = v`, with integer conversions), forwarders for methods promoted from embedded structs, and the list of local interfaces each struct implements. Every other declared function goes into `abiMethods` in `oracle/abi_registry_gen.go`; `AbiExtGoldenTests` fails if its hand-written C# counterpart is missing. Apply the same technique to other constant-heavy packages.
 
 ## 4. Performance Rules
 
