@@ -109,6 +109,82 @@ func goldenABIFuncs(dir string) error {
 		for _, v := range []uint64{0, 1, 4, 8, 14, 15, 255, 1 << 40} {
 			fmt.Fprintf(w, "dt %d %s\n", v, linux.DirentType.Parse(v))
 		}
+		// capability.go
+		for c := linux.Capability(-2); c <= linux.CAP_LAST_CAP+2; c++ {
+			back, ok := linux.CapabilityFromString(c.String())
+			fmt.Fprintf(w, "cp %d %t %d %t %s %s\n", c, c.Ok(), back, ok, c.TrimmedString(), c)
+		}
+		fmt.Fprintf(w, "ca %d\n", len(linux.AllCapabilities()))
+		for i := 0; i < 30; i++ {
+			d := linux.VfsNsCapData{VfsCapData: linux.VfsCapData{MagicEtc: []uint32{linux.VFS_CAP_REVISION_2, linux.VFS_CAP_REVISION_3, r.Uint32()}[i%3] | r.Uint32()&1,
+				PermittedLo: r.Uint32(), InheritableLo: r.Uint32(), PermittedHi: r.Uint32(), InheritableHi: r.Uint32()}, RootID: r.Uint32()}
+			fmt.Fprintf(w, "vc %d %d %d %d %d %d %d %t %x %x", d.MagicEtc, d.PermittedLo, d.InheritableLo, d.PermittedHi, d.InheritableHi, d.RootID, d.Permitted(), d.IsRevision2(), d.VfsCapData.ToString(), d.ToString())
+			root := r.Uint32()
+			d3 := d
+			d3.ConvertToV3(root)
+			d2 := d
+			d2.ConvertToV2()
+			fmt.Fprintf(w, " %d %d %d %d %x\n", root, d3.MagicEtc, d3.RootID, d2.MagicEtc, d2.ToString())
+		}
+		// tty.go
+		for i := 0; i < 60; i++ {
+			var t linux.KernelTermios
+			t.LocalFlags = r.Uint32()
+			t.InputFlags = r.Uint32()
+			for j := range t.ControlCharacters {
+				t.ControlCharacters[j] = byte(r.IntN(16))
+			}
+			c := byte(r.IntN(16))
+			if i%5 == 0 {
+				c = '\n'
+			}
+			fmt.Fprintf(w, "tt %d %d %x %d %t %t %t %t %t\n", t.LocalFlags, t.InputFlags, t.ControlCharacters[:], c, t.IsTerminating([]byte{c}), t.IsTerminating([]byte{c, c}), t.IsEOF(c), t.LEnabled(linux.IEXTEN), t.IEnabled(t.InputFlags&0xf0))
+		}
+		for c := byte('A'); c <= 'Z'; c += 5 {
+			fmt.Fprintf(w, "cc %d %d\n", c, linux.ControlCharacter(c))
+		}
+		// ioctl.go, socket.go, sched.go
+		for i := 0; i < 40; i++ {
+			typ, nr, size := r.Uint32()&0xff, r.Uint32()&0x1ff, r.Uint32()&0x7fff
+			req := linux.IOWR(typ, nr, size)
+			fmt.Fprintf(w, "io %d %d %d %d %d %d %d %d %d %d\n", typ, nr, size, linux.IO(typ, nr), linux.IOR(typ, nr, size), linux.IOW(typ, nr, size), req, linux.IOC_NR(req), linux.IOC_SIZE(req), linux.TPacketAlign(size))
+		}
+		for _, p := range []int{0, 1, 8191, 8192, 0x6005, -1, 1 << 20, r.Int(), -r.Int()} {
+			cl, data := linux.UnwrapIOPrio(p)
+			fmt.Fprintf(w, "pr %d %d %d\n", p, cl, data)
+		}
+		// seccomp.go
+		acts := []linux.BPFAction{0, linux.SECCOMP_RET_KILL_PROCESS, linux.SECCOMP_RET_TRAP, linux.SECCOMP_RET_TRAP | 5, linux.SECCOMP_RET_ERRNO | 1, linux.SECCOMP_RET_TRACE, linux.SECCOMP_RET_TRACE | 0xffff, linux.SECCOMP_RET_LOG, linux.SECCOMP_RET_ALLOW, linux.SECCOMP_RET_USER_NOTIF, 0x12340000}
+		for i := 0; i < 20; i++ {
+			acts = append(acts, linux.BPFAction(r.Uint32()))
+		}
+		for _, a := range acts {
+			ba := a
+			wr := "panic"
+			func() {
+				defer func() { recover() }()
+				wr = fmt.Sprint(uint32(ba.WithReturnCode(0x77)))
+			}()
+			fmt.Fprintf(w, "sa %d %d %s %s\n", uint32(a), ba.Data(), wr, ba)
+		}
+		for i := 0; i < 5; i++ {
+			sd := linux.SeccompData{Nr: int32(r.Uint32()), Arch: r.Uint32(), InstructionPointer: r.Uint64()}
+			for j := range sd.Args {
+				sd.Args[j] = r.Uint64() >> r.IntN(64)
+			}
+			fmt.Fprintf(w, "sd %d %d %d %d %d %d %d %d %d %s\n", sd.Nr, sd.Arch, sd.InstructionPointer, sd.Args[0], sd.Args[1], sd.Args[2], sd.Args[3], sd.Args[4], sd.Args[5], sd)
+		}
+		// netdevice.go
+		for _, n := range []string{"", "eth0", "a-very-long-interface-name", "exactly16chars!!", "lo"} {
+			var ifr linux.IFReq
+			for j := range ifr.IFName {
+				ifr.IFName[j] = 'x'
+			}
+			ifr.SetName(n)
+			fmt.Fprintf(w, "if %x %x %s\n", ifr.IFName[:], ifr.Name(), n)
+		}
+		sq, cq := linux.PreComputedIOSqRingOffsets(), linux.PreComputedIOCqRingOffsets()
+		fmt.Fprintf(w, "ur %v %v\n", sq, cq)
 		// pkg/abi flag.go
 		fs := abi.FlagSet{{Flag: 1, Name: "A"}, {Flag: 2, Name: "B"}, {Flag: 6, Name: "BC"}, {Flag: 0x100, Name: "D"}}
 		vs := abi.ValueSet{0: "zero", 7: "seven", 1 << 63: "top"}

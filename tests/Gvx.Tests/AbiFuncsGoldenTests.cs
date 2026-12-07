@@ -6,6 +6,8 @@ namespace Gvx.Tests;
 /// <summary>Replays hand-written pkg/abi/linux helpers from tests/golden/abifuncs.</summary>
 public sealed class AbiFuncsGoldenTests
 {
+    private static string Hex(ReadOnlySpan<byte> b) => Convert.ToHexStringLower(b);
+
     private static string B(bool b) => b ? "true" : "false";
 
     private static readonly FlagSet s_fs = new() { { 1, "A" }, { 2, "B" }, { 6, "BC" }, { 0x100, "D" } };
@@ -119,6 +121,96 @@ public sealed class AbiFuncsGoldenTests
             {
                 ulong v = ulong.Parse(f[1]);
                 return $"dt {v} {Linux.DirentType.Parse(v)}";
+            }
+            case "cp":
+            {
+                Capability c = long.Parse(f[1]);
+                bool ok = Linux.CapabilityFromString(c.ToString(), out Capability back);
+                return $"cp {c.Value} {B(c.Ok())} {back.Value} {B(ok)} {c.TrimmedString()} {c}";
+            }
+            case "ca":
+                return $"ca {Linux.AllCapabilities().Length}";
+            case "vc":
+            {
+                var d = new VfsNsCapData
+                {
+                    VfsCapData = new VfsCapData
+                    {
+                        MagicEtc = uint.Parse(f[1]), PermittedLo = uint.Parse(f[2]), InheritableLo = uint.Parse(f[3]),
+                        PermittedHi = uint.Parse(f[4]), InheritableHi = uint.Parse(f[5]),
+                    },
+                    RootID = uint.Parse(f[6]),
+                };
+                var v = d.VfsCapData;
+                string got = $"vc {v.MagicEtc} {v.PermittedLo} {v.InheritableLo} {v.PermittedHi} {v.InheritableHi} {d.RootID} {v.Permitted()} {B(v.IsRevision2())} {Hex(v.ToBytes())} {Hex(d.ToBytes())}";
+                uint root = uint.Parse(f[11]);
+                var d3 = d;
+                d3.ConvertToV3(root);
+                var d2 = d;
+                d2.ConvertToV2();
+                return got + $" {root} {d3.VfsCapData.MagicEtc} {d3.RootID} {d2.VfsCapData.MagicEtc} {Hex(d2.ToBytes())}";
+            }
+            case "tt":
+            {
+                var t = new KernelTermios { LocalFlags = uint.Parse(f[1]), InputFlags = uint.Parse(f[2]) };
+                Convert.FromHexString(f[3]).CopyTo((Span<byte>)t.ControlCharacters);
+                byte c = byte.Parse(f[4]);
+                var term = t.ToTermios();
+                var t2 = new KernelTermios { InputSpeed = 9 };
+                t2.FromTermios(term);
+                Assert.True(t2.InputSpeed == 9 && t2.LocalFlags == t.LocalFlags && ((ReadOnlySpan<byte>)t2.ControlCharacters).SequenceEqual(t.ControlCharacters));
+                return $"tt {t.LocalFlags} {t.InputFlags} {f[3]} {c} {B(t.IsTerminating([c]))} {B(t.IsTerminating([c, c]))} {B(t.IsEOF(c))} {B(t.LEnabled(Linux.IEXTEN))} {B(t.IEnabled(t.InputFlags & 0xf0))}";
+            }
+            case "cc":
+            {
+                byte c = byte.Parse(f[1]);
+                return $"cc {c} {Linux.ControlCharacter(c)}";
+            }
+            case "io":
+            {
+                uint typ = uint.Parse(f[1]), nr = uint.Parse(f[2]), size = uint.Parse(f[3]);
+                uint req = Linux.IOWR(typ, nr, size);
+                return $"io {typ} {nr} {size} {Linux.IO(typ, nr)} {Linux.IOR(typ, nr, size)} {Linux.IOW(typ, nr, size)} {req} {Linux.IOC_NR(req)} {Linux.IOC_SIZE(req)} {Linux.TPacketAlign(size)}";
+            }
+            case "pr":
+            {
+                long p = long.Parse(f[1]);
+                var (cl, data) = Linux.UnwrapIOPrio(p);
+                return $"pr {p} {cl} {data}";
+            }
+            case "sa":
+            {
+                BPFAction a = uint.Parse(f[1]);
+                string wr;
+                try
+                {
+                    wr = a.WithReturnCode(0x77).Value.ToString();
+                }
+                catch (InvalidOperationException)
+                {
+                    wr = "panic";
+                }
+                return $"sa {a.Value} {a.Data()} {wr} {a}";
+            }
+            case "sd":
+            {
+                var sd = new SeccompData { Nr = int.Parse(f[1]), Arch = uint.Parse(f[2]), InstructionPointer = ulong.Parse(f[3]) };
+                for (int j = 0; j < 6; j++) sd.Args[j] = ulong.Parse(f[4 + j]);
+                return $"sd {sd.Nr} {sd.Arch} {sd.InstructionPointer} {sd.Args[0]} {sd.Args[1]} {sd.Args[2]} {sd.Args[3]} {sd.Args[4]} {sd.Args[5]} {sd}";
+            }
+            case "if":
+            {
+                string n = string.Join(' ', f[3..]);
+                var ifr = new IFReq();
+                ((Span<byte>)ifr.IFName).Fill((byte)'x');
+                ifr.SetName(System.Text.Encoding.UTF8.GetBytes(n));
+                return $"if {Hex(ifr.IFName)} {Hex(ifr.Name())} {n}";
+            }
+            case "ur":
+            {
+                var sq = Linux.PreComputedIOSqRingOffsets();
+                var cq = Linux.PreComputedIOCqRingOffsets();
+                return $"ur {{{{{{}}}} {sq.Head} {sq.Tail} {sq.RingMask} {sq.RingEntries} {sq.Flags} {sq.Dropped} {sq.Array} {sq.Resv1} {sq.Resv2}}} {{{{{{}}}} {cq.Head} {cq.Tail} {cq.RingMask} {cq.RingEntries} {cq.Overflow} {cq.Cqes} {cq.Flags} {cq.Resv1} {cq.Resv2}}}";
             }
             case "fs":
             {

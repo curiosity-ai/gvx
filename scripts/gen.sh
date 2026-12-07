@@ -6,9 +6,13 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root/oracle"
 # The ABI generator writes the Go struct registry that the golden step compiles.
 go run . abi-cs "$root/src/Gvx.Abi/Generated" "$root/oracle/abi_registry_gen.go"
-rm -rf "$root/tests/golden"
-go run . golden "$root/tests/golden" 2>/dev/null
+# Build into a scratch directory so a failing step keeps the old data.
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+go run . golden "$tmp/golden"
 # The compiled image is mostly block padding; store it compressed.
-gzip -9n "$root/tests/golden/erofs/test.img"
+gzip -9n "$tmp/golden/erofs/test.img"
+rm -rf "$root/tests/golden"
+mv "$tmp/golden" "$root/tests/golden"
 go run . errno-cs "$root/src/Gvx.Base/Errors/Errno.g.cs"
 echo "gen: ok"
