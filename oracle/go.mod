@@ -3,13 +3,13 @@ module gvx.oracle
 go 1.27.4
 
 require (
+	github.com/klauspost/compress v1.20.5
 	golang.org/x/tools v0.51.0
 	z.gfire.dev/gvx v0.0.0
 )
 
 require (
 	github.com/distribution/reference v0.6.0 // indirect
-	github.com/klauspost/compress v1.20.5 // indirect
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/opencontainers/image-spec v1.1.1 // indirect
 	golang.org/x/exp v0.0.0-20250711185948-6ae5c78190dc // indirect

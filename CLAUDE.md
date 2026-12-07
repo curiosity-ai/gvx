@@ -28,6 +28,7 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | `Gvx.Tcpip` | `tcpip/**` except `checksum` | Netstack. |
 | `Gvx.Erofs` | `erofs` | EROFS image reader. |
 | `Gvx.Memory` | `safecopy`, `safemem`, `usermem` | Guest and host memory access. Host pointers go through `Gvx.Interop.HostMemory`. |
+| `Gvx.Oci` | `oci` (compile path only) | OCI layer tar to EROFS compiler. References Gvx.Base, Gvx.Abi, and Gvx.Erofs. Registry, store, and cache code is not ported yet. |
 
 Add an assembly only when a new architectural layer starts (Sentry, platform engines, OCI, CLI). Record it here.
 

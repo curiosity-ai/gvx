@@ -16,5 +16,6 @@
     <ProjectReference Include="..\..\src\Gvx.Tcpip\Gvx.Tcpip.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Erofs\Gvx.Erofs.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Memory\Gvx.Memory.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Oci\Gvx.Oci.csproj" />
   </ItemGroup>
 </Project>

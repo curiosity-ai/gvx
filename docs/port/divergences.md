@@ -54,6 +54,10 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `nvgpu.GetRmAllocParamObj` | Returns a pointer to a new struct. | Returns the struct boxed as `IRmAllocParamType`. | Interface calls mutate the box, as Go's pointer methods do. | `AbiExtGoldenTests.RmAllocParamObjIsMutableThroughInterface` |
 | `nvgpu.NVOS21_PARAMETERS.SetPRightsRequested` | Panics with "impossible". | Throws `InvalidOperationException("impossible")`. | Panic mapping. | `AbiExtGoldenTests` (`ra` vectors) |
 | `tpu.TPUV4InterruptsMap`, `TPUV4liteInterruptsMap` | Mutable `map[uint64]map[uint64]struct{}`. | `FrozenDictionary<ulong, FrozenSet<ulong>>`. | Read-only tables; Go never writes them. | `AbiExtGoldenTests` (`tm`, `tl` vectors) |
+| `oci` zstd decoding | klauspost/compress decodes; corrupt blocks give specific messages such as `zstd: invalid ...`. | libzstd (`System.IO.Compression.ZstandardDecoder`) decodes; corrupt blocks give `zstd: corrupt input`. Frame header, magic, window, single-segment size, truncation, skippable, and multi-frame behavior match Go. | No managed port of klauspost; the inbox decoder is faster. | `OciGoldenTests` (zstd cases), `OciGoldenTests.CorruptZstdBlockReportsGenericMessage` |
+| `oci.Limits.validate` | Iterates a map, so the reported field is random when several are invalid. | Reports the first invalid field in declaration order. | Deterministic. | `OciGoldenTests.ValidateReportsFirstInvalidFieldInDeclarationOrder` |
+| `oci` I/O errors | Wraps `*os.PathError` and other Go I/O error text. | Wraps the .NET `IOException` message under the same `oci:` prefix. | Host error text differs by runtime. | None (needs a failing file). |
+| `oci.CompileTarToEROFS*` | Returns `(CompileStats, error)`; `ImageFile.WriteAt` returns an error. | Returns `CompileStats` and throws `OciException` (`LimitException`, `DigestMismatchException`) with the Go message; `IImageFile.WriteAt` throws. `CompileStats.OpaqueDirs` and `Whiteouts` hold `ByteString` paths. | API boundary; tar paths are bytes. | `OciGoldenTests` |
 
 ## Upstream Defects Reproduced on Purpose
 
