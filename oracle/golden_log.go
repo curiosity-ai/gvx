@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"os"
 	"path/filepath"
 	"time"
 
@@ -71,6 +72,10 @@ func goldenLog(dir string) error {
 				switch kind {
 				case "g":
 					log.GoogleEmitter{Writer: wr}.Emit(0, lvl, ts, "%s", msg)
+					// The line holds the process id; pin it so reruns match.
+					b := bytes.Replace(out.out.Bytes(), []byte(fmt.Sprintf("% 7d ", os.Getpid())), []byte(fmt.Sprintf("% 7d ", 4242)), 1)
+					out.out.Reset()
+					out.out.Write(b)
 				case "j":
 					if nsec%100 != 0 || lvl > log.Debug {
 						continue
