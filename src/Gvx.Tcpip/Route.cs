@@ -1,11 +1,14 @@
 // Port of tcpip.Route (pkg/tcpip/tcpip.go) and tcpip.RouteAttrs
 // (pkg/tcpip/route_xplat.go).
 //
-// Pending: Go embeds RouteEntry (the intrusive list link of route_list.go).
-// The route table owns ordering; it returns with the ilist template port.
+// and the RouteList instantiation of pkg/tcpip/route_list.go.
+//
+// Go embeds RouteEntry in Route and links *Route values. Route is a class
+// here so the list can link it; Copy gives the Go value copy, links included.
 
 using System.Globalization;
 using System.Text;
+using Gvx.Ilist;
 
 namespace Gvx.Tcpip;
 
@@ -65,9 +68,33 @@ public struct RouteAttrs : IEquatable<RouteAttrs>
     public static bool operator !=(RouteAttrs a, RouteAttrs b) => !a.Equals(b);
 }
 
-/// <summary>A row in the routing table (tcpip.Route).</summary>
-public struct Route
+/// <summary>Links a <see cref="Route"/> into a <see cref="RouteList"/> (tcpip.RouteElementMapper).</summary>
+public struct RouteLinker : ILinker<Route>
 {
+    public static ref Entry<Route> Links(Route elem) => ref elem.RouteEntry;
+}
+
+/// <summary>A row in the routing table (tcpip.Route).</summary>
+public sealed class Route
+{
+    /// <summary>The embedded Go RouteEntry: the links of the route table list.</summary>
+    public Entry<Route> RouteEntry;
+
+    /// <summary>The next route in its list, or null.</summary>
+    public Route? Next() => RouteEntry.Next;
+
+    /// <summary>The previous route in its list, or null.</summary>
+    public Route? Prev() => RouteEntry.Prev;
+
+    /// <summary>Sets the next link.</summary>
+    public void SetNext(Route? e) => RouteEntry.Next = e;
+
+    /// <summary>Sets the previous link.</summary>
+    public void SetPrev(Route? e) => RouteEntry.Prev = e;
+
+    /// <summary>A value copy of the route: every field, list links included.</summary>
+    public Route Copy() => (Route)MemberwiseClone();
+
     /// <summary>The embedded Go RouteAttrs.</summary>
     public RouteAttrs RouteAttrs;
 
@@ -87,7 +114,7 @@ public struct Route
     public uint MTU;
 
     /// <summary>Formats like Go: "10.0.0.0/8 via 10.0.0.1 nic 1".</summary>
-    public override readonly string ToString()
+    public override string ToString()
     {
         var sb = new StringBuilder();
         sb.Append(Destination.ToString());
@@ -100,5 +127,38 @@ public struct Route
     }
 
     /// <summary>Reports whether the destination and NIC match.</summary>
-    public readonly bool Equal(Route to) => Destination.Equal(to.Destination) && NIC == to.NIC;
+    public bool Equal(Route to) => Destination.Equal(to.Destination) && NIC == to.NIC;
+}
+
+/// <summary>
+/// An intrusive list of routes (tcpip.RouteList). A thin value wrapper over
+/// <see cref="List{T, TLinker}"/>; call methods on its storage, not on a copy.
+/// </summary>
+public struct RouteList
+{
+    private List<Route, RouteLinker> _l;
+
+    public void Reset() => _l.Reset();
+
+    public readonly bool Empty() => _l.Empty();
+
+    public readonly Route? Front() => _l.Front();
+
+    public readonly Route? Back() => _l.Back();
+
+    public readonly long Len() => _l.Len();
+
+    public void PushFront(Route e) => _l.PushFront(e);
+
+    public void PushFrontList(ref RouteList m) => _l.PushFrontList(ref m._l);
+
+    public void PushBack(Route e) => _l.PushBack(e);
+
+    public void PushBackList(ref RouteList m) => _l.PushBackList(ref m._l);
+
+    public void InsertAfter(Route b, Route e) => _l.InsertAfter(b, e);
+
+    public void InsertBefore(Route a, Route e) => _l.InsertBefore(a, e);
+
+    public void Remove(Route e) => _l.Remove(e);
 }

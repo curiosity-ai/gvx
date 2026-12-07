@@ -1,8 +1,6 @@
 // Port of pkg/tcpip/socketops.go.
 //
-// Pending: SockError.Payload and the payload argument of QueueLocalErr hold a
-// *buffer.View in Go; they return when pkg/buffer is ported. The intrusive
-// sockErrorList becomes a Queue, which keeps the same FIFO order.
+// The intrusive sockErrorList becomes a Queue, which keeps the same FIFO order.
 
 using System.Threading;
 
@@ -185,7 +183,7 @@ public sealed class LocalSockError(uint info) : ISockErrorCause
     public uint Info() => info;
 }
 
-/// <summary>An entry in the per-socket error queue (tcpip.SockError). Payload is pending pkg/buffer.</summary>
+/// <summary>An entry in the per-socket error queue (tcpip.SockError).</summary>
 public sealed class SockError
 {
     /// <summary>The error caused by the errant packet.</summary>
@@ -193,6 +191,9 @@ public sealed class SockError
 
     /// <summary>The detailed cause of the error.</summary>
     public ISockErrorCause? Cause;
+
+    /// <summary>The errant packet's payload.</summary>
+    public View? Payload;
 
     /// <summary>The original destination address of the errant packet.</summary>
     public FullAddress Dst;
@@ -455,8 +456,8 @@ public sealed class SocketOptions
     }
 
     /// <summary>Queues a local error. The Go payload argument is pending pkg/buffer.</summary>
-    public void QueueLocalErr(Error err, NetworkProtocolNumber net, uint info, FullAddress dst) =>
-        QueueErr(new SockError { Err = err, Cause = new LocalSockError(info), Dst = dst, NetProto = net });
+    public void QueueLocalErr(Error err, NetworkProtocolNumber net, uint info, FullAddress dst, View? payload) =>
+        QueueErr(new SockError { Err = err, Cause = new LocalSockError(info), Payload = payload, Dst = dst, NetProto = net });
 
     public int GetBindToDevice() => Volatile.Read(ref _bindToDevice);
 
