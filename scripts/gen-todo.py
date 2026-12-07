@@ -51,6 +51,7 @@ PORTED = {
     "pkg/log": "Gvx.Base/Log/",
     "pkg/tcpip/header": "Gvx.Tcpip/Header/ (buffer-based IPv6 iterator APIs pending)",
     "pkg/secio": "Gvx.Base/Secio/Secio.cs",
+    "pkg/sentry/loader/vdsodata": "Gvx.Sentry/Loader/VdsoData.cs (images embedded from .references)",
     "pkg/sentry/hostcpu": "Gvx.Sentry/HostCpu.cs",
     "pkg/sentry/kernel/sched": "Gvx.Sentry/Kernel/Sched.cs",
     "pkg/sentry/kernel/version": "Gvx.Sentry/Kernel/Version.cs",

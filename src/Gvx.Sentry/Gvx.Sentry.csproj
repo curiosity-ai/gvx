@@ -4,4 +4,10 @@
     <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Go: pkg/sentry/loader/vdsodata embeds these prebuilt images. -->
+    <EmbeddedResource Include="..\..\.references\pkg\sentry\loader\vdsodata\vdso_amd64.so" LogicalName="vdso_amd64.so" />
+    <EmbeddedResource Include="..\..\.references\pkg\sentry\loader\vdsodata\vdso_arm64.so" LogicalName="vdso_arm64.so" />
+  </ItemGroup>
+
 </Project>
