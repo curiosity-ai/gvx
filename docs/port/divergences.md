@@ -110,6 +110,10 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `faketime.ManualClock` | Keeps a `time.Time`; panics print times in UTC and a timer pointer. | Keeps nanoseconds since the Unix epoch; `Now` truncates to 100 ns ticks and `NowNanoseconds` is exact. Panic text prints nanoseconds. | `DateTime` has 100 ns ticks. | `TcpipExtGoldenTests.Faketime` |
 | `faketime.NullClock.Now` | Returns the zero `time.Time`. | Returns `DateTime.MinValue`, the same instant. | | `TcpipExtGoldenTests.NullClockNeverMoves` |
 | `ports.PortTester`, `PortManager.ReservePort` | Return `(bool, tcpip.Error)` and `(uint16, tcpip.Error)`. | Return `Error?` with `out` results. | C# has no multiple results. | `TcpipExtGoldenTests.Ports` |
+| `refs` leak checking | Tracks registered objects and finds unreachable leaks with finalizers at exit; `%p` prints addresses. | Tracks registered objects strongly; a leak stays reported until `Unregister`. Identity prints as `RuntimeHelpers.GetHashCode`. Stacks come from `StackTrace`. | No address identity in .NET; leak reports stay deterministic. | `StackDepsTests.RefCountTemplateAndLeakCheck` |
+| `refs` template (`*_refs.go`) | Generated per type with an embedded counter. | One `AtomicRefCount` struct that takes the owner as `ICheckedObject`. `DecRef` returns true at zero instead of taking a destroy callback. | No per-type code generation. | `StackDepsTests.RefCountTemplateAndLeakCheck` |
+| `internal/weakmap.Map` | `weak.Pointer` keys and `runtime.AddCleanup`. | `ConditionalWeakTable` plus an entry finalizer that keeps `Len` exact. | Closest .NET equivalent. | `StackDepsTests.WeakMap*` |
+| `tcpconntrack.TCB` | Calling `UpdateState*` before `Init` panics on a nil handler. | Treats the zero TCB as in the SYN-sent phase. | Handlers are a phase flag, not function pointers. | `StackDepsTests.Golden` (initialized TCBs) |
 
 ## Upstream Defects Reproduced on Purpose
 
@@ -124,3 +128,4 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `header.IPv6SerializableFragmentExtHdr` | Serialize leaves byte 1 (reserved) untouched. | Same (`TcpipHeaderGoldenTests.IPv6`). |
 | `cpuid.regsFromVendorID` (amd64) | Builds EDX from byte 10 twice and never reads byte 11. | Same. |
 | `cpuid.FeatureSet.ToStatic` (amd64) | Bounds the leaf 4 loop by CPUID leaf 1 ECX, a feature register. | Same; the loop still stops at the first null cache. |
+| `tcpconntrack` SYN-ACK window scale | Clamps `original.shiftCnt` when `reply.shiftCnt` exceeds 14. | Same (`StackDepsTests.Golden`). |
