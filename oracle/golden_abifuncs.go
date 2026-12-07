@@ -221,6 +221,44 @@ func goldenABIFuncs(dir string) error {
 		for m := 0; m < 40; m++ {
 			fmt.Fprintf(w, "nf %d %s\n", m, linux.NfTableMsgType(m))
 		}
+		// Computed package variables (amd64 values).
+		vars := []struct {
+			name string
+			v    any
+		}{
+			{"IOEventSize", linux.IOEventSize}, {"BPF_ATTR_SIZE", linux.BPF_ATTR_SIZE}, {"SizeOfEpollEvent", linux.SizeOfEpollEvent},
+			{"SizeOfStat", linux.SizeOfStat}, {"SizeOfStatx", linux.SizeOfStatx}, {"MAX_RW_COUNT", linux.MAX_RW_COUNT},
+			{"SizeOfFUSEHeaderIn", linux.SizeOfFUSEHeaderIn}, {"SizeOfFUSEHeaderOut", linux.SizeOfFUSEHeaderOut}, {"SizeOfFUSEWriteIn", linux.SizeOfFUSEWriteIn},
+			{"SizeOfRobustListHead", linux.SizeOfRobustListHead}, {"SizeOfIFReq", linux.SizeOfIFReq}, {"SizeOfIFConf", linux.SizeOfIFConf},
+			{"SizeOfInetAddr", linux.SizeOfInetAddr}, {"SizeOfTCPInfo", linux.SizeOfTCPInfo}, {"SizeOfControlMessageHeader", linux.SizeOfControlMessageHeader},
+			{"SizeOfControlMessageCredentials", linux.SizeOfControlMessageCredentials}, {"ICMP6FilterSize", linux.ICMP6FilterSize},
+			{"SockAddrInetSize", linux.SockAddrInetSize}, {"SockAddrInet6Size", linux.SockAddrInet6Size}, {"SockAddrLinkSize", linux.SockAddrLinkSize},
+			{"TPACKET_HDRLEN", linux.TPACKET_HDRLEN}, {"TPACKET2_HDRLEN", linux.TPACKET2_HDRLEN},
+			{"KCOV_INIT_TRACE", linux.KCOV_INIT_TRACE}, {"KCOV_ENABLE", linux.KCOV_ENABLE}, {"KCOV_DISABLE", linux.KCOV_DISABLE},
+			{"FICLONE", linux.FICLONE}, {"FICLONERANGE", linux.FICLONERANGE}, {"FIDEDUPERANGE", linux.FIDEDUPERANGE}, {"FUSE_DEV_IOC_CLONE", linux.FUSE_DEV_IOC_CLONE},
+			{"TUNSETIFF", linux.TUNSETIFF}, {"TUNSETPERSIST", linux.TUNSETPERSIST}, {"TUNGETIFF", linux.TUNGETIFF},
+			{"VFIO_CHECK_EXTENSION", linux.VFIO_CHECK_EXTENSION}, {"VFIO_SET_IOMMU", linux.VFIO_SET_IOMMU}, {"VFIO_GROUP_SET_CONTAINER", linux.VFIO_GROUP_SET_CONTAINER},
+			{"VFIO_GROUP_UNSET_CONTAINER", linux.VFIO_GROUP_UNSET_CONTAINER}, {"VFIO_GROUP_GET_DEVICE_FD", linux.VFIO_GROUP_GET_DEVICE_FD},
+			{"VFIO_DEVICE_GET_INFO", linux.VFIO_DEVICE_GET_INFO}, {"VFIO_DEVICE_GET_REGION_INFO", linux.VFIO_DEVICE_GET_REGION_INFO},
+			{"VFIO_DEVICE_GET_IRQ_INFO", linux.VFIO_DEVICE_GET_IRQ_INFO}, {"VFIO_DEVICE_SET_IRQS", linux.VFIO_DEVICE_SET_IRQS},
+			{"VFIO_DEVICE_RESET", linux.VFIO_DEVICE_RESET}, {"VFIO_IOMMU_MAP_DMA", linux.VFIO_IOMMU_MAP_DMA}, {"VFIO_IOMMU_UNMAP_DMA", linux.VFIO_IOMMU_UNMAP_DMA},
+		}
+		for _, v := range vars {
+			fmt.Fprintf(w, "var %s %v\n", v.name, v.v)
+		}
+		for _, k := range []int32{-1, -2, -3, -5, 0, 7} {
+			fmt.Fprintf(w, "vs %d %q\n", k, linux.VerdictStrings[k])
+		}
+		for k := -1; k < 17; k++ {
+			l, ok := linux.InitRLimits[k]
+			fmt.Fprintf(w, "rl %d %t %d %d\n", k, ok, l.Cur, l.Max)
+		}
+		mt, rt := linux.MasterTermios, linux.DefaultReplicaTermios
+		fmt.Fprintf(w, "tm %x\n", linux.DefaultControlCharacters[:])
+		mb, rb := make([]byte, mt.SizeBytes()), make([]byte, rt.SizeBytes())
+		mt.MarshalBytes(mb)
+		rt.MarshalBytes(rb)
+		fmt.Fprintf(w, "tr %x %x\n", mb, rb)
 		// pkg/abi flag.go
 		fs := abi.FlagSet{{Flag: 1, Name: "A"}, {Flag: 2, Name: "B"}, {Flag: 6, Name: "BC"}, {Flag: 0x100, Name: "D"}}
 		vs := abi.ValueSet{0: "zero", 7: "seven", 1 << 63: "top"}

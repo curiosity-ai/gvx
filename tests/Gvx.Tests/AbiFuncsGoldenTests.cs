@@ -240,6 +240,31 @@ public sealed class AbiFuncsGoldenTests
                 NfTableMsgType m = ushort.Parse(f[1]);
                 return $"nf {m.Value} {m}";
             }
+            case "var":
+            {
+                Assert.SkipUnless(!Arch.IsArm64, "amd64 values");
+                var fld = typeof(Linux).GetField(f[1]) ?? throw new MissingFieldException(f[1]);
+                return $"var {f[1]} {fld.GetValue(null)}";
+            }
+            case "vs":
+            {
+                int k = int.Parse(f[1]);
+                return $"vs {k} \"{Linux.VerdictStrings.GetValueOrDefault(k, "")}\"";
+            }
+            case "rl":
+            {
+                long k = long.Parse(f[1]);
+                bool ok = Linux.InitRLimits.TryGetValue(k, out var l);
+                return $"rl {k} {B(ok)} {l.Cur} {l.Max}";
+            }
+            case "tm":
+                return $"tm {Hex(Linux.DefaultControlCharacters)}";
+            case "tr":
+            {
+                var mt = Linux.MasterTermios;
+                var rt = Linux.DefaultReplicaTermios;
+                return $"tr {Hex(Gvx.Marshalling.Marshaller.Marshal(mt))} {Hex(Gvx.Marshalling.Marshaller.Marshal(rt))}";
+            }
             case "fs":
             {
                 ulong v = ulong.Parse(f[1]);
