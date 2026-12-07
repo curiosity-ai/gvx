@@ -30,6 +30,7 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | `Gvx.Memory` | `safecopy`, `safemem`, `usermem` | Guest and host memory access. Host pointers go through `Gvx.Interop.HostMemory`. |
 | `Gvx.Oci` | `oci` (compile path only) | OCI layer tar to EROFS compiler. References Gvx.Base, Gvx.Abi, and Gvx.Erofs. Registry, store, and cache code is not ported yet. |
 | `Gvx.Sentry` | `sentry/**` | The sandbox kernel. Starts with `kernel/sched`, `kernel/version`, and `platform/interrupt`. |
+| `Gvx.State` | `state/wire`, `compressio`, `state/statefile` | Checkpoint serialization foundations (namespaces `Gvx.State.Wire`, `Gvx.Compressio`, `Gvx.State.Statefile`). The reflection encoder in `pkg/state` awaits a source generator. |
 
 Add an assembly only when a new architectural layer starts (Sentry, platform engines, OCI, CLI). Record it here.
 
@@ -50,6 +51,10 @@ Port packages bottom-up in the order of `TODO.md`. A package is done only when a
 3. Run `scripts/gen.sh`. Commit the golden data.
 4. Port the code. Write differential tests that replay the golden data, plus allocation tests for hot paths.
 5. Add a Go benchmark to `oracle/bench_test.go` and a C# twin with the same name. Run `scripts/bench-compare.sh`. The gate fails when C# is more than 5% slower.
+
+When Go output depends on `time.Now`, generate it inside a `testing/synctest` bubble from a `_test.go` file that the golden step runs with `go test` (see `oracle/statefile_golden_test.go`). Golden data must not depend on the run: pin process ids, sort map-ordered output, and fix clocks.
+
+Go's compress/flate output cannot be reproduced with zlib. Test compressed streams by decoding in both directions, and compare the uncompressed framing byte for byte.
 
 > [!IMPORTANT]
 > Never weaken a golden comparison to make a test pass. If the port must differ, record the difference in `docs/port/divergences.md` and test the new behavior explicitly.

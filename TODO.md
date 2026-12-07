@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 55 of 425 packages, 120028 of 971148 non-test Go lines (12.36%).
+Ported: 58 of 425 packages, 122702 of 971148 non-test Go lines (12.63%).
 
 ### Level 0
 
@@ -142,7 +142,7 @@ Ported: 55 of 425 packages, 120028 of 971148 non-test Go lines (12.36%).
 - [ ] `pkg/sentry/unimpl/unimplemented_syscall_go_proto` (134 lines)
 - [ ] `pkg/shim/v1/runsccmd` (938 lines)
 - [ ] `pkg/shim/v1/taskserver` (134 lines)
-- [ ] `pkg/state/wire` (839 lines)
+- [x] `pkg/state/wire` (839 lines): `Gvx.State/Wire/`
 - [x] `pkg/sync` (1823 lines): `Gvx.Base/Sync/`
 - [ ] `runsc/console` (109 lines)
 - [ ] `runsc/coretagprime` (85 lines)
@@ -155,7 +155,7 @@ Ported: 55 of 425 packages, 120028 of 971148 non-test Go lines (12.36%).
 
 - [ ] `cmd/containerd-shim-gvx-v2` (7 lines)
 - [ ] `internal/lockdownprobe` (75 lines)
-- [ ] `pkg/compressio` (1472 lines)
+- [x] `pkg/compressio` (1472 lines): `Gvx.State/Compressio/ (compressed bytes differ from Go; cross-decoding proven)`
 - [x] `pkg/errors/linuxerr` (500 lines): `Gvx.Base/Errors/LinuxErr.cs`
 - [x] `pkg/linewriter` (84 lines): `Gvx.Base/Linewriter/Writer.cs`
 - [x] `pkg/pool` (78 lines): `Gvx.Base/Pool.cs`
@@ -174,7 +174,7 @@ Ported: 55 of 425 packages, 120028 of 971148 non-test Go lines (12.36%).
 - [ ] `pkg/sentry/socket/netlink/port` (160 lines)
 - [x] `pkg/sleep` (608 lines): `Gvx.Base/Sleep/`
 - [ ] `pkg/state/pretty` (341 lines)
-- [ ] `pkg/state/statefile` (363 lines)
+- [x] `pkg/state/statefile` (363 lines): `Gvx.State/Statefile/`
 - [ ] `pkg/tcpip/link/stopfd` (114 lines)
 - [x] `pkg/waiter` (707 lines): `Gvx.Base/Waiter/Waiter.cs`
 - [ ] `tools/gostateify/internal/testfixture` (339 lines)
