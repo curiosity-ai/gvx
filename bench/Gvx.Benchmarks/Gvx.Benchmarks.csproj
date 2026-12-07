@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Buffer\Gvx.Buffer.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Tcpip\Gvx.Tcpip.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Erofs\Gvx.Erofs.csproj" />
   </ItemGroup>
