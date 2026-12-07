@@ -24,9 +24,12 @@ public static class GoErr
     /// <summary>safemem.ErrEndOfBlockSeq.</summary>
     public const Errno EndOfBlockSeq = (Errno)(Base + 4);
 
+    /// <summary>usermem.ErrEndOfIOSequence.</summary>
+    public const Errno EndOfIOSequence = (Errno)(Base + 5);
+
     private static readonly string[] s_messages =
     [
-        "", "EOF", "unexpected EOF", "short write", "write beyond end of BlockSeq",
+        "", "EOF", "unexpected EOF", "short write", "write beyond end of BlockSeq", "write beyond end of IOSequence",
     ];
 
     /// <summary>Reports whether e is a Go sentinel rather than a Linux errno.</summary>
