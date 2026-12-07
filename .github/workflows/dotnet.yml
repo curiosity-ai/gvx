@@ -16,11 +16,22 @@ jobs:
         os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: global.json
-          dotnet-quality: preview
+      - uses: actions/checkout@v7
+      - name: Install .NET SDK (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          curl -sSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
+          bash "$RUNNER_TEMP/dotnet-install.sh" --jsonfile global.json --install-dir "$HOME/.dotnet"
+          echo "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"
+          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
+      - name: Install .NET SDK (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile "$env:RUNNER_TEMP/dotnet-install.ps1"
+          & "$env:RUNNER_TEMP/dotnet-install.ps1" -JsonFile global.json -InstallDir "$env:USERPROFILE/.dotnet"
+          "DOTNET_ROOT=$env:USERPROFILE/.dotnet" | Out-File -Append $env:GITHUB_ENV
+          "$env:USERPROFILE/.dotnet" | Out-File -Append $env:GITHUB_PATH
       - name: Build
         run: dotnet build gvx.slnx -c Release
       - name: Test
@@ -35,8 +46,8 @@ jobs:
     # The golden data and generated C# must match what the Go oracle emits.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: oracle/go.mod
           cache-dependency-path: oracle/go.sum
