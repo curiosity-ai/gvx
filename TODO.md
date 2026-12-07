@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 39 of 425 packages, 90889 of 971148 non-test Go lines (9.36%).
+Ported: 40 of 425 packages, 91213 of 971148 non-test Go lines (9.39%).
 
 ### Level 0
 
@@ -84,7 +84,7 @@ Ported: 39 of 425 packages, 90889 of 971148 non-test Go lines (9.36%).
 - [ ] `pkg/sentry/control/control_api_go_proto` (358 lines)
 - [ ] `pkg/sentry/control/tpu_control_proto_go_proto` (906 lines)
 - [ ] `pkg/sentry/fscheckpoint/fscheckpoint_proto_go_proto` (371 lines)
-- [ ] `pkg/sentry/hostcpu` (324 lines)
+- [x] `pkg/sentry/hostcpu` (324 lines): `Gvx.Sentry/HostCpu.cs`
 - [ ] `pkg/sentry/kernel/memevent/memory_events_go_proto` (131 lines)
 - [x] `pkg/sentry/kernel/sched` (122 lines): `Gvx.Sentry/Kernel/Sched.cs`
 - [x] `pkg/sentry/kernel/version` (62 lines): `Gvx.Sentry/Kernel/Version.cs`

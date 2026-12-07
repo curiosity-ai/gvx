@@ -50,6 +50,7 @@ PORTED = {
     "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
     "pkg/log": "Gvx.Base/Log/",
     "pkg/secio": "Gvx.Base/Secio/Secio.cs",
+    "pkg/sentry/hostcpu": "Gvx.Sentry/HostCpu.cs",
     "pkg/sentry/kernel/sched": "Gvx.Sentry/Kernel/Sched.cs",
     "pkg/sentry/kernel/version": "Gvx.Sentry/Kernel/Version.cs",
     "pkg/sentry/platform/interrupt": "Gvx.Sentry/Platform/Interrupt.cs",
