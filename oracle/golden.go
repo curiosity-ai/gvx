@@ -25,19 +25,32 @@ import (
 	"z.gfire.dev/gvx/pkg/tcpip/checksum"
 )
 
+// goldenStep writes the golden files of one package into its own directory.
+type goldenStep struct {
+	name string
+	fn   func(dir string) error
+}
+
+var goldenSteps []goldenStep
+
+// registerGolden adds a step. Each package's golden_<pkg>.go calls it from
+// init, so parallel ports never edit a shared list.
+func registerGolden(name string, fn func(dir string) error) {
+	goldenSteps = append(goldenSteps, goldenStep{name, fn})
+}
+
+func init() {
+	registerGolden("checksum", goldenChecksum)
+	registerGolden("bitmap", goldenBitmap)
+	registerGolden("hostarch", goldenHostarch)
+	registerGolden("erofs", goldenErofs)
+}
+
 // writeGolden writes every golden file into dir. Outputs are deterministic:
 // rerunning on the same .references tree yields identical bytes.
 func writeGolden(dir string) error {
-	steps := []struct {
-		name string
-		fn   func(string) error
-	}{
-		{"checksum", goldenChecksum},
-		{"bitmap", goldenBitmap},
-		{"hostarch", goldenHostarch},
-		{"erofs", goldenErofs},
-	}
-	for _, s := range steps {
+	sort.Slice(goldenSteps, func(i, j int) bool { return goldenSteps[i].name < goldenSteps[j].name })
+	for _, s := range goldenSteps {
 		d := filepath.Join(dir, s.name)
 		if err := os.MkdirAll(d, 0o755); err != nil {
 			return err

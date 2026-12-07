@@ -5,6 +5,7 @@
 //
 //	go run . errno-cs <out.cs>      Generate the C# Errno table.
 //	go run . golden <dir>           Write every golden file into dir.
+//	go run . abi-cs <dir> <reg.go>  Generate Gvx.Abi sources and the Go struct registry.
 package main
 
 import (
@@ -23,6 +24,12 @@ func main() {
 		err = genErrnoCS(os.Args[2])
 	case "golden":
 		err = writeGolden(os.Args[2])
+	case "abi-cs":
+		if len(os.Args) < 4 {
+			err = fmt.Errorf("usage: oracle abi-cs <cs-out-dir> <go-registry-file>")
+			break
+		}
+		err = genABICS(os.Args[2], os.Args[3])
 	default:
 		err = fmt.Errorf("unknown mode %q", os.Args[1])
 	}

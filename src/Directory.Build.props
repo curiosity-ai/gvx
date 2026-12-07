@@ -1,0 +1,14 @@
+<Project>
+  <!-- Settings for shipping libraries only (not tests or benchmarks). -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Gvx.Tests" />
+    <InternalsVisibleTo Include="Gvx.Benchmarks" />
+  </ItemGroup>
+</Project>

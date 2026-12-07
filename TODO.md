@@ -11,7 +11,7 @@ This file tracks the C# port of `.references/` (about 971,000 non-test Go lines 
 - [x] Benchmark harness and Go comparison gate (`bench/`, `scripts/bench-compare.sh`).
 - [ ] New C# CI workflow (`.github/workflows/dotnet.yml`): build, test, `gen.sh` cleanliness, benchmark smoke run on linux-x64, linux-arm64, win-x64, win-arm64, osx-arm64.
 - [ ] Code generator replacing `tools/gostateify` (`*_state_autogen.go`): a Roslyn source generator that emits checkpoint save and load code.
-- [ ] Code generator replacing `go_marshal` (`*_abi_autogen_unsafe.go`): a source generator emitting `SizeBytes`, `MarshalBytes`, `UnmarshalBytes` over `MemoryMarshal`.
+- [x] Replace `go_marshal` (`*_abi_autogen_unsafe.go`): `oracle/abigen.go` emits blittable structs; `Marshaller` generics replace per-type methods.
 - [ ] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist`, `segment` sets, `refs`.
 - [ ] Native AOT publishing for `rungvx` with trimming warnings as errors.
 
@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 8 of 425 packages, 5125 of 971148 non-test Go lines (0.53%).
+Ported: 10 of 425 packages, 7140 of 971148 non-test Go lines (0.74%).
 
 ### Level 0
 
@@ -186,7 +186,7 @@ Ported: 8 of 425 packages, 5125 of 971148 non-test Go lines (0.53%).
 - [ ] `pkg/fd` (909 lines)
 - [ ] `pkg/fdnotifier` (568 lines)
 - [ ] `pkg/gomaxprocs` (173 lines)
-- [ ] `pkg/marshal` (273 lines)
+- [x] `pkg/marshal` (273 lines): `Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)`
 - [ ] `pkg/sentry/devices/nvproxy/nvconf` (586 lines)
 - [ ] `pkg/sentry/fscheckpoint` (318 lines)
 - [ ] `pkg/sentry/platform/interrupt` (124 lines)
@@ -200,7 +200,7 @@ Ported: 8 of 425 packages, 5125 of 971148 non-test Go lines (0.53%).
 ### Level 5
 
 - [ ] `pkg/abi/nvgpu` (26138 lines)
-- [ ] `pkg/marshal/primitive` (1742 lines)
+- [x] `pkg/marshal/primitive` (1742 lines): `Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)`
 - [ ] `pkg/refs` (378 lines)
 - [ ] `pkg/ring0/pagetables` (5904 lines)
 - [ ] `pkg/sentry/platform/platformdesc` (136 lines)
@@ -213,7 +213,7 @@ Ported: 8 of 425 packages, 5125 of 971148 non-test Go lines (0.53%).
 
 ### Level 6
 
-- [ ] `pkg/abi/linux` (38348 lines): partial, `Gvx.Abi/ (file modes, dev, xattr names only)`
+- [ ] `pkg/abi/linux` (38348 lines): partial, `Gvx.Abi/Generated (all 3128 constants and 180 fixed-layout structs, verified against go_marshal); remaining: 229 functions and methods, 23 dynamic marshal types`
 - [ ] `pkg/buffer` (1779 lines)
 - [ ] `runsc/config` (3011 lines)
 - [ ] `webhook` (26 lines)

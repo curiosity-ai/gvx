@@ -23,9 +23,11 @@ PORTED = {
     "pkg/errors": "Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)",
     "pkg/tcpip/checksum": "Gvx.Tcpip/Checksum.cs",
     "pkg/erofs": "Gvx.Erofs/",
+    "pkg/marshal": "Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)",
+    "pkg/marshal/primitive": "Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)",
 }
 PARTIAL = {
-    "pkg/abi/linux": "Gvx.Abi/ (file modes, dev, xattr names only)",
+    "pkg/abi/linux": "Gvx.Abi/Generated (all 3128 constants and 180 fixed-layout structs, verified against go_marshal); remaining: 229 functions and methods, 23 dynamic marshal types",
     "pkg/log": "Gvx.Base/Log.cs (minimal leveled logger)",
 }
 

@@ -23,7 +23,7 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | :--- | :--- | :--- |
 | `Gvx.Interop` | none (host glue) | The only project with `AllowUnsafeBlocks`. Memory maps, P/Invoke, raw pointers. |
 | `Gvx.Base` | `bits`, `bitmap`, `hostarch`, `errors`, `errors/linuxerr`, `abi/linux/errno`, `log`, and other level-0 utilities | No dependencies. |
-| `Gvx.Abi` | `abi/**` | Linux ABI constants and structs. |
+| `Gvx.Abi` | `abi/**` | Linux ABI. `Generated/` comes from `oracle/abigen.go`; hand-written partial files add methods. |
 | `Gvx.Tcpip` | `tcpip/**` | Netstack. |
 | `Gvx.Erofs` | `erofs` | EROFS image reader. |
 
@@ -82,7 +82,13 @@ Install the SDK with `dotnet-install.sh --channel 11.0` if `dotnet` is missing.
 | `go:linkname`, assembly stubs | `System.Runtime.Intrinsics`, `BitOperations` | |
 | `unsafe.Pointer` casts over byte slices | `MemoryMarshal.Read<T>`, `BinaryPrimitives` | Safe and as fast on little-endian hosts. |
 | `log.Warningf` in a hot function | `Cold.Warn(errno, template, args)` (`[NoInlining]`) | Keeps hot frames small; see `src/Gvx.Erofs/Cold.cs`. |
+| `+marshal` struct and go_marshal methods | Blittable struct (generated) plus `Gvx.Marshalling.Marshaller` generics | `tests/golden/abi` proves byte equality with go_marshal. Layout is packed (no implicit padding), as go_marshal and C define it. |
+| `+marshal dynamic` types | Hand-written `partial struct` or class with explicit marshal methods | Variable-size wire formats. |
 | Go-generated `*_state_autogen.go` | Not ported yet | Checkpoint serialization is a later phase (see `TODO.md`). |
+
+### 3.1 Generated Code
+
+Generate rather than transcribe whenever Go's type checker knows the answer. `oracle/abigen.go` emits every exported constant and fixed-layout struct of `pkg/abi/linux` for `linux/amd64` and `linux/arm64`. Values that agree on both architectures become `public const` members of `Gvx.Abi.Linux`; differing values live in `Linux.Amd64` and `Linux.Arm64`, with a `static readonly` selector in `Linux`. Structs that differ live in `Gvx.Abi.Amd64` and `Gvx.Abi.Arm64`. Apply the same technique to other constant-heavy packages.
 
 ## 4. Performance Rules
 
