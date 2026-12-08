@@ -1,0 +1,26 @@
+segv 0 segmentation fault at 0x0
+segv 1 segmentation fault at 0x1
+segv 1000 segmentation fault at 0x1000
+segv deadbeef segmentation fault at 0xdeadbeef
+segv 800000000000 segmentation fault at 0x800000000000
+segv ffffffffffffffff segmentation fault at 0xffffffffffffffff
+unavailable platform.AddressSpaceIO currently unavailable
+signal interrupted by signal
+interrupt interrupted by platform.Context.Interrupt()
+preempted interrupted by CPU preemption
+sigint 17
+ctxerr nil true
+ctxerr inner failure 14 true
+ioerr inner failure 5
+list hvr-Mid,hvr-alpha,hvr-beta,hvr-zeta
+lookup "hvr-beta" <nil>
+lookup "hvr-gamma" unknown platform: hvr-gamma
+lookup "" unknown platform: 
+static hvr true [0 1 202]
+pinring -1 exists=false
+pinring 0 exists=false
+pinring 2 exists=false
+pinring 3 exists=true
+pinring 100 exists=true
+pinring nil exists=false finalize=<nil>
+pinring low finalize=<nil>
