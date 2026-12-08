@@ -144,6 +144,12 @@ internal sealed class TmpfsState : IDisposable
         return "[" + string.Join(' ', l) + "]";
     }
 
+    /// <summary>A mapping space that logs its invalidations to the shared log (Go tmpfsMS).</summary>
+    internal IMappingSpace NewMs(string name) => new Ms(this, name);
+
+    /// <summary>Returns and clears the sorted invalidation log (Go flushLog).</summary>
+    internal string TakeLog() => FlushLog();
+
     private static long T(StatxTimestamp ts) => ts.ToNsecCapped() - 1_700_000_000_000_000_000;
 
     internal static string StatString(in Statx s) =>

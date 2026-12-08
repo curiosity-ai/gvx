@@ -444,6 +444,11 @@ internal sealed class VtState
                 err = VfsObj.StatFSAt(ctx, Creds, ref pop, out Statfs s);
                 return err != Errno.NOERRNO ? Err(err) : Inv($"ok type={s.Type:x} flags={s.Flags:x} namelen={s.NameLength}");
             }
+            case "drain":
+            {
+                var pop = Pop(Bytes(f[1]), true, f.AsSpan(2));
+                return Err(VfsObj.DrainDentryCache(ctx, Creds, ref pop));
+            }
             case "readlink":
             {
                 var pop = Pop(Bytes(f[1]), false, f.AsSpan(2));
