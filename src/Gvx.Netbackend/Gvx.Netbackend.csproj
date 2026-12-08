@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The host network backend (pkg/netbackend): guest stacks, the NAT and
+       packet link forwarders, port forwards, the DNS relay, and the bandwidth
+       shaper. It sits above the netstack (Gvx.Tcpip) and nftables
+       (Gvx.Sentry), below the sandbox API in Gvx.Runsc. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Buffer\Gvx.Buffer.csproj" />
+    <ProjectReference Include="..\Gvx.Interop\Gvx.Interop.csproj" />
+    <ProjectReference Include="..\Gvx.Tcpip\Gvx.Tcpip.csproj" />
+    <ProjectReference Include="..\Gvx.Sentry\Gvx.Sentry.csproj" />
+  </ItemGroup>
+
+</Project>
