@@ -19,8 +19,8 @@ namespace Gvx.Tests;
 
 public class TcpAllocationTests
 {
-    private static readonly Address AddrA = Address.AddrFrom4(10, 0, 0, 1);
-    private static readonly Address AddrB = Address.AddrFrom4(10, 0, 0, 2);
+    internal static readonly Address AddrA = Address.AddrFrom4(10, 0, 0, 1);
+    internal static readonly Address AddrB = Address.AddrFrom4(10, 0, 0, 2);
 
     private sealed class Payload : IPayloader
     {
@@ -62,7 +62,7 @@ public class TcpAllocationTests
     private static readonly Stack<byte[]> Free = new(512);
 
     /// <summary>A link that copies written packets into reused arrays.</summary>
-    private sealed class PoolLink(List<(byte[] Buf, int Len)> wire) : ILinkEndpoint
+    internal sealed class PoolLink(List<(byte[] Buf, int Len)> wire) : ILinkEndpoint
     {
         public INetworkDispatcher? Disp;
 
@@ -126,7 +126,7 @@ public class TcpAllocationTests
     }
 
     /// <summary>Two stacks whose links queue packets; Pump moves them.</summary>
-    private sealed class Pair
+    internal sealed class Pair
     {
         public readonly StackT[] Stacks = new StackT[2];
         public readonly PoolLink[] Links = new PoolLink[2];
