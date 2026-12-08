@@ -110,7 +110,7 @@ public sealed class SeccompGoldenTests
                     continue;
                 }
                 inputSets.Add(rs);
-                List<byte[]> cases1 = [.. rs.Rules.UsefulTestCases().Select(DataBytes)];
+                List<byte[]> cases1 = [.. rs.Rules.UsefulTestCases(SeccompText.GoldenAuditArch).Select(DataBytes)];
                 cases1.Sort(CompareBytes);
                 byte[] hash = SHA256.HashData(cases1.SelectMany(b => b).ToArray());
                 Same(tc, $"tc {cases1.Count} {Convert.ToHexStringLower(hash)}", name);
@@ -163,7 +163,7 @@ public sealed class SeccompGoldenTests
         var all = new List<byte[]>();
         foreach (RuleSet rs in sets)
         {
-            foreach (SeccompData d in rs.Rules.UsefulTestCases())
+            foreach (SeccompData d in rs.Rules.UsefulTestCases(SeccompText.GoldenAuditArch))
             {
                 byte[] b = DataBytes(d);
                 if (seen.Add(Convert.ToHexString(b)))

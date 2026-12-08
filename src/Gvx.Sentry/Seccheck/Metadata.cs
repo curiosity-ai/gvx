@@ -86,6 +86,8 @@ public static partial class Seccheck
     private static readonly Lock RegistryLock = new();
     private static bool s_initialized;
 
+    private static bool s_arm64;
+
     /// <summary>GetPointForSyscall: the Point for a syscall number and type.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Point GetPointForSyscall(SyscallType typ, ulong sysno) =>
@@ -101,19 +103,29 @@ public static partial class Seccheck
     }
 
     /// <summary>Fills Points with every trace point of the host architecture, once.</summary>
-    public static void Initialize()
+    public static void Initialize() => Initialize(RuntimeInformation.ProcessArchitecture == Architecture.Arm64);
+
+    /// <summary>
+    /// Fills Points with the trace points of one architecture, once. Go
+    /// registers the build architecture's syscall points; tests replaying
+    /// amd64 goldens pick amd64 on every host. Returns whether the registry
+    /// holds the requested architecture's points.
+    /// </summary>
+    internal static bool Initialize(bool arm64)
     {
         lock (RegistryLock)
         {
             if (s_initialized)
             {
-                return;
+                return s_arm64 == arm64;
             }
-            foreach (PointDesc p in BuildPoints(RuntimeInformation.ProcessArchitecture == Architecture.Arm64))
+            foreach (PointDesc p in BuildPoints(arm64))
             {
                 RegisterPoint(Points, p);
             }
+            s_arm64 = arm64;
             s_initialized = true;
+            return true;
         }
     }
 

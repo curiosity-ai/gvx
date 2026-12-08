@@ -493,6 +493,15 @@ internal static class GoMath
     }
 
     /// <summary>
+    /// Whether Exp takes the FMA variant. Go on amd64 selects it when the CPU
+    /// has AVX and FMA. Other hosts run no amd64 code, so they take the FMA
+    /// variant that every current amd64 CPU, and the oracle, uses.
+    /// Math.FusedMultiplyAdd rounds once on every host.
+    /// </summary>
+    private static readonly bool s_expUseFma = !System.Runtime.Intrinsics.X86.X86Base.IsSupported ||
+        (System.Runtime.Intrinsics.X86.Fma.IsSupported && System.Runtime.Intrinsics.X86.Avx.IsSupported);
+
+    /// <summary>
     /// Go's math.Exp on amd64 (math/exp_amd64.s), including its FMA variant,
     /// which Go selects when the CPU has AVX and FMA.
     /// </summary>
@@ -520,7 +529,7 @@ internal static class GoMath
         int e = rt >= int.MinValue && rt <= int.MaxValue ? (int)rt : int.MinValue;
         double fe = e;
         double r;
-        if (System.Runtime.Intrinsics.X86.Fma.IsSupported && System.Runtime.Intrinsics.X86.Avx.IsSupported)
+        if (s_expUseFma)
         {
             x = Math.FusedMultiplyAdd(-fe, ln2u, x);
             x = Math.FusedMultiplyAdd(-fe, ln2l, x);

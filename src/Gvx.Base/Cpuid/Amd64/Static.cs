@@ -123,16 +123,52 @@ public sealed class Native : IFunction
         return default;
     }
 
-    /// <summary>Executes CPUID without the allow list (Go <c>native</c>).</summary>
+    /// <summary>
+    /// Executes CPUID without the allow list (Go <c>native</c>). Hosts
+    /// without CPUID answer from <see cref="ReferenceCpu"/>.
+    /// </summary>
     internal static Out Raw(In @in)
     {
         if (!X86Base.IsSupported)
         {
-            return default;
+            return ReferenceCpu.Query(@in);
         }
         (int a, int b, int c, int d) = X86Base.CpuId((int)@in.Eax, (int)@in.Ecx);
         return new Out((uint)a, (uint)b, (uint)c, (uint)d);
     }
+}
+
+/// <summary>
+/// A fixed x86-64 CPU that stands in for the host on hosts without CPUID
+/// (arm64). Go builds amd64 code only for amd64 hosts; the port carries both
+/// architectures, so amd64 code paths that read the host (XSAVE sizes, the
+/// host feature set) need an answer. The CPU is an Intel Haswell-class
+/// x86-64-v3 part with x87, SSE, and AVX XSAVE state (832 bytes), no AVX-512
+/// and no AMX. See docs/port/divergences.md.
+/// </summary>
+internal static class ReferenceCpu
+{
+    internal static Out Query(In @in) => @in.Eax switch
+    {
+        // Highest basic leaf 0xd, "GenuineIntel".
+        0x0 => new Out(0xd, 0x756e6547, 0x6c65746e, 0x49656e69),
+        // Family 6 model 0x3c stepping 3; 64-byte CLFLUSH lines. ECX: SSE3,
+        // PCLMULQDQ, SSSE3, FMA, CX16, SSE4.1, SSE4.2, MOVBE, POPCNT, AES,
+        // XSAVE, OSXSAVE, AVX, F16C. EDX: FPU through SSE2.
+        0x1 => new Out(0x000306c3, 0x00000800, 0x3ed83203, 0x078bfbff),
+        // BMI1, AVX2, BMI2.
+        0x7 when @in.Ecx == 0 => new Out(0, 0x00000128, 0, 0),
+        // XSAVE: x87, SSE, and AVX enabled; 832 bytes.
+        0xd when @in.Ecx == 0 => new Out(0x7, 832, 832, 0),
+        // AVX state: 256 bytes at offset 576.
+        0xd when @in.Ecx == 2 => new Out(256, 576, 0, 0),
+        0x80000000 => new Out(0x80000008, 0, 0, 0),
+        // LAHF and LZCNT; SYSCALL, NX, RDTSCP, and long mode.
+        0x80000001 => new Out(0, 0, 0x00000021, 0x28100800),
+        // 39 physical and 48 linear address bits.
+        0x80000008 => new Out(0x00003027, 0, 0, 0),
+        _ => default,
+    };
 }
 
 /// <summary>

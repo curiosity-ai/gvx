@@ -156,11 +156,15 @@ internal sealed class SeccompText(string s, Values? vals)
     }
 
     /// <summary>Parses an "opt" line without its prefix.</summary>
+    /// <summary>The oracle runs on linux/amd64, so its filters check AUDIT_ARCH_X86_64.</summary>
+    public const uint GoldenAuditArch = Gvx.Abi.Linux.AUDIT_ARCH_X86_64;
+
     public static ProgramOptions ParseOptions(string line, OptimizedRuleCache? cache)
     {
         string[] f = line.Split(' ');
         var o = new ProgramOptions
         {
+            AuditArch = GoldenAuditArch,
             DefaultAction = ParseAction(f[0]),
             BadArchAction = ParseAction(f[1]),
             SkipOptimizations = f[2] == "1",

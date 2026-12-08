@@ -353,6 +353,8 @@ public sealed class SeccheckGoldenTests
     [Fact]
     public void ConfigScripts()
     {
+        // The oracle registers linux/amd64 syscall points; use them on every host.
+        Assert.True(Sc.Initialize(arm64: false), "the seccheck point registry holds arm64 points");
         Reset();
         string[] lines = Golden.Lines(Dir, "config.txt");
         var got = new List<string>();

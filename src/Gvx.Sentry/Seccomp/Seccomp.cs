@@ -184,6 +184,13 @@ public sealed class ProgramOptions
     /// <summary>The hottest syscalls, most frequent first; checked linearly before the rest.</summary>
     public ulong[] HotSyscalls { get; set; } = [];
 
+    /// <summary>
+    /// The AUDIT_ARCH the program accepts. Go fixes it at build time
+    /// (LINUX_AUDIT_ARCH); C# defaults to the host's and lets callers build
+    /// another architecture's filter.
+    /// </summary>
+    public uint AuditArch { get; set; } = Seccomp.LinuxAuditArch;
+
     /// <summary>Returns a shallow copy, as Go copies the struct.</summary>
     public ProgramOptions Clone() => (ProgramOptions)MemberwiseClone();
 
@@ -228,7 +235,7 @@ public sealed class Program
         // Check the architecture first.
         var badArch = new Label("badarch");
         program.Stmt(BpfPkg.Ld | BpfPkg.Abs | BpfPkg.W, Seccomp.SeccompDataOffsetArch);
-        program.IfNot(BpfPkg.Jmp | BpfPkg.Jeq | BpfPkg.K, Seccomp.LinuxAuditArch, badArch);
+        program.IfNot(BpfPkg.Jmp | BpfPkg.Jeq | BpfPkg.K, Options.AuditArch, badArch);
         var orsFrag = program.Record();
         ors.Render(program);
         orsFrag.MustHaveJumpedToOrReturned([Seccomp.DefaultLabel], possibleActions);
