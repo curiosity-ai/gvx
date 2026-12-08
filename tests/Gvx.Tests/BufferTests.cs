@@ -180,12 +180,15 @@ public sealed class BufferTests
         {
             body();
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 2000; i++)
+        // Alloc.Min retries, so a one-off tiering allocation under load does
+        // not fail the test; a real per-call allocation shows every time.
+        return Alloc.Min(() =>
         {
-            body();
-        }
-        return GC.GetAllocatedBytesForCurrentThread() - before;
+            for (int i = 0; i < 2000; i++)
+            {
+                body();
+            }
+        });
     }
 
     [Fact]

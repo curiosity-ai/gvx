@@ -317,6 +317,7 @@ func (r *Root) StateFields() []string {
 		"Maps2",
 		"Iface",
 		"W1",
+		"X",
 	}
 }
 
@@ -339,6 +340,7 @@ func (r *Root) StateSave(stateSinkObject state.Sink) {
 	stateSinkObject.Save(11, &r.Maps2)
 	stateSinkObject.Save(12, &r.Iface)
 	stateSinkObject.Save(13, &r.W1)
+	stateSinkObject.Save(14, &r.X)
 }
 
 func (r *Root) afterLoad(context.Context) {}
@@ -359,6 +361,59 @@ func (r *Root) StateLoad(ctx context.Context, stateSourceObject state.Source) {
 	stateSourceObject.Load(11, &r.Maps2)
 	stateSourceObject.Load(12, &r.Iface)
 	stateSourceObject.Load(13, &r.W1)
+	stateSourceObject.Load(14, &r.X)
+}
+
+func (e *Extra) StateTypeName() string {
+	return "statefixture.Extra"
+}
+
+func (e *Extra) StateFields() []string {
+	return []string{
+		"P",
+		"Arr",
+		"Shapes",
+		"ByName",
+		"Grid",
+		"Pods",
+		"Ints",
+		"U16",
+		"Q",
+		"Sq",
+	}
+}
+
+func (e *Extra) beforeSave() {}
+
+// +checklocksignore
+func (e *Extra) StateSave(stateSinkObject state.Sink) {
+	e.beforeSave()
+	stateSinkObject.Save(0, &e.P)
+	stateSinkObject.Save(1, &e.Arr)
+	stateSinkObject.Save(2, &e.Shapes)
+	stateSinkObject.Save(3, &e.ByName)
+	stateSinkObject.Save(4, &e.Grid)
+	stateSinkObject.Save(5, &e.Pods)
+	stateSinkObject.Save(6, &e.Ints)
+	stateSinkObject.Save(7, &e.U16)
+	stateSinkObject.Save(8, &e.Q)
+	stateSinkObject.Save(9, &e.Sq)
+}
+
+func (e *Extra) afterLoad(context.Context) {}
+
+// +checklocksignore
+func (e *Extra) StateLoad(ctx context.Context, stateSourceObject state.Source) {
+	stateSourceObject.Load(0, &e.P)
+	stateSourceObject.Load(1, &e.Arr)
+	stateSourceObject.Load(2, &e.Shapes)
+	stateSourceObject.Load(3, &e.ByName)
+	stateSourceObject.Load(4, &e.Grid)
+	stateSourceObject.Load(5, &e.Pods)
+	stateSourceObject.Load(6, &e.Ints)
+	stateSourceObject.Load(7, &e.U16)
+	stateSourceObject.Load(8, &e.Q)
+	stateSourceObject.Load(9, &e.Sq)
 }
 
 func (w *Waiter) StateTypeName() string {
@@ -402,5 +457,6 @@ func init() {
 	state.RegisterNoHooks((*Square)(nil))
 	state.RegisterStruct((*Node)(nil))
 	state.RegisterNoHooks((*Root)(nil))
+	state.RegisterNoHooks((*Extra)(nil))
 	state.RegisterStruct((*Waiter)(nil))
 }

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- pkg/prometheus: Prometheus exposition format writer and snapshot verifier. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Proto\Gvx.Proto.csproj" />
+  </ItemGroup>
+
+</Project>

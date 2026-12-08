@@ -1,0 +1,113 @@
+g0r0 = statefixture.Root{
+	First: nil,
+	A: g0r1,
+	B: g0r2,
+	Nodes: nil,
+	Bytes: nil,
+	Leaves: nil,
+	Shared: nil,
+	Alias: nil,
+	Empty1: nil,
+	Empty2: nil,
+	Maps: g0r3,
+	Maps2: g0r3,
+	Iface: nil,
+	W1: nil,
+	X: nil,
+}
+g0r1 = statefixture.Node{
+	Meta: statefixture.Meta{
+		A: 0u,
+		B: "",
+	},
+	Name: "a",
+	Next: nil,
+	Leaf: nil,
+	Kids: nil,
+	Vals: nil,
+	Arr: [0u, 0u, 0u],
+	Pts: [statefixture.Meta{
+		A: 0u,
+		B: "",
+	}, statefixture.Meta{
+		A: 0u,
+		B: "",
+	}],
+	Inner: statefixture.Inner{
+		X: 0,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface(nil),
+	Shape: interface(nil),
+	M: g0r3,
+	MP: g0r4,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r2 = statefixture.Node{
+	Meta: statefixture.Meta{
+		A: 0u,
+		B: "",
+	},
+	Name: "b",
+	Next: nil,
+	Leaf: nil,
+	Kids: nil,
+	Vals: nil,
+	Arr: [0u, 0u, 0u],
+	Pts: [statefixture.Meta{
+		A: 0u,
+		B: "",
+	}, statefixture.Meta{
+		A: 0u,
+		B: "",
+	}],
+	Inner: statefixture.Inner{
+		X: 0,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface(nil),
+	Shape: interface(nil),
+	M: g0r5,
+	MP: g0r6,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r3 = map[string]int32{
+	"a": 1,
+	"b": 0,
+	"c": -3,
+	"d": 4,
+}
+g0r4 = map[uint64]*statefixture.Leaf{
+	7u: g0r7,
+}
+g0r5 = map[string]int32{
+}
+g0r6 = map[uint64]*statefixture.Leaf{
+	1u: g0r7,
+	2u: nil,
+}
+g0r7 = statefixture.Leaf{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615u,
+	U8: 255u,
+	U16: 1u,
+	U32: 4294967295u,
+	U64: 1099511627776u,
+	Uptr: 57005u,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "m",
+	C128: (1.5-2i),
+	ZeroInt: 0,
+}

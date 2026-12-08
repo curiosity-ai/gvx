@@ -120,6 +120,64 @@ public sealed class FdnotifierGoldenTests
     public void Script() => HostScript.Run("fdnotifier", "script.txt", Ops);
 
     [Fact]
+    public async Task ReadinessWaiterPendingAndInline()
+    {
+        var w = new Gvx.Fdnotifier.ReadinessWaiter();
+        // An event with no waiter stays pending and completes the next wait at once.
+        w.NotifyEvent(EventMask.EventIn);
+        w.NotifyEvent(EventMask.EventOut);
+        ValueTask<EventMask> t = w.WaitAsync();
+        Assert.True(t.IsCompletedSuccessfully);
+        Assert.Equal(EventMask.EventIn | EventMask.EventOut, await t);
+        // A waiting continuation runs on the notifying thread.
+        int ranOn = -1;
+        EventMask got = 0;
+        async Task Waiter()
+        {
+            got = await w.WaitAsync();
+            ranOn = Environment.CurrentManagedThreadId;
+        }
+        Task waiter = Waiter();
+        Assert.False(waiter.IsCompleted);
+        Assert.Throws<InvalidOperationException>(() => w.WaitAsync());
+        var notifier = new Thread(() => w.NotifyEvent(EventMask.EventHUp));
+        notifier.Start();
+        notifier.Join();
+        Assert.True(waiter.IsCompleted);
+        Assert.Equal(notifier.ManagedThreadId, ranOn);
+        Assert.Equal(EventMask.EventHUp, got);
+    }
+
+    [Fact]
+    public async Task ReadinessWaiterThroughEpoll()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "epoll");
+        Assert.Equal(0, Posix.Pipe2(HostScript.OCloexec | HostScript.ONonblock, out int r, out int w));
+        var q = new Queue();
+        var ready = new Gvx.Fdnotifier.ReadinessWaiter();
+        q.EventRegister(new Entry(ready, EventMask.EventIn));
+        Assert.Equal(Errno.NOERRNO, FN.AddFD(r, q));
+        try
+        {
+            byte[] buf = new byte[1];
+            for (int i = 0; i < 100; i++)
+            {
+                Posix.Write(w, buf);
+                Assert.Equal(EventMask.EventIn, await ready.WaitAsync());
+                Assert.Equal(1, Posix.Read(r, buf));
+            }
+            // Leave the notifier thread before cleanup and the test runner's code.
+            await Task.Yield();
+        }
+        finally
+        {
+            FN.RemoveFD(r);
+            Posix.Close(r);
+            Posix.Close(w);
+        }
+    }
+
+    [Fact]
     public void WakeupDoesNotAllocate()
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "epoll");

@@ -164,7 +164,12 @@ func init() {
 			t := syscall.NsecToTimespec(int64(ms) * 1e6)
 			ts = &t
 		}
+		// A signal (Go's preemption, .NET's GC) can interrupt ppoll at any
+		// time; the result then depends on timing, so retry as callers do.
 		n, e := hostBlockingPoll(&ev, ts)
+		for e == syscall.EINTR {
+			n, e = hostBlockingPoll(&ev, ts)
+		}
 		return fmt.Sprintf("%d %s %#x", n, hostErr(errnoOrNil(e)), uint16(ev.Revents))
 	}
 	hostOps["eventfd"] = func(s *hostState, a []string) string {
@@ -186,7 +191,11 @@ func init() {
 		return "0"
 	}
 	hostOps["pollstop"] = func(s *hostState, a []string) string {
+		// Retry EINTR, as BlockingReadvUntilStopped and friends do.
 		stopped, e := rawfile.BlockingPollUntilStopped(s.raw(a[0]), s.raw(a[1]), int16(hostAtoi(a[2])))
+		for e == syscall.EINTR {
+			stopped, e = rawfile.BlockingPollUntilStopped(s.raw(a[0]), s.raw(a[1]), int16(hostAtoi(a[2])))
+		}
 		return fmt.Sprintf("%t %s", stopped, hostErr(errnoOrNil(e)))
 	}
 	hostOps["readvstop"] = func(s *hostState, a []string) string {

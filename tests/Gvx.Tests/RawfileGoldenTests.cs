@@ -74,7 +74,12 @@ public sealed class RawfileGoldenTests
             Span<PollEvent> ev = [new PollEvent { FD = s.Raw(a[0]), Events = (short)HostScript.Atoi(a[1]) }];
             int ms = HostScript.Atoi(a[2]);
             Timespec[] ts = ms >= 0 ? [new Timespec { Sec = ms / 1000, Nsec = ms % 1000 * 1_000_000L }] : [];
+            // Retry EINTR, as the oracle does: a GC signal can interrupt ppoll.
             Errno e = RF.BlockingPoll(ev, ts, out long n);
+            while (e == Errno.EINTR)
+            {
+                e = RF.BlockingPoll(ev, ts, out n);
+            }
             return $"{n} {E(e)} 0x{(ushort)ev[0].Revents:x}";
         },
         ["eventfd"] = (s, a) =>
@@ -101,6 +106,10 @@ public sealed class RawfileGoldenTests
         ["pollstop"] = (s, a) =>
         {
             bool stopped = RF.BlockingPollUntilStopped(s.Raw(a[0]), s.Raw(a[1]), (short)HostScript.Atoi(a[2]), out Errno e);
+            while (e == Errno.EINTR)
+            {
+                stopped = RF.BlockingPollUntilStopped(s.Raw(a[0]), s.Raw(a[1]), (short)HostScript.Atoi(a[2]), out e);
+            }
             return $"{(stopped ? "true" : "false")} {E(e)}";
         },
         ["readvstop"] = (s, a) =>
