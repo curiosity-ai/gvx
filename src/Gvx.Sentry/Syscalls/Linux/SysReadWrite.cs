@@ -1,5 +1,4 @@
-// Port of pkg/sentry/syscalls/linux/sys_read_write.go. Socket receive
-// timeouts in blockPolicy wait for the socket package.
+// Port of pkg/sentry/syscalls/linux/sys_read_write.go.
 
 using Gvx.Errors;
 using Gvx.Sentry.Arch;
@@ -533,7 +532,7 @@ public static partial class Linux
         {
             return false;
         }
-        if (file.Impl() is ISocketRecvTimeout s)
+        if (file.Impl() is Gvx.Sentry.Socket.ISocket s)
         {
             long dl = s.RecvTimeout();
             if (dl < 0)
@@ -604,14 +603,4 @@ public static partial class Linux
             file.DecRef(t);
         }
     }
-}
-
-/// <summary>
-/// A file whose blocking reads and writes time out (Go: the RecvTimeout
-/// method of socket.Socket). Socket implementations will implement it.
-/// </summary>
-public interface ISocketRecvTimeout
-{
-    /// <summary>The receive timeout in nanoseconds; negative means nonblocking, zero none.</summary>
-    long RecvTimeout();
 }

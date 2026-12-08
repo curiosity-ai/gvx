@@ -140,6 +140,8 @@ internal sealed class SyscallsTestFixture
 
     public void Init()
     {
+        // The socket providers register in init in Go (runsc imports them).
+        SockTestFixture.RegisterProviders();
         Gvx.Cpuid.Amd64.Cpuid.Initialize();
         MemutilPkg.CreateMemFD("syscalls-golden", 0, out long memfd);
         if (MemoryFile.NewMemoryFile(memfd, new MemoryFileOpts { Accounting = MemoryLocked.NewMemoryLocked() }, out var mf) != Errno.NOERRNO)
