@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
+Ported: 111 of 425 packages, 175315 of 971148 non-test Go lines (18.05%).
 
 ### Level 0
 
@@ -71,35 +71,35 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 - [x] `pkg/bits` (178 lines): `Gvx.Base/Bits.cs`
 - [x] `pkg/cleanup` (64 lines): `Gvx.Base/Cleanup.cs`
 - [ ] `pkg/coverage` (491 lines)
-- [ ] `pkg/eventchannel/eventchannel_go_proto` (132 lines)
+- [x] `pkg/eventchannel/eventchannel_go_proto` (132 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/gohacks` (122 lines): `not needed: spans, MemoryMarshal, and Encoding replace the unsafe string and slice casts`
 - [x] `pkg/goid` (28 lines): `Gvx.Interop/HostThread.cs (ManagedId)`
 - [ ] `pkg/gvx/hostcerts` (1031 lines)
 - [ ] `pkg/gvx/tuning` (556 lines)
 - [x] `pkg/hosttid` (33 lines): `Gvx.Interop/HostThread.cs (Current)`
-- [ ] `pkg/metric/metric_go_proto` (701 lines)
+- [x] `pkg/metric/metric_go_proto` (701 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/ringdeque` (154 lines): `Gvx.Base/Ringdeque/`
 - [x] `pkg/secio` (142 lines): `Gvx.Base/Secio/Secio.cs`
-- [ ] `pkg/sentry/arch/registers_go_proto` (804 lines)
-- [ ] `pkg/sentry/control/control_api_go_proto` (358 lines)
-- [ ] `pkg/sentry/control/tpu_control_proto_go_proto` (906 lines)
-- [ ] `pkg/sentry/fscheckpoint/fscheckpoint_proto_go_proto` (371 lines)
+- [x] `pkg/sentry/arch/registers_go_proto` (804 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
+- [x] `pkg/sentry/control/control_api_go_proto` (358 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
+- [x] `pkg/sentry/control/tpu_control_proto_go_proto` (906 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
+- [x] `pkg/sentry/fscheckpoint/fscheckpoint_proto_go_proto` (371 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/sentry/hostcpu` (324 lines): `Gvx.Sentry/HostCpu.cs`
-- [ ] `pkg/sentry/kernel/memevent/memory_events_go_proto` (131 lines)
+- [x] `pkg/sentry/kernel/memevent/memory_events_go_proto` (131 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/sentry/kernel/sched` (122 lines): `Gvx.Sentry/Kernel/Sched.cs`
 - [x] `pkg/sentry/kernel/version` (62 lines): `Gvx.Sentry/Kernel/Version.cs`
 - [x] `pkg/sentry/loader/vdsodata` (70 lines): `Gvx.Sentry/Loader/VdsoData.cs (images embedded from .references)`
-- [ ] `pkg/sentry/pgalloc/pgalloc_metadata_go_proto` (448 lines)
+- [x] `pkg/sentry/pgalloc/pgalloc_metadata_go_proto` (448 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [ ] `pkg/sentry/platform/systrap/rseqarea` (91 lines)
-- [ ] `pkg/sentry/seccheck/points/points_go_proto` (5142 lines)
-- [ ] `pkg/sentry/socket/netstack/events_go_proto` (124 lines)
+- [x] `pkg/sentry/seccheck/points/points_go_proto` (5142 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
+- [x] `pkg/sentry/socket/netstack/events_go_proto` (124 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [ ] `pkg/sentry/socket/plugin/cgo` (731 lines)
 - [x] `pkg/sentry/state/checkpointfiles` (61 lines): `Gvx.Sentry/State/CheckpointFiles.cs`
-- [ ] `pkg/sentry/strace/strace_go_proto` (318 lines)
-- [ ] `pkg/sentry/vfs/events_go_proto` (122 lines)
-- [ ] `pkg/shim/v1/extension` (108 lines)
-- [ ] `pkg/shim/v1/runtimeoptions` (430 lines)
-- [ ] `pkg/shim/v1/taskserver/task_server_go_proto` (993 lines)
+- [x] `pkg/sentry/strace/strace_go_proto` (318 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
+- [x] `pkg/sentry/vfs/events_go_proto` (122 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
+- [x] `pkg/shim/v1/extension` (108 lines): `Gvx.Shim/`
+- [x] `pkg/shim/v1/runtimeoptions` (430 lines): `Gvx.Shim/`
+- [x] `pkg/shim/v1/taskserver/task_server_go_proto` (993 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/tcpip/checksum` (256 lines): `Gvx.Base/Tcpip/Checksum.cs`
 - [x] `pkg/tcpip/hash/jenkins` (82 lines): `Gvx.Tcpip/Hash/Jenkins/Sum32.cs`
 - [x] `pkg/tcpip/seqnum` (65 lines): `Gvx.Tcpip/Seqnum/Seqnum.cs`
@@ -108,7 +108,7 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 - [ ] `runsc/mitigate` (436 lines)
 - [ ] `runsc/sandbox/bpf` (37 lines)
 - [ ] `runsc/version` (34 lines)
-- [ ] `sandboxexec/proto/sandbox_options_go_proto` (833 lines)
+- [x] `sandboxexec/proto/sandbox_options_go_proto` (833 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [ ] `tools/checklocks` (3383 lines)
 - [ ] `tools/gostateify/stateify` (2565 lines)
 - [ ] `tools/gvisorlint/checkconst` (524 lines)
@@ -128,20 +128,20 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 - [ ] `internal/gvxshim` (4007 lines)
 - [ ] `internal/testelf/cmd/mkelf` (47 lines)
 - [x] `pkg/errors` (43 lines): `Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)`
-- [ ] `pkg/fdchannel` (199 lines)
+- [x] `pkg/fdchannel` (199 lines): `Gvx.Host/Fdchannel/`
 - [x] `pkg/fspath` (299 lines): `Gvx.Base/Fspath/`
 - [ ] `pkg/gvx/control` (4128 lines)
 - [ ] `pkg/hostlockdown` (4769 lines)
-- [ ] `pkg/hostos` (140 lines)
+- [x] `pkg/hostos` (140 lines): `Gvx.Host/Hostos/`
 - [ ] `pkg/hostsyscall` (49 lines)
-- [ ] `pkg/memutil` (839 lines)
+- [x] `pkg/memutil` (839 lines): `Gvx.Host/Memutil/`
 - [ ] `pkg/prometheus` (1982 lines)
-- [ ] `pkg/rawfile` (777 lines)
+- [x] `pkg/rawfile` (777 lines): `Gvx.Host/Rawfile/`
 - [ ] `pkg/sentry/devices/tpuproxy/util` (59 lines)
-- [ ] `pkg/sentry/kernel/uncaught_signal_go_proto` (162 lines)
-- [ ] `pkg/sentry/unimpl/unimplemented_syscall_go_proto` (134 lines)
+- [x] `pkg/sentry/kernel/uncaught_signal_go_proto` (162 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
+- [x] `pkg/sentry/unimpl/unimplemented_syscall_go_proto` (134 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [ ] `pkg/shim/v1/runsccmd` (938 lines)
-- [ ] `pkg/shim/v1/taskserver` (134 lines)
+- [x] `pkg/shim/v1/taskserver` (134 lines): `Gvx.Shim/`
 - [x] `pkg/state/wire` (839 lines): `Gvx.State/Wire/`
 - [x] `pkg/sync` (1823 lines): `Gvx.Base/Sync/`
 - [ ] `runsc/console` (109 lines)
@@ -183,8 +183,8 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 
 - [x] `pkg/context` (284 lines): `Gvx.Base/Context/Context.cs`
 - [x] `pkg/cpuid` (3930 lines): `Gvx.Base/Cpuid/ (Darwin and Windows arm64 probing uses .NET intrinsics)`
-- [ ] `pkg/fd` (909 lines)
-- [ ] `pkg/fdnotifier` (568 lines)
+- [x] `pkg/fd` (909 lines): `Gvx.Host/Fd/`
+- [x] `pkg/fdnotifier` (568 lines): `Gvx.Host/Fdnotifier/`
 - [ ] `pkg/gomaxprocs` (173 lines)
 - [x] `pkg/marshal` (273 lines): `Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)`
 - [ ] `pkg/sentry/devices/nvproxy/nvconf` (586 lines)
@@ -232,9 +232,9 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 - [ ] `pkg/pinring` (155 lines)
 - [ ] `pkg/rdma` (713 lines)
 - [ ] `pkg/sentry/fsimpl/lock` (3038 lines)
-- [ ] `pkg/sentry/kernel/auth` (5219 lines)
+- [x] `pkg/sentry/kernel/auth` (5219 lines): `Gvx.Sentry/Kernel/Auth/`
 - [x] `pkg/sentry/ktime` (4070 lines): `Gvx.Sentry/Ktime/`
-- [ ] `pkg/sentry/limits` (466 lines)
+- [x] `pkg/sentry/limits` (466 lines): `Gvx.Sentry/Limits/`
 - [x] `pkg/sentry/socket/netlink/nlmsg` (546 lines): `Gvx.Sentry/Socket/Netlink/Nlmsg/`
 - [ ] `pkg/sighandling` (268 lines)
 - [x] `pkg/tcpip` (9312 lines): `Gvx.Tcpip/*.cs`
@@ -262,7 +262,7 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 - [ ] `pkg/eventfd` (225 lines)
 - [x] `pkg/safemem` (984 lines): `Gvx.Memory/Block.cs, BlockSeq.cs, IO.cs`
 - [x] `pkg/seccomp/precompiledseccomp` (614 lines): `Gvx.Sentry/Seccomp/`
-- [ ] `pkg/sentry/arch/fpu` (819 lines)
+- [x] `pkg/sentry/arch/fpu` (819 lines): `Gvx.Sentry/Arch/Fpu/`
 - [ ] `pkg/shim/v1/utils` (1090 lines)
 - [x] `pkg/syserr` (784 lines): `Gvx.Base/Syserr/Syserr.cs`
 - [x] `pkg/tcpip/transport/tcpconntrack` (508 lines): `Gvx.Tcpip/Transport/Tcpconntrack/`
@@ -274,16 +274,16 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 
 ### Level 10
 
-- [ ] `pkg/fsutil` (317 lines)
+- [x] `pkg/fsutil` (317 lines): `Gvx.Host/Fsutil/`
 - [ ] `pkg/sentry/hostfd` (273 lines)
 - [ ] `pkg/sentry/hostmm` (392 lines)
-- [ ] `pkg/sentry/memmap` (3478 lines)
+- [x] `pkg/sentry/memmap` (3478 lines): `Gvx.Sentry/Memmap/`
 - [ ] `pkg/sentry/platform/kvm/mmapfilter` (68 lines)
 - [ ] `pkg/sentry/platform/ptrace/stubfilter` (199 lines)
 - [ ] `pkg/sentry/platform/systrap/stubfilter` (378 lines)
 - [ ] `pkg/shim/v1/proc` (2214 lines)
-- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (PacketBuffer, NIC, routes, Stack, demuxer); remaining: neighbor cache, policy rules, DAD, iptables, GRO`
-- [ ] `pkg/unet` (839 lines)
+- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/; remaining: NAT relay and meter, bridge netfilter, queued transport demux, save/restore`
+- [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [ ] `runsc/cli` (584 lines)
 - [ ] `runsc/cmd/alias/bwrap` (1227 lines)
@@ -291,11 +291,11 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 
 ### Level 11
 
-- [ ] `pkg/eventchannel` (419 lines)
+- [x] `pkg/eventchannel` (419 lines): `Gvx.Metric/Eventchannel/`
 - [ ] `pkg/gvx/shm` (751 lines)
 - [ ] `pkg/ipset` (3644 lines)
 - [ ] `pkg/lisafs` (14013 lines)
-- [ ] `pkg/sentry/arch` (4458 lines)
+- [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
 - [ ] `pkg/sentry/kernel/futex` (1427 lines)
 - [ ] `pkg/sentry/platform/hvcommon` (2323 lines)
 - [ ] `pkg/sentry/socket/unix/transport` (4749 lines)
@@ -311,15 +311,15 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 - [ ] `pkg/tcpip/link/sharedmem` (2554 lines)
 - [ ] `pkg/tcpip/link/veth` (661 lines)
 - [ ] `pkg/tcpip/link/waitable` (351 lines)
-- [ ] `pkg/tcpip/network/internal/fragmentation` (1163 lines)
-- [ ] `pkg/tcpip/network/internal/ip` (2601 lines)
-- [ ] `pkg/tcpip/network/internal/multicast` (580 lines)
+- [x] `pkg/tcpip/network/internal/fragmentation` (1163 lines): `Gvx.Tcpip/Network/Internal/Fragmentation/`
+- [ ] `pkg/tcpip/network/internal/ip` (2601 lines): partial, `Gvx.Tcpip/Network/Internal/Ip/ (DAD, stats); generic multicast protocol pending`
+- [x] `pkg/tcpip/network/internal/multicast` (580 lines): `Gvx.Tcpip/Network/Internal/Multicast/`
 - [ ] `pkg/tcpip/nftables` (12090 lines)
-- [ ] `pkg/tcpip/stack/gro` (1023 lines)
+- [x] `pkg/tcpip/stack/gro` (1023 lines): `Gvx.Tcpip/Stack/Gro/`
 - [ ] `pkg/tcpip/transport/internal/network` (1363 lines)
 - [ ] `pkg/tcpip/transport/internal/noop` (218 lines)
 - [ ] `pkg/tcpip/transport/packet` (1480 lines)
-- [ ] `pkg/urpc` (749 lines)
+- [x] `pkg/urpc` (749 lines): `Gvx.Urpc/`
 - [ ] `runsc/cmd/alias` (58 lines)
 - [ ] `runsc/gofer/fs/filter/config` (837 lines)
 - [ ] `runsc/gofer/net/filter/config` (605 lines)
@@ -331,7 +331,7 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 - [ ] `pkg/control/client` (36 lines)
 - [ ] `pkg/control/server` (172 lines)
 - [ ] `pkg/devutil` (198 lines)
-- [ ] `pkg/metric` (2776 lines)
+- [x] `pkg/metric` (2776 lines): `Gvx.Metric/`
 - [ ] `pkg/ring0` (2175 lines)
 - [ ] `pkg/sentry/control/controlapi` (788 lines)
 - [ ] `pkg/sentry/pgalloc` (18402 lines)
@@ -345,7 +345,7 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 - [ ] `pkg/tcpip/link/qdisc/fifo` (309 lines)
 - [ ] `pkg/tcpip/link/qdisc/tbf` (374 lines)
 - [ ] `pkg/tcpip/link/sniffer` (531 lines)
-- [ ] `pkg/tcpip/network/arp` (729 lines)
+- [x] `pkg/tcpip/network/arp` (729 lines): `Gvx.Tcpip/Network/Arp/`
 - [ ] `pkg/tcpip/network/ipv4` (5309 lines)
 - [ ] `pkg/tcpip/network/ipv6` (8247 lines)
 - [ ] `pkg/tcpip/transport/raw` (1347 lines)

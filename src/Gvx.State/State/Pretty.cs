@@ -1,8 +1,7 @@
 // Port of pkg/state/pretty/pretty.go: a pretty-printer for state streams.
 //
-// Legacy wire-engine graphs and raw data regions print as in Go. Go also
-// prints graph-engine regions (state.PrintGraph); the port reports them
-// as unsupported.
+// Legacy wire-engine graphs, graph-engine graphs (GraphPrinter), and raw
+// data regions print as in Go.
 
 using System.Globalization;
 using System.Text;
@@ -249,7 +248,15 @@ internal sealed class Printer(bool html)
                 }
                 if (hdr.Graph)
                 {
-                    throw new NotSupportedException("graph-engine object streams are not supported");
+                    if (hdr.Length > 4UL << 30)
+                    {
+                        throw new StateException($"invalid object graph length {hdr.Length}");
+                    }
+                    byte[] data = new byte[hdr.Length];
+                    r.ReadExactly(data);
+                    GraphPrinter.PrintGraph(w, data, graph, html);
+                    graph++;
+                    continue;
                 }
                 ulong tid = 1;
                 var objects = new List<(ulong Id, IObject Obj)>();

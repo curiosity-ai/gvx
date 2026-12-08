@@ -1,0 +1,64 @@
+pipe r w nb | 0
+nqueue q 0x1 | 0
+addfd r q | 0
+hasfd r | true
+waitev q 100 | none
+write w 1 4 | 4 0
+waitev q 2000 | 0x1
+waitev q 100 | none
+write w 2 4 | 4 0
+waitev q 2000 | 0x1
+read r 100 | 8 0 521bebdcc9222661
+close w | 0
+waitev q 2000 | none
+removefd r | 0
+hasfd r | false
+reset | 0
+pipe r w nb | 0
+nqueue q 0x4 | 0
+addfd w q | 0
+waitev q 2000 | 0x4
+setmask q 0 | 0
+updatefd w | 0
+setmask q 0x4 | 0
+updatefd w | 0
+waitev q 2000 | 0x4
+nbpoll w 0x5 | 0x4
+nbpoll r 0x5 | 0x0
+addfd w q | panic
+removefd w | 0
+reset | 0
+spair a b stream nb | 0
+nqueue q 0 | 0
+addfd b q | 0
+write a 3 10 | 10 0
+waitev q 100 | none
+setmask q 0x2001 | 0
+updatefd b | 0
+waitev q 2000 | 0x1
+shutdown a wr | 0
+waitev q 2000 | 0x2001
+read b 100 | 10 0 e6f01a4268e63e56
+removefd b | 0
+reset | 0
+pipe r w nb | 0
+nqueue q 0x1 | 0
+addfd r q | 0
+pause | 0
+write w 4 1 | 1 0
+waitev q 100 | none
+resume | 0
+waitev q 2000 | 0x1
+removefd r | 0
+reset | 0
+tmp f | 0
+nqueue q 0x1 | 0
+addfd f q | 1
+hasfd f | false
+nbpoll f 0x5 | 0x5
+pipe r w nb | 0
+close w | 0
+nbpoll r 0x2001 | 0x10
+nbpoll w 0x4 | 0x0
+updatefd r | 0
+removefd r | panic

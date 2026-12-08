@@ -1,0 +1,237 @@
+g0r0 = statefixture.Root{
+	First: nil,
+	A: g0r1,
+	B: g0r2,
+	Nodes: nil,
+	Bytes: nil,
+	Leaves: nil,
+	Shared: nil,
+	Alias: nil,
+	Empty1: nil,
+	Empty2: nil,
+	Maps: nil,
+	Maps2: nil,
+	Iface: g0r3[:14:14],
+	W1: nil,
+	X: nil,
+}
+g0r1 = statefixture.Node{
+	Meta: statefixture.Meta{
+		A: 0u,
+		B: "",
+	},
+	Name: "a",
+	Next: nil,
+	Leaf: nil,
+	Kids: nil,
+	Vals: nil,
+	Arr: [0u, 0u, 0u],
+	Pts: [statefixture.Meta{
+		A: 0u,
+		B: "",
+	}, statefixture.Meta{
+		A: 0u,
+		B: "",
+	}],
+	Inner: statefixture.Inner{
+		X: 0,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface(*statefixture.Leaf){g0r4},
+	Shape: interface(*statefixture.Square){g0r5},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r2 = statefixture.Node{
+	Meta: statefixture.Meta{
+		A: 0u,
+		B: "",
+	},
+	Name: "b",
+	Next: nil,
+	Leaf: nil,
+	Kids: nil,
+	Vals: nil,
+	Arr: [0u, 0u, 0u],
+	Pts: [statefixture.Meta{
+		A: 0u,
+		B: "",
+	}, statefixture.Meta{
+		A: 0u,
+		B: "",
+	}],
+	Inner: statefixture.Inner{
+		X: 0,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface(*statefixture.Node){g0r1},
+	Shape: interface(statefixture.Circle){statefixture.Circle{
+		R: 2,
+	}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r3 = [interface(*statefixture.Leaf){g0r4}, interface(statefixture.Circle){statefixture.Circle{
+	R: 5,
+}}, interface(*statefixture.Square){g0r6}, interface(int){5}, interface(string){"str"}, interface(nil), interface(int64){-7}, interface(uint8){9u}, interface(float64){1.5}, interface(bool){true}, interface(*statefixture.Leaf){g0r4}, interface(statefixture.Circle){statefixture.Circle{
+	R: 0,
+}}, interface(uint32){0u}, interface(int){0}]
+g0r4 = statefixture.Leaf{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615u,
+	U8: 255u,
+	U16: 1u,
+	U32: 4294967295u,
+	U64: 1099511627776u,
+	Uptr: 57005u,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "i",
+	C128: (1.5-2i),
+	ZeroInt: 0,
+}
+g0r5 = statefixture.Square{
+	Side: 3,
+}
+g0r6 = statefixture.Square{
+	Side: 6,
+}
+(5 bytes non-object data)
+g3r0 = statefixture.Root{
+	First: nil,
+	A: g3r1,
+	B: g3r2,
+	Nodes: nil,
+	Bytes: nil,
+	Leaves: nil,
+	Shared: nil,
+	Alias: nil,
+	Empty1: nil,
+	Empty2: nil,
+	Maps: nil,
+	Maps2: nil,
+	Iface: nil,
+	W1: g3r3,
+	X: nil,
+}
+g3r1 = statefixture.Node{
+	Meta: statefixture.Meta{
+		A: 0u,
+		B: "",
+	},
+	Name: "b",
+	Next: g3r2,
+	Leaf: nil,
+	Kids: nil,
+	Vals: nil,
+	Arr: [0u, 0u, 0u],
+	Pts: [statefixture.Meta{
+		A: 0u,
+		B: "",
+	}, statefixture.Meta{
+		A: 0u,
+		B: "",
+	}],
+	Inner: statefixture.Inner{
+		X: 0,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface(nil),
+	Shape: interface(nil),
+	M: nil,
+	MP: nil,
+	WaitLeaf: g3r4,
+	Empty: nil,
+	items: nil,
+}
+g3r2 = statefixture.Node{
+	Meta: statefixture.Meta{
+		A: 0u,
+		B: "",
+	},
+	Name: "a",
+	Next: nil,
+	Leaf: g3r4,
+	Kids: nil,
+	Vals: nil,
+	Arr: [0u, 0u, 0u],
+	Pts: [statefixture.Meta{
+		A: 0u,
+		B: "",
+	}, statefixture.Meta{
+		A: 0u,
+		B: "",
+	}],
+	Inner: statefixture.Inner{
+		X: 0,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface(nil),
+	Shape: interface(nil),
+	M: nil,
+	MP: nil,
+	WaitLeaf: g3r5,
+	Empty: nil,
+	items: nil,
+}
+g3r3 = statefixture.Waiter{
+	Name: "w1",
+	Other: g3r6,
+}
+g3r4 = statefixture.Leaf{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615u,
+	U8: 255u,
+	U16: 1u,
+	U32: 4294967295u,
+	U64: 1099511627776u,
+	Uptr: 57005u,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "w2",
+	C128: (1.5-2i),
+	ZeroInt: 0,
+}
+g3r5 = statefixture.Leaf{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615u,
+	U8: 255u,
+	U16: 1u,
+	U32: 4294967295u,
+	U64: 1099511627776u,
+	Uptr: 57005u,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "w1",
+	C128: (1.5-2i),
+	ZeroInt: 0,
+}
+g3r6 = statefixture.Waiter{
+	Name: "w2",
+	Other: nil,
+}

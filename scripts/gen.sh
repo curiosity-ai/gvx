@@ -6,6 +6,8 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root/oracle"
 # The ABI generator writes the Go struct registry that the golden step compiles.
 go run . abi-cs "$root/src/Gvx.Abi/Generated" "$root/oracle/abi_registry_gen.go"
+# Real segment set instantiations for the segment golden step (oracle/segsetgen.go).
+go run . segset-go "$root/oracle/segset_gen.go"
 # The state golden step saves statefixture types; regenerate their stateify code.
 go run z.gfire.dev/gvx/tools/gostateify -root . -partition-by-tier=false -pkg ./statefixture
 # Build into a scratch directory so a failing step keeps the old data.
@@ -33,5 +35,12 @@ protos="$(cd "$root/.references" && grep -h '^// source:' $(find pkg sandboxexec
 rm -rf "$root/src/Gvx.Proto/Generated" && mkdir -p "$root/src/Gvx.Proto/Generated"
 "$protoc" --descriptor_set_in="$tmp/protos.pb" --csharp_out="$root/src/Gvx.Proto/Generated" \
     --csharp_opt=file_extension=.g.cs,base_namespace=Gvx $protos
+# gRPC service stubs for the files that declare services (those with a
+# _grpc.pb.go twin), from the grpc_csharp_plugin that ships next to protoc.
+grpcprotos="$(cd "$root/.references" && grep -h '^// source:' $(find pkg sandboxexec -path '*_go_proto/*_grpc.pb.go') | sed 's|// source: ||' | sort -u)"
+grpcplugin="$(dirname "$protoc")/grpc_csharp_plugin"
+chmod +x "$grpcplugin" 2>/dev/null || true
+"$protoc" --descriptor_set_in="$tmp/protos.pb" --plugin=protoc-gen-grpc="$grpcplugin" \
+    --grpc_out="$root/src/Gvx.Proto/Generated" --grpc_opt=file_suffix=Grpc.g.cs,base_namespace=Gvx $grpcprotos
 python3 "$root/scripts/proto-fixup.py" $(find "$root/src/Gvx.Proto/Generated" -name '*.g.cs')
 echo "gen: ok"

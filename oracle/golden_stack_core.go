@@ -36,15 +36,38 @@ const (
 
 // ---- test network protocol ----
 
-type tnProtocol struct{}
+// tnProtocol numbers itself tnProto unless num is set; the neighbor scenarios
+// use 0x0800 so the stack keeps an IPv4 neighbor table for GC.
+type tnProtocol struct {
+	num   tcpip.NetworkProtocolNumber
+	eps   []*tnEndpoint
+	lg    *nudLog
+	noRes bool
+}
 
-func (*tnProtocol) Number() tcpip.NetworkProtocolNumber { return tnProto }
+// tnPlainEndpoint hides the link address resolver of tnEndpoint: the method
+// with another signature takes LinkAddressRequest out of its method set, so a
+// real resolver such as ARP serves the protocol.
+type tnPlainEndpoint struct{ *tnEndpoint }
+
+func (*tnPlainEndpoint) LinkAddressRequest() {}
+
+func (p *tnProtocol) Number() tcpip.NetworkProtocolNumber {
+	if p.num != 0 {
+		return p.num
+	}
+	return tnProto
+}
 func (*tnProtocol) ParseAddresses(b []byte) (src, dst tcpip.Address) {
 	return tcpip.AddrFrom4Slice(b[4:8]), tcpip.AddrFrom4Slice(b[0:4])
 }
 func (p *tnProtocol) NewEndpoint(nic stack.NetworkInterface, d stack.TransportDispatcher) stack.NetworkEndpoint {
-	e := &tnEndpoint{nic: nic, disp: d}
+	e := &tnEndpoint{nic: nic, disp: d, num: p.Number(), lg: p.lg}
 	e.AddressableEndpointState.Init(e, stack.AddressableEndpointStateOptions{HiddenWhileDisabled: false})
+	if p.noRes {
+		return &tnPlainEndpoint{e}
+	}
+	p.eps = append(p.eps, e)
 	return e
 }
 func (*tnProtocol) SetOption(tcpip.SettableNetworkProtocolOption) tcpip.Error {
@@ -68,7 +91,27 @@ type tnEndpoint struct {
 	nic     stack.NetworkInterface
 	disp    stack.TransportDispatcher
 	enabled bool
+	num     tcpip.NetworkProtocolNumber
+	lg      *nudLog
 }
+
+// LinkAddressRequest logs the request; the oracle answers with probes and
+// confirmations.
+func (e *tnEndpoint) LinkAddressRequest(target, local tcpip.Address, remoteLink tcpip.LinkAddress) tcpip.Error {
+	if e.lg != nil {
+		e.lg.line(fmt.Sprintf("req:%s:%s:%s", target, local, remoteLink))
+	}
+	return nil
+}
+
+func (e *tnEndpoint) ResolveStaticAddress(addr tcpip.Address) (tcpip.LinkAddress, bool) {
+	if addr == tcpip.AddrFrom4([4]byte{255, 255, 255, 255}) {
+		return tcpip.LinkAddress([]byte{0xff, 0xff, 0xff, 0xff, 0xff, 0xff}), true
+	}
+	return "", false
+}
+
+func (e *tnEndpoint) LinkAddressProtocol() tcpip.NetworkProtocolNumber { return e.num }
 
 func (e *tnEndpoint) Enable() tcpip.Error { e.enabled = true; return nil }
 func (e *tnEndpoint) Enabled() bool       { return e.enabled }
@@ -86,7 +129,7 @@ func (e *tnEndpoint) WritePacket(r *stack.Route, params stack.NetworkHeaderParam
 	copy(h[4:8], src.AsSlice())
 	h[8] = byte(params.Protocol)
 	h[9] = params.TTL
-	pkt.NetworkProtocolNumber = tnProto
+	pkt.NetworkProtocolNumber = e.num
 	if r.Loop()&stack.PacketLoop != 0 {
 		in := pkt.CloneToInbound()
 		e.HandlePacket(in)
@@ -111,15 +154,15 @@ func (e *tnEndpoint) HandlePacket(pkt *stack.PacketBuffer) {
 	} else {
 		return
 	}
-	pkt.NetworkProtocolNumber = tnProto
+	pkt.NetworkProtocolNumber = e.num
 	if _, ok := pkt.TransportHeader().Consume(ttHdrLen); !ok {
 		return
 	}
 	e.disp.DeliverTransportPacket(tcpip.TransportProtocolNumber(h[8]), pkt)
 }
-func (e *tnEndpoint) Close()                                           { e.AddressableEndpointState.Cleanup() }
-func (*tnEndpoint) NetworkProtocolNumber() tcpip.NetworkProtocolNumber { return tnProto }
-func (*tnEndpoint) Stats() stack.NetworkEndpointStats                  { return nil }
+func (e *tnEndpoint) Close()                                             { e.AddressableEndpointState.Cleanup() }
+func (e *tnEndpoint) NetworkProtocolNumber() tcpip.NetworkProtocolNumber { return e.num }
+func (*tnEndpoint) Stats() stack.NetworkEndpointStats                    { return nil }
 
 // ---- test transport protocol ----
 

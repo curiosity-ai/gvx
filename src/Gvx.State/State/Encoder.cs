@@ -69,6 +69,16 @@ public sealed class Walker
 
     internal Walker(Dictionary<object, (object, Step[])> owners) => _owners = owners;
 
+    /// <summary>Clears the walk for reuse; the owners dictionary is cleared by its owner.</summary>
+    internal void Reset()
+    {
+        _seen.Clear();
+        _queue.Clear();
+        _path.Clear();
+        _current = null!;
+        _base = 0;
+    }
+
     internal void Run(object root, ObjectCodec codec)
     {
         Reach(root, codec);
@@ -104,10 +114,23 @@ public sealed class Walker
         }
     }
 
+    // Single-step paths, shared: most inline objects are a field or an element.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Step, Step[]> s_paths = new();
+
+    private Step[] CurrentPath()
+    {
+        ReadOnlySpan<Step> path = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_path)[_base..];
+        if (path.Length == 1 && (!path[0].IsIndex || path[0].Order < 1024))
+        {
+            return s_paths.GetOrAdd(path[0], static s => [s]);
+        }
+        return path.ToArray();
+    }
+
     /// <summary>Notes an object stored inline at the current path, and walks it now.</summary>
     internal void Inline(object obj, ObjectCodec codec)
     {
-        _owners[obj] = (_current, _path.GetRange(_base, _path.Count - _base).ToArray());
+        _owners[obj] = (_current, CurrentPath());
         if (_seen.Add(obj))
         {
             RuntimeHelpers.EnsureSufficientExecutionStack();
@@ -125,8 +148,10 @@ public sealed class Walker
 /// <summary>Passed to generated StateSave code (state.Sink).</summary>
 public readonly struct Sink
 {
-    private readonly Encoder _e;
-    private readonly Struct _s;
+    private readonly Encoder? _e;
+    private readonly Struct? _s;
+    private readonly GraphEncoder? _g;
+    private readonly bool _raw;
 
     internal Sink(Encoder e, Struct s)
     {
@@ -134,11 +159,33 @@ public readonly struct Sink
         _s = s;
     }
 
+    /// <summary>A sink of the graph engine; raw saves plain data as its memory representation.</summary>
+    internal Sink(GraphEncoder g, bool raw)
+    {
+        _g = g;
+        _raw = raw;
+    }
+
     /// <summary>The context given to <see cref="State.Save{T}"/>.</summary>
-    public object? Context => _e.Context;
+    public object? Context => _g is not null ? _g.Context : _e!.Context;
 
     /// <summary>Saves a field value into slot (Sink.Save and SaveValue).</summary>
-    public void Save<T>(int slot, T value, Codec<T> codec) => _s.Field(slot) = codec.Encode(_e, value, false);
+    public void Save<T>(int slot, T value, Codec<T> codec)
+    {
+        if (_g is not null)
+        {
+            if (_raw)
+            {
+                codec.GraphEncodeRaw(_g, value);
+            }
+            else
+            {
+                codec.GraphEncode(_g, value);
+            }
+            return;
+        }
+        _s!.Field(slot) = codec.Encode(_e!, value, false);
+    }
 }
 
 /// <summary>The legacy engine's encoder (encodeState).</summary>

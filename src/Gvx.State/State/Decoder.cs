@@ -115,10 +115,12 @@ internal sealed class ReconciledType(StateType local, int[] fieldOrder)
 /// <summary>Passed to generated StateLoad code (state.Source).</summary>
 public readonly struct Source
 {
-    private readonly Decoder _d;
-    private readonly ObjectDecodeState _ods;
-    private readonly ReconciledType _rte;
-    private readonly Struct _encoded;
+    private readonly Decoder? _d;
+    private readonly ObjectDecodeState? _ods;
+    private readonly ReconciledType? _rte;
+    private readonly Struct? _encoded;
+    private readonly GraphDecoder? _g;
+    private readonly bool _raw;
 
     internal Source(Decoder d, ObjectDecodeState ods, ReconciledType rte, Struct encoded)
     {
@@ -128,33 +130,86 @@ public readonly struct Source
         _encoded = encoded;
     }
 
-    /// <summary>The context given to <see cref="State.Load{T}"/>.</summary>
-    public object? Context => _d.Context;
+    /// <summary>A source of the graph engine; raw loads plain data from its memory representation.</summary>
+    internal Source(GraphDecoder g, bool raw)
+    {
+        _g = g;
+        _raw = raw;
+    }
 
-    private IObject Slot(int slot) => _encoded.Field(_rte.FieldOrder[slot])!;
+    /// <summary>The context given to <see cref="State.Load{T}"/>.</summary>
+    public object? Context => _g is not null ? _g.Context : _d!.Context;
+
+    private IObject Slot(int slot) => _encoded!.Field(_rte!.FieldOrder[slot])!;
 
     /// <summary>Loads a field (Source.Load).</summary>
-    public void Load<T>(int slot, ref T field, Codec<T> codec) => codec.Decode(_d, _ods, ref field, Slot(slot));
+    public void Load<T>(int slot, ref T field, Codec<T> codec)
+    {
+        if (_g is not null)
+        {
+            if (_raw)
+            {
+                codec.GraphDecodeRaw(_g, ref field);
+            }
+            else
+            {
+                codec.GraphDecode(_g, ref field);
+            }
+            return;
+        }
+        codec.Decode(_d!, _ods!, ref field, Slot(slot));
+    }
 
     /// <summary>Loads a field and waits for its afterLoad dependencies (Source.LoadWait).</summary>
     public void LoadWait<T>(int slot, ref T field, Codec<T> codec)
     {
+        if (_g is not null)
+        {
+            if (_raw)
+            {
+                codec.GraphDecodeRaw(_g, ref field);
+                return;
+            }
+            _g.LastRef = -1;
+            codec.GraphDecode(_g, ref field);
+            if (_g.LastRef >= 0)
+            {
+                _g.Wait(_g.Cur, _g.LastRef);
+            }
+            return;
+        }
         IObject v = Slot(slot);
-        codec.Decode(_d, _ods, ref field, v);
-        _d.WaitObject(_ods, v, null);
+        codec.Decode(_d!, _ods!, ref field, v);
+        _d!.WaitObject(_ods!, v, null);
     }
 
     /// <summary>Loads a value-converted field; loader receives it once its dependencies finish (LoadValueTo).</summary>
     public void LoadValue<T>(int slot, Codec<T> codec, IValueLoader loader)
     {
+        if (_g is not null)
+        {
+            _g.LoadValue(codec, slot, loader);
+            return;
+        }
         IObject v = Slot(slot);
-        var cb = new ValueCallback<T>(loader, _d.Context, slot);
-        codec.Decode(_d, _ods, ref cb.Value, v);
-        _d.WaitObject(_ods, v, cb);
+        var cb = new ValueCallback<T>(loader, _d!.Context, slot);
+        codec.Decode(_d, _ods!, ref cb.Value, v);
+        _d.WaitObject(_ods!, v, cb);
     }
 
     /// <summary>Schedules loader's afterLoad (AfterLoadTo).</summary>
-    public void AfterLoad(IAfterLoader loader) => _ods.AddCallback(new AfterLoadCallback(loader, _d.Context));
+    public void AfterLoad(IAfterLoader loader)
+    {
+        if (_g is not null)
+        {
+            if (!_g.NoCallbacks)
+            {
+                _g.AddCallback(_g.Cur, new DecodeCallback { AfterLoader = loader, Waiter = -1 });
+            }
+            return;
+        }
+        _ods!.AddCallback(new AfterLoadCallback(loader, _d!.Context));
+    }
 }
 
 /// <summary>The legacy engine's decoder (decodeState).</summary>

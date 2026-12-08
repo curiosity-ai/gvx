@@ -23,6 +23,8 @@ func main() {
 	switch os.Args[1] {
 	case "errno-cs":
 		err = genErrnoCS(os.Args[2])
+	case "segset-go":
+		err = genSegSetGo(os.Args[2])
 	case "golden":
 		err = writeGolden(os.Args[2])
 	case "abi-cs":

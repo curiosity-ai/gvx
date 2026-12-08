@@ -5,7 +5,9 @@
 // The generated code follows gostateify's output: beforeSave runs first,
 // then zerovalue checks, then value conversions; fields save in order, and
 // value-converted fields save last. Loads mirror the saves, then schedule
-// afterLoad.
+// afterLoad. For the graph engine it also describes the Go struct: every
+// field with its Go type and tag (which give the layout and the schema
+// fingerprint), and a printer for PrintGraph.
 
 using System;
 using System.Collections.Generic;
@@ -30,6 +32,10 @@ public sealed class StateGenerator : IIncrementalGenerator
 
     private static readonly DiagnosticDescriptor s_badField = new(
         "GVXS002", "Unsupported savable field", "Field '{0}' of savable type '{1}' has an unsupported type: {2}",
+        "Gvx.State", DiagnosticSeverity.Error, true);
+
+    private static readonly DiagnosticDescriptor s_badGoType = new(
+        "GVXS003", "Invalid Go type", "Field '{0}' of savable type '{1}' has an invalid [GoType]: {2}",
         "Gvx.State", DiagnosticSeverity.Error, true);
 
     /// <inheritdoc/>
@@ -77,6 +83,20 @@ public sealed class StateGenerator : IIncrementalGenerator
         });
     }
 
+    private static Dictionary<string, string> Packages(IAssemblySymbol assembly)
+    {
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (AttributeData a in assembly.GetAttributes())
+        {
+            if (a.AttributeClass?.ToDisplayString() == "Gvx.State.GoPackageAttribute"
+                && a.ConstructorArguments[0].Value is string prefix && a.ConstructorArguments[1].Value is string path)
+            {
+                map[prefix] = path;
+            }
+        }
+        return map;
+    }
+
     private static TypeModel Build(INamedTypeSymbol type, SyntaxNode node, System.Threading.CancellationToken ct)
     {
         var diags = new List<DiagnosticInfo>();
@@ -87,6 +107,7 @@ public sealed class StateGenerator : IIncrementalGenerator
         {
             diags.Add(new DiagnosticInfo(s_notPartial, node.GetLocation(), new[] { type.Name }));
         }
+        var mapper = new GoTypeMapper(Packages(type.ContainingAssembly));
 
         var fields = new List<FieldModel>();
         bool anyField = false;
@@ -98,37 +119,98 @@ public sealed class StateGenerator : IIncrementalGenerator
                 continue;
             }
             anyField = true;
-            if (HasAttr(f, "NoSaveAttribute"))
+            Location loc = f.Locations.FirstOrDefault() ?? node.GetLocation();
+            bool noSave = HasAttr(f, "NoSaveAttribute");
+            bool zeroValue = HasAttr(f, "ZeroValueAttribute");
+            bool wait = HasAttr(f, "WaitAttribute");
+            bool inline = HasAttr(f, "InlineAttribute");
+            bool inlineElements = HasAttr(f, "InlineElementsAttribute");
+            string goField = (string?)Attr(f, "StateNameAttribute")?.ConstructorArguments[0].Value ?? f.Name;
+            int goArray = Attr(f, "GoArrayAttribute")?.ConstructorArguments[0].Value is int n ? n : -1;
+
+            // The Go type of the field.
+            GoNode? ov = null;
+            mapper.Opaque = null;
+            if (Attr(f, "GoTypeAttribute") is AttributeData gt)
             {
+                string expr = gt.ConstructorArguments[0].Value as string ?? "";
+                ov = GoNode.Parse(expr);
+                if (ov is null)
+                {
+                    diags.Add(new DiagnosticInfo(s_badGoType, loc, new[] { f.Name, type.Name, $"cannot parse '{expr}'" }));
+                    continue;
+                }
+                string pkg = "";
+                int size = -1, align = 1;
+                string kind = "struct";
+                foreach (KeyValuePair<string, TypedConstant> a in gt.NamedArguments)
+                {
+                    switch (a.Key)
+                    {
+                        case "PkgPath": pkg = a.Value.Value as string ?? ""; break;
+                        case "Size": size = a.Value.Value is int s ? s : -1; break;
+                        case "Align": align = a.Value.Value is int al ? al : 1; break;
+                        case "Kind": kind = a.Value.Value as string ?? "struct"; break;
+                    }
+                }
+                mapper.Opaque = (pkg, size, align, kind);
+            }
+            Mapped? fieldMap = mapper.Map(f.Type, inline, inlineElements, goArray, ov, out string? fieldWhy);
+            if (fieldMap is null)
+            {
+                diags.Add(new DiagnosticInfo(s_badField, loc, new[] { f.Name, type.Name, fieldWhy ?? "unknown" }));
                 continue;
             }
-            bool zeroValue = HasAttr(f, "ZeroValueAttribute");
-            string goField = (string?)Attr(f, "StateNameAttribute")?.ConstructorArguments[0].Value ?? f.Name;
+
+            // The saved type and its codec.
             ITypeSymbol saved = f.Type;
             string? saveAs = null;
+            string? codec = fieldMap.Codec;
+            string? saveAsGoName = null;
             if (Attr(f, "SaveAsAttribute") is AttributeData sa && sa.ConstructorArguments[0].Value is ITypeSymbol st)
             {
                 saved = st;
                 saveAs = st.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                mapper.Opaque = null;
+                Mapped? savedMap = mapper.Map(st, false, false, -1, null, out string? why);
+                codec = savedMap?.Codec;
+                saveAsGoName = savedMap?.GoName;
+                if (codec is null)
+                {
+                    diags.Add(new DiagnosticInfo(s_badField, loc, new[] { f.Name, type.Name, why ?? "the saved type has no codec" }));
+                    continue;
+                }
             }
-            int goArray = Attr(f, "GoArrayAttribute")?.ConstructorArguments[0].Value is int n ? n : -1;
-            string? codec = CodecFor(saved, HasAttr(f, "InlineAttribute"), HasAttr(f, "InlineElementsAttribute"), goArray, out string? why);
-            if (codec is null)
+            else if (codec is null && !noSave)
             {
-                diags.Add(new DiagnosticInfo(s_badField, f.Locations.FirstOrDefault() ?? node.GetLocation(), new[] { f.Name, type.Name, why ?? "unknown" }));
+                diags.Add(new DiagnosticInfo(s_badField, loc, new[] { f.Name, type.Name, $"'{f.Type.ToDisplayString()}' cannot be saved" }));
                 continue;
             }
-            bool inlineClass = HasAttr(f, "InlineAttribute") && saveAs is null;
+
+            // The Go struct tag.
+            string tag = (string?)Attr(f, "GoTagAttribute")?.ConstructorArguments[0].Value
+                ?? (noSave ? "state:\"nosave\""
+                    : wait ? "state:\"wait\""
+                    : zeroValue ? "state:\"zerovalue\""
+                    : saveAsGoName is not null ? $"state:\".({saveAsGoName})\""
+                    : "");
+
             fields.Add(new FieldModel(
                 f.Name,
                 goField,
                 saved.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-                codec,
-                HasAttr(f, "WaitAttribute"),
+                f.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                noSave ? null : codec,
+                fieldMap.Codec,
+                fieldMap.GoType,
+                tag,
+                noSave,
+                wait,
                 zeroValue,
                 saveAs is not null,
-                inlineClass,
-                IsWalkable(saved)));
+                inline && saveAs is null,
+                IsWalkable(saved),
+                f.Type.IsReferenceType || f.Type.NullableAnnotation == NullableAnnotation.Annotated));
         }
 
         bool hasBeforeSave = type.GetMembers("BeforeSave").OfType<IMethodSymbol>().Any(m => m.Parameters.Length == 0 && !m.IsStatic);
@@ -141,6 +223,7 @@ public sealed class StateGenerator : IIncrementalGenerator
             (ns.Length > 0 ? ns + "." : "") + type.Name,
             type.TypeKind == TypeKind.Struct,
             goName,
+            mapper.PackageOf(goName),
             new EquatableArray<FieldModel>([.. fields]),
             hasBeforeSave,
             hasAfterLoad,
@@ -152,10 +235,6 @@ public sealed class StateGenerator : IIncrementalGenerator
         s.GetAttributes().FirstOrDefault(a => a.AttributeClass is { } c && c.Name == name && c.ContainingNamespace.ToDisplayString() == "Gvx.State");
 
     private static bool HasAttr(ISymbol s, string name) => Attr(s, name) is not null;
-
-    private static bool IsSavable(ITypeSymbol t) =>
-        t.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == SavableAttribute)
-        || t.AllInterfaces.Any(i => i.OriginalDefinition.ToDisplayString() is "Gvx.State.IStateClass<TSelf>" or "Gvx.State.IStateStruct<TSelf>");
 
     /// <summary>Whether values of the type can hold references to other objects.</summary>
     private static bool IsWalkable(ITypeSymbol t) => t.SpecialType switch
@@ -169,79 +248,17 @@ public sealed class StateGenerator : IIncrementalGenerator
 
     private const string C = "global::Gvx.State.";
 
-    /// <summary>Returns the codec expression for a field type, or null with a reason.</summary>
-    private static string? CodecFor(ITypeSymbol t, bool inline, bool inlineElements, int goArray, out string? why)
+    /// <summary>The value of the "state" key of a raw tag.</summary>
+    private static string StateTag(string tag)
     {
-        why = null;
-        string full = t.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-        if (t is IArrayTypeSymbol arr)
+        int i = tag.IndexOf("state:\"", StringComparison.Ordinal);
+        if (i < 0)
         {
-            if (arr.Rank != 1)
-            {
-                why = "multidimensional arrays are not supported";
-                return null;
-            }
-            string? elem = CodecFor(arr.ElementType, inlineElements, false, -1, out why);
-            if (elem is null)
-            {
-                return null;
-            }
-            string elemType = arr.ElementType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-            return goArray >= 0
-                ? $"new {C}FixedArrayCodec<{elemType}>({elem}, {goArray})"
-                : $"new {C}SliceCodec<{elemType}>({elem})";
+            return "";
         }
-        switch (t.SpecialType)
-        {
-            case SpecialType.System_Boolean: return C + "Codecs.Bool";
-            case SpecialType.System_SByte: return C + "Codecs.Int8";
-            case SpecialType.System_Int16: return C + "Codecs.Int16";
-            case SpecialType.System_Int32: return C + "Codecs.Int32";
-            case SpecialType.System_Int64: return C + "Codecs.Int64";
-            case SpecialType.System_Byte: return C + "Codecs.Uint8";
-            case SpecialType.System_UInt16: return C + "Codecs.Uint16";
-            case SpecialType.System_UInt32: return C + "Codecs.Uint32";
-            case SpecialType.System_UInt64: return C + "Codecs.Uint64";
-            case SpecialType.System_Single: return C + "Codecs.Float32";
-            case SpecialType.System_Double: return C + "Codecs.Float64";
-            case SpecialType.System_Object: return $"{C}InterfaceCodec<object>.Instance";
-        }
-        switch (t.ToDisplayString())
-        {
-            case "Gvx.ByteString": return C + "Codecs.String";
-            case "System.Numerics.Complex": return C + "Codecs.Complex128";
-            case "Gvx.State.Wire.Complex64": return C + "Codecs.Complex64";
-            case "Gvx.State.GoInt": return C + "Codecs.GoInt";
-            case "Gvx.State.GoUint": return C + "Codecs.GoUint";
-            case "Gvx.State.GoUintptr": return C + "Codecs.GoUintptr";
-        }
-        if (t.TypeKind == TypeKind.Interface)
-        {
-            return $"{C}InterfaceCodec<{full}>.Instance";
-        }
-        if (t is INamedTypeSymbol named && named.IsGenericType
-            && named.OriginalDefinition.ToDisplayString() == "System.Collections.Generic.Dictionary<TKey, TValue>")
-        {
-            string? k = CodecFor(named.TypeArguments[0], false, false, -1, out why);
-            string? v = k is null ? null : CodecFor(named.TypeArguments[1], false, false, -1, out why);
-            if (k is null || v is null)
-            {
-                return null;
-            }
-            string kt = named.TypeArguments[0].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-            string vt = named.TypeArguments[1].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
-            return $"new {C}MapCodec<{kt}, {vt}>({k}, {v})";
-        }
-        if (IsSavable(t))
-        {
-            if (t.TypeKind == TypeKind.Struct)
-            {
-                return $"{C}StructCodec<{full}>.Instance";
-            }
-            return inline ? $"{C}InlineCodec<{full}>.Instance" : $"{C}RefCodec<{full}>.Instance";
-        }
-        why = $"'{t.ToDisplayString()}' is not a savable, predeclared, array, Dictionary, or interface type";
-        return null;
+        int start = i + 7;
+        int end = tag.IndexOf('"', start);
+        return end < 0 ? "" : tag.Substring(start, end - start);
     }
 
     private static string Emit(TypeModel t)
@@ -255,7 +272,8 @@ public sealed class StateGenerator : IIncrementalGenerator
             sb.Append("namespace ").Append(t.Namespace).AppendLine(";");
             sb.AppendLine();
         }
-        FieldModel[] fields = t.Fields.ToArray();
+        FieldModel[] all = t.Fields.ToArray();
+        FieldModel[] fields = [.. all.Where(f => !f.NoSave)];
         FieldModel[] normal = [.. fields.Where(f => !f.ZeroValue && !f.SaveAs)];
         FieldModel[] values = [.. fields.Where(f => !f.ZeroValue && f.SaveAs)];
         FieldModel[] saved = [.. normal, .. values];
@@ -263,7 +281,6 @@ public sealed class StateGenerator : IIncrementalGenerator
         FieldModel[] slotOrder = [.. fields.Where(f => !f.ZeroValue)];
         int Slot(FieldModel f) => Array.IndexOf(slotOrder, f);
 
-        string self = t.FullName;
         string kind = t.IsStruct ? "struct" : "class";
         var ifaces = new List<string> { t.IsStruct ? $"{C}IStateStruct<{t.Name}>" : $"{C}IStateClass<{t.Name}>" };
         if (!t.IsStruct && t.HasAfterLoad)
@@ -281,17 +298,42 @@ public sealed class StateGenerator : IIncrementalGenerator
             sb.Append("    private static readonly ").Append(C).Append("Codec<").Append(f.SavedType).Append("> __stateCodec").Append(Slot(f))
                 .Append(" = ").Append(f.Codec).AppendLine(";");
         }
+
+        // Codecs that print fields not saved through a field-typed codec.
+        var printCodecs = new Dictionary<FieldModel, string>();
+        for (int i = 0; i < all.Length; i++)
+        {
+            FieldModel f = all[i];
+            if (StateTag(f.Tag) is "nosave" or "manual" or "ignore")
+            {
+                continue;
+            }
+            if (!f.SaveAs && !f.ZeroValue && !f.NoSave)
+            {
+                printCodecs[f] = "__stateCodec" + Slot(f);
+            }
+            else if (f.FieldCodec is not null)
+            {
+                sb.Append("    private static readonly ").Append(C).Append("Codec<").Append(f.FieldType).Append("> __statePrintCodec").Append(i)
+                    .Append(" = ").Append(f.FieldCodec).AppendLine(";");
+                printCodecs[f] = "__statePrintCodec" + i;
+            }
+        }
+
         string fieldList = string.Join(", ", slotOrder.Select(f => Literal(f.GoName)));
+        string noHooks = !t.HasBeforeSave && !t.HasAfterLoad ? "true" : "false";
         if (t.IsStruct)
         {
             sb.Append("    private static readonly ").Append(C).Append("StructStateType<").Append(t.Name).Append("> __stateType = new(")
-                .Append(Literal(t.GoName)).Append(", new string[] { ").Append(fieldList).AppendLine(" });");
+                .Append(Literal(t.GoName)).Append(", new string[] { ").Append(fieldList).Append(" }, ").Append(Literal(t.GoPackage)).Append(", ")
+                .Append(noHooks).AppendLine(", __StateGoFields, __StatePrint);");
         }
         else
         {
             sb.Append("    private static readonly ").Append(C).Append("ClassStateType<").Append(t.Name).Append("> __stateType = new(")
                 .Append(Literal(t.GoName)).Append(", new string[] { ").Append(fieldList).Append(" }, __StateCreate, __StateChild, __StateWalk, ")
-                .Append(t.ZeroSized ? "true" : "false").AppendLine(");");
+                .Append(t.ZeroSized ? "true" : "false").Append(", ").Append(Literal(t.GoPackage)).Append(", ").Append(noHooks)
+                .AppendLine(", __StateGoFields, __StatePrint);");
         }
         sb.AppendLine();
         sb.Append("    /// <summary>The state metadata of ").Append(t.Name).AppendLine(".</summary>");
@@ -380,6 +422,39 @@ public sealed class StateGenerator : IIncrementalGenerator
         }
         sb.AppendLine("    }");
 
+        // The Go struct: every field with its Go type and tag.
+        sb.AppendLine();
+        sb.Append("    private static ").Append(C).AppendLine("GoField[] __StateGoFields() => new " + C + "GoField[]");
+        sb.AppendLine("    {");
+        foreach (FieldModel f in all)
+        {
+            sb.Append("        new(").Append(Literal(f.GoName)).Append(", ").Append(f.GoType).Append(", ").Append(Literal(f.Tag)).AppendLine("),");
+        }
+        sb.AppendLine("    };");
+
+        // The printer of PrintGraph.
+        sb.AppendLine();
+        sb.Append("    private static void __StatePrint(").Append(t.IsStruct ? "ref " : "").Append(t.Name).Append(" value, ")
+            .AppendLine(C + "GraphPrinter p, int depth)");
+        sb.AppendLine("    {");
+        foreach (FieldModel f in all)
+        {
+            if (StateTag(f.Tag) is "nosave" or "manual" or "ignore")
+            {
+                continue;
+            }
+            if (printCodecs.TryGetValue(f, out string? pc))
+            {
+                sb.Append("        p.Field(depth, ").Append(Literal(f.GoName)).Append(", value.").Append(f.Name).Append(", ").Append(pc).AppendLine(");");
+            }
+            else
+            {
+                sb.Append("        p.FieldOpaque(depth, ").Append(Literal(f.GoName)).Append(", ")
+                    .Append(f.Nullable ? $"value.{f.Name} is null" : "false").AppendLine(");");
+            }
+        }
+        sb.AppendLine("    }");
+
         if (!t.IsStruct)
         {
             sb.AppendLine();
@@ -442,23 +517,30 @@ internal sealed record TypeModel(
     string HintName,
     bool IsStruct,
     string GoName,
+    string GoPackage,
     EquatableArray<FieldModel> Fields,
     bool HasBeforeSave,
     bool HasAfterLoad,
     bool ZeroSized,
     EquatableArray<DiagnosticInfo> Diagnostics);
 
-/// <summary>A saved field.</summary>
+/// <summary>A field of the Go struct.</summary>
 internal sealed record FieldModel(
     string Name,
     string GoName,
     string SavedType,
-    string Codec,
+    string FieldType,
+    string? Codec,
+    string? FieldCodec,
+    string GoType,
+    string Tag,
+    bool NoSave,
     bool Wait,
     bool ZeroValue,
     bool SaveAs,
     bool InlineClass,
-    bool Walkable);
+    bool Walkable,
+    bool Nullable);
 
 /// <summary>A diagnostic to report.</summary>
 internal sealed record DiagnosticInfo(DiagnosticDescriptor Descriptor, Location? Location, EquatableArray<string> Args);

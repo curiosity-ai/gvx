@@ -33,7 +33,7 @@ public sealed class StateGoldenTests
     private static byte[] Save(Root root)
     {
         var ms = new MemoryStream();
-        State.State.Save(ms, root);
+        State.State.SaveLegacy(ms, root);
         return ms.ToArray();
     }
 
@@ -62,17 +62,79 @@ public sealed class StateGoldenTests
         Assert.True(n >= 14);
     }
 
-    private static Leaf NewLeaf(string s) => new()
+    [Fact]
+    public void BuiltGraphsSaveToGoBytes()
+    {
+        Dictionary<string, GraphCase> golden = Graphs().ToDictionary(g => g.Name);
+        foreach ((string name, Root root) in StateGraphs.Built())
+        {
+            GraphCase g = golden[name];
+            Assert.True(StateDump.Of(root) == g.Saved, $"{name}: C# graph differs from Go's\nwant {g.Saved}\n got {StateDump.Of(root)}");
+            byte[] got = Save(root);
+            Assert.True(got.AsSpan().SequenceEqual(g.Stream), $"{name}: stream differs\nwant {Convert.ToHexStringLower(g.Stream)}\n got {Convert.ToHexStringLower(got)}");
+        }
+    }
+
+    [Fact]
+    public void LoadErrorsMatchGo()
+    {
+        int n = 0;
+        foreach (string line in Golden.Lines(Dir, "errors.txt"))
+        {
+            string[] f = line.Split('\t');
+            StateException e = Assert.Throws<StateException>(() => Load(Convert.FromHexString(f[1])));
+            string want = f[2].Replace("\\n", "\n", StringComparison.Ordinal);
+            Assert.True(e.Root == want, $"{f[0]}: want {want}\n got {e.Root}");
+            n++;
+        }
+        Assert.True(n >= 12);
+    }
+
+    [Fact]
+    public void ZeroValueFieldsMustBeZero()
+    {
+        var root = new Root { A = new Node { Leaf = new Leaf { ZeroInt = 3 } } };
+        StateException e = Assert.Throws<StateException>(() => Save(root));
+        Assert.Equal("ZeroInt is 3, expected zero", e.Root);
+    }
+
+    [Fact]
+    public void HeadersFollowGo()
+    {
+        var ms = new MemoryStream();
+        var w = new State.Wire.Writer(ms);
+        State.State.WriteHeader(w, 5, true);
+        State.State.WriteHeader(w, 7, false);
+        Assert.Throws<StateException>(() => State.State.WriteHeader(w, 1UL << 63, false));
+        ms.Position = 0;
+        var r = new State.Wire.Reader(ms);
+        Assert.Equal(new Header(5, true, false), State.State.ReadHeaderMode(r));
+        Assert.Equal((7UL, false), State.State.ReadHeader(r));
+        Assert.Throws<EndOfStreamException>(() => State.State.ReadHeader(r));
+
+        // A graph-engine header whose data is missing.
+        var g = new MemoryStream();
+        State.Wire.Wire.SaveUint(new State.Wire.Writer(g), 3 | 1UL << 63 | 1UL << 62);
+        g.Position = 0;
+        Assert.Equal(new Header(3, true, true), State.State.ReadHeaderMode(new State.Wire.Reader(g)));
+        Assert.Equal("EOF", Assert.Throws<StateException>(() => Load(g.ToArray())).Root);
+    }
+}
+
+/// <summary>The fixture graphs built in C#.</summary>
+internal static class StateGraphs
+{
+    public static Leaf NewLeaf(string s) => new()
     {
         Int = -1, I8 = sbyte.MinValue, I16 = short.MaxValue, I32 = int.MinValue, I64 = long.MaxValue,
         U = ulong.MaxValue, U8 = 255, U16 = 1, U32 = uint.MaxValue, U64 = 1UL << 40, Uptr = 0xdead,
         F32 = float.NegativeInfinity, F64 = -0.0, B = true, S = ByteString.FromString(s), C128 = new Complex(1.5, -2),
     };
 
-    private static Node NewNode(string name) => new() { Name = ByteString.FromString(name) };
+    public static Node NewNode(string name) => new() { Name = ByteString.FromString(name) };
 
-    /// <summary>The C# construction of some graphs of stateGraphs in oracle/golden_state.go.</summary>
-    private static Dictionary<string, Root> BuiltGraphs()
+    /// <summary>The C# construction of some graphs of Graphs in oracle/statefixture/graphs.go.</summary>
+    public static Dictionary<string, Root> Built()
     {
         var g = new Dictionary<string, Root> { ["zero"] = new Root() };
         {
@@ -170,69 +232,35 @@ public sealed class StateGoldenTests
             var w1 = new WaitNode { Name = ByteString.FromString("w1"), Other = new WaitNode { Name = ByteString.FromString("w2") } };
             g["hooks"] = new Root { A = b, B = a, W1 = w1 };
         }
+        {
+            var x = new Extra
+            {
+                Arr = [new Leaf { S = ByteString.FromString("e0") }, new Leaf { S = ByteString.FromString("e1"), Int = 2 }, new Leaf { S = ByteString.FromString("e2") }],
+                Shapes = [new Circle { R = 1 }, new Square { Side = 2 }, null],
+                ByName = new() { [ByteString.FromString("c")] = new Circle { R = 3 } },
+                Grid = [new Circle { R = 4 }, new Circle { R = 0 }],
+                Pods = [new Circle { R = 5 }, new Circle { R = -6 }],
+                Ints = [-1, 0, 1L << 40],
+                U16 = [1, 65535],
+            };
+            x.Sq.Side = 9;
+            x.P = x.Arr[1];
+            x.Q = x.Sq;
+            g["extra"] = new Root { X = x };
+        }
+        {
+            Node a = NewNode("a");
+            a.Inner.X = 3;
+            Node b = NewNode("b");
+            b.Next = a;
+            g["spliced"] = new Root { First = a.Inner, B = b };
+        }
         return g;
     }
 
-    [Fact]
-    public void BuiltGraphsSaveToGoBytes()
-    {
-        Dictionary<string, GraphCase> golden = Graphs().ToDictionary(g => g.Name);
-        foreach ((string name, Root root) in BuiltGraphs())
-        {
-            GraphCase g = golden[name];
-            Assert.True(StateDump.Of(root) == g.Saved, $"{name}: C# graph differs from Go's\nwant {g.Saved}\n got {StateDump.Of(root)}");
-            byte[] got = Save(root);
-            Assert.True(got.AsSpan().SequenceEqual(g.Stream), $"{name}: stream differs\nwant {Convert.ToHexStringLower(g.Stream)}\n got {Convert.ToHexStringLower(got)}");
-        }
-    }
-
-    [Fact]
-    public void LoadErrorsMatchGo()
-    {
-        int n = 0;
-        foreach (string line in Golden.Lines(Dir, "errors.txt"))
-        {
-            string[] f = line.Split('\t');
-            StateException e = Assert.Throws<StateException>(() => Load(Convert.FromHexString(f[1])));
-            string want = f[2].Replace("\\n", "\n", StringComparison.Ordinal);
-            Assert.True(e.Root == want, $"{f[0]}: want {want}\n got {e.Root}");
-            n++;
-        }
-        Assert.True(n >= 12);
-    }
-
-    [Fact]
-    public void ZeroValueFieldsMustBeZero()
-    {
-        var root = new Root { A = new Node { Leaf = new Leaf { ZeroInt = 3 } } };
-        StateException e = Assert.Throws<StateException>(() => Save(root));
-        Assert.Equal("ZeroInt is 3, expected zero", e.Root);
-    }
-
-    [Fact]
-    public void HeadersFollowGo()
-    {
-        var ms = new MemoryStream();
-        var w = new State.Wire.Writer(ms);
-        State.State.WriteHeader(w, 5, true);
-        State.State.WriteHeader(w, 7, false);
-        Assert.Throws<StateException>(() => State.State.WriteHeader(w, 1UL << 63, false));
-        ms.Position = 0;
-        var r = new State.Wire.Reader(ms);
-        Assert.Equal(new Header(5, true, false), State.State.ReadHeaderMode(r));
-        Assert.Equal((7UL, false), State.State.ReadHeader(r));
-        Assert.Throws<EndOfStreamException>(() => State.State.ReadHeader(r));
-
-        // A graph-engine header is recognized but not loaded.
-        var g = new MemoryStream();
-        State.Wire.Wire.SaveUint(new State.Wire.Writer(g), 3 | 1UL << 63 | 1UL << 62);
-        g.Position = 0;
-        Assert.Equal(new Header(3, true, true), State.State.ReadHeaderMode(new State.Wire.Reader(g)));
-        Assert.Throws<NotSupportedException>(() => Load(g.ToArray()));
-    }
 }
 
-/// <summary>The dump grammar of stateDump in oracle/golden_state.go, for the fixture types.</summary>
+/// <summary>The dump grammar of Dump in oracle/statefixture/graphs.go, for the fixture types.</summary>
 internal sealed class StateDump
 {
     private readonly StringBuilder _b = new();
@@ -423,7 +451,7 @@ internal sealed class StateDump
                     ("Alias", () => Slice(r.Alias, I)), ("Empty1", () => Class(r.Empty1)), ("Empty2", () => Class(r.Empty2)),
                     ("Maps", () => Map(r.Maps, (d, k) => d.Str(k), (d, v) => d.I(v))),
                     ("Maps2", () => Map(r.Maps2, (d, k) => d.Str(k), (d, v) => d.I(v))),
-                    ("Iface", () => Slice(r.Iface, Any)), ("W1", () => Class(r.W1)));
+                    ("Iface", () => Slice(r.Iface, Any)), ("W1", () => Class(r.W1)), ("X", () => Class(r.X)));
                 break;
             case Node n:
                 Fields(
@@ -454,6 +482,15 @@ internal sealed class StateDump
                 break;
             case Empty:
                 Fields();
+                break;
+            case Extra x:
+                Fields(
+                    ("P", () => Class(x.P)), ("Arr", () => Slice(x.Arr, Class)), ("Shapes", () => Slice(x.Shapes, Any)),
+                    ("ByName", () => Map(x.ByName, (d, k) => d.Str(k), (d, v) => d.Any(v))),
+                    ("Grid", () => Elems(x.Grid, c => Fields(("R", () => I(c.R))))),
+                    ("Pods", () => Slice(x.Pods, c => Fields(("R", () => I(c.R))))),
+                    ("Ints", () => Slice(x.Ints, I)), ("U16", () => Slice(x.U16, v => U(v))),
+                    ("Q", () => Class(x.Q)), ("Sq", () => Class(x.Sq)));
                 break;
             case WaitNode w:
                 Fields(("Name", () => Str(w.Name)), ("Other", () => Class(w.Other)));
