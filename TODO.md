@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 58 of 425 packages, 122702 of 971148 non-test Go lines (12.63%).
+Ported: 66 of 425 packages, 126959 of 971148 non-test Go lines (13.07%).
 
 ### Level 0
 
@@ -61,7 +61,7 @@ Ported: 58 of 425 packages, 122702 of 971148 non-test Go lines (12.63%).
 - [ ] `internal/testdns` (149 lines)
 - [ ] `internal/testelf` (1022 lines)
 - [ ] `internal/testimage` (322 lines)
-- [ ] `internal/weakmap` (184 lines)
+- [x] `internal/weakmap` (184 lines): `Gvx.Base/Weakmap/WeakMap.cs`
 - [ ] `internal/xsys/unix` (53978 lines)
 - [x] `pkg/abi` (172 lines): `Gvx.Abi/Flag.cs, Gvx.Abi/OS.cs`
 - [x] `pkg/abi/linux/errno` (190 lines): `Gvx.Base/Errors/Errno.g.cs`
@@ -94,7 +94,7 @@ Ported: 58 of 425 packages, 122702 of 971148 non-test Go lines (12.63%).
 - [ ] `pkg/sentry/seccheck/points/points_go_proto` (5142 lines)
 - [ ] `pkg/sentry/socket/netstack/events_go_proto` (124 lines)
 - [ ] `pkg/sentry/socket/plugin/cgo` (731 lines)
-- [ ] `pkg/sentry/state/checkpointfiles` (61 lines)
+- [x] `pkg/sentry/state/checkpointfiles` (61 lines): `Gvx.Sentry/State/CheckpointFiles.cs`
 - [ ] `pkg/sentry/strace/strace_go_proto` (318 lines)
 - [ ] `pkg/sentry/vfs/events_go_proto` (122 lines)
 - [ ] `pkg/shim/v1/extension` (108 lines)
@@ -201,12 +201,12 @@ Ported: 58 of 425 packages, 122702 of 971148 non-test Go lines (12.63%).
 
 - [x] `pkg/abi/nvgpu` (26138 lines): `Gvx.Abi/Generated/Nvgpu (555 constants, 174 structs, 188 accessors), Gvx.Abi/Nvgpu/Nvgpu.cs (interfaces, 12 hand-ported methods, sizes)`
 - [x] `pkg/marshal/primitive` (1742 lines): `Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)`
-- [ ] `pkg/refs` (378 lines)
+- [x] `pkg/refs` (378 lines): `Gvx.Base/Refs/Refs.cs`
 - [ ] `pkg/ring0/pagetables` (5904 lines)
 - [ ] `pkg/sentry/platform/platformdesc` (136 lines)
 - [ ] `pkg/sentry/seccheck/sinks/remote/wire` (156 lines)
-- [ ] `pkg/sentry/unimpl` (48 lines)
-- [ ] `pkg/sentry/uniqueid` (63 lines)
+- [x] `pkg/sentry/unimpl` (48 lines): `Gvx.Sentry/Unimpl/`
+- [x] `pkg/sentry/uniqueid` (63 lines): `Gvx.Sentry/UniqueId/`
 - [ ] `pkg/tcpip/link/sharedmem/queue` (390 lines)
 - [ ] `runsc/starttime` (136 lines)
 - [ ] `webhook/pkg/cli` (122 lines)
@@ -223,7 +223,7 @@ Ported: 58 of 425 packages, 122702 of 971148 non-test Go lines (12.63%).
 - [x] `pkg/abi/gasket` (514 lines): `Gvx.Abi/Generated/Gasket (4 structs, Ioctl type), Gvx.Abi/Gasket/Gasket.cs (ioctls, Ioctl.ToString)`
 - [x] `pkg/abi/ib` (1109 lines): `Gvx.Abi/Generated/Ib (163 constants, 6 structs), Gvx.Abi/Ib/Ib.cs (RDMAVerbsIoctl, sizes)`
 - [ ] `pkg/aio` (517 lines)
-- [ ] `pkg/bpf` (2469 lines)
+- [x] `pkg/bpf` (2469 lines): `Gvx.Abi/Bpf/`
 - [ ] `pkg/coretag` (107 lines)
 - [ ] `pkg/ebpf` (307 lines)
 - [x] `pkg/erofs` (2184 lines): `Gvx.Erofs/`
@@ -235,7 +235,7 @@ Ported: 58 of 425 packages, 122702 of 971148 non-test Go lines (12.63%).
 - [ ] `pkg/sentry/kernel/auth` (5219 lines)
 - [ ] `pkg/sentry/ktime` (4070 lines)
 - [ ] `pkg/sentry/limits` (466 lines)
-- [ ] `pkg/sentry/socket/netlink/nlmsg` (546 lines)
+- [x] `pkg/sentry/socket/netlink/nlmsg` (546 lines): `Gvx.Sentry/Socket/Netlink/Nlmsg/`
 - [ ] `pkg/sighandling` (268 lines)
 - [x] `pkg/tcpip` (9312 lines): `Gvx.Tcpip/*.cs`
 - [ ] `runsc/cgroup` (3178 lines)
@@ -265,7 +265,7 @@ Ported: 58 of 425 packages, 122702 of 971148 non-test Go lines (12.63%).
 - [ ] `pkg/sentry/arch/fpu` (819 lines)
 - [ ] `pkg/shim/v1/utils` (1090 lines)
 - [x] `pkg/syserr` (784 lines): `Gvx.Base/Syserr/Syserr.cs`
-- [ ] `pkg/tcpip/transport/tcpconntrack` (508 lines)
+- [x] `pkg/tcpip/transport/tcpconntrack` (508 lines): `Gvx.Tcpip/Transport/Tcpconntrack/`
 - [ ] `runsc/autoplatform` (242 lines)
 - [ ] `runsc/donation` (136 lines)
 - [ ] `runsc/gofer/net/egressfilter` (149 lines)
@@ -282,7 +282,7 @@ Ported: 58 of 425 packages, 122702 of 971148 non-test Go lines (12.63%).
 - [ ] `pkg/sentry/platform/ptrace/stubfilter` (199 lines)
 - [ ] `pkg/sentry/platform/systrap/stubfilter` (378 lines)
 - [ ] `pkg/shim/v1/proc` (2214 lines)
-- [ ] `pkg/tcpip/stack` (26632 lines)
+- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (PacketBuffer, NUD state); remaining: NIC, neighbors, routes, Stack, iptables, GRO`
 - [ ] `pkg/unet` (839 lines)
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [ ] `runsc/cli` (584 lines)

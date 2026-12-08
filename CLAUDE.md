@@ -23,13 +23,13 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | :--- | :--- | :--- |
 | `Gvx.Interop` | none (host glue) | The only project with `AllowUnsafeBlocks`. Memory maps, P/Invoke, raw pointers. |
 | `Gvx.Base` | `bits`, `bitmap`, `hostarch`, `errors`, `errors/linuxerr`, `abi/linux/errno`, `log`, `secio`, `atomicbitops`, `sync`, `sleep`, `cpuid` (both architectures, namespaces `Gvx.Cpuid.Amd64` and `Gvx.Cpuid.Arm64`), `tcpip/checksum`, and other level-0 utilities | No dependencies. The checksum lives here because `Gvx.Buffer` needs it. |
-| `Gvx.Abi` | `abi/**` | Linux and device ABIs. `Generated/<Package>/` comes from `oracle/abigen.go`; hand-written partial files add methods. |
+| `Gvx.Abi` | `abi/**`, `bpf` | Linux and device ABIs. `Generated/<Package>/` comes from `oracle/abigen.go`; hand-written partial files add methods. |
 | `Gvx.Buffer` | `buffer` | Pooled, reference-counted packet and I/O buffers. |
 | `Gvx.Tcpip` | `tcpip/**` except `checksum` | Netstack. |
 | `Gvx.Erofs` | `erofs` | EROFS image reader. |
 | `Gvx.Memory` | `safecopy`, `safemem`, `usermem` | Guest and host memory access. Host pointers go through `Gvx.Interop.HostMemory`. |
 | `Gvx.Oci` | `oci` (compile path only) | OCI layer tar to EROFS compiler. References Gvx.Base, Gvx.Abi, and Gvx.Erofs. Registry, store, and cache code is not ported yet. |
-| `Gvx.Sentry` | `sentry/**` | The sandbox kernel. Starts with `kernel/sched`, `kernel/version`, and `platform/interrupt`. |
+| `Gvx.Sentry` | `sentry/**` | The sandbox kernel. References Gvx.Base and Gvx.Abi. Starts with `kernel/sched`, `kernel/version`, and `platform/interrupt`. |
 | `Gvx.State` | `state/wire`, `compressio`, `state/statefile` | Checkpoint serialization foundations (namespaces `Gvx.State.Wire`, `Gvx.Compressio`, `Gvx.State.Statefile`). The reflection encoder in `pkg/state` awaits a source generator. |
 
 Add an assembly only when a new architectural layer starts (Sentry, platform engines, OCI, CLI). Record it here.
@@ -138,6 +138,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.RegionView` | Inline pointer and length copy of a `MappedRegion` for hot readers. |
 | `Gvx.Interop.HostThread` | P/Invoke to `gettid`, `GetCurrentThreadId`, and `pthread_threadid_np` for host thread ids. |
 | `Gvx.Tcpip.Checksum.SumLittleEndian` | Uses `LoadUnsafe` and `Unsafe.ReadUnaligned`; bounds proven in its remarks. |
+| `Gvx.Bpf.Bpf.Run` and its endian loads | `Unsafe.ReadUnaligned` and `Unsafe.Add` after 64-bit bounds checks; proof in the remarks on `Run`. |
 
 ## 6. Writing Rules
 

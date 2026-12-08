@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Abi\Gvx.Abi.csproj" />
   </ItemGroup>
 
   <ItemGroup>
