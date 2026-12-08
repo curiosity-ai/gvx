@@ -277,7 +277,7 @@ func shimTaskServer(path string) error {
 			fmt.Fprintf(w, "call %s %s %s %s\n", method, shimHex(out), shimHex(in), es)
 		}
 		call("Version", &pb.VersionRequest{}, &pb.VersionResponse{})
-		for _, id := range []string{"c1", "gone", "", "café"} {
+		for _, id := range []string{"c1", "gone", "", "caf\u00e9"} {
 			call("State", &pb.StateRequest{Id: id}, &pb.StateResponse{})
 		}
 		call("State", &pb.StateRequest{Id: "c2", Debug: &pb.Debug{DebugLog: "/tmp/log", DebugLogFd: 7}}, &pb.StateResponse{})
