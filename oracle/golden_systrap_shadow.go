@@ -183,7 +183,32 @@ func systrapShadow(dir string) error {
 	if err := systrapShadowRun(systrapAmd64Spec(), dir); err != nil {
 		return err
 	}
-	return nil
+	return systrapShadowRun(systrapArm64Spec(), dir)
+}
+
+// systrapArm64Spec is the shadow of the arm64 cross-platform files. It
+// compiles on the amd64 host, so it drops the declarations that need the
+// arm64 sentry/arch package or the arm64 assembly.
+func systrapArm64Spec() systrapShadowSpec {
+	return systrapShadowSpec{
+		name: "arm",
+		files: []string{
+			"patcher_arm64_xplat.go",
+			"stubcode_arm64_xplat.go",
+			"winsysmsg_xplat.go",
+			"winsysmsg_arm64_xplat.go",
+		},
+		drop: map[string]bool{
+			"probeSyscallNumber":    true,
+			"winRegs.loadFrom":      true,
+			"winRegs.storeTo":       true,
+			"winSysmsg.storeVector": true,
+			"winSysmsg.loadVector":  true,
+			"winTrap.resumeState":   true,
+		},
+		emitters: []string{"emit_armx.go"},
+		extra:    map[string]string{"zz_spin.go": "package main\n\nfunc winSpinPause() {}\n"},
+	}
 }
 
 // systrapAmd64Spec is the shadow of the amd64 cross-platform files.
