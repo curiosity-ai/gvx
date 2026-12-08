@@ -7,6 +7,7 @@ import (
 
 	"z.gfire.dev/gvx/pkg/abi/linux"
 	"z.gfire.dev/gvx/pkg/cpuid"
+	"z.gfire.dev/gvx/pkg/errors/linuxerr"
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/hostarch"
 	"z.gfire.dev/gvx/pkg/log"
@@ -31,7 +32,7 @@ import (
 // syscallsBenchSetup returns the created (not started) init task of a
 // kernel with a tmpfs root, as kernelBenchSetup does in the oracle package,
 // plus: scratch memory at scratchAddr, fd 3 open read-write on a 4 KiB
-// tmpfs file /bench, and a pipe at fds 4 (read) and 5 (write). The
+// tmpfs file /bench, and pipes at fds 4 (read) and 5 (write) and 6 and 7. The
 // benchmarks call syscall handlers directly on the task.
 func syscallsBenchSetup(b *testing.B) *kernel.Task {
 	oldTarget := log.Log().Emitter
@@ -161,6 +162,16 @@ func syscallsBenchSetup(b *testing.B) *kernel.Task {
 	file.DecRef(t)
 	r.DecRef(t)
 	w.DecRef(t)
+	// A second pipe at fds 6 (read) and 7 (write).
+	r, w, err = pipefs.NewConnectedPipeFDs(t, k.PipeMount(), 0)
+	if err != nil {
+		b.Fatal(err)
+	}
+	if _, err := nfds.NewFDs(t, 6, []*vfs.FileDescription{r, w}, kernel.FDFlags{}); err != nil {
+		b.Fatal(err)
+	}
+	r.DecRef(t)
+	w.DecRef(t)
 	return t
 }
 
@@ -234,6 +245,67 @@ func BenchmarkSyscalls(b *testing.B) {
 				}
 				if _, _, err := sclinux.Close(t, 3, sysArgs(fd)); err != nil {
 					b.Fatalf("close: %v", err)
+				}
+			}
+		}
+	})
+	// FutexWakeWait runs the non-blocking futex paths on one task: a
+	// FUTEX_WAKE_PRIVATE with no waiters, then a FUTEX_WAIT_PRIVATE whose
+	// value differs (EAGAIN). The created task cannot block.
+	b.Run("FutexWakeWait", func(b *testing.B) {
+		futexWord := uintptr(scratchAddr + 8*hostarch.PageSize)
+		wake := sysArgs(futexWord, linux.FUTEX_WAKE|linux.FUTEX_PRIVATE_FLAG, 1)
+		wait := sysArgs(futexWord, linux.FUTEX_WAIT|linux.FUTEX_PRIVATE_FLAG, 1)
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			for j := 0; j < 1024; j++ {
+				if n, _, err := sclinux.Futex(t, 202, wake); n != 0 || err != nil {
+					b.Fatalf("wake: %d %v", n, err)
+				}
+				if _, _, err := sclinux.Futex(t, 202, wait); err != linuxerr.EAGAIN {
+					b.Fatalf("wait: %v", err)
+				}
+			}
+		}
+	})
+	// SplicePipe4K moves 4 KiB from the pipe at 4 and 5 to the pipe at 6
+	// and 7 and back with two splices.
+	b.Run("SplicePipe4K", func(b *testing.B) {
+		if n, _, err := sclinux.Write(t, 1, sysArgs(5, buf, 4096)); n != 4096 || err != nil {
+			b.Fatalf("write: %d %v", n, err)
+		}
+		there := sysArgs(4, 0, 7, 0, 4096, 0)
+		back := sysArgs(6, 0, 5, 0, 4096, 0)
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			for j := 0; j < 1024; j++ {
+				if n, _, err := sclinux.Splice(t, 275, there); n != 4096 || err != nil {
+					b.Fatalf("splice: %d %v", n, err)
+				}
+				if n, _, err := sclinux.Splice(t, 275, back); n != 4096 || err != nil {
+					b.Fatalf("splice: %d %v", n, err)
+				}
+			}
+		}
+		b.StopTimer()
+		if n, _, err := sclinux.Read(t, 0, sysArgs(4, buf, 4096)); n != 4096 || err != nil {
+			b.Fatalf("read: %d %v", n, err)
+		}
+	})
+	// SendfileTmpfsToPipe4K sends 4 KiB of /bench into the pipe at 6 and 7,
+	// then reads it back out of the pipe.
+	b.Run("SendfileTmpfsToPipe4K", func(b *testing.B) {
+		send := sysArgs(7, 3, 0, 4096)
+		read := sysArgs(6, buf, 4096)
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			for j := 0; j < 1024; j++ {
+				sclinux.Lseek(t, 8, lseek)
+				if n, _, err := sclinux.Sendfile(t, 40, send); n != 4096 || err != nil {
+					b.Fatalf("sendfile: %d %v", n, err)
+				}
+				if n, _, err := sclinux.Read(t, 0, read); n != 4096 || err != nil {
+					b.Fatalf("read: %d %v", n, err)
 				}
 			}
 		}

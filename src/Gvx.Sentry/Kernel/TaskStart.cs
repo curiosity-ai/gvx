@@ -60,6 +60,9 @@ public sealed class TaskConfig
     public IPCNamespace IPCNamespace = null!;
     public MountNamespace? MountNamespace;
     public Addr RSeqAddr;
+
+    /// <summary>Gives the task a pid struct for CLONE_PIDFD (Go: makePIDFD).</summary>
+    internal bool MakePIDFD;
     public uint RSeqSignature;
     public string ContainerID = "";
     public UserCounters UserCounters = null!;

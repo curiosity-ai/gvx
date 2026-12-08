@@ -1,6 +1,6 @@
-// Port of pkg/sentry/kernel/task_clone.go: Clone, vfork stops, and
-// UnshareFdTable. Setns and Unshare, pidfds (CLONE_PIDFD), seccheck points,
-// and ptrace clone events are stage 2.
+// Port of pkg/sentry/kernel/task_clone.go: Clone (with CLONE_PIDFD), vfork
+// stops, and UnshareFdTable; Setns and Unshare are in TaskNamespaces.cs.
+// Seccheck points and ptrace clone events are not ported yet.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -72,10 +72,6 @@ public sealed partial class Task
         if ((flags & Linux.CLONE_PARENT) != 0 && Tg.IsInitIn(PIDNamespace()))
         {
             return Errno.EINVAL;
-        }
-        if ((flags & Linux.CLONE_PIDFD) != 0)
-        {
-            throw new NotImplementedException("CLONE_PIDFD is stage 2 of the kernel port");
         }
         if (P.PullFullState(MemoryManager()!.AddressSpace()!, Arch()) is not null)
         {
@@ -257,6 +253,8 @@ public sealed partial class Task
                     tg = K.NewThreadGroup(pidns, sh, termSig, Tg.Limits().GetCopy());
                     tg.OomScoreAdj.Store(Tg.OomScoreAdj.Load());
                     tg.CoredumpFilter.Store(Tg.CoredumpFilter.Load());
+                    rseqAddr = RseqAddr;
+                    rseqSignature = RseqSignature;
                 }
                 var uc = UserCountersField;
                 if (uc.Uid != creds.RealKUID)
@@ -293,6 +291,7 @@ public sealed partial class Task
                     CgroupNamespace = cgroupns,
                     CgroupFD = args.Cgroup,
                     CloneIntoCgroup = (flags & Linux.CLONE_INTO_CGROUP) != 0,
+                    MakePIDFD = (flags & Linux.CLONE_PIDFD) != 0,
                 };
                 if ((flags & (Linux.CLONE_THREAD | Linux.CLONE_PARENT)) == 0)
                 {
@@ -319,6 +318,20 @@ public sealed partial class Task
                 var tid = nt!.K.Tasks!.Root.IDOfTask(nt);
                 try
                 {
+                    if ((flags & Linux.CLONE_PIDFD) != 0)
+                    {
+                        var perr = ClonePidFD(nt, (flags & Linux.CLONE_THREAD) != 0, new Addr(args.Pidfd));
+                        if (perr != Errno.NOERRNO)
+                        {
+                            FailCloneAfterTaskCreation(nt);
+                            return perr;
+                        }
+                    }
+                    // "If fork/clone and execve are allowed by @prog, any child
+                    // processes will be constrained to the same filters and
+                    // system call ABI as the parent." -
+                    // Documentation/prctl/seccomp_filter.txt
+                    nt.SeccompState = SeccompState;
                     if ((flags & Linux.CLONE_VFORK) != 0)
                     {
                         nt.VforkParent = this;
@@ -340,10 +353,26 @@ public sealed partial class Task
                         BitConverter.TryWriteBytes(b, ntid.Value);
                         CopyOutBytes(new Addr(args.ParentTID), b, out _);
                     }
+                    var kind = PtraceCloneKind.Clone;
+                    if ((flags & Linux.CLONE_VFORK) != 0)
+                    {
+                        kind = PtraceCloneKind.Vfork;
+                    }
+                    else if (args.ExitSignal == (ulong)Linux.SIGCHLD)
+                    {
+                        kind = PtraceCloneKind.Fork;
+                    }
+                    if (PtraceClone(kind, nt, flags))
+                    {
+                        ctrl = (flags & Linux.CLONE_VFORK) != 0
+                            ? new SyscallControl(new RunSyscallAfterPtraceEventClone(nt, ntid), false)
+                            : new SyscallControl(RunSyscallAfterPtraceEventClone.NoVfork, false);
+                        return Errno.NOERRNO;
+                    }
                     if ((flags & Linux.CLONE_VFORK) != 0)
                     {
                         MaybeBeginVforkStop(nt);
-                        ctrl = new SyscallControl(RunSyscallExit.Instance, false);
+                        ctrl = new SyscallControl(new RunSyscallAfterVforkStop(ntid), false);
                     }
                     return Errno.NOERRNO;
                 }
@@ -367,6 +396,57 @@ public sealed partial class Task
                 }
             }
         }
+    }
+
+    // Installs a pidfd of nt and copies its number to addr; on failure the
+    // descriptor is removed again.
+    private Errno ClonePidFD(Task nt, bool isThread, Addr addr)
+    {
+        var err = PidFDOpen(nt.Pid!, isThread, false, out var vfsfd);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            err = NewFDFrom(0, vfsfd!, new FDFlags(true), out int fd);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            Span<byte> b = stackalloc byte[4];
+            BitConverter.TryWriteBytes(b, fd);
+            err = CopyOutBytes(addr, b, out _);
+            if (err != Errno.NOERRNO)
+            {
+                FdTable!.Remove(this, fd)?.DecRef(this);
+            }
+            return err;
+        }
+        finally
+        {
+            vfsfd!.DecRef(this);
+        }
+    }
+
+    // Makes a task that clone created quietly exit (Go:
+    // failCloneAfterTaskCreation). It was visible since NewTask, so it cannot
+    // simply be dropped.
+    private static void FailCloneAfterTaskCreation(Task nt)
+    {
+        nt.K.Tasks!.Mu.Lock();
+        try
+        {
+            nt.ExitTracerNotified = true;
+            nt.ExitTracerAcked = true;
+            nt.ExitParentNotified = true;
+            nt.ExitParentAcked = true;
+        }
+        finally
+        {
+            nt.K.Tasks!.Mu.Unlock();
+        }
+        nt.RunState = RunExitMain.Instance;
     }
 
     internal void MaybeBeginVforkStop(Task child)
@@ -452,5 +532,35 @@ public sealed partial class Task
             realRoot.DecRef(this);
             root.DecRef(this);
         }
+    }
+}
+
+/// <summary>Ends the PTRACE_EVENT stop of a clone (Go: runSyscallAfterPtraceEventClone).</summary>
+internal sealed class RunSyscallAfterPtraceEventClone(Task? vforkChild, ThreadID vforkChildTID) : TaskRunState
+{
+    public static readonly RunSyscallAfterPtraceEventClone NoVfork = new(null, default);
+
+    // The child's TID in the parent's PID namespace, kept since the child may
+    // exit and release its TID before the stop ends.
+    private readonly ThreadID _vforkChildTID = vforkChildTID;
+
+    public override TaskRunState? Execute(Task t)
+    {
+        if (vforkChild is not null)
+        {
+            t.MaybeBeginVforkStop(vforkChild);
+            return new RunSyscallAfterVforkStop(_vforkChildTID);
+        }
+        return RunSyscallExit.Instance;
+    }
+}
+
+/// <summary>Reports PTRACE_EVENT_VFORK_DONE after a vfork stop (Go: runSyscallAfterVforkStop).</summary>
+internal sealed class RunSyscallAfterVforkStop(ThreadID childTID) : TaskRunState
+{
+    public override TaskRunState? Execute(Task t)
+    {
+        t.PtraceVforkDone(childTID);
+        return RunSyscallExit.Instance;
     }
 }

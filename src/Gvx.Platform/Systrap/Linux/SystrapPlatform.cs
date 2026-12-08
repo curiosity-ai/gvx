@@ -238,10 +238,10 @@ public sealed class SystrapPlatform : IPlatform, IHostBlockPlatform
     });
 
     /// <summary>
-    /// Creates the trap table state of an address space. The kernel layer
-    /// replaces it with a State that patches through kernel.Task.
+    /// Creates the trap table state of an address space (Go: usertrap.New).
+    /// Tests can replace it.
     /// </summary>
-    public static Func<bool, IUsertrapState> UsertrapFactory { get; set; } = disabled => new TasklessUsertrapState(disabled);
+    public static Func<bool, IUsertrapState> UsertrapFactory { get; set; } = disabled => new UsertrapState(disabled);
 
     /// <summary>A switch on a dead subprocess (Go: errDeadSubprocessContext).</summary>
     internal static readonly ContextError ErrDeadSubprocessContext = new(new InvalidOperationException("subprocess died"), Errno.ECHILD);

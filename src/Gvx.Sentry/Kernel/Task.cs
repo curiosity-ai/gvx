@@ -170,6 +170,12 @@ public sealed partial class Task : IFutexTarget, IContext
         _ipcns = cfg.IPCNamespace;
         _mountNamespace = cfg.MountNamespace;
         RseqCPU = -1;
+        RseqAddr = cfg.RSeqAddr;
+        if (cfg.MakePIDFD)
+        {
+            Pid = new PidStruct(this);
+        }
+        RseqSignature = cfg.RSeqSignature;
         _futexWaiter = Gvx.Sentry.Kernel.Futex.Waiter.NewWaiter();
         _containerID = cfg.ContainerID;
         UserCountersField = cfg.UserCounters;
@@ -844,7 +850,7 @@ public sealed partial class Task : IFutexTarget, IContext
     {
         _blockingTimerChan = new Notification();
         _blockingTimerListener = new Ktime.ChannelNotifier(_blockingTimerChan);
-        _blockingTimer = new SampledTimer(K.MonotonicClock(), _blockingTimerListener);
+        _blockingTimer = new SampledTimer(K.MonotonicClock(), _blockingTimerListener, K.TimekeeperField!.TimerScheduler);
     }
 
     internal void DestroyBlockingTimer() => _blockingTimer.Destroy();

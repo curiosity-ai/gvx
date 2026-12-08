@@ -346,7 +346,7 @@ public static partial class Linux
         return Wait4Impl(t, args[0].Int(), args[1].Pointer(), (int)args[2].Uint(), default, out rval);
     }
 
-    /// <summary>waitid(2). P_PIDFD returns EBADF until pidfds are ported.</summary>
+    /// <summary>waitid(2).</summary>
     public static Errno Waitid(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl)
     {
         rval = 0;
@@ -380,14 +380,19 @@ public static partial class Linux
                 {
                     return Errno.EINVAL;
                 }
-                // Go: Task.ThreadGroupFromPIDFD. No file is a pidfd yet.
-                var file = t.GetFile(id);
-                if (file is null)
                 {
-                    return Errno.EBADF;
+                    var perr = t.ThreadGroupFromPIDFD(id, out var ptg, out bool nonblock);
+                    if (perr != Errno.NOERRNO)
+                    {
+                        return perr;
+                    }
+                    wopts.SpecificThreadGroup = ptg;
+                    if (nonblock)
+                    {
+                        wopts.NonBlock = true;
+                    }
+                    break;
                 }
-                file.DecRef(t);
-                return Errno.EINVAL;
             default:
                 return Errno.EINVAL;
         }

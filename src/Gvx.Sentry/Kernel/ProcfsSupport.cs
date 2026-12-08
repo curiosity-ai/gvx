@@ -1,15 +1,14 @@
 // Ports of the small kernel accessors that procfs and sysfs use: parts of
 // pkg/sentry/kernel/kernel.go (BootID, MaxKeySetSize, HostNamePoller,
-// DomainNamePoller, SpecEnvironByName), task_sched.go (Kernel.CPUStats,
-// Task.Priority), total_memory_xplat.go (SetReportedMemory,
-// ReportedMemory), seccomp.go (SeccompMode), thread_group.go
-// (ControllingTTYStat), context.go
-// (ContextCanTrace), ptrace.go (CheckLandlockTaskAccess), and task_files.go
-// (GetFileAndFlags).
+// DomainNamePoller, SpecEnvironByName, Cgroup2FS().EverMounted), cgroup.go
+// (GenerateProcCgroups), task_sched.go (Kernel.CPUStats, Task.Priority),
+// total_memory_xplat.go (SetReportedMemory, ReportedMemory),
+// thread_group.go (ControllingTTYStat), context.go (ContextCanTrace), and
+// ptrace.go (CheckLandlockTaskAccess).
 //
-// Stage 1 of the kernel has no seccomp filters, controlling terminals,
-// Landlock domains, or container environments. These accessors
-// return what Go returns when the feature is unused.
+// The kernel has no controlling terminals, Landlock domains, or container
+// environments yet. These accessors return what Go returns when the feature
+// is unused.
 
 using System.Text;
 using Gvx.Sentry.Vfs;
@@ -102,26 +101,6 @@ public sealed partial class Task
         lock (Mu)
         {
             return Niceness() + 20;
-        }
-    }
-
-    /// <summary>The seccomp mode (Go: SeccompMode). Stage 1 installs no filters.</summary>
-    public int SeccompMode() => (int)Gvx.Abi.Linux.SECCOMP_MODE_NONE;
-
-    /// <summary>
-    /// Returns the file at fd with an extra reference, and its flags, or null
-    /// (Go: GetFileAndFlags).
-    /// </summary>
-    public FileDescription? GetFileAndFlags(int fd, out FDFlags flags)
-    {
-        lock (Mu)
-        {
-            if (FdTable is null)
-            {
-                flags = default;
-                return null;
-            }
-            return FdTable.Get(fd, out flags);
         }
     }
 }

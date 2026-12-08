@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using BenchmarkDotNet.Attributes;
 using Gvx.Abi;
 using Gvx.Errors;
+using Gvx.Sentry.Arch;
 using Gvx.Sentry.Fsimpl.Pipefs;
 using Gvx.Sentry.Kernel;
 using Gvx.Sentry.Kernel.Auth;
@@ -41,6 +42,8 @@ public class KernelBench
     private FileDescription _r = null!;
     private TaskContext _sctx = null!;
     private PIDNamespace _root = null!;
+    private TimerID _timer;
+    private SyscallArguments _seccompArgs;
     private static readonly SignalSet s_usr1 = Linux.SignalSetOf(new Signal(Linux.SIGUSR1));
 
     /// <summary>Builds a kernel with a created init task (Go: kernelBenchSetup).</summary>
@@ -165,6 +168,25 @@ public class KernelBench
         }
         _t.SetSignalMask(s_usr1);
         _root = _k.RootPIDNamespace();
+        var prog = Gvx.Bpf.Bpf.Compile(
+        [
+            Gvx.Bpf.Bpf.Stmt(Gvx.Bpf.Bpf.Ld | Gvx.Bpf.Bpf.Abs | Gvx.Bpf.Bpf.W, 0),
+            Gvx.Bpf.Bpf.Jump(Gvx.Bpf.Bpf.Jmp | Gvx.Bpf.Bpf.Jeq | Gvx.Bpf.Bpf.K, 62, 0, 3),
+            Gvx.Bpf.Bpf.Stmt(Gvx.Bpf.Bpf.Ld | Gvx.Bpf.Bpf.Abs | Gvx.Bpf.Bpf.W, 24),
+            Gvx.Bpf.Bpf.Jump(Gvx.Bpf.Bpf.Jmp | Gvx.Bpf.Bpf.Jeq | Gvx.Bpf.Bpf.K, (uint)Linux.SIGUSR1, 0, 1),
+            Gvx.Bpf.Bpf.Stmt(Gvx.Bpf.Bpf.Ret | Gvx.Bpf.Bpf.K, Linux.SECCOMP_RET_ERRNO | 1),
+            Gvx.Bpf.Bpf.Stmt(Gvx.Bpf.Bpf.Ret | Gvx.Bpf.Bpf.K, Linux.SECCOMP_RET_ALLOW),
+        ], false);
+        if (_t.AppendSyscallFilter(SyscallFilter.NewSyscallFilter(prog), false) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("seccomp");
+        }
+        _seccompArgs[0] = new SyscallArgument(1);
+        _seccompArgs[1] = new SyscallArgument((ulong)Linux.SIGUSR1);
+        if (_t.IntervalTimerCreate(_k.MonotonicClock(), new Sigevent { Notify = Linux.SIGEV_NONE }, out _timer) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("timer_create");
+        }
     }
 
     [Benchmark(Description = "Kernel/SignalSendDequeue")]
@@ -199,6 +221,44 @@ public class KernelBench
                 throw new InvalidOperationException("set");
             }
             old?.DecRef(_sctx);
+        }
+    }
+
+    [Benchmark(Description = "Kernel/TimerArmDisarm")]
+    public void TimerArmDisarm()
+    {
+        var arm = new Itimerspec { Value = new Timespec { Sec = 1 } };
+        for (int j = 0; j < 1024; j++)
+        {
+            if (_t.IntervalTimerSettime(_timer, arm, false, out _) != Errno.NOERRNO ||
+                _t.IntervalTimerSettime(_timer, default, false, out _) != Errno.NOERRNO)
+            {
+                throw new InvalidOperationException("settime");
+            }
+        }
+    }
+
+    [Benchmark(Description = "Kernel/SeccompEvaluate")]
+    public void SeccompEvaluate()
+    {
+        for (int j = 0; j < 1024; j++)
+        {
+            if (_t.EvaluateSyscallFilters(62, _seccompArgs, new Addr(0x400000)) != (Linux.SECCOMP_RET_ERRNO | 1))
+            {
+                throw new InvalidOperationException("bad verdict");
+            }
+        }
+    }
+
+    [Benchmark(Description = "Kernel/SeccompCached")]
+    public void SeccompCached()
+    {
+        for (int j = 0; j < 1024; j++)
+        {
+            if (_t.EvaluateSyscallFilters(39, _seccompArgs, new Addr(0x400000)) != Linux.SECCOMP_RET_ALLOW)
+            {
+                throw new InvalidOperationException("bad verdict");
+            }
         }
     }
 

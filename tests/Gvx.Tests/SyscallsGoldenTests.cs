@@ -592,6 +592,231 @@ public sealed class SyscallsGoldenTests
         }
     }
 
+    /// <summary>
+    /// The non-blocking futex paths (a wake with no waiters, a wait whose value
+    /// differs) allocate nothing, as in Go (BenchmarkSyscalls/FutexWakeWait).
+    /// </summary>
+    [Fact]
+    public void FutexDoesNotAllocate()
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        var f = new SyscallsTestFixture();
+        f.Init();
+        try
+        {
+            long futex = -1;
+            bool ok = true;
+            f.Run(1, t =>
+            {
+                ulong word = SyscallsTestFixture.ScratchAddr + 8 * 4096;
+                var wake = Args(word, (ulong)(Linux.FUTEX_WAKE | Linux.FUTEX_PRIVATE_FLAG), 1);
+                var wait = Args(word, (ulong)(Linux.FUTEX_WAIT | Linux.FUTEX_PRIVATE_FLAG), 1);
+                SyscallsLinux.Futex(t, 202, wake, out _, out _);
+                SyscallsLinux.Futex(t, 202, wait, out _, out _);
+                futex = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        ok &= SyscallsLinux.Futex(t, 202, wake, out ulong n, out _) == Errno.NOERRNO && n == 0;
+                        ok &= SyscallsLinux.Futex(t, 202, wait, out _, out _) == Errno.EAGAIN;
+                    }
+                });
+            });
+            Assert.True(ok);
+            Assert.Equal(0, futex);
+        }
+        finally
+        {
+            f.Close();
+        }
+    }
+
+    /// <summary>
+    /// A 4 KiB splice between pipes and a 4 KiB sendfile from tmpfs into a
+    /// pipe allocate nothing (BenchmarkSyscalls/SplicePipe4K and
+    /// SendfileTmpfsToPipe4K; Go allocates one object per call there).
+    /// </summary>
+    [Fact]
+    public void SpliceAndSendfileDoNotAllocate()
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        var f = new SyscallsTestFixture();
+        f.Init();
+        try
+        {
+            long splice = -1, sendfile = -1;
+            bool ok = true;
+            f.Run(1, t =>
+            {
+                const ulong scratch = SyscallsTestFixture.ScratchAddr;
+                ulong buf = scratch + 4 * 4096;
+                t.CopyOutBytes(new Addr(scratch), "/bench\0"u8, out _);
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Openat(t, 257, Args(unchecked((ulong)(long)Linux.AT_FDCWD), scratch, (ulong)(Linux.O_CREAT | Linux.O_RDWR), 0x1a4), out ulong fd, out _));
+                Assert.Equal(3UL, fd);
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Pipe2(t, 293, Args(scratch + 0x100, 0), out _, out _));
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Pipe2(t, 293, Args(scratch + 0x100, 0), out _, out _));
+                SyscallsLinux.Write(t, 1, Args(3, buf, 4096), out _, out _);
+                SyscallsLinux.Write(t, 1, Args(5, buf, 4096), out _, out _);
+                var there = Args(4, 0, 7, 0, 4096, 0);
+                var back = Args(6, 0, 5, 0, 4096, 0);
+                var lseek = Args(3, 0, (ulong)Linux.SEEK_SET);
+                var send = Args(7, 3, 0, 4096);
+                var drain = Args(6, buf, 4096);
+                splice = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        ok &= SyscallsLinux.Splice(t, 275, there, out ulong n, out _) == Errno.NOERRNO && n == 4096;
+                        ok &= SyscallsLinux.Splice(t, 275, back, out n, out _) == Errno.NOERRNO && n == 4096;
+                    }
+                });
+                SyscallsLinux.Read(t, 0, Args(4, buf, 4096), out _, out _);
+                sendfile = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        SyscallsLinux.Lseek(t, 8, lseek, out _, out _);
+                        ok &= SyscallsLinux.Sendfile(t, 40, send, out ulong n, out _) == Errno.NOERRNO && n == 4096;
+                        ok &= SyscallsLinux.Read(t, 0, drain, out n, out _) == Errno.NOERRNO && n == 4096;
+                    }
+                });
+            });
+            Assert.True(ok);
+            Assert.Equal(0, splice);
+            Assert.Equal(0, sendfile);
+        }
+        finally
+        {
+            f.Close();
+        }
+    }
+
+    /// <summary>
+    /// Replays kernellog.txt (oracle/syscallsgolden/kernellog_golden_test.go):
+    /// the kernel log ring behind syslog(2), driven with a manual clock.
+    /// </summary>
+    [Fact]
+    public void KernelLogMatchesGo()
+    {
+        string[] golden = Golden.Lines("syscalls", "kernellog.txt");
+        var outp = new List<string>();
+        long now = 0;
+        KernelLog? l = null;
+        var ci = CultureInfo.InvariantCulture;
+        foreach (string line in golden)
+        {
+            if (!line.StartsWith("> ", StringComparison.Ordinal))
+            {
+                continue;
+            }
+            string op = line[2..];
+            outp.Add(line);
+            string[] fs = op.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            int N(int i) => int.Parse(fs[i], ci);
+            long N64(int i) => long.Parse(fs[i], ci);
+            switch (fs[0])
+            {
+                case "new":
+                    l = new KernelLog(N(1), () => now);
+                    break;
+                case "buflen":
+                    outp.Add(l!.BufLen().ToString(ci));
+                    break;
+                case "now":
+                    now = N64(1);
+                    break;
+                case "emit":
+                    l!.Emit(N(1), N(2), fs.Length > 3 ? Convert.FromHexString(fs[3]) : []);
+                    break;
+                case "flood":
+                    for (int i = 0; i < N(1); i++)
+                    {
+                        l!.Emit(KernelLogConsts.LogFacilityKern, KernelLogConsts.LogInfo, Encoding.ASCII.GetBytes(new string('x', N(2))));
+                    }
+                    break;
+                case "readall":
+                    outp.Add(GoText.Quote(l!.ReadAll(N(1), N(2) != 0)));
+                    break;
+                case "read":
+                    outp.Add(GoText.Quote(l!.Read(N(1))));
+                    break;
+                case "unread":
+                    outp.Add(l!.UnreadSize().ToString(ci));
+                    break;
+                case "seqs":
+                    outp.Add(string.Create(ci, $"{l!.FirstSeq()} {l.NextSeq()} {l.ClearSeq()}"));
+                    break;
+                case "kmsg":
+                    {
+                        bool ok = l!.Lookup((ulong)N(1), out var rec);
+                        if (rec.Text is null)
+                        {
+                            rec = rec with { Text = [] };
+                        }
+                        var b = new List<byte>();
+                        rec.AppendKmsg(b);
+                        outp.Add(string.Create(ci, $"{(ok ? "true" : "false")} {rec.Seq} {GoText.Quote(b.ToArray())}"));
+                        break;
+                    }
+                case "levels":
+                    outp.Add("[" + string.Join(' ', l!.Levels()) + "]");
+                    break;
+                case "console":
+                    outp.Add(l!.SetConsoleLevel(N(1)) ? "true" : "false");
+                    break;
+                case "off":
+                    l!.ConsoleOff();
+                    break;
+                case "on":
+                    l!.ConsoleOn();
+                    break;
+                case "clear":
+                    l!.Clear();
+                    break;
+                default:
+                    throw new InvalidOperationException($"unknown op {op}");
+            }
+        }
+        Assert.Equal(golden, outp);
+    }
+
+    /// <summary>
+    /// The dmesg easter egg of Go's syslog.go has its shape: a start line, ten
+    /// distinct messages at increasing times, and a ready line.
+    /// </summary>
+    [Fact]
+    public void SyslogMessagesHaveGoShape()
+    {
+        string log = Encoding.ASCII.GetString(new SyslogMessages().Log());
+        string[] lines = log.Split('\n');
+        Assert.Equal(13, lines.Length);
+        Assert.Equal("", lines[12]);
+        Assert.Equal("<6>[   0.000000] Starting gVisor...", lines[0]);
+        Assert.EndsWith("] Ready!", lines[11]);
+        double last = 0;
+        var seen = new HashSet<string>();
+        for (int i = 1; i < 12; i++)
+        {
+            Assert.StartsWith("<6>[", lines[i]);
+            Assert.Equal(15, lines[i].IndexOf(']', StringComparison.Ordinal));
+            double time = double.Parse(lines[i][4..15], CultureInfo.InvariantCulture);
+            Assert.True(time > last);
+            last = time;
+            if (i < 11)
+            {
+                seen.Add(lines[i][17..]);
+            }
+        }
+        // "Checking naughty and nice process list..." appears twice in Go's list.
+        Assert.True(seen.Count >= 9);
+    }
+
     public static TheoryData<string> Scripts()
     {
         var data = new TheoryData<string>();

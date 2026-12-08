@@ -279,7 +279,7 @@ internal sealed class KernelTestOptions
 }
 
 /// <summary>The kernel under test and the driver of the Go golden (kernelFixture).</summary>
-internal sealed class KernelTestFixture
+internal sealed partial class KernelTestFixture
 {
     private const ulong HandlerBase = 0x10000;
     private const ulong PageSize = 4096;
@@ -298,6 +298,10 @@ internal sealed class KernelTestFixture
     private static SyscallTable? s_table;
     // Fixtures by kernel, so tests that run in parallel find their own.
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<KernelT, KernelTestFixture> s_fixtures = new();
+
+    /// <summary>The fixture whose kernel runs t.</summary>
+    internal static KernelTestFixture Of(KTask t) =>
+        s_fixtures.TryGetValue(t.Kernel(), out var f) ? f : throw new InvalidOperationException("no fixture");
 
     /// <summary>
     /// Extra handlers that sibling goldens install (Go kernelExtraSyscalls),
@@ -394,8 +398,20 @@ internal sealed class KernelTestFixture
                 switch (t.TaskGoroutineState())
                 {
                     case TaskGoroutineState.TaskGoroutineNonexistent:
+                        break;
                     case TaskGoroutineState.TaskGoroutineStopped:
+                        // A task whose stops all ended is about to wake.
+                        if (t.StopCount.Load() == 0)
+                        {
+                            ok = false;
+                        }
+                        break;
                     case TaskGoroutineState.TaskGoroutineBlockedInterruptible:
+                        // An interrupted task is about to wake.
+                        if (t.Interrupted())
+                        {
+                            ok = false;
+                        }
                         break;
                     case TaskGoroutineState.TaskGoroutineRunningApp:
                         if (Plat.Ctx(t) is not { } c || !c.Idle())
@@ -412,13 +428,15 @@ internal sealed class KernelTestFixture
         }
     }
 
-    private static string X(ulong v) => v == 0 ? "0x0" : "0x" + v.ToString("x", CultureInfo.InvariantCulture);
+    internal static string X(ulong v) => v == 0 ? "0x0" : "0x" + v.ToString("x", CultureInfo.InvariantCulture);
 
-    private static string D(long v) => v.ToString(CultureInfo.InvariantCulture);
+    internal static string D(long v) => v.ToString(CultureInfo.InvariantCulture);
 
     public void Dump()
     {
         Quiesce();
+        // Timers due now fire before a synctest.Wait returns.
+        Sched?.Sleep(0, Quiesce);
         var root = K.TaskSet()!.Root;
         var ts = root.TasksList();
         ts.Sort((a, b) => root.IDOfTask(a).Value.CompareTo(root.IDOfTask(b).Value));
@@ -440,6 +458,7 @@ internal sealed class KernelTestFixture
             }
         }
         var sctx = K.SupervisorContext();
+        DumpHeader();
         foreach (var t in ts)
         {
             var tid = root.IDOfTask(t);
@@ -462,7 +481,16 @@ internal sealed class KernelTestFixture
             if (t.ExitState() == TaskExitState.TaskExitNone)
             {
                 var regs = ((Amd64Context)t.Arch()).Regs;
-                sb.Append(" ip=").Append(X(regs.Rip));
+                // The alternate stack region's address is random; print
+                // addresses in it relative to its start.
+                if (_alt.Value != 0 && regs.Rip >= _alt.Value && regs.Rip < _alt.Value + 16 * PageSize)
+                {
+                    sb.Append(" ip=a+").Append(X(regs.Rip - _alt.Value));
+                }
+                else
+                {
+                    sb.Append(" ip=").Append(X(regs.Rip));
+                }
                 if (regs.Rip >= HandlerBase && regs.Rip < HandlerBase + 65 * 0x100)
                 {
                     var si = new byte[128];
@@ -495,11 +523,12 @@ internal sealed class KernelTestFixture
                     sb.Append(" fds=[").Append(string.Join(' ', fds)).Append(']');
                 }
             }
+            DumpExtra(t, sb);
             Out.Add(sb.ToString());
         }
     }
 
-    private static int Int(in SyscallArguments a, int i) => (int)a[i].Value;
+    internal static int Int(in SyscallArguments a, int i) => (int)a[i].Value;
 
     private static SyscallFn Fn(Func<KTask, SyscallArguments, (ulong, SyscallControl?, Errno)> f) =>
         (KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) =>
@@ -521,7 +550,7 @@ internal sealed class KernelTestFixture
         });
         Add(56, "clone", (t, a) =>
         {
-            var args = new CloneArgs { Flags = a[0].Value & ~0xffUL, ExitSignal = a[0].Value & 0xff, Stack = a[1].Value };
+            var args = new CloneArgs { Flags = a[0].Value & ~0xffUL, ExitSignal = a[0].Value & 0xff, Stack = a[1].Value, Pidfd = a[2].Value };
             var err = t.Clone(args, out var ntid, out var ctrl);
             return ((ulong)(long)ntid.Value, ctrl, err);
         });
@@ -769,8 +798,12 @@ internal sealed class KernelTestFixture
             var err = t.ThreadGroup().Limits().Set(LimitType.NumberOfFiles, new Limit(a[0].Value, Limits.Infinity), true, out _);
             return (0, null, err);
         });
+        AddStage2Syscalls(Add);
         foreach (ulong nr in ExtraSyscallNumbers)
         {
+            // A stage 2 handler at the same number serves fixtures without an
+            // Extra handler there.
+            SyscallFn? prev = table.TryGetValue(nr, out var p) ? p.Fn : null;
             table[nr] = new Sentry.Kernel.Syscall
             {
                 Name = "extra",
@@ -779,6 +812,10 @@ internal sealed class KernelTestFixture
                     if (F(t).Extra.TryGetValue(sysno, out var fn))
                     {
                         return fn(t, sysno, in args, out rval, out ctrl);
+                    }
+                    if (prev is not null)
+                    {
+                        return prev(t, sysno, in args, out rval, out ctrl);
                     }
                     rval = 0;
                     ctrl = null;
@@ -790,6 +827,7 @@ internal sealed class KernelTestFixture
         {
             OS = OS.Linux,
             Arch = Gvx.Sentry.Arch.Arch.AMD64,
+            AuditNumber = Linux.AUDIT_ARCH_X86_64,
             Table = table,
             Missing = (KTask t, ulong sysno, in SyscallArguments args, out ulong rval) =>
             {
@@ -850,12 +888,16 @@ internal sealed class KernelTestFixture
             throw new InvalidOperationException("PrepareVDSO failed");
         }
         var tk = new Timekeeper();
+        if (Sched is not null)
+        {
+            tk.TimerScheduler = Sched;
+        }
         if (mf!.Allocate(PageSize, new AllocOpts { Kind = MemoryKind.System }, out var paramsRange) != Errno.NOERRNO)
         {
             throw new InvalidOperationException("Allocate failed");
         }
         var parameters = new VDSOParamPage(mf, paramsRange);
-        tk.SetClocks(opts.Clocks ?? new CalibratedClocks(false), parameters);
+        tk.SetClocks(opts.Clocks ?? (Sched is null ? new CalibratedClocks(false) : new BubbleClocks(Sched)), parameters);
         var userNS = UserNamespace.NewRootUserNamespace();
         _creds = Credentials.NewRootCredentials(userNS);
         string? ierr = K.Init(new InitKernelArgs
@@ -1040,7 +1082,11 @@ internal sealed class KernelTestFixture
                 K.WaitExited();
                 break;
             default:
-                throw new InvalidOperationException($"unknown op {line}");
+                if (!ExtraOp(fs, N))
+                {
+                    throw new InvalidOperationException($"unknown op {line}");
+                }
+                break;
         }
         Dump();
     }

@@ -31,7 +31,8 @@ internal static class TestSyscallRouter
             {
                 return;
             }
-            var router = new SyscallTable { OS = OS.Linux, Arch = Arch.AMD64, Missing = Missing };
+            // Seccomp filters read the audit architecture from the task's table.
+            var router = new SyscallTable { OS = OS.Linux, Arch = Arch.AMD64, AuditNumber = Gvx.Abi.Linux.AUDIT_ARCH_X86_64, Missing = Missing };
             for (ulong n = 0; n <= MaxSyscallNum; n++)
             {
                 router.Table[n] = new Syscall { Name = "router", Fn = Route };

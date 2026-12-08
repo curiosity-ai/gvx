@@ -1,6 +1,5 @@
 // Port of pkg/sentry/kernel/thread_group.go and the threadGroupNode half of
-// threads.go. Interval timers, rlimit CPU timers, and the controlling TTY
-// are stage 2 of the kernel port.
+// threads.go. The controlling TTY is not ported yet.
 
 using Gvx.Abi;
 using Gvx.Sentry.Limits;
@@ -10,7 +9,9 @@ using AtomicInt32 = Gvx.AtomicBitops.Int32;
 using AtomicUint32 = Gvx.AtomicBitops.Uint32;
 using AtomicUint64 = Gvx.AtomicBitops.Uint64;
 using IO = Gvx.Sentry.Usage.IO;
+using SampledTimer = Gvx.Sentry.Ktime.SampledTimer;
 using SyntheticClock = Gvx.Sentry.Ktime.SyntheticClock;
+using SyntheticTimer = Gvx.Sentry.Ktime.SyntheticTimer;
 using WaiterQueue = Gvx.Waiter.Queue;
 
 namespace Gvx.Sentry.Kernel;
@@ -54,6 +55,17 @@ public sealed partial class ThreadGroup
     internal readonly SyntheticClock AppSysCPUClock = new();
     internal Task? AppCPUClockLast;
     internal Task? AppSysCPUClockLast;
+
+    // Serializes updates of the interval and RLIMIT_CPU timers between tasks,
+    // and protects Timers and NextTimerID (Go: timerMu).
+    internal readonly Lock TimerMu = new();
+    internal readonly SampledTimer ItimerRealTimer;
+    internal readonly SyntheticTimer ItimerVirtTimer;
+    internal readonly SyntheticTimer ItimerProfTimer;
+    internal readonly SyntheticTimer RlimitCPUSoftTimer;
+    internal readonly SyntheticTimer RlimitCPUHardTimer;
+    internal readonly Dictionary<int, IntervalTimer> Timers = [];
+    internal int NextTimerID;
     internal AtomicUint64 YieldCount;
     internal CPUStats ChildCPUStats;
     internal readonly IO IOUsageField = new();
@@ -73,12 +85,18 @@ public sealed partial class ThreadGroup
     internal AtomicInt32 SigsegvLockCount;
     internal AtomicUint32 CoredumpFilter;
 
-    internal ThreadGroup(PIDNamespace pidns, SignalHandlers sh, Signal terminationSignal, LimitSet limits)
+    internal ThreadGroup(Kernel k, PIDNamespace pidns, SignalHandlers sh, Signal terminationSignal, LimitSet limits)
     {
         Pidns = pidns;
         SignalHandlersField = sh;
         TerminationSignalField = terminationSignal;
         _limits = limits;
+        var tk = k.TimekeeperField!;
+        ItimerRealTimer = new SampledTimer(tk.MonotonicClock, new ItimerRealListener(this), tk.TimerScheduler);
+        ItimerVirtTimer = new SyntheticTimer(AppCPUClock, new ItimerVirtListener(this));
+        ItimerProfTimer = new SyntheticTimer(AppSysCPUClock, new ItimerProfListener(this));
+        RlimitCPUSoftTimer = new SyntheticTimer(AppSysCPUClock, new RlimitCPUSoftListener(this));
+        RlimitCPUHardTimer = new SyntheticTimer(AppSysCPUClock, new RlimitCPUHardListener(this));
     }
 
     /// <summary>The PID namespace of the group.</summary>
@@ -168,6 +186,29 @@ public sealed partial class ThreadGroup
     /// <summary>Releases the group's resources (Go: Release).</summary>
     public void Release(IContext ctx)
     {
+        // Timers must be destroyed without holding the TaskSet or signal
+        // mutexes, since timers send signals with their own mutex held.
+        ItimerRealTimer.Destroy();
+        ItimerVirtTimer.Destroy();
+        ItimerProfTimer.Destroy();
+        RlimitCPUSoftTimer.Destroy();
+        RlimitCPUHardTimer.Destroy();
+        var sh = SignalHandlersField;
+        IntervalTimer[] its;
+        sh.Mu.Enter();
+        try
+        {
+            its = [.. Timers.Values];
+            Timers.Clear();
+        }
+        finally
+        {
+            sh.Mu.Exit();
+        }
+        foreach (var it in its)
+        {
+            it.DestroyTimer();
+        }
         ReleaseTTY(ctx);
         Pidns.DecRef(ctx);
     }

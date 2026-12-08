@@ -1,8 +1,8 @@
 // Port of pkg/sentry/kernel/task_run.go, task_block.go, task_stop.go,
 // task_work.go, and the goroutine state accounting of task_sched.go.
 //
-// rseq, seccomp, CPU bandwidth throttling, vsyscall emulation, and SIGSEGV
-// locking of user faults are stage 2; their hooks keep Go's call sites.
+// CPU bandwidth throttling, vsyscall emulation, and SIGSEGV locking of user
+// faults are not ported yet; their hooks keep Go's call sites.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -64,9 +64,43 @@ internal sealed class RunApp : TaskRunState
                 return RunInterrupt.Instance;
             }
         }
+        // Apply restartable sequences; on failure, re-enter the run loop for
+        // signal delivery.
+        if (!t.RseqApplyPreempted())
+        {
+            return Instance;
+        }
+        // Enable single-stepping for PTRACE_SINGLESTEP, and clear the flag
+        // afterward only if this code set it (Linux's TIF_FORCED_TF).
+        bool clearSinglestep = false;
+        if (t.HasTracer())
+        {
+            t.Tg.Pidns.Owner.Mu.RLock();
+            try
+            {
+                if (t.PtraceSinglestep)
+                {
+                    clearSinglestep = !t.Arch().SingleStep();
+                    t.Arch().SetSingleStep();
+                }
+            }
+            finally
+            {
+                t.Tg.Pidns.Owner.Mu.RUnlock();
+            }
+        }
         t.AccountTaskGoroutineEnter(KernelTGS.TaskGoroutineRunningApp);
         var err = t.P.Switch(t, t.MemoryManager()!, t.Arch(), t.RseqCPU, out var info, out var at);
         t.AccountTaskGoroutineLeave(KernelTGS.TaskGoroutineRunningApp);
+        if (clearSinglestep)
+        {
+            t.Arch().ClearSingleStep();
+        }
+        if (t.HasTracer() && t.P.PullFullState(t.MemoryManager()!.AddressSpace()!, t.Arch()) is { } pfe)
+        {
+            Log.Warningf($"Unable to pull a full state: {pfe.Message}");
+            err = pfe;
+        }
         if (err is null)
         {
             return t.DoSyscall();
@@ -117,6 +151,9 @@ internal sealed class RunApp : TaskRunState
         }
         if (err == PlatformPkg.ErrContextCPUPreempted)
         {
+            // Interrupt rseq critical sections and update per-thread CPU
+            // values before the next Switch.
+            t.RseqPreempted = true;
             return Instance;
         }
         Log.Warningf($"Unexpected SwitchToApp error: {err.Message}");
@@ -292,6 +329,35 @@ public sealed partial class Task
     /// <summary>Blocks until c is signalled or clock reaches deadline (Go: BlockWithDeadlineFrom for sampled clocks).</summary>
     public Errno BlockWithDeadlineFrom(Notification? c, ISampledClock clock, Ktime.Time deadline) =>
         BlockWithDeadlineFromSampledClock(c, clock, deadline);
+
+    /// <summary>
+    /// Blocks until c is signalled or clock reaches deadline, for any clock,
+    /// such as a CPU clock (Go: BlockWithDeadlineFrom).
+    /// </summary>
+    public Errno BlockWithDeadlineFrom(Notification? c, IClock clock, Ktime.Time deadline)
+    {
+        if (clock is ISampledClock sc)
+        {
+            return BlockWithDeadlineFromSampledClock(c, sc, deadline);
+        }
+        var timer = clock.NewTimer(_blockingTimerListener);
+        try
+        {
+            timer.Set(new Setting { Enabled = true, Next = deadline }, null);
+            var err = BlockImpl(c, _blockingTimerChan);
+            // A timer that did not fire leaves the channel empty.
+            var (_, s) = timer.Set(default, null);
+            if (!s.Enabled)
+            {
+                _blockingTimerChan.TryReceive();
+            }
+            return err;
+        }
+        finally
+        {
+            timer.Destroy();
+        }
+    }
 
     private Errno BlockWithDeadlineFromSampledClock(Notification? c, ISampledClock clock, Ktime.Time deadline)
     {
@@ -548,6 +614,10 @@ public sealed partial class Task
                         {
                             return "T (stopped)";
                         }
+                        if (Stop is PtraceStop)
+                        {
+                            return "t (tracing stop)";
+                        }
                     }
                     finally
                     {
@@ -570,8 +640,4 @@ public sealed partial class Task
         Thread.Yield();
     }
 
-    // rseq is stage 2; Go's rseqInterrupt does nothing without registrations.
-    internal void RseqInterrupt()
-    {
-    }
 }

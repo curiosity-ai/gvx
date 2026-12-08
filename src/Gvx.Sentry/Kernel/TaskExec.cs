@@ -1,6 +1,5 @@
 // Port of pkg/sentry/kernel/task_image.go and task_exec.go. Seccheck
-// execve points, interval timers, rseq resets, pidfds, and ptrace exec
-// events are stage 2.
+// execve points are not ported.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -133,7 +132,8 @@ internal sealed class RunExecveAfterExecveCredsLock : TaskRunState
             var wd = fsContext.WorkingDirectory();
             try
             {
-                bool stopPrivGain = false;
+                // Cannot gain privileges if the ptracer's capabilities prevent it.
+                bool stopPrivGain = t.ShouldStopPrivGainDueToPtracerLocked();
                 if (fsContext.CheckAndPreventSharingOutsideTG(t.Tg))
                 {
                     stopPrivGain = true;
@@ -236,8 +236,28 @@ internal sealed class RunExecveAfterSiblingExitStop(TaskImage image, Credentials
                 image.Release(t);
                 return RunInterrupt.Instance;
             }
+            // Save the old thread ID for PTRACE_EVENT_EXEC. A tracer that
+            // attaches after this point sees 0, as on Linux.
+            var oldTID = default(ThreadID);
+            if (t.Tracer() is { } execTracer)
+            {
+                execTracer.Tg.Pidns.Tids.TryGetValue(t, out oldTID);
+            }
             t.PromoteLocked();
+            // "POSIX timers are not preserved (timer_create(2))." - execve(2).
+            // Timers are destroyed without holding any mutexes, to avoid
+            // circular lock ordering.
             var oldSignalHandlers = t.Tg.SignalHandlersField;
+            oldSignalHandlers.Mu.Enter();
+            IntervalTimer[] its = [.. t.Tg.Timers.Values];
+            t.Tg.Timers.Clear();
+            oldSignalHandlers.Mu.Exit();
+            t.Tg.Pidns.Owner.Mu.Unlock();
+            foreach (var it in its)
+            {
+                it.DestroyTimer();
+            }
+            t.Tg.Pidns.Owner.Mu.Lock();
             oldSignalHandlers.Mu.Enter();
             t.Tg.SetSignalHandlersLocked(oldSignalHandlers.CopyForExecLocked());
             oldSignalHandlers.Mu.Exit();
@@ -245,7 +265,13 @@ internal sealed class RunExecveAfterSiblingExitStop(TaskImage image, Credentials
             t.Tg.TerminationSignalField = new Signal(Linux.SIGCHLD);
             t.Tg.ExecedField = true;
             t.UpdateRSSLocked();
+            // Restartable sequence state is discarded.
+            t.RseqPreempted = false;
             t.RseqCPU = -1;
+            t.RseqAddr = default;
+            t.RseqSignature = 0;
+            t.OldRSeqCPUAddr = default;
+            Volatile.Write(ref t.Tg.OldRSeqCritical, OldRSeqCriticalRegion.Empty);
             t.Tg.Pidns.Owner.Mu.Unlock();
 
             t.UnshareFdTable(t.FdTable!.CurrentMaxFDs());
@@ -282,6 +308,7 @@ internal sealed class RunExecveAfterSiblingExitStop(TaskImage image, Credentials
             oldImage.Release(t);
             t.UnstopVforkParent();
             t.P.FullStateChanged();
+            t.PtraceExec(oldTID);
             return RunSyscallExit.Instance;
         }
         finally
@@ -333,10 +360,38 @@ public sealed partial class Task
         Tg.LeaderLocked = this;
         oldLeader.ExitParentNotified = true;
         oldLeader.ExitParentAcked = true;
+        // A traced old leader is detached rather than waiting for its tracer
+        // to acknowledge its death.
+        if (oldLeader.Tracer() is { } tracer)
+        {
+            tracer.PtraceTracees.Remove(oldLeader);
+            oldLeader.ForgetTracerLocked();
+            tracer.Tg.EventQueue.Notify(KernelConsts.EventExit | KernelConsts.EventTraceeStop | KernelConsts.EventGroupContinue);
+        }
+        NotifyPIDFDsOnDeathLocked();
+        // In taking the old leader's identity, t takes over its pidfds. The old
+        // pid struct cannot be ready yet, since t, a subthread, exists.
+        if (oldLeader.Pid is { } pid)
+        {
+            pid.T = this;
+            (Pid, oldLeader.Pid) = (pid, null);
+        }
         oldLeader.ExitNotifyLocked(false);
     }
 
-    private void ExecveCredsMutexStartLock(ThreadGroup tg)
+    // Whether the tracer's capabilities prevent t from gaining privileges
+    // (Go: shouldStopPrivGainDueToPtracerLocked).
+    internal bool ShouldStopPrivGainDueToPtracerLocked()
+    {
+        var tracer = Tracer();
+        if (tracer is null)
+        {
+            return false;
+        }
+        return !tracer.Credentials().HasCapabilityIn(new Capability(Linux.CAP_SYS_PTRACE), Credentials().UserNamespace);
+    }
+
+    internal void ExecveCredsMutexStartLock(ThreadGroup tg)
     {
         lock (tg.ExecveCredsMutexMu)
         {

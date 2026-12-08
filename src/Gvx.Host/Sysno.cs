@@ -178,4 +178,30 @@ public static class Sysno
     public static readonly long Umask = s_x64 ? 95 : 166;
     public static readonly long Unlinkat = s_x64 ? 263 : 35;
     public static readonly long Utimensat = s_x64 ? 280 : 88;
+
+    // The syscalls of the Sentry filters of runsc/boot/filter/config.
+    public static readonly long Dup3 = s_x64 ? 292 : 24;
+    public static readonly long EpollCreate1 = s_x64 ? 291 : 20;
+    public static readonly long Fstat = s_x64 ? 5 : 80;
+    public static readonly long Fdatasync = s_x64 ? 75 : 83;
+    public static readonly long Getsockopt = s_x64 ? 55 : 209;
+    public static readonly long Setsockopt = s_x64 ? 54 : 208;
+    public static readonly long Ioctl = s_x64 ? 16 : 29;
+    public static readonly long Mincore = s_x64 ? 27 : 232;
+    public static readonly long Mlock = s_x64 ? 149 : 228;
+    public static readonly long Readv = s_x64 ? 19 : 65;
+    public static readonly long Writev = s_x64 ? 20 : 66;
+    public static readonly long Recvmmsg = s_x64 ? 299 : 243;
+    public static readonly long Sendmmsg = s_x64 ? 307 : 269;
+    public static readonly long Tee = s_x64 ? 276 : 77;
+    public static readonly long Getpeername = s_x64 ? 52 : 205;
+    public static readonly long Getsockname = s_x64 ? 51 : 204;
+    public static readonly long Recvfrom = s_x64 ? 45 : 207;
+    public static readonly long Sendto = s_x64 ? 44 : 206;
+    public static readonly long Mremap = s_x64 ? 25 : 216;
+    public static readonly long RtSigsuspend = s_x64 ? 130 : 133;
+    public static readonly long RtSigtimedwait = s_x64 ? 128 : 137;
+
+    /// <summary>epoll_wait(2); arm64 has none, so -1 there.</summary>
+    public static readonly long EpollWait = s_x64 ? 232 : -1;
 }

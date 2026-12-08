@@ -1,8 +1,8 @@
 // Port of the pure parts of pkg/sentry/platform/systrap/usertrap:
 // usertrap.go, the encodings and constants of usertrap_amd64.go, the
 // trampoline bytes of addTrapLocked in usertrap_amd64_unsafe.go, and
-// rewrite_xplat_amd64.go. The State methods that need a kernel.Task and a
-// memory manager stay with the Linux engine stage.
+// rewrite_xplat_amd64.go over plain byte blocks. UsertrapState
+// (Linux/UsertrapState.cs) ports the State over kernel tasks.
 
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;

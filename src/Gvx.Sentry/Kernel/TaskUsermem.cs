@@ -12,9 +12,12 @@ using IoUsage = Gvx.Sentry.Usage.IO;
 
 namespace Gvx.Sentry.Kernel;
 
-public sealed partial class Task : ICopyContext
+public sealed partial class Task
 {
     private const int IovecLength = 16;
+
+    /// <summary>Notifies the address space that the application changed GS (Go: UserModifiedGS).</summary>
+    public Exception? UserModifiedGS() => MemoryManager()!.UserModifiedGS(this);
 
     /// <summary>The I/O usage of this task (Go: Task.IOUsage).</summary>
     public IoUsage IOUsage() => IoUsage;

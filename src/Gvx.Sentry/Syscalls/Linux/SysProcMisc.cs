@@ -1,8 +1,5 @@
 // Port of pkg/sentry/syscalls/linux/sys_rlimit.go, sys_utsname.go,
-// sys_random.go, sys_time.go, and sys_prctl.go. Stage 1 has no CPU-time
-// clock timers, seccomp, or RLIMIT_CPU timers: clock_nanosleep on a CPU
-// clock and PR_SET_SECCOMP return ENOSYS, and PR_GET_SECCOMP reports no
-// filter.
+// sys_random.go, sys_time.go, and sys_prctl.go.
 
 using System.Security.Cryptography;
 using System.Text;
@@ -54,8 +51,16 @@ public static partial class Linux
             return Errno.EPERM;
         }
         bool privileged = t.HasRootCapability(new Capability(CAP_SYS_RESOURCE));
-        // Go notifies RLIMIT_CPU timers after a CPU change; stage 1 has none.
-        return t.ThreadGroup().Limits().Set(resource, nl, privileged, out oldLim);
+        var err = t.ThreadGroup().Limits().Set(resource, nl, privileged, out oldLim);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        if (resource == LimitType.CPU)
+        {
+            t.NotifyRlimitCPUUpdated();
+        }
+        return Errno.NOERRNO;
     }
 
     private static Limit RlimitToLimit(ulong cur, ulong max) => new(LimitsPkg.FromLinux(cur), LimitsPkg.FromLinux(max));
@@ -276,44 +281,15 @@ public static partial class Linux
 
     // sys_time.go.
 
-    // A clock that getClock returns: a sampled kernel clock, or a CPU-time
-    // clock of a task or thread group (Go: ktime.Clock).
-    private readonly struct ClockRef
-    {
-        public readonly ISampledClock? Sampled;
-        public readonly KTask? Task;
-        public readonly ThreadGroup? Tg;
-        public readonly bool IncludeSys;
-
-        public ClockRef(ISampledClock c) => Sampled = c;
-
-        public ClockRef(KTask? task, ThreadGroup? tg, bool includeSys)
-        {
-            Task = task;
-            Tg = tg;
-            IncludeSys = includeSys;
-        }
-
-        public KTime Now()
-        {
-            if (Sampled is not null)
-            {
-                return Sampled.Now();
-            }
-            var stats = Task is not null ? Task.CPUStats() : Tg!.CPUStats();
-            return KTime.FromNanoseconds(IncludeSys ? stats.UserTime + stats.SysTime : stats.UserTime);
-        }
-    }
-
     private static KTask? TargetTask(KTask t, int c)
     {
         int pid = ~(c >> 3);
         return pid == 0 ? t : t.PIDNamespace().TaskWithID(pid);
     }
 
-    private static Errno GetClock(KTask t, int clockID, out ClockRef c)
+    internal static Errno GetClock(KTask t, int clockID, out IClock c)
     {
-        c = default;
+        c = null!;
         if (clockID < 0)
         {
             if ((clockID & 7) == 7 || (clockID & CPUCLOCK_CLOCK_MASK) >= CPUCLOCK_MAX)
@@ -329,11 +305,12 @@ public static partial class Linux
             switch (clockID & CPUCLOCK_CLOCK_MASK)
             {
                 case CPUCLOCK_VIRT:
-                    c = perThread ? new ClockRef(target, null, false) : new ClockRef(null, target.ThreadGroup(), false);
+                    c = perThread ? target.UserCPUClock() : target.ThreadGroup().UserCPUClock();
                     return Errno.NOERRNO;
                 case CPUCLOCK_PROF:
                 case CPUCLOCK_SCHED:
-                    c = perThread ? new ClockRef(target, null, true) : new ClockRef(null, target.ThreadGroup(), true);
+                    // CPUCLOCK_SCHED is approximated by CPUCLOCK_PROF.
+                    c = perThread ? target.CPUClock() : target.ThreadGroup().CPUClock();
                     return Errno.NOERRNO;
                 default:
                     return Errno.EINVAL;
@@ -343,23 +320,23 @@ public static partial class Linux
         {
             case CLOCK_REALTIME:
             case CLOCK_REALTIME_COARSE:
-                c = new ClockRef(t.Kernel().RealtimeClock());
+                c = t.Kernel().RealtimeClock();
                 return Errno.NOERRNO;
             case CLOCK_MONOTONIC_RAW:
-                c = new ClockRef(t.Kernel().MonotonicRawClock());
+                c = t.Kernel().MonotonicRawClock();
                 return Errno.NOERRNO;
             case CLOCK_MONOTONIC:
             case CLOCK_MONOTONIC_COARSE:
-                c = new ClockRef(t.Kernel().MonotonicClock());
+                c = t.Kernel().MonotonicClock();
                 return Errno.NOERRNO;
             case CLOCK_BOOTTIME:
-                c = new ClockRef(t.Kernel().BoottimeClock());
+                c = t.Kernel().BoottimeClock();
                 return Errno.NOERRNO;
             case CLOCK_PROCESS_CPUTIME_ID:
-                c = new ClockRef(null, t.ThreadGroup(), true);
+                c = t.ThreadGroup().CPUClock();
                 return Errno.NOERRNO;
             case CLOCK_THREAD_CPUTIME_ID:
-                c = new ClockRef(t, null, true);
+                c = t.CPUClock();
                 return Errno.NOERRNO;
             default:
                 return Errno.EINVAL;
@@ -462,26 +439,23 @@ public static partial class Linux
         {
             return err;
         }
-        if (c.Sampled is not { } sc)
-        {
-            // Go sleeps on the CPU clock's timer; stage 1 has no CPU timers.
-            return Errno.ENOSYS;
-        }
         if ((flags & TIMER_ABSTIME) != 0)
         {
-            return ClockNanosleepUntil(t, sc, KtimePkgFromTimespec(req), default, false);
+            return ClockNanosleepUntil(t, c, KtimePkgFromTimespec(req), default, false);
         }
+        // Relative CLOCK_REALTIME sleeps are measured with CLOCK_MONOTONIC, as
+        // on Linux, so realtime clock jumps do not change their duration.
         if (clockID == CLOCK_REALTIME)
         {
-            sc = t.Kernel().MonotonicClock();
+            c = t.Kernel().MonotonicClock();
         }
-        return ClockNanosleepUntil(t, sc, sc.Now().Add(req.ToNsecCapped()), args[3].Pointer(), true);
+        return ClockNanosleepUntil(t, c, c.Now().Add(req.ToNsecCapped()), args[3].Pointer(), true);
     }
 
     private static KTime KtimePkgFromTimespec(Timespec ts) => KTime.FromNanoseconds(ts.ToNsecCapped());
 
     // Go: clockNanosleepUntil.
-    private static Errno ClockNanosleepUntil(KTask t, ISampledClock c, KTime end, Addr rem, bool needRestartBlock)
+    private static Errno ClockNanosleepUntil(KTask t, IClock c, KTime end, Addr rem, bool needRestartBlock)
     {
         var err = t.BlockWithDeadlineFrom(null, c, end);
         if (err == Errno.ETIMEDOUT)
@@ -513,7 +487,7 @@ public static partial class Linux
         return Errno.ERESTARTNOHAND;
     }
 
-    private sealed class ClockNanosleepRestartBlock(ISampledClock c, KTime end, Addr rem) : ISyscallRestartBlock
+    private sealed class ClockNanosleepRestartBlock(IClock c, KTime end, Addr rem) : ISyscallRestartBlock
     {
         public Errno Restart(KTask t, out ulong rval)
         {
@@ -739,11 +713,9 @@ public static partial class Linux
                 {
                     return Errno.EINVAL;
                 }
-                // Go installs a seccomp filter; stage 1 has no seccomp.
-                UnimplementedCounter.EmitEvent(t, sysno);
-                return Errno.ENOSYS;
+                return SeccompImpl(t, SECCOMP_SET_MODE_FILTER, 0, args[2].Pointer(), out ctrl);
             case PR_GET_SECCOMP:
-                // No filter can be installed, so the mode is always disabled.
+                rval = (ulong)t.SeccompMode();
                 return Errno.NOERRNO;
             case PR_CAPBSET_READ:
                 {

@@ -1,6 +1,5 @@
-// Port of the credential setters of pkg/sentry/kernel/task_identity.go,
-// Credentials.UseUID and UseGID of kernel/auth/credentials.go, and the
-// scheduling setters of task_sched.go (SetCPUMask, IO priority, policy).
+// Port of the credential setters of pkg/sentry/kernel/task_identity.go and
+// the scheduling setters of task_sched.go (SetCPUMask, IO priority, policy).
 // Landlock domains are not ported.
 
 using Gvx.Abi;
@@ -25,38 +24,6 @@ public sealed partial class Task
 
     private int _ioprio;
     private uint _scheduler;
-
-    private static Errno UseUID(Credentials c, UID uid, out KUID kuid)
-    {
-        kuid = c.UserNamespace.MapToKUID(uid);
-        if (!kuid.Ok())
-        {
-            kuid = new KUID(AuthPkg.NoID);
-            return Errno.EINVAL;
-        }
-        if (c.HasSelfCapability(CapSetUID) || kuid == c.RealKUID || kuid == c.EffectiveKUID || kuid == c.SavedKUID)
-        {
-            return Errno.NOERRNO;
-        }
-        kuid = new KUID(AuthPkg.NoID);
-        return Errno.EPERM;
-    }
-
-    private static Errno UseGID(Credentials c, GID gid, out KGID kgid)
-    {
-        kgid = c.UserNamespace.MapToKGID(gid);
-        if (!kgid.Ok())
-        {
-            kgid = new KGID(AuthPkg.NoID);
-            return Errno.EINVAL;
-        }
-        if (c.HasSelfCapability(CapSetGID) || kgid == c.RealKGID || kgid == c.EffectiveKGID || kgid == c.SavedKGID)
-        {
-            return Errno.NOERRNO;
-        }
-        kgid = new KGID(AuthPkg.NoID);
-        return Errno.EPERM;
-    }
 
     /// <summary>setuid(2) (Go: SetUID).</summary>
     public Errno SetUID(UID uid)
@@ -133,7 +100,7 @@ public sealed partial class Task
         var newR = creds.RealKUID;
         if (r.Ok())
         {
-            var err = UseUID(creds, r, out newR);
+            var err = creds.UseUID(r, out newR);
             if (err != Errno.NOERRNO)
             {
                 return err;
@@ -142,7 +109,7 @@ public sealed partial class Task
         var newE = creds.EffectiveKUID;
         if (e.Ok())
         {
-            var err = UseUID(creds, e, out newE);
+            var err = creds.UseUID(e, out newE);
             if (err != Errno.NOERRNO)
             {
                 return err;
@@ -151,7 +118,7 @@ public sealed partial class Task
         var newS = creds.SavedKUID;
         if (s.Ok())
         {
-            var err = UseUID(creds, s, out newS);
+            var err = creds.UseUID(s, out newS);
             if (err != Errno.NOERRNO)
             {
                 return err;
@@ -342,7 +309,7 @@ public sealed partial class Task
         var newR = creds.RealKGID;
         if (r.Ok())
         {
-            var err = UseGID(creds, r, out newR);
+            var err = creds.UseGID(r, out newR);
             if (err != Errno.NOERRNO)
             {
                 return err;
@@ -351,7 +318,7 @@ public sealed partial class Task
         var newE = creds.EffectiveKGID;
         if (e.Ok())
         {
-            var err = UseGID(creds, e, out newE);
+            var err = creds.UseGID(e, out newE);
             if (err != Errno.NOERRNO)
             {
                 return err;
@@ -360,7 +327,7 @@ public sealed partial class Task
         var newS = creds.SavedKGID;
         if (s.Ok())
         {
-            var err = UseGID(creds, s, out newS);
+            var err = creds.UseGID(s, out newS);
             if (err != Errno.NOERRNO)
             {
                 return err;
