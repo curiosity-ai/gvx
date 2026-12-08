@@ -164,6 +164,8 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "pkg/sentry/fsimpl/overlay": "Gvx.Sentry/Fsimpl/Overlay/ (tar, save/restore, Landlock slots not ported)",
+    "pkg/sentry/state/stateio": "Gvx.Sentry/State/Stateio/",
     "pkg/gvx/shm": "Gvx.Runsc/Shm/ (Linux, Darwin, Windows)",
     "pkg/sentry/platform/whpx": "Gvx.Platform/Whpx/ (real-hypervisor runs only on WHPX hosts)",
     "pkg/sentry/platform/hvf": "Gvx.Platform/Hvf/ (real-hypervisor runs only on macOS; no self-sign and re-exec)",

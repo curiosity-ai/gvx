@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 238 of 425 packages, 421422 of 971148 non-test Go lines (43.39%).
+Ported: 240 of 425 packages, 431043 of 971148 non-test Go lines (44.38%).
 
 ### Level 0
 
@@ -299,7 +299,7 @@ Ported: 238 of 425 packages, 421422 of 971148 non-test Go lines (43.39%).
 - [x] `pkg/sentry/kernel/futex` (1427 lines): `Gvx.Sentry/Kernel/Futex/`
 - [x] `pkg/sentry/platform/hvcommon` (2323 lines): `Gvx.Platform/Hvcommon/`
 - [x] `pkg/sentry/socket/unix/transport` (4749 lines): `Gvx.Sentry/Socket/Unix/Transport/`
-- [ ] `pkg/sentry/state/stateio` (1916 lines)
+- [x] `pkg/sentry/state/stateio` (1916 lines): `Gvx.Sentry/State/Stateio/`
 - [ ] `pkg/shim/v1/runsc` (2540 lines)
 - [x] `pkg/tcpip/header/parse` (256 lines): `Gvx.Tcpip/Header/Parse/`
 - [x] `pkg/tcpip/link/channel` (741 lines): `Gvx.Tcpip/Link/Channel/`
@@ -414,7 +414,7 @@ Ported: 238 of 425 packages, 421422 of 971148 non-test Go lines (43.39%).
 - [ ] `pkg/sentry/fsimpl/erofs` (3195 lines)
 - [x] `pkg/sentry/fsimpl/mqfs` (917 lines): `Gvx.Sentry/Fsimpl/Mqfs/`
 - [x] `pkg/sentry/fsimpl/nsfs` (567 lines): `Gvx.Sentry/Fsimpl/Nsfs/`
-- [ ] `pkg/sentry/fsimpl/overlay` (7705 lines)
+- [x] `pkg/sentry/fsimpl/overlay` (7705 lines): `Gvx.Sentry/Fsimpl/Overlay/ (tar, save/restore, Landlock slots not ported)`
 - [x] `pkg/sentry/fsimpl/pipefs` (337 lines): `Gvx.Sentry/Fsimpl/Pipefs/`
 - [x] `pkg/sentry/fsimpl/sockfs` (237 lines): `Gvx.Sentry/Fsimpl/Sockfs/`
 - [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (tar, fscheckpoint, and save/restore deferred)`
