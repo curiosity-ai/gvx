@@ -104,7 +104,10 @@ public static class Sniffer
     /// <summary>The offset of local time from UTC at year 0, in seconds (zoneOffset).</summary>
     private static int ZoneOffset() =>
         // .NET dates start at year 1; the local zone rules are the same this far back.
-        (int)TimeZoneInfo.Local.GetUtcOffset(new DateTime(1, 1, 1, 0, 0, 0, DateTimeKind.Unspecified)).TotalSeconds;
+        (int)(ZoneOverride ?? TimeZoneInfo.Local).GetUtcOffset(new DateTime(1, 1, 1, 0, 0, 0, DateTimeKind.Unspecified)).TotalSeconds;
+
+    /// <summary>Replaces time.Local for tests; the oracle pins time.Local to UTC.</summary>
+    internal static TimeZoneInfo? ZoneOverride;
 
     /// <summary>Writes the 24-byte pcap file header (writePCAPHeader).</summary>
     internal static void WritePCAPHeader(Stream w, uint maxLen)
