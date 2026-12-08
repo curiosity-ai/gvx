@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 213 of 425 packages, 365975 of 971148 non-test Go lines (37.68%).
+Ported: 216 of 425 packages, 368912 of 971148 non-test Go lines (37.99%).
 
 ### Level 0
 
@@ -278,8 +278,8 @@ Ported: 213 of 425 packages, 365975 of 971148 non-test Go lines (37.68%).
 - [x] `pkg/sentry/hostfd` (273 lines): `Gvx.Sentry/Hostfd/`
 - [x] `pkg/sentry/hostmm` (392 lines): `Gvx.Sentry/Hostmm/`
 - [x] `pkg/sentry/memmap` (3478 lines): `Gvx.Sentry/Memmap/`
-- [ ] `pkg/sentry/platform/kvm/mmapfilter` (68 lines)
-- [ ] `pkg/sentry/platform/ptrace/stubfilter` (199 lines)
+- [x] `pkg/sentry/platform/kvm/mmapfilter` (68 lines): `Gvx.Platform/Kvm/Mmapfilter.cs`
+- [x] `pkg/sentry/platform/ptrace/stubfilter` (199 lines): `Gvx.Platform/Ptrace/Stubfilter.cs`
 - [ ] `pkg/sentry/platform/systrap/stubfilter` (378 lines)
 - [ ] `pkg/shim/v1/proc` (2214 lines)
 - [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/; remaining: save/restore, HasNICName and SetNICStackWithName (preserved NICs)`
@@ -360,7 +360,7 @@ Ported: 213 of 425 packages, 365975 of 971148 non-test Go lines (37.68%).
 - [x] `pkg/sentry/fsmetric` (143 lines): `Gvx.Sentry/Fsmetric/`
 - [x] `pkg/sentry/fsutil` (13302 lines): `Gvx.Sentry/Fsutil/`
 - [ ] `pkg/sentry/platform/hvf` (5037 lines)
-- [ ] `pkg/sentry/platform/ptrace` (2670 lines)
+- [x] `pkg/sentry/platform/ptrace` (2670 lines): `Gvx.Platform/Ptrace/ (linux/amd64 engine; arm64 host pieces pending)`
 - [ ] `pkg/sentry/platform/slimvm` (3125 lines)
 - [ ] `pkg/sentry/platform/systrap/sysmsg` (788 lines)
 - [ ] `pkg/sentry/platform/whpx` (6328 lines)
