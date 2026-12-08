@@ -26,6 +26,13 @@ public sealed class Route
         _mtu = mtu;
     }
 
+    /// <summary>
+    /// A route that only names its outgoing NIC, as Go builds
+    /// <c>&amp;Route{outgoingNIC: n}</c> for a bridged frame. It holds no
+    /// address reference, so it needs no Release.
+    /// </summary>
+    internal static Route ForOutgoingNIC(Nic n) => new(default, n, n, null!, 0);
+
     public Address RemoteAddress() => _info.RemoteAddress;
 
     public Address LocalAddress() => _info.LocalAddress;
