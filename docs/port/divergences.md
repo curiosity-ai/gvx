@@ -562,6 +562,7 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `syscalls/linux` getrandom | Reads from Go's `crypto/rand`. | Reads from `RandomNumberGenerator`. | Host source; both are cryptographic. | `SyscallsGoldenTests` (`process`, length only) |
 | `syscalls/linux` sysinfo | `sysinfoXplat` reports memory from `usage.ReportedMemory` overrides when set. | Reports the memory file's usage and total; reported-memory overrides are not ported. | Not ported. | None yet. |
 | `syscalls/linux` sched_setaffinity | `SetCPUMask` uses host cores when the kernel is configured with `useHostCores`. | Same rule, but the C# kernel never sets that option. | Option not ported. | `SyscallsGoldenTests` (`process`) |
+| `syscalls/linux` mmap tracing | `mmap` sends a seccheck point when one is registered. | No point. | seccheck points are not wired into syscalls. | None. |
 
 ## Upstream Defects Reproduced on Purpose
 
