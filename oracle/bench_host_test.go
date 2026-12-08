@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"z.gfire.dev/gvx/pkg/fd"
+	"z.gfire.dev/gvx/pkg/rawfile"
 )
 
 const hostBenchLen = 64
@@ -36,6 +37,18 @@ func BenchmarkHost(b *testing.B) {
 			}
 			if _, err := rf.Read(buf); err != nil {
 				b.Fatal(err)
+			}
+		}
+	})
+	b.Run("RawfileWriteBlockingRead", func(b *testing.B) {
+		r, w := hostBenchPipe(b, syscall.O_NONBLOCK)
+		buf := make([]byte, hostBenchLen)
+		for b.Loop() {
+			if e := rawfile.NonBlockingWrite(w, buf); e != 0 {
+				b.Fatal(e)
+			}
+			if _, e := rawfile.BlockingRead(r, buf); e != 0 {
+				b.Fatal(e)
 			}
 		}
 	})

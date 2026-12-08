@@ -20,9 +20,16 @@ public class HostBench
     private int _pr;
     private int _pw;
 
+    private int _nr;
+    private int _nw;
+
     [GlobalSetup]
     public void Setup()
     {
+        if (Posix.Pipe2(OCloexec | 0x800, out _nr, out _nw) < 0)
+        {
+            throw new InvalidOperationException("pipe2");
+        }
         if (Posix.Pipe2(OCloexec, out _pr, out _pw) < 0)
         {
             throw new InvalidOperationException("pipe2");
@@ -36,12 +43,24 @@ public class HostBench
     {
         Posix.Close(_pr);
         Posix.Close(_pw);
+        Posix.Close(_nr);
+        Posix.Close(_nw);
     }
 
     [Benchmark(Description = "Host/FdPipeWriteRead")]
     public long FdPipeWriteRead()
     {
         if (_w.Write(_buf, out long n) != Errno.NOERRNO || _r.Read(_buf, out n) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException();
+        }
+        return n;
+    }
+
+    [Benchmark(Description = "Host/RawfileWriteBlockingRead")]
+    public long RawfileWriteBlockingRead()
+    {
+        if (Rawfile.Rawfile.NonBlockingWrite(_nw, _buf) != Errno.NOERRNO || Rawfile.Rawfile.BlockingRead(_nr, _buf, out long n) != Errno.NOERRNO)
         {
             throw new InvalidOperationException();
         }

@@ -88,6 +88,13 @@ public static unsafe partial class Posix
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static long Ret(long r) => r == -1 ? -Marshal.GetLastPInvokeError() : r;
 
+    /// <summary>
+    /// Like Ret for calls without a GC transition: no managed code runs
+    /// between the call and this read, so errno is still the call's.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static long RetRaw(long r) => r == -1 ? -Marshal.GetLastSystemError() : r;
+
     /// <summary>read(2).</summary>
     public static long Read(int fd, Span<byte> b)
     {
@@ -139,6 +146,46 @@ public static unsafe partial class Posix
         fixed (Iovec* p = iov)
         {
             return Ret(writev(fd, p, iov.Length));
+        }
+    }
+
+    // Raw variants for descriptors in non-blocking mode (Go: unix.RawSyscall).
+    // They skip the GC transition, as RawSyscall skips entersyscall. A call
+    // that blocks stalls the GC, so callers must pass non-blocking descriptors.
+
+    /// <summary>read(2) without a GC transition. fd must be non-blocking.</summary>
+    public static long RawRead(int fd, Span<byte> b)
+    {
+        fixed (byte* p = b)
+        {
+            return RetRaw(read_raw(fd, p, (nuint)b.Length));
+        }
+    }
+
+    /// <summary>write(2) without a GC transition. fd must be non-blocking.</summary>
+    public static long RawWrite(int fd, ReadOnlySpan<byte> b)
+    {
+        fixed (byte* p = b)
+        {
+            return RetRaw(write_raw(fd, p, (nuint)b.Length));
+        }
+    }
+
+    /// <summary>writev(2) without a GC transition. fd must be non-blocking.</summary>
+    public static long RawWritev(int fd, ReadOnlySpan<Iovec> iov)
+    {
+        fixed (Iovec* p = iov)
+        {
+            return RetRaw(writev_raw(fd, p, iov.Length));
+        }
+    }
+
+    /// <summary>readv(2) without a GC transition. fd must be non-blocking.</summary>
+    public static long RawReadv(int fd, ReadOnlySpan<Iovec> iov)
+    {
+        fixed (Iovec* p = iov)
+        {
+            return RetRaw(readv_raw(fd, p, iov.Length));
         }
     }
 
@@ -232,6 +279,16 @@ public static unsafe partial class Posix
         fixed (PollEvent* p = fds)
         {
             return (int)Ret(ppoll(p, (nuint)fds.Length, timeout, null));
+        }
+    }
+
+    /// <summary>ppoll(2) (Linux). An empty timeout span passes NULL, which blocks.</summary>
+    public static int Ppoll(Span<PollEvent> fds, ReadOnlySpan<Timespec> timeout)
+    {
+        fixed (PollEvent* p = fds)
+        fixed (Timespec* t = timeout)
+        {
+            return (int)Ret(ppoll(p, (nuint)fds.Length, t, null));
         }
     }
 
@@ -476,6 +533,22 @@ public static unsafe partial class Posix
 
     [LibraryImport(Libc, SetLastError = true)]
     private static partial nint pwrite(int fd, byte* buf, nuint count, long off);
+
+    [LibraryImport(Libc, EntryPoint = "read")]
+    [SuppressGCTransition]
+    private static partial nint read_raw(int fd, byte* buf, nuint count);
+
+    [LibraryImport(Libc, EntryPoint = "write")]
+    [SuppressGCTransition]
+    private static partial nint write_raw(int fd, byte* buf, nuint count);
+
+    [LibraryImport(Libc, EntryPoint = "readv")]
+    [SuppressGCTransition]
+    private static partial nint readv_raw(int fd, Iovec* iov, int cnt);
+
+    [LibraryImport(Libc, EntryPoint = "writev")]
+    [SuppressGCTransition]
+    private static partial nint writev_raw(int fd, Iovec* iov, int cnt);
 
     [LibraryImport(Libc, SetLastError = true)]
     private static partial nint readv(int fd, Iovec* iov, int cnt);

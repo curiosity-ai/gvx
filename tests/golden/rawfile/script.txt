@@ -1,0 +1,77 @@
+pipe r w nb | 0
+nbwrite w 1 10 | 0
+nbwrite w 1 0 | 0
+read r 100 | 10 0 467a5646e6af7570
+nbwritev w 2 5,0,7,1 | 0
+read r 100 | 13 0 f03348b52b638df9
+nbwrite w 3 70000 | 0
+nbwrite w 3 1 | 11
+nbwritev w 3 1,2 | 11
+read r 65536 | 65536 0 770510109eccac5e
+close r | 0
+nbwrite w 4 4 | 32
+nbwritev w 4 4 | 32
+reset | 0
+pipe r w nb | 0
+write w 5 20 | 20 0
+blockingread r 8 | 8 0 2f0622df3d2e9868
+blockingread r 100 | 12 0 465e4e43ebfd4748
+bgwrite w 6 33 30 | 0
+blockingread r 100 | 33 0 08893ffdf09a799b
+close w | 0
+blockingread r 10 | 0 0 e3b0c44298fc1c14
+reset | 0
+pipe r w nb | 0
+blockingpoll r 1 0 | 0 0 0x0
+blockingpoll w 4 0 | 1 0 0x4
+write w 7 3 | 3 0
+blockingpoll r 1 0 | 1 0 0x1
+blockingpoll r 1 -1 | 1 0 0x1
+close w | 0
+blockingpoll r 1 0 | 1 0 0x11
+blockingpoll r 4 0 | 1 0 0x10
+reset | 0
+eventfd e | 0
+pipe r w nb | 0
+write w 8 6 | 6 0
+pollstop e r 1 | false 0
+read r 6 | 6 0 fd27c0ddbc550747
+bgwrite w 9 12 30 | 0
+pollstop e r 1 | false 0
+read r 100 | 12 0 4b78f13423816d7d
+bgsignal e 30 | 0
+pollstop e r 1 | true 0
+pollstop e r 1 | true 0
+readvstop e r 4,4 | -1 0 e3b0c44298fc1c14
+spair a b dgram nb | 0
+recvmmsgstop e b 4 16 | -1 0
+eventfd e | 0
+write a 10 5 | 5 0
+write a 11 30 | 30 0
+write a 12 0 | 0 0
+recvmmsgstop e b 4 16 | 2 0 5:0d460f9f21b634e9 16:ec64365d962590b6
+bgwrite a 13 9 30 | 0
+recvmmsgstop e b 2 16 | 1 0 9:77cf2a8dec7d9a2a
+bgwrite w 14 10 30 | 0
+readvstop e r 3,0,4 | 7 0 71d8734e00fb46d9
+read r 10 | 3 0 1adc773c5e43bede
+close w | 0
+pollstop e r 1 | false 104
+readvstop e r 4 | 0 0 e3b0c44298fc1c14
+reset | 0
+spair a b dgram nb | 0
+sendmmsg a 3 15 20 | 3 0 20 21 22
+read b 100 | 20 0 1fc671ae95c1e0a9
+read b 100 | 21 0 e633792a9db85ff4
+read b 100 | 22 0 f15792b8cd5866fa
+read b 100 | 0 11 e3b0c44298fc1c14
+close b | 0
+sendmmsg a 2 16 4 | -1 111
+reset | 0
+appendiov 4 3,0,5 | 2 3,5 fdc3525e2b6029f3
+appendiov 2 3,4,5,6 | 2 3,15 25914093c11cfcc4
+appendiov 1 1,2,0,3 | 1 6 ea5b606d1547556a
+appendiov 3 7,7,7,7,7 | 3 7,7,21 aec72346393b0333
+reset | 0
+getmtu gvx-no-such0 | 0 19
+getmtu 0123456789abcdefXYZ | 0 19
