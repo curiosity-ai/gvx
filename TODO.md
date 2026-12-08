@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 134 of 425 packages, 194728 of 971148 non-test Go lines (20.05%).
+Ported: 140 of 425 packages, 195854 of 971148 non-test Go lines (20.17%).
 
 ### Level 0
 
@@ -133,7 +133,7 @@ Ported: 134 of 425 packages, 194728 of 971148 non-test Go lines (20.05%).
 - [ ] `pkg/gvx/control` (4128 lines)
 - [ ] `pkg/hostlockdown` (4769 lines)
 - [x] `pkg/hostos` (140 lines): `Gvx.Host/Hostos/`
-- [ ] `pkg/hostsyscall` (49 lines)
+- [x] `pkg/hostsyscall` (49 lines): `Gvx.Host/Hostsyscall/`
 - [x] `pkg/memutil` (839 lines): `Gvx.Host/Memutil/`
 - [x] `pkg/prometheus` (1982 lines): `Gvx.Prometheus/`
 - [x] `pkg/rawfile` (777 lines): `Gvx.Host/Rawfile/`
@@ -145,7 +145,7 @@ Ported: 134 of 425 packages, 194728 of 971148 non-test Go lines (20.05%).
 - [x] `pkg/state/wire` (839 lines): `Gvx.State/Wire/`
 - [x] `pkg/sync` (1823 lines): `Gvx.Base/Sync/`
 - [ ] `runsc/console` (109 lines)
-- [ ] `runsc/coretagprime` (85 lines)
+- [x] `runsc/coretagprime` (85 lines): `Gvx.Runsc/Coretagprime/`
 - [ ] `tools/checklocks/cmd/checklocks` (23 lines)
 - [ ] `tools/gostateify` (65 lines)
 - [ ] `tools/gvisorlint` (235 lines)
@@ -224,7 +224,7 @@ Ported: 134 of 425 packages, 194728 of 971148 non-test Go lines (20.05%).
 - [x] `pkg/abi/ib` (1109 lines): `Gvx.Abi/Generated/Ib (163 constants, 6 structs), Gvx.Abi/Ib/Ib.cs (RDMAVerbsIoctl, sizes)`
 - [ ] `pkg/aio` (517 lines)
 - [x] `pkg/bpf` (2469 lines): `Gvx.Abi/Bpf/`
-- [ ] `pkg/coretag` (107 lines)
+- [x] `pkg/coretag` (107 lines): `Gvx.Host/Coretag/`
 - [x] `pkg/ebpf` (307 lines): `Gvx.Abi/Ebpf/`
 - [x] `pkg/erofs` (2184 lines): `Gvx.Erofs/`
 - [ ] `pkg/flipcall` (1094 lines)
@@ -236,7 +236,7 @@ Ported: 134 of 425 packages, 194728 of 971148 non-test Go lines (20.05%).
 - [x] `pkg/sentry/ktime` (4070 lines): `Gvx.Sentry/Ktime/`
 - [x] `pkg/sentry/limits` (466 lines): `Gvx.Sentry/Limits/`
 - [x] `pkg/sentry/socket/netlink/nlmsg` (546 lines): `Gvx.Sentry/Socket/Netlink/Nlmsg/`
-- [ ] `pkg/sighandling` (268 lines)
+- [x] `pkg/sighandling` (268 lines): `Gvx.Host/Sighandling/`
 - [x] `pkg/tcpip` (9312 lines): `Gvx.Tcpip/*.cs`
 - [ ] `runsc/cgroup` (3178 lines)
 - [ ] `runsc/cmd/metricserver/metricservercmd` (66 lines)
@@ -259,7 +259,7 @@ Ported: 134 of 425 packages, 194728 of 971148 non-test Go lines (20.05%).
 
 ### Level 9
 
-- [ ] `pkg/eventfd` (225 lines)
+- [x] `pkg/eventfd` (225 lines): `Gvx.Host/Eventfd/`
 - [x] `pkg/safemem` (984 lines): `Gvx.Memory/Block.cs, BlockSeq.cs, IO.cs`
 - [x] `pkg/seccomp/precompiledseccomp` (614 lines): `Gvx.Sentry/Seccomp/`
 - [x] `pkg/sentry/arch/fpu` (819 lines): `Gvx.Sentry/Arch/Fpu/`
@@ -276,7 +276,7 @@ Ported: 134 of 425 packages, 194728 of 971148 non-test Go lines (20.05%).
 
 - [x] `pkg/fsutil` (317 lines): `Gvx.Host/Fsutil/`
 - [ ] `pkg/sentry/hostfd` (273 lines)
-- [ ] `pkg/sentry/hostmm` (392 lines)
+- [x] `pkg/sentry/hostmm` (392 lines): `Gvx.Sentry/Hostmm/`
 - [x] `pkg/sentry/memmap` (3478 lines): `Gvx.Sentry/Memmap/`
 - [ ] `pkg/sentry/platform/kvm/mmapfilter` (68 lines)
 - [ ] `pkg/sentry/platform/ptrace/stubfilter` (199 lines)
