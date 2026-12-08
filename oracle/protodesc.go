@@ -12,6 +12,7 @@ import (
 	"google.golang.org/protobuf/types/descriptorpb"
 
 	_ "github.com/containerd/containerd/api/runtime/sandbox/v1"
+	_ "github.com/containerd/containerd/api/runtime/task/v2"
 	_ "github.com/containerd/containerd/api/runtime/task/v3"
 	_ "z.gfire.dev/gvx/pkg/eventchannel/eventchannel_go_proto"
 	_ "z.gfire.dev/gvx/pkg/metric/metric_go_proto"
@@ -97,6 +98,7 @@ const containerdProtoPrefix = "github.com/containerd/containerd/api/"
 
 // containerdProtoRoots are the containerd APIs that internal/gvxshim serves.
 var containerdProtoRoots = map[string]bool{
+	containerdProtoPrefix + "runtime/task/v2/shim.proto":       true,
 	containerdProtoPrefix + "runtime/task/v3/shim.proto":       true,
 	containerdProtoPrefix + "runtime/sandbox/v1/sandbox.proto": true,
 }

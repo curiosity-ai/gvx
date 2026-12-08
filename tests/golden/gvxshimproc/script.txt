@@ -1,0 +1,237 @@
+> bundle cli
+> run -v
+exit=0
+stdout="containerd-shim-gvx-v2 gvx-control-v1 (control-only; Task v3; JSON bootstrap v3)\n"
+stderr=""
+> run -h
+exit=0
+stdout="Usage of containerd-shim-gvx-v2:\n  -address string\n    \tlocal containerd address\n  -bundle string\n    \tcontainerd bundle directory\n  -debug\n    \taccept containerd debug mode\n  -id string\n    \tcontrol instance ID\n  -namespace string\n    \tcontainerd namespace\n  -publish-binary string\n    \taccept the legacy publisher path\n  -timeout duration\n    \tlifecycle and drain timeout (default 5s)\n  -v\tprint version\n"
+stderr=""
+> run
+exit=1
+stdout=""
+stderr="exactly one action is required: start, serve, delete\n"
+> run -bogus start
+exit=1
+stdout=""
+stderr="flag provided but not defined: -bogus\n"
+> run $ID -timeout 0 start
+exit=1
+stdout=""
+stderr="timeout must be positive\n"
+> run $ID -timeout x start
+exit=1
+stdout=""
+stderr="invalid value \"x\" for flag -timeout: parse error\n"
+> run $ID start start
+exit=1
+stdout=""
+stderr="exactly one action is required: start, serve, delete\n"
+> run $ID frob
+exit=1
+stdout=""
+stderr="unsupported action\n"
+> run -namespace gvx-golden -id cli -address unix://$BASE/containerd.sock -timeout 10s delete
+exit=1
+stdout=""
+stderr="delete requires an explicit bundle\n"
+> run stdin=x $ID start
+exit=1
+stdout=""
+stderr="runtime options are unsupported\n"
+> run $ID -namespace= start
+exit=1
+stdout=""
+stderr="namespace: identifier must not be empty: invalid argument\n"
+> run $ID -id=a/b start
+exit=1
+stdout=""
+stderr="id: identifier \"a/b\" must match ^[A-Za-z0-9]+(?:[._-](?:[A-Za-z0-9]+))*$: invalid argument\n"
+> run $ID -address=relative.sock start
+exit=1
+stdout=""
+stderr="unsafe filesystem entry\n"
+> run $ID -address=unix://$BASE/a://b start
+exit=1
+stdout=""
+stderr="unsafe filesystem entry\n"
+> bundle missing nocreate
+> run $ID start
+exit=1
+stdout=""
+stderr="openat missing: no such file or directory\n"
+> run $ID delete
+exit=0
+delete pid=0 exit_status=0 exited_at=true
+stderr=""
+> ls
+bundle absent
+state absent
+endpoints unknown
+> bundle live
+> run $ID start
+exit=0
+stdout="{\"version\":3,\"address\":\"unix://$ENDPOINTS/$KEY/task\",\"protocol\":\"ttrpc\"}\n"
+stderr=""
+> state
+{"version":1,"phase":"ready","identity":{"owner":"$UID","containerd_address":"unix://$BASE/containerd.sock","namespace":"gvx-golden","id":"live","bundle":"$BASE/live"},"generation":"$GEN","shim_pid":$PID,"paths":{"bundle_parent":#1,"bundle":#2,"state":#3,"command_lock":#4,"lease":#5,"unix_endpoint_root":#6,"unix_endpoint_dir":#7},"task":{"address":"unix://$ENDPOINTS/$KEY/task","socket":{"name":"task","kind":3,"identity":#8}},"stop":{"address":"unix://$ENDPOINTS/$KEY/stop","socket":{"name":"stop","kind":3,"identity":#9}},"log":{"name":"diagnostics.log","kind":1,"identity":#10}}
+> ls
+bundle .gvx-shim:dir:700
+state command.lock:file:600 diagnostics.log:file:600 lease:file:600 state.json:file:600
+endpoints stop:socket:600 task:socket:600
+> run $ID start
+exit=1
+stdout=""
+stderr="cleanup required: shim ownership conflict\n"
+> rpc task Connect - live
+code=InvalidArgument desc="exactly one namespace is required"
+> rpc task Connect other live
+code=PermissionDenied desc="namespace does not match control instance"
+> rpc task Connect gvx-golden other
+code=NotFound desc="control instance ID does not match"
+> rpc task Connect gvx-golden a/b
+code=InvalidArgument desc="invalid control instance ID"
+> rpc task Connect gvx-golden live probe=bad
+code=InvalidArgument desc="invalid startup probe metadata"
+> rpc task Shutdown gvx-golden live probe=good
+code=InvalidArgument desc="invalid startup probe metadata"
+> rpc task Create gvx-golden live
+code=Unimplemented desc="method Create"
+> rpc nosuch Connect gvx-golden live
+code=Unimplemented desc="service containerd.nosuch.v1.Nosuch"
+> rpc sandbox CreateSandbox gvx-golden live
+code=Unimplemented desc="gvx control daemon does not create sandboxes"
+> rpc task Connect gvx-golden live
+ok shim_pid=$PID task_pid=0 version=gvx-control-v1
+> rpc task Connect gvx-golden live probe=good
+ok shim_pid=$PID task_pid=0 version=gvx-control-v1
+> stop bad
+ack=0
+> run $ID delete
+exit=0
+delete pid=0 exit_status=0 exited_at=true
+stderr=""
+> wait
+exited
+> state
+absent
+> ls
+bundle .gvx-shim:dir:700
+state command.lock:file:600 lease:file:600
+endpoints absent
+> bundle shut
+> run $ID start
+exit=0
+stdout="{\"version\":3,\"address\":\"unix://$ENDPOINTS/$KEY/task\",\"protocol\":\"ttrpc\"}\n"
+stderr=""
+> rpc task Connect gvx-golden shut
+ok shim_pid=$PID task_pid=0 version=gvx-control-v1
+> rpc task Shutdown gvx-golden shut
+ok
+> wait
+exited
+> state
+{"version":1,"phase":"ready","identity":{"owner":"$UID","containerd_address":"unix://$BASE/containerd.sock","namespace":"gvx-golden","id":"shut","bundle":"$BASE/shut"},"generation":"$GEN","shim_pid":$PID,"paths":{"bundle_parent":#1,"bundle":#2,"state":#3,"command_lock":#4,"lease":#5,"unix_endpoint_root":#6,"unix_endpoint_dir":#7},"task":{"address":"unix://$ENDPOINTS/$KEY/task","socket":{"name":"task","kind":3,"identity":#8}},"stop":{"address":"unix://$ENDPOINTS/$KEY/stop","socket":{"name":"stop","kind":3,"identity":#9}},"log":{"name":"diagnostics.log","kind":1,"identity":#10}}
+> ls
+bundle .gvx-shim:dir:700
+state command.lock:file:600 diagnostics.log:file:600 lease:file:600 state.json:file:600
+endpoints absent
+> run $ID delete
+exit=0
+delete pid=0 exit_status=0 exited_at=true
+stderr=""
+> ls
+bundle .gvx-shim:dir:700
+state command.lock:file:600 lease:file:600
+endpoints absent
+> bundle sbx
+> run $ID start
+exit=0
+stdout="{\"version\":3,\"address\":\"unix://$ENDPOINTS/$KEY/task\",\"protocol\":\"ttrpc\"}\n"
+stderr=""
+> rpc sandbox ShutdownSandbox gvx-golden sbx
+ok
+> wait
+exited
+> rpc task Connect gvx-golden sbx
+dial error
+> run $ID delete
+exit=0
+delete pid=0 exit_status=0 exited_at=true
+stderr=""
+> ls
+bundle .gvx-shim:dir:700
+state command.lock:file:600 lease:file:600
+endpoints absent
+> bundle token
+> run $ID start
+exit=0
+stdout="{\"version\":3,\"address\":\"unix://$ENDPOINTS/$KEY/task\",\"protocol\":\"ttrpc\"}\n"
+stderr=""
+> stop good
+ack=1
+> wait
+exited
+> run $ID delete
+exit=0
+delete pid=0 exit_status=0 exited_at=true
+stderr=""
+> ls
+bundle .gvx-shim:dir:700
+state command.lock:file:600 lease:file:600
+endpoints absent
+> bundle unsafe
+> mkstate 755
+> run $ID start
+exit=1
+stdout=""
+stderr="unsafe filesystem entry\n"
+> ls
+bundle .gvx-shim:dir:755
+state 
+endpoints unknown
+> run $ID delete
+exit=1
+stdout=""
+stderr="unsafe filesystem entry\n"
+> bundle symlink
+> linkstate
+> run $ID start
+exit=1
+stdout=""
+stderr="openat .gvx-shim: not a directory\n"
+> ls
+bundle .gvx-shim:file:777
+state 
+endpoints unknown
+> bundle diag
+> mkstate 700
+> mkdiag
+> run $ID start
+exit=1
+stdout=""
+stderr="unexpected diagnostics.log: shim ownership conflict\n"
+> ls
+bundle .gvx-shim:dir:700
+state command.lock:file:600 diagnostics.log:file:600 lease:file:600
+endpoints unknown
+> bundle fifo
+> mkfifo
+> run $ID start
+exit=0
+stdout="{\"version\":3,\"address\":\"unix://$ENDPOINTS/$KEY/task\",\"protocol\":\"ttrpc\"}\n"
+stderr=""
+> rpc task Connect gvx-golden fifo
+ok shim_pid=$PID task_pid=0 version=gvx-control-v1
+> rpc task Shutdown gvx-golden fifo
+ok
+> wait
+exited
+> run $ID delete
+exit=0
+delete pid=0 exit_status=0 exited_at=true
+stderr=""
+> ls
+bundle .gvx-shim:dir:700 log:fifo:600
+state command.lock:file:600 lease:file:600
+endpoints absent
