@@ -93,4 +93,99 @@ public static class GoPath
 
     /// <summary>filepath.IsAbs on Unix.</summary>
     public static bool IsAbs(string path) => path.StartsWith('/');
+
+    /// <summary>
+    /// path.Base and Unix filepath.Base: the last element, after trailing
+    /// slashes are removed. "" gives "." and a path of slashes gives "/".
+    /// </summary>
+    public static string Base(string path)
+    {
+        if (path.Length == 0)
+        {
+            return ".";
+        }
+        path = path.TrimEnd('/');
+        if (path.Length == 0)
+        {
+            return "/";
+        }
+        return path[(path.LastIndexOf('/') + 1)..];
+    }
+
+    /// <summary>path.Dir and Unix filepath.Dir: all but the last element, cleaned.</summary>
+    public static string Dir(string path) => Clean(path[..(path.LastIndexOf('/') + 1)]);
+
+    /// <summary>
+    /// Unix filepath.Rel: a path that is lexically equal to targ when joined
+    /// to basePath. Returns null and Go's error text when there is none.
+    /// </summary>
+    public static string? Rel(string basePath, string targPath, out string? err)
+    {
+        err = null;
+        string b = Clean(basePath);
+        string t = Clean(targPath);
+        if (t == b)
+        {
+            return ".";
+        }
+        if (b == ".")
+        {
+            b = "";
+        }
+        bool baseSlashed = b.Length > 0 && b[0] == '/';
+        bool targSlashed = t.Length > 0 && t[0] == '/';
+        if (baseSlashed != targSlashed)
+        {
+            err = "Rel: can't make " + targPath + " relative to " + basePath;
+            return null;
+        }
+        int bl = b.Length, tl = t.Length;
+        int b0 = 0, bi = 0, t0 = 0, ti = 0;
+        while (true)
+        {
+            while (bi < bl && b[bi] != '/')
+            {
+                bi++;
+            }
+            while (ti < tl && t[ti] != '/')
+            {
+                ti++;
+            }
+            if (t.AsSpan(t0, ti - t0).SequenceEqual(b.AsSpan(b0, bi - b0)) is false)
+            {
+                break;
+            }
+            if (bi < bl)
+            {
+                bi++;
+            }
+            if (ti < tl)
+            {
+                ti++;
+            }
+            b0 = bi;
+            t0 = ti;
+        }
+        if (b.AsSpan(b0, bi - b0).SequenceEqual(".."))
+        {
+            err = "Rel: can't make " + targPath + " relative to " + basePath;
+            return null;
+        }
+        if (b0 != bl)
+        {
+            // Base elements left: go up before going down.
+            int seps = b.AsSpan(b0, bl - b0).Count('/');
+            var sb = new StringBuilder("..");
+            for (int i = 0; i < seps; i++)
+            {
+                sb.Append("/..");
+            }
+            if (t0 != tl)
+            {
+                sb.Append('/').Append(t, t0, tl - t0);
+            }
+            return sb.ToString();
+        }
+        return t[t0..];
+    }
 }

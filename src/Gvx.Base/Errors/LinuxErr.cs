@@ -22,6 +22,16 @@ public static partial class LinuxErr
         return GoErr.MessageOf(e) ?? "not a valid error";
     }
 
+    /// <summary>
+    /// Returns Go's syscall.Errno text for e ("bad file descriptor" for
+    /// EBADF), which os errors print. Other values give "errno N".
+    /// </summary>
+    public static string SyscallMessage(this Errno e)
+    {
+        uint i = (uint)e;
+        return i < (uint)s_syscallMessages.Length ? s_syscallMessages[i] : "errno " + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     /// <summary>Reports whether e is a value that linuxerr defines.</summary>
     public static bool IsValid(this Errno e)
     {

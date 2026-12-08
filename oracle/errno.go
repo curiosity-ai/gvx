@@ -105,6 +105,13 @@ func genErrnoCS(out string) error {
 		}
 		fmt.Fprintf(&b, "        %s,\n", strconv.Quote(msg))
 	}
+	b.WriteString("    ];\n\n")
+	// Go's syscall.Errno.Error text, which os errors print (runsc/cgroup).
+	b.WriteString("    // Index = errno value; Go's syscall.Errno(i).Error() text.\n")
+	b.WriteString("    private static readonly string[] s_syscallMessages =\n    [\n")
+	for e := uint64(0); e <= maxErrno; e++ {
+		fmt.Fprintf(&b, "        %s,\n", strconv.Quote(syscall.Errno(e).Error()))
+	}
 	b.WriteString("    ];\n}\n")
 	return os.WriteFile(out, b.Bytes(), 0o644)
 }

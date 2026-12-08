@@ -1,0 +1,51 @@
+{"op":"hypervisorFlagSet","args":[""],"out":"false"}
+{"op":"hypervisorFlagSet","args":["flags\t\t: fpu vme hypervisor\n"],"out":"true"}
+{"op":"hypervisorFlagSet","args":["flags : fpu vme\nflags : hypervisor\n"],"out":"false"}
+{"op":"hypervisorFlagSet","args":["processor : 0\nflags: hypervisorx\n"],"out":"false"}
+{"op":"hypervisorFlagSet","args":["cpu flags: hypervisor\n"],"out":"false"}
+{"op":"hypervisorFlagSet","args":["Features\t: fp asimd\n"],"out":"false"}
+{"op":"hypervisorFlagSet","args":["flags\n"],"out":"false"}
+{"op":"hypervisorFlagSet","args":["xflags: hypervisor\nflags hypervisor"],"out":"true"}
+{"op":"smbiosVMBitSet","args":[""],"out":"false"}
+{"op":"smbiosVMBitSet","args":["010203"],"out":"false"}
+{"op":"smbiosVMBitSet","args":["0018000000000000000000000000000000000010000000000000"],"out":"true"}
+{"op":"smbiosVMBitSet","args":["001800000000000000000000000000000000000f000000000000"],"out":"false"}
+{"op":"smbiosVMBitSet","args":["001300000000000000000000000000000000000000"],"out":"false"}
+{"op":"smbiosVMBitSet","args":["010400006162630064656600000018000000000000000000000000000000000010000000000000"],"out":"true"}
+{"op":"smbiosVMBitSet","args":["0204000000000018000000000000000000000000000000000000000000000000"],"out":"false"}
+{"op":"smbiosVMBitSet","args":["00030000"],"out":"false"}
+{"op":"smbiosVMBitSet","args":["00300000"],"out":"false"}
+{"op":"smbiosVMBitSet","args":["0104000078"],"out":"false"}
+{"op":"smbiosVMBitSet","args":["0404000061000005040000620000"],"out":"false"}
+{"op":"hostEnv","out":"in VM: false, NVIDIA GPU: false"}
+{"op":"hostEnv","out":"in VM: true, NVIDIA GPU: false"}
+{"op":"hostEnv","out":"in VM: false, NVIDIA GPU: true"}
+{"op":"hostEnv","out":"in VM: true, NVIDIA GPU: true"}
+{"op":"choosePlatform","args":["false","false","null",""],"out":"\"kvm\" \"/dev/kvm\" null [\"kvm@/dev/kvm\"]"}
+{"op":"choosePlatform","args":["true","false","null",""],"out":"\"systrap\" \"\" [\"kvm: inside a VM\"] [\"systrap@\"]"}
+{"op":"choosePlatform","args":["false","true","null",""],"out":"\"systrap\" \"\" [\"kvm: NVIDIA GPU workload\"] [\"systrap@\"]"}
+{"op":"choosePlatform","args":["false","false","null","kvm"],"out":"\"systrap\" \"\" [\"kvm: probe failed for kvm\"] [\"kvm@/dev/kvm\",\"systrap@\"]"}
+{"op":"choosePlatform","args":["false","false","null","kvm,systrap"],"out":"\"\" \"\" [\"kvm: probe failed for kvm\",\"systrap: probe failed for systrap\"] [\"kvm@/dev/kvm\",\"systrap@\"]"}
+{"op":"choosePlatform","args":["true","false","null","systrap"],"out":"\"\" \"\" [\"kvm: inside a VM\",\"systrap: probe failed for systrap\"] [\"systrap@\"]"}
+{"op":"choosePlatform","args":["false","false","{\"kvm\":\"/dev/kvm2\",\"systrap\":\"/dev/x\"}",""],"out":"\"kvm\" \"/dev/kvm2\" null [\"kvm@/dev/kvm2\"]"}
+{"op":"choosePlatform","args":["false","false","{\"kvm\":\"/dev/kvm2\"}","kvm"],"out":"\"systrap\" \"\" [\"kvm: probe failed for kvm\"] [\"kvm@/dev/kvm2\",\"systrap@\"]"}
+{"op":"probePlatform","args":["bogus",""],"out":"","err":"unknown platform: bogus"}
+{"op":"probePlatform","args":["systrap",""],"out":""}
+{"op":"probePlatform","args":["kvm","/nonexistent/dev/kvm"],"out":"","err":"open /nonexistent/dev/kvm: no such file or directory"}
+{"op":"probePlatform","args":["kvm","$TMP"],"out":""}
+{"op":"probePlatform","args":["ptrace","/nonexistent/x"],"out":"","err":"open /nonexistent/x: no such file or directory"}
+{"op":"platformdesc.List","out":"kvm ptrace slimvm systrap"}
+{"op":"platformdesc.Lookup","args":["kvm"],"out":"\"/dev/kvm\" false false"}
+{"op":"platformdesc.Lookup","args":["ptrace"],"out":"\"\" true false"}
+{"op":"platformdesc.Lookup","args":["systrap"],"out":"\"\" true true"}
+{"op":"platformdesc.Lookup","args":["slimvm"],"out":"\"/dev/slimvm\" false false"}
+{"op":"platformdesc.Lookup","args":["bogus"],"out":"\"\" false false","err":"unknown platform: bogus"}
+{"op":"usesNvidiaGPU","args":["null"],"out":"false"}
+{"op":"usesNvidiaGPU","args":["null","--nvproxy"],"out":"true"}
+{"op":"usesNvidiaGPU","args":["{}"],"out":"false"}
+{"op":"usesNvidiaGPU","args":["{}","--nvproxy"],"out":"true"}
+{"op":"usesNvidiaGPU","args":["{\"linux\":{\"devices\":[{\"path\":\"/dev/nvidiactl\"}]}}"],"out":"true"}
+{"op":"usesNvidiaGPU","args":["{\"linux\":{\"devices\":[{\"path\":\"/dev/nvidiactl\"}]}}","--nvproxy"],"out":"true"}
+{"op":"usesNvidiaGPU","args":["{\"annotations\":{\"dev.gvisor.internal.nvproxy\":\"true\"}}"],"out":"true"}
+{"op":"usesNvidiaGPU","args":["{\"annotations\":{\"dev.gvisor.internal.nvproxy\":\"true\"}}","--nvproxy"],"out":"true"}
+{"op":"Resolve","out":"systrap /d"}

@@ -238,6 +238,20 @@ public static partial class GoText
         return e == NumErr.None;
     }
 
+    /// <summary>strconv.ParseBool, with Go's error text on failure.</summary>
+    public static bool TryParseBool(string s, out bool v, out string? err)
+    {
+        bool? r = s switch
+        {
+            "1" or "t" or "T" or "TRUE" or "true" or "True" => true,
+            "0" or "f" or "F" or "FALSE" or "false" or "False" => false,
+            _ => null,
+        };
+        v = r ?? false;
+        err = r is null ? $"strconv.ParseBool: parsing {Quote(s)}: invalid syntax" : null;
+        return r is not null;
+    }
+
     /// <summary>strconv.Atoi on a 64-bit host: ParseInt(s, 10, 0) reporting "Atoi" in its error text.</summary>
     public static bool TryAtoi(string s, out long v, out string? err)
     {
