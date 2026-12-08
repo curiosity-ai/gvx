@@ -309,6 +309,112 @@ internal sealed class HostfsTestState
         return bus ? "bus:" + s : s;
     }
 
+    private readonly Dictionary<uint, int> _cookies = [];
+
+    // events: inotify events; cookies of host moves print as h1, h2, and so on.
+    private string Events(ReadOnlySpan<byte> b)
+    {
+        var output = new List<string>();
+        while (b.Length >= 16)
+        {
+            int wd = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(b);
+            uint mask = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b[4..]);
+            uint cookie = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b[8..]);
+            int nl = (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b[12..]);
+            ReadOnlySpan<byte> name = b.Slice(16, nl);
+            int z = name.IndexOf((byte)0);
+            if (z >= 0)
+            {
+                name = name[..z];
+            }
+            string q = Quote(name);
+            b = b[(16 + nl)..];
+            string c = cookie.ToString(CultureInfo.InvariantCulture);
+            if (cookie >= 1u << 31)
+            {
+                if (!_cookies.TryGetValue(cookie, out int id))
+                {
+                    id = _cookies.Count + 1;
+                    _cookies[cookie] = id;
+                }
+                c = "h" + id.ToString(CultureInfo.InvariantCulture);
+            }
+            output.Add(string.Create(CultureInfo.InvariantCulture, $"wd={wd} mask={mask:x} cookie={c} name={q}"));
+        }
+        return output.Count == 0 ? "-" : string.Join("; ", output);
+    }
+
+    private static string B(bool b) => b ? "true" : "false";
+
+    private static string OwnId(uint v, uint own) => v == own ? "me" : v.ToString(CultureInfo.InvariantCulture);
+
+    // statPString: statString with the owner ids of the process as "me".
+    private string StatPString(in Statx s) => string.Create(CultureInfo.InvariantCulture,
+        $"mask={s.Mask:x} ino={Ino(s.Ino)} mode={Convert.ToString(s.Mode, 8)} nlink={s.Nlink} uid={OwnId(s.UID, (uint)Posix.Syscall6(Workspace.IsX64 ? 107 : 175, 0, 0, 0, 0, 0, 0))} gid={OwnId(s.GID, (uint)Posix.Syscall6(Workspace.IsX64 ? 108 : 177, 0, 0, 0, 0, 0, 0))} size={s.Size} mtime={TimeStr(s.Mtime)}");
+
+    /// <summary>filepath.Join of a base and a relative path.</summary>
+    private static string GoJoin(string a, string b) => GoPath.Clean(a + "/" + b);
+
+    private string Msg(string? err) => err is null ? "ok" : "error " + err.Replace(_base, "$B", StringComparison.Ordinal);
+
+    private static string MetaTime(long ns)
+    {
+        if (ns == 0)
+        {
+            return "0";
+        }
+        long sec = Math.DivRem(ns, 1_000_000_000L, out long rem);
+        if (rem < 0)
+        {
+            sec--;
+            rem += 1_000_000_000L;
+        }
+        return TimeStr(new StatxTimestamp { Sec = sec, Nsec = (uint)rem });
+    }
+
+    private static string MetaString(Dictionary<string, POSIXAttr> m)
+    {
+        var paths = m.Keys.ToList();
+        paths.Sort(string.CompareOrdinal);
+        var parts = new List<string>();
+        foreach (string p in paths)
+        {
+            POSIXAttr a = m[p];
+            var xs = new List<string>();
+            if (a.Xattrs is not null)
+            {
+                foreach (KeyValuePair<string, byte[]> kv in a.Xattrs)
+                {
+                    xs.Add(kv.Key + "=" + Quote(kv.Value));
+                }
+            }
+            xs.Sort(string.CompareOrdinal);
+            parts.Add(string.Create(CultureInfo.InvariantCulture,
+                $"{Quote(L1(p))}{{mode={Convert.ToString(a.Mode, 8)} uid={a.UID} gid={a.GID} sym={Quote(L1(a.Symlink))} x=[{string.Join(',', xs)}] a={MetaTime(a.Atime)} m={MetaTime(a.Mtime)} c={MetaTime(a.Ctime)} rdev={a.Rdev}}}"));
+        }
+        return string.Create(CultureInfo.InvariantCulture, $"{m.Count} [{string.Join(' ', parts)}]");
+    }
+
+    private static string MetaLs(string dir)
+    {
+        var output = new List<string>();
+        string meta = Path.Combine(dir, Workspace.MetaFileName);
+        if (File.Exists(meta))
+        {
+            byte[] b = File.ReadAllBytes(meta);
+            output.Add("meta=" + Quote(b.AsSpan(0, Math.Min(b.Length, 8))));
+        }
+        else
+        {
+            output.Add("meta=-");
+        }
+        string lockPath = Path.Combine(dir, Workspace.MetaLockFileName);
+        output.Add(File.Exists(lockPath) ? "lock=" + new FileInfo(lockPath).Length.ToString(CultureInfo.InvariantCulture) : "lock=-");
+        int tmps = Directory.Exists(dir) ? Directory.EnumerateFileSystemEntries(dir).Count(e => Path.GetFileName(e).StartsWith(".gvx_meta.tmp", StringComparison.Ordinal)) : 0;
+        output.Add("tmp=" + tmps.ToString(CultureInfo.InvariantCulture));
+        return string.Join(' ', output);
+    }
+
     public string Run(string line)
     {
         try
@@ -350,10 +456,10 @@ internal sealed class HostfsTestState
             case "hostmount":
             {
                 bool ro = f.AsSpan(2).Contains("ro");
-                Errno err = Workspace.OpenWorkspace(Path.Combine(_base, "ws"), ro, out Workspace? ws);
-                if (err != Errno.NOERRNO)
+                string? merr = Workspace.TryOpenWorkspace(Path.Combine(_base, "ws"), new WorkspaceOpenOptions { ReadOnly = ro }, out Workspace? ws);
+                if (merr is not null)
                 {
-                    return "error " + Err(err);
+                    return Msg(merr);
                 }
                 _wss.Add(ws!);
                 var opts = new MountOptions { ReadOnly = ro };
@@ -366,6 +472,34 @@ internal sealed class HostfsTestState
                 PathOperation pop = Pop(f[1], !f.AsSpan(2).Contains("nofollow"));
                 Errno err = _vt.VfsObj.StatAt(ctx, creds, ref pop, new StatOptions { Mask = Linux.STATX_BASIC_STATS | Linux.STATX_BTIME }, out Statx stat);
                 return err != Errno.NOERRNO ? Err(err) : "ok " + StatString(stat);
+            }
+            case "linkfd":
+            {
+                VirtualDentry vd = Fd(f[1]).VirtualDentry();
+                var oldPop = new PathOperation { Root = vd, Start = vd };
+                PathOperation newPop = Pop(f[2], false);
+                return Err(_vt.VfsObj.LinkAt(ctx, creds, ref oldPop, ref newPop));
+            }
+            case "hosttmps":
+                return Directory.EnumerateFileSystemEntries(Path.Combine(_base, "ws"), "*", SearchOption.AllDirectories)
+                    .Count(e => Path.GetFileName(e) is { } n && n.StartsWith("~gvx~tmp.", StringComparison.Ordinal) && n != "~gvx~tmp.stale")
+                    .ToString(CultureInfo.InvariantCulture);
+            case "hostmv":
+                File.Move(Path.Combine(_base, "ws", f[1]), Path.Combine(_base, "ws", f[2]));
+                return "ok";
+            case "hevents":
+            {
+                // The poll backend scans every 200 ms; three intervals let every pending scan run.
+                Thread.Sleep(700);
+                byte[] buf = new byte[4096];
+                Errno err = Fd(f[1]).Read(ctx, IOSequence.OfBytes(buf), default, out long n);
+                return err != Errno.NOERRNO ? Err(err) : Events(buf.AsSpan(0, (int)n));
+            }
+            case "hstatp":
+            {
+                PathOperation pop = Pop(f[1], !f.AsSpan(2).Contains("nofollow"));
+                Errno err = _vt.VfsObj.StatAt(ctx, creds, ref pop, new StatOptions { Mask = Linux.STATX_BASIC_STATS | Linux.STATX_BTIME }, out Statx stat);
+                return err != Errno.NOERRNO ? Err(err) : "ok " + StatPString(stat);
             }
             case "hfstat":
             {
@@ -578,6 +712,123 @@ internal sealed class HostfsTestState
                 string s = string.Join(',', _inval);
                 _inval.Clear();
                 return s.Length == 0 ? "-" : s;
+            }
+            case "hsync":
+            {
+                var outs = new List<string>();
+                for (int i = 0; i < _wss.Count; i++)
+                {
+                    if (f.Length > 1 && i.ToString(CultureInfo.InvariantCulture) != f[1])
+                    {
+                        continue;
+                    }
+                    outs.Add(Msg(_wss[i].SyncMessage()));
+                }
+                return string.Join(',', outs);
+            }
+            case "readmeta":
+            case "readmetaat":
+            {
+                string metaPath = Path.Combine(_base, "ws", Workspace.MetaFileName);
+                string? merr;
+                Dictionary<string, POSIXAttr>? m;
+                if (f[0] == "readmetaat")
+                {
+                    metaPath = Path.Combine(_base, f[1], Workspace.MetaFileName);
+                    merr = Workspace.ReadMetaAt(metaPath, Path.Combine(_base, "ws"), out m);
+                }
+                else
+                {
+                    merr = Workspace.ReadMeta(metaPath, out m);
+                }
+                return merr is not null ? Msg(merr) : MetaString(m!);
+            }
+            case "hostmetals":
+                return MetaLs(Path.Combine(_base, "ws"));
+            case "basels":
+                return MetaLs(Path.Combine(_base, f[1]));
+            case "basemkdir":
+                Directory.CreateDirectory(Path.Combine(_base, f[1]));
+                File.SetUnixFileMode(Path.Combine(_base, f[1]), (UnixFileMode)0x1ED);
+                return "ok";
+            case "remount":
+            {
+                foreach (FileDescription fd in _vt._fds.Values)
+                {
+                    fd.DecRef(ctx);
+                }
+                _vt._fds.Clear();
+                foreach (Workspace w in _wss)
+                {
+                    w.Close();
+                }
+                _wss.Clear();
+                _maps = [];
+                string r = _vt.Run("newvfs");
+                _vt.VfsObj.MustRegisterFilesystemType("hostfs", new HostfsType(), new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                return r;
+            }
+            case "hostwritestr":
+            {
+                string p = Path.Combine(_base, "ws", f[1]);
+                File.WriteAllBytes(p, Encoding.UTF8.GetBytes(string.Join(' ', f.Skip(2))));
+                return "ok";
+            }
+            case "hostappend":
+            {
+                using var fs = new FileStream(Path.Combine(_base, "ws", f[1]), System.IO.FileMode.Append, FileAccess.Write);
+                fs.Write(Encoding.UTF8.GetBytes(f[2]));
+                return "ok";
+            }
+            case "hostrm":
+                File.Delete(Path.Combine(_base, "ws", f[1]));
+                return "ok";
+            case "hostmountopt":
+            {
+                var opts = new WorkspaceOpenOptions();
+                string target = Path.Combine(_base, "ws");
+                foreach (string o in f[2].Split(','))
+                {
+                    int eq = o.IndexOf('=');
+                    string k = eq < 0 ? o : o[..eq];
+                    string v = eq < 0 ? "" : o[(eq + 1)..];
+                    switch (k)
+                    {
+                        case "ro":
+                            opts.ReadOnly = true;
+                            break;
+                        case "ignoremeta":
+                            opts.IgnoreMeta = true;
+                            break;
+                        case "metadir":
+                            opts.MetaDir = GoJoin(_base, v);
+                            break;
+                        case "perm":
+                            opts.PermMode = v;
+                            break;
+                        case "symlink":
+                            opts.SymlinkMode = v;
+                            break;
+                        case "file":
+                            target = GoJoin(Path.Combine(_base, "ws"), v);
+                            break;
+                        case "path":
+                            target = GoJoin(_base, v);
+                            break;
+                    }
+                }
+                string? merr = Workspace.TryOpenWorkspace(target, opts, out Workspace? ws);
+                if (merr is not null)
+                {
+                    return Msg(merr);
+                }
+                _wss.Add(ws!);
+                var mopts = new MountOptions { ReadOnly = opts.ReadOnly };
+                mopts.GetFilesystemOptions.InternalData = new InternalFilesystemOptions { Workspace = ws };
+                PathOperation pop = Pop(f[1], true);
+                Errno err = _vt.VfsObj.MountAt(ctx, creds, "none", ref pop, "hostfs", mopts, out _);
+                return string.Create(CultureInfo.InvariantCulture,
+                    $"mode={ws!.PermMode()}/{ws.SymlinkMode()} ro={B(ws.ReadOnly())} ignore={B(ws.IgnoreMeta())} single={B(ws.SingleFile())} metadir={B(ws.MetaDir().Length != 0)} {Err(err)}");
             }
             case "end":
             {

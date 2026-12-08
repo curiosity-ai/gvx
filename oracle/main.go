@@ -8,6 +8,7 @@
 //	go run . abi-cs <dir> <reg.go>  Generate Gvx.Abi sources and the Go struct registry.
 //	go run . cpuid-cs <dir>         Generate the Gvx.Cpuid constant tables.
 //	go run . x86asm-cs <dir>        Generate the x86asm decoder tables.
+//	go run . hostfs-fold-cs <out.cs> Generate the hostfs name codec fold table.
 package main
 
 import (
@@ -40,6 +41,8 @@ func main() {
 		err = genSystrapBenchGo(os.Args[2])
 	case "x86asm-cs":
 		err = genX86asmCS(os.Args[2])
+	case "hostfs-fold-cs":
+		err = genHostfsFoldCS(os.Args[2])
 	case "proto-descriptors":
 		err = genProtoDescriptors(os.Args[2])
 	default:

@@ -14,6 +14,7 @@ package main
 import (
 	"bufio"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 	"os"
@@ -21,6 +22,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"golang.org/x/sys/unix"
 	"z.gfire.dev/gvx/pkg/abi/linux"
@@ -31,6 +33,7 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/memmap"
 	"z.gfire.dev/gvx/pkg/sentry/socket/unix/transport"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
+	"z.gfire.dev/gvx/pkg/usermem"
 )
 
 func init() { registerGolden("hostfs", goldenHostfs) }
@@ -46,6 +49,8 @@ type hostfsState struct {
 	eps   map[string]transport.Endpoint
 	maps  map[string]*hostfsMapping
 	inval []string
+	// cookies numbers the cookies of host moves.
+	cookies map[uint32]int
 }
 
 type hostfsMapping struct {
@@ -178,6 +183,49 @@ func (hs *hostfsState) statString(s linux.Statx) string {
 		hostfsTime(s.Mtime), hostfsTime(s.Ctime), hostfsTime(s.Btime), s.Blksize)
 }
 
+// statPString is statString with the owner ids of the process as "me".
+func (hs *hostfsState) statPString(s linux.Statx) string {
+	id := func(v uint32, own int) string {
+		if int(v) == own {
+			return "me"
+		}
+		return strconv.FormatUint(uint64(v), 10)
+	}
+	return fmt.Sprintf("mask=%x ino=%s mode=%o nlink=%d uid=%s gid=%s size=%d mtime=%s",
+		s.Mask, hs.ino(s.Ino), s.Mode, s.Nlink, id(s.UID, os.Geteuid()), id(s.GID, os.Getegid()), s.Size, hostfsTime(s.Mtime))
+}
+
+// events prints inotify events. Cookies of host moves print in the order of
+// first appearance, as h1, h2, and so on.
+func (hs *hostfsState) events(b []byte) string {
+	var out []string
+	for len(b) >= 16 {
+		wd := int32(binary.LittleEndian.Uint32(b))
+		mask := binary.LittleEndian.Uint32(b[4:])
+		cookie := binary.LittleEndian.Uint32(b[8:])
+		nl := binary.LittleEndian.Uint32(b[12:])
+		name := strings.TrimRight(string(b[16:16+nl]), "\x00")
+		b = b[16+nl:]
+		c := strconv.FormatUint(uint64(cookie), 10)
+		if cookie >= 1<<31 {
+			if hs.cookies == nil {
+				hs.cookies = map[uint32]int{}
+			}
+			id, ok := hs.cookies[cookie]
+			if !ok {
+				id = len(hs.cookies) + 1
+				hs.cookies[cookie] = id
+			}
+			c = fmt.Sprintf("h%d", id)
+		}
+		out = append(out, fmt.Sprintf("wd=%d mask=%x cookie=%s name=%q", wd, mask, c, name))
+	}
+	if len(out) == 0 {
+		return "-"
+	}
+	return strings.Join(out, "; ")
+}
+
 func hostfsHash(b []byte) string {
 	h := sha256.Sum256(b)
 	return hex.EncodeToString(h[:6])
@@ -250,6 +298,71 @@ func hostfsSpecialBits(m os.FileMode) os.FileMode {
 	return b
 }
 
+// msg prints an error of the hostfs API with the temporary base path
+// replaced, so the text does not depend on the run.
+func (hs *hostfsState) msg(err error) string {
+	if err == nil {
+		return "ok"
+	}
+	return "error " + strings.ReplaceAll(err.Error(), hs.base, "$B")
+}
+
+// hostfsMetaTime prints a time of a record in nanoseconds: 0, a fixed tree
+// time, or "new".
+func hostfsMetaTime(ns int64) string {
+	if ns == 0 {
+		return "0"
+	}
+	return hostfsTime(linux.NsecToStatxTimestamp(ns))
+}
+
+// hostfsMetaString prints the records that ReadMeta returns, sorted by path.
+func hostfsMetaString(m map[string]hostfs.POSIXAttr) string {
+	paths := make([]string, 0, len(m))
+	for p := range m {
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+	var parts []string
+	for _, p := range paths {
+		a := m[p]
+		var xs []string
+		for k, v := range a.Xattrs {
+			xs = append(xs, k+"="+strconv.Quote(string(v)))
+		}
+		sort.Strings(xs)
+		parts = append(parts, fmt.Sprintf("%s{mode=%o uid=%d gid=%d sym=%s x=[%s] a=%s m=%s c=%s rdev=%d}",
+			strconv.Quote(p), a.Mode, a.UID, a.GID, strconv.Quote(a.Symlink), strings.Join(xs, ","),
+			hostfsMetaTime(a.Atime), hostfsMetaTime(a.Mtime), hostfsMetaTime(a.Ctime), a.Rdev))
+	}
+	return fmt.Sprintf("%d [%s]", len(m), strings.Join(parts, " "))
+}
+
+// metaLs lists the metadata files of dir: the header of .gvx_meta, the size
+// of .gvx_meta.lock, and the number of staging files.
+func (hs *hostfsState) metaLs(dir string) string {
+	var out []string
+	if b, err := os.ReadFile(filepath.Join(dir, hostfs.MetaFileName)); err == nil {
+		out = append(out, "meta="+strconv.Quote(string(b[:min(len(b), 8)])))
+	} else {
+		out = append(out, "meta=-")
+	}
+	if fi, err := os.Stat(filepath.Join(dir, hostfs.MetaLockFileName)); err == nil {
+		out = append(out, fmt.Sprintf("lock=%d", fi.Size()))
+	} else {
+		out = append(out, "lock=-")
+	}
+	ents, _ := os.ReadDir(dir)
+	tmps := 0
+	for _, e := range ents {
+		if strings.HasPrefix(e.Name(), ".gvx_meta.tmp") {
+			tmps++
+		}
+	}
+	out = append(out, fmt.Sprintf("tmp=%d", tmps))
+	return strings.Join(out, " ")
+}
+
 func (hs *hostfsState) fd(name string) *vfs.FileDescription {
 	fd, ok := hs.vt.fds[name]
 	if !ok {
@@ -319,6 +432,38 @@ func (hs *hostfsState) run(line string) (res string) {
 			return vtErr(err)
 		}
 		return "ok " + hs.statString(stat)
+	case "hstatp":
+		// hstat with the host user and group of the process printed as "me",
+		// for the host-permission modes, whose owners come from the host.
+		stat, err := st.vfs.StatAt(ctx, st.creds, st.vtPop(f[1], !vtHas(f[2:], "nofollow"), nil), &vfs.StatOptions{Mask: linux.STATX_BASIC_STATS | linux.STATX_BTIME})
+		if err != nil {
+			return vtErr(err)
+		}
+		return "ok " + hs.statPString(stat)
+	case "linkfd":
+		vd := hs.fd(f[1]).VirtualDentry()
+		return vtErr(st.vfs.LinkAt(ctx, st.creds, &vfs.PathOperation{Root: vd, Start: vd}, st.vtPop(f[2], false, nil)))
+	case "hosttmps":
+		n := 0
+		filepath.Walk(filepath.Join(hs.base, "ws"), func(p string, fi os.FileInfo, err error) error {
+			if err == nil && strings.HasPrefix(fi.Name(), "~gvx~tmp.") && fi.Name() != "~gvx~tmp.stale" {
+				n++
+			}
+			return nil
+		})
+		return strconv.Itoa(n)
+	case "hostmv":
+		return vtErr(os.Rename(filepath.Join(hs.base, "ws", f[1]), filepath.Join(hs.base, "ws", f[2])))
+	case "hevents":
+		// The poll backend scans every 200 ms. Three intervals let every
+		// pending scan run before the queue is read.
+		time.Sleep(700 * time.Millisecond)
+		buf := make([]byte, 4096)
+		n, err := hs.fd(f[1]).Read(ctx, usermem.BytesIOSequence(buf), vfs.ReadOptions{})
+		if err != nil {
+			return vtErr(err)
+		}
+		return hs.events(buf[:n])
 	case "hfstat":
 		stat, err := hs.fd(f[1]).Stat(ctx, vfs.StatOptions{Mask: linux.STATX_BASIC_STATS | linux.STATX_BTIME})
 		if err != nil {
@@ -491,6 +636,92 @@ func (hs *hostfsState) run(line string) (res string) {
 			return "-"
 		}
 		return out
+	case "hsync":
+		var out []string
+		for i, ws := range hs.wss {
+			if len(f) > 1 && strconv.Itoa(i) != f[1] {
+				continue
+			}
+			out = append(out, hs.msg(ws.Sync()))
+		}
+		return strings.Join(out, ",")
+	case "readmeta", "readmetaat":
+		metaPath := filepath.Join(hs.base, "ws", hostfs.MetaFileName)
+		var m map[string]hostfs.POSIXAttr
+		var err error
+		if f[0] == "readmetaat" {
+			metaPath = filepath.Join(hs.base, f[1], hostfs.MetaFileName)
+			m, err = hostfs.ReadMetaAt(metaPath, filepath.Join(hs.base, "ws"))
+		} else {
+			m, err = hostfs.ReadMeta(metaPath)
+		}
+		if err != nil {
+			return hs.msg(err)
+		}
+		return hostfsMetaString(m)
+	case "hostmetals":
+		return hs.metaLs(filepath.Join(hs.base, "ws"))
+	case "basels":
+		return hs.metaLs(filepath.Join(hs.base, f[1]))
+	case "basemkdir":
+		return vtErr(os.Mkdir(filepath.Join(hs.base, f[1]), 0o755))
+	case "remount":
+		for _, fd := range st.fds {
+			fd.DecRef(ctx)
+		}
+		st.fds = map[string]*vfs.FileDescription{}
+		for _, ws := range hs.wss {
+			ws.Close()
+		}
+		hs.wss = nil
+		hs.maps = map[string]*hostfsMapping{}
+		r := st.run("newvfs")
+		st.vfs.MustRegisterFilesystemType("hostfs", hostfs.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
+		return r
+	case "hostwritestr":
+		data := strings.Join(f[2:], " ")
+		return vtErr(os.WriteFile(filepath.Join(hs.base, "ws", f[1]), []byte(data), 0o644))
+	case "hostappend":
+		fl, err := os.OpenFile(filepath.Join(hs.base, "ws", f[1]), os.O_WRONLY|os.O_APPEND, 0)
+		if err != nil {
+			return vtErr(err)
+		}
+		_, err = fl.WriteString(f[2])
+		fl.Close()
+		return vtErr(err)
+	case "hostrm":
+		return vtErr(os.Remove(filepath.Join(hs.base, "ws", f[1])))
+	case "hostmountopt":
+		var opts hostfs.OpenOptions
+		target := filepath.Join(hs.base, "ws")
+		for _, o := range strings.Split(f[2], ",") {
+			k, v, _ := strings.Cut(o, "=")
+			switch k {
+			case "ro":
+				opts.ReadOnly = true
+			case "ignoremeta":
+				opts.IgnoreMeta = true
+			case "metadir":
+				opts.MetaDir = filepath.Join(hs.base, v)
+			case "perm":
+				opts.PermMode = hostfs.PermMode(v)
+			case "symlink":
+				opts.SymlinkMode = hostfs.SymlinkMode(v)
+			case "file":
+				target = filepath.Join(hs.base, "ws", v)
+			case "path":
+				target = filepath.Join(hs.base, v)
+			}
+		}
+		ws, err := hostfs.OpenWorkspaceWithOptions(target, opts)
+		if err != nil {
+			return hs.msg(err)
+		}
+		hs.wss = append(hs.wss, ws)
+		mopts := &vfs.MountOptions{ReadOnly: opts.ReadOnly}
+		mopts.GetFilesystemOptions.InternalData = hostfs.InternalFilesystemOptions{Workspace: ws}
+		_, err = st.vfs.MountAt(ctx, st.creds, "none", st.vtPop(f[1], true, nil), "hostfs", mopts)
+		return fmt.Sprintf("mode=%s/%s ro=%t ignore=%t single=%t metadir=%t %s", ws.PermMode(), ws.SymlinkMode(), ws.ReadOnly(), ws.IgnoreMeta(), ws.SingleFile(), ws.MetaDir() != "", vtErr(err))
 	case "end":
 		for _, fd := range st.fds {
 			fd.DecRef(ctx)
@@ -840,6 +1071,398 @@ open e /h/ext.txt rdonly 0
 read e 100
 close e
 hostls
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmount /h
+hostmetals
+chmod /h/a.txt 600
+chown /h/sub/b.txt 1000 1001
+symlink target/x /h/sub/vl
+mkdir /h/nd 750
+xset /h/a.txt trusted.t secret
+mknod /h/fifo 10644
+hsync
+readmeta
+hostmetals
+remount
+mkdir /h 755
+hostmount /h
+hstat /h/a.txt
+hstat /h/sub/b.txt
+hstat /h/sub/vl nofollow
+readlink /h/sub/vl
+hstat /h/nd
+xget /h/a.txt trusted.t
+hstat /h/fifo
+unlink /h/sub/vl
+rename /h/a.txt /h/sub/a2.txt
+link /h/sub/a2.txt /h/hard
+chmod /h/hard 604
+hsync
+readmeta
+remount
+mkdir /h 755
+hostmount /h
+hstat /h/sub/a2.txt
+hstat /h/hard
+hstat /h/sub/vl nofollow
+rmdir /h/nd
+hsync
+readmeta
+end`,
+	`newvfs
+tree
+mkdir /h 755
+mkdir /p 755
+hostmount /h
+hostmount /p
+hstat /p/a.txt
+chmod /h/a.txt 600
+symlink a.txt /h/peer-link
+hsync 0
+hstat /p/a.txt
+readlink /p/peer-link
+chown /p/sub/b.txt 7 8
+xset /p/sub trusted.k v
+hsync 1
+hstat /h/sub/b.txt
+xget /h/sub trusted.k
+chmod /h/a.txt 640
+chmod /p/exec.sh 700
+hsync
+hstat /p/a.txt
+hstat /h/exec.sh
+unlink /p/peer-link
+hsync 1
+hstat /h/peer-link nofollow
+hostmetals
+readmeta
+end`,
+	`newvfs
+tree
+hostwritestr .gvx_meta {"version":2,"entries":{"a.txt":{"mode":33216,"uid":5,"gid":6,"ctime":1000000003000000000},"sub/ln":{"mode":41471,"symlink":"b.txt","uid":3,"gid":4},"../esc":{"mode":33188},".gvx_meta":{"mode":33188},"sub/b.txt":{"Mode":33152,"xattrs":{"trusted.k":"dmFs"}},"gone.txt":{"mode":33188}}}
+mkdir /h 755
+hostmount /h
+hstat /h/a.txt
+hstat /h/sub/ln nofollow
+readlink /h/sub/ln
+hstat /h/sub/b.txt
+xget /h/sub/b.txt trusted.k
+readmeta
+hostmetals
+chmod /h/empty 700
+hsync
+readmeta
+hostmetals
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmount /h
+chmod /h/a.txt 640
+hsync
+remount
+hostappend .gvx_meta garbage-tail
+mkdir /h 755
+hostmount /h
+hstat /h/a.txt
+hostmetals
+chmod /h/sub 711
+hsync
+hostmetals
+readmeta
+remount
+hostwritestr .gvx_meta GVXMETA9
+mkdir /h 755
+hostmount /h
+hostmountopt /h ro
+hostwritestr .gvx_meta xyz
+hostmount /h
+hostwritestr .gvx_meta {"version":7,"entries":{}}
+hostmount /h
+hostwritestr .gvx_meta GVXM
+hostmount /h
+hstat /h/a.txt
+readmeta
+hostwritestr .gvx_meta
+remount
+mkdir /h 755
+hostmount /h
+hstat /h/a.txt
+end`,
+	`newvfs
+tree
+basemkdir md
+mkdir /h 755
+hostmountopt /h ignoremeta
+hostmountopt /h perm=bogus
+hostmountopt /h symlink=bogus
+hostmountopt /h perm=host,metadir=md
+hostmountopt /h perm=host,symlink=virtual
+hostmountopt /h ro,ignoremeta,metadir=md
+hostmountopt /h metadir=missing
+hostmountopt /h metadir=ws/sub
+hostmountopt /h metadir=.
+hostmountopt /h metadir=ws/a.txt
+hostmountopt /h path=missing
+hostmountopt /h metadir=ws
+chmod /h/a.txt 600
+hsync
+hostmetals
+readmeta
+end`,
+	`newvfs
+tree
+basemkdir md
+mkdir /h 755
+hostmountopt /h metadir=md
+chmod /h/a.txt 600
+symlink sub /h/ml
+hsync
+readmetaat md
+basels md
+hostmetals
+hostwritestr .gvx_meta notmeta
+hstat /h/.gvx_meta
+open d /h rdonly|directory 0
+hdents d
+close d
+remount
+mkdir /h 755
+hostmountopt /h metadir=md
+hstat /h/a.txt
+readlink /h/ml
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmount /h
+chmod /h/a.txt 600
+symlink a.txt /h/vl
+hsync
+remount
+mkdir /h 755
+hostmountopt /h ro,ignoremeta
+hstat /h/a.txt
+hstat /h/vl nofollow
+hstat /h/.gvx_meta.lock
+open d /h rdonly|directory 0
+hdents d
+close d
+mkdir /r 755
+hostmountopt /r ro
+hstat /r/a.txt
+hstat /r/vl nofollow
+open f /r/a.txt rdonly 0
+read f 100
+hfstat f
+seek f 0 2
+pread f 0 5
+close f
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmountopt /h perm=host
+hstatp /h/a.txt
+hstatp /h/sub/b.txt
+chmod /h/a.txt 640
+hstatp /h/a.txt
+chmod /h/exec.sh 6755
+hstatp /h/exec.sh
+open n /h/new.txt rdwr|creat 664
+close n
+hstatp /h/new.txt
+mkdir /h/nd 2775
+hstatp /h/nd
+mkdir /h/nx 111
+hstatp /h/nx
+chmod /h/sub 1777
+hstatp /h/sub
+symlink b.txt /h/sub/sl
+readlink /h/sub/sl
+hstatp /h/sub/sl nofollow
+symlink ../../escape /h/sub/sl2
+symlink /abs /h/abs
+mknod /h/fifo 10644
+xset /h/a.txt user.k v
+xget /h/a.txt user.k
+xset /h/a.txt trusted.k v
+xrm /h/a.txt user.k
+xrm /h/a.txt user.k
+hstatp /h/link-out nofollow
+rename /h/a.txt /h/sub/a2.txt
+hstatp /h/sub/a2.txt
+hostmetals
+hostls
+end`,
+	`newvfs
+tree
+open x /f wronly|creat 644
+close x
+hostmountopt /f file=a.txt
+hstat /f
+open r /f rdonly 0
+read r 100
+close r
+open w /f wronly|append 0
+write w more
+close w
+hostread a.txt
+chmod /f 600
+hstat /f
+utimes /f 5 7
+hstat /f
+xset /f trusted.k v
+xget /f trusted.k
+hsync
+hostmetals
+hostmountopt /f file=a.txt,metadir=md
+hostmountopt /f file=a.txt,perm=host
+hostmountopt /f file=a.txt,symlink=contained
+open y /g wronly|creat 644
+close y
+hostmountopt /g file=link-in,ro
+hstat /g
+open r2 /g rdonly 0
+read r2 100
+close r2
+open w2 /g wronly 0
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmountopt /h symlink=contained
+symlink b.txt /h/sub/cl
+readlink /h/sub/cl
+hstat /h/sub/cl nofollow
+symlink ../../out /h/sub/vl
+readlink /h/sub/vl
+symlink /abs /h/abs2
+readlink /h/abs2
+chown /h/sub/cl 5 6 nofollow
+hstat /h/sub/cl nofollow
+hsync
+readmeta
+rename /h/sub/cl /h/cl2
+readlink /h/cl2
+hstat /h/cl2 nofollow
+symlink deep/c.txt /h/sub/dl
+rename /h/sub /h/sub2
+readlink /h/sub2/dl
+open d /h/sub2 rdonly|directory 0
+hdents d
+close d
+hostls
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmountopt /h symlink=host
+hstat /h/link-out nofollow
+readlink /h/link-out
+readlink /h/link-abs
+open d /h rdonly|directory 0
+hdents d
+close d
+symlink /etc/x /h/abs3
+readlink /h/abs3
+symlink sub/b.txt /h/rel3
+readlink /h/rel3
+rename /h/link-abs /h/sub/la
+readlink /h/sub/la
+hostls
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmountopt /h perm=host,symlink=host
+symlink /etc/x /h/abs4
+readlink /h/abs4
+hstatp /h/abs4 nofollow
+symlink ../../esc /h/sub/esc
+readlink /h/sub/esc
+rename /h/link-abs /h/sub/la
+readlink /h/sub/la
+symlink x /h/.gvx_meta
+hostls
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmount /h
+hosttmps
+cd /h
+open t sub tmpfile|directory|rdwr 640
+write t tmpdata
+hfstat t
+hosttmps
+open d /h/sub rdonly|directory 0
+hdents d
+close d
+linkfd t /h/sub/linked
+hstat /h/sub/linked
+hosttmps
+pread t 0 7
+close t
+hostread sub/linked
+open u . tmpfile|directory|rdwr|excl 600
+write u x
+hfstat u
+linkfd u /h/nolink
+hosttmps
+close u
+open v . tmpfile|directory|wronly 644
+hosttmps
+close v
+hosttmps
+open w . tmpfile|directory|rdonly 644
+open x a.txt tmpfile|directory|rdwr 644
+as user
+open y sub/deep tmpfile|directory|rdwr 644
+as root
+cd /
+hsync
+readmeta
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmount /h
+inotify i nonblock
+iwatch i /h/sub fff
+iwatch i /h/a.txt fff
+hevents i
+hostcreate sub/new.txt hello
+hevents i
+hostcreate a.txt changed
+hevents i
+hostmv sub/new.txt sub/moved.txt
+hevents i
+hostmv sub/moved.txt empty.txt
+hevents i
+hostrm sub/b.txt
+hevents i
+open f /h/sub/g.txt rdwr|creat 644
+write f abc
+close f
+hevents i
+mkdir /h/sub/dd 755
+rename /h/sub/g.txt /h/sub/g2.txt
+unlink /h/sub/g2.txt
+hevents i
+chmod /h/a.txt 600
+open w /h/a.txt wronly|append 0
+write w more
+close w
+hevents i
+hostrm a.txt
+hevents i
+irm i 1
+hostcreate sub/z.txt z
+hevents i
 end`,
 }
 

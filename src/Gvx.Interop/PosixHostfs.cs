@@ -1,7 +1,7 @@
 // Host file system calls for pkg/sentry/fsimpl/hostfs (inode_unix.go,
 // inode_linux.go, xattr_linux.go, durability.go): statx, linkat,
 // symlinkat, readlinkat, flistxattr, fremovexattr, fchmod, fchmodat2,
-// fchownat, and fsync. Linux only.
+// fchownat, fsync, and flock (meta_lock_unix.go). Linux only.
 //
 // Why unsafe: the calls take pointers to spans pinned by `fixed` for the
 // length of the call. Paths and names must be NUL-terminated.
@@ -106,4 +106,9 @@ public static unsafe partial class Posix
 
     /// <summary>fsync(2). Returns 0 or the negated errno.</summary>
     public static int Fsync(int fd) => (int)Ret(syscall_u(s_nrFsync, (ulong)fd, 0, 0, 0, 0, 0));
+
+    private static readonly long s_nrFlock = IsX64 ? 73 : 32;
+
+    /// <summary>flock(2). Returns 0 or the negated errno.</summary>
+    public static int Flock(int fd, int op) => (int)Ret(syscall_u(s_nrFlock, (ulong)fd, (ulong)op, 0, 0, 0, 0));
 }
