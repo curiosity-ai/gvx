@@ -42,7 +42,7 @@ internal sealed partial class PidStruct
 }
 
 /// <summary>The file description of a pidfd (Go: pidFD).</summary>
-public sealed class PidFD : FileDescriptionImpl
+public sealed partial class PidFD : FileDescriptionImpl
 {
     /// <summary>The file description.</summary>
     public readonly FileDescription Vfsfd = new();

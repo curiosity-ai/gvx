@@ -725,6 +725,19 @@ public sealed partial class Pid
     public global::Gvx.Sentry.StateModel.Waiter.Queue notifier;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/kernel.pidFD.</summary>
+[Savable("pkg/sentry/kernel.pidFD")]
+public sealed partial class PidFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsFD = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DentryMetadataFileDescriptionImpl DentryMetadataFileDescriptionImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.NoLockFD NoLockFD;
+    public bool isThread;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Pid? pid;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/kernel.pidNamespaceData.</summary>
 [Savable("pkg/sentry/kernel.pidNamespaceData")]
 public partial struct PidNamespaceData

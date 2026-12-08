@@ -378,3 +378,27 @@ public sealed partial class DynamicBytesPoller
 {
     internal void FromModel(M.DynamicBytesPoller m) => Volatile.Write(ref _seq, m.seq.value);
 }
+
+internal sealed partial class AnonDentry
+{
+    internal M.AnonDentry ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.AnonDentry m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.AnonDentry());
+        Vfsd.FillModel(s, m.vfsd);
+        m.name = ModelSaver.S(Name);
+        m.watches = _watches.ToModel(s);
+        return m;
+    }
+
+    internal static AnonDentry? Load(ModelLoader l, M.AnonDentry? m) => l.Obj(m, m =>
+    {
+        var d = new AnonDentry(L.Str(m.name));
+        l.Add(m.vfsd, d.Vfsd);
+        Gvx.Sentry.Vfs.Watches.CheckModel(m.watches);
+        return d;
+    }, (d, m) => d.Vfsd.FromModel(l, m.vfsd));
+}

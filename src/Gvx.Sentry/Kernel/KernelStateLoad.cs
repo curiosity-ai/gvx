@@ -512,10 +512,7 @@ public sealed partial class Task
         }
         _onDestroyAction = m.onDestroyAction is null ? null : new(ReferenceEqualityComparer.Instance);
         ExecveCredsMutexOwner = ThreadGroupT.Load(l, m.execveCredsMutexOwner);
-        if (m.pid is not null)
-        {
-            throw new StateException("pidfd state is not restored by the port");
-        }
+        Pid = PidStruct.Load(l, m.pid);
         l.AfterLoad(AfterLoad);
     }
 

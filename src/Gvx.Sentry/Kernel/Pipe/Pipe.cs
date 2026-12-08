@@ -25,7 +25,7 @@ internal interface IBlocksFunc
 }
 
 /// <summary>A pipe buffer shared by readers and writers (Go pipe.Pipe).</summary>
-public sealed class Pipe
+public sealed partial class Pipe
 {
     /// <summary>The smallest pipe size (Go MinimumPipeSize).</summary>
     public static readonly long MinimumPipeSize = (long)HostArch.PageSize;

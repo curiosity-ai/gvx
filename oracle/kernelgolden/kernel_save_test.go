@@ -127,6 +127,38 @@ var kernelSaveScenarios = []struct {
 		"exitgroup 4 0",
 		"wait 2 4 0x0",
 	}},
+	// Pipes shared by a forked child, a duplicate, and close-on-exec.
+	{"pipes", []string{
+		"pipe 1",
+		"dup 1 1 10",
+		"cloexec 1 10 1",
+		"fork 1",
+		"close 2 0",
+		"pipe 2",
+	}, []string{
+		"close 1 1",
+		"dup 2 1 5",
+		"pipe 1",
+		"close 1 10",
+		"exit 2 0",
+		"wait 1 2 0x0",
+	}},
+	// pidfds of a process and of a thread, sharing the task's pid struct.
+	{"pidfd", []string{
+		"fork 1",
+		"clone 2 0x50f00 1",
+		"pidfd 1 2 0",
+		"pidfd 1 2 0",
+		"pidfd 1 3 0x80",
+	}, []string{
+		"pidfd 1 3 0x80",
+		"pidfdkill 1 2 19 0 0",
+		"pidfdkill 1 0 18 0 0",
+		"exit 3 0",
+		"pidfdkill 1 1 15 0 0",
+		"wait 1 2 0x0",
+		"pidfdkill 1 0 15 0 0",
+	}},
 }
 
 func TestGoldenKernelSave(t *testing.T) {

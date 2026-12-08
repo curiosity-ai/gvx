@@ -189,7 +189,51 @@ public readonly partial struct SyscallFilter
 
 internal sealed partial class PidStruct
 {
-    internal M.Pid ToModel(ModelSaver s) => throw new StateException("pidfd state is not saved by the port");
+    internal M.Pid ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.Pid m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.Pid());
+        m.t = T?.ToModel(s);
+        m.ready = S.B(Ready.Load());
+        m.notifier = Notifier.ToModel();
+        return m;
+    }
+
+    private PidStruct(ModelLoader l)
+    {
+    }
+
+    internal static PidStruct? Load(ModelLoader l, M.Pid? m) => l.Obj(m, _ => new PidStruct(l), (p, m) =>
+    {
+        p._t = Task.Load(l, m.t);
+        p.Ready.Store(ModelLoader.B(m.ready));
+    });
+}
+
+public sealed partial class PidFD
+{
+    internal M.PidFD ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.PidFD m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.PidFD());
+        Vfsfd.FillModel(s, m.vfsFD);
+        m.isThread = IsThread;
+        m.pid = Pid.ToModel(s);
+        return m;
+    }
+
+    internal static PidFD? Load(ModelLoader l, M.PidFD? m) => l.Obj(m, m =>
+    {
+        var fd = new PidFD(PidStruct.Load(l, m.pid)!, m.isThread);
+        l.Add(m.vfsFD, fd.Vfsfd);
+        return fd;
+    }, (fd, m) => fd.Vfsfd.FromModel(l, m.vfsFD));
 }
 
 public sealed partial class TTY

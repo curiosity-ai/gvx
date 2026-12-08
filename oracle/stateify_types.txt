@@ -79,6 +79,7 @@ pkg/sentry/fsimpl/nsfs.filesystemType
 pkg/sentry/fsimpl/nsfs.inodeRefs
 *pkg/sentry/fsimpl/pipefs.filesystem
 pkg/sentry/fsimpl/pipefs.filesystemType
+*pkg/sentry/fsimpl/pipefs.inode
 *pkg/sentry/fsimpl/sockfs.filesystem
 pkg/sentry/fsimpl/sockfs.filesystemType
 *pkg/sentry/fsimpl/tmpfs.FilesystemType
@@ -130,6 +131,7 @@ pkg/sentry/kernel.VDSOParamPage
 *pkg/sentry/kernel.itimerRealListener
 *pkg/sentry/kernel.itimerVirtListener
 pkg/sentry/kernel.pendingSignals
+*pkg/sentry/kernel.pidFD
 pkg/sentry/kernel.pidNamespaceData
 *pkg/sentry/kernel.privateMemoryFileMetadata
 pkg/sentry/kernel.processGroupEntry
@@ -168,6 +170,7 @@ pkg/sentry/kernel/futex.bucket
 pkg/sentry/kernel/ipc.Registry
 pkg/sentry/kernel/mq.Registry
 pkg/sentry/kernel/msgqueue.Registry
+*pkg/sentry/kernel/pipe.VFSPipeFD
 pkg/sentry/kernel/semaphore.Registry
 pkg/sentry/kernel/shm.Registry
 pkg/sentry/ktime.SampledTimer
@@ -219,6 +222,7 @@ pkg/sentry/vfs.VirtualDentry
 pkg/sentry/vfs.VirtualFilesystem
 pkg/sentry/vfs.Watches
 pkg/sentry/vfs.WriteCount
+*pkg/sentry/vfs.anonDentry
 *pkg/sentry/vfs.anonFilesystem
 *pkg/sentry/vfs.anonFilesystemType
 pkg/sentry/vfs.devTuple

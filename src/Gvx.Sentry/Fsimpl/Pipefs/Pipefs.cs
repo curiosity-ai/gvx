@@ -98,7 +98,7 @@ internal sealed partial class PipefsFilesystem(uint devMinor) : KFilesystem
 /// A pipe inode (Go pipefs.inode): anonymous, not a directory, with no-op
 /// references. It keeps its own owner and a single creation time.
 /// </summary>
-internal sealed class PipefsInode : KInode
+internal sealed partial class PipefsInode : KInode
 {
     private const ushort PipeMode = (ushort)(0x180 /* 0600 */ | Linux.S_IFIFO);
 
