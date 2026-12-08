@@ -209,6 +209,10 @@ type kernelFixture struct {
 	waits  map[kernel.ThreadID]string
 }
 
+// kernelExtraSyscalls, if set before newKernelFixture, adds handlers to the
+// syscall table. Sibling golden tests use it for their own system calls.
+var kernelExtraSyscalls func(f *kernelFixture, table map[uintptr]kernel.Syscall)
+
 type kernelWorkFunc func(*kernel.Task)
 
 func (f kernelWorkFunc) TaskWork(t *kernel.Task) { f(t) }
@@ -594,6 +598,9 @@ func (f *kernelFixture) syscallTable() *kernel.SyscallTable {
 			_, err := t.ThreadGroup().Limits().Set(limits.NumberOfFiles, lim, true)
 			return 0, nil, err
 		}),
+	}
+	if kernelExtraSyscalls != nil {
+		kernelExtraSyscalls(f, table)
 	}
 	return &kernel.SyscallTable{
 		OS:    abi.Linux,
