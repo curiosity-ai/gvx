@@ -43,8 +43,10 @@ internal sealed class Reassembler
     internal readonly FragmentID Id;
     internal int MemSize;
     private byte _proto;
-    private readonly Lock _mu = new();
-    internal List<Hole>? Holes;
+    // Holes[..HoleCount] are the holes. Go keeps a slice; an array and a
+    // count avoid the List object.
+    internal Hole[]? Holes;
+    internal int HoleCount;
     private int _filled;
     private bool _done;
     internal readonly MonotonicTime CreatedAt;
@@ -56,7 +58,10 @@ internal sealed class Reassembler
     {
         Id = id;
         CreatedAt = clock.NowMonotonic();
-        Holes = [new Hole { First = 0, Last = ushort.MaxValue, Filled = false, Final = true }];
+        // Two fragments need three holes; four avoids a regrowth.
+        Holes = new Hole[4];
+        Holes[0] = new Hole { First = 0, Last = ushort.MaxValue, Filled = false, Final = true };
+        HoleCount = 1;
     }
 
     internal GoError? Process(ushort first, ushort last, bool more, byte proto, PacketBuffer pkt, out PacketBuffer? resPkt, out byte resProto, out bool done, out int memConsumed)
@@ -65,7 +70,9 @@ internal sealed class Reassembler
         resProto = 0;
         done = false;
         memConsumed = 0;
-        lock (_mu)
+        // Go guards each reassembler with its own mutex; locking the
+        // reassembler itself saves that allocation.
+        lock (this)
         {
             if (_done)
             {
@@ -73,11 +80,10 @@ internal sealed class Reassembler
                 // packet and emptied the heap while this one was waiting.
                 return null;
             }
-            List<Hole> holes = Holes!;
             bool holeFound = false;
-            for (int i = 0; i < holes.Count; i++)
+            for (int i = 0; i < HoleCount; i++)
             {
-                Hole currentHole = holes[i];
+                Hole currentHole = Holes![i];
                 if (last < currentHole.First || currentHole.Last < first)
                 {
                     continue;
@@ -105,16 +111,16 @@ internal sealed class Reassembler
                 }
                 if (first > currentHole.First)
                 {
-                    holes.Add(new Hole { First = currentHole.First, Last = (ushort)(first - 1), Filled = false, Final = false });
+                    AddHole(new Hole { First = currentHole.First, Last = (ushort)(first - 1), Filled = false, Final = false });
                 }
                 if (last < currentHole.Last && more)
                 {
-                    holes.Add(new Hole { First = (ushort)(last + 1), Last = currentHole.Last, Filled = false, Final = currentHole.Final });
+                    AddHole(new Hole { First = (ushort)(last + 1), Last = currentHole.Last, Filled = false, Final = currentHole.Final });
                     currentHole.Final = false;
                 }
                 memConsumed = pkt.MemSize();
                 MemSize += memConsumed;
-                holes[i] = new Hole { First = first, Last = last, Filled = true, Final = currentHole.Final, Pkt = pkt.Clone() };
+                Holes![i] = new Hole { First = first, Last = last, Filled = true, Final = currentHole.Final, Pkt = pkt.Clone() };
                 _filled++;
                 // For IPv6 the first fragment carries the upper layer header;
                 // keep it for the timeout handler.
@@ -131,14 +137,15 @@ internal sealed class Reassembler
                 // The fragment lies beyond the final fragment.
                 return Fragmentation.ErrFragmentConflict;
             }
-            if (_filled < holes.Count)
+            if (_filled < HoleCount)
             {
                 return null;
             }
             // Go's slices.SortFunc is not stable, but hole starts are distinct.
+            Span<Hole> holes = Holes.AsSpan(0, HoleCount);
             holes.Sort(static (a, b) => a.First.CompareTo(b.First));
             resPkt = holes[0].Pkt!.Clone();
-            for (int i = 1; i < holes.Count; i++)
+            for (int i = 1; i < holes.Length; i++)
             {
                 Gvx.Tcpip.Stack.Stack.MergeFragment(resPkt, holes[i].Pkt!);
             }
@@ -148,9 +155,20 @@ internal sealed class Reassembler
         }
     }
 
+    private void AddHole(Hole h)
+    {
+        if (HoleCount == Holes!.Length)
+        {
+            Array.Resize(ref Holes, HoleCount * 2);
+        }
+        Holes[HoleCount++] = h;
+    }
+
     internal bool CheckDoneOrMark()
     {
-        lock (_mu)
+        // Go guards each reassembler with its own mutex; locking the
+        // reassembler itself saves that allocation.
+        lock (this)
         {
             bool prev = _done;
             _done = true;
@@ -346,7 +364,7 @@ public sealed class Fragmentation
         }
         if (r.Holes is { } holes)
         {
-            foreach (Hole hole in holes)
+            foreach (Hole hole in holes.AsSpan(0, r.HoleCount))
             {
                 hole.Pkt?.DecRef();
             }
@@ -364,7 +382,14 @@ public sealed class Fragmentation
             Duration elapsed = now.Sub(r.CreatedAt);
             if (_timeout > elapsed)
             {
-                _releaseJob.Schedule(_timeout - elapsed);
+                // Go schedules another timer even when one is pending. A
+                // pending job that fires no later finds the same reassembler
+                // and reschedules for it, so skipping is equivalent and saves
+                // a timer per reassembly.
+                if (!_releaseJob.PendingBy(now.Add(_timeout - elapsed)))
+                {
+                    _releaseJob.Schedule(_timeout - elapsed);
+                }
                 break;
             }
             Release(r, timedOut: true);

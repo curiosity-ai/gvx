@@ -222,6 +222,13 @@ public sealed class Job
         _instance = new Instance();
     }
 
+    /// <summary>Reports whether a scheduled run is pending that fires at or before deadline.</summary>
+    public bool PendingBy(MonotonicTime deadline)
+    {
+        Instance i = _instance;
+        return i.Timer is not null && !i.Done && !i.Deadline.After(deadline);
+    }
+
     /// <summary>Schedules the job to run after d. The caller must hold the lock and have cancelled earlier schedules.</summary>
     public void Schedule(Duration d)
     {

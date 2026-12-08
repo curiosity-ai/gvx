@@ -805,6 +805,9 @@ public struct PacketBufferList
     private List<PacketBuffer>? _pbs;
     private int _head;
 
+    /// <summary>A list over pbs, which the caller lends for the list's lifetime.</summary>
+    internal PacketBufferList(List<PacketBuffer> pbs) => _pbs = pbs;
+
     /// <summary>The packets, front first. Valid until the list changes.</summary>
     public readonly ReadOnlySpan<PacketBuffer> AsSlice() =>
         _pbs is null ? default : System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_pbs)[_head..];

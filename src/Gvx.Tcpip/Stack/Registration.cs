@@ -1,8 +1,7 @@
 // Port of pkg/tcpip/stack/registration.go: the contracts between the stack,
 // link endpoints, network protocols, and transport protocols.
 //
-// Pending: the multicast forwarding contracts, packet mmap endpoints, and
-// RawFactory, which wait for the network protocols and raw sockets.
+// Pending: packet mmap endpoints and RawFactory, which wait for raw sockets.
 
 using Gvx.Tcpip.Header;
 using Gvx.Time;
@@ -119,6 +118,13 @@ public interface ITransportDispatcher
     void DeliverTransportError(Address local, Address remote, NetworkProtocolNumber netProto, TransportProtocolNumber transProto, ITransportError err, PacketBuffer pkt);
 
     void DeliverRawPacket(TransportProtocolNumber protocol, PacketBuffer pkt);
+}
+
+/// <summary>A transport dispatcher that reports default handler delivery (stack.TransportDispatcherWithDefaultHandlerResult).</summary>
+public interface ITransportDispatcherWithDefaultHandlerResult : ITransportDispatcher
+{
+    /// <summary>Delivers pkt; handledByDefault is true when the per-stack default handler took it.</summary>
+    TransportPacketDisposition DeliverTransportPacketWithDefaultHandlerResult(TransportProtocolNumber protocol, PacketBuffer pkt, out bool handledByDefault);
 }
 
 /// <summary>Parameters of an outgoing network header (stack.NetworkHeaderParams).</summary>
@@ -319,6 +325,8 @@ public interface INetworkInterface : INetworkLinkEndpoint
 
     bool Spoofing();
 
+    bool AllowExternalIPv4LoopbackTraffic();
+
     Error? PrimaryAddress(NetworkProtocolNumber proto, out AddressWithPrefix addr);
 
     bool CheckLocalAddress(NetworkProtocolNumber proto, Address addr);
@@ -373,6 +381,18 @@ public interface INetworkEndpoint
     NetworkProtocolNumber NetworkProtocolNumber();
 
     INetworkEndpointStats Stats();
+}
+
+/// <summary>A network endpoint that restores state after a checkpoint load (stack.RestorableNetworkEndpoint).</summary>
+public interface IRestorableNetworkEndpoint
+{
+    void Restore();
+}
+
+/// <summary>Network endpoint stats that track IP statistics (stack.IPNetworkEndpointStats).</summary>
+public interface IIPNetworkEndpointStats : INetworkEndpointStats
+{
+    IPStats IPStats();
 }
 
 /// <summary>A network endpoint that can forward (stack.ForwardingNetworkEndpoint).</summary>
@@ -590,4 +610,30 @@ public struct MulticastRoute
 
     /// <summary>The interfaces packets go out of.</summary>
     public MulticastRouteOutgoingInterface[] OutgoingInterfaces;
+}
+
+/// <summary>A network protocol that supports multicast forwarding (stack.MulticastForwardingNetworkProtocol).</summary>
+public interface IMulticastForwardingNetworkProtocol : INetworkProtocol
+{
+    Error? AddMulticastRoute(UnicastSourceAndMulticastDestination addresses, MulticastRoute route);
+
+    Error? RemoveMulticastRoute(UnicastSourceAndMulticastDestination addresses);
+
+    Error? MulticastRouteLastUsedTime(UnicastSourceAndMulticastDestination addresses, out MonotonicTime t);
+
+    /// <summary>Enables forwarding; alreadyEnabled reports a previous enable.</summary>
+    Error? EnableMulticastForwarding(IMulticastForwardingEventDispatcher? disp, out bool alreadyEnabled);
+
+    void DisableMulticastForwarding();
+}
+
+/// <summary>The packet that triggered a multicast forwarding event (stack.MulticastPacketContext).</summary>
+public readonly record struct MulticastPacketContext(UnicastSourceAndMulticastDestination SourceAndDestination, NICID InputInterface);
+
+/// <summary>Receives multicast forwarding events (stack.MulticastForwardingEventDispatcher).</summary>
+public interface IMulticastForwardingEventDispatcher
+{
+    void OnMissingRoute(MulticastPacketContext context);
+
+    void OnUnexpectedInputInterface(MulticastPacketContext context, NICID expectedInputInterface);
 }
