@@ -1,0 +1,2550 @@
+name 0 vda 0
+name 1 vdb 16
+name 2 vdc 32
+name 3 vdd 48
+name 4 vde 64
+name 5 vdf 80
+name 6 vdg 96
+name 7 vdh 112
+name 8 vdi 128
+name 9 vdj 144
+name 10 vdk 160
+name 11 vdl 176
+name 12 vdm 192
+name 13 vdn 208
+name 14 vdo 224
+name 15 vdp 240
+name 16 vdq 256
+name 17 vdr 272
+name 18 vds 288
+name 19 vdt 304
+name 20 vdu 320
+name 21 vdv 336
+name 22 vdw 352
+name 23 vdx 368
+name 24 vdy 384
+name 25 vdz 400
+name 26 vdaa 416
+name 27 vdab 432
+name 28 vdac 448
+name 29 vdad 464
+name 30 vdae 480
+name 31 vdaf 496
+name 32 vdag 512
+name 33 vdah 528
+name 34 vdai 544
+name 35 vdaj 560
+name 36 vdak 576
+name 37 vdal 592
+name 38 vdam 608
+name 39 vdan 624
+name 40 vdao 640
+name 41 vdap 656
+name 42 vdaq 672
+name 43 vdar 688
+name 44 vdas 704
+name 45 vdat 720
+name 46 vdau 736
+name 47 vdav 752
+name 48 vdaw 768
+name 49 vdax 784
+name 50 vday 800
+name 51 vdaz 816
+name 52 vdba 832
+name 53 vdbb 848
+name 54 vdbc 864
+name 55 vdbd 880
+name 56 vdbe 896
+name 57 vdbf 912
+name 58 vdbg 928
+name 59 vdbh 944
+name 60 vdbi 960
+name 61 vdbj 976
+name 62 vdbk 992
+name 63 vdbl 1008
+name 64 vdbm 1024
+name 65 vdbn 1040
+name 66 vdbo 1056
+name 67 vdbp 1072
+name 68 vdbq 1088
+name 69 vdbr 1104
+name 70 vdbs 1120
+name 71 vdbt 1136
+name 72 vdbu 1152
+name 73 vdbv 1168
+name 74 vdbw 1184
+name 75 vdbx 1200
+name 76 vdby 1216
+name 77 vdbz 1232
+name 78 vdca 1248
+name 79 vdcb 1264
+name 80 vdcc 1280
+name 81 vdcd 1296
+name 82 vdce 1312
+name 83 vdcf 1328
+name 84 vdcg 1344
+name 85 vdch 1360
+name 86 vdci 1376
+name 87 vdcj 1392
+name 88 vdck 1408
+name 89 vdcl 1424
+name 90 vdcm 1440
+name 91 vdcn 1456
+name 92 vdco 1472
+name 93 vdcp 1488
+name 94 vdcq 1504
+name 95 vdcr 1520
+name 96 vdcs 1536
+name 97 vdct 1552
+name 98 vdcu 1568
+name 99 vdcv 1584
+name 100 vdcw 1600
+name 101 vdcx 1616
+name 102 vdcy 1632
+name 103 vdcz 1648
+name 104 vdda 1664
+name 105 vddb 1680
+name 106 vddc 1696
+name 107 vddd 1712
+name 108 vdde 1728
+name 109 vddf 1744
+name 110 vddg 1760
+name 111 vddh 1776
+name 112 vddi 1792
+name 113 vddj 1808
+name 114 vddk 1824
+name 115 vddl 1840
+name 116 vddm 1856
+name 117 vddn 1872
+name 118 vddo 1888
+name 119 vddp 1904
+name 120 vddq 1920
+name 121 vddr 1936
+name 122 vdds 1952
+name 123 vddt 1968
+name 124 vddu 1984
+name 125 vddv 2000
+name 126 vddw 2016
+name 127 vddx 2032
+name 128 vddy 2048
+name 129 vddz 2064
+name 130 vdea 2080
+name 131 vdeb 2096
+name 132 vdec 2112
+name 133 vded 2128
+name 134 vdee 2144
+name 135 vdef 2160
+name 136 vdeg 2176
+name 137 vdeh 2192
+name 138 vdei 2208
+name 139 vdej 2224
+name 140 vdek 2240
+name 141 vdel 2256
+name 142 vdem 2272
+name 143 vden 2288
+name 144 vdeo 2304
+name 145 vdep 2320
+name 146 vdeq 2336
+name 147 vder 2352
+name 148 vdes 2368
+name 149 vdet 2384
+name 150 vdeu 2400
+name 151 vdev 2416
+name 152 vdew 2432
+name 153 vdex 2448
+name 154 vdey 2464
+name 155 vdez 2480
+name 156 vdfa 2496
+name 157 vdfb 2512
+name 158 vdfc 2528
+name 159 vdfd 2544
+name 160 vdfe 2560
+name 161 vdff 2576
+name 162 vdfg 2592
+name 163 vdfh 2608
+name 164 vdfi 2624
+name 165 vdfj 2640
+name 166 vdfk 2656
+name 167 vdfl 2672
+name 168 vdfm 2688
+name 169 vdfn 2704
+name 170 vdfo 2720
+name 171 vdfp 2736
+name 172 vdfq 2752
+name 173 vdfr 2768
+name 174 vdfs 2784
+name 175 vdft 2800
+name 176 vdfu 2816
+name 177 vdfv 2832
+name 178 vdfw 2848
+name 179 vdfx 2864
+name 180 vdfy 2880
+name 181 vdfz 2896
+name 182 vdga 2912
+name 183 vdgb 2928
+name 184 vdgc 2944
+name 185 vdgd 2960
+name 186 vdge 2976
+name 187 vdgf 2992
+name 188 vdgg 3008
+name 189 vdgh 3024
+name 190 vdgi 3040
+name 191 vdgj 3056
+name 192 vdgk 3072
+name 193 vdgl 3088
+name 194 vdgm 3104
+name 195 vdgn 3120
+name 196 vdgo 3136
+name 197 vdgp 3152
+name 198 vdgq 3168
+name 199 vdgr 3184
+name 200 vdgs 3200
+name 201 vdgt 3216
+name 202 vdgu 3232
+name 203 vdgv 3248
+name 204 vdgw 3264
+name 205 vdgx 3280
+name 206 vdgy 3296
+name 207 vdgz 3312
+name 208 vdha 3328
+name 209 vdhb 3344
+name 210 vdhc 3360
+name 211 vdhd 3376
+name 212 vdhe 3392
+name 213 vdhf 3408
+name 214 vdhg 3424
+name 215 vdhh 3440
+name 216 vdhi 3456
+name 217 vdhj 3472
+name 218 vdhk 3488
+name 219 vdhl 3504
+name 220 vdhm 3520
+name 221 vdhn 3536
+name 222 vdho 3552
+name 223 vdhp 3568
+name 224 vdhq 3584
+name 225 vdhr 3600
+name 226 vdhs 3616
+name 227 vdht 3632
+name 228 vdhu 3648
+name 229 vdhv 3664
+name 230 vdhw 3680
+name 231 vdhx 3696
+name 232 vdhy 3712
+name 233 vdhz 3728
+name 234 vdia 3744
+name 235 vdib 3760
+name 236 vdic 3776
+name 237 vdid 3792
+name 238 vdie 3808
+name 239 vdif 3824
+name 240 vdig 3840
+name 241 vdih 3856
+name 242 vdii 3872
+name 243 vdij 3888
+name 244 vdik 3904
+name 245 vdil 3920
+name 246 vdim 3936
+name 247 vdin 3952
+name 248 vdio 3968
+name 249 vdip 3984
+name 250 vdiq 4000
+name 251 vdir 4016
+name 252 vdis 4032
+name 253 vdit 4048
+name 254 vdiu 4064
+name 255 vdiv 4080
+name 256 vdiw 4096
+name 257 vdix 4112
+name 258 vdiy 4128
+name 259 vdiz 4144
+name 260 vdja 4160
+name 261 vdjb 4176
+name 262 vdjc 4192
+name 263 vdjd 4208
+name 264 vdje 4224
+name 265 vdjf 4240
+name 266 vdjg 4256
+name 267 vdjh 4272
+name 268 vdji 4288
+name 269 vdjj 4304
+name 270 vdjk 4320
+name 271 vdjl 4336
+name 272 vdjm 4352
+name 273 vdjn 4368
+name 274 vdjo 4384
+name 275 vdjp 4400
+name 276 vdjq 4416
+name 277 vdjr 4432
+name 278 vdjs 4448
+name 279 vdjt 4464
+name 280 vdju 4480
+name 281 vdjv 4496
+name 282 vdjw 4512
+name 283 vdjx 4528
+name 284 vdjy 4544
+name 285 vdjz 4560
+name 286 vdka 4576
+name 287 vdkb 4592
+name 288 vdkc 4608
+name 289 vdkd 4624
+name 290 vdke 4640
+name 291 vdkf 4656
+name 292 vdkg 4672
+name 293 vdkh 4688
+name 294 vdki 4704
+name 295 vdkj 4720
+name 296 vdkk 4736
+name 297 vdkl 4752
+name 298 vdkm 4768
+name 299 vdkn 4784
+name 300 vdko 4800
+name 301 vdkp 4816
+name 302 vdkq 4832
+name 303 vdkr 4848
+name 304 vdks 4864
+name 305 vdkt 4880
+name 306 vdku 4896
+name 307 vdkv 4912
+name 308 vdkw 4928
+name 309 vdkx 4944
+name 310 vdky 4960
+name 311 vdkz 4976
+name 312 vdla 4992
+name 313 vdlb 5008
+name 314 vdlc 5024
+name 315 vdld 5040
+name 316 vdle 5056
+name 317 vdlf 5072
+name 318 vdlg 5088
+name 319 vdlh 5104
+name 320 vdli 5120
+name 321 vdlj 5136
+name 322 vdlk 5152
+name 323 vdll 5168
+name 324 vdlm 5184
+name 325 vdln 5200
+name 326 vdlo 5216
+name 327 vdlp 5232
+name 328 vdlq 5248
+name 329 vdlr 5264
+name 330 vdls 5280
+name 331 vdlt 5296
+name 332 vdlu 5312
+name 333 vdlv 5328
+name 334 vdlw 5344
+name 335 vdlx 5360
+name 336 vdly 5376
+name 337 vdlz 5392
+name 338 vdma 5408
+name 339 vdmb 5424
+name 340 vdmc 5440
+name 341 vdmd 5456
+name 342 vdme 5472
+name 343 vdmf 5488
+name 344 vdmg 5504
+name 345 vdmh 5520
+name 346 vdmi 5536
+name 347 vdmj 5552
+name 348 vdmk 5568
+name 349 vdml 5584
+name 350 vdmm 5600
+name 351 vdmn 5616
+name 352 vdmo 5632
+name 353 vdmp 5648
+name 354 vdmq 5664
+name 355 vdmr 5680
+name 356 vdms 5696
+name 357 vdmt 5712
+name 358 vdmu 5728
+name 359 vdmv 5744
+name 360 vdmw 5760
+name 361 vdmx 5776
+name 362 vdmy 5792
+name 363 vdmz 5808
+name 364 vdna 5824
+name 365 vdnb 5840
+name 366 vdnc 5856
+name 367 vdnd 5872
+name 368 vdne 5888
+name 369 vdnf 5904
+name 370 vdng 5920
+name 371 vdnh 5936
+name 372 vdni 5952
+name 373 vdnj 5968
+name 374 vdnk 5984
+name 375 vdnl 6000
+name 376 vdnm 6016
+name 377 vdnn 6032
+name 378 vdno 6048
+name 379 vdnp 6064
+name 380 vdnq 6080
+name 381 vdnr 6096
+name 382 vdns 6112
+name 383 vdnt 6128
+name 384 vdnu 6144
+name 385 vdnv 6160
+name 386 vdnw 6176
+name 387 vdnx 6192
+name 388 vdny 6208
+name 389 vdnz 6224
+name 390 vdoa 6240
+name 391 vdob 6256
+name 392 vdoc 6272
+name 393 vdod 6288
+name 394 vdoe 6304
+name 395 vdof 6320
+name 396 vdog 6336
+name 397 vdoh 6352
+name 398 vdoi 6368
+name 399 vdoj 6384
+name 400 vdok 6400
+name 401 vdol 6416
+name 402 vdom 6432
+name 403 vdon 6448
+name 404 vdoo 6464
+name 405 vdop 6480
+name 406 vdoq 6496
+name 407 vdor 6512
+name 408 vdos 6528
+name 409 vdot 6544
+name 410 vdou 6560
+name 411 vdov 6576
+name 412 vdow 6592
+name 413 vdox 6608
+name 414 vdoy 6624
+name 415 vdoz 6640
+name 416 vdpa 6656
+name 417 vdpb 6672
+name 418 vdpc 6688
+name 419 vdpd 6704
+name 420 vdpe 6720
+name 421 vdpf 6736
+name 422 vdpg 6752
+name 423 vdph 6768
+name 424 vdpi 6784
+name 425 vdpj 6800
+name 426 vdpk 6816
+name 427 vdpl 6832
+name 428 vdpm 6848
+name 429 vdpn 6864
+name 430 vdpo 6880
+name 431 vdpp 6896
+name 432 vdpq 6912
+name 433 vdpr 6928
+name 434 vdps 6944
+name 435 vdpt 6960
+name 436 vdpu 6976
+name 437 vdpv 6992
+name 438 vdpw 7008
+name 439 vdpx 7024
+name 440 vdpy 7040
+name 441 vdpz 7056
+name 442 vdqa 7072
+name 443 vdqb 7088
+name 444 vdqc 7104
+name 445 vdqd 7120
+name 446 vdqe 7136
+name 447 vdqf 7152
+name 448 vdqg 7168
+name 449 vdqh 7184
+name 450 vdqi 7200
+name 451 vdqj 7216
+name 452 vdqk 7232
+name 453 vdql 7248
+name 454 vdqm 7264
+name 455 vdqn 7280
+name 456 vdqo 7296
+name 457 vdqp 7312
+name 458 vdqq 7328
+name 459 vdqr 7344
+name 460 vdqs 7360
+name 461 vdqt 7376
+name 462 vdqu 7392
+name 463 vdqv 7408
+name 464 vdqw 7424
+name 465 vdqx 7440
+name 466 vdqy 7456
+name 467 vdqz 7472
+name 468 vdra 7488
+name 469 vdrb 7504
+name 470 vdrc 7520
+name 471 vdrd 7536
+name 472 vdre 7552
+name 473 vdrf 7568
+name 474 vdrg 7584
+name 475 vdrh 7600
+name 476 vdri 7616
+name 477 vdrj 7632
+name 478 vdrk 7648
+name 479 vdrl 7664
+name 480 vdrm 7680
+name 481 vdrn 7696
+name 482 vdro 7712
+name 483 vdrp 7728
+name 484 vdrq 7744
+name 485 vdrr 7760
+name 486 vdrs 7776
+name 487 vdrt 7792
+name 488 vdru 7808
+name 489 vdrv 7824
+name 490 vdrw 7840
+name 491 vdrx 7856
+name 492 vdry 7872
+name 493 vdrz 7888
+name 494 vdsa 7904
+name 495 vdsb 7920
+name 496 vdsc 7936
+name 497 vdsd 7952
+name 498 vdse 7968
+name 499 vdsf 7984
+name 500 vdsg 8000
+name 501 vdsh 8016
+name 502 vdsi 8032
+name 503 vdsj 8048
+name 504 vdsk 8064
+name 505 vdsl 8080
+name 506 vdsm 8096
+name 507 vdsn 8112
+name 508 vdso 8128
+name 509 vdsp 8144
+name 510 vdsq 8160
+name 511 vdsr 8176
+name 512 vdss 8192
+name 513 vdst 8208
+name 514 vdsu 8224
+name 515 vdsv 8240
+name 516 vdsw 8256
+name 517 vdsx 8272
+name 518 vdsy 8288
+name 519 vdsz 8304
+name 520 vdta 8320
+name 521 vdtb 8336
+name 522 vdtc 8352
+name 523 vdtd 8368
+name 524 vdte 8384
+name 525 vdtf 8400
+name 526 vdtg 8416
+name 527 vdth 8432
+name 528 vdti 8448
+name 529 vdtj 8464
+name 530 vdtk 8480
+name 531 vdtl 8496
+name 532 vdtm 8512
+name 533 vdtn 8528
+name 534 vdto 8544
+name 535 vdtp 8560
+name 536 vdtq 8576
+name 537 vdtr 8592
+name 538 vdts 8608
+name 539 vdtt 8624
+name 540 vdtu 8640
+name 541 vdtv 8656
+name 542 vdtw 8672
+name 543 vdtx 8688
+name 544 vdty 8704
+name 545 vdtz 8720
+name 546 vdua 8736
+name 547 vdub 8752
+name 548 vduc 8768
+name 549 vdud 8784
+name 550 vdue 8800
+name 551 vduf 8816
+name 552 vdug 8832
+name 553 vduh 8848
+name 554 vdui 8864
+name 555 vduj 8880
+name 556 vduk 8896
+name 557 vdul 8912
+name 558 vdum 8928
+name 559 vdun 8944
+name 560 vduo 8960
+name 561 vdup 8976
+name 562 vduq 8992
+name 563 vdur 9008
+name 564 vdus 9024
+name 565 vdut 9040
+name 566 vduu 9056
+name 567 vduv 9072
+name 568 vduw 9088
+name 569 vdux 9104
+name 570 vduy 9120
+name 571 vduz 9136
+name 572 vdva 9152
+name 573 vdvb 9168
+name 574 vdvc 9184
+name 575 vdvd 9200
+name 576 vdve 9216
+name 577 vdvf 9232
+name 578 vdvg 9248
+name 579 vdvh 9264
+name 580 vdvi 9280
+name 581 vdvj 9296
+name 582 vdvk 9312
+name 583 vdvl 9328
+name 584 vdvm 9344
+name 585 vdvn 9360
+name 586 vdvo 9376
+name 587 vdvp 9392
+name 588 vdvq 9408
+name 589 vdvr 9424
+name 590 vdvs 9440
+name 591 vdvt 9456
+name 592 vdvu 9472
+name 593 vdvv 9488
+name 594 vdvw 9504
+name 595 vdvx 9520
+name 596 vdvy 9536
+name 597 vdvz 9552
+name 598 vdwa 9568
+name 599 vdwb 9584
+name 600 vdwc 9600
+name 601 vdwd 9616
+name 602 vdwe 9632
+name 603 vdwf 9648
+name 604 vdwg 9664
+name 605 vdwh 9680
+name 606 vdwi 9696
+name 607 vdwj 9712
+name 608 vdwk 9728
+name 609 vdwl 9744
+name 610 vdwm 9760
+name 611 vdwn 9776
+name 612 vdwo 9792
+name 613 vdwp 9808
+name 614 vdwq 9824
+name 615 vdwr 9840
+name 616 vdws 9856
+name 617 vdwt 9872
+name 618 vdwu 9888
+name 619 vdwv 9904
+name 620 vdww 9920
+name 621 vdwx 9936
+name 622 vdwy 9952
+name 623 vdwz 9968
+name 624 vdxa 9984
+name 625 vdxb 10000
+name 626 vdxc 10016
+name 627 vdxd 10032
+name 628 vdxe 10048
+name 629 vdxf 10064
+name 630 vdxg 10080
+name 631 vdxh 10096
+name 632 vdxi 10112
+name 633 vdxj 10128
+name 634 vdxk 10144
+name 635 vdxl 10160
+name 636 vdxm 10176
+name 637 vdxn 10192
+name 638 vdxo 10208
+name 639 vdxp 10224
+name 640 vdxq 10240
+name 641 vdxr 10256
+name 642 vdxs 10272
+name 643 vdxt 10288
+name 644 vdxu 10304
+name 645 vdxv 10320
+name 646 vdxw 10336
+name 647 vdxx 10352
+name 648 vdxy 10368
+name 649 vdxz 10384
+name 650 vdya 10400
+name 651 vdyb 10416
+name 652 vdyc 10432
+name 653 vdyd 10448
+name 654 vdye 10464
+name 655 vdyf 10480
+name 656 vdyg 10496
+name 657 vdyh 10512
+name 658 vdyi 10528
+name 659 vdyj 10544
+name 660 vdyk 10560
+name 661 vdyl 10576
+name 662 vdym 10592
+name 663 vdyn 10608
+name 664 vdyo 10624
+name 665 vdyp 10640
+name 666 vdyq 10656
+name 667 vdyr 10672
+name 668 vdys 10688
+name 669 vdyt 10704
+name 670 vdyu 10720
+name 671 vdyv 10736
+name 672 vdyw 10752
+name 673 vdyx 10768
+name 674 vdyy 10784
+name 675 vdyz 10800
+name 676 vdza 10816
+name 677 vdzb 10832
+name 678 vdzc 10848
+name 679 vdzd 10864
+name 680 vdze 10880
+name 681 vdzf 10896
+name 682 vdzg 10912
+name 683 vdzh 10928
+name 684 vdzi 10944
+name 685 vdzj 10960
+name 686 vdzk 10976
+name 687 vdzl 10992
+name 688 vdzm 11008
+name 689 vdzn 11024
+name 690 vdzo 11040
+name 691 vdzp 11056
+name 692 vdzq 11072
+name 693 vdzr 11088
+name 694 vdzs 11104
+name 695 vdzt 11120
+name 696 vdzu 11136
+name 697 vdzv 11152
+name 698 vdzw 11168
+name 699 vdzx 11184
+name 700 vdzy 11200
+name 701 vdzz 11216
+name 702 vdaaa 11232
+name 703 vdaab 11248
+name 704 vdaac 11264
+name 705 vdaad 11280
+name 706 vdaae 11296
+name 707 vdaaf 11312
+name 708 vdaag 11328
+name 709 vdaah 11344
+name 710 vdaai 11360
+name 711 vdaaj 11376
+name 712 vdaak 11392
+name 713 vdaal 11408
+name 714 vdaam 11424
+name 715 vdaan 11440
+name 716 vdaao 11456
+name 717 vdaap 11472
+name 718 vdaaq 11488
+name 719 vdaar 11504
+new
+find vdh => nil
+skip
+skip
+skip
+find vdg => nil
+find vdh => nil
+add false handler => vda 254:0 ro=false sectors=0
+devices => [vda 254:0 ro=false sectors=0]
+add true func 305906770 => vdb 254:16 ro=true sectors=305906770
+remove 0 vda true
+find vdc => nil
+devices => [vdb 254:16 ro=true sectors=305906770]
+remove 0 vdb true
+add false count 70938719 => vda 254:0 ro=false sectors=70938719
+find vda => vda 254:0 ro=false sectors=70938719
+add true func 693324061 => vdb 254:16 ro=true sectors=693324061
+add false count 291456944 => vdc 254:32 ro=false sectors=291456944
+add false handler => vdd 254:48 ro=false sectors=48000
+find vdf => nil
+remove 0 vda true
+setsectors 1 vdc 840770 7 => 32000
+add false count 737591193 => vda 254:0 ro=false sectors=737591193
+setsectors 2 vdd 359645 0 => 359645
+remove 1 vdc true
+setsectors 1 vdd 77569 0 => 77569
+add true none => vdc 254:32 ro=true sectors=0
+remove 2 vda true
+add false handler => vda 254:0 ro=false sectors=0
+remove 1 vdd true
+remove 2 vda true
+setsectors 0 vdb 771735 0 => 771735
+remove 0 vdb false
+devices => [vdc 254:32 ro=true sectors=0]
+remove 0 vdb true
+find vdd => nil
+add false none => vda 254:0 ro=false sectors=0
+remove 0 vdc true
+add false func 491074319 => vdb 254:16 ro=false sectors=491074319
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=491074319]
+find vdh => nil
+add false count 407226956 => vdc 254:32 ro=false sectors=407226956
+find vdh => nil
+remove 2 vdc true
+add false none => vdc 254:32 ro=false sectors=0
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=491074319, vdc 254:32 ro=false sectors=0]
+find vdb => vdb 254:16 ro=false sectors=491074319
+add false none => vdd 254:48 ro=false sectors=0
+setsectors 1 vdb 724808 0 => 724808
+find vdb => vdb 254:16 ro=false sectors=724808
+add true func 203980579 => vde 254:64 ro=true sectors=203980579
+remove 0 vda false
+find vda => nil
+find vdf => nil
+add false func 1024275611 => vda 254:0 ro=false sectors=1024275611
+find vdb => vdb 254:16 ro=false sectors=724808
+remove 5 vda true
+find vdg => nil
+remove 1 vdb true
+find vdd => vdd 254:48 ro=false sectors=0
+devices => [vdc 254:32 ro=false sectors=0, vdd 254:48 ro=false sectors=0, vde 254:64 ro=true sectors=203980579]
+new
+add false none => vda 254:0 ro=false sectors=0
+setsectors 0 vda 583300 0 => 583300
+setsectors 0 vda 466584 0 => 466584
+add false handler => vdb 254:16 ro=false sectors=16000
+remove 1 vdb true
+find vdf => nil
+add true count 586953351 => vdb 254:16 ro=true sectors=586953351
+remove 0 vda true
+remove 0 vdb true
+skip
+find vde => nil
+add true handler => vda 254:0 ro=true sectors=0
+setsectors 0 vda 643922 7 => 0
+add false func 54071574 => vdb 254:16 ro=false sectors=54071574
+add true func 287855804 => vdc 254:32 ro=true sectors=287855804
+find vda => vda 254:0 ro=true sectors=0
+add false count 928497546 => vdd 254:48 ro=false sectors=928497546
+setsectors 2 vdc 130430 0 => 130430
+remove 0 vda true
+add false count 975748036 => vda 254:0 ro=false sectors=975748036
+setsectors 1 vdc 882174 0 => 882174
+devices => [vda 254:0 ro=false sectors=975748036, vdb 254:16 ro=false sectors=54071574, vdc 254:32 ro=true sectors=882174, vdd 254:48 ro=false sectors=928497546]
+add true none => vde 254:64 ro=true sectors=0
+add true none => vdf 254:80 ro=true sectors=0
+setsectors 3 vda 401919 7 => 0
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=54071574, vdc 254:32 ro=true sectors=882174, vdd 254:48 ro=false sectors=928497546, vde 254:64 ro=true sectors=0, vdf 254:80 ro=true sectors=0]
+setsectors 1 vdc 852970 0 => 852970
+find vdc => vdc 254:32 ro=true sectors=852970
+add true handler => vdg 254:96 ro=true sectors=96000
+add false count 173595612 => vdh 254:112 ro=false sectors=173595612
+remove 5 vdf true
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=54071574, vdc 254:32 ro=true sectors=852970, vdd 254:48 ro=false sectors=928497546, vde 254:64 ro=true sectors=0, vdg 254:96 ro=true sectors=96000, vdh 254:112 ro=false sectors=173595612]
+find vde => vde 254:64 ro=true sectors=0
+add true handler => vdf 254:80 ro=true sectors=80000
+find vdd => vdd 254:48 ro=false sectors=928497546
+remove 7 vdf true
+add false func 43355793 => vdf 254:80 ro=false sectors=43355793
+add false handler => vdi 254:128 ro=false sectors=128000
+add true handler => vdj 254:144 ro=true sectors=144000
+add true none => vdk 254:160 ro=true sectors=0
+find vdc => vdc 254:32 ro=true sectors=852970
+add false handler => vdl 254:176 ro=false sectors=176000
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=54071574, vdc 254:32 ro=true sectors=852970, vdd 254:48 ro=false sectors=928497546, vde 254:64 ro=true sectors=0, vdf 254:80 ro=false sectors=43355793, vdg 254:96 ro=true sectors=96000, vdh 254:112 ro=false sectors=173595612, vdi 254:128 ro=false sectors=128000, vdj 254:144 ro=true sectors=144000, vdk 254:160 ro=true sectors=0, vdl 254:176 ro=false sectors=176000]
+add false none => vdm 254:192 ro=false sectors=0
+add true func 902752105 => vdn 254:208 ro=true sectors=902752105
+remove 11 vdl true
+add true none => vdl 254:176 ro=true sectors=0
+add true none => vdo 254:224 ro=true sectors=0
+remove 6 vdh false
+remove 10 vdk true
+find vdh => nil
+setsectors 8 vdi 69780 0 => 69780
+add true count 323563432 => vdh 254:112 ro=true sectors=323563432
+find vdd => vdd 254:48 ro=false sectors=928497546
+add true none => vdk 254:160 ro=true sectors=0
+setsectors 8 vdi 961977 0 => 961977
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=54071574, vdc 254:32 ro=true sectors=852970, vdd 254:48 ro=false sectors=928497546, vde 254:64 ro=true sectors=0, vdf 254:80 ro=false sectors=43355793, vdg 254:96 ro=true sectors=96000, vdh 254:112 ro=true sectors=323563432, vdi 254:128 ro=false sectors=961977, vdj 254:144 ro=true sectors=144000, vdk 254:160 ro=true sectors=0, vdl 254:176 ro=true sectors=0, vdm 254:192 ro=false sectors=0, vdn 254:208 ro=true sectors=902752105, vdo 254:224 ro=true sectors=0]
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=54071574, vdc 254:32 ro=true sectors=852970, vdd 254:48 ro=false sectors=928497546, vde 254:64 ro=true sectors=0, vdf 254:80 ro=false sectors=43355793, vdg 254:96 ro=true sectors=96000, vdh 254:112 ro=true sectors=323563432, vdi 254:128 ro=false sectors=961977, vdj 254:144 ro=true sectors=144000, vdk 254:160 ro=true sectors=0, vdl 254:176 ro=true sectors=0, vdm 254:192 ro=false sectors=0, vdn 254:208 ro=true sectors=902752105, vdo 254:224 ro=true sectors=0]
+add true none => vdp 254:240 ro=true sectors=0
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=54071574, vdc 254:32 ro=true sectors=852970, vdd 254:48 ro=false sectors=928497546, vde 254:64 ro=true sectors=0, vdf 254:80 ro=false sectors=43355793, vdg 254:96 ro=true sectors=96000, vdh 254:112 ro=true sectors=323563432, vdi 254:128 ro=false sectors=961977, vdj 254:144 ro=true sectors=144000, vdk 254:160 ro=true sectors=0, vdl 254:176 ro=true sectors=0, vdm 254:192 ro=false sectors=0, vdn 254:208 ro=true sectors=902752105, vdo 254:224 ro=true sectors=0, vdp 254:240 ro=true sectors=0]
+new
+add true count 636105553 => vda 254:0 ro=true sectors=636105553
+find vde => nil
+add true handler => vdb 254:16 ro=true sectors=16000
+add true none => vdc 254:32 ro=true sectors=0
+find vdh => nil
+find vdg => nil
+add false handler => vdd 254:48 ro=false sectors=48000
+remove 3 vdd false
+remove 1 vdb true
+remove 1 vdc false
+add false handler => vdb 254:16 ro=false sectors=16000
+find vdh => nil
+add true handler => vdc 254:32 ro=true sectors=32000
+find vda => vda 254:0 ro=true sectors=636105553
+add false func 608005509 => vdd 254:48 ro=false sectors=608005509
+add true none => vde 254:64 ro=true sectors=0
+find vdb => vdb 254:16 ro=false sectors=16000
+find vdd => vdd 254:48 ro=false sectors=608005509
+add true none => vdf 254:80 ro=true sectors=0
+find vdb => vdb 254:16 ro=false sectors=16000
+add true handler => vdg 254:96 ro=true sectors=96000
+find vdb => vdb 254:16 ro=false sectors=16000
+add false func 533310604 => vdh 254:112 ro=false sectors=533310604
+find vda => vda 254:0 ro=true sectors=636105553
+add false handler => vdi 254:128 ro=false sectors=128000
+find vdc => vdc 254:32 ro=true sectors=32000
+remove 10 vdi true
+add true func 767382145 => vdi 254:128 ro=true sectors=767382145
+devices => [vda 254:0 ro=true sectors=636105553, vdb 254:16 ro=false sectors=16000, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=false sectors=608005509, vde 254:64 ro=true sectors=0, vdf 254:80 ro=true sectors=0, vdg 254:96 ro=true sectors=96000, vdh 254:112 ro=false sectors=533310604, vdi 254:128 ro=true sectors=767382145]
+setsectors 8 vdg 118959 0 => 118959
+add true func 1023916038 => vdj 254:144 ro=true sectors=1023916038
+add false none => vdk 254:160 ro=false sectors=0
+find vdg => vdg 254:96 ro=true sectors=118959
+add true func 827784025 => vdl 254:176 ro=true sectors=827784025
+remove 4 vdc true
+add false func 433608399 => vdc 254:32 ro=false sectors=433608399
+devices => [vda 254:0 ro=true sectors=636105553, vdb 254:16 ro=false sectors=16000, vdc 254:32 ro=false sectors=433608399, vdd 254:48 ro=false sectors=608005509, vde 254:64 ro=true sectors=0, vdf 254:80 ro=true sectors=0, vdg 254:96 ro=true sectors=118959, vdh 254:112 ro=false sectors=533310604, vdi 254:128 ro=true sectors=767382145, vdj 254:144 ro=true sectors=1023916038, vdk 254:160 ro=false sectors=0, vdl 254:176 ro=true sectors=827784025]
+add false none => vdm 254:192 ro=false sectors=0
+devices => [vda 254:0 ro=true sectors=636105553, vdb 254:16 ro=false sectors=16000, vdc 254:32 ro=false sectors=433608399, vdd 254:48 ro=false sectors=608005509, vde 254:64 ro=true sectors=0, vdf 254:80 ro=true sectors=0, vdg 254:96 ro=true sectors=118959, vdh 254:112 ro=false sectors=533310604, vdi 254:128 ro=true sectors=767382145, vdj 254:144 ro=true sectors=1023916038, vdk 254:160 ro=false sectors=0, vdl 254:176 ro=true sectors=827784025, vdm 254:192 ro=false sectors=0]
+find vdh => vdh 254:112 ro=false sectors=533310604
+add false handler => vdn 254:208 ro=false sectors=208000
+add true count 132152977 => vdo 254:224 ro=true sectors=132152977
+find vdb => vdb 254:16 ro=false sectors=16000
+devices => [vda 254:0 ro=true sectors=636105553, vdb 254:16 ro=false sectors=16000, vdc 254:32 ro=false sectors=433608399, vdd 254:48 ro=false sectors=608005509, vde 254:64 ro=true sectors=0, vdf 254:80 ro=true sectors=0, vdg 254:96 ro=true sectors=118959, vdh 254:112 ro=false sectors=533310604, vdi 254:128 ro=true sectors=767382145, vdj 254:144 ro=true sectors=1023916038, vdk 254:160 ro=false sectors=0, vdl 254:176 ro=true sectors=827784025, vdm 254:192 ro=false sectors=0, vdn 254:208 ro=false sectors=208000, vdo 254:224 ro=true sectors=132152977]
+add false count 615927444 => vdp 254:240 ro=false sectors=615927444
+add true count 868494494 => vdq 254:256 ro=true sectors=868494494
+add false none => vdr 254:272 ro=false sectors=0
+remove 11 vdk true
+remove 17 vdq true
+add false count 750960312 => vdk 254:160 ro=false sectors=750960312
+add false handler => vdq 254:256 ro=false sectors=256000
+add false func 353804539 => vds 254:288 ro=false sectors=353804539
+remove 5 vde false
+setsectors 2 vdd 22323 0 => 22323
+add false handler => vde 254:64 ro=false sectors=64000
+add false count 735694694 => vdt 254:304 ro=false sectors=735694694
+add true none => vdu 254:320 ro=true sectors=0
+add false func 682611016 => vdv 254:336 ro=false sectors=682611016
+setsectors 16 vdp 999204 0 => 999204
+remove 11 vdl true
+new
+find vdg => nil
+skip
+skip
+devices => []
+add true handler => vda 254:0 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=0]
+find vde => nil
+find vdh => nil
+devices => [vda 254:0 ro=true sectors=0]
+find vdd => nil
+setsectors 0 vda 52967 0 => 52967
+add true none => vdb 254:16 ro=true sectors=0
+setsectors 0 vda 568467 0 => 568467
+find vde => nil
+remove 1 vdb false
+setsectors 0 vda 808052 0 => 808052
+devices => [vda 254:0 ro=true sectors=808052]
+remove 0 vda true
+add true handler => vda 254:0 ro=true sectors=0
+find vdb => nil
+add false count 696170439 => vdb 254:16 ro=false sectors=696170439
+find vdc => nil
+add true func 643225783 => vdc 254:32 ro=true sectors=643225783
+remove 2 vdb false
+find vdb => nil
+add true none => vdb 254:16 ro=true sectors=0
+setsectors 3 vdc 252438 0 => 252438
+add false func 167008440 => vdd 254:48 ro=false sectors=167008440
+add true count 797744817 => vde 254:64 ro=true sectors=797744817
+add true func 802565657 => vdf 254:80 ro=true sectors=802565657
+find vdf => vdf 254:80 ro=true sectors=802565657
+remove 4 vdb true
+find vdc => vdc 254:32 ro=true sectors=252438
+devices => [vda 254:0 ro=true sectors=0, vdc 254:32 ro=true sectors=252438, vdd 254:48 ro=false sectors=167008440, vde 254:64 ro=true sectors=797744817, vdf 254:80 ro=true sectors=802565657]
+remove 3 vdc false
+setsectors 3 vdc 288820 0 => 288820
+setsectors 3 vdc 172730 0 => 172730
+devices => [vda 254:0 ro=true sectors=0, vdd 254:48 ro=false sectors=167008440, vde 254:64 ro=true sectors=797744817, vdf 254:80 ro=true sectors=802565657]
+devices => [vda 254:0 ro=true sectors=0, vdd 254:48 ro=false sectors=167008440, vde 254:64 ro=true sectors=797744817, vdf 254:80 ro=true sectors=802565657]
+find vdf => vdf 254:80 ro=true sectors=802565657
+devices => [vda 254:0 ro=true sectors=0, vdd 254:48 ro=false sectors=167008440, vde 254:64 ro=true sectors=797744817, vdf 254:80 ro=true sectors=802565657]
+setsectors 1 vda 186279 7 => 0
+remove 4 vdd true
+add true none => vdb 254:16 ro=true sectors=0
+add true func 958054260 => vdc 254:32 ro=true sectors=958054260
+add false count 18017467 => vdd 254:48 ro=false sectors=18017467
+add true func 373674322 => vdg 254:96 ro=true sectors=373674322
+remove 8 vdd false
+find vda => vda 254:0 ro=true sectors=0
+find vda => vda 254:0 ro=true sectors=0
+find vdc => vdc 254:32 ro=true sectors=958054260
+add false none => vdd 254:48 ro=false sectors=0
+add true count 615931974 => vdh 254:112 ro=true sectors=615931974
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=true sectors=958054260, vdd 254:48 ro=false sectors=0, vde 254:64 ro=true sectors=797744817, vdf 254:80 ro=true sectors=802565657, vdg 254:96 ro=true sectors=373674322, vdh 254:112 ro=true sectors=615931974]
+add false func 27355902 => vdi 254:128 ro=false sectors=27355902
+find vda => vda 254:0 ro=true sectors=0
+remove 12 vdi true
+find vdf => vdf 254:80 ro=true sectors=802565657
+add false func 819269428 => vdi 254:128 ro=false sectors=819269428
+remove 6 vdb false
+new
+add true none => vda 254:0 ro=true sectors=0
+add false none => vdb 254:16 ro=false sectors=0
+add false none => vdc 254:32 ro=false sectors=0
+setsectors 1 vdb 144064 0 => 144064
+add true none => vdd 254:48 ro=true sectors=0
+setsectors 0 vda 814756 0 => 814756
+add true func 601295031 => vde 254:64 ro=true sectors=601295031
+add true none => vdf 254:80 ro=true sectors=0
+find vdc => vdc 254:32 ro=false sectors=0
+find vdf => vdf 254:80 ro=true sectors=0
+setsectors 5 vdf 912314 0 => 912314
+setsectors 5 vdf 1029711 0 => 1029711
+add false none => vdg 254:96 ro=false sectors=0
+find vdb => vdb 254:16 ro=false sectors=144064
+setsectors 2 vdc 911263 7 => 32000
+remove 5 vdf true
+remove 1 vdb true
+remove 4 vdg false
+add true count 876435097 => vdb 254:16 ro=true sectors=876435097
+setsectors 1 vdc 754092 0 => 754092
+add true func 601033182 => vdf 254:80 ro=true sectors=601033182
+add true handler => vdg 254:96 ro=true sectors=96000
+add false func 1071323028 => vdh 254:112 ro=false sectors=1071323028
+remove 0 vda true
+devices => [vdb 254:16 ro=true sectors=876435097, vdc 254:32 ro=false sectors=754092, vdd 254:48 ro=true sectors=0, vde 254:64 ro=true sectors=601295031, vdf 254:80 ro=true sectors=601033182, vdg 254:96 ro=true sectors=96000, vdh 254:112 ro=false sectors=1071323028]
+remove 6 vdg false
+setsectors 0 vdc 957215 0 => 957215
+remove 7 vdh true
+add true func 769712669 => vda 254:0 ro=true sectors=769712669
+add true count 180627351 => vdg 254:96 ro=true sectors=180627351
+add false handler => vdh 254:112 ro=false sectors=112000
+find vdb => vdb 254:16 ro=true sectors=876435097
+find vdc => vdc 254:32 ro=false sectors=957215
+remove 8 vdg true
+add false none => vdg 254:96 ro=false sectors=0
+add true count 544867127 => vdi 254:128 ro=true sectors=544867127
+find vdd => vdd 254:48 ro=true sectors=0
+add true none => vdj 254:144 ro=true sectors=0
+remove 8 vdh false
+find vdg => vdg 254:96 ro=false sectors=0
+remove 4 vdb true
+add true none => vdb 254:16 ro=true sectors=0
+add false none => vdh 254:112 ro=false sectors=0
+remove 8 vdg false
+add false handler => vdg 254:96 ro=false sectors=96000
+add false handler => vdk 254:160 ro=false sectors=160000
+remove 1 vdd true
+add false func 910663464 => vdd 254:48 ro=false sectors=910663464
+setsectors 11 vdh 645915 0 => 645915
+remove 4 vdg true
+remove 7 vdi true
+add true func 196430977 => vdi 254:128 ro=true sectors=196430977
+add true count 177139760 => vdl 254:176 ro=true sectors=177139760
+setsectors 0 vdc 663776 0 => 663776
+add true count 927773071 => vdm 254:192 ro=true sectors=927773071
+add true count 628339391 => vdn 254:208 ro=true sectors=628339391
+add false none => vdo 254:224 ro=false sectors=0
+add false func 427652975 => vdp 254:240 ro=false sectors=427652975
+add false func 322755500 => vdq 254:256 ro=false sectors=322755500
+devices => [vda 254:0 ro=true sectors=769712669, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=false sectors=663776, vdd 254:48 ro=false sectors=910663464, vde 254:64 ro=true sectors=601295031, vdf 254:80 ro=true sectors=601033182, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=false sectors=645915, vdi 254:128 ro=true sectors=196430977, vdj 254:144 ro=true sectors=0, vdk 254:160 ro=false sectors=160000, vdl 254:176 ro=true sectors=177139760, vdm 254:192 ro=true sectors=927773071, vdn 254:208 ro=true sectors=628339391, vdo 254:224 ro=false sectors=0, vdp 254:240 ro=false sectors=427652975, vdq 254:256 ro=false sectors=322755500]
+new
+add true none => vda 254:0 ro=true sectors=0
+remove 0 vda true
+add false count 240348649 => vda 254:0 ro=false sectors=240348649
+find vdh => nil
+add true count 513181400 => vdb 254:16 ro=true sectors=513181400
+add false count 271447072 => vdc 254:32 ro=false sectors=271447072
+remove 2 vdc false
+find vdh => nil
+devices => [vda 254:0 ro=false sectors=240348649, vdb 254:16 ro=true sectors=513181400]
+devices => [vda 254:0 ro=false sectors=240348649, vdb 254:16 ro=true sectors=513181400]
+devices => [vda 254:0 ro=false sectors=240348649, vdb 254:16 ro=true sectors=513181400]
+remove 0 vda true
+remove 1 vdc false
+add false count 366965583 => vda 254:0 ro=false sectors=366965583
+remove 1 vdc false
+add true count 528445361 => vdc 254:32 ro=true sectors=528445361
+add false none => vdd 254:48 ro=false sectors=0
+remove 3 vdc true
+add true none => vdc 254:32 ro=true sectors=0
+remove 2 vda true
+remove 1 vdc false
+remove 3 vdc true
+find vde => nil
+add true count 736743885 => vda 254:0 ro=true sectors=736743885
+setsectors 2 vdd 433067 0 => 433067
+find vda => vda 254:0 ro=true sectors=736743885
+add false count 874313826 => vdc 254:32 ro=false sectors=874313826
+add false handler => vde 254:64 ro=false sectors=64000
+devices => [vda 254:0 ro=true sectors=736743885, vdb 254:16 ro=true sectors=513181400, vdc 254:32 ro=false sectors=874313826, vdd 254:48 ro=false sectors=433067, vde 254:64 ro=false sectors=64000]
+add false none => vdf 254:80 ro=false sectors=0
+find vde => vde 254:64 ro=false sectors=64000
+add true func 299566158 => vdg 254:96 ro=true sectors=299566158
+remove 7 vdg false
+add true func 837321361 => vdg 254:96 ro=true sectors=837321361
+devices => [vda 254:0 ro=true sectors=736743885, vdb 254:16 ro=true sectors=513181400, vdc 254:32 ro=false sectors=874313826, vdd 254:48 ro=false sectors=433067, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=true sectors=837321361]
+remove 3 vda true
+devices => [vdb 254:16 ro=true sectors=513181400, vdc 254:32 ro=false sectors=874313826, vdd 254:48 ro=false sectors=433067, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=true sectors=837321361]
+find vdb => vdb 254:16 ro=true sectors=513181400
+devices => [vdb 254:16 ro=true sectors=513181400, vdc 254:32 ro=false sectors=874313826, vdd 254:48 ro=false sectors=433067, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=true sectors=837321361]
+add false handler => vda 254:0 ro=false sectors=0
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=513181400, vdc 254:32 ro=false sectors=874313826, vdd 254:48 ro=false sectors=433067, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=true sectors=837321361]
+setsectors 5 vdf 1040579 7 => 80000
+add false func 978950265 => vdh 254:112 ro=false sectors=978950265
+add false func 674577391 => vdi 254:128 ro=false sectors=674577391
+add true count 975924641 => vdj 254:144 ro=true sectors=975924641
+add false none => vdk 254:160 ro=false sectors=0
+remove 7 vdg true
+add false count 747700320 => vdg 254:96 ro=false sectors=747700320
+find vdd => vdd 254:48 ro=false sectors=433067
+remove 1 vdc false
+remove 0 vdb true
+add true count 965758707 => vdb 254:16 ro=true sectors=965758707
+add false func 906251769 => vdl 254:176 ro=false sectors=906251769
+remove 4 vdf true
+setsectors 5 vda 196337 0 => 196337
+add true handler => vdf 254:80 ro=true sectors=80000
+devices => [vda 254:0 ro=false sectors=196337, vdb 254:16 ro=true sectors=965758707, vdc 254:32 ro=false sectors=874313826, vdd 254:48 ro=false sectors=433067, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=true sectors=80000, vdg 254:96 ro=false sectors=747700320, vdh 254:112 ro=false sectors=978950265, vdi 254:128 ro=false sectors=674577391, vdj 254:144 ro=true sectors=975924641, vdk 254:160 ro=false sectors=0, vdl 254:176 ro=false sectors=906251769]
+add true func 334722117 => vdm 254:192 ro=true sectors=334722117
+find vde => vde 254:64 ro=false sectors=64000
+remove 6 vdh true
+new
+skip
+skip
+add false handler => vda 254:0 ro=false sectors=0
+add true handler => vdb 254:16 ro=true sectors=16000
+remove 1 vdb true
+find vdd => nil
+add true none => vdb 254:16 ro=true sectors=0
+setsectors 1 vdb 986709 0 => 986709
+find vde => nil
+find vde => nil
+add false count 419779397 => vdc 254:32 ro=false sectors=419779397
+add false count 717335866 => vdd 254:48 ro=false sectors=717335866
+add false func 947810936 => vde 254:64 ro=false sectors=947810936
+setsectors 4 vde 455722 7 => 64000
+remove 0 vda true
+add false count 477686779 => vda 254:0 ro=false sectors=477686779
+add true none => vdf 254:80 ro=true sectors=0
+remove 5 vdf true
+remove 3 vde true
+add false count 398238230 => vde 254:64 ro=false sectors=398238230
+remove 1 vdc false
+add false func 823713726 => vdc 254:32 ro=false sectors=823713726
+remove 3 vda false
+remove 4 vde false
+setsectors 3 vda 604241 0 => 604241
+add false func 1053105929 => vda 254:0 ro=false sectors=1053105929
+add false handler => vde 254:64 ro=false sectors=64000
+find vdb => vdb 254:16 ro=true sectors=986709
+add false func 760078736 => vdf 254:80 ro=false sectors=760078736
+find vdg => nil
+find vda => vda 254:0 ro=false sectors=1053105929
+add true func 484857332 => vdg 254:96 ro=true sectors=484857332
+add false none => vdh 254:112 ro=false sectors=0
+remove 0 vdb true
+setsectors 8 vdg 543910 7 => 96000
+remove 0 vdc false
+devices => [vda 254:0 ro=false sectors=1053105929, vdc 254:32 ro=false sectors=823713726, vdd 254:48 ro=false sectors=717335866, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=760078736, vdg 254:96 ro=true sectors=96000, vdh 254:112 ro=false sectors=0]
+setsectors 2 vda 987771 0 => 987771
+add true func 997741105 => vdb 254:16 ro=true sectors=997741105
+add false none => vdi 254:128 ro=false sectors=0
+devices => [vda 254:0 ro=false sectors=1053105929, vdb 254:16 ro=true sectors=997741105, vdc 254:32 ro=false sectors=823713726, vdd 254:48 ro=false sectors=717335866, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=760078736, vdg 254:96 ro=true sectors=96000, vdh 254:112 ro=false sectors=0, vdi 254:128 ro=false sectors=0]
+add true count 421559311 => vdj 254:144 ro=true sectors=421559311
+add false handler => vdk 254:160 ro=false sectors=160000
+find vdg => vdg 254:96 ro=true sectors=96000
+remove 5 vda true
+remove 6 vdf true
+add true count 83090552 => vda 254:0 ro=true sectors=83090552
+add false handler => vdf 254:80 ro=false sectors=80000
+add false count 626071839 => vdl 254:176 ro=false sectors=626071839
+devices => [vda 254:0 ro=true sectors=83090552, vdb 254:16 ro=true sectors=997741105, vdc 254:32 ro=false sectors=823713726, vdd 254:48 ro=false sectors=717335866, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=true sectors=96000, vdh 254:112 ro=false sectors=0, vdi 254:128 ro=false sectors=0, vdj 254:144 ro=true sectors=421559311, vdk 254:160 ro=false sectors=160000, vdl 254:176 ro=false sectors=626071839]
+add false none => vdm 254:192 ro=false sectors=0
+add true none => vdn 254:208 ro=true sectors=0
+find vdc => vdc 254:32 ro=false sectors=823713726
+remove 14 vdl true
+add true handler => vdl 254:176 ro=true sectors=176000
+add false none => vdo 254:224 ro=false sectors=0
+remove 3 vde true
+add false handler => vdp 254:240 ro=false sectors=240000
+add true func 854019694 => vdq 254:256 ro=true sectors=854019694
+add true handler => vdr 254:272 ro=true sectors=272000
+new
+skip
+skip
+devices => []
+skip
+add true count 111886889 => vda 254:0 ro=true sectors=111886889
+add true none => vdb 254:16 ro=true sectors=0
+add true func 26261350 => vdc 254:32 ro=true sectors=26261350
+find vde => nil
+remove 1 vdb false
+add true func 380669223 => vdb 254:16 ro=true sectors=380669223
+devices => [vda 254:0 ro=true sectors=111886889, vdb 254:16 ro=true sectors=380669223, vdc 254:32 ro=true sectors=26261350]
+remove 0 vda true
+devices => [vdb 254:16 ro=true sectors=380669223, vdc 254:32 ro=true sectors=26261350]
+remove 2 vdb true
+devices => [vdc 254:32 ro=true sectors=26261350]
+setsectors 0 vdb 148398 0 => 148398
+remove 0 vdb true
+find vda => nil
+setsectors 0 vdc 765129 0 => 765129
+remove 0 vdc true
+find vdb => nil
+devices => []
+add true handler => vda 254:0 ro=true sectors=0
+remove 0 vda false
+devices => []
+remove 0 vda true
+find vde => nil
+skip
+skip
+add false count 603950178 => vda 254:0 ro=false sectors=603950178
+find vdc => nil
+find vde => nil
+find vdh => nil
+remove 0 vda false
+remove 0 vda true
+skip
+add true handler => vda 254:0 ro=true sectors=0
+setsectors 0 vda 723546 0 => 723546
+add true func 46235550 => vdb 254:16 ro=true sectors=46235550
+add false none => vdc 254:32 ro=false sectors=0
+find vde => nil
+remove 0 vda false
+find vdg => nil
+add false func 10587623 => vda 254:0 ro=false sectors=10587623
+add false func 638967967 => vdd 254:48 ro=false sectors=638967967
+add true none => vde 254:64 ro=true sectors=0
+devices => [vda 254:0 ro=false sectors=10587623, vdb 254:16 ro=true sectors=46235550, vdc 254:32 ro=false sectors=0, vdd 254:48 ro=false sectors=638967967, vde 254:64 ro=true sectors=0]
+add false count 585019032 => vdf 254:80 ro=false sectors=585019032
+remove 5 vde true
+find vde => nil
+setsectors 5 vdf 193956 0 => 193956
+remove 0 vda true
+add false none => vde 254:64 ro=false sectors=0
+find vdb => vdb 254:16 ro=true sectors=46235550
+devices => [vda 254:0 ro=false sectors=10587623, vdb 254:16 ro=true sectors=46235550, vdc 254:32 ro=false sectors=0, vdd 254:48 ro=false sectors=638967967, vde 254:64 ro=false sectors=0, vdf 254:80 ro=false sectors=193956]
+find vde => vde 254:64 ro=false sectors=0
+remove 1 vdc false
+add false count 518164950 => vdc 254:32 ro=false sectors=518164950
+remove 3 vdd true
+find vda => vda 254:0 ro=false sectors=10587623
+new
+add true handler => vda 254:0 ro=true sectors=0
+add true none => vdb 254:16 ro=true sectors=0
+find vde => nil
+add true count 583452441 => vdc 254:32 ro=true sectors=583452441
+add false count 215829689 => vdd 254:48 ro=false sectors=215829689
+add true none => vde 254:64 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=true sectors=583452441, vdd 254:48 ro=false sectors=215829689, vde 254:64 ro=true sectors=0]
+setsectors 4 vde 243643 0 => 243643
+remove 0 vda false
+add true none => vda 254:0 ro=true sectors=0
+find vdg => nil
+remove 5 vda true
+add true count 1002131127 => vda 254:0 ro=true sectors=1002131127
+add false handler => vdf 254:80 ro=false sectors=80000
+add false count 720532187 => vdg 254:96 ro=false sectors=720532187
+remove 6 vdf true
+remove 0 vda false
+remove 6 vdg false
+add false count 719650086 => vdf 254:80 ro=false sectors=719650086
+remove 1 vdb false
+add true func 359128690 => vdb 254:16 ro=true sectors=359128690
+devices => [vda 254:0 ro=true sectors=1002131127, vdb 254:16 ro=true sectors=359128690, vdc 254:32 ro=true sectors=583452441, vdd 254:48 ro=false sectors=215829689, vde 254:64 ro=true sectors=243643, vdf 254:80 ro=false sectors=719650086]
+find vdc => vdc 254:32 ro=true sectors=583452441
+add false func 944651915 => vdg 254:96 ro=false sectors=944651915
+add true count 116487298 => vdh 254:112 ro=true sectors=116487298
+find vdd => vdd 254:48 ro=false sectors=215829689
+find vda => vda 254:0 ro=true sectors=1002131127
+remove 2 vdc true
+find vdh => vdh 254:112 ro=true sectors=116487298
+find vde => vde 254:64 ro=true sectors=243643
+find vdd => vdd 254:48 ro=false sectors=215829689
+setsectors 3 vde 631873 0 => 631873
+add true none => vdc 254:32 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=1002131127, vdb 254:16 ro=true sectors=359128690, vdc 254:32 ro=true sectors=0, vdd 254:48 ro=false sectors=215829689, vde 254:64 ro=true sectors=631873, vdf 254:80 ro=false sectors=719650086, vdg 254:96 ro=false sectors=944651915, vdh 254:112 ro=true sectors=116487298]
+add true func 264016496 => vdi 254:128 ro=true sectors=264016496
+find vdb => vdb 254:16 ro=true sectors=359128690
+setsectors 9 vdh 237461 0 => 237461
+add true handler => vdj 254:144 ro=true sectors=144000
+add true handler => vdk 254:160 ro=true sectors=160000
+add false none => vdl 254:176 ro=false sectors=0
+add false func 202530604 => vdm 254:192 ro=false sectors=202530604
+setsectors 1 vdb 551874 0 => 551874
+find vdc => vdc 254:32 ro=true sectors=0
+add false none => vdn 254:208 ro=false sectors=0
+add false func 794417673 => vdo 254:224 ro=false sectors=794417673
+find vdf => vdf 254:80 ro=false sectors=719650086
+add true count 914963441 => vdp 254:240 ro=true sectors=914963441
+add true func 483128061 => vdq 254:256 ro=true sectors=483128061
+add true none => vdr 254:272 ro=true sectors=0
+find vda => vda 254:0 ro=true sectors=1002131127
+add false none => vds 254:288 ro=false sectors=0
+find vdh => vdh 254:112 ro=true sectors=237461
+find vdh => vdh 254:112 ro=true sectors=237461
+add true none => vdt 254:304 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=1002131127, vdb 254:16 ro=true sectors=359128690, vdc 254:32 ro=true sectors=0, vdd 254:48 ro=false sectors=215829689, vde 254:64 ro=true sectors=631873, vdf 254:80 ro=false sectors=719650086, vdg 254:96 ro=false sectors=944651915, vdh 254:112 ro=true sectors=237461, vdi 254:128 ro=true sectors=264016496, vdj 254:144 ro=true sectors=144000, vdk 254:160 ro=true sectors=160000, vdl 254:176 ro=false sectors=0, vdm 254:192 ro=false sectors=202530604, vdn 254:208 ro=false sectors=0, vdo 254:224 ro=false sectors=794417673, vdp 254:240 ro=true sectors=914963441, vdq 254:256 ro=true sectors=483128061, vdr 254:272 ro=true sectors=0, vds 254:288 ro=false sectors=0, vdt 254:304 ro=true sectors=0]
+add true count 721559286 => vdu 254:320 ro=true sectors=721559286
+add false func 750149593 => vdv 254:336 ro=false sectors=750149593
+remove 18 vdp true
+remove 22 vdu true
+find vda => vda 254:0 ro=true sectors=1002131127
+new
+add false func 155636278 => vda 254:0 ro=false sectors=155636278
+find vdd => nil
+devices => [vda 254:0 ro=false sectors=155636278]
+find vdh => nil
+find vdf => nil
+add false none => vdb 254:16 ro=false sectors=0
+find vdb => vdb 254:16 ro=false sectors=0
+find vda => vda 254:0 ro=false sectors=155636278
+find vdc => nil
+devices => [vda 254:0 ro=false sectors=155636278, vdb 254:16 ro=false sectors=0]
+find vdg => nil
+add true func 10836697 => vdc 254:32 ro=true sectors=10836697
+add false count 389796169 => vdd 254:48 ro=false sectors=389796169
+find vdg => nil
+remove 3 vdd true
+devices => [vda 254:0 ro=false sectors=155636278, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=true sectors=10836697]
+add false handler => vdd 254:48 ro=false sectors=48000
+remove 2 vdc false
+add false func 318962549 => vdc 254:32 ro=false sectors=318962549
+add true none => vde 254:64 ro=true sectors=0
+add false none => vdf 254:80 ro=false sectors=0
+setsectors 4 vdc 406421 7 => 32000
+find vdg => nil
+add true none => vdg 254:96 ro=true sectors=0
+devices => [vda 254:0 ro=false sectors=155636278, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=false sectors=32000, vdd 254:48 ro=false sectors=48000, vde 254:64 ro=true sectors=0, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=true sectors=0]
+find vdg => vdg 254:96 ro=true sectors=0
+find vdh => nil
+find vde => vde 254:64 ro=true sectors=0
+remove 4 vdc false
+devices => [vda 254:0 ro=false sectors=155636278, vdb 254:16 ro=false sectors=0, vdd 254:48 ro=false sectors=48000, vde 254:64 ro=true sectors=0, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=true sectors=0]
+add true handler => vdc 254:32 ro=true sectors=32000
+add true func 234149581 => vdh 254:112 ro=true sectors=234149581
+add false func 175616558 => vdi 254:128 ro=false sectors=175616558
+add false none => vdj 254:144 ro=false sectors=0
+find vdf => vdf 254:80 ro=false sectors=0
+find vdd => vdd 254:48 ro=false sectors=48000
+find vdf => vdf 254:80 ro=false sectors=0
+setsectors 7 vdg 67765 0 => 67765
+remove 2 vdc true
+setsectors 5 vdf 797917 0 => 797917
+add true handler => vdk 254:160 ro=true sectors=160000
+remove 2 vdd true
+devices => [vda 254:0 ro=false sectors=155636278, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=true sectors=32000, vde 254:64 ro=true sectors=0, vdf 254:80 ro=false sectors=797917, vdg 254:96 ro=true sectors=67765, vdh 254:112 ro=true sectors=234149581, vdi 254:128 ro=false sectors=175616558, vdj 254:144 ro=false sectors=0, vdk 254:160 ro=true sectors=160000]
+remove 9 vdj true
+add true func 9664277 => vdd 254:48 ro=true sectors=9664277
+find vdf => vdf 254:80 ro=false sectors=797917
+add false none => vdj 254:144 ro=false sectors=0
+devices => [vda 254:0 ro=false sectors=155636278, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=true sectors=9664277, vde 254:64 ro=true sectors=0, vdf 254:80 ro=false sectors=797917, vdg 254:96 ro=true sectors=67765, vdh 254:112 ro=true sectors=234149581, vdi 254:128 ro=false sectors=175616558, vdj 254:144 ro=false sectors=0, vdk 254:160 ro=true sectors=160000]
+add true count 933520338 => vdl 254:176 ro=true sectors=933520338
+find vde => vde 254:64 ro=true sectors=0
+find vde => vde 254:64 ro=true sectors=0
+add true none => vdm 254:192 ro=true sectors=0
+add false handler => vdn 254:208 ro=false sectors=208000
+find vdh => vdh 254:112 ro=true sectors=234149581
+find vdf => vdf 254:80 ro=false sectors=797917
+remove 10 vdd true
+remove 4 vdf true
+add true count 314381729 => vdd 254:48 ro=true sectors=314381729
+find vdh => vdh 254:112 ro=true sectors=234149581
+devices => [vda 254:0 ro=false sectors=155636278, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=true sectors=314381729, vde 254:64 ro=true sectors=0, vdg 254:96 ro=true sectors=67765, vdh 254:112 ro=true sectors=234149581, vdi 254:128 ro=false sectors=175616558, vdj 254:144 ro=false sectors=0, vdk 254:160 ro=true sectors=160000, vdl 254:176 ro=true sectors=933520338, vdm 254:192 ro=true sectors=0, vdn 254:208 ro=false sectors=208000]
+new
+add false func 309618160 => vda 254:0 ro=false sectors=309618160
+find vdd => nil
+add true count 958930470 => vdb 254:16 ro=true sectors=958930470
+find vda => vda 254:0 ro=false sectors=309618160
+remove 1 vdb true
+setsectors 0 vda 847807 7 => 0
+add false handler => vdb 254:16 ro=false sectors=16000
+setsectors 0 vda 338991 0 => 338991
+find vdb => vdb 254:16 ro=false sectors=16000
+find vdg => nil
+find vdf => nil
+add false count 973982315 => vdc 254:32 ro=false sectors=973982315
+remove 2 vdc false
+remove 2 vdc true
+add false none => vdc 254:32 ro=false sectors=0
+remove 1 vdb false
+setsectors 1 vdb 956938 0 => 956938
+find vdb => nil
+add true func 389965402 => vdb 254:16 ro=true sectors=389965402
+remove 0 vda true
+find vdb => vdb 254:16 ro=true sectors=389965402
+find vde => nil
+add false none => vda 254:0 ro=false sectors=0
+remove 2 vdb false
+find vdb => nil
+setsectors 3 vda 350938 7 => 0
+remove 0 vdb true
+add false handler => vdb 254:16 ro=false sectors=16000
+remove 0 vdc true
+find vdf => nil
+add true func 274959652 => vdc 254:32 ro=true sectors=274959652
+find vdh => nil
+find vdd => nil
+add true func 206468913 => vdd 254:48 ro=true sectors=206468913
+setsectors 3 vdc 988173 0 => 988173
+remove 2 vdb true
+add true none => vdb 254:16 ro=true sectors=0
+find vdg => nil
+setsectors 0 vdb 104840 0 => 104840
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=true sectors=988173, vdd 254:48 ro=true sectors=206468913]
+remove 0 vdb true
+add true func 911280483 => vde 254:64 ro=true sectors=911280483
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=true sectors=988173, vdd 254:48 ro=true sectors=206468913, vde 254:64 ro=true sectors=911280483]
+add false handler => vdf 254:80 ro=false sectors=80000
+add true func 694575034 => vdg 254:96 ro=true sectors=694575034
+add false handler => vdh 254:112 ro=false sectors=112000
+find vdg => vdg 254:96 ro=true sectors=694575034
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=true sectors=988173, vdd 254:48 ro=true sectors=206468913, vde 254:64 ro=true sectors=911280483, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=true sectors=694575034, vdh 254:112 ro=false sectors=112000]
+add false handler => vdi 254:128 ro=false sectors=128000
+add false none => vdj 254:144 ro=false sectors=0
+remove 4 vde true
+add false none => vde 254:64 ro=false sectors=0
+remove 1 vdc false
+add true none => vdc 254:32 ro=true sectors=0
+setsectors 1 vdc 606467 7 => 32000
+add true none => vdk 254:160 ro=true sectors=0
+remove 2 vdd true
+add true func 299483249 => vdd 254:48 ro=true sectors=299483249
+add true count 343826722 => vdl 254:176 ro=true sectors=343826722
+remove 9 vdc true
+new
+find vde => nil
+add true func 239798017 => vda 254:0 ro=true sectors=239798017
+remove 0 vda false
+setsectors 0 vda 376757 0 => 376757
+add true none => vda 254:0 ro=true sectors=0
+add true func 28704390 => vdb 254:16 ro=true sectors=28704390
+add false count 69502324 => vdc 254:32 ro=false sectors=69502324
+add false count 1057319656 => vdd 254:48 ro=false sectors=1057319656
+add true none => vde 254:64 ro=true sectors=0
+remove 5 vde true
+add false count 514488528 => vde 254:64 ro=false sectors=514488528
+add false handler => vdf 254:80 ro=false sectors=80000
+add false handler => vdg 254:96 ro=false sectors=96000
+add true none => vdh 254:112 ro=true sectors=0
+find vde => vde 254:64 ro=false sectors=514488528
+add false handler => vdi 254:128 ro=false sectors=128000
+add false none => vdj 254:144 ro=false sectors=0
+add false handler => vdk 254:160 ro=false sectors=160000
+add false none => vdl 254:176 ro=false sectors=0
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=28704390, vdc 254:32 ro=false sectors=69502324, vdd 254:48 ro=false sectors=1057319656, vde 254:64 ro=false sectors=514488528, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=true sectors=0, vdi 254:128 ro=false sectors=128000, vdj 254:144 ro=false sectors=0, vdk 254:160 ro=false sectors=160000, vdl 254:176 ro=false sectors=0]
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=28704390, vdc 254:32 ro=false sectors=69502324, vdd 254:48 ro=false sectors=1057319656, vde 254:64 ro=false sectors=514488528, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=true sectors=0, vdi 254:128 ro=false sectors=128000, vdj 254:144 ro=false sectors=0, vdk 254:160 ro=false sectors=160000, vdl 254:176 ro=false sectors=0]
+remove 12 vdl true
+remove 2 vdb true
+devices => [vda 254:0 ro=true sectors=0, vdc 254:32 ro=false sectors=69502324, vdd 254:48 ro=false sectors=1057319656, vde 254:64 ro=false sectors=514488528, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=true sectors=0, vdi 254:128 ro=false sectors=128000, vdj 254:144 ro=false sectors=0, vdk 254:160 ro=false sectors=160000]
+add false none => vdb 254:16 ro=false sectors=0
+add false func 915517354 => vdl 254:176 ro=false sectors=915517354
+find vdg => vdg 254:96 ro=false sectors=96000
+find vdh => vdh 254:112 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=false sectors=69502324, vdd 254:48 ro=false sectors=1057319656, vde 254:64 ro=false sectors=514488528, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=true sectors=0, vdi 254:128 ro=false sectors=128000, vdj 254:144 ro=false sectors=0, vdk 254:160 ro=false sectors=160000, vdl 254:176 ro=false sectors=915517354]
+find vde => vde 254:64 ro=false sectors=514488528
+find vde => vde 254:64 ro=false sectors=514488528
+setsectors 4 vde 327616 0 => 327616
+remove 2 vdc true
+add false func 444488058 => vdc 254:32 ro=false sectors=444488058
+find vdf => vdf 254:80 ro=false sectors=80000
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=false sectors=444488058, vdd 254:48 ro=false sectors=1057319656, vde 254:64 ro=false sectors=327616, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=true sectors=0, vdi 254:128 ro=false sectors=128000, vdj 254:144 ro=false sectors=0, vdk 254:160 ro=false sectors=160000, vdl 254:176 ro=false sectors=915517354]
+remove 5 vdg true
+find vdc => vdc 254:32 ro=false sectors=444488058
+find vdf => vdf 254:80 ro=false sectors=80000
+remove 5 vdh true
+add true func 802163402 => vdg 254:96 ro=true sectors=802163402
+add true count 470455384 => vdh 254:112 ro=true sectors=470455384
+find vdd => vdd 254:48 ro=false sectors=1057319656
+find vdh => vdh 254:112 ro=true sectors=470455384
+add true none => vdm 254:192 ro=true sectors=0
+add true none => vdn 254:208 ro=true sectors=0
+find vdf => vdf 254:80 ro=false sectors=80000
+find vdh => vdh 254:112 ro=true sectors=470455384
+find vdh => vdh 254:112 ro=true sectors=470455384
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=false sectors=444488058, vdd 254:48 ro=false sectors=1057319656, vde 254:64 ro=false sectors=327616, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=true sectors=802163402, vdh 254:112 ro=true sectors=470455384, vdi 254:128 ro=false sectors=128000, vdj 254:144 ro=false sectors=0, vdk 254:160 ro=false sectors=160000, vdl 254:176 ro=false sectors=915517354, vdm 254:192 ro=true sectors=0, vdn 254:208 ro=true sectors=0]
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=false sectors=444488058, vdd 254:48 ro=false sectors=1057319656, vde 254:64 ro=false sectors=327616, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=true sectors=802163402, vdh 254:112 ro=true sectors=470455384, vdi 254:128 ro=false sectors=128000, vdj 254:144 ro=false sectors=0, vdk 254:160 ro=false sectors=160000, vdl 254:176 ro=false sectors=915517354, vdm 254:192 ro=true sectors=0, vdn 254:208 ro=true sectors=0]
+find vdg => vdg 254:96 ro=true sectors=802163402
+add false handler => vdo 254:224 ro=false sectors=224000
+add true handler => vdp 254:240 ro=true sectors=240000
+add false count 634394292 => vdq 254:256 ro=false sectors=634394292
+add true none => vdr 254:272 ro=true sectors=0
+find vdh => vdh 254:112 ro=true sectors=470455384
+find vdc => vdc 254:32 ro=false sectors=444488058
+add false none => vds 254:288 ro=false sectors=0
+add true none => vdt 254:304 ro=true sectors=0
+new
+find vdh => nil
+skip
+devices => []
+add false func 617036568 => vda 254:0 ro=false sectors=617036568
+add false handler => vdb 254:16 ro=false sectors=16000
+add true count 282462425 => vdc 254:32 ro=true sectors=282462425
+find vdc => vdc 254:32 ro=true sectors=282462425
+find vdg => nil
+setsectors 0 vda 207170 0 => 207170
+remove 2 vdc false
+add true count 508580393 => vdc 254:32 ro=true sectors=508580393
+setsectors 1 vdb 898214 0 => 898214
+devices => [vda 254:0 ro=false sectors=207170, vdb 254:16 ro=false sectors=898214, vdc 254:32 ro=true sectors=508580393]
+devices => [vda 254:0 ro=false sectors=207170, vdb 254:16 ro=false sectors=898214, vdc 254:32 ro=true sectors=508580393]
+find vda => vda 254:0 ro=false sectors=207170
+find vda => vda 254:0 ro=false sectors=207170
+remove 2 vdc false
+setsectors 1 vdb 67806 7 => 16000
+add false none => vdd 254:48 ro=false sectors=0
+devices => [vda 254:0 ro=false sectors=207170, vdb 254:16 ro=false sectors=16000, vdc 254:32 ro=true sectors=508580393, vdd 254:48 ro=false sectors=0]
+remove 2 vdc true
+remove 1 vdb true
+find vde => nil
+add true handler => vdb 254:16 ro=true sectors=16000
+devices => [vda 254:0 ro=false sectors=207170, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=true sectors=508580393, vdd 254:48 ro=false sectors=0]
+remove 0 vda true
+add true none => vda 254:0 ro=true sectors=0
+find vdb => vdb 254:16 ro=true sectors=16000
+find vdg => nil
+find vde => nil
+remove 0 vdc true
+remove 0 vdd true
+remove 0 vdb true
+add false none => vdb 254:16 ro=false sectors=0
+remove 1 vdb true
+add false handler => vdb 254:16 ro=false sectors=16000
+add false none => vdc 254:32 ro=false sectors=0
+find vdf => nil
+remove 2 vdc false
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=16000]
+add true func 415147615 => vdc 254:32 ro=true sectors=415147615
+remove 1 vdb true
+remove 1 vdc true
+devices => [vda 254:0 ro=true sectors=0, vdc 254:32 ro=true sectors=415147615]
+find vdb => nil
+setsectors 1 vdc 60354 7 => 32000
+add true handler => vdb 254:16 ro=true sectors=16000
+add false none => vdd 254:48 ro=false sectors=0
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=false sectors=0]
+find vdb => vdb 254:16 ro=true sectors=16000
+setsectors 2 vdb 407208 0 => 407208
+find vdc => vdc 254:32 ro=true sectors=32000
+remove 3 vdd true
+add true handler => vdd 254:48 ro=true sectors=48000
+setsectors 0 vda 216183 0 => 216183
+add false count 1066666209 => vde 254:64 ro=false sectors=1066666209
+add false count 382007870 => vdf 254:80 ro=false sectors=382007870
+remove 3 vdd true
+find vdg => nil
+find vdf => vdf 254:80 ro=false sectors=382007870
+new
+add false none => vda 254:0 ro=false sectors=0
+add true count 256787798 => vdb 254:16 ro=true sectors=256787798
+find vda => vda 254:0 ro=false sectors=0
+find vdb => vdb 254:16 ro=true sectors=256787798
+find vdg => nil
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=256787798]
+find vdb => vdb 254:16 ro=true sectors=256787798
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=256787798]
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=256787798]
+add false handler => vdc 254:32 ro=false sectors=32000
+remove 2 vdc true
+add false count 992099989 => vdc 254:32 ro=false sectors=992099989
+remove 2 vdc true
+add false count 975145399 => vdc 254:32 ro=false sectors=975145399
+add false handler => vdd 254:48 ro=false sectors=48000
+remove 3 vdd false
+find vdc => vdc 254:32 ro=false sectors=975145399
+find vdf => nil
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=256787798, vdc 254:32 ro=false sectors=975145399]
+add false count 201369713 => vdd 254:48 ro=false sectors=201369713
+remove 1 vdb true
+remove 2 vdd false
+add false handler => vdb 254:16 ro=false sectors=16000
+find vde => nil
+find vdc => vdc 254:32 ro=false sectors=975145399
+add true func 537623462 => vde 254:64 ro=true sectors=537623462
+add false none => vdf 254:80 ro=false sectors=0
+remove 0 vda true
+setsectors 1 vdd 451502 0 => 451502
+remove 4 vde true
+find vdf => vdf 254:80 ro=false sectors=0
+find vdf => vdf 254:80 ro=false sectors=0
+setsectors 3 vdb 1037148 0 => 1037148
+devices => [vdb 254:16 ro=false sectors=1037148, vdc 254:32 ro=false sectors=975145399, vdd 254:48 ro=false sectors=201369713, vdf 254:80 ro=false sectors=0]
+setsectors 1 vdd 683447 0 => 683447
+find vdg => nil
+devices => [vdb 254:16 ro=false sectors=1037148, vdc 254:32 ro=false sectors=975145399, vdd 254:48 ro=false sectors=201369713, vdf 254:80 ro=false sectors=0]
+add true func 313658691 => vda 254:0 ro=true sectors=313658691
+add true count 762846725 => vde 254:64 ro=true sectors=762846725
+remove 5 vda true
+add false handler => vda 254:0 ro=false sectors=0
+remove 1 vdd true
+add true func 416373005 => vdg 254:96 ro=true sectors=416373005
+find vdd => vdd 254:48 ro=false sectors=201369713
+find vdd => vdd 254:48 ro=false sectors=201369713
+remove 0 vdc true
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=1037148, vdd 254:48 ro=false sectors=201369713, vde 254:64 ro=true sectors=762846725, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=true sectors=416373005]
+add true handler => vdc 254:32 ro=true sectors=32000
+add false count 205947574 => vdh 254:112 ro=false sectors=205947574
+find vdf => vdf 254:80 ro=false sectors=0
+find vdh => vdh 254:112 ro=false sectors=205947574
+setsectors 4 vda 867411 0 => 867411
+add true func 596374705 => vdi 254:128 ro=true sectors=596374705
+find vdh => vdh 254:112 ro=false sectors=205947574
+add true handler => vdj 254:144 ro=true sectors=144000
+add false handler => vdk 254:160 ro=false sectors=160000
+remove 4 vda false
+devices => [vdb 254:16 ro=false sectors=1037148, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=false sectors=201369713, vde 254:64 ro=true sectors=762846725, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=true sectors=416373005, vdh 254:112 ro=false sectors=205947574, vdi 254:128 ro=true sectors=596374705, vdj 254:144 ro=true sectors=144000, vdk 254:160 ro=false sectors=160000]
+find vdb => vdb 254:16 ro=false sectors=1037148
+add true none => vda 254:0 ro=true sectors=0
+new
+find vdh => nil
+skip
+skip
+find vda => nil
+devices => []
+devices => []
+add false handler => vda 254:0 ro=false sectors=0
+add true func 1061269867 => vdb 254:16 ro=true sectors=1061269867
+add true none => vdc 254:32 ro=true sectors=0
+remove 1 vdb true
+devices => [vda 254:0 ro=false sectors=0, vdc 254:32 ro=true sectors=0]
+devices => [vda 254:0 ro=false sectors=0, vdc 254:32 ro=true sectors=0]
+add false handler => vdb 254:16 ro=false sectors=16000
+find vdc => vdc 254:32 ro=true sectors=0
+setsectors 1 vdc 577767 7 => 32000
+remove 1 vdc true
+remove 0 vda false
+remove 0 vda true
+devices => [vdb 254:16 ro=false sectors=16000]
+add true handler => vda 254:0 ro=true sectors=0
+add true handler => vdc 254:32 ro=true sectors=32000
+remove 0 vdb false
+add true count 86140195 => vdb 254:16 ro=true sectors=86140195
+setsectors 3 vdb 234731 0 => 234731
+remove 3 vdb true
+add true count 217548723 => vdb 254:16 ro=true sectors=217548723
+add true count 802258804 => vdd 254:48 ro=true sectors=802258804
+find vdd => vdd 254:48 ro=true sectors=802258804
+add true none => vde 254:64 ro=true sectors=0
+remove 0 vdb false
+add true handler => vdf 254:80 ro=true sectors=80000
+find vdg => nil
+find vdb => vdb 254:16 ro=true sectors=217548723
+add false handler => vdg 254:96 ro=false sectors=96000
+add true func 105112945 => vdh 254:112 ro=true sectors=105112945
+remove 3 vdb true
+add false func 137660206 => vdb 254:16 ro=false sectors=137660206
+find vdc => vdc 254:32 ro=true sectors=32000
+find vdf => vdf 254:80 ro=true sectors=80000
+find vdc => vdc 254:32 ro=true sectors=32000
+find vdg => vdg 254:96 ro=false sectors=96000
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=137660206, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=true sectors=802258804, vde 254:64 ro=true sectors=0, vdf 254:80 ro=true sectors=80000, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=true sectors=105112945]
+find vdc => vdc 254:32 ro=true sectors=32000
+find vdg => vdg 254:96 ro=false sectors=96000
+find vdh => vdh 254:112 ro=true sectors=105112945
+add true func 118719790 => vdi 254:128 ro=true sectors=118719790
+add true count 483264658 => vdj 254:144 ro=true sectors=483264658
+add false func 297062097 => vdk 254:160 ro=false sectors=297062097
+remove 5 vdf false
+add true func 472842500 => vdf 254:80 ro=true sectors=472842500
+add false count 819842810 => vdl 254:176 ro=false sectors=819842810
+find vdh => vdh 254:112 ro=true sectors=105112945
+add true func 933654412 => vdm 254:192 ro=true sectors=933654412
+find vdg => vdg 254:96 ro=false sectors=96000
+remove 7 vdh false
+add true handler => vdh 254:112 ro=true sectors=112000
+find vdf => vdf 254:80 ro=true sectors=472842500
+find vdh => vdh 254:112 ro=true sectors=112000
+add true handler => vdn 254:208 ro=true sectors=208000
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=137660206, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=true sectors=802258804, vde 254:64 ro=true sectors=0, vdf 254:80 ro=true sectors=472842500, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=true sectors=112000, vdi 254:128 ro=true sectors=118719790, vdj 254:144 ro=true sectors=483264658, vdk 254:160 ro=false sectors=297062097, vdl 254:176 ro=false sectors=819842810, vdm 254:192 ro=true sectors=933654412, vdn 254:208 ro=true sectors=208000]
+new
+add false none => vda 254:0 ro=false sectors=0
+remove 0 vda false
+add true func 510381155 => vda 254:0 ro=true sectors=510381155
+remove 1 vda true
+find vdf => nil
+add true none => vda 254:0 ro=true sectors=0
+setsectors 1 vda 894536 0 => 894536
+remove 1 vda true
+add true handler => vda 254:0 ro=true sectors=0
+add false count 693523206 => vdb 254:16 ro=false sectors=693523206
+setsectors 0 vda 857712 0 => 857712
+add false count 565249389 => vdc 254:32 ro=false sectors=565249389
+remove 2 vdb true
+add false func 993404642 => vdb 254:16 ro=false sectors=993404642
+find vdc => vdc 254:32 ro=false sectors=565249389
+find vdh => nil
+find vde => nil
+remove 0 vda true
+find vde => nil
+remove 2 vdb false
+add false none => vdb 254:16 ro=false sectors=0
+add true none => vdd 254:48 ro=true sectors=0
+remove 1 vdc true
+add true none => vdc 254:32 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=true sectors=0, vdd 254:48 ro=true sectors=0]
+remove 3 vdd true
+find vde => nil
+add false none => vdd 254:48 ro=false sectors=0
+setsectors 3 vdc 575020 0 => 575020
+add false none => vde 254:64 ro=false sectors=0
+add true func 198000215 => vdf 254:80 ro=true sectors=198000215
+find vdd => vdd 254:48 ro=false sectors=0
+find vdf => vdf 254:80 ro=true sectors=198000215
+remove 6 vdf false
+remove 0 vda true
+add false handler => vda 254:0 ro=false sectors=0
+setsectors 0 vdb 865547 0 => 865547
+add true func 964901216 => vdf 254:80 ro=true sectors=964901216
+find vdd => vdd 254:48 ro=false sectors=0
+remove 0 vdb false
+find vdf => vdf 254:80 ro=true sectors=964901216
+remove 6 vda false
+add true handler => vda 254:0 ro=true sectors=0
+find vdh => nil
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=true sectors=575020, vdd 254:48 ro=false sectors=0, vde 254:64 ro=false sectors=0, vdf 254:80 ro=true sectors=964901216]
+add true func 204726090 => vdg 254:96 ro=true sectors=204726090
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=true sectors=575020, vdd 254:48 ro=false sectors=0, vde 254:64 ro=false sectors=0, vdf 254:80 ro=true sectors=964901216, vdg 254:96 ro=true sectors=204726090]
+add true count 973115055 => vdh 254:112 ro=true sectors=973115055
+add true none => vdi 254:128 ro=true sectors=0
+add false func 313984906 => vdj 254:144 ro=false sectors=313984906
+find vdb => vdb 254:16 ro=false sectors=0
+setsectors 2 vdc 804993 0 => 804993
+remove 8 vda false
+add true func 62983363 => vda 254:0 ro=true sectors=62983363
+add true func 649657069 => vdk 254:160 ro=true sectors=649657069
+find vdg => vdg 254:96 ro=true sectors=204726090
+add true func 1035445714 => vdl 254:176 ro=true sectors=1035445714
+remove 5 vdf true
+add false func 183010621 => vdm 254:192 ro=false sectors=183010621
+add true count 790188480 => vdn 254:208 ro=true sectors=790188480
+new
+devices => []
+add false func 353720600 => vda 254:0 ro=false sectors=353720600
+remove 0 vda true
+add true count 392987391 => vda 254:0 ro=true sectors=392987391
+remove 0 vda true
+skip
+add false none => vda 254:0 ro=false sectors=0
+add true handler => vdb 254:16 ro=true sectors=16000
+add false count 1055940250 => vdc 254:32 ro=false sectors=1055940250
+add false none => vdd 254:48 ro=false sectors=0
+setsectors 0 vda 156106 7 => 0
+setsectors 1 vdb 772344 0 => 772344
+add false count 632764630 => vde 254:64 ro=false sectors=632764630
+find vde => vde 254:64 ro=false sectors=632764630
+remove 1 vdb true
+remove 0 vda true
+devices => [vdc 254:32 ro=false sectors=1055940250, vdd 254:48 ro=false sectors=0, vde 254:64 ro=false sectors=632764630]
+find vdb => nil
+add true count 116536862 => vda 254:0 ro=true sectors=116536862
+remove 0 vdc true
+add false none => vdb 254:16 ro=false sectors=0
+remove 3 vdb true
+remove 0 vdd true
+add true count 726880675 => vdb 254:16 ro=true sectors=726880675
+setsectors 2 vdb 888290 0 => 888290
+find vdb => vdb 254:16 ro=true sectors=888290
+add true func 541827937 => vdc 254:32 ro=true sectors=541827937
+add false handler => vdd 254:48 ro=false sectors=48000
+find vdd => vdd 254:48 ro=false sectors=48000
+add false handler => vdf 254:80 ro=false sectors=80000
+add true none => vdg 254:96 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=116536862, vdb 254:16 ro=true sectors=888290, vdc 254:32 ro=true sectors=541827937, vdd 254:48 ro=false sectors=48000, vde 254:64 ro=false sectors=632764630, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=true sectors=0]
+devices => [vda 254:0 ro=true sectors=116536862, vdb 254:16 ro=true sectors=888290, vdc 254:32 ro=true sectors=541827937, vdd 254:48 ro=false sectors=48000, vde 254:64 ro=false sectors=632764630, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=true sectors=0]
+remove 3 vdc false
+add true func 637895810 => vdc 254:32 ro=true sectors=637895810
+remove 1 vda false
+devices => [vdb 254:16 ro=true sectors=888290, vdc 254:32 ro=true sectors=637895810, vdd 254:48 ro=false sectors=48000, vde 254:64 ro=false sectors=632764630, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=true sectors=0]
+add false handler => vda 254:0 ro=false sectors=0
+find vdb => vdb 254:16 ro=true sectors=888290
+find vdc => vdc 254:32 ro=true sectors=637895810
+add false func 135926603 => vdh 254:112 ro=false sectors=135926603
+find vdb => vdb 254:16 ro=true sectors=888290
+find vde => vde 254:64 ro=false sectors=632764630
+add true handler => vdi 254:128 ro=true sectors=128000
+setsectors 5 vdf 65320 0 => 65320
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=888290, vdc 254:32 ro=true sectors=637895810, vdd 254:48 ro=false sectors=48000, vde 254:64 ro=false sectors=632764630, vdf 254:80 ro=false sectors=65320, vdg 254:96 ro=true sectors=0, vdh 254:112 ro=false sectors=135926603, vdi 254:128 ro=true sectors=128000]
+add true func 1014218854 => vdj 254:144 ro=true sectors=1014218854
+add false count 387222427 => vdk 254:160 ro=false sectors=387222427
+setsectors 0 vde 375386 7 => 64000
+add false handler => vdl 254:176 ro=false sectors=176000
+find vdh => vdh 254:112 ro=false sectors=135926603
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=888290, vdc 254:32 ro=true sectors=637895810, vdd 254:48 ro=false sectors=48000, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=65320, vdg 254:96 ro=true sectors=0, vdh 254:112 ro=false sectors=135926603, vdi 254:128 ro=true sectors=128000, vdj 254:144 ro=true sectors=1014218854, vdk 254:160 ro=false sectors=387222427, vdl 254:176 ro=false sectors=176000]
+remove 1 vda false
+find vdg => vdg 254:96 ro=true sectors=0
+remove 11 vdj true
+add true none => vdj 254:144 ro=true sectors=0
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=888290, vdc 254:32 ro=true sectors=637895810, vdd 254:48 ro=false sectors=48000, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=65320, vdg 254:96 ro=true sectors=0, vdh 254:112 ro=false sectors=135926603, vdi 254:128 ro=true sectors=128000, vdj 254:144 ro=true sectors=0, vdk 254:160 ro=false sectors=387222427, vdl 254:176 ro=false sectors=176000]
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=888290, vdc 254:32 ro=true sectors=637895810, vdd 254:48 ro=false sectors=48000, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=65320, vdg 254:96 ro=true sectors=0, vdh 254:112 ro=false sectors=135926603, vdi 254:128 ro=true sectors=128000, vdj 254:144 ro=true sectors=0, vdk 254:160 ro=false sectors=387222427, vdl 254:176 ro=false sectors=176000]
+add true none => vdm 254:192 ro=true sectors=0
+remove 10 vdi false
+new
+skip
+add false count 432341168 => vda 254:0 ro=false sectors=432341168
+add false func 746150254 => vdb 254:16 ro=false sectors=746150254
+remove 1 vdb false
+remove 0 vda true
+add true func 205416890 => vda 254:0 ro=true sectors=205416890
+remove 0 vdb false
+setsectors 0 vdb 692778 0 => 692778
+remove 1 vda true
+add true none => vda 254:0 ro=true sectors=0
+add false func 228759568 => vdb 254:16 ro=false sectors=228759568
+remove 0 vdb true
+remove 1 vdb true
+add true func 1012918339 => vdb 254:16 ro=true sectors=1012918339
+add true none => vdc 254:32 ro=true sectors=0
+setsectors 2 vdc 946221 0 => 946221
+add false handler => vdd 254:48 ro=false sectors=48000
+add false func 863309930 => vde 254:64 ro=false sectors=863309930
+remove 4 vde true
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=1012918339, vdc 254:32 ro=true sectors=946221, vdd 254:48 ro=false sectors=48000]
+remove 2 vdc false
+remove 3 vdd true
+add true count 517880331 => vdc 254:32 ro=true sectors=517880331
+find vdb => vdb 254:16 ro=true sectors=1012918339
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=1012918339, vdc 254:32 ro=true sectors=517880331]
+find vda => vda 254:0 ro=true sectors=0
+remove 1 vdb true
+setsectors 0 vda 309909 7 => 0
+devices => [vda 254:0 ro=true sectors=0, vdc 254:32 ro=true sectors=517880331]
+find vdd => nil
+add true handler => vdb 254:16 ro=true sectors=16000
+setsectors 3 vdb 281502 7 => 16000
+find vdh => nil
+remove 2 vdc true
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=16000]
+remove 2 vdb false
+remove 0 vda true
+remove 1 vdb false
+add false func 590589352 => vda 254:0 ro=false sectors=590589352
+add true func 1035255592 => vdb 254:16 ro=true sectors=1035255592
+add false count 584114202 => vdc 254:32 ro=false sectors=584114202
+remove 0 vdc true
+add false count 264911627 => vdd 254:48 ro=false sectors=264911627
+setsectors 0 vdb 982800 0 => 982800
+devices => [vda 254:0 ro=false sectors=590589352, vdb 254:16 ro=true sectors=1035255592, vdc 254:32 ro=false sectors=584114202, vdd 254:48 ro=false sectors=264911627]
+find vdb => vdb 254:16 ro=true sectors=1035255592
+remove 4 vdd false
+add false func 450790670 => vdd 254:48 ro=false sectors=450790670
+devices => [vda 254:0 ro=false sectors=590589352, vdb 254:16 ro=true sectors=1035255592, vdc 254:32 ro=false sectors=584114202, vdd 254:48 ro=false sectors=450790670]
+add true none => vde 254:64 ro=true sectors=0
+find vdd => vdd 254:48 ro=false sectors=450790670
+setsectors 4 vdd 931072 7 => 48000
+add true func 936538149 => vdf 254:80 ro=true sectors=936538149
+add false handler => vdg 254:96 ro=false sectors=96000
+devices => [vda 254:0 ro=false sectors=590589352, vdb 254:16 ro=true sectors=1035255592, vdc 254:32 ro=false sectors=584114202, vdd 254:48 ro=false sectors=450790670, vde 254:64 ro=true sectors=0, vdf 254:80 ro=true sectors=936538149, vdg 254:96 ro=false sectors=96000]
+add false none => vdh 254:112 ro=false sectors=0
+setsectors 0 vdb 730973 0 => 730973
+add false count 304095276 => vdi 254:128 ro=false sectors=304095276
+add true handler => vdj 254:144 ro=true sectors=144000
+add true count 702466559 => vdk 254:160 ro=true sectors=702466559
+new
+add false none => vda 254:0 ro=false sectors=0
+setsectors 0 vda 734407 0 => 734407
+add true count 146471164 => vdb 254:16 ro=true sectors=146471164
+remove 0 vda true
+find vdh => nil
+find vdh => nil
+devices => [vdb 254:16 ro=true sectors=146471164]
+add true func 931939408 => vda 254:0 ro=true sectors=931939408
+remove 0 vdb true
+add false func 1008031403 => vdb 254:16 ro=false sectors=1008031403
+find vdf => nil
+remove 0 vda true
+remove 0 vdb false
+add true func 230705598 => vda 254:0 ro=true sectors=230705598
+remove 0 vdb false
+find vdc => nil
+find vdf => nil
+add false handler => vdb 254:16 ro=false sectors=16000
+find vdc => nil
+find vdc => nil
+remove 1 vda true
+setsectors 1 vdb 621411 7 => 16000
+remove 1 vdb true
+remove 0 vdb false
+remove 0 vdb true
+skip
+skip
+find vde => nil
+add false func 746875445 => vda 254:0 ro=false sectors=746875445
+add false handler => vdb 254:16 ro=false sectors=16000
+remove 0 vda true
+add true handler => vda 254:0 ro=true sectors=0
+add true handler => vdc 254:32 ro=true sectors=32000
+setsectors 1 vda 205599 7 => 0
+add true none => vdd 254:48 ro=true sectors=0
+setsectors 1 vda 345174 7 => 0
+find vdc => vdc 254:32 ro=true sectors=32000
+add false handler => vde 254:64 ro=false sectors=64000
+add true none => vdf 254:80 ro=true sectors=0
+remove 3 vdd true
+add false func 147521464 => vdd 254:48 ro=false sectors=147521464
+add false func 661831352 => vdg 254:96 ro=false sectors=661831352
+add false handler => vdh 254:112 ro=false sectors=112000
+remove 6 vdg true
+setsectors 0 vdb 119806 7 => 16000
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=16000, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=false sectors=147521464, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=true sectors=0, vdh 254:112 ro=false sectors=112000]
+add true none => vdg 254:96 ro=true sectors=0
+find vdf => vdf 254:80 ro=true sectors=0
+remove 1 vda false
+remove 5 vdd true
+add false count 464468267 => vda 254:0 ro=false sectors=464468267
+remove 0 vdb false
+devices => [vda 254:0 ro=false sectors=464468267, vdc 254:32 ro=true sectors=32000, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=true sectors=0, vdg 254:96 ro=true sectors=0, vdh 254:112 ro=false sectors=112000]
+add true count 529162737 => vdb 254:16 ro=true sectors=529162737
+find vdh => vdh 254:112 ro=false sectors=112000
+remove 1 vda true
+remove 0 vdb true
+add false func 441640598 => vdd 254:48 ro=false sectors=441640598
+remove 0 vdc true
+devices => [vda 254:0 ro=false sectors=464468267, vdb 254:16 ro=true sectors=529162737, vdd 254:48 ro=false sectors=441640598, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=true sectors=0, vdg 254:96 ro=true sectors=0, vdh 254:112 ro=false sectors=112000]
+new
+devices => []
+skip
+add false func 927457793 => vda 254:0 ro=false sectors=927457793
+remove 0 vda false
+find vdf => nil
+add true handler => vda 254:0 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=0]
+add false count 173075824 => vdb 254:16 ro=false sectors=173075824
+add true handler => vdc 254:32 ro=true sectors=32000
+setsectors 1 vda 419401 0 => 419401
+add false count 754579915 => vdd 254:48 ro=false sectors=754579915
+add false func 576157680 => vde 254:64 ro=false sectors=576157680
+add false handler => vdf 254:80 ro=false sectors=80000
+find vdf => vdf 254:80 ro=false sectors=80000
+add false handler => vdg 254:96 ro=false sectors=96000
+devices => [vda 254:0 ro=true sectors=419401, vdb 254:16 ro=false sectors=173075824, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=false sectors=754579915, vde 254:64 ro=false sectors=576157680, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=false sectors=96000]
+add true none => vdh 254:112 ro=true sectors=0
+add true func 581309094 => vdi 254:128 ro=true sectors=581309094
+add false count 856068973 => vdj 254:144 ro=false sectors=856068973
+add true count 190668315 => vdk 254:160 ro=true sectors=190668315
+find vdg => vdg 254:96 ro=false sectors=96000
+add true count 318195195 => vdl 254:176 ro=true sectors=318195195
+add true count 61015322 => vdm 254:192 ro=true sectors=61015322
+find vdg => vdg 254:96 ro=false sectors=96000
+add true func 447911203 => vdn 254:208 ro=true sectors=447911203
+remove 2 vdb false
+find vdd => vdd 254:48 ro=false sectors=754579915
+add false none => vdb 254:16 ro=false sectors=0
+setsectors 2 vdb 935498 0 => 935498
+find vdd => vdd 254:48 ro=false sectors=754579915
+remove 1 vda true
+add false handler => vda 254:0 ro=false sectors=0
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=false sectors=754579915, vde 254:64 ro=false sectors=576157680, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=true sectors=0, vdi 254:128 ro=true sectors=581309094, vdj 254:144 ro=false sectors=856068973, vdk 254:160 ro=true sectors=190668315, vdl 254:176 ro=true sectors=318195195, vdm 254:192 ro=true sectors=61015322, vdn 254:208 ro=true sectors=447911203]
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=false sectors=754579915, vde 254:64 ro=false sectors=576157680, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=true sectors=0, vdi 254:128 ro=true sectors=581309094, vdj 254:144 ro=false sectors=856068973, vdk 254:160 ro=true sectors=190668315, vdl 254:176 ro=true sectors=318195195, vdm 254:192 ro=true sectors=61015322, vdn 254:208 ro=true sectors=447911203]
+find vdb => vdb 254:16 ro=false sectors=0
+remove 3 vdd true
+add true count 470678148 => vdd 254:48 ro=true sectors=470678148
+setsectors 9 vdk 659635 0 => 659635
+remove 6 vdh true
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=true sectors=470678148, vde 254:64 ro=false sectors=576157680, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=false sectors=96000, vdi 254:128 ro=true sectors=581309094, vdj 254:144 ro=false sectors=856068973, vdk 254:160 ro=true sectors=659635, vdl 254:176 ro=true sectors=318195195, vdm 254:192 ro=true sectors=61015322, vdn 254:208 ro=true sectors=447911203]
+find vdg => vdg 254:96 ro=false sectors=96000
+add false handler => vdh 254:112 ro=false sectors=112000
+find vdf => vdf 254:80 ro=false sectors=80000
+remove 11 vdn false
+add false none => vdn 254:208 ro=false sectors=0
+remove 4 vdf false
+remove 16 vdn false
+add false none => vdf 254:80 ro=false sectors=0
+find vdb => vdb 254:16 ro=false sectors=0
+add false none => vdn 254:208 ro=false sectors=0
+add true func 1034551727 => vdo 254:224 ro=true sectors=1034551727
+add false func 234139705 => vdp 254:240 ro=false sectors=234139705
+add false handler => vdq 254:256 ro=false sectors=256000
+setsectors 5 vdg 588316 7 => 96000
+setsectors 5 vdg 20950 0 => 20950
+remove 15 vdh true
+add true none => vdh 254:112 ro=true sectors=0
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=false sectors=0, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=true sectors=470678148, vde 254:64 ro=false sectors=576157680, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=false sectors=20950, vdh 254:112 ro=true sectors=0, vdi 254:128 ro=true sectors=581309094, vdj 254:144 ro=false sectors=856068973, vdk 254:160 ro=true sectors=659635, vdl 254:176 ro=true sectors=318195195, vdm 254:192 ro=true sectors=61015322, vdn 254:208 ro=false sectors=0, vdo 254:224 ro=true sectors=1034551727, vdp 254:240 ro=false sectors=234139705, vdq 254:256 ro=false sectors=256000]
+remove 1 vdb true
+find vde => vde 254:64 ro=false sectors=576157680
+new
+add true func 457716768 => vda 254:0 ro=true sectors=457716768
+setsectors 0 vda 129563 0 => 129563
+add true none => vdb 254:16 ro=true sectors=0
+find vdc => nil
+remove 0 vda true
+add true func 53196722 => vda 254:0 ro=true sectors=53196722
+find vdb => vdb 254:16 ro=true sectors=0
+find vdg => nil
+setsectors 1 vda 765898 0 => 765898
+devices => [vda 254:0 ro=true sectors=765898, vdb 254:16 ro=true sectors=0]
+add false none => vdc 254:32 ro=false sectors=0
+find vdf => nil
+add true count 35491668 => vdd 254:48 ro=true sectors=35491668
+setsectors 1 vda 5513 7 => 0
+remove 3 vdd false
+remove 0 vdb false
+add true none => vdb 254:16 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=false sectors=0]
+remove 3 vdd true
+add false none => vdd 254:48 ro=false sectors=0
+add true handler => vde 254:64 ro=true sectors=64000
+add false handler => vdf 254:80 ro=false sectors=80000
+find vde => vde 254:64 ro=true sectors=64000
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=false sectors=0, vdd 254:48 ro=false sectors=0, vde 254:64 ro=true sectors=64000, vdf 254:80 ro=false sectors=80000]
+remove 1 vda false
+add false count 996940866 => vda 254:0 ro=false sectors=996940866
+setsectors 2 vdc 79072 0 => 79072
+remove 4 vdd false
+remove 0 vdb true
+add true none => vdd 254:48 ro=true sectors=0
+devices => [vda 254:0 ro=false sectors=996940866, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=false sectors=79072, vdd 254:48 ro=true sectors=0, vde 254:64 ro=true sectors=64000, vdf 254:80 ro=false sectors=80000]
+add true count 698302850 => vdg 254:96 ro=true sectors=698302850
+add false count 478143749 => vdh 254:112 ro=false sectors=478143749
+remove 8 vdg true
+add false handler => vdg 254:96 ro=false sectors=96000
+find vdg => vdg 254:96 ro=false sectors=96000
+add false none => vdi 254:128 ro=false sectors=0
+add true func 956152909 => vdj 254:144 ro=true sectors=956152909
+add true handler => vdk 254:160 ro=true sectors=160000
+find vda => vda 254:0 ro=false sectors=996940866
+remove 11 vdj true
+find vdd => vdd 254:48 ro=true sectors=0
+devices => [vda 254:0 ro=false sectors=996940866, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=false sectors=79072, vdd 254:48 ro=true sectors=0, vde 254:64 ro=true sectors=64000, vdf 254:80 ro=false sectors=80000, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=false sectors=478143749, vdi 254:128 ro=false sectors=0, vdk 254:160 ro=true sectors=160000]
+add false count 20866971 => vdj 254:144 ro=false sectors=20866971
+add true none => vdl 254:176 ro=true sectors=0
+remove 4 vde true
+add false none => vde 254:64 ro=false sectors=0
+remove 0 vda true
+add true func 403259028 => vdm 254:192 ro=true sectors=403259028
+remove 1 vdb false
+add false handler => vdb 254:16 ro=false sectors=16000
+find vdh => vdh 254:112 ro=false sectors=478143749
+add false count 892421293 => vdn 254:208 ro=false sectors=892421293
+add true count 166934453 => vdo 254:224 ro=true sectors=166934453
+remove 2 vdd false
+remove 2 vdd false
+find vdf => vdf 254:80 ro=false sectors=80000
+add false none => vdp 254:240 ro=false sectors=0
+add true count 328317956 => vdq 254:256 ro=true sectors=328317956
+add false none => vdr 254:272 ro=false sectors=0
+new
+add true none => vda 254:0 ro=true sectors=0
+find vdd => nil
+add false handler => vdb 254:16 ro=false sectors=16000
+remove 0 vda true
+setsectors 0 vdb 227109 0 => 227109
+remove 0 vdb true
+add true count 415810421 => vda 254:0 ro=true sectors=415810421
+add false count 42530322 => vdb 254:16 ro=false sectors=42530322
+add true none => vdc 254:32 ro=true sectors=0
+add false func 553227188 => vdd 254:48 ro=false sectors=553227188
+find vdb => vdb 254:16 ro=false sectors=42530322
+remove 2 vdc true
+add true func 274847359 => vdc 254:32 ro=true sectors=274847359
+add false func 12272741 => vde 254:64 ro=false sectors=12272741
+add false none => vdf 254:80 ro=false sectors=0
+add true func 66929070 => vdg 254:96 ro=true sectors=66929070
+add false none => vdh 254:112 ro=false sectors=0
+remove 1 vdb true
+add true handler => vdb 254:16 ro=true sectors=16000
+remove 5 vdg true
+add false handler => vdg 254:96 ro=false sectors=96000
+remove 0 vda false
+add true count 512729979 => vda 254:0 ro=true sectors=512729979
+add false func 592599579 => vdi 254:128 ro=false sectors=592599579
+add true none => vdj 254:144 ro=true sectors=0
+setsectors 9 vdi 796200 7 => 128000
+add false handler => vdk 254:160 ro=false sectors=160000
+add false func 461457237 => vdl 254:176 ro=false sectors=461457237
+add true count 1001398144 => vdm 254:192 ro=true sectors=1001398144
+setsectors 12 vdl 691665 7 => 176000
+add true handler => vdn 254:208 ro=true sectors=208000
+find vdf => vdf 254:80 ro=false sectors=0
+add false none => vdo 254:224 ro=false sectors=0
+devices => [vda 254:0 ro=true sectors=512729979, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=true sectors=274847359, vdd 254:48 ro=false sectors=553227188, vde 254:64 ro=false sectors=12272741, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=false sectors=0, vdi 254:128 ro=false sectors=128000, vdj 254:144 ro=true sectors=0, vdk 254:160 ro=false sectors=160000, vdl 254:176 ro=false sectors=176000, vdm 254:192 ro=true sectors=1001398144, vdn 254:208 ro=true sectors=208000, vdo 254:224 ro=false sectors=0]
+find vdc => vdc 254:32 ro=true sectors=274847359
+add true handler => vdp 254:240 ro=true sectors=240000
+find vdc => vdc 254:32 ro=true sectors=274847359
+setsectors 7 vdg 664817 0 => 664817
+add true handler => vdq 254:256 ro=true sectors=256000
+devices => [vda 254:0 ro=true sectors=512729979, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=true sectors=274847359, vdd 254:48 ro=false sectors=553227188, vde 254:64 ro=false sectors=12272741, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=false sectors=664817, vdh 254:112 ro=false sectors=0, vdi 254:128 ro=false sectors=128000, vdj 254:144 ro=true sectors=0, vdk 254:160 ro=false sectors=160000, vdl 254:176 ro=false sectors=176000, vdm 254:192 ro=true sectors=1001398144, vdn 254:208 ro=true sectors=208000, vdo 254:224 ro=false sectors=0, vdp 254:240 ro=true sectors=240000, vdq 254:256 ro=true sectors=256000]
+setsectors 13 vdm 764968 0 => 764968
+add true func 522683941 => vdr 254:272 ro=true sectors=522683941
+remove 17 vdq true
+find vde => vde 254:64 ro=false sectors=12272741
+add true count 794230020 => vdq 254:256 ro=true sectors=794230020
+add true count 662975007 => vds 254:288 ro=true sectors=662975007
+devices => [vda 254:0 ro=true sectors=512729979, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=true sectors=274847359, vdd 254:48 ro=false sectors=553227188, vde 254:64 ro=false sectors=12272741, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=false sectors=664817, vdh 254:112 ro=false sectors=0, vdi 254:128 ro=false sectors=128000, vdj 254:144 ro=true sectors=0, vdk 254:160 ro=false sectors=160000, vdl 254:176 ro=false sectors=176000, vdm 254:192 ro=true sectors=764968, vdn 254:208 ro=true sectors=208000, vdo 254:224 ro=false sectors=0, vdp 254:240 ro=true sectors=240000, vdq 254:256 ro=true sectors=794230020, vdr 254:272 ro=true sectors=522683941, vds 254:288 ro=true sectors=662975007]
+add false none => vdt 254:304 ro=false sectors=0
+add true func 369268047 => vdu 254:320 ro=true sectors=369268047
+remove 9 vdi true
+remove 0 vda true
+add true handler => vdi 254:128 ro=true sectors=128000
+setsectors 5 vdb 399105 7 => 16000
+add false none => vdv 254:336 ro=false sectors=0
+remove 5 vdb true
+setsectors 17 vdt 568104 7 => 304000
+add true handler => vdb 254:16 ro=true sectors=16000
+setsectors 12 vdo 286034 0 => 286034
+add true count 407902010 => vdw 254:352 ro=true sectors=407902010
+find vdf => vdf 254:80 ro=false sectors=0
+new
+find vdh => nil
+find vda => nil
+skip
+skip
+find vda => nil
+add true none => vda 254:0 ro=true sectors=0
+find vdf => nil
+remove 0 vda false
+find vde => nil
+devices => []
+devices => []
+add true func 949951928 => vda 254:0 ro=true sectors=949951928
+add false func 345942372 => vdb 254:16 ro=false sectors=345942372
+remove 1 vda false
+remove 1 vda true
+add true handler => vda 254:0 ro=true sectors=0
+setsectors 2 vda 302466 7 => 0
+add false count 640483459 => vdc 254:32 ro=false sectors=640483459
+find vdh => nil
+find vde => nil
+find vdd => nil
+add false none => vdd 254:48 ro=false sectors=0
+remove 1 vdb true
+devices => [vda 254:0 ro=true sectors=0, vdc 254:32 ro=false sectors=640483459, vdd 254:48 ro=false sectors=0]
+setsectors 1 vda 791304 0 => 791304
+remove 2 vdc false
+devices => [vda 254:0 ro=true sectors=791304, vdd 254:48 ro=false sectors=0]
+remove 3 vdd true
+add false count 948397058 => vdb 254:16 ro=false sectors=948397058
+add true handler => vdc 254:32 ro=true sectors=32000
+find vdc => vdc 254:32 ro=true sectors=32000
+add false count 322926688 => vdd 254:48 ro=false sectors=322926688
+find vde => nil
+remove 3 vdb false
+remove 1 vda true
+remove 4 vdd false
+add false count 602538558 => vda 254:0 ro=false sectors=602538558
+remove 0 vda true
+add true handler => vdb 254:16 ro=true sectors=16000
+devices => [vda 254:0 ro=false sectors=602538558, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=true sectors=32000]
+add true none => vdd 254:48 ro=true sectors=0
+add false func 710605723 => vde 254:64 ro=false sectors=710605723
+add true none => vdf 254:80 ro=true sectors=0
+add true count 866633551 => vdg 254:96 ro=true sectors=866633551
+add false count 1036031911 => vdh 254:112 ro=false sectors=1036031911
+add false count 587767291 => vdi 254:128 ro=false sectors=587767291
+add false handler => vdj 254:144 ro=false sectors=144000
+devices => [vda 254:0 ro=false sectors=602538558, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=true sectors=0, vde 254:64 ro=false sectors=710605723, vdf 254:80 ro=true sectors=0, vdg 254:96 ro=true sectors=866633551, vdh 254:112 ro=false sectors=1036031911, vdi 254:128 ro=false sectors=587767291, vdj 254:144 ro=false sectors=144000]
+remove 9 vdg false
+add false count 694084001 => vdg 254:96 ro=false sectors=694084001
+remove 10 vdh false
+add true count 230953902 => vdh 254:112 ro=true sectors=230953902
+setsectors 13 vdg 195749 0 => 195749
+find vdf => vdf 254:80 ro=true sectors=0
+devices => [vda 254:0 ro=false sectors=602538558, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=true sectors=0, vde 254:64 ro=false sectors=710605723, vdf 254:80 ro=true sectors=0, vdg 254:96 ro=false sectors=195749, vdh 254:112 ro=true sectors=230953902, vdi 254:128 ro=false sectors=587767291, vdj 254:144 ro=false sectors=144000]
+add false none => vdk 254:160 ro=false sectors=0
+add true func 273763444 => vdl 254:176 ro=true sectors=273763444
+add true func 864997301 => vdm 254:192 ro=true sectors=864997301
+add false func 589606875 => vdn 254:208 ro=false sectors=589606875
+remove 4 vda true
+new
+skip
+skip
+devices => []
+skip
+add true none => vda 254:0 ro=true sectors=0
+add true count 488371732 => vdb 254:16 ro=true sectors=488371732
+add false handler => vdc 254:32 ro=false sectors=32000
+remove 2 vdc false
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=488371732]
+add false count 370955617 => vdc 254:32 ro=false sectors=370955617
+setsectors 0 vda 695374 7 => 0
+remove 0 vda false
+devices => [vdb 254:16 ro=true sectors=488371732, vdc 254:32 ro=false sectors=370955617]
+remove 1 vdb true
+devices => [vdc 254:32 ro=false sectors=370955617]
+add true handler => vda 254:0 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=0, vdc 254:32 ro=false sectors=370955617]
+devices => [vda 254:0 ro=true sectors=0, vdc 254:32 ro=false sectors=370955617]
+add true none => vdb 254:16 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=false sectors=370955617]
+add false count 79569197 => vdd 254:48 ro=false sectors=79569197
+add false none => vde 254:64 ro=false sectors=0
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=true sectors=0, vdc 254:32 ro=false sectors=370955617, vdd 254:48 ro=false sectors=79569197, vde 254:64 ro=false sectors=0]
+add false func 135683902 => vdf 254:80 ro=false sectors=135683902
+add true none => vdg 254:96 ro=true sectors=0
+add true handler => vdh 254:112 ro=true sectors=112000
+add true count 1027973509 => vdi 254:128 ro=true sectors=1027973509
+add false handler => vdj 254:144 ro=false sectors=144000
+find vdg => vdg 254:96 ro=true sectors=0
+remove 11 vdj true
+remove 9 vdh true
+add false func 602552573 => vdh 254:112 ro=false sectors=602552573
+find vdc => vdc 254:32 ro=false sectors=370955617
+add true handler => vdj 254:144 ro=true sectors=144000
+remove 6 vde false
+add true count 54274972 => vde 254:64 ro=true sectors=54274972
+remove 0 vda true
+setsectors 4 vdd 691876 0 => 691876
+add false func 888489594 => vdk 254:160 ro=false sectors=888489594
+remove 10 vdj true
+setsectors 11 vdk 43688 7 => 160000
+add true handler => vdj 254:144 ro=true sectors=144000
+find vdc => vdc 254:32 ro=false sectors=370955617
+remove 9 vdh true
+find vdc => vdc 254:32 ro=false sectors=370955617
+find vdf => vdf 254:80 ro=false sectors=135683902
+add false handler => vdh 254:112 ro=false sectors=112000
+remove 7 vdg true
+setsectors 7 vdi 678658 0 => 678658
+remove 5 vde true
+add true count 751570468 => vdg 254:96 ro=true sectors=751570468
+add false func 996618654 => vdl 254:176 ro=false sectors=996618654
+add true func 570561686 => vdm 254:192 ro=true sectors=570561686
+add false handler => vdn 254:208 ro=false sectors=208000
+remove 14 vdn true
+add false func 440782234 => vdn 254:208 ro=false sectors=440782234
+add false func 759521329 => vdo 254:224 ro=false sectors=759521329
+find vdc => vdc 254:32 ro=false sectors=370955617
+setsectors 2 vda 347002 0 => 347002
+add true func 750671394 => vdp 254:240 ro=true sectors=750671394
+new
+skip
+skip
+add true none => vda 254:0 ro=true sectors=0
+add false none => vdb 254:16 ro=false sectors=0
+add false func 196645044 => vdc 254:32 ro=false sectors=196645044
+remove 2 vdc true
+setsectors 1 vdb 10177 0 => 10177
+find vda => vda 254:0 ro=true sectors=0
+remove 0 vda true
+devices => [vdb 254:16 ro=false sectors=10177]
+add true none => vda 254:0 ro=true sectors=0
+find vdf => nil
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=10177]
+remove 1 vda true
+find vdb => vdb 254:16 ro=false sectors=10177
+add true none => vda 254:0 ro=true sectors=0
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=10177]
+add true func 510477719 => vdc 254:32 ro=true sectors=510477719
+find vdb => vdb 254:16 ro=false sectors=10177
+find vdb => vdb 254:16 ro=false sectors=10177
+find vdf => nil
+find vdg => nil
+remove 2 vdc true
+find vdb => vdb 254:16 ro=false sectors=10177
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=10177]
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=10177]
+remove 1 vda true
+setsectors 0 vdb 499391 7 => 16000
+add true handler => vda 254:0 ro=true sectors=0
+remove 1 vda true
+add false handler => vda 254:0 ro=false sectors=0
+add false handler => vdc 254:32 ro=false sectors=32000
+add false count 791538208 => vdd 254:48 ro=false sectors=791538208
+add true handler => vde 254:64 ro=true sectors=64000
+setsectors 2 vdc 679778 0 => 679778
+find vdb => vdb 254:16 ro=false sectors=16000
+find vdh => nil
+add true func 849435463 => vdf 254:80 ro=true sectors=849435463
+add true func 299882518 => vdg 254:96 ro=true sectors=299882518
+add true handler => vdh 254:112 ro=true sectors=112000
+add false count 535385872 => vdi 254:128 ro=false sectors=535385872
+add false handler => vdj 254:144 ro=false sectors=144000
+add false count 741998689 => vdk 254:160 ro=false sectors=741998689
+add false none => vdl 254:176 ro=false sectors=0
+setsectors 9 vdj 85703 0 => 85703
+remove 1 vda true
+add true none => vda 254:0 ro=true sectors=0
+add false func 991129469 => vdm 254:192 ro=false sectors=991129469
+find vdd => vdd 254:48 ro=false sectors=791538208
+find vdb => vdb 254:16 ro=false sectors=16000
+add false count 73557044 => vdn 254:208 ro=false sectors=73557044
+find vde => vde 254:64 ro=true sectors=64000
+add true handler => vdo 254:224 ro=true sectors=224000
+add true handler => vdp 254:240 ro=true sectors=240000
+add false func 481566941 => vdq 254:256 ro=false sectors=481566941
+add false handler => vdr 254:272 ro=false sectors=272000
+add true count 951997079 => vds 254:288 ro=true sectors=951997079
+remove 2 vdd true
+setsectors 7 vdj 1016379 0 => 1016379
+find vdf => vdf 254:80 ro=true sectors=849435463
+new
+find vdf => nil
+devices => []
+add true handler => vda 254:0 ro=true sectors=0
+remove 0 vda true
+add false func 292960815 => vda 254:0 ro=false sectors=292960815
+add true handler => vdb 254:16 ro=true sectors=16000
+devices => [vda 254:0 ro=false sectors=292960815, vdb 254:16 ro=true sectors=16000]
+setsectors 0 vda 472298 7 => 0
+remove 0 vda true
+find vdc => nil
+remove 0 vdb false
+setsectors 0 vdb 56189 0 => 56189
+find vdf => nil
+remove 0 vdb false
+find vdd => nil
+add true none => vda 254:0 ro=true sectors=0
+remove 0 vdb false
+remove 0 vdb true
+devices => [vda 254:0 ro=true sectors=0]
+remove 0 vda true
+add false func 490881733 => vda 254:0 ro=false sectors=490881733
+find vdg => nil
+remove 0 vda false
+remove 0 vda true
+add true handler => vda 254:0 ro=true sectors=0
+remove 0 vda true
+add true none => vda 254:0 ro=true sectors=0
+add true none => vdb 254:16 ro=true sectors=0
+setsectors 0 vda 878409 0 => 878409
+setsectors 1 vdb 923905 0 => 923905
+remove 0 vda true
+find vdd => nil
+remove 0 vdb true
+add true handler => vda 254:0 ro=true sectors=0
+remove 0 vda true
+add false func 256701644 => vda 254:0 ro=false sectors=256701644
+setsectors 0 vda 206600 7 => 0
+setsectors 0 vda 334651 0 => 334651
+remove 0 vda true
+add false count 560754028 => vda 254:0 ro=false sectors=560754028
+find vdf => nil
+find vdf => nil
+devices => [vda 254:0 ro=false sectors=560754028]
+find vde => nil
+add false handler => vdb 254:16 ro=false sectors=16000
+setsectors 1 vdb 37831 7 => 16000
+find vdf => nil
+find vda => vda 254:0 ro=false sectors=560754028
+remove 0 vda true
+find vdh => nil
+remove 0 vdb true
+find vdf => nil
+skip
+skip
+find vdb => nil
+skip
+devices => []
+skip
+skip
+skip
+new
+add false handler => vda 254:0 ro=false sectors=0
+add true handler => vdb 254:16 ro=true sectors=16000
+find vdd => nil
+setsectors 1 vdb 297753 0 => 297753
+setsectors 0 vda 274913 0 => 274913
+setsectors 1 vdb 275477 0 => 275477
+add true func 233086124 => vdc 254:32 ro=true sectors=233086124
+remove 0 vda true
+add false func 636926591 => vda 254:0 ro=false sectors=636926591
+add false func 102875342 => vdd 254:48 ro=false sectors=102875342
+find vdg => nil
+remove 3 vdd true
+remove 1 vdc true
+add true handler => vdc 254:32 ro=true sectors=32000
+add false count 646940730 => vdd 254:48 ro=false sectors=646940730
+add false none => vde 254:64 ro=false sectors=0
+add true handler => vdf 254:80 ro=true sectors=80000
+add true count 389370605 => vdg 254:96 ro=true sectors=389370605
+find vdh => nil
+devices => [vda 254:0 ro=false sectors=636926591, vdb 254:16 ro=true sectors=275477, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=false sectors=646940730, vde 254:64 ro=false sectors=0, vdf 254:80 ro=true sectors=80000, vdg 254:96 ro=true sectors=389370605]
+add false func 697792038 => vdh 254:112 ro=false sectors=697792038
+find vdc => vdc 254:32 ro=true sectors=32000
+devices => [vda 254:0 ro=false sectors=636926591, vdb 254:16 ro=true sectors=275477, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=false sectors=646940730, vde 254:64 ro=false sectors=0, vdf 254:80 ro=true sectors=80000, vdg 254:96 ro=true sectors=389370605, vdh 254:112 ro=false sectors=697792038]
+find vda => vda 254:0 ro=false sectors=636926591
+setsectors 2 vdc 810535 0 => 810535
+find vdc => vdc 254:32 ro=true sectors=810535
+remove 2 vdc true
+find vdc => nil
+remove 3 vde true
+devices => [vda 254:0 ro=false sectors=636926591, vdb 254:16 ro=true sectors=275477, vdd 254:48 ro=false sectors=646940730, vdf 254:80 ro=true sectors=80000, vdg 254:96 ro=true sectors=389370605, vdh 254:112 ro=false sectors=697792038]
+find vde => nil
+find vdh => vdh 254:112 ro=false sectors=697792038
+remove 3 vdf true
+setsectors 0 vdb 454427 0 => 454427
+add true none => vdc 254:32 ro=true sectors=0
+setsectors 0 vdb 682642 7 => 16000
+add false handler => vde 254:64 ro=false sectors=64000
+add false func 220269329 => vdf 254:80 ro=false sectors=220269329
+find vdd => vdd 254:48 ro=false sectors=646940730
+remove 3 vdg true
+remove 1 vda false
+add false func 443993957 => vda 254:0 ro=false sectors=443993957
+remove 7 vda true
+add true count 942986876 => vda 254:0 ro=true sectors=942986876
+find vdc => vdc 254:32 ro=true sectors=0
+remove 4 vdc false
+find vde => vde 254:64 ro=false sectors=64000
+add false count 565280648 => vdc 254:32 ro=false sectors=565280648
+add false count 263225669 => vdg 254:96 ro=false sectors=263225669
+add false count 695032427 => vdi 254:128 ro=false sectors=695032427
+devices => [vda 254:0 ro=true sectors=942986876, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=false sectors=565280648, vdd 254:48 ro=false sectors=646940730, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=220269329, vdg 254:96 ro=false sectors=263225669, vdh 254:112 ro=false sectors=697792038, vdi 254:128 ro=false sectors=695032427]
+setsectors 3 vdh 593357 7 => 112000
+add false func 565224470 => vdj 254:144 ro=false sectors=565224470
+add true handler => vdk 254:160 ro=true sectors=160000
+remove 9 vdg true
+find vdc => vdc 254:32 ro=false sectors=565280648
+devices => [vda 254:0 ro=true sectors=942986876, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=false sectors=565280648, vdd 254:48 ro=false sectors=646940730, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=220269329, vdh 254:112 ro=false sectors=112000, vdi 254:128 ro=false sectors=695032427, vdj 254:144 ro=false sectors=565224470, vdk 254:160 ro=true sectors=160000]
+add true func 1044606352 => vdg 254:96 ro=true sectors=1044606352
+add false func 873232977 => vdl 254:176 ro=false sectors=873232977
+add true handler => vdm 254:192 ro=true sectors=192000
+new
+add true none => vda 254:0 ro=true sectors=0
+setsectors 0 vda 747977 0 => 747977
+find vdg => nil
+add true handler => vdb 254:16 ro=true sectors=16000
+remove 0 vda false
+devices => [vdb 254:16 ro=true sectors=16000]
+remove 0 vda true
+find vdf => nil
+add false none => vda 254:0 ro=false sectors=0
+add true count 96653050 => vdc 254:32 ro=true sectors=96653050
+remove 0 vdb true
+setsectors 1 vdc 761059 0 => 761059
+add true count 565794716 => vdb 254:16 ro=true sectors=565794716
+find vde => nil
+add false handler => vdd 254:48 ro=false sectors=48000
+add true count 525675852 => vde 254:64 ro=true sectors=525675852
+find vdb => vdb 254:16 ro=true sectors=565794716
+add false count 574990723 => vdf 254:80 ro=false sectors=574990723
+add false handler => vdg 254:96 ro=false sectors=96000
+add true count 554856622 => vdh 254:112 ro=true sectors=554856622
+find vdb => vdb 254:16 ro=true sectors=565794716
+setsectors 3 vdd 284837 0 => 284837
+find vda => vda 254:0 ro=false sectors=0
+add true none => vdi 254:128 ro=true sectors=0
+find vdb => vdb 254:16 ro=true sectors=565794716
+add false none => vdj 254:144 ro=false sectors=0
+find vde => vde 254:64 ro=true sectors=525675852
+devices => [vda 254:0 ro=false sectors=0, vdb 254:16 ro=true sectors=565794716, vdc 254:32 ro=true sectors=761059, vdd 254:48 ro=false sectors=284837, vde 254:64 ro=true sectors=525675852, vdf 254:80 ro=false sectors=574990723, vdg 254:96 ro=false sectors=96000, vdh 254:112 ro=true sectors=554856622, vdi 254:128 ro=true sectors=0, vdj 254:144 ro=false sectors=0]
+remove 6 vdg true
+remove 0 vda false
+find vdg => nil
+add true count 5292405 => vda 254:0 ro=true sectors=5292405
+find vde => vde 254:64 ro=true sectors=525675852
+add true func 605686375 => vdg 254:96 ro=true sectors=605686375
+setsectors 10 vdg 264409 0 => 264409
+setsectors 3 vdd 296902 0 => 296902
+find vdc => vdc 254:32 ro=true sectors=761059
+add false handler => vdk 254:160 ro=false sectors=160000
+add false func 51506625 => vdl 254:176 ro=false sectors=51506625
+add false handler => vdm 254:192 ro=false sectors=192000
+find vda => vda 254:0 ro=true sectors=5292405
+add false none => vdn 254:208 ro=false sectors=0
+remove 13 vdm false
+add true none => vdm 254:192 ro=true sectors=0
+add true func 1056847788 => vdo 254:224 ro=true sectors=1056847788
+find vda => vda 254:0 ro=true sectors=5292405
+find vdf => vdf 254:80 ro=false sectors=574990723
+add false count 781009071 => vdp 254:240 ro=false sectors=781009071
+add false func 473608120 => vdq 254:256 ro=false sectors=473608120
+setsectors 8 vdj 837480 7 => 144000
+add true count 357578540 => vdr 254:272 ro=true sectors=357578540
+remove 18 vdq true
+add false func 592742253 => vdq 254:256 ro=false sectors=592742253
+add false none => vds 254:288 ro=false sectors=0
+add false handler => vdt 254:304 ro=false sectors=304000
+remove 17 vdp true
+find vdg => vdg 254:96 ro=true sectors=264409
+remove 13 vdm true
+add true func 1044516903 => vdp 254:240 ro=true sectors=1044516903
+find vdd => vdd 254:48 ro=false sectors=296902
+new
+add true handler => vda 254:0 ro=true sectors=0
+add false count 381538189 => vdb 254:16 ro=false sectors=381538189
+add true handler => vdc 254:32 ro=true sectors=32000
+add false handler => vdd 254:48 ro=false sectors=48000
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=381538189, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=false sectors=48000]
+devices => [vda 254:0 ro=true sectors=0, vdb 254:16 ro=false sectors=381538189, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=false sectors=48000]
+find vdb => vdb 254:16 ro=false sectors=381538189
+add false none => vde 254:64 ro=false sectors=0
+remove 3 vdd true
+remove 2 vdc false
+setsectors 0 vda 404865 7 => 0
+setsectors 3 vde 654419 0 => 654419
+setsectors 0 vda 264224 0 => 264224
+add true none => vdc 254:32 ro=true sectors=0
+find vdd => nil
+remove 2 vdc true
+add true none => vdd 254:48 ro=true sectors=0
+find vde => vde 254:64 ro=false sectors=654419
+add true count 798927693 => vdf 254:80 ro=true sectors=798927693
+add true func 872898936 => vdg 254:96 ro=true sectors=872898936
+find vdf => vdf 254:80 ro=true sectors=798927693
+find vdf => vdf 254:80 ro=true sectors=798927693
+add true none => vdh 254:112 ro=true sectors=0
+add false handler => vdi 254:128 ro=false sectors=128000
+remove 7 vdh true
+setsectors 2 vde 424749 0 => 424749
+add false func 284606724 => vdh 254:112 ro=false sectors=284606724
+devices => [vda 254:0 ro=true sectors=264224, vdb 254:16 ro=false sectors=381538189, vdc 254:32 ro=true sectors=0, vdd 254:48 ro=true sectors=0, vde 254:64 ro=false sectors=424749, vdf 254:80 ro=true sectors=798927693, vdg 254:96 ro=true sectors=872898936, vdh 254:112 ro=false sectors=284606724, vdi 254:128 ro=false sectors=128000]
+devices => [vda 254:0 ro=true sectors=264224, vdb 254:16 ro=false sectors=381538189, vdc 254:32 ro=true sectors=0, vdd 254:48 ro=true sectors=0, vde 254:64 ro=false sectors=424749, vdf 254:80 ro=true sectors=798927693, vdg 254:96 ro=true sectors=872898936, vdh 254:112 ro=false sectors=284606724, vdi 254:128 ro=false sectors=128000]
+devices => [vda 254:0 ro=true sectors=264224, vdb 254:16 ro=false sectors=381538189, vdc 254:32 ro=true sectors=0, vdd 254:48 ro=true sectors=0, vde 254:64 ro=false sectors=424749, vdf 254:80 ro=true sectors=798927693, vdg 254:96 ro=true sectors=872898936, vdh 254:112 ro=false sectors=284606724, vdi 254:128 ro=false sectors=128000]
+remove 6 vdg true
+add true count 395237000 => vdg 254:96 ro=true sectors=395237000
+find vdb => vdb 254:16 ro=false sectors=381538189
+add false none => vdj 254:144 ro=false sectors=0
+add false count 742613335 => vdk 254:160 ro=false sectors=742613335
+find vdf => vdf 254:80 ro=true sectors=798927693
+remove 7 vdh true
+setsectors 3 vdc 627594 0 => 627594
+remove 0 vda true
+remove 2 vdc true
+setsectors 3 vdf 476847 7 => 80000
+add true count 827794004 => vda 254:0 ro=true sectors=827794004
+remove 1 vde true
+find vde => nil
+remove 5 vdj true
+remove 3 vdi true
+setsectors 2 vdf 425540 0 => 425540
+find vdg => vdg 254:96 ro=true sectors=395237000
+remove 0 vdb true
+add false none => vdb 254:16 ro=false sectors=0
+add true handler => vdc 254:32 ro=true sectors=32000
+setsectors 3 vdk 305682 7 => 160000
+remove 4 vda true
+setsectors 4 vdb 150837 7 => 16000
+find vde => nil
+remove 5 vdc false
+add true count 593642251 => vda 254:0 ro=true sectors=593642251
+find vdb => vdb 254:16 ro=false sectors=16000
+devices => [vda 254:0 ro=true sectors=593642251, vdb 254:16 ro=false sectors=16000, vdd 254:48 ro=true sectors=0, vdf 254:80 ro=true sectors=425540, vdg 254:96 ro=true sectors=395237000, vdk 254:160 ro=false sectors=160000]
+add true none => vdc 254:32 ro=true sectors=0
+new
+skip
+skip
+add true count 960800745 => vda 254:0 ro=true sectors=960800745
+setsectors 0 vda 525236 0 => 525236
+remove 0 vda true
+find vdf => nil
+add true count 665903362 => vda 254:0 ro=true sectors=665903362
+devices => [vda 254:0 ro=true sectors=665903362]
+find vde => nil
+setsectors 0 vda 252687 7 => 0
+remove 0 vda true
+skip
+skip
+skip
+add false func 857573632 => vda 254:0 ro=false sectors=857573632
+setsectors 0 vda 278292 0 => 278292
+setsectors 0 vda 17504 0 => 17504
+devices => [vda 254:0 ro=false sectors=17504]
+find vdf => nil
+find vdf => nil
+add false count 4885826 => vdb 254:16 ro=false sectors=4885826
+remove 1 vdb false
+add true handler => vdb 254:16 ro=true sectors=16000
+find vdg => nil
+add true handler => vdc 254:32 ro=true sectors=32000
+find vdd => nil
+add true func 863878643 => vdd 254:48 ro=true sectors=863878643
+devices => [vda 254:0 ro=false sectors=17504, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=true sectors=863878643]
+remove 4 vdd false
+add true handler => vdd 254:48 ro=true sectors=48000
+find vdd => vdd 254:48 ro=true sectors=48000
+add false none => vde 254:64 ro=false sectors=0
+remove 4 vdd true
+remove 4 vdd false
+add true count 336444052 => vdd 254:48 ro=true sectors=336444052
+find vda => vda 254:0 ro=false sectors=17504
+setsectors 3 vdc 133916 7 => 32000
+add false none => vdf 254:80 ro=false sectors=0
+add true func 23027020 => vdg 254:96 ro=true sectors=23027020
+add false none => vdh 254:112 ro=false sectors=0
+add true count 11299356 => vdi 254:128 ro=true sectors=11299356
+add false func 23270095 => vdj 254:144 ro=false sectors=23270095
+add true handler => vdk 254:160 ro=true sectors=160000
+add false handler => vdl 254:176 ro=false sectors=176000
+remove 11 vdj false
+add true func 744509394 => vdj 254:144 ro=true sectors=744509394
+add false func 897237765 => vdm 254:192 ro=false sectors=897237765
+devices => [vda 254:0 ro=false sectors=17504, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=true sectors=336444052, vde 254:64 ro=false sectors=0, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=true sectors=23027020, vdh 254:112 ro=false sectors=0, vdi 254:128 ro=true sectors=11299356, vdj 254:144 ro=true sectors=744509394, vdk 254:160 ro=true sectors=160000, vdl 254:176 ro=false sectors=176000, vdm 254:192 ro=false sectors=897237765]
+add false count 188463760 => vdn 254:208 ro=false sectors=188463760
+add true handler => vdo 254:224 ro=true sectors=224000
+add false func 822024291 => vdp 254:240 ro=false sectors=822024291
+setsectors 5 vde 250865 7 => 64000
+add true none => vdq 254:256 ro=true sectors=0
+remove 17 vdo true
+devices => [vda 254:0 ro=false sectors=17504, vdb 254:16 ro=true sectors=16000, vdc 254:32 ro=true sectors=32000, vdd 254:48 ro=true sectors=336444052, vde 254:64 ro=false sectors=64000, vdf 254:80 ro=false sectors=0, vdg 254:96 ro=true sectors=23027020, vdh 254:112 ro=false sectors=0, vdi 254:128 ro=true sectors=11299356, vdj 254:144 ro=true sectors=744509394, vdk 254:160 ro=true sectors=160000, vdl 254:176 ro=false sectors=176000, vdm 254:192 ro=false sectors=897237765, vdn 254:208 ro=false sectors=188463760, vdp 254:240 ro=false sectors=822024291, vdq 254:256 ro=true sectors=0]
+remove 0 vda false
+find vde => vde 254:64 ro=false sectors=64000
+remove 8 vdg true
+find vdh => vdh 254:112 ro=false sectors=0
+remove 0 vda false
