@@ -15,9 +15,23 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 go run . golden "$tmp/golden"
 # The compiled image is mostly block padding; store it compressed.
-gzip -9n "$tmp/golden/erofs/test.img"
-rm -rf "$root/tests/golden"
-mv "$tmp/golden" "$root/tests/golden"
+if [ -e "$tmp/golden/erofs/test.img" ]; then
+  gzip -9n "$tmp/golden/erofs/test.img"
+fi
+if [ -z "${GVX_GOLDEN_ONLY:-}" ]; then
+  # A full run replaces everything, so data of removed steps disappears.
+  rm -rf "$root/tests/golden"
+  mv "$tmp/golden" "$root/tests/golden"
+else
+  # A partial run replaces only the directories of the steps it ran.
+  mkdir -p "$root/tests/golden"
+  for d in "$tmp/golden"/*/; do
+    [ -d "$d" ] || continue
+    name="$(basename "$d")"
+    rm -rf "$root/tests/golden/$name"
+    mv "$d" "$root/tests/golden/$name"
+  done
+fi
 go run . errno-cs "$root/src/Gvx.Base/Errors/Errno.g.cs"
 go run . cpuid-cs "$root/src/Gvx.Base/Cpuid/Generated"
 # Protobuf messages: the Go tree ships only .pb.go files, so the oracle dumps
