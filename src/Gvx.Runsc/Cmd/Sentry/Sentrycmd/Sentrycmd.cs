@@ -1,14 +1,23 @@
 // Port of runsc/cmd/sentry/sentrycmd: the commands of the Sentry binary.
-// boot.go's flags and argument checks are ported; the boot itself needs
-// runsc/boot, which is not ported yet. syscalls.go needs the Sentry syscall
-// tables, and nvproxy.go the nvproxy driver ABI table.
+// boot.go runs the sandbox through runsc/boot. The chroot setup, the
+// capability re-exec, rootless user namespaces, directfs, and nvproxy are
+// not ported and fail with a clear error. syscalls.go needs the Sentry
+// syscall tables, and nvproxy.go the nvproxy driver ABI table.
 
+using Gvx.Errors;
+using Gvx.Runsc.Boot;
 using Gvx.Runsc.Cmd.Sandboxsetup;
+using Gvx.Specs;
+using Gvx.Timing;
+using Gvx.Sentry.Vfs;
 using Gvx.Runsc.Cmd.Util;
 using Gvx.Runsc.Specutils;
 using Gvx.Runsc.Subcommands;
 using Gvx.Sentry.Devices.Nvproxy.Nvconf;
 using ProfileFDArgs = Gvx.Runsc.Profile.FDArgs;
+using RunscUtil = Gvx.Runsc.Cmd.Util.Util;
+using SpecUtil = Gvx.Runsc.Specutils.Specutils;
+using TimingTimer = Gvx.Timing.Timer;
 
 namespace Gvx.Runsc.Cmd.Sentry.Sentrycmd;
 
@@ -140,7 +149,228 @@ public sealed class Boot : InternalSubCommand
             f.Usage!();
             return ExitStatus.ExitUsageError;
         }
-        throw CmdFuncs.Unported("boot: starting the Sentry (runsc/boot: loader, controller, and filesystem setup; sentrycmd chroot setup)");
+        var conf = (Config)args[0]!;
+        TimingTimer timer = Starttime.Starttime.Timer("runsc boot");
+        timer.ReachedAt("Go code running", Starttime.Starttime.GoStartTime());
+        timer.Reached("boot subcommand dispatched");
+
+        if (HostArch.CheckHostPageSize() is { } perr)
+        {
+            RunscUtil.Fatalf(perr);
+        }
+        // Initialize CPUID information.
+        if (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64)
+        {
+            Gvx.Cpuid.Arm64.Cpuid.Initialize();
+        }
+        else
+        {
+            Gvx.Cpuid.Amd64.Cpuid.Initialize();
+        }
+        timer.Reached("CPUID initialized");
+        // Go registers the syscall tables, platforms, and socket providers in
+        // package init functions.
+        BootRegistry.Register();
+
+        // Set traceback and product name, if not already set.
+        if (_productName.Value.Length == 0)
+        {
+            try
+            {
+                _productName.Value = File.ReadAllText("/sys/devices/virtual/dmi/id/product_name").Trim();
+                Log.Infof($"Setting product_name: {GoText.Quote(_productName.Value)}");
+            }
+            catch (FileNotFoundException e)
+            {
+                Log.Infof($"Not setting product_name: {e.Message}");
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Log.Warningf($"Not setting product_name: {e.Message}");
+            }
+        }
+        if (conf.AppHugePages)
+        {
+            if (_hostTHPShmemEnabled.Value.Length == 0)
+            {
+                try
+                {
+                    _hostTHPShmemEnabled.Value = Gvx.Sentry.Hostmm.Hostmm.ReadTransparentHugepageEnum("shmem_enabled");
+                }
+                catch (IOException e)
+                {
+                    Log.Warningf($"Failed to infer --host-thp-shmem-enabled: {e.Message}");
+                }
+            }
+            if (_hostTHPDefrag.Value.Length == 0)
+            {
+                try
+                {
+                    _hostTHPDefrag.Value = Gvx.Sentry.Hostmm.Hostmm.ReadTransparentHugepageEnum("defrag");
+                }
+                catch (IOException e)
+                {
+                    Log.Warningf($"Failed to infer --host-thp-defrag: {e.Message}");
+                }
+            }
+        }
+        timer.Reached("host info read");
+
+        if (_attached.Value)
+        {
+            // Kill the sandbox if the parent dies.
+            if (Gvx.Interop.Posix.Prctl(Gvx.Abi.Linux.PR_SET_PDEATHSIG, (ulong)Gvx.Abi.Linux.SIGKILL, 0, 0, 0) is var r && r < 0)
+            {
+                RunscUtil.Fatalf($"error setting parent death signal: {Gvx.Host.HostErrno.FromResult((int)r).Message()}");
+            }
+        }
+        if (_syncUsernsFD.Value >= 0)
+        {
+            RunscUtil.Fatalf("boot: --sync-userns-fd (rootless user namespace setup) is not ported");
+        }
+
+        Spec spec;
+        using (var specFile = new FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle((nint)_specFD.Value, ownsHandle: true), FileAccess.Read))
+        {
+            spec = SpecUtil.ReadSpecFromFile(_bundleDir.Value, specFile, "spec file", new SpecOpts { Conf = conf, NoRootContainer = _noRootContainer.Value });
+        }
+        timer.Reached("spec read");
+
+        if (_setUpRoot.Value)
+        {
+            RunscUtil.Fatalf("error setting up chroot: sentrycmd chroot setup is not ported");
+        }
+        SpecUtil.LogSpecDebug(spec, conf.OCISeccomp);
+        if (_applyCaps.Value)
+        {
+            RunscUtil.Fatalf("boot: --apply-caps is not ported; run boot with the capabilities it needs");
+        }
+
+        // Set the FD limit before starting the sandbox.
+        if (conf.FDLimit > -1)
+        {
+            int r = Gvx.Interop.Posix.Setrlimit(Gvx.Abi.Linux.RLIMIT_NOFILE, (ulong)conf.FDLimit, (ulong)conf.FDLimit);
+            if (r == -(int)Errno.EPERM)
+            {
+                Log.Warningf($"FD limit {conf.FDLimit} is higher than the current hard limit or system-wide maximum");
+            }
+            else if (r < 0)
+            {
+                RunscUtil.Fatalf($"Failed to set RLIMIT_NOFILE: {Gvx.Host.HostErrno.FromResult((int)r).Message()}");
+            }
+            timer.Reached("FD limit applied");
+        }
+
+        // Read resolved mount list and replace the original one from the spec.
+        if (_mountsFD.Value >= 0)
+        {
+            using var mountsFile = new FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle((nint)_mountsFD.Value, ownsHandle: true), FileAccess.Read);
+            var resolved = SpecUtil.ReadMounts(mountsFile);
+            SpecUtil.ApplyResolvedMounts(spec, _goferMountConfs, resolved);
+            timer.Reached("resolved mounts read");
+        }
+        if (conf.DirectFS)
+        {
+            RunscUtil.Fatalf("boot: directfs is not ported");
+        }
+        // Enable nftables if the network is managed by the sandbox.
+        if ((conf.Network == NetworkType.None || conf.Network == NetworkType.Sandbox) && conf.Nftables)
+        {
+            Gvx.Tcpip.Nftables.Nft.EnableNFTables();
+        }
+
+        var bootArgs = new LoaderArgs
+        {
+            ID = (string)f.Arg(0),
+            Spec = spec,
+            Conf = conf,
+            ControllerFD = (int)_controllerFD.Value,
+            Device = Gvx.Fd.FD.New(_deviceFD.Value),
+            PinRingFD = (int)_pinRingFD.Value,
+            CPUDMALatencyFD = (int)_cpuDMALatencyFD.Value,
+            GoferFDs = [.. _ioFDs.Select(v => (int)v)],
+            DevGoferFD = (int)_devIoFD.Value,
+            StdioFDs = [.. _stdioFDs.Select(v => (int)v)],
+            PassFDs = [.. _passFDs],
+            ExecFD = (int)_execFD.Value,
+            ProcSelfFD = -1,
+            GoferFilestoreFDs = [.. _goferFilestoreFDs.Select(v => (int)v)],
+            GoferMountConfs = [.. _goferMountConfs],
+            NumCPU = _cpuNum.Value,
+            LifecycleNumCPU = _lifecycleCPUNum.Value,
+            CPUQuota = _cpuQuota.Value,
+            CPUPeriod = _cpuPeriod.Value,
+            TotalMem = _totalMem.Value,
+            TotalHostMem = _totalHostMem.Value,
+            UserLogFD = (int)_userLogFD.Value,
+            ProductName = _productName.Value,
+            PodInitConfigFD = (int)_podInitConfigFD.Value,
+            SinkFDs = [.. _sinkFDs.Select(v => (int)v)],
+            ProfileOpts = Gvx.Runsc.Profile.Profile.MakeOpts(_profileFDs, conf.ProfileGCInterval),
+            HostTHP = new HostTHP { ShmemEnabled = _hostTHPShmemEnabled.Value, Defrag = _hostTHPDefrag.Value },
+            SaveFDs = [.. _saveFDs.GetFDs()],
+            SaveCheckpointGofer = _saveCheckpointGofer.Value,
+            FSSaveFDs = [.. _fsSaveFDs.GetFDs()],
+            FSSaveCheckpointGofer = _fsSaveCheckpointGofer.Value,
+            FSRestoreFDs = [.. _fsRestoreFDs.GetFDs()],
+            FSRestoreCheckpointGofer = _fsRestoreCheckpointGofer.Value,
+            RootfsUpperTarFD = (int)_rootfsUpperTarFD.Value,
+            NoRootContainer = _noRootContainer.Value,
+            StartupTimer = timer,
+        };
+        timer.Reached("creating loader");
+        Loader l;
+        try
+        {
+            l = Loader.New(bootArgs);
+        }
+        catch (InvalidOperationException e)
+        {
+            RunscUtil.Fatalf($"creating loader: {e.Message}");
+            throw;
+        }
+        timer.Reached("loader created");
+
+        l.StartControlServer();
+        // Wait for the start signal from runsc.
+        l.WaitForStartSignal();
+        timer.Reached("start signal received");
+        if (_bootTimesFD.Value != -1)
+        {
+            int bootTimesFD = (int)_bootTimesFD.Value;
+            l.PostStartCallback = () =>
+            {
+                try
+                {
+                    using var bootTimesFile = new FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle(bootTimesFD, ownsHandle: true), FileAccess.Write);
+                    byte[] json = System.Text.Encoding.UTF8.GetBytes((timer.Export()?.ToJson() ?? "null") + "\n");
+                    bootTimesFile.Write(json);
+                }
+                catch (IOException e)
+                {
+                    Log.Warningf($"Failed to write boot times: {e.Message}");
+                }
+            };
+        }
+        // Run the application and wait for it to finish.
+        try
+        {
+            l.Run();
+        }
+        catch (Exception e) when (e is InvalidOperationException or VfsException or IOException)
+        {
+            l.Destroy();
+            RunscUtil.Fatalf($"running sandbox: {e.Message}");
+        }
+        timer.Log();
+        var ws = l.WaitExit();
+        Log.Infof($"application exiting with {ws.Value}");
+        if (args.Length > 1 && args[1] is WaitStatusRef waitStatus)
+        {
+            waitStatus.Value = new GoWaitStatus(ws.Value);
+        }
+        l.Destroy();
+        return ExitStatus.ExitSuccess;
     }
 }
 
