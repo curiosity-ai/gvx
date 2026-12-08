@@ -563,6 +563,8 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `syscalls/linux` sysinfo | `sysinfoXplat` reports memory from `usage.ReportedMemory` overrides when set. | Reports the memory file's usage and total; reported-memory overrides are not ported. | Not ported. | None yet. |
 | `syscalls/linux` sched_setaffinity | `SetCPUMask` uses host cores when the kernel is configured with `useHostCores`. | Same rule, but the C# kernel never sets that option. | Option not ported. | `SyscallsGoldenTests` (`process`) |
 | `syscalls/linux` mmap tracing | `mmap` sends a seccheck point when one is registered. | No point. | seccheck points are not wired into syscalls. | None. |
+| `syscalls/linux` semctl and semid_ds | `semid_ds` uses the build architecture's layout. | The semaphore package and `semctl` use the amd64 layout on every task. | The ported semaphore package fixes the layout. | `SyscallsGoldenTests` (`ipc`) |
+| `syscalls/linux` mq_open and mq_unlink | Queue names are Go strings (bytes). | The C# mq registry takes `string`; names are decoded as UTF-8. | Registry API choice; identical for ASCII. | `SyscallsGoldenTests` (`ipc`) |
 
 ## Upstream Defects Reproduced on Purpose
 
