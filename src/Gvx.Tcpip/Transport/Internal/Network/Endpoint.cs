@@ -85,26 +85,35 @@ public struct WriteContext
                 return ErrWouldBlock.Instance;
             }
             // Go's Buffer.WriteFromReader: copy Len() bytes, stopping at EOF.
-            byte[] bytes = new byte[payloader.Len()];
-            int total = 0;
-            while (total < bytes.Length)
+            // Read straight into a pooled view so the write allocates no array.
+            long len = payloader.Len();
+            Buffer data = default;
+            if (len > 0)
             {
-                Errno err = payloader.Read(bytes.AsSpan(total), out int n);
-                total += n;
-                if (err != Errno.NOERRNO)
+                View v = View.NewSize(checked((int)len));
+                Span<byte> dst = v.AsSlice();
+                int total = 0;
+                while (total < dst.Length)
                 {
-                    if (err == GoErr.EOF)
+                    Errno err = payloader.Read(dst[total..], out int n);
+                    total += n;
+                    if (err != Errno.NOERRNO)
+                    {
+                        if (err == GoErr.EOF)
+                        {
+                            break;
+                        }
+                        v.Release();
+                        return ErrBadBuffer.Instance;
+                    }
+                    if (n == 0)
                     {
                         break;
                     }
-                    return ErrBadBuffer.Instance;
                 }
-                if (n == 0)
-                {
-                    break;
-                }
+                v.CapLength(total);
+                data = Buffer.MakeWithView(v);
             }
-            Buffer data = Buffer.MakeWithData(bytes.AsSpan(0, total));
             pkt = NewPacketBufferLocked(reserveHdrBytes, data, e.Ops.GetMark());
             return null;
         }
@@ -134,7 +143,8 @@ public struct WriteContext
             ReserveHeaderBytes = reserveHdrBytes,
             Payload = data,
             Mark = mark,
-            OnRelease = () => e.ReleaseSendSpace(pktSize),
+            ReleaseHandler = e,
+            ReleaseArg = pktSize,
         });
     }
 
@@ -184,7 +194,7 @@ public struct WriteContext
 }
 
 /// <summary>The network layer of a datagram endpoint (network.Endpoint). Call Init first.</summary>
-public sealed class Endpoint
+public sealed class Endpoint : IPacketReleaseHandler
 {
     internal Stack.Stack Stack = null!;
     internal SocketOptions Ops = null!;
@@ -334,6 +344,9 @@ public sealed class Endpoint
                 throw new InvalidOperationException($"invalid protocol number = {(ulong)netProto}");
         }
     }
+
+    /// <summary>Returns a released packet's bytes to the send buffer (the release closure of newPacketBufferLocked).</summary>
+    void IPacketReleaseHandler.OnPacketRelease(long arg) => ReleaseSendSpace(arg);
 
     internal void ReleaseSendSpace(long pktSize)
     {

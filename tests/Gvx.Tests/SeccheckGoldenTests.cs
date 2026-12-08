@@ -199,7 +199,7 @@ public sealed class SeccheckGoldenTests
             case Dictionary<string, object?> m:
                 b.Append('{');
                 var keys = m.Keys.ToList();
-                keys.Sort(Gvx.Fmt.GoFormat.CompareUtf8);
+                keys.Sort(GoText.CompareUtf8);
                 for (int i = 0; i < keys.Count; i++)
                 {
                     if (i > 0)

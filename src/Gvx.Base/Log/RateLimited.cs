@@ -12,9 +12,9 @@ namespace Gvx;
 public sealed class RateLimiter
 {
     private readonly Lock _mu = new();
-    private readonly double _limit;
-    private readonly bool _inf;
-    private readonly int _burst;
+    private double _limit;
+    private bool _inf;
+    private int _burst;
     private double _tokens;
     private long _last;
     private bool _hasLast;
@@ -52,32 +52,87 @@ public sealed class RateLimiter
 
     internal static long NowNs() => (long)(Stopwatch.GetTimestamp() * (1e9 / Stopwatch.Frequency));
 
+    /// <summary>The maximum overall event rate (Go: Limiter.Limit).</summary>
+    public double Limit
+    {
+        get
+        {
+            lock (_mu)
+            {
+                return _limit;
+            }
+        }
+    }
+
+    /// <summary>The maximum burst size (Go: Limiter.Burst).</summary>
+    public int Burst
+    {
+        get
+        {
+            lock (_mu)
+            {
+                return _burst;
+            }
+        }
+    }
+
+    /// <summary>Go: Limiter.SetLimitAt.</summary>
+    public void SetLimitAt(long t, double newLimit)
+    {
+        lock (_mu)
+        {
+            _tokens = Advance(t);
+            _last = t;
+            _hasLast = true;
+            _limit = newLimit;
+            _inf = newLimit == double.MaxValue;
+        }
+    }
+
+    /// <summary>Go: Limiter.SetBurstAt.</summary>
+    public void SetBurstAt(long t, int newBurst)
+    {
+        lock (_mu)
+        {
+            _tokens = Advance(t);
+            _last = t;
+            _hasLast = true;
+            _burst = newBurst;
+        }
+    }
+
+    // Go: Limiter.advance. Go starts from the zero time, so the first elapsed
+    // time saturates.
+    private double Advance(long t)
+    {
+        long elapsed;
+        if (!_hasLast)
+        {
+            elapsed = long.MaxValue;
+        }
+        else
+        {
+            long last = t < _last ? t : _last;
+            elapsed = t - last;
+        }
+        double tokens = _tokens + (_limit <= 0 ? 0 : Seconds(elapsed) * _limit);
+        if (tokens > _burst)
+        {
+            tokens = _burst;
+        }
+        return tokens;
+    }
+
     /// <summary>Go: Limiter.AllowN(t, 1).</summary>
     public bool AllowAt(long t)
     {
-        if (_inf)
-        {
-            return true;
-        }
         lock (_mu)
         {
-            // Go starts from the zero time, so the first elapsed time saturates.
-            long elapsed;
-            if (!_hasLast)
+            if (_inf)
             {
-                elapsed = long.MaxValue;
+                return true;
             }
-            else
-            {
-                long last = t < _last ? t : _last;
-                elapsed = t - last;
-            }
-            double tokens = _tokens + (_limit <= 0 ? 0 : Seconds(elapsed) * _limit);
-            if (tokens > _burst)
-            {
-                tokens = _burst;
-            }
-            tokens -= 1;
+            double tokens = Advance(t) - 1;
             long wait = 0;
             if (tokens < 0)
             {

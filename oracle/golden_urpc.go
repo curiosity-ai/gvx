@@ -281,7 +281,10 @@ func urpcRawReply(a *unet.Socket, done chan struct{}) ([]byte, string) {
 	buf := make([]byte, 1<<16)
 	for !json.Valid(got) {
 		fds := []unix.PollFd{{Fd: int32(a.FD()), Events: unix.POLLIN}}
-		if _, err := unix.Poll(fds, -1); err != nil {
+		// Go's preemption signals can interrupt poll; retry like rawfile does.
+		if _, err := unix.Poll(fds, -1); err == unix.EINTR {
+			continue
+		} else if err != nil {
 			panic(err)
 		}
 		if n, err := unix.IoctlGetInt(a.FD(), unix.SIOCINQ); err != nil || n == 0 {

@@ -53,20 +53,7 @@ public static class GoJson
     public static void WriteString(ReadOnlySpan<char> s, IBufferWriter<byte> dst)
     {
         Put(dst, (byte)'"');
-        for (int i = 0; i < s.Length; i++)
-        {
-            int c = s[i];
-            if (char.IsHighSurrogate((char)c) && i + 1 < s.Length && char.IsLowSurrogate(s[i + 1]))
-            {
-                c = char.ConvertToUtf32((char)c, s[i + 1]);
-                i++;
-            }
-            else if (char.IsSurrogate((char)c))
-            {
-                c = -1;
-            }
-            Rune(c, dst);
-        }
+        GoText.JsonEscape(dst, s);
         Put(dst, (byte)'"');
     }
 

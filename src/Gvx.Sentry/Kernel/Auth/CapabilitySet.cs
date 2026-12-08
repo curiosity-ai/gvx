@@ -190,7 +190,7 @@ public static partial class Auth
         KUID root = c.UserNamespace.MapToKUID(RootUID);
         if (f.HasCaps && c.RealKUID != root && c.EffectiveKUID == root)
         {
-            Log.Warningf($"File {GoQuote(filename)} has both SUID bit and file capabilities set, not raising all capabilities.");
+            Log.Warningf($"File {GoText.Quote(filename)} has both SUID bit and file capabilities set, not raising all capabilities.");
             return;
         }
         if (c.RealKUID == root || c.EffectiveKUID == root)
@@ -199,8 +199,6 @@ public static partial class Auth
         }
         f.Effective = c.EffectiveKUID == root || f.Effective;
     }
-
-    private static string GoQuote(string s) => "\"" + s.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
 
     /// <summary>
     /// Computes the credentials of a task after execve of a file with

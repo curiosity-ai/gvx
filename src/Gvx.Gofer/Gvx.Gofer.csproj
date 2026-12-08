@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Gofer protocols: pkg/flipcall (Gvx.Flipcall), pkg/p9 (Gvx.P9), and
+       pkg/lisafs (Gvx.Lisafs). Futex calls live in Gvx.Interop.FutexHost. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Abi\Gvx.Abi.csproj" />
+    <ProjectReference Include="..\Gvx.Interop\Gvx.Interop.csproj" />
+    <ProjectReference Include="..\Gvx.Host\Gvx.Host.csproj" />
+    <ProjectReference Include="..\Gvx.Urpc\Gvx.Urpc.csproj" />
+  </ItemGroup>
+</Project>

@@ -522,6 +522,15 @@ public readonly struct IPv4OptionsSerializer(IPv4SerializableOption[]? options)
     /// <summary>The number of options (len in Go).</summary>
     public int Count => _options?.Length ?? 0;
 
+    /// <summary>A new serializer with opt after these options (Go append).</summary>
+    public IPv4OptionsSerializer Append(IPv4SerializableOption opt)
+    {
+        var all = new IPv4SerializableOption[Count + 1];
+        _options?.CopyTo(all, 0);
+        all[^1] = opt;
+        return new IPv4OptionsSerializer(all);
+    }
+
     /// <summary>The serialized length, padded to 4 bytes (uint8 arithmetic).</summary>
     public byte Length()
     {

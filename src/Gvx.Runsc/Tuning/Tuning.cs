@@ -115,7 +115,7 @@ public readonly struct Values
     {
         if (!Tuning.Index.TryGetValue(name, out int i))
         {
-            throw new TuningException($"tuning: unknown key {GoStrconv.Quote(name)}");
+            throw new TuningException($"tuning: unknown key {GoText.Quote(name)}");
         }
         Entry e = Tuning.Registry[i];
         long n;
@@ -496,22 +496,22 @@ public static class Tuning
             case Kind.Int:
                 try
                 {
-                    return GoStrconv.ParseInt(text, 10);
+                    return GoText.ParseInt(text, 10);
                 }
                 catch (GoNumError err) when (err.IsRange)
                 {
-                    throw new TuningException($"{GoStrconv.Quote(text)} is too large");
+                    throw new TuningException($"{GoText.Quote(text)} is too large");
                 }
                 catch (GoNumError)
                 {
-                    throw new TuningException($"{GoStrconv.Quote(text)} is not an integer");
+                    throw new TuningException($"{GoText.Quote(text)} is not an integer");
                 }
             case Kind.Duration:
-                if (!GoTime.TryParseDuration(text, out long d, out _))
+                if (Time.DurationParser.Parse(text, out Time.Duration d) is not null)
                 {
-                    throw new TuningException($"{GoStrconv.Quote(text)} is not a duration such as 250ms or 30s");
+                    throw new TuningException($"{GoText.Quote(text)} is not a duration such as 250ms or 30s");
                 }
-                return d;
+                return d.Nanoseconds();
             case Kind.Size:
                 return ParseSize(text);
         }
@@ -539,28 +539,28 @@ public static class Tuning
         }
         if (!s_sizeUnits.TryGetValue(unit, out long mult))
         {
-            throw new TuningException($"{GoStrconv.Quote(text)} has an unknown unit {GoStrconv.Quote(unit)}: use b, k, m, g, or t");
+            throw new TuningException($"{GoText.Quote(text)} has an unknown unit {GoText.Quote(unit)}: use b, k, m, g, or t");
         }
         long n;
         try
         {
-            n = GoStrconv.ParseInt(num, 10);
+            n = GoText.ParseInt(num, 10);
         }
         catch (GoNumError err) when (err.IsRange)
         {
-            throw new TuningException($"{GoStrconv.Quote(text)} is too large");
+            throw new TuningException($"{GoText.Quote(text)} is too large");
         }
         catch (GoNumError)
         {
-            throw new TuningException($"{GoStrconv.Quote(text)} is not a size such as 4096 or 64MiB");
+            throw new TuningException($"{GoText.Quote(text)} is not a size such as 4096 or 64MiB");
         }
         if (n < 0)
         {
-            throw new TuningException($"{GoStrconv.Quote(text)} is not a size such as 4096 or 64MiB");
+            throw new TuningException($"{GoText.Quote(text)} is not a size such as 4096 or 64MiB");
         }
         if (n > long.MaxValue / mult)
         {
-            throw new TuningException($"{GoStrconv.Quote(text)} is too large");
+            throw new TuningException($"{GoText.Quote(text)} is too large");
         }
         return n * mult;
     }

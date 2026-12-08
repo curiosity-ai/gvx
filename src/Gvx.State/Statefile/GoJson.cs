@@ -44,9 +44,9 @@ internal static class GoJson
             {
                 w.Write(","u8);
             }
-            AppendString(w, entries[i].Key);
+            GoText.AppendJsonString(w, entries[i].Key);
             w.Write(":"u8);
-            AppendString(w, ToUtf8(entries[i].Value));
+            GoText.AppendJsonString(w, ToUtf8(entries[i].Value));
         }
         w.Write("}"u8);
         return w.WrittenSpan.ToArray();
@@ -54,57 +54,6 @@ internal static class GoJson
 
     /// <summary>Encodes s as UTF-8, replacing unpaired surrogates with U+FFFD.</summary>
     private static byte[] ToUtf8(string s) => Encoding.UTF8.GetBytes(s);
-
-    private static void AppendString(ArrayBufferWriter<byte> w, ReadOnlySpan<byte> s)
-    {
-        const string Hex = "0123456789abcdef";
-        w.Write("\""u8);
-        int i = 0;
-        while (i < s.Length)
-        {
-            byte c = s[i];
-            if (c < 0x80)
-            {
-                ReadOnlySpan<byte> esc = c switch
-                {
-                    (byte)'"' => "\\\""u8,
-                    (byte)'\\' => "\\\\"u8,
-                    (byte)'\b' => "\\b"u8,
-                    (byte)'\f' => "\\f"u8,
-                    (byte)'\n' => "\\n"u8,
-                    (byte)'\r' => "\\r"u8,
-                    (byte)'\t' => "\\t"u8,
-                    _ => default,
-                };
-                if (!esc.IsEmpty)
-                {
-                    w.Write(esc);
-                }
-                else if (c < 0x20 || c == '<' || c == '>' || c == '&')
-                {
-                    w.Write("\\u00"u8);
-                    Span<byte> h = [(byte)Hex[c >> 4], (byte)Hex[c & 0xf]];
-                    w.Write(h);
-                }
-                else
-                {
-                    w.Write([c]);
-                }
-                i++;
-                continue;
-            }
-            // U+2028 and U+2029 are E2 80 A8 and E2 80 A9.
-            if (c == 0xe2 && i + 2 < s.Length && s[i + 1] == 0x80 && (s[i + 2] == 0xa8 || s[i + 2] == 0xa9))
-            {
-                w.Write(s[i + 2] == 0xa8 ? "\\u2028"u8 : "\\u2029"u8);
-                i += 3;
-                continue;
-            }
-            w.Write([c]);
-            i++;
-        }
-        w.Write("\""u8);
-    }
 
     // -------------------------------------------------------------- Unmarshal
 
@@ -318,7 +267,7 @@ internal static class GoJson
                 n++;
                 continue;
             }
-            (int rune, int size) = GoUtf8.DecodeRune(s[n..]);
+            (int rune, int size) = GoText.DecodeRune(s[n..]);
             sb.Append(new Rune(rune).ToString());
             n += size;
         }
@@ -536,7 +485,7 @@ internal static class GoJson
         {
             if (rest[i] != lit[i])
             {
-                return InvalidCharacter(rest[i..], $"in literal {lit} (expecting {GoQuote.QuoteRune(lit[i])})");
+                return InvalidCharacter(rest[i..], $"in literal {lit} (expecting {GoText.QuoteRune(lit[i])})");
             }
         }
         if (rest.Length < lit.Length)
@@ -634,7 +583,7 @@ internal static class GoJson
                 pos = n + 1;
                 return null;
             }
-            (int r, int rn) = GoUtf8.DecodeRune(b[n..]);
+            (int r, int rn) = GoText.DecodeRune(b[n..]);
             if (rn > 1)
             {
                 n += rn;
@@ -665,9 +614,9 @@ internal static class GoJson
                         return InvalidEscape(b.Slice(n, 2));
                 }
             }
-            else if (r == GoUtf8.RuneError)
+            else if (r == GoText.RuneError)
             {
-                if (!GoUtf8.FullRune(b[n..]))
+                if (!GoText.FullRune(b[n..]))
                 {
                     return UnexpectedEnd;
                 }
@@ -701,19 +650,19 @@ internal static class GoJson
 
     /// <summary>jsonwire.NewInvalidCharacterError: names the first rune of prefix.</summary>
     private static string InvalidCharacter(ReadOnlySpan<byte> prefix, string where) =>
-        $"invalid character {GoQuote.QuoteRuneBytes(prefix)} {where}";
+        $"invalid character {GoText.QuoteRuneBytes(prefix)} {where}";
 
     /// <summary>jsonwire.NewInvalidEscapeSequenceError and InvalidTextError.Error.</summary>
     private static string InvalidEscape(ReadOnlySpan<byte> what)
     {
         string text;
-        if (GoUtf8.RuneCount(what) == 1)
+        if (GoText.RuneCount(what) == 1)
         {
-            text = GoQuote.QuoteRuneBytes(what);
+            text = GoText.QuoteRuneBytes(what);
         }
-        else if (GoQuote.NeedsEscape(what))
+        else if (GoText.NeedsEscape(what))
         {
-            text = GoQuote.Quote(what);
+            text = GoText.Quote(what);
         }
         else
         {
@@ -723,179 +672,3 @@ internal static class GoJson
     }
 }
 
-/// <summary>Go's unicode/utf8 decoding rules (one U+FFFD per invalid byte).</summary>
-internal static class GoUtf8
-{
-    public const int RuneError = 0xFFFD;
-
-    /// <summary>utf8.DecodeRune: returns (RuneError, 1) for an invalid or short encoding.</summary>
-    public static (int Rune, int Size) DecodeRune(ReadOnlySpan<byte> p)
-    {
-        if (p.IsEmpty)
-        {
-            return (RuneError, 0);
-        }
-        OperationStatus st = Rune.DecodeFromUtf8(p, out Rune r, out int n);
-        return st == OperationStatus.Done ? (r.Value, n) : (RuneError, 1);
-    }
-
-    /// <summary>utf8.FullRune: false only for a valid but truncated prefix.</summary>
-    public static bool FullRune(ReadOnlySpan<byte> p)
-    {
-        if (p.IsEmpty)
-        {
-            return false;
-        }
-        OperationStatus st = Rune.DecodeFromUtf8(p, out _, out _);
-        return st != OperationStatus.NeedMoreData;
-    }
-
-    /// <summary>utf8.RuneCount.</summary>
-    public static int RuneCount(ReadOnlySpan<byte> p)
-    {
-        int count = 0;
-        while (!p.IsEmpty)
-        {
-            p = p[DecodeRune(p).Size..];
-            count++;
-        }
-        return count;
-    }
-}
-
-/// <summary>Go's strconv quoting and unicode.IsPrint/IsSpace, as Go's error text uses them.</summary>
-internal static class GoQuote
-{
-    /// <summary>unicode.IsPrint.</summary>
-    public static bool IsPrint(int r)
-    {
-        if (r < 0x80)
-        {
-            return r is >= 0x20 and < 0x7f;
-        }
-        if (r is >= 0xD800 and <= 0xDFFF or > 0x10FFFF)
-        {
-            return false;
-        }
-        return Rune.GetUnicodeCategory(new Rune(r)) switch
-        {
-            UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.Surrogate
-                or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned
-                or UnicodeCategory.SpaceSeparator or UnicodeCategory.LineSeparator
-                or UnicodeCategory.ParagraphSeparator => false,
-            _ => true,
-        };
-    }
-
-    /// <summary>unicode.IsSpace.</summary>
-    public static bool IsSpace(int r) =>
-        r is '\t' or '\n' or '\v' or '\f' or '\r' or ' ' or 0x85 or 0xA0 || (r > 0xff && r <= 0x10FFFF && !(r is >= 0xD800 and <= 0xDFFF) && Rune.IsWhiteSpace(new Rune(r)));
-
-    /// <summary>The needEscape test of jsonwire.InvalidTextError.</summary>
-    public static bool NeedsEscape(ReadOnlySpan<byte> s)
-    {
-        while (!s.IsEmpty)
-        {
-            (int r, int n) = GoUtf8.DecodeRune(s);
-            if (r == '`' || r == GoUtf8.RuneError || IsSpace(r) || !IsPrint(r))
-            {
-                return true;
-            }
-            s = s[n..];
-        }
-        return false;
-    }
-
-    /// <summary>strconv.QuoteRune.</summary>
-    public static string QuoteRune(int r)
-    {
-        var sb = new StringBuilder("'");
-        AppendEscapedRune(sb, r, '\'');
-        return sb.Append('\'').ToString();
-    }
-
-    /// <summary>jsonwire.QuoteRune: quotes the first rune of b, or '\xNN' for an invalid byte.</summary>
-    public static string QuoteRuneBytes(ReadOnlySpan<byte> b)
-    {
-        (int r, int n) = GoUtf8.DecodeRune(b);
-        if (r == GoUtf8.RuneError && n == 1)
-        {
-            return $"'\\x{b[0]:x}'";
-        }
-        return QuoteRune(r);
-    }
-
-    /// <summary>strconv.Quote of a byte string.</summary>
-    public static string Quote(ReadOnlySpan<byte> s)
-    {
-        var sb = new StringBuilder("\"");
-        while (!s.IsEmpty)
-        {
-            (int r, int n) = GoUtf8.DecodeRune(s);
-            if (n == 1 && r == GoUtf8.RuneError)
-            {
-                sb.Append($"\\x{s[0]:x2}");
-            }
-            else
-            {
-                AppendEscapedRune(sb, r, '"');
-            }
-            s = s[n..];
-        }
-        return sb.Append('"').ToString();
-    }
-
-    private static void AppendEscapedRune(StringBuilder sb, int r, char quote)
-    {
-        if (r is >= 0xD800 and <= 0xDFFF or > 0x10FFFF or < 0)
-        {
-            r = GoUtf8.RuneError;
-        }
-        if (r == quote || r == '\\')
-        {
-            sb.Append('\\').Append((char)r);
-            return;
-        }
-        if (IsPrint(r))
-        {
-            sb.Append(new Rune(r).ToString());
-            return;
-        }
-        switch (r)
-        {
-            case '\a':
-                sb.Append("\\a");
-                return;
-            case '\b':
-                sb.Append("\\b");
-                return;
-            case '\f':
-                sb.Append("\\f");
-                return;
-            case '\n':
-                sb.Append("\\n");
-                return;
-            case '\r':
-                sb.Append("\\r");
-                return;
-            case '\t':
-                sb.Append("\\t");
-                return;
-            case '\v':
-                sb.Append("\\v");
-                return;
-        }
-        if (r < ' ' || r == 0x7f)
-        {
-            sb.Append($"\\x{r:x2}");
-        }
-        else if (r < 0x10000)
-        {
-            sb.Append($"\\u{r:x4}");
-        }
-        else
-        {
-            sb.Append($"\\U{r:x8}");
-        }
-    }
-}

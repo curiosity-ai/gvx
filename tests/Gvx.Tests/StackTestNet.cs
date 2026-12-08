@@ -338,11 +338,15 @@ internal sealed class ChanLink(LinkAddress addr, LinkEndpointCapabilities caps) 
 
     public Error? WritePackets(PacketBufferList pkts, out long n)
     {
-        foreach (PacketBuffer p in pkts.AsSlice())
+        // Timers that are due immediately write from the thread pool.
+        lock (Written)
         {
-            View v = p.ToView();
-            Written.Add($"{(uint)p.NetworkProtocolNumber}:{p.EgressRoute.RemoteLinkAddress}:{TestNet.Hex(v.AsSlice())}");
-            v.Release();
+            foreach (PacketBuffer p in pkts.AsSlice())
+            {
+                View v = p.ToView();
+                Written.Add($"{(uint)p.NetworkProtocolNumber}:{p.EgressRoute.RemoteLinkAddress}:{TestNet.Hex(v.AsSlice())}");
+                v.Release();
+            }
         }
         n = pkts.Len();
         return null;

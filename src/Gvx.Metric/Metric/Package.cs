@@ -99,7 +99,7 @@ public static class Metric
     {
         if (RegisterCustomUint64Metric(name, metadata, value) is { } err)
         {
-            throw new InvalidOperationException($"Unable to register metric {Field.GoQuote(name)}: {err.Message}");
+            throw new InvalidOperationException($"Unable to register metric {GoText.Quote(name)}: {err.Message}");
         }
     }
 
@@ -114,7 +114,7 @@ public static class Metric
     {
         if (set.NewUint64Metric(name, metadata, out var m) is { } err)
         {
-            throw new InvalidOperationException($"Unable to create metric {Field.GoQuote(name)}: {err.Message}");
+            throw new InvalidOperationException($"Unable to create metric {GoText.Quote(name)}: {err.Message}");
         }
         return m!;
     }

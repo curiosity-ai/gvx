@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Abi\Gvx.Abi.csproj" />
+    <ProjectReference Include="..\Gvx.Interop\Gvx.Interop.csproj" />
+    <ProjectReference Include="..\Gvx.Sentry\Gvx.Sentry.csproj" />
+  </ItemGroup>
+</Project>

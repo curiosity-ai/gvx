@@ -673,45 +673,15 @@ public readonly struct LinkAddress : IEquatable<LinkAddress>
         Span<byte> b = stackalloc byte[6];
         for (int i = 0; i < parts.Length; i++)
         {
-            if (!TryParseHexByte(parts[i], out b[i]))
+            // Go: strconv.ParseUint(part, 16, 8).
+            if (!GoText.TryParseUint(parts[i], 16, 8, out ulong v, out _))
             {
                 return new GoError($"invalid hex digits: {s}");
             }
+            b[i] = (byte)v;
         }
         addr = new LinkAddress(b);
         return null;
-    }
-
-    /// <summary>strconv.ParseUint(part, 16, 8): hex digits only, value at most 255.</summary>
-    private static bool TryParseHexByte(string part, out byte v)
-    {
-        v = 0;
-        if (part.Length == 0)
-        {
-            return false;
-        }
-        uint acc = 0;
-        foreach (char c in part)
-        {
-            int d = c switch
-            {
-                >= '0' and <= '9' => c - '0',
-                >= 'a' and <= 'f' => c - 'a' + 10,
-                >= 'A' and <= 'F' => c - 'A' + 10,
-                _ => -1,
-            };
-            if (d < 0)
-            {
-                return false;
-            }
-            acc = acc * 16 + (uint)d;
-            if (acc > 0xff)
-            {
-                return false;
-            }
-        }
-        v = (byte)acc;
-        return true;
     }
 
     /// <summary>GetRandMacAddr: a random unicast, locally administered MAC address.</summary>

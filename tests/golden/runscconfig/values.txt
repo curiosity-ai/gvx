@@ -1,0 +1,95 @@
+{"type":"SandboxCPUPolicy","input":"uncapped","string":"uncapped","extra":"enabled=true implicit=false q=-1,-1,-1,-1,-1"}
+{"type":"SandboxCPUPolicy","input":"2500m","string":"2500m","extra":"enabled=true implicit=false q=250000,250000,250000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"1x","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"0.9x","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"1.5x","string":"1.5x","extra":"enabled=true implicit=false q=150000,75000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"max(3x,2000m)","string":"max(3x,2000m)","extra":"enabled=true implicit=false q=300000,200000,200000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"max( 2x , 500m )","string":"max(2x,500m)","extra":"enabled=true implicit=false q=200000,100000,50000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"max(1x,1m)","string":"1m","extra":"enabled=true implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"max(uncapped,3x)","string":"uncapped","extra":"enabled=true implicit=false q=-1,-1,-1,-1,-1"}
+{"type":"SandboxCPUPolicy","input":"0m","error":"invalid sandbox CPU policy \"0m\": CPU count \"0m\" must be a positive integer of milliCPUs (e.g. \"2500m\")","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"1e3m","error":"invalid sandbox CPU policy \"1e3m\": CPU count \"1e3m\" must be a positive integer of milliCPUs (e.g. \"2500m\")","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"1e2x","string":"100x","extra":"enabled=true implicit=false q=10000000,5000000,1000,17592186044415,25000"}
+{"type":"SandboxCPUPolicy","input":"NaNx","error":"invalid sandbox CPU policy \"NaNx\": factor \"NaNx\" must be a positive number","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"+Infx","error":"invalid sandbox CPU policy \"+Infx\": factor \"+Infx\" must be a positive number","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"max(,2x)","error":"invalid sandbox CPU policy \"max(,2x)\": must be \"uncapped\", \"\u003cN\u003em\" (milliCPUs), \"\u003cX\u003ex\" (multiplier of OCI spec CPU cap), or \"max(\u003cvalue\u003e,...)\"","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"max(2x,)","error":"invalid sandbox CPU policy \"max(2x,)\": must be \"uncapped\", \"\u003cN\u003em\" (milliCPUs), \"\u003cX\u003ex\" (multiplier of OCI spec CPU cap), or \"max(\u003cvalue\u003e,...)\"","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"2xm","error":"invalid sandbox CPU policy \"2xm\": CPU count \"2xm\" must be a positive integer of milliCPUs (e.g. \"2500m\")","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"x","error":"invalid sandbox CPU policy \"x\": factor \"x\" must be a positive number","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"m","error":"invalid sandbox CPU policy \"m\": CPU count \"m\" must be a positive integer of milliCPUs (e.g. \"2500m\")","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"9223372036854775807m","string":"9223372036854775807m","extra":"enabled=true implicit=false q=17592186044415,17592186044415,17592186044415,17592186044415,17592186044415"}
+{"type":"SandboxCPUPolicy","input":"9223372036854775808m","error":"invalid sandbox CPU policy \"9223372036854775808m\": CPU count \"9223372036854775808m\" must be a positive integer of milliCPUs (e.g. \"2500m\")","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicy","input":"0x10x","error":"invalid sandbox CPU policy \"0x10x\": factor \"0x10x\" must be a positive number","string":"1x","extra":"enabled=false implicit=false q=100000,50000,1000,17592186044415,1000"}
+{"type":"SandboxCPUPolicyDefault","input":"","string":"uncapped","extra":"enabled=true implicit=true q=-1,-1,-1"}
+{"type":"SandboxCPUPolicyDefault","input":"","string":"max(4x,1000m)","extra":"enabled=true implicit=true q=400000,100000,17592186044415"}
+{"type":"SandboxCPUPolicyDefault","input":"","string":"1x","extra":"enabled=false implicit=false q=100000,1000,17592186044415"}
+{"type":"Overlay2","input":"none","string":"none","extra":"enabled=false root=\"\"/\"\" sub=\"\"/\"\" medium=\"\""}
+{"type":"Overlay2","input":"root:memory","string":"root:memory","extra":"enabled=true root=\"memory\"/\"\" sub=\"\"/\"\" medium=\"memory\""}
+{"type":"Overlay2","input":"all:self","string":"all:self","extra":"enabled=true root=\"self\"/\"\" sub=\"self\"/\"\" medium=\"self\""}
+{"type":"Overlay2","input":"root:self,size=1G","string":"root:self,size=1G","extra":"enabled=true root=\"self\"/\"1G\" sub=\"\"/\"\" medium=\"self\""}
+{"type":"Overlay2","input":"all:dir=/a/b","string":"all:dir=/a/b","extra":"enabled=true root=\"dir=/a/b\"/\"\" sub=\"dir=/a/b\"/\"\" medium=\"dir=/a/b\" dir=/a/b"}
+{"type":"Overlay2","input":"all:dir=/a/b,size=","string":"all:dir=/a/b","extra":"enabled=true root=\"dir=/a/b\"/\"\" sub=\"dir=/a/b\"/\"\" medium=\"dir=/a/b\" dir=/a/b"}
+{"type":"Overlay2","input":"root:dir=","error":"overlay host file directory should be an absolute path, got \"\"","string":"none","extra":"enabled=false root=\"\"/\"\" sub=\"\"/\"\" medium=\"\""}
+{"type":"Overlay2","input":"root:","string":"root:","extra":"enabled=false root=\"\"/\"\" sub=\"\"/\"\" medium=\"\""}
+{"type":"Overlay2","input":"all:other","error":"unexpected medium: \"other\"","string":"none","extra":"enabled=false root=\"\"/\"\" sub=\"\"/\"\" medium=\"\""}
+{"type":"Overlay2","input":"x:memory","error":"unexpected mount specifier for --overlay2: \"x\"","string":"none","extra":"enabled=false root=\"\"/\"\" sub=\"\"/\"\" medium=\"\""}
+{"type":"Overlay2","input":"root:memory:extra","error":"expected format is --overlay2={mount}:{medium}[,size={size}], got \"root:memory:extra\"","string":"none","extra":"enabled=false root=\"\"/\"\" sub=\"\"/\"\" medium=\"\""}
+{"type":"Overlay2","input":"root:memory,sz=1","error":"expected format is --overlay2={mount}:{medium}[,size={size}], got \"root:memory,sz=1\"","string":"none","extra":"enabled=false root=\"\"/\"\" sub=\"\"/\"\" medium=\"\""}
+{"type":"Overlay2","input":"root:memory,size=1,size=2","error":"expected format is --overlay2={mount}:{medium}[,size={size}], got \"root:memory,size=1,size=2\"","string":"none","extra":"enabled=false root=\"\"/\"\" sub=\"\"/\"\" medium=\"\""}
+{"type":"Overlay2","input":"","error":"expected format is --overlay2={mount}:{medium}[,size={size}], got \"\"","string":"none","extra":"enabled=false root=\"\"/\"\" sub=\"\"/\"\" medium=\"\""}
+{"type":"XDP","input":"off","string":"off","extra":"mode=0 iface=\"\""}
+{"type":"XDP","input":"ns","string":"ns","extra":"mode=1 iface=\"\""}
+{"type":"XDP","input":"redirect:eth0","string":"redirect:eth0","extra":"mode=2 iface=\"eth0\""}
+{"type":"XDP","input":"tunnel:veth1","string":"tunnel:veth1","extra":"mode=3 iface=\"veth1\""}
+{"type":"XDP","input":"redirect:","error":"invalid --xdp value: \"redirect:\"","string":"off","extra":"mode=0 iface=\"\""}
+{"type":"XDP","input":"tunnel","error":"invalid --xdp value: \"tunnel\"","string":"off","extra":"mode=0 iface=\"\""}
+{"type":"XDP","input":"redirect:a:b","error":"invalid --xdp value: \"redirect:a:b\"","string":"off","extra":"mode=0 iface=\"\""}
+{"type":"XDP","input":"other:x","error":"invalid --xdp value: \"other:x\"","string":"off","extra":"mode=0 iface=\"\""}
+{"type":"XDP","input":"","error":"invalid --xdp value: \"\"","string":"off","extra":"mode=0 iface=\"\""}
+{"type":"OverlayMedium","input":"memory","string":"memory","extra":"false"}
+{"type":"OverlayMedium","input":"self","string":"self","extra":"false"}
+{"type":"OverlayMedium","input":"","extra":"false"}
+{"type":"OverlayMedium","input":"dir=/x","string":"dir=/x","extra":"true"}
+{"type":"OverlayMedium","input":"dir=x","error":"overlay host file directory should be an absolute path, got \"x\"","extra":"false"}
+{"type":"OverlayMedium","input":"disk","error":"unexpected medium: \"disk\"","extra":"false"}
+{"type":"HostUDS","input":"","string":"none","extra":"false,false"}
+{"type":"HostUDS","input":"none","string":"none","extra":"false,false"}
+{"type":"HostUDS","input":"open","string":"open","extra":"true,false"}
+{"type":"HostUDS","input":"create","string":"create","extra":"false,true"}
+{"type":"HostUDS","input":"all","string":"all","extra":"true,true"}
+{"type":"HostUDS","input":"both","error":"invalid host UDS type \"both\"","string":"none","extra":"false,false"}
+{"type":"HostFifo","input":"","string":"none","extra":"false"}
+{"type":"HostFifo","input":"none","string":"none","extra":"false"}
+{"type":"HostFifo","input":"open","string":"open","extra":"true"}
+{"type":"HostFifo","input":"close","error":"invalid host fifo type \"close\"","string":"none","extra":"false"}
+{"type":"CharacterDevicePolicy","input":"","string":"emulated-only","extra":"false"}
+{"type":"CharacterDevicePolicy","input":"emulated-only","string":"emulated-only","extra":"false"}
+{"type":"CharacterDevicePolicy","input":"prefer-emulated","string":"prefer-emulated","extra":"true"}
+{"type":"CharacterDevicePolicy","input":"passthrough","string":"passthrough","extra":"true"}
+{"type":"CharacterDevicePolicy","input":"x","error":"invalid character device policy \"x\"","string":"emulated-only","extra":"false"}
+{"type":"NetgoferMode","input":"","string":"off","extra":"false,false"}
+{"type":"NetgoferMode","input":"off","string":"off","extra":"false,false"}
+{"type":"NetgoferMode","input":"proxy","string":"proxy","extra":"true,false"}
+{"type":"NetgoferMode","input":"proxy-loopback","string":"proxy-loopback","extra":"true,true"}
+{"type":"NetgoferMode","input":"on","error":"invalid netgofer mode \"on\" (must be one of: off, proxy, proxy-loopback)","string":"off","extra":"false,false"}
+{"type":"SidecarReleasePolicy","input":"never","string":"NEVER"}
+{"type":"SidecarReleasePolicy","input":"ALWAYS","string":"ALWAYS"}
+{"type":"SidecarReleasePolicy","input":"if_release_build","string":"IF_RELEASE_BUILD"}
+{"type":"SidecarReleasePolicy","input":"maybe","error":"invalid value \"maybe\"; must be NEVER, ALWAYS, or IF_RELEASE_BUILD"}
+{"type":"NetworkType","input":"plugin","string":"plugin"}
+{"type":"NetworkType","input":"sandbox","string":"sandbox"}
+{"type":"NetworkType","input":"","error":"invalid network type \"\"","string":"sandbox"}
+{"type":"LeakMode","input":"disabled","string":"disabled"}
+{"type":"LeakMode","input":"log-names","string":"log-names"}
+{"type":"LeakMode","input":"panic","string":"panic"}
+{"type":"LeakMode","input":"log-traces","error":"invalid ref leak mode \"log-traces\"","string":"disabled"}
+{"type":"IsReleaseVersion","input":"release-20240101","string":"true"}
+{"type":"IsReleaseVersion","input":"release-20240101.3","string":"true"}
+{"type":"IsReleaseVersion","input":"gfoo-20240101","string":"true"}
+{"type":"IsReleaseVersion","input":"g-20240101.12","string":"true"}
+{"type":"IsReleaseVersion","input":"release-2024010","string":"false"}
+{"type":"IsReleaseVersion","input":"Release-20240101","string":"false"}
+{"type":"IsReleaseVersion","input":"rc-20240101","string":"false"}
+{"type":"IsReleaseVersion","input":"release-20240101.x","string":"false"}
+{"type":"IsReleaseVersion","input":"0.0.0","string":"false"}
+{"type":"IsReleaseVersion","input":"","string":"false"}

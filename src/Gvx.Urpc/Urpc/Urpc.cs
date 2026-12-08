@@ -380,56 +380,6 @@ public static class Urpc
         _ => "null",
     };
 
-    /// <summary>Go's strconv.Quote, for error messages.</summary>
-    internal static string Quote(string s)
-    {
-        var sb = new StringBuilder(s.Length + 2);
-        sb.Append('"');
-        foreach (System.Text.Rune r in s.EnumerateRunes())
-        {
-            int c = r.Value;
-            switch (c)
-            {
-                case '\a': sb.Append("\\a"); continue;
-                case '\b': sb.Append("\\b"); continue;
-                case '\f': sb.Append("\\f"); continue;
-                case '\n': sb.Append("\\n"); continue;
-                case '\r': sb.Append("\\r"); continue;
-                case '\t': sb.Append("\\t"); continue;
-                case '\v': sb.Append("\\v"); continue;
-                case '"': sb.Append("\\\""); continue;
-                case '\\': sb.Append("\\\\"); continue;
-            }
-            if (c < 0x20 || c == 0x7f)
-            {
-                sb.Append("\\x").Append(c.ToString("x2"));
-            }
-            else if (c < 0x80 || IsPrint(r))
-            {
-                sb.Append(r.ToString());
-            }
-            else if (c < 0x10000)
-            {
-                sb.Append("\\u").Append(c.ToString("x4"));
-            }
-            else
-            {
-                sb.Append("\\U").Append(c.ToString("x8"));
-            }
-        }
-        sb.Append('"');
-        return sb.ToString();
-    }
-
-    private static bool IsPrint(System.Text.Rune r) => System.Text.Rune.GetUnicodeCategory(r) switch
-    {
-        System.Globalization.UnicodeCategory.Control or System.Globalization.UnicodeCategory.Format or
-        System.Globalization.UnicodeCategory.Surrogate or System.Globalization.UnicodeCategory.PrivateUse or
-        System.Globalization.UnicodeCategory.OtherNotAssigned or System.Globalization.UnicodeCategory.LineSeparator or
-        System.Globalization.UnicodeCategory.ParagraphSeparator or System.Globalization.UnicodeCategory.SpaceSeparator => false,
-        _ => true,
-    };
-
     // marshal sends the message in buf with fds on its first sendmsg.
     internal static Errno Marshal(UnetSocket s, ReadOnlySpan<byte> data, SafeFileHandle[]? fs)
     {
@@ -605,7 +555,7 @@ public sealed class Client
             err = Urpc.Unmarshal(Socket, _in, _control, out SafeFileHandle[]? newFs, out int length, out string? decodeError);
             if (err != Errno.NOERRNO)
             {
-                throw new UrpcException($"urpc method {Urpc.Quote(method)} failed: {decodeError ?? Unet.Unet.Message(err)}", err);
+                throw new UrpcException($"urpc method {GoText.Quote(method)} failed: {decodeError ?? Unet.Unet.Message(err)}", err);
             }
             bool success;
             string remoteErr;
@@ -616,7 +566,7 @@ public sealed class Client
             catch (Exception e) when (e is JsonException or NotSupportedException or InvalidOperationException)
             {
                 Urpc.CloseAll(newFs);
-                throw new UrpcException($"urpc method {Urpc.Quote(method)} failed: {e.Message}");
+                throw new UrpcException($"urpc method {GoText.Quote(method)} failed: {e.Message}");
             }
             if (result is FilePayload fp)
             {

@@ -50,7 +50,7 @@ public readonly struct Field
         {
             if (!seen.Add(v.Value))
             {
-                throw new InvalidOperationException($"found duplicate field value: &{{{GoQuote(v.Value)}}}");
+                throw new InvalidOperationException($"found duplicate field value: &{{{GoText.Quote(v.Value)}}}");
             }
         }
         var values = (FieldValue[])allowedValues.Clone();
@@ -77,38 +77,6 @@ public readonly struct Field
         return f;
     }
 
-    /// <summary>Go strconv.Quote for the ASCII and printable text field values hold.</summary>
-    internal static string GoQuote(string s)
-    {
-        var sb = new System.Text.StringBuilder(s.Length + 2).Append('"');
-        foreach (var r in s.EnumerateRunes())
-        {
-            int c = r.Value;
-            switch (c)
-            {
-                case '"': sb.Append("\\\""); break;
-                case '\\': sb.Append("\\\\"); break;
-                case '\a': sb.Append("\\a"); break;
-                case '\b': sb.Append("\\b"); break;
-                case '\f': sb.Append("\\f"); break;
-                case '\n': sb.Append("\\n"); break;
-                case '\r': sb.Append("\\r"); break;
-                case '\t': sb.Append("\\t"); break;
-                case '\v': sb.Append("\\v"); break;
-                default:
-                    if (c < 0x20 || c == 0x7f)
-                    {
-                        sb.Append("\\x").Append(c.ToString("x2", System.Globalization.CultureInfo.InvariantCulture));
-                    }
-                    else
-                    {
-                        sb.Append(r.ToString());
-                    }
-                    break;
-            }
-        }
-        return sb.Append('"').ToString();
-    }
 }
 
 /// <summary>Maps field value combinations to dense integer keys (Go: fieldMapper).</summary>

@@ -9,7 +9,6 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using Gvx.Errors;
-using Gvx.Fmt;
 using Gvx.Metric.Proto;
 using MetricType_ = Gvx.Metric.Proto.MetricMetadata.Types.Type;
 
@@ -301,25 +300,25 @@ internal sealed class VerifiableMetric
         {
             if (promName == pm.Name)
             {
-                return new GoError($"metric name {GoFormat.Quote(promName)} is reserved by Prometheus for process-level metrics");
+                return new GoError($"metric name {GoText.Quote(promName)} is reserved by Prometheus for process-level metrics");
             }
         }
         if (promName.StartsWith(Prometheus.MetaMetricPrefix, StringComparison.Ordinal))
         {
-            return new GoError($"metric name {GoFormat.Quote(promName)} starts with {GoFormat.Quote("meta_")} which is a reserved prefix");
+            return new GoError($"metric name {GoText.Quote(promName)} starts with {GoText.Quote("meta_")} which is a reserved prefix");
         }
         // Go converts the first byte, not the first rune, to a rune.
         Span<byte> first = stackalloc byte[4];
         Encoding.UTF8.GetBytes(promName.AsSpan(0, char.IsSurrogate(promName[0]) && promName.Length > 1 ? 2 : 1), first);
         if (!Rune.IsLower(new Rune(first[0])))
         {
-            return new GoError($"invalid initial character in prometheus metric name: {GoFormat.Quote(promName)}");
+            return new GoError($"invalid initial character in prometheus metric name: {GoText.Quote(promName)}");
         }
         foreach (Rune r in promName.EnumerateRunes())
         {
             if (!Rune.IsLower(r) && !Rune.IsDigit(r) && r.Value != '_')
             {
-                return new GoError($"invalid character {r} in prometheus metric name {GoFormat.Quote(promName)}");
+                return new GoError($"invalid character {r} in prometheus metric name {GoText.Quote(promName)}");
             }
         }
         uint numFields = (uint)metadata.Fields.Count;
@@ -343,7 +342,7 @@ internal sealed class VerifiableMetric
                 {
                     if (!values.Add(value))
                     {
-                        return new GoError($"field {fieldName} has duplicate allowed value {GoFormat.Quote(value)}");
+                        return new GoError($"field {fieldName} has duplicate allowed value {GoText.Quote(value)}");
                     }
                 }
                 allowed[fieldName] = values;
@@ -397,11 +396,11 @@ internal sealed class VerifiableMetric
             string fieldName = field.FieldName;
             if (data.Labels is null || !data.Labels.TryGetValue(fieldName, out string? value))
             {
-                return new GoError($"did not specify field {GoFormat.Quote(fieldName)}");
+                return new GoError($"did not specify field {GoText.Quote(fieldName)}");
             }
             if (!AllowedFieldValues![fieldName].Contains(value))
             {
-                return new GoError($"value {GoFormat.Quote(value)} is not allowed for field {fieldName}");
+                return new GoError($"value {GoText.Quote(value)} is not allowed for field {fieldName}");
             }
             if (!firstField)
             {
@@ -413,7 +412,7 @@ internal sealed class VerifiableMetric
         string fieldValuesStr = interner.InternBuilder();
         if (metricFieldsSeen.Contains(fieldValuesStr))
         {
-            return new GoError($"combination of field values {GoFormat.Quote(fieldValuesStr)} was already seen");
+            return new GoError($"combination of field values {GoText.Quote(fieldValuesStr)} was already seen");
         }
 
         bool gotNumber = data.Number is not null;
@@ -520,7 +519,7 @@ internal sealed class VerifiableMetric
                     double lastSSD = packer.MustUnpackFloat(last.Ssd);
                     if (h.SumOfSquaredDeviations.Float < lastSSD)
                     {
-                        return new GoError($"sum of squared deviations decreased from {GoFormat.FormatFloat(lastSSD)} to {GoFormat.FormatFloat(h.SumOfSquaredDeviations.Float)}");
+                        return new GoError($"sum of squared deviations decreased from {GoText.FormatFloatV(lastSSD)} to {GoText.FormatFloatV(h.SumOfSquaredDeviations.Float)}");
                     }
                 }
                 for (int i = 0; i < h.Buckets!.Length; i++)
@@ -696,12 +695,12 @@ public sealed class Verifier
             string metricName = metric.PrometheusName;
             if (v._knownMetrics.ContainsKey(metricName))
             {
-                return new GoError($"metric {GoFormat.Quote(metricName)} registered twice");
+                return new GoError($"metric {GoText.Quote(metricName)} registered twice");
             }
             GoError? err = VerifiableMetric.Create(metric, out VerifiableMetric? vm);
             if (err is not null)
             {
-                return new GoError($"metric {GoFormat.Quote(metricName)}: {err.Message}");
+                return new GoError($"metric {GoText.Quote(metricName)}: {err.Message}");
             }
             v._knownMetrics[metricName] = vm!;
         }
@@ -755,7 +754,7 @@ public sealed class Verifier
                 string metricName = data.Metric.Name;
                 if (!_knownMetrics.TryGetValue(metricName, out VerifiableMetric? vm))
                 {
-                    return new GoError($"snapshot contains unknown metric {GoFormat.Quote(metricName)}");
+                    return new GoError($"snapshot contains unknown metric {GoText.Quote(metricName)}");
                 }
                 if (!fieldsSeen.TryGetValue(metricName, out HashSet<string>? metricFieldsSeen))
                 {
@@ -765,7 +764,7 @@ public sealed class Verifier
                 GoError? err = vm.Verify(data, metricFieldsSeen, dataToFieldsSeen, _interner);
                 if (err is not null)
                 {
-                    return new GoError($"metric {GoFormat.Quote(metricName)}: {err.Message}");
+                    return new GoError($"metric {GoText.Quote(metricName)}: {err.Message}");
                 }
             }
 
@@ -780,7 +779,7 @@ public sealed class Verifier
                 GoError? err = _knownMetrics[data.Metric.Name].VerifyIncrement(data, dataToFieldsSeen[data], lastPacker);
                 if (err is not null)
                 {
-                    return new GoError($"metric {GoFormat.Quote(data.Metric.Name)}: {err.Message}");
+                    return new GoError($"metric {GoText.Quote(data.Metric.Name)}: {err.Message}");
                 }
             }
             ulong needed = 0;

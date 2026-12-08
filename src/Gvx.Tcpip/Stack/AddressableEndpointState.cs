@@ -447,7 +447,22 @@ public sealed class AddressableEndpointState : IAddressableEndpoint
     /// </summary>
     public IAddressEndpoint? AcquireAssignedAddressOrMatching(Address localAddr, Func<IAddressEndpoint, bool>? f, bool allowTemp, PrimaryEndpointBehavior tempPEB, bool readOnly)
     {
-        AddressState? Lookup()
+        var m = new FuncAddressMatcher(f);
+        return AcquireAssignedAddressOrMatching(localAddr, ref m, allowTemp, tempPEB, readOnly);
+    }
+
+    private readonly struct FuncAddressMatcher(Func<IAddressEndpoint, bool>? f) : IAddressMatcher
+    {
+        public bool HasMatcher => f is not null;
+
+        public bool Match(IAddressEndpoint ep) => f!(ep);
+    }
+
+    /// <summary>Like the delegate overload, with a struct matcher that the JIT specializes.</summary>
+    public IAddressEndpoint? AcquireAssignedAddressOrMatching<TMatcher>(Address localAddr, ref TMatcher f, bool allowTemp, PrimaryEndpointBehavior tempPEB, bool readOnly)
+        where TMatcher : struct, IAddressMatcher
+    {
+        AddressState? Lookup(ref TMatcher f)
         {
             if (_endpoints.TryGetValue(localAddr, out AddressState? s))
             {
@@ -461,11 +476,11 @@ public sealed class AddressableEndpointState : IAddressableEndpoint
                 }
                 return s;
             }
-            if (f is not null)
+            if (f.HasMatcher)
             {
                 foreach (AddressState s2 in _endpoints.Values)
                 {
-                    if (s2.IsAssigned(allowTemp) && f(s2))
+                    if (s2.IsAssigned(allowTemp) && f.Match(s2))
                     {
                         if (!readOnly && !s2.TryIncRef())
                         {
@@ -482,7 +497,7 @@ public sealed class AddressableEndpointState : IAddressableEndpoint
         AddressState? ep;
         try
         {
-            ep = Lookup();
+            ep = Lookup(ref f);
         }
         finally
         {
@@ -500,7 +515,7 @@ public sealed class AddressableEndpointState : IAddressableEndpoint
         _mu.Lock();
         try
         {
-            ep = Lookup();
+            ep = Lookup(ref f);
             if (ep is not null)
             {
                 return ep;
@@ -531,8 +546,11 @@ public sealed class AddressableEndpointState : IAddressableEndpoint
         }
     }
 
-    public IAddressEndpoint? AcquireAssignedAddress(Address localAddr, bool allowTemp, PrimaryEndpointBehavior tempPEB, bool readOnly) =>
-        AcquireAssignedAddressOrMatching(localAddr, null, allowTemp, tempPEB, readOnly);
+    public IAddressEndpoint? AcquireAssignedAddress(Address localAddr, bool allowTemp, PrimaryEndpointBehavior tempPEB, bool readOnly)
+    {
+        var m = new FuncAddressMatcher(null);
+        return AcquireAssignedAddressOrMatching(localAddr, ref m, allowTemp, tempPEB, readOnly);
+    }
 
     public IAddressEndpoint? AcquireOutgoingPrimaryAddress(Address remoteAddr, Address srcHint, bool allowExpired)
     {
@@ -869,4 +887,13 @@ internal sealed class AddressState(AddressableEndpointState owner, AddressWithPr
             Mu.Unlock();
         }
     }
+}
+
+/// <summary>Matches address endpoints for AcquireAssignedAddressOrMatching without a delegate.</summary>
+public interface IAddressMatcher
+{
+    /// <summary>False when there is no matcher (a nil func in Go).</summary>
+    bool HasMatcher { get; }
+
+    bool Match(IAddressEndpoint ep);
 }

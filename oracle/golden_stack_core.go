@@ -17,6 +17,7 @@ import (
 	"math/rand/v2"
 	"sort"
 	"strings"
+	"sync"
 
 	"z.gfire.dev/gvx/pkg/buffer"
 	"z.gfire.dev/gvx/pkg/tcpip"
@@ -220,6 +221,8 @@ type chanLink struct {
 	written []string
 	onClose func()
 	mtu     uint32
+	// wmu serializes writes from timers that run on their own goroutines.
+	wmu sync.Mutex
 }
 
 func (l *chanLink) MTU() uint32                        { return l.mtu }
@@ -241,6 +244,8 @@ func (*chanLink) ParseHeader(*stack.PacketBuffer) bool { return true }
 func (*chanLink) Close()                               {}
 func (l *chanLink) SetOnCloseAction(f func())          { l.onClose = f }
 func (l *chanLink) WritePackets(pkts stack.PacketBufferList) (int, tcpip.Error) {
+	l.wmu.Lock()
+	defer l.wmu.Unlock()
 	for _, p := range pkts.AsSlice() {
 		v := p.ToView()
 		l.written = append(l.written, fmt.Sprintf("%d:%s:%s", p.NetworkProtocolNumber, p.EgressRoute.RemoteLinkAddress, tcpHex(v.AsSlice())))

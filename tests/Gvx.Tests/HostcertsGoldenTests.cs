@@ -5,7 +5,7 @@
 using System.Text;
 using Gvx.Hostcerts;
 using HC = Gvx.Hostcerts.Hostcerts;
-using Strconv = Gvx.Runsc.GoStrconv;
+using Strconv = Gvx.GoText;
 
 namespace Gvx.Tests;
 

@@ -47,7 +47,7 @@ public sealed class NetlinkPortGoldenTests
                     case "panic":
                     {
                         var e = Assert.Throws<InvalidOperationException>(() => m.Release(L(1), (int)L(2)));
-                        Assert.Equal(line, $"panic {f[1]} {f[2]} {Cpuid.GoText.Quote(e.Message)}");
+                        Assert.Equal(line, $"panic {f[1]} {f[2]} {GoText.Quote(e.Message)}");
                         break;
                     }
                     default:

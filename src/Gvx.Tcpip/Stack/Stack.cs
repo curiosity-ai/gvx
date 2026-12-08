@@ -51,6 +51,9 @@ public sealed class Options
 
     /// <summary>Builds the initial iptables rules; null uses IPTables.DefaultTables.</summary>
     public Func<IClock, GoRand, IPTables>? DefaultIPTables;
+
+    /// <summary>Produces raw endpoints; null disables raw sockets.</summary>
+    public IRawFactory? RawFactory;
 }
 
 /// <summary>Flow fields that policy rules match on (stack.RouteFlow).</summary>
@@ -102,6 +105,7 @@ public sealed partial class Stack
     private Stack(Options opts)
     {
         _clock = opts.Clock ?? StdClock.NewHostClock();
+        _icmpRateLimiter = ICMPRateLimiter.NewICMPRateLimiter(_clock);
         Stream secure = opts.SecureRNG ?? Rand.Reader;
         _secureRNG = new Rand.RNG(secure);
         ISource randSrc = opts.RandSource ?? new SystemSource((long)new Rand.RNG(secure).Uint64());
@@ -116,6 +120,7 @@ public sealed partial class Stack
         SeedValue = _secureRNG.Uint32();
         _tsOffsetSecret = _secureRNG.Uint32();
         _packetEndpointWriteSupported = opts.AllowPacketEndpointWrite;
+        _rawFactory = opts.RawFactory;
     }
 
     /// <summary>Creates a stack with the given protocols (New).</summary>
@@ -1177,14 +1182,18 @@ public sealed partial class Stack
     }
 
     /// <summary>Writes payload to a link address with a link header added (WritePacketToRemote).</summary>
-    public Error? WritePacketToRemote(NICID nicID, LinkAddress remote, NetworkProtocolNumber netProto, Buffer payload)
+    public Error? WritePacketToRemote(NICID nicID, LinkAddress remote, NetworkProtocolNumber netProto, Buffer payload) =>
+        WritePacketToRemoteWithMark(nicID, remote, netProto, payload, 0);
+
+    /// <summary>WritePacketToRemote with a packet mark (WritePacketToRemoteWithMark).</summary>
+    public Error? WritePacketToRemoteWithMark(NICID nicID, LinkAddress remote, NetworkProtocolNumber netProto, Buffer payload, uint mark)
     {
         if (GetNIC(nicID) is not { } nic)
         {
             payload.Release();
             return ErrUnknownDevice.Instance;
         }
-        PacketBuffer pkt = PacketBuffer.NewPacketBuffer(new PacketBufferOptions { ReserveHeaderBytes = nic.Link.MaxHeaderLength(), Payload = payload });
+        PacketBuffer pkt = PacketBuffer.NewPacketBuffer(new PacketBufferOptions { ReserveHeaderBytes = nic.Link.MaxHeaderLength(), Payload = payload, Mark = mark });
         try
         {
             pkt.NetworkProtocolNumber = netProto;
@@ -1197,14 +1206,18 @@ public sealed partial class Stack
     }
 
     /// <summary>Writes a packet whose payload already holds the link header (WriteRawPacket).</summary>
-    public Error? WriteRawPacket(NICID nicID, NetworkProtocolNumber proto, Buffer payload)
+    public Error? WriteRawPacket(NICID nicID, NetworkProtocolNumber proto, Buffer payload) =>
+        WriteRawPacketWithMark(nicID, proto, payload, 0);
+
+    /// <summary>WriteRawPacket with a packet mark (WriteRawPacketWithMark).</summary>
+    public Error? WriteRawPacketWithMark(NICID nicID, NetworkProtocolNumber proto, Buffer payload, uint mark)
     {
         if (GetNIC(nicID) is not { } nic)
         {
             payload.Release();
             return ErrUnknownNICID.Instance;
         }
-        PacketBuffer pkt = PacketBuffer.NewPacketBuffer(new PacketBufferOptions { Payload = payload });
+        PacketBuffer pkt = PacketBuffer.NewPacketBuffer(new PacketBufferOptions { Payload = payload, Mark = mark });
         try
         {
             pkt.NetworkProtocolNumber = proto;

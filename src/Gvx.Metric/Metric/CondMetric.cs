@@ -104,7 +104,7 @@ public sealed class RealMetricBuilder
     {
         if (NewUint64Metric(name, metadata, out var m) is { } err)
         {
-            throw new InvalidOperationException($"Unable to create metric {Field.GoQuote(name)}: {err.Message}");
+            throw new InvalidOperationException($"Unable to create metric {GoText.Quote(name)}: {err.Message}");
         }
         return m!;
     }

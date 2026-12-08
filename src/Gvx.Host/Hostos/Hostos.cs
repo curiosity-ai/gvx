@@ -242,7 +242,7 @@ public static class Hostos
             }
             ReadOnlySpan<byte> num = total[fields[0]];
             ReadOnlySpan<byte> unit = nf == 2 ? total[fields[1]] : default;
-            if (!GoText.TryParseUint(num, out ulong v, out error))
+            if (!GoText.TryParseUint(num, 10, 64, out ulong v, out error))
             {
                 return false;
             }

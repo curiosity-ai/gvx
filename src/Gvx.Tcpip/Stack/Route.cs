@@ -327,7 +327,6 @@ public sealed class Route
             afterResolve?.Invoke(new ResolvedFieldsResult(fields, null));
             return null;
         }
-        Address linkAddressResolutionRequestLocalAddr = _localAddressNIC == _outgoingNIC ? LocalAddress() : default;
         NeighborCacheEntry? nEntry = GetCachedNeighborEntry();
         if (nEntry is not null && nEntry.GetRemoteLinkAddress(out LinkAddress cached))
         {
@@ -335,6 +334,14 @@ public sealed class Route
             afterResolve?.Invoke(new ResolvedFieldsResult(fields, null));
             return null;
         }
+        return ResolveSlow(afterResolve, ref fields, out done);
+    }
+
+    // The resolution path of ResolvedFieldsInternal. It is separate so that
+    // the closure below is not allocated on the fast paths.
+    private Error? ResolveSlow(Action<ResolvedFieldsResult>? afterResolve, ref RouteInfo fields, out ResolutionToken? done)
+    {
+        Address linkAddressResolutionRequestLocalAddr = _localAddressNIC == _outgoingNIC ? LocalAddress() : default;
         RouteInfo afterResolveFields = fields;
         Error? err = _linkRes!.Neigh.Entry(NextHopOrRemote(), linkAddressResolutionRequestLocalAddr, lrr =>
         {

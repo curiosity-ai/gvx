@@ -245,11 +245,11 @@ public sealed class FlagSet
     {
         if (name.StartsWith('-'))
         {
-            throw new InvalidOperationException(Sprintf($"flag {GoStrconv.Quote(name)} begins with -"));
+            throw new InvalidOperationException(Sprintf($"flag {GoText.Quote(name)} begins with -"));
         }
         if (name.Contains('=', StringComparison.Ordinal))
         {
-            throw new InvalidOperationException(Sprintf($"flag {GoStrconv.Quote(name)} contains ="));
+            throw new InvalidOperationException(Sprintf($"flag {GoText.Quote(name)} contains ="));
         }
         var flag = new Flag(name, usage, value, value.String());
         if (_formal.ContainsKey(name))
@@ -424,7 +424,7 @@ public sealed class FlagSet
             {
                 if (fv.Set(value) is { } e)
                 {
-                    err = Failf($"invalid boolean value {GoStrconv.Quote(value)} for -{name}: {e.Message}");
+                    err = Failf($"invalid boolean value {GoText.Quote(value)} for -{name}: {e.Message}");
                     return false;
                 }
             }
@@ -449,7 +449,7 @@ public sealed class FlagSet
             }
             if (flag.Value.Set(value) is { } e)
             {
-                err = Failf($"invalid value {GoStrconv.Quote(value)} for flag -{name}: {e.Message}");
+                err = Failf($"invalid value {GoText.Quote(value)} for flag -{name}: {e.Message}");
                 return false;
             }
         }
@@ -513,7 +513,7 @@ public sealed class FlagSet
             b.Append(usage.Replace("\n", "\n    \t", StringComparison.Ordinal));
             if (flag.DefValue != ZeroString(flag.Value))
             {
-                b.Append(flag.Value is StringValue ? $" (default {GoStrconv.Quote(flag.DefValue)})" : $" (default {flag.DefValue})");
+                b.Append(flag.Value is StringValue ? $" (default {GoText.Quote(flag.DefValue)})" : $" (default {flag.DefValue})");
             }
             Output.Write(b.Append('\n').ToString());
         });
@@ -632,7 +632,7 @@ public sealed class Float64Value : Flag.IGetter, Flag.IZeroString
 {
     public double Value;
 
-    public string String() => FlagValues.FormatFloat(Value);
+    public string String() => GoText.FormatFloatV(Value);
 
     public Exception? Set(string s)
     {
@@ -657,7 +657,8 @@ public sealed class DurationValue : Flag.IGetter, Flag.IZeroString
     public Exception? Set(string s)
     {
         // Go stores the parse result, 0, even on an error.
-        bool ok = GoTime.TryParseDuration(s, out long d, out _);
+        bool ok = Time.DurationParser.Parse(s, out Time.Duration dd) is null;
+        long d = dd.Nanoseconds();
         Value = ok ? d : 0;
         return ok ? null : FlagValues.ErrParse;
     }
@@ -676,7 +677,7 @@ internal static class FlagValues
     {
         try
         {
-            value = GoStrconv.ParseInt(s, 0);
+            value = GoText.ParseInt(s, 0);
             return null;
         }
         catch (GoNumError e)
@@ -691,7 +692,7 @@ internal static class FlagValues
     {
         try
         {
-            value = GoStrconv.ParseUint(s, 0);
+            value = GoText.ParseUint(s, 0);
             return null;
         }
         catch (GoNumError e)
@@ -736,60 +737,6 @@ internal static class FlagValues
             return false;
         }
         return true;
-    }
-
-    /// <summary>
-    /// strconv.FormatFloat(v, 'g', -1, 64): the shortest digits, in exponent
-    /// form when the exponent is below -4 or at least 6.
-    /// </summary>
-    public static string FormatFloat(double v)
-    {
-        if (double.IsNaN(v))
-        {
-            return "NaN";
-        }
-        if (double.IsInfinity(v))
-        {
-            return v > 0 ? "+Inf" : "-Inf";
-        }
-        if (v == 0)
-        {
-            return BitConverter.DoubleToInt64Bits(v) < 0 ? "-0" : "0";
-        }
-        // "R" gives the shortest digits that round trip, as Go's shortest mode.
-        string shortest = Math.Abs(v).ToString("R", CultureInfo.InvariantCulture);
-        string digits = ShortestDigits(shortest, out int exp);
-        string sign = v < 0 ? "-" : "";
-        if (exp < -4 || exp >= 6)
-        {
-            string mant = digits.Length > 1 ? digits[0] + "." + digits[1..] : digits;
-            string es = exp < 0 ? "-" : "+";
-            int ae = Math.Abs(exp);
-            return $"{sign}{mant}e{es}{(ae < 10 ? "0" : "")}{ae}";
-        }
-        // %f with the shortest digits.
-        int dp = exp + 1;
-        string body = dp <= 0 ? "0." + new string('0', -dp) + digits
-            : dp >= digits.Length ? digits + new string('0', dp - digits.Length)
-            : digits[..dp] + "." + digits[dp..];
-        return sign + body;
-    }
-
-    /// <summary>Splits a round-trip number into significant digits and the decimal exponent of the first.</summary>
-    private static string ShortestDigits(string r, out int exp)
-    {
-        int e = r.IndexOfAny(['E', 'e']);
-        string m = e >= 0 ? r[..e] : r;
-        int e10 = e >= 0 ? int.Parse(r[(e + 1)..], CultureInfo.InvariantCulture) : 0;
-        int dot = m.IndexOf('.');
-        string intPart = dot >= 0 ? m[..dot] : m;
-        string all = m.Replace(".", "", StringComparison.Ordinal);
-        int lead = all.Length - all.TrimStart('0').Length;
-        // The first significant digit sits at position lead of all; the
-        // decimal point follows intPart.
-        exp = intPart.Length - 1 - lead + e10;
-        string d = all.TrimStart('0').TrimEnd('0');
-        return d.Length > 0 ? d : "0";
     }
 
 }

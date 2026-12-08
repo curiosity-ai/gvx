@@ -38,7 +38,7 @@ public struct NICOptions
 }
 
 /// <summary>A network interface of a stack (stack.nic).</summary>
-internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDispatcher
+internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDispatcherWithDefaultHandlerResult
 {
     internal readonly ILinkEndpoint Link;
     internal readonly Stack Stack;
@@ -49,6 +49,7 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
     internal readonly uint MinMTU;
     internal readonly uint MaxMTU;
     internal readonly bool Multicast;
+    private readonly bool _allowExternalIPv4LoopbackTraffic;
 
     /// <summary>Whether the NIC is administratively down.</summary>
     internal Bool AdminDown;
@@ -77,11 +78,25 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         {
         }
 
+        // A one-packet list reused per thread. A nested write on the same
+        // thread finds the slot empty and allocates its own list.
+        [ThreadStatic]
+        private static List<PacketBuffer>? t_one;
+
         public Error? WritePacket(PacketBuffer pkt)
         {
-            PacketBufferList pkts = default;
-            pkts.PushBack(pkt);
-            return w.WritePackets(pkts, out _);
+            List<PacketBuffer> one = t_one ?? new List<PacketBuffer>(1);
+            t_one = null;
+            one.Add(pkt);
+            try
+            {
+                return w.WritePackets(new PacketBufferList(one), out _);
+            }
+            finally
+            {
+                one.Clear();
+                t_one = one;
+            }
         }
     }
 
@@ -102,6 +117,7 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         MinMTU = opts.MinMTU;
         MaxMTU = opts.MaxMTU;
         Multicast = opts.Multicast;
+        _allowExternalIPv4LoopbackTraffic = opts.AllowExternalIPv4LoopbackTraffic;
         AdminDown = new Bool(opts.Disabled);
         _qDisc = opts.QDisc ?? new DelegatingQueueingDiscipline(ep);
         _deliverLinkPackets = opts.DeliverLinkPackets;
@@ -338,6 +354,8 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
     internal void SetSpoofing(bool enable) => _spoofing.Store(enable);
 
     public bool Spoofing() => _spoofing.Load();
+
+    public bool AllowExternalIPv4LoopbackTraffic() => _allowExternalIPv4LoopbackTraffic;
 
     public NICID ID() => _id;
 
@@ -724,8 +742,12 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         }
     }
 
-    public TransportPacketDisposition DeliverTransportPacket(TransportProtocolNumber protocol, PacketBuffer pkt)
+    public TransportPacketDisposition DeliverTransportPacket(TransportProtocolNumber protocol, PacketBuffer pkt) =>
+        DeliverTransportPacketWithDefaultHandlerResult(protocol, pkt, out _);
+
+    public TransportPacketDisposition DeliverTransportPacketWithDefaultHandlerResult(TransportProtocolNumber protocol, PacketBuffer pkt, out bool handledByDefault)
     {
+        handledByDefault = false;
         if (!Stack.TransportProtocols.TryGetValue(protocol, out TransportProtocolState? state))
         {
             LocalStats.UnknownL4ProtocolRcvdPacketCounts.Increment((ulong)protocol);
@@ -756,6 +778,7 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         }
         if (state.DefaultHandler is { } handler && handler(id, pkt))
         {
+            handledByDefault = true;
             return TransportPacketDisposition.TransportPacketHandled;
         }
         return UnknownTransportDestination(transProto, id, pkt);

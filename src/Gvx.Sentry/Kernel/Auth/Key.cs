@@ -131,34 +131,8 @@ public sealed class Key
     /// Stringer, so Go's %x hex-encodes its String text rather than the number.
     /// </summary>
     public override string ToString() =>
-        $"id={ID.Value},perms=0x{Convert.ToHexStringLower(Encoding.ASCII.GetBytes(Permissions().ToString()))},desc={GoQuote(Description)}";
+        $"id={ID.Value},perms=0x{Convert.ToHexStringLower(Encoding.ASCII.GetBytes(Permissions().ToString()))},desc={GoText.Quote(Description)}";
 
-    private static string GoQuote(byte[] s)
-    {
-        var sb = new StringBuilder("\"");
-        foreach (byte b in s)
-        {
-            switch (b)
-            {
-                case (byte)'"': sb.Append("\\\""); break;
-                case (byte)'\\': sb.Append("\\\\"); break;
-                case (byte)'\n': sb.Append("\\n"); break;
-                case (byte)'\t': sb.Append("\\t"); break;
-                case (byte)'\r': sb.Append("\\r"); break;
-                default:
-                    if (b is >= 0x20 and < 0x7f)
-                    {
-                        sb.Append((char)b);
-                    }
-                    else
-                    {
-                        sb.Append("\\x").Append(b.ToString("x2", System.Globalization.CultureInfo.InvariantCulture));
-                    }
-                    break;
-            }
-        }
-        return sb.Append('"').ToString();
-    }
 }
 
 /// <summary>The keys a task possesses (Go: auth.PossessedKeys).</summary>

@@ -266,12 +266,13 @@ public static class UsermemFuncs
             {
                 next++;
             }
-            if (!ParseInt32(b[i..next], out int val))
+            // Go: strconv.ParseInt(s, 10, 32).
+            if (!GoText.TryParseInt(b[i..next], 10, out long val, bitSize: 32))
             {
                 n = i;
                 return Errno.EINVAL;
             }
-            dsts[j] = val;
+            dsts[j] = (int)val;
             i = next;
         }
         while (i < b.Length && IsASCIIWhitespace(b[i]))
@@ -289,50 +290,6 @@ public static class UsermemFuncs
     /// <summary>Parses one int32 (see <see cref="CopyInt32StringsInVec"/>).</summary>
     public static Errno CopyInt32StringInVec(IContext ctx, IIO uio, AddrRangeSeq ars, ref int dst, IOOpts opts, out long n) =>
         CopyInt32StringsInVec(ctx, uio, ars, new Span<int>(ref dst), opts, out n);
-
-    // strconv.ParseInt(s, 10, 32): optional sign, decimal digits, an
-    // underscore-free literal, and range checked.
-    internal static bool ParseInt32(ReadOnlySpan<byte> s, out int val)
-    {
-        val = 0;
-        if (s.IsEmpty)
-        {
-            return false;
-        }
-        bool neg = false;
-        if (s[0] == '+' || s[0] == '-')
-        {
-            neg = s[0] == '-';
-            s = s[1..];
-            if (s.IsEmpty)
-            {
-                return false;
-            }
-        }
-        long v = 0;
-        foreach (byte c in s)
-        {
-            if (c < '0' || c > '9')
-            {
-                return false;
-            }
-            v = v * 10 + (c - '0');
-            if (v > (long)int.MaxValue + 1)
-            {
-                return false;
-            }
-        }
-        if (neg)
-        {
-            v = -v;
-        }
-        if (v < int.MinValue || v > int.MaxValue)
-        {
-            return false;
-        }
-        val = (int)v;
-        return true;
-    }
 
     /// <summary>Copies the binary encoding of src to addr (Go: CopyObjectOut).</summary>
     public static Errno CopyObjectOut<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields)] T>(

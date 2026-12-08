@@ -7,7 +7,6 @@ using System.Buffers;
 using System.Runtime.CompilerServices;
 using Google.Protobuf;
 using Gvx.Errors;
-using Gvx.Fmt;
 using Gvx.Sentry.Seccheck.Points.Proto;
 using Gvx.Time;
 using WireHeader = Gvx.Sentry.Seccheck.Sinks.Remote.Wire.Header;
@@ -64,7 +63,7 @@ public sealed class RemoteSink : ISink
         }
         if (addrOpaque is not string addr)
         {
-            return new GoError($"endpoint {GoFormat.QuoteJsonValue(addrOpaque)} is not a string");
+            return new GoError($"endpoint {GoText.QuoteJsonValue(addrOpaque)} is not a string");
         }
         GoError? err = UnixSeqpacketEndpoint.Setup(addr, out UnixSeqpacketEndpoint? ep);
         endpoint = ep;
@@ -81,7 +80,7 @@ public sealed class RemoteSink : ISink
         }
         if (opaque is not string duration)
         {
-            return new GoError($"{name} {GoFormat.FormatJsonValue(opaque)} is not an string");
+            return new GoError($"{name} {GoText.FormatJsonValue(opaque)} is not an string");
         }
         GoError? err = DurationParser.Parse(duration, out Duration d);
         if (err is not null)
@@ -109,12 +108,12 @@ public sealed class RemoteSink : ISink
         {
             if (retriesOpaque is not double r)
             {
-                return new GoError($"retries {GoFormat.QuoteJsonValue(retriesOpaque)} is not an int");
+                return new GoError($"retries {GoText.QuoteJsonValue(retriesOpaque)} is not an int");
             }
             retries = Seccheck.GoFloatToInt(r);
             if ((double)retries != r)
             {
-                return new GoError($"retries {GoFormat.QuoteJsonValue(retriesOpaque)} is not an int");
+                return new GoError($"retries {GoText.QuoteJsonValue(retriesOpaque)} is not an int");
             }
         }
         GoError? err = ParseDuration(config, "backoff", out bool ok, out long backoff);

@@ -1,0 +1,35 @@
+{"vals":null,"default_prefix":"","json":"null","has_prefixes":false}
+{"vals":["/a"],"default_prefix":"","json":"[{\"prefix\":\"\",\"paths\":[{\"container_name\":\"\",\"path\":\"/a\"}]}]","has_prefixes":false}
+{"vals":[" /a ","","  "],"default_prefix":"","json":"[{\"prefix\":\"\",\"paths\":[{\"container_name\":\"\",\"path\":\"/a\"}]}]","has_prefixes":false}
+{"vals":["/a","/b"],"default_prefix":"","json":"[{\"prefix\":\"\",\"paths\":[{\"container_name\":\"\",\"path\":\"/a\"},{\"container_name\":\"\",\"path\":\"/b\"}]}]","has_prefixes":false}
+{"vals":["/a","/a"],"default_prefix":"","error":"overlapping targets \"/a\" and \"/a\"","has_prefixes":false}
+{"vals":["c1:/a","c2:/a"],"default_prefix":"","json":"[{\"prefix\":\"\",\"paths\":[{\"container_name\":\"c1\",\"path\":\"/a\"},{\"container_name\":\"c2\",\"path\":\"/a\"}]}]","has_prefixes":false}
+{"vals":["c1:/a","/a"],"default_prefix":"","error":"overlapping targets \"c1:/a\" and \"/a\"","has_prefixes":false}
+{"vals":["all-tmpfs","/x"],"default_prefix":"","error":"overlapping targets \"all-tmpfs\" and \"/x\"","has_prefixes":false}
+{"vals":["c:all-tmpfs","d:/x"],"default_prefix":"","json":"[{\"prefix\":\"\",\"paths\":[{\"container_name\":\"c\",\"path\":\"all-tmpfs\"},{\"container_name\":\"d\",\"path\":\"/x\"}]}]","has_prefixes":false}
+{"vals":["/a,/b"],"default_prefix":"","error":"path \"/a,/b\" must not contain commas; specify multiple values instead","has_prefixes":false}
+{"vals":["rel/path"],"default_prefix":"","error":"checkpoint path must be an absolute, clean path or \"all-tmpfs\", got: \"rel/path\"","has_prefixes":false}
+{"vals":["/a/../b"],"default_prefix":"","error":"checkpoint path must be an absolute, clean path or \"all-tmpfs\", got: \"/a/../b\"","has_prefixes":false}
+{"vals":["/a/"],"default_prefix":"","error":"checkpoint path must be an absolute, clean path or \"all-tmpfs\", got: \"/a/\"","has_prefixes":false}
+{"vals":[""],"default_prefix":"","json":"null","has_prefixes":false}
+{"vals":[":/a"],"default_prefix":"","error":"empty container name in paths: \":/a\"","has_prefixes":false}
+{"vals":["c:"],"default_prefix":"","error":"checkpoint path must be an absolute, clean path or \"all-tmpfs\", got: \"\"","has_prefixes":false}
+{"vals":["fs=/a","fs=/b","img=c:/d"],"default_prefix":"","json":"[{\"prefix\":\"fs\",\"paths\":[{\"container_name\":\"\",\"path\":\"/a\"},{\"container_name\":\"\",\"path\":\"/b\"}]},{\"prefix\":\"img\",\"paths\":[{\"container_name\":\"c\",\"path\":\"/d\"}]}]","has_prefixes":true}
+{"vals":["fs/=/a","fs=/b"],"default_prefix":"","error":"conflicting bundle prefixes \"fs/\" and \"fs\"","has_prefixes":false}
+{"vals":["fs=/a","fs/sub=/b"],"default_prefix":"","error":"conflicting bundle prefixes \"fs\" and \"fs/sub\"","has_prefixes":false}
+{"vals":["a/./b=/x"],"default_prefix":"","json":"[{\"prefix\":\"a/b\",\"paths\":[{\"container_name\":\"\",\"path\":\"/x\"}]}]","has_prefixes":true}
+{"vals":["a//b/=/x"],"default_prefix":"","json":"[{\"prefix\":\"a/b/\",\"paths\":[{\"container_name\":\"\",\"path\":\"/x\"}]}]","has_prefixes":true}
+{"vals":["../up=/x"],"default_prefix":"","error":"invalid prefix \"../up\" in paths: \"../up=/x\"","has_prefixes":false}
+{"vals":["a:b=/x"],"default_prefix":"","error":"invalid prefix \"a:b\" in paths: \"a:b=/x\"","has_prefixes":false}
+{"vals":["a b=/x"],"default_prefix":"","error":"invalid prefix \"a b\" in paths: \"a b=/x\"","has_prefixes":false}
+{"vals":["a\tb=/x"],"default_prefix":"","error":"invalid prefix \"a\\tb\" in paths: \"a\\tb=/x\"","has_prefixes":false}
+{"vals":["=/x"],"default_prefix":"","error":"invalid prefix \"\" in paths: \"=/x\"","has_prefixes":false}
+{"vals":["/abs=/x"],"default_prefix":"","error":"invalid prefix \"/abs\" in paths: \"/abs=/x\"","has_prefixes":false}
+{"vals":["/a","p=/b"],"default_prefix":"","error":"conflicting bundle prefixes \"\" and \"p\"","has_prefixes":false}
+{"vals":["/a","/b"],"default_prefix":"fsckpt","json":"[{\"prefix\":\"fsckpt\",\"paths\":[{\"container_name\":\"\",\"path\":\"/a\"},{\"container_name\":\"\",\"path\":\"/b\"}]}]","has_prefixes":true}
+{"vals":["/a","q=/b"],"default_prefix":"fsckpt/","json":"[{\"prefix\":\"fsckpt/\",\"paths\":[{\"container_name\":\"\",\"path\":\"/a\"}]},{\"prefix\":\"q\",\"paths\":[{\"container_name\":\"\",\"path\":\"/b\"}]}]","has_prefixes":true}
+{"vals":["/a"],"default_prefix":"bad:prefix","error":"invalid default prefix \"bad:prefix\"","has_prefixes":false}
+{"vals":["/a"],"default_prefix":"dir/../x","json":"[{\"prefix\":\"x\",\"paths\":[{\"container_name\":\"\",\"path\":\"/a\"}]}]","has_prefixes":true}
+{"vals":["/a"],"default_prefix":"/","error":"invalid default prefix \"/\"","has_prefixes":false}
+{"vals":["/a"],"default_prefix":"x y","error":"invalid default prefix \"x\\u00a0y\"","has_prefixes":false}
+{"vals":["x=c:/a","y=c:/b","x=/c"],"default_prefix":"","json":"[{\"prefix\":\"x\",\"paths\":[{\"container_name\":\"c\",\"path\":\"/a\"},{\"container_name\":\"\",\"path\":\"/c\"}]},{\"prefix\":\"y\",\"paths\":[{\"container_name\":\"c\",\"path\":\"/b\"}]}]","has_prefixes":true}
