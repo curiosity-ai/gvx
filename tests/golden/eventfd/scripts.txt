@@ -1,0 +1,113 @@
+newsf => ok
+efd e 0 => ok flags=2 mnt=1 anon path=anon_inode:[eventfd]
+fstat e => ok ino=1 mode=600 nlink=1 uid=0 gid=0 size=0 mnt=1 dev=0:1 attr=0/2000 mask=171f
+fstatfs e => ok type=9041934
+readiness e 0x5 => ok 4
+watch e w 0x5 => ok
+eread e => err=11 n=0
+ewrite e 3 => ok n=8
+log => ok [w:1]
+readiness e 0x5 => ok 5
+ewrite e 4 => ok n=8
+eread e => ok n=8 val=7
+log => ok [w:1 w:4]
+eread e => err=11 n=0
+eread e 7 => err=22 n=0
+eread e 16 => err=11 n=0
+ewrite e ffffffffffffffff => err=22 n=0
+ewrite e fffffffffffffffe => ok n=8
+log => ok [w:1]
+readiness e 0x5 => ok 1
+ewrite e 1 => err=11 n=0
+eread e => ok n=8 val=fffffffffffffffe
+ewrite e 1 => ok n=8
+pread e 0 8 => err=29 n=0 data=-
+pwrite e 0 12345678 => err=29 n=0
+ewriten e 3 => err=22 n=0
+ewriten e 9 => err=22 n=0
+ewriten e 0 => err=22 n=0
+unwatch e w => ok
+esignal e 5 => ok
+log => ok [w:1 w:4]
+esignal e ffffffffffffffff => err=22
+eread e => ok n=8 val=6
+numfiles => ok 1
+close e => ok
+numfiles => ok 0
+newsf => ok
+efd s 3 sem nonblock => ok flags=802 mnt=1 anon path=anon_inode:[eventfd]
+eread s => ok n=8 val=1
+eread s => ok n=8 val=1
+ewrite s 2 => ok n=8
+eread s => ok n=8 val=1
+eread s => ok n=8 val=1
+eread s => ok n=8 val=1
+eread s => err=11 n=0
+efd r 9 rdonly => ok flags=0 mnt=1 anon path=anon_inode:[eventfd]
+eread r => ok n=8 val=9
+ewrite r 1 => err=9 n=0
+esignal r 1 => ok
+eread r => ok n=8 val=1
+efd big ffffffff00000001 => ok flags=2 mnt=1 anon path=anon_inode:[eventfd]
+eread big => ok n=8 val=ffffffff00000001
+setfl s rdonly => ok flags=2
+fstat s => ok ino=1 mode=600 nlink=1 uid=0 gid=0 size=0 mnt=1 dev=0:1 attr=0/2000 mask=171f
+close s => ok
+close r => ok
+close big => ok
+newsf => ok
+epoll p => ok mnt=1 anon path=anon_inode:[eventpoll]
+efd a 0 => ok flags=2 mnt=1 anon path=anon_inode:[eventfd]
+efd b 0 sem => ok flags=2 mnt=1 anon path=anon_inode:[eventfd]
+ectl p add a 3 0x5 30 => ok
+ectl p add b 4 0x1 40 => ok
+ewait p 8 => ok 1 [4/30/31]
+esignal a 2 => ok
+esignal b 2 => ok
+ewait p 8 => ok 2 [5/30/31 1/40/41]
+eread a => ok n=8 val=2
+ewait p 8 => ok 2 [4/30/31 1/40/41]
+eread b => ok n=8 val=1
+ewait p 8 => ok 2 [4/30/31 1/40/41]
+eread b => ok n=8 val=1
+ewait p 8 => ok 1 [4/30/31]
+close a => ok
+ewait p 8 => ok 0 []
+close b => ok
+close p => ok
+numfiles => ok 0
+newsf => ok
+efd h 5 => ok flags=2 mnt=1 anon path=anon_inode:[eventfd]
+esignal h 2 => ok
+ehost h => ok valid=true same=true
+readiness h 0x5 => ok 5
+eread h => ok n=8 val=7
+eread h => err=11 n=0
+readiness h 0x5 => ok 4
+ewrite h 9 => ok n=8
+esignal h 1 => ok
+readiness h 0x5 => ok 5
+eread h => ok n=8 val=a
+esignal h ffffffffffffffff => err=22
+efd hs 2 sem => ok flags=2 mnt=1 anon path=anon_inode:[eventfd]
+ehost hs => ok valid=true same=true
+eread hs => ok n=8 val=1
+eread hs => ok n=8 val=1
+eread hs => err=11 n=0
+efd big 1ffffffff => ok flags=2 mnt=1 anon path=anon_inode:[eventfd]
+ehost big => ok valid=true same=true
+eread big => ok n=8 val=1ffffffff
+efromhost x 4 => ok flags=2 r=true w=true
+eread x => ok n=8 val=4
+eread x => err=11 n=0
+esignal x 3 => ok
+readiness x 0x5 => ok 5
+eread x => ok n=8 val=3
+efromhost y 2 sem => ok flags=3 r=false w=false
+eread y => err=9 n=0
+close h => ok
+close hs => ok
+close big => ok
+close x => ok
+close y => ok
+numfiles => ok 0

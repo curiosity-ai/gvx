@@ -1812,7 +1812,7 @@ public abstract partial class Filesystem
     }
 
     /// <inheritdoc/>
-    public Errno PrependPath(IContext ctx, VirtualDentry vfsroot, VirtualDentry vd, ref Fspath.Builder b) =>
+    public virtual Errno PrependPath(IContext ctx, VirtualDentry vfsroot, VirtualDentry vd, ref Fspath.Builder b) =>
         Fstree.PrependPath(this, vfsroot, vd.Mount, (Dentry)vd.Dentry.Impl(), ref b);
 
     /// <inheritdoc/>

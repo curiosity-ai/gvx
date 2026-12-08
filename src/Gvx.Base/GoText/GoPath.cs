@@ -91,6 +91,13 @@ public static class GoPath
         return "";
     }
 
+    /// <summary>path.Dir: all but the last element, cleaned. An empty path gives ".".</summary>
+    public static string Dir(string path)
+    {
+        int i = path.LastIndexOf('/');
+        return Clean(path[..(i + 1)]);
+    }
+
     /// <summary>filepath.IsAbs on Unix.</summary>
     public static bool IsAbs(string path) => path.StartsWith('/');
 }

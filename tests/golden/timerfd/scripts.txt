@@ -1,0 +1,79 @@
+newsf => ok
+clock 0 1000 1 => ok
+tfd t 0 => ok flags=2 mnt=1 anon path=anon_inode:[timerfd]
+fstat t => ok ino=1 mode=600 nlink=1 uid=0 gid=0 size=0 mnt=1 dev=0:1 attr=0/2000 mask=171f
+readiness t 0x5 => ok 0
+eread t => err=11 n=0
+watch t w 0x1 => ok
+tset t 0 1 100000000 0 => ok set=true/100001000/0 now=1000 old=false/0/0
+tget t => ok now=1000 true/100001000/0
+sleep 50000000 => ok
+tget t => ok now=50001000 true/100001000/0
+readiness t 0x5 => ok 0
+eread t => err=11 n=0
+sleep 60000000 => ok
+log => ok [w:1]
+readiness t 0x5 => ok 41
+eread t 4 => err=22 n=0
+eread t => ok n=8 val=1
+eread t => err=11 n=0
+tget t => ok now=110001000 false/100001000/0
+tset t 0 1 10000000 30000000 => ok set=true/120001000/30000000 now=110001000 old=false/100001000/0
+sleep 100000000 => ok
+log => ok [w:1 w:1 w:1 w:1]
+tget t => ok now=210001000 true/240001000/30000000
+eread t => ok n=8 val=4
+sleep 95000000 => ok
+eread t => ok n=8 val=3
+tset t 0 0 0 0 => ok set=false/305001000/0 now=305001000 old=true/330001000/30000000
+sleep 100000000 => ok
+eread t => err=11 n=0
+log => ok [w:1 w:1 w:1]
+unwatch t w => ok
+close t => ok
+numfiles => ok 0
+newsf => ok
+clock 0 0 1 => ok
+clock 1 5000000000 3 => ok
+tfd t 0 nonblock => ok flags=802 mnt=1 anon path=anon_inode:[timerfd]
+tclock t => ok 0
+tset t 0 1 1000000 1000000 => ok set=true/1000000/1000000 now=0 old=false/0/0
+sleep 10500000 => ok
+tset t 0 1 1000000 1000000 => ok set=true/11500000/1000000 now=10500000 old=true/11000000/1000000
+eread t => err=11 n=0
+sleep 2500000 => ok
+tset t 1 1 9000000 0 => ok set=true/5048000000/0 now=13000000 old=true/13500000/1000000
+tclock t => ok 0
+tget t => ok now=5039000000 true/5048000000/0
+sleep 2000000 => ok
+eread t => err=11 n=0
+sleep 1000000 => ok
+eread t => ok n=8 val=1
+jump 1 100000000 => ok
+tset t 1 1 30000000 30000000 => ok set=true/5178000000/30000000 now=5148000000 old=false/5048000000/0
+jump 1 100000000 => ok
+eread t => ok n=8 val=3
+sleep 15000000 => ok
+eread t => ok n=8 val=1
+close t => ok
+newsf => ok
+clock 0 7 1 => ok
+epoll p => ok mnt=1 anon path=anon_inode:[eventpoll]
+tfd t 0 => ok flags=2 mnt=1 anon path=anon_inode:[timerfd]
+ectl p add t 3 0x1 70 => ok
+tset t 0 1 -5 0 => ok set=true/2/0 now=7 old=false/0/0
+ewait p 4 => ok 1 [1/70/71]
+eread t => ok n=8 val=1
+ewait p 4 => ok 0 []
+tset t 0 1 5000000 5000000 => ok set=true/5000007/5000000 now=7 old=false/2/0
+tpause t => ok
+sleep 50000000 => ok
+tresume t => ok
+ewait p 4 => ok 1 [1/70/71]
+eread t => ok n=8 val=a
+sleep 4000000 => ok
+eread t => err=11 n=0
+close t => ok
+ewait p 4 => ok 0 []
+close p => ok
+numfiles => ok 0
