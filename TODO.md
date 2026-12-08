@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 217 of 425 packages, 375809 of 971148 non-test Go lines (38.70%).
+Ported: 218 of 425 packages, 380558 of 971148 non-test Go lines (39.19%).
 
 ### Level 0
 
@@ -298,7 +298,7 @@ Ported: 217 of 425 packages, 375809 of 971148 non-test Go lines (38.70%).
 - [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
 - [x] `pkg/sentry/kernel/futex` (1427 lines): `Gvx.Sentry/Kernel/Futex/`
 - [x] `pkg/sentry/platform/hvcommon` (2323 lines): `Gvx.Platform/Hvcommon/`
-- [ ] `pkg/sentry/socket/unix/transport` (4749 lines): partial, `Gvx.Sentry/Socket/Unix/Transport/ (host-backed endpoints in progress)`
+- [x] `pkg/sentry/socket/unix/transport` (4749 lines): `Gvx.Sentry/Socket/Unix/Transport/`
 - [ ] `pkg/sentry/state/stateio` (1916 lines)
 - [ ] `pkg/shim/v1/runsc` (2540 lines)
 - [x] `pkg/tcpip/header/parse` (256 lines): `Gvx.Tcpip/Header/Parse/`
@@ -429,7 +429,7 @@ Ported: 217 of 425 packages, 375809 of 971148 non-test Go lines (38.70%).
 
 - [x] `pkg/sentry/fsimpl/dev` (267 lines): `Gvx.Sentry/Fsimpl/Dev/`
 - [ ] `pkg/sentry/fsimpl/ext4lite` (15207 lines)
-- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines)
+- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux, default options, in-memory metadata); remaining: .gvx_meta journal, Windows and Darwin, other mount options, host watcher, save/restore, O_TMPFILE`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [ ] `pkg/sentry/mm` (13929 lines)
 - [ ] `runsc/container` (4099 lines)
