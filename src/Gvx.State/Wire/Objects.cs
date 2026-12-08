@@ -373,9 +373,11 @@ public sealed class Struct : IObject
     /// <summary>The type ID.</summary>
     public ulong TypeID;
 
-    // NoObjects for no fields, MultipleObjects for two or more, otherwise
-    // the single field itself (null until set).
+    // Go keeps one Object: noObjects, *multipleObjects, or the single field.
+    // The port stores two or more fields as a bare array in _many, which
+    // saves the multipleObjects allocation; the encoding is the same.
     private IObject? _fields;
+    private IObject?[]? _many;
 
     public Struct()
     {
@@ -384,11 +386,24 @@ public sealed class Struct : IObject
     internal Struct(ulong typeID, IObject? fields)
     {
         TypeID = typeID;
-        _fields = fields;
+        if (fields is MultipleObjects m)
+        {
+            _many = m.Items;
+        }
+        else
+        {
+            _fields = fields;
+        }
+    }
+
+    internal Struct(ulong typeID, IObject?[] many)
+    {
+        TypeID = typeID;
+        _many = many;
     }
 
     /// <summary>The raw field slot, for tests and dumps.</summary>
-    internal IObject? FieldsObject => _fields;
+    internal IObject? FieldsObject => _many is not null ? new MultipleObjects(_many) : _fields;
 
     /// <summary>
     /// Allocates the given number of fields. Call it before Field and Save.
@@ -398,11 +413,12 @@ public sealed class Struct : IObject
     {
         if (slots == 0)
         {
+            _many = null;
             _fields = NoObjects.Boxed;
         }
         else if (slots > 1)
         {
-            _fields = new MultipleObjects(new IObject?[slots]);
+            _many = new IObject?[slots];
         }
         else if (slots < 0)
         {
@@ -416,9 +432,9 @@ public sealed class Struct : IObject
     /// </summary>
     public ref IObject? Field(int i)
     {
-        if (_fields is MultipleObjects m)
+        if (_many is not null)
         {
-            return ref m.Items[i];
+            return ref _many[i];
         }
         if (_fields is NoObjects)
         {
@@ -428,18 +444,32 @@ public sealed class Struct : IObject
     }
 
     /// <summary>Returns the number of fields.</summary>
-    public int Fields() => _fields switch
-    {
-        MultipleObjects m => m.Items.Length,
-        NoObjects => 0,
-        _ => 1,
-    };
+    public int Fields() => _many is not null ? _many.Length : _fields is NoObjects ? 0 : 1;
 
     ulong IObject.Tag => Tags.Struct;
 
     void IObject.SavePayload(Writer w)
     {
         w.WriteUint(TypeID);
-        Wire.Save(w, _fields);
+        if (_many is null)
+        {
+            Wire.Save(w, _fields);
+            return;
+        }
+        // Wire.Save of *multipleObjects.
+        w.Enter();
+        try
+        {
+            w.WriteUint(Tags.MultipleObjects);
+            w.WriteUint((ulong)_many.Length);
+            foreach (IObject? o in _many)
+            {
+                Wire.Save(w, o);
+            }
+        }
+        finally
+        {
+            w.Exit();
+        }
     }
 }
