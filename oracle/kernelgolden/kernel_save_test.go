@@ -46,6 +46,16 @@ var kernelSaveScenarios = []struct {
 	script []string
 }{
 	{"init", nil},
+	// Processes, a thread, sessions, process groups, and signal state.
+	{"procs", []string{
+		"fork 1",
+		"fork 2",
+		"clone 1 0x50f00 1",
+		"setsid 2",
+		"setpgid 1 3 0",
+		"sigaction 1 10 h 0x0 0x200",
+		"sigmask 1 0x200",
+	}},
 }
 
 func TestGoldenKernelSave(t *testing.T) {

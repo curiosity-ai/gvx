@@ -174,7 +174,7 @@ public sealed class ThreadPoolTimerScheduler : ITimerScheduler
 /// A Timer that samples an ISampledClock whenever an expiration is expected
 /// (Go: ktime.SampledTimer).
 /// </summary>
-public sealed class SampledTimer : ITimer, ITimerTickTarget
+public sealed partial class SampledTimer : ITimer, ITimerTickTarget
 {
     // Clock events that make the timer tick early (Go: timerTickEvents).
     private const EventMask TimerTickEvents = Ktime.ClockEventSet | Ktime.ClockEventRateIncrease;

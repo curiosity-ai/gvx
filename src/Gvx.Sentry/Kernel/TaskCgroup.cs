@@ -13,7 +13,7 @@ using VfsFilesystem = Gvx.Sentry.Vfs.Filesystem;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>A cgroup mount of the root container (Go: CgroupMount).</summary>
-public sealed class CgroupMount
+public sealed partial class CgroupMount
 {
     public VfsFilesystem Fs = null!;
     public VfsDentry Root = null!;

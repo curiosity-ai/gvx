@@ -51,7 +51,7 @@ public static class Nsfs
     }
 }
 
-internal sealed class NsfsFilesystemType : IFilesystemType
+internal sealed partial class NsfsFilesystemType : IFilesystemType
 {
     public static readonly NsfsFilesystemType Instance = new();
 
@@ -65,7 +65,7 @@ internal sealed class NsfsFilesystemType : IFilesystemType
         throw new InvalidOperationException("nsfs.filesystemType.GetFilesystem should never be called");
 }
 
-internal sealed class NsfsFilesystem(uint devMinor) : KFilesystem, INamespaceFilesystem
+internal sealed partial class NsfsFilesystem(uint devMinor) : KFilesystem, INamespaceFilesystem
 {
     public readonly uint DevMinor = devMinor;
 
@@ -88,7 +88,7 @@ internal sealed class NsfsFilesystem(uint devMinor) : KFilesystem, INamespaceFil
 }
 
 /// <summary>An nsfs inode (Go nsfs.Inode).</summary>
-public sealed class Inode : KInode, ICheckedObject, ITryRefCounter
+public sealed partial class Inode : KInode, ICheckedObject, ITryRefCounter
 {
     /// <summary>The mode of every nsfs inode.</summary>
     internal static readonly FileMode NsfsMode = new((ushort)(Linux.S_IFREG | Linux.ModeUserRead | Linux.ModeGroupRead | Linux.ModeOtherRead));

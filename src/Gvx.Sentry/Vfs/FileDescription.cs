@@ -79,7 +79,7 @@ public struct EpollEvent
 /// An open file description (Go vfs.FileDescription). Implementations own
 /// one and call Init with themselves as the implementation.
 /// </summary>
-public sealed class FileDescription : IRefCounter, ICheckedObject, IWaitable, IMappingIdentity
+public sealed partial class FileDescription : IRefCounter, ICheckedObject, IWaitable, IMappingIdentity
 {
     private AtomicRefCount _refs;
 
@@ -821,7 +821,7 @@ public sealed class FileDescription : IRefCounter, ICheckedObject, IWaitable, IM
 /// The file locks of one file (Go vfs.FileLocks): BSD and POSIX lock sets,
 /// allocated on first use.
 /// </summary>
-public sealed class FileLocks
+public sealed partial class FileLocks
 {
     private sealed class Sets
     {

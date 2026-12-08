@@ -19,8 +19,10 @@ using static Gvx.Sentry.Fsimpl.Cgroup2fs.CgText;
 namespace Gvx.Sentry.Fsimpl.Cgroup2fs;
 
 /// <summary>A control file of a cgroup (Go: cgroupInterfaceFile).</summary>
-internal sealed class CgroupInterfaceFile(CgroupNode c) : Kernfs.DynamicBytesFile
+internal sealed partial class CgroupInterfaceFile(CgroupNode c) : Kernfs.DynamicBytesFile
 {
+    internal CgroupNode SavedC => c;
+
     /// <inheritdoc/>
     public override bool Valid(IContext ctx, KDentry parent, ReadOnlySpan<byte> name) => !c.Deleted();
 
@@ -73,8 +75,10 @@ internal sealed class InterfaceFD : Kernfs.DynamicBytesFD
 }
 
 /// <summary>Wraps a read-only source to fail once the cgroup or controller is gone (Go: cgroupSourceReadOnly).</summary>
-internal sealed class CgroupSourceReadOnly(CgroupNode c, IController? ctrl, IDynamicBytesSource src) : IDynamicBytesSource
+internal sealed partial class CgroupSourceReadOnly(CgroupNode c, IController? ctrl, IDynamicBytesSource src) : IDynamicBytesSource
 {
+    internal (CgroupNode C, IController? Ctrl, IDynamicBytesSource Src) Saved => (c, ctrl, src);
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         if (c.Deleted())
@@ -90,8 +94,10 @@ internal sealed class CgroupSourceReadOnly(CgroupNode c, IController? ctrl, IDyn
 }
 
 /// <summary>Wraps a writable source (Go: cgroupSourceWritable).</summary>
-internal sealed class CgroupSourceWritable(CgroupNode c, IController? ctrl, IWritableDynamicBytesSource src, bool nsDelegatable) : IWritableDynamicBytesSource
+internal sealed partial class CgroupSourceWritable(CgroupNode c, IController? ctrl, IWritableDynamicBytesSource src, bool nsDelegatable) : IWritableDynamicBytesSource
 {
+    internal (CgroupNode C, IController? Ctrl, IWritableDynamicBytesSource Src, bool NsDelegatable) Saved => (c, ctrl, src, nsDelegatable);
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         if (c.Deleted())
@@ -129,8 +135,10 @@ internal sealed class CgroupSourceWritable(CgroupNode c, IController? ctrl, IWri
 }
 
 /// <summary>cgroup.procs (Go: cgroupProcs).</summary>
-internal sealed class CgroupProcs(CgroupNode c) : IWritableDynamicBytesSource
+internal sealed partial class CgroupProcs(CgroupNode c) : IWritableDynamicBytesSource
 {
+    internal CgroupNode SavedC => c;
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         if (c.Deleted())
@@ -186,8 +194,10 @@ internal sealed class CgroupProcs(CgroupNode c) : IWritableDynamicBytesSource
 }
 
 /// <summary>cgroup.controllers (Go: cgroupControllers).</summary>
-internal sealed class CgroupControllers(CgroupNode c) : IWritableDynamicBytesSource
+internal sealed partial class CgroupControllers(CgroupNode c) : IWritableDynamicBytesSource
 {
+    internal CgroupNode SavedC => c;
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         if (c.Deleted())
@@ -225,8 +235,10 @@ internal sealed class CgroupControllers(CgroupNode c) : IWritableDynamicBytesSou
 }
 
 /// <summary>cgroup.subtree_control (Go: cgroupSubtreeControl).</summary>
-internal sealed class CgroupSubtreeControl(CgroupNode c) : IWritableDynamicBytesSource
+internal sealed partial class CgroupSubtreeControl(CgroupNode c) : IWritableDynamicBytesSource
 {
+    internal CgroupNode SavedC => c;
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         var enabled = new List<string>();
@@ -304,8 +316,10 @@ internal sealed class CgroupSubtreeControl(CgroupNode c) : IWritableDynamicBytes
 }
 
 /// <summary>cgroup.stat (Go: cgroupStat).</summary>
-internal sealed class CgroupStat(CgroupNode c) : IDynamicBytesSource
+internal sealed partial class CgroupStat(CgroupNode c) : IDynamicBytesSource
 {
+    internal CgroupNode SavedC => c;
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         if (c.Deleted())
@@ -346,6 +360,8 @@ internal sealed class CgroupType(CgroupNode c) : IDynamicBytesSource
 /// <summary>cgroup.max.descendants and cgroup.max.depth (Go: cgroupMaxDescendants, cgroupMaxDepth).</summary>
 internal abstract class CgroupLimitFile(CgroupNode c) : IWritableDynamicBytesSource
 {
+    internal CgroupNode SavedC => c;
+
     protected abstract ref AtomicBitops.Int64 Field(CgroupNode c);
 
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
@@ -395,12 +411,12 @@ internal abstract class CgroupLimitFile(CgroupNode c) : IWritableDynamicBytesSou
     }
 }
 
-internal sealed class CgroupMaxDescendants(CgroupNode c) : CgroupLimitFile(c)
+internal sealed partial class CgroupMaxDescendants(CgroupNode c) : CgroupLimitFile(c)
 {
     protected override ref AtomicBitops.Int64 Field(CgroupNode c) => ref c.MaxDescendants;
 }
 
-internal sealed class CgroupMaxDepth(CgroupNode c) : CgroupLimitFile(c)
+internal sealed partial class CgroupMaxDepth(CgroupNode c) : CgroupLimitFile(c)
 {
     protected override ref AtomicBitops.Int64 Field(CgroupNode c) => ref c.MaxDepth;
 }
@@ -500,7 +516,7 @@ internal sealed class CgroupEvents(CgroupNode c) : IDynamicBytesSource
 }
 
 /// <summary>A pollable read-only event file (Go: eventFile).</summary>
-public sealed class EventFile : Kernfs.DynamicBytesFile
+public sealed partial class EventFile : Kernfs.DynamicBytesFile
 {
     private readonly CgroupNode _c;
     internal readonly Queue NotifyQueue = new();

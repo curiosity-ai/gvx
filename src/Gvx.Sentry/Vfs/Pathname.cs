@@ -674,7 +674,7 @@ public interface IDevice
     Errno Open(IContext ctx, Mount mnt, Dentry d, OpenOptions opts, out FileDescription? fd);
 }
 
-internal sealed class RegisteredDevice(IDevice dev, RegisterDeviceOptions opts)
+internal sealed partial class RegisteredDevice(IDevice dev, RegisterDeviceOptions opts)
 {
     public readonly IDevice Dev = dev;
     public readonly RegisterDeviceOptions Opts = opts;
@@ -702,7 +702,7 @@ public enum SharedDynamicCharDevMajorKey : uint
 }
 
 /// <summary>Counts executions that deny writes to a file (Go vfs.WriteCount).</summary>
-public sealed class WriteCount
+public sealed partial class WriteCount
 {
     private int _execs;
 

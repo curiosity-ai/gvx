@@ -12,7 +12,7 @@ namespace Gvx.Sentry.Mm;
 /// such as the vDSO. Private mappings of it are copy-on-write; shared
 /// mappings write the file directly (Go: mm.SpecialMappable).
 /// </summary>
-public sealed class SpecialMappable : IMappable, IMappingIdentity, ICheckedObject
+public sealed partial class SpecialMappable : IMappable, IMappingIdentity, ICheckedObject
 {
     private AtomicRefCount _refs;
     private readonly MemoryFile _mf;

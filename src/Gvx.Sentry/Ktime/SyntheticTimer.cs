@@ -12,7 +12,7 @@ using AtomicInt64 = Gvx.AtomicBitops.Int64;
 namespace Gvx.Sentry.Ktime;
 
 /// <summary>A Timer driven by a SyntheticClock (Go: ktime.SyntheticTimer).</summary>
-public sealed class SyntheticTimer : ITimer
+public sealed partial class SyntheticTimer : ITimer
 {
     private readonly SyntheticClock _clock;
     private readonly IListener _listener;
@@ -104,7 +104,7 @@ public sealed class SyntheticTimer : ITimer
 }
 
 /// <summary>A Clock whose time is set by Store or Add (Go: ktime.SyntheticClock).</summary>
-public sealed class SyntheticClock : IClock
+public sealed partial class SyntheticClock : IClock
 {
     internal readonly Lock Mu = new();
 

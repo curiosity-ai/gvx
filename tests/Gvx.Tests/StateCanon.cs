@@ -50,7 +50,13 @@ internal static class StateCanon
                 // MemoryFile.SaveTo: the metadata length and protobuf.
                 byte[] len = new byte[8];
                 r.ReadExactly(len);
-                byte[] meta = new byte[System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(len)];
+                ulong metaLen = System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(len);
+                if (metaLen > (ulong)(r.Length - r.Position))
+                {
+                    sb.Append("mfmeta invalid\n");
+                    break;
+                }
+                byte[] meta = new byte[metaLen];
                 r.ReadExactly(meta);
                 sb.Append(CultureInfo.InvariantCulture, $"mfmeta {meta.Length} {Convert.ToHexStringLower(meta)}\n");
                 streams++;

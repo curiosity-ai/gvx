@@ -68,7 +68,7 @@ public static class FileRangeIteratorExtensions
 /// Maps offsets into a Mappable to offsets into a File, for Mappables that
 /// keep data in sparsely allocated memory (Go: fsutil.FileRangeSet).
 /// </summary>
-public class FileRangeSet : SegmentSet<ulong, ulong, FileRangeSetFunctions>
+public partial class FileRangeSet : SegmentSet<ulong, ulong, FileRangeSetFunctions>
 {
     /// <summary>Returns an upper bound on the pages Fill would allocate for required and optional.</summary>
     public ulong PagesToFill(MappableRange required, MappableRange optional)

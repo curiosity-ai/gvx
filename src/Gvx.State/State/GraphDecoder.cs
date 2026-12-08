@@ -704,7 +704,13 @@ public sealed class GraphDecoder
     }
 
     /// <summary>ptrRef: the C# object a pointer of type ptr (to elem) refers to.</summary>
-    internal object PtrRef(GoType elem, GoType ptr, ulong v)
+    internal object PtrRef(GoType elem, GoType ptr, ulong v) => PtrRef(elem, ptr, v, null, 0);
+
+    /// <summary>
+    /// PtrRef for a pointer to an object the decoder cannot create by type,
+    /// such as an array (*[N]T): create makes it, with length elements.
+    /// </summary>
+    internal object PtrRef(GoType elem, GoType ptr, ulong v, ObjectCodec? create, ulong length)
     {
         (int obj, ulong off) = Target(v);
         if (obj < 0)
@@ -732,6 +738,11 @@ public sealed class GraphDecoder
         }
         else
         {
+            if (o.Base is null && create is not null)
+            {
+                o.Codec = create;
+                o.Base = create.Create(length);
+            }
             inst = o.Base;
         }
         if (inst is null)

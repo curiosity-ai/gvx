@@ -267,6 +267,27 @@ public sealed class ArrayRefCodec<T> : Codec<T[]?>
     private GoType? _goType;
 
     public override GoType GoType => _goType ??= GoType.PointerTo(GoType.ArrayOf((ulong)_length, _elem.GoType));
+
+    internal override void GraphEncode(GraphEncoder e, T[]? value) => e.EncodePointer(value, GoType.Elem!, _array);
+
+    internal override void GraphDecode(GraphDecoder d, ref T[]? target)
+    {
+        ulong v = d.In.Uvarint();
+        if (v == 0)
+        {
+            if (!d.KeepZero)
+            {
+                target = null;
+            }
+            return;
+        }
+        if (d.PtrRef(GoType.Elem!, GoType, v, _array, (ulong)_length) is not T[] arr || arr.Length != _length)
+        {
+            State.Failf($"*[{_length}] refers to an incompatible object");
+            return;
+        }
+        target = arr;
+    }
 }
 
 /// <summary>

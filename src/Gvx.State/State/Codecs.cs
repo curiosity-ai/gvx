@@ -1414,6 +1414,11 @@ internal sealed class ArrayObjectCodec<T> : ObjectCodec
 
     internal override GoType? ElemGoType => elem.GoType;
 
+    // An array object a pointer refers to (*[N]T) encodes as its elements.
+    internal override void EncodeValue(GraphEncoder e, object obj) => EncodeElems(e, obj, 0, (ulong)((T[])obj).Length);
+
+    internal override void DecodeValue(GraphDecoder d, object obj) => DecodeElems(d, obj, 0, (ulong)((T[])obj).Length);
+
     internal override void EncodeElems(GraphEncoder e, object obj, ulong start, ulong count)
     {
         var arr = (T[])obj;

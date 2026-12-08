@@ -302,7 +302,7 @@ public sealed class Inotify : FileDescriptionImpl
 }
 
 /// <summary>The inotify watches on a file (Go vfs.Watches).</summary>
-public sealed class Watches
+public sealed partial class Watches
 {
     internal readonly ReaderWriterLockSlim Mu = new(LockRecursionPolicy.SupportsRecursion);
 
