@@ -448,7 +448,7 @@ Ported: 288 of 425 packages, 472335 of 971148 non-test Go lines (48.64%).
 
 ### Level 19
 
-- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap); remaining: cgroups, kcov, keyrings, seccomp user-notify, vsyscall, seccheck points, save/restore`
+- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap); remaining: cgroup limit enforcement, kcov, keyrings, seccomp user-notify, vsyscall, seccheck points, save/restore`
 - [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; create, run, start, attached exec, checkpoint/restore, usage, profile, and trace sessions wait on container.New/Run/Start and sandbox RPCs; boot and gofer wait on runsc/boot and the gofer server`
 - [ ] `runsc/metricserver` (1581 lines)
 
@@ -460,8 +460,8 @@ Ported: 288 of 425 packages, 472335 of 971148 non-test Go lines (48.64%).
 - [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines)
 - [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines)
 - [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
-- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines)
-- [ ] `pkg/sentry/fsimpl/cgroupfs` (4358 lines)
+- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/; remaining: memory.max and cpu.max enforcement (memory enforcer, CPU bandwidth), save/restore`
+- [ ] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): partial, `Gvx.Sentry/Fsimpl/Cgroupfs/; remaining: memory and cpu limit enforcement, save/restore`
 - [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [ ] `pkg/sentry/fsimpl/fuse` (6024 lines)
 - [ ] `pkg/sentry/fsimpl/iouringfs` (1042 lines)

@@ -305,6 +305,8 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/sentry/fsimpl/cgroupfs": "Gvx.Sentry/Fsimpl/Cgroupfs/; remaining: memory and cpu limit enforcement, save/restore",
+    "pkg/sentry/fsimpl/cgroup2fs": "Gvx.Sentry/Fsimpl/Cgroup2fs/; remaining: memory.max and cpu.max enforcement (memory enforcer, CPU bandwidth), save/restore",
     "pkg/sentry/state": "Gvx.Control/Sentry/State/State.cs; remaining: kernel SaveTo (State.SaveKernel hook), SetSaveSuccess/SetSaveError, BeforeResume",
     "pkg/sentry/control": "Gvx.Control/Sentry/Control/; remaining: Proc.Exec, StartContainer, Cgroups, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles",
     "runsc/cmd": "Gvx.Runsc/Cmd/; create, run, start, attached exec, checkpoint/restore, usage, profile, and trace sessions wait on container.New/Run/Start and sandbox RPCs; boot and gofer wait on runsc/boot and the gofer server",
@@ -319,7 +321,7 @@ PARTIAL = {
     "pkg/sentry/fsimpl/proc": "Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore",
     "runsc/container": "Gvx.Runsc/Container/ (state, load, list, pause, resume, wait, signal, destroy); remaining: New, Start, Run, createRoot, gofer process",
     "runsc/sandbox": "Gvx.Runsc/Sandbox/ (state, control calls, sandbox process creation); remaining: gofer process, StartRoot, StartSubcontainer, devices, network, checkpoint and restore",
-    "pkg/sentry/kernel": "Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap); remaining: cgroups, kcov, keyrings, seccomp user-notify, vsyscall, seccheck points, save/restore",
+    "pkg/sentry/kernel": "Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap); remaining: cgroup limit enforcement, kcov, keyrings, seccomp user-notify, vsyscall, seccheck points, save/restore",
     "internal/gvxshim": "Gvx.Runsc/Gvxshim/ (host-independent core); remaining: lifecycle, service (needs containerd task v3 protos), platform pinning, logs, named pipes",
     "pkg/netbackend": "Gvx.Netbackend/ (NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: NAT, port and dynamic forwarders, DNS relay data path, WireGuard data path, PacketLink restore; link round trip 0.21x Go",
     "pkg/sentry/platform/systrap": "Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI",
