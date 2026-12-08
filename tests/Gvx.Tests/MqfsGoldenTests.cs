@@ -132,7 +132,7 @@ internal sealed class MqState
                     return Err(err);
                 }
                 st._fds[f[1]] = nfd!;
-                return $"ok flags={nfd!.StatusFlags().ToString("x", CultureInfo.InvariantCulture)} r={B(nfd.IsReadable())} w={B(nfd.IsWritable())} {st.VdString(nfd.VirtualDentry())}";
+                return $"ok flags={VtState.Amd64OpenFlags(nfd!.StatusFlags()).ToString("x", CultureInfo.InvariantCulture)} r={B(nfd.IsReadable())} w={B(nfd.IsWritable())} {st.VdString(nfd.VirtualDentry())}";
             }
             case "mqunlink":
                 return Err(_ns!.Reg!.Remove(ctx, VtState.PathArg(f[1])));

@@ -95,6 +95,7 @@ public class XdpGoldenTests
     [Fact]
     public void RingsGolden()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "AF_XDP is Linux only");
         string[] lines = Golden.Lines("xdp", "rings.txt");
         int i = 0;
         int runs = 0;
@@ -360,6 +361,7 @@ public class XdpGoldenTests
     [Fact]
     public void LiveSocket()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "AF_XDP is Linux only");
         int fd = Posix.Socket(XdpConsts.AF_XDP, 3, 0);
         Assert.SkipWhen(fd < 0, $"AF_XDP sockets need CAP_NET_RAW and kernel support (socket: errno {-fd})");
         try

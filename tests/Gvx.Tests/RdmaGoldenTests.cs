@@ -11,22 +11,38 @@ namespace Gvx.Tests;
 
 public sealed class RdmaGoldenTests : IDisposable
 {
-    private readonly string _tmp;
+    private string? _tmpDir;
 
-    public RdmaGoldenTests()
+    // SysfsIO uses Linux system calls, so only the Linux tests make the
+    // directory.
+    private string Tmp
     {
-        string t = Path.Combine(Path.GetTempPath(), "rdma_test_" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(t);
-        _tmp = SysfsIO.EvalSymlinks(t);
+        get
+        {
+            if (_tmpDir is null)
+            {
+                string t = Path.Combine(Path.GetTempPath(), "rdma_test_" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(t);
+                _tmpDir = SysfsIO.EvalSymlinks(t);
+            }
+            return _tmpDir;
+        }
     }
 
-    public void Dispose() => Directory.Delete(_tmp, recursive: true);
+    public void Dispose()
+    {
+        if (_tmpDir is not null)
+        {
+            Directory.Delete(_tmpDir, recursive: true);
+        }
+    }
 
     private static byte[] Hex(string h) => h == "-" ? [] : Convert.FromHexString(h);
 
     [Fact]
     public void CollectGolden()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "pkg/rdma reads Linux sysfs, and the port's SysfsIO uses Linux system calls");
         string[] lines = Golden.Lines("rdma", "collect.txt");
         int i = 0;
         int scenarios = 0;
@@ -34,7 +50,7 @@ public sealed class RdmaGoldenTests : IDisposable
         {
             string[] head = lines[i++].Split(' ');
             Assert.Equal("scenario", head[0]);
-            string root = Path.Combine(_tmp, "s" + head[1]);
+            string root = Path.Combine(Tmp, "s" + head[1]);
             Directory.CreateDirectory(root);
             string uvLine = lines[i++];
             var specs = new List<UverbsSpec>();
@@ -92,13 +108,14 @@ public sealed class RdmaGoldenTests : IDisposable
     [Fact]
     public void LoadGolden()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "pkg/rdma reads Linux sysfs, and the port's SysfsIO uses Linux system calls");
         string[] lines = Golden.Lines("rdma", "load.txt");
         for (int k = 0; k < lines.Length - 1; k++)
         {
             string line = lines[k];
             int arrow = line.IndexOf(" => ", StringComparison.Ordinal);
             string input = GoTokens.Unquote(line["load ".Length..arrow]);
-            string p = Path.Combine(_tmp, $"load{k}.json");
+            string p = Path.Combine(Tmp, $"load{k}.json");
             File.WriteAllBytes(p, Encoding.UTF8.GetBytes(input));
             string got;
             try
@@ -108,11 +125,11 @@ public sealed class RdmaGoldenTests : IDisposable
             }
             catch (IOException e)
             {
-                got = "err " + e.Message.Replace(_tmp, "$ROOT", StringComparison.Ordinal);
+                got = "err " + e.Message.Replace(Tmp, "$ROOT", StringComparison.Ordinal);
             }
             Assert.Equal(line, $"{line[..arrow]} => {got}");
         }
-        Assert.Equal(lines[^1], $"missing => {(Snapshot.Load(Path.Combine(_tmp, "missing.json")) is null ? "true" : "false")} <nil>");
+        Assert.Equal(lines[^1], $"missing => {(Snapshot.Load(Path.Combine(Tmp, "missing.json")) is null ? "true" : "false")} <nil>");
     }
 
     [Fact]

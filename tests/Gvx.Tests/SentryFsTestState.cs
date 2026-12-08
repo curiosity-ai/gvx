@@ -494,7 +494,7 @@ internal sealed class SfState
                     return Err(err);
                 }
                 st._fds[f[1]] = nfd!;
-                return Inv($"ok flags={nfd!.StatusFlags():x} {st.VdString(nfd.VirtualDentry())}");
+                return Inv($"ok flags={VtState.Amd64OpenFlags(nfd!.StatusFlags()):x} {st.VdString(nfd.VirtualDentry())}");
             }
             case "efromhost":
             {
@@ -516,7 +516,7 @@ internal sealed class SfState
                     return Err(err);
                 }
                 st._fds[f[1]] = nfd!;
-                return Inv($"ok flags={nfd!.StatusFlags():x} r={B(nfd.IsReadable())} w={B(nfd.IsWritable())}");
+                return Inv($"ok flags={VtState.Amd64OpenFlags(nfd!.StatusFlags()):x} r={B(nfd.IsReadable())} w={B(nfd.IsWritable())}");
             }
             case "esignal":
                 if (!st._fds.TryGetValue(f[1], out fd))

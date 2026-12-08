@@ -378,6 +378,7 @@ public class UnixTransportGoldenTests
     [Fact]
     public void ScriptsMatchGo()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "host Unix socket pairs use Linux SOCK_SEQPACKET, SOCK_CLOEXEC, and credentials");
         Script? s = null;
         int n = 0;
         foreach (string line in Golden.Lines("unixtransport", "scripts.txt"))
@@ -426,6 +427,7 @@ public class UnixTransportGoldenTests
     [Fact]
     public void HostSenderPassesSentryCredentials()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "host Unix socket pairs use Linux SOCK_SEQPACKET, SOCK_CLOEXEC, and credentials");
         IContext ctx = Context.Background();
         (int fd, int peer) = HostPair((int)Linux.SOCK_STREAM);
         var q = new Queue();

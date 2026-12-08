@@ -164,7 +164,11 @@ public static class Hostcerts
     /// <summary>Go's os error text for a failed file operation.</summary>
     internal static Exception OsError(string op, string path, Exception e)
     {
-        string why = e switch
+        // Go prints the Win32 message on Windows. .NET keeps the Win32 code
+        // in the HRESULT (0x8007xxxx).
+        string why = OperatingSystem.IsWindows() && (e.HResult & 0xFFFF0000) == 0x80070000
+            ? Interop.Win32.ErrorText((uint)e.HResult & 0xFFFF)
+            : e switch
         {
             FileNotFoundException or DirectoryNotFoundException => "no such file or directory",
             UnauthorizedAccessException => "permission denied",
@@ -178,7 +182,9 @@ public static class Hostcerts
     {
         if (Directory.Exists(path))
         {
-            return ([], new IOException($"read {path}: is a directory"));
+            // Go opens a directory and fails the read: EISDIR on Unix,
+            // ERROR_INVALID_FUNCTION on Windows.
+            return ([], new IOException($"read {path}: {(OperatingSystem.IsWindows() ? "Incorrect function." : "is a directory")}"));
         }
         try
         {
@@ -200,7 +206,9 @@ public static class Hostcerts
     {
         if (File.Exists(dir))
         {
-            return ([], new IOException($"open {dir}: not a directory"));
+            // Go opens with O_DIRECTORY. On Windows its ENOTDIR is
+            // ERROR_PATH_NOT_FOUND, which errors.Is treats as not existing.
+            return OperatingSystem.IsWindows() ? ([], null) : ([], new IOException($"open {dir}: not a directory"));
         }
         string[] names;
         try

@@ -717,7 +717,11 @@ func goldenLinkSniffer(w *bufio.Writer, r *rand.Rand) {
 	}
 
 	// pcap records through DumpPacket with fixed times, and the stream that
-	// the endpoint writes with headers already parsed.
+	// the endpoint writes with headers already parsed. The file header
+	// records the offset of time.Local; pin it so TZ cannot change it.
+	savedLocal := time.Local
+	time.Local = time.UTC
+	defer func() { time.Local = savedLocal }()
 	for i := 0; i < 40; i++ {
 		var buf bytes.Buffer
 		snap := uint32([]int{0, 10, 60, 65536}[r.IntN(4)])

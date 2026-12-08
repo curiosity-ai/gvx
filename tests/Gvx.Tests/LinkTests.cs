@@ -726,6 +726,9 @@ public class SnifferTests
         LogLevel oldLevel = Log.Level;
         Log.SetTarget(cap);
         Log.Level = LogLevel.Debug;
+        // The pcap header records the local zone offset; the oracle pins
+        // time.Local to UTC, and runners differ (windows-11-arm runs in PST).
+        SnifferLink.ZoneOverride = TimeZoneInfo.Utc;
         try
         {
             Replay("link", "sniffer.txt", 600, new()
@@ -786,6 +789,7 @@ public class SnifferTests
         }
         finally
         {
+            SnifferLink.ZoneOverride = null;
             Log.SetTarget(oldEmitter);
             Log.Level = oldLevel;
         }

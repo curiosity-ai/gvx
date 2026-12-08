@@ -380,6 +380,7 @@ public class CgroupGoldenTests
     [Fact]
     public void FileSystemCasesMatchGo()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "cgroup file systems are Linux only");
         string root = Directory.CreateTempSubdirectory("gvx-cgroup-").FullName;
         try
         {

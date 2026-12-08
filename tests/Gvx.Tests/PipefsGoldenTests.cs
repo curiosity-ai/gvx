@@ -82,7 +82,7 @@ internal sealed class PfState
                 }
                 st._fds[f[1]] = r!;
                 st._fds[f[2]] = w!;
-                return $"ok r={X(r!.StatusFlags())}/{B(r.IsReadable())}/{B(r.IsWritable())} w={X(w!.StatusFlags())}/{B(w.IsReadable())}/{B(w.IsWritable())} {st.VdString(r.VirtualDentry())}";
+                return $"ok r={X(VtState.Amd64OpenFlags(r!.StatusFlags()))}/{B(r.IsReadable())}/{B(r.IsWritable())} w={X(VtState.Amd64OpenFlags(w!.StatusFlags()))}/{B(w.IsReadable())}/{B(w.IsWritable())} {st.VdString(r.VirtualDentry())}";
             }
             case "preopen":
             {
@@ -96,7 +96,7 @@ internal sealed class PfState
                     return Err(err);
                 }
                 st._fds[f[1]] = nfd!;
-                return $"ok flags={X(nfd!.StatusFlags())} r={B(nfd.IsReadable())} w={B(nfd.IsWritable())} {st.VdString(nfd.VirtualDentry())}";
+                return $"ok flags={X(VtState.Amd64OpenFlags(nfd!.StatusFlags()))} r={B(nfd.IsReadable())} w={B(nfd.IsWritable())} {st.VdString(nfd.VirtualDentry())}";
             }
             case "pstat":
             {

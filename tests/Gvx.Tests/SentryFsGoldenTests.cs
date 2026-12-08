@@ -140,7 +140,7 @@ public class SentryFsGoldenTests
                         break;
                     }
                     sf.Vt._fds[f[1]] = nfd!;
-                    res = string.Create(CultureInfo.InvariantCulture, $"ok flags={nfd!.StatusFlags():x} {sf.Vt.VdString(nfd.VirtualDentry())}");
+                    res = string.Create(CultureInfo.InvariantCulture, $"ok flags={VtState.Amd64OpenFlags(nfd!.StatusFlags()):x} {sf.Vt.VdString(nfd.VirtualDentry())}");
                     break;
                 }
                 case "tset":

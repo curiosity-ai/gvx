@@ -135,6 +135,27 @@ internal sealed class VtState
         ["direct"] = (uint)Linux.O_DIRECT, ["noatime"] = (uint)Linux.O_NOATIME, ["sync"] = (uint)Linux.O_SYNC,
     };
 
+    /// <summary>
+    /// Returns open flags in linux/amd64 numbering. The file system goldens
+    /// come from linux/amd64, and linux/arm64 numbers O_DIRECTORY,
+    /// O_NOFOLLOW, O_DIRECT, and O_LARGEFILE differently. The mapping is a
+    /// bit permutation, so every bit is still compared.
+    /// </summary>
+    internal static uint Amd64OpenFlags(uint f)
+    {
+        if (!Gvx.Abi.Arch.IsArm64)
+        {
+            return f;
+        }
+        const uint moved = Linux.Arm64.O_DIRECTORY | Linux.Arm64.O_NOFOLLOW | Linux.Arm64.O_DIRECT | Linux.Arm64.O_LARGEFILE;
+        uint o = f & ~moved;
+        o |= (f & Linux.Arm64.O_DIRECTORY) != 0 ? Linux.Amd64.O_DIRECTORY : 0u;
+        o |= (f & Linux.Arm64.O_NOFOLLOW) != 0 ? Linux.Amd64.O_NOFOLLOW : 0u;
+        o |= (f & Linux.Arm64.O_DIRECT) != 0 ? Linux.Amd64.O_DIRECT : 0u;
+        o |= (f & Linux.Arm64.O_LARGEFILE) != 0 ? Linux.Amd64.O_LARGEFILE : 0u;
+        return o;
+    }
+
     internal static uint ParseOpenFlags(string s, out bool exec)
     {
         uint f = 0;
@@ -535,7 +556,7 @@ internal sealed class VtState
                     return Inv($"{Err(err)} follow={B(pop.FollowFinalSymlink)}");
                 }
                 _fds[f[1]] = nfd!;
-                return Inv($"ok created={B(nfd!.IsCreated())} r={B(nfd.IsReadable())} w={B(nfd.IsWritable())} flags={nfd.StatusFlags():x} {VdString(nfd.VirtualDentry())}");
+                return Inv($"ok created={B(nfd!.IsCreated())} r={B(nfd.IsReadable())} w={B(nfd.IsWritable())} flags={Amd64OpenFlags(nfd.StatusFlags()):x} {VdString(nfd.VirtualDentry())}");
             }
             case "close":
                 Fd(f[1]).DecRef(ctx);
@@ -609,7 +630,7 @@ internal sealed class VtState
             {
                 uint flags = ParseOpenFlags(f[2], out _);
                 err = Fd(f[1]).SetStatusFlags(ctx, Creds, flags);
-                return Inv($"{Err(err)} flags={Fd(f[1]).StatusFlags():x}");
+                return Inv($"{Err(err)} flags={Amd64OpenFlags(Fd(f[1]).StatusFlags()):x}");
             }
             case "fdops":
             {
