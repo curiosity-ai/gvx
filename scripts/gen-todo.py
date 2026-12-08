@@ -49,6 +49,12 @@ PORTED = {
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
     "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
     "pkg/log": "Gvx.Base/Log/",
+    "pkg/sentry/usage": "Gvx.Sentry/Usage/",
+    "pkg/sentry/kernel/futex": "Gvx.Sentry/Kernel/Futex/",
+    "pkg/syncevent": "Gvx.Base/Syncevent/",
+    "pkg/ring0/pagetables": "Gvx.Platform/",
+    "pkg/tcpip/network/ipv4": "Gvx.Tcpip/Network/Ipv4/",
+    "pkg/tcpip/header/parse": "Gvx.Tcpip/Header/Parse/",
     "pkg/tcpip/link/channel": "Gvx.Tcpip/Link/Channel/",
     "pkg/tcpip/link/loopback": "Gvx.Tcpip/Link/Loopback/",
     "pkg/tcpip/link/pipe": "Gvx.Tcpip/Link/Pipe/",
@@ -172,6 +178,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/sentry/pgalloc": "Gvx.Sentry/Pgalloc/ (Linux memfd backing; save/restore and other hosts pending)",
     "pkg/sentry/control/controlapi": "Gvx.Control/ (metrics.go, state.go, usage.go pending)",
     "pkg/tcpip/stack": "Gvx.Tcpip/Stack/; remaining: NAT relay and meter, bridge netfilter, queued transport demux, save/restore",
     "pkg/tcpip/network/internal/ip": "Gvx.Tcpip/Network/Internal/Ip/",

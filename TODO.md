@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 155 of 425 packages, 201741 of 971148 non-test Go lines (20.77%).
+Ported: 161 of 425 packages, 216169 of 971148 non-test Go lines (22.26%).
 
 ### Level 0
 
@@ -190,8 +190,8 @@ Ported: 155 of 425 packages, 201741 of 971148 non-test Go lines (20.77%).
 - [x] `pkg/sentry/devices/nvproxy/nvconf` (586 lines): `Gvx.Sentry/Devices/Nvproxy/Nvconf/`
 - [ ] `pkg/sentry/fscheckpoint` (318 lines)
 - [x] `pkg/sentry/platform/interrupt` (124 lines): `Gvx.Sentry/Platform/Interrupt.cs`
-- [ ] `pkg/sentry/usage` (880 lines)
-- [ ] `pkg/syncevent` (652 lines)
+- [x] `pkg/sentry/usage` (880 lines): `Gvx.Sentry/Usage/`
+- [x] `pkg/syncevent` (652 lines): `Gvx.Base/Syncevent/`
 - [ ] `pkg/tcpip/link/sharedmem/pipe` (502 lines)
 - [x] `pkg/timing` (990 lines): `Gvx.Sentry/Timing/`
 - [ ] `pkg/xdp` (1099 lines)
@@ -202,7 +202,7 @@ Ported: 155 of 425 packages, 201741 of 971148 non-test Go lines (20.77%).
 - [x] `pkg/abi/nvgpu` (26138 lines): `Gvx.Abi/Generated/Nvgpu (555 constants, 174 structs, 188 accessors), Gvx.Abi/Nvgpu/Nvgpu.cs (interfaces, 12 hand-ported methods, sizes)`
 - [x] `pkg/marshal/primitive` (1742 lines): `Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)`
 - [x] `pkg/refs` (378 lines): `Gvx.Base/Refs/Refs.cs`
-- [ ] `pkg/ring0/pagetables` (5904 lines)
+- [x] `pkg/ring0/pagetables` (5904 lines): `Gvx.Platform/`
 - [ ] `pkg/sentry/platform/platformdesc` (136 lines)
 - [x] `pkg/sentry/seccheck/sinks/remote/wire` (156 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/unimpl` (48 lines): `Gvx.Sentry/Unimpl/`
@@ -296,12 +296,12 @@ Ported: 155 of 425 packages, 201741 of 971148 non-test Go lines (20.77%).
 - [ ] `pkg/ipset` (3644 lines)
 - [ ] `pkg/lisafs` (14013 lines)
 - [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
-- [ ] `pkg/sentry/kernel/futex` (1427 lines)
+- [x] `pkg/sentry/kernel/futex` (1427 lines): `Gvx.Sentry/Kernel/Futex/`
 - [ ] `pkg/sentry/platform/hvcommon` (2323 lines)
 - [ ] `pkg/sentry/socket/unix/transport` (4749 lines)
 - [ ] `pkg/sentry/state/stateio` (1916 lines)
 - [ ] `pkg/shim/v1/runsc` (2540 lines)
-- [ ] `pkg/tcpip/header/parse` (256 lines)
+- [x] `pkg/tcpip/header/parse` (256 lines): `Gvx.Tcpip/Header/Parse/`
 - [x] `pkg/tcpip/link/channel` (741 lines): `Gvx.Tcpip/Link/Channel/`
 - [x] `pkg/tcpip/link/loopback` (300 lines): `Gvx.Tcpip/Link/Loopback/`
 - [x] `pkg/tcpip/link/muxed` (325 lines): `Gvx.Tcpip/Link/Muxed/`
@@ -334,7 +334,7 @@ Ported: 155 of 425 packages, 201741 of 971148 non-test Go lines (20.77%).
 - [x] `pkg/metric` (2776 lines): `Gvx.Metric/`
 - [ ] `pkg/ring0` (2175 lines)
 - [ ] `pkg/sentry/control/controlapi` (788 lines): partial, `Gvx.Control/ (metrics.go, state.go, usage.go pending)`
-- [ ] `pkg/sentry/pgalloc` (18402 lines)
+- [ ] `pkg/sentry/pgalloc` (18402 lines): partial, `Gvx.Sentry/Pgalloc/ (Linux memfd backing; save/restore and other hosts pending)`
 - [ ] `pkg/sentry/platform` (1269 lines)
 - [ ] `pkg/sentry/state/stateipc` (2761 lines)
 - [ ] `pkg/shim/v1` (832 lines)
@@ -346,7 +346,7 @@ Ported: 155 of 425 packages, 201741 of 971148 non-test Go lines (20.77%).
 - [ ] `pkg/tcpip/link/qdisc/tbf` (374 lines)
 - [x] `pkg/tcpip/link/sniffer` (531 lines): `Gvx.Tcpip/Link/Sniffer/`
 - [x] `pkg/tcpip/network/arp` (729 lines): `Gvx.Tcpip/Network/Arp/`
-- [ ] `pkg/tcpip/network/ipv4` (5309 lines)
+- [x] `pkg/tcpip/network/ipv4` (5309 lines): `Gvx.Tcpip/Network/Ipv4/`
 - [ ] `pkg/tcpip/network/ipv6` (8247 lines)
 - [ ] `pkg/tcpip/transport/raw` (1347 lines)
 - [ ] `runsc/checkpointgofer/gcs` (1879 lines)
