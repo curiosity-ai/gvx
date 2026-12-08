@@ -109,7 +109,28 @@ public sealed class HostcertsGoldenTests
     [Fact]
     public void MatchesGo()
     {
+        if (OperatingSystem.IsWindows())
+        {
+            // The tree section reads real files with the host's path rules, so
+            // the Linux golden does not describe Windows. HostGoldenTests
+            // compares this output with Go run on the same Windows host.
+            Assert.Skip("the tree section records Unix paths; HostGoldenTests.HostcertsMatchesHostGo covers Windows");
+        }
         string[] golden = [.. Golden.Lines("hostcerts", "hostcerts.txt")];
+        List<string> lines = Emit(golden);
+        Assert.Equal(golden.Length, lines.Count);
+        for (int i = 0; i < golden.Length; i++)
+        {
+            Assert.Equal(golden[i], lines[i]);
+        }
+    }
+
+    /// <summary>
+    /// Rebuilds every line of oracle/hostcertsshadow/emit.go. The certificates
+    /// come from the first four lines of golden.
+    /// </summary>
+    internal static List<string> Emit(string[] golden)
+    {
         var e = new Emitter();
         e.Certs = [.. golden.Take(4).Select(l => Convert.FromHexString(l.Split(' ')[2]))];
         byte[] rootA = e.Certs[0], rootB = e.Certs[1], inter = e.Certs[2];
@@ -144,12 +165,7 @@ public sealed class HostcertsGoldenTests
         EmitTree(e, pA, pB, pC);
         EmitInstall(e, rootA, rootB, inter, pA, pB);
         EmitTrust(e, rootA, rootB, inter);
-
-        Assert.Equal(golden.Length, e.Lines.Count);
-        for (int i = 0; i < golden.Length; i++)
-        {
-            Assert.Equal(golden[i], e.Lines[i]);
-        }
+        return e.Lines;
     }
 
     [Fact]

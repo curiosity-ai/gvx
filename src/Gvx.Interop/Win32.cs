@@ -112,6 +112,75 @@ public static unsafe partial class Win32
         }
     }
 
+    /// <summary>
+    /// The text Go's syscall.Errno.Error gives for a Win32 error code:
+    /// FormatMessageW in US English, then the user default language, then
+    /// "winapi error #N", without trailing CR and LF.
+    /// </summary>
+    public static string ErrorText(uint code)
+    {
+        const uint flags = 0x1000 | 0x2000 | 0x200; // FROM_SYSTEM | ARGUMENT_ARRAY | IGNORE_INSERTS
+        char* b = stackalloc char[300];
+        uint n = FormatMessageW(flags, null, code, 0x409, b, 300, null);
+        if (n == 0)
+        {
+            n = FormatMessageW(flags, null, code, 0, b, 300, null);
+            if (n == 0)
+            {
+                return "winapi error #" + code.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+        }
+        while (n > 0 && (b[n - 1] == '\n' || b[n - 1] == '\r'))
+        {
+            n--;
+        }
+        return new string(b, 0, (int)n);
+    }
+
+    /// <summary>GetMaximumProcessorGroupCount; 0 on failure with the error in err.</summary>
+    public static ushort MaximumProcessorGroupCount(out int err)
+    {
+        ushort n = GetMaximumProcessorGroupCount();
+        err = n == 0 ? Marshal.GetLastPInvokeError() : 0;
+        return n;
+    }
+
+    /// <summary>GetMaximumProcessorCount(group); 0 on failure with the error in err.</summary>
+    public static uint MaximumProcessorCount(ushort group, out int err)
+    {
+        uint n = GetMaximumProcessorCount(group);
+        err = n == 0 ? Marshal.GetLastPInvokeError() : 0;
+        return n;
+    }
+
+    /// <summary>GetCurrentProcessorNumberEx: the group and number of the calling thread's processor.</summary>
+    public static (ushort Group, byte Number) CurrentProcessorNumber()
+    {
+        ProcessorNumber pn = default;
+        GetCurrentProcessorNumberEx(&pn);
+        return (pn.Group, pn.Number);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ProcessorNumber
+    {
+        public ushort Group;
+        public byte Number;
+        public byte Reserved;
+    }
+
+    [LibraryImport(Kernel32, SetLastError = true)]
+    private static partial ushort GetMaximumProcessorGroupCount();
+
+    [LibraryImport(Kernel32, SetLastError = true)]
+    private static partial uint GetMaximumProcessorCount(ushort group);
+
+    [LibraryImport(Kernel32)]
+    private static partial void GetCurrentProcessorNumberEx(ProcessorNumber* pn);
+
+    [LibraryImport(Kernel32, SetLastError = true)]
+    private static partial uint FormatMessageW(uint flags, void* source, uint id, uint lang, char* buf, uint size, void* args);
+
     [LibraryImport(Kernel32, SetLastError = true)]
     private static partial int ReadFile(nint h, byte* buf, uint n, uint* done, Overlapped* o);
 
