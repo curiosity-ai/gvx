@@ -37,6 +37,7 @@
     <ProjectReference Include="..\..\src\Gvx.Sentry\Gvx.Sentry.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Shim\Gvx.Shim.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Urpc\Gvx.Urpc.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Control\Gvx.Control.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Runsc\Gvx.Runsc.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Netbackend\Gvx.Netbackend.csproj" />
     <ProjectReference Include="..\..\src\Gvx.State\Gvx.State.csproj" />
@@ -53,6 +54,8 @@
     <Compile Include="..\..\tests\Gvx.Tests\KernfsTestFs.cs" Link="KernfsTestFs.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\TmpfsTestState.cs" Link="TmpfsTestState.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\OverlayTestState.cs" Link="OverlayTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\ErofsfsTestState.cs" Link="ErofsfsTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\Golden.cs" Link="Golden.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\SentryFsTestState.cs" Link="SentryFsTestState.cs" />
   </ItemGroup>
 </Project>

@@ -6,7 +6,7 @@ using System.Buffers;
 using Gvx.Runsc;
 using Gvx.Specs;
 
-namespace Gvx.Control;
+namespace Gvx.GvxControl;
 
 /// <summary>json.Marshal and json.Unmarshal for control messages.</summary>
 public static class ControlJson

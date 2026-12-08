@@ -266,7 +266,7 @@ public static partial class Specutils
         {
             throw new RunscException($"cannot create memfd: {HostErrno.FromResult(fd).HostMessage()}");
         }
-        var f = new FileStream(new SafeFileHandle(fd, ownsHandle: true), FileAccess.ReadWrite);
+        var f = new GoFile(fd, "config.json");
         try
         {
             ReadOnlySpan<byte> rest = data;
@@ -982,7 +982,8 @@ public static partial class Specutils
         {
             logPattern += "runsc.log.%TIMESTAMP%.%COMMAND%.txt";
         }
-        return Log.OpenFile(logPattern, FileMode.Append, FileAccess.Write, opts);
+        // Go: os.O_CREATE | os.O_WRONLY | os.O_APPEND.
+        return GoOs.OpenLogFile(logPattern, Gvx.Abi.Linux.O_CREAT | Gvx.Abi.Linux.O_WRONLY | Gvx.Abi.Linux.O_APPEND, opts);
     }
 
     /// <summary>Returns the test name from the container env when --TESTONLY-test-name-env is set.</summary>

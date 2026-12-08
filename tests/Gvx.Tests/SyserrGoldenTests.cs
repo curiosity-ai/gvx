@@ -100,4 +100,51 @@ public sealed class SyserrGoldenTests
         var a = Syserr.NewAnnotatedError(Syserr.ErrBadFD, "fd 7");
         Assert.Equal(want["annotated"], $"{Hex(a.ToString())} {Hex(a.GetError().String())}");
     }
+
+    [Fact]
+    public void HostTablesMatchGo()
+    {
+        string[] lines = Golden.Lines("syserrhost", "hosttables.txt");
+        var hosts = lines.Where(l => l.StartsWith("host ", StringComparison.Ordinal)).Select(l => l.Split(' ')).ToArray();
+        Assert.Equal(["host", "darwin", Syserr.MaxDarwinErrno.ToString(), "0", "0"], hosts[0]);
+        Assert.Equal(["host", "windows", Syserr.MaxWindowsErrno.ToString(), Syserr.WinsockBase.ToString(), Syserr.WinsockMax.ToString()], hosts[1]);
+        var expect = new Dictionary<(Syserr.HostOS, int), Errno>();
+        int n = 0;
+        foreach (string[] f in lines.Where(l => l.StartsWith("errno ", StringComparison.Ordinal)).Select(l => l.Split(' ')))
+        {
+            Syserr.HostOS os = f[1] == "darwin" ? Syserr.HostOS.Darwin : Syserr.HostOS.Windows;
+            int host = int.Parse(f[3]);
+            // syserr.go pairs errno.X with unix.X, so the name gives the Linux errno.
+            var linux = Enum.Parse<Errno>(f[2]);
+            Assert.Equal(linux, Syserr.FromHostOS(os, host).ToLinux());
+            Assert.True(Syserr.IsValidOS(os, host));
+            expect[(os, host)] = linux;
+            n++;
+        }
+        Assert.Equal(2 * 86, n);
+        // Every other host errno has no translation, as Go panics for it.
+        foreach (Syserr.HostOS os in new[] { Syserr.HostOS.Darwin, Syserr.HostOS.Windows })
+        {
+            for (int host = -1; host < 11100; host++)
+            {
+                if (!expect.ContainsKey((os, host)))
+                {
+                    Assert.False(Syserr.IsValidOS(os, host), $"{os} {host}");
+                    Assert.Throws<InvalidOperationException>(() => Syserr.FromHostOS(os, host));
+                }
+            }
+        }
+        // Linux keeps the Linux table, including host_linux.go's errors.
+        Assert.Same(Syserr.ErrDeadlock, Syserr.FromHostOS(Syserr.HostOS.Linux, (int)Errno.EDEADLOCK));
+        Assert.False(Syserr.IsValidOS(Syserr.HostOS.Darwin, (int)Errno.EDEADLOCK) && Syserr.FromHostOS(Syserr.HostOS.Darwin, (int)Errno.EDEADLOCK) == Syserr.ErrDeadlock);
+    }
+
+    [Fact]
+    public void FromFaultGivesBadAddress()
+    {
+        Assert.Same(Syserr.ErrBadAddress, Syserr.FromFault(new Gvx.Safecopy.SegvError(0x1000)));
+        Assert.Same(Syserr.ErrBadAddress, Syserr.FromFault(new Gvx.Safecopy.BusError(0x1000)));
+        Assert.Same(Syserr.ErrBadAddress, Syserr.FromFault(new Gvx.Safecopy.AlignmentError(0x1001, 8)));
+        Assert.Throws<InvalidOperationException>(() => Syserr.FromFault(GoError.EOF));
+    }
 }

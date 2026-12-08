@@ -1,0 +1,84 @@
+{"op":"NewCPULimits","args":["0","1x","1x"],"out":"null"}
+{"op":"NewCPULimits","args":["0","uncapped","max(4x,1000m)"],"out":"null"}
+{"op":"NewCPULimits","args":["0","2x","500m"],"out":"null"}
+{"op":"NewCPULimits","args":["0","1x","3000m"],"out":"null"}
+{"op":"NewCPULimits","args":["0","uncapped","uncapped"],"out":"null"}
+{"op":"NewCPULimits","args":["1","1x","1x"],"out":"null"}
+{"op":"NewCPULimits","args":["1","uncapped","max(4x,1000m)"],"out":"null"}
+{"op":"NewCPULimits","args":["1","2x","500m"],"out":"null"}
+{"op":"NewCPULimits","args":["1","1x","3000m"],"out":"null"}
+{"op":"NewCPULimits","args":["1","uncapped","uncapped"],"out":"null"}
+{"op":"NewCPULimits","args":["2","1x","1x"],"out":"null"}
+{"op":"NewCPULimits","args":["2","uncapped","max(4x,1000m)"],"out":"{\"app\":{\"quota\":50000,\"period\":100000},\"creation\":{\"quota\":-1,\"period\":100000},\"lifecycle\":{\"quota\":200000,\"period\":100000}} {\"cpu\":{\"quota\":-1,\"period\":100000}} 1,2,2,2,2 1/50000/100000/\u003cnil\u003e,1,2/50000/100000/\u003cnil\u003e,2,2/50000/100000/\u003cnil\u003e,3,2/50000/100000/\u003cnil\u003e,8,2/50000/100000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["2","2x","500m"],"out":"{\"app\":{\"quota\":50000,\"period\":100000},\"creation\":{\"quota\":100000,\"period\":100000},\"lifecycle\":{\"quota\":50000,\"period\":100000}} {\"cpu\":{\"quota\":100000,\"period\":100000}} 1,1,1,1,1 1/50000/100000/\u003cnil\u003e,1,2/50000/100000/\u003cnil\u003e,2,2/50000/100000/\u003cnil\u003e,3,2/50000/100000/\u003cnil\u003e,8,2/50000/100000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["2","1x","3000m"],"out":"{\"app\":{\"quota\":50000,\"period\":100000},\"creation\":{\"quota\":50000,\"period\":100000},\"lifecycle\":{\"quota\":300000,\"period\":100000}} {\"cpu\":{\"quota\":50000,\"period\":100000}} 1,2,3,3,3 1/50000/100000/\u003cnil\u003e,1,2/50000/100000/\u003cnil\u003e,2,2/50000/100000/\u003cnil\u003e,3,2/50000/100000/\u003cnil\u003e,8,2/50000/100000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["2","uncapped","uncapped"],"out":"{\"app\":{\"quota\":50000,\"period\":100000},\"creation\":{\"quota\":-1,\"period\":100000},\"lifecycle\":{\"quota\":-1,\"period\":100000}} {\"cpu\":{\"quota\":-1,\"period\":100000}} 1,2,3,8,64 1/50000/100000/\u003cnil\u003e,1,2/50000/100000/\u003cnil\u003e,2,2/50000/100000/\u003cnil\u003e,3,2/50000/100000/\u003cnil\u003e,8,2/50000/100000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["3","1x","1x"],"out":"null"}
+{"op":"NewCPULimits","args":["3","uncapped","max(4x,1000m)"],"out":"{\"app\":{\"quota\":250000,\"period\":100000},\"creation\":{\"quota\":-1,\"period\":100000},\"lifecycle\":{\"quota\":1000000,\"period\":100000}} {\"cpu\":{\"shares\":7,\"quota\":-1,\"period\":100000}} 1,2,3,8,10 1/250000/100000/\u003cnil\u003e,1,2/250000/100000/\u003cnil\u003e,2,3/250000/100000/\u003cnil\u003e,3,3/250000/100000/\u003cnil\u003e,8,3/250000/100000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["3","2x","500m"],"out":"{\"app\":{\"quota\":250000,\"period\":100000},\"creation\":{\"quota\":500000,\"period\":100000},\"lifecycle\":{\"quota\":250000,\"period\":100000}} {\"cpu\":{\"shares\":7,\"quota\":500000,\"period\":100000}} 1,2,3,3,3 1/250000/100000/\u003cnil\u003e,1,2/250000/100000/\u003cnil\u003e,2,3/250000/100000/\u003cnil\u003e,3,3/250000/100000/\u003cnil\u003e,8,3/250000/100000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["3","1x","3000m"],"out":"{\"app\":{\"quota\":250000,\"period\":100000},\"creation\":{\"quota\":250000,\"period\":100000},\"lifecycle\":{\"quota\":300000,\"period\":100000}} {\"cpu\":{\"shares\":7,\"quota\":250000,\"period\":100000}} 1,2,3,3,3 1/250000/100000/\u003cnil\u003e,1,2/250000/100000/\u003cnil\u003e,2,3/250000/100000/\u003cnil\u003e,3,3/250000/100000/\u003cnil\u003e,8,3/250000/100000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["3","uncapped","uncapped"],"out":"{\"app\":{\"quota\":250000,\"period\":100000},\"creation\":{\"quota\":-1,\"period\":100000},\"lifecycle\":{\"quota\":-1,\"period\":100000}} {\"cpu\":{\"shares\":7,\"quota\":-1,\"period\":100000}} 1,2,3,8,64 1/250000/100000/\u003cnil\u003e,1,2/250000/100000/\u003cnil\u003e,2,3/250000/100000/\u003cnil\u003e,3,3/250000/100000/\u003cnil\u003e,8,3/250000/100000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["4","1x","1x"],"out":"null"}
+{"op":"NewCPULimits","args":["4","uncapped","max(4x,1000m)"],"out":"null"}
+{"op":"NewCPULimits","args":["4","2x","500m"],"out":"null"}
+{"op":"NewCPULimits","args":["4","1x","3000m"],"out":"null"}
+{"op":"NewCPULimits","args":["4","uncapped","uncapped"],"out":"null"}
+{"op":"NewCPULimits","args":["5","1x","1x"],"out":"null"}
+{"op":"NewCPULimits","args":["5","uncapped","max(4x,1000m)"],"out":"{\"app\":{\"quota\":300000,\"period\":200000},\"creation\":{\"quota\":-1,\"period\":200000},\"lifecycle\":{\"quota\":1200000,\"period\":200000}} {\"cpu\":{\"quota\":-1,\"period\":200000},\"unified\":{\"memory.max\":\"1G\"}} 1,2,3,6,6 1/300000/200000/\u003cnil\u003e,1,2/300000/200000/\u003cnil\u003e,2,2/300000/200000/\u003cnil\u003e,3,2/300000/200000/\u003cnil\u003e,8,2/300000/200000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["5","2x","500m"],"out":"{\"app\":{\"quota\":300000,\"period\":200000},\"creation\":{\"quota\":600000,\"period\":200000},\"lifecycle\":{\"quota\":300000,\"period\":200000}} {\"cpu\":{\"quota\":600000,\"period\":200000},\"unified\":{\"memory.max\":\"1G\"}} 1,2,2,2,2 1/300000/200000/\u003cnil\u003e,1,2/300000/200000/\u003cnil\u003e,2,2/300000/200000/\u003cnil\u003e,3,2/300000/200000/\u003cnil\u003e,8,2/300000/200000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["5","1x","3000m"],"out":"{\"app\":{\"quota\":300000,\"period\":200000},\"creation\":{\"quota\":300000,\"period\":200000},\"lifecycle\":{\"quota\":600000,\"period\":200000}} {\"cpu\":{\"quota\":300000,\"period\":200000},\"unified\":{\"memory.max\":\"1G\"}} 1,2,3,3,3 1/300000/200000/\u003cnil\u003e,1,2/300000/200000/\u003cnil\u003e,2,2/300000/200000/\u003cnil\u003e,3,2/300000/200000/\u003cnil\u003e,8,2/300000/200000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["5","uncapped","uncapped"],"out":"{\"app\":{\"quota\":300000,\"period\":200000},\"creation\":{\"quota\":-1,\"period\":200000},\"lifecycle\":{\"quota\":-1,\"period\":200000}} {\"cpu\":{\"quota\":-1,\"period\":200000},\"unified\":{\"memory.max\":\"1G\"}} 1,2,3,8,64 1/300000/200000/\u003cnil\u003e,1,2/300000/200000/\u003cnil\u003e,2,2/300000/200000/\u003cnil\u003e,3,2/300000/200000/\u003cnil\u003e,8,2/300000/200000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["6","1x","1x"],"out":"null"}
+{"op":"NewCPULimits","args":["6","uncapped","max(4x,1000m)"],"out":"null"}
+{"op":"NewCPULimits","args":["6","2x","500m"],"out":"null"}
+{"op":"NewCPULimits","args":["6","1x","3000m"],"out":"null"}
+{"op":"NewCPULimits","args":["6","uncapped","uncapped"],"out":"null"}
+{"op":"NewCPULimits","args":["7","1x","1x"],"out":"null"}
+{"op":"NewCPULimits","args":["7","uncapped","max(4x,1000m)"],"out":"null"}
+{"op":"NewCPULimits","args":["7","2x","500m"],"out":"null"}
+{"op":"NewCPULimits","args":["7","1x","3000m"],"out":"null"}
+{"op":"NewCPULimits","args":["7","uncapped","uncapped"],"out":"null"}
+{"op":"NewCPULimits","args":["8","1x","1x"],"out":"null"}
+{"op":"NewCPULimits","args":["8","uncapped","max(4x,1000m)"],"out":"{\"app\":{\"quota\":1000,\"period\":1000000},\"creation\":{\"quota\":-1,\"period\":1000000},\"lifecycle\":{\"quota\":1000000,\"period\":1000000}} {\"cpu\":{\"quota\":-1,\"period\":1000000}} 1,1,1,1,1 1/1000/1000000/\u003cnil\u003e,1,2/1000/1000000/\u003cnil\u003e,2,2/1000/1000000/\u003cnil\u003e,3,2/1000/1000000/\u003cnil\u003e,8,2/1000/1000000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["8","2x","500m"],"out":"{\"app\":{\"quota\":1000,\"period\":1000000},\"creation\":{\"quota\":2000,\"period\":1000000},\"lifecycle\":{\"quota\":500000,\"period\":1000000}} {\"cpu\":{\"quota\":2000,\"period\":1000000}} 1,1,1,1,1 1/1000/1000000/\u003cnil\u003e,1,2/1000/1000000/\u003cnil\u003e,2,2/1000/1000000/\u003cnil\u003e,3,2/1000/1000000/\u003cnil\u003e,8,2/1000/1000000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["8","1x","3000m"],"out":"{\"app\":{\"quota\":1000,\"period\":1000000},\"creation\":{\"quota\":1000,\"period\":1000000},\"lifecycle\":{\"quota\":3000000,\"period\":1000000}} {\"cpu\":{\"quota\":1000,\"period\":1000000}} 1,2,3,3,3 1/1000/1000000/\u003cnil\u003e,1,2/1000/1000000/\u003cnil\u003e,2,2/1000/1000000/\u003cnil\u003e,3,2/1000/1000000/\u003cnil\u003e,8,2/1000/1000000/\u003cnil\u003e,64"}
+{"op":"NewCPULimits","args":["8","uncapped","uncapped"],"out":"{\"app\":{\"quota\":1000,\"period\":1000000},\"creation\":{\"quota\":-1,\"period\":1000000},\"lifecycle\":{\"quota\":-1,\"period\":1000000}} {\"cpu\":{\"quota\":-1,\"period\":1000000}} 1,2,3,8,64 1/1000/1000000/\u003cnil\u003e,1,2/1000/1000000/\u003cnil\u003e,2,2/1000/1000000/\u003cnil\u003e,3,2/1000/1000000/\u003cnil\u003e,8,2/1000/1000000/\u003cnil\u003e,64"}
+{"op":"cpuPhase","args":["0"],"out":"application"}
+{"op":"cpuPhase","args":["1"],"out":"creation"}
+{"op":"cpuPhase","args":["2"],"out":"lifecycle"}
+{"op":"calculateCPUNum","args":["{}"],"out":"1/0/0/\u003cnil\u003e,4/0/0/\u003cnil\u003e,16/0/0/\u003cnil\u003e"}
+{"op":"calculateCPUNum","args":["{\"quota\":150000}"],"out":"1/150000/100000/\u003cnil\u003e,2/150000/100000/\u003cnil\u003e,2/150000/100000/\u003cnil\u003e"}
+{"op":"calculateCPUNum","args":["{\"quota\":150000,\"period\":9223372036854775808}"],"out":"1/150000/100000/\u003cnil\u003e,2/150000/100000/\u003cnil\u003e,2/150000/100000/\u003cnil\u003e"}
+{"op":"calculateCPUNum","args":["{\"quota\":10,\"period\":100}"],"out":"1/10/100/\u003cnil\u003e,2/10/100/\u003cnil\u003e,2/10/100/\u003cnil\u003e"}
+{"op":"calculateCPUNum","args":["{\"quota\":-5,\"period\":100}"],"out":"1/-5/100/\u003cnil\u003e,4/-5/100/\u003cnil\u003e,16/-5/100/\u003cnil\u003e"}
+{"op":"DirectIO","args":["auto"],"out":"auto","err":"\u003cnil\u003e"}
+{"op":"DirectIO","args":["on"],"out":"on","err":"\u003cnil\u003e"}
+{"op":"DirectIO","args":["off"],"out":"off","err":"\u003cnil\u003e"}
+{"op":"DirectIO","args":["bogus"],"out":"off","err":"invalid direct I/O mode \"bogus\""}
+{"op":"DirectIO","args":[""],"out":"off","err":"invalid direct I/O mode \"\""}
+{"op":"sandboxProcessEnv","args":["/tmp/x y","false"],"out":"[\"TMPDIR=/tmp/x y\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"sandboxProcessEnv","args":["/tmp/x y","true"],"out":"[\"TMPDIR=/tmp/x y\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\",\"GLIBC_TUNABLES=glibc.pthread.rseq=0\"]"}
+{"op":"sandboxProcessEnv","args":["","false"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"sandboxProcessEnv","args":["","true"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\",\"GLIBC_TUNABLES=glibc.pthread.rseq=0\"]"}
+{"op":"sentryGODEBUG","args":["systrap","sandbox","false","0"],"out":"containermaxprocs=0,memprofilerate=0"}
+{"op":"sentryBinary","args":["sandbox"],"out":"gvisor_sentry"}
+{"op":"sentryGODEBUG","args":["kvm","host","false","0"],"out":"containermaxprocs=0,asyncpreemptoff=1,memprofilerate=0"}
+{"op":"sentryBinary","args":["host"],"out":"gvisor_sentry"}
+{"op":"sentryGODEBUG","args":["slimvm","plugin","true","0"],"out":"containermaxprocs=0,asyncpreemptoff=1,cgocheck=0"}
+{"op":"sentryBinary","args":["plugin"],"out":"gvisor_sentry_plugin_stack"}
+{"op":"sentryGODEBUG","args":["ptrace","none","true","4096"],"out":"containermaxprocs=0,memprofilerate=4096"}
+{"op":"sentryBinary","args":["none"],"out":"gvisor_sentry"}
+{"op":"sentryGODEBUG","args":["kvm","plugin","false","99"],"out":"containermaxprocs=0,asyncpreemptoff=1,cgocheck=0,memprofilerate=0"}
+{"op":"sentryBinary","args":["plugin"],"out":"gvisor_sentry_plugin_stack"}
+{"op":"controlSocketName","args":["abc"],"out":"runsc-abc.sock"}
+{"op":"controlSocketName","args":[""],"out":"runsc-.sock"}
+{"op":"controlSocketName","args":["a/b"],"out":"runsc-a/b.sock"}
+{"op":"SandboxUserGroupIDs","args":["{}"],"out":"0 0"}
+{"op":"SandboxUserGroupIDs","args":["{\"process\":{\"user\":{\"uid\":5,\"gid\":6}},\"linux\":{}}"],"out":"5 6"}
+{"op":"SandboxUserGroupIDs","args":["{\"process\":{\"user\":{\"uid\":5,\"gid\":6}},\"linux\":{\"uidMappings\":[{\"containerID\":0,\"hostID\":1000,\"size\":1}],\"gidMappings\":[{\"containerID\":1,\"hostID\":1000,\"size\":1}]}}"],"out":"0 6"}
+{"op":"SandboxUserGroupIDs","args":["{\"process\":{\"user\":{\"uid\":5,\"gid\":6}},\"linux\":{\"uidMappings\":[{\"containerID\":3,\"hostID\":1000,\"size\":1}],\"gidMappings\":[{\"containerID\":0,\"hostID\":1000,\"size\":1}]}}"],"out":"5 0"}
+{"op":"rootfsUpperTarFlags","args":["/tmp/x.tar"],"out":"131072"}
+{"op":"rootfsUpperTarFlags","args":["/proc/self/fd/3"],"out":"0"}
+{"op":"rootfsUpperTarFlags","args":["/proc/self/fd/x"],"out":"131072"}
+{"op":"rootfsUpperTarFlags","args":["/proc/1/fd/3"],"out":"131072"}
+{"op":"rootfsUpperTarFlags","args":[""],"out":"131072"}

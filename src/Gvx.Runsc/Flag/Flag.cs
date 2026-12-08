@@ -175,7 +175,7 @@ public sealed class FlagSet
     public Action? Usage { get; set; }
 
     /// <summary>Where usage and errors go; standard error by default.</summary>
-    public TextWriter Output => _output ?? Console.Error;
+    public TextWriter Output => _output ?? System.Console.Error;
 
     /// <summary>Sets the destination of usage and error messages.</summary>
     public void SetOutput(TextWriter? output) => _output = output;

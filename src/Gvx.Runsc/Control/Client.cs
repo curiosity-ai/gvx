@@ -5,7 +5,7 @@ using System.Net.Sockets;
 using Gvx.Runsc;
 using Gvx.Specs;
 
-namespace Gvx.Control;
+namespace Gvx.GvxControl;
 
 /// <summary>Configures Dial.</summary>
 public sealed class DialOptions

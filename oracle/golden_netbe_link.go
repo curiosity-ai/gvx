@@ -241,9 +241,13 @@ func goldenNetbeLink(dir string) error {
 						dst = netip.MustParseAddrPort("10.0.2.15:7001")
 					}
 					p := netbeLinkUDPFrame(netip.MustParseAddrPort(src), dst, netbeLinkPattern(n, byte(op)), bad)
-					writeFrame(p)
-					fmt.Fprintf(w, "in %s\n", hex.EncodeToString(p))
+					// While quiesced, the link may read a written frame just
+					// before the pause or only after resume, so whether it is
+					// delivered depends on timing. Draw the inputs but do not
+					// send the frame.
 					if !quiesced {
+						writeFrame(p)
+						fmt.Fprintf(w, "in %s\n", hex.EncodeToString(p))
 						syncIn()
 					}
 				case c < 9:
@@ -253,9 +257,9 @@ func goldenNetbeLink(dir string) error {
 					} else if r.IntN(2) == 0 {
 						p[0] = 0x60
 					}
-					writeFrame(p)
-					fmt.Fprintf(w, "in %s\n", hex.EncodeToString(p))
 					if !quiesced {
+						writeFrame(p)
+						fmt.Fprintf(w, "in %s\n", hex.EncodeToString(p))
 						syncIn()
 					}
 				case c < 16:

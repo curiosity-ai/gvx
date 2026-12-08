@@ -5,7 +5,7 @@ using Gvx.Runsc;
 using Gvx.Specs;
 using Gvx.Time;
 
-namespace Gvx.Control;
+namespace Gvx.GvxControl;
 
 /// <summary>RPC method names dispatched in REQUEST envelopes.</summary>
 public static class Method

@@ -100,14 +100,16 @@ internal sealed class SockTestFixture
     public void Init()
     {
         RegisterProviders();
-        K.NetNS = userNS =>
+        K.Init(new KernelTestOptions
         {
-            var ns = NewNetNS(userNS, out var s, out var ch);
-            S = s;
-            Ch = ch;
-            return ns;
-        };
-        K.Init();
+            NetNS = userNS =>
+            {
+                var ns = NewNetNS(userNS, out var s, out var ch);
+                S = s;
+                Ch = ch;
+                return ns;
+            },
+        });
         _scratch = K.MMap(1);
     }
 
@@ -611,6 +613,7 @@ internal sealed class SockTestFixture
     }
 }
 
+[Collection(KernelFixtureCollection.Name)]
 public sealed class SockGoldenTests
 {
     private static bool Supported() =>

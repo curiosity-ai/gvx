@@ -2,7 +2,7 @@
 // pkg/gvx/control frame codec on an in-memory buffer, 64 frames per op.
 
 using BenchmarkDotNet.Attributes;
-using Gvx.Control;
+using Gvx.GvxControl;
 
 namespace Gvx.Benchmarks;
 

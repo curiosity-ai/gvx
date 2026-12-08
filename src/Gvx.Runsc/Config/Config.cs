@@ -1327,7 +1327,7 @@ public sealed partial class Config
     /// <summary>Writes a warning to w (stderr by default) for each deprecated flag set in flagSet.</summary>
     public static void WarnOnDeprecatedFlagUsage(FlagSet flagSet, TextWriter? w = null)
     {
-        w ??= Console.Error;
+        w ??= System.Console.Error;
         flagSet.Visit(f =>
         {
             if (s_deprecatedFlags.TryGetValue(f.Name, out DateTime date))

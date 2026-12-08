@@ -9,7 +9,7 @@
 
 using System.Reflection;
 using System.Text;
-using Gvx.Control;
+using Gvx.GvxControl;
 using Gvx.Runsc;
 using Gvx.Specs;
 
@@ -93,12 +93,12 @@ public sealed class GvxControlGoldenTests
         })
         {
             (string, string) r = ("", "");
-            Exception? e = GvxControlDrive.Try(() => r = Gvx.Control.Endpoint.ParseEndpoint(input));
+            Exception? e = GvxControlDrive.Try(() => r = Gvx.GvxControl.Endpoint.ParseEndpoint(input));
             w.Add($"endpoint {Q(input)} {Q(r.Item1)} {Q(r.Item2)} {Err(e)}");
         }
         foreach ((string a, string b) in new[] { ("", ""), ("", "x"), ("a", "a"), ("a", "b"), ("abc", "ab"), ("tok", "tok ") })
         {
-            w.Add($"token {Q(a)} {Q(b)} {GoBool(Gvx.Control.Endpoint.TokenMatches(a, b))}");
+            w.Add($"token {Q(a)} {Q(b)} {GoBool(Gvx.GvxControl.Endpoint.TokenMatches(a, b))}");
         }
         AssertLines(Golden.Lines("gvxctl", "pure.txt"), w);
     }
@@ -135,7 +135,7 @@ public sealed class GvxControlGoldenTests
                         Dictionary<string, string> env = envs[ei];
                         (string Dir, bool Err) c = caches[ci];
                         string t = temps[ti];
-                        string dir = Gvx.Control.Endpoint.RuntimeSocketDirFor(goos, k => env.GetValueOrDefault(k, ""),
+                        string dir = Gvx.GvxControl.Endpoint.RuntimeSocketDirFor(goos, k => env.GetValueOrDefault(k, ""),
                             () => c.Err ? throw new RunscException("no cache") : c.Dir, () => t, () => 501);
                         w.Add($"dir {goos} {ei} {ci} {ti} {Q(dir)} <nil>");
                     }
@@ -211,7 +211,7 @@ public sealed class GvxControlGoldenTests
     }
 
     private static Type ControlType(string name) =>
-        typeof(ControlProtocol).Assembly.GetType("Gvx.Control." + name) ?? throw new InvalidOperationException(name);
+        typeof(ControlProtocol).Assembly.GetType("Gvx.GvxControl." + name) ?? throw new InvalidOperationException(name);
 
     [Fact]
     public void Json()

@@ -6,7 +6,7 @@ using System.Text;
 using Gvx.Runsc;
 using Gvx.Specs;
 
-namespace Gvx.Control;
+namespace Gvx.GvxControl;
 
 /// <summary>Serves RPC streams (Go: Handler).</summary>
 public interface IHandler

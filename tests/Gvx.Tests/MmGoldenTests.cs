@@ -429,7 +429,9 @@ public sealed class MmGoldenTests
 
         public void Flush(string res)
         {
+            Mf.SetReleaserHeldForTest(false);
             Assert.Equal(Errno.NOERRNO, Mf.WaitReleaserIdle(TestContext.Current.CancellationToken));
+            Mf.SetReleaserHeldForTest(true);
             foreach (string l in Log.Lines)
             {
                 Out.Add("> " + l);
@@ -813,6 +815,8 @@ public sealed class MmGoldenTests
         var kv = f.Skip(2).Select(s => s.Split('=')).ToDictionary(p => p[0], p => p[1]);
         var sc = new Scenario { Out = o };
         sc.Mf = PgallocGoldenTests.NewFile(kv["huge"] == "1", MemoryLocked.NewMemoryLocked());
+        // As in the oracle, the releaser runs only while Flush waits for it.
+        sc.Mf.SetReleaserHeldForTest(true);
         sc.Names.Mf = sc.Mf;
         bool asio = kv["asio"] == "1";
         ulong mapUnit = Hx(kv["mapunit"]);

@@ -689,6 +689,18 @@ public sealed class Server
     }
 
     /// <summary>
+    /// Adds a Stop callback, as Register does for a handler with a Stop
+    /// method. Use it with the typed Register overloads.
+    /// </summary>
+    public void AddStopper(IStopper stopper)
+    {
+        lock (_mu)
+        {
+            _stoppers.Add(stopper);
+        }
+    }
+
+    /// <summary>
     /// Registers every public instance method of obj as "TypeName.Method"
     /// (Go: Register). Methods take (TArg arg, TResult result), both
     /// reference types, and return void; they throw to fail. A Stop method

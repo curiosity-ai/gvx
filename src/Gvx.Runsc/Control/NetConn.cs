@@ -11,7 +11,7 @@ using System.Net.Sockets;
 using Gvx.Runsc;
 using IoStream = System.IO.Stream;
 
-namespace Gvx.Control;
+namespace Gvx.GvxControl;
 
 /// <summary>A connection (Go: net.Conn) as a blocking byte stream.</summary>
 public abstract class NetConn : IoStream

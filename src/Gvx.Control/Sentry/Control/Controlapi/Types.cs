@@ -1,7 +1,6 @@
 // Ports of pkg/sentry/control/controlapi: controlapi.go, cgroups.go, fs.go,
-// logging.go, pprof.go, and the types of proc.go. metrics.go (needs
-// pkg/prometheus), state.go (needs pkg/sentry/fscheckpoint), and usage.go
-// (needs pkg/sentry/usage) wait for those packages.
+// logging.go, pprof.go, and the types of proc.go. metrics.go, state.go, and
+// usage.go live in Metrics.cs, State.cs, and Usage.cs.
 //
 // Member order and JSON names follow the Go structs, so System.Text.Json
 // writes the fields in Go's order. Embedded Go structs become base classes;

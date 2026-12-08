@@ -34,6 +34,10 @@ public sealed class SessionConfig
     public static GoError? Decode(ReadOnlySpan<byte> json, out SessionConfig config) =>
         SeccheckJson.DecodeSession(json, disallowUnknownFields: true, out config);
 
+    /// <summary>Decodes a session configuration with json.Unmarshal rules (unknown fields ignored).</summary>
+    public static GoError? DecodeLenient(ReadOnlySpan<byte> json, out SessionConfig config) =>
+        SeccheckJson.DecodeSession(json, disallowUnknownFields: false, out config);
+
     /// <summary>Decodes a JSON array of sink configurations (json.Unmarshal into []SinkConfig).</summary>
     public static GoError? DecodeSinks(ReadOnlySpan<byte> json, out List<SinkConfig>? sinks) =>
         SeccheckJson.DecodeSinks(json, out sinks);

@@ -173,6 +173,25 @@ public sealed class Image : IDisposable
         return Errno.NOERRNO;
     }
 
+    /// <summary>
+    /// Returns the stable address of image byte off after the range check of
+    /// BytesAt, for callers that hand the bytes to code that takes raw
+    /// blocks. The address is valid until the image is disposed.
+    /// </summary>
+    public Errno AddressAt(ulong off, ulong n, out nint addr)
+    {
+        if (!CheckRange(off, n) || n > int.MaxValue)
+        {
+            addr = 0;
+            return Cold.InvalidRange(off, n, _bytes.Length);
+        }
+        addr = _bytes.AddressUnchecked(off);
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>The host descriptor of the image file (Go Image.FD), or -1 for in-memory images.</summary>
+    public long FD() => _src is null ? -1 : (long)_src.DangerousGetHandle();
+
     private static bool CheckInodeAlignment(ulong off) => (off & ((1UL << ErofsFormat.InodeSlotBits) - 1)) == 0;
 
     /// <summary>Reads a T at off after checking alignment mask and range.</summary>

@@ -18,7 +18,6 @@ public static unsafe partial class Posix
     private static readonly long s_nrLsetxattr = IsX64 ? 189 : 6;
     private static readonly long s_nrLlistxattr = IsX64 ? 195 : 12;
     private static readonly long s_nrLremovexattr = IsX64 ? 198 : 15;
-    private static readonly long s_nrConnect = IsX64 ? 42 : 203;
     private static readonly long s_nrListen = IsX64 ? 50 : 201;
     private static readonly long s_nrAccept4 = IsX64 ? 288 : 242;
     private static readonly long s_nrSetreuid = IsX64 ? 113 : 145;
@@ -89,14 +88,7 @@ public static unsafe partial class Posix
         }
     }
 
-    /// <summary>connect(2) with addr as the raw socket address bytes (Go: unix.Connect). Returns 0 or the negated errno.</summary>
-    public static int ConnectRaw(int fd, ReadOnlySpan<byte> addr)
-    {
-        fixed (byte* a = addr)
-        {
-            return (int)Ret(syscall_u(s_nrConnect, (ulong)fd, (ulong)a, (ulong)addr.Length, 0, 0, 0));
-        }
-    }
+    // ConnectRaw is in PosixSockopt.cs (libc, so it also works on macOS).
 
     /// <summary>listen(2). Returns 0 or the negated errno.</summary>
     public static int ListenRaw(int fd, int backlog) => (int)Ret(syscall_u(s_nrListen, (ulong)fd, (ulong)(uint)backlog, 0, 0, 0, 0));

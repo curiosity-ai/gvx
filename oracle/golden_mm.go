@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
 	"unsafe"
 
 	"z.gfire.dev/gvx/pkg/abi/linux"
@@ -438,6 +439,7 @@ type mmState struct {
 	w      *bufio.Writer
 	r      *rand.Rand
 	mf     *pgalloc.MemoryFile
+	gate   *mmReleaserGate
 	ctx    *ipcCtx
 	plat   platform.Platform
 	fp     *mmPlatform
@@ -457,10 +459,56 @@ type mmState struct {
 }
 
 func (s *mmState) idle() {
+	s.gate.set(true)
 	if err := s.mf.WaitReleaserIdle(context.Background()); err != nil {
 		panic(err)
 	}
+	s.gate.set(false)
 }
+
+// mmReleaserGate holds the MemoryFile releaser between operations. An
+// operation that frees pages and then allocates would otherwise race with
+// the releaser, and the allocated offsets would depend on scheduling. The
+// gate wraps releaseCond.L: the releaser relocks it when it wakes, so it
+// waits for the gate there. The driver opens the gate only while it waits
+// for the releaser to go idle after each operation.
+type mmReleaserGate struct {
+	inner sync.Locker
+	mu    sync.Mutex
+	cond  sync.Cond
+	open  bool
+}
+
+// mmHoldReleaser installs a closed gate on the releaser of mf.
+func mmHoldReleaser(mf *pgalloc.MemoryFile) *mmReleaserGate {
+	rc := mmField(mf, "releaseCond").Addr().Interface().(*sync.Cond)
+	g := &mmReleaserGate{inner: rc.L}
+	g.cond.L = &g.mu
+	// With f.mu held, the releaser is either parked in releaseCond.Wait or
+	// not yet started, so it reads the new locker when it next wakes.
+	g.inner.Lock()
+	rc.L = g
+	g.inner.Unlock()
+	return g
+}
+
+func (g *mmReleaserGate) set(open bool) {
+	g.mu.Lock()
+	g.open = open
+	g.mu.Unlock()
+	g.cond.Broadcast()
+}
+
+func (g *mmReleaserGate) Lock() {
+	g.mu.Lock()
+	for !g.open {
+		g.cond.Wait()
+	}
+	g.mu.Unlock()
+	g.inner.Lock()
+}
+
+func (g *mmReleaserGate) Unlock() { g.inner.Unlock() }
 
 // flush prints the address space calls of the last operation, then res.
 func (s *mmState) flush(format string, args ...any) {
@@ -488,6 +536,9 @@ func mmScenario(w *bufio.Writer, r *rand.Rand, sc int, hostBlock bool) {
 		panic(err)
 	}
 	defer mf.Destroy()
+	gate := mmHoldReleaser(mf)
+	// Destroy wakes the releaser, so open the gate first.
+	defer gate.set(true)
 
 	log := &mmLog{}
 	names := &mmNames{mf: mf, byObj: map[any]string{}}
@@ -545,7 +596,7 @@ func mmScenario(w *bufio.Writer, r *rand.Rand, sc int, hostBlock bool) {
 		panic(err)
 	}
 	mmField(m, "layout").Set(reflect.ValueOf(layout))
-	s := &mmState{w: w, r: r, mf: mf, ctx: ctx, plat: plat, fp: fp, log: log, names: names, hostBlock: hostBlock,
+	s := &mmState{w: w, r: r, mf: mf, gate: gate, ctx: ctx, plat: plat, fp: fp, log: log, names: names, hostBlock: hostBlock,
 		mms: []*mm.MemoryManager{m}, shmReg: shm.NewRegistry(creds[0].UserNamespace), layout: layout}
 	s.flush("new")
 

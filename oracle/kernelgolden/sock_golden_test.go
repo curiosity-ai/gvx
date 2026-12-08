@@ -585,13 +585,11 @@ func TestGoldenSock(t *testing.T) {
 	w := bufio.NewWriter(file)
 	defer w.Flush()
 	var ch *channel.Endpoint
-	kernelNetNS = func(userNS *auth.UserNamespace) *inet.Namespace {
+	kf := newKernelFixtureOpts(t, w, kernelFixtureOpts{netns: func(userNS *auth.UserNamespace) *inet.Namespace {
 		ns, c := sockNetNS(t, userNS)
 		ch = c
 		return ns
-	}
-	defer func() { kernelNetNS = nil }()
-	kf := newKernelFixture(t, w)
+	}})
 	f := &sockFixture{kernelFixture: kf, ch: ch, ports: make(map[uint16]int)}
 	f.scratch = f.mmap(1)
 	for _, line := range sockScript {

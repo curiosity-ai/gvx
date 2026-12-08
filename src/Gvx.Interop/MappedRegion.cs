@@ -142,4 +142,11 @@ public readonly unsafe struct RegionView
         System.Diagnostics.Debug.Assert(_base != null && off <= Length && (ulong)n <= Length - off);
         return new ReadOnlySpan<byte>(_base + off, n);
     }
+
+    /// <summary>Returns the address of byte off. The caller has validated off against Length.</summary>
+    public nint AddressUnchecked(ulong off)
+    {
+        System.Diagnostics.Debug.Assert(_base != null && off <= Length);
+        return (nint)(_base + off);
+    }
 }

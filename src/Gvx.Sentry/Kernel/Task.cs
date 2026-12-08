@@ -704,7 +704,7 @@ public sealed partial class Task : IFutexTarget, IContext
             case KtimeContextID.CtxRealtimeClock:
                 return K.RealtimeClock();
             case PgallocContextID.CtxMemoryCgroupID:
-                return 0u;
+                return Gvx.Sentry.Kernel.Kernel.BoxedZeroCgroupID;
             case PgallocContextID.CtxMemoryFile:
                 return K.MemoryFile();
             case PlatformContextID.CtxPlatform:

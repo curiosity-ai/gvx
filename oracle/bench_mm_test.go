@@ -146,4 +146,26 @@ func BenchmarkMm(b *testing.B) {
 			}
 		}
 	})
+	b.Run("MMapPopulateMUnmap", func(b *testing.B) {
+		m, ctx, _, done := mmBenchSetup(b)
+		defer done()
+		// Populated read-write pages: mmap allocates from the MemoryFile and
+		// munmap frees the pages to the releaser.
+		opts := memmap.MMapOpts{
+			Length:         16 * hostarch.PageSize,
+			Perms:          hostarch.ReadWrite,
+			MaxPerms:       hostarch.AnyAccess,
+			Private:        true,
+			PlatformEffect: memmap.PlatformEffectPopulate,
+		}
+		for b.Loop() {
+			addr, err := m.MMap(ctx, opts)
+			if err != nil {
+				b.Fatal(err)
+			}
+			if err := m.MUnmap(ctx, addr, opts.Length); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
 }

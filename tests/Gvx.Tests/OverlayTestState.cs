@@ -42,7 +42,7 @@ internal sealed class OverlayState : IDisposable
     private static Sentry.Fsimpl.Overlay.Filesystem? Ovfs(VirtualDentry vd) =>
         vd.Mount.Filesystem().Impl() as Sentry.Fsimpl.Overlay.Filesystem;
 
-    private string Run1(string line)
+    internal string Run1(string line)
     {
         string[] f = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (f[0] == "newov")

@@ -30,6 +30,14 @@ namespace Gvx.Sentry.Control.Controlapi;
 [JsonSerializable(typeof(int))]
 [JsonSerializable(typeof(long))]
 [JsonSerializable(typeof(Empty))]
+[JsonSerializable(typeof(MetricsRegistrationResponse))]
+[JsonSerializable(typeof(MetricsExportOpts))]
+[JsonSerializable(typeof(MetricsExportData))]
+[JsonSerializable(typeof(SaveOpts))]
+[JsonSerializable(typeof(MemoryUsageOpts))]
+[JsonSerializable(typeof(MemoryUsage))]
+[JsonSerializable(typeof(MemoryUsageFileOpts))]
+[JsonSerializable(typeof(MemoryUsageFile))]
 public sealed partial class ControlapiJson : JsonSerializerContext;
 
 /// <summary>Package-level constants and functions of controlapi.</summary>
