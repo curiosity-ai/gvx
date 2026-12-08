@@ -39,7 +39,7 @@ public class HostfsShadowTests
                 },
                 Hint = "sub/b",
             }),
-            new(new RecKey(RecKind.PathName, default, "sub", "lÿ"), new Rec { Attr = new POSIXAttr { Mode = 0xA1FF, Symlink = "\u0001þ" }, Hint = "sub/lÿ" }),
+            new(new RecKey(RecKind.PathName, default, "sub", "l\u00ff"), new Rec { Attr = new POSIXAttr { Mode = 0xA1FF, Symlink = "\u0001\u00fe" }, Hint = "sub/l\u00ff" }),
             new(RecKey.OfInode(fk), null),
             new(new RecKey(RecKind.PathName, default, "d", "n"), null),
         ];
@@ -236,6 +236,134 @@ public class HostfsShadowTests
         }
         Assert.True(mismatches.Count == 0, string.Join('\n', mismatches.Take(20)) + $"\n({mismatches.Count} mismatches)");
     }
+
+    private static readonly string[] s_names =
+    [
+        "plain", "a.txt", "MiXeD.Case", "UPPER", "lower", "a:b", "q?x", "pipe|x", "star*", "lt<gt>",
+        "back\\slash", "quote\"x", "tab\tx", "nl\nx", "trail.", "trail ", "a. ", "...",
+        "CON", "con.txt", "Com1", "LPT9.log", G("COM\u00b9"), "COM0", "COMa", "AUX ", "nul.a.b", "CONIN$", "conout$.x", "CONS",
+        "~gvx~x", "~gvx~tmp.y", "tmp.a", "swap.b", "50%", "%41", G("caf\u00e9"), G("cafe\u0301"), G("\u00c9COLE"),
+        G("stra\u00dfe"), "STRASSE", G("\u212a"), "k", G("\u017f"), "S", G("\u03a3\u03c3\u03c2"), G("\u0130"), G("\u0131"),
+        G("\U0001F600x"), G("\U00010400\U00010428"), "bad\u00ffbyte", "\u00e2\u0082", "\u00ed\u00a0\u0080", "", ".", "..",
+        new string('a', 255), new string('a', 256), G(string.Concat(Enumerable.Repeat("\U0001F600", 64))), G(string.Concat(Enumerable.Repeat("\u00e9", 128))),
+    ];
+
+    // G: the Latin-1 workspace form of a UTF-8 string.
+    private static string G(string s) => Encoding.Latin1.GetString(Encoding.UTF8.GetBytes(s));
+
+    private static string CodecErr(Errno e) => e == Errno.NOERRNO ? "ok" : e == HostfsErrors.ErrNameTooLong ? "toolong" : "error";
+
+    private static string Bool(bool b) => b ? "true" : "false";
+
+    [Fact]
+    public void NameCodecMatchesGo()
+    {
+        var got = new List<string>();
+        (string Name, WorkspaceCaps Caps)[] caps =
+        [
+            ("linux", new WorkspaceCaps { CaseSensitive = true }),
+            ("darwin", new WorkspaceCaps { CaseSensitive = false, UnicodeNormalized = true }),
+            ("windows", new WorkspaceCaps { CaseSensitive = false, RestrictsWinNames = true }),
+            ("wincs", new WorkspaceCaps { CaseSensitive = true, RestrictsWinNames = true }),
+            ("norm", new WorkspaceCaps { CaseSensitive = true, UnicodeNormalized = true }),
+        ];
+        foreach ((string cname, WorkspaceCaps c) in caps)
+        {
+            var codec = new NameCodec(c);
+            got.Add($"codec {cname} active={Bool(codec.Active)} win={Bool(codec.WinNames)} fold={Bool(codec.FoldCase)} max={codec.MaxLevel()}");
+            foreach (string n in s_names)
+            {
+                Errno ferr = codec.Forms(n, out List<string> forms);
+                Errno lerr = codec.LeafForm(n, out string leaf);
+                Errno herr = codec.ToHost(n, null, out string host);
+                int taken = 0;
+                Errno h2err = codec.ToHost(n, _ => ++taken < 2, out string host2);
+                if (herr != Errno.NOERRNO)
+                {
+                    host = "";
+                }
+                if (h2err != Errno.NOERRNO)
+                {
+                    host2 = "";
+                }
+                string back = codec.ToGuest(host);
+                bool cok = codec.CanonicalGuest(host, out string canon);
+                got.Add($"  {Q(n)} forms={CodecErr(ferr)}[{string.Join(' ', forms.Select(Q))}] leaf={CodecErr(lerr)}:{Q(leaf)} host={CodecErr(herr)}:{Q(host)} host2={CodecErr(h2err)}:{Q(host2)} back={Q(back)} canon={Bool(cok)}:{Q(canon)} prefix={Bool(n.Length != 0 && codec.NeedsPrefix(n))}");
+            }
+        }
+        foreach (string n in s_names)
+        {
+            bool fr = false;
+            if (n.Length != 0)
+            {
+                (int r, _) = GoText.DecodeRune(L1(n));
+                fr = NameCodec.IsFoldRepresentative(r);
+            }
+            got.Add($"fold {Q(n)} => {Q(NameCodec.FoldKey(n, false))} {Q(NameCodec.FoldKey(n, true))} device={Bool(NameCodec.IsReservedDeviceName(n))} fr={Bool(fr)}");
+        }
+        foreach (string host in new[] { "~gvx~", "~gvx~a%2", "~gvx~a%zz", "~gvx~%2F", "~gvx~%41b", "~gvx~a%3Ab", "~gvx~%2E%2E", "~gvx~ok" })
+        {
+            bool ok = NameCodec.Decode(host, out string g);
+            got.Add($"decode {Q(host)} => {Q(g)} {Bool(ok)}");
+        }
+        foreach (string goos in new[] { "linux", "darwin", "windows" })
+        {
+            ClutterRules r = ClutterRules.For(goos);
+            foreach (string leaf in new[] { ".DS_Store", ".ds_store", "Thumbs.db", "THUMBS.DB", "._", "._x", "._.DS_Store", "x" })
+            {
+                got.Add($"clutter {goos} {Q(leaf)} candidate={Bool(r.Candidate(leaf))} content={Bool(r.NeedsContent(leaf))}");
+            }
+        }
+        foreach (string n in s_nfc)
+        {
+            got.Add($"nfc {Q(n)} => {GoText.Quote(FoldTable.Nfc(L1(n)))}");
+        }
+        var buf = new List<byte>(50_000_000);
+        Span<int> rs = stackalloc int[3];
+        Span<byte> enc = stackalloc byte[12];
+        for (int r = 0; r <= 0x10FFFF; r++)
+        {
+            if (!Rune.IsValid(r))
+            {
+                continue;
+            }
+            for (int form = 0; form < 6; form++)
+            {
+                int len = form switch
+                {
+                    0 => Set(rs, r),
+                    1 => Set(rs, r, 0x301),
+                    2 => Set(rs, r, 0x302, 0x323),
+                    3 => Set(rs, 0x1100, r),
+                    4 => Set(rs, r, 0x11A8),
+                    _ => Set(rs, 0x301, r),
+                };
+                int w = 0;
+                for (int k = 0; k < len; k++)
+                {
+                    w += new Rune(rs[k]).EncodeToUtf8(enc[w..]);
+                }
+                buf.AddRange(FoldTable.Nfc(enc[..w]));
+                buf.Add((byte)'\n');
+            }
+        }
+        got.Add($"nfcsum {buf.Count} {MetaCodec.Crc32C(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(buf)):x8}");
+        Compare(Golden.Lines("hostfsshadow", "names.txt"), got);
+    }
+
+    private static int Set(Span<int> rs, params ReadOnlySpan<int> v)
+    {
+        v.CopyTo(rs);
+        return v.Length;
+    }
+
+    private static readonly string[] s_nfc =
+    [
+        G("\u1100\u1161\u11a8"), G("\uac00\u11a8"), G("\u1100\u1161x"), G("a\u0328\u0301"), G("A\u0301\u0328"), G("\u1e0b\u0323"), G("\u0344"),
+        G("\u0958"), G("e\u0301\u0301"), "\u00ff" + G("e\u0301"), "e\u00ff" + G("\u0301"), G("\u0301e"), G("e\u0301") + "\u00ff", "\u00e2\u0082" + G("\u0301"), G("o\u031b\u0323\u0302"),
+        G("\u212b"), G("\u2126x"), G("\u00c5\u0327"), G("\u0bca\u0bd7"), G("\u0b47\u0b3e"), G("\U0001d15e\U0001d165"),
+        G("e" + string.Concat(Enumerable.Repeat("\u0301", 31)) + "x"), G("e" + string.Concat(Enumerable.Repeat("\u0316\u0301", 20))), G(string.Concat(Enumerable.Repeat("\u0301", 35))),
+    ];
 
     [Fact]
     public void CrcMatchesCastagnoli()

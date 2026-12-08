@@ -36,6 +36,7 @@ func main() {
 	}
 	write(filepath.Join(dir, "codec.txt"), emitCodec)
 	write(filepath.Join(dir, "journal.txt"), emitJournal)
+	write(filepath.Join(dir, "names.txt"), emitNames)
 }
 
 func write(path string, fn func(w *bufio.Writer)) {

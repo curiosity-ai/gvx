@@ -7,6 +7,7 @@
 //	go run . golden <dir>           Write every golden file into dir.
 //	go run . abi-cs <dir> <reg.go>  Generate Gvx.Abi sources and the Go struct registry.
 //	go run . cpuid-cs <dir>         Generate the Gvx.Cpuid constant tables.
+//	go run . hostfs-fold-cs <out.cs> Generate the hostfs name codec fold table.
 package main
 
 import (
@@ -35,6 +36,8 @@ func main() {
 		err = genABICS(os.Args[2], os.Args[3])
 	case "cpuid-cs":
 		err = genCpuidCS(os.Args[2])
+	case "hostfs-fold-cs":
+		err = genHostfsFoldCS(os.Args[2])
 	case "proto-descriptors":
 		err = genProtoDescriptors(os.Args[2])
 	default:
