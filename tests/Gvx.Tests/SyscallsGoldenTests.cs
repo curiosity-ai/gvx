@@ -565,6 +565,48 @@ public sealed class SyscallsGoldenTests
         }
     }
 
+    /// <summary>
+    /// The non-blocking futex paths (a wake with no waiters, a wait whose value
+    /// differs) allocate nothing, as in Go (BenchmarkSyscalls/FutexWakeWait).
+    /// </summary>
+    [Fact]
+    public void FutexDoesNotAllocate()
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        var f = new SyscallsTestFixture();
+        f.Init();
+        try
+        {
+            long futex = -1;
+            bool ok = true;
+            f.Run(1, t =>
+            {
+                ulong word = SyscallsTestFixture.ScratchAddr + 8 * 4096;
+                var wake = Args(word, (ulong)(Linux.FUTEX_WAKE | Linux.FUTEX_PRIVATE_FLAG), 1);
+                var wait = Args(word, (ulong)(Linux.FUTEX_WAIT | Linux.FUTEX_PRIVATE_FLAG), 1);
+                SyscallsLinux.Futex(t, 202, wake, out _, out _);
+                SyscallsLinux.Futex(t, 202, wait, out _, out _);
+                futex = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        ok &= SyscallsLinux.Futex(t, 202, wake, out ulong n, out _) == Errno.NOERRNO && n == 0;
+                        ok &= SyscallsLinux.Futex(t, 202, wait, out _, out _) == Errno.EAGAIN;
+                    }
+                });
+            });
+            Assert.True(ok);
+            Assert.Equal(0, futex);
+        }
+        finally
+        {
+            f.Close();
+        }
+    }
+
     public static TheoryData<string> Scripts()
     {
         var data = new TheoryData<string>();

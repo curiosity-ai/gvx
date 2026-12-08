@@ -1142,4 +1142,153 @@ var sysScripts = []sysScript{
 		"sys 1 3 4",
 		"fds 1",
 	}},
+	{"futex", []string{
+		// Threads 2, 3, and 4 share the address space of 1 (CLONE_VM|CLONE_FS|
+		// CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD); 4 also sets and clears its tid.
+		"sys 1 56 0x10f00 0 0 0 0",
+		"sys 1 56 0x10f00 0 0 0 0",
+		"u32 1 0x10009000 99",
+		"sys 1 56 0x1210f00 0 0 0x10009000 0",
+		"peek 1 0x10009000 4",
+		"tasks",
+		// Wait and wake, private and shared.
+		"u32 1 0x10005000 7",
+		"sys 2 202 0x10005000 128 8 0 0 0", // FUTEX_WAIT_PRIVATE, value differs
+		"sys 2 202 0x10005000 128 7 0 0 0", // blocks
+		"sys 1 202 0x10005000 129 1 0 0 0", // FUTEX_WAKE_PRIVATE
+		"sys 2 202 0x10005000 0 7 0 0 0",   // shared wait on a private mapping
+		"sys 1 202 0x10005000 129 1 0 0 0",
+		"sys 1 202 0x10005000 1 0 0 0 0", // FUTEX_WAKE with val 0 wakes one
+		"sys 1 202 0x10005000 1 5 0 0 0",
+		"sys 2 202 0x10005001 128 7 0 0 0",
+		"sys 2 202 0x1234 128 7 0 0 0",
+		"sys 2 202 0x10005000 128 7 0x1234 0 0",
+		// Timeouts that already passed.
+		"u64 1 0x10006000 0 0",
+		"sys 2 202 0x10005000 128 7 0x10006000 0 0",
+		"sys 2 202 0x10005000 137 7 0x10006000 0 -1", // FUTEX_WAIT_BITSET_PRIVATE, monotonic
+		"sys 2 202 0x10005000 393 7 0x10006000 0 -1", // with FUTEX_CLOCK_REALTIME
+		"sys 2 202 0x10005000 137 7 0 0 0",           // mask 0
+		"sys 1 202 0x10005000 138 1 0 0 0",           // FUTEX_WAKE_BITSET mask 0
+		"sys 1 202 0x10005000 99 1 0 0 0",
+		"sys 1 202 0x10005000 139 1 0 0 0", // FUTEX_WAIT_REQUEUE_PI
+		"sys 1 202 0x10005000 140 1 0 0 0", // FUTEX_CMP_REQUEUE_PI
+		// Bitsets.
+		"sys 2 202 0x10005000 137 7 0 0 2",
+		"sys 3 202 0x10005000 137 7 0 0 4",
+		"sys 1 202 0x10005000 138 5 0 0 1",
+		"sys 1 202 0x10005000 138 5 0 0 4",
+		"sys 1 202 0x10005000 138 5 0 0 3",
+		// Requeue and compare-requeue.
+		"u32 1 0x10005004 0",
+		"sys 2 202 0x10005000 128 7 0 0 0",
+		"sys 3 202 0x10005000 128 7 0 0 0",
+		"sys 1 202 0x10005000 131 0 1 0x10005004 0", // FUTEX_REQUEUE_PRIVATE
+		"sys 1 202 0x10005004 129 5 0 0 0",
+		"sys 1 202 0x10005000 129 5 0 0 0",
+		"sys 2 202 0x10005000 128 7 0 0 0",
+		"sys 3 202 0x10005000 128 7 0 0 0",
+		"sys 1 202 0x10005000 132 1 1 0x10005004 8", // FUTEX_CMP_REQUEUE_PRIVATE, value differs
+		"sys 1 202 0x10005000 132 1 1 0x10005004 7",
+		"sys 1 202 0x10005004 129 5 0 0 0",
+		"sys 1 202 0x10005000 132 1 1 0x10005002 7",
+		// Wake-op: ADD 1 to the second word, then wake its waiters if it was 0.
+		"sys 2 202 0x10005000 128 7 0 0 0",
+		"sys 3 202 0x10005004 128 0 0 0 0",
+		"sys 1 202 0x10005000 133 1 1 0x10005004 0x10001000", // FUTEX_WAKE_OP_PRIVATE
+		"peek 1 0x10005004 4",
+		"sys 3 202 0x10005004 128 1 0 0 0",
+		"sys 1 202 0x10005000 133 0 1 0x10005004 0x10001000",
+		"peek 1 0x10005004 4",
+		"sys 1 202 0x10005000 133 0 1 0x10005004 0x42003001", // OR 3, cmp GT 1
+		"peek 1 0x10005004 4",
+		"sys 1 202 0x10005000 133 1 1 0x10005004 0x70000000",
+		"sys 1 202 0x10005000 133 1 1 0x10005004 0x06000000",
+		"sys 1 202 0x10005000 133 1 1 0x1234 0x10001000",
+		"sys 1 202 0x10005004 129 5 0 0 0",
+		// Priority inheritance.
+		"u32 1 0x10005010 0",
+		"sys 1 202 0x10005010 134 0 0 0 0", // FUTEX_LOCK_PI_PRIVATE
+		"peek 1 0x10005010 4",
+		"sys 1 202 0x10005010 134 0 0 0 0",
+		"sys 2 202 0x10005010 136 0 0 0 0", // FUTEX_TRYLOCK_PI_PRIVATE
+		"sys 2 202 0x10005010 135 0 0 0 0", // FUTEX_UNLOCK_PI_PRIVATE, not the owner
+		"sys 2 202 0x10005010 134 0 0x10006000 0 0",
+		"peek 1 0x10005010 4",
+		"sys 2 202 0x10005010 134 0 0 0 0",
+		"peek 1 0x10005010 4",
+		"sys 1 202 0x10005010 135 0 0 0 0",
+		"peek 1 0x10005010 4",
+		"sys 2 202 0x10005010 135 0 0 0 0",
+		"peek 1 0x10005010 4",
+		"sys 1 202 0x10005010 136 0 0 0 0",
+		"peek 1 0x10005010 4",
+		"sys 1 202 0x10005010 135 0 0 0 0",
+		"sys 1 202 0x10005010 135 0 0 0 0",
+		"sys 1 202 0x1234 134 0 0 0 0",
+		// Signals interrupt waits. The handler (SA_RESTORER|SA_NODEFER) never
+		// returns, so the signal must not stay blocked.
+		"u64 1 0x10002700 0x12345 0x44000000 0x40000 0",
+		"sys 1 13 10 0x10002700 0 8",
+		"sys 2 202 0x10005000 128 7 0 0 0",
+		"sys 1 234 1 2 10",
+		"u64 1 0x10006000 100 0",
+		"sys 2 202 0x10005000 128 7 0x10006000 0 0",
+		"sys 1 234 1 2 10",
+		"sys 1 202 0x10005010 134 0 0 0 0",
+		"sys 2 202 0x10005010 134 0 0 0 0",
+		"sys 1 234 1 2 10",
+		"sys 1 202 0x10005010 135 0 0 0 0",
+		"peek 1 0x10005010 4",
+		// Robust lists: 0x10007000 is the head, entries at 0x10007100,
+		// 0x10007200 (pending), and 0x10007300, each with its lock 8 bytes in.
+		"u64 1 0x10007000 0x10007100 8 0x10007200",
+		"u64 1 0x10007100 0x10007300",
+		"u64 1 0x10007300 0x10007000",
+		"u32 1 0x10007108 0x80000003",
+		"u32 1 0x10007208 3",
+		"u32 1 0x10007308 2",
+		"sys 3 273 0x10007000 23",
+		"sys 3 273 0x10007000 24",
+		"sys 1 274 3 0x10008000 0x10008008",
+		"peek 1 0x10008000 16",
+		"sys 1 274 0 0x10008000 0x10008008",
+		"peek 1 0x10008000 16",
+		"sys 1 274 99 0x10008000 0x10008008",
+		"sys 1 274 -1 0x10008000 0x10008008",
+		"sys 1 274 3 0x1234 0x10008008",
+		"sys 1 274 3 0x10008000 0x1234",
+		"sys 2 202 0x10007108 0 0x80000003 0 0 0",
+		"sys 3 60 0",
+		"peek 1 0x10007108 4",
+		"peek 1 0x10007208 4",
+		"peek 1 0x10007308 4",
+		// The clear-tid wake on exit.
+		"peek 1 0x10009000 4",
+		"sys 1 202 0x10009000 0 4 0 0 0",
+		"sys 4 60 0",
+		"peek 1 0x10009000 4",
+		"tasks",
+	}},
+	{"futex-shared", []string{
+		// A shared anonymous mapping and a private one across fork.
+		"sys 1 9 0x20000000 0x1000 3 0x31 -1 0",
+		"u32 1 0x20000000 5",
+		"u32 1 0x10005000 5",
+		"sys 1 57",
+		"sys 2 202 0x20000000 0 5 0 0 0",
+		"sys 1 202 0x20000000 129 1 0 0 0",
+		"sys 1 202 0x20000000 1 1 0 0 0",
+		"u32 2 0x20000004 0x80000002",
+		"u64 1 0x10006000 0 0",
+		"sys 1 202 0x20000004 6 0 0x10006000 0 0",
+		"peek 1 0x20000004 4",
+		"sys 1 202 0x20000004 6 0 0 0 0",
+		"sys 2 202 0x20000004 7 0 0 0 0",
+		"peek 1 0x20000004 4",
+		"sys 1 202 0x20000004 7 0 0 0 0",
+		"peek 1 0x20000004 4",
+		"sys 2 62 2 9",
+		"tasks",
+	}},
 }

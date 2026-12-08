@@ -31,6 +31,8 @@ public class SyscallsBench
     private SyscallArguments _pipeW;
     private SyscallArguments _pipeR;
     private SyscallArguments _open;
+    private SyscallArguments _futexWake;
+    private SyscallArguments _futexWait;
 
     private static SyscallArguments Args(params ulong[] vals)
     {
@@ -100,6 +102,9 @@ public class SyscallsBench
         _pipeW = Args(5, buf, 4096);
         _pipeR = Args(4, buf, 4096);
         _open = Args(unchecked((ulong)(long)Linux.AT_FDCWD), ScratchAddr, (ulong)Linux.O_RDONLY, 0);
+        ulong futexWord = ScratchAddr + 8 * PageSize;
+        _futexWake = Args(futexWord, (ulong)(Linux.FUTEX_WAKE | Linux.FUTEX_PRIVATE_FLAG), 1);
+        _futexWait = Args(futexWord, (ulong)(Linux.FUTEX_WAIT | Linux.FUTEX_PRIVATE_FLAG), 1);
     }
 
     [Benchmark(Description = "Syscalls/Getpid")]
@@ -168,6 +173,26 @@ public class SyscallsBench
             if (SyscallsLinux.Close(_t, 3, close, out _, out _) != Errno.NOERRNO)
             {
                 throw new InvalidOperationException("close");
+            }
+        }
+    }
+
+    /// <summary>
+    /// The non-blocking futex paths: a wake with no waiters, then a wait whose
+    /// value differs (EAGAIN). The created task cannot block.
+    /// </summary>
+    [Benchmark(Description = "Syscalls/FutexWakeWait")]
+    public void FutexWakeWait()
+    {
+        for (int j = 0; j < 1024; j++)
+        {
+            if (SyscallsLinux.Futex(_t, 202, _futexWake, out ulong n, out _) != Errno.NOERRNO || n != 0)
+            {
+                throw new InvalidOperationException("wake");
+            }
+            if (SyscallsLinux.Futex(_t, 202, _futexWait, out _, out _) != Errno.EAGAIN)
+            {
+                throw new InvalidOperationException("wait");
             }
         }
     }

@@ -7,6 +7,7 @@ import (
 
 	"z.gfire.dev/gvx/pkg/abi/linux"
 	"z.gfire.dev/gvx/pkg/cpuid"
+	"z.gfire.dev/gvx/pkg/errors/linuxerr"
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/hostarch"
 	"z.gfire.dev/gvx/pkg/log"
@@ -234,6 +235,25 @@ func BenchmarkSyscalls(b *testing.B) {
 				}
 				if _, _, err := sclinux.Close(t, 3, sysArgs(fd)); err != nil {
 					b.Fatalf("close: %v", err)
+				}
+			}
+		}
+	})
+	// FutexWakeWait runs the non-blocking futex paths on one task: a
+	// FUTEX_WAKE_PRIVATE with no waiters, then a FUTEX_WAIT_PRIVATE whose
+	// value differs (EAGAIN). The created task cannot block.
+	b.Run("FutexWakeWait", func(b *testing.B) {
+		futexWord := uintptr(scratchAddr + 8*hostarch.PageSize)
+		wake := sysArgs(futexWord, linux.FUTEX_WAKE|linux.FUTEX_PRIVATE_FLAG, 1)
+		wait := sysArgs(futexWord, linux.FUTEX_WAIT|linux.FUTEX_PRIVATE_FLAG, 1)
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			for j := 0; j < 1024; j++ {
+				if n, _, err := sclinux.Futex(t, 202, wake); n != 0 || err != nil {
+					b.Fatalf("wake: %d %v", n, err)
+				}
+				if _, _, err := sclinux.Futex(t, 202, wait); err != linuxerr.EAGAIN {
+					b.Fatalf("wait: %v", err)
 				}
 			}
 		}
