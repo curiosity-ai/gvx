@@ -237,7 +237,7 @@ public sealed partial class Task
         Tg.LiveGoroutines.Add(1);
         Tg.Pidns.Owner.RunningGoroutines.Add(1);
         AccountTaskGoroutineLeave(KernelTGS.TaskGoroutineNonexistent);
-        var th = new Thread(Run, 256 * 1024) { IsBackground = true, Name = $"task {tid.Value}" };
+        var th = new Thread(Run) { IsBackground = true, Name = $"task {tid.Value}" };
         th.Start();
     }
 

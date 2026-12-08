@@ -1077,4 +1077,51 @@ public sealed class KernelGoldenTests
         }
         Assert.Equal(Golden.Lines("kernel", "timekeeper.txt"), outp);
     }
+
+    [Fact]
+    public void HotPathsDoNotAllocate()
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        var f = new KernelTestFixture();
+        f.Init();
+        try
+        {
+            var k = f.K;
+            var t = f.Task(1);
+            var sctx = k.SupervisorContext();
+            Assert.Equal(Errno.NOERRNO, Pipefs.NewConnectedPipeFDs(sctx, k.PipeMount()!, 0, out var r, out var w));
+            var fdt = t.FDTable()!;
+            Assert.Equal(Errno.NOERRNO, fdt.NewFDs(sctx, 0, [r!, w!], default, out _));
+            var usr1 = Linux.SignalSetOf(new Signal(Linux.SIGUSR1));
+            t.SetSignalMask(usr1);
+            var root = k.RootPIDNamespace();
+            var info = new SignalInfo { Signo = (int)Linux.SIGUSR1, Code = (int)Linux.SI_TKILL };
+            bool ok = true;
+            void Loop()
+            {
+                for (int j = 0; j < 256; j++)
+                {
+                    ok &= t.SendSignal(info) == Errno.NOERRNO;
+                    ok &= t.Sigtimedwait(usr1, 0, out _) == Errno.NOERRNO;
+                    var file = fdt.Get(j & 1, out _);
+                    file!.DecRef(sctx);
+                    ok &= root.TaskWithID(1 + (j & 1)) is not null || (j & 1) == 1;
+                }
+            }
+            Loop();
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            Loop();
+            long after = GC.GetAllocatedBytesForCurrentThread();
+            Assert.True(ok);
+            Assert.Equal(0, after - before);
+        }
+        finally
+        {
+            f.K.Kill(Linux.WaitStatusExit(0));
+            f.K.WaitExited();
+        }
+    }
 }
