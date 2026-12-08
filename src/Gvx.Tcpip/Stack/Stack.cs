@@ -45,6 +45,12 @@ public sealed class Options
 
     /// <summary>The secure random reader; null uses the host's.</summary>
     public Stream? SecureRNG;
+
+    /// <summary>The initial iptables rules; null calls DefaultIPTables.</summary>
+    public IPTables? IPTables;
+
+    /// <summary>Builds the initial iptables rules; null uses IPTables.DefaultTables.</summary>
+    public Func<IClock, GoRand, IPTables>? DefaultIPTables;
 }
 
 /// <summary>Flow fields that policy rules match on (stack.RouteFlow).</summary>
@@ -100,6 +106,7 @@ public sealed partial class Stack
         _secureRNG = new Rand.RNG(secure);
         ISource randSrc = opts.RandSource ?? new SystemSource((long)new Rand.RNG(secure).Uint64());
         _insecureRNG = new GoRand(randSrc);
+        _tables = opts.IPTables ?? (opts.DefaultIPTables ?? Gvx.Tcpip.Stack.IPTables.DefaultTables)(_clock, _insecureRNG);
         NUDConfigurations nud = opts.NUDConfigs;
         nud.ResetInvalidFields();
         _nudConfigs = nud;

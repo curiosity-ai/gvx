@@ -9,11 +9,13 @@
     <Project Path="src/Gvx.Memory/Gvx.Memory.csproj" />
     <Project Path="src/Gvx.Oci/Gvx.Oci.csproj" />
     <Project Path="src/Gvx.Proto/Gvx.Proto.csproj" />
+    <Project Path="src/Gvx.Metric/Gvx.Metric.csproj" />
     <Project Path="src/Gvx.Sentry/Gvx.Sentry.csproj" />
     <Project Path="src/Gvx.Shim/Gvx.Shim.csproj" />
     <Project Path="src/Gvx.Urpc/Gvx.Urpc.csproj" />
     <Project Path="src/Gvx.State/Gvx.State.csproj" />
     <Project Path="src/Gvx.State.Generators/Gvx.State.Generators.csproj" />
+    <Project Path="src/Gvx.Host/Gvx.Host.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Gvx.Tests/Gvx.Tests.csproj" />

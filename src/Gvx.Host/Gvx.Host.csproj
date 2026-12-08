@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Host I/O layer: pkg/hostos, pkg/fd, pkg/rawfile, pkg/memutil,
+       pkg/fdnotifier, pkg/fsutil, pkg/fdchannel. System calls live in Gvx.Interop. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Interop\Gvx.Interop.csproj" />
+  </ItemGroup>
+</Project>

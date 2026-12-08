@@ -17,11 +17,13 @@
     <ProjectReference Include="..\..\src\Gvx.Memory\Gvx.Memory.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Oci\Gvx.Oci.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Proto\Gvx.Proto.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Metric\Gvx.Metric.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Sentry\Gvx.Sentry.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Shim\Gvx.Shim.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Urpc\Gvx.Urpc.csproj" />
     <ProjectReference Include="..\..\src\Gvx.State\Gvx.State.csproj" />
     <ProjectReference Include="..\..\src\Gvx.State.Generators\Gvx.State.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Gvx.Host\Gvx.Host.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
