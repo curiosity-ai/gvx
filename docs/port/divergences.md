@@ -377,6 +377,12 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `vfs` Landlock | Landlock rulesets, domains, objects, and the gate. | Only the gate; it consults credentials whose domain implements `ILandlockFsDomain`. `IDentryImpl` has no `LandlockSlot`. | Landlock is not ported. | None. |
 | `vfs` save and restore | `+stateify savable` types and save_restore.go. | Not ported; no `[Savable]` types in the vfs core. | Types hold interfaces, pointers into intrusive lists, and locks; deferred. | None. |
 | `vfs.VirtualFilesystem.mountMu`, `Dentry.mu` | Non-reentrant `sync.Mutex`. | `System.Threading.Lock`, which is reentrant. | Same behavior on code that does not deadlock in Go. | None. |
+| `kernfs.Inode` and its helpers | An interface implemented by embedding `InodeAttrs`, `InodeNotDirectory`, `InodeNoopRefCount`, `OrderedChildren`, and other helper structs. | An abstract class `Inode` whose virtual members have the helper defaults; `InitAttrs` and `SetStatAttrs` are `InodeAttrs.Init` and `InodeAttrs.SetStat`; `OrderedChildrenInode` holds an `OrderedChildren`; refcounted directories hold an `AtomicRefCount`. Methods return `Errno` with `out` results; names are `ByteString`, and `Lookup` and `Valid` take a borrowed span. | C# has no struct embedding; lookups stay allocation-free. | `KernfsGoldenTests` |
+| `kernfs.OrderedChildren.Populate`, `ForEachChild`, `Destroy` | Visit a Go map in random order, so the order of static children (and of readdir) varies between runs. | `Populate` inserts in the enumeration order of its argument; the others use dictionary order. | Determinism; one of Go's possible orders. | `KernfsGoldenTests` (the oracle populates one child at a time). |
+| `kernfs` dentry child walks | `invalidateRemovedChildLocked` and `releaseKeptDentriesLocked` visit `children` in map order, which orders deferred reference drops. | Dictionary order. | Determinism; the final reference counts are the same. | `KernfsGoldenTests` (`kinvchild`, `umount`) |
+| `kernfs.InodeWatches` | Embedded by value in every inode. | `Inode.Watches()` creates its `Watches` on first use. | Avoids a lock allocation per dynamic inode; not observable. | `KernfsGoldenTests.HotPathsDoNotAllocate` |
+| `kernfs.DynamicBytesFD.InitWithImpl` | Registers an embedding type as the `FileDescriptionImpl`. | Not ported; a derived class passes itself through `Init`. | Inheritance replaces embedding. | None. |
+| `kernfs` Landlock, save and restore | `InodeWatches.LandlockSlot`, `Dentry.LandlockSlot`, `+stateify savable` types, and save_restore.go. | Not ported. | Landlock and vfs save and restore are not ported. | None. |
 
 ## Upstream Defects Reproduced on Purpose
 
@@ -389,6 +395,8 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `header.UDPValid` | Computes `payloadSize + 8` in `uint16`, so it wraps. | Same wrap (`TcpipHeaderGoldenTests.UDPAndICMP`). |
 | `header.VirtioNetHeader` | Encodes fields in host byte order rather than little endian. | Same (little endian on all supported hosts). |
 | `header.IPv6SerializableFragmentExtHdr` | Serialize leaves byte 1 (reserved) untouched. | Same (`TcpipHeaderGoldenTests.IPv6`). |
+| `kernfs.Filesystem.RenameAt` | Does not check that a directory is not moved into its own descendant, so `rename /w/d /w/d/sub` succeeds and detaches a loop that is never released. | Same (`KernfsGoldenTests`, script 4). |
+| `kernfs.Dentry.WalkDentryTree` | Calls `Lookup` on a non-directory inode for a path like `/file/x`, which panics in `InodeNotDirectory`. | Throws `InvalidOperationException` with the same text; the oracle skips that input. |
 | `cpuid.regsFromVendorID` (amd64) | Builds EDX from byte 10 twice and never reads byte 11. | Same. |
 | `cpuid.FeatureSet.ToStatic` (amd64) | Bounds the leaf 4 loop by CPUID leaf 1 ECX, a feature register. | Same; the loop still stops at the first null cache. |
 | `tcpconntrack` SYN-ACK window scale | Clamps `original.shiftCnt` when `reply.shiftCnt` exceeds 14. | Same (`StackDepsTests.Golden`). |
