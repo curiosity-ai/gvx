@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 276 of 425 packages, 467078 of 971148 non-test Go lines (48.10%).
+Ported: 285 of 425 packages, 470200 of 971148 non-test Go lines (48.42%).
 
 ### Level 0
 
@@ -239,9 +239,9 @@ Ported: 276 of 425 packages, 467078 of 971148 non-test Go lines (48.10%).
 - [x] `pkg/sighandling` (268 lines): `Gvx.Host/Sighandling/`
 - [x] `pkg/tcpip` (9312 lines): `Gvx.Tcpip/*.cs`
 - [x] `runsc/cgroup` (3178 lines): `Gvx.Runsc/Cgroup/ (systemd D-Bus calls not ported)`
-- [ ] `runsc/cmd/metricserver/metricservercmd` (66 lines)
-- [ ] `runsc/cmd/nvproxy` (155 lines)
-- [x] `runsc/cmd/util` (299 lines): `Gvx.Runsc/Cmd/Util/ (subcommands.Command not ported)`
+- [x] `runsc/cmd/metricserver/metricservercmd` (66 lines): `Gvx.Runsc/Cmd/Metricserver/`
+- [x] `runsc/cmd/nvproxy` (155 lines): `Gvx.Runsc/Cmd/Nvproxy/`
+- [x] `runsc/cmd/util` (299 lines): `Gvx.Runsc/Cmd/Util/`
 - [ ] `tools/androidprobe` (422 lines)
 
 ### Level 8
@@ -285,8 +285,8 @@ Ported: 276 of 425 packages, 467078 of 971148 non-test Go lines (48.10%).
 - [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/; remaining: save/restore, HasNICName and SetNICStackWithName (preserved NICs)`
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
-- [ ] `runsc/cli` (584 lines)
-- [ ] `runsc/cmd/alias/bwrap` (1227 lines)
+- [x] `runsc/cli` (584 lines): `Gvx.Runsc/Cli/`
+- [ ] `runsc/cmd/alias/bwrap` (1227 lines): partial, `Gvx.Runsc/Cmd/Alias/; command surface only`
 - [x] `runsc/gofer/filter` (401 lines): `Gvx.Runsc/Gofer/Filter/`
 
 ### Level 11
@@ -320,7 +320,7 @@ Ported: 276 of 425 packages, 467078 of 971148 non-test Go lines (48.10%).
 - [x] `pkg/tcpip/transport/internal/noop` (218 lines): `Gvx.Tcpip/Transport/Internal/Noop/`
 - [x] `pkg/tcpip/transport/packet` (1480 lines): `Gvx.Tcpip/Transport/Packet/`
 - [x] `pkg/urpc` (749 lines): `Gvx.Urpc/`
-- [ ] `runsc/cmd/alias` (58 lines)
+- [x] `runsc/cmd/alias` (58 lines): `Gvx.Runsc/Cmd/Alias/`
 - [x] `runsc/gofer/fs/filter/config` (837 lines): `Gvx.Runsc/Gofer/Fs/Filter/Config.cs`
 - [ ] `runsc/gofer/net/filter/config` (605 lines)
 - [x] `runsc/hostsettings` (374 lines): `Gvx.Runsc/Hostsettings/`
@@ -422,7 +422,7 @@ Ported: 276 of 425 packages, 467078 of 971148 non-test Go lines (48.10%).
 - [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/`
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
 - [x] `runsc/cmd/sandboxsetup` (1770 lines): `Gvx.Runsc/Cmd/Sandboxsetup/`
-- [ ] `runsc/cmd/sentry/forwardcmd` (845 lines)
+- [x] `runsc/cmd/sentry/forwardcmd` (845 lines): `Gvx.Runsc/Cmd/Sentry/Forwardcmd/`
 - [ ] `runsc/sandbox` (5754 lines): partial, `Gvx.Runsc/Sandbox/ (state, control calls, sandbox process creation); remaining: gofer process, StartRoot, StartSubcontainer, devices, network, checkpoint and restore`
 
 ### Level 17
@@ -442,14 +442,14 @@ Ported: 276 of 425 packages, 467078 of 971148 non-test Go lines (48.10%).
 - [ ] `pkg/sentry/socket/plugin` (135 lines)
 - [x] `runsc/client` (130 lines): `Gvx.Runsc/Client/`
 - [ ] `runsc/cmd/netgofer` (31 lines)
-- [ ] `runsc/cmd/profile` (694 lines)
-- [ ] `runsc/cmd/trace` (557 lines)
+- [x] `runsc/cmd/profile` (694 lines): `Gvx.Runsc/Cmd/Profile/`
+- [x] `runsc/cmd/trace` (557 lines): `Gvx.Runsc/Cmd/Trace/`
 - [ ] `runsc/metricserver/containermetrics` (101 lines)
 
 ### Level 19
 
 - [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (stage 1: tasks, PID namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper); remaining: ptrace attach, timers, cgroups, seccomp, rseq, pidfd, TTY, keyrings, save/restore`
-- [ ] `runsc/cmd` (7729 lines)
+- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; create, run, start, attached exec, checkpoint/restore, usage, profile, and trace sessions wait on container.New/Run/Start and sandbox RPCs; boot and gofer wait on runsc/boot and the gofer server`
 - [ ] `runsc/metricserver` (1581 lines)
 
 ### Level 20
@@ -474,7 +474,7 @@ Ported: 276 of 425 packages, 467078 of 971148 non-test Go lines (48.10%).
 - [ ] `pkg/sentry/socket/netfilter` (10680 lines)
 - [x] `pkg/sentry/syscalls` (131 lines): `Gvx.Sentry/Syscalls/`
 - [x] `pkg/sentry/watchdog` (496 lines): `Gvx.Sentry/Watchdog/`
-- [ ] `runsc/cli/maincli` (117 lines)
+- [x] `runsc/cli/maincli` (117 lines): `Gvx.Runsc/Cli/`
 - [ ] `runsc/cmd/metricserver` (74 lines)
 
 ### Level 21
@@ -543,11 +543,11 @@ Ported: 276 of 425 packages, 467078 of 971148 non-test Go lines (48.10%).
 ### Level 29
 
 - [ ] `cmd/rungvx` (26 lines)
-- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines)
+- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; Boot flags only`
 
 ### Level 30
 
-- [ ] `runsc/cli/sentrycli` (46 lines)
+- [x] `runsc/cli/sentrycli` (46 lines): `Gvx.Runsc/Cli/`
 
 ### Level 31
 
