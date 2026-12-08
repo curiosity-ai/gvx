@@ -1,0 +1,38 @@
+newsf => ok
+devinit => ok
+devreg char 1 3 null 0666 => ok
+devreg char 1 5 zero 0666 => ok
+devreg char 10 200 net/tun 0666 => ok
+devreg char 5 2 - 0666 => ok
+devreg block 7 0 loop0 0660 => ok
+mkdir /dev 0755 => ok
+devmount dev /dev => ok
+tree /dev => ok block:40755:0:0 block/7:0:120777:0:0->../loop0 char:40755:0:0 char/10:200:120777:0:0->../net/tun char/1:3:120777:0:0->../null char/1:5:120777:0:0->../zero fd:120777:0:0->/proc/self/fd loop0:60660:0:0 net:40755:0:0 net/tun:20666:0:0 null:20666:0:0 ptmx:120777:0:0->pts/ptmx pts:40755:0:0 shm:40755:0:0 stderr:120777:0:0->/proc/self/fd/2 stdin:120777:0:0->/proc/self/fd/0 stdout:120777:0:0->/proc/self/fd/1 zero:20666:0:0
+readlink /dev/stdin => ok /proc/self/fd/0
+readlink /dev/char/10:200 => ok ../net/tun
+devfile /dev fuse 10 229 020666 => ok
+devfile /dev fuse 10 229 020666 => ok
+devfile /dev sub/dir/node 4 1 020600 uid=5 gid=6 => ok
+devfile /dev blk 8 0 060660 gid=6 => ok
+devfile /dev fifo 0 0 010644 => ok
+devfile / /dev/abs 1 9 020666 => ok
+devfile / /other/node 1 10 020666 => ok
+devfile / /dev/sub/../x 1 11 020666 => ok
+devfile /dev null 9 9 020600 => ok
+tree /dev => ok abs:20666:0:0 blk:60660:0:6 block:40755:0:0 block/7:0:120777:0:0->../loop0 block/8:0:120777:0:0->../blk char:40755:0:0 char/10:200:120777:0:0->../net/tun char/10:229:120777:0:0->../fuse char/1:11:120777:0:0->../sub/../x char/1:3:120777:0:0->../null char/1:5:120777:0:0->../zero char/1:9:120777:0:0->../abs char/4:1:120777:0:0->../sub/dir/node char/9:9:120777:0:0->../null fd:120777:0:0->/proc/self/fd fifo:10644:0:0 fuse:20666:0:0 loop0:60660:0:0 net:40755:0:0 net/tun:20666:0:0 null:20666:0:0 ptmx:120777:0:0->pts/ptmx pts:40755:0:0 shm:40755:0:0 stderr:120777:0:0->/proc/self/fd/2 stdin:120777:0:0->/proc/self/fd/0 stdout:120777:0:0->/proc/self/fd/1 sub:40755:0:0 sub/dir:40755:0:0 sub/dir/node:20600:5:6 x:20666:0:0 zero:20666:0:0
+newsf => ok
+devinit => ok
+mkdir /d 0755 => ok
+mkdir /e 0755 => ok
+devmount dev /d shm=01777 => ok
+devmount dev /e shm=0700 => ok
+tree /d => ok fd:120777:0:0->/proc/self/fd ptmx:120777:0:0->pts/ptmx pts:40755:0:0 shm:41361:0:0 stderr:120777:0:0->/proc/self/fd/2 stdin:120777:0:0->/proc/self/fd/0 stdout:120777:0:0->/proc/self/fd/1
+tree /e => ok fd:120777:0:0->/proc/self/fd ptmx:120777:0:0->pts/ptmx pts:40755:0:0 shm:41274:0:0 stderr:120777:0:0->/proc/self/fd/2 stdin:120777:0:0->/proc/self/fd/0 stdout:120777:0:0->/proc/self/fd/1
+mknod /d/char 0100644 => ok
+devfile /d tty 5 0 020666 => error: failed to create directory "char": not a directory
+devfile /d nochar/../tty1 4 1 020620 => error: failed to create device file at "nochar/../tty1": no such file or directory
+mkdir /d/block 0755 => ok
+mknod /d/block/8:0 0100644 => ok
+devfile /d sda 8 0 060660 => ok
+devfile /d shm/x 1 1 020600 => error: failed to create directory "char": not a directory
+tree /d => ok block:40755:0:0 block/8:0:100644:0:0 char:100644:0:0 fd:120777:0:0->/proc/self/fd ptmx:120777:0:0->pts/ptmx pts:40755:0:0 sda:60660:0:0 shm:41361:0:0 shm/x:20600:0:0 stderr:120777:0:0->/proc/self/fd/2 stdin:120777:0:0->/proc/self/fd/0 stdout:120777:0:0->/proc/self/fd/1 tty:20666:0:0

@@ -91,8 +91,8 @@ internal sealed class VtState
 {
     public VirtualFilesystem VfsObj = null!;
     public Credentials Creds = null!;
-    private Credentials _rootCreds = null!;
-    private Credentials _userCreds = null!;
+    internal Credentials _rootCreds = null!;
+    internal Credentials _userCreds = null!;
     public List<MountNamespace> Nss = [];
     public List<VirtualDentry> Roots = [];
     public int Cur;
@@ -100,7 +100,7 @@ internal sealed class VtState
 
     /// <summary>The working directory.</summary>
     public VirtualDentry Cwd => _cwd;
-    private Dictionary<string, FileDescription> _fds = [];
+    internal Dictionary<string, FileDescription> _fds = [];
     public ulong Uid;
     public uint Cookie;
     public LimitSet LimitSet = null!;
@@ -135,7 +135,7 @@ internal sealed class VtState
         ["direct"] = (uint)Linux.O_DIRECT, ["noatime"] = (uint)Linux.O_NOATIME, ["sync"] = (uint)Linux.O_SYNC,
     };
 
-    private static uint ParseOpenFlags(string s, out bool exec)
+    internal static uint ParseOpenFlags(string s, out bool exec)
     {
         uint f = 0;
         exec = false;
@@ -227,10 +227,10 @@ internal sealed class VtState
         _cwd = Roots[0];
     }
 
-    private static string StatString(in Statx s) =>
+    internal static string StatString(in Statx s) =>
         Inv($"ino={s.Ino} mode={Convert.ToString(s.Mode, 8)} nlink={s.Nlink} uid={s.UID} gid={s.GID} size={s.Size} mnt={s.MntID} dev={s.DevMajor}:{s.DevMinor} attr={s.Attributes:x}/{s.AttributesMask:x} mask={s.Mask:x}");
 
-    private string VdString(VirtualDentry vd)
+    internal string VdString(VirtualDentry vd)
     {
         Errno err = VfsObj.PathnameWithDeleted(Ctx, Roots[Cur], vd, out ByteString p);
         string ps = err == Errno.NOERRNO ? p.ToString() : Err(err);

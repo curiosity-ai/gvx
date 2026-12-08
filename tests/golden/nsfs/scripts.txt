@@ -1,0 +1,73 @@
+newsf => ok
+nsfs => ok mnt=3
+nsnew a net => ok net:[1] mode=100444
+nsnew b mnt => ok mnt:[2] mode=100444
+nsinfo a => ok name=net:[1] refs=1 keep=false ns=net ino=1 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=0 dev=0:3 attr=0/0 mask=1ff
+nsinfo b => ok name=mnt:[2] refs=1 keep=false ns=mnt ino=2 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=0 dev=0:3 attr=0/0 mask=1ff
+nsstat a => ok ino=1 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff fstype=6e736673 path=mnt=3 kino=1 path=/
+nschmod a 0644 => err=1
+nsopen fa a rdonly => ok refs=3 mnt=3 kino=1 path=/
+nsinfo a => ok name=net:[1] refs=3 keep=false ns=net ino=1 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=0 dev=0:3 attr=0/0 mask=1ff
+fstat fa => ok ino=1 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+fstatfs fa => err=38 type=0
+fchmod fa 0600 => err=1
+nsioctl fa b703 => ok r=40000000
+nsioctl fa 5401 => err=25 r=0
+nsioctl fa 9409 => err=25 r=0
+nsdentry fa => ok net
+flock fa 1 1 => ok
+funlock fa => ok
+lockp fa 7 1 0 10 => ok
+testp fa 8 1 0 10 => ok type=1 pid=7 start=0 len=10
+nsopen fb b rdwr => ok refs=3 mnt=3 kino=2 path=/
+nsioctl fb b703 => ok r=20000
+nsdentry fb => ok mnt
+efd e 0 => ok flags=2 mnt=1 anon path=anon_inode:[eventfd]
+nsdentry e => ok notnsfs
+close fa => ok
+nsinfo a => ok name=net:[1] refs=1 keep=false ns=net ino=1 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=0 dev=0:3 attr=0/0 mask=1ff
+nsref a dec => ok refs=0 [destroy:a]
+nsref b dec => ok refs=2 []
+close fb => ok
+numfiles => ok 1
+newsf => ok
+nsfs => ok mnt=3
+nsnew c cgroup => ok cgroup:[1] mode=100444
+nsnew i ipc => ok ipc:[2] mode=100444
+nsnew m mnt => ok mnt:[3] mode=100444
+nsnew n net => ok net:[4] mode=100444
+nsnew p pid => ok pid:[5] mode=100444
+nsnew u user => ok user:[6] mode=100444
+nsnew t uts => ok uts:[7] mode=100444
+nsnew x time => ok time:[8] mode=100444
+nsopen fc c rdonly => ok refs=3 mnt=3 kino=1 path=/
+nsopen fi i rdonly => ok refs=3 mnt=3 kino=2 path=/
+nsopen fm m rdonly => ok refs=3 mnt=3 kino=3 path=/
+nsopen fn n rdonly => ok refs=3 mnt=3 kino=4 path=/
+nsopen fp p rdonly => ok refs=3 mnt=3 kino=5 path=/
+nsopen fu u rdonly => ok refs=3 mnt=3 kino=6 path=/
+nsopen ft t rdonly => ok refs=3 mnt=3 kino=7 path=/
+nsopen fx x rdonly => ok refs=3 mnt=3 kino=8 path=/
+nsioctl fc b703 => ok r=2000000
+nsioctl fi b703 => ok r=8000000
+nsioctl fm b703 => ok r=20000
+nsioctl fn b703 => ok r=40000000
+nsioctl fp b703 => ok r=20000000
+nsioctl fu b703 => ok r=10000000
+nsioctl ft b703 => ok r=4000000
+nsioctl fx b703 => err=25 r=0
+nsref x inc => ok refs=4 []
+nsref x dec => ok refs=3 []
+close fx => ok
+nsref x dec => ok refs=0 [destroy:x]
+nsinfo x => ok name=time:[8] refs=0 keep=false ns=time ino=8 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=0 dev=0:3 attr=0/0 mask=1ff
+newsf => ok
+nsfs => ok mnt=3
+nsmntns => ok mnt:[1] refs=1 root=mnt=4 ino=1 path=/
+nsinfo mntns => ok name=mnt:[1] refs=1 keep=false ns=mnt ino=1 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=0 dev=0:3 attr=0/0 mask=1ff
+nsopen fm mntns rdonly => ok refs=3 mnt=3 kino=1 path=/
+nsdentry fm => ok mnt
+nsioctl fm b703 => ok r=20000
+close fm => ok
+nsref mntns dec => ok refs=0 []
+numfiles => ok 0
