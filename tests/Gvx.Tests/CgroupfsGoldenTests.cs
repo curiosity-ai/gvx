@@ -251,6 +251,8 @@ internal sealed class CgroupfsGoldenDriver(KernelTestFixture f)
             case "clone":
             case "exit":
             case "wait":
+            case "setns":
+            case "unshare":
                 f.Op(line);
                 return;
         }
@@ -269,6 +271,10 @@ internal sealed class CgroupfsGoldenDriver(KernelTestFixture f)
         var outLines = new List<string>();
         f.Run(tid, t => Do(t, fs, outLines));
         f.Out.AddRange(outLines);
+        if (fs[0] == "cloneinto")
+        {
+            f.Dump();
+        }
     }
 
     private static void Do(KTask t, string[] fs, List<string> outLines)
@@ -370,6 +376,41 @@ internal sealed class CgroupfsGoldenDriver(KernelTestFixture f)
             case "stat":
                 outLines.Add("= " + Stat(t, fs[2], true));
                 break;
+            case "openfd":
+                {
+                    var pop = Pop(t, fs[2], true, out VirtualDentry root);
+                    try
+                    {
+                        var oopts = new OpenOptions { Flags = Convert.ToUInt32(fs[3], 16) };
+                        Errno err = vfsObj.OpenAt(t, creds, ref pop, ref oopts, out FileDescription? fd);
+                        if (err != Errno.NOERRNO)
+                        {
+                            outLines.Add("= " + ErrLine(err));
+                            break;
+                        }
+                        try
+                        {
+                            err = t.NewFDFrom(0, fd!, default, out int n);
+                            outLines.Add(err != Errno.NOERRNO ? "= " + ErrLine(err) : $"= {n}");
+                        }
+                        finally
+                        {
+                            fd!.DecRef(t);
+                        }
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                    }
+                    break;
+                }
+            case "cloneinto":
+                {
+                    var args = new CloneArgs { Flags = Linux.CLONE_INTO_CGROUP, ExitSignal = (ulong)Linux.SIGCHLD, Cgroup = ulong.Parse(fs[2], CultureInfo.InvariantCulture) };
+                    Errno err = t.Clone(args, out ThreadID ntid, out _);
+                    outLines.Add(err != Errno.NOERRNO ? "= " + ErrLine(err) : $"= {ntid.Value}");
+                    break;
+                }
             case "memcg":
                 outLines.Add($"= {(uint)t.Value(PgallocContextID.CtxMemoryCgroupID)!}");
                 break;

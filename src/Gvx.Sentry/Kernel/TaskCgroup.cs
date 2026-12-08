@@ -89,16 +89,15 @@ public sealed partial class Task
         }
     }
 
-    // Swaps in a new cgroup namespace and returns the old one (Go: Setns and
-    // Unshare).
-    internal CgroupNamespace? SwapCgroupNamespace(CgroupNamespace? ns)
+    internal CgroupNamespace? CgroupNamespaceLocked => _cgroupns;
+
+    // Swaps in a new cgroup namespace and returns the old one; Mu is held
+    // (Go: Setns and Unshare).
+    internal CgroupNamespace? SwapCgroupNamespaceLocked(CgroupNamespace ns)
     {
-        lock (Mu)
-        {
-            CgroupNamespace? old = _cgroupns;
-            _cgroupns = ns;
-            return old;
-        }
+        CgroupNamespace? old = _cgroupns;
+        _cgroupns = ns;
+        return old;
     }
 
     /// <summary>

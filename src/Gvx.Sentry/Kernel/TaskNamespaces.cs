@@ -1,7 +1,6 @@
 // Port of Setns and Unshare from pkg/sentry/kernel/task_clone.go
-// (namespaceSet, initFromTask, initFromNS). Cgroup namespaces are not
-// ported: as in Go while cgroup2fs was never mounted, CLONE_NEWCGROUP
-// fails with EINVAL.
+// (namespaceSet, initFromTask, initFromNS). As in Go, CLONE_NEWCGROUP
+// fails with EINVAL until cgroup2fs has been mounted.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -22,6 +21,7 @@ internal sealed class NamespaceSet
     public InetNamespace? NetNS;
     public UTSNamespace? UtsNS;
     public IPCNamespace? IpcNS;
+    public CgroupNamespace? CgroupNS;
     public MountNamespace? MountNS;
     public FSContext? FsContext;
 
@@ -32,6 +32,7 @@ internal sealed class NamespaceSet
         NetNS?.DecRef(ctx);
         UtsNS?.DecRef(ctx);
         IpcNS?.DecRef(ctx);
+        CgroupNS?.DecRef(ctx);
         MountNS?.DecRef(ctx);
         FsContext?.DecRef(ctx);
     }
@@ -39,7 +40,11 @@ internal sealed class NamespaceSet
     // Takes the namespaces of target named by flags (Go: initFromTask).
     public Errno InitFromTask(Task t, Task target, int flags)
     {
-        const int supported = (int)(Linux.CLONE_NEWPID | Linux.CLONE_NEWNET | Linux.CLONE_NEWUTS | Linux.CLONE_NEWIPC | Linux.CLONE_NEWNS | Linux.CLONE_NEWUSER);
+        int supported = (int)(Linux.CLONE_NEWPID | Linux.CLONE_NEWNET | Linux.CLONE_NEWUTS | Linux.CLONE_NEWIPC | Linux.CLONE_NEWNS | Linux.CLONE_NEWUSER);
+        if (target.K.Cgroup2FS().EverMounted())
+        {
+            supported |= (int)Linux.CLONE_NEWCGROUP;
+        }
         if ((flags & ~supported) != 0 || flags == 0)
         {
             return Errno.EINVAL;
@@ -108,6 +113,15 @@ internal sealed class NamespaceSet
                 }
                 IpcNS.IncRef();
             }
+            if ((flags & Linux.CLONE_NEWCGROUP) != 0)
+            {
+                CgroupNS = target.CgroupNamespaceLocked;
+                if (CgroupNS is null)
+                {
+                    return Errno.ESRCH;
+                }
+                CgroupNS.IncRef();
+            }
             if ((flags & Linux.CLONE_NEWNS) != 0)
             {
                 MountNS = target.MountNamespaceLocked;
@@ -159,6 +173,14 @@ internal sealed class NamespaceSet
                 IpcNS = i;
                 i.IncRef();
                 break;
+            case CgroupNamespace c:
+                if (!Want(Linux.CLONE_NEWCGROUP))
+                {
+                    return Errno.EINVAL;
+                }
+                CgroupNS = c;
+                c.IncRef();
+                break;
             case MountNamespace m:
                 if (!Want(Linux.CLONE_NEWNS))
                 {
@@ -201,7 +223,7 @@ public sealed partial class Task
     /// </summary>
     public Errno Setns(FileDescription fd, int flags)
     {
-        if ((flags & Linux.CLONE_NEWCGROUP) != 0)
+        if (!K.Cgroup2FS().EverMounted() && (flags & Linux.CLONE_NEWCGROUP) != 0)
         {
             return Errno.EINVAL;
         }
@@ -222,6 +244,10 @@ public sealed partial class Task
             {
                 // Not a pidfd: try an nsfs file. Linux returns EINVAL otherwise.
                 if (fd.Dentry().Impl() is not KDentry d || d.Inode() is not NsfsInode i)
+                {
+                    return Errno.EINVAL;
+                }
+                if (i.Namespace() is CgroupNamespace && !K.Cgroup2FS().EverMounted())
                 {
                     return Errno.EINVAL;
                 }
@@ -290,6 +316,10 @@ public sealed partial class Task
             {
                 return Errno.EPERM;
             }
+            if (nss.CgroupNS is not null && !AdminIn(checkCreds, nss.CgroupNS.UserNamespace()))
+            {
+                return Errno.EPERM;
+            }
             if (nss.MountNS is not null)
             {
                 if (!checkCreds.HasCapabilityIn(new Capability(Linux.CAP_SYS_ADMIN), nss.MountNS.UserNamespace()) ||
@@ -336,6 +366,10 @@ public sealed partial class Task
                 {
                     (_ipcns, nss.IpcNS) = (nss.IpcNS, _ipcns);
                 }
+                if (nss.CgroupNS is not null)
+                {
+                    nss.CgroupNS = SwapCgroupNamespaceLocked(nss.CgroupNS);
+                }
                 if (nss.MountNS is not null)
                 {
                     (_mountNamespace, nss.MountNS) = (nss.MountNS, _mountNamespace);
@@ -361,7 +395,7 @@ public sealed partial class Task
         {
             return Errno.EINVAL;
         }
-        if ((flags & Linux.CLONE_NEWCGROUP) != 0)
+        if (!K.Cgroup2FS().EverMounted() && (flags & Linux.CLONE_NEWCGROUP) != 0)
         {
             return Errno.EINVAL;
         }
@@ -386,6 +420,7 @@ public sealed partial class Task
         InetNamespace? newNetNS = null;
         UTSNamespace? newUTSNS = null;
         IPCNamespace? newIPCNS = null;
+        CgroupNamespace? newCgroupNS = null;
         MountNamespace? newMountNS = null;
         try
         {
@@ -436,6 +471,10 @@ public sealed partial class Task
                 newIPCNS = new IPCNamespace(creds.UserNamespace);
                 newIPCNS.InitPosixQueues(this, K.VFS(), creds);
                 newIPCNS.SetInode(NsfsPkg.NewInode(this, K.NsfsMount, newIPCNS));
+            }
+            if ((flags & Linux.CLONE_NEWCGROUP) != 0)
+            {
+                newCgroupNS = K.NewCgroupNamespace(this, Cgroup2(), creds.UserNamespace);
             }
             if ((flags & Linux.CLONE_NEWNS) != 0)
             {
@@ -489,6 +528,10 @@ public sealed partial class Task
                 {
                     (_ipcns, newIPCNS) = (newIPCNS, _ipcns);
                 }
+                if (newCgroupNS is not null)
+                {
+                    newCgroupNS = SwapCgroupNamespaceLocked(newCgroupNS);
+                }
                 if (newMountNS is not null)
                 {
                     (_mountNamespace, newMountNS) = (newMountNS, _mountNamespace);
@@ -505,6 +548,7 @@ public sealed partial class Task
             newNetNS?.DecRef(this);
             newUTSNS?.DecRef(this);
             newIPCNS?.DecRef(this);
+            newCgroupNS?.DecRef(this);
             newMountNS?.DecRef(this);
         }
     }

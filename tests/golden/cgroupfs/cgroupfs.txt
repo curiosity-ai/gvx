@@ -769,3 +769,59 @@
   cpuset.mems.effective f 0444 1 0 0
   io.stat f 0444 1 0 0
 = 11
+> write 1 /cg2/a/cgroup.procs 0
+= 1
+> openfd 1 /proc/1/task/1/ns/cgroup 0x0
+= 0
+> unshare 1 0x2000000
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?]
+> read 1 /proc/1/cgroup
+= "7:cpuset,devices,job,memory:/\n3:name=foo:/\n0::/\n"
+> write 1 /cg2/cgroup.procs 0
+= 1
+> read 1 /proc/1/cgroup
+= "7:cpuset,devices,job,memory:/\n3:name=foo:/\n0::/..\n"
+> setns 1 0 0x20000000
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?]
+> setns 1 0 0x2000000
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?]
+> read 1 /proc/1/cgroup
+= "7:cpuset,devices,job,memory:/\n3:name=foo:/\n0::/\n"
+> openfd 1 /cg2/a 0x10000
+= 1
+> cloneinto 1 1
+= 5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:?]
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:?]
+> read 1 /proc/5/cgroup
+= "7:cpuset,devices,job,memory:/\n0::/a\n"
+> read 1 /cg2/a/cgroup.procs
+= "5\n"
+> exit 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:?]
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 -1 0x0
+= 1 5 status=0x0 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:?]
+> cloneinto 1 99
+= err 9
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:?]
+> openfd 1 /cg2/cgroup.procs 0x0
+= 2
+> cloneinto 1 2
+= err 9
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:?]
+> mkdir 1 /cg2/a/n 0755
+= ok
+> write 1 /cg2/a/cgroup.subtree_control +io
+= 3
+> cloneinto 1 1
+= err 16
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:?]
+> write 1 /cg2/a/cgroup.subtree_control -io
+= 3
+> rmdir 1 /cg2/a
+= err 16

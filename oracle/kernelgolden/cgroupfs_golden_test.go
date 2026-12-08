@@ -330,6 +330,31 @@ var cgroupfsScript = []string{
 	"read 1 /proc/cgroups",
 	"read 1 /cg2/cgroup.subtree_control",
 	"ls 1 /cg2",
+	// Cgroup namespaces through unshare and setns.
+	"write 1 /cg2/a/cgroup.procs 0",
+	"openfd 1 /proc/1/task/1/ns/cgroup 0x0",
+	"unshare 1 0x2000000",
+	"read 1 /proc/1/cgroup",
+	"write 1 /cg2/cgroup.procs 0",
+	"read 1 /proc/1/cgroup",
+	"setns 1 0 0x20000000",
+	"setns 1 0 0x2000000",
+	"read 1 /proc/1/cgroup",
+	// CLONE_INTO_CGROUP.
+	"openfd 1 /cg2/a 0x10000",
+	"cloneinto 1 1",
+	"read 1 /proc/5/cgroup",
+	"read 1 /cg2/a/cgroup.procs",
+	"exit 5 0",
+	"wait 1 -1 0x0",
+	"cloneinto 1 99",
+	"openfd 1 /cg2/cgroup.procs 0x0",
+	"cloneinto 1 2",
+	"mkdir 1 /cg2/a/n 0755",
+	"write 1 /cg2/a/cgroup.subtree_control +io",
+	"cloneinto 1 1",
+	"write 1 /cg2/a/cgroup.subtree_control -io",
+	"rmdir 1 /cg2/a",
 }
 
 type cgroupfsDriver struct {
@@ -441,7 +466,7 @@ func (c *cgroupfsDriver) ctl(t *kernel.Task, hier, path string, fn func(read fun
 func (c *cgroupfsDriver) op(line string) {
 	fs := strings.Fields(line)
 	switch fs[0] {
-	case "fork", "clone", "exit", "wait":
+	case "fork", "clone", "exit", "wait", "setns", "unshare":
 		c.f.op(line)
 		return
 	}
@@ -515,6 +540,30 @@ func (c *cgroupfsDriver) op(line string) {
 			out = append(out, fmt.Sprintf("= %d", len(names)))
 		case "stat":
 			out = append(out, "= "+c.stat(t, fs[2], true))
+		case "openfd":
+			pop, done := c.d.pop(t, fs[2], true)
+			defer done()
+			flags, _ := strconv.ParseUint(fs[3], 0, 32)
+			fd, err := vfsObj.OpenAt(t, creds, pop, &vfs.OpenOptions{Flags: uint32(flags)})
+			if err != nil {
+				out = append(out, "= "+c.errnoLine(err))
+				break
+			}
+			defer fd.DecRef(t)
+			n, err := t.NewFDFrom(0, fd, kernel.FDFlags{})
+			if err != nil {
+				out = append(out, "= "+c.errnoLine(err))
+				break
+			}
+			out = append(out, fmt.Sprintf("= %d", n))
+		case "cloneinto":
+			cfd, _ := strconv.ParseUint(fs[2], 0, 64)
+			ntid, _, err := t.Clone(&linux.CloneArgs{Flags: linux.CLONE_INTO_CGROUP, ExitSignal: uint64(linux.SIGCHLD), Cgroup: cfd})
+			if err != nil {
+				out = append(out, "= "+c.errnoLine(err))
+				break
+			}
+			out = append(out, fmt.Sprintf("= %d", ntid))
 		case "memcg":
 			out = append(out, fmt.Sprintf("= %d", t.Value(pgalloc.CtxMemoryCgroupID).(uint32)))
 		case "ctlr", "ctlw":
@@ -569,6 +618,9 @@ func (c *cgroupfsDriver) op(line string) {
 	})
 	for _, l := range out {
 		fmt.Fprintln(c.w, l)
+	}
+	if fs[0] == "cloneinto" {
+		c.f.dump()
 	}
 }
 
