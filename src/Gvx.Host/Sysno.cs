@@ -33,6 +33,8 @@ public static class Sysno
     public static readonly long Mprotect = s_x64 ? 10 : 226;
     public static readonly long RtSigprocmask = s_x64 ? 14 : 135;
     public static readonly long Clone = s_x64 ? 56 : 220;
+    public static readonly long Execve = s_x64 ? 59 : 221;
+    public static readonly long Execveat = s_x64 ? 322 : 281;
     public static readonly long Exit = s_x64 ? 60 : 93;
     public static readonly long Wait4 = s_x64 ? 61 : 260;
     public static readonly long Gettimeofday = s_x64 ? 96 : 169;
@@ -89,6 +91,8 @@ public static class Sysno
         "MPROTECT" => Mprotect,
         "RT_SIGPROCMASK" => RtSigprocmask,
         "CLONE" => Clone,
+        "EXECVE" => Execve,
+        "EXECVEAT" => Execveat,
         "EXIT" => Exit,
         "WAIT4" => Wait4,
         "GETTIMEOFDAY" => Gettimeofday,
