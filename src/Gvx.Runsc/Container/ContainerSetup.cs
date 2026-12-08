@@ -543,7 +543,7 @@ public sealed partial class Container
     private static string QList(string[] a) => "[" + string.Join(' ', a.Select(GoText.Quote)) + "]";
 
     // Runs argv with this process's environment and returns its exit code and output.
-    private static (int Code, string Stdout, string Stderr) RunCapture(string[] argv)
+    internal static (int Code, string Stdout, string Stderr) RunCapture(string[] argv)
     {
         var psi = new System.Diagnostics.ProcessStartInfo(argv[0])
         {

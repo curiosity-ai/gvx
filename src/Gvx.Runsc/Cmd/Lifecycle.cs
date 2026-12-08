@@ -98,6 +98,15 @@ public class Create : ISubCommand
         return files;
     }
 
+    /// <summary>Closes the files PassFiles opened, each host descriptor once (Go: the closeFiles of passFiles).</summary>
+    private protected static void CloseFiles(Dictionary<int, FileStream> files)
+    {
+        foreach (FileStream file in files.Values.Distinct())
+        {
+            file.Dispose();
+        }
+    }
+
     public virtual (string Id, OciSpec? Spec) FetchSpec(Config conf, FlagSet f)
     {
         if (f.NArg() < 1)
@@ -136,17 +145,47 @@ public class Create : ISubCommand
         {
             return RunscUtil.Errorf($"Rootless mode not supported with {GoText.Quote(Name())}");
         }
+        string id;
+        OciSpec spec;
         try
         {
-            FetchSpec(conf, f);
+            (id, OciSpec? fetched) = FetchSpec(conf, f);
+            spec = fetched!;
         }
         catch (Exception e) when (e is RunscException or IOException)
         {
             return RunscUtil.Errorf($"FetchSpec: {e.Message}");
         }
         Dictionary<int, FileStream> files = PassFiles();
-        _ = files;
-        throw CmdFuncs.Unported("container.New (runsc/container/container.go: sandbox and gofer process creation)");
+        try
+        {
+            // Create the container. A new sandbox will be created for the
+            // container unless the metadata specifies that it should be run in
+            // an existing container.
+            var contArgs = new Gvx.Runsc.Container.Args
+            {
+                ID = id,
+                Spec = spec,
+                BundleDir = _bundleDir.Value,
+                ConsoleSocket = _consoleSocket.Value,
+                PIDFile = _pidFile.Value,
+                UserLog = _userLog.Value,
+                PassFiles = files,
+                FSRestoreImagePaths = [.. _fsRestoreImagePaths],
+                FSRestoreDirect = _fsRestoreDirect.Value,
+                NoRootContainer = _noRootContainer.Value,
+            };
+            RunscContainer.New(conf, contArgs);
+        }
+        catch (Exception e) when (e is RunscException or IOException)
+        {
+            return RunscUtil.Errorf($"creating container: {e.Message}");
+        }
+        finally
+        {
+            CloseFiles(files);
+        }
+        return ExitStatus.ExitSuccess;
     }
 }
 
@@ -211,12 +250,23 @@ public sealed class Run : Create
             {
                 return RunscUtil.Errorf("sandbox network isn't supported with --rootless, use --network=none or --network=host");
             }
-            throw CmdFuncs.Unported("specutils.MaybeRunAsRoot (runsc/specutils/namespace.go)");
+            try
+            {
+                SU.MaybeRunAsRoot();
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                return RunscUtil.Errorf($"Error executing inside namespace: {e.Message}");
+            }
+            // Execution will continue here if no more capabilities are needed...
         }
+        var waitStatus = (WaitStatusRef)args[1]!;
+        string id;
         OciSpec spec;
         try
         {
-            spec = FetchSpec(conf, f).Spec!;
+            (id, OciSpec? fetched) = FetchSpec(conf, f);
+            spec = fetched!;
         }
         catch (Exception e) when (e is RunscException or IOException)
         {
@@ -234,8 +284,50 @@ public sealed class Run : Create
                 return RunscUtil.Errorf($"invalid process spec: {e.Message}");
             }
         }
-        _ = PassFiles();
-        throw CmdFuncs.Unported("container.Run (runsc/container/container.go: sandbox and gofer process creation)");
+        Dictionary<int, FileStream> fdMap = PassFiles();
+        FileStream? execFile = _execFD.Value >= 0 ? GoFile.NewFile((int)_execFD.Value, "exec-fd") : null;
+        uint ws;
+        try
+        {
+            var runArgs = new Gvx.Runsc.Container.Args
+            {
+                ID = id,
+                Spec = spec,
+                BundleDir = _bundleDir.Value,
+                ConsoleSocket = _consoleSocket.Value,
+                PIDFile = _pidFile.Value,
+                UserLog = _userLog.Value,
+                Attached = !_detach.Value,
+                PassFiles = fdMap,
+                ExecFile = execFile,
+                FSRestoreImagePaths = [.. _fsRestoreImagePaths],
+                FSRestoreDirect = _fsRestoreDirect.Value,
+                NoRootContainer = _noRootContainer.Value,
+            };
+            ws = RunscContainer.Run(conf, runArgs);
+        }
+        catch (Exception e) when (e is RunscException or IOException)
+        {
+            return RunscUtil.Errorf($"running container: {e.Message}");
+        }
+        finally
+        {
+            // Close the executable descriptor after passing it to the sandbox.
+            if (execFile is not null)
+            {
+                try
+                {
+                    execFile.Dispose();
+                }
+                catch (IOException)
+                {
+                    Log.Debugf($"Failed to close exec FD");
+                }
+            }
+            CloseFiles(fdMap);
+        }
+        waitStatus.Value = new GoWaitStatus(ws);
+        return ExitStatus.ExitSuccess;
     }
 }
 
@@ -264,8 +356,16 @@ public sealed class Start : ISubCommand
             return ExitStatus.ExitUsageError;
         }
         var conf = (Config)args[0]!;
-        CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts());
-        throw CmdFuncs.Unported("Container.Start (runsc/container/container.go: StartRoot and subcontainer start)");
+        RunscContainer c = CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts());
+        try
+        {
+            c.Start(conf);
+        }
+        catch (Exception e) when (e is RunscException or IOException)
+        {
+            RunscUtil.Fatalf($"starting container: {e.Message}");
+        }
+        return ExitStatus.ExitSuccess;
     }
 }
 

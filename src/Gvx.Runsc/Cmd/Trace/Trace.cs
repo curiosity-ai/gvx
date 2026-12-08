@@ -96,7 +96,67 @@ public sealed class Trace : ISubCommand
                 f.Usage!();
                 return RunscUtil.Errorf("missing path to configuration file, please set --config=[path]");
             }
-            throw CmdFuncs.Unported("trace session config decoding and Sandbox.CreateTraceSession (runsc/sandbox/sandbox.go)");
+            SessionConfig sessionConfig;
+            try
+            {
+                sessionConfig = DecodeTraceConfig(_config.Value);
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                return RunscUtil.Errorf($"loading config file: {e.Message}");
+            }
+            RunscContainer c = LoadSandbox((Config)args[0]!, f.Arg(0));
+            try
+            {
+                c.Sandbox!.CreateTraceSession(sessionConfig, _force.Value);
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                RunscUtil.Fatalf($"creating session: {e.Message}");
+            }
+            GoProcess.Stdout.Write($"Trace session {GoText.Quote(sessionConfig.Name)} created.\n");
+            return ExitStatus.ExitSuccess;
+        }
+
+        /// <summary>
+        /// Decodes the file as a SessionConfig, or else as an InitConfig and
+        /// returns its trace session (Go: decodeTraceConfig). Go retries with
+        /// the same json.Decoder after seeking the file, so the retry reads
+        /// what follows the first JSON value, or repeats a syntax error.
+        /// </summary>
+        internal static SessionConfig DecodeTraceConfig(string path)
+        {
+            byte[] data = GoOs.ReadFile(path);
+            Gvx.Errors.GoError? err = SessionConfig.Decode(data, out SessionConfig config);
+            if (err is null)
+            {
+                // Success, we're done.
+                return config;
+            }
+            Log.Debugf($"Config file is not a seccheck.SessionConfig, try with sentryapi.InitConfig instead: {err.Message}");
+            if (!err.Message.StartsWith("json: unknown field", StringComparison.Ordinal) &&
+                !err.Message.StartsWith("json: cannot unmarshal", StringComparison.Ordinal))
+            {
+                // The decoder keeps a syntax error and returns it again.
+                throw new RunscException($"invalid configuration file: {err.Message}");
+            }
+            // The first value was consumed; decode what follows it.
+            var r = new System.Text.Json.Utf8JsonReader(data);
+            r.Read();
+            r.Skip();
+            ReadOnlySpan<byte> rest = data.AsSpan((int)r.BytesConsumed);
+            if (rest.Trim(" \t\r\n"u8).IsEmpty)
+            {
+                throw new RunscException("invalid configuration file: EOF");
+            }
+            try
+            {
+                return Gvx.Runsc.Boot.Sentryapi.Sentryapi.ReadInitConfig(rest).TraceSession;
+            }
+            catch (InvalidOperationException e)
+            {
+                throw new RunscException($"invalid configuration file: {e.Message}", e);
+            }
         }
     }
 
@@ -124,8 +184,17 @@ public sealed class Trace : ISubCommand
                 f.Usage!();
                 return RunscUtil.Errorf("missing session name, please set --name");
             }
-            LoadSandbox((Config)args[0]!, f.Arg(0));
-            throw CmdFuncs.Unported("Sandbox.DeleteTraceSession (runsc/sandbox/sandbox.go)");
+            RunscContainer c = LoadSandbox((Config)args[0]!, f.Arg(0));
+            try
+            {
+                c.Sandbox!.DeleteTraceSession(_sessionName.Value);
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                RunscUtil.Fatalf($"deleting session: {e.Message}");
+            }
+            GoProcess.Stdout.Write($"Trace session {GoText.Quote(_sessionName.Value)} deleted.\n");
+            return ExitStatus.ExitSuccess;
         }
     }
 
@@ -148,8 +217,28 @@ public sealed class Trace : ISubCommand
                 f.Usage!();
                 return ExitStatus.ExitUsageError;
             }
-            LoadSandbox((Config)args[0]!, f.Arg(0));
-            throw CmdFuncs.Unported("Sandbox.ListTraceSessions (runsc/sandbox/sandbox.go)");
+            RunscContainer c = LoadSandbox((Config)args[0]!, f.Arg(0));
+            SessionConfig[]? sessions = null;
+            try
+            {
+                sessions = c.Sandbox!.ListTraceSessions();
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                RunscUtil.Fatalf($"listing sessions: {e.Message}");
+            }
+            var sb = new StringBuilder();
+            sb.Append($"SESSIONS ({sessions?.Length ?? 0})\n");
+            foreach (SessionConfig session in sessions ?? [])
+            {
+                sb.Append($"{GoText.Quote(session.Name)}\n");
+                foreach (SinkConfig sink in session.Sinks ?? [])
+                {
+                    sb.Append($"\tSink: {GoText.Quote(sink.Name)}, dropped: {sink.Status.DroppedCount}\n");
+                }
+            }
+            GoProcess.Stdout.Write(sb.ToString());
+            return ExitStatus.ExitSuccess;
         }
     }
 
@@ -215,8 +304,23 @@ public sealed class Trace : ISubCommand
                 f.Usage!();
                 return ExitStatus.ExitUsageError;
             }
-            LoadSandbox((Config)args[0]!, f.Arg(0));
-            throw CmdFuncs.Unported("Sandbox.ProcfsDump (runsc/sandbox/sandbox.go)");
+            RunscContainer c = LoadSandbox((Config)args[0]!, f.Arg(0));
+            Gvx.Runsc.Boot.Procfs.ProcessProcfsDump[]? dump = null;
+            try
+            {
+                dump = c.Sandbox!.ProcfsDump();
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                RunscUtil.Fatalf($"procfs dump: {e.Message}");
+            }
+            var sb = new StringBuilder("PROCFS DUMP\n");
+            foreach (Gvx.Runsc.Boot.Procfs.ProcessProcfsDump procDump in dump ?? [])
+            {
+                sb.Append('\n').Append(procDump.ToJson()).Append('\n');
+            }
+            GoProcess.Stdout.Write(sb.ToString());
+            return ExitStatus.ExitSuccess;
         }
     }
 }

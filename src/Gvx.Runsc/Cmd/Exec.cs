@@ -151,11 +151,133 @@ public sealed class Exec : ISubCommand
             RunscUtil.Fatalf($"parsing process spec: {ex.Message}");
         }
         e.NewPIDNamespace = _newPIDNS.Value;
-        if (_detach.Value)
+
+        // Create the file descriptor map for the process in the container.
+        var fdMap = new Dictionary<long, FileStream>
         {
-            return ExecChildAndWait(waitStatus);
+            [0] = GoFile.Stdio(0),
+            [1] = GoFile.Stdio(1),
+            [2] = GoFile.Stdio(2),
+        };
+        // Add custom file descriptors to the map.
+        foreach (Gvx.Runsc.Boot.Sentryapi.FDMapping mapping in _passFDs)
+        {
+            fdMap[mapping.Guest] = GoFile.NewFile((int)mapping.Host, "");
         }
-        throw CmdFuncs.Unported("Container.Execute and Container.ForwardSignals (runsc/container/container.go)");
+        FileStream? execFile = _execFD.Value >= 0 ? GoFile.NewFile((int)_execFD.Value, "exec-fd") : null;
+        try
+        {
+            FilePayload payload = Controlapi.NewFilePayload(
+                fdMap.ToDictionary(kv => kv.Key, kv => kv.Value.SafeFileHandle),
+                execFile?.SafeFileHandle);
+            e.Files = payload.Files;
+            e.GuestFDs = payload.GuestFDs;
+
+            // containerd expects an actual process to represent the container
+            // being executed. If detach was specified, starts a child in
+            // non-detach mode, write the child's PID to the pid file. So when
+            // the container returns, the child process will also return and
+            // signal containerd.
+            if (_detach.Value)
+            {
+                return ExecChildAndWait(waitStatus);
+            }
+            return ExecAndWait(conf, c, e, waitStatus);
+        }
+        finally
+        {
+            // Close the underlying file descriptors after we have passed them.
+            foreach (FileStream file in fdMap.Values)
+            {
+                int fd = GoFile.FdOf(file);
+                try
+                {
+                    file.Dispose();
+                }
+                catch (IOException)
+                {
+                    Log.Debugf($"Failed to close FD {fd}");
+                }
+            }
+            if (execFile is not null)
+            {
+                try
+                {
+                    execFile.Dispose();
+                }
+                catch (IOException)
+                {
+                    Log.Debugf($"Failed to close exec FD");
+                }
+            }
+        }
+    }
+
+    // Starts the process in the container and waits for it (Go: Exec.exec).
+    private ExitStatus ExecAndWait(Config conf, RunscContainer c, ExecArgs e, WaitStatusRef waitStatus)
+    {
+        // Start the new process and get its pid.
+        int pid;
+        try
+        {
+            pid = c.Execute(conf, e);
+        }
+        catch (Exception ex) when (ex is RunscException or IOException)
+        {
+            return RunscUtil.Errorf($"executing processes for container: {ex.Message}");
+        }
+        Action? stopForwarding = null;
+        try
+        {
+            if (e.StdioIsPty)
+            {
+                // Forward signals sent to this process to the foreground
+                // process in the sandbox.
+                stopForwarding = c.ForwardSignals(pid, fgProcess: true);
+            }
+            // Write the sandbox-internal pid if required.
+            if (_internalPidFile.Value.Length != 0)
+            {
+                try
+                {
+                    CmdFuncs.WritePidFile(_internalPidFile.Value, pid);
+                }
+                catch (Exception ex) when (ex is RunscException or IOException)
+                {
+                    return RunscUtil.Errorf($"writing internal pid file: {ex.Message}");
+                }
+            }
+            // Generate the pid file after the internal pid file is generated,
+            // so that users can safely assume that the internal pid file is
+            // ready after `runsc exec -d` returns.
+            if (_pidFile.Value.Length != 0)
+            {
+                try
+                {
+                    CmdFuncs.WritePidFile(_pidFile.Value, Environment.ProcessId);
+                }
+                catch (Exception ex) when (ex is RunscException or IOException)
+                {
+                    return RunscUtil.Errorf($"writing pid file: {ex.Message}");
+                }
+            }
+            // Wait for the process to exit.
+            uint ws;
+            try
+            {
+                ws = c.WaitPID(pid);
+            }
+            catch (Exception ex) when (ex is RunscException or IOException)
+            {
+                return RunscUtil.Errorf($"waiting on pid {pid}: {ex.Message}");
+            }
+            waitStatus.Value = new GoWaitStatus(ws);
+            return ExitStatus.ExitSuccess;
+        }
+        finally
+        {
+            stopForwarding?.Invoke();
+        }
     }
 
     // Runs "runsc exec" again without --detach in a child process and waits

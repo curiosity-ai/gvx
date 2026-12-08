@@ -107,22 +107,57 @@ public sealed class Profile : ISubCommand
             {
                 RunscUtil.Fatalf($"container {e.Message}");
             }
+            FileStream output = GoFile.Stdio(1);
             if (_output.Value.Length != 0)
             {
                 try
                 {
-                    using GoFile file = GoOs.OpenFile(_output.Value, Gvx.Abi.Linux.O_CREAT | Gvx.Abi.Linux.O_WRONLY | Gvx.Abi.Linux.O_TRUNC, 0x1a4);
+                    output = GoOs.OpenFile(_output.Value, Gvx.Abi.Linux.O_CREAT | Gvx.Abi.Linux.O_WRONLY | Gvx.Abi.Linux.O_TRUNC, 0x1a4);
                 }
                 catch (Exception e) when (e is RunscException or IOException)
                 {
                     RunscUtil.Fatalf($"failed to open output file: {e.Message}");
                 }
             }
-            string dur = timing == Timing.Duration ? $" ({new Time.Duration(_time.Value)})" : "";
-            RunscUtil.Infof($"{collecting} for sandbox {GoText.Quote(cont.Sandbox!.ID)}{dur}...");
-            _ = written;
-            _ = failed;
-            throw CmdFuncs.Unported($"Sandbox {name} profiling (runsc/sandbox/sandbox.go and runsc/boot/pprof)");
+            using (output)
+            {
+                string dur = timing == Timing.Duration ? $" ({new Time.Duration(_time.Value)})" : "";
+                Gvx.Runsc.Sandbox.Sandbox sb = cont.Sandbox!;
+                RunscUtil.Infof($"{collecting} for sandbox {GoText.Quote(sb.ID)}{dur}...");
+                try
+                {
+                    switch (name)
+                    {
+                        case "block":
+                            sb.BlockProfile(output, _time.Value);
+                            break;
+                        case "cpu":
+                            sb.CPUProfile(output, _time.Value);
+                            break;
+                        case "goroutine":
+                            sb.GoroutineProfile(output);
+                            break;
+                        case "heap":
+                            sb.HeapProfile(output, _time.Value);
+                            break;
+                        case "mutex":
+                            sb.MutexProfile(output, _time.Value);
+                            break;
+                        default:
+                            sb.Trace(output, _time.Value);
+                            break;
+                    }
+                }
+                catch (Exception e) when (e is RunscException or IOException)
+                {
+                    RunscUtil.Fatalf($"{failed}: {e.Message}");
+                }
+            }
+            if (_output.Value.Length != 0)
+            {
+                RunscUtil.Infof($"{written} written to {_output.Value}");
+            }
+            return ExitStatus.ExitSuccess;
         }
     }
 }

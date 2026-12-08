@@ -171,8 +171,49 @@ public sealed class Usage : ISubCommand
             return ExitStatus.ExitUsageError;
         }
         var conf = (Config)args[0]!;
-        CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts { SkipCheck = true, ReadOnly = true });
-        throw CmdFuncs.Unported(_fd.Value ? "Sandbox.UsageFD (runsc/sandbox/sandbox.go)" : "Sandbox.Usage (runsc/sandbox/sandbox.go)");
+        RunscContainer cont = CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts { SkipCheck = true, ReadOnly = true });
+        if (_fd.Value)
+        {
+            MemoryUsageRecord m = null!;
+            try
+            {
+                m = cont.Sandbox!.UsageFD();
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                RunscUtil.Fatalf($"usagefd failed: {e.Message}");
+            }
+            using (m)
+            {
+                (ulong mapped, ulong unknown, ulong total) = (0, 0, 0);
+                try
+                {
+                    (mapped, unknown, total) = m.Fetch();
+                }
+                catch (Exception e) when (e is RunscException or IOException or InvalidOperationException)
+                {
+                    RunscUtil.Fatalf($"Fetch memory usage failed: {e.Message}");
+                }
+                RunscUtil.Infof($"Mapped {mapped}, Unknown {unknown}, Total {total}\n");
+            }
+        }
+        else
+        {
+            MemoryUsage m = null!;
+            try
+            {
+                m = cont.Sandbox!.Usage(_full.Value);
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                RunscUtil.Fatalf($"usage failed: {e.Message}");
+            }
+            // Go: json.Encoder with SetIndent("", "  ").
+            string json = $"{{\n  \"Unknown\": {m.Unknown},\n  \"System\": {m.System},\n  \"Anonymous\": {m.Anonymous},\n  \"PageCache\": {m.PageCache},\n  \"Mapped\": {m.Mapped},\n  \"Tmpfs\": {m.Tmpfs},\n  \"Ramdiskfs\": {m.Ramdiskfs},\n  \"Total\": {m.Total}\n}}\n";
+            byte[] b = System.Text.Encoding.UTF8.GetBytes(json);
+            new Writer().Write(b, 0, b.Length);
+        }
+        return ExitStatus.ExitSuccess;
     }
 }
 
@@ -216,8 +257,18 @@ public sealed class Read : ISubCommand
             return ExitStatus.ExitUsageError;
         }
         var conf = (Config)args[0]!;
-        CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts { SkipCheck = true, ReadOnly = true }, "Failed to load container");
-        throw CmdFuncs.Unported("Sandbox.ReadFile (runsc/sandbox/sandbox.go)");
+        RunscContainer c = CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts { SkipCheck = true, ReadOnly = true }, "Failed to load container");
+        try
+        {
+            using FileStream stdout = GoFile.Stdio(1);
+            c.Sandbox!.ReadFile(c.ID, f.Arg(1), _offset.Value, _size.Value, stdout);
+        }
+        catch (Exception e) when (e is RunscException or IOException)
+        {
+            GoProcess.Stderr.Write($"ERROR: {e.Message}\n");
+            return ExitStatus.ExitFailure;
+        }
+        return ExitStatus.ExitSuccess;
     }
 }
 
@@ -365,7 +416,32 @@ public sealed class MetricExport : ISubCommand
             return ExitStatus.ExitUsageError;
         }
         var conf = (Config)args[0]!;
-        CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts { ReadOnly = true });
-        throw CmdFuncs.Unported("containermetrics.SandboxPrometheusLabels (runsc/metricserver/containermetrics) and Sandbox.ExportMetrics");
+        RunscContainer cont = CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts { ReadOnly = true });
+        Dictionary<string, string> prometheusLabels = Gvx.Runsc.Metricserver.Containermetrics.Containermetrics.SandboxPrometheusLabels(cont);
+        Gvx.Prometheus.Snapshot? snapshot = null;
+        try
+        {
+            snapshot = cont.Sandbox!.ExportMetrics(new MetricsExportOpts { OnlyMetrics = _sandboxMetricsFilter.Value });
+        }
+        catch (Exception e) when (e is RunscException or IOException)
+        {
+            RunscUtil.Fatalf($"ExportMetrics failed: {e.Message}");
+        }
+        string commentHeader = $"Command-line export for sandbox {cont.Sandbox!.ID}";
+        if (_sandboxMetricsFilter.Value.Length != 0)
+        {
+            commentHeader = $"{commentHeader} (filtered using regular expression: {GoText.Quote(_sandboxMetricsFilter.Value)})";
+        }
+        using FileStream stdout = GoFile.Stdio(1);
+        var snapshots = new Dictionary<Gvx.Prometheus.Snapshot, Gvx.Prometheus.SnapshotExportOptions>
+        {
+            [snapshot!] = new Gvx.Prometheus.SnapshotExportOptions { ExporterPrefix = _exporterPrefix.Value, ExtraLabels = prometheusLabels },
+        };
+        if (Gvx.Prometheus.Prometheus.Write(stdout, new Gvx.Prometheus.ExportOptions { CommentHeader = commentHeader }, snapshots, out long written) is { } werr)
+        {
+            RunscUtil.Fatalf($"Cannot write metrics to stdout: {werr.Message}");
+        }
+        RunscUtil.Infof($"Wrote {written} bytes of Prometheus metric data to stdout");
+        return ExitStatus.ExitSuccess;
     }
 }

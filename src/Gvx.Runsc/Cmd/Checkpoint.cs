@@ -154,7 +154,7 @@ public sealed class Checkpoint : ISubCommand
             return ExitStatus.ExitUsageError;
         }
         var conf = (Config)args[0]!;
-        CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts { ReadOnly = true });
+        RunscContainer cont = CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts { ReadOnly = true });
         if (_imagePath.Value.Length == 0)
         {
             RunscUtil.Fatalf("image-path flag must be provided");
@@ -167,7 +167,29 @@ public sealed class Checkpoint : ISubCommand
         {
             RunscUtil.Fatalf($"making directories at path provided: {e.Message}");
         }
-        throw CmdFuncs.Unported("Container.Checkpoint (runsc/container/container.go and runsc/sandbox/sandbox.go)");
+        var opts = new CheckpointOpts
+        {
+            Compression = _compression.Value,
+            Resume = _leaveRunning.Value,
+            Direct = _direct.Value,
+            ExcludeCommittedZeroPages = _excludeCommittedZeroPages.Value,
+            CudaCheckpointPath = _cudaCheckpointPath.Value,
+            CudaCheckpointSequential = _cudaCheckpointSequential.Value,
+            SaveRestoreExecArgv = _saveRestoreExecArgv.Value,
+            SaveRestoreExecTimeout = _saveRestoreExecTimeout.Value,
+            SaveRestoreExecContainerID = cont.ID,
+            SplitFSCheckpointPaths = _splitFSCheckpointPaths.Targets,
+            StateEngine = _stateEngine.Ptr(),
+        };
+        try
+        {
+            cont.Checkpoint(conf, _imagePath.Value, opts);
+        }
+        catch (Exception e) when (e is RunscException or IOException)
+        {
+            RunscUtil.Fatalf($"checkpoint failed: {e.Message}");
+        }
+        return ExitStatus.ExitSuccess;
     }
 }
 
@@ -251,39 +273,140 @@ public sealed class Restore : Create
         {
             _directIO.Value = DirectIO.On;
         }
+        var waitStatus = (WaitStatusRef)args[1]!;
+        var runArgs = new Gvx.Runsc.Container.Args
+        {
+            ID = id,
+            Spec = null!,
+            BundleDir = bundleDir,
+            ConsoleSocket = _consoleSocket.Value,
+            PIDFile = _pidFile.Value,
+            UserLog = _userLog.Value,
+            Attached = !_detach.Value,
+            FSRestoreImagePaths = [.. _fsRestoreImagePaths],
+            FSRestoreDirect = _fsRestoreDirect.Value || _directIO.Value == DirectIO.On,
+            CheckpointDirPath = _imagePath.Value,
+            NoRootContainer = _noRootContainer.Value,
+        };
+
         Log.Debugf($"Restore container, cid: {id}, rootDir: {GoText.Quote(conf.RootDir)}");
+        RunscContainer? c = null;
+        Exception? loadErr = null;
         try
         {
-            _loader.LoadContainer(conf, f, new LoadOpts());
-        }
-        catch (GoNotExistException)
-        {
-            Log.Warningf($"Container not found, creating new one, cid: {id}, spec from: {bundleDir}");
-            if (_spec is null)
-            {
-                try
-                {
-                    _spec = Specutils.Specutils.ReadSpec(bundleDir, new Specutils.SpecOpts { Conf = conf, NoRootContainer = _noRootContainer.Value });
-                }
-                catch (Exception e) when (e is RunscException or IOException)
-                {
-                    return RunscUtil.Errorf($"reading spec: {e.Message}");
-                }
-            }
-            Specutils.Specutils.LogSpecDebug(_spec, conf.OCISeccomp);
-            _ = PassFiles();
-            throw CmdFuncs.Unported("container.New (runsc/container/container.go: sandbox and gofer process creation)");
+            c = _loader.LoadContainer(conf, f, new LoadOpts());
         }
         catch (Exception e) when (e is RunscException or IOException)
         {
-            return RunscUtil.Errorf($"loading container: {e.Message}");
+            loadErr = e;
         }
-        if (_passFDs.Count != 0)
+        Dictionary<int, FileStream>? files = null;
+        bool destroyOnError = false;
+        try
         {
-            return RunscUtil.Errorf("pass-fd must be supplied when creating the container, not when restoring an existing container");
+            if (loadErr is not null)
+            {
+                if (loadErr is not GoNotExistException)
+                {
+                    return RunscUtil.Errorf($"loading container: {loadErr.Message}");
+                }
+                Log.Warningf($"Container not found, creating new one, cid: {id}, spec from: {bundleDir}");
+
+                // Read the spec from the bundle directory.
+                if (_spec is null)
+                {
+                    try
+                    {
+                        _spec = Specutils.Specutils.ReadSpec(bundleDir, new Specutils.SpecOpts { Conf = conf, NoRootContainer = _noRootContainer.Value });
+                    }
+                    catch (Exception e) when (e is RunscException or IOException)
+                    {
+                        return RunscUtil.Errorf($"reading spec: {e.Message}");
+                    }
+                }
+                runArgs.Spec = _spec;
+                Specutils.Specutils.LogSpecDebug(runArgs.Spec, conf.OCISeccomp);
+                files = PassFiles();
+                runArgs.PassFiles = files;
+                try
+                {
+                    c = RunscContainer.New(conf, runArgs);
+                }
+                catch (Exception e) when (e is RunscException or IOException)
+                {
+                    return RunscUtil.Errorf($"creating container: {e.Message}");
+                }
+                // Clean up partially created container if an error occurs.
+                // Any errors returned by Destroy() itself are ignored.
+                destroyOnError = true;
+            }
+            else
+            {
+                if (_passFDs.Count != 0)
+                {
+                    return RunscUtil.Errorf("pass-fd must be supplied when creating the container, not when restoring an existing container");
+                }
+                runArgs.Spec = c!.Spec!;
+            }
+
+            Log.Debugf($"Restore: {_imagePath.Value}");
+            try
+            {
+                c!.Restore(conf, _imagePath.Value, _directIO.Value, _background.Value, networkArgs: null);
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                return RunscUtil.Errorf($"restoring container: {e.Message}");
+            }
+
+            // If we allocate a terminal, forward signals to the sandbox
+            // process. Otherwise, Ctrl+C will terminate this process and its
+            // children, including the terminal.
+            Action? stopForwarding = null;
+            if (c.Spec!.Process is { Terminal: true })
+            {
+                stopForwarding = c.ForwardSignals(0, fgProcess: true);
+            }
+            try
+            {
+                uint ws = 0;
+                if (runArgs.Attached)
+                {
+                    try
+                    {
+                        ws = c.Wait();
+                    }
+                    catch (Exception e) when (e is RunscException or IOException)
+                    {
+                        return RunscUtil.Errorf($"running container: {e.Message}");
+                    }
+                }
+                waitStatus.Value = new GoWaitStatus(ws);
+            }
+            finally
+            {
+                stopForwarding?.Invoke();
+            }
+            destroyOnError = false;
+            return ExitStatus.ExitSuccess;
         }
-        Log.Debugf($"Restore: {_imagePath.Value}");
-        throw CmdFuncs.Unported("Container.Restore (runsc/container/container.go and runsc/sandbox/sandbox.go)");
+        finally
+        {
+            if (destroyOnError)
+            {
+                try
+                {
+                    c!.Destroy();
+                }
+                catch (Exception e) when (e is RunscException or IOException)
+                {
+                }
+            }
+            if (files is not null)
+            {
+                CloseFiles(files);
+            }
+        }
     }
 }
 
@@ -321,7 +444,7 @@ public sealed class FSCheckpoint : ISubCommand
             return ExitStatus.ExitUsageError;
         }
         var conf = (Config)args[0]!;
-        CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts { ReadOnly = true });
+        RunscContainer cont = CmdFuncs.LoadOrDie(_loader, conf, f, new LoadOpts { ReadOnly = true });
         if (_imagePath.Value.Length == 0)
         {
             RunscUtil.Fatalf("image-path flag must be provided");
@@ -334,7 +457,25 @@ public sealed class FSCheckpoint : ISubCommand
         {
             RunscUtil.Fatalf($"making directories at path provided: {e.Message}");
         }
-        throw CmdFuncs.Unported("Container.FSSave (runsc/container/container.go and runsc/sandbox/sandbox.go)");
+        List<string> paths = _paths.Targets;
+        if (paths.Count == 0)
+        {
+            paths = ["/"];
+        }
+        try
+        {
+            cont.FSSave(conf, _imagePath.Value, new FSSaveOpts
+            {
+                Direct = _direct.Value,
+                ExitAfterSaving = !_leaveRunning.Value,
+                Paths = paths,
+            });
+        }
+        catch (Exception e) when (e is RunscException or IOException)
+        {
+            RunscUtil.Fatalf($"filesystem checkpoint saving failed: {e.Message}");
+        }
+        return ExitStatus.ExitSuccess;
     }
 }
 
@@ -443,7 +584,15 @@ public sealed class Update : ISubCommand
         }
         LinuxResources? prev = c.Spec!.Linux!.Resources;
         MergePrevious(r, prev!);
-        throw CmdFuncs.Unported("Container.Update (runsc/container/container.go)");
+        try
+        {
+            c.Update(conf, r);
+        }
+        catch (Exception e) when (e is RunscException or IOException)
+        {
+            return RunscUtil.Errorf($"setting resources: {e.Message}");
+        }
+        return ExitStatus.ExitSuccess;
     }
 
     private sealed class UpdateException(string message) : Exception(message);

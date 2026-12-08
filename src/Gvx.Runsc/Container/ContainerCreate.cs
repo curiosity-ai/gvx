@@ -1227,7 +1227,7 @@ public sealed partial class Container
     }
 
     // os.CreateTemp: a new file named prefix and a random number in dir.
-    private static GoFile CreateTemp(string dir, string prefix)
+    internal static GoFile CreateTemp(string dir, string prefix)
     {
         for (int i = 0; ; i++)
         {
