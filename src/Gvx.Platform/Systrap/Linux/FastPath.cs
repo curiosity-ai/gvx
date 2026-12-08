@@ -128,7 +128,10 @@ internal sealed class FastPath
     private PaddedFlag _usedSentryFastPath;
     private PaddedFlag _recentActivity;
     private PaddedFlag _monitorParked;
-    private readonly SemaphoreSlim _monitorWakeup = new(0, 1);
+    // A one-slot signal, as Go's buffered channel: a send to a full slot is
+    // dropped without allocating (SemaphoreSlim.Release threw there, and the
+    // exception allocated on the Switch path).
+    private readonly Gvx.Sync.Notification _monitorWakeup = new();
 
     private Action<FastPath> _curState = SentryOffStubOff;
 
@@ -181,17 +184,7 @@ internal sealed class FastPath
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private void WakeMonitor()
-    {
-        try
-        {
-            _monitorWakeup.Release();
-        }
-        catch (SemaphoreFullException)
-        {
-            // A wakeup is already pending.
-        }
-    }
+    private void WakeMonitor() => _monitorWakeup.Notify();
 
     /// <summary>Blocks the monitor until RecordActivity signals (Go: park).</summary>
     private void Park()
@@ -209,12 +202,12 @@ internal sealed class FastPath
         _curState = SentryOffStubOff;
 
         // Drop a wakeup of an earlier park cycle.
-        _monitorWakeup.Wait(0);
+        _monitorWakeup.TryReceive();
         Interlocked.Exchange(ref _monitorParked.Value, 1);
         // Recheck after announcing the park, against a concurrent RecordActivity.
         if (Volatile.Read(ref _recentActivity.Value) == 0)
         {
-            _monitorWakeup.Wait();
+            _monitorWakeup.Receive();
         }
         Volatile.Write(ref _monitorParked.Value, 0);
     }

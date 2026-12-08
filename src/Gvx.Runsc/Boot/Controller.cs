@@ -117,42 +117,44 @@ internal sealed class ContainerManager(Loader l)
     {
         var j = SentryapiJson.Default;
         var c = ControlapiJson.Default;
-        void Reg<TArg, TResult>(string name, Func<TArg, TResult> fn, JsonTypeInfo<TArg> a, JsonTypeInfo<TResult> r, Func<TArg> zero) =>
+        // The contracts resolve on the first call: reading one configures it
+        // and the types it reaches (StartArgs reaches the whole spec).
+        void Reg<TArg, TResult>(string name, Func<TArg, TResult> fn, Func<JsonTypeInfo<TArg>> a, Func<JsonTypeInfo<TResult>> r, Func<TArg> zero) =>
             srv.Register(name, fn, a, r, zero);
         Empty E(Action f)
         {
             f();
             return new Empty();
         }
-        Reg<string, Empty>(Sentryapi.Sentryapi.ContMgrRootContainerStart, cid => E(() => StartRoot(cid)), j.String, j.Empty, () => "");
-        Reg<string, Process[]>(Sentryapi.Sentryapi.ContMgrProcesses, Processes, j.String, c.ProcessArray, () => "");
-        Reg<CreateArgs, Empty>(Sentryapi.Sentryapi.ContMgrCreateSubcontainer, a => E(() => CreateSubcontainer(a)), j.CreateArgs, j.Empty, () => new CreateArgs());
-        Reg<StartArgs, RestoreReply>(Sentryapi.Sentryapi.ContMgrStartSubcontainer, StartSubcontainer, j.StartArgs, j.RestoreReply, () => new StartArgs());
-        Reg<string, Empty>(Sentryapi.Sentryapi.ContMgrDestroySubcontainer, cid => E(() => L.DestroySubcontainer(cid)), j.String, j.Empty, () => "");
-        Reg<ExecArgs, int>(Sentryapi.Sentryapi.ContMgrExecuteAsync, ExecuteAsync, c.ExecArgs, j.Int32, () => new ExecArgs());
-        Reg<SaveOpts, Empty>(Sentryapi.Sentryapi.ContMgrCheckpoint, o => E(() => Checkpoint(o)), c.SaveOpts, j.Empty, () => new SaveOpts());
-        Reg<PortForwardOpts, Empty>(Sentryapi.Sentryapi.ContMgrPortForward, o => E(() => PortForward(o)), j.PortForwardOpts, j.Empty, () => new PortForwardOpts());
-        Reg<RestoreOpts, RestoreReply>(Sentryapi.Sentryapi.ContMgrRestore, Restore, j.RestoreOpts, j.RestoreReply, () => new RestoreOpts());
-        Reg<StartArgs, RestoreReply>(Sentryapi.Sentryapi.ContMgrRestoreSubcontainer, RestoreSubcontainer, j.StartArgs, j.RestoreReply, () => new StartArgs());
-        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrPause, _ => E(L.K.Pause), j.Empty, j.Empty, () => new Empty());
-        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrResume, _ => E(L.K.Unpause), j.Empty, j.Empty, () => new Empty());
-        Reg<string, uint>(Sentryapi.Sentryapi.ContMgrWait, Wait, j.String, j.UInt32, () => "");
-        Reg<WaitPIDArgs, uint>(Sentryapi.Sentryapi.ContMgrWaitPID, WaitPID, j.WaitPIDArgs, j.UInt32, () => new WaitPIDArgs());
-        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitCheckpoint, _ => throw new InvalidOperationException("checkpoint is not ported"), j.Empty, j.Empty, () => new Empty());
-        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitRestore, _ => E(L.WaitRestore), j.Empty, j.Empty, () => new Empty());
-        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitFSCheckpoint, _ => throw new InvalidOperationException("filesystem checkpoint is not ported"), j.Empty, j.Empty, () => new Empty());
-        Reg<WaitFSRestoreArgs, Empty>(Sentryapi.Sentryapi.ContMgrWaitFSRestore, _ => new Empty(), j.WaitFSRestoreArgs, j.Empty, () => new WaitFSRestoreArgs());
-        Reg<SignalArgs, Empty>(Sentryapi.Sentryapi.ContMgrSignal, a => E(() => Signal(a)), j.SignalArgs, j.Empty, () => new SignalArgs());
-        Reg<CreateTraceSessionArgs, Empty>(Sentryapi.Sentryapi.ContMgrCreateTraceSession, a => E(() => CreateTraceSession(a)), j.CreateTraceSessionArgs, j.Empty, () => new CreateTraceSessionArgs());
-        Reg<string, Empty>(Sentryapi.Sentryapi.ContMgrDeleteTraceSession, name => E(() => DeleteTraceSession(name)), j.String, j.Empty, () => "");
-        Reg<DrainDentryCacheArgs, Empty>(Sentryapi.Sentryapi.ContMgrDrainDentryCache, a => E(() => DrainDentryCache(a)), j.DrainDentryCacheArgs, j.Empty, () => new DrainDentryCacheArgs());
-        Reg<MountArgs, Empty>(Sentryapi.Sentryapi.ContMgrMount, a => E(() => Mount(a)), j.MountArgs, j.Empty, () => new MountArgs());
-        Reg<string, long>(Sentryapi.Sentryapi.ContMgrContainerRuntimeState, cid => (long)ContainerRuntimeState(cid), j.String, j.Int64, () => "");
-        Reg<FSSaveArgs, Empty>(Sentryapi.Sentryapi.ContMgrFSSave, _ => throw new InvalidOperationException("filesystem checkpoint is not ported"), j.FSSaveArgs, j.Empty, () => new FSSaveArgs());
-        Reg<Empty, Savings>(Sentryapi.Sentryapi.ContMgrGetSavings, _ => GetSavings(), j.Empty, j.Savings, () => new Empty());
-        Reg<CreateLinksAndRoutesArgs, Empty>(Sentryapi.Sentryapi.ContMgrSetNetworkArgs, a => E(() => SetNetworkArgs(a)), j.CreateLinksAndRoutesArgs, j.Empty, () => new CreateLinksAndRoutesArgs());
-        Reg<Empty, CreateLinksAndRoutesArgs>(Sentryapi.Sentryapi.ContMgrGetNetworkConfig, _ => GetNetworkConfig(), j.Empty, j.CreateLinksAndRoutesArgs, () => new Empty());
-        Reg<string, EventOut>(Sentryapi.Sentryapi.ContMgrEvent, Event, j.String, j.EventOut, () => "");
+        Reg<string, Empty>(Sentryapi.Sentryapi.ContMgrRootContainerStart, cid => E(() => StartRoot(cid)), () => j.String, () => j.Empty, () => "");
+        Reg<string, Process[]>(Sentryapi.Sentryapi.ContMgrProcesses, Processes, () => j.String, () => c.ProcessArray, () => "");
+        Reg<CreateArgs, Empty>(Sentryapi.Sentryapi.ContMgrCreateSubcontainer, a => E(() => CreateSubcontainer(a)), () => j.CreateArgs, () => j.Empty, () => new CreateArgs());
+        Reg<StartArgs, RestoreReply>(Sentryapi.Sentryapi.ContMgrStartSubcontainer, StartSubcontainer, () => j.StartArgs, () => j.RestoreReply, () => new StartArgs());
+        Reg<string, Empty>(Sentryapi.Sentryapi.ContMgrDestroySubcontainer, cid => E(() => L.DestroySubcontainer(cid)), () => j.String, () => j.Empty, () => "");
+        Reg<ExecArgs, int>(Sentryapi.Sentryapi.ContMgrExecuteAsync, ExecuteAsync, () => c.ExecArgs, () => j.Int32, () => new ExecArgs());
+        Reg<SaveOpts, Empty>(Sentryapi.Sentryapi.ContMgrCheckpoint, o => E(() => Checkpoint(o)), () => c.SaveOpts, () => j.Empty, () => new SaveOpts());
+        Reg<PortForwardOpts, Empty>(Sentryapi.Sentryapi.ContMgrPortForward, o => E(() => PortForward(o)), () => j.PortForwardOpts, () => j.Empty, () => new PortForwardOpts());
+        Reg<RestoreOpts, RestoreReply>(Sentryapi.Sentryapi.ContMgrRestore, Restore, () => j.RestoreOpts, () => j.RestoreReply, () => new RestoreOpts());
+        Reg<StartArgs, RestoreReply>(Sentryapi.Sentryapi.ContMgrRestoreSubcontainer, RestoreSubcontainer, () => j.StartArgs, () => j.RestoreReply, () => new StartArgs());
+        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrPause, _ => E(L.K.Pause), () => j.Empty, () => j.Empty, () => new Empty());
+        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrResume, _ => E(L.K.Unpause), () => j.Empty, () => j.Empty, () => new Empty());
+        Reg<string, uint>(Sentryapi.Sentryapi.ContMgrWait, Wait, () => j.String, () => j.UInt32, () => "");
+        Reg<WaitPIDArgs, uint>(Sentryapi.Sentryapi.ContMgrWaitPID, WaitPID, () => j.WaitPIDArgs, () => j.UInt32, () => new WaitPIDArgs());
+        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitCheckpoint, _ => throw new InvalidOperationException("checkpoint is not ported"), () => j.Empty, () => j.Empty, () => new Empty());
+        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitRestore, _ => E(L.WaitRestore), () => j.Empty, () => j.Empty, () => new Empty());
+        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitFSCheckpoint, _ => throw new InvalidOperationException("filesystem checkpoint is not ported"), () => j.Empty, () => j.Empty, () => new Empty());
+        Reg<WaitFSRestoreArgs, Empty>(Sentryapi.Sentryapi.ContMgrWaitFSRestore, _ => new Empty(), () => j.WaitFSRestoreArgs, () => j.Empty, () => new WaitFSRestoreArgs());
+        Reg<SignalArgs, Empty>(Sentryapi.Sentryapi.ContMgrSignal, a => E(() => Signal(a)), () => j.SignalArgs, () => j.Empty, () => new SignalArgs());
+        Reg<CreateTraceSessionArgs, Empty>(Sentryapi.Sentryapi.ContMgrCreateTraceSession, a => E(() => CreateTraceSession(a)), () => j.CreateTraceSessionArgs, () => j.Empty, () => new CreateTraceSessionArgs());
+        Reg<string, Empty>(Sentryapi.Sentryapi.ContMgrDeleteTraceSession, name => E(() => DeleteTraceSession(name)), () => j.String, () => j.Empty, () => "");
+        Reg<DrainDentryCacheArgs, Empty>(Sentryapi.Sentryapi.ContMgrDrainDentryCache, a => E(() => DrainDentryCache(a)), () => j.DrainDentryCacheArgs, () => j.Empty, () => new DrainDentryCacheArgs());
+        Reg<MountArgs, Empty>(Sentryapi.Sentryapi.ContMgrMount, a => E(() => Mount(a)), () => j.MountArgs, () => j.Empty, () => new MountArgs());
+        Reg<string, long>(Sentryapi.Sentryapi.ContMgrContainerRuntimeState, cid => (long)ContainerRuntimeState(cid), () => j.String, () => j.Int64, () => "");
+        Reg<FSSaveArgs, Empty>(Sentryapi.Sentryapi.ContMgrFSSave, _ => throw new InvalidOperationException("filesystem checkpoint is not ported"), () => j.FSSaveArgs, () => j.Empty, () => new FSSaveArgs());
+        Reg<Empty, Savings>(Sentryapi.Sentryapi.ContMgrGetSavings, _ => GetSavings(), () => j.Empty, () => j.Savings, () => new Empty());
+        Reg<CreateLinksAndRoutesArgs, Empty>(Sentryapi.Sentryapi.ContMgrSetNetworkArgs, a => E(() => SetNetworkArgs(a)), () => j.CreateLinksAndRoutesArgs, () => j.Empty, () => new CreateLinksAndRoutesArgs());
+        Reg<Empty, CreateLinksAndRoutesArgs>(Sentryapi.Sentryapi.ContMgrGetNetworkConfig, _ => GetNetworkConfig(), () => j.Empty, () => j.CreateLinksAndRoutesArgs, () => new Empty());
+        Reg<string, EventOut>(Sentryapi.Sentryapi.ContMgrEvent, Event, () => j.String, () => j.EventOut, () => "");
     }
 
     /// <summary>Starts the root container (Go: StartRoot).</summary>

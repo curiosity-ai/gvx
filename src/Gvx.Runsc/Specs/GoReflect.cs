@@ -204,7 +204,7 @@ internal sealed class GoAnyType() : GoType(GoKind.Any)
     public override string Name => "interface {}";
 }
 
-internal sealed class GoField(string goName, string jsonName, bool omitEmpty, bool embedded, GoType type, FieldInfo info)
+internal sealed class GoField(string goName, string jsonName, bool omitEmpty, bool embedded, GoType type, Func<object, object?> get, Action<object, object?> set)
 {
     public string GoName { get; } = goName;
 
@@ -216,12 +216,61 @@ internal sealed class GoField(string goName, string jsonName, bool omitEmpty, bo
 
     public GoType Type { get; } = type;
 
-    public object? Get(object o) => info.GetValue(o);
+    public object? Get(object o) => get(o);
 
-    public void Set(object o, object? v) => info.SetValue(o, v);
+    public void Set(object o, object? v) => set(o, v);
 }
 
-internal sealed class GoStructType(string name, [DynamicallyAccessedMembers(GoStruct.Members)] Type clr) : GoType(GoKind.Struct)
+/// <summary>
+/// The facts about one spec field that the generated model supplies
+/// (SpecGenerator in Gvx.State.Generators): what reflection reads from its
+/// FieldInfo. Shape is the pre-order nullability of the field type and its
+/// generic arguments, as NullNode.Parse reads it.
+/// </summary>
+internal sealed record GoFieldInfo(string Name, string JsonName, bool OmitEmpty, bool Embedded, string? GoType, Type FieldType, string Shape,
+    Func<object, object?> Get, Action<object, object?> Set);
+
+/// <summary>The generated description of a spec class.</summary>
+internal sealed record GoStructInfo(string GoName, Func<object> New, GoFieldInfo[] Fields);
+
+/// <summary>Nullability of a type and its generic arguments (a NullabilityInfo without reflection).</summary>
+internal sealed class NullNode(bool nullable, NullNode[] args)
+{
+    private static readonly NullNode[] s_none = [];
+
+    public bool Nullable { get; } = nullable;
+
+    public NullNode[] Args { get; } = args;
+
+    public static NullNode From(NullabilityInfo n) =>
+        new(n.ReadState == NullabilityState.Nullable, n.GenericTypeArguments.Length == 0 ? s_none : [.. n.GenericTypeArguments.Select(From)]);
+
+    /// <summary>Parses a shape: 'N' or '-' per node, then its arguments in parentheses.</summary>
+    public static NullNode Parse(string s)
+    {
+        int i = 0;
+        return Parse(s, ref i);
+    }
+
+    private static NullNode Parse(string s, ref int i)
+    {
+        bool nullable = s[i++] == 'N';
+        if (i < s.Length && s[i] == '(')
+        {
+            i++;
+            var args = new List<NullNode>();
+            while (s[i] != ')')
+            {
+                args.Add(Parse(s, ref i));
+            }
+            i++;
+            return new NullNode(nullable, [.. args]);
+        }
+        return new NullNode(nullable, s_none);
+    }
+}
+
+internal sealed class GoStructType(string name, [DynamicallyAccessedMembers(GoStruct.Members)] Type clr, Func<object>? ctor = null) : GoType(GoKind.Struct)
 {
     public override string Name { get; } = name;
 
@@ -233,7 +282,7 @@ internal sealed class GoStructType(string name, [DynamicallyAccessedMembers(GoSt
     /// <summary>The name without its package, as Go's error paths print it.</summary>
     public string ShortName => Name[(Name.LastIndexOf('.') + 1)..];
 
-    public object New() => Activator.CreateInstance(Clr)!;
+    public object New() => ctor is not null ? ctor() : Activator.CreateInstance(Clr)!;
 }
 
 /// <summary>Builds and caches the Go types of spec classes.</summary>
@@ -247,23 +296,62 @@ internal static class GoTypes
     private static IEnumerable<FieldInfo> DeclarationOrder(FieldInfo[] fields) =>
         fields.Length > 0 && fields[0].HasMetadataToken() ? fields.OrderBy(f => f.MetadataToken) : fields;
 
+    /// <summary>
+    /// The generated model of spec classes, set by a module initializer of
+    /// the generated code. Reflection, which costs milliseconds per process
+    /// under Native AOT, describes classes it does not know.
+    /// </summary>
+    internal static Func<Type, GoStructInfo?>? Generated;
+
     public static GoStructType StructOf([DynamicallyAccessedMembers(GoStruct.Members)] Type t)
     {
         lock (s_lock)
         {
-            return StructOfLocked(t);
+            return StructOfLocked(t, s_structs, useGenerated: true);
         }
     }
 
-    private static GoStructType StructOfLocked([DynamicallyAccessedMembers(GoStruct.Members)] Type t)
+    /// <summary>Builds the model of t through reflection only, uncached; tests compare it with the generated model.</summary>
+    internal static GoStructType ReflectStructOf([DynamicallyAccessedMembers(GoStruct.Members)] Type t)
     {
-        if (s_structs.TryGetValue(t, out GoStructType? st))
+        lock (s_lock)
+        {
+            return StructOfLocked(t, [], useGenerated: false);
+        }
+    }
+
+    /// <summary>Whether the generated model describes t.</summary>
+    internal static bool IsGenerated(Type t) => Generated?.Invoke(t) is not null;
+
+    private static GoStructType StructOfLocked([DynamicallyAccessedMembers(GoStruct.Members)] Type t, Dictionary<Type, GoStructType> cache, bool useGenerated)
+    {
+        if (cache.TryGetValue(t, out GoStructType? st))
         {
             return st;
         }
+        if (useGenerated && Generated?.Invoke(t) is { } info)
+        {
+            st = new GoStructType(info.GoName, t, info.New);
+            cache[t] = st;
+            var gfields = new GoField[info.Fields.Length];
+            for (int i = 0; i < gfields.Length; i++)
+            {
+                GoFieldInfo f = info.Fields[i];
+                GoType type = TypeOf(f.FieldType, NullNode.Parse(f.Shape), f.GoType, cache, useGenerated);
+                gfields[i] = new GoField(f.Name, f.JsonName, f.OmitEmpty, f.Embedded, type, f.Get, f.Set);
+            }
+            st.Fields = gfields;
+            return st;
+        }
+        return ReflectStructOfLocked(t, cache, useGenerated);
+    }
+
+    [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "GoStruct's DynamicallyAccessedMembers keeps the fields and constructors of every derived spec class.")]
+    private static GoStructType ReflectStructOfLocked([DynamicallyAccessedMembers(GoStruct.Members)] Type t, Dictionary<Type, GoStructType> cache, bool useGenerated)
+    {
         string name = t.GetCustomAttribute<GoNameAttribute>()?.Name ?? throw new InvalidOperationException($"{t.Name} has no GoName");
-        st = new GoStructType(name, t);
-        s_structs[t] = st;
+        var st = new GoStructType(name, t);
+        cache[t] = st;
         var fields = new List<GoField>();
         foreach (FieldInfo f in DeclarationOrder(t.GetFields(BindingFlags.Public | BindingFlags.Instance)))
         {
@@ -273,8 +361,8 @@ internal static class GoTypes
                 continue;
             }
             string? scalar = f.GetCustomAttribute<GoTypeAttribute>()?.Name;
-            GoType type = TypeOf(f.FieldType, s_nullability.Create(f), scalar);
-            fields.Add(new GoField(f.Name, json.Name, json.OmitEmpty, f.GetCustomAttribute<EmbeddedAttribute>() is not null, type, f));
+            GoType type = TypeOf(f.FieldType, NullNode.From(s_nullability.Create(f)), scalar, cache, useGenerated);
+            fields.Add(new GoField(f.Name, json.Name, json.OmitEmpty, f.GetCustomAttribute<EmbeddedAttribute>() is not null, type, f.GetValue, f.SetValue));
         }
         st.Fields = [.. fields];
         return st;
@@ -285,11 +373,11 @@ internal static class GoTypes
     [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = "GoStruct's DynamicallyAccessedMembers keeps the fields and constructors of every derived spec class.")]
     [UnconditionalSuppressMessage("Trimming", "IL2062", Justification = "GoStruct's DynamicallyAccessedMembers keeps the fields and constructors of every derived spec class.")]
     [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "GoStruct's DynamicallyAccessedMembers keeps the fields and constructors of every derived spec class.")]
-    private static GoType TypeOf(Type t, NullabilityInfo n, string? scalar)
+    private static GoType TypeOf(Type t, NullNode n, string? scalar, Dictionary<Type, GoStructType> cache, bool useGenerated)
     {
         if (Nullable.GetUnderlyingType(t) is { } u)
         {
-            return new GoPtr(TypeOf(u, n, scalar));
+            return new GoPtr(TypeOf(u, n, scalar, cache, useGenerated));
         }
         if (t == typeof(string))
         {
@@ -329,16 +417,16 @@ internal static class GoTypes
         }
         if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(List<>))
         {
-            return new GoSlice(TypeOf(t.GetGenericArguments()[0], n.GenericTypeArguments[0], scalar), t);
+            return new GoSlice(TypeOf(t.GetGenericArguments()[0], n.Args[0], scalar, cache, useGenerated), t);
         }
         if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(Dictionary<,>))
         {
-            return new GoMap(TypeOf(t.GetGenericArguments()[1], n.GenericTypeArguments[1], scalar), t);
+            return new GoMap(TypeOf(t.GetGenericArguments()[1], n.Args[1], scalar, cache, useGenerated), t);
         }
         if (t.IsSubclassOf(typeof(GoStruct)))
         {
-            GoStructType st = StructOfLocked(t);
-            return n.ReadState == NullabilityState.Nullable ? new GoPtr(st) : st;
+            GoStructType st = StructOfLocked(t, cache, useGenerated);
+            return n.Nullable ? new GoPtr(st) : st;
         }
         throw new InvalidOperationException($"no Go type for {t}");
     }

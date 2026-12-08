@@ -29,6 +29,12 @@ const hostfsShadowModule = "z.gfire.dev/gvx/hostfsshadow"
 // host build lacks.
 var hostfsShadowExtra = map[string]string{}
 
+// hostfsShadowTests maps test files whose fixtures the emitters use to the
+// declarations that the copy drops: the helpers that need package testing.
+var hostfsShadowTests = map[string][]string{
+	"volume_test.go": {"openEnvAt", "resolvedTempDir", "hostNames"},
+}
+
 // hostfsShadowRun builds the shadow package with the emitters of emitDir and
 // runs it with out as its argument.
 func hostfsShadowRun(emitDir, out string) error {
@@ -78,6 +84,28 @@ func hostfsShadowRun(emitDir, out string) error {
 	}
 	for from, to := range hostfsShadowExtra {
 		if err := hostfsShadowCopy(filepath.Join(src, from), filepath.Join(tmp, to), true); err != nil {
+			return err
+		}
+	}
+	for from, drop := range hostfsShadowTests {
+		b, err := os.ReadFile(filepath.Join(src, from))
+		if err != nil {
+			return err
+		}
+		dropSet := make(map[string]bool, len(drop))
+		for _, d := range drop {
+			dropSet[d] = true
+		}
+		dropped := map[string]bool{}
+		out, err := osShadowRewrite(from, string(b), "hostfs", dropSet, dropped)
+		if err != nil {
+			return fmt.Errorf("hostfs shadow: %s: %v", from, err)
+		}
+		if len(dropped) != len(drop) {
+			return fmt.Errorf("hostfs shadow: %s: dropped %d of %d declarations", from, len(dropped), len(drop))
+		}
+		name := "zz_fixture_" + strings.TrimSuffix(from, "_test.go") + ".go"
+		if err := os.WriteFile(filepath.Join(tmp, name), out, 0o644); err != nil {
 			return err
 		}
 	}

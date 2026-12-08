@@ -29,6 +29,7 @@
   <Folder Name="/tools/">
     <Project Path="tools/Gvx.Runsc.Cli/Gvx.Runsc.Cli.csproj" />
     <Project Path="tools/Gvx.Sentry.Cli/Gvx.Sentry.Cli.csproj" />
+    <Project Path="tools/Gvx.Gvxshim.Cli/Gvx.Gvxshim.Cli.csproj" />
   </Folder>
   <Folder Name="/bench/">
     <Project Path="bench/Gvx.Benchmarks/Gvx.Benchmarks.csproj" />

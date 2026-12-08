@@ -11,6 +11,9 @@ import (
 	"google.golang.org/protobuf/reflect/protoregistry"
 	"google.golang.org/protobuf/types/descriptorpb"
 
+	_ "github.com/containerd/containerd/api/runtime/sandbox/v1"
+	_ "github.com/containerd/containerd/api/runtime/task/v2"
+	_ "github.com/containerd/containerd/api/runtime/task/v3"
 	_ "z.gfire.dev/gvx/pkg/eventchannel/eventchannel_go_proto"
 	_ "z.gfire.dev/gvx/pkg/metric/metric_go_proto"
 	_ "z.gfire.dev/gvx/pkg/sentry/arch/registers_go_proto"
@@ -37,7 +40,7 @@ func genProtoDescriptors(out string) error {
 	var names []string
 	protoregistry.GlobalFiles.RangeFiles(func(fd protoreflect.FileDescriptor) bool {
 		p := fd.Path()
-		if strings.HasPrefix(p, "pkg/") || strings.HasPrefix(p, "sandboxexec/") {
+		if strings.HasPrefix(p, "pkg/") || strings.HasPrefix(p, "sandboxexec/") || containerdProtoRoots[p] {
 			names = append(names, p)
 		}
 		return true
@@ -75,13 +78,47 @@ func genProtoDescriptors(out string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(out, b, 0o644)
+	if err := os.WriteFile(out, b, 0o644); err != nil {
+		return err
+	}
+	// out.containerd lists the containerd files that protoc must generate:
+	// the roots and their containerd imports, but not Google's well-known
+	// types, which Google.Protobuf ships.
+	var extra []string
+	for _, f := range set.File {
+		if strings.HasPrefix(f.GetName(), containerdProtoPrefix) {
+			extra = append(extra, f.GetName())
+		}
+	}
+	sort.Strings(extra)
+	return os.WriteFile(out+".containerd", []byte(strings.Join(extra, "\n")+"\n"), 0o644)
+}
+
+const containerdProtoPrefix = "github.com/containerd/containerd/api/"
+
+// containerdProtoRoots are the containerd APIs that internal/gvxshim serves.
+var containerdProtoRoots = map[string]bool{
+	containerdProtoPrefix + "runtime/task/v2/shim.proto":       true,
+	containerdProtoPrefix + "runtime/task/v3/shim.proto":       true,
+	containerdProtoPrefix + "runtime/sandbox/v1/sandbox.proto": true,
 }
 
 // protoCSharpNamespace maps a .proto path to its C# namespace: the directory
 // in CLAUDE.md namespace form plus ".Proto", so pkg/sentry/vfs/events.proto
 // becomes Gvx.Sentry.Vfs.Proto. Well-known types keep their own namespace.
+//
+// Containerd's API files map below Gvx.Containerd the same way:
+// github.com/containerd/containerd/api/runtime/task/v3/shim.proto becomes
+// Gvx.Containerd.Runtime.Task.V3.Proto.
 func protoCSharpNamespace(path string) string {
+	if rel, ok := strings.CutPrefix(path, containerdProtoPrefix); ok {
+		parts := strings.Split(rel, "/")
+		ns := "Gvx.Containerd"
+		for _, p := range parts[:len(parts)-1] {
+			ns += "." + strings.ToUpper(p[:1]) + p[1:]
+		}
+		return ns + ".Proto"
+	}
 	dir, _, ok := strings.Cut(path, "/")
 	if !ok || (dir != "pkg" && dir != "sandboxexec") {
 		return ""

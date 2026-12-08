@@ -4,8 +4,8 @@
 // platform_windows.go, validComponent of platform_common.go, the private
 // frame codec of main.go, and containerd's pkg/identifiers.Validate.
 //
-// The filesystem pinning, process lifecycle, named pipes, and the ttRPC
-// service are not ported yet.
+// The host parts (pinning, lifecycle, logs, the stop server, and main.go)
+// live in Gvx.Shim/Gvxshim.
 
 using System.Buffers;
 using System.Buffers.Binary;
@@ -33,6 +33,9 @@ public static class ShimErrors
     public static readonly RunscException OneAction = new("exactly one action is required: start, serve, delete");
     public static readonly RunscException UnsupportedAction = new("unsupported action");
     public static readonly RunscException ExplicitBundle = new("delete requires an explicit bundle");
+    public static readonly RunscException LockBusy = new("coordination lock is held");
+    public static readonly RunscException PathChanged = new("pinned filesystem identity changed");
+    public static readonly RunscException ListenerStuck = new("accept loop did not return after its listener closed");
 
     /// <summary>os.ErrClosed.</summary>
     public static readonly RunscException Closed = new("file already closed");

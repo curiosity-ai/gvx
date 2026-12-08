@@ -1,7 +1,6 @@
 // Port of pkg/sentry/fsimpl/hostfs hostfs.go (Workspace), dirpin.go,
-// names.go and codec.go (the Linux identity codec), clutter.go (Linux has
-// no clutter rules), caps_linux.go and caps_ids*.go (volume probes),
-// meta_keys.go, and workspace_lookup.go, for directory workspaces with
+// caps_linux.go and caps_ids*.go (volume probes),
+// meta_keys.go, and workspace_lookup.go (names.go is in Names.cs), for directory workspaces with
 // virtual permissions on Linux.
 
 using System.Diagnostics;
@@ -60,7 +59,7 @@ internal struct HostProbe
     public Errno Err;
 
     /// <summary>missingError.</summary>
-    public readonly Errno MissingError() => Collided ? ErrNotExist : Err != Errno.NOERRNO && !Found ? Err : ErrNotExist;
+    public readonly Errno MissingError() => Collided ? ErrNameMismatch : Err != Errno.NOERRNO && !Found ? Err : ErrNotExist;
 }
 
 /// <summary>One directory entry with its type (Go: dirListing).</summary>
@@ -175,6 +174,9 @@ public sealed partial class Workspace
             _maxMetaBytes = opts.MaxMetaBytes;
         }
         Orphans.DirsPerStep = opts.OrphanDirsPerStep;
+        Codec = new NameCodec(caps);
+        Stateful = !caps.CaseSensitive || caps.UnicodeNormalized;
+        Clutter = ClutterRules.For(opts.HostOS.Length != 0 ? opts.HostOS : CurrentHostOS());
         PathKeys = opts.PathKeys || !caps.StableIDs || single.Length != 0;
         RootPin = new DirPin { H = host.RootFD, Root = true };
         if (PathKeys)
@@ -304,6 +306,10 @@ public sealed partial class Workspace
     private static string? InitWorkspace(string absPath, HostRoot host, string single, bool readOnly, WorkspaceOptions opts, out Workspace? ws)
     {
         ws = null;
+        if (opts.WrapHost is { } wrap)
+        {
+            host = wrap(host);
+        }
         bool committed = false;
         Workspace? w = null;
         HostRoot? metaBackend = null;
@@ -514,7 +520,7 @@ public sealed partial class Workspace
     internal long NowNano() => _clock is { } c ? c() : (long)Stopwatch.GetElapsedTime(_clockStart).TotalNanoseconds;
 
     // platformCaps (caps_linux.go).
-    private static WorkspaceCaps PlatformCaps(HostRoot host, bool readOnly)
+    internal static WorkspaceCaps PlatformCaps(HostRoot host, bool readOnly)
     {
         var caps = new WorkspaceCaps { CaseSensitive = true, NativeXattr = true, NativeRenameSwap = true, NativeFallocate = true };
         if (readOnly)
@@ -806,7 +812,7 @@ public sealed partial class Workspace
         }
         if (info.Kind != HostKind.Dir)
         {
-            HostRoot.CloseDir(h);
+            Host.CloseDir(h);
             return ErrNotDir;
         }
         EvictPinsLocked();
@@ -824,33 +830,54 @@ public sealed partial class Workspace
         return err == Errno.NOERRNO && probe.Found && !probe.Hidden && probe.Info.Kind == HostKind.Dir && probe.Info.Id == p.Id;
     }
 
+    /// <summary>A statLeaf that opens the directory, keeping the last handle it opened (Go: openDirNamed's closure).</summary>
+    private struct OpenDirLeaf(HostRoot host, int dir) : IStatLeaf
+    {
+        public int H = -1;
+
+        public Errno Stat(string leaf, out HostInfo info)
+        {
+            Close();
+            Errno err = host.OpenDirAt(dir, leaf, out int oh, out info);
+            if (err == Errno.NOERRNO)
+            {
+                H = oh;
+            }
+            return err;
+        }
+
+        public void Close()
+        {
+            if (H >= 0)
+            {
+                HostRoot.Ignore(host.CloseDir(H));
+                H = -1;
+            }
+        }
+    }
+
+    /// <summary>
+    /// openDirNamed: opens the directory name of parentRel through parent. It
+    /// resolves the stored host name and fails when the host stores the
+    /// directory under another case or form.
+    /// </summary>
     private Errno OpenDirNamed(string parentRel, DirPin parent, string name, out int h, out HostInfo info)
     {
         h = -1;
         info = default;
-        Errno err = Host.OpenDirAt(parent.H, name, out int oh, out HostInfo oinfo);
-        HostProbe probe;
-        if (err == Errno.NOERRNO)
+        var open = new OpenDirLeaf(Host, parent.H);
+        Errno err = LocateIn(parentRel, name, parent, ref open, out HostProbe probe);
+        if (err != Errno.NOERRNO)
         {
-            probe = FoundProbe(parentRel, name, oinfo);
-        }
-        else if (IsNotExist(err))
-        {
-            probe = new HostProbe { Create = name, Err = err, Leaf = "", Occupant = "" };
-        }
-        else
-        {
+            open.Close();
             return err;
         }
         if (!probe.Found || probe.Hidden)
         {
-            if (err == Errno.NOERRNO)
-            {
-                HostRoot.CloseDir(oh);
-            }
+            open.Close();
             return probe.MissingError();
         }
-        h = oh;
+        h = open.H;
         info = probe.Info;
         return Errno.NOERRNO;
     }
@@ -895,7 +922,7 @@ public sealed partial class Workspace
         if (p.Refs == 0 && p.Retired && !p.Closed)
         {
             p.Closed = true;
-            HostRoot.CloseDir(p.H);
+            Host.CloseDir(p.H);
         }
     }
 
@@ -910,7 +937,7 @@ public sealed partial class Workspace
         if (p.Refs == 0 && !p.Closed)
         {
             p.Closed = true;
-            return HostRoot.CloseDir(p.H);
+            return Host.CloseDir(p.H);
         }
         return Errno.NOERRNO;
     }
@@ -1100,41 +1127,30 @@ public sealed partial class Workspace
 
     internal Errno ParentFreshPinLocked(string rel, out DirPin? pin) => AcquireFreshPin(SplitParent(rel).Parent, out pin);
 
-    // --- Names (names.go with the inactive Linux codec) ---
+    // --- Names (names.go; see Names.cs) ---
 
-    /// <summary>locateIn: on Linux the guest name is the host leaf.</summary>
-    internal Errno LocateIn(string parentRel, string name, DirPin pin, out HostProbe probe)
-    {
-        Errno statErr = Host.LstatAt(pin.H, name, out HostInfo info);
-        if (statErr == Errno.NOERRNO)
-        {
-            probe = FoundProbe(parentRel, name, info);
-            return Errno.NOERRNO;
-        }
-        if (IsNotExist(statErr))
-        {
-            probe = new HostProbe { Create = name, Err = statErr, Leaf = "", Occupant = "" };
-            return Errno.NOERRNO;
-        }
-        probe = default;
-        return statErr;
-    }
-
-    private static HostProbe FoundProbe(string parentRel, string leaf, in HostInfo info) =>
-        new() { Found = true, Leaf = leaf, Info = info, Hidden = IsEphemeralName(leaf), Occupant = "", Create = "" };
-
+    /// <summary>
+    /// locateLocked: finds the host entry of rel through the pinned handle of
+    /// its directory. A missing directory fails like a missing entry. Callers hold Mu.
+    /// </summary>
     internal Errno LocateLocked(string rel, out HostProbe probe)
     {
         (string parent, string name) = SplitParent(rel);
         Errno err = AcquirePin(parent, out DirPin? pin);
         if (err != Errno.NOERRNO)
         {
+            probe = default;
             if (!IsNotExist(err))
             {
-                probe = default;
                 return err;
             }
-            probe = new HostProbe { Create = name, Err = err, Leaf = "", Occupant = "" };
+            // A missing directory holds no entry.
+            Errno lerr = HostLeaf(parent, name, out string leaf);
+            if (lerr != Errno.NOERRNO)
+            {
+                return lerr;
+            }
+            probe = new HostProbe { Collided = err == ErrNameMismatch, Create = leaf, Err = err, Leaf = "", Occupant = "" };
             return Errno.NOERRNO;
         }
         try
@@ -1344,20 +1360,21 @@ public sealed partial class Workspace
             {
                 return (false, "");
             }
+            string guest = Codec.ToGuest(name);
             Errno err = Host.LstatAt(pin.H, name, out HostInfo info);
-            if (IsNotExist(err))
+            if (IsGone(err))
             {
                 return (false, "");
             }
             if (err != Errno.NOERRNO || !HasIdentity(info))
             {
-                return (true, JoinRelPath(parent, name));
+                return (true, JoinRelPath(parent, guest));
             }
             if (StoredID(info.Fid) != key.Id)
             {
                 return (false, "");
             }
-            return (true, JoinRelPath(parent, name));
+            return (true, JoinRelPath(parent, guest));
         }
         finally
         {
@@ -1540,7 +1557,20 @@ public sealed partial class Workspace
             case HostKind.Symlink:
             {
                 string target;
-                Errno err = pin is not null && leaf.Length != 0 ? Host.ReadlinkAt(pin.H, leaf, out target) : Host.Readlink(rel, out target);
+                Errno err;
+                if (pin is not null && leaf.Length != 0)
+                {
+                    err = Host.ReadlinkAt(pin.H, leaf, out target);
+                }
+                else
+                {
+                    target = "";
+                    err = HostPath(rel, out string hostRel);
+                    if (err == Errno.NOERRNO)
+                    {
+                        err = Host.Readlink(hostRel, out target);
+                    }
+                }
                 if (err != Errno.NOERRNO)
                 {
                     return err;
@@ -1680,7 +1710,12 @@ public sealed partial class Workspace
         {
             return ErrClosed;
         }
-        Errno err = AcquirePin(rel, out DirPin? pin);
+        Errno err = HostPath(rel, out _);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = AcquirePin(rel, out DirPin? pin);
         if (err != Errno.NOERRNO)
         {
             return err;
@@ -1706,7 +1741,12 @@ public sealed partial class Workspace
                 }
                 if (byName.TryGetValue(l.Name, out DirListing old) && old.Leaf == l.Name)
                 {
+                    // Two host names show as one guest name. The plain name wins.
                     continue;
+                }
+                if (l.Name != e.Name)
+                {
+                    SetAlt(rel, l.Name, e.Name);
                 }
                 byName[l.Name] = l;
             }
@@ -1732,22 +1772,44 @@ public sealed partial class Workspace
         {
             return false;
         }
-        if (e.Kind == HostKind.Other || IsEphemeralName(e.Name))
+        if (e.Kind == HostKind.Other || HiddenByName(e.Name))
         {
+            // An internal file has no owner while the guest sees an empty
+            // directory, so the removal of the directory unlinks it.
             isClutter = e.Kind == HostKind.Regular && IsEphemeralName(e.Name);
             return false;
         }
-        string guest = e.Name;
+        if (Clutter.Candidate(e.Name))
+        {
+            var info = new HostInfo { Kind = e.Kind };
+            if (e.Kind == HostKind.Regular && (Clutter.NeedsContent(e.Name) || !PathKeys))
+            {
+                if (Host.LstatAt(pin.H, e.Name, out info) != Errno.NOERRNO)
+                {
+                    return false;
+                }
+            }
+            if (IsClutterLocked(rel, e.Name, info))
+            {
+                isClutter = true;
+                return false;
+            }
+        }
+        string guest = ListName(rel, e.Name);
         if (e.Kind == HostKind.Symlink)
         {
             if (Meta.Has(dirKey.WithName(guest)))
             {
                 return false;
             }
-            string full = JoinRelPath(rel, guest);
-            if (Host.ReadlinkAt(pin.H, e.Name, out string target) != Errno.NOERRNO || !HostSymlinkVisible(full, target))
+            // SymlinkHost shows every host link, so the listing needs no target.
+            if (SymlinkModeValue != SymlinkHost)
             {
-                return false;
+                string full = JoinRelPath(rel, guest);
+                if (Host.ReadlinkAt(pin.H, e.Name, out string target) != Errno.NOERRNO || !HostSymlinkVisible(full, target))
+                {
+                    return false;
+                }
             }
         }
         listing = new DirListing { Name = guest, Kind = e.Kind, Ino = e.Ino, Leaf = e.Name };
@@ -1791,8 +1853,8 @@ public sealed partial class Workspace
         }
         foreach (string leaf in clutter)
         {
-            err = Host.Unlink(JoinRelPath(hostDir, leaf));
-            if (err != Errno.NOERRNO && !IsNotExist(err))
+            err = Host.Unlink(HostChild(hostDir, leaf));
+            if (err != Errno.NOERRNO && !IsGone(err))
             {
                 return err;
             }

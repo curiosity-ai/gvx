@@ -95,6 +95,10 @@ public sealed class Server
     public void Register<TArg, TResult>(string name, Func<TArg, TResult> fn, JsonTypeInfo<TArg> argInfo, JsonTypeInfo<TResult> resultInfo, Func<TArg> zeroArg) =>
         RpcServer.Register(name, fn, argInfo, resultInfo, zeroArg);
 
+    /// <summary>Registers a method whose JSON contracts resolve on its first call.</summary>
+    public void Register<TArg, TResult>(string name, Func<TArg, TResult> fn, Func<JsonTypeInfo<TArg>> argInfo, Func<JsonTypeInfo<TResult>> resultInfo, Func<TArg> zeroArg) =>
+        RpcServer.Register(name, fn, argInfo, resultInfo, zeroArg);
+
     /// <summary>
     /// Creates a control server bound to fd. It has no registered interfaces
     /// and does not serve until StartServing (Go: CreateFromFD).

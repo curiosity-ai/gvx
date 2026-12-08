@@ -1,0 +1,36 @@
+new 0 ok
+new 1 err validate service identity: namespace: identifier must not be empty: invalid argument
+new 2 err validate service generation: invalid shim state
+new 3 err service requires a positive process PID and control state
+new 4 err service requires a positive process PID and control state
+call 0 connect none "abc" 3 "exactly one namespace is required" stopping=false
+call 0 connect containerd-namespace-ttrpc=[] "abc" 3 "exactly one namespace is required" stopping=false
+call 0 connect containerd-namespace-ttrpc=[""] "abc" 3 "exactly one namespace is required" stopping=false
+call 0 connect containerd-namespace-ttrpc=["a" "b"] "abc" 3 "exactly one namespace is required" stopping=false
+call 0 connect containerd-namespace-ttrpc=["other"] "abc" 7 "namespace does not match control instance" stopping=false
+call 1 connect containerd-namespace-ttrpc=["k8s.io"] "-bad" 3 "invalid control instance ID" stopping=false
+call 1 connect containerd-namespace-ttrpc=["k8s.io"] "" 3 "invalid control instance ID" stopping=false
+call 1 connect containerd-namespace-ttrpc=["k8s.io"] "abd" 5 "control instance ID does not match" stopping=false
+call 1 shutdown containerd-namespace-ttrpc=["k8s.io"] "x y" 3 "invalid control instance ID" stopping=false
+call 2 connect containerd-namespace-ttrpc=["k8s.io"],gvx-startup-probe=["0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"] "abc" shim=4242 task=0 version="gvx-control-v1" stopping=false
+call 2 connect containerd-namespace-ttrpc=["k8s.io"],gvx-startup-probe=["nope"] "abc" 3 "invalid startup probe metadata" stopping=false
+call 2 connect containerd-namespace-ttrpc=["k8s.io"],gvx-startup-probe=["0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f" "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"] "abc" 3 "invalid startup probe metadata" stopping=false
+call 3 shutdown containerd-namespace-ttrpc=["k8s.io"],gvx-startup-probe=["0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"] "abc" 3 "invalid startup probe metadata" stopping=false
+call 3 createsandbox containerd-namespace-ttrpc=["k8s.io"],gvx-startup-probe=["0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"] "abc" 3 "invalid startup probe metadata" stopping=false
+call 3 shutdownsandbox containerd-namespace-ttrpc=["k8s.io"],gvx-startup-probe=["0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"] "abc" 3 "invalid startup probe metadata" stopping=false
+call 4 connect containerd-namespace-ttrpc=["k8s.io"] "abc" shim=4242 task=0 version="gvx-control-v1" stopping=false
+call 4 connect containerd-namespace-ttrpc=["k8s.io"] "abc" shim=4242 task=0 version="gvx-control-v1" stopping=false
+call 4 connect containerd-namespace-ttrpc=["k8s.io"],gvx-startup-probe=["0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"] "abc" shim=4242 task=0 version="gvx-control-v1" stopping=false
+call 4 shutdown containerd-namespace-ttrpc=["k8s.io"] "abc" empty stopping=true
+call 4 shutdown containerd-namespace-ttrpc=["k8s.io"] "abc" empty stopping=true
+call 4 connect containerd-namespace-ttrpc=["k8s.io"],gvx-startup-probe=["0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"] "abc" 9 "control instance is stopping" stopping=true
+call 4 connect containerd-namespace-ttrpc=["k8s.io"] "abc" 9 "shim is stopping" stopping=true
+call 5 createsandbox containerd-namespace-ttrpc=["k8s.io"] "abc" 12 "gvx control daemon does not create sandboxes" stopping=false
+call 5 createsandbox containerd-namespace-ttrpc=["k8s.io"] "abd" 5 "control instance ID does not match" stopping=false
+call 5 shutdownsandbox containerd-namespace-ttrpc=["k8s.io"] "abc" response stopping=true
+call 5 shutdownsandbox containerd-namespace-ttrpc=["k8s.io"] "abc" response stopping=true
+call 5 createsandbox containerd-namespace-ttrpc=["k8s.io"] "abc" 9 "shim is stopping" stopping=true
+call 6 shutdown containerd-namespace-ttrpc=["k8s.io"] "abc" empty stopping=true
+call 6 connect containerd-namespace-ttrpc=["k8s.io"] "abc" 9 "shim is stopping" stopping=true
+call 7 shutdownsandbox containerd-namespace-ttrpc=["k8s.io"] "abc" response stopping=true
+call 7 createsandbox containerd-namespace-ttrpc=["k8s.io"] "abc" 9 "shim is stopping" stopping=true

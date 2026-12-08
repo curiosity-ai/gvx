@@ -113,6 +113,8 @@ public sealed partial class Workspace
     private sealed class TreeReader(HostRoot host, bool externalMeta, Dictionary<string, POSIXAttr> output,
         Dictionary<FileKey, Rec> byID, Dictionary<FileKey, List<(string Name, Rec R)>> kids, ulong rootDev)
     {
+        private readonly NameCodec _codec = new(PlatformCaps(host, true));
+
         private FileKey Stored(FileKey k) => k.Dev == rootDev ? k with { Dev = 0 } : k;
 
         public void PlaceKids(in HostInfo info, string guest)
@@ -140,11 +142,15 @@ public sealed partial class Workspace
                 {
                     continue;
                 }
+                if (_codec.Active && e.Name.StartsWith(CodecPrefix, StringComparison.Ordinal) && !_codec.CanonicalGuest(e.Name, out _))
+                {
+                    continue;
+                }
                 if (e.Kind != HostKind.Regular && e.Kind != HostKind.Dir && e.Kind != HostKind.Symlink)
                 {
                     continue;
                 }
-                string guest = JoinRelPath(guestDir, e.Name);
+                string guest = JoinRelPath(guestDir, _codec.ToGuest(e.Name));
                 if (host.LstatAt(dirFd, e.Name, out HostInfo info) != Errno.NOERRNO)
                 {
                     continue;
@@ -172,7 +178,7 @@ public sealed partial class Workspace
                 }
                 finally
                 {
-                    HostRoot.Ignore(HostRoot.CloseDir(sub));
+                    HostRoot.Ignore(host.CloseDir(sub));
                 }
                 if (err != Errno.NOERRNO)
                 {

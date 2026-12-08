@@ -26,6 +26,10 @@ public sealed class SysProcAttr
 
     public bool Setctty { get; set; }
 
+    public bool Setpgid { get; set; }
+
+    public int Pgid { get; set; }
+
     public int Ctty { get; set; }
 
     public ulong Cloneflags { get; set; }
@@ -157,6 +161,8 @@ public sealed partial class ExecCmd
                 Cloneflags = sys.Cloneflags,
                 Setsid = sys.Setsid,
                 Setctty = sys.Setctty,
+                Setpgid = sys.Setpgid,
+                Pgid = sys.Pgid,
                 Ctty = sys.Ctty,
                 Pdeathsig = sys.Pdeathsig,
                 UseCgroupFD = sys.UseCgroupFD,

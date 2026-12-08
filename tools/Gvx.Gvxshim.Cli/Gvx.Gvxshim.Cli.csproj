@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The gvx control shim (Go: cmd/containerd-shim-gvx-v2). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>containerd-shim-gvx-v2</AssemblyName>
+    <RootNamespace>Gvx.Gvxshim.CliMain</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Shim\Gvx.Shim.csproj" />
+  </ItemGroup>
+
+</Project>
