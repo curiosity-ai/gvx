@@ -30,6 +30,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"z.gfire.dev/gvx/pkg/abi"
@@ -202,6 +203,10 @@ type sysFixture struct {
 	mf   *pgalloc.MemoryFile
 	plat *sysPlatform
 	w    *bufio.Writer
+	// bubble is true when the fixture runs inside a synctest bubble
+	// (strace_golden_test.go): quiesce is synctest.Wait, and the
+	// Timekeeper reads the bubble's fake clock.
+	bubble bool
 }
 
 type sysWorkFunc func(*kernel.Task)
@@ -226,6 +231,10 @@ func (f *sysFixture) run(tid int, fn func(*kernel.Task)) {
 		close(done)
 	}))
 	f.plat.ctx(t).Interrupt()
+	if f.bubble {
+		<-done
+		return
+	}
 	select {
 	case <-done:
 	case <-time.After(20 * time.Second):
@@ -248,6 +257,10 @@ func (f *sysFixture) syscall(tid int, sysno uint64, args []uint64) {
 // quiesce waits until every task is idle in Switch, stopped, blocked, or
 // gone, three polls in a row.
 func (f *sysFixture) quiesce() {
+	if f.bubble {
+		synctest.Wait()
+		return
+	}
 	deadline := time.Now().Add(20 * time.Second)
 	stable := 0
 	for stable < 3 {
@@ -297,10 +310,17 @@ func (f *sysFixture) returns() {
 }
 
 func newSysFixture(t *testing.T, w *bufio.Writer) *sysFixture {
+	return newSysFixtureOpts(t, w, false)
+}
+
+// newSysFixtureOpts builds the fixture; with bubble, the caller runs inside
+// a synctest bubble and the kernel reads the bubble's clock.
+func newSysFixtureOpts(t *testing.T, w *bufio.Writer, bubble bool) *sysFixture {
 	f := &sysFixture{
-		t:    t,
-		plat: &sysPlatform{contexts: make(map[*kernel.Task]*sysCtx)},
-		w:    w,
+		t:      t,
+		plat:   &sysPlatform{contexts: make(map[*kernel.Task]*sysCtx)},
+		w:      w,
+		bubble: bubble,
 	}
 	fd, err := memutil.CreateMemFD("syscalls-golden", 0)
 	if err != nil {
@@ -324,7 +344,11 @@ func newSysFixture(t *testing.T, w *bufio.Writer) *sysFixture {
 		t.Fatalf("Allocate: %v", err)
 	}
 	params := kernel.NewVDSOParamPage(mf, paramsRange)
-	tk.SetClocks(sentrytime.NewCalibratedClocks(false), params)
+	var clocks sentrytime.Clocks = sentrytime.NewCalibratedClocks(false)
+	if bubble {
+		clocks = &sysBubbleClocks{start: time.Now()}
+	}
+	tk.SetClocks(clocks, params)
 	userNS := auth.NewRootUserNamespace()
 	creds := auth.NewRootCredentials(userNS)
 	if err := k.Init(kernel.InitKernelArgs{
@@ -470,6 +494,11 @@ func (f *sysFixture) copyOut(tid int, addr uint64, b []byte) {
 //	tasks                           print each task: tid, thread group, parent, exit state
 func (f *sysFixture) op(line string) {
 	fmt.Fprintf(f.w, "> %s\n", line)
+	f.exec(line)
+}
+
+// exec runs one script line without printing it.
+func (f *sysFixture) exec(line string) {
 	fs := strings.Fields(line)
 	n := func(i int) uint64 {
 		v, err := strconv.ParseInt(fs[i], 0, 64)

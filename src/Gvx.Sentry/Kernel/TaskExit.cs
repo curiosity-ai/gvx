@@ -28,6 +28,11 @@ internal sealed class RunExitMain : TaskRunState
 
     public override TaskRunState? Execute(Task t)
     {
+        if (Seccheck.Seccheck.Global.Enabled(Seccheck.Point.TaskExit))
+        {
+            t.SendTaskExitSeccheck();
+        }
+
         bool lastExiter = t.ExitThreadGroup();
         if (t.ClearTID.Value != 0)
         {
@@ -467,6 +472,13 @@ public sealed partial class Task
                         }
                     }
                     ParentField.Tg.EventQueue.Notify(KernelConsts.EventExit | KernelConsts.EventChildGroupStop | KernelConsts.EventGroupContinue);
+                }
+
+                // No exit events for the root process: it gets no clone or
+                // exec events either.
+                if (Tg != K.GlobalInitUnlocked && Seccheck.Seccheck.Global.Enabled(Seccheck.Point.ExitNotifyParent))
+                {
+                    SendExitNotifyParentSeccheckLocked();
                 }
             }
         }

@@ -318,13 +318,27 @@ public sealed partial class Task
                 var tid = nt!.K.Tasks!.Root.IDOfTask(nt);
                 try
                 {
+                    int pidFD = -1;
                     if ((flags & Linux.CLONE_PIDFD) != 0)
                     {
-                        var perr = ClonePidFD(nt, (flags & Linux.CLONE_THREAD) != 0, new Addr(args.Pidfd));
+                        var perr = ClonePidFD(nt, (flags & Linux.CLONE_THREAD) != 0, new Addr(args.Pidfd), out pidFD);
                         if (perr != Errno.NOERRNO)
                         {
                             FailCloneAfterTaskCreation(nt);
                             return perr;
+                        }
+                    }
+                    if (Seccheck.Seccheck.Global.Enabled(Seccheck.Point.Clone))
+                    {
+                        var serr = SendCloneSeccheck(nt, flags);
+                        if (serr != Errno.NOERRNO)
+                        {
+                            FailCloneAfterTaskCreation(nt);
+                            if (pidFD != -1)
+                            {
+                                FdTable!.Remove(this, pidFD)?.DecRef(this);
+                            }
+                            return serr;
                         }
                     }
                     // "If fork/clone and execve are allowed by @prog, any child
@@ -400,8 +414,9 @@ public sealed partial class Task
 
     // Installs a pidfd of nt and copies its number to addr; on failure the
     // descriptor is removed again.
-    private Errno ClonePidFD(Task nt, bool isThread, Addr addr)
+    private Errno ClonePidFD(Task nt, bool isThread, Addr addr, out int fd)
     {
+        fd = -1;
         var err = PidFDOpen(nt.Pid!, isThread, false, out var vfsfd);
         if (err != Errno.NOERRNO)
         {
@@ -409,7 +424,7 @@ public sealed partial class Task
         }
         try
         {
-            err = NewFDFrom(0, vfsfd!, new FDFlags(true), out int fd);
+            err = NewFDFrom(0, vfsfd!, new FDFlags(true), out fd);
             if (err != Errno.NOERRNO)
             {
                 return err;

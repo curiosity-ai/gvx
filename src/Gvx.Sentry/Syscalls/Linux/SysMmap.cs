@@ -1,5 +1,4 @@
-// Port of pkg/sentry/syscalls/linux/sys_mmap.go. The seccheck mmap point
-// (traceMmap) is not ported.
+// Port of pkg/sentry/syscalls/linux/sys_mmap.go.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -124,6 +123,14 @@ public static partial class Linux
             else
             {
                 opts.NameMut = NameMut.NameMutAnon;
+            }
+            if (opts.Perms.Execute && Seccheck.Seccheck.Global.Enabled(Seccheck.Point.Mmap))
+            {
+                var terr = TraceMmap(t, file);
+                if (terr != Errno.NOERRNO)
+                {
+                    return terr;
+                }
             }
             var e2 = t.MemoryManager()!.MMap(t, opts, out var rv);
             rval = rv.Value;
@@ -303,4 +310,68 @@ public static partial class Linux
     /// <summary>munlockall(2).</summary>
     public static Errno Munlockall(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) =>
         Result(out rval, out ctrl, t.MemoryManager()!.MLockAll(t, new MLockAllOpts(true, true, MLockMode.MLockNone)));
+
+    private readonly struct MmapVisitor(KTask t, Seccheck.FieldSet fields, Seccheck.Points.Proto.MmapInfo info) : Seccheck.ISinkVisitor
+    {
+        public GoError? Visit(Seccheck.ISink sink) => sink.Mmap(t, fields, info);
+    }
+
+    // Go: traceMmap. Returns the errno of the first sink that fails.
+    private static Errno TraceMmap(KTask t, FileDescription? file)
+    {
+        var fields = Seccheck.Seccheck.Global.GetFieldSet(Seccheck.Point.Mmap);
+        var info = new Seccheck.Points.Proto.MmapInfo();
+        if (file is not null)
+        {
+            info.MappedPath = file.MappedName(t);
+            // IsCopiedUp is true for any file on the upper layer, including
+            // files created there.
+            info.OverlayfsUpper = Fsimpl.Overlay.Overlay.IsCopiedUp(file.Dentry());
+            info.OverlayfsLower = Fsimpl.Overlay.Overlay.IsOnLower(file.Dentry());
+            var statOpts = new StatOptions { Mask = STATX_TYPE | STATX_MODE | STATX_UID | STATX_GID | STATX_INO | STATX_CTIME };
+            if (file.Stat(t, statOpts, out var stat) == Errno.NOERRNO)
+            {
+                if ((stat.Mask & (STATX_TYPE | STATX_MODE)) == (STATX_TYPE | STATX_MODE))
+                {
+                    info.MappedMode = stat.Mode;
+                }
+                if ((stat.Mask & STATX_UID) != 0)
+                {
+                    info.MappedUid = stat.UID;
+                }
+                if ((stat.Mask & STATX_GID) != 0)
+                {
+                    info.MappedGid = stat.GID;
+                }
+                if ((stat.Mask & STATX_INO) != 0)
+                {
+                    info.MappedIno = stat.Ino;
+                }
+                if ((stat.Mask & STATX_CTIME) != 0)
+                {
+                    info.MappedCtime = new Seccheck.Points.Proto.Timespec { Sec = stat.Ctime.Sec, Nsec = stat.Ctime.Nsec };
+                }
+            }
+        }
+        if (t.MemoryManager()!.Executable() is { } exe)
+        {
+            if (exe == file)
+            {
+                info.IsInitialMmap = true;
+            }
+            else if (exe.Stat(t, new StatOptions { Mask = STATX_INO }, out var exeStat) == Errno.NOERRNO && info.MappedIno != 0 && exeStat.Ino == info.MappedIno)
+            {
+                info.IsInitialMmap = true;
+            }
+            exe.DecRef(t);
+        }
+        if (!fields.Context.Empty())
+        {
+            info.ContextData = new Seccheck.Points.Proto.ContextData();
+            KTask.LoadSeccheckData(t, fields.Context, info.ContextData);
+        }
+        var v = new MmapVisitor(t, fields, info);
+        var err = Seccheck.Seccheck.Global.SentToSinks(ref v);
+        return err is null ? Errno.NOERRNO : KTask.SinkErrno(err);
+    }
 }

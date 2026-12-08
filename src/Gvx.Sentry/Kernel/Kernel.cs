@@ -931,6 +931,10 @@ public sealed partial class Kernel : INamespaceInodeGetter
 
     public InetNamespace? RootNetworkNamespace() => _rootNetworkNamespace;
 
+    // The global init thread group without extMu, as Go's exit path reads
+    // k.globalInit under the task set lock.
+    internal ThreadGroup? GlobalInitUnlocked => Volatile.Read(ref _globalInit);
+
     /// <summary>The global init thread group (Go: GlobalInit).</summary>
     public ThreadGroup? GlobalInit()
     {

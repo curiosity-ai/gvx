@@ -1,9 +1,9 @@
-// Port of pkg/sentry/control/logging.go. pkg/sentry/strace is not ported,
-// so requests that configure strace fail after the level and packet
-// logging changes apply, as a strace error would in Go.
+// Port of pkg/sentry/control/logging.go.
 
 using Gvx.Sentry.Control.Controlapi;
+using Gvx.Sentry.Strace;
 using Sniffer = Gvx.Tcpip.Link.Sniffer.Sniffer;
+using StracePkg = Gvx.Sentry.Strace.Strace;
 
 namespace Gvx.Sentry.Control;
 
@@ -36,11 +36,35 @@ public sealed class Logging
         }
     }
 
-    // Go: configureStrace. Disabling is a no-op without strace.
-    private static string? ConfigureStrace(LoggingArgs args) =>
-        args.EnableStrace ? "strace is not ported" : null;
+    // Go: configureStrace.
+    private static string? ConfigureStrace(LoggingArgs args)
+    {
+        if (args.EnableStrace)
+        {
+            // Install the allowlist specified.
+            if ((args.StraceAllowlist?.Length ?? 0) > 0)
+            {
+                return StracePkg.Enable(args.StraceAllowlist, SinkType.SinkTypeLog);
+            }
+            // For convenience, an empty allowlist enables everything to log.
+            StracePkg.EnableAll(SinkType.SinkTypeLog);
+        }
+        else
+        {
+            // Uninstall all strace functions.
+            StracePkg.Disable(SinkType.SinkTypeLog);
+        }
+        return null;
+    }
 
-    // Go: configureEventStrace. Disabling is a no-op without strace.
-    private static string? ConfigureEventStrace(LoggingArgs args) =>
-        (args.StraceEventAllowlist?.Length ?? 0) > 0 ? "strace is not ported" : null;
+    // Go: configureEventStrace.
+    private static string? ConfigureEventStrace(LoggingArgs args)
+    {
+        if ((args.StraceEventAllowlist?.Length ?? 0) > 0)
+        {
+            return StracePkg.Enable(args.StraceEventAllowlist, SinkType.SinkTypeEvent);
+        }
+        StracePkg.Disable(SinkType.SinkTypeEvent);
+        return null;
+    }
 }

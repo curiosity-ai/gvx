@@ -39,6 +39,12 @@ internal sealed class SyscallsTestFixture
     public readonly KernelTestPlatform Plat = new();
     public readonly List<string> Out = [];
 
+    /// <summary>
+    /// The deterministic scheduler, for scripts the oracle runs in a synctest
+    /// bubble (StraceGoldenTests). The kernel then reads the bubble's clock.
+    /// </summary>
+    public KernelFakeScheduler? Sched;
+
     private sealed class Work(Action<KTask> fn) : ITaskWorker
     {
         public void TaskWork(KTask t) => fn(t);
@@ -182,12 +188,16 @@ internal sealed class SyscallsTestFixture
             throw new InvalidOperationException("PrepareVDSO failed");
         }
         var tk = new Timekeeper();
+        if (Sched is not null)
+        {
+            tk.TimerScheduler = Sched;
+        }
         if (mf!.Allocate(PageSize, new AllocOpts { Kind = MemoryKind.System }, out var paramsRange) != Errno.NOERRNO)
         {
             throw new InvalidOperationException("Allocate failed");
         }
         var parameters = new VDSOParamPage(mf, paramsRange);
-        tk.SetClocks(new CalibratedClocks(false), parameters);
+        tk.SetClocks(Sched is null ? new CalibratedClocks(false) : new BubbleClocks(Sched), parameters);
         var userNS = UserNamespace.NewRootUserNamespace();
         var creds = Credentials.NewRootCredentials(userNS);
         string? ierr = K.Init(new InitKernelArgs

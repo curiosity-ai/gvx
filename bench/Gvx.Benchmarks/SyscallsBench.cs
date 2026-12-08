@@ -26,6 +26,9 @@ public class SyscallsBench
     private const ulong PageSize = 4096;
 
     private KTask _t = null!;
+
+    /// <summary>The init task, for benchmarks that share this setup (StraceBench).</summary>
+    internal KTask Task => _t;
     private SyscallArguments _lseek;
     private SyscallArguments _rw;
     private SyscallArguments _pipeW;

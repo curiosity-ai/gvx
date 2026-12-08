@@ -111,6 +111,13 @@ internal sealed class RunExecveAfterExecveCredsLock : TaskRunState
     public ByteString[] Argv = [];
     public ByteString[] Envv = [];
     public ByteString Pathname;
+
+    // The unmodified pathname passed to execve(2) (Go: execfn).
+    public ByteString Execfn;
+
+    // The mapped VFS path of the executable that seccheck reports, once the
+    // loader opened it (Go updates pathname).
+    public string? MappedPathname;
     public int Flags;
     public FileDescription? Executable;
     public bool CloseOnExec;
@@ -154,13 +161,27 @@ internal sealed class RunExecveAfterExecveCredsLock : TaskRunState
                     AllowSUID = t.K.AllowSUID,
                 };
                 t.K.SetHWCaps(ref loadArgs);
+                if (Seccheck.Seccheck.Global.Enabled(Seccheck.Point.Execve) && Executable is null)
+                {
+                    // Keep the first executable opened (interpreter scripts
+                    // may open several).
+                    loadArgs.AfterOpen = f =>
+                    {
+                        if (Executable is null)
+                        {
+                            f.IncRef();
+                            Executable = f;
+                            MappedPathname = f.MappedName(t);
+                        }
+                    };
+                }
                 var se = t.K.LoadTaskImage(t, loadArgs, out var image, out var newCreds, out bool secureExec);
                 if (se is not null)
                 {
                     t.ReleaseExecveCredsLocks();
                     return t.DoSyscallError(se.ToError());
                 }
-                return ExecveWithImage(t, image!, newCreds!, secureExec);
+                return ExecveWithImage(t, image!, newCreds!, secureExec, this);
             }
             finally
             {
@@ -174,11 +195,20 @@ internal sealed class RunExecveAfterExecveCredsLock : TaskRunState
         }
     }
 
-    private static TaskRunState ExecveWithImage(Task t, TaskImage newImage, Credentials newCreds, bool secureExec)
+    private static TaskRunState ExecveWithImage(Task t, TaskImage newImage, Credentials newCreds, bool secureExec, RunExecveAfterExecveCredsLock r)
     {
         bool release = true;
         try
         {
+            // Kernel locks cannot be held while the executable is stat'ed.
+            if (Seccheck.Seccheck.Global.Enabled(Seccheck.Point.Execve))
+            {
+                var serr = t.SendExecveSeccheck(r.Argv, r.Envv, r.Executable, r.MappedPathname ?? r.Pathname.ToString(), r.Execfn.ToString());
+                if (serr != Errno.NOERRNO)
+                {
+                    return t.DoSyscallError(serr);
+                }
+            }
             t.Tg.Pidns.Owner.Mu.Lock();
             try
             {
@@ -329,6 +359,7 @@ public sealed partial class Task
             Argv = argv,
             Envv = envv,
             Pathname = pathname,
+            Execfn = pathname,
             Flags = flags,
             Executable = executable,
             CloseOnExec = closeOnExec,
