@@ -634,6 +634,8 @@ func writeFile(path string, fn func(w *bufio.Writer) error) error {
 		return err
 	}
 	w := bufio.NewWriter(file)
+	// Flush what was written if a script fails, to help debug it.
+	defer w.Flush()
 	if err := fn(w); err != nil {
 		file.Close()
 		return err
