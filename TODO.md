@@ -448,7 +448,7 @@ Ported: 286 of 425 packages, 470433 of 971148 non-test Go lines (48.44%).
 
 ### Level 19
 
-- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (stage 1: tasks, PID namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper); remaining: ptrace attach, timers, cgroups, seccomp, rseq, pidfd, TTY, keyrings, save/restore`
+- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap); remaining: cgroups, kcov, keyrings, seccomp user-notify, vsyscall, seccheck points, save/restore`
 - [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; create, run, start, attached exec, checkpoint/restore, usage, profile, and trace sessions wait on container.New/Run/Start and sandbox RPCs; boot and gofer wait on runsc/boot and the gofer server`
 - [ ] `runsc/metricserver` (1581 lines)
 
@@ -520,7 +520,7 @@ Ported: 286 of 425 packages, 470433 of 971148 non-test Go lines (48.44%).
 - [ ] `pkg/sentry/socket/netlink/rdma` (322 lines)
 - [x] `pkg/sentry/socket/netlink/route` (2214 lines): `Gvx.Sentry/Socket/Netlink/Route/`
 - [x] `pkg/sentry/socket/netlink/uevent` (101 lines): `Gvx.Sentry/Socket/Netlink/Uevent/`
-- [ ] `pkg/sentry/syscalls/linux` (18338 lines): partial, `Gvx.Sentry/Syscalls/Linux/; remaining: timers and itimers, seccomp, rseq, pidfd, setns/unshare, ptrace, io_uring, aio, keyctl, landlock, bpf`
+- [ ] `pkg/sentry/syscalls/linux` (18338 lines): partial, `Gvx.Sentry/Syscalls/Linux/; remaining: io_uring, aio, keyctl, landlock, bpf`
 
 ### Level 26
 
