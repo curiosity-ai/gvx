@@ -389,6 +389,38 @@ public sealed partial class Task
         }
     }
 
+    /// <summary>
+    /// Blocks until c is signalled, a fatal signal is pending, or a stop is
+    /// requested. Other interrupts do not end the wait; they stay pending
+    /// (Go: BlockKillable). Returns EINTR (Go ErrInterrupted) on a fatal
+    /// signal or stop.
+    /// </summary>
+    public Errno BlockKillable(Notification c)
+    {
+        bool consumed = false;
+        while (true)
+        {
+            if (Interrupted0())
+            {
+                UnsetInterrupted();
+                consumed = true;
+            }
+            if (StopRequested() || FatalSignalPending())
+            {
+                InterruptSelf();
+                return Errno.EINTR;
+            }
+            if (BlockImpl(c, null) == Errno.NOERRNO)
+            {
+                if (consumed)
+                {
+                    InterruptSelf();
+                }
+                return Errno.NOERRNO;
+            }
+        }
+    }
+
     /// <summary>Whether an external stop is requested (Go: StopRequested).</summary>
     public bool StopRequested() => StopCount.Load() > 0;
 
