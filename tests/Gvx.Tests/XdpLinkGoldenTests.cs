@@ -83,6 +83,7 @@ public class XdpLinkGoldenTests
     [Fact]
     public void LinkGolden()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "AF_XDP is Linux only");
         string[] lines = Golden.Lines("xdplink", "link.txt");
         int i = 0;
         int run = 0;
@@ -283,6 +284,7 @@ public class XdpLinkGoldenTests
     [Fact]
     public void DetachStopsDispatcher()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "AF_XDP is Linux only");
         byte[] mem = GC.AllocateArray<byte>(64 + 16 * 4, pinned: true);
         byte[] umem = GC.AllocateArray<byte>(4 * 2048, pinned: true);
         nint A(byte[] b) => Marshal.UnsafeAddrOfPinnedArrayElement(b, 0);
@@ -357,6 +359,7 @@ public class XdpLinkGoldenTests
     [Fact]
     public void LiveNew()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "AF_XDP is Linux only");
         int fd = Posix.Socket(XdpConsts.AF_XDP, 3, 0);
         Assert.SkipWhen(fd < 0, $"AF_XDP sockets need CAP_NET_RAW and kernel support (socket: errno {-fd})");
         try

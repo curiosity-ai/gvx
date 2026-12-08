@@ -512,6 +512,7 @@ public partial class SpecutilsGoldenTests
     [Fact]
     public void HooksMatchGo()
     {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "the hook fixtures run /bin/sh and use POSIX absolute paths");
         var state = new SpecState
         {
             Version = "1.2.1",

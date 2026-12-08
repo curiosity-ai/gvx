@@ -15,6 +15,7 @@ public class HostfsGoldenTests
     [Fact]
     public void ScriptsMatchGo()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "the hostfs port is Linux only (docs/port/divergences.md)");
         var mismatches = new List<string>();
         HostfsTestState? st = null;
         foreach (string line in Golden.Lines("hostfs", "scripts.txt"))
@@ -56,6 +57,7 @@ public class HostfsAllocTests
     [Fact]
     public void CachedLookupDoesNotAllocate()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "the hostfs port is Linux only (docs/port/divergences.md)");
         HostfsTestState hs = Mount();
         try
         {
@@ -89,6 +91,7 @@ public class HostfsAllocTests
     [Fact]
     public void CachedRead4KDoesNotAllocate()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "the hostfs port is Linux only (docs/port/divergences.md)");
         HostfsTestState hs = Mount();
         try
         {
