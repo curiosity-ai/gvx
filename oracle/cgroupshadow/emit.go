@@ -76,6 +76,15 @@ func errSet(fn func() error) []string {
 	return out
 }
 
+// pinErr returns errs[0] when Go's map order makes the error vary, so the
+// recorded err does not depend on the run. The replay accepts any of errs.
+func pinErr(err string, errs []string) string {
+	if len(errs) > 0 {
+		return errs[0]
+	}
+	return err
+}
+
 func main() {
 	f, err := os.Create(os.Args[1])
 	if err != nil {
@@ -255,7 +264,7 @@ func emitParse() {
 				out = strconv.Itoa(len(props))
 			}
 			errs := errSet(func() error { _, e := cg.resourceProps(res); return e })
-			line(fnLine{Op: "resourceProps", Args: []string{strings.Join(ctrls, ","), r}, Out: out, Err: errStr(err), Errs: errs})
+			line(fnLine{Op: "resourceProps", Args: []string{strings.Join(ctrls, ","), r}, Out: out, Err: pinErr(errStr(err), errs), Errs: errs})
 		}
 	}
 	mock := CreateMockSystemdCgroup().(*cgroupSystemd)
@@ -623,7 +632,7 @@ func emitFS() {
 		default:
 			panic(c.call)
 		}
-		line(fsLine{Op: "fs", Name: c.name, Setup: c.setup, Call: c.call, Arg: c.arg, Res: c.res, Out: o, Err: errStr(err), Errs: errs, Tree: dumpTree()})
+		line(fsLine{Op: "fs", Name: c.name, Setup: c.setup, Call: c.call, Arg: c.arg, Res: c.res, Out: o, Err: pinErr(errStr(err), errs), Errs: errs, Tree: dumpTree()})
 	}
 }
 

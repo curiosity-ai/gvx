@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 185 of 425 packages, 327500 of 971148 non-test Go lines (33.72%).
+Ported: 194 of 425 packages, 349193 of 971148 non-test Go lines (35.96%).
 
 ### Level 0
 
@@ -203,7 +203,7 @@ Ported: 185 of 425 packages, 327500 of 971148 non-test Go lines (33.72%).
 - [x] `pkg/marshal/primitive` (1742 lines): `Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)`
 - [x] `pkg/refs` (378 lines): `Gvx.Base/Refs/Refs.cs`
 - [x] `pkg/ring0/pagetables` (5904 lines): `Gvx.Platform/`
-- [ ] `pkg/sentry/platform/platformdesc` (136 lines)
+- [x] `pkg/sentry/platform/platformdesc` (136 lines): `Gvx.Sentry/Platform/Platformdesc/`
 - [x] `pkg/sentry/seccheck/sinks/remote/wire` (156 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/unimpl` (48 lines): `Gvx.Sentry/Unimpl/`
 - [x] `pkg/sentry/uniqueid` (63 lines): `Gvx.Sentry/UniqueId/`
@@ -238,10 +238,10 @@ Ported: 185 of 425 packages, 327500 of 971148 non-test Go lines (33.72%).
 - [x] `pkg/sentry/socket/netlink/nlmsg` (546 lines): `Gvx.Sentry/Socket/Netlink/Nlmsg/`
 - [x] `pkg/sighandling` (268 lines): `Gvx.Host/Sighandling/`
 - [x] `pkg/tcpip` (9312 lines): `Gvx.Tcpip/*.cs`
-- [ ] `runsc/cgroup` (3178 lines)
+- [x] `runsc/cgroup` (3178 lines): `Gvx.Runsc/Cgroup/ (systemd D-Bus calls not ported)`
 - [ ] `runsc/cmd/metricserver/metricservercmd` (66 lines)
 - [ ] `runsc/cmd/nvproxy` (155 lines)
-- [ ] `runsc/cmd/util` (299 lines)
+- [x] `runsc/cmd/util` (299 lines): `Gvx.Runsc/Cmd/Util/ (subcommands.Command not ported)`
 - [ ] `tools/androidprobe` (422 lines)
 
 ### Level 8
@@ -255,7 +255,7 @@ Ported: 185 of 425 packages, 327500 of 971148 non-test Go lines (33.72%).
 - [x] `pkg/tcpip/ports` (850 lines): `Gvx.Tcpip/Ports/`
 - [x] `pkg/tcpip/transport` (68 lines): `Gvx.Tcpip/Transport/`
 - [x] `runsc/boot/procfs` (113 lines): `Gvx.Runsc/`
-- [ ] `runsc/specutils` (3437 lines)
+- [x] `runsc/specutils` (3437 lines): `Gvx.Runsc/Specutils/ and Gvx.Runsc/Specs/ (StartInNS, SetUIDGIDMappings, MaybeRunAsRoot pending)`
 
 ### Level 9
 
@@ -266,8 +266,8 @@ Ported: 185 of 425 packages, 327500 of 971148 non-test Go lines (33.72%).
 - [ ] `pkg/shim/v1/utils` (1090 lines)
 - [ ] `pkg/syserr` (784 lines): partial, `Gvx.Base/Syserr/ plus Gvx.Tcpip/SyserrNetstack.cs`
 - [x] `pkg/tcpip/transport/tcpconntrack` (508 lines): `Gvx.Tcpip/Transport/Tcpconntrack/`
-- [ ] `runsc/autoplatform` (242 lines)
-- [ ] `runsc/donation` (136 lines)
+- [x] `runsc/autoplatform` (242 lines): `Gvx.Runsc/Autoplatform/`
+- [x] `runsc/donation` (136 lines): `Gvx.Runsc/Donation/`
 - [x] `runsc/gofer/net/egressfilter` (149 lines): `Gvx.Runsc/`
 - [ ] `runsc/gvisorbinaries` (390 lines)
 - [ ] `sandboxexec/sandbox` (1470 lines)
@@ -358,7 +358,7 @@ Ported: 185 of 425 packages, 327500 of 971148 non-test Go lines (33.72%).
 ### Level 13
 
 - [x] `pkg/sentry/fsmetric` (143 lines): `Gvx.Sentry/Fsmetric/`
-- [ ] `pkg/sentry/fsutil` (13302 lines)
+- [x] `pkg/sentry/fsutil` (13302 lines): `Gvx.Sentry/Fsutil/`
 - [ ] `pkg/sentry/platform/hvf` (5037 lines)
 - [ ] `pkg/sentry/platform/ptrace` (2670 lines)
 - [ ] `pkg/sentry/platform/slimvm` (3125 lines)
@@ -382,8 +382,8 @@ Ported: 185 of 425 packages, 327500 of 971148 non-test Go lines (33.72%).
 - [ ] `pkg/sentry/platform/kvm` (8858 lines)
 - [x] `pkg/sentry/seccheck/sinks/null` (49 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/seccheck/sinks/remote` (298 lines): `Gvx.Sentry/Seccheck/`
-- [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/; remaining: Landlock, save and restore, memxattr`
-- [ ] `pkg/tcpip/adapters/gonet` (744 lines)
+- [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/; remaining: Landlock, save and restore`
+- [x] `pkg/tcpip/adapters/gonet` (744 lines): `Gvx.Tcpip/Adapters/Gonet/`
 - [x] `pkg/tcpip/link/vxlan` (1721 lines): `Gvx.Tcpip/Link/Vxlan/`
 - [ ] `shim/v1/cli` (37 lines)
 
@@ -403,7 +403,7 @@ Ported: 185 of 425 packages, 327500 of 971148 non-test Go lines (33.72%).
 - [ ] `pkg/sentry/kernel/ipc` (521 lines)
 - [ ] `pkg/sentry/kernel/mq` (957 lines)
 - [ ] `pkg/sentry/kernel/pipe` (1521 lines)
-- [ ] `pkg/sentry/vfs/memxattr` (219 lines)
+- [x] `pkg/sentry/vfs/memxattr` (219 lines): `Gvx.Sentry/Vfs/Memxattr/`
 - [ ] `runsc/boot/portforward` (1016 lines)
 - [ ] `runsc/boot/sentryapi` (1484 lines)
 - [ ] `shim` (26 lines)
