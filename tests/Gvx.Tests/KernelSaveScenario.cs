@@ -16,6 +16,15 @@ internal static class KernelSaveScenario
     {
         "init" => [],
         "procs" => ["fork 1", "fork 2", "clone 1 0x50f00 1", "setsid 2", "setpgid 1 3 0", "sigaction 1 10 h 0x0 0x200", "sigmask 1 0x200"],
+        "signals" =>
+        [
+            "sigaction 1 10 h 0x0 0x0", "sigaction 1 12 h 0x0 0x0", "sigaction 1 14 h 0x0 0x0", "sigaction 1 34 h 0x0 0x0",
+            "sigmask 1 0x200000a00", "kill 1 1 10", "tkill 1 1 34", "tkill 1 1 34", "setitimer 1 0 50000 0",
+            "tcreate 1 1 0 12 0 7", "tset 1 0 0 30000000 0", "fork 1", "kill 1 2 19",
+        ],
+        "seccomp" => ["sigaction 1 31 h 0x0 0x0", "fork 1", "seccomp 2 0 1", "seccomp 2 0 11", "clone 2 0x50f00 1"],
+        "pipes" => ["pipe 1", "dup 1 1 10", "cloexec 1 10 1", "fork 1", "close 2 0", "pipe 2"],
+        "pidfd" => ["fork 1", "clone 2 0x50f00 1", "pidfd 1 2 0", "pidfd 1 2 0", "pidfd 1 3 0x80"],
         _ => throw new ArgumentException(name),
     };
 

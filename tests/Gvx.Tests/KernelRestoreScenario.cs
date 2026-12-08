@@ -1,0 +1,47 @@
+// The restore half of oracle/kernelgolden/kernel_save_test.go: loads a
+// SaveTo stream into a fresh kernel on the fixture's platform, as Go's
+// kernelRestore does, and gives a fixture that drives the restored tasks.
+
+using Gvx.Errors;
+using Gvx.Sentry.Kernel;
+using Gvx.Sentry.Pgalloc;
+using Gvx.Sentry.Usage;
+using KernelT = Gvx.Sentry.Kernel.Kernel;
+using MemutilPkg = Gvx.Memutil.Memutil;
+
+namespace Gvx.Tests;
+
+internal sealed partial class KernelTestFixture
+{
+    /// <summary>
+    /// Loads state into a fresh kernel with Kernel.LoadFrom (Go: kernelRestore)
+    /// and returns a fixture for it. The restored tasks do not run until
+    /// K.Start. from gives the alternate stack address and pipe count.
+    /// </summary>
+    public static KernelTestFixture Restore(byte[] state, KernelTestFixture? from)
+    {
+        var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
+        if (from is not null)
+        {
+            f._alt = from._alt;
+            f._pipes = from._pipes;
+            f._creds = from._creds;
+        }
+        Gvx.Cpuid.Amd64.Cpuid.Initialize();
+        MemutilPkg.CreateMemFD("kernel-golden-restore", 0, out long memfd);
+        if (MemoryFile.NewMemoryFile(memfd, new MemoryFileOpts { Accounting = MemoryLocked.NewMemoryLocked() }, out var mf) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("NewMemoryFile failed");
+        }
+        f.K = new KernelT(f.Plat);
+        lock (s_tableMu)
+        {
+            s_table ??= BuildTable();
+        }
+        TestSyscallRouter.Use(f.K, s_table);
+        s_fixtures.Add(f.K, f);
+        f.K.SetMemoryFile(mf!);
+        f.K.LoadFrom(f.K.SupervisorContext(), new MemoryStream(state), new BubbleClocks(f.Sched), f.Sched);
+        return f;
+    }
+}

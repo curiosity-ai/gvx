@@ -1,0 +1,116 @@
+// The live objects of models that Go holds in interfaces: the load side of
+// ModelDispatch.
+
+using Gvx.State;
+using Cg2 = Gvx.Sentry.Fsimpl.Cgroup2fs;
+using KernelPkg = Gvx.Sentry.Kernel;
+using MCg2 = Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs;
+using MK = Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs;
+using MKernel = Gvx.Sentry.StateModel.Sentry.Kernel;
+using MTmpfs = Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs;
+using MV = Gvx.Sentry.StateModel.Sentry.Vfs;
+using Tmpfs = Gvx.Sentry.Fsimpl.Tmpfs;
+
+namespace Gvx.Sentry.StateModel;
+
+/// <summary>Interface dispatch of <see cref="ModelLoader"/>.</summary>
+internal static class ModelLoad
+{
+    /// <summary>The live object of a model that a Go interface holds.</summary>
+    internal static object? Iface(ModelLoader l, object? m)
+    {
+        if (m is null)
+        {
+            return null;
+        }
+        if (m is GoValue v)
+        {
+            return IfaceByValue(v.Value);
+        }
+        // Model structs box as values.
+        if (m.GetType().IsValueType)
+        {
+            return IfaceByValue(m);
+        }
+        if (l.TryGet(m, out object live))
+        {
+            return live;
+        }
+        return m switch
+        {
+            MKernel.Kernel => l.Kernel,
+            MKernel.PIDNamespace p => KernelPkg.PIDNamespace.Load(l, p),
+            MKernel.UTSNamespace u => KernelPkg.UTSNamespace.Load(l, u),
+            MKernel.IPCNamespace i => KernelPkg.IPCNamespace.Load(l, i),
+            MKernel.CgroupNamespace c => KernelPkg.CgroupNamespace.Load(l, c),
+            MKernel.Task t => KernelPkg.Task.Load(l, t),
+            MKernel.PidFD fd => KernelPkg.PidFD.Load(l, fd),
+            MKernel.IntervalTimer it => KernelPkg.IntervalTimer.Load(l, it),
+            Sentry.Ktime.SampledTimer st => Ktime.SampledTimer.Load(l, st),
+            MKernel.TimekeeperClock c => KernelPkg.Timekeeper.ClockFromModel(l, c),
+            Sentry.Kernel.Auth.UserNamespace u => KernelPkg.Auth.UserNamespace.Load(l, u),
+            Sentry.Inet.Namespace n => Inet.Namespace.Load(l, n),
+            MV.MountNamespace mn => Vfs.MountNamespace.Load(l, mn),
+            MV.FileDescription fd => Vfs.FileDescription.Load(l, fd),
+            Sentry.Kernel.Pipe.VFSPipeFD fd => KernelPkg.Pipe.VFSPipeFD.Load(l, fd),
+            Sentry.Kernel.Pipe.VFSPipe p => KernelPkg.Pipe.VFSPipe.Load(l, p),
+            Sentry.Fsimpl.Pipefs.Inode i => Fsimpl.Pipefs.PipefsInode.Load(l, i),
+            MV.AnonFilesystemType t => l.Add(t, new Vfs.AnonFilesystemType()),
+            MV.AnonFilesystem a => Vfs.AnonFilesystem.Load(l, a),
+            MV.AnonDentry d => Vfs.AnonDentry.Load(l, d),
+            Sentry.Mm.MemoryManager mm => Mm.MemoryManager.Load(l, mm),
+            Sentry.Mm.SpecialMappable sm => Mm.SpecialMappable.Load(l, sm),
+            Sentry.Blockdev.Registry r => Blockdev.Registry.Load(l, r),
+            Sentry.Fsimpl.Nsfs.Inode i => Fsimpl.Nsfs.Inode.Load(l, i),
+            Sentry.Fsimpl.Nsfs.Filesystem f => Fsimpl.Nsfs.NsfsFilesystem.Load(l, f),
+            Sentry.Fsimpl.Mqfs.Filesystem f => Fsimpl.Mqfs.MqFilesystem.Load(l, f),
+            Sentry.Fsimpl.Mqfs.FilesystemType t => Fsimpl.Mqfs.FilesystemType.Load(l, t),
+            Sentry.Fsimpl.Mqfs.RegistryImpl r => Fsimpl.Mqfs.RegistryImpl.Load(l, r),
+            Sentry.Fsimpl.Mqfs.RootInode i => Fsimpl.Mqfs.RootInode.Load(l, i),
+            Sentry.Fsimpl.Pipefs.Filesystem f => Fsimpl.Pipefs.PipefsFilesystem.Load(l, f),
+            Sentry.Fsimpl.Sockfs.Filesystem f => Fsimpl.Sockfs.SockfsFilesystem.Load(l, f),
+            MK.Dentry d => Fsimpl.Kernfs.Dentry.Load(l, d),
+            MTmpfs.FilesystemType t => Tmpfs.FilesystemType.Load(l, t),
+            MTmpfs.Filesystem f => Tmpfs.Filesystem.Load(l, f),
+            MTmpfs.Dentry d => Tmpfs.Dentry.Load(l, d),
+            MTmpfs.RegularFile f => Tmpfs.RegularFile.Load(l, f),
+            MTmpfs.Directory d => Tmpfs.Directory.Load(l, d),
+            MTmpfs.RegularFileFD fd => Tmpfs.RegularFileFD.Load(l, fd),
+            MCg2.FilesystemType t => Cg2.FilesystemType.Load(l, t),
+            MCg2.Filesystem f => Cg2.Cgroup2Filesystem.Load(l, f),
+            MCg2.Cgroup c => Cg2.CgroupNode.Load(l, c),
+            MCg2.CgroupInterfaceFile f => Cg2.CgroupInterfaceFile.Load(l, f),
+            MCg2.CgroupSourceReadOnly x => Cg2.CgroupSourceReadOnly.Load(l, x),
+            MCg2.CgroupSourceWritable x => Cg2.CgroupSourceWritable.Load(l, x),
+            MCg2.CgroupProcs x => Cg2.CgroupProcs.Load(l, x),
+            MCg2.CgroupControllers x => Cg2.CgroupControllers.Load(l, x),
+            MCg2.CgroupSubtreeControl x => Cg2.CgroupSubtreeControl.Load(l, x),
+            MCg2.CgroupStat x => Cg2.CgroupStat.Load(l, x),
+            MCg2.CgroupMaxDescendants x => Cg2.CgroupMaxDescendants.Load(l, x),
+            MCg2.CgroupMaxDepth x => Cg2.CgroupMaxDepth.Load(l, x),
+            MCg2.Pids x => Cg2.Pids.Load(l, x),
+            MCg2.Cpu x => Cg2.CpuCtrl.Load(l, x),
+            MCg2.Memory x => Cg2.MemoryCtrl.Load(l, x),
+            MCg2.Cpuset x => Cg2.CpusetCtrl.Load(l, x),
+            MCg2.IoCtrl x => Cg2.IoCtrl.Load(l, x),
+            MCg2.CpusetCpusEffective x => Cg2.CpusetCpusEffective.Load(l, x),
+            MCg2.CpusetMemsEffective x => Cg2.CpusetMemsEffective.Load(l, x),
+            _ => Cg2.CpuCtrl.SourceFromModel(l, m)
+                ?? Cg2.MemoryCtrl.SourceFromModel(l, m)
+                ?? Cg2.IoCtrl.SourceFromModel(l, m)
+                ?? throw new StateException($"{m.GetType().FullName} is not restored by the port"),
+        };
+    }
+
+    /// <summary>The live object of a model that a Go interface holds by value.</summary>
+    internal static object IfaceByValue(object m) => m switch
+    {
+        Sentry.Fsimpl.Nsfs.FilesystemType => Fsimpl.Nsfs.NsfsFilesystemType.Instance,
+        Sentry.Fsimpl.Pipefs.FilesystemType => Fsimpl.Pipefs.PipefsFilesystemType.Instance,
+        Sentry.Fsimpl.Sockfs.FilesystemType => Fsimpl.Sockfs.SockfsFilesystemType.Instance,
+        MTmpfs.FilesystemType => new Tmpfs.FilesystemType(),
+        MCg2.FilesystemType => new Cg2.FilesystemType(),
+        Sentry.Fsimpl.Mqfs.FilesystemType => new Fsimpl.Mqfs.FilesystemType(),
+        _ => throw new StateException($"{m.GetType().FullName} held by value is not restored by the port"),
+    };
+}

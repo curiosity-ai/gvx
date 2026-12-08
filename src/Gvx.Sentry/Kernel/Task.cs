@@ -45,7 +45,7 @@ namespace Gvx.Sentry.Kernel;
 public sealed partial class Task : IFutexTarget, IContext
 {
     // taskNode.
-    internal readonly ThreadGroup Tg;
+    internal ThreadGroup Tg;
     internal Task? ParentField;
     internal readonly Dictionary<Task, byte> ChildrenLocked = new(ReferenceEqualityComparer.Instance);
     internal PIDNamespace? ChildPIDNamespace;
@@ -94,7 +94,7 @@ public sealed partial class Task : IFutexTarget, IContext
     private ISyscallRestartBlock? _syscallRestartBlock;
 
     internal PlatformContext P = null!;
-    internal readonly Kernel K;
+    internal Kernel K;
     private string _containerID;
 
     /// <summary>Protects the fields Go documents as "mu".</summary>
@@ -142,11 +142,11 @@ public sealed partial class Task : IFutexTarget, IContext
     private readonly FutexWaiter _futexWaiter;
     private Addr _robustList;
     private Ktime.Time _startTime;
-    internal readonly UserCounters UserCountersField;
+    internal UserCounters UserCountersField;
     private AtomicUint32 _personality;
 
     /// <summary>Where the task came from.</summary>
-    public readonly TaskOrigin Origin;
+    public TaskOrigin Origin;
 
     private Dictionary<ITaskDestroyAction, byte>? _onDestroyAction = new(ReferenceEqualityComparer.Instance);
     internal ThreadGroup? ExecveCredsMutexOwner;

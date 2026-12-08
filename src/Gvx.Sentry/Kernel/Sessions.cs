@@ -11,8 +11,8 @@ namespace Gvx.Sentry.Kernel;
 public sealed partial class Session
 {
     private long _refs = 1;
-    internal readonly ThreadGroup Leader;
-    internal readonly SessionID Id;
+    internal ThreadGroup Leader = null!;
+    internal SessionID Id;
     internal ProcessGroup? Foreground;
     internal readonly LinkedList<ProcessGroup> ProcessGroups = new();
     internal LinkedListNode<Session>? Entry;
@@ -50,9 +50,9 @@ public sealed partial class Session
 public sealed partial class ProcessGroup
 {
     private long _refs = 1;
-    internal readonly ThreadGroup OriginatorField;
-    internal readonly ProcessGroupID Id;
-    internal readonly Session SessionField;
+    internal ThreadGroup OriginatorField = null!;
+    internal ProcessGroupID Id;
+    internal Session SessionField = null!;
 
     // The number of parents in the same session but another process group; 0 means orphaned.
     internal uint Ancestors;

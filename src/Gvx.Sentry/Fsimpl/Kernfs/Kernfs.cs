@@ -163,7 +163,7 @@ public abstract partial class Filesystem : IFilesystemImpl
 }
 
 /// <summary>An intrusive list of dentries in the dentry cache (Go dentryList).</summary>
-internal struct DentryList
+internal partial struct DentryList
 {
     private Dentry? _head;
     private Dentry? _tail;

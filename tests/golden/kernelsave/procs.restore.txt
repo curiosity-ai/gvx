@@ -1,0 +1,45 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=3 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+> kill 2 1 10
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=3 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,0,2,0,0 um=0x0 onalt=false
+> sigmask 1 0x0
+= 1 512
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=3 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,0,2,0,0 um=0x0 onalt=false
+> fork 3
+= 3 5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=3 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,0,2,0,0 um=0x0 onalt=false
+  t 5 tg=5 nst=5 pp=3 pg=3 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> exit 5 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=3 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,0,2,0,0 um=0x0 onalt=false
+  t 5 tg=5 nst=5 pp=3 pg=3 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x300
+> wait 3 5 0x0
+= 3 5 status=0x300 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=3 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,0,2,0,0 um=0x0 onalt=false
+> exitgroup 2 9
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x900
+  t 3 tg=3 nst=3 pp=1 pg=3 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,0,2,0,0 um=0x0 onalt=false
+> wait 1 2 0x0
+= 1 2 status=0x900 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=1 pg=3 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,0,2,0,0 um=0x0 onalt=false

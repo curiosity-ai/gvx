@@ -49,9 +49,9 @@ internal struct FollowerLinker : ILinker<Mount>
 /// </summary>
 public sealed partial class Mount : IRefCounter, ICheckedObject
 {
-    internal readonly VirtualFilesystem Vfs;
-    internal readonly Filesystem Fs;
-    internal readonly Dentry? RootDentry;
+    internal VirtualFilesystem Vfs;
+    internal Filesystem Fs;
+    internal Dentry? RootDentry;
 
     /// <summary>The mount ID, immutable.</summary>
     public readonly ulong ID;

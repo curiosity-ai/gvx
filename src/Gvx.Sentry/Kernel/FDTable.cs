@@ -29,7 +29,7 @@ public sealed partial class FDTable : IRefCounter, ICheckedObject
         public readonly FDFlags Flags = flags;
     }
 
-    private readonly Kernel _k;
+    private Kernel _k = null!;
     private AtomicRefCount _refs;
     private readonly Lock _mu = new();
     private Bitmap _fdBitmap;

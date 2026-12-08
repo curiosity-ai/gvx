@@ -29,6 +29,7 @@ using Gvx.State;
 [assembly: GoPackage("pkg/sentry/kernel/ipc", "z.gfire.dev/gvx/pkg/sentry/kernel/ipc")]
 [assembly: GoPackage("pkg/sentry/kernel/mq", "z.gfire.dev/gvx/pkg/sentry/kernel/mq")]
 [assembly: GoPackage("pkg/sentry/kernel/msgqueue", "z.gfire.dev/gvx/pkg/sentry/kernel/msgqueue")]
+[assembly: GoPackage("pkg/sentry/kernel/pipe", "z.gfire.dev/gvx/pkg/sentry/kernel/pipe")]
 [assembly: GoPackage("pkg/sentry/kernel/semaphore", "z.gfire.dev/gvx/pkg/sentry/kernel/semaphore")]
 [assembly: GoPackage("pkg/sentry/kernel/shm", "z.gfire.dev/gvx/pkg/sentry/kernel/shm")]
 [assembly: GoPackage("pkg/sentry/ktime", "z.gfire.dev/gvx/pkg/sentry/ktime")]
