@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 161 of 425 packages, 216169 of 971148 non-test Go lines (22.26%).
+Ported: 163 of 425 packages, 217888 of 971148 non-test Go lines (22.44%).
 
 ### Level 0
 
@@ -227,8 +227,8 @@ Ported: 161 of 425 packages, 216169 of 971148 non-test Go lines (22.26%).
 - [x] `pkg/coretag` (107 lines): `Gvx.Host/Coretag/`
 - [x] `pkg/ebpf` (307 lines): `Gvx.Abi/Ebpf/`
 - [x] `pkg/erofs` (2184 lines): `Gvx.Erofs/`
-- [ ] `pkg/flipcall` (1094 lines)
-- [ ] `pkg/p9` (625 lines)
+- [x] `pkg/flipcall` (1094 lines): `Gvx.Gofer/Flipcall/`
+- [x] `pkg/p9` (625 lines): `Gvx.Gofer/P9/ (this fork's p9 holds only type helpers)`
 - [ ] `pkg/pinring` (155 lines)
 - [ ] `pkg/rdma` (713 lines)
 - [ ] `pkg/sentry/fsimpl/lock` (3038 lines)
@@ -294,7 +294,7 @@ Ported: 161 of 425 packages, 216169 of 971148 non-test Go lines (22.26%).
 - [x] `pkg/eventchannel` (419 lines): `Gvx.Metric/Eventchannel/`
 - [ ] `pkg/gvx/shm` (751 lines)
 - [ ] `pkg/ipset` (3644 lines)
-- [ ] `pkg/lisafs` (14013 lines)
+- [ ] `pkg/lisafs` (14013 lines): partial, `Gvx.Gofer/Lisafs/ (messages, communicators, client); server side pending`
 - [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
 - [x] `pkg/sentry/kernel/futex` (1427 lines): `Gvx.Sentry/Kernel/Futex/`
 - [ ] `pkg/sentry/platform/hvcommon` (2323 lines)
