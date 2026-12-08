@@ -22,8 +22,8 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | Assembly | Go packages | Notes |
 | :--- | :--- | :--- |
 | `Gvx.Interop` | none (host glue) | The only project with `AllowUnsafeBlocks`. Memory maps, P/Invoke, raw pointers. |
-| `Gvx.Base` | `bits`, `bitmap`, `hostarch`, `errors`, `errors/linuxerr`, `abi/linux/errno`, `log`, `secio`, `atomicbitops`, `sync`, `sleep`, `cpuid` (both architectures, namespaces `Gvx.Cpuid.Amd64` and `Gvx.Cpuid.Arm64`), `segment` (generic `SegmentSet`), `tcpip/checksum`, and other level-0 utilities | No dependencies. The checksum lives here because `Gvx.Buffer` needs it. |
-| `Gvx.Abi` | `abi/**`, `bpf` | Linux and device ABIs. `Generated/<Package>/` comes from `oracle/abigen.go`; hand-written partial files add methods. |
+| `Gvx.Base` | `bits`, `bitmap`, `hostarch`, `errors`, `errors/linuxerr`, `abi/linux/errno`, `log`, `secio`, `atomicbitops`, `sync`, `sleep`, `cpuid` (both architectures, namespaces `Gvx.Cpuid.Amd64` and `Gvx.Cpuid.Arm64`), `segment` (generic `SegmentSet`), `gomaxprocs`, `Gvx.Time.DurationParser`, `tcpip/checksum`, and other level-0 utilities | No dependencies. The checksum lives here because `Gvx.Buffer` needs it. |
+| `Gvx.Abi` | `abi/**`, `bpf`, `ebpf` | Linux and device ABIs. `Generated/<Package>/` comes from `oracle/abigen.go`; hand-written partial files add methods. |
 | `Gvx.Buffer` | `buffer` | Pooled, reference-counted packet and I/O buffers. |
 | `Gvx.Tcpip` | `tcpip/**` except `checksum` | Netstack. |
 | `Gvx.Erofs` | `erofs` | EROFS image reader. |
@@ -34,8 +34,10 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | `Gvx.Metric` | `eventchannel`, `metric` | Namespaces `Gvx.Eventchannel` and `Gvx.Metric`. References Gvx.Base and Gvx.Proto. Host sockets stay behind `IEventSocket`. |
 | `Gvx.Shim` | `shim/v1/{runtimeoptions,extension,taskserver}` | Plus the unary subset of containerd ttrpc (`Gvx.Shim.Ttrpc`). References Gvx.Base and Gvx.Proto. |
 | `Gvx.Urpc` | `unet`, `urpc` | Namespaces `Gvx.Unet` and `Gvx.Urpc`. References Gvx.Base and Gvx.Interop. |
-| `Gvx.Sentry` | `sentry/**`, `seccomp/**`, `timing`, `runsc/starttime` | The sandbox kernel. References Gvx.Base, Gvx.Abi, Gvx.Interop, and Gvx.Memory. Includes `kernel/auth` and `memmap`. `sentry/arch` and `arch/fpu` ship both architectures (`Gvx.Sentry.Arch.Amd64`, `.Arm64`, `Gvx.Sentry.Arch.Fpu.Amd64`, `.Arm64`). Starts with `kernel/sched`, `kernel/version`, and `platform/interrupt`. |
-| `Gvx.State` | `state`, `state/wire`, `compressio`, `state/statefile`, `state/pretty` | Checkpoint serialization (namespaces `Gvx.State`, `Gvx.State.Wire`, `Gvx.Compressio`, `Gvx.State.Statefile`). Legacy wire engine only so far. |
+| `Gvx.Prometheus` | `prometheus` | Exposition writer and Verifier. References Gvx.Base and Gvx.Proto. |
+| `Gvx.Runsc` | `runsc/**`, `pkg/gvx/**` | The CLI layer. `pkg/gvx/<x>` maps to namespace `Gvx.<X>` (`Gvx.Tuning`, `Gvx.Hostcerts`). |
+| `Gvx.Sentry` | `sentry/**`, `seccomp/**`, `timing`, `runsc/starttime` | The sandbox kernel. References Gvx.Base, Gvx.Abi, Gvx.Interop, and Gvx.Memory. Includes `kernel/auth`, `memmap`, and `seccheck/**`. `sentry/arch` and `arch/fpu` ship both architectures (`Gvx.Sentry.Arch.Amd64`, `.Arm64`, `Gvx.Sentry.Arch.Fpu.Amd64`, `.Arm64`). Starts with `kernel/sched`, `kernel/version`, and `platform/interrupt`. |
+| `Gvx.State` | `state`, `state/wire`, `compressio`, `state/statefile`, `state/pretty` | Checkpoint serialization (namespaces `Gvx.State`, `Gvx.State.Wire`, `Gvx.Compressio`, `Gvx.State.Statefile`). Both engines; `Save` defaults to the graph engine, as in Go. |
 | `Gvx.State.Generators` | `tools/gostateify` | Roslyn incremental generator (netstandard2.0) that emits save and load code for `[Savable]` types. Reference it with `OutputItemType="Analyzer" ReferenceOutputAssembly="false"`. |
 
 Add an assembly only when a new architectural layer starts (Sentry, platform engines, OCI, CLI). Record it here.
@@ -58,7 +60,9 @@ Port packages bottom-up in the order of `TODO.md`. A package is done only when a
 4. Port the code. Write differential tests that replay the golden data, plus allocation tests for hot paths.
 5. Add a Go benchmark to `oracle/bench_test.go` and a C# twin with the same name. Run `scripts/bench-compare.sh`. The gate fails when C# is more than 5% slower.
 
-When Go output depends on `time.Now`, generate it inside a `testing/synctest` bubble from a `_test.go` file that the golden step runs with `go test` (see `oracle/statefile_golden_test.go`). Golden data must not depend on the run: pin process ids, keep host CPU state out of it, sort map-ordered output, and fix clocks. When a result depends on Go map order, rerun the Go call and record one chosen outcome. `oracle/statefixture` holds stateify fixtures that `gen.sh` regenerates with gostateify. For Go packages that build object graphs, have the oracle emit a small text format that both sides parse (`oracle/golden_seccomp.go` and `tests/Gvx.Tests/SeccompText.cs`).
+When Go output depends on `time.Now`, generate it inside a `testing/synctest` bubble from a `_test.go` file that the golden step runs with `go test` (see `oracle/statefile_golden_test.go`). Agents share the scratchpad, so prefix scratch file names. The file-writing tool turns `\\uXXXX` escapes into raw characters; check new sources for non-ASCII. Golden data must not depend on the run: pin process ids, keep host CPU state out of it, sort map-ordered output, and fix clocks. When a result depends on Go map order, rerun the Go call and record one chosen outcome. `oracle/statefixture` holds stateify fixtures that `gen.sh` regenerates with gostateify. For Go packages that build object graphs, have the oracle emit a small text format that both sides parse (`oracle/golden_seccomp.go` and `tests/Gvx.Tests/SeccompText.cs`).
+
+Graph-engine checkpoint streams embed a fingerprint of every type the binary registers. Generate graph goldens from a test binary that registers only the fixture types (`oracle/statefixture/graph_golden_test.go`).
 
 Go's compress/flate output cannot be reproduced with zlib. Test compressed streams by decoding in both directions, and compare the uncompressed framing byte for byte.
 
@@ -119,7 +123,7 @@ Install the SDK with `dotnet-install.sh --channel 11.0` if `dotnet` is missing.
 | `log.Warningf` in a hot function | `Cold.Warn(errno, template, args)` (`[NoInlining]`) | Keeps hot frames small; see `src/Gvx.Erofs/Cold.cs`. |
 | `+marshal` struct and go_marshal methods | Blittable struct (generated) plus `Gvx.Marshalling.Marshaller` generics | `tests/golden/abi` proves byte equality with go_marshal. Layout is packed (no implicit padding), as go_marshal and C define it. |
 | `+marshal dynamic` types | Hand-written `partial struct` or class with explicit marshal methods | Variable-size wire formats. |
-| `+stateify savable` types (`*_state_autogen.go`) | `[Savable("pkg.Type")]` partial class (pointer target) or struct (value) | Slices are `T[]` (len == cap), maps `Dictionary<K,V>`, interfaces `object` or an interface type. Use `GoInt`/`GoUint`/`GoUintptr` inside interfaces, `[Inline]` for by-value class fields, `[GoArray(n)]` for arrays. Tags become `[NoSave]`, `[Wait]`, `[ZeroValue]`, `[SaveAs(typeof(T))]`. |
+| `+stateify savable` types (`*_state_autogen.go`) | `[Savable("pkg.Type")]` partial class (pointer target) or struct (value) | Slices are `T[]` (len == cap), maps `Dictionary<K,V>`, interfaces `object` or an interface type. Use `GoInt`/`GoUint`/`GoUintptr` inside interfaces, `[Inline]` for by-value class fields, `[GoArray(n)]` for arrays. Tags become `[NoSave]`, `[Wait]`, `[ZeroValue]`, `[SaveAs(typeof(T))]`. Declare every Go field, `[NoSave]` ones included, in Go order. `long` is `int64` and `ulong` is `uint64` unless `[GoType("int")]`, `"uint"`, or `"uintptr"`. Add `[GoInterface]` on interfaces and `[assembly: GoPackage(prefix, path)]`; the graph engine hashes this layout. |
 | A `*_set.go` segment set instantiation | `SegmentSet<TKey,TValue,TFunctions>` with a `readonly struct` implementing `ISetFunctions` | Copy `MinDegree` and `TrackGaps` from Go. Subclass to add methods (`MappingSet`). |
 | `math.Pow`, `Log`, `Exp` with observable results | `GoMath` | .NET differs from Go in the last bit. |
 | Go `encoding/json` payloads | System.Text.Json contracts, then `Gvx.Urpc.GoJson.Transcode` | Gives Go's escaping and float layout. Prefer source-generated contexts on hot paths. |
@@ -142,6 +146,8 @@ Protobuf messages come from `go run . proto-descriptors`, which dumps the file d
 * Use `stackalloc` for small fixed scratch, `ArrayPool<T>.Shared` for larger buffers, and object pools for hot reusable objects.
 * Store hot memory views inline (`RegionView`) rather than behind an extra object reference.
 * Move logging and exception construction into `[MethodImpl(NoInlining)]` helpers.
+* Avoid `IBinaryInteger` default interface methods such as `WriteLittleEndian` on structs in hot paths; they box. Use `BinaryPrimitives`.
+* For engines that Go pools with `sync.Pool`, pool per thread with `[ThreadStatic]` and Go's size limits.
 
 ## 5. Unsafe Code Inventory
 
@@ -158,6 +164,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.Posix` | LibraryImport wrappers for libc I/O, memory, epoll, socket, and directory calls over fixed spans. `SpanAt` views a raw mapping. `Raw*` calls use `[SuppressGCTransition]` and need non-blocking descriptors. |
 | `Gvx.Interop.Win32` | `ReadFile`, `WriteFile`, `CloseHandle`, `DuplicateHandle`, `CreateFileW` for Windows descriptor I/O. |
 | `Gvx.Interop.UnixSocket` | libc socket calls with `msghdr` and `iovec` over pinned buffers, in Linux and Apple layouts, for fd passing. |
+| `Gvx.Interop.RseqHost` | P/Invoke to `pthread_self` and reads of the glibc exports `__rseq_offset`, `__rseq_size`, and `_thread_db_sizeof_pthread`. |
 | `Gvx.Interop.SeccompHost` | Passes a `sock_fprog` pointer to `prctl` and `seccomp(2)`. |
 | `Gvx.Bpf.Bpf.Run` and its endian loads | `Unsafe.ReadUnaligned` and `Unsafe.Add` after 64-bit bounds checks; proof in the remarks on `Run`. |
 
