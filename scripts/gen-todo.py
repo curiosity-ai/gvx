@@ -164,6 +164,10 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "pkg/sentry/fsimpl/devpts": "Gvx.Sentry/Fsimpl/Devpts/",
+    "pkg/sentry/devices/ttydev": "Gvx.Sentry/Devices/Ttydev/",
+    "pkg/sentry/fdimport": "Gvx.Sentry/Fdimport/",
+    "pkg/sentry/watchdog": "Gvx.Sentry/Watchdog/",
     "pkg/sentry/syscalls": "Gvx.Sentry/Syscalls/",
     "pkg/sentry/kernel/fasync": "Gvx.Sentry/Kernel/Fasync/",
     "pkg/sentry/fsimpl/sys": "Gvx.Sentry/Fsimpl/Sys/",
@@ -285,6 +289,8 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/sentry/devices/memdev": "Gvx.Sentry/Devices/Memdev/; remaining: /dev/kmsg (needs the kernel log)",
+    "pkg/sentry/fsimpl/host": "Gvx.Sentry/Fsimpl/Host/; remaining: host socket import (Host.SocketFileDescriptionFactory), save/restore wiring",
     "pkg/sentry/syscalls/linux": "Gvx.Sentry/Syscalls/Linux/; remaining: socket syscalls, futex and robust lists, timers, signalfd, pidfd, ptrace, setns/unshare, seccomp, rseq, membarrier, mempolicy, keyctl, landlock, bpf, io_uring, aio, splice family, process_vm_*, new mount API, syslog",
     "pkg/sentry/fsimpl/proc": "Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore",
     "runsc/container": "Gvx.Runsc/Container/ (state, load, list, pause, resume, wait, signal, destroy); remaining: New, Start, Run, createRoot, gofer process",

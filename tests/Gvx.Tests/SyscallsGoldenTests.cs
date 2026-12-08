@@ -125,9 +125,34 @@ internal sealed class SyscallsTestFixture
         return ts;
     }
 
+    /// <summary>
+    /// The number of return lines the golden shows for the next operation,
+    /// or -1. A task blocked on a short timeout counts as quiescent, so on a
+    /// loaded host Returns waits until that many returns have arrived.
+    /// </summary>
+    public int ExpectedReturns = -1;
+
     private void Returns()
     {
         Quiesce();
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        while (ExpectedReturns > 0 && DateTime.UtcNow < deadline)
+        {
+            int n = 0;
+            foreach (var t in K.TaskSet()!.Root.TasksList())
+            {
+                if (Plat.Ctx(t) is { } c && c.HasRet())
+                {
+                    n++;
+                }
+            }
+            if (n >= ExpectedReturns)
+            {
+                break;
+            }
+            Thread.Sleep(2);
+            Quiesce();
+        }
         var root = K.TaskSet()!.Root;
         foreach (var t in SortedTasks())
         {
@@ -602,8 +627,17 @@ public sealed class SyscallsGoldenTests
             while (i < golden.Length)
             {
                 string line = golden[i];
-                Assert.StartsWith("> ", line);
+                if (!line.StartsWith("> ", StringComparison.Ordinal))
+                {
+                    Assert.Fail($"{name} line {start + i + 1}: C# printed nothing for golden line \"{line}\" (op {LastOp(golden, i)})");
+                }
                 int first = f.Out.Count;
+                int rets = 0;
+                while (i + 1 + rets < golden.Length && golden[i + 1 + rets].StartsWith("= ", StringComparison.Ordinal))
+                {
+                    rets++;
+                }
+                f.ExpectedReturns = rets;
                 f.Op(line[2..]);
                 for (int j = first; j < f.Out.Count; j++, i++)
                 {
@@ -616,5 +650,14 @@ public sealed class SyscallsGoldenTests
         {
             f.Close();
         }
+    }
+
+    private static string LastOp(string[] golden, int i)
+    {
+        while (i > 0 && !golden[i].StartsWith("> ", StringComparison.Ordinal))
+        {
+            i--;
+        }
+        return golden[i];
     }
 }

@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 268 of 425 packages, 458117 of 971148 non-test Go lines (47.17%).
+Ported: 272 of 425 packages, 462608 of 971148 non-test Go lines (47.64%).
 
 ### Level 0
 
@@ -454,15 +454,15 @@ Ported: 268 of 425 packages, 458117 of 971148 non-test Go lines (47.17%).
 
 ### Level 20
 
-- [ ] `pkg/sentry/devices/memdev` (957 lines)
+- [ ] `pkg/sentry/devices/memdev` (957 lines): partial, `Gvx.Sentry/Devices/Memdev/; remaining: /dev/kmsg (needs the kernel log)`
 - [ ] `pkg/sentry/devices/nvproxy` (8470 lines)
 - [ ] `pkg/sentry/devices/rdmaproxy` (1978 lines)
 - [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines)
 - [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines)
-- [ ] `pkg/sentry/devices/ttydev` (95 lines)
+- [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
 - [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines)
 - [ ] `pkg/sentry/fsimpl/cgroupfs` (4358 lines)
-- [ ] `pkg/sentry/fsimpl/devpts` (3641 lines)
+- [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [ ] `pkg/sentry/fsimpl/fuse` (6024 lines)
 - [ ] `pkg/sentry/fsimpl/iouringfs` (1042 lines)
 - [ ] `pkg/sentry/fsimpl/signalfd` (233 lines)
@@ -473,7 +473,7 @@ Ported: 268 of 425 packages, 458117 of 971148 non-test Go lines (47.17%).
 - [ ] `pkg/sentry/socket` (743 lines)
 - [ ] `pkg/sentry/socket/netfilter` (10680 lines)
 - [x] `pkg/sentry/syscalls` (131 lines): `Gvx.Sentry/Syscalls/`
-- [ ] `pkg/sentry/watchdog` (496 lines)
+- [x] `pkg/sentry/watchdog` (496 lines): `Gvx.Sentry/Watchdog/`
 - [ ] `runsc/cli/maincli` (117 lines)
 - [ ] `runsc/cmd/metricserver` (74 lines)
 
@@ -506,14 +506,14 @@ Ported: 268 of 425 packages, 458117 of 971148 non-test Go lines (47.17%).
 
 ### Level 24
 
-- [ ] `pkg/sentry/fsimpl/host` (2371 lines)
+- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/; remaining: host socket import (Host.SocketFileDescriptionFactory), save/restore wiring`
 - [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore`
 - [ ] `pkg/sentry/socket/netlink` (1947 lines)
 - [ ] `runsc/boot/filter` (162 lines)
 
 ### Level 25
 
-- [ ] `pkg/sentry/fdimport` (259 lines)
+- [x] `pkg/sentry/fdimport` (259 lines): `Gvx.Sentry/Fdimport/`
 - [ ] `pkg/sentry/fsimpl/gofer` (12619 lines)
 - [ ] `pkg/sentry/socket/netlink/genetlink` (724 lines)
 - [ ] `pkg/sentry/socket/netlink/netfilter` (3336 lines)

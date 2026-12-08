@@ -90,6 +90,14 @@ internal sealed class KernelTestCtx : PlatformContext
         Interrupt();
     }
 
+    public bool HasRet()
+    {
+        lock (_mu)
+        {
+            return _ret is not null;
+        }
+    }
+
     public bool TakeRet(out ulong r)
     {
         lock (_mu)
