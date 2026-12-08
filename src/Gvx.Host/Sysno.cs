@@ -28,6 +28,10 @@ public static class Sysno
     public static readonly long RtTgsigqueueinfo = s_x64 ? 297 : 240;
     public static readonly long Getrandom = s_x64 ? 318 : 278;
     public static readonly long Membarrier = s_x64 ? 324 : 283;
+    public static readonly long Flock = s_x64 ? 73 : 32;
+    public static readonly long Setns = s_x64 ? 308 : 268;
+    public static readonly long PidfdSendSignal = 424;
+    public static readonly long PidfdOpen = 434;
 
     /// <summary>Looks up a number by its Go name without the SYS_ prefix, or returns -1.</summary>
     public static long ByName(string name) => name switch

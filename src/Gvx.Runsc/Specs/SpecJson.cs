@@ -1,0 +1,727 @@
+// Go encoding/json (Go 1.27, legacy mode) for the spec types: Marshal,
+// MarshalIndent, Unmarshal, and Decoder.Decode with DisallowUnknownFields,
+// with Go's output bytes and error text.
+//
+// Unmarshal follows Go: object names match a field's JSON name exactly, or
+// else case-insensitively; a JSON null leaves non-nil-able values alone;
+// duplicate names decode again into the same value (maps and struct pointers
+// merge); a type mismatch stores nothing, decoding goes on, and the first
+// mismatch is the error. Error paths spell object names as the input does.
+
+using System.Buffers;
+using System.Collections;
+using System.Diagnostics.CodeAnalysis;
+using System.Text;
+using Gvx;
+
+namespace Gvx.Specs;
+
+/// <summary>Go encoding/json for spec types.</summary>
+public static class SpecJson
+{
+    /// <summary>json.Marshal of a struct, or null for a nil pointer.</summary>
+    public static byte[] Marshal(GoStruct? v)
+    {
+        var w = new ArrayBufferWriter<byte>();
+        if (v is null)
+        {
+            w.Write("null"u8);
+        }
+        else
+        {
+            WriteValue(w, v, GoTypes.StructOf(v.GetType()));
+        }
+        return w.WrittenSpan.ToArray();
+    }
+
+    /// <summary>json.Marshal of a map[string]*T.</summary>
+    public static byte[] MarshalMap<[DynamicallyAccessedMembers(GoStruct.Members)] T>(Dictionary<string, T?>? m)
+        where T : GoStruct
+    {
+        var w = new ArrayBufferWriter<byte>();
+        WriteValue(w, m, new GoMap(new GoPtr(GoTypes.StructOf(typeof(T))), typeof(Dictionary<string, T?>)));
+        return w.WrittenSpan.ToArray();
+    }
+
+    /// <summary>json.Marshal of a []T of structs.</summary>
+    public static byte[] MarshalList<[DynamicallyAccessedMembers(GoStruct.Members)] T>(List<T>? l)
+        where T : GoStruct
+    {
+        var w = new ArrayBufferWriter<byte>();
+        WriteValue(w, l, new GoSlice(GoTypes.StructOf(typeof(T)), typeof(List<T>)));
+        return w.WrittenSpan.ToArray();
+    }
+
+    /// <summary>json.MarshalIndent(v, prefix, indent).</summary>
+    public static byte[] MarshalIndent(GoStruct? v, string prefix, string indent) => Indent(Marshal(v), prefix, indent);
+
+    /// <summary>
+    /// json.Unmarshal into target, a struct. Returns Go's error text, or
+    /// null. On a type error target holds what decoded.
+    /// </summary>
+    public static string? Unmarshal(ReadOnlySpan<byte> data, GoStruct target) =>
+        Decode(data, target, disallowUnknown: false, decoder: false);
+
+    /// <summary>
+    /// json.NewDecoder(r) with DisallowUnknownFields, then Decode(target).
+    /// Bytes after the first value are not read.
+    /// </summary>
+    public static string? DecodeStrict(ReadOnlySpan<byte> data, GoStruct target) =>
+        Decode(data, target, disallowUnknown: true, decoder: true);
+
+    /// <summary>json.Unmarshal into a map[string]*T. Returns Go's error text, or null.</summary>
+    public static string? UnmarshalMap<[DynamicallyAccessedMembers(GoStruct.Members)] T>(ReadOnlySpan<byte> data, out Dictionary<string, T?>? m)
+        where T : GoStruct
+    {
+        m = null;
+        GoTypes.RegisterCollection(typeof(Dictionary<string, T?>), static () => new Dictionary<string, T?>(StringComparer.Ordinal));
+        string? err = GoJsonSyntax.Validate(data);
+        if (err is not null)
+        {
+            return err;
+        }
+        var d = new Decoder(GoTypes.StructOf(typeof(T)).Name, "", disallowUnknown: false);
+        int pos = GoJsonSyntax.SkipSpace(data, 0);
+        m = (Dictionary<string, T?>?)d.Value(data, ref pos, new GoMap(new GoPtr(GoTypes.StructOf(typeof(T))), typeof(Dictionary<string, T?>)), null);
+        return d.Error;
+    }
+
+    /// <summary>json.Unmarshal into a []T of structs. Returns Go's error text, or null.</summary>
+    public static string? UnmarshalList<[DynamicallyAccessedMembers(GoStruct.Members)] T>(ReadOnlySpan<byte> data, out List<T>? l)
+        where T : GoStruct
+    {
+        l = null;
+        GoTypes.RegisterCollection(typeof(List<T>), static () => new List<T>());
+        string? err = GoJsonSyntax.Validate(data);
+        if (err is not null)
+        {
+            return err;
+        }
+        var d = new Decoder("", "", disallowUnknown: false);
+        int pos = GoJsonSyntax.SkipSpace(data, 0);
+        l = (List<T>?)d.Value(data, ref pos, new GoSlice(GoTypes.StructOf(typeof(T)), typeof(List<T>)), null);
+        return d.Error;
+    }
+
+    private static string? Decode(ReadOnlySpan<byte> data, GoStruct target, bool disallowUnknown, bool decoder)
+    {
+        int start = GoJsonSyntax.SkipSpace(data, 0);
+        if (decoder && start == data.Length)
+        {
+            return "EOF";
+        }
+        string? err = GoJsonSyntax.Validate(data, decoder, out _);
+        if (err is not null)
+        {
+            return decoder && err == GoJsonSyntax.UnexpectedEnd ? "unexpected EOF" : err;
+        }
+        GoStructType st = GoTypes.StructOf(target.GetType());
+        var d = new Decoder(st.Name, st.ShortName, disallowUnknown);
+        int pos = start;
+        if (data[pos] == '{')
+        {
+            d.StructInto(data, ref pos, st, target);
+        }
+        else
+        {
+            d.Value(data, ref pos, st, target);
+        }
+        return d.Error;
+    }
+
+    // ------------------------------------------------------------ Marshal
+
+    internal static void WriteValue(ArrayBufferWriter<byte> w, object? v, GoType t)
+    {
+        switch (t.Kind)
+        {
+            case GoKind.String:
+                GoText.AppendJsonString(w, Encoding.UTF8.GetBytes((string?)v ?? ""));
+                return;
+            case GoKind.Bool:
+                w.Write((bool)v! ? "true"u8 : "false"u8);
+                return;
+            case GoKind.Int:
+                WriteAscii(w, GoScalar.ToInt(v!).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                return;
+            case GoKind.Uint:
+                WriteAscii(w, GoScalar.ToUint(v!).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                return;
+            case GoKind.Ptr:
+                if (v is null)
+                {
+                    w.Write("null"u8);
+                    return;
+                }
+                WriteValue(w, v, ((GoPtr)t).Elem);
+                return;
+            case GoKind.Slice:
+            {
+                if (v is null)
+                {
+                    w.Write("null"u8);
+                    return;
+                }
+                var l = (IList)v;
+                GoType elem = ((GoSlice)t).Elem;
+                w.Write("["u8);
+                for (int i = 0; i < l.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        w.Write(","u8);
+                    }
+                    WriteValue(w, l[i], elem);
+                }
+                w.Write("]"u8);
+                return;
+            }
+            case GoKind.Map:
+            {
+                if (v is null)
+                {
+                    w.Write("null"u8);
+                    return;
+                }
+                GoType elem = ((GoMap)t).Elem;
+                w.Write("{"u8);
+                bool first = true;
+                foreach ((byte[] key, object? value) in SortedEntries((IDictionary)v))
+                {
+                    if (!first)
+                    {
+                        w.Write(","u8);
+                    }
+                    first = false;
+                    GoText.AppendJsonString(w, key);
+                    w.Write(":"u8);
+                    WriteValue(w, value, elem);
+                }
+                w.Write("}"u8);
+                return;
+            }
+            case GoKind.Struct:
+            {
+                w.Write("{"u8);
+                bool first = true;
+                WriteFields(w, v!, (GoStructType)t, ref first);
+                w.Write("}"u8);
+                return;
+            }
+            default:
+                WriteAny(w, v);
+                return;
+        }
+    }
+
+    private static void WriteFields(ArrayBufferWriter<byte> w, object v, GoStructType st, ref bool first)
+    {
+        foreach (GoField f in st.Fields)
+        {
+            object? fv = f.Get(v);
+            if (f.Embedded)
+            {
+                WriteFields(w, fv!, (GoStructType)f.Type, ref first);
+                continue;
+            }
+            if (f.OmitEmpty && IsEmpty(fv, f.Type))
+            {
+                continue;
+            }
+            if (!first)
+            {
+                w.Write(","u8);
+            }
+            first = false;
+            GoText.AppendJsonString(w, Encoding.UTF8.GetBytes(f.JsonName));
+            w.Write(":"u8);
+            WriteValue(w, fv, f.Type);
+        }
+    }
+
+    private static bool IsEmpty(object? v, GoType t) => t.Kind switch
+    {
+        GoKind.String => string.IsNullOrEmpty((string?)v),
+        GoKind.Bool => !(bool)v!,
+        GoKind.Int => GoScalar.ToInt(v!) == 0,
+        GoKind.Uint => GoScalar.ToUint(v!) == 0,
+        GoKind.Ptr or GoKind.Any => v is null,
+        GoKind.Slice => v is null || ((IList)v).Count == 0,
+        GoKind.Map => v is null || ((IDictionary)v).Count == 0,
+        _ => false,
+    };
+
+    private static List<(byte[] Key, object? Value)> SortedEntries(IDictionary d)
+    {
+        var entries = new List<(byte[] Key, object? Value)>(d.Count);
+        foreach (DictionaryEntry e in d)
+        {
+            entries.Add((Encoding.UTF8.GetBytes((string)e.Key), e.Value));
+        }
+        entries.Sort((a, b) => a.Key.AsSpan().SequenceCompareTo(b.Key));
+        return entries;
+    }
+
+    private static void WriteAny(ArrayBufferWriter<byte> w, object? v)
+    {
+        switch (v)
+        {
+            case null:
+                w.Write("null"u8);
+                return;
+            case string s:
+                GoText.AppendJsonString(w, Encoding.UTF8.GetBytes(s));
+                return;
+            case bool b:
+                w.Write(b ? "true"u8 : "false"u8);
+                return;
+            case double d:
+                WriteAscii(w, FormatFloat(d));
+                return;
+            case List<object?> l:
+                w.Write("["u8);
+                for (int i = 0; i < l.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        w.Write(","u8);
+                    }
+                    WriteAny(w, l[i]);
+                }
+                w.Write("]"u8);
+                return;
+            case Dictionary<string, object?> m:
+            {
+                w.Write("{"u8);
+                bool first = true;
+                foreach ((byte[] key, object? value) in SortedEntries(m))
+                {
+                    if (!first)
+                    {
+                        w.Write(","u8);
+                    }
+                    first = false;
+                    GoText.AppendJsonString(w, key);
+                    w.Write(":"u8);
+                    WriteAny(w, value);
+                }
+                w.Write("}"u8);
+                return;
+            }
+            default:
+                throw new InvalidOperationException($"cannot marshal {v.GetType()}");
+        }
+    }
+
+    /// <summary>encoding/json's float64 form: 'f' between 1e-6 and 1e21, else 'e' with a short exponent.</summary>
+    private static string FormatFloat(double d)
+    {
+        double abs = Math.Abs(d);
+        char fmt = abs != 0 && (abs < 1e-6 || abs >= 1e21) ? 'e' : 'f';
+        string s = GoText.FormatFloat(d, fmt, 64);
+        if (fmt == 'e' && s.Length >= 4 && s[^4] == 'e' && s[^3] == '-' && s[^2] == '0')
+        {
+            s = s[..^2] + s[^1];
+        }
+        return s;
+    }
+
+    private static void WriteAscii(ArrayBufferWriter<byte> w, string s)
+    {
+        Span<byte> span = w.GetSpan(s.Length);
+        for (int i = 0; i < s.Length; i++)
+        {
+            span[i] = (byte)s[i];
+        }
+        w.Advance(s.Length);
+    }
+
+    /// <summary>json.Indent of valid compact JSON.</summary>
+    public static byte[] Indent(ReadOnlySpan<byte> src, string prefix, string indent)
+    {
+        var w = new ArrayBufferWriter<byte>(src.Length * 2);
+        byte[] pre = Encoding.UTF8.GetBytes(prefix);
+        byte[] ind = Encoding.UTF8.GetBytes(indent);
+        int depth = 0;
+        bool needIndent = false;
+        void Newline(ArrayBufferWriter<byte> w, int depth)
+        {
+            w.Write("\n"u8);
+            w.Write(pre);
+            for (int i = 0; i < depth; i++)
+            {
+                w.Write(ind);
+            }
+        }
+        for (int i = 0; i < src.Length; i++)
+        {
+            byte c = src[i];
+            if (GoJsonSyntax.IsSpace(c))
+            {
+                continue;
+            }
+            if (needIndent && c != '}' && c != ']')
+            {
+                needIndent = false;
+                depth++;
+                Newline(w, depth);
+            }
+            switch (c)
+            {
+                case (byte)'"':
+                {
+                    int end = GoJsonSyntax.SkipString(src, i);
+                    w.Write(src[i..end]);
+                    i = end - 1;
+                    break;
+                }
+                case (byte)'{':
+                case (byte)'[':
+                    w.Write([c]);
+                    needIndent = true;
+                    break;
+                case (byte)',':
+                    w.Write([c]);
+                    Newline(w, depth);
+                    break;
+                case (byte)':':
+                    w.Write(": "u8);
+                    break;
+                case (byte)'}':
+                case (byte)']':
+                    if (needIndent)
+                    {
+                        needIndent = false;
+                    }
+                    else
+                    {
+                        depth--;
+                        Newline(w, depth);
+                    }
+                    w.Write([c]);
+                    break;
+                default:
+                    w.Write([c]);
+                    break;
+            }
+        }
+        return w.WrittenSpan.ToArray();
+    }
+
+    // ----------------------------------------------------------- Unmarshal
+
+    private sealed class Decoder(string rootType, string rootName, bool disallowUnknown)
+    {
+        private readonly List<string> _path = [];
+
+        public string? Error { get; private set; }
+
+        private void Fail(string kind, GoType t)
+        {
+            if (Error is not null)
+            {
+                return;
+            }
+            if (_path.Count == 0)
+            {
+                Error = $"json: cannot unmarshal {kind} into Go value of type {(t is GoStructType && rootType.Length > 0 ? rootType : t.Name)}";
+                return;
+            }
+            var sb = new StringBuilder();
+            foreach (string p in _path)
+            {
+                sb.Append('.').Append(p.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal));
+            }
+            string last = _path[^1];
+            string into = last.Length > 0 && last.AsSpan().TrimEnd("0123456789").IsEmpty ? "" : "Go struct field ";
+            Error = $"json: cannot unmarshal {kind} into {into}{rootName}{sb} of type {t.Name}";
+        }
+
+        private static string Kind(ReadOnlySpan<byte> b, int pos, int end) => b[pos] switch
+        {
+            (byte)'"' => "string",
+            (byte)'{' => "object",
+            (byte)'[' => "array",
+            (byte)'t' or (byte)'f' => "bool",
+            _ => "number",
+        };
+
+        /// <summary>Decodes the value at pos into a slot of type t holding cur; returns the new slot value.</summary>
+        public object? Value(ReadOnlySpan<byte> b, ref int pos, GoType t, object? cur)
+        {
+            byte c = b[pos];
+            if (c == 'n')
+            {
+                pos += 4;
+                return t.Kind is GoKind.Ptr or GoKind.Slice or GoKind.Map or GoKind.Any ? null : cur;
+            }
+            int end;
+            switch (t)
+            {
+                case GoPtr p:
+                    return Value(b, ref pos, p.Elem, cur ?? GoTypes.Zero(p.Elem));
+                case GoScalar s:
+                    end = GoJsonSyntax.SkipValue(b, pos);
+                    object? r = Scalar(b, pos, end, s, cur);
+                    pos = end;
+                    return r;
+                case GoSlice sl:
+                {
+                    if (c != '[')
+                    {
+                        end = GoJsonSyntax.SkipValue(b, pos);
+                        Fail(Kind(b, pos, end), t);
+                        pos = end;
+                        return cur;
+                    }
+                    IList list = sl.New();
+                    pos = GoJsonSyntax.SkipSpace(b, pos + 1);
+                    if (b[pos] == ']')
+                    {
+                        pos++;
+                        return list;
+                    }
+                    for (int i = 0; ; i++)
+                    {
+                        _path.Add(i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                        list.Add(Value(b, ref pos, sl.Elem, GoTypes.Zero(sl.Elem)));
+                        _path.RemoveAt(_path.Count - 1);
+                        pos = GoJsonSyntax.SkipSpace(b, pos);
+                        if (b[pos++] == ']')
+                        {
+                            return list;
+                        }
+                        pos = GoJsonSyntax.SkipSpace(b, pos);
+                    }
+                }
+                case GoMap m:
+                {
+                    if (c != '{')
+                    {
+                        end = GoJsonSyntax.SkipValue(b, pos);
+                        Fail(Kind(b, pos, end), t);
+                        pos = end;
+                        return cur;
+                    }
+                    IDictionary dict = (IDictionary?)cur ?? m.New();
+                    ObjectEntries(b, ref pos, (ReadOnlySpan<byte> bb, ref int p, string key) =>
+                    {
+                        _path.Add(key);
+                        dict[key] = Value(bb, ref p, m.Elem, GoTypes.Zero(m.Elem));
+                        _path.RemoveAt(_path.Count - 1);
+                    });
+                    return dict;
+                }
+                case GoStructType st:
+                    if (c != '{')
+                    {
+                        end = GoJsonSyntax.SkipValue(b, pos);
+                        Fail(Kind(b, pos, end), t);
+                        pos = end;
+                        return cur;
+                    }
+                    cur ??= st.New();
+                    StructInto(b, ref pos, st, cur);
+                    return cur;
+                default:
+                    return AnyValue(b, ref pos);
+            }
+        }
+
+        public void StructInto(ReadOnlySpan<byte> b, ref int pos, GoStructType st, object target)
+        {
+            ObjectEntries(b, ref pos, (ReadOnlySpan<byte> bb, ref int p, string key) =>
+            {
+                if (!FindField(st, target, key, out GoField? f, out object? holder))
+                {
+                    if (disallowUnknown && Error is null)
+                    {
+                        Error = $"json: unknown field {GoText.Quote(key)}";
+                    }
+                    p = GoJsonSyntax.SkipValue(bb, p);
+                    return;
+                }
+                _path.Add(key);
+                f!.Set(holder!, Value(bb, ref p, f.Type, f.Get(holder!)));
+                _path.RemoveAt(_path.Count - 1);
+            });
+        }
+
+        private static bool FindField(GoStructType st, object target, string key, out GoField? field, out object? holder)
+        {
+            // An exact match wins over a case-insensitive one.
+            foreach (bool exact in (ReadOnlySpan<bool>)[true, false])
+            {
+                if (Find(st, target, key, exact, out field, out holder))
+                {
+                    return true;
+                }
+            }
+            field = null;
+            holder = null;
+            return false;
+        }
+
+        private static bool Find(GoStructType st, object target, string key, bool exact, out GoField? field, out object? holder)
+        {
+            foreach (GoField f in st.Fields)
+            {
+                if (f.Embedded)
+                {
+                    if (Find((GoStructType)f.Type, f.Get(target)!, key, exact, out field, out holder))
+                    {
+                        return true;
+                    }
+                    continue;
+                }
+                if (exact ? f.JsonName == key : string.Equals(f.JsonName, key, StringComparison.OrdinalIgnoreCase))
+                {
+                    field = f;
+                    holder = target;
+                    return true;
+                }
+            }
+            field = null;
+            holder = null;
+            return false;
+        }
+
+        private delegate void EntryFn(ReadOnlySpan<byte> b, ref int pos, string key);
+
+        private static void ObjectEntries(ReadOnlySpan<byte> b, ref int pos, EntryFn fn)
+        {
+            pos = GoJsonSyntax.SkipSpace(b, pos + 1);
+            if (b[pos] == '}')
+            {
+                pos++;
+                return;
+            }
+            while (true)
+            {
+                int end = GoJsonSyntax.SkipString(b, pos);
+                string key = GoJsonSyntax.Unquote(b[pos..end]);
+                pos = GoJsonSyntax.SkipSpace(b, end);
+                pos = GoJsonSyntax.SkipSpace(b, pos + 1); // ':'
+                fn(b, ref pos, key);
+                pos = GoJsonSyntax.SkipSpace(b, pos);
+                if (b[pos++] == '}')
+                {
+                    return;
+                }
+                pos = GoJsonSyntax.SkipSpace(b, pos);
+            }
+        }
+
+        private object? Scalar(ReadOnlySpan<byte> b, int pos, int end, GoScalar s, object? cur)
+        {
+            byte c = b[pos];
+            switch (s.Kind)
+            {
+                case GoKind.String:
+                    if (c == '"')
+                    {
+                        return GoJsonSyntax.Unquote(b[pos..end]);
+                    }
+                    break;
+                case GoKind.Bool:
+                    if (c is (byte)'t' or (byte)'f')
+                    {
+                        return c == 't';
+                    }
+                    break;
+                case GoKind.Int:
+                    if (c is (byte)'-' or (>= (byte)'0' and <= (byte)'9'))
+                    {
+                        if (GoText.TryParseInt(b[pos..end], 10, out long v, s.Bits))
+                        {
+                            return s.FromInt(v);
+                        }
+                        Fail("number " + Encoding.UTF8.GetString(b[pos..end]), s);
+                        return cur;
+                    }
+                    break;
+                case GoKind.Uint:
+                    if (c is (byte)'-' or (>= (byte)'0' and <= (byte)'9'))
+                    {
+                        if (GoText.TryParseUint(b[pos..end], 10, out ulong v, s.Bits))
+                        {
+                            return s.FromInt((long)v);
+                        }
+                        Fail("number " + Encoding.UTF8.GetString(b[pos..end]), s);
+                        return cur;
+                    }
+                    break;
+            }
+            Fail(Kind(b, pos, end), s);
+            return cur;
+        }
+
+        private object? AnyValue(ReadOnlySpan<byte> b, ref int pos)
+        {
+            byte c = b[pos];
+            int end;
+            switch (c)
+            {
+                case (byte)'"':
+                    end = GoJsonSyntax.SkipString(b, pos);
+                    string s = GoJsonSyntax.Unquote(b[pos..end]);
+                    pos = end;
+                    return s;
+                case (byte)'n':
+                    pos += 4;
+                    return null;
+                case (byte)'t':
+                    pos += 4;
+                    return true;
+                case (byte)'f':
+                    pos += 5;
+                    return false;
+                case (byte)'[':
+                {
+                    var list = new List<object?>();
+                    pos = GoJsonSyntax.SkipSpace(b, pos + 1);
+                    if (b[pos] == ']')
+                    {
+                        pos++;
+                        return list;
+                    }
+                    while (true)
+                    {
+                        _path.Add(list.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                        list.Add(AnyValue(b, ref pos));
+                        _path.RemoveAt(_path.Count - 1);
+                        pos = GoJsonSyntax.SkipSpace(b, pos);
+                        if (b[pos++] == ']')
+                        {
+                            return list;
+                        }
+                        pos = GoJsonSyntax.SkipSpace(b, pos);
+                    }
+                }
+                case (byte)'{':
+                {
+                    var dict = new Dictionary<string, object?>(StringComparer.Ordinal);
+                    ObjectEntries(b, ref pos, (ReadOnlySpan<byte> bb, ref int p, string key) =>
+                    {
+                        _path.Add(key);
+                        dict[key] = AnyValue(bb, ref p);
+                        _path.RemoveAt(_path.Count - 1);
+                    });
+                    return dict;
+                }
+                default:
+                {
+                    end = GoJsonSyntax.SkipValue(b, pos);
+                    string lit = Encoding.UTF8.GetString(b[pos..end]);
+                    pos = end;
+                    if (!GoText.TryParseFloat(lit, out double d, out _) || double.IsInfinity(d))
+                    {
+                        Fail("number " + lit, new GoScalar(GoKind.Int, "float64", typeof(long), 64));
+                        return null;
+                    }
+                    return d;
+                }
+            }
+        }
+    }
+}

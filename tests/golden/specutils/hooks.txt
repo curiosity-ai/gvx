@@ -1,0 +1,10 @@
+{"fn":"ExecuteHooks","args":[""],"spec":"{\"path\":\"\"}","out":"","err":"empty path for hook"}
+{"fn":"ExecuteHooks","args":["  "],"spec":"{\"path\":\"  \"}","out":"","err":"empty path for hook"}
+{"fn":"ExecuteHooks","args":["rel/hook"],"spec":"{\"path\":\"rel/hook\"}","out":"","err":"path for hook is not absolute: \"rel/hook\""}
+{"fn":"ExecuteHooks","args":["/usr/bin/nvidia-container-runtime-hook"],"spec":"{\"path\":\"/usr/bin/nvidia-container-runtime-hook\"}","out":""}
+{"fn":"ExecuteHooks","args":["/usr/bin/nvidia-cdi-hook","nvidia-cdi-hook","disable-device-node-modification"],"spec":"{\"path\":\"/usr/bin/nvidia-cdi-hook\",\"args\":[\"nvidia-cdi-hook\",\"disable-device-node-modification\"]}","out":""}
+{"fn":"ExecuteHooks","args":["/bin/sh","sh","-c","cat; echo err \u003e\u00262; exit 3"],"spec":"{\"path\":\"/bin/sh\",\"args\":[\"sh\",\"-c\",\"cat; echo err \\u003e\\u00262; exit 3\"]}","out":"","err":"failure executing hook \"/bin/sh\", err: exit status 3\nstdout: {\"ociVersion\":\"1.2.1\",\"id\":\"cid\",\"status\":\"created\",\"pid\":42,\"bundle\":\"/b\\u003c\\u0026\\u003e\",\"annotations\":{\"a\":\"2\",\"z\":\"1\"}}\nstderr: err\n"}
+{"fn":"ExecuteHooks","args":["/bin/sh","sh","-c","exit 0"],"spec":"{\"path\":\"/bin/sh\",\"args\":[\"sh\",\"-c\",\"exit 0\"],\"timeout\":5}","out":""}
+{"fn":"ExecuteHooks","args":["/bin/sh","sh","-c","echo \"$GVX_HOOK\"; exit 1"],"spec":"{\"path\":\"/bin/sh\",\"args\":[\"sh\",\"-c\",\"echo \\\"$GVX_HOOK\\\"; exit 1\"],\"env\":[\"GVX_HOOK=env-value\"]}","out":"","err":"failure executing hook \"/bin/sh\", err: exit status 1\nstdout: env-value\n\nstderr: "}
+{"fn":"ExecuteHooks","args":["/bin/sh","sh","-c","echo out; exec sleep 5"],"spec":"{\"path\":\"/bin/sh\",\"args\":[\"sh\",\"-c\",\"echo out; exec sleep 5\"],\"timeout\":1}","out":"","err":"timeout executing hook \"/bin/sh\"\nstdout: out\n\nstderr: "}
+{"fn":"ExecuteHooks","args":["/nonexistent/hook"],"spec":"{\"path\":\"/nonexistent/hook\"}","out":"","err":"fork/exec /nonexistent/hook: no such file or directory"}
