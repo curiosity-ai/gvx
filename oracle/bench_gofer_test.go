@@ -7,7 +7,34 @@ import (
 	"testing"
 
 	"z.gfire.dev/gvx/pkg/flipcall"
+	"z.gfire.dev/gvx/pkg/lisafs"
 )
+
+// BenchmarkLisafs measures message encoding and decoding, 1024 messages per
+// iteration.
+func BenchmarkLisafs(b *testing.B) {
+	b.Run("EncodeOpenCreateAtReq", func(b *testing.B) {
+		req := lisafs.OpenCreateAtReq{Flags: 2, Name: "some-file-name"}
+		req.DirFD, req.UID, req.GID, req.Mode = 7, 1000, 1000, 0o644
+		buf := make([]byte, 256)
+		for b.Loop() {
+			for i := 0; i < 1024; i++ {
+				req.MarshalBytes(buf)
+			}
+		}
+	})
+	b.Run("DecodeOpenCreateAtResp", func(b *testing.B) {
+		src := lisafs.OpenCreateAtResp{NewFD: 9}
+		buf := make([]byte, src.SizeBytes())
+		src.MarshalUnsafe(buf)
+		var resp lisafs.OpenCreateAtResp
+		for b.Loop() {
+			for i := 0; i < 1024; i++ {
+				resp.CheckedUnmarshal(buf)
+			}
+		}
+	})
+}
 
 // BenchmarkFlipcall measures one SendRecv round trip of a 64-byte datagram
 // between a client and a server thread sharing a packet window.

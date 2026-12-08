@@ -1,10 +1,50 @@
 using BenchmarkDotNet.Attributes;
 using Gvx.Flipcall;
+using Gvx.Lisafs;
 using FC = Gvx.Flipcall.Flipcall;
 
 namespace Gvx.Benchmarks;
 
 // Twins of oracle/bench_gofer_test.go.
+
+[Config(typeof(PortConfig))]
+public class LisafsBench
+{
+    private const int Ops = 1024;
+
+    private readonly byte[] _buf = new byte[256];
+    private readonly byte[] _respBuf = new byte[OpenCreateAtResp.EncodedSize];
+    private OpenCreateAtReq _req = new()
+    {
+        Common = new CreateCommon { DirFD = 7, UID = 1000, GID = 1000, Mode = 0x1a4 },
+        Flags = 2,
+        Name = new SizedString("some-file-name"),
+    };
+
+    private OpenCreateAtResp _resp;
+
+    public LisafsBench() => new OpenCreateAtResp { NewFD = 9 }.MarshalUnsafe(_respBuf);
+
+    [Benchmark(Description = "Lisafs/EncodeOpenCreateAtReq")]
+    public void EncodeOpenCreateAtReq()
+    {
+        for (int i = 0; i < Ops; i++)
+        {
+            _req.MarshalBytes(_buf);
+        }
+    }
+
+    [Benchmark(Description = "Lisafs/DecodeOpenCreateAtResp")]
+    public bool DecodeOpenCreateAtResp()
+    {
+        bool ok = false;
+        for (int i = 0; i < Ops; i++)
+        {
+            ok = _resp.CheckedUnmarshal(_respBuf, out _);
+        }
+        return ok;
+    }
+}
 
 [Config(typeof(PortConfig))]
 public class FlipcallBench
