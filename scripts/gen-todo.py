@@ -164,6 +164,12 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "runsc/profile": "Gvx.Runsc/Profile/ (no pprof data)",
+    "runsc/hostsettings": "Gvx.Runsc/Hostsettings/",
+    "runsc/gvisorbinaries": "Gvx.Runsc/Gvisorbinaries/",
+    "runsc/console": "Gvx.Runsc/Console/",
+    "runsc/cmd/sandboxsetup": "Gvx.Runsc/Cmd/Sandboxsetup/",
+    "runsc/client": "Gvx.Runsc/Client/",
     "pkg/syserr": "Gvx.Base/Syserr/ plus Gvx.Tcpip/SyserrNetstack.cs",
     "pkg/sentry/control/controlapi": "Gvx.Control/Sentry/Control/Controlapi/",
     "pkg/control/server": "Gvx.Control/Control/Server.cs",
@@ -276,6 +282,8 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "runsc/container": "Gvx.Runsc/Container/ (state, load, list, pause, resume, wait, signal, destroy); remaining: New, Start, Run, createRoot, gofer process",
+    "runsc/sandbox": "Gvx.Runsc/Sandbox/ (state, control calls, sandbox process creation); remaining: gofer process, StartRoot, StartSubcontainer, devices, network, checkpoint and restore",
     "pkg/sentry/kernel": "Gvx.Sentry/Kernel/ (stage 1: tasks, PID namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper); remaining: ptrace attach, timers, cgroups, seccomp, rseq, pidfd, TTY, keyrings, save/restore",
     "internal/gvxshim": "Gvx.Runsc/Gvxshim/ (host-independent core); remaining: lifecycle, service (needs containerd task v3 protos), platform pinning, logs, named pipes",
     "pkg/netbackend": "Gvx.Netbackend/ (NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: NAT, port and dynamic forwarders, DNS relay data path, WireGuard data path, PacketLink restore; link round trip 0.21x Go",

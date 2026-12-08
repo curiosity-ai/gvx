@@ -146,10 +146,10 @@ func systrapwinAmdSpec() (systrapShadowSpec, error) {
 			"segmem_emul_amd64_xplat.go", "hostctx_xplat_amd64.go", "hostctx_darwin_amd64.go",
 			"arch_windows_amd64.go", "address_space_windows.go", "platform_windows.go", "stubproc_windows.go",
 		},
-		drop:     drop,
+		drop: drop,
 		replace: map[string]string{
 			"var _ platform.AddressHolePlatform = (*Platform)(nil)": "",
-			"var _ interrupt.Receiver = (*Context)(nil)":             "",
+			"var _ interrupt.Receiver = (*Context)(nil)":            "",
 		},
 		emitters: []string{"emit_systrapwin_amd.go"},
 		extra: map[string]string{
@@ -214,7 +214,7 @@ func systrapwinPureSpec() (systrapShadowSpec, error) {
 			"dbgStateSingleStep", "dbgStateLoadDll", "dbgStateUnloadDll", "debugEvent", "debugRecordSize",
 			"parseDebugEvent", "threadAlert",
 		},
-		"debug_windows.go": {"stopKind", "stopTrap", "stopFaultRead", "stopFaultWrite", "stopFaultExec", "stopStep", "stopOther", "stopKinds", "stopKindNames", "kindOf"},
+		"debug_windows.go":   {"stopKind", "stopTrap", "stopFaultRead", "stopFaultWrite", "stopFaultExec", "stopStep", "stopOther", "stopKinds", "stopKindNames", "kindOf"},
 		"context_windows.go": {"avRead", "avWrite", "avExecute", "execRetryLimit", "staleRetryLimit"},
 		"spin_windows.go": {
 			"defaultStubSpinNs", "defaultSentrySpinNs", "defaultYieldIntervalNs", "spinEnv", "spinWindows",
@@ -230,7 +230,7 @@ func systrapwinPureSpec() (systrapShadowSpec, error) {
 			"anyResidentBitSet", "residencyIndex.addViewLocked", "residencyIndex.removeViewLocked",
 			"residencyIndex.addView", "residencyIndex.removeView", "residencyIndex.replaceViews",
 		},
-		"section_windows.go": {"blockSize", "sectionRef", "chunkSectionKey", "sectionCache", "sectionFileID", "sectionCache.forChunk"},
+		"section_windows.go":   {"blockSize", "sectionRef", "chunkSectionKey", "sectionCache", "sectionFileID", "sectionCache.forChunk"},
 		"storestep_windows.go": {"storeFaultLimit", "storeRepeatLimit"},
 	}
 	if err := systrapwinMerge(drop, keeps); err != nil {

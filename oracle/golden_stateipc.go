@@ -53,6 +53,24 @@ func (l *stateipcLog) add(format string, args ...any) {
 	l.mu.Unlock()
 }
 
+// waitFor waits until a logged line starts with prefix. The server records
+// some closes on its own goroutine after it has replied, so a flush that
+// does not wait would print them before or after the reply by chance.
+func (l *stateipcLog) waitFor(prefix string) {
+	for t := 0; t < 10000; t++ {
+		l.mu.Lock()
+		for _, s := range l.lines {
+			if strings.HasPrefix(s, prefix) {
+				l.mu.Unlock()
+				return
+			}
+		}
+		l.mu.Unlock()
+		time.Sleep(time.Millisecond)
+	}
+	panic("stateipc: server never logged " + prefix)
+}
+
 func (l *stateipcLog) take() []string {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -348,6 +366,8 @@ func stateipcClient(w *bufio.Writer) {
 	cs, err = aw.Wait(nil, 0)
 	stateipcFlush(w, log, up, down, "wwait-reserve "+stateipcCompletions(cs)+" "+stateipcErr(err))
 	err = aw.Finalize()
+	// Finalize makes the server close its file after replying.
+	log.waitFor("wclose")
 	stateipcFlush(w, log, up, down, "finalize "+stateipcErr(err))
 	err = aw.Close()
 	stateipcFlush(w, log, up, down, "wclose "+stateipcErr(err))
@@ -514,4 +534,3 @@ func stateipcServer(w *bufio.Writer) {
 		fmt.Fprintf(w, "impl %s\n", l)
 	}
 }
-

@@ -123,13 +123,23 @@ func main() {
 		{"generation", func(p *instancePaths, r *stateRecord) { r.Generation = "x" }},
 		{"task-address", func(p *instancePaths, r *stateRecord) { r.Task.Address = "unix:///x" }},
 		{"bundle-changed", func(p *instancePaths, r *stateRecord) { r.Paths.Bundle = fid(9, 9) }},
-		{"bundle-zero", func(p *instancePaths, r *stateRecord) { r.Paths.Bundle = fileIdentity{}; p.Snapshot.Bundle = fileIdentity{} }},
-		{"parent-zero", func(p *instancePaths, r *stateRecord) { r.Paths.BundleParent = fileIdentity{}; p.Snapshot.BundleParent = fileIdentity{} }},
+		{"bundle-zero", func(p *instancePaths, r *stateRecord) {
+			r.Paths.Bundle = fileIdentity{}
+			p.Snapshot.Bundle = fileIdentity{}
+		}},
+		{"parent-zero", func(p *instancePaths, r *stateRecord) {
+			r.Paths.BundleParent = fileIdentity{}
+			p.Snapshot.BundleParent = fileIdentity{}
+		}},
 		{"log-name", func(p *instancePaths, r *stateRecord) { r.Log.Name = "x.log" }},
 		{"log-kind", func(p *instancePaths, r *stateRecord) { r.Log.Kind = directoryEntry }},
 		{"log-zero", func(p *instancePaths, r *stateRecord) { r.Log.Identity = fileIdentity{} }},
 		{"root-only", func(p *instancePaths, r *stateRecord) { r.Paths.UnixEndpointDir = nil }},
-		{"root-mismatch", func(p *instancePaths, r *stateRecord) { x := fid(7, 7); r.Paths.UnixEndpointRoot = &x; p.Snapshot.UnixEndpointRoot = &x }},
+		{"root-mismatch", func(p *instancePaths, r *stateRecord) {
+			x := fid(7, 7)
+			r.Paths.UnixEndpointRoot = &x
+			p.Snapshot.UnixEndpointRoot = &x
+		}},
 		{"prepared", func(p *instancePaths, r *stateRecord) { r.Phase = recordPrepared }},
 		{"prepared-clean", func(p *instancePaths, r *stateRecord) {
 			r.Phase = recordPrepared

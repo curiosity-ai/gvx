@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
+Ported: 265 of 425 packages, 452794 of 971148 non-test Go lines (46.62%).
 
 ### Level 0
 
@@ -144,7 +144,7 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [x] `pkg/shim/v1/taskserver` (134 lines): `Gvx.Shim/`
 - [x] `pkg/state/wire` (839 lines): `Gvx.State/Wire/`
 - [x] `pkg/sync` (1823 lines): `Gvx.Base/Sync/`
-- [ ] `runsc/console` (109 lines)
+- [x] `runsc/console` (109 lines): `Gvx.Runsc/Console/`
 - [x] `runsc/coretagprime` (85 lines): `Gvx.Runsc/Coretagprime/`
 - [ ] `tools/checklocks/cmd/checklocks` (23 lines)
 - [ ] `tools/gostateify` (65 lines)
@@ -269,7 +269,7 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [x] `runsc/autoplatform` (242 lines): `Gvx.Runsc/Autoplatform/`
 - [x] `runsc/donation` (136 lines): `Gvx.Runsc/Donation/`
 - [x] `runsc/gofer/net/egressfilter` (149 lines): `Gvx.Runsc/`
-- [ ] `runsc/gvisorbinaries` (390 lines)
+- [x] `runsc/gvisorbinaries` (390 lines): `Gvx.Runsc/Gvisorbinaries/`
 - [ ] `sandboxexec/sandbox` (1470 lines)
 
 ### Level 10
@@ -323,7 +323,7 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [ ] `runsc/cmd/alias` (58 lines)
 - [x] `runsc/gofer/fs/filter/config` (837 lines): `Gvx.Runsc/Gofer/Fs/Filter/Config.cs`
 - [ ] `runsc/gofer/net/filter/config` (605 lines)
-- [ ] `runsc/hostsettings` (374 lines)
+- [x] `runsc/hostsettings` (374 lines): `Gvx.Runsc/Hostsettings/`
 
 ### Level 12
 
@@ -374,7 +374,7 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [ ] `pkg/tcpip/transport/tcp` (17342 lines): partial, `Gvx.Tcpip/Transport/Tcp/; remaining: save and restore`
 - [x] `pkg/tcpip/transport/udp` (2020 lines): `Gvx.Tcpip/Transport/Udp/`
 - [ ] `runsc/checkpointgofer` (177 lines)
-- [ ] `runsc/profile` (288 lines)
+- [x] `runsc/profile` (288 lines): `Gvx.Runsc/Profile/ (no pprof data)`
 - [ ] `tools/xdp/cmd` (730 lines)
 
 ### Level 14
@@ -421,9 +421,9 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/`
 - [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/`
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
-- [ ] `runsc/cmd/sandboxsetup` (1770 lines)
+- [x] `runsc/cmd/sandboxsetup` (1770 lines): `Gvx.Runsc/Cmd/Sandboxsetup/`
 - [ ] `runsc/cmd/sentry/forwardcmd` (845 lines)
-- [ ] `runsc/sandbox` (5754 lines)
+- [ ] `runsc/sandbox` (5754 lines): partial, `Gvx.Runsc/Sandbox/ (state, control calls, sandbox process creation); remaining: gofer process, StartRoot, StartSubcontainer, devices, network, checkpoint and restore`
 
 ### Level 17
 
@@ -432,7 +432,7 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; codec ported); remaining: Windows and Darwin backends, codec wiring into lookups, RENAME_EXCHANGE/WHITEOUT, save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save/restore and async page loading not ported)`
-- [ ] `runsc/container` (4099 lines)
+- [ ] `runsc/container` (4099 lines): partial, `Gvx.Runsc/Container/ (state, load, list, pause, resume, wait, signal, destroy); remaining: New, Start, Run, createRoot, gofer process`
 - [ ] `runsc/gofer/net` (1071 lines)
 
 ### Level 18
@@ -440,7 +440,7 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [x] `pkg/sentry/fsimpl/devtmpfs` (147 lines): `Gvx.Sentry/Fsimpl/Devtmpfs/`
 - [x] `pkg/sentry/loader` (1905 lines): `Gvx.Sentry/Loader/ (save/restore not ported)`
 - [ ] `pkg/sentry/socket/plugin` (135 lines)
-- [ ] `runsc/client` (130 lines)
+- [x] `runsc/client` (130 lines): `Gvx.Runsc/Client/`
 - [ ] `runsc/cmd/netgofer` (31 lines)
 - [ ] `runsc/cmd/profile` (694 lines)
 - [ ] `runsc/cmd/trace` (557 lines)

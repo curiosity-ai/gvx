@@ -235,13 +235,13 @@ var ptSnippets = []struct {
 	off  int
 	code string
 }{
-	{0x00, "b827000000" + "bf07000000" + "0f05" + "cc"},                // mov eax, 39; mov edi, 7; syscall; int3
+	{0x00, "b827000000" + "bf07000000" + "0f05" + "cc"},                   // mov eax, 39; mov edi, 7; syscall; int3
 	{0x10, "48b88877665544332211" + "66480f6ec0" + "b827000000" + "0f05"}, // mov rax, imm64; movq xmm0, rax; mov eax, 39; syscall
-	{0x30, "488b042500006000"},                                         // mov rax, [0x600000]
-	{0x40, "b800007000" + "ffe0"},                                      // mov eax, 0x700000; jmp rax
-	{0x50, "ebfe"},                                                     // jmp $
-	{0x60, "89042500004000"},                                           // mov [0x400000], eax
-	{0x70, "50" + "5b" + "b827000000" + "0f05"},                        // push rax; pop rbx; mov eax, 39; syscall
+	{0x30, "488b042500006000"},                                            // mov rax, [0x600000]
+	{0x40, "b800007000" + "ffe0"},                                         // mov eax, 0x700000; jmp rax
+	{0x50, "ebfe"},                                                        // jmp $
+	{0x60, "89042500004000"},                                              // mov [0x400000], eax
+	{0x70, "50" + "5b" + "b827000000" + "0f05"},                           // push rax; pop rbx; mov eax, 39; syscall
 }
 
 // ptCode returns the guest code, up to the end of the last snippet.

@@ -138,8 +138,8 @@ func sentryapiJSON(w *bufio.Writer) {
 			LoopbackLinks: []sapi.LoopbackLink{sapi.DefaultLoopbackLink},
 			FDBasedLinks: []sapi.FDBasedLink{{
 				Name: "eth0", InterfaceIndex: 2, MTU: 1500, Multicast: true,
-				Addresses: []sapi.IPWithPrefix{{Address: net.ParseIP("10.0.0.2"), PrefixLen: 24}, {Address: net.ParseIP("fe80::1:2"), PrefixLen: 64}},
-				Routes:    []sapi.Route{{Destination: net.IPNet{IP: net.IP{10, 0, 0, 0}, Mask: net.CIDRMask(24, 32)}, Gateway: net.ParseIP("10.0.0.1"), MTU: 1400}},
+				Addresses:  []sapi.IPWithPrefix{{Address: net.ParseIP("10.0.0.2"), PrefixLen: 24}, {Address: net.ParseIP("fe80::1:2"), PrefixLen: 64}},
+				Routes:     []sapi.Route{{Destination: net.IPNet{IP: net.IP{10, 0, 0, 0}, Mask: net.CIDRMask(24, 32)}, Gateway: net.ParseIP("10.0.0.1"), MTU: 1400}},
 				GSOMaxSize: 65536, GVisorGSOEnabled: true, GVisorGRO: true, TXChecksumOffload: true, RXChecksumOffload: true,
 				LinkAddress: net.HardwareAddr{2, 0x42, 0xac, 0x11, 0, 2}, QDisc: config.QDiscFIFO, TBFRate: 1 << 40, TBFBurst: 5,
 				Neighbors:   []sapi.Neighbor{{IP: net.ParseIP("10.0.0.1"), HardwareAddr: net.HardwareAddr{1, 2, 3, 4, 5, 6}}},
