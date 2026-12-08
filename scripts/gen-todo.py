@@ -164,6 +164,12 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "pkg/tcpip/link/sharedmem/pipe": "Gvx.Tcpip/Link/Sharedmem/Pipe/",
+    "pkg/tcpip/link/sharedmem/queue": "Gvx.Tcpip/Link/Sharedmem/Queue/",
+    "pkg/tcpip/link/sharedmem": "Gvx.Tcpip/Link/Sharedmem/",
+    "pkg/tcpip/link/fdbased": "Gvx.Tcpip/Link/Fdbased/",
+    "pkg/tcpip/link/tun": "Gvx.Tcpip/Link/Tun/",
+    "pkg/tcpip/link/vxlan": "Gvx.Tcpip/Link/Vxlan/",
     "pkg/bpf": "Gvx.Abi/Bpf/",
     "pkg/sentry/unimpl": "Gvx.Sentry/Unimpl/",
     "pkg/sentry/uniqueid": "Gvx.Sentry/UniqueId/",
@@ -196,7 +202,7 @@ PORTED = {
 }
 PARTIAL = {
     "pkg/sentry/socket/unix/transport": "Gvx.Sentry/Socket/Unix/Transport/ (host-backed endpoints pending hostfd)",
-    "pkg/sentry/vfs": "Gvx.Sentry/Vfs/ (permissions, POSIX ACLs, options); core VFS pending",
+    "pkg/sentry/vfs": "Gvx.Sentry/Vfs/; remaining: Landlock, save and restore, memxattr",
     "pkg/syserr": "Gvx.Base/Syserr/ plus Gvx.Tcpip/SyserrNetstack.cs",
     "pkg/tcpip/transport/tcp": "Gvx.Tcpip/Transport/Tcp/; remaining: save and restore, NAT relay, dangling registry, IPv6 golden coverage",
     "pkg/ring0": "Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)",

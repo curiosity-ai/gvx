@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 178 of 425 packages, 312132 of 971148 non-test Go lines (32.14%).
+Ported: 184 of 425 packages, 321174 of 971148 non-test Go lines (33.07%).
 
 ### Level 0
 
@@ -192,7 +192,7 @@ Ported: 178 of 425 packages, 312132 of 971148 non-test Go lines (32.14%).
 - [x] `pkg/sentry/platform/interrupt` (124 lines): `Gvx.Sentry/Platform/Interrupt.cs`
 - [x] `pkg/sentry/usage` (880 lines): `Gvx.Sentry/Usage/`
 - [x] `pkg/syncevent` (652 lines): `Gvx.Base/Syncevent/`
-- [ ] `pkg/tcpip/link/sharedmem/pipe` (502 lines)
+- [x] `pkg/tcpip/link/sharedmem/pipe` (502 lines): `Gvx.Tcpip/Link/Sharedmem/Pipe/`
 - [x] `pkg/timing` (990 lines): `Gvx.Sentry/Timing/`
 - [ ] `pkg/xdp` (1099 lines)
 - [ ] `webhook/pkg/injector` (266 lines)
@@ -207,7 +207,7 @@ Ported: 178 of 425 packages, 312132 of 971148 non-test Go lines (32.14%).
 - [x] `pkg/sentry/seccheck/sinks/remote/wire` (156 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/unimpl` (48 lines): `Gvx.Sentry/Unimpl/`
 - [x] `pkg/sentry/uniqueid` (63 lines): `Gvx.Sentry/UniqueId/`
-- [ ] `pkg/tcpip/link/sharedmem/queue` (390 lines)
+- [x] `pkg/tcpip/link/sharedmem/queue` (390 lines): `Gvx.Tcpip/Link/Sharedmem/Queue/`
 - [x] `runsc/starttime` (136 lines): `Gvx.Sentry/Starttime/`
 - [ ] `webhook/pkg/cli` (122 lines)
 
@@ -308,7 +308,7 @@ Ported: 178 of 425 packages, 312132 of 971148 non-test Go lines (32.14%).
 - [x] `pkg/tcpip/link/nested` (238 lines): `Gvx.Tcpip/Link/Nested/`
 - [x] `pkg/tcpip/link/pipe` (311 lines): `Gvx.Tcpip/Link/Pipe/`
 - [x] `pkg/tcpip/link/qdisc` (152 lines): `Gvx.Tcpip/Link/Qdisc/`
-- [ ] `pkg/tcpip/link/sharedmem` (2554 lines)
+- [x] `pkg/tcpip/link/sharedmem` (2554 lines): `Gvx.Tcpip/Link/Sharedmem/`
 - [x] `pkg/tcpip/link/veth` (661 lines): `Gvx.Tcpip/Link/Veth/`
 - [x] `pkg/tcpip/link/waitable` (351 lines): `Gvx.Tcpip/Link/Waitable/`
 - [x] `pkg/tcpip/network/internal/fragmentation` (1163 lines): `Gvx.Tcpip/Network/Internal/Fragmentation/`
@@ -340,7 +340,7 @@ Ported: 178 of 425 packages, 312132 of 971148 non-test Go lines (32.14%).
 - [ ] `pkg/shim/v1` (832 lines)
 - [ ] `pkg/sigframe` (108 lines)
 - [x] `pkg/tcpip/link/ethernet` (175 lines): `Gvx.Tcpip/Link/Ethernet/`
-- [ ] `pkg/tcpip/link/fdbased` (2764 lines)
+- [x] `pkg/tcpip/link/fdbased` (2764 lines): `Gvx.Tcpip/Link/Fdbased/`
 - [x] `pkg/tcpip/link/packetsocket` (98 lines): `Gvx.Tcpip/Link/Packetsocket/`
 - [x] `pkg/tcpip/link/qdisc/fifo` (309 lines): `Gvx.Tcpip/Link/Qdisc/Fifo/`
 - [ ] `pkg/tcpip/link/qdisc/tbf` (374 lines)
@@ -367,7 +367,7 @@ Ported: 178 of 425 packages, 312132 of 971148 non-test Go lines (32.14%).
 - [x] `pkg/sentry/seccheck` (1782 lines): `Gvx.Sentry/Seccheck/`
 - [ ] `pkg/sentry/time` (2367 lines)
 - [ ] `pkg/shim/v1/plugin` (55 lines)
-- [ ] `pkg/tcpip/link/tun` (1111 lines)
+- [x] `pkg/tcpip/link/tun` (1111 lines): `Gvx.Tcpip/Link/Tun/`
 - [ ] `pkg/tcpip/link/wgtun` (242 lines)
 - [ ] `pkg/tcpip/link/xdp` (588 lines)
 - [x] `pkg/tcpip/transport/icmp` (1474 lines): `Gvx.Tcpip/Transport/Icmp/`
@@ -382,9 +382,9 @@ Ported: 178 of 425 packages, 312132 of 971148 non-test Go lines (32.14%).
 - [ ] `pkg/sentry/platform/kvm` (8858 lines)
 - [x] `pkg/sentry/seccheck/sinks/null` (49 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/seccheck/sinks/remote` (298 lines): `Gvx.Sentry/Seccheck/`
-- [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/ (permissions, POSIX ACLs, options); core VFS pending`
+- [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/; remaining: Landlock, save and restore, memxattr`
 - [ ] `pkg/tcpip/adapters/gonet` (744 lines)
-- [ ] `pkg/tcpip/link/vxlan` (1721 lines)
+- [x] `pkg/tcpip/link/vxlan` (1721 lines): `Gvx.Tcpip/Link/Vxlan/`
 - [ ] `shim/v1/cli` (37 lines)
 
 ### Level 15
