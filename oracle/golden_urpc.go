@@ -18,7 +18,6 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-	"time"
 
 	"golang.org/x/sys/unix"
 	"z.gfire.dev/gvx/pkg/unet"
@@ -273,10 +272,37 @@ func urpcArgs() []UrpcArg {
 	return out
 }
 
+// urpcRawReply reads the server's reply to a raw request. If the server
+// hangs up instead, it waits until the server has closed its end and then
+// reads once, so the error is deterministic: EOF when the server consumed
+// the whole request, "connection reset by peer" when bytes were left unread.
+func urpcRawReply(a *unet.Socket, done chan struct{}) ([]byte, string) {
+	var got []byte
+	buf := make([]byte, 1<<16)
+	for !json.Valid(got) {
+		fds := []unix.PollFd{{Fd: int32(a.FD()), Events: unix.POLLIN}}
+		if _, err := unix.Poll(fds, -1); err != nil {
+			panic(err)
+		}
+		if n, err := unix.IoctlGetInt(a.FD(), unix.SIOCINQ); err != nil || n == 0 {
+			// Readable with no data: the server is hanging up.
+			<-done
+			_, err := a.Read(buf)
+			return got, err.Error()
+		}
+		n, err := a.Read(buf)
+		if err != nil {
+			panic(err)
+		}
+		got = append(got, buf[:n]...)
+	}
+	return got, ""
+}
+
 // urpcCalls writes:
 //
 //	call <method> <request> <request fds> <reply> <reply fds> <client error>
-//	raw <request> <reply or - when the server hung up>
+//	raw <request> <reply or -> <hang-up read error or ->
 //	client <reply> <client error> <result as JSON>
 //
 // Client errors are formatted by urpcErr.
@@ -359,22 +385,18 @@ func urpcCalls(path string) error {
 			}
 			s := urpc.NewServer()
 			s.Register(UrpcSvc{})
-			s.StartHandling(b)
+			done := make(chan struct{})
+			go func() {
+				s.Handle(b)
+				close(done)
+			}()
 			if _, err := a.Write([]byte(raw)); err != nil {
 				panic(err)
 			}
-			var got []byte
-			buf := make([]byte, 1<<16)
-			for !json.Valid(got) {
-				n, err := a.Read(buf)
-				if err != nil {
-					break
-				}
-				got = append(got, buf[:n]...)
-			}
-			fmt.Fprintf(w, "raw %s %s\n", urpcHex([]byte(raw)), urpcHex(got))
+			got, hangup := urpcRawReply(a, done)
+			fmt.Fprintf(w, "raw %s %s %s\n", urpcHex([]byte(raw)), urpcHex(got), urpcHex([]byte(hangup)))
 			a.Close()
-			s.Stop(time.Second)
+			<-done
 		}
 
 		// Raw replies to a real client.
