@@ -1,0 +1,316 @@
+case proc basic
+flags null
+spec {"process":{"user":{"uid":1000,"gid":1001,"additionalGids":[5,6]},"args":["/bin/sh","-c","exit 3"],"env":["A=1","PATH=/bin:/usr/bin"],"cwd":"","noNewPrivileges":true,"capabilities":{"bounding":["CAP_CHOWN","CAP_NET_RAW"],"effective":["CAP_CHOWN","CAP_NET_RAW"],"permitted":["CAP_CHOWN"]},"rlimits":[{"type":"RLIMIT_NOFILE","hard":2048,"soft":1024},{"type":"RLIMIT_FSIZE","hard":18446744073709551615,"soft":18446744073709551615}]},"root":{"path":"/"}}
+creds uid=1000 gid=1001 extra=[5 6] p=0x1 i=0x0 e=0x1 b=0x1 a=0x0
+args argv=["/bin/sh","-c","exit 3"] envv=["A=1","PATH=/bin:/usr/bin"] wd="/" umask=022 nnp=true symlinks=40 cid="cid-basic"
+lim RLIMIT_AS 18446744073709551615 18446744073709551615
+lim RLIMIT_CORE 18446744073709551615 18446744073709551615
+lim RLIMIT_CPU 18446744073709551615 18446744073709551615
+lim RLIMIT_DATA 18446744073709551615 18446744073709551615
+lim RLIMIT_FSIZE 18446744073709551615 18446744073709551615
+lim RLIMIT_LOCKS 18446744073709551615 18446744073709551615
+lim RLIMIT_MEMLOCK 65536 65536
+lim RLIMIT_MSGQUEUE 819200 819200
+lim RLIMIT_NICE 0 0
+lim RLIMIT_NOFILE 1024 2048
+lim RLIMIT_NPROC 18446744073709551615 18446744073709551615
+lim RLIMIT_RSS 18446744073709551615 18446744073709551615
+lim RLIMIT_RTPRIO 0 0
+lim RLIMIT_RTTIME 18446744073709551615 18446744073709551615
+lim RLIMIT_SIGPENDING 0 0
+lim RLIMIT_STACK 8388608 18446744073709551615
+case proc umask-raw
+flags ["-net-raw"]
+spec {"process":{"user":{"uid":0,"gid":0,"umask":511},"args":["init"],"env":["X=y"],"cwd":"/work","capabilities":{"bounding":["CAP_NET_RAW","CAP_SYS_ADMIN"],"ambient":["CAP_NET_RAW"]},"rlimits":[{"type":"RLIMIT_NOFILE","hard":64,"soft":32},{"type":"RLIMIT_FSIZE","hard":4096,"soft":1024},{"type":"RLIMIT_STACK","hard":1048576,"soft":65536},{"type":"RLIMIT_NPROC","hard":100,"soft":50}]},"root":{"path":"/"}}
+creds uid=0 gid=0 extra=[] p=0x0 i=0x0 e=0x0 b=0x202000 a=0x2000
+args argv=["init"] envv=["X=y"] wd="/work" umask=0777 nnp=false symlinks=40 cid="cid-umask-raw"
+lim RLIMIT_AS 18446744073709551615 18446744073709551615
+lim RLIMIT_CORE 18446744073709551615 18446744073709551615
+lim RLIMIT_CPU 18446744073709551615 18446744073709551615
+lim RLIMIT_DATA 18446744073709551615 18446744073709551615
+lim RLIMIT_FSIZE 1024 4096
+lim RLIMIT_LOCKS 18446744073709551615 18446744073709551615
+lim RLIMIT_MEMLOCK 65536 65536
+lim RLIMIT_MSGQUEUE 819200 819200
+lim RLIMIT_NICE 0 0
+lim RLIMIT_NOFILE 32 64
+lim RLIMIT_NPROC 50 100
+lim RLIMIT_RSS 18446744073709551615 18446744073709551615
+lim RLIMIT_RTPRIO 0 0
+lim RLIMIT_RTTIME 18446744073709551615 18446744073709551615
+lim RLIMIT_SIGPENDING 0 0
+lim RLIMIT_STACK 65536 1048576
+case proc tpu-memlock
+flags ["-tpuproxy"]
+spec {"process":{"user":{"uid":1,"gid":1},"args":["/a"],"cwd":"/","rlimits":[{"type":"RLIMIT_NOFILE","hard":10,"soft":10},{"type":"RLIMIT_FSIZE","hard":10,"soft":10}]},"root":{"path":"/"},"linux":{"devices":[{"path":"/dev/accel0","type":"c","major":120,"minor":0}]}}
+creds uid=1 gid=1 extra=[] p=0x0 i=0x0 e=0x0 b=0x0 a=0x0
+args argv=["/a"] envv=null wd="/" umask=022 nnp=false symlinks=40 cid="cid-tpu-memlock"
+lim RLIMIT_AS 18446744073709551615 18446744073709551615
+lim RLIMIT_CORE 18446744073709551615 18446744073709551615
+lim RLIMIT_CPU 18446744073709551615 18446744073709551615
+lim RLIMIT_DATA 18446744073709551615 18446744073709551615
+lim RLIMIT_FSIZE 10 10
+lim RLIMIT_LOCKS 18446744073709551615 18446744073709551615
+lim RLIMIT_MEMLOCK 18446744073709551615 18446744073709551615
+lim RLIMIT_MSGQUEUE 819200 819200
+lim RLIMIT_NICE 0 0
+lim RLIMIT_NOFILE 10 10
+lim RLIMIT_NPROC 18446744073709551615 18446744073709551615
+lim RLIMIT_RSS 18446744073709551615 18446744073709551615
+lim RLIMIT_RTPRIO 0 0
+lim RLIMIT_RTTIME 18446744073709551615 18446744073709551615
+lim RLIMIT_SIGPENDING 0 0
+lim RLIMIT_STACK 8388608 18446744073709551615
+case proc bad-rlimit
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/","rlimits":[{"type":"RLIMIT_BOGUS","hard":1,"soft":1}]},"root":{"path":"/"}}
+creds uid=0 gid=0 extra=[] p=0x0 i=0x0 e=0x0 b=0x0 a=0x0
+err creating limits: unknown resource "RLIMIT_BOGUS"
+case proc bad-env
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"env":["NOEQUALS"],"cwd":"/","rlimits":[{"type":"RLIMIT_NOFILE","hard":10,"soft":10},{"type":"RLIMIT_FSIZE","hard":10,"soft":10}]},"root":{"path":"/"}}
+creds uid=0 gid=0 extra=[] p=0x0 i=0x0 e=0x0 b=0x0 a=0x0
+err resolving env: invalid variable: NOEQUALS
+case proc bad-cap
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/","capabilities":{"bounding":["CAP_BOGUS"]}},"root":{"path":"/"}}
+creds nil
+case mount defaults
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/","readonly":true},"mounts":[{"destination":"/tmp","type":"tmpfs","source":"tmpfs","options":["rw","nosuid","size=65536k","mode=755"]},{"destination":"/data","type":"bind","source":"/host/data","options":["rbind","ro","noexec"]},{"destination":"/img","type":"erofs","source":"/host/img.erofs","options":["ro"]},{"destination":"/proc","type":"proc","source":"proc"},{"destination":"/x/none","type":"none","source":"none"},{"destination":"/weird","type":"weirdfs","source":"w"}]}
+confs lisafs:self,lisafs:none,erofs:none
+hostfs readwrite err=""
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /tmp tmpfs tmpfs [rw nosuid size=65536k mode=755]
+compiled /data bind /host/data [rbind ro noexec]
+compiled /img erofs /host/img.erofs [ro]
+compiled /proc proc proc []
+compiled /x/none none none []
+compiled /weird weirdfs w []
+rootfd 100
+prepared /sys sysfs  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /dev dev  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /tmp tmpfs tmpfs [rw nosuid size=65536k mode=755] fd=-1 filestore=-1 hint="" conf=none:none
+opts tmpfs ro=false noatime=false noexec=false nosuid=true data="size=65536k,mode=755" internal=true nil
+prepared /img erofs /host/img.erofs [ro] fd=102 filestore=-1 hint="" conf=erofs:none
+opts erofs ro=true noatime=false noexec=false nosuid=false data="ifd=102" internal=true erofs{cname:/img}
+prepared /data bind /host/data [rbind ro noexec] fd=101 filestore=-1 hint="" conf=lisafs:none
+opts 9p ro=true noatime=false noexec=true nosuid=false data="trans=fd,rfdno=101,wfdno=101,cache=remote_revalidating,directfs,disable_fifo_open" internal=true gofer{/data}
+prepared /proc proc proc [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=false overrides=[] save=false fscp=false name="cname" uid=0 gid=0}
+prepared /weird weirdfs w [] fd=-1 filestore=-1 hint="" conf=none:none
+opts skip
+prepared /x/none none none [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /dev/pts devpts  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+case mount tmpfs-conf
+flags ["-file-access-mounts=shared","-host-fifo=open","-character-device-policy=passthrough","-inode-numbers=virtual","-gvisor-marker-file"]
+spec {"process":{"user":{"uid":7,"gid":8},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/dev","type":"tmpfs","source":"dev"},{"destination":"/dev/pts","type":"devpts","source":"devpts","options":["newinstance"]},{"destination":"/sys","type":"sysfs","source":"sysfs","options":["ro","noatime"]},{"destination":"/vol","type":"bind","source":"/host/vol","options":["rw","dcache=100"]},{"destination":"/sys/fs/cgroup","type":"cgroup","source":"cgroup","options":["ro","cpu"]},{"destination":"/a/b/c","type":"bind","source":"/host/abc"}]}
+confs erofs:none,none:memory,lisafs:anon
+hostfs readonly err=""
+compiled /proc proc  []
+compiled /dev dev dev []
+compiled /dev/pts devpts devpts [newinstance]
+compiled /sys sysfs sysfs [ro noatime]
+compiled /vol bind /host/vol [rw dcache=100]
+compiled /sys/fs/cgroup cgroup cgroup [ro cpu]
+compiled /a/b/c bind /host/abc []
+rootfd 100
+prepared /dev dev dev [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /sys sysfs sysfs [ro noatime] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=true noatime=true noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /vol tmpfs /host/vol [rw dcache=100] fd=-1 filestore=-1 hint="" conf=none:memory
+opts tmpfs ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /proc proc  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=true overrides=[] save=false fscp=false name="cname" uid=7 gid=8}
+prepared /a/b/c bind /host/abc [] fd=101 filestore=200 hint="" conf=lisafs:anon
+opts 9p ro=false noatime=false noexec=false nosuid=false data="trans=fd,rfdno=101,wfdno=101,cache=remote_revalidating,directfs,char_device_policy=passthrough,virtual_inode_numbers" internal=true gofer{/a/b/c}
+prepared /dev/pts devpts devpts [newinstance] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+prepared /sys/fs/cgroup cgroup cgroup [ro cpu] fd=-1 filestore=-1 hint="" conf=none:none
+opts cgroup ro=true noatime=false noexec=false nosuid=false data="cpu" internal=true nil
+case mount hints
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"annotations":{"dev.gvisor.spec.mount.shm.share":"pod","dev.gvisor.spec.mount.shm.type":"tmpfs","dev.gvisor.spec.mount.shm.source":"/shared/shm","dev.gvisor.spec.mount.shm.options":"rw,noexec"},"mounts":[{"destination":"/dev/shm","type":"bind","source":"/shared/shm","options":["rw","noexec"]}]}
+confs lisafs:self,none:memory
+hostfs readonly err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /dev/shm bind /shared/shm [rw noexec]
+rootfd 100
+prepared /sys sysfs  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /dev dev  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /proc proc  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=false overrides=[] save=false fscp=false name="cname" uid=0 gid=0}
+prepared /dev/pts devpts  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+prepared /dev/shm tmpfs /shared/shm [rw noexec] fd=-1 filestore=-1 hint="shm" conf=none:memory
+shared compat=""
+case mount missing-conf
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/v","type":"bind","source":"/host/v"}]}
+confs lisafs:none
+hostfs readwrite err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /v bind /host/v []
+rootfd 100
+err prepare missing gofer mount config for mount "/host/v" (dest: "/v")
+case mount mismatch
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/v","type":"bind","source":"/host/v"}]}
+confs lisafs:none,erofs:none
+hostfs readwrite err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /v bind /host/v []
+rootfd 100
+err prepare mount "/host/v" (dest: "/v", type: "bind") does not match gofer mount config erofs:none
+case mount extra-fd
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[]}
+confs erofs:none,lisafs:none
+hostfs readwrite err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+rootfd 100
+err prepare not all gofer FDs were consumed, remaining: {[0xADDR 0xADDR]}
+case mount directfs
+flags ["-directfs"]
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/v","type":"bind","source":"/host/v"},{"destination":"/w","type":"bind","source":"/host/w"}]}
+confs lisafs:self,lisafs:self,lisafs:none
+hostfs readwrite err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /v bind /host/v []
+compiled /w bind /host/w []
+rootfd 100
+prepared /v bind /host/v [] fd=101 filestore=200 hint="" conf=lisafs:self
+opts 9p ro=false noatime=false noexec=false nosuid=false data="trans=fd,rfdno=101,wfdno=101,cache=remote_revalidating,directfs,disable_fifo_open" internal=true gofer{/v}
+prepared /w bind /host/w [] fd=102 filestore=-1 hint="" conf=lisafs:none
+opts 9p ro=false noatime=false noexec=false nosuid=false data="trans=fd,rfdno=102,wfdno=102,cache=remote_revalidating,directfs,disable_fifo_open" internal=true gofer{/w}
+prepared /sys sysfs  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /dev dev  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /proc proc  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=false overrides=[] save=false fscp=false name="cname" uid=0 gid=0}
+prepared /dev/pts devpts  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+case mount directfs-ro
+flags ["-directfs"]
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/v","type":"bind","source":"/host/v"}]}
+confs lisafs:self,lisafs:self
+hostfs readonly err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /v bind /host/v []
+rootfd 100
+prepared /v bind /host/v [] fd=101 filestore=200 hint="" conf=lisafs:self
+opts 9p ro=false noatime=false noexec=false nosuid=false data="trans=fd,rfdno=101,wfdno=101,cache=remote_revalidating,directfs,disable_fifo_open" internal=true gofer{/v}
+prepared /sys sysfs  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /dev dev  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /proc proc  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=false overrides=[] save=false fscp=false name="cname" uid=0 gid=0}
+prepared /dev/pts devpts  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+case mount cgroupv2
+flags ["-in-sandbox-cgroup=v2"]
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/sys/fs/cgroup","type":"cgroup","source":"cgroup"},{"destination":"/sys/fs/cgroup/cpu","type":"cgroup","source":"cgroup","options":["cpu"]},{"destination":"/sys","type":"sysfs","source":"sysfs"}]}
+confs erofs:none
+hostfs none err=""
+compiled /proc proc  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /sys/fs/cgroup cgroup cgroup []
+compiled /sys sysfs sysfs []
+rootfd 100
+prepared /dev dev  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /sys sysfs sysfs [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /proc proc  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=false overrides=[] save=false fscp=false name="cname" uid=0 gid=0}
+prepared /dev/pts devpts  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+prepared /sys/fs/cgroup cgroup cgroup [] fd=-1 filestore=-1 hint="" conf=none:none
+opts cgroup ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+parseopts null ro=false noatime=false noexec=false nosuid=false data="" internal=true
+parseopts ["ro"] ro=true noatime=false noexec=false nosuid=false data="" internal=true
+parseopts ["rro","noatime","noexec","nosuid"] ro=true noatime=true noexec=true nosuid=true data="" internal=true
+parseopts ["rw","atime","exec","bind","rbind","bogus"] ro=false noatime=false noexec=false nosuid=false data="" internal=true
+consume ["size=1k","mode=0700","ro","nosuid"] rem=["ro","nosuid"] out=["size=1k","mode=0700"] err=""
+consume ["uid=1","a=b=c"] rem=null out=null err="invalid option \"a=b=c\""
+consume ["mode=1,2"] rem=null out=null err="invalid option \"mode=1,2\": contains ','"
+consume ["huge=always","gid=3"] rem=null out=["huge=always","gid=3"] err=""
+cpudefaults 0 0 quota=-1 period=100000
+cpudefaults -1 -1 quota=-1 period=100000
+cpudefaults 50000 100000 quota=50000 period=100000
+cpudefaults 200000 0 quota=200000 period=100000
+memdefaults 0 map[]
+memdefaults 1073741824 map[memory.limit_in_bytes:1073741824]
+unnamed "__no_name_0" 0 true
+unnamed "__no_name_17" 17 true
+unnamed "__no_name_x" 0 false
+unnamed "name" 0 false
+unnamed "__no_name_" 0 false
+goferdata ["trans=fd","rfdno=7","wfdno=7","cache=remote_revalidating","directfs","char_device_policy=passthrough","virtual_inode_numbers"]
+goferdata ["trans=fd","rfdno=8","wfdno=8","char_device_policy=passthrough","virtual_inode_numbers"]
+goferdata ["trans=fd","rfdno=9","wfdno=9","directfs","disable_fifo_open"]
+state 0 created
+state 1 started
+state 2 restoringUnstarted
+state 3 restoringStarted
+state 4 restoreFailed
+state 5 restored
+state 6 unknown(6)
+case net 0
+netargs {"LoopbackLinks":[{"Name":"lo","Addresses":[{"Address":"127.0.0.1","PrefixLen":8},{"Address":"::1","PrefixLen":128}],"Routes":[{"Destination":{"IP":"127.0.0.0","Mask":"/wAAAA=="},"Gateway":null,"MTU":0},{"Destination":{"IP":"::1","Mask":"/////////////////////w=="},"Gateway":null,"MTU":0}]}],"Defaultv4Gateway":{"Route":{"Destination":{"IP":"0.0.0.0","Mask":"AAAAAA=="},"Gateway":"127.0.0.1","MTU":1400},"Name":"lo"}}
+result ""
+nic 1 "lo" up=true loopback=true multicast=false mtu=65536 addrs=[2048:7f000001/8 34525:00000000000000000000000000000001/128]
+route dst=00000000000000000000000000000001/128 gw= nic=1 mtu=0
+route dst=7f000000/8 gw= nic=1 mtu=0
+route dst=00000000/0 gw=7f000001 nic=1 mtu=1400
+case net 1
+netargs {"LoopbackLinks":[{"Name":"lo0","Multicast":true,"Addresses":[{"Address":"10.1.2.3","PrefixLen":24}]},{"Name":"lo1","Addresses":[{"Address":"fd00::5","PrefixLen":64}],"Routes":[{"Destination":{"IP":"fd00::","Mask":"//////////8AAAAAAAAAAA=="}}]}],"Defaultv6Gateway":{"Route":{"Destination":{"IP":"::","Mask":"AAAAAAAAAAAAAAAAAAAAAA=="},"Gateway":"fd00::1"},"Name":"lo1"}}
+result ""
+nic 1 "lo0" up=true loopback=true multicast=true mtu=65536 addrs=[2048:0a010203/24]
+nic 2 "lo1" up=true loopback=true multicast=false mtu=65536 addrs=[34525:fd000000000000000000000000000005/64]
+route dst=fd000000000000000000000000000000/64 gw= nic=2 mtu=0
+route dst=00000000000000000000000000000000/0 gw=fd000000000000000000000000000001 nic=2 mtu=0
+case net 2
+netargs {"LoopbackLinks":[{"Name":"lo"}],"Defaultv4Gateway":{"Route":{"Destination":{"IP":"0.0.0.0","Mask":"AAAAAA=="},"Gateway":"10.0.0.1"},"Name":"eth9"}}
+result "invalid interface name \"eth9\" for default route"
+nic 1 "lo" up=true loopback=true multicast=false mtu=65536 addrs=[]
+case net 3
+netargs {"LoopbackLinks":[{"Name":"lo"}],"PCAP":true}
+result "args.FilePayload.Files has 0 FDs but we need 1 entries based on FDBasedLinks, XDPLinks, and PCAP"
+case net 4
+netargs {"XDPLinks":[{"Name":"x","Bind":7}]}
+result "unknown bind value: 7"
+case loopback false
+nic 1 "lo" up=false loopback=true multicast=false mtu=65536 addrs=[]
+case loopback true
+nic 1 "lo" up=true loopback=true multicast=false mtu=65536 addrs=[2048:7f000001/8 34525:00000000000000000000000000000001/128]
