@@ -13,8 +13,8 @@ namespace Gvx.Runsc.Boot;
 internal static class Compat
 {
     /// <summary>
-    /// Sets up the unimplemented syscall log (Go: initCompatLogs). It needs
-    /// the strace syscall name tables, which are not ported.
+    /// Sets up the unimplemented syscall log (Go: initCompatLogs). Not ported
+    /// yet; compat.go and compat_*.go can now use Gvx.Sentry.Strace's tables.
     /// </summary>
     public static void InitCompatLogs(int fd)
     {

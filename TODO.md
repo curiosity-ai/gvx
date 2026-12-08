@@ -40,7 +40,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 291 of 387 packages, 487174 of 928983 non-test Go lines (52.44%).
+Ported: 293 of 387 packages, 487913 of 928983 non-test Go lines (52.52%).
 
 ### Level 0
 
@@ -471,7 +471,7 @@ Ported: 291 of 387 packages, 487174 of 928983 non-test Go lines (52.44%).
 
 ### Level 23
 
-- [ ] `pkg/sentry/devices/tundev` (284 lines)
+- [x] `pkg/sentry/devices/tundev` (284 lines): `Gvx.Sentry/Devices/Tundev/`
 - [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/`
 - [x] `pkg/sentry/socket/unix` (1334 lines): `Gvx.Sentry/Socket/Unix/`
 - [x] `runsc/boot/filter/config` (1740 lines): `Gvx.Runsc/Boot/Filter/Config/`
@@ -498,7 +498,7 @@ Ported: 291 of 387 packages, 487174 of 928983 non-test Go lines (52.44%).
 
 - [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines)
 - [x] `pkg/sentry/strace` (3595 lines): `Gvx.Sentry/Strace/`
-- [ ] `runsc/specutils/seccomp` (455 lines)
+- [x] `runsc/specutils/seccomp` (455 lines): `Gvx.Runsc/Specutils/Seccomp/`
 
 ### Level 27
 
@@ -510,12 +510,12 @@ Ported: 291 of 387 packages, 487174 of 928983 non-test Go lines (52.44%).
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
 - [ ] `pkg/rungvx` (12888 lines)
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, directfs, hostinet and plugin networks, NAT blob, OCI seccomp profiles, fuse/tundev registration`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, directfs, hostinet and plugin networks, NAT blob, fuse registration, compat log`
 
 ### Level 29
 
 - [ ] `cmd/rungvx` (26 lines)
-- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; boot runs the loader; remaining: --setup-root chroot, --apply-caps re-exec, rootless user namespaces`
+- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; remaining: nvproxy host probes, final and profiling metrics`
 
 ### Level 30
 
