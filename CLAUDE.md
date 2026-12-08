@@ -211,7 +211,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.WinHvPlatform` | Loads WinHvPlatform.dll from System32 and calls its exports through function pointers over pinned spans; `VirtualAlloc`, `VirtualFree`, `FlushInstructionCache`; an executable stub that reads the host counter (LFENCE;RDTSC on x64, ISB;MRS CNTVCT on arm64). |
 | `Gvx.Interop.HypervisorFramework` | Hypervisor.framework calls through function pointers from `NativeLibrary`; `ReadExit` reads `hv_vcpu_exit_t` through a raw pointer; MAP_JIT stubs read CNTPCT, CNTVCT, and CNTFRQ (with `pthread_jit_write_protect_np` and `sys_icache_invalidate`); `mach_absolute_time` with `[SuppressGCTransition]`. |
 | `Gvx.Interop.Nt` | LibraryImport and function-pointer calls to ntdll, kernel32, kernelbase (VirtualAlloc2, MapViewOfFile3, UnmapViewOfFile2, XState), and advapi32 for the Windows systrap engine, over fixed spans and pinned CONTEXT buffers. |
-| `Gvx.Interop.CycleCounter` | Writes an rdtsc or `mrs cntvct_el0` thunk into a VirtualAlloc page and calls it through a function pointer (Windows). |
+| `Gvx.Interop.CycleCounter` | Writes an rdtsc or `mrs cntvct_el0` thunk into a VirtualAlloc page (Windows), or an lfence and rdtsc thunk into an mmap page made read-execute (Linux amd64), and calls it through a function pointer. |
 | `Gvx.Sentry.Platform.Systrap.HostContext`, `WinSysmsgPage` | Pinned arrays and `HostMemory` views for 16-byte-aligned CONTEXT records and the shared sysmsg page. No `unsafe` keyword. |
 | `Gvx.Interop.Posix.FstatSize` | fstatat with AT_EMPTY_PATH on Linux, fstat (`fstat$INODE64` on x64) on macOS; reads `st_size` from a stack buffer. |
 | `Gvx.Interop.Win32Net.GetAdaptersAddresses` | IP Helper call into a pinned caller buffer that the caller walks with `Marshal.Read*`. |
@@ -220,6 +220,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.ForkExec` | fork and exec for runsc with clone3, porting the child side of Go's `forkAndExecInChild1`. The parent lays out every string, array, and syscall number in native memory, pre-binds the P/Invoke stubs, and compiles the child routine before the clone; the child reads only that block and makes raw `syscall(2)` calls without a GC transition, never allocating before `execve`. |
 | `Gvx.Interop.Posix` (`PosixRunsc.cs`) | `pivot_root`, `mount_setattr`, `move_mount`, `faccessat`, `chdir`, `capset`, `prctl`, per-thread `setuid` and `setgid`, `kill`, `renameat`, `fchown`, over spans pinned for the call. |
 | `Gvx.Interop.SeccompHost` | Passes a `sock_fprog` pointer to `prctl` and `seccomp(2)`. |
+| `Gvx.Interop.Posix` (`PosixGoferCmd.cs`) | `Chroot` and `Getgroups` through `syscall(2)`, and `SetgroupsAllThreads` through libc `setgroups`, which applies to every thread; spans pinned for the call. |
 | `Gvx.Bpf.Bpf.Run` and its endian loads | `Unsafe.ReadUnaligned` and `Unsafe.Add` after 64-bit bounds checks; proof in the remarks on `Run`. |
 
 ## 6. Writing Rules

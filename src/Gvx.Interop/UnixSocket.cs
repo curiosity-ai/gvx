@@ -22,6 +22,10 @@ public static unsafe partial class UnixSocket
 
     private static bool IsApple => OperatingSystem.IsMacOS() || OperatingSystem.IsMacCatalyst();
 
+    private static long NrPpoll => RuntimeInformation.ProcessArchitecture == Architecture.X64 ? 271 : 73;
+
+    private static long NrEventfd2 => RuntimeInformation.ProcessArchitecture == Architecture.X64 ? 290 : 19;
+
     private const int AF_UNIX = 1;
     private const int SOCK_STREAM = 1;
     private const int SOCK_SEQPACKET = 5;
@@ -499,9 +503,22 @@ public static unsafe partial class UnixSocket
         p[0] = new PollFd { Fd = fd, Events = write ? POLLOUT : POLLIN };
         p[1] = new PollFd { Fd = efd, Events = POLLIN };
         closing = false;
-        if (poll(p, 2, -1) < 0)
+        if (IsApple)
         {
-            return LastErrno();
+            if (poll(p, 2, -1) < 0)
+            {
+                return LastErrno();
+            }
+        }
+        else
+        {
+            // Go: unix.Syscall6(SYS_PPOLL, fds, 2, 0, 0, 0, 0). The gofer's
+            // seccomp filter allows ppoll, not poll.
+            long r = Posix.Syscall6(NrPpoll, (ulong)p, 2, 0, 0, 0, 0);
+            if (r < 0)
+            {
+                return (int)-r;
+            }
         }
         closing = (p[1].Revents & POLLIN) == POLLIN;
         return 0;
@@ -516,13 +533,20 @@ public static unsafe partial class UnixSocket
         readFd = writeFd = -1;
         if (!IsApple)
         {
-            const int EFD_CLOEXEC = 0x80000, EFD_NONBLOCK = 0x800;
-            int fd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
+            // Go: eventfd.Create, eventfd2(0, 0) and then SetNonblock. The
+            // gofer's seccomp filter allows eventfd2 only with flags 0.
+            long fd = Posix.Syscall6(NrEventfd2, 0, 0, 0, 0, 0, 0);
             if (fd < 0)
             {
-                return LastErrno();
+                return (int)-fd;
             }
-            readFd = writeFd = fd;
+            int e = SetNonblock((int)fd);
+            if (e != 0)
+            {
+                close((int)fd);
+                return e;
+            }
+            readFd = writeFd = (int)fd;
             return 0;
         }
         int* fds = stackalloc int[2];
@@ -759,9 +783,6 @@ public static unsafe partial class UnixSocket
 
     [LibraryImport("libc", SetLastError = true)]
     private static partial int poll(PollFd* fds, nuint n, int timeout);
-
-    [LibraryImport("libc", SetLastError = true)]
-    private static partial int eventfd(uint initval, int flags);
 
     [LibraryImport("libc", SetLastError = true)]
     private static partial int pipe(int* fds);

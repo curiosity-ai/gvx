@@ -101,12 +101,15 @@ public static class Filter
             }
         }
         var (rules, denyRules) = opt.Rules();
+        // The .NET runtime's own calls; Go's runtime needs none beyond the rules.
+        rules.Merge(DotnetFilters.Rules());
         var program = new SeccompProgram
         {
             RuleSets =
             [
                 new RuleSet { Rules = denyRules },
                 new RuleSet { Rules = rules, Action = SeccompAction.Allow },
+                DotnetFilters.ErrnoRuleSet(),
             ],
             Options = seccompOpts,
         };

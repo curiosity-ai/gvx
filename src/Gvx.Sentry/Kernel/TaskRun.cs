@@ -274,8 +274,8 @@ public sealed partial class Task
         Tg.LiveGoroutines.Add(1);
         Tg.Pidns.Owner.RunningGoroutines.Add(1);
         AccountTaskGoroutineLeave(KernelTGS.TaskGoroutineNonexistent);
-        var th = new Thread(Run) { IsBackground = true, Name = $"task {tid.Value}" };
-        th.Start();
+        // Go runs the goroutine on a runtime thread that outlives it.
+        GoroutineThreads.Go(Run, $"task {tid.Value}");
     }
 
     internal void WaitGoroutineStoppedOrExited() => GoroutineStopped.Wait();

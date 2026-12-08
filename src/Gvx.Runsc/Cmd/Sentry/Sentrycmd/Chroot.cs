@@ -224,7 +224,7 @@ internal static class Chroot
         {
             throw new RunscException($"error configuring chroot for RDMA sysfs: {e.Message}", e);
         }
-        BindRuntime(host, chroot);
+        BindRuntime(host, chroot, host.RuntimeDirs());
 
         try
         {
@@ -418,9 +418,9 @@ internal static class Chroot
     /// needs nothing after the pivot; this process loads assemblies and
     /// native libraries lazily, and its re-exec starts the runtime again.
     /// </summary>
-    private static void BindRuntime(IBootHost host, string chroot)
+    internal static void BindRuntime(IBootHost host, string chroot, IReadOnlyList<RuntimeEntry> entries)
     {
-        IReadOnlyList<RuntimeEntry> entries = host.RuntimeDirs();
+        Log.Debugf($"Binding runtime entries in {GoText.Quote(chroot)}:\n{Describe(entries)}");
         foreach (RuntimeEntry e in entries)
         {
             if (e.LinkTarget is not null)
@@ -505,7 +505,9 @@ internal static class Chroot
         {
         }
         string exe = Environment.ProcessPath ?? "";
-        string[] roots = [exe, ElfInterpreter(exe) ?? "", AppContext.BaseDirectory, System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory()];
+        // Read the executable through /proc: the chroot tmpfs may already
+        // hide its path (the Sentry stages its chroot in /tmp).
+        string[] roots = [exe, ElfInterpreter("/proc/self/exe") ?? "", AppContext.BaseDirectory, System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory()];
         foreach (string p in roots)
         {
             if (p.Length == 0)

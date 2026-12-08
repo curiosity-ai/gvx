@@ -274,6 +274,9 @@ public sealed class Boot : InternalSubCommand
         // Go registers the syscall tables, platforms, and socket providers in
         // package init functions.
         BootRegistry.Register();
+        // Go reads vm.mmap_min_addr in pkg/sentry/platform's init, while
+        // /proc is mounted; the port reads it lazily, so force it here.
+        _ = Gvx.Sentry.Platform.Platform.SystemMMapMinAddr();
 
         var argOverride = new Dictionary<string, string>();
 
