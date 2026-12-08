@@ -81,6 +81,12 @@ public abstract class StateType
 
     /// <summary>The object codec of arrays of inline instances, for classes.</summary>
     internal virtual ObjectCodec? InlineArrayCodec => null;
+
+    /// <summary>Encodes a class instance as the Go struct value (an interface holding T, not *T).</summary>
+    internal virtual IObject EncodeByValue(Encoder e, object value) => throw new NotSupportedException();
+
+    /// <summary>Encodes a class instance as the Go struct value (graph engine).</summary>
+    internal virtual void GraphEncodeByValue(GraphEncoder e, object value) => throw new NotSupportedException();
 }
 
 /// <summary>Metadata of a savable type T.</summary>
@@ -205,6 +211,14 @@ public sealed class ClassStateType<T> : StateType<T> where T : class, IStateClas
     }
 
     internal override void WalkBoxed(object value, Walker w) => w.Reach(value, ObjectCodec);
+
+    internal override IObject EncodeByValue(Encoder e, object value) => e.EncodeStruct((T)value, this);
+
+    internal override void GraphEncodeByValue(GraphEncoder e, object value)
+    {
+        T v = (T)value;
+        InlineCodec<T>.Instance.GraphEncode(e, v);
+    }
 }
 
 /// <summary>Metadata of a savable struct.</summary>
@@ -358,33 +372,49 @@ public static class StateRegistry
             throw new InvalidOperationException($"conflicting globalTypeDatabase entries for {type.ClrType}: name conflict");
         }
         s_byClr[type.ClrType] = type;
-        Volatile.Write(ref s_fingerprint, 0);
+        s_fingerprints.Clear();
     }
 
-    private static ulong s_fingerprint;
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<System.Reflection.Assembly, ulong> s_fingerprints = new();
 
     /// <summary>
-    /// The hash of the Go schemas of all registered types (schemaFingerprint).
-    /// Graph streams load only where it matches the saving binary's.
+    /// The hash of the Go schemas of the registered types of one assembly
+    /// (schemaFingerprint). Each assembly is a Go binary of its own: graph
+    /// streams load only where the fingerprint of the root type's assembly
+    /// matches the saving binary's, so the Sentry's state model and test
+    /// fixtures keep separate fingerprints in one process.
     /// </summary>
-    internal static ulong Fingerprint
+    internal static ulong FingerprintOf(System.Reflection.Assembly asm)
     {
-        get
+        if (s_fingerprints.TryGetValue(asm, out ulong f))
         {
-            ulong f = Volatile.Read(ref s_fingerprint);
-            if (f != 0)
-            {
-                return f;
-            }
-            foreach (StateType t in s_byName.Values)
+            return f;
+        }
+        f = 0;
+        foreach (StateType t in s_byName.Values)
+        {
+            if (t.ClrType.Assembly == asm)
             {
                 f += GoType.SchemaHash(t);
             }
-            f += GoType.TimeSchemaHash();
-            f |= 1;
-            Volatile.Write(ref s_fingerprint, f);
-            return f;
         }
+        f += GoType.TimeSchemaHash();
+        f |= 1;
+        s_fingerprints[asm] = f;
+        return f;
+    }
+
+    /// <summary>Whether f is the fingerprint of some assembly with registered types.</summary>
+    internal static bool IsKnownFingerprint(ulong f)
+    {
+        foreach (StateType t in s_byName.Values)
+        {
+            if (FingerprintOf(t.ClrType.Assembly) == f)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>The type of values held in interfaces with dynamic Go type dyn.</summary>

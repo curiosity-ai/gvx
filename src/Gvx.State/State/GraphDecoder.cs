@@ -141,7 +141,7 @@ public sealed class GraphDecoder
     /// <summary>load: decodes the stream into root, an instance of type ti.</summary>
     internal void Load(object root, GoType ti)
     {
-        ReadPreamble();
+        ReadPreamble(root.GetType().Assembly);
         ReadTypes();
         ReadObjects(root, ti);
         ReadTargets();
@@ -153,7 +153,7 @@ public sealed class GraphDecoder
         RunCallbacks();
     }
 
-    internal void ReadPreamble(bool quiet = false)
+    internal void ReadPreamble(System.Reflection.Assembly? binary, bool quiet = false)
     {
         uint magic = In.Uint32();
         if (magic != StreamMagic)
@@ -161,7 +161,8 @@ public sealed class GraphDecoder
             State.Failf($"invalid stream: bad magic {Hex(magic)}");
         }
         ulong f = In.Uint64();
-        ulong want = StateRegistry.Fingerprint;
+        // Without a root type, any registered binary's fingerprint will do.
+        ulong want = binary is null ? (StateRegistry.IsKnownFingerprint(f) ? f : 0) : StateRegistry.FingerprintOf(binary);
         if (f != want)
         {
             State.Failf(quiet
@@ -868,8 +869,16 @@ public sealed class GraphDecoder
     }
 
     /// <summary>decodeSlice into a C# array, which must be the whole backing array.</summary>
-    internal void DecodeSlice<T>(GoType elem, ref T[]? target, ArrayObjectCodec<T> codec)
+    internal void DecodeSlice<T>(GoType elem, ref T[]? target, ArrayObjectCodec<T> codec) => DecodeSlice(elem, ref target, codec, false, out _);
+
+    /// <summary>
+    /// decodeSlice into a C# array, which must be the whole backing array. With
+    /// partial, the slice may be shorter than its capacity, and its length
+    /// returns in length; the array holds the capacity.
+    /// </summary>
+    internal void DecodeSlice<T>(GoType elem, ref T[]? target, ArrayObjectCodec<T> codec, bool partial, out ulong length)
     {
+        length = 0;
         DecBuf d = In;
         ulong v = d.Uvarint();
         if (v == 0)
@@ -880,20 +889,20 @@ public sealed class GraphDecoder
             }
             return;
         }
-        ulong length = v - 1;
+        length = v - 1;
         ulong capacity = length + d.Uvarint();
         if (capacity < length || capacity > long.MaxValue)
         {
             State.Failf($"invalid slice capacity {capacity}");
         }
-        if (capacity != length)
+        if (capacity != length && !partial)
         {
             State.Failf($"slice length {length} differs from capacity {capacity}; a C# array holds only full slices");
         }
         ulong esz = elem.Size;
         if (esz == 0)
         {
-            var z = (T[])codec.Create(length);
+            var z = (T[])codec.Create(capacity);
             target = z;
             if (!elem.Pod && length > 0)
             {
@@ -974,6 +983,15 @@ public sealed class GraphDecoder
         KeepZero = false;
         value = st!.GraphDecodeBoxed(this, dyn);
         KeepZero = keepZero;
+        if (value is null && dyn.Kind == GoKind.Pointer)
+        {
+            value = GoNilPointer.Of(st);
+        }
+        else if (value is not null && dyn.Kind != GoKind.Pointer && st.RootCodec is not null)
+        {
+            // Go held a struct by value; keep that apart from pointers.
+            value = new GoValue(value);
+        }
         return true;
     }
 

@@ -12,7 +12,7 @@ using LimitsPkg = Gvx.Sentry.Limits.Limits;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>Per-user counters (Go: UserCounters).</summary>
-public sealed class UserCounters
+public sealed partial class UserCounters
 {
     internal KUID Uid;
     private AtomicUint64 _rlimitNProc;

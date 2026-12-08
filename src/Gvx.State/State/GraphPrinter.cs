@@ -51,7 +51,7 @@ public sealed class GraphPrinter
     {
         var ds = new GraphDecoder(new DecBuf(data, 0, data.Length), null) { NoCallbacks = true };
         DecBuf d = ds.In;
-        ds.ReadPreamble(quiet: true);
+        ds.ReadPreamble(null, quiet: true);
         ds.ReadTypes();
         int pos = d.Pos;
         d.Count(1);

@@ -18,7 +18,7 @@ using SyserrPkg = Gvx.Syserr;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>The image of a task: its address space and registers (Go: TaskImage).</summary>
-public sealed class TaskImage
+public sealed partial class TaskImage
 {
     /// <summary>The name of the executable.</summary>
     public string Name = "";
