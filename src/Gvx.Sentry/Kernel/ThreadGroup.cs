@@ -16,7 +16,7 @@ using WaiterQueue = Gvx.Waiter.Queue;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>A thread group: a process (Go: ThreadGroup).</summary>
-public sealed class ThreadGroup
+public sealed partial class ThreadGroup
 {
     // threadGroupNode.
     internal readonly PIDNamespace Pidns;
