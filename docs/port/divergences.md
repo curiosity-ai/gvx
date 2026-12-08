@@ -176,6 +176,7 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `fpu.State.AfterLoad` (amd64) | Runs `safecopy.CheckXstate` (XRSTOR) on the converted state and panics on a fault. | Skips the XRSTOR probe; keeps the feature and MXCSR checks. | No XRSTOR from managed code. | `AfterLoadChecksSavedFeatures` |
 | `sentry/arch` skipped files | `*_state_autogen.go`; `State.Proto` builds `registers_go_proto` messages. | Not ported. The arm64 shadow build drops `Proto`. | Checkpointing comes later; `Gvx.Proto` is not on this branch. | none |
 | `limits.LimitSet` storage | A `map[LimitType]Limit` under a mutex. | A fixed array for the 16 known types plus a dictionary for other keys, under a `Lock`. `Set` returns `Errno` with `out old`. | `Get` allocates nothing and avoids hashing. | `LimitsGoldenTests` |
+| `gomaxprocs` runtime | Calls `runtime.GOMAXPROCS`; `log.Traceback` appends goroutine stacks. | .NET has no GOMAXPROCS: the settable `Gomaxprocs.Runtime` hook has Go's contract and defaults to a stored value that starts at the processor count. Tracebacks append `Environment.StackTrace`. | No runtime knob to drive; hosts can plug one in. | `GomaxprocsGoldenTests` |
 
 ## Upstream Defects Reproduced on Purpose
 
