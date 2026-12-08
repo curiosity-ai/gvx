@@ -153,7 +153,7 @@ public sealed partial class TaskSet
 }
 
 /// <summary>A PID namespace (Go: PIDNamespace).</summary>
-public sealed class PIDNamespace : INamespace
+public sealed partial class PIDNamespace : INamespace
 {
     private static AtomicUint64 s_lastPIDNSID;
 

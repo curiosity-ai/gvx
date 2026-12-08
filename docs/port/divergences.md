@@ -592,6 +592,17 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `syscalls/linux` mmap tracing | `mmap` sends a seccheck point when one is registered. | No point. | seccheck points are not wired into syscalls. | None. |
 | `syscalls/linux` semctl and semid_ds | `semid_ds` uses the build architecture's layout. | The semaphore package and `semctl` use the amd64 layout on every task. | The ported semaphore package fixes the layout. | `SyscallsGoldenTests` (`ipc`) |
 | `syscalls/linux` mq_open and mq_unlink | Queue names are Go strings (bytes). | The C# mq registry takes `string`; names are decoded as UTF-8. | Registry API choice; identical for ASCII. | `SyscallsGoldenTests` (`ipc`) |
+| `kernel.Kernel.ListSockets` | Iterates the socket map, so the order is random. | Returns sockets in the order they were recorded. | Deterministic; one of Go's possible orders. | None yet (no procfs consumer). |
+| `socket/netstack.Stack.SetInterface` link attributes | Iterates the attribute map, so `IFLA_ADDRESS`, `IFLA_IFNAME`, and `IFLA_MTU` apply in random order and the first failure varies. | Applies them in ascending attribute type order. | Deterministic; one of Go's possible orders. | `SockGoldenTests` (single-attribute requests) |
+| `socket/netstack.Stack.Statistics` | Takes a pointer to an inet stat array. | Takes a `StrongBox` of the inet stat struct. | A boxed struct cannot be filled in place. | `SockGoldenTests` (`IFLA_STATS64`) |
+| `socket/netstack.Stack.Restore`, `ResetConfig` | Restore a saved tcpip stack and reset its configuration. | Throw `NotSupportedException`. | Save and restore of the tcpip stack are not ported. | None. |
+| `socket/netstack` iptables socket options | `IPT_SO_*`, `IP6T_SO_*`, and `SO_IP_SET` go to `pkg/sentry/socket/netfilter`. | Go through `INetfilterSockOpts`; with none installed they fail with `ENOPROTOOPT`. | `socket/netfilter` is not ported yet. | None yet. |
+| `socket/netstack` `PACKET_RX_RING`, `PACKET_TX_RING`, and `mmap` | Install a `packetmmap` ring. | Fail with `EOPNOTSUPP` (`mmap` with `ENODEV`). | `socket/netstack/packetmmap` is not ported yet. | None yet. |
+| `socket/netstack.Metrics` | Registers the netstack counters as custom metrics. | Keeps the counters but does not register them in a `MetricSet`. | Custom metric registration of tcpip stats is not ported. | None. |
+| `socket/netlink/route` rule attributes | Iterates the attribute map of a rule request, so the error of a request with several bad attributes varies. | Checks attributes in ascending type order. | Deterministic; one of Go's possible orders. | `SockGoldenTests` |
+| `socket/netlink` `NETLINK_LIST_MEMBERSHIPS` | `memberships.CopyOutN` copies whole 32-bit words. | `Socket.Memberships.CopyOutLimit` gives that length; the getsockopt syscall layer must apply it. | `IMarshallable` has no `CopyOutN` hook. | `SockGoldenTests` (value bytes) |
+| `socket`, `socket/unix`, `socket/netstack`, `socket/netlink` checkpoints | `+stateify savable` types with save and load hooks. | Not `[Savable]`; sockets cannot be checkpointed. | Socket save and restore are not ported yet. | None. |
+| `syscalls/linux` recvmsg of host SCM_RIGHTS | `getSCMRights` imports host fds as host files with `fsimpl/host`. | Closes the host fds and sets `MSG_CTRUNC`, as Go does when an import fails. | `fsimpl/host` is not ported. Sentry sockets pass files, which work as in Go. | `SyscallsGoldenTests` (`sockets`, sentry rights) |
 
 ## Upstream Defects Reproduced on Purpose
 

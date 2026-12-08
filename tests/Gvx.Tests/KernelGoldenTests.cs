@@ -1046,6 +1046,17 @@ internal sealed class KernelTestFixture
     }
 }
 
+/// <summary>
+/// Serializes the users of KernelTestFixture: its syscall table handlers
+/// reach the fixture through a static.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class KernelFixtureCollection
+{
+    public const string Name = "KernelFixture";
+}
+
+[Collection(KernelFixtureCollection.Name)]
 public sealed class KernelGoldenTests
 {
     private static bool Supported() =>
