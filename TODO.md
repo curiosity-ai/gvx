@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 163 of 425 packages, 217888 of 971148 non-test Go lines (22.44%).
+Ported: 167 of 425 packages, 221851 of 971148 non-test Go lines (22.84%).
 
 ### Level 0
 
@@ -70,7 +70,7 @@ Ported: 163 of 425 packages, 217888 of 971148 non-test Go lines (22.44%).
 - [x] `pkg/binary` (269 lines): `Gvx.Base/Binary/Binary.cs`
 - [x] `pkg/bits` (178 lines): `Gvx.Base/Bits.cs`
 - [x] `pkg/cleanup` (64 lines): `Gvx.Base/Cleanup.cs`
-- [ ] `pkg/coverage` (491 lines)
+- [x] `pkg/coverage` (491 lines): `Gvx.Base/Coverage/ (default build; kcov needs Go compiler coverage counters)`
 - [x] `pkg/eventchannel/eventchannel_go_proto` (132 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/gohacks` (122 lines): `not needed: spans, MemoryMarshal, and Encoding replace the unsafe string and slice casts`
 - [x] `pkg/goid` (28 lines): `Gvx.Interop/HostThread.cs (ManagedId)`
@@ -188,7 +188,7 @@ Ported: 163 of 425 packages, 217888 of 971148 non-test Go lines (22.44%).
 - [x] `pkg/gomaxprocs` (173 lines): `Gvx.Base/Gomaxprocs/`
 - [x] `pkg/marshal` (273 lines): `Gvx.Base/Marshalling/Marshaller.cs (generic over unmanaged T)`
 - [x] `pkg/sentry/devices/nvproxy/nvconf` (586 lines): `Gvx.Sentry/Devices/Nvproxy/Nvconf/`
-- [ ] `pkg/sentry/fscheckpoint` (318 lines)
+- [x] `pkg/sentry/fscheckpoint` (318 lines): `Gvx.Sentry/Fscheckpoint/`
 - [x] `pkg/sentry/platform/interrupt` (124 lines): `Gvx.Sentry/Platform/Interrupt.cs`
 - [x] `pkg/sentry/usage` (880 lines): `Gvx.Sentry/Usage/`
 - [x] `pkg/syncevent` (652 lines): `Gvx.Base/Syncevent/`
@@ -215,7 +215,7 @@ Ported: 163 of 425 packages, 217888 of 971148 non-test Go lines (22.44%).
 
 - [x] `pkg/abi/linux` (38348 lines): `Gvx.Abi/Generated and Gvx.Abi/Linux.*.cs (TaskSize host probing moves to the platform layer)`
 - [x] `pkg/buffer` (1779 lines): `Gvx.Buffer/`
-- [ ] `runsc/config` (3011 lines)
+- [x] `runsc/config` (3011 lines): `Gvx.Runsc/Config/`
 - [ ] `webhook` (26 lines)
 
 ### Level 7
@@ -357,7 +357,7 @@ Ported: 163 of 425 packages, 217888 of 971148 non-test Go lines (22.44%).
 
 ### Level 13
 
-- [ ] `pkg/sentry/fsmetric` (143 lines)
+- [x] `pkg/sentry/fsmetric` (143 lines): `Gvx.Sentry/Fsmetric/`
 - [ ] `pkg/sentry/fsutil` (13302 lines)
 - [ ] `pkg/sentry/platform/hvf` (5037 lines)
 - [ ] `pkg/sentry/platform/ptrace` (2670 lines)
