@@ -460,6 +460,44 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
         }
     }
 
+    /// <summary>
+    /// Allocate for a range that starts at a multiple of align. Allocate
+    /// aligns to guest pages only, so a misaligned result is released and a
+    /// wider range gives up its head and tail (Go: AllocateAligned, in
+    /// alloc_aligned_xplat.go). align must be a power of two of at least one
+    /// page; otherwise this throws with Go's error text.
+    /// </summary>
+    public Errno AllocateAligned(ulong length, ulong align, AllocOpts opts, out FileRange fr)
+    {
+        if (align < HostArch.PageSize || (align & (align - 1)) != 0)
+        {
+            throw new ArgumentException($"alignment {Memmap.Memmap.Hex(align)} is not a power of two of at least one page");
+        }
+        Errno err = Allocate(length, opts, out fr);
+        if (err != Errno.NOERRNO || fr.Start % align == 0)
+        {
+            return err;
+        }
+        DecRef(fr);
+        err = Allocate(length + align - HostArch.PageSize, opts, out FileRange wide);
+        if (err != Errno.NOERRNO)
+        {
+            fr = default;
+            return err;
+        }
+        ulong start = (wide.Start + align - 1) & ~(align - 1);
+        fr = new FileRange(start, start + length);
+        if (wide.Start < fr.Start)
+        {
+            DecRef(new FileRange(wide.Start, fr.Start));
+        }
+        if (fr.End < wide.End)
+        {
+            DecRef(new FileRange(fr.End, wide.End));
+        }
+        return Errno.NOERRNO;
+    }
+
     private readonly struct RecycleUnfreeVisitor(MemoryFile f, FileRange fr) : ISegmentVisitor<ulong, UnfreeInfo, UnfreeSetFunctions>
     {
         public bool Visit(SegmentSet<ulong, UnfreeInfo, UnfreeSetFunctions>.Iterator seg)
