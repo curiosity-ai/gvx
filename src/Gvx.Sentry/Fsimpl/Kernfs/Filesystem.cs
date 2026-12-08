@@ -1446,7 +1446,7 @@ public abstract partial class Filesystem
     }
 
     /// <inheritdoc/>
-    public Errno StatFSAt(IContext ctx, ResolvingPath rp, out Statfs statfs)
+    public virtual Errno StatFSAt(IContext ctx, ResolvingPath rp, out Statfs statfs)
     {
         statfs = default;
         Mu.RLock();

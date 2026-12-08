@@ -145,6 +145,9 @@ public sealed partial class Kernel : INamespaceInodeGetter
     private Mount? _socketMount;
     internal uint SysVShmDevID;
 
+    /// <summary>The device minor Go's cgroup2fs singleton would hold; cgroup2fs is not ported.</summary>
+    internal uint CgroupReservedDevMinor;
+
     private readonly Lock _userCountersMapMu = new();
     private readonly Dictionary<KUID, UserCounters> _userCountersMap = [];
 
@@ -256,6 +259,17 @@ public sealed partial class Kernel : INamespaceInodeGetter
             return $"failed to get device number for SysV shm: {err}";
         }
         SysVShmDevID = Linux.MakeDeviceID(Linux.UNNAMED_MAJOR, sysVShmDevMinor);
+
+        // cgroup2fs is not ported. Go creates its singleton here, which takes
+        // an anonymous device minor, and then gives the root cgroup namespace
+        // an nsfs inode. Reserve both numbers so that later file systems and
+        // namespaces get the same device and inode numbers as in Go.
+        err = _vfs.GetAnonBlockDevMinor(out CgroupReservedDevMinor);
+        if (err != Errno.NOERRNO)
+        {
+            return $"failed to initialize cgroup2fs: {err}";
+        }
+        ((Gvx.Sentry.Fsimpl.Nsfs.NsfsFilesystem)NsfsMount.Filesystem().Impl()).NextIno();
         return null;
     }
 
