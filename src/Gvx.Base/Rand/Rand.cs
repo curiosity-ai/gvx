@@ -1,8 +1,9 @@
 // Port of pkg/rand/rng.go, pkg/rand/rand.go, and pkg/rand/rand_linux.go.
 //
 // Go reads host randomness through getrandom(2) behind a buffered reader. The
-// port reads it through RandomNumberGenerator, which uses getrandom(2) on
-// Linux, BCryptGenRandom on Windows, and the system CSPRNG on macOS. The
+// port reads it through a host fill function that Gvx.Host installs
+// (getrandom(2) on Linux), or else through RandomNumberGenerator, which on
+// Linux initializes OpenSSL and costs milliseconds at start-up. The
 // deterministic parts (native byte order, byte consumption, Int63n rejection, UUID layout) match
 // Go exactly; tests/golden/rand pins them over a fixed byte stream.
 
@@ -25,6 +26,18 @@ public static class Rand
     }
 
     private static Stream s_reader = new HostReader();
+
+    private static HostFillFunc? s_hostFill;
+
+    /// <summary>Fills the whole buffer with host randomness or throws.</summary>
+    public delegate void HostFillFunc(Span<byte> buffer);
+
+    /// <summary>
+    /// Sets the function the default reader fills buffers with (Go:
+    /// getrandom(2) in rand_linux.go). Without one, the reader uses
+    /// RandomNumberGenerator.
+    /// </summary>
+    public static void SetHostFill(HostFillFunc fill) => s_hostFill = fill;
 
     private static readonly AsyncLocal<Stream?> s_local = new();
 
@@ -193,7 +206,14 @@ public static class Rand
 
         public override int Read(Span<byte> buffer)
         {
-            RandomNumberGenerator.Fill(buffer);
+            if (s_hostFill is { } fill)
+            {
+                fill(buffer);
+            }
+            else
+            {
+                RandomNumberGenerator.Fill(buffer);
+            }
             return buffer.Length;
         }
 
