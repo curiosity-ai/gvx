@@ -295,7 +295,10 @@ public static unsafe partial class UnixSocket
         public int Flags;
     }
 
-    private static nint DoMsg(bool send, int fd, Iovec* iov, int iovcnt, byte* control, int controlLen, int flags, out int controlOut)
+    private static nint DoMsg(bool send, int fd, Iovec* iov, int iovcnt, byte* control, int controlLen, int flags, out int controlOut) =>
+        DoMsg(send, fd, iov, iovcnt, control, controlLen, flags, out controlOut, out _);
+
+    private static nint DoMsg(bool send, int fd, Iovec* iov, int iovcnt, byte* control, int controlLen, int flags, out int controlOut, out int msgFlags)
     {
         nint n;
         controlOut = controlLen;
@@ -304,14 +307,73 @@ public static unsafe partial class UnixSocket
             var m = new MsghdrApple { Iov = iovcnt > 0 ? iov : null, Iovlen = iovcnt, Control = controlLen > 0 ? control : null, Controllen = (uint)controlLen };
             n = send ? sendmsg(fd, &m, flags) : recvmsg(fd, &m, flags);
             controlOut = (int)m.Controllen;
+            msgFlags = m.Flags;
         }
         else
         {
             var m = new MsghdrLinux { Iov = iovcnt > 0 ? iov : null, Iovlen = (nuint)iovcnt, Control = controlLen > 0 ? control : null, Controllen = (nuint)controlLen };
             n = send ? sendmsg(fd, &m, flags) : recvmsg(fd, &m, flags);
             controlOut = (int)m.Controllen;
+            msgFlags = m.Flags;
         }
         return n;
+    }
+
+    /// <summary>MSG_PEEK.</summary>
+    public const int MsgPeek = 0x2;
+
+    /// <summary>MSG_CTRUNC on the host.</summary>
+    public static int MsgCtrunc => IsApple ? 0x20 : 0x8;
+
+    /// <summary>Single-buffer form of <see cref="RecvMsgFlags(int, ReadOnlySpan{Memory{byte}}, Span{byte}, int, out int, out int)"/>.</summary>
+    public static long RecvMsgFlags(int fd, Span<byte> buf, Span<byte> control, int extra, out int controlLen, out int msgFlags)
+    {
+        fixed (byte* b = buf)
+        fixed (byte* c = control)
+        {
+            var iov = new Iovec { Base = b, Len = (nuint)buf.Length };
+            nint r = DoMsg(false, fd, &iov, buf.IsEmpty ? 0 : 1, c, control.Length, MsgDontwait | MsgTrunc | extra, out controlLen, out msgFlags);
+            return r < 0 ? -LastErrno() : r;
+        }
+    }
+
+    /// <summary>
+    /// One non-blocking recvmsg(2) over every non-empty buffer, with
+    /// MSG_DONTWAIT and MSG_TRUNC plus extra (MSG_PEEK). Returns the count or
+    /// a negated errno. msgFlags is the msg_flags field the host returned.
+    /// At most 1024 buffers are used.
+    /// </summary>
+    public static long RecvMsgFlags(int fd, ReadOnlySpan<Memory<byte>> bufs, Span<byte> control, int extra, out int controlLen, out int msgFlags)
+    {
+        MemoryHandle[] pins = ArrayPool<MemoryHandle>.Shared.Rent(Math.Max(1, bufs.Length));
+        Iovec* iov = stackalloc Iovec[Math.Max(1, Math.Min(bufs.Length, 1024))];
+        int cnt = 0;
+        try
+        {
+            for (int i = 0; i < bufs.Length && cnt < 1024; i++)
+            {
+                if (bufs[i].IsEmpty)
+                {
+                    continue;
+                }
+                pins[cnt] = bufs[i].Pin();
+                iov[cnt] = new Iovec { Base = pins[cnt].Pointer, Len = (nuint)bufs[i].Length };
+                cnt++;
+            }
+            fixed (byte* c = control)
+            {
+                nint r = DoMsg(false, fd, iov, cnt, c, control.Length, MsgDontwait | MsgTrunc | extra, out controlLen, out msgFlags);
+                return r < 0 ? -LastErrno() : r;
+            }
+        }
+        finally
+        {
+            for (int i = 0; i < cnt; i++)
+            {
+                pins[i].Dispose();
+            }
+            ArrayPool<MemoryHandle>.Shared.Return(pins, clearArray: true);
+        }
     }
 
     /// <summary>

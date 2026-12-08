@@ -13,8 +13,10 @@ import (
 	"strconv"
 	"strings"
 
+	"golang.org/x/sys/unix"
 	"z.gfire.dev/gvx/pkg/abi/linux"
 	"z.gfire.dev/gvx/pkg/context"
+	gerrors "z.gfire.dev/gvx/pkg/errors"
 	"z.gfire.dev/gvx/pkg/sentry/socket/unix/transport"
 	"z.gfire.dev/gvx/pkg/syserr"
 	"z.gfire.dev/gvx/pkg/tcpip"
@@ -86,6 +88,9 @@ func utControl(c transport.ControlMessages) string {
 	if r, ok := c.Rights.(*utRights); ok && r != nil {
 		parts = append(parts, fmt.Sprintf("rights%d", r.id))
 	}
+	if r, ok := c.Rights.(*transport.SCMRights); ok && r != nil {
+		parts = append(parts, fmt.Sprintf("hostrights%d", len(r.FDs)))
+	}
 	if cr, ok := c.Credentials.(*utCreds); ok && cr != nil {
 		parts = append(parts, fmt.Sprintf("creds%d", cr.id))
 	}
@@ -110,8 +115,74 @@ type utScript struct {
 	ctx  context.Context
 	ids  *utIDs
 	eps  map[string]transport.Endpoint
+	raw  map[string]int
+	bsfd map[string]*utBoundFD
 	log  []string
 	outs []string
+}
+
+// utBoundFD is a host bound socket whose Accept hands out queued host
+// sockets. Its notification fd is a pipe that holds one byte while a
+// connection is queued.
+type utBoundFD struct {
+	name    string
+	log     *[]string
+	pending []int
+	notifyR int
+	notifyW int
+}
+
+func (b *utBoundFD) Close(context.Context) {
+	*b.log = append(*b.log, "bsclose-"+b.name)
+	for _, fd := range b.pending {
+		unix.Close(fd)
+	}
+	b.pending = nil
+	unix.Close(b.notifyR)
+	unix.Close(b.notifyW)
+}
+
+func (b *utBoundFD) NotificationFD() int32 { return int32(b.notifyR) }
+
+func (b *utBoundFD) Listen(_ context.Context, backlog int32) error {
+	*b.log = append(*b.log, fmt.Sprintf("bslisten-%s-%d", b.name, backlog))
+	return nil
+}
+
+func (b *utBoundFD) Accept(context.Context) (int, error) {
+	if len(b.pending) == 0 {
+		return -1, unix.EWOULDBLOCK
+	}
+	fd := b.pending[0]
+	b.pending = b.pending[1:]
+	if len(b.pending) == 0 {
+		var one [1]byte
+		unix.Read(b.notifyR, one[:])
+	}
+	return fd, nil
+}
+
+// utHostPair makes a host socketpair; both ends are non-blocking.
+func utHostPair(stype int) (int, int) {
+	fds, err := unix.Socketpair(unix.AF_UNIX, stype|unix.SOCK_CLOEXEC, 0)
+	if err != nil {
+		panic(err)
+	}
+	unix.SetNonblock(fds[1], true)
+	return fds[0], fds[1]
+}
+
+func utErrno(err error) string {
+	if err == nil {
+		return "ok"
+	}
+	if e, ok := err.(unix.Errno); ok {
+		return fmt.Sprintf("errno=%d", int(e))
+	}
+	if e, ok := err.(*gerrors.Error); ok {
+		return fmt.Sprintf("errno=%d", int(e.Errno()))
+	}
+	return "error " + err.Error()
 }
 
 func (s *utScript) bound(name string) transport.BoundEndpoint {
@@ -238,6 +309,69 @@ func (s *utScript) run(cmd string) string {
 	case "close":
 		s.eps[f[1]].Close(ctx)
 		return "ok"
+	case "hostpair":
+		st := mustAtoi(f[3])
+		fd, peer := utHostPair(st)
+		q := &waiter.Queue{}
+		scme, serr := transport.NewSCMSender(fd, q, "/host/"+f[1])
+		if serr != nil {
+			return utErr(serr)
+		}
+		scme.Init()
+		s.eps[f[1]] = transport.NewExternal(linux.SockType(st), s.ids, q, scme, scme)
+		s.raw[f[2]] = peer
+		return "ok"
+	case "hostwrite":
+		n, err := unix.Write(s.raw[f[1]], utData(f[2]))
+		if err != nil {
+			return utErrno(err)
+		}
+		return strconv.Itoa(n)
+	case "hostread":
+		b := make([]byte, mustAtoi(f[2]))
+		n, err := unix.Read(s.raw[f[1]], b)
+		if err != nil {
+			return utErrno(err)
+		}
+		return fmt.Sprintf("%d %s", n, utSummary(b[:n]))
+	case "hostsendfd":
+		// Sends data with count pipe read ends as SCM_RIGHTS.
+		var fds []int
+		for i := 0; i < mustAtoi(f[3]); i++ {
+			var p [2]int
+			if err := unix.Pipe2(p[:], unix.O_CLOEXEC); err != nil {
+				panic(err)
+			}
+			unix.Close(p[1])
+			fds = append(fds, p[0])
+		}
+		err := unix.Sendmsg(s.raw[f[1]], utData(f[2]), unix.UnixRights(fds...), nil, 0)
+		for _, fd := range fds {
+			unix.Close(fd)
+		}
+		return utErrno(err)
+	case "hostclose":
+		return utErrno(unix.Close(s.raw[f[1]]))
+	case "hostbound":
+		var p [2]int
+		if err := unix.Pipe2(p[:], unix.O_CLOEXEC|unix.O_NONBLOCK); err != nil {
+			panic(err)
+		}
+		b := &utBoundFD{name: f[1], log: &s.log, notifyR: p[0], notifyW: p[1]}
+		err := s.eps[f[1]].(transport.HostBoundEndpoint).SetBoundSocketFD(ctx, b)
+		if err == nil {
+			s.bsfd[f[1]] = b
+		}
+		return utErrno(err)
+	case "hostpending":
+		fd, peer := utHostPair(mustAtoi(f[3]))
+		b := s.bsfd[f[1]]
+		if len(b.pending) == 0 {
+			unix.Write(b.notifyW, []byte{1})
+		}
+		b.pending = append(b.pending, fd)
+		s.raw[f[2]] = peer
+		return "ok"
 	case "log":
 		out := strings.Join(s.log, ",")
 		s.log = nil
@@ -315,12 +449,36 @@ var utScripts = [][]string{
 		"pair a b 1", "send a unread", "close b", "recv a 10 creds=0 rights=0", "send a x", "ready a", "close a",
 		"pair c d 5", "send d data", "close c", "recv d 1 creds=0 rights=0", "close d",
 	},
+	{ // Host stream endpoint: data both ways, peeking, rights, shutdown.
+		"hostpair a p 1", "state a", "ready a", "addr a", "qsize a", "creds a", "send a hello,world", "hostread p 100",
+		"hostwrite p reply", "ready a", "recv a 3 creds=0 rights=0", "recv a 2,10 creds=0 rights=0 peek=1",
+		"recv a 100 creds=0 rights=0", "recv a 10 creds=0 rights=0", "send a x rights=1", "log", "send a -",
+		"hostsendfd p fdmsg 2", "recv a 100 creds=0 rights=1", "hostsendfd p more 1", "recv a 100 creds=0 rights=0",
+		"hostwrite p tail", "recv a 2,2,2 creds=0 rights=0", "shutdown a w", "hostread p 10", "ready a", "send a late",
+		"hostwrite p after", "shutdown a r", "ready a", "recv a 10 creds=0 rights=0", "hostclose p", "ready a",
+		"recv a 10 creds=0 rights=0", "close a", "log",
+	},
+	{ // Host seqpacket and datagram endpoints: boundaries and truncation.
+		"hostpair a p 5", "send a m1", "send a m2,m3", "hostread p 1", "hostread p 10", "hostwrite p longmessage",
+		"recv a 4 creds=0 rights=0", "recv a 4 creds=0 rights=0", "send a x*5000000", "hostwrite p z",
+		"recv a 1 creds=0 rights=0 peek=1", "recv a 10 creds=0 rights=0", "close a", "hostread p 10", "hostclose p",
+		"hostpair c q 2", "send c d1", "hostread q 10", "hostwrite q d2", "hostwrite q d3", "ready c",
+		"recv c 1 creds=0 rights=0", "recv c 10 creds=0 rights=0", "recv c 10 creds=0 rights=0", "shutdown c rw",
+		"ready c", "close c", "hostread q 10", "hostclose q",
+	},
+	{ // Accepting host connections through a bound socket fd.
+		"conn srv 1", "hostbound srv", "hostbound srv", "log", "hostpending srv p 1",
+		"hostpending srv p2 1", "bind srv /hsock", "listen srv 3", "log", "ready srv", "accept srv s", "addr s",
+		"ready srv", "accept srv s2", "ready srv", "accept srv s3", "listen srv 4", "log", "send s ping",
+		"hostread p 10", "hostwrite p pong", "recv s 10 creds=0 rights=0", "creds s", "close s", "hostread p 10",
+		"send s2 two", "hostread p2 10", "close s2", "close srv", "log", "hostclose p", "hostclose p2",
+	},
 }
 
 func goldenUnixTransport(dir string) error {
 	return createText(filepath.Join(dir, "scripts.txt"), func(w *bufio.Writer) {
 		for i, script := range utScripts {
-			s := &utScript{ctx: context.Background(), ids: &utIDs{}, eps: map[string]transport.Endpoint{}}
+			s := &utScript{ctx: context.Background(), ids: &utIDs{}, eps: map[string]transport.Endpoint{}, raw: map[string]int{}, bsfd: map[string]*utBoundFD{}}
 			fmt.Fprintf(w, "script %d\n", i)
 			for _, cmd := range script {
 				fmt.Fprintf(w, "%s => %s\n", cmd, s.run(cmd))

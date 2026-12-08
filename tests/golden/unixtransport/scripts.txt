@@ -240,3 +240,106 @@ close c => ok
 recv d 1 creds=0 rights=0 => connection reset by peer(104)
 close d => ok
 endpoints a,b,c,d
+script 9
+hostpair a p 1 => ok
+state a => 3
+ready a => 0x104
+addr a => local="" ok remote="/host/a" ok
+qsize a => recv=-1 queue size querying not supported send=-1 queue size querying not supported
+creds a => passcred=false connected=false
+send a hello,world => 10 notify=false ok
+hostread p 100 => 10 "helloworld"
+hostwrite p reply => 5
+ready a => 0x145
+recv a 3 creds=0 rights=0 => recv=3 msg=3 src="/host/a" data="rep" ctl=- trunc=false unused= notify=false
+recv a 2,10 creds=0 rights=0 peek=1 => recv=2 msg=2 src="/host/a" data="ly" ctl=- trunc=false unused= notify=false
+recv a 100 creds=0 rights=0 => recv=2 msg=2 src="/host/a" data="ly" ctl=- trunc=false unused= notify=false
+recv a 10 creds=0 rights=0 => try again(11)
+send a x rights=1 => 0 notify=false endpoint is in invalid state(22)
+log => -
+send a - => 0 notify=false ok
+hostsendfd p fdmsg 2 => ok
+recv a 100 creds=0 rights=1 => recv=5 msg=5 src="/host/a" data="fdmsg" ctl=hostrights2 trunc=false unused= notify=false
+hostsendfd p more 1 => ok
+recv a 100 creds=0 rights=0 => recv=4 msg=4 src="/host/a" data="more" ctl=- trunc=true unused= notify=false
+hostwrite p tail => 4
+recv a 2,2,2 creds=0 rights=0 => recv=4 msg=4 src="/host/a" data="tail" ctl=- trunc=false unused= notify=false
+shutdown a w => ok
+hostread p 10 => 0 ""
+ready a => 0x104
+send a late => 0 notify=false endpoint is closed for send(32)
+hostwrite p after => 5
+shutdown a r => ok
+ready a => 0x2155
+recv a 10 creds=0 rights=0 => recv=5 msg=5 src="/host/a" data="after" ctl=- trunc=false unused= notify=false
+hostclose p => ok
+ready a => 0x2155
+recv a 10 creds=0 rights=0 => recv=0 msg=0 src="/host/a" data="" ctl=- trunc=false unused= notify=false
+close a => ok
+log => -
+endpoints a
+script 10
+hostpair a p 5 => ok
+send a m1 => 2 notify=false ok
+send a m2,m3 => 4 notify=false ok
+hostread p 1 => 1 "m"
+hostread p 10 => 4 "m2m3"
+hostwrite p longmessage => 11
+recv a 4 creds=0 rights=0 => recv=4 msg=11 src="/host/a" data="long" ctl=- trunc=false unused= notify=false
+recv a 4 creds=0 rights=0 => try again(11)
+send a x*5000000 => 0 notify=false message too long(90)
+hostwrite p z => 1
+recv a 1 creds=0 rights=0 peek=1 => recv=1 msg=1 src="/host/a" data="z" ctl=- trunc=false unused= notify=false
+recv a 10 creds=0 rights=0 => recv=1 msg=1 src="/host/a" data="z" ctl=- trunc=false unused= notify=false
+close a => ok
+hostread p 10 => 0 ""
+hostclose p => ok
+hostpair c q 2 => ok
+send c d1 => 2 notify=false ok
+hostread q 10 => 2 "d1"
+hostwrite q d2 => 2
+hostwrite q d3 => 2
+ready c => 0x145
+recv c 1 creds=0 rights=0 => recv=1 msg=2 src="/host/c" data="d" ctl=- trunc=false unused= notify=false
+recv c 10 creds=0 rights=0 => recv=2 msg=2 src="/host/c" data="d3" ctl=- trunc=false unused= notify=false
+recv c 10 creds=0 rights=0 => try again(11)
+shutdown c rw => ok
+ready c => 0x2155
+close c => ok
+hostread q 10 => errno=11
+hostclose q => ok
+endpoints a,c
+script 11
+conn srv 1 => ok
+hostbound srv => ok
+hostbound srv => errno=22
+log => bsclose-srv
+hostpending srv p 1 => ok
+hostpending srv p2 1 => ok
+bind srv /hsock => ok
+listen srv 3 => ok
+log => bslisten-srv-3
+ready srv => 0x41
+accept srv s => ok "/hsock"
+addr s => local="" ok remote="/hsock" ok
+ready srv => 0x41
+accept srv s2 => ok "/hsock"
+ready srv => 0x0
+accept srv s3 => operation would block(11)
+listen srv 4 => ok
+log => bslisten-srv-4
+send s ping => 4 notify=false ok
+hostread p 10 => 4 "ping"
+hostwrite p pong => 4
+recv s 10 creds=0 rights=0 => recv=4 msg=4 src="/hsock" data="pong" ctl=- trunc=false unused= notify=false
+creds s => passcred=false connected=false
+close s => ok
+hostread p 10 => 0 ""
+send s2 two => 3 notify=false ok
+hostread p2 10 => 3 "two"
+close s2 => ok
+close srv => ok
+log => bsclose-srv
+hostclose p => ok
+hostclose p2 => ok
+endpoints s,s2,srv

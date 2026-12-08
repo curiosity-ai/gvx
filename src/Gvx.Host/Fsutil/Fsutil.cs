@@ -139,6 +139,23 @@ public static class Fsutil
         return Errno.NOERRNO;
     }
 
+    /// <summary>fstat(2) (fstatat with AT_EMPTY_PATH). Errors go through syserr.FromHost.</summary>
+    public static Errno Fstat(int fd, out Stat stat)
+    {
+        stat = default;
+        Span<byte> raw = stackalloc byte[256];
+        int r = Posix.Fstatat(fd, "\0"u8, raw, 0x1000 /* AT_EMPTY_PATH */);
+        if (r < 0)
+        {
+            return Gvx.Syserr.FromHost((int)HostErrno.FromResult(r)).ToError();
+        }
+        stat = Decode(raw);
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>Decodes a raw host struct stat.</summary>
+    public static Stat DecodeStat(ReadOnlySpan<byte> raw) => Decode(raw);
+
     private static Stat Decode(ReadOnlySpan<byte> b)
     {
         static Timespec Ts(ReadOnlySpan<byte> b, int off) =>

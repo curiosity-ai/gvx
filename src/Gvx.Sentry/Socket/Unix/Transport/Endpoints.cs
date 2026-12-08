@@ -1,5 +1,5 @@
 // Port of pkg/sentry/socket/unix/transport/connectioned.go and
-// connectionless.go. Host-backed endpoints (host.go) are not ported.
+// connectionless.go.
 
 using System.Runtime.CompilerServices;
 using Gvx.Abi;
@@ -376,9 +376,16 @@ public sealed class ConnectionedEndpoint : BaseEndpoint, IEndpoint, IBoundEndpoi
         {
             return Syserr.FromError(err);
         }
-        // Go wraps nfd in an SCMSender (host.go), which is not ported.
-        Interop.Posix.Close(nfd);
-        return SyserrNetstack.ErrNotSupported;
+        var q = new Queue();
+        SysErr? serr = SCMSender.NewSCMSender(nfd, q, PathField, out SCMSender? scme);
+        if (serr is not null)
+        {
+            Interop.Posix.Close(nfd);
+            return serr;
+        }
+        scme!.Init();
+        ne = (ConnectionedEndpoint)Transport.NewExternal(_stype, _idGenerator, q, scme, scme);
+        return null;
     }
 
     public SysErr? Bind(Address addr)
