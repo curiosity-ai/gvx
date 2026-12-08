@@ -197,6 +197,7 @@ public class Ipv6Tests
     public void Golden()
     {
         var w = new World();
+        var nft = new IpNftGolden();
         TcpipGolden.Handler Op(Func<string[], string> f) => fields =>
         {
             if (w.PendingLog is not null)
@@ -301,6 +302,8 @@ public class Ipv6Tests
                 }
                 return "ok";
             }),
+            ["6nftinit"] = f => nft.Init(w.S, w.Clock, f),
+            ["6nft"] = f => nft.Chain(f),
             ["6in"] = Op(f =>
             {
                 Deliver(w, L(f[2]), (PacketType)L(f[3]), f[4]);

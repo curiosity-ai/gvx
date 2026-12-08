@@ -52,6 +52,9 @@ public sealed class Options
     /// <summary>Builds the initial iptables rules; null uses IPTables.DefaultTables.</summary>
     public Func<IClock, GoRand, IPTables>? DefaultIPTables;
 
+    /// <summary>The nftables interface for packet filtering and manipulation rules.</summary>
+    public INFTablesInterface? NFTables;
+
     /// <summary>Produces raw endpoints; null disables raw sockets.</summary>
     public IRawFactory? RawFactory;
 }
@@ -111,6 +114,7 @@ public sealed partial class Stack
         ISource randSrc = opts.RandSource ?? new SystemSource((long)new Rand.RNG(secure).Uint64());
         _insecureRNG = new GoRand(randSrc);
         _tables = opts.IPTables ?? (opts.DefaultIPTables ?? Gvx.Tcpip.Stack.IPTables.DefaultTables)(_clock, _insecureRNG);
+        _nftables = opts.NFTables;
         NUDConfigurations nud = opts.NUDConfigs;
         nud.ResetInvalidFields();
         _nudConfigs = nud;

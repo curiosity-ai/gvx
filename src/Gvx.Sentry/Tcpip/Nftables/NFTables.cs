@@ -704,7 +704,7 @@ public sealed partial class NFTables : INFTablesInterface
         }
         if ((chain.GetFlags() & Linux.NFT_CHAIN_BINDING) != 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "operation not supported on binding chains");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "operation not supported on binding chains");
         }
         if (attrs.TryGetValue(Linux.NFTA_RULE_HANDLE, out BytesView handleBytes))
         {
@@ -808,7 +808,7 @@ public sealed partial class NFTables : INFTablesInterface
         NfTableMsgType msgType = hdr.NetFilterMsgType();
         if (msgType.Value != Linux.NFNL_MSG_COMPAT_GET)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"unsupported message type: {msgType.Value}");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"unsupported message type: {msgType.Value}");
         }
         if (!attrs.TryGetValue(Linux.NFTA_COMPAT_NAME, out BytesView nameAttr))
         {
@@ -972,7 +972,7 @@ public sealed class Table
     {
         if (HasOwner())
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"table {Name} already has an owner");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"table {Name} already has an owner");
         }
         FlagSet!.Add(TableFlag.TableFlagOwner);
         _owner = nlpid;
@@ -989,7 +989,7 @@ public sealed class Table
     {
         if (_userData is not null)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"table {Name} already has user data");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"table {Name} already has user data");
         }
         _userData = data.ToArray();
         return null;
@@ -1025,7 +1025,7 @@ public sealed class Table
                     break;
                 default:
                     flags = 0;
-                    return NewAnnotatedError(NftSyserr.ErrNotSupported, $"unsupported flag {(long)flag}");
+                    return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"unsupported flag {(long)flag}");
             }
         }
         return null;
@@ -1255,7 +1255,7 @@ public sealed class Chain
     {
         if (Table is not null)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"Cannot change the name of chain {Name} that is already attached to table {Table.Name}");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"Cannot change the name of chain {Name} that is already attached to table {Table.Name}");
         }
         Name = name;
         return null;
@@ -1277,7 +1277,7 @@ public sealed class Chain
     {
         if (_userData is not null)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"chain {Name} already has user data");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"chain {Name} already has user data");
         }
         _userData = data.ToArray();
         return null;
@@ -1319,7 +1319,7 @@ public sealed class Chain
     {
         if (!IsBaseChain())
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"chain {Name} is not a base chain");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"chain {Name} is not a base chain");
         }
         if (policy != Linux.NF_DROP && policy != Linux.NF_ACCEPT)
         {
@@ -1671,7 +1671,7 @@ public sealed class Rule
         }
         if (Chain is not null)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "cannot add operation to a rule that is already registered to a chain");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "cannot add operation to a rule that is already registered to a chain");
         }
         Ops.Add(op);
         return null;
@@ -1753,7 +1753,7 @@ public sealed class Rule
     {
         if (_udata is not null)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "rule already has user data");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "rule already has user data");
         }
         _udata = data.ToArray();
         return null;

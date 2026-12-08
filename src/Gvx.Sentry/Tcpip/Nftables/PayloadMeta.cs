@@ -216,7 +216,7 @@ public sealed class PayloadSet : Operation
             case (byte)Linux.NFT_PAYLOAD_CSUM_INET:
                 break;
             case (byte)Linux.NFT_PAYLOAD_CSUM_SCTP:
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, "sctp checksum type not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "sctp checksum type not supported");
             default:
                 return NewAnnotatedError(ErrInvalidArgument, $"invalid checksum type: {csumType}");
         }
@@ -708,7 +708,7 @@ public sealed class MetaSet : Operation
             case Linux.NFT_META_PRIORITY:
             case Linux.NFT_META_NFTRACE:
             case Linux.NFT_META_SECMARK:
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, $"meta key {MetaOps.MetaKeyString(key)} is not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"meta key {MetaOps.MetaKeyString(key)} is not supported");
             default:
                 return NewAnnotatedError(ErrInvalidArgument, $"meta key {MetaOps.MetaKeyString(key)} is not supported for meta set");
         }
@@ -793,9 +793,9 @@ public sealed class RouteOp : Operation
             case Linux.NFT_RT_TCPMSS:
                 break;
             case Linux.NFT_RT_CLASSID:
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, "traffic class id not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "traffic class id not supported");
             case Linux.NFT_RT_XFRM:
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, "xfrm transformation not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "xfrm transformation not supported");
             default:
                 return NewAnnotatedError(ErrInvalidArgument, $"unknown route key: {key}");
         }

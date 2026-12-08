@@ -45,7 +45,7 @@ public sealed class NatOp : Operation
         var n = new NatOp { Family = family, Flags = flags, ManipType = NATTypeExtensions.ToNATType(nt) };
         if (n.ManipType == NATType.NATUnknown)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "Nftables: Invalid NAT type");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "Nftables: Invalid NAT type");
         }
         int len = family == Linux.NFPROTO_IPV6 ? Hdr.IPv6AddressSize : Hdr.IPv4AddressSize;
         AnnotatedError? err = RegIdxOrDefault(sregAddrMin, len, -1, out n.SregAddrMinIdx) ??
@@ -342,11 +342,11 @@ public sealed class MasqOp : Operation
         }
         if (chain.BaseChainInfoValue!.Hook != NFHook.NFPostrouting)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "masq expression is only valid in postrouting hook");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "masq expression is only valid in postrouting hook");
         }
         if (chain.BaseChainInfoValue.BcType != BaseChainType.BaseChainTypeNat)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "masq expression is only valid in NAT chains");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "masq expression is only valid in NAT chains");
         }
         return null;
     }
@@ -851,7 +851,7 @@ internal static class CtOps
                         len = 16;
                         break;
                     default:
-                        return NewAnnotatedError(NftSyserr.ErrNotSupported, $"ct key {key} is not supported for family {tab.AfFilter.Family.String()}");
+                        return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"ct key {key} is not supported for family {tab.AfFilter.Family.String()}");
                 }
                 break;
             case Linux.NFT_CT_SRC_IP:
@@ -876,7 +876,7 @@ internal static class CtOps
                 len = 4;
                 break;
             default:
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, $"ct key {key} is not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"ct key {key} is not supported");
         }
         len = (len + 3) & ~3;
         return null;
@@ -898,7 +898,7 @@ internal static class CtOps
             case Linux.NFT_CT_BYTES:
             case Linux.NFT_CT_AVGPKT:
             case Linux.NFT_CT_ZONE:
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, $"ct key {key} is not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"ct key {key} is not supported");
         }
         bool hasDir = NftAttrs.AttrNetToHostU8(Linux.NFTA_CT_DIRECTION, attrs, out byte dir);
         switch ((int)key)
@@ -974,7 +974,7 @@ internal static class CtOps
         }
         if (sregOk)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "ct set operation is not supported");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "ct set operation is not supported");
         }
         return NewAnnotatedError(ErrInvalidArgument, "ct expression must have either DREG or SREG");
     }

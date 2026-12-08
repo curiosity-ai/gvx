@@ -534,7 +534,7 @@ public sealed class Bitwise : Operation
         }
         else if ((int)bitwiseOp is not (Linux.NFT_BITWISE_BOOL or Linux.NFT_BITWISE_LSHIFT or Linux.NFT_BITWISE_RSHIFT))
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "unsupported bitwise operation");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "unsupported bitwise operation");
         }
         bool dataOk = attrs!.TryGetValue(Linux.NFTA_BITWISE_DATA, out BytesView data);
         bool maskOk = attrs.TryGetValue(Linux.NFTA_BITWISE_MASK, out BytesView mask);

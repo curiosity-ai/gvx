@@ -435,7 +435,7 @@ internal sealed class NftSet
     {
         if ((elemFlags & ~(Linux.NFT_SET_ELEM_INTERVAL_END | Linux.NFT_SET_ELEM_CATCHALL)) != 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "unsupported set element flags");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "unsupported set element flags");
         }
         if ((setFlags & Linux.NFT_SET_INTERVAL) == 0 && (elemFlags & Linux.NFT_SET_ELEM_INTERVAL_END) != 0)
         {
@@ -571,7 +571,7 @@ internal sealed class NftSet
             }
             if (timeout == 0)
             {
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, "expiration attribute present but timeout is zero");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "expiration attribute present but timeout is zero");
             }
             if (expiration > timeout)
             {
@@ -584,7 +584,7 @@ internal sealed class NftSet
         {
             if (setExprs > 0 && setExprs != 1)
             {
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, "only one expression is supported for set element expression");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "only one expression is supported for set element expression");
             }
             err = NFTables.ParseExpr(new AttrsView(expr.Memory), out ExprInfo info);
             if (err is not null)
@@ -606,13 +606,13 @@ internal sealed class NftSet
         {
             if (n != setExprs)
             {
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, "number of set element expressions does not match number of set operations");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "number of set element expressions does not match number of set operations");
             }
             for (int i = 0; i < n; i++)
             {
                 if (exprInfos![i].ExprName != ExprInfos![i].ExprName)
                 {
-                    return NewAnnotatedError(NftSyserr.ErrNotSupported, "set element expression operation does not match set operation");
+                    return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "set element expression operation does not match set operation");
                 }
             }
         }
@@ -799,23 +799,23 @@ internal static class NftSets
             Linux.NFT_SET_MAP | Linux.NFT_SET_EVAL | Linux.NFT_SET_OBJECT | Linux.NFT_SET_CONCAT | Linux.NFT_SET_EXPR;
         if ((flags & ~all) != 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "unsupported set flags");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "unsupported set flags");
         }
         if ((flags & (Linux.NFT_SET_MAP | Linux.NFT_SET_OBJECT)) == (Linux.NFT_SET_MAP | Linux.NFT_SET_OBJECT))
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "only one of NFT_SET_MAP or NFT_SET_OBJECT is supported");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "only one of NFT_SET_MAP or NFT_SET_OBJECT is supported");
         }
         if ((flags & (Linux.NFT_SET_EVAL | Linux.NFT_SET_OBJECT)) == (Linux.NFT_SET_EVAL | Linux.NFT_SET_OBJECT))
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "only one of NFT_SET_EVAL or NFT_SET_OBJECT is supported");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "only one of NFT_SET_EVAL or NFT_SET_OBJECT is supported");
         }
         if ((flags & (Linux.NFT_SET_ANONYMOUS | Linux.NFT_SET_TIMEOUT | Linux.NFT_SET_EVAL)) == (Linux.NFT_SET_ANONYMOUS | Linux.NFT_SET_TIMEOUT))
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "only one of NFT_SET_ANONYMOUS or NFT_SET_TIMEOUT is supported");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "only one of NFT_SET_ANONYMOUS or NFT_SET_TIMEOUT is supported");
         }
         if ((flags & (Linux.NFT_SET_CONSTANT | Linux.NFT_SET_TIMEOUT)) == (Linux.NFT_SET_CONSTANT | Linux.NFT_SET_TIMEOUT))
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "only one of NFT_SET_CONSTANT or NFT_SET_TIMEOUT is supported");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "only one of NFT_SET_CONSTANT or NFT_SET_TIMEOUT is supported");
         }
         return null;
     }
@@ -879,7 +879,7 @@ internal static class NftSets
         if (objType == Linux.NFT_OBJECT_UNSPEC || objType > Linux.NFT_OBJECT_MAX)
         {
             objType = 0;
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "invalid set object type");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "invalid set object type");
         }
         return null;
     }
@@ -1302,7 +1302,7 @@ public sealed partial class NFTables
         }
         else if ((setFlags & Linux.NFT_SET_ANONYMOUS) != 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "set timeout flag is not supported for anonymous sets");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "set timeout flag is not supported for anonymous sets");
         }
         uint gcInterval = 0;
         if (NftAttrs.AttrNetToHostU32(Linux.NFTA_SET_GC_INTERVAL, attrs, out uint gc))
@@ -1313,7 +1313,7 @@ public sealed partial class NFTables
             }
             if ((setFlags & Linux.NFT_SET_ANONYMOUS) != 0)
             {
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, "set gc flag is not supported for anonymous sets");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "set gc flag is not supported for anonymous sets");
             }
             gcInterval = gc;
         }
@@ -1339,7 +1339,7 @@ public sealed partial class NFTables
         byte[]? udata = attrs.TryGetValue(Linux.NFTA_SET_USERDATA, out BytesView ud) ? ud.Memory.ToArray() : null;
         if ((msgFlags & Linux.NLM_F_CREATE) == 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "NLM_F_CREATE is required for set creation");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "NLM_F_CREATE is required for set creation");
         }
         List<ExprInfo>? exprInfos = null;
         if (attrs.TryGetValue(Linux.NFTA_SET_EXPR, out BytesView single))
@@ -1386,17 +1386,17 @@ public sealed partial class NFTables
             }
             if ((msgFlags & Linux.NLM_F_REPLACE) != 0)
             {
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, "replace flag is not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "replace flag is not supported");
             }
             if ((existing.Flags & Linux.NFT_SET_ANONYMOUS) != 0)
             {
-                return NewAnnotatedError(NftSyserr.ErrNotSupported, "anonymous set already exists");
+                return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "anonymous set already exists");
             }
             return existing.IsSame(newSet) ? null : NewAnnotatedError(ErrExists, "set already exists with differing attributes");
         }
         if ((setFlags & Linux.NFT_SET_MAP) == 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "only map sets are supported yet");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "only map sets are supported yet");
         }
         newSet.Backend = new SetMapBackend((int)keyLen, (int)dataLen);
         return AddSetToTable(tab, newSet);
@@ -1465,7 +1465,7 @@ public sealed partial class NFTables
         }
         if ((set.Flags & Linux.NFT_SET_ANONYMOUS) != 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, "anonymous set modification is not supported");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "anonymous set modification is not supported");
         }
         if (set.Bindings.Count != 0 && (set.Flags & Linux.NFT_SET_CONSTANT) != 0)
         {

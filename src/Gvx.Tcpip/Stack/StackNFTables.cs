@@ -1,6 +1,7 @@
-// Port of the NFTablesInterface of pkg/tcpip/stack/nftables_types.go and the
-// GetNICByID/IsLoopback pair of stack.go, which pkg/tcpip/nftables uses. The
-// network layers do not call nftables hooks yet.
+// Port of the NFTablesInterface of pkg/tcpip/stack/nftables_types.go, the
+// nftables accessors of stack.go (NFTables, SetNFTables, the update lock, and
+// the configured flag), and the GetNICByID/IsLoopback pair that
+// pkg/tcpip/nftables uses. Gvx.Sentry's NFTables implements the interface.
 
 namespace Gvx.Tcpip.Stack;
 
@@ -29,4 +30,26 @@ public sealed partial class Stack
     /// GetNICByID and then IsLoopback on the unexported nic type.
     /// </summary>
     public bool IsLoopbackNIC(NICID id) => GetNIC(id) is { } nic && nic.IsLoopback();
+
+    private INFTablesInterface? _nftables;
+    private readonly Lock _nftablesUpdateMu = new();
+    private Gvx.AtomicBitops.Bool _nftablesConfigured;
+
+    /// <summary>The stack's nftables, or null (NFTables).</summary>
+    public INFTablesInterface? NFTables() => Volatile.Read(ref _nftables);
+
+    /// <summary>Sets the stack's nftables (SetNFTables).</summary>
+    public void SetNFTables(INFTablesInterface? nft) => Volatile.Write(ref _nftables, nft);
+
+    /// <summary>Locks the nftables update mutex for a netlink batch (LockNFTablesUpdate).</summary>
+    public void LockNFTablesUpdate() => _nftablesUpdateMu.Enter();
+
+    /// <summary>Unlocks the nftables update mutex (UnlockNFTablesUpdate).</summary>
+    public void UnlockNFTablesUpdate() => _nftablesUpdateMu.Exit();
+
+    /// <summary>Reports whether nftables has rules configured (IsNFTablesConfigured).</summary>
+    public bool IsNFTablesConfigured() => _nftablesConfigured.Load();
+
+    /// <summary>Sets whether nftables has rules configured (SetNFTablesConfigured).</summary>
+    public void SetNFTablesConfigured(bool configured) => _nftablesConfigured.Store(configured);
 }

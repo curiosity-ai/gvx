@@ -63,6 +63,7 @@ public class Ipv4Tests
     public void Golden()
     {
         var w = new World();
+        var nft = new IpNftGolden();
         TcpipGolden.Handler Op(Func<string[], string> f) => fields =>
         {
             if (w.PendingLog is not null)
@@ -127,6 +128,8 @@ public class Ipv4Tests
                 }
                 return "ok";
             }),
+            ["4nftinit"] = f => nft.Init(w.S, w.Clock, f),
+            ["4nft"] = f => nft.Chain(f),
             ["4in"] = Op(f =>
             {
                 PacketBuffer pkt = PacketBuffer.NewPacketBuffer(new PacketBufferOptions { Payload = Gvx.Buffer.MakeWithData(Unhex(f[3])) });

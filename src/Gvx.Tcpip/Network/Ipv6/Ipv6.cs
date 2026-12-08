@@ -798,6 +798,11 @@ internal sealed partial class Endpoint :
             Stats_.IP.IPTablesOutputDropped.Increment();
             return null;
         }
+        if (stk.NFTables() is { } nft && stk.IsNFTablesConfigured() && !nft.CheckOutput(pkt, r, r.OutgoingNIC(), Gvx.Tcpip.Stack.AddressFamily.IP6))
+        {
+            // nftables is telling us to drop the packet.
+            return null;
+        }
         Address newDstAddr = ((IPv6View)pkt.NetworkHeader().Slice()).DestinationAddress();
         if (dstAddr != newDstAddr)
         {
@@ -861,6 +866,11 @@ internal sealed partial class Endpoint :
         if (!stk.IPTables().CheckPostrouting(pkt, r, this, outNicName))
         {
             Stats_.IP.IPTablesPostroutingDropped.Increment();
+            return null;
+        }
+        if (stk.NFTables() is { } nft && stk.IsNFTablesConfigured() && !nft.CheckPostrouting(pkt, r, r.OutgoingNIC(), Gvx.Tcpip.Stack.AddressFamily.IP6))
+        {
+            // nftables is telling us to drop the packet.
             return null;
         }
         ref MultiCounterIPStats stats = ref Stats_.IP;
@@ -969,6 +979,11 @@ internal sealed partial class Endpoint :
             Stats_.IP.IPTablesForwardDropped.Increment();
             return null;
         }
+        if (stk.NFTables() is { } nft && stk.IsNFTablesConfigured() && !nft.CheckForward(pkt, route, route.OutgoingNIC(), Gvx.Tcpip.Stack.AddressFamily.IP6))
+        {
+            // nftables is telling us to drop the packet.
+            return null;
+        }
         PacketBuffer newPkt = pkt.DeepCopyForForwarding(route.MaxHeaderLength());
         try
         {
@@ -1074,6 +1089,11 @@ internal sealed partial class Endpoint :
         if (!stk.IPTables().CheckPrerouting(pkt, this, inNicName))
         {
             stats.IPTablesPreroutingDropped.Increment();
+            return false;
+        }
+        if (stk.NFTables() is { } nft && stk.IsNFTablesConfigured() && !nft.CheckPrerouting(pkt, null, Gvx.Tcpip.Stack.AddressFamily.IP6))
+        {
+            // nftables is telling us to drop the packet.
             return false;
         }
         return true;
@@ -1307,6 +1327,11 @@ internal sealed partial class Endpoint :
         if (!stk.IPTables().CheckInput(pkt, inNICName))
         {
             Stats_.IP.IPTablesInputDropped.Increment();
+            return;
+        }
+        if (stk.NFTables() is { } nft && stk.IsNFTablesConfigured() && !nft.CheckInput(pkt, null, Gvx.Tcpip.Stack.AddressFamily.IP6))
+        {
+            // nftables is telling us to drop the packet.
             return;
         }
         _ = ProcessExtensionHeaders(pkt, forwarding: false);

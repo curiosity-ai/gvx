@@ -496,7 +496,7 @@ public static class NftInterp
             data = d;
             return null;
         }
-        return NewAnnotatedError(NftSyserr.ErrNotSupported, $"unsupported register data type for register {reg}");
+        return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"unsupported register data type for register {reg}");
     }
 
     private static AnnotatedError? ParseVerdict(string[] tokens, int tkIdx, out int nextIdx, out Verdict v)

@@ -33,11 +33,11 @@ public static class Compat
         best = 0;
         if (family != AddressFamily.IP && family != AddressFamily.IP6)
         {
-            return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"{name} match not supported for family {family.String()}");
+            return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"{name} match not supported for family {family.String()}");
         }
         if (rev > TcpudpMaxRevision)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"{name} revision {rev} not supported");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"{name} revision {rev} not supported");
         }
         best = TcpudpMaxRevision;
         return null;
@@ -58,7 +58,7 @@ public static class Compat
             case MatchUDP:
                 return LookupTCPUDPRevision(name, rev, family, out best);
             default:
-                return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"match extension {name} not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"match extension {name} not supported");
         }
     }
 
@@ -70,23 +70,23 @@ public static class Compat
             case TargetMASQUERADE:
                 if (family != AddressFamily.IP && family != AddressFamily.IP6)
                 {
-                    return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"masquerade target not supported for family {family.String()}");
+                    return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"masquerade target not supported for family {family.String()}");
                 }
-                return rev != 0 ? NewAnnotatedError(NftSyserr.ErrNotSupported, $"masquerade revision {rev} not supported") : null;
+                return rev != 0 ? NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"masquerade revision {rev} not supported") : null;
             case TargetSNAT:
             case TargetDNAT:
                 if (rev == 0 && family != AddressFamily.IP)
                 {
-                    return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"{name} revision 0 only supported for IPv4");
+                    return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"{name} revision 0 only supported for IPv4");
                 }
                 if (rev > 2)
                 {
-                    return NewAnnotatedError(NftSyserr.ErrNotSupported, $"{name} revision {rev} not supported");
+                    return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"{name} revision {rev} not supported");
                 }
                 best = 2;
                 return null;
             default:
-                return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"target extension {name} not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"target extension {name} not supported");
         }
     }
 
@@ -127,7 +127,7 @@ public static class Compat
             case MatchComment:
                 if (rev != 0)
                 {
-                    return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"comment revision {rev} not supported");
+                    return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"comment revision {rev} not supported");
                 }
                 if (infoData.Length != Linux.SizeOfXTCommentInfo)
                 {
@@ -147,16 +147,16 @@ public static class Compat
             case MatchUDP:
                 if (tab.GetAddressFamily() != AddressFamily.IP && tab.GetAddressFamily() != AddressFamily.IP6)
                 {
-                    return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"{name} match not supported for address family: {tab.GetAddressFamily().String()}");
+                    return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"{name} match not supported for address family: {tab.GetAddressFamily().String()}");
                 }
                 if (rev > TcpudpMaxRevision)
                 {
-                    return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"{name} revision {rev} not supported");
+                    return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"{name} revision {rev} not supported");
                 }
                 op = new NoopMatch { Name = name, Revision = rev, InfoData = infoData };
                 return null;
             default:
-                return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"match extension {name} not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"match extension {name} not supported");
         }
     }
 
@@ -194,7 +194,7 @@ public static class Compat
                 op = nt;
                 return err;
             default:
-                return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"target extension {name} not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"target extension {name} not supported");
         }
     }
 
@@ -340,15 +340,15 @@ public sealed class AddrtypeMatch : Operation
         best = 0;
         if (family != AddressFamily.IP && family != AddressFamily.IP6)
         {
-            return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"addrtype match not supported for family {family.String()}");
+            return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"addrtype match not supported for family {family.String()}");
         }
         if (rev == 0 && family != AddressFamily.IP)
         {
-            return NewAnnotatedError(NftSyserr.ErrNoSuchFile, "addrtype revision 0 only supported for IPv4");
+            return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, "addrtype revision 0 only supported for IPv4");
         }
         if (rev > 1)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"addrtype revision {rev} not supported");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"addrtype revision {rev} not supported");
         }
         best = 1;
         return null;
@@ -360,7 +360,7 @@ public sealed class AddrtypeMatch : Operation
         AddressFamily af = tab.GetAddressFamily();
         if (af != AddressFamily.IP && af != AddressFamily.IP6)
         {
-            return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"addrtype match not supported for address family: {af.String()}");
+            return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"addrtype match not supported for address family: {af.String()}");
         }
         var m = new AddrtypeMatch { Revision = rev, InfoData = infoData };
         switch (rev)
@@ -369,7 +369,7 @@ public sealed class AddrtypeMatch : Operation
             {
                 if (af != AddressFamily.IP)
                 {
-                    return NewAnnotatedError(NftSyserr.ErrNoSuchFile, "addrtype revision 0 is only supported for IPv4");
+                    return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, "addrtype revision 0 is only supported for IPv4");
                 }
                 if (infoData.Length < 12)
                 {
@@ -406,7 +406,7 @@ public sealed class AddrtypeMatch : Operation
                 break;
             }
             default:
-                return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"addrtype revision {rev} not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"addrtype revision {rev} not supported");
         }
         op = m;
         return null;
@@ -475,7 +475,7 @@ public sealed class CTMatch : Operation
         const ushort supported = (ushort)(Linux.XT_CONNTRACK_STATE | Linux.XT_CONNTRACK_DIRECTION);
         if ((matchFlags & ~supported) != 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"conntrack match flags 0x{matchFlags:x} not supported");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"conntrack match flags 0x{matchFlags:x} not supported");
         }
         CheckState = (matchFlags & Linux.XT_CONNTRACK_STATE) != 0;
         InvertStateMatch = (invertFlags & Linux.XT_CONNTRACK_STATE) != 0;
@@ -490,7 +490,7 @@ public sealed class CTMatch : Operation
         best = 0;
         if (rev < 1 || rev > 3)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"conntrack revision {rev} not supported");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"conntrack revision {rev} not supported");
         }
         best = 3;
         return null;
@@ -534,7 +534,7 @@ public sealed class CTMatch : Operation
                 break;
             }
             default:
-                return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"conntrack revision {rev} not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"conntrack revision {rev} not supported");
         }
         if (err is not null)
         {
@@ -660,7 +660,7 @@ public sealed class MasqTarget : Operation
         }
         if (rev != 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"masquerade revision {rev} not supported");
+            return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"masquerade revision {rev} not supported");
         }
         var m = new MasqTarget { Revision = rev, InfoData = infoData };
         AnnotatedError? err;
@@ -691,7 +691,7 @@ public sealed class MasqTarget : Operation
                 break;
             }
             default:
-                return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"masquerade target unsupported address family: {tab.GetAddressFamily().String()}");
+                return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"masquerade target unsupported address family: {tab.GetAddressFamily().String()}");
         }
         if (err is not null)
         {
@@ -813,7 +813,7 @@ public sealed class NatTarget : Operation
             {
                 if (!v4)
                 {
-                    return NewAnnotatedError(NftSyserr.ErrNoSuchFile, "NAT revision 0 is only valid for IPv4");
+                    return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, "NAT revision 0 is only valid for IPv4");
                 }
                 if (infoData.Length < 20)
                 {
@@ -848,7 +848,7 @@ public sealed class NatTarget : Operation
                 break;
             }
             default:
-                return NewAnnotatedError(NftSyserr.ErrNoSuchFile, $"NAT revision {rev} not supported");
+                return NewAnnotatedError(SyserrNetstack.ErrNoSuchFile, $"NAT revision {rev} not supported");
         }
         if (err is not null)
         {

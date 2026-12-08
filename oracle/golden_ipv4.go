@@ -382,7 +382,8 @@ func ip4Fragments(r *rand.Rand) [][]byte {
 }
 
 func goldenIpv4Scenarios(w *bufio.Writer, r *rand.Rand) {
-	for sc := 0; sc < 120; sc++ {
+	// Scenarios from 120 on install nftables rules.
+	for sc := 0; sc < 160; sc++ {
 		var log []string
 		clock := faketime.NewManualClock()
 		igmpOn := r.IntN(2) == 0
@@ -432,6 +433,9 @@ func goldenIpv4Scenarios(w *bufio.Writer, r *rand.Rand) {
 			}
 		}
 		fmt.Fprintf(w, "4stack %d %t %t %t %t %t => ok\n", sc, igmpOn, handleLocal, a1, a2, raw)
+		if sc >= 120 {
+			ipNftSetup(w, r, s, clock, "4", false, ip4Addrs)
+		}
 		mdisp := &ip4McastDisp{log: &log}
 		for k := 0; k < 40; k++ {
 			var line string

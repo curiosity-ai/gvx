@@ -731,7 +731,8 @@ func ip6Addresses(s *stack.Stack, nic tcpip.NICID) string {
 }
 
 func goldenIpv6Scenarios(w *bufio.Writer, r *rand.Rand) {
-	for sc := 0; sc < 140; sc++ {
+	// Scenarios from 140 on install nftables rules.
+	for sc := 0; sc < 180; sc++ {
 		var log []string
 		clock := faketime.NewManualClock()
 		mldOn := r.IntN(2) == 0
@@ -857,6 +858,9 @@ func goldenIpv6Scenarios(w *bufio.Writer, r *rand.Rand) {
 			fmt.Fprintf(w, "6log => %s\n", strings.Join(log, ","))
 		}
 		log = log[:0]
+		if sc >= 140 {
+			ipNftSetup(w, r, s, clock, "6", true, ip6Addrs)
+		}
 		mdisp := &ip4McastDisp{log: &log}
 		// nicAddrs are the addresses an operation may add to a NIC. With MLD,
 		// they share the NIC's solicited-node group.

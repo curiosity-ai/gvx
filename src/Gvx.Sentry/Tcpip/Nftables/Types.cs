@@ -14,16 +14,6 @@ using StackRoute = Gvx.Tcpip.Stack.Route;
 
 namespace Gvx.Tcpip.Nftables;
 
-/// <summary>Errors of syserr/netstack.go that nftables uses. That file is not ported yet.</summary>
-public static class NftSyserr
-{
-    /// <summary>syserr.ErrNotSupported (tcpip.ErrNotSupported).</summary>
-    public static readonly Syserr.Error ErrNotSupported = NewDynamic("operation not supported", Gvx.Errors.Errno.EOPNOTSUPP);
-
-    /// <summary>syserr.ErrNoSuchFile (tcpip.ErrNoSuchFile).</summary>
-    public static readonly Syserr.Error ErrNoSuchFile = NewDynamic("no such file", Gvx.Errors.Errno.ENOENT);
-}
-
 /// <summary>A verdict: a code and, for jump and goto, a target chain (nftables.Verdict).</summary>
 public struct Verdict : IEquatable<Verdict>
 {
@@ -194,7 +184,7 @@ public readonly struct Priority
         }
         if (Array.IndexOf(sp.Hooks, hook) < 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"hook {hook.String()} is not compatible with standard priority {name}");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"hook {hook.String()} is not compatible with standard priority {name}");
         }
         p = new Priority(sp.Value, name);
         return null;
@@ -318,7 +308,7 @@ public static partial class Nft
 
     internal static AnnotatedError? ValidateAddressFamily(AddressFamily family) =>
         family < 0 || family >= AddressFamily.NumAFs
-            ? NewAnnotatedError(NftSyserr.ErrNotSupported, $"invalid address family: {(long)family}")
+            ? NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"invalid address family: {(long)family}")
             : null;
 
     internal static readonly NFHook[][] SupportedHooksList =
@@ -378,7 +368,7 @@ public static partial class Nft
         {
             return null;
         }
-        return NewAnnotatedError(NftSyserr.ErrNotSupported, $"hook {(int)hook} is not supported for address family {(long)family}");
+        return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"hook {(int)hook} is not supported for address family {(long)family}");
     }
 
     /// <summary>Reports whether the Linux hook is valid for the family and chain type (ValidLinuxHook).</summary>
@@ -503,11 +493,11 @@ public static partial class Nft
         }
         if (Array.IndexOf(s_supportedAFsForBaseChainTypes[(int)info.BcType], family) < 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"base chain type {(long)info.BcType} is not supported for address family {family.String()}");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"base chain type {(long)info.BcType} is not supported for address family {family.String()}");
         }
         if (Array.IndexOf(s_supportedHooksForBaseChainTypes[(int)info.BcType], info.Hook) < 0)
         {
-            return NewAnnotatedError(NftSyserr.ErrNotSupported, $"base chain type {info.BcType.String()} is not valid for hook {info.Hook.String()}");
+            return NewAnnotatedError(SyserrNetstack.ErrNotSupported, $"base chain type {info.BcType.String()} is not valid for hook {info.Hook.String()}");
         }
         return null;
     }
@@ -578,7 +568,7 @@ public static partial class Nft
             (byte)Linux.NFPROTO_IPV6 => AddressFamily.IP6,
             _ => AddressFamily.NumAFs,
         };
-        return family == AddressFamily.NumAFs ? NftSyserr.ErrNotSupported : null;
+        return family == AddressFamily.NumAFs ? SyserrNetstack.ErrNotSupported : null;
     }
 
     internal static AnnotatedError? ParseVerdictAttrs(Table tab, Dictionary<ushort, BytesView> dataAttrs, out Verdict v)
@@ -737,7 +727,7 @@ public static partial class Nft
                 }
                 if (chain!.IsBaseChain())
                 {
-                    return NewAnnotatedError(NftSyserr.ErrNotSupported, "Nftables: Base chains are not supported as jump targets");
+                    return NewAnnotatedError(SyserrNetstack.ErrNotSupported, "Nftables: Base chains are not supported as jump targets");
                 }
                 if (chain.IsBound())
                 {
