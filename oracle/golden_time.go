@@ -92,7 +92,7 @@ func goldenSentryTime(dir string) error {
 	var stderr bytes.Buffer
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
+	if err := runNested(cmd); err != nil {
 		return fmt.Errorf("time shadow: %v: %s", err, stderr.String())
 	}
 	return nil
