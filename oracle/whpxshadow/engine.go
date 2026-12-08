@@ -11,6 +11,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 	"unsafe"
@@ -451,6 +452,26 @@ func emSummary(b *emBE, p *Platform) {
 		uint64(off), gen, emBool(ok), p.counterCalibReason(), p.ConcurrencyCount())
 }
 
+// emSortUnmaps sorts each run of consecutive "be unmapGPA" lines.
+// hvcommon.RegionMap.Close walks a map, so Go prints them in map order;
+// sorting records one fixed order without dropping a call.
+func emSortUnmaps(s string) string {
+	lines := strings.SplitAfter(s, "\n")
+	for i := 0; i < len(lines); {
+		j := i
+		for j < len(lines) && strings.HasPrefix(lines[j], "be unmapGPA ") {
+			j++
+		}
+		if j > i {
+			sort.Strings(lines[i:j])
+			i = j
+		} else {
+			i++
+		}
+	}
+	return strings.Join(lines, "")
+}
+
 // emScenario runs fn until the halt probe's cancel timer did not fire, so the
 // output does not depend on scheduling, then prints the log.
 func emScenario(name string, fn func() *emBE) {
@@ -458,7 +479,7 @@ func emScenario(name string, fn func() *emBE) {
 		b := fn()
 		if b.cancels == 0 || try == 4 {
 			p("scenario %s", name)
-			emOut.WriteString(b.log.String())
+			emOut.WriteString(emSortUnmaps(b.log.String()))
 			return
 		}
 	}

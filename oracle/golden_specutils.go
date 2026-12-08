@@ -774,8 +774,28 @@ func specutilsHooks(w *bufio.Writer) error {
 		{Path: "/nonexistent/hook"},
 	}
 	for _, h := range hooks {
-		err := specutils.ExecuteHooks([]specs.Hook{h}, state)
+		err := specutilsRunHook(h, state)
 		writeJSONLine(w, funcCase{Fn: "ExecuteHooks", Args: append([]string{h.Path}, h.Args...), Spec: jsonOf(h), Err: suErr(err)})
 	}
 	return nil
+}
+
+// specutilsRunHook runs one hook under a watchdog. On timeout, Go's
+// executeHook calls cmd.Wait while its helper goroutine is still in
+// cmd.Wait, and the two can block on the same process forever. A hung
+// attempt is abandoned (its hook is already killed) and the case reruns;
+// the timeout case's result text does not depend on which attempt finishes.
+func specutilsRunHook(h specs.Hook, state specs.State) error {
+	for attempt := 0; ; attempt++ {
+		done := make(chan error, 1)
+		go func() { done <- specutils.ExecuteHooks([]specs.Hook{h}, state) }()
+		select {
+		case err := <-done:
+			return err
+		case <-time.After(30 * time.Second):
+			if attempt == 4 {
+				panic(fmt.Sprintf("hook %q hung on every attempt", h.Path))
+			}
+		}
+	}
 }

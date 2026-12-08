@@ -595,9 +595,34 @@ internal static class WhpxEmScenarios
             b.Dispose();
             if (b.Cancels == 0 || attempt == 4)
             {
-                return b.Log.ToString();
+                return SortUnmaps(b.Log.ToString());
             }
         }
+    }
+
+    // Sorts each run of consecutive "be unmapGPA" lines, as the oracle's
+    // emSortUnmaps does: Go's RegionMap.Close walks a map.
+    internal static string SortUnmaps(string s)
+    {
+        string[] lines = s.Split('\n');
+        for (int i = 0; i < lines.Length;)
+        {
+            int j = i;
+            while (j < lines.Length && lines[j].StartsWith("be unmapGPA ", StringComparison.Ordinal))
+            {
+                j++;
+            }
+            if (j > i)
+            {
+                Array.Sort(lines, i, j - i, StringComparer.Ordinal);
+                i = j;
+            }
+            else
+            {
+                i++;
+            }
+        }
+        return string.Join('\n', lines);
     }
 
     private static WhpxEmBackend MainScenario()
