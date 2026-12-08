@@ -45,34 +45,98 @@ public sealed partial class MemoryManager
     /// <summary>Returns a callback that writes /proc/[pid]/maps lines to buf (Go: MapsCallbackFuncForBuffer).</summary>
     public MapsCallbackFunc MapsCallbackFuncForBuffer(ArrayBufferWriter<byte> buf) =>
         (start, end, permissions, priv, offset, devMajor, devMinor, inode, path) =>
-        {
-            var sb = new StringBuilder();
+            WriteMapsLine(buf, start, end, permissions, priv, offset, devMajor, devMinor, inode, path);
+
+    /// <summary>Receives one maps entry per mapping (the struct form of MapsCallbackFunc).</summary>
+    public interface IMapsSink
+    {
+        /// <summary>Handles one entry.</summary>
+        void Entry(Addr start, Addr end, AccessType permissions, string priv, ulong offset, uint devMajor, uint devMinor, ulong inode, string path);
+    }
+
+    private readonly struct CallbackSink(MapsCallbackFunc fn) : IMapsSink
+    {
+        public void Entry(Addr start, Addr end, AccessType permissions, string priv, ulong offset, uint devMajor, uint devMinor, ulong inode, string path) =>
+            fn(start, end, permissions, priv, offset, devMajor, devMinor, inode, path);
+    }
+
+    private readonly struct BufferSink(ArrayBufferWriter<byte> buf) : IMapsSink
+    {
+        public void Entry(Addr start, Addr end, AccessType permissions, string priv, ulong offset, uint devMajor, uint devMinor, ulong inode, string path) =>
+            WriteMapsLine(buf, start, end, permissions, priv, offset, devMajor, devMinor, inode, path);
+    }
+
+    private readonly struct BuilderSink(StringBuilder sb) : IMapsSink
+    {
+        public void Entry(Addr start, Addr end, AccessType permissions, string priv, ulong offset, uint devMajor, uint devMinor, ulong inode, string path) =>
             AppendMapsLine(sb, start, end, permissions, priv, offset, devMajor, devMinor, inode, path);
-            WriteUtf8(buf, sb.ToString());
-        };
+    }
 
     /// <summary>Formats one maps line as Go's MapsCallbackFuncForBuffer does.</summary>
     private static void AppendMapsLine(StringBuilder sb, Addr start, Addr end, AccessType permissions, string priv, ulong offset, uint devMajor, uint devMinor, ulong inode, string path)
     {
-        var c = CultureInfo.InvariantCulture;
-        int before = sb.Length;
-        sb.Append(Hex8(start.Value)).Append('-').Append(Hex8(end.Value)).Append(' ')
-            .Append(permissions.ToString()).Append(priv).Append(' ')
-            .Append(Hex8(offset)).Append(' ')
-            .Append(devMajor.ToString("x2", c)).Append(':').Append(devMinor.ToString("x2", c)).Append(' ')
-            .Append(inode.ToString(c)).Append(' ');
-        // The prefix is ASCII, so its UTF-8 length is its char count.
-        int lineLen = sb.Length - before;
+        var buf = new ArrayBufferWriter<byte>();
+        WriteMapsLine(buf, start, end, permissions, priv, offset, devMajor, devMinor, inode, path);
+        sb.Append(Encoding.UTF8.GetString(buf.WrittenSpan));
+    }
+
+    /// <summary>
+    /// Writes one maps line as Go's MapsCallbackFuncForBuffer does, without
+    /// allocating.
+    /// </summary>
+    private static void WriteMapsLine(ArrayBufferWriter<byte> buf, Addr start, Addr end, AccessType permissions, string priv, ulong offset, uint devMajor, uint devMinor, ulong inode, string path)
+    {
+        // The prefix is at most 16+1+16+1+4+1+16+1+8+1+8+1+20+1 = 95 bytes.
+        Span<byte> s = buf.GetSpan(128);
+        int n = 0;
+        n += WriteHex8(s[n..], start.Value);
+        s[n++] = (byte)'-';
+        n += WriteHex8(s[n..], end.Value);
+        s[n++] = (byte)' ';
+        s[n++] = permissions.Read ? (byte)'r' : (byte)'-';
+        s[n++] = permissions.Write ? (byte)'w' : (byte)'-';
+        s[n++] = permissions.Execute ? (byte)'x' : (byte)'-';
+        foreach (char c in priv)
+        {
+            s[n++] = (byte)c;
+        }
+        s[n++] = (byte)' ';
+        n += WriteHex8(s[n..], offset);
+        s[n++] = (byte)' ';
+        devMajor.TryFormat(s[n..], out int w, "x2", CultureInfo.InvariantCulture);
+        n += w;
+        s[n++] = (byte)':';
+        devMinor.TryFormat(s[n..], out w, "x2", CultureInfo.InvariantCulture);
+        n += w;
+        s[n++] = (byte)' ';
+        inode.TryFormat(s[n..], out w, default, CultureInfo.InvariantCulture);
+        n += w;
+        s[n++] = (byte)' ';
         if (path.Length != 0)
         {
             // Per linux, we pad until the 74th character.
-            for (int pad = 73 - lineLen; pad > 0; pad--)
+            int pad = 73 - n;
+            if (pad > 0)
             {
-                sb.Append(' ');
+                s.Slice(n, pad).Fill((byte)' ');
+                n += pad;
             }
-            sb.Append(path);
         }
-        sb.Append('\n');
+        buf.Advance(n);
+        if (path.Length != 0)
+        {
+            int pn = Encoding.UTF8.GetByteCount(path);
+            Encoding.UTF8.GetBytes(path, buf.GetSpan(pn + 1));
+            buf.Advance(pn);
+        }
+        buf.GetSpan(1)[0] = (byte)'\n';
+        buf.Advance(1);
+    }
+
+    private static int WriteHex8(Span<byte> dst, ulong v)
+    {
+        v.TryFormat(dst, out int n, "x8", CultureInfo.InvariantCulture);
+        return n;
     }
 
     private static void WriteUtf8(ArrayBufferWriter<byte> buf, string s)
@@ -85,12 +149,27 @@ public sealed partial class MemoryManager
     /// <summary>Calls fn for each mapping, then for the [vsyscall] entry.</summary>
     public void ReadMapsDataInto(IContext ctx, MapsCallbackFunc fn)
     {
+        var sink = new CallbackSink(fn);
+        ReadMapsDataInto(ctx, ref sink);
+    }
+
+    /// <summary>Writes the /proc/[pid]/maps text of mm to buf without allocating.</summary>
+    public void ReadMapsDataInto(IContext ctx, ArrayBufferWriter<byte> buf)
+    {
+        var sink = new BufferSink(buf);
+        ReadMapsDataInto(ctx, ref sink);
+    }
+
+    /// <summary>Passes each mapping, then the [vsyscall] entry, to sink.</summary>
+    public void ReadMapsDataInto<TSink>(IContext ctx, ref TSink sink)
+        where TSink : IMapsSink, allows ref struct
+    {
         _mappingMu.RLock();
         try
         {
             for (VmaIterator vseg = _vmas.FirstSegment(); vseg.Ok; vseg = vseg.NextSegment())
             {
-                AppendVMAMapsEntryLocked(ctx, vseg, fn);
+                AppendVMAMapsEntryLocked(ctx, vseg, ref sink);
             }
         }
         finally
@@ -106,23 +185,25 @@ public sealed partial class MemoryManager
         // afterwards, we'll get the sorting on the maps file wrong at worst;
         // but that's not possible because the current mmap code won't use
         // those addresses).
-        fn(0xffffffffff600000UL, 0xffffffffff601000UL, AccessType.ReadExecute, "p", 0, 0, 0, 0, "[vsyscall]");
+        sink.Entry(0xffffffffff600000UL, 0xffffffffff601000UL, AccessType.ReadExecute, "p", 0, 0, 0, 0, "[vsyscall]");
     }
 
     /// <summary>Returns the /proc/[pid]/maps text of mm.</summary>
     public string MapsText(IContext ctx)
     {
-        var sb = new StringBuilder();
-        ReadMapsDataInto(ctx, (start, end, permissions, priv, offset, devMajor, devMinor, inode, path) =>
-            AppendMapsLine(sb, start, end, permissions, priv, offset, devMajor, devMinor, inode, path));
-        return sb.ToString();
+        var buf = new ArrayBufferWriter<byte>();
+        ReadMapsDataInto(ctx, buf);
+        return Encoding.UTF8.GetString(buf.WrittenSpan);
     }
 
-    private void AppendVMAMapsEntryLocked(IContext ctx, VmaIterator vseg, StringBuilder sb) =>
-        AppendVMAMapsEntryLocked(ctx, vseg, (start, end, permissions, priv, offset, devMajor, devMinor, inode, path) =>
-            AppendMapsLine(sb, start, end, permissions, priv, offset, devMajor, devMinor, inode, path));
+    private void AppendVMAMapsEntryLocked(IContext ctx, VmaIterator vseg, StringBuilder sb)
+    {
+        var sink = new BuilderSink(sb);
+        AppendVMAMapsEntryLocked(ctx, vseg, ref sink);
+    }
 
-    private void AppendVMAMapsEntryLocked(IContext ctx, VmaIterator vseg, MapsCallbackFunc fn)
+    private void AppendVMAMapsEntryLocked<TSink>(IContext ctx, VmaIterator vseg, ref TSink sink)
+        where TSink : IMapsSink, allows ref struct
     {
         ref Vma vma = ref vseg.ValueRef;
         string priv = vma.Private ? "p" : "s";
@@ -151,7 +232,7 @@ public sealed partial class MemoryManager
             // consistent with this lock order.
             path = vma.Id.MappedName(ctx);
         }
-        fn(vseg.Start, vseg.End, vma.RealPerms, priv, vma.Off, devMajor, devMinor, ino, path);
+        sink.Entry(vseg.Start, vseg.End, vma.RealPerms, priv, vma.Off, devMajor, devMinor, ino, path);
     }
 
     /// <summary>Writes the /proc/[pid]/smaps text of mm to buf.</summary>
