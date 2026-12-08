@@ -77,7 +77,7 @@ func goldenState(dir string) error {
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_STATEGRAPH="+abs)
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
-	return cmd.Run()
+	return runNested(cmd)
 }
 
 // stateSave saves root with the legacy engine.

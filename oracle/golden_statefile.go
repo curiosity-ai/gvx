@@ -37,7 +37,7 @@ func goldenStatefile(dir string) error {
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_STATEFILE="+abs)
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
-	return cmd.Run()
+	return runNested(cmd)
 }
 
 // mapText renders a map as sorted hex(key)=hex(value) pairs joined by ",",

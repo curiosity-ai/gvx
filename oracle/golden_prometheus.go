@@ -45,7 +45,7 @@ func goldenPrometheus(dir string) error {
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_PROMETHEUS="+abs)
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
-	return cmd.Run()
+	return runNested(cmd)
 }
 
 // promMap renders a label map as sorted hex(key)=hex(value) pairs joined by

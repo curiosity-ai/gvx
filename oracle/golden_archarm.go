@@ -122,7 +122,7 @@ func goldenArchArm64(dir string) error {
 	var stderr bytes.Buffer
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
+	if err := runNested(cmd); err != nil {
 		return fmt.Errorf("arm64 shadow: %v: %s", err, stderr.String())
 	}
 	return nil

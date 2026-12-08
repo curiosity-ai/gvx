@@ -293,7 +293,7 @@ func goldenLisafs(dir string) error {
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_LISAFS="+abs)
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
-	return cmd.Run()
+	return runNested(cmd)
 }
 
 func lisafsMessages(dir string) error {

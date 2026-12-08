@@ -9,6 +9,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -76,8 +77,20 @@ func runPackageShadow(src, pkg, emitDir, out string) error {
 	var stderr bytes.Buffer
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
+	if err := runNested(cmd); err != nil {
 		return fmt.Errorf("%v: %s", err, stderr.String())
 	}
 	return nil
+}
+
+// runNested runs a nested go command. WaitDelay bounds the wait for output
+// pipes that a detached grandchild of the go tool (such as its telemetry
+// child) may hold open. If the command itself exited cleanly, that expiry is
+// not a failure: its output was already copied.
+func runNested(cmd *exec.Cmd) error {
+	err := cmd.Run()
+	if errors.Is(err, exec.ErrWaitDelay) && cmd.ProcessState != nil && cmd.ProcessState.Success() {
+		return nil
+	}
+	return err
 }

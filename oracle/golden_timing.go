@@ -23,5 +23,5 @@ func goldenTiming(dir string) error {
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_TIMING="+abs, "TZ=UTC")
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
-	return cmd.Run()
+	return runNested(cmd)
 }

@@ -96,7 +96,7 @@ func goldenKtime(dir string) error {
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_KTIME="+abs)
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
-	return cmd.Run()
+	return runNested(cmd)
 }
 
 // ktimeTimeVectors writes time.txt, one operation per line:
