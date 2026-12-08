@@ -7,6 +7,7 @@
     <ProjectReference Include="..\Gvx.Host\Gvx.Host.csproj" />
     <ProjectReference Include="..\Gvx.Memory\Gvx.Memory.csproj" />
     <ProjectReference Include="..\Gvx.Proto\Gvx.Proto.csproj" />
+    <ProjectReference Include="..\Gvx.Host\Gvx.Host.csproj" />
   </ItemGroup>
 
   <ItemGroup>
