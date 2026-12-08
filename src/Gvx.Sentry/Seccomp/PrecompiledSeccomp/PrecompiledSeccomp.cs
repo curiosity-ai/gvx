@@ -97,11 +97,11 @@ public sealed class Values : Dictionary<string, uint>
             uint v = this[names[i]];
             if (v < PrecompiledSeccomp.MinSyscallVarValue || v >= PrecompiledSeccomp.MaxSyscallVarValue)
             {
-                return $"{PrecompiledSeccomp.ErrSyscallVarsNotRenderable}: variable {GoFmt.Quote(names[i])} has value {v}, which is not within [{PrecompiledSeccomp.MinSyscallVarValue}, {PrecompiledSeccomp.MaxSyscallVarValue})";
+                return $"{PrecompiledSeccomp.ErrSyscallVarsNotRenderable}: variable {GoText.Quote(names[i])} has value {v}, which is not within [{PrecompiledSeccomp.MinSyscallVarValue}, {PrecompiledSeccomp.MaxSyscallVarValue})";
             }
             if (i > 0 && v <= this[names[i - 1]])
             {
-                return $"{PrecompiledSeccomp.ErrSyscallVarsNotRenderable}: variable {GoFmt.Quote(names[i])} has value {v}, which is not greater than the value {this[names[i - 1]]} of variable {GoFmt.Quote(names[i - 1])}";
+                return $"{PrecompiledSeccomp.ErrSyscallVarsNotRenderable}: variable {GoText.Quote(names[i])} has value {v}, which is not greater than the value {this[names[i - 1]]} of variable {GoText.Quote(names[i - 1])}";
             }
         }
         return null;
@@ -129,7 +129,7 @@ public sealed class Program
     {
         var sb = new StringBuilder();
         sb.Append(pkgName).Append(".Program{\n");
-        sb.Append(indentPrefix).Append("\tName: ").Append(GoFmt.Quote(Name)).Append(",\n");
+        sb.Append(indentPrefix).Append("\tName: ").Append(GoText.Quote(Name)).Append(",\n");
         sb.Append(indentPrefix).Append("\tBytecode32: []uint32{\n");
         foreach (uint v in Bytecode32)
         {
@@ -142,10 +142,10 @@ public sealed class Program
             int[]? offsets = VarOffsets[name];
             if (offsets is null || offsets.Length == 0)
             {
-                sb.Append(indentPrefix).Append("\t\t").Append(GoFmt.Quote(name)).Append(": nil,\n");
+                sb.Append(indentPrefix).Append("\t\t").Append(GoText.Quote(name)).Append(": nil,\n");
                 continue;
             }
-            sb.Append(indentPrefix).Append("\t\t").Append(GoFmt.Quote(name)).Append(": []int{\n");
+            sb.Append(indentPrefix).Append("\t\t").Append(GoText.Quote(name)).Append(": []int{\n");
             foreach (int o in offsets)
             {
                 sb.Append(indentPrefix).Append("\t\t\t").Append(o).Append(",\n");
@@ -159,7 +159,7 @@ public sealed class Program
 
     /// <summary>Renders a Go switch case returning this program.</summary>
     public string SwitchCase(string pkgName) =>
-        $"\tcase {GoFmt.Quote(Name)}:\n\t\treturn {Expr("\t\t\t", pkgName)}, true\n";
+        $"\tcase {GoText.Quote(Name)}:\n\t\treturn {Expr("\t\t\t", pkgName)}, true\n";
 
     /// <summary>
     /// Writes values into the variable slots and returns the instructions.
@@ -180,7 +180,7 @@ public sealed class Program
         {
             if (!VarOffsets.TryGetValue(name, out int[]? offsets))
             {
-                throw new SeccompException($"var {GoFmt.Quote(name)} was not defined in precompiled instructions (defined: {OffsetsText()})");
+                throw new SeccompException($"var {GoText.Quote(name)} was not defined in precompiled instructions (defined: {OffsetsText()})");
             }
             foreach (int o in offsets ?? [])
             {
@@ -247,7 +247,7 @@ public static class PrecompiledSeccomp
         var unique = new HashSet<string>(varNames, StringComparer.Ordinal);
         if (unique.Count != varNames.Count)
         {
-            throw new SeccompException($"non-unique variable names: [{string.Join(' ', varNames.Select(GoFmt.Quote))}]");
+            throw new SeccompException($"non-unique variable names: [{string.Join(' ', varNames.Select(GoText.Quote))}]");
         }
         string[] sorted = [.. varNames.Order(StringComparer.Ordinal)];
 
@@ -262,11 +262,11 @@ public static class PrecompiledSeccomp
             int[] o1 = program1.VarOffsets.GetValueOrDefault(v) ?? [], o2 = program2.VarOffsets.GetValueOrDefault(v) ?? [];
             if (o1.Length != o2.Length)
             {
-                throw new SeccompException($"var {GoFmt.Quote(v)} has different number of offsets depending on its value: with value 0x{values1[v]:x8} it showed up {o1.Length} times, but with value {values2[v]} it showed up {o2.Length} times");
+                throw new SeccompException($"var {GoText.Quote(v)} has different number of offsets depending on its value: with value 0x{values1[v]:x8} it showed up {o1.Length} times, but with value {values2[v]} it showed up {o2.Length} times");
             }
             if (!o1.AsSpan().SequenceEqual(o2))
             {
-                throw new SeccompException($"var {GoFmt.Quote(v)} has different offsets depending on its value: with value 0x{values1[v]:x8} it showed up at offsets [{string.Join(' ', o1)}], but with value {values2[v]} it showed up at offsets [{string.Join(' ', o2)}]");
+                throw new SeccompException($"var {GoText.Quote(v)} has different offsets depending on its value: with value 0x{values1[v]:x8} it showed up at offsets [{string.Join(' ', o1)}], but with value {values2[v]} it showed up at offsets [{string.Join(' ', o2)}]");
             }
         }
         if (program1.Bytecode32.Length != program2.Bytecode32.Length)
@@ -352,7 +352,7 @@ public static class PrecompiledSeccomp
             }
             if (!nonOptimized.TryGetValue(varName, out int[]? n) || n is not { Length: > 0 })
             {
-                throw new SeccompException($"var {GoFmt.Quote(varName)} does not show up in the BPF bytecode");
+                throw new SeccompException($"var {GoText.Quote(varName)} does not show up in the BPF bytecode");
             }
             varOffsets[varName] = null;
         }
@@ -419,7 +419,7 @@ public static class PrecompiledSeccomp
             }
             if (value < MinSyscallVarValue || value >= MaxSyscallVarValue)
             {
-                return $"syscall number variable {GoFmt.Quote(name)} has placeholder value {value}, which is not within [{MinSyscallVarValue}, {MaxSyscallVarValue})";
+                return $"syscall number variable {GoText.Quote(name)} has placeholder value {value}, which is not within [{MinSyscallVarValue}, {MaxSyscallVarValue})";
             }
             varSysnos.Add(value);
         }

@@ -1,3 +1,4 @@
+using Gvx.Time;
 using System.Text;
 using Gvx.Timing;
 using StarttimePkg = Gvx.Runsc.Starttime.Starttime;
@@ -334,7 +335,7 @@ public sealed class TimingGoldenTests
         Compare(Golden.Lines("timing", "timing.txt"), got);
     }
 
-    private static string Q(IEnumerable<string> v) => "[" + string.Join(' ', v.Select(GoFormat.Quote)) + "]";
+    private static string Q(IEnumerable<string> v) => "[" + string.Join(' ', v.Select(GoText.Quote)) + "]";
 
     [Fact]
     public void StarttimeMatchesGo()

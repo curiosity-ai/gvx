@@ -87,13 +87,13 @@ public sealed class ProgramBuilder
         {
             if (!_unusableLabels.Add(name))
             {
-                throw new ProgramBuilderException($"label {Quote(name)} already set");
+                throw new ProgramBuilderException($"label {GoText.Quote(name)} already set");
             }
             return;
         }
         if (l.Target != -1)
         {
-            throw new ProgramBuilderException($"label {Quote(name)} target already set: {l.Target}");
+            throw new ProgramBuilderException($"label {GoText.Quote(name)} target already set: {l.Target}");
         }
         l.Target = _instructions.Count;
     }
@@ -120,7 +120,7 @@ public sealed class ProgramBuilder
         l.Sources.Add(src);
         if (_jumpSourceToLabel.TryGetValue(src, out string? existing))
         {
-            throw new InvalidOperationException($"label {Quote(existing)} already present at source {{{src.Item1} {(long)t}}}; one source may only have one label");
+            throw new InvalidOperationException($"label {GoText.Quote(existing)} already present at source {{{src.Item1} {(long)t}}}; one source may only have one label");
         }
         _jumpSourceToLabel[src] = labelName;
     }
@@ -131,7 +131,7 @@ public sealed class ProgramBuilder
         {
             if (_unusableLabels.Contains(key))
             {
-                return $"backwards reference detected for label: {Quote(key)}";
+                return $"backwards reference detected for label: {GoText.Quote(key)}";
             }
             if (v.Target == -1)
             {
@@ -200,61 +200,6 @@ public sealed class ProgramBuilder
         return () => new ProgramFragment(this, current, _instructions.Count);
     }
 
-    /// <summary>Quotes s as Go's %q does for printable text.</summary>
-    internal static string Quote(string s)
-    {
-        var sb = new StringBuilder(s.Length + 2);
-        sb.Append('"');
-        foreach (Rune r in s.EnumerateRunes())
-        {
-            switch (r.Value)
-            {
-                case '"':
-                    sb.Append("\\\"");
-                    break;
-                case '\\':
-                    sb.Append("\\\\");
-                    break;
-                case '\a':
-                    sb.Append("\\a");
-                    break;
-                case '\b':
-                    sb.Append("\\b");
-                    break;
-                case '\f':
-                    sb.Append("\\f");
-                    break;
-                case '\n':
-                    sb.Append("\\n");
-                    break;
-                case '\r':
-                    sb.Append("\\r");
-                    break;
-                case '\t':
-                    sb.Append("\\t");
-                    break;
-                case '\v':
-                    sb.Append("\\v");
-                    break;
-                default:
-                    if (r.Value < 0x20 || r.Value == 0x7f)
-                    {
-                        sb.Append($"\\x{r.Value:x2}");
-                    }
-                    else if (Rune.IsControl(r))
-                    {
-                        sb.Append(r.Value <= 0xffff ? $"\\u{r.Value:x4}" : $"\\U{r.Value:x8}");
-                    }
-                    else
-                    {
-                        sb.Append(r.ToString());
-                    }
-                    break;
-            }
-        }
-        sb.Append('"');
-        return sb.ToString();
-    }
 }
 
 /// <summary>
@@ -390,7 +335,7 @@ public sealed class FragmentOutcomes
         // Go sorts strings by bytes; ordinal UTF-16 order matches for these.
         foreach (string label in MayJumpToUnresolvedLabels.Order(StringComparer.Ordinal))
         {
-            s.Add($"may jump to unresolved label {ProgramBuilder.Quote(label)}");
+            s.Add($"may jump to unresolved label {GoText.Quote(label)}");
         }
         if (MayFallThrough)
         {

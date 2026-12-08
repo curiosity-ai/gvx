@@ -10,7 +10,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 
-namespace Gvx.Timing;
+namespace Gvx.Time;
 
 /// <summary>A Go time.Time location kind.</summary>
 public enum GoLocationKind : byte

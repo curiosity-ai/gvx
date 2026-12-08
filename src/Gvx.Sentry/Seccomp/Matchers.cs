@@ -46,50 +46,9 @@ internal interface ISplittableValueMatcher
     SplitMatcher Split();
 }
 
-/// <summary>Formatting helpers matching Go's fmt verbs.</summary>
-internal static class GoFmt
+/// <summary>Go-syntax representations of matchers (Go: the repr methods).</summary>
+internal static class MatcherRepr
 {
-    /// <summary>Formats v as Go's %#x does.</summary>
-    public static string Hx(ulong v) => "0x" + v.ToString("x", CultureInfo.InvariantCulture);
-
-    /// <summary>Quotes s as Go's %q does for printable text.</summary>
-    public static string Quote(string s)
-    {
-        var sb = new StringBuilder(s.Length + 2).Append('"');
-        foreach (Rune r in s.EnumerateRunes())
-        {
-            switch (r.Value)
-            {
-                case '"':
-                    sb.Append("\\\"");
-                    break;
-                case '\\':
-                    sb.Append("\\\\");
-                    break;
-                case '\n':
-                    sb.Append("\\n");
-                    break;
-                case '\t':
-                    sb.Append("\\t");
-                    break;
-                case '\r':
-                    sb.Append("\\r");
-                    break;
-                default:
-                    if (r.Value < 0x20 || r.Value == 0x7f)
-                    {
-                        sb.Append("\\x").Append(r.Value.ToString("x2", CultureInfo.InvariantCulture));
-                    }
-                    else
-                    {
-                        sb.Append(r.ToString());
-                    }
-                    break;
-            }
-        }
-        return sb.Append('"').ToString();
-    }
-
     public static string Repr(IValueMatcher vm)
     {
         var sb = new StringBuilder();
@@ -122,9 +81,9 @@ internal readonly struct HalfEqualTo(uint value) : IHalfValueMatcher
 {
     public uint Value { get; } = value;
 
-    public override string ToString() => Value == 0 ? "== 0" : "== " + GoFmt.Hx(Value);
+    public override string ToString() => Value == 0 ? "== 0" : "== " + GoText.Hx(Value);
 
-    public void Repr(StringBuilder sb) => sb.Append("halfEq(").Append(GoFmt.Hx(Value)).Append(')');
+    public void Repr(StringBuilder sb) => sb.Append("halfEq(").Append(GoText.Hx(Value)).Append(')');
 
     public void HalfRender(SyscallProgram program, LabelSet labelSet)
     {
@@ -140,9 +99,9 @@ internal readonly struct HalfNotSet(uint mask) : IHalfValueMatcher
 {
     public uint Mask { get; } = mask;
 
-    public override string ToString() => "& " + GoFmt.Hx(Mask) + " == 0";
+    public override string ToString() => "& " + GoText.Hx(Mask) + " == 0";
 
-    public void Repr(StringBuilder sb) => sb.Append("halfNotSet(").Append(GoFmt.Hx(Mask)).Append(')');
+    public void Repr(StringBuilder sb) => sb.Append("halfNotSet(").Append(GoText.Hx(Mask)).Append(')');
 
     public void HalfRender(SyscallProgram program, LabelSet labelSet)
     {
@@ -161,11 +120,11 @@ internal readonly struct HalfMaskedEqual(uint mask, uint value) : IHalfValueMatc
     public uint Value { get; } = value;
 
     public override string ToString() => Value == 0
-        ? "& " + GoFmt.Hx(Mask) + " == 0"
-        : "& " + GoFmt.Hx(Mask) + " == " + GoFmt.Hx(Value);
+        ? "& " + GoText.Hx(Mask) + " == 0"
+        : "& " + GoText.Hx(Mask) + " == " + GoText.Hx(Value);
 
     public void Repr(StringBuilder sb) =>
-        sb.Append("halfMaskedEqual(").Append(GoFmt.Hx(Mask)).Append(", ").Append(GoFmt.Hx(Value)).Append(')');
+        sb.Append("halfMaskedEqual(").Append(GoText.Hx(Mask)).Append(", ").Append(GoText.Hx(Value)).Append(')');
 
     public void HalfRender(SyscallProgram program, LabelSet labelSet)
     {
@@ -365,7 +324,7 @@ public readonly struct EqualTo(ulong value) : IValueMatcher, ISplittableValueMat
 
     string IValueMatcher.GoType => "seccomp.EqualTo";
 
-    public override string ToString() => Value == 0 ? "== 0" : "== " + GoFmt.Hx(Value);
+    public override string ToString() => Value == 0 ? "== 0" : "== " + GoText.Hx(Value);
 
     public void Repr(StringBuilder sb) => sb.Append(ToString());
 
@@ -374,7 +333,7 @@ public readonly struct EqualTo(ulong value) : IValueMatcher, ISplittableValueMat
     SplitMatcher ISplittableValueMatcher.Split() => Split();
 
     internal SplitMatcher Split() =>
-        new(GoFmt.Repr(this), new HalfEqualTo((uint)(Value >> 32)), new HalfEqualTo((uint)Value));
+        new(MatcherRepr.Repr(this), new HalfEqualTo((uint)(Value >> 32)), new HalfEqualTo((uint)Value));
 
     public ulong[] InterestingValues() => Split().InterestingValues();
 }
@@ -386,7 +345,7 @@ public readonly struct NotEqual(ulong value) : IValueMatcher
 
     string IValueMatcher.GoType => "seccomp.NotEqual";
 
-    public override string ToString() => "!= " + GoFmt.Hx(Value);
+    public override string ToString() => "!= " + GoText.Hx(Value);
 
     public void Repr(StringBuilder sb) => sb.Append(ToString());
 
@@ -422,7 +381,7 @@ public readonly struct GreaterThan(ulong value) : IValueMatcher
 
     string IValueMatcher.GoType => "seccomp.GreaterThan";
 
-    public override string ToString() => "> " + GoFmt.Hx(Value);
+    public override string ToString() => "> " + GoText.Hx(Value);
 
     public void Repr(StringBuilder sb) => sb.Append(ToString());
 
@@ -450,7 +409,7 @@ public readonly struct GreaterThanOrEqual(ulong value) : IValueMatcher
 
     string IValueMatcher.GoType => "seccomp.GreaterThanOrEqual";
 
-    public override string ToString() => ">= " + GoFmt.Hx(Value);
+    public override string ToString() => ">= " + GoText.Hx(Value);
 
     public void Repr(StringBuilder sb) => sb.Append(ToString());
 
@@ -475,7 +434,7 @@ public readonly struct LessThan(ulong value) : IValueMatcher
 
     string IValueMatcher.GoType => "seccomp.LessThan";
 
-    public override string ToString() => "< " + GoFmt.Hx(Value);
+    public override string ToString() => "< " + GoText.Hx(Value);
 
     public void Repr(StringBuilder sb) => sb.Append(ToString());
 
@@ -500,7 +459,7 @@ public readonly struct LessThanOrEqual(ulong value) : IValueMatcher
 
     string IValueMatcher.GoType => "seccomp.LessThanOrEqual";
 
-    public override string ToString() => "<= " + GoFmt.Hx(Value);
+    public override string ToString() => "<= " + GoText.Hx(Value);
 
     public void Repr(StringBuilder sb) => sb.Append(ToString());
 
@@ -546,7 +505,7 @@ public readonly struct MaskedEqualMatcher(ulong mask, ulong value) : IValueMatch
 
     string IValueMatcher.GoType => "seccomp.maskedEqual";
 
-    public override string ToString() => "& " + GoFmt.Hx(Mask) + " == " + GoFmt.Hx(Value);
+    public override string ToString() => "& " + GoText.Hx(Mask) + " == " + GoText.Hx(Value);
 
     public void Repr(StringBuilder sb) => sb.Append(ToString());
 

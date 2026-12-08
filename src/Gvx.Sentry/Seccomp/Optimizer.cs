@@ -346,14 +346,14 @@ public static partial class Seccomp
                 continue;
             }
             IHalfValueMatcher high = SimplifyHalfValueMatcher(sm.High);
-            if (GoFmt.Repr(high) != GoFmt.Repr(sm.High))
+            if (MatcherRepr.Repr(high) != MatcherRepr.Repr(sm.High))
             {
                 sm = sm.WithHigh(high);
                 pa[i] = sm;
                 changed = true;
             }
             IHalfValueMatcher low = SimplifyHalfValueMatcher(sm.Low);
-            if (GoFmt.Repr(low) != GoFmt.Repr(sm.Low))
+            if (MatcherRepr.Repr(low) != MatcherRepr.Repr(sm.Low))
             {
                 sm = sm.WithLow(low);
                 pa[i] = sm;

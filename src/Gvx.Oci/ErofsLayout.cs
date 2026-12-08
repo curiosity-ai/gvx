@@ -141,18 +141,18 @@ internal static class ErofsLayout
             SplitXattrName(x.Name.Span, out ReadOnlySpan<byte> suffix);
             if (suffix.Length > ErofsFormat.MaxNameLen)
             {
-                err = $"oci: xattr name {GoFmt.Quote(x.Name)} is too long";
+                err = $"oci: xattr name {GoText.Quote(x.Name)} is too long";
                 return [];
             }
             if (x.Value.Length > ushort.MaxValue)
             {
-                err = $"oci: xattr {GoFmt.Quote(x.Name)} value of {x.Value.Length} bytes is too large";
+                err = $"oci: xattr {GoText.Quote(x.Name)} value of {x.Value.Length} bytes is too large";
                 return [];
             }
             size = (size + ErofsFormat.XattrEntryHeaderSize + suffix.Length + x.Value.Length + ErofsFormat.XattrAlign - 1) & ~(ErofsFormat.XattrAlign - 1);
             if (size > ErofsFormat.MaxXattrIbodySize)
             {
-                err = $"oci: xattrs of one inode need {size} bytes of inline space after {GoFmt.Quote(x.Name)}, above the limit of {ErofsFormat.MaxXattrIbodySize} bytes";
+                err = $"oci: xattrs of one inode need {size} bytes of inline space after {GoText.Quote(x.Name)}, above the limit of {ErofsFormat.MaxXattrIbodySize} bytes";
                 return [];
             }
         }

@@ -160,7 +160,7 @@ public readonly record struct SeccompAction(string Value)
     /// <summary>Parses s as strconv.ParseUint(s, 16, 16) does, recording Go's error text on failure.</summary>
     private static ushort? ParseUint16Hex(string s)
     {
-        string q = GoFmt.Quote(s);
+        string q = GoText.Quote(s);
         if (s.Length == 0)
         {
             s_parseError = $"strconv.ParseUint: parsing {q}: invalid syntax";
@@ -406,7 +406,7 @@ public sealed class SyscallProgram
         }
         catch (ProgramBuilderException e)
         {
-            throw new InvalidOperationException($"cannot add label {GoFmt.Quote(label.Name)} to program: {e.Message}", e);
+            throw new InvalidOperationException($"cannot add label {GoText.Quote(label.Name)} to program: {e.Message}", e);
         }
     }
 
@@ -462,7 +462,7 @@ public readonly struct SyscallProgramFragment
             }
             if (!found)
             {
-                throw new InvalidOperationException($"fragment {fragment} may jump to a label {GoFmt.Quote(jump)} which is not one of [{string.Join(' ', labels.ToArray())}]");
+                throw new InvalidOperationException($"fragment {fragment} may jump to a label {GoText.Quote(jump)} which is not one of [{string.Join(' ', labels.ToArray())}]");
             }
         }
         foreach (BPFAction r in o.MayReturnImmediate)
@@ -470,7 +470,7 @@ public readonly struct SyscallProgramFragment
             if (returns is null || !returns.Contains(r))
             {
                 string set = returns is null ? "map[]" : "map[" + string.Join(' ', returns.OrderBy(a => a.Value).Select(a => $"{a}:{{}}")) + "]";
-                throw new InvalidOperationException($"fragment {fragment} may return a value {GoFmt.Quote(r.ToString())} which is not one of {set}");
+                throw new InvalidOperationException($"fragment {fragment} may return a value {GoText.Quote(r.ToString())} which is not one of {set}");
             }
         }
     }

@@ -109,7 +109,7 @@ internal sealed class Printer(bool html)
             case Nil:
                 return ("nil", false);
             case WString x:
-                return (Escape(Statefile.GoQuote.Quote(x.Value.Span)), !x.Value.IsEmpty);
+                return (Escape(GoText.Quote(x.Value.Span)), !x.Value.IsEmpty);
             case Complex64 x:
                 return ($"{F(x.Real)}+{F(x.Imag)}i", x.Real != 0 || x.Imag != 0);
             case Complex128 x:
@@ -208,9 +208,9 @@ internal sealed class Printer(bool html)
             case Uint x:
                 return (x.Value.ToString(CultureInfo.InvariantCulture), true);
             case Float32 x:
-                return (GoFmt.Float(x.Value, 32), true);
+                return (GoText.FormatFloat(x.Value, 32), true);
             case Float64 x:
-                return (GoFmt.Float(x.Value), true);
+                return (GoText.FormatFloat(x.Value), true);
             default:
                 return (Escape(encoded.GetType().Name), true);
         }

@@ -411,7 +411,7 @@ internal sealed class Decoder
         StateType? t = StateRegistry.ByName(name);
         if (t is null)
         {
-            State.Failf($"type name {GoFmt.Q(name)} is not available");
+            State.Failf($"type name {GoText.Quote(name)} is not available");
         }
         return t!;
     }
@@ -437,11 +437,11 @@ internal sealed class Decoder
         string[] fields = local.Fields;
         if (local.Name != pendingName)
         {
-            State.Failf($"typeDatabase contains conflicting definitions for id {id}: {local.Name}->{GoFmt.List(fields)} (current) and {pendingName}->{GoFmt.List(pendingFields)} (existing)");
+            State.Failf($"typeDatabase contains conflicting definitions for id {id}: {local.Name}->{GoText.List(fields)} (current) and {pendingName}->{GoText.List(pendingFields)} (existing)");
         }
         if (fields.Length != pendingFields.Length)
         {
-            State.Failf($"type {GoFmt.Q(local.Name)} contains different fields: {GoFmt.List(fields)} (decode) and {GoFmt.List(pendingFields)} (encode)");
+            State.Failf($"type {GoText.Quote(local.Name)} contains different fields: {GoText.List(fields)} (decode) and {GoText.List(pendingFields)} (encode)");
         }
         int[] order = new int[fields.Length];
         for (int i = 0; i < fields.Length; i++)
@@ -463,7 +463,7 @@ internal sealed class Decoder
             if (order[i] == -1)
             {
                 // Go's loop variable shadows the type name, so the text names the field.
-                State.Failf($"type {GoFmt.Q(fields[i])} has mismatched fields: {GoFmt.List(fields)} (decode) and {GoFmt.List(pendingFields)} (encode)");
+                State.Failf($"type {GoText.Quote(fields[i])} has mismatched fields: {GoText.List(fields)} (decode) and {GoText.List(pendingFields)} (encode)");
             }
         }
         var rte = new ReconciledType(local, order);
@@ -510,7 +510,7 @@ internal sealed class Decoder
                 skip = true;
                 return null!;
             }
-            State.Failf($"empty struct on wire {WireText.Of(encoded)} has field mismatch with type {GoFmt.Q(type.GoTypeString)}");
+            State.Failf($"empty struct on wire {WireText.Of(encoded)} has field mismatch with type {GoText.Quote(type.GoTypeString)}");
         }
         if (encoded.TypeID > uint.MaxValue)
         {
@@ -635,7 +635,7 @@ internal sealed class Decoder
                 {
                     sb.Append(" => ");
                 }
-                sb.Append(GoFmt.Q(cycle[i].Codec.GoTypeString(cycle[i].Obj)));
+                sb.Append(GoText.Quote(cycle[i].Codec.GoTypeString(cycle[i].Obj)));
             }
             sb.Append('}');
             State.Failf($"incomplete graph: {sb}");

@@ -44,7 +44,7 @@ public static class HostCpu
         }
         catch (FormatException e)
         {
-            throw new FormatException($"invalid {PossiblePath} ({Quote(data)}): {e.Message}", e);
+            throw new FormatException($"invalid {PossiblePath} ({GoText.Quote(data)}): {e.Message}", e);
         }
     }
 
@@ -101,7 +101,7 @@ public static class HostCpu
     {
         if (s.IsEmpty)
         {
-            throw new FormatException($"strconv.ParseUint: parsing {Quote(s)}: invalid syntax");
+            throw new FormatException($"strconv.ParseUint: parsing {GoText.Quote(s)}: invalid syntax");
         }
         ulong v = 0;
         bool overflow = false;
@@ -109,7 +109,7 @@ public static class HostCpu
         {
             if (c < '0' || c > '9')
             {
-                throw new FormatException($"strconv.ParseUint: parsing {Quote(s)}: invalid syntax");
+                throw new FormatException($"strconv.ParseUint: parsing {GoText.Quote(s)}: invalid syntax");
             }
             ulong d = (ulong)(c - '0');
             if (v > (ulong.MaxValue - d) / 10)
@@ -120,46 +120,9 @@ public static class HostCpu
         }
         if (overflow)
         {
-            throw new FormatException($"strconv.ParseUint: parsing {Quote(s)}: value out of range");
+            throw new FormatException($"strconv.ParseUint: parsing {GoText.Quote(s)}: value out of range");
         }
         return v;
     }
 
-    /// <summary>Go's %q for the byte strings this file reports.</summary>
-    private static string Quote(ReadOnlySpan<byte> s)
-    {
-        var sb = new StringBuilder("\"");
-        while (!s.IsEmpty)
-        {
-            var status = Rune.DecodeFromUtf8(s, out Rune r, out int n);
-            if (status != System.Buffers.OperationStatus.Done)
-            {
-                sb.Append("\\x").Append(s[0].ToString("x2", CultureInfo.InvariantCulture));
-                s = s[1..];
-                continue;
-            }
-            s = s[n..];
-            switch (r.Value)
-            {
-                case '"': sb.Append("\\\""); break;
-                case '\\': sb.Append("\\\\"); break;
-                case '\n': sb.Append("\\n"); break;
-                case '\t': sb.Append("\\t"); break;
-                case '\r': sb.Append("\\r"); break;
-                case '\v': sb.Append("\\v"); break;
-                case '\f': sb.Append("\\f"); break;
-                default:
-                    if (r.Value < 0x20 || r.Value == 0x7f)
-                    {
-                        sb.Append("\\x").Append(r.Value.ToString("x2", CultureInfo.InvariantCulture));
-                    }
-                    else
-                    {
-                        sb.Append(r.ToString());
-                    }
-                    break;
-            }
-        }
-        return sb.Append('"').ToString();
-    }
 }

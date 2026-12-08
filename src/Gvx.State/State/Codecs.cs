@@ -55,7 +55,7 @@ public abstract class Codec<T>
     private protected bool EncodeAsNil(T value, bool asValue) => !asValue && ZeroKind == ZeroKind.Zero && IsZero(value);
 
     private protected static void WrongKind(IObject encoded, string kind) =>
-        State.Failf($"unknown object {WireText.Of(encoded)} for {GoFmt.Q(kind)}");
+        State.Failf($"unknown object {WireText.Of(encoded)} for {GoText.Quote(kind)}");
 }
 
 /// <summary>Codecs of the predeclared types.</summary>
@@ -119,7 +119,7 @@ internal sealed class BoolCodec : Codec<bool>
         {
             State.Failf($"reflect: call of reflect.Value.{method} on {kind} Value");
         }
-        State.Failf($"unknown object {WireText.Of(encoded)} for {GoFmt.Q(kind)}");
+        State.Failf($"unknown object {WireText.Of(encoded)} for {GoText.Quote(kind)}");
     }
 
     internal override ITypeSpec FindType(Encoder e) => e.FindPrimitive("bool");
@@ -499,7 +499,7 @@ public sealed class InterfaceCodec<T> : Codec<T>
         StateType? st = StateRegistry.ByClrType(value.GetType());
         if (st is null)
         {
-            State.Failf($"type {GoFmt.Q(value.GetType().FullName ?? value.GetType().Name)} is not known");
+            State.Failf($"type {GoText.Quote(value.GetType().FullName ?? value.GetType().Name)} is not known");
         }
         // Go finds the type before it encodes the value.
         var i = new Interface { Type = st!.FindBoxedType(e) };
@@ -797,7 +797,7 @@ internal sealed class ClassObjectCodec<T>(ClassStateType<T> type) : ObjectCodec 
                 d.DecodeStruct(ods, type, (T)obj, s);
                 break;
             default:
-                State.Failf($"unknown object {WireText.Of(encoded)} for {GoFmt.Q(type.GoTypeString)}");
+                State.Failf($"unknown object {WireText.Of(encoded)} for {GoText.Quote(type.GoTypeString)}");
                 break;
         }
     }
@@ -865,7 +865,7 @@ internal sealed class ArrayObjectCodec<T>(Codec<T> elem) : ObjectCodec
                 DecodeElements(d, ods, elem, (T[])obj, a);
                 break;
             default:
-                State.Failf($"unknown object {WireText.Of(encoded)} for {GoFmt.Q("array")}");
+                State.Failf($"unknown object {WireText.Of(encoded)} for {GoText.Quote("array")}");
                 break;
         }
     }
@@ -960,7 +960,7 @@ internal sealed class MapObjectCodec<TKey, TValue>(Codec<TKey> key, Codec<TValue
                 }
                 break;
             default:
-                State.Failf($"unknown object {WireText.Of(encoded)} for {GoFmt.Q("map")}");
+                State.Failf($"unknown object {WireText.Of(encoded)} for {GoText.Quote("map")}");
                 break;
         }
     }

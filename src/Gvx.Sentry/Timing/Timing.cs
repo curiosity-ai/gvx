@@ -7,6 +7,7 @@
 // Go reads time.Now. Each Timeline here reads the clock its Timer or
 // OrphanTimeline call was given, which defaults to GoTime.Now.
 
+using Gvx.Time;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -87,7 +88,7 @@ public sealed class ExportedTimeline
                 return mid.When;
             }
         }
-        throw new InvalidOperationException($"timeline {GoFormat.Quote(Name)} did not reach midpoint {GoFormat.Quote(name)}");
+        throw new InvalidOperationException($"timeline {GoText.Quote(Name)} did not reach midpoint {GoText.Quote(name)}");
     }
 
     /// <summary>Encodes the timeline as Go's json.Marshal does.</summary>
@@ -101,7 +102,7 @@ public sealed class ExportedTimeline
     internal void AppendJson(StringBuilder sb)
     {
         sb.Append("{\"name\":");
-        GoFormat.AppendJsonString(sb, Name);
+        GoText.AppendJsonString(sb, Name);
         sb.Append(",\"start\":").Append(Start.MarshalJson());
         if (MidPoints is { Length: > 0 })
         {
@@ -113,7 +114,7 @@ public sealed class ExportedTimeline
                     sb.Append(',');
                 }
                 sb.Append("{\"name\":");
-                GoFormat.AppendJsonString(sb, MidPoints[i].Name);
+                GoText.AppendJsonString(sb, MidPoints[i].Name);
                 sb.Append(",\"when\":").Append(MidPoints[i].When.MarshalJson()).Append('}');
             }
             sb.Append(']');
@@ -135,7 +136,7 @@ public sealed class ExportedTimeline
         if (InvalidReason.Length > 0)
         {
             sb.Append(",\"invalidReason\":");
-            GoFormat.AppendJsonString(sb, InvalidReason);
+            GoText.AppendJsonString(sb, InvalidReason);
         }
         sb.Append('}');
     }
@@ -247,7 +248,7 @@ public sealed class ExportedTimeline
         Expect(e, JsonValueKind.String);
         if (!GoTime.TryParseRfc3339(e.GetString(), out GoTime t))
         {
-            throw new JsonException($"parsing time {GoFormat.Quote(e.GetRawText())} as RFC 3339");
+            throw new JsonException($"parsing time {GoText.Quote(e.GetRawText())} as RFC 3339");
         }
         return t;
     }
@@ -362,7 +363,7 @@ public static class Timing
         s.Midpoints.Add(new MidPoint(now, "forked"));
         if (GoLog.IsLogging(LogLevel.Debug))
         {
-            GoLog.Debugf($"Timer for {timer.Root.Name}: Timeline {s.FullName} forked {names.Length}-way into child timelines {GoFormat.StringSlice(names)} at {Full(now)} (unix nanos: {now.UnixNano()})");
+            GoLog.Debugf($"Timer for {timer.Root.Name}: Timeline {s.FullName} forked {names.Length}-way into child timelines {GoText.List(names)} at {Full(now)} (unix nanos: {now.UnixNano()})");
         }
         return children;
     }
@@ -754,7 +755,7 @@ public static class Timing
         }
         if (invalidReasons.Count > 0)
         {
-            GoLog.Warningf($"Timer for {t.Root.Name}: Timeline was invalidated, so not displaying timing data: {GoFormat.StringSlice(invalidReasons)}");
+            GoLog.Warningf($"Timer for {t.Root.Name}: Timeline was invalidated, so not displaying timing data: {GoText.List(invalidReasons)}");
             return null;
         }
         var evs = new List<Event>();
@@ -954,7 +955,7 @@ public static class Timing
                 }
                 if (!restEmpty)
                 {
-                    colWidths[i] = Math.Max(colWidths[i], GoFormat.RuneCount(row[i]));
+                    colWidths[i] = Math.Max(colWidths[i], GoText.RuneCount(row[i]));
                 }
             }
         }
@@ -980,7 +981,7 @@ public static class Timing
                     break;
                 }
                 string cell = row[j];
-                int pad = colWidths[j] - GoFormat.RuneCount(cell);
+                int pad = colWidths[j] - GoText.RuneCount(cell);
                 switch (j)
                 {
                     case 0:
