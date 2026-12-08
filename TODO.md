@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 173 of 425 packages, 290397 of 971148 non-test Go lines (29.90%).
+Ported: 173 of 425 packages, 292651 of 971148 non-test Go lines (30.13%).
 
 ### Level 0
 
@@ -231,7 +231,7 @@ Ported: 173 of 425 packages, 290397 of 971148 non-test Go lines (29.90%).
 - [x] `pkg/p9` (625 lines): `Gvx.Gofer/P9/ (this fork's p9 holds only type helpers)`
 - [ ] `pkg/pinring` (155 lines)
 - [ ] `pkg/rdma` (713 lines)
-- [ ] `pkg/sentry/fsimpl/lock` (3038 lines)
+- [x] `pkg/sentry/fsimpl/lock` (3038 lines): `Gvx.Sentry/Fsimpl/Lock/`
 - [x] `pkg/sentry/kernel/auth` (5219 lines): `Gvx.Sentry/Kernel/Auth/`
 - [x] `pkg/sentry/ktime` (4070 lines): `Gvx.Sentry/Ktime/`
 - [x] `pkg/sentry/limits` (466 lines): `Gvx.Sentry/Limits/`
@@ -264,7 +264,7 @@ Ported: 173 of 425 packages, 290397 of 971148 non-test Go lines (29.90%).
 - [x] `pkg/seccomp/precompiledseccomp` (614 lines): `Gvx.Sentry/Seccomp/`
 - [x] `pkg/sentry/arch/fpu` (819 lines): `Gvx.Sentry/Arch/Fpu/`
 - [ ] `pkg/shim/v1/utils` (1090 lines)
-- [x] `pkg/syserr` (784 lines): `Gvx.Base/Syserr/Syserr.cs`
+- [ ] `pkg/syserr` (784 lines): partial, `Gvx.Base/Syserr/ plus Gvx.Tcpip/SyserrNetstack.cs`
 - [x] `pkg/tcpip/transport/tcpconntrack` (508 lines): `Gvx.Tcpip/Transport/Tcpconntrack/`
 - [ ] `runsc/autoplatform` (242 lines)
 - [ ] `runsc/donation` (136 lines)
@@ -298,7 +298,7 @@ Ported: 173 of 425 packages, 290397 of 971148 non-test Go lines (29.90%).
 - [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
 - [x] `pkg/sentry/kernel/futex` (1427 lines): `Gvx.Sentry/Kernel/Futex/`
 - [ ] `pkg/sentry/platform/hvcommon` (2323 lines): partial, `Gvx.Platform/Hvcommon/ (encoders and decoders; PTAllocator and regions pending)`
-- [ ] `pkg/sentry/socket/unix/transport` (4749 lines)
+- [ ] `pkg/sentry/socket/unix/transport` (4749 lines): partial, `Gvx.Sentry/Socket/Unix/Transport/ (host-backed endpoints pending hostfd)`
 - [ ] `pkg/sentry/state/stateio` (1916 lines)
 - [ ] `pkg/shim/v1/runsc` (2540 lines)
 - [x] `pkg/tcpip/header/parse` (256 lines): `Gvx.Tcpip/Header/Parse/`
@@ -382,7 +382,7 @@ Ported: 173 of 425 packages, 290397 of 971148 non-test Go lines (29.90%).
 - [ ] `pkg/sentry/platform/kvm` (8858 lines)
 - [x] `pkg/sentry/seccheck/sinks/null` (49 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/seccheck/sinks/remote` (298 lines): `Gvx.Sentry/Seccheck/`
-- [ ] `pkg/sentry/vfs` (19123 lines)
+- [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/ (permissions, POSIX ACLs, options); core VFS pending`
 - [ ] `pkg/tcpip/adapters/gonet` (744 lines)
 - [ ] `pkg/tcpip/link/vxlan` (1721 lines)
 - [ ] `shim/v1/cli` (37 lines)

@@ -47,8 +47,8 @@ PORTED = {
     "pkg/linewriter": "Gvx.Base/Linewriter/Writer.cs",
     "pkg/pool": "Gvx.Base/Pool.cs",
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
-    "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
     "pkg/log": "Gvx.Base/Log/",
+    "pkg/sentry/fsimpl/lock": "Gvx.Sentry/Fsimpl/Lock/",
     "pkg/tcpip/network/ipv6": "Gvx.Tcpip/Network/Ipv6/",
     "pkg/tcpip/transport/packet": "Gvx.Tcpip/Transport/Packet/",
     "pkg/tcpip/transport/udp": "Gvx.Tcpip/Transport/Udp/",
@@ -190,6 +190,9 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/sentry/socket/unix/transport": "Gvx.Sentry/Socket/Unix/Transport/ (host-backed endpoints pending hostfd)",
+    "pkg/sentry/vfs": "Gvx.Sentry/Vfs/ (permissions, POSIX ACLs, options); core VFS pending",
+    "pkg/syserr": "Gvx.Base/Syserr/ plus Gvx.Tcpip/SyserrNetstack.cs",
     "pkg/tcpip/transport/tcp": "Gvx.Tcpip/Transport/Tcp/ (sack.go, sack_scoreboard.go); remaining: everything else",
     "pkg/ring0": "Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)",
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/ (encoders and decoders; PTAllocator and regions pending)",
