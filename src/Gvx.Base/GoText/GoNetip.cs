@@ -10,10 +10,10 @@ namespace Gvx;
 public sealed class GoNetipException(string message) : FormatException(message);
 
 /// <summary>Go's net/netip address types and parsers.</summary>
-public static class GoNetip
+public static partial class GoNetip
 {
     /// <summary>An IP address with an optional IPv6 zone (netip.Addr).</summary>
-    public readonly struct Addr : IEquatable<Addr>
+    public readonly partial struct Addr : IEquatable<Addr>
     {
         // 0 is the invalid zero Addr, 4 an IPv4 address, 6 an IPv6 address.
         private readonly byte _kind;

@@ -1,0 +1,1503 @@
+goos windows page 4096
+new platform="" align=0 quota=32768 -> align=4096 quota=32768
+import 0 kind=sealed bsize=8192 offset=4096 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 1 kind=sealed bsize=65536 guest=4096 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 3 -> 4096
+noregion used=0 has=false
+import 7 kind=sealed bsize=0 offset=16384 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 9 kind=sealed bsize=4096 guest=65536 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 10 kind=sealed bsize=8192 guest=4096 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 12 kind=sealed bsize=65536 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 15 kind=sealed bsize=8192 offset=100 size=4096 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+import 16 kind=sealed bsize=0 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 17 kind=sealed bsize=4196 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 23 kind=sealed bsize=4096 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 30 kind=sealed bsize=4196 guest=4096 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 32 kind=badfd bsize=65536 offset=0 size=18446744073709547520 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=32768" used=0
+import 33 kind=unsealed bsize=65536 offset=8192 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 35 kind=sealed bsize=32768 offset=16384 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 16384 -> 4096
+import 39 kind=sealed bsize=32768 offset=100 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+new platform="" align=0 quota=131072 -> align=4096 quota=131072
+import 41 kind=sealed bsize=8192 offset=0 size=18446744073709547520 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=131072" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+new platform="kvm" align=4096 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 49 kind=sealed bsize=65536 guest=100 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 52 kind=sealed bsize=16384 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 53 kind=sealed bsize=4196 offset=16384 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x4000 size=0x0" used=0
+import 54 kind=unsealed bsize=8192 offset=8192 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 55 kind=sealed bsize=8192 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+noregion used=0 has=false
+import 57 kind=badfd bsize=32768 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 58 kind=sealed bsize=32768 offset=8192 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 60 kind=badfd bsize=4196 guest=4096 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 67 kind=sealed bsize=32768 guest=8192 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 70 kind=sealed bsize=4196 offset=4096 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 73 kind=sealed bsize=8192 offset=0 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 79 kind=sealed bsize=65536 guest=65536 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+new platform="hvf" align=4096 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 85 kind=sealed bsize=16384 guest=16384 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 88 kind=badfd bsize=65536 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 93 kind=badfd bsize=0 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 95 kind=sealed bsize=16384 offset=16384 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 0 -> 4294967296
+import 99 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 104 kind=sealed bsize=65536 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+defaultquota 1073741824 -> 268435456
+noregion used=0 has=false
+noregion used=0 has=false
+whole 108 kind=unsealed bsize=65536 guest=100 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 114 kind=sealed bsize=65536 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+noregion used=0 has=false
+import 116 kind=sealed bsize=8192 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 122 kind=sealed bsize=65536 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+import 123 kind=neg bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 127 kind=sealed bsize=65536 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 134 kind=sealed bsize=65536 offset=100 size=32768 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x8000 align=0x1000" used=0
+noregion used=0 has=false
+import 136 kind=sealed bsize=4196 offset=16384 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 139 kind=sealed bsize=65536 offset=0 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 142 kind=sealed bsize=0 offset=100 size=18446744073709547520 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+import 143 kind=unsealed bsize=16384 offset=4096 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x1000 size=0x64 align=0x1000" used=0
+import 144 kind=sealed bsize=4096 offset=0 size=18446744073709547520 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 8589934592 -> 2147483648
+noregion used=0 has=false
+import 149 kind=unsealed bsize=4196 offset=4096 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 152 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+import 153 kind=sealed bsize=0 offset=8192 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+whole 154 kind=sealed bsize=4096 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 155 kind=sealed bsize=65536 guest=8192 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+defaultquota 0 -> 4294967296
+whole 158 kind=sealed bsize=8192 guest=65536 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+new platform="kvm" align=0 quota=0 -> align=4096 quota=4294967296
+whole 160 kind=badfd bsize=32768 guest=65536 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 161 kind=sealed bsize=65536 offset=8192 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 163 kind=sealed bsize=0 offset=0 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 165 kind=neg bsize=0 guest=100 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+whole 166 kind=neg bsize=65536 guest=16384 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 168 kind=sealed bsize=8192 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 169 kind=unsealed bsize=32768 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 8589934592 -> 2147483648
+import 176 kind=sealed bsize=65536 offset=16384 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 178 kind=sealed bsize=4196 guest=65536 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 180 kind=sealed bsize=65536 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 181 kind=sealed bsize=16384 offset=0 size=18446744073709547520 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 185 kind=sealed bsize=0 offset=8192 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 188 kind=sealed bsize=16384 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 191 kind=badfd bsize=65536 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 192 kind=sealed bsize=32768 offset=0 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 194 kind=sealed bsize=0 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 195 kind=sealed bsize=8192 offset=100 size=8192 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=0
+defaultquota 1073741824 -> 268435456
+import 197 kind=sealed bsize=32768 offset=16384 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 202 kind=sealed bsize=16384 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+defaultquota 8589934592 -> 2147483648
+import 204 kind=sealed bsize=4196 offset=16384 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+new platform="hvf" align=4096 quota=131072 -> align=4096 quota=131072
+noregion used=0 has=false
+import 207 kind=unsealed bsize=4196 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+import 208 kind=sealed bsize=16384 offset=100 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 211 kind=sealed bsize=16384 offset=8192 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 215 kind=badfd bsize=65536 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 217 kind=badfd bsize=16384 guest=4096 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 221 kind=sealed bsize=0 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 224 kind=neg bsize=32768 offset=8192 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 227 kind=badfd bsize=65536 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 68719476736 -> 4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 236 kind=sealed bsize=0 offset=100 size=18446744073709547520 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+import 237 kind=sealed bsize=16384 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+import 238 kind=sealed bsize=8192 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+releaseall used=0 has=false
+import 240 kind=sealed bsize=65536 offset=8192 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+whole 242 kind=unsealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 243 kind=sealed bsize=0 guest=65536 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 244 kind=sealed bsize=4196 offset=16384 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+import 245 kind=sealed bsize=16384 offset=4096 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+whole 246 kind=sealed bsize=65536 guest=100 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+import 247 kind=unsealed bsize=65536 offset=0 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 252 kind=sealed bsize=4096 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+import 253 kind=badfd bsize=4096 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 255 kind=sealed bsize=65536 offset=0 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+new platform="" align=0 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 262 kind=sealed bsize=65536 offset=4096 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+import 263 kind=badfd bsize=65536 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 264 kind=sealed bsize=4196 offset=4096 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x1000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 268 kind=neg bsize=0 offset=16384 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 271 kind=sealed bsize=4196 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 273 kind=badfd bsize=8192 guest=4096 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 274 kind=sealed bsize=16384 offset=16384 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 276 kind=sealed bsize=32768 guest=0 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 280 kind=sealed bsize=65536 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 281 kind=sealed bsize=32768 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 282 kind=sealed bsize=65536 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 283 kind=badfd bsize=32768 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 286 kind=unsealed bsize=65536 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 288 kind=sealed bsize=65536 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 289 kind=badfd bsize=16384 guest=4096 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 292 kind=sealed bsize=0 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 297 kind=unsealed bsize=4096 guest=16384 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 300 kind=sealed bsize=32768 guest=16384 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 304 kind=unsealed bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+whole 306 kind=sealed bsize=4196 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 307 kind=sealed bsize=32768 guest=16384 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 308 kind=neg bsize=65536 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+whole 309 kind=sealed bsize=4096 guest=100 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 315 kind=sealed bsize=4096 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 320 kind=neg bsize=65536 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 321 kind=badfd bsize=32768 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+noregion used=0 has=false
+import 323 kind=neg bsize=16384 offset=16384 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+whole 325 kind=badfd bsize=4196 guest=0 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 329 kind=neg bsize=65536 guest=4096 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 332 kind=unsealed bsize=8192 offset=8192 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+import 334 kind=sealed bsize=32768 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 338 kind=sealed bsize=65536 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 342 kind=neg bsize=65536 offset=8192 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 343 kind=badfd bsize=0 guest=8192 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 346 kind=sealed bsize=0 guest=8192 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+defaultquota 3 -> 4096
+whole 348 kind=sealed bsize=16384 guest=4096 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 352 kind=unsealed bsize=8192 guest=65536 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 356 kind=sealed bsize=0 offset=16384 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+import 357 kind=sealed bsize=32768 offset=100 size=18446744073709547520 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+import 358 kind=sealed bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+import 359 kind=sealed bsize=16384 offset=8192 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+import 360 kind=badfd bsize=65536 offset=100 size=18446744073709547520 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+noregion used=0 has=false
+import 362 kind=neg bsize=0 offset=4096 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 364 kind=neg bsize=16384 offset=8192 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+new platform="" align=0 quota=0 -> align=4096 quota=4294967296
+defaultquota 0 -> 4294967296
+import 367 kind=unsealed bsize=65536 offset=100 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 370 kind=sealed bsize=16384 guest=4096 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 373 kind=neg bsize=0 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+import 374 kind=unsealed bsize=4196 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+import 376 kind=sealed bsize=16384 offset=16384 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 377 kind=sealed bsize=16384 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 378 kind=sealed bsize=0 offset=4096 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+whole 379 kind=sealed bsize=4196 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 380 kind=sealed bsize=4096 guest=16384 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 381 kind=sealed bsize=8192 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 383 kind=sealed bsize=65536 offset=8192 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+defaultquota 68719476736 -> 4294967296
+whole 386 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 387 kind=unsealed bsize=4096 guest=8192 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 388 kind=sealed bsize=32768 offset=100 size=16384 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x4000 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 395 kind=sealed bsize=65536 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+noregion used=0 has=false
+import 397 kind=unsealed bsize=32768 offset=0 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+defaultquota 16384 -> 4096
+noregion used=0 has=false
+import 401 kind=badfd bsize=32768 offset=0 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 409 kind=sealed bsize=16384 guest=100 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+whole 411 kind=badfd bsize=65536 guest=65536 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 412 kind=sealed bsize=65536 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+new platform="hvf" align=4096 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 418 kind=sealed bsize=8192 guest=65536 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 421 kind=neg bsize=65536 offset=100 size=8192 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=0
+whole 422 kind=badfd bsize=0 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 426 kind=sealed bsize=65536 guest=8192 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 429 kind=sealed bsize=16384 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+whole 430 kind=sealed bsize=32768 guest=8192 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+releaseall used=0 has=false
+import 433 kind=unsealed bsize=32768 offset=4096 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 1073741824 -> 268435456
+noregion used=0 has=false
+whole 445 kind=unsealed bsize=4196 guest=100 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+defaultquota 0 -> 4294967296
+noregion used=0 has=false
+whole 448 kind=unsealed bsize=65536 guest=4096 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 449 kind=sealed bsize=16384 guest=65536 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 450 kind=sealed bsize=65536 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+new platform="" align=0 quota=0 -> align=4096 quota=4294967296
+whole 452 kind=sealed bsize=65536 guest=65536 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 453 kind=sealed bsize=32768 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 454 kind=sealed bsize=32768 offset=16384 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 455 kind=sealed bsize=32768 offset=16384 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0x0" used=0
+import 456 kind=unsealed bsize=65536 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 457 kind=sealed bsize=16384 offset=0 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 458 kind=sealed bsize=0 guest=4096 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 459 kind=sealed bsize=8192 offset=8192 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 461 kind=badfd bsize=0 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+import 463 kind=neg bsize=65536 offset=8192 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 470 kind=badfd bsize=65536 offset=16384 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 472 kind=unsealed bsize=0 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 473 kind=unsealed bsize=32768 guest=0 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+defaultquota 0 -> 4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 478 kind=sealed bsize=65536 offset=0 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 479 kind=sealed bsize=16384 offset=4096 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0x0" used=0
+import 480 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 482 kind=sealed bsize=16384 offset=100 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+noregion used=0 has=false
+defaultquota 0 -> 4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 489 kind=sealed bsize=32768 offset=100 size=8192 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=0
+defaultquota 8589934592 -> 2147483648
+whole 491 kind=unsealed bsize=8192 guest=65536 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+defaultquota 1073741824 -> 268435456
+import 493 kind=sealed bsize=8192 offset=16384 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 498 kind=sealed bsize=4096 offset=100 size=18446744073709547520 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+import 499 kind=sealed bsize=65536 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 501 kind=sealed bsize=16384 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 503 kind=sealed bsize=65536 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+import 504 kind=unsealed bsize=0 offset=100 size=32768 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x8000 align=0x1000" used=0
+import 505 kind=unsealed bsize=65536 offset=100 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+import 506 kind=sealed bsize=0 offset=4096 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 507 kind=neg bsize=4196 guest=16384 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 509 kind=sealed bsize=4096 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+whole 510 kind=sealed bsize=4196 guest=16384 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+new platform="" align=4096 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 517 kind=sealed bsize=4196 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 68719476736 -> 4294967296
+noregion used=0 has=false
+whole 522 kind=unsealed bsize=65536 guest=0 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 523 kind=sealed bsize=16384 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 524 kind=sealed bsize=16384 offset=8192 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+import 525 kind=badfd bsize=4196 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+import 526 kind=neg bsize=65536 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+defaultquota 68719476736 -> 4294967296
+import 528 kind=badfd bsize=32768 offset=8192 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 530 kind=sealed bsize=65536 offset=0 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 531 kind=neg bsize=4096 guest=0 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 532 kind=sealed bsize=16384 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 536 kind=sealed bsize=8192 guest=16384 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 537 kind=sealed bsize=65536 offset=4096 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 541 kind=unsealed bsize=8192 guest=16384 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 543 kind=sealed bsize=16384 guest=65536 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 550 kind=sealed bsize=32768 guest=65536 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 553 kind=sealed bsize=16384 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 554 kind=sealed bsize=4196 offset=100 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 562 kind=sealed bsize=65536 guest=8192 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 565 kind=unsealed bsize=65536 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 568 kind=badfd bsize=8192 offset=4096 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 578 kind=unsealed bsize=65536 offset=4096 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x1000 size=0x64 align=0x1000" used=0
+defaultquota 1073741824 -> 268435456
+import 580 kind=neg bsize=4096 offset=8192 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 581 kind=sealed bsize=65536 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+import 582 kind=neg bsize=4196 offset=8192 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 583 kind=sealed bsize=65536 guest=8192 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 584 kind=sealed bsize=4196 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 587 kind=sealed bsize=16384 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+releaseall used=0 has=false
+defaultquota 3 -> 4096
+noregion used=0 has=false
+import 591 kind=sealed bsize=0 offset=100 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+import 592 kind=neg bsize=4096 offset=0 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+new platform="kvm" align=4096 quota=131072 -> align=4096 quota=131072
+noregion used=0 has=false
+whole 595 kind=sealed bsize=65536 guest=16384 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 596 kind=sealed bsize=4096 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 600 kind=neg bsize=16384 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 601 kind=sealed bsize=65536 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 602 kind=sealed bsize=32768 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 603 kind=sealed bsize=65536 offset=0 size=18446744073709547520 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=131072" used=0
+whole 604 kind=neg bsize=65536 guest=65536 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 607 kind=unsealed bsize=8192 guest=100 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+import 608 kind=neg bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+whole 609 kind=neg bsize=4096 guest=4096 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 610 kind=sealed bsize=16384 offset=16384 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+import 612 kind=sealed bsize=4196 offset=8192 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 613 kind=badfd bsize=65536 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 614 kind=sealed bsize=32768 offset=100 size=32768 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x8000 align=0x1000" used=0
+noregion used=0 has=false
+import 616 kind=unsealed bsize=16384 offset=16384 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 617 kind=sealed bsize=65536 offset=8192 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+whole 618 kind=sealed bsize=4196 guest=8192 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 619 kind=badfd bsize=4096 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 623 kind=sealed bsize=65536 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 624 kind=badfd bsize=0 offset=4096 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 626 kind=sealed bsize=8192 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 629 kind=sealed bsize=8192 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+import 630 kind=badfd bsize=8192 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 631 kind=sealed bsize=0 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 632 kind=sealed bsize=32768 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 634 kind=sealed bsize=65536 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 1073741824 -> 268435456
+import 641 kind=sealed bsize=65536 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+whole 642 kind=neg bsize=65536 guest=4096 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+defaultquota 8589934592 -> 2147483648
+noregion used=0 has=false
+noregion used=0 has=false
+import 646 kind=badfd bsize=65536 offset=16384 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+whole 647 kind=sealed bsize=65536 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+import 648 kind=badfd bsize=0 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 649 kind=sealed bsize=65536 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 650 kind=sealed bsize=8192 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 652 kind=sealed bsize=4196 offset=100 size=8192 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=0
+noregion used=0 has=false
+whole 654 kind=sealed bsize=32768 guest=8192 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 656 kind=sealed bsize=8192 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+whole 657 kind=unsealed bsize=65536 guest=65536 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 658 kind=sealed bsize=4196 offset=16384 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 659 kind=sealed bsize=16384 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 660 kind=badfd bsize=16384 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+whole 661 kind=sealed bsize=4196 guest=4096 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 663 kind=neg bsize=65536 offset=8192 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 665 kind=badfd bsize=65536 offset=4096 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+defaultquota 68719476736 -> 4294967296
+noregion used=0 has=false
+whole 668 kind=sealed bsize=65536 guest=8192 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 669 kind=sealed bsize=65536 guest=0 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 670 kind=sealed bsize=32768 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 674 kind=unsealed bsize=65536 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+new platform="systrap" align=4096 quota=0 -> align=4096 quota=4294967296
+whole 678 kind=unsealed bsize=0 guest=0 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 679 kind=sealed bsize=32768 offset=8192 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+whole 680 kind=sealed bsize=4096 guest=4096 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 681 kind=unsealed bsize=32768 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 683 kind=sealed bsize=32768 guest=16384 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 684 kind=sealed bsize=32768 guest=4096 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 686 kind=badfd bsize=0 offset=100 size=32768 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x8000 align=0x1000" used=0
+import 687 kind=sealed bsize=65536 offset=8192 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 697 kind=sealed bsize=4196 guest=4096 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 698 kind=badfd bsize=0 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 702 kind=badfd bsize=65536 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 703 kind=badfd bsize=0 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+import 705 kind=neg bsize=65536 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 706 kind=sealed bsize=8192 offset=0 size=18446744073709547520 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+import 707 kind=neg bsize=0 offset=100 size=4096 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+noregion used=0 has=false
+import 709 kind=unsealed bsize=0 offset=0 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+releaseall used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 714 kind=sealed bsize=32768 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 715 kind=badfd bsize=4096 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 719 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 722 kind=sealed bsize=0 guest=100 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+whole 723 kind=sealed bsize=8192 guest=16384 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 724 kind=badfd bsize=0 offset=0 size=16384 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 727 kind=sealed bsize=65536 offset=0 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 729 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 730 kind=sealed bsize=4096 guest=16384 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 733 kind=sealed bsize=4096 offset=0 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+import 734 kind=sealed bsize=65536 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 737 kind=badfd bsize=8192 guest=8192 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 739 kind=sealed bsize=16384 guest=65536 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+defaultquota 8589934592 -> 2147483648
+noregion used=0 has=false
+noregion used=0 has=false
+new platform="kvm" align=0 quota=131072 -> align=4096 quota=131072
+import 744 kind=sealed bsize=4196 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 745 kind=unsealed bsize=65536 offset=8192 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 750 kind=unsealed bsize=4196 offset=8192 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 751 kind=sealed bsize=16384 offset=4096 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+whole 752 kind=sealed bsize=65536 guest=8192 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 755 kind=neg bsize=4096 offset=16384 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 756 kind=neg bsize=16384 offset=8192 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+whole 757 kind=sealed bsize=65536 guest=16384 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 759 kind=sealed bsize=65536 guest=8192 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 760 kind=sealed bsize=32768 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+whole 761 kind=unsealed bsize=0 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+import 763 kind=sealed bsize=8192 offset=8192 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+whole 764 kind=neg bsize=65536 guest=65536 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 765 kind=badfd bsize=32768 offset=8192 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 770 kind=sealed bsize=32768 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 771 kind=sealed bsize=4096 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 3 -> 4096
+whole 776 kind=sealed bsize=65536 guest=4096 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 778 kind=sealed bsize=8192 guest=4096 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 779 kind=sealed bsize=0 guest=4096 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 780 kind=sealed bsize=8192 offset=8192 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+new platform="" align=0 quota=32768 -> align=4096 quota=32768
+releaseall used=0 has=false
+import 784 kind=sealed bsize=65536 offset=8192 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+import 786 kind=sealed bsize=4196 offset=0 size=16384 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+whole 788 kind=neg bsize=65536 guest=100 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+import 790 kind=neg bsize=8192 offset=8192 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 791 kind=neg bsize=65536 offset=0 size=16384 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 795 kind=unsealed bsize=32768 offset=8192 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+whole 797 kind=sealed bsize=0 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+import 799 kind=sealed bsize=4096 offset=4096 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0x0" used=0
+noregion used=0 has=false
+import 801 kind=sealed bsize=8192 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 802 kind=sealed bsize=65536 offset=4096 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 803 kind=sealed bsize=4196 guest=8192 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 804 kind=sealed bsize=16384 offset=16384 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+import 806 kind=sealed bsize=8192 offset=0 size=16384 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 810 kind=badfd bsize=8192 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+releaseall used=0 has=false
+noregion used=0 has=false
+import 815 kind=neg bsize=0 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+import 816 kind=sealed bsize=32768 offset=0 size=18446744073709547520 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 3 -> 4096
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 3 -> 4096
+noregion used=0 has=false
+whole 830 kind=sealed bsize=65536 guest=100 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+whole 831 kind=sealed bsize=65536 guest=65536 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 832 kind=sealed bsize=4096 offset=16384 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 16384 -> 4096
+defaultquota 68719476736 -> 4294967296
+whole 840 kind=sealed bsize=0 guest=16384 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 841 kind=sealed bsize=32768 guest=16384 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 842 kind=sealed bsize=16384 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 843 kind=sealed bsize=65536 offset=0 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+whole 845 kind=sealed bsize=32768 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+whole 847 kind=sealed bsize=32768 guest=0 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 848 kind=sealed bsize=32768 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 849 kind=neg bsize=65536 guest=16384 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 850 kind=sealed bsize=65536 guest=65536 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 851 kind=sealed bsize=65536 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 854 kind=sealed bsize=32768 offset=100 size=18446744073709547520 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+noregion used=0 has=false
+whole 856 kind=sealed bsize=8192 guest=8192 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 16384 -> 4096
+new platform="kvm" align=0 quota=32768 -> align=4096 quota=32768
+whole 861 kind=sealed bsize=4196 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+import 863 kind=unsealed bsize=65536 offset=16384 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 864 kind=sealed bsize=8192 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 866 kind=sealed bsize=32768 offset=4096 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 868 kind=sealed bsize=65536 guest=4096 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 869 kind=sealed bsize=4196 guest=8192 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 870 kind=sealed bsize=4196 offset=16384 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=0
+import 871 kind=sealed bsize=4196 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 872 kind=badfd bsize=4096 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 875 kind=sealed bsize=65536 offset=4096 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 876 kind=sealed bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+new platform="hvf" align=0 quota=131072 -> align=4096 quota=131072
+import 879 kind=sealed bsize=4196 offset=8192 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+import 880 kind=sealed bsize=4196 offset=0 size=18446744073709547520 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=131072" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 883 kind=sealed bsize=65536 offset=4096 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+whole 884 kind=sealed bsize=8192 guest=4096 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 886 kind=sealed bsize=4196 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 888 kind=sealed bsize=65536 guest=4096 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 890 kind=sealed bsize=4096 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+import 891 kind=sealed bsize=16384 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 895 kind=badfd bsize=16384 offset=8192 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 899 kind=sealed bsize=4096 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+whole 900 kind=badfd bsize=16384 guest=8192 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 901 kind=badfd bsize=65536 guest=8192 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 902 kind=sealed bsize=4096 guest=16384 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 903 kind=sealed bsize=32768 offset=16384 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x4000 size=0x0" used=0
+whole 904 kind=sealed bsize=16384 guest=8192 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 905 kind=badfd bsize=4196 offset=100 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 908 kind=unsealed bsize=16384 guest=4096 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 913 kind=sealed bsize=65536 offset=100 size=32768 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x8000 align=0x1000" used=0
+defaultquota 16384 -> 4096
+import 915 kind=sealed bsize=8192 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+whole 916 kind=unsealed bsize=65536 guest=16384 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 918 kind=badfd bsize=8192 offset=0 size=18446744073709547520 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=131072" used=0
+whole 919 kind=sealed bsize=16384 guest=4096 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+new platform="whpx" align=4096 quota=131072 -> align=4096 quota=131072
+whole 921 kind=unsealed bsize=65536 guest=4096 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 924 kind=neg bsize=4196 offset=8192 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"whpx\" arrives with the first Windows extension producer" used=0
+whole 925 kind=unsealed bsize=0 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+import 926 kind=sealed bsize=32768 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 927 kind=unsealed bsize=65536 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 934 kind=unsealed bsize=16384 guest=16384 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 938 kind=badfd bsize=0 offset=16384 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 941 kind=badfd bsize=65536 guest=100 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+whole 942 kind=sealed bsize=65536 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+whole 944 kind=sealed bsize=32768 guest=4096 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 947 kind=neg bsize=4096 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"whpx\" arrives with the first Windows extension producer" used=0
+whole 948 kind=sealed bsize=8192 guest=16384 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 950 kind=badfd bsize=32768 offset=4096 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x1000 size=0x0" used=0
+noregion used=0 has=false
+import 952 kind=sealed bsize=8192 offset=8192 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"whpx\" arrives with the first Windows extension producer" used=0
+whole 953 kind=sealed bsize=65536 guest=100 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+whole 955 kind=sealed bsize=4196 guest=8192 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+new platform="hvf" align=0 quota=131072 -> align=4096 quota=131072
+defaultquota 8589934592 -> 2147483648
+defaultquota 16384 -> 4096
+noregion used=0 has=false
+noregion used=0 has=false
+import 969 kind=sealed bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+releaseall used=0 has=false
+import 972 kind=sealed bsize=32768 offset=0 size=18446744073709547520 writable=true -> err ImporterClosed "shm: importer closed" used=0
+import 973 kind=badfd bsize=32768 offset=0 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+releaseall used=0 has=false
+whole 976 kind=sealed bsize=0 guest=16384 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 978 kind=sealed bsize=4196 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 982 kind=neg bsize=32768 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 985 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 986 kind=sealed bsize=4196 offset=0 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 987 kind=sealed bsize=16384 offset=4096 size=32768 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 990 kind=badfd bsize=16384 guest=16384 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 991 kind=sealed bsize=65536 offset=0 size=18446744073709547520 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 992 kind=neg bsize=32768 guest=65536 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 994 kind=sealed bsize=65536 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 995 kind=sealed bsize=32768 offset=0 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 996 kind=sealed bsize=65536 offset=8192 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 16384 -> 4096
+noregion used=0 has=false
+noregion used=0 has=false
+import 1006 kind=sealed bsize=8192 offset=100 size=18446744073709547520 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+noregion used=0 has=false
+whole 1008 kind=sealed bsize=16384 guest=8192 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1009 kind=sealed bsize=4096 offset=0 size=18446744073709547520 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 1011 kind=unsealed bsize=16384 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 1013 kind=sealed bsize=0 offset=16384 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+import 1014 kind=sealed bsize=0 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 1015 kind=badfd bsize=65536 guest=4096 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1017 kind=sealed bsize=65536 offset=16384 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1021 kind=sealed bsize=4196 guest=16384 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1024 kind=sealed bsize=65536 offset=8192 size=32768 writable=true -> err ImporterClosed "shm: importer closed" used=0
+defaultquota 1073741824 -> 268435456
+noregion used=0 has=false
+noregion used=0 has=false
+import 1028 kind=sealed bsize=16384 offset=0 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 1030 kind=unsealed bsize=0 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 1031 kind=neg bsize=0 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1034 kind=unsealed bsize=8192 offset=8192 size=32768 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1037 kind=sealed bsize=65536 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1040 kind=sealed bsize=65536 offset=8192 size=16384 writable=true -> err ImporterClosed "shm: importer closed" used=0
+import 1041 kind=neg bsize=65536 offset=4096 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 1042 kind=sealed bsize=0 guest=8192 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1043 kind=sealed bsize=4096 offset=8192 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+import 1045 kind=sealed bsize=65536 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 1046 kind=sealed bsize=32768 offset=4096 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+whole 1047 kind=badfd bsize=0 guest=8192 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1051 kind=sealed bsize=0 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+new platform="systrap" align=0 quota=32768 -> align=4096 quota=32768
+noregion used=0 has=false
+import 1055 kind=neg bsize=32768 offset=8192 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+defaultquota 8589934592 -> 2147483648
+whole 1058 kind=sealed bsize=4196 guest=16384 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1062 kind=sealed bsize=4096 offset=8192 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+import 1063 kind=sealed bsize=0 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=32768" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1067 kind=sealed bsize=4196 guest=65536 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1068 kind=sealed bsize=16384 offset=8192 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+import 1069 kind=neg bsize=4196 offset=4096 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+defaultquota 8589934592 -> 2147483648
+noregion used=0 has=false
+noregion used=0 has=false
+import 1074 kind=neg bsize=16384 offset=16384 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x4000 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1084 kind=badfd bsize=0 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+import 1085 kind=unsealed bsize=32768 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1091 kind=unsealed bsize=0 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+whole 1092 kind=unsealed bsize=65536 guest=4096 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1094 kind=neg bsize=65536 offset=4096 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+import 1095 kind=sealed bsize=0 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+whole 1096 kind=sealed bsize=32768 guest=16384 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1097 kind=sealed bsize=4096 offset=16384 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+whole 1099 kind=sealed bsize=8192 guest=8192 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1100 kind=sealed bsize=32768 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 1102 kind=unsealed bsize=4196 guest=4096 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1109 kind=sealed bsize=4096 offset=16384 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1112 kind=sealed bsize=32768 offset=0 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+import 1113 kind=sealed bsize=16384 offset=8192 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1116 kind=sealed bsize=65536 guest=65536 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1123 kind=badfd bsize=16384 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+whole 1124 kind=sealed bsize=0 guest=16384 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1125 kind=sealed bsize=32768 offset=100 size=8192 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=0
+whole 1126 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+import 1128 kind=sealed bsize=65536 offset=100 size=4096 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+noregion used=0 has=false
+import 1130 kind=neg bsize=4096 offset=100 size=8192 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=0
+noregion used=0 has=false
+import 1132 kind=sealed bsize=4196 offset=4096 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x1000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 0 -> 4294967296
+noregion used=0 has=false
+whole 1137 kind=neg bsize=65536 guest=16384 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1143 kind=sealed bsize=8192 guest=8192 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1145 kind=sealed bsize=0 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1149 kind=sealed bsize=65536 offset=8192 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+whole 1150 kind=neg bsize=4196 guest=16384 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+new platform="" align=0 quota=131072 -> align=4096 quota=131072
+new platform="whpx" align=0 quota=32768 -> align=4096 quota=32768
+noregion used=0 has=false
+import 1154 kind=badfd bsize=65536 offset=16384 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"whpx\" arrives with the first Windows extension producer" used=0
+import 1155 kind=sealed bsize=8192 offset=8192 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=0
+import 1156 kind=badfd bsize=16384 offset=8192 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+import 1157 kind=neg bsize=4096 offset=4096 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+defaultquota 16384 -> 4096
+whole 1160 kind=sealed bsize=4096 guest=8192 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 1162 kind=unsealed bsize=65536 guest=4096 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1163 kind=neg bsize=4096 offset=16384 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"whpx\" arrives with the first Windows extension producer" used=0
+new platform="hvf" align=4096 quota=32768 -> align=4096 quota=32768
+import 1165 kind=sealed bsize=65536 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+import 1166 kind=sealed bsize=65536 offset=16384 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+whole 1167 kind=sealed bsize=65536 guest=4096 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+defaultquota 1073741824 -> 268435456
+import 1169 kind=badfd bsize=16384 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+whole 1171 kind=sealed bsize=8192 guest=16384 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1173 kind=sealed bsize=4096 offset=100 size=18446744073709547520 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+whole 1174 kind=neg bsize=16384 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+import 1176 kind=sealed bsize=65536 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1179 kind=sealed bsize=4196 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+new platform="" align=0 quota=131072 -> align=4096 quota=131072
+noregion used=0 has=false
+whole 1182 kind=neg bsize=65536 guest=8192 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 1183 kind=sealed bsize=32768 guest=8192 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1186 kind=unsealed bsize=4196 offset=4096 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 1187 kind=sealed bsize=8192 offset=16384 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 1188 kind=neg bsize=4196 guest=8192 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+new platform="" align=4096 quota=32768 -> align=4096 quota=32768
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 3 -> 4096
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 68719476736 -> 4294967296
+noregion used=0 has=false
+whole 1197 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 1198 kind=unsealed bsize=8192 guest=16384 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1201 kind=sealed bsize=0 offset=8192 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 1202 kind=sealed bsize=4196 guest=100 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+whole 1203 kind=sealed bsize=65536 guest=16384 max=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 1204 kind=badfd bsize=4196 guest=4096 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 1205 kind=sealed bsize=0 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+whole 1207 kind=neg bsize=65536 guest=8192 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1208 kind=unsealed bsize=65536 offset=100 size=16384 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x4000 align=0x1000" used=0
+import 1209 kind=sealed bsize=32768 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 1210 kind=sealed bsize=8192 offset=16384 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x4000 size=0x0" used=0
+noregion used=0 has=false
+defaultquota 68719476736 -> 4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1216 kind=sealed bsize=0 offset=16384 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=0
+import 1217 kind=unsealed bsize=0 offset=4096 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x1000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1222 kind=sealed bsize=4196 offset=8192 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1224 kind=sealed bsize=65536 offset=0 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1227 kind=sealed bsize=4196 guest=0 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+import 1229 kind=unsealed bsize=65536 offset=0 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1231 kind=sealed bsize=65536 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1236 kind=sealed bsize=4096 guest=100 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+import 1238 kind=neg bsize=8192 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 1239 kind=neg bsize=4196 guest=4096 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1240 kind=sealed bsize=4196 offset=0 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 1241 kind=sealed bsize=4096 guest=100 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+whole 1242 kind=unsealed bsize=32768 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 1243 kind=badfd bsize=65536 guest=4096 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1245 kind=sealed bsize=0 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 1246 kind=sealed bsize=65536 offset=100 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+import 1247 kind=unsealed bsize=65536 offset=0 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 1248 kind=badfd bsize=8192 offset=100 size=18446744073709547520 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+whole 1249 kind=sealed bsize=65536 guest=65536 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+new platform="" align=4096 quota=32768 -> align=4096 quota=32768
+whole 1257 kind=sealed bsize=32768 guest=0 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1260 kind=sealed bsize=0 guest=16384 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1263 kind=unsealed bsize=0 guest=65536 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 1264 kind=sealed bsize=0 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 1265 kind=sealed bsize=65536 offset=100 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+noregion used=0 has=false
+import 1267 kind=badfd bsize=16384 offset=8192 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 1268 kind=badfd bsize=4196 guest=4096 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1271 kind=sealed bsize=16384 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1274 kind=sealed bsize=0 offset=100 size=4096 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1278 kind=sealed bsize=32768 guest=4096 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1279 kind=sealed bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+import 1281 kind=badfd bsize=4196 offset=4096 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x1000 size=0x64 align=0x1000" used=0
+whole 1282 kind=sealed bsize=8192 guest=16384 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1283 kind=neg bsize=0 offset=4096 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+new platform="hvf" align=0 quota=32768 -> align=4096 quota=32768
+noregion used=0 has=false
+noregion used=0 has=false
+import 1287 kind=badfd bsize=32768 offset=4096 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1290 kind=neg bsize=16384 guest=8192 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 3 -> 4096
+import 1294 kind=badfd bsize=8192 offset=8192 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+releaseall used=0 has=false
+whole 1296 kind=sealed bsize=16384 guest=65536 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+defaultquota 1073741824 -> 268435456
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1302 kind=sealed bsize=0 offset=0 size=8192 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+new platform="hvf" align=4096 quota=32768 -> align=4096 quota=32768
+whole 1309 kind=sealed bsize=4196 guest=4096 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1312 kind=sealed bsize=32768 offset=0 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"hvf\" arrives with the first Windows extension producer" used=0
+import 1313 kind=sealed bsize=32768 offset=100 size=8192 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=0
+new platform="kvm" align=4096 quota=32768 -> align=4096 quota=32768
+whole 1315 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+import 1317 kind=sealed bsize=32768 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1322 kind=badfd bsize=16384 guest=8192 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1324 kind=sealed bsize=4196 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+import 1326 kind=badfd bsize=16384 offset=8192 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1328 kind=unsealed bsize=32768 offset=100 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+import 1330 kind=sealed bsize=65536 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+new platform="kvm" align=4096 quota=0 -> align=4096 quota=4294967296
+whole 1333 kind=sealed bsize=0 guest=16384 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1336 kind=sealed bsize=65536 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 1338 kind=badfd bsize=4196 guest=16384 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1339 kind=sealed bsize=65536 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1345 kind=badfd bsize=16384 guest=65536 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1346 kind=badfd bsize=65536 offset=8192 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 1073741824 -> 268435456
+noregion used=0 has=false
+noregion used=0 has=false
+import 1352 kind=sealed bsize=4096 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+whole 1353 kind=unsealed bsize=4196 guest=0 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 1354 kind=sealed bsize=65536 guest=0 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+import 1356 kind=badfd bsize=0 offset=8192 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=0
+noregion used=0 has=false
+whole 1358 kind=unsealed bsize=16384 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+import 1359 kind=sealed bsize=32768 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1367 kind=sealed bsize=65536 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 1368 kind=sealed bsize=8192 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+defaultquota 1073741824 -> 268435456
+import 1370 kind=sealed bsize=65536 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1372 kind=sealed bsize=8192 offset=8192 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+whole 1373 kind=sealed bsize=8192 guest=0 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+defaultquota 16384 -> 4096
+noregion used=0 has=false
+import 1377 kind=sealed bsize=65536 offset=16384 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1382 kind=sealed bsize=0 offset=16384 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1394 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+defaultquota 3 -> 4096
+noregion used=0 has=false
+import 1397 kind=sealed bsize=8192 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1401 kind=sealed bsize=8192 offset=8192 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1408 kind=sealed bsize=0 offset=4096 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1411 kind=badfd bsize=65536 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+import 1412 kind=sealed bsize=8192 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1415 kind=neg bsize=65536 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1419 kind=sealed bsize=0 guest=16384 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+whole 1420 kind=sealed bsize=4096 guest=16384 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1421 kind=sealed bsize=65536 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1423 kind=sealed bsize=8192 offset=8192 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"kvm\" arrives with the first Windows extension producer" used=0
+whole 1424 kind=badfd bsize=32768 guest=65536 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1427 kind=sealed bsize=0 guest=0 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+new platform="" align=0 quota=32768 -> align=4096 quota=32768
+import 1429 kind=sealed bsize=32768 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+defaultquota 8589934592 -> 2147483648
+noregion used=0 has=false
+import 1433 kind=sealed bsize=4196 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+whole 1434 kind=sealed bsize=8192 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 1435 kind=sealed bsize=0 offset=0 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+whole 1437 kind=sealed bsize=8192 guest=16384 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1438 kind=sealed bsize=65536 offset=4096 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+whole 1439 kind=sealed bsize=65536 guest=4096 max=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+import 1440 kind=sealed bsize=16384 offset=100 size=32768 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x8000 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1443 kind=sealed bsize=4196 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1446 kind=badfd bsize=65536 offset=8192 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+import 1447 kind=sealed bsize=4096 offset=16384 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1449 kind=sealed bsize=65536 offset=100 size=4096 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+whole 1450 kind=neg bsize=65536 guest=4096 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1453 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 1454 kind=sealed bsize=65536 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1457 kind=sealed bsize=4096 offset=8192 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1462 kind=sealed bsize=8192 offset=0 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1464 kind=unsealed bsize=16384 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+import 1465 kind=badfd bsize=0 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 1466 kind=sealed bsize=65536 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 3 -> 4096
+whole 1470 kind=sealed bsize=8192 guest=8192 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1473 kind=sealed bsize=16384 offset=100 size=4096 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+noregion used=0 has=false
+import 1475 kind=badfd bsize=65536 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 1476 kind=unsealed bsize=65536 offset=16384 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1478 kind=unsealed bsize=8192 offset=8192 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+import 1479 kind=sealed bsize=4196 offset=16384 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+import 1481 kind=neg bsize=0 offset=4096 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1487 kind=neg bsize=4196 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+defaultquota 16384 -> 4096
+import 1489 kind=sealed bsize=4196 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"\" arrives with the first Windows extension producer" used=0
+new platform="systrap" align=0 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1496 kind=sealed bsize=32768 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+import 1497 kind=sealed bsize=4196 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import for \"systrap\" arrives with the first Windows extension producer" used=0
+import 1498 kind=sealed bsize=65536 offset=16384 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0x0" used=0
+whole 1499 kind=sealed bsize=4196 guest=16384 max=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: windows section import arrives with the first Windows extension producer" used=0
+end used=0 has=false
