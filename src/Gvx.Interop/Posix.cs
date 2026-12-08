@@ -202,6 +202,9 @@ public static unsafe partial class Posix
     public static int Fcntl(int fd, int cmd, long arg) =>
         (int)Ret(s_darwinArm64 ? fcntl_va(fd, cmd, 0, 0, 0, 0, 0, 0, (nint)arg) : fcntl(fd, cmd, (nint)arg));
 
+    /// <summary>ftruncate(2).</summary>
+    public static int Ftruncate(int fd, long length) => (int)Ret(ftruncate(fd, length));
+
     /// <summary>lseek(2).</summary>
     public static long Lseek(int fd, long off, int whence) => Ret(lseek(fd, off, whence));
 
@@ -569,6 +572,9 @@ public static unsafe partial class Posix
     // remaining argument registers so the real argument lands on the stack.
     [LibraryImport(Libc, EntryPoint = "fcntl", SetLastError = true)]
     private static partial int fcntl_va(int fd, int cmd, nint d0, nint d1, nint d2, nint d3, nint d4, nint d5, nint arg);
+
+    [LibraryImport(Libc, SetLastError = true)]
+    private static partial int ftruncate(int fd, long length);
 
     [LibraryImport(Libc, SetLastError = true)]
     private static partial long lseek(int fd, long off, int whence);
