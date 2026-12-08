@@ -3,6 +3,7 @@ module gvx.oracle
 go 1.27.4
 
 require (
+	github.com/containerd/containerd/v2 v2.1.5
 	github.com/containerd/ttrpc v1.2.7
 	github.com/klauspost/compress v1.20.5
 	github.com/opencontainers/runtime-spec v1.2.1
@@ -18,6 +19,7 @@ require (
 
 require (
 	github.com/cenkalti/backoff v2.2.1+incompatible // indirect
+	github.com/containerd/errdefs v1.0.0 // indirect
 	github.com/containerd/log v0.1.0 // indirect
 	github.com/distribution/reference v0.6.0 // indirect
 	github.com/gogo/protobuf v1.3.2 // indirect
