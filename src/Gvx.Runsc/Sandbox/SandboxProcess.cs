@@ -70,8 +70,32 @@ public sealed partial class Sandbox
         return s;
     }
 
-    /// <summary>Sets FD_CLOEXEC on every open descriptor, so none leaks to the sandbox.</summary>
+    private static readonly Lock s_cloExecLock = new();
+
+    /// <summary>
+    /// Whether SetCloExeOnAllFDs already ran. Tests set it so the test host
+    /// keeps the descriptors its child processes inherit.
+    /// </summary>
+    internal static bool CloExecDone { get; set; }
+
+    /// <summary>
+    /// Sets FD_CLOEXEC on every open descriptor, so none leaks to the sandbox.
+    /// It runs once per process, like Go's sync.Once; later calls do nothing.
+    /// </summary>
     public static void SetCloExeOnAllFDs()
+    {
+        lock (s_cloExecLock)
+        {
+            if (CloExecDone)
+            {
+                return;
+            }
+            CloExecDone = true;
+            SetCloExeOnAllFDsOnce();
+        }
+    }
+
+    private static void SetCloExeOnAllFDsOnce()
     {
         int dirFd;
         try

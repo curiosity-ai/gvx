@@ -52,6 +52,9 @@ public sealed partial class RunscSandboxProcessGoldenTests
         try
         {
             Environment.SetEnvironmentVariable("TMPDIR", "/tmp");
+            // Marking descriptors close-on-exec would break the test host's
+            // own child processes; it does not change the recorded command.
+            SB.CloExecDone = true;
             string Rel(string s)
             {
                 s = s.Replace(tmp, "$T", StringComparison.Ordinal);
