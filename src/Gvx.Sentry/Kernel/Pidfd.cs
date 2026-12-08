@@ -19,7 +19,7 @@ public interface ITaskOwnedInode
 }
 
 // A task as pidfds see it; at most one per task (Go: pid).
-internal sealed class PidStruct
+internal sealed partial class PidStruct
 {
     // The task, until it is reaped (Go: t).
     private Task? _t;

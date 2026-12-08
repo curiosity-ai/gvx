@@ -60,7 +60,7 @@ public static class Pipefs
     }
 }
 
-internal sealed class PipefsFilesystemType : IFilesystemType
+internal sealed partial class PipefsFilesystemType : IFilesystemType
 {
     public static readonly PipefsFilesystemType Instance = new();
 
@@ -74,7 +74,7 @@ internal sealed class PipefsFilesystemType : IFilesystemType
         throw new InvalidOperationException("pipefs.filesystemType.GetFilesystem should never be called");
 }
 
-internal sealed class PipefsFilesystem(uint devMinor) : KFilesystem
+internal sealed partial class PipefsFilesystem(uint devMinor) : KFilesystem
 {
     public readonly uint DevMinor = devMinor;
 

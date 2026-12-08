@@ -8,7 +8,7 @@ using Gvx.Sentry.Kernel.Auth;
 namespace Gvx.Sentry.Vfs;
 
 /// <summary>A Linux mount namespace (Go vfs.MountNamespace).</summary>
-public sealed class MountNamespace : INamespace, IRefCounter
+public sealed partial class MountNamespace : INamespace, IRefCounter
 {
     /// <summary>The namespace ID.</summary>
     public readonly ulong ID;

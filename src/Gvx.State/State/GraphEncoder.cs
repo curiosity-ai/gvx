@@ -950,16 +950,19 @@ public sealed class GraphEncoder
     }
 
     /// <summary>Encodes a slice over a whole C# array (encodeSlice).</summary>
-    internal void EncodeSlice<T>(T[]? arr, GoType elem, ArrayObjectCodec<T> codec)
+    internal void EncodeSlice<T>(T[]? arr, GoType elem, ArrayObjectCodec<T> codec) => EncodeSlice(arr, arr is null ? 0 : (ulong)arr.Length, elem, codec);
+
+    /// <summary>Encodes a slice of the first len elements of a C# array, whose length is the capacity.</summary>
+    internal void EncodeSlice<T>(T[]? arr, ulong len, GoType elem, ArrayObjectCodec<T> codec)
     {
         if (arr is null)
         {
             Out.Byte(0);
             return;
         }
-        ulong len = (ulong)arr.Length;
+        ulong cap = (ulong)arr.Length;
         Out.Uvarint(len + 1);
-        Out.Uvarint(0);
+        Out.Uvarint(cap - len);
         if (elem.Size == 0)
         {
             if (!elem.Pod && len > 0)
@@ -968,11 +971,11 @@ public sealed class GraphEncoder
             }
             return;
         }
-        if (len == 0)
+        if (cap == 0)
         {
             return;
         }
-        int tid = SliceTarget(arr, elem, len, codec);
+        int tid = SliceTarget(arr, elem, cap, codec);
         Refs.Add(tid);
         Out.Uvarint((ulong)tid);
     }
@@ -982,6 +985,20 @@ public sealed class GraphEncoder
     {
         if (value is null)
         {
+            Out.Byte(0);
+            return;
+        }
+        if (value is GoValue gv)
+        {
+            StateType vt = StateRegistry.ByClrType(gv.Value.GetType())!;
+            Out.Uvarint((ulong)_types.ExactIndex(vt.GoType) + 1);
+            vt.GraphEncodeByValue(this, gv.Value);
+            return;
+        }
+        if (value is GoNilPointer n)
+        {
+            // A typed nil pointer: the pointer type, then a nil pointer.
+            Out.Uvarint((ulong)_types.ExactIndex(n.Type.BoxedGoType) + 1);
             Out.Byte(0);
             return;
         }
@@ -1437,7 +1454,7 @@ public sealed class GraphEncoder
         }
 
         w.Uint32(StreamMagic);
-        w.Uint64(StateRegistry.Fingerprint);
+        w.Uint64(StateRegistry.FingerprintOf(root.GetType().Assembly));
         w.Uvarint((ulong)_types.Count);
         w.Bytes(_types.Buf.Written);
         w.Bytes(tables.Written);

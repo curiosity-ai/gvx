@@ -19,7 +19,7 @@ using WaiterQueue = Gvx.Waiter.Queue;
 namespace Gvx.Sentry.Kernel.Msgqueue;
 
 /// <summary>The message queues of one IPC namespace (Go msgqueue.Registry).</summary>
-public sealed class Registry
+public sealed partial class Registry
 {
     internal const int MaxQueues = (int)Linux.MSGMNI;
     internal const ulong MaxQueueBytes = (ulong)Linux.MSGMNB;

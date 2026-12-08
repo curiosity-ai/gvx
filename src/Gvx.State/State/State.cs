@@ -12,7 +12,7 @@ namespace Gvx.State;
 /// <summary>An error of the state package (ErrState), with Go's text.</summary>
 public sealed class StateException : Exception
 {
-    internal StateException(string message, Exception? inner = null)
+    public StateException(string message, Exception? inner = null)
         : base(message, inner)
     {
     }

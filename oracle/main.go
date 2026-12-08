@@ -9,6 +9,7 @@
 //	go run . cpuid-cs <dir>         Generate the Gvx.Cpuid constant tables.
 //	go run . x86asm-cs <dir>        Generate the x86asm decoder tables.
 //	go run . hostfs-fold-cs <out.cs> Generate the hostfs name codec fold table.
+//	go run . stateify-cs <dir> <types> Generate the Sentry checkpoint state model.
 //	go run . sandboxe2e-kit <dir>   Build the Go runsc and the probes for the sandbox harness.
 package main
 
@@ -46,6 +47,12 @@ func main() {
 		err = genHostfsFoldCS(os.Args[2])
 	case "sandboxe2e-kit":
 		err = genSandboxE2EKit(os.Args[2])
+	case "stateify-cs":
+		if len(os.Args) < 4 {
+			err = fmt.Errorf("usage: oracle stateify-cs <cs-out-dir> <types-file>")
+			break
+		}
+		err = genStateifyCS(os.Args[2], os.Args[3])
 	case "proto-descriptors":
 		err = genProtoDescriptors(os.Args[2])
 	default:

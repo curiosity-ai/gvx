@@ -143,7 +143,7 @@ public static class Cgroup2fs
 }
 
 /// <summary>The cgroup2 filesystem type (Go: FilesystemType).</summary>
-public sealed class FilesystemType : IFilesystemType
+public sealed partial class FilesystemType : IFilesystemType
 {
     /// <inheritdoc/>
     public string Name() => Cgroup2fs.Name;
@@ -220,7 +220,7 @@ public sealed class FilesystemType : IFilesystemType
 }
 
 /// <summary>The cgroup2 filesystem (Go: filesystem).</summary>
-public sealed class Cgroup2Filesystem : KFilesystem, ICgroup2FS, IMountRootPathProvider
+public sealed partial class Cgroup2Filesystem : KFilesystem, ICgroup2FS, IMountRootPathProvider
 {
     internal readonly Credentials RootCreds;
     internal readonly uint DevMinor;

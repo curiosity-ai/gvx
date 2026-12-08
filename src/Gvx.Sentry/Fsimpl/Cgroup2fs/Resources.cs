@@ -20,7 +20,7 @@ using static Gvx.Sentry.Fsimpl.Cgroup2fs.CgText;
 namespace Gvx.Sentry.Fsimpl.Cgroup2fs;
 
 /// <summary>The cpu controller (Go: cpu).</summary>
-internal sealed class CpuCtrl : IController
+internal sealed partial class CpuCtrl : IController
 {
     // The limits Linux accepts for cpu.max (tg_set_cfs_bandwidth).
     private const long MinCPUPeriodUSec = 1000;
@@ -255,8 +255,10 @@ internal sealed class CpuCtrl : IController
 
     // cpu.stat. The throttle counters are zero, since cpu.max is not
     // enforced.
-    private sealed class CpuStat(CpuCtrl cc) : IDynamicBytesSource
+    private sealed partial class CpuStat(CpuCtrl cc) : IDynamicBytesSource
     {
+        internal CpuCtrl SavedCc => cc;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             CPUStats cs = cc.CollectCPUStats();
@@ -441,7 +443,7 @@ internal sealed class CpuCtrl : IController
 }
 
 /// <summary>The memory controller (Go: memory).</summary>
-internal sealed class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint id) : IController
+internal sealed partial class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint id) : IController
 {
     private readonly CgroupNode _c = c;
     internal readonly MemoryCtrl? Parent = parent;
@@ -697,8 +699,10 @@ internal sealed class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint id) : IC
     }
 
     // memory.stat.
-    private sealed class MemoryStat(MemoryCtrl m) : IDynamicBytesSource
+    private sealed partial class MemoryStat(MemoryCtrl m) : IDynamicBytesSource
     {
+        internal MemoryCtrl SavedM => m;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             KernelT? k = KernelT.KernelFromContext(ctx);
@@ -814,7 +818,7 @@ internal sealed class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint id) : IC
 }
 
 /// <summary>The cpuset controller (Go: cpuset).</summary>
-internal sealed class CpusetCtrl(CgroupNode c, CpusetCtrl? parent) : IController
+internal sealed partial class CpusetCtrl(CgroupNode c, CpusetCtrl? parent) : IController
 {
     internal readonly CpusetCtrl? Parent = parent;
     private AtomicBool _detached;
@@ -942,8 +946,10 @@ internal sealed class CpusetCtrl(CgroupNode c, CpusetCtrl? parent) : IController
 }
 
 /// <summary>cpuset.cpus.effective (Go: cpusetCpusEffective).</summary>
-internal sealed class CpusetCpusEffective(CpusetCtrl cs) : IDynamicBytesSource
+internal sealed partial class CpusetCpusEffective(CpusetCtrl cs) : IDynamicBytesSource
 {
+    internal CpusetCtrl SavedCs => cs;
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         int cores = 1;
@@ -994,8 +1000,11 @@ internal sealed class CpusetCpusEffective(CpusetCtrl cs) : IDynamicBytesSource
 }
 
 /// <summary>cpuset.mems.effective: a single NUMA node (Go: cpusetMemsEffective).</summary>
-internal sealed class CpusetMemsEffective : IDynamicBytesSource
+internal sealed partial class CpusetMemsEffective : IDynamicBytesSource
 {
+    // The cpuset, which Go keeps for checkpoints (cpusetMemsEffective.cs).
+    internal CpusetCtrl? SavedCs { get; init; }
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         W(buf, "0\n");
@@ -1004,7 +1013,7 @@ internal sealed class CpusetMemsEffective : IDynamicBytesSource
 }
 
 /// <summary>The io controller (Go: ioCtrl).</summary>
-internal sealed class IoCtrl(CgroupNode c, IoCtrl? parent) : IController
+internal sealed partial class IoCtrl(CgroupNode c, IoCtrl? parent) : IController
 {
     private const ulong DefaultWeight = 100;
     private const ulong MinWeight = 1;
@@ -1149,8 +1158,10 @@ internal sealed class IoCtrl(CgroupNode c, IoCtrl? parent) : IController
     }
 
     // io.stat.
-    private sealed class IoStat(IoCtrl io) : IDynamicBytesSource
+    private sealed partial class IoStat(IoCtrl io) : IDynamicBytesSource
     {
+        internal IoCtrl SavedIo => io;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             var rows = new List<(ulong Key, DevStats St)>();

@@ -68,7 +68,7 @@ internal struct PendingSignalQueue
 }
 
 /// <summary>Queued signals of a task or thread group (Go: pendingSignals).</summary>
-public sealed class PendingSignals
+public sealed partial class PendingSignals
 {
     // The most queued standard and realtime signals of one number.
     private const int StdSignalCap = 1;
@@ -178,7 +178,7 @@ public sealed class PendingSignals
 }
 
 /// <summary>The signal actions of a thread group (Go: SignalHandlers).</summary>
-public sealed class SignalHandlers
+public sealed partial class SignalHandlers
 {
     /// <summary>Protects actions and the signal state of every task that uses these handlers (Go: mu).</summary>
     internal readonly Lock Mu = new();

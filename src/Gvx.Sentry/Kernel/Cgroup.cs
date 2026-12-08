@@ -196,7 +196,7 @@ internal sealed class CgroupHierarchy
 }
 
 /// <summary>Tracks the active cgroup controllers (Go: CgroupRegistry).</summary>
-public sealed class CgroupRegistry
+public sealed partial class CgroupRegistry
 {
     // The cgroup v2 filesystem singleton.
     internal VfsFilesystem? V2fs;

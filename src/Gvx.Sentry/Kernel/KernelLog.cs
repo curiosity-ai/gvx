@@ -498,7 +498,7 @@ public sealed class KernelLog
 }
 
 /// <summary>The sentry-global dmesg easter egg (Go syslog).</summary>
-public sealed class SyslogMessages
+public sealed partial class SyslogMessages
 {
     private readonly System.Threading.Lock _mu = new();
     private byte[]? _msg;

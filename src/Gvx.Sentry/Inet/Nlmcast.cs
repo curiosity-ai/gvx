@@ -89,7 +89,7 @@ public interface INetlinkSocket
 /// Multicast group membership of netlink sockets (Go McastTable). It
 /// corresponds roughly to Linux's struct netlink_table.
 /// </summary>
-public sealed class McastTable : IInterfaceEventSubscriber
+public sealed partial class McastTable : IInterfaceEventSubscriber
 {
     private const int RouteProtocol = Linux.NETLINK_ROUTE;
     private const int RouteLinkMcastGroup = Linux.RTNLGRP_LINK;

@@ -75,7 +75,7 @@ public record struct Limit(ulong Cur, ulong Max);
 /// this keeps the 16 known types in a fixed array and others in a dictionary,
 /// which behaves the same and allocates nothing on Get.
 /// </summary>
-public sealed class LimitSet
+public sealed partial class LimitSet
 {
     private const int Known = 16;
 

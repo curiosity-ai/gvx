@@ -80,7 +80,7 @@ internal static class Xplat
         CpusetCtrl cs =>
         [
             new("cpuset.cpus.effective", new CpusetCpusEffective(cs), 0x124) { ShowAtRoot = true },
-            new("cpuset.mems.effective", new CpusetMemsEffective(), 0x124) { ShowAtRoot = true },
+            new("cpuset.mems.effective", new CpusetMemsEffective { SavedCs = cs }, 0x124) { ShowAtRoot = true },
         ],
         _ => [],
     };
@@ -96,7 +96,7 @@ internal static class Xplat
 }
 
 /// <summary>The pids controller (Go: pids).</summary>
-internal sealed class Pids(CgroupNode c, Pids? parent) : IController
+internal sealed partial class Pids(CgroupNode c, Pids? parent) : IController
 {
     public const long PidMaxLimit = 4 * 1024 * 1024;
     public const long PidLimitUnlimited = PidMaxLimit + 1;

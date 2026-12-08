@@ -71,7 +71,7 @@ internal sealed class AnonDentry : IDentryImpl
 }
 
 /// <summary>The filesystem behind anonymous files such as epoll and inotify (Go anonFilesystem).</summary>
-internal sealed class AnonFilesystem(uint devMinor) : IFilesystemImpl
+internal sealed partial class AnonFilesystem(uint devMinor) : IFilesystemImpl
 {
     private const ushort AnonFileMode = 0x180 /* 0600 */; // no type is correct
     private static readonly KUID s_anonFileUID = Auth.RootKUID;

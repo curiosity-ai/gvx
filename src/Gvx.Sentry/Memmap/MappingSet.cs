@@ -94,7 +94,7 @@ public readonly struct MappingSetFunctions : ISetFunctions<ulong, MappingsOfRang
 /// The mappings of a Mappable, keyed by Mappable offset (Go: memmap.MappingSet).
 /// Not thread-safe.
 /// </summary>
-public sealed class MappingSet : SegmentSet<ulong, MappingsOfRange?, MappingSetFunctions>
+public sealed partial class MappingSet : SegmentSet<ulong, MappingsOfRange?, MappingSetFunctions>
 {
     // subsetMapping returns the MappingOfRange that maps subsetRange, given
     // that ms maps wholeRange beginning at addr.

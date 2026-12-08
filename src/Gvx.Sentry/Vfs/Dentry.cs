@@ -9,7 +9,7 @@ namespace Gvx.Sentry.Vfs;
 /// A node in a Filesystem tree at which a file exists (Go vfs.Dentry).
 /// Filesystem implementations embed one per dentry and call Init.
 /// </summary>
-public sealed class Dentry : IRefCounter
+public sealed partial class Dentry : IRefCounter
 {
     // Mu synchronizes deletion, invalidation, and mounting over this Dentry.
     internal readonly Lock Mu = new();

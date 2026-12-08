@@ -10,7 +10,7 @@ using ITimer = Gvx.Sentry.Ktime.ITimer;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>A POSIX interval timer as described by timer_create(2) (Go: IntervalTimer).</summary>
-public sealed class IntervalTimer : IListener, ISignalTimer
+public sealed partial class IntervalTimer : IListener, ISignalTimer
 {
     private ITimer? _timer;
 

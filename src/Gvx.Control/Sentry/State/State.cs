@@ -1,10 +1,8 @@
 // Port of pkg/sentry/state: state.go, state_metadata.go, state_tsc.go, and
-// state_unsafe.go. The kernel's own save (kernel.Kernel.SaveTo) is not
-// ported, so SaveOpts.Save runs the orchestration around it and calls
-// State.SaveKernel, which fails until the kernel save exists. Kernel
-// methods that only the save path uses (ReceiveTaskStates, SetSaveSuccess,
-// SetSaveError, BeforeResume) are not ported either; see
-// docs/port/divergences.md.
+// state_unsafe.go. SaveOpts.Save runs the orchestration around the kernel's
+// save and calls State.SaveKernel, which runs Kernel.SaveTo. Kernel methods
+// that only the save path uses (ReceiveTaskStates, SetSaveSuccess,
+// SetSaveError, BeforeResume) are not ported; see docs/port/divergences.md.
 
 using System.Buffers.Binary;
 using System.Globalization;
@@ -228,16 +226,31 @@ public static class State
     internal static Dictionary<string, string>? PreviousMetadata { get; set; }
 
     /// <summary>
-    /// Saves the kernel into the state file (Go: k.SaveTo). The kernel save
-    /// is not ported, so the default disposes the writer and fails; tests
-    /// replace it.
+    /// Saves the kernel into the state file (Go: k.SaveTo); tests replace it.
+    /// The default saves with the wire engine, whose streams Go loads too;
+    /// split pages files and filesystem bundles are not ported.
     /// </summary>
     public static Func<KernelSaveArgs, Exception?> SaveKernel { get; set; } = DefaultSaveKernel;
 
     private static Exception? DefaultSaveKernel(KernelSaveArgs a)
     {
-        a.Writer.Dispose();
-        return new NotSupportedException("kernel.SaveTo is not ported");
+        try
+        {
+            if (a.Opts.PagesMetadata is not null || a.Opts.FSSaveOpts is not null)
+            {
+                return new NotSupportedException("kernel.SaveTo with pages files or filesystem bundles is not ported");
+            }
+            a.Kernel.SaveTo(a.Kernel.SupervisorContext(), a.Writer, graphEngine: false);
+            return null;
+        }
+        catch (Exception e) when (e is Gvx.State.StateException or IOException or InvalidOperationException or NotSupportedException)
+        {
+            return e;
+        }
+        finally
+        {
+            a.Writer.Dispose();
+        }
     }
 
     /// <summary>The CPU time this process has used, in nanoseconds (Go: CPUTime).</summary>

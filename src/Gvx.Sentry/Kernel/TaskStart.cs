@@ -12,7 +12,7 @@ using LimitsPkg = Gvx.Sentry.Limits.Limits;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>Per-user counters (Go: UserCounters).</summary>
-public sealed class UserCounters
+public sealed partial class UserCounters
 {
     internal KUID Uid;
     private AtomicUint64 _rlimitNProc;
@@ -153,6 +153,7 @@ public sealed partial class TaskSet
             t = new Task(cfg);
             t.InitCgroupState(cfg, cgroup2);
             bool shLocked = false;
+            bool isFirstTask = false;
             Mu.Lock();
             try
             {
@@ -234,6 +235,7 @@ public sealed partial class TaskSet
                 committed = true;
                 if (tg.LeaderLocked is null)
                 {
+                    isFirstTask = true;
                     tg.LeaderLocked = t;
                     tg.SignalUnkillable.Store(tg.IsInitInLocked(tg.Pidns));
                     var parentPG = tg.ParentPG();
@@ -288,6 +290,12 @@ public sealed partial class TaskSet
             if (t.Cgroup2().KillSeq() != cachedKillSeq)
             {
                 t.SendSignalFrom(srcT, Signals.SignalInfoPriv(new Signal(Linux.SIGKILL)));
+            }
+            // The first task of a thread group arms its RLIMIT_CPU timers,
+            // without the TaskSet or signal mutexes held.
+            if (isFirstTask)
+            {
+                tg.NotifyRlimitCPUUpdated(t);
             }
             result = t;
             return Errno.NOERRNO;

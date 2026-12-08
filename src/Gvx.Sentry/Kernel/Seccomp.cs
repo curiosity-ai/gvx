@@ -213,7 +213,7 @@ internal sealed class FixedSyscallActions(uint auditNumber)
 }
 
 // The filters of a task (Go: taskSeccomp). Immutable once a task uses it.
-internal sealed class TaskSeccomp
+internal sealed partial class TaskSeccomp
 {
     // The filters, in installation order.
     public SyscallFilter[] Filters = [];

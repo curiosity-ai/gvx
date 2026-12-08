@@ -37,7 +37,7 @@ namespace Gvx.Sentry.Fsimpl.Kernfs;
 /// called with filesystem-wide locks held and must not reenter VFS unless
 /// documented.
 /// </summary>
-public abstract class Inode
+public abstract partial class Inode
 {
     private uint _devMajor;
     private uint _devMinor;
@@ -418,7 +418,7 @@ public interface IInodeWithOrderedChildren
 }
 
 /// <summary>A child tracked by OrderedChildren (Go slot).</summary>
-internal sealed class Slot(ByteString name, Inode inode, bool isStatic)
+internal sealed partial class Slot(ByteString name, Inode inode, bool isStatic)
 {
     public readonly ByteString Name = name;
     public readonly Inode Inode = inode;
@@ -432,7 +432,7 @@ internal sealed class Slot(ByteString name, Inode inode, bool isStatic)
 /// OrderedChildren). The directory holds a reference on each static child,
 /// so static inodes outlive their dentries. Must be initialized with Init.
 /// </summary>
-public sealed class OrderedChildren
+public sealed partial class OrderedChildren
 {
     private bool _writable;
 
@@ -831,7 +831,7 @@ public sealed class OrderedChildren
 /// OrderedChildren and InodeDirectoryNoNewChildren). Creation methods fail
 /// with EPERM unless overridden.
 /// </summary>
-public abstract class OrderedChildrenInode : Inode, IInodeWithOrderedChildren
+public abstract partial class OrderedChildrenInode : Inode, IInodeWithOrderedChildren
 {
     /// <inheritdoc/>
     public OrderedChildren Children { get; } = new();

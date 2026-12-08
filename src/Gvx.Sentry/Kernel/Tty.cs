@@ -29,7 +29,7 @@ public interface ITTYOperations
 /// The relationship between a thread group and its controlling terminal
 /// (Go TTY).
 /// </summary>
-public sealed class TTY(uint index, ITTYOperations ops)
+public sealed partial class TTY(uint index, ITTYOperations ops)
 {
     /// <summary>The terminal operations. Immutable.</summary>
     public ITTYOperations Operations { get; } = ops;

@@ -158,7 +158,7 @@ public static partial class Tmpfs
 }
 
 /// <summary>The tmpfs filesystem type (Go tmpfs.FilesystemType).</summary>
-public sealed class FilesystemType : IFilesystemType
+public sealed partial class FilesystemType : IFilesystemType
 {
     /// <inheritdoc/>
     public string Name() => Tmpfs.Name;
@@ -743,7 +743,7 @@ internal sealed partial class Filesystem : IFilesystemImpl
 /// they forward reference counting to their inode. A dentry with a null
 /// Inode is the position of a directory iterator in its directory's list.
 /// </summary>
-internal sealed class Dentry : IDentryImpl, IWriteCounter
+internal sealed partial class Dentry : IDentryImpl, IWriteCounter
 {
     public readonly VfsDentry Vfsd = new();
 
@@ -847,7 +847,7 @@ internal sealed class Dentry : IDentryImpl, IWriteCounter
 }
 
 /// <summary>A tmpfs filesystem object (Go tmpfs.inode). Subclasses are the file types.</summary>
-internal abstract class Inode : ICheckedObject
+internal abstract partial class Inode : ICheckedObject
 {
     // Fs is the owning filesystem. Immutable after Init.
     public Filesystem Fs = null!;

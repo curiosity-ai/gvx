@@ -104,6 +104,7 @@ public static class Codecs
     public static readonly Codec<GoInt> GoInt = new MappedCodec<GoInt, long>(Int, v => v.Value, v => new GoInt(v));
     public static readonly Codec<GoUint> GoUint = new MappedCodec<GoUint, ulong>(Uint, v => v.Value, v => new GoUint(v));
     public static readonly Codec<GoUintptr> GoUintptr = new MappedCodec<GoUintptr, ulong>(Uintptr, v => v.Value, v => new GoUintptr(v));
+    public static readonly Codec<GoEmpty> Empty = new EmptyCodec();
 }
 
 internal sealed class BoolCodec : Codec<bool>
@@ -876,6 +877,10 @@ public sealed class InterfaceCodec<T> : Codec<T>
             target = default!;
             return;
         }
+        if (v is GoValue gv && typeof(T) != typeof(object))
+        {
+            v = gv.Value;
+        }
         if (v is not T t)
         {
             State.Failf($"reflect.Set: value of type {StateRegistry.ByClrType(v.GetType())?.BoxedGoType} is not assignable to type {_goType}");
@@ -893,6 +898,17 @@ public sealed class InterfaceCodec<T> : Codec<T>
         if (value is null)
         {
             return asValue ? new Interface { Type = Boxes.TypeSpecNil, Value = Boxes.Nil } : Boxes.Nil;
+        }
+        if (value is GoNilPointer n)
+        {
+            return new Interface { Type = n.Type.FindBoxedType(e), Value = new Ref() };
+        }
+        if (value is GoValue gv)
+        {
+            StateType vt = StateRegistry.ByClrType(gv.Value.GetType())!;
+            var vi = new Interface { Type = e.FindType(vt) };
+            vi.Value = vt.EncodeByValue(e, gv.Value);
+            return vi;
         }
         StateType? st = StateRegistry.ByClrType(value.GetType());
         if (st is null)
@@ -920,7 +936,17 @@ public sealed class InterfaceCodec<T> : Codec<T>
                 object? value = st.DecodeBoxed(d, ods, i.Type!, i.Value!);
                 if (value is null)
                 {
+                    // A typed nil pointer, such as Go's (*runApp)(nil).
+                    if (i.Type is TypeSpecPointer && GoNilPointer.Of(st) is T tn)
+                    {
+                        target = tn;
+                    }
                     return;
+                }
+                if (i.Type is TypeID && st.RootCodec is not null && typeof(T) == typeof(object))
+                {
+                    // Go held a struct by value; keep that apart from pointers.
+                    value = new GoValue(value);
                 }
                 if (value is not T t)
                 {
@@ -939,9 +965,10 @@ public sealed class InterfaceCodec<T> : Codec<T>
 
     internal override void Walk(T value, Walker w)
     {
-        if (value is not null && StateRegistry.ByClrType(value.GetType()) is StateType st)
+        object? v = value is GoValue gv ? gv.Value : value;
+        if (v is not null && StateRegistry.ByClrType(v.GetType()) is StateType st)
         {
-            st.WalkBoxed(value, w);
+            st.WalkBoxed(v, w);
         }
     }
 
@@ -1386,6 +1413,11 @@ internal sealed class ArrayObjectCodec<T> : ObjectCodec
     }
 
     internal override GoType? ElemGoType => elem.GoType;
+
+    // An array object a pointer refers to (*[N]T) encodes as its elements.
+    internal override void EncodeValue(GraphEncoder e, object obj) => EncodeElems(e, obj, 0, (ulong)((T[])obj).Length);
+
+    internal override void DecodeValue(GraphDecoder d, object obj) => DecodeElems(d, obj, 0, (ulong)((T[])obj).Length);
 
     internal override void EncodeElems(GraphEncoder e, object obj, ulong start, ulong count)
     {

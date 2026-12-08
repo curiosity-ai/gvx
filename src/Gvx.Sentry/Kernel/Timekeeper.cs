@@ -59,7 +59,7 @@ public struct VdsoParams
 }
 
 /// <summary>The vDSO parameter page (Go: VDSOParamPage).</summary>
-public sealed class VDSOParamPage
+public sealed partial class VDSOParamPage
 {
     private readonly MemoryFile _mf;
     private readonly FileRange _fr;
@@ -134,7 +134,7 @@ public sealed class VDSOParamPage
 }
 
 /// <summary>Time state of the kernel and the vDSO (Go: Timekeeper).</summary>
-public sealed class Timekeeper
+public sealed partial class Timekeeper
 {
     private const int UpdaterStopped = 0;
     private const int UpdaterParked = 1;
@@ -493,7 +493,7 @@ public sealed class Timekeeper
     /// <summary>The boot time (Go: BootTime).</summary>
     public KTime BootTime() => _bootTime;
 
-    private sealed class TimekeeperClock(Timekeeper tk, ClockID c) : ISampledClock
+    private sealed partial class TimekeeperClock(Timekeeper tk, ClockID c) : ISampledClock
     {
         public KTime Now()
         {

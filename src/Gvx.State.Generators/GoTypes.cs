@@ -158,6 +158,21 @@ internal sealed class GoTypeMapper(Dictionary<string, string> packages)
                 why = "multidimensional arrays are not supported";
                 return null;
             }
+            if (ov is { Kind: "ptr", Elem.Kind: "array" })
+            {
+                // A pointer to an array object (*[N]T).
+                Mapped? pe = Map(arr.ElementType, false, false, -1, ov.Elem.Elem, out why);
+                if (pe?.Codec is null)
+                {
+                    why ??= "the element type has no codec";
+                    return null;
+                }
+                string pt = arr.ElementType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                return new Mapped(
+                    $"new {C}ArrayRefCodec<{pt}>({pe.Codec}, {ov.Elem.Len})",
+                    $"{C}GoType.PointerTo({C}GoType.ArrayOf({ov.Elem.Len}, {pe.GoType}))",
+                    $"*[{ov.Elem.Len}]{pe.GoName}");
+            }
             if (ov is not null && ov.Kind is not ("slice" or "array"))
             {
                 why = $"the Go type is not a slice or an array";
@@ -227,6 +242,38 @@ internal sealed class GoTypeMapper(Dictionary<string, string> packages)
             case "Gvx.State.GoInt": return Basic("GoInt", "Int", "int");
             case "Gvx.State.GoUint": return Basic("GoUint", "Uint", "uint");
             case "Gvx.State.GoUintptr": return Basic("GoUintptr", "Uintptr", "uintptr");
+            case "Gvx.State.GoEmpty": return new Mapped(C + "Codecs.Empty", C + "GoType.EmptyStruct", "struct {}");
+        }
+        if (t is INamedTypeSymbol gs && gs.IsGenericType && gs.OriginalDefinition.ToDisplayString() == "Gvx.State.GoSlice<T>")
+        {
+            // A slice that may be shorter than its capacity.
+            if (ov is not null && ov.Kind != "slice")
+            {
+                why = "the Go type is not a slice";
+                return null;
+            }
+            Mapped? se = Map(gs.TypeArguments[0], inlineElements, false, -1, ov?.Elem, out why);
+            if (se is null)
+            {
+                return null;
+            }
+            string st = gs.TypeArguments[0].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            return new Mapped(
+                se.Codec is null ? null : $"new {C}GoSliceCodec<{st}>({se.Codec})",
+                $"{C}GoType.SliceOf({se.GoType})",
+                "[]" + se.GoName);
+        }
+        if (t is INamedTypeSymbol box && box.IsGenericType && box.OriginalDefinition.ToDisplayString() == "Gvx.State.GoBox<T>")
+        {
+            // A pointer to a primitive object (*T).
+            Mapped? be = Map(box.TypeArguments[0], false, false, -1, ov?.Kind == "ptr" ? ov.Elem : null, out why);
+            if (be?.Codec is null)
+            {
+                why ??= "the boxed type has no codec";
+                return null;
+            }
+            string bt = box.TypeArguments[0].ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            return new Mapped($"new {C}BoxRefCodec<{bt}>({be.Codec})", $"{C}GoType.PointerTo({be.GoType})", "*" + be.GoName);
         }
         string full = Full(t);
         if (t.TypeKind == TypeKind.Interface)

@@ -238,7 +238,7 @@ public static class DentryMetadataFileDescriptionImpl
 }
 
 /// <summary>Notifies pollers of dynamic content changes (Go DynamicBytesPoller).</summary>
-public sealed class DynamicBytesPoller
+public sealed partial class DynamicBytesPoller
 {
     /// <summary>The events signalled on a change (Go DynamicBytesPollEvents).</summary>
     public const EventMask DynamicBytesPollEvents = EventMask.EventPri | EventMask.EventErr;

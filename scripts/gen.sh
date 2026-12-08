@@ -44,6 +44,8 @@ go run . errno-cs "$root/src/Gvx.Base/Errors/Errno.g.cs"
 go run . cpuid-cs "$root/src/Gvx.Base/Cpuid/Generated"
 go run . x86asm-cs "$root/src/Gvx.Platform/X86asm/Generated"
 go run . hostfs-fold-cs "$root/src/Gvx.Sentry/Fsimpl/Hostfs/Generated/FoldTable.g.cs"
+# The C# state model of Sentry checkpoints (oracle/stateifycs.go).
+go run . stateify-cs "$root/src/Gvx.Sentry/StateModel/Generated" "$root/oracle/stateify_types.txt"
 # Protobuf messages: the Go tree ships only .pb.go files, so the oracle dumps
 # their embedded descriptors and protoc (from the Grpc.Tools package) emits C#.
 dotnet="${DOTNET:-$(command -v dotnet || echo /root/.dotnet/dotnet)}"

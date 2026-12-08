@@ -19,7 +19,7 @@ namespace Gvx.Sentry.Vfs.Memxattr;
 /// memxattr.SimpleExtendedAttributes). Its methods call
 /// CheckXattrPermissions, so callers need not.
 /// </summary>
-public sealed class SimpleExtendedAttributes
+public sealed partial class SimpleExtendedAttributes
 {
     private static readonly Capability CapSysAdmin = new(Linux.CAP_SYS_ADMIN);
 

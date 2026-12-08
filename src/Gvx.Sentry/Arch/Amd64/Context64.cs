@@ -22,7 +22,7 @@ namespace Gvx.Sentry.Arch.Amd64;
 /// <c>arch.State</c> on amd64). Go's <c>Registers</c> embeds
 /// linux.PtraceRegs and adds nothing, so <see cref="Regs"/> is a PtraceRegs.
 /// </summary>
-public class State
+public partial class State
 {
     /// <summary>The system registers.</summary>
     public PtraceRegs Regs;
