@@ -30,6 +30,22 @@ public static class Sysno
     public static readonly long Membarrier = s_x64 ? 324 : 283;
     public static readonly long Flock = s_x64 ? 73 : 32;
     public static readonly long Setns = s_x64 ? 308 : 268;
+    public static readonly long Mprotect = s_x64 ? 10 : 226;
+    public static readonly long RtSigprocmask = s_x64 ? 14 : 135;
+    public static readonly long Clone = s_x64 ? 56 : 220;
+    public static readonly long Exit = s_x64 ? 60 : 93;
+    public static readonly long Wait4 = s_x64 ? 61 : 260;
+    public static readonly long Gettimeofday = s_x64 ? 96 : 169;
+    public static readonly long Ptrace = s_x64 ? 101 : 117;
+    public static readonly long Setsid = s_x64 ? 112 : 157;
+    public static readonly long Tgkill = s_x64 ? 234 : 131;
+    public static readonly long Getcpu = s_x64 ? 309 : 168;
+
+    /// <summary>time(2); arm64 has none, so -1 there.</summary>
+    public static readonly long Time = s_x64 ? 201 : -1;
+
+    /// <summary>arch_prctl(2); arm64 has none, so -1 there.</summary>
+    public static readonly long ArchPrctl = s_x64 ? 158 : -1;
     public static readonly long PidfdSendSignal = 424;
     public static readonly long PidfdOpen = 434;
     public static readonly long Pread64 = s_x64 ? 17 : 67;
@@ -70,6 +86,18 @@ public static class Sysno
         "IO_DESTROY" => IoDestroy,
         "IO_GETEVENTS" => IoGetevents,
         "IO_SUBMIT" => IoSubmit,
+        "MPROTECT" => Mprotect,
+        "RT_SIGPROCMASK" => RtSigprocmask,
+        "CLONE" => Clone,
+        "EXIT" => Exit,
+        "WAIT4" => Wait4,
+        "GETTIMEOFDAY" => Gettimeofday,
+        "PTRACE" => Ptrace,
+        "SETSID" => Setsid,
+        "TGKILL" => Tgkill,
+        "GETCPU" => Getcpu,
+        "TIME" => Time,
+        "ARCH_PRCTL" => ArchPrctl,
         _ => -1,
     };
 }
