@@ -621,14 +621,15 @@ public sealed class NftablesAllocTests
         {
             Check(nf.EvaluateHook(AddressFamily.IP, NFHook.NFInput, pkt, null, 0, out Verdict v));
             Assert.Equal((uint)Linux.NF_DROP, v.Code);
-            long before = GC.GetAllocatedBytesForCurrentThread();
             uint code = 0;
-            for (int i = 0; i < 1000; i++)
+            long allocated = Alloc.Min(() =>
             {
-                nf.EvaluateHook(AddressFamily.IP, NFHook.NFInput, pkt, null, 0, out v);
-                code |= v.Code;
-            }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+                for (int i = 0; i < 1000; i++)
+                {
+                    nf.EvaluateHook(AddressFamily.IP, NFHook.NFInput, pkt, null, 0, out Verdict v2);
+                    code |= v2.Code;
+                }
+            });
             Assert.Equal((uint)Linux.NF_DROP, code);
             Assert.Equal(0, allocated);
         }

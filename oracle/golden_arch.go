@@ -218,8 +218,11 @@ func archAlignedFP(n int, seed uint64) fpu.State {
 func archFPOut(s fpu.State) string {
 	c := archAlignedFP(len(s), 0)
 	c.Reset()
-	if len(s) >= 520 {
-		copy(c[512:520], s[512:520])
+	// A state can end inside XSTATE_BV (for example 516 bytes), so mask
+	// whatever part of bytes 512 to 519 it holds.
+	if len(s) > 512 {
+		end := min(len(s), 520)
+		copy(c[512:end], s[512:end])
 	}
 	if bytes.Equal(c, s) {
 		return "reset"
