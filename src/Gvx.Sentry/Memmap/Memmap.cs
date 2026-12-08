@@ -123,6 +123,34 @@ public sealed class MMapOpts
 
     /// <summary>Returns a copy (Go copies MMapOpts by value).</summary>
     public MMapOpts Clone() => (MMapOpts)MemberwiseClone();
+
+    /// <summary>Copies every field of o into this, as a Go struct assignment does.</summary>
+    public void CopyFrom(MMapOpts o)
+    {
+        Length = o.Length;
+        MappingIdentity = o.MappingIdentity;
+        Mappable = o.Mappable;
+        Offset = o.Offset;
+        Addr = o.Addr;
+        Fixed = o.Fixed;
+        Unmap = o.Unmap;
+        NoReplace = o.NoReplace;
+        Map32Bit = o.Map32Bit;
+        Perms = o.Perms;
+        MaxPerms = o.MaxPerms;
+        Private = o.Private;
+        GrowsDown = o.GrowsDown;
+        Stack = o.Stack;
+        PlatformEffect = o.PlatformEffect;
+        MLockMode = o.MLockMode;
+        Name = o.Name;
+        NameMut = o.NameMut;
+        Force = o.Force;
+        RequirePlatformEffect = o.RequirePlatformEffect;
+        SentryOwnedContent = o.SentryOwnedContent;
+        EagerForkCopy = o.EagerForkCopy;
+        Sealed = o.Sealed;
+    }
 }
 
 /// <summary>Memory that backs translations (Go: memmap.File).</summary>
@@ -181,6 +209,21 @@ public static class Memmap
 
     /// <summary>Formats a Go *BusError.</summary>
     public static string BusErrorText(Errno err) => "BusError: " + err.Message();
+
+    /// <summary>
+    /// The bit that marks an errno wrapped in a Go *BusError when it travels
+    /// as a plain <see cref="Errno"/> (memory manager fault paths).
+    /// </summary>
+    public const uint BusErrorFlag = 0x4000_0000;
+
+    /// <summary>Wraps err in a BusError (Go: &amp;memmap.BusError{err}).</summary>
+    public static Errno WrapBusError(Errno err) => (Errno)((uint)err | BusErrorFlag);
+
+    /// <summary>Reports whether err is a wrapped BusError.</summary>
+    public static bool IsBusError(Errno err) => ((uint)err & BusErrorFlag) != 0;
+
+    /// <summary>Returns the errno inside a BusError, or err itself.</summary>
+    public static Errno UnwrapBusError(Errno err) => (Errno)((uint)err & ~BusErrorFlag);
 
     /// <summary>
     /// Checks that Translate's results satisfy its contract. Throws
