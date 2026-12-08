@@ -83,8 +83,15 @@ public sealed class GoFile(int fd, string name, FileAccess access = FileAccess.R
     /// <summary>The name the file was opened or created with.</summary>
     public override string Name { get; } = name;
 
-    /// <summary>The descriptor number (Go: File.Fd).</summary>
-    public int Fd => (int)SafeFileHandle.DangerousGetHandle();
+    /// <summary>
+    /// The descriptor number (Go: File.Fd). It is cached: FileStream's
+    /// SafeFileHandle getter moves the file offset to the stream's own
+    /// position, which would undo direct reads and writes.
+    /// </summary>
+    public int Fd { get; } = fd;
+
+    /// <summary>The descriptor of f, without touching its offset when f is a GoFile.</summary>
+    public static int FdOf(FileStream f) => f is GoFile g ? g.Fd : (int)f.SafeFileHandle.DangerousGetHandle();
 
     /// <summary>Go: os.NewFile. Takes ownership of fd.</summary>
     public static GoFile NewFile(int fd, string name) => new(fd, name);
@@ -407,6 +414,21 @@ public static class GoOs
             }
         }
         return GoPath.Clean(dest);
+    }
+
+    /// <summary>
+    /// os.Environ: the environment as KEY=VALUE strings. .NET keeps no
+    /// order, so the keys are sorted.
+    /// </summary>
+    public static List<string> Environ()
+    {
+        var env = new List<string>();
+        foreach (System.Collections.DictionaryEntry e in Environment.GetEnvironmentVariables())
+        {
+            env.Add($"{e.Key}={e.Value}");
+        }
+        env.Sort(StringComparer.Ordinal);
+        return env;
     }
 
     /// <summary>os.Readlink.</summary>

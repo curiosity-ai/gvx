@@ -35,6 +35,13 @@ func init() {
 		if err := runschostProfile(filepath.Join(dir, "profile.txt")); err != nil {
 			return err
 		}
+		if err := runschostShadow(runschostShadowSpec{
+			src:     "runsc/cmd/sandboxsetup",
+			pkg:     "sandboxsetup",
+			emitDir: "sandboxsetupshadow",
+		}, filepath.Join(dir, "sandboxsetup.txt")); err != nil {
+			return err
+		}
 		return runOSShadow(osShadow{
 			src:     "runsc/hostsettings",
 			pkg:     "hostsettings",

@@ -134,7 +134,7 @@ public sealed partial class ExecCmd
             {
                 if (f is not null)
                 {
-                    return (int)f.SafeFileHandle.DangerousGetHandle();
+                    return GoFile.FdOf(f);
                 }
                 SafeFileHandle h = File.OpenHandle("/dev/null", FileMode.Open, access);
                 opened.Add(h);
@@ -144,7 +144,7 @@ public sealed partial class ExecCmd
             var files = new List<int> { Std(Stdin, FileAccess.Read), Std(Stdout, FileAccess.Write), Std(Stderr, FileAccess.Write) };
             foreach (FileStream f in ExtraFiles)
             {
-                files.Add((int)f.SafeFileHandle.DangerousGetHandle());
+                files.Add(GoFile.FdOf(f));
             }
             SysProcAttr sys = SysProcAttr ?? new SysProcAttr();
             var a = new ForkExecArgs
