@@ -333,7 +333,13 @@ internal sealed partial class KernelTestFixture
                 switch (t.TaskGoroutineState())
                 {
                     case TaskGoroutineState.TaskGoroutineNonexistent:
+                        break;
                     case TaskGoroutineState.TaskGoroutineStopped:
+                        // A task whose stops all ended is about to wake.
+                        if (t.StopCount.Load() == 0)
+                        {
+                            ok = false;
+                        }
                         break;
                     case TaskGoroutineState.TaskGoroutineBlockedInterruptible:
                         // An interrupted task is about to wake.
@@ -719,6 +725,7 @@ internal sealed partial class KernelTestFixture
         {
             OS = OS.Linux,
             Arch = Gvx.Sentry.Arch.Arch.AMD64,
+            AuditNumber = Linux.AUDIT_ARCH_X86_64,
             Table = table,
             Missing = (KTask t, ulong sysno, in SyscallArguments args, out ulong rval) =>
             {

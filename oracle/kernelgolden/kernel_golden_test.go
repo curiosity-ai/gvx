@@ -213,6 +213,8 @@ type kernelFixture struct {
 	bubble bool
 	// cpu adds CPU clock readings to dump.
 	cpu bool
+	// seccomp adds the seccomp mode and no_new_privs to dump.
+	seccomp bool
 }
 
 // kernelCur is the fixture whose operations the registered syscall table
@@ -624,9 +626,10 @@ func kernelSyscallTable() *kernel.SyscallTable {
 	}
 	kernelExtraSyscalls(table)
 	return &kernel.SyscallTable{
-		OS:    abi.Linux,
-		Arch:  arch.AMD64,
-		Table: table,
+		OS:          abi.Linux,
+		Arch:        arch.AMD64,
+		AuditNumber: linux.AUDIT_ARCH_X86_64,
+		Table:       table,
 		Missing: func(*kernel.Task, uintptr, arch.SyscallArguments) (uintptr, error) {
 			return 0, linuxerr.ENOSYS
 		},
@@ -980,6 +983,7 @@ func TestGoldenKernel(t *testing.T) {
 		t.Fatal(err)
 	}
 	kernelTimersGolden(t, filepath.Join(dir, "timers.txt"))
+	kernelSeccompGolden(t, filepath.Join(dir, "seccomp.txt"))
 }
 
 // kernelClocks is a fake sentrytime.Clocks whose readings come from lists.

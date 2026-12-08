@@ -154,6 +154,7 @@ func kernelExtraSyscalls(table map[uintptr]kernel.Syscall) {
 	table[226] = sc("timer_delete", func(t *kernel.Task, _ uintptr, a arch.SyscallArguments) (uintptr, *kernel.SyscallControl, error) {
 		return 0, nil, t.IntervalTimerDelete(linux.TimerID(a[0].Int()))
 	})
+	kernelSeccompSyscalls(table)
 	table[302] = sc("prlimit64", func(t *kernel.Task, _ uintptr, a arch.SyscallArguments) (uintptr, *kernel.SyscallControl, error) {
 		lim := limits.Limit{Cur: a[0].Uint64(), Max: a[1].Uint64()}
 		if _, err := t.ThreadGroup().Limits().Set(limits.CPU, lim, true); err != nil {
@@ -194,7 +195,7 @@ func (f *kernelFixture) extraOp(fs []string, n func(int) uint64) bool {
 	case "rlimitcpu":
 		f.syscall(tid(), 302, n(2), n(3))
 	default:
-		return false
+		return f.seccompOp(fs, n)
 	}
 	return true
 }
@@ -208,6 +209,9 @@ func (f *kernelFixture) dumpHeader() {
 
 // dumpExtra appends stage 2 state of t to its dump line.
 func (f *kernelFixture) dumpExtra(t *kernel.Task) {
+	if f.seccomp && t.ExitState() == kernel.TaskExitNone {
+		fmt.Fprintf(f.w, " sc=%d nnp=%v", t.SeccompMode(), t.GetNoNewPrivs())
+	}
 	if f.cpu && t.ExitState() == kernel.TaskExitNone {
 		s := t.CPUStats()
 		fmt.Fprintf(f.w, " cpu=%d,%d", int64(s.UserTime), int64(s.SysTime))

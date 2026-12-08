@@ -7,6 +7,7 @@ package main
 
 import (
 	"bytes"
+	_ "unsafe" // for go:linkname
 	"debug/elf"
 	"encoding/binary"
 	"io"
@@ -16,6 +17,7 @@ import (
 
 	"z.gfire.dev/gvx/pkg/abi"
 	"z.gfire.dev/gvx/pkg/abi/linux"
+	"z.gfire.dev/gvx/pkg/bpf"
 	"z.gfire.dev/gvx/pkg/context"
 	"z.gfire.dev/gvx/pkg/cpuid"
 	"z.gfire.dev/gvx/pkg/fspath"
@@ -38,6 +40,12 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
 	"z.gfire.dev/gvx/pkg/usermem"
 )
+
+// kernelBenchEvaluateSyscallFilters runs the seccomp filters of a task, as
+// syscall entry does.
+//
+//go:linkname kernelBenchEvaluateSyscallFilters z.gfire.dev/gvx/pkg/sentry/kernel.(*Task).evaluateSyscallFilters
+func kernelBenchEvaluateSyscallFilters(t *kernel.Task, sysno int32, args arch.SyscallArguments, ip hostarch.Addr) uint32
 
 type kernelBenchPlatform struct {
 	platform.NoCPUPreemptionDetection
@@ -267,6 +275,44 @@ func BenchmarkKernel(b *testing.B) {
 		b.StopTimer()
 		if err := t.IntervalTimerDelete(id); err != nil {
 			b.Fatal(err)
+		}
+	})
+	// A filter that returns EPERM for kill(pid, SIGUSR1): its result for
+	// kill depends on an argument, so kill runs the BPF program, and the
+	// result for every other syscall comes from the cache.
+	prog, err := bpf.Compile([]bpf.Instruction{
+		bpf.Stmt(bpf.Ld|bpf.Abs|bpf.W, 0),
+		bpf.Jump(bpf.Jmp|bpf.Jeq|bpf.K, 62, 0, 3),
+		bpf.Stmt(bpf.Ld|bpf.Abs|bpf.W, 24),
+		bpf.Jump(bpf.Jmp|bpf.Jeq|bpf.K, uint32(linux.SIGUSR1), 0, 1),
+		bpf.Stmt(bpf.Ret|bpf.K, uint32(linux.SECCOMP_RET_ERRNO)|1),
+		bpf.Stmt(bpf.Ret|bpf.K, uint32(linux.SECCOMP_RET_ALLOW)),
+	}, false)
+	if err != nil {
+		b.Fatal(err)
+	}
+	if err := t.AppendSyscallFilter(kernel.NewSyscallFilter(prog), false); err != nil {
+		b.Fatal(err)
+	}
+	args := arch.SyscallArguments{{Value: 1}, {Value: uintptr(linux.SIGUSR1)}}
+	b.Run("SeccompEvaluate", func(b *testing.B) {
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			for j := 0; j < 1024; j++ {
+				if kernelBenchEvaluateSyscallFilters(t, 62, args, 0x400000) != uint32(linux.SECCOMP_RET_ERRNO)|1 {
+					b.Fatal("bad verdict")
+				}
+			}
+		}
+	})
+	b.Run("SeccompCached", func(b *testing.B) {
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			for j := 0; j < 1024; j++ {
+				if kernelBenchEvaluateSyscallFilters(t, 39, args, 0x400000) != uint32(linux.SECCOMP_RET_ALLOW) {
+					b.Fatal("bad verdict")
+				}
+			}
 		}
 	})
 	b.Run("TaskWithID", func(b *testing.B) {

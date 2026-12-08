@@ -11,6 +11,9 @@ using Gvx.Sentry.Kernel;
 using Gvx.Sentry.Ktime;
 using Gvx.Sentry.Limits;
 using Gvx.Sentry.Time;
+using BpfInstruction = Gvx.Bpf.Instruction;
+using BpfPkg = Gvx.Bpf.Bpf;
+using BpfProgram = Gvx.Bpf.Program;
 using KTask = Gvx.Sentry.Kernel.Task;
 using LimitsPkg = Gvx.Sentry.Limits.Limits;
 
@@ -187,6 +190,69 @@ internal sealed partial class KernelTestFixture
     /// <summary>Adds CPU clock readings to Dump.</summary>
     public bool Cpu;
 
+    /// <summary>Adds the seccomp mode and no_new_privs to Dump.</summary>
+    public bool Seccomp;
+
+    // The C# twin of the oracle's kernelSeccompProgram.
+    private static BpfProgram SeccompProgram(int i)
+    {
+        static BpfInstruction Ld(uint off) => BpfPkg.Stmt(BpfPkg.Ld | BpfPkg.Abs | BpfPkg.W, off);
+        static BpfInstruction Ret(uint k) => BpfPkg.Stmt(BpfPkg.Ret | BpfPkg.K, k);
+        static BpfInstruction Jeq(uint k, byte jt, byte jf) => BpfPkg.Jump(BpfPkg.Jmp | BpfPkg.Jeq | BpfPkg.K, k, jt, jf);
+        static BpfInstruction[] OnNr(uint nr, uint action) => [Ld(0), Jeq(nr, 0, 1), Ret(action), Ret(Linux.SECCOMP_RET_ALLOW)];
+        BpfInstruction[] insns = i switch
+        {
+            0 => [Ret(Linux.SECCOMP_RET_ALLOW)],
+            1 =>
+            [
+                Ld(0),
+                Jeq(112, 0, 1), Ret(Linux.SECCOMP_RET_ERRNO | 13),
+                Jeq(999, 0, 1), Ret(Linux.SECCOMP_RET_TRAP | 7),
+                Ret(Linux.SECCOMP_RET_ALLOW),
+            ],
+            2 =>
+            [
+                Ld(0), Jeq(62, 0, 3),
+                Ld(24), Jeq(10, 0, 1), Ret(Linux.SECCOMP_RET_ERRNO | 1),
+                Ret(Linux.SECCOMP_RET_ALLOW),
+            ],
+            3 => OnNr(999, Linux.SECCOMP_RET_KILL_THREAD),
+            4 => OnNr(999, Linux.SECCOMP_RET_KILL_PROCESS),
+            5 => OnNr(112, Linux.SECCOMP_RET_TRACE | 5),
+            6 => OnNr(112, Linux.SECCOMP_RET_LOG),
+            7 => OnNr(999, Linux.SECCOMP_RET_USER_NOTIF),
+            8 =>
+            [
+                Ld(4), Jeq(Linux.AUDIT_ARCH_X86_64, 1, 0), Ret(Linux.SECCOMP_RET_KILL_PROCESS),
+                Ld(0), Jeq(112, 0, 1), Ret(Linux.SECCOMP_RET_ERRNO | 5),
+                Ret(Linux.SECCOMP_RET_ALLOW),
+            ],
+            9 => [Ld(64), Ret(Linux.SECCOMP_RET_ALLOW)],
+            10 =>
+            [
+                Ld(0), Jeq(999, 0, 3),
+                Ld(8), Jeq(0x400000, 0, 1), Ret(Linux.SECCOMP_RET_ERRNO | 9),
+                Ret(Linux.SECCOMP_RET_ALLOW),
+            ],
+            12 => [.. Enumerable.Repeat(Ld(0), 4095), Ret(Linux.SECCOMP_RET_ALLOW)],
+            _ => throw new InvalidOperationException($"no program {i}"),
+        };
+        return BpfPkg.Compile(insns, false);
+    }
+
+    internal static SyscallFilter SeccompFilterForTest(int i) => SeccompFilter(i);
+
+    // The C# twin of the oracle's kernelSeccompFilter.
+    private static SyscallFilter SeccompFilter(int i) =>
+        i == 11
+            ? SyscallFilter.NewSyscallFilterWithFixedActions(Linux.AUDIT_ARCH_X86_64, SeccompProgram(1), sysno => sysno switch
+            {
+                112 => (new BPFAction(Linux.SECCOMP_RET_ERRNO | 14), true),
+                200 => (new BPFAction(Linux.SECCOMP_RET_ALLOW), true),
+                _ => (default, false),
+            })
+            : SyscallFilter.NewSyscallFilter(SeccompProgram(i));
+
     private static void SetExtra(KTask t, string s)
     {
         var f = s_current!;
@@ -279,6 +345,19 @@ internal sealed partial class KernelTestFixture
             return ((ulong)(long)o, null, err);
         });
         add(226, "timer_delete", (t, a) => (0, null, t.IntervalTimerDelete(new TimerID(Int(a, 0)))));
+        add(317, "seccomp", (t, a) =>
+        {
+            if (Int(a, 0) != 0)
+            {
+                return (0, t.AppendSyscallFilterAndTsync(SeccompProgram(Int(a, 1))), Errno.NOERRNO);
+            }
+            return (0, null, t.AppendSyscallFilter(SeccompFilter(Int(a, 1)), false));
+        });
+        add(1001, "nnp", (t, _) =>
+        {
+            t.SetNoNewPrivs();
+            return (0, null, Errno.NOERRNO);
+        });
         add(302, "prlimit64", (t, a) =>
         {
             var err = t.ThreadGroup().Limits().Set(LimitType.CPU, new Limit(a[0].Value, a[1].Value), true, out _);
@@ -333,7 +412,18 @@ internal sealed partial class KernelTestFixture
             case "rlimitcpu":
                 Syscall(tid, 302, n(2), n(3));
                 break;
-
+            case "seccomp":
+                Syscall(tid, 317, n(2), n(3));
+                break;
+            case "nnp":
+                Syscall(tid, 1001);
+                break;
+            case "sfstr":
+                foreach (string l in SeccompFilter((int)n(1)).ToString().TrimEnd('\n').Split('\n'))
+                {
+                    Out.Add("  | " + l);
+                }
+                break;
             default:
                 return false;
         }
@@ -350,7 +440,10 @@ internal sealed partial class KernelTestFixture
 
     private void DumpExtra(KTask t, StringBuilder sb)
     {
-
+        if (Seccomp && t.ExitState() == TaskExitState.TaskExitNone)
+        {
+            sb.Append(CultureInfo.InvariantCulture, $" sc={t.SeccompMode()} nnp={(t.GetNoNewPrivs() ? "true" : "false")}");
+        }
         if (Cpu && t.ExitState() == TaskExitState.TaskExitNone)
         {
             var s = t.CPUStats();
@@ -364,10 +457,10 @@ internal sealed partial class KernelTestFixture
     }
 
     /// <summary>Replays a script golden of oracle/kernelgolden against a fresh kernel.</summary>
-    public static void Replay(string name, bool bubble, bool cpu)
+    public static void Replay(string name, bool bubble, bool cpu, bool seccomp = false)
     {
         string[] golden = Golden.Lines("kernel", name);
-        var f = new KernelTestFixture { Cpu = cpu };
+        var f = new KernelTestFixture { Cpu = cpu, Seccomp = seccomp };
         if (bubble)
         {
             f.Sched = new KernelFakeScheduler();
@@ -429,6 +522,53 @@ public sealed class KernelStage2GoldenTests
         {
             f.K.Kill(Linux.WaitStatusExit(0));
             f.K.WaitExited();
+        }
+    }
+
+    [Fact]
+    public void SeccompEvaluateDoesNotAllocate()
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        var f = new KernelTestFixture();
+        f.Init();
+        try
+        {
+            var t = f.Task(1);
+            Assert.Equal(Errno.NOERRNO, t.AppendSyscallFilter(SyscallFilterForTest(), false));
+            var args = default(SyscallArguments);
+            args[0] = new SyscallArgument(1);
+            args[1] = new SyscallArgument(10);
+            bool ok = true;
+            void Loop()
+            {
+                for (int j = 0; j < 256; j++)
+                {
+                    ok &= t.EvaluateSyscallFilters(62, args, new Addr(0x400000)) == (Linux.SECCOMP_RET_ERRNO | 1);
+                    ok &= t.EvaluateSyscallFilters(39, args, new Addr(0x400000)) == Linux.SECCOMP_RET_ALLOW;
+                }
+            }
+            long allocated = Alloc.Min(Loop);
+            Assert.True(ok);
+            Assert.Equal(0, allocated);
+        }
+        finally
+        {
+            f.K.Kill(Linux.WaitStatusExit(0));
+            f.K.WaitExited();
+        }
+    }
+
+    private static SyscallFilter SyscallFilterForTest() => KernelTestFixture.SeccompFilterForTest(2);
+
+    [Fact]
+    public void SeccompMatchesGo()
+    {
+        if (Supported())
+        {
+            KernelTestFixture.Replay("seccomp.txt", bubble: false, cpu: false, seccomp: true);
         }
     }
 

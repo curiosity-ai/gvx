@@ -27,6 +27,25 @@ public sealed partial class Task
 
     internal bool HasTracer() => Tracer() is not null;
 
+    // Enters a PTRACE_EVENT_SECCOMP stop if the tracer asked for one (Go:
+    // ptraceSeccomp). Tasks have no tracer before ptrace attach is ported.
+    internal bool PtraceSeccomp(ushort data)
+    {
+        if (!HasTracer())
+        {
+            return false;
+        }
+        throw new NotImplementedException("PTRACE_EVENT_SECCOMP");
+    }
+
+    // Enters a syscall-enter-stop if the tracer asked for one (Go:
+    // ptraceSyscallEnter).
+    internal bool PtraceSyscallEnter(out TaskRunState? next)
+    {
+        next = null;
+        return false;
+    }
+
     /// <summary>Whether the task may trace target (Go: CanTrace).</summary>
     public bool CanTrace(Task target, bool attach)
     {

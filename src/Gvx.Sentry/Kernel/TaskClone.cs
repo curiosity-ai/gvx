@@ -303,6 +303,11 @@ public sealed partial class Task
                 var tid = nt!.K.Tasks!.Root.IDOfTask(nt);
                 try
                 {
+                    // "If fork/clone and execve are allowed by @prog, any child
+                    // processes will be constrained to the same filters and
+                    // system call ABI as the parent." -
+                    // Documentation/prctl/seccomp_filter.txt
+                    nt.SeccompState = SeccompState;
                     if ((flags & Linux.CLONE_VFORK) != 0)
                     {
                         nt.VforkParent = this;

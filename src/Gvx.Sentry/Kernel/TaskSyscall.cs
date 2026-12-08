@@ -1,6 +1,6 @@
 // Port of pkg/sentry/kernel/task_syscall.go and syscalls.go. strace,
-// seccheck points, seccomp filters, external hooks, vsyscall emulation, and
-// ptrace syscall stops are stage 2.
+// seccheck points, external hooks, vsyscall emulation, and ptrace syscall
+// stops are not ported yet.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -45,7 +45,7 @@ public sealed class Syscall
 public sealed class SyscallTable
 {
     // Go: sentry.MaxSyscallNum.
-    private const ulong MaxSyscallNum = 2000;
+    private const ulong MaxSyscallNum = SyscallFilter.MaxSyscallNum;
 
     private static readonly List<SyscallTable> s_tables = [];
     private static readonly Lock s_mu = new();
@@ -122,6 +122,29 @@ internal sealed class RunSyscallExit : TaskRunState
     public override TaskRunState? Execute(Task t) => RunApp.Instance;
 }
 
+/// <summary>Continues a syscall after PTRACE_EVENT_SECCOMP (Go: runSyscallAfterPtraceEventSeccomp).</summary>
+internal sealed class RunSyscallAfterPtraceEventSeccomp : TaskRunState
+{
+    public static readonly RunSyscallAfterPtraceEventSeccomp Instance = new();
+
+    public override TaskRunState? Execute(Task t)
+    {
+        if (t.Killed())
+        {
+            // "[S]yscall-exit-stop is not generated prior to death by SIGKILL." - ptrace(2)
+            return RunInterrupt.Instance;
+        }
+        ulong sysno = t.Arch().SyscallNo();
+        // "The tracer can skip the system call by changing the syscall number
+        // to -1." - Documentation/prctl/seccomp_filter.txt
+        if (sysno == ulong.MaxValue)
+        {
+            return RunSyscallExit.Instance.Execute(t);
+        }
+        return t.DoSyscallEnter(sysno, t.Arch().SyscallArgs());
+    }
+}
+
 /// <summary>Reinvokes the current syscall (Go: runSyscallReinvoke).</summary>
 internal sealed class RunSyscallReinvoke : TaskRunState
 {
@@ -157,6 +180,37 @@ public sealed partial class Task
         ulong sysno = Arch().SyscallNo();
         var args = Arch().SyscallArgs();
         Arch().SetReturn(unchecked((ulong)-(long)Errno.ENOSYS));
+        // The null check is for performance: seccomp is rare.
+        if (SeccompState is not null && !ConsumeSeccompRestartSyscallBypass(sysno))
+        {
+            switch (CheckSeccompSyscall((int)sysno, args, new Addr(Arch().IP())))
+            {
+                case Linux.SECCOMP_RET_ERRNO:
+                case Linux.SECCOMP_RET_TRAP:
+                    return RunSyscallExit.Instance;
+                case Linux.SECCOMP_RET_ALLOW:
+                    break;
+                case Linux.SECCOMP_RET_KILL_PROCESS:
+                    PrepareGroupExit(Linux.WaitStatusTerminationSignal(new Signal(Linux.SIGSYS)));
+                    return RunExit.Instance;
+                case Linux.SECCOMP_RET_KILL_THREAD:
+                    PrepareExit(Linux.WaitStatusTerminationSignal(new Signal(Linux.SIGSYS)));
+                    return RunExit.Instance;
+                case Linux.SECCOMP_RET_TRACE:
+                    return RunSyscallAfterPtraceEventSeccomp.Instance;
+                case var r:
+                    throw new InvalidOperationException($"Unknown seccomp result {r}");
+            }
+        }
+        return DoSyscallEnter(sysno, args);
+    }
+
+    internal TaskRunState DoSyscallEnter(ulong sysno, in SyscallArguments args)
+    {
+        if (PtraceSyscallEnter(out var next))
+        {
+            return next!;
+        }
         return DoSyscallInvoke(sysno, args);
     }
 

@@ -348,7 +348,7 @@ public sealed partial class Task
         oldLeader.ExitNotifyLocked(false);
     }
 
-    private void ExecveCredsMutexStartLock(ThreadGroup tg)
+    internal void ExecveCredsMutexStartLock(ThreadGroup tg)
     {
         lock (tg.ExecveCredsMutexMu)
         {
