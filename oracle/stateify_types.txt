@@ -106,6 +106,7 @@ pkg/sentry/kernel.FDTableRefs
 pkg/sentry/kernel.FSContext
 pkg/sentry/kernel.FSContextRefs
 *pkg/sentry/kernel.IPCNamespace
+*pkg/sentry/kernel.IntervalTimer
 *pkg/sentry/kernel.Kernel
 pkg/sentry/kernel.OldRSeqCriticalRegion
 *pkg/sentry/kernel.PIDNamespace
@@ -123,6 +124,8 @@ pkg/sentry/kernel.Timekeeper
 *pkg/sentry/kernel.UTSNamespace
 pkg/sentry/kernel.UserCounters
 pkg/sentry/kernel.VDSOParamPage
+*pkg/sentry/kernel.frozenStop
+*pkg/sentry/kernel.groupStop
 *pkg/sentry/kernel.itimerProfListener
 *pkg/sentry/kernel.itimerRealListener
 *pkg/sentry/kernel.itimerVirtListener
@@ -135,6 +138,16 @@ pkg/sentry/kernel.ptraceOptions
 *pkg/sentry/kernel.rlimitCPUHardListener
 *pkg/sentry/kernel.rlimitCPUSoftListener
 *pkg/sentry/kernel.runApp
+*pkg/sentry/kernel.runExit
+*pkg/sentry/kernel.runExitMain
+*pkg/sentry/kernel.runExitNotify
+*pkg/sentry/kernel.runInterrupt
+*pkg/sentry/kernel.runInterruptAfterSignalDeliveryStop
+*pkg/sentry/kernel.runSyscallAfterPtraceEventSeccomp
+*pkg/sentry/kernel.runSyscallAfterSyscallEnterStop
+*pkg/sentry/kernel.runSyscallAfterSysemuStop
+*pkg/sentry/kernel.runSyscallExit
+*pkg/sentry/kernel.runSyscallReinvoke
 pkg/sentry/kernel.sessionEntry
 pkg/sentry/kernel.sessionList
 pkg/sentry/kernel.syscallTableInfo

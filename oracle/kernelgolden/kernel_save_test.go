@@ -82,6 +82,51 @@ var kernelSaveScenarios = []struct {
 		"exitgroup 2 9",
 		"wait 1 2 0x0",
 	}},
+	// Queued signals, a group stop, and armed interval and POSIX timers.
+	{"signals", []string{
+		"sigaction 1 10 h 0x0 0x0",
+		"sigaction 1 12 h 0x0 0x0",
+		"sigaction 1 14 h 0x0 0x0",
+		"sigaction 1 34 h 0x0 0x0",
+		"sigmask 1 0x200000a00",
+		"kill 1 1 10",
+		"tkill 1 1 34",
+		"tkill 1 1 34",
+		"setitimer 1 0 50000 0",
+		"tcreate 1 1 0 12 0 7",
+		"tset 1 0 0 30000000 0",
+		"fork 1",
+		"kill 1 2 19",
+	}, []string{
+		"sigmask 1 0x0",
+		"sigreturn 1",
+		"sigreturn 1",
+		"sigreturn 1",
+		"sleep 40000000",
+		"sigreturn 1",
+		"sleep 20000000",
+		"sigreturn 1",
+		"kill 1 2 18",
+		"exit 2 4",
+		"wait 1 2 0x0",
+	}},
+	// Seccomp filters, one with fixed actions, shared by a thread.
+	{"seccomp", []string{
+		"sigaction 1 31 h 0x0 0x0",
+		"fork 1",
+		"seccomp 2 0 1",
+		"seccomp 2 0 11",
+		"clone 2 0x50f00 1",
+	}, []string{
+		"nosys 2",
+		"sigreturn 2",
+		"setsid 2",
+		"kill 3 1 31",
+		"fork 2",
+		"nosys 4",
+		"exitgroup 4 0",
+		"wait 2 4 0x0",
+	}},
 }
 
 func TestGoldenKernelSave(t *testing.T) {

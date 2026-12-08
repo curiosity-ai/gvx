@@ -44,6 +44,8 @@ internal static class ModelLoad
             MKernel.IPCNamespace i => KernelPkg.IPCNamespace.Load(l, i),
             MKernel.CgroupNamespace c => KernelPkg.CgroupNamespace.Load(l, c),
             MKernel.Task t => KernelPkg.Task.Load(l, t),
+            MKernel.IntervalTimer it => KernelPkg.IntervalTimer.Load(l, it),
+            Sentry.Ktime.SampledTimer st => Ktime.SampledTimer.Load(l, st),
             MKernel.TimekeeperClock c => KernelPkg.Timekeeper.ClockFromModel(l, c),
             Sentry.Kernel.Auth.UserNamespace u => KernelPkg.Auth.UserNamespace.Load(l, u),
             Sentry.Inet.Namespace n => Inet.Namespace.Load(l, n),

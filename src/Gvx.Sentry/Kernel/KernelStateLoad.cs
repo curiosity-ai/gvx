@@ -300,7 +300,7 @@ public sealed partial class ThreadGroup
         LiveTasks = (int)n.liveTasks;
         ActiveTasks = (int)n.activeTasks;
         SignalHandlersField = SignalHandlersT.Load(l, m.signalHandlers)!;
-        PendingSignals.FromModel(m.pendingSignals);
+        PendingSignals.FromModel(l, m.pendingSignals);
         GroupStopDequeued = m.groupStopDequeued;
         GroupStopSignal = new Signal(m.groupStopSignal);
         GroupStopPendingCount = (int)m.groupStopPendingCount;
@@ -318,9 +318,12 @@ public sealed partial class ThreadGroup
         ItimerProfTimer = Ktime.SyntheticTimer.Load(l, m.itimerProfTimer);
         RlimitCPUSoftTimer = Ktime.SyntheticTimer.Load(l, m.rlimitCPUSoftTimer);
         RlimitCPUHardTimer = Ktime.SyntheticTimer.Load(l, m.rlimitCPUHardTimer);
-        if (m.timers is { Count: > 0 })
+        if (m.timers is not null)
         {
-            throw new StateException("POSIX interval timers are not restored by the port");
+            foreach ((int id, M.IntervalTimer? it) in m.timers)
+            {
+                Timers[id] = IntervalTimer.Load(l, it)!;
+            }
         }
         NextTimerID = m.nextTimerID;
         AppCPUClockLast = Task.Load(l, m.appCPUClockLast);
@@ -404,7 +407,7 @@ public sealed partial class Task
         AppCPUClock.FromModel(m.appCPUClock);
         AppSysCPUClock.FromModel(m.appSysCPUClock);
         YieldCountField.Store(m.yieldCount.value);
-        PendingSignalsField.FromModel(m.pendingSignals);
+        PendingSignalsField.FromModel(l, m.pendingSignals);
         SignalMaskField.Store(m.signalMask.value);
         RealSignalMask = new SignalSet(m.realSignalMask);
         HaveSavedSignalMask = m.haveSavedSignalMask;
@@ -417,10 +420,7 @@ public sealed partial class Task
         GroupStopAcknowledged = m.groupStopAcknowledged;
         TrapStopPending = m.trapStopPending;
         TrapNotifyPending = m.trapNotifyPending;
-        if (m.stop is not null)
-        {
-            throw new StateException("stopped tasks are not restored by the port");
-        }
+        Stop = KernelLoadExtensions.StopFromModel(m.stop);
         ExitStatusField = new WaitStatus(m.exitStatus);
         if (m.syscallRestartBlock is not null)
         {
@@ -466,10 +466,13 @@ public sealed partial class Task
         _cgroupns = CgroupNamespaceT.Load(l, m.cgroupns);
         _mountNamespace = MountNamespaceT.Load(l, m.mountNamespace);
         _parentDeathSignal = new Signal(m.parentDeathSignal);
-        if (m.seccomp is not null)
+        // Go: loadSeccomp.
+        _seccomp = l.Obj(m.seccomp, sm => new TaskSeccomp
         {
-            throw new StateException("seccomp filters are not restored by the port");
-        }
+            Filters = Array.ConvertAll(sm.filters.Span.ToArray(), f => SyscallFilter.FromModel(l, f)),
+            Cache = (uint[])sm.cache.Clone(),
+            CacheAuditNumber = sm.cacheAuditNumber,
+        }, static (_, _) => { });
         ClearTID = new Addr(m.cleartid);
         _allowedCPUMask = new Sched.CPUSet(m.allowedCPUMask.Span.ToArray());
         _cpu.Store(m.cpu.value);
@@ -569,11 +572,15 @@ public sealed partial class SignalHandlers
 public sealed partial class PendingSignals
 {
     /// <summary>Loads the signals of the model (Go: loadSignals).</summary>
-    internal void FromModel(M.PendingSignals m)
+    internal void FromModel(ModelLoader l, M.PendingSignals m)
     {
-        if (m.signals.Length != 0)
+        foreach (M.SavedPendingSignal sps in m.signals.Span)
         {
-            throw new StateException("queued signals are not restored by the port");
+            StateModel.Abi.Linux.SignalInfo si = sps.si!;
+            var info = new SignalInfo { Signo = si.Signo, Errno = si.Errno, Code = si.Code };
+            si.Fields.CopyTo((Span<byte>)info.Fields);
+            IntervalTimer? timer = IntervalTimer.Load(l, sps.timer);
+            Enqueue(info, timer);
         }
     }
 }
@@ -775,14 +782,60 @@ public sealed partial class SyslogMessages
     }
 }
 
+public sealed partial class IntervalTimer
+{
+    private IntervalTimer(ModelLoader l, M.IntervalTimer m)
+        : this(Ktime.KtimeLoad.ClockFromModel(l, m.clock), new TimerID(m.id), m.sigval)
+    {
+    }
+
+    internal static IntervalTimer? Load(ModelLoader l, M.IntervalTimer? m) => l.Obj(m, m => new IntervalTimer(l, m), (it, m) =>
+    {
+        it._timer = KernelLoadExtensions.TimerFromModel(l, m.timer);
+        it._target = Task.Load(l, m.target);
+        it._signo = new Signal(m.signo);
+        it._group = m.group;
+        it._sigpending = m.sigpending;
+        it._sigorphan = m.sigorphan;
+        it._overrunCur = m.overrunCur;
+        it._overrunLast = m.overrunLast;
+    });
+}
+
 internal static class KernelLoadExtensions
 {
+    /// <summary>The task stop of a model: Go's group and frozen stops are typed nil pointers.</summary>
+    internal static ITaskStop? StopFromModel(object? m) => m switch
+    {
+        null => null,
+        GoNilPointer p when p.Type == M.GroupStop.StateType => GroupStop.Instance,
+        GoNilPointer p when p.Type == M.FrozenStop.StateType => FrozenStop.Instance,
+        _ => throw new StateException($"task stop {m} is not restored by the port"),
+    };
+
+    /// <summary>The ktime.Timer an interface model holds.</summary>
+    internal static Ktime.ITimer? TimerFromModel(ModelLoader l, object? m) => m switch
+    {
+        null => null,
+        StateModel.Sentry.Ktime.SampledTimer st => Ktime.SampledTimer.Load(l, st),
+        _ => throw new StateException($"timer {m.GetType().FullName} is not restored by the port"),
+    };
+
     /// <summary>The run state of a model: Go's run states are typed nil pointers or structs.</summary>
     internal static TaskRunState? RunStateFromModel(object? m) => m switch
     {
         null => null,
         GoNilPointer p when p.Type == M.RunApp.StateType => RunApp.Instance,
-        M.RunApp => RunApp.Instance,
+        GoNilPointer p when p.Type == M.RunExit.StateType => RunExit.Instance,
+        GoNilPointer p when p.Type == M.RunExitMain.StateType => RunExitMain.Instance,
+        GoNilPointer p when p.Type == M.RunExitNotify.StateType => RunExitNotify.Instance,
+        GoNilPointer p when p.Type == M.RunInterrupt.StateType => RunInterrupt.Instance,
+        GoNilPointer p when p.Type == M.RunInterruptAfterSignalDeliveryStop.StateType => RunInterruptAfterSignalDeliveryStop.Instance,
+        GoNilPointer p when p.Type == M.RunSyscallAfterSyscallEnterStop.StateType => RunSyscallAfterSyscallEnterStop.Instance,
+        GoNilPointer p when p.Type == M.RunSyscallAfterSysemuStop.StateType => RunSyscallAfterSysemuStop.Instance,
+        GoNilPointer p when p.Type == M.RunSyscallReinvoke.StateType => RunSyscallReinvoke.Instance,
+        GoNilPointer p when p.Type == M.RunSyscallExit.StateType => RunSyscallExit.Instance,
+        GoNilPointer p when p.Type == M.RunSyscallAfterPtraceEventSeccomp.StateType => RunSyscallAfterPtraceEventSeccomp.Instance,
         _ => throw new StateException($"task run state {m} is not restored by the port"),
     };
 

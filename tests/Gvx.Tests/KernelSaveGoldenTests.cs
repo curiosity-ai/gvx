@@ -11,7 +11,7 @@ namespace Gvx.Tests;
 [Collection(KernelFixtureCollection.Name)]
 public sealed class KernelSaveGoldenTests
 {
-    public static readonly TheoryData<string> Scenarios = ["init", "procs"];
+    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp"];
 
     /// <summary>
     /// The state model holds every field Go saves: a Go checkpoint loads into

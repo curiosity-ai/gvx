@@ -18,7 +18,7 @@ using BpfProgram = Gvx.Bpf.Program;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>One seccomp filter (Go: SyscallFilter). Immutable.</summary>
-public readonly struct SyscallFilter
+public readonly partial struct SyscallFilter
 {
     // Go: maxSyscallFilterInstructions.
     internal const int MaxSyscallFilterInstructions = 1 << 15;

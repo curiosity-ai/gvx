@@ -666,6 +666,18 @@ public sealed partial class FixedSyscallActions
     public uint[] actions = new uint[2001];
 }
 
+/// <summary>The saved fields of Go pkg/sentry/kernel.frozenStop.</summary>
+[Savable("pkg/sentry/kernel.frozenStop")]
+public sealed partial class FrozenStop
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.groupStop.</summary>
+[Savable("pkg/sentry/kernel.groupStop")]
+public sealed partial class GroupStop
+{
+}
+
 /// <summary>The saved fields of Go pkg/sentry/kernel.hierarchy.</summary>
 [Savable("pkg/sentry/kernel.hierarchy")]
 public partial struct Hierarchy
@@ -774,6 +786,66 @@ public sealed partial class RlimitCPUSoftListener
 /// <summary>The saved fields of Go pkg/sentry/kernel.runApp.</summary>
 [Savable("pkg/sentry/kernel.runApp")]
 public sealed partial class RunApp
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.runExit.</summary>
+[Savable("pkg/sentry/kernel.runExit")]
+public sealed partial class RunExit
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.runExitMain.</summary>
+[Savable("pkg/sentry/kernel.runExitMain")]
+public sealed partial class RunExitMain
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.runExitNotify.</summary>
+[Savable("pkg/sentry/kernel.runExitNotify")]
+public sealed partial class RunExitNotify
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.runInterrupt.</summary>
+[Savable("pkg/sentry/kernel.runInterrupt")]
+public sealed partial class RunInterrupt
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.runInterruptAfterSignalDeliveryStop.</summary>
+[Savable("pkg/sentry/kernel.runInterruptAfterSignalDeliveryStop")]
+public sealed partial class RunInterruptAfterSignalDeliveryStop
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.runSyscallAfterPtraceEventSeccomp.</summary>
+[Savable("pkg/sentry/kernel.runSyscallAfterPtraceEventSeccomp")]
+public sealed partial class RunSyscallAfterPtraceEventSeccomp
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.runSyscallAfterSyscallEnterStop.</summary>
+[Savable("pkg/sentry/kernel.runSyscallAfterSyscallEnterStop")]
+public sealed partial class RunSyscallAfterSyscallEnterStop
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.runSyscallAfterSysemuStop.</summary>
+[Savable("pkg/sentry/kernel.runSyscallAfterSysemuStop")]
+public sealed partial class RunSyscallAfterSysemuStop
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.runSyscallExit.</summary>
+[Savable("pkg/sentry/kernel.runSyscallExit")]
+public sealed partial class RunSyscallExit
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.runSyscallReinvoke.</summary>
+[Savable("pkg/sentry/kernel.runSyscallReinvoke")]
+public sealed partial class RunSyscallReinvoke
 {
 }
 

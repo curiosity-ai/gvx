@@ -28,6 +28,8 @@ internal static class ModelDispatch
         return live switch
         {
             KernelPkg.Kernel k => k.ToModel(s),
+            KernelPkg.IntervalTimer it => it.ToModel(s),
+            Ktime.SampledTimer st => st.ToModel(s),
             KernelPkg.Auth.UserNamespace u => u.ToModel(s),
             KernelPkg.UserNamespaceAdapter a => a.UserNamespace().ToModel(s),
             KernelPkg.PIDNamespace p => p.ToModel(s),
