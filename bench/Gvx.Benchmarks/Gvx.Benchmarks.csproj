@@ -47,6 +47,7 @@
     <Compile Include="..\..\tests\Gvx.Tests\VfsTestFs.cs" Link="VfsTestFs.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\VfsTestState.cs" Link="VfsTestState.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\KernfsTestFs.cs" Link="KernfsTestFs.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\TmpfsTestState.cs" Link="TmpfsTestState.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\SentryFsTestState.cs" Link="SentryFsTestState.cs" />
   </ItemGroup>
 </Project>
