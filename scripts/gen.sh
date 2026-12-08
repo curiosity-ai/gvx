@@ -56,6 +56,8 @@ protoc="${NUGET_PACKAGES:-$HOME/.nuget/packages}/grpc.tools/2.86.0/tools/$rid/pr
 chmod +x "$protoc" 2>/dev/null || true
 go run . proto-descriptors "$tmp/protos.pb"
 protos="$(cd "$root/.references" && grep -h '^// source:' $(find pkg sandboxexec -path '*_go_proto/*.pb.go') | sed 's|// source: ||' | sort -u)"
+# The containerd task and sandbox APIs that internal/gvxshim serves.
+protos="$protos $(cat "$tmp/protos.pb.containerd")"
 rm -rf "$root/src/Gvx.Proto/Generated" && mkdir -p "$root/src/Gvx.Proto/Generated"
 "$protoc" --descriptor_set_in="$tmp/protos.pb" --csharp_out="$root/src/Gvx.Proto/Generated" \
     --csharp_opt=file_extension=.g.cs,base_namespace=Gvx $protos

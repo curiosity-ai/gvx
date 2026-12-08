@@ -105,7 +105,7 @@ Ported: 295 of 387 packages, 494875 of 928983 non-test Go lines (53.27%).
 
 ### Level 1
 
-- [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core); remaining: lifecycle, service (needs containerd task v3 protos), platform pinning, logs, named pipes`
+- [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service); remaining: lifecycle, platform pinning, logs, named pipes`
 - [ ] `internal/testelf/cmd/mkelf` (47 lines)
 - [x] `pkg/errors` (43 lines): `Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)`
 - [x] `pkg/fdchannel` (199 lines): `Gvx.Host/Fdchannel/`

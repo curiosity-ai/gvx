@@ -333,7 +333,7 @@ PARTIAL = {
     "runsc/container": "Gvx.Runsc/Container/; remaining: ID-mapped OpenMount",
     "runsc/sandbox": "Gvx.Runsc/Sandbox/; remaining: netgofer, XDP, RDMA netdevs, --reproduce-nat",
     "pkg/sentry/kernel": "Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap); remaining: cgroup limit enforcement, kcov, keyrings, seccomp user-notify, vsyscall, save/restore",
-    "internal/gvxshim": "Gvx.Runsc/Gvxshim/ (host-independent core); remaining: lifecycle, service (needs containerd task v3 protos), platform pinning, logs, named pipes",
+    "internal/gvxshim": "Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service); remaining: lifecycle, platform pinning, logs, named pipes",
     "pkg/netbackend": "Gvx.Netbackend/ (NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: NAT, port and dynamic forwarders, DNS relay data path, WireGuard data path, PacketLink restore; link round trip 0.21x Go",
     "pkg/sentry/platform/systrap": "Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI",
     "pkg/sentry/fsimpl/hostfs": "Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; codec ported); remaining: Windows and Darwin backends, codec wiring into lookups, RENAME_EXCHANGE/WHITEOUT, save/restore",

@@ -3,6 +3,7 @@ module gvx.oracle
 go 1.27.4
 
 require (
+	github.com/containerd/containerd/api v1.10.0
 	github.com/containerd/containerd/v2 v2.1.5
 	github.com/containerd/go-runc v1.1.0
 	github.com/containerd/ttrpc v1.2.7
