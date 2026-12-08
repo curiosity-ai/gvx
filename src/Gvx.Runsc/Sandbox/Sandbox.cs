@@ -158,8 +158,11 @@ public enum DirectIO : long
 }
 
 /// <summary>The flag value of a DirectIO.</summary>
-public sealed class DirectIOValue : Flag.IGetter
+public sealed class DirectIOValue : Flag.IGetter, Flag.IZeroString
 {
+    /// <summary>The String of the zero DirectIO, Auto, for flag defaults.</summary>
+    public string ZeroString() => "auto";
+
     public DirectIO Value { get; set; }
 
     public Exception? Set(string v)
