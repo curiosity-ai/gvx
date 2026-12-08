@@ -98,7 +98,7 @@ public enum ContextID : long
 }
 
 /// <summary>Allocates pages of a host memory file (Go: pgalloc.MemoryFile).</summary>
-public sealed partial class MemoryFile : IFile
+public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.IChunkedFile
 {
     private const int ChunkShift = 30;
     private const ulong ChunkSize = 1UL << ChunkShift;
