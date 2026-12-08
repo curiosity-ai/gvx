@@ -461,6 +461,7 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `mm` result list and pools | `ioList` is an intrusive list; `pendingFileDecRefs` and `ioBufTracker` come from `sync.Pool`. | `LinkedList<object?>`; per-thread caches. | Same behavior. | `MmGoldenTests` |
 | `mqfs` Landlock check | `LandlockDomainOf(creds) != nil` denies queue opens. | Any non-null `Credentials.LandlockDomain` denies them. | Landlock domains are not ported; the only Go implementation is `*vfs.LandlockDomain`. | None (needs Landlock). |
 | `mqfs.FilesystemType.GetFilesystem` | Returns `fmt.Errorf` errors when the context has no IPC namespace or registry. | Throws `VfsException` with Go's message. The IPC namespace is any context value implementing `IIpcNamespace`. | API boundary errors; `kernel.IPCNamespace` is not ported. | `MqfsGoldenTests` |
+| `devutil.GoferClient.DirentNames` | Returns `fmt.Errorf` errors when an RPC fails. | Throws `IOException` with Go's message. | API boundary errors. | None (needs a failing gofer). |
 
 ## Upstream Defects Reproduced on Purpose
 
