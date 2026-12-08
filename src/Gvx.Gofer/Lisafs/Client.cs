@@ -24,7 +24,16 @@ public interface ICommunicator
     /// <summary>Sends payloadLen bytes as message m and receives the response.</summary>
     Errno SndRcvMessage(MID m, uint payloadLen, byte wantFDs, out MID respM, out uint respPayloadLen);
 
-    /// <summary>Returns and forgets the FDs received with the last response.</summary>
+    /// <summary>
+    /// Makes fd non-blocking, best effort, and tracks it; the server side
+    /// donates FDs this way. The communicator owns fd.
+    /// </summary>
+    void DonateFD(int fd);
+
+    /// <summary>Tracks fd; the client side collects received FDs this way.</summary>
+    void TrackFD(int fd);
+
+    /// <summary>Returns and forgets the FDs tracked so far.</summary>
     int[] ReleaseFDs();
 }
 
@@ -277,6 +286,35 @@ public sealed class Channel : FdTracker, ICommunicator
         m = (MID)header.Message;
         payloadLen = dataLen - HeaderLen;
         return Errno.NOERRNO;
+    }
+
+    /// <summary>
+    /// Sends as many FDs as it can and returns the count sent (Go: sendFDs).
+    /// FDs are supplementary, so a failure drops the rest without failing
+    /// the RPC.
+    /// </summary>
+    internal byte SendFDs(ReadOnlySpan<int> fds)
+    {
+        int numFDs = fds.Length;
+        if (numFDs == 0)
+        {
+            return 0;
+        }
+        if (numFDs > byte.MaxValue)
+        {
+            Log.Warningf($"dropping all FDs because too many FDs to donate: {numFDs}");
+            return 0;
+        }
+        for (int i = 0; i < numFDs; i++)
+        {
+            var e = FdChan.SendFD(fds[i]);
+            if (e != Errno.NOERRNO)
+            {
+                Log.Warningf($"error occurred while sending ({i + 1}/{numFDs})th FD on channel({this}): {e.Message()}");
+                return (byte)i;
+            }
+        }
+        return (byte)numFDs;
     }
 
     internal void Shutdown() => Data.Shutdown();
@@ -833,25 +871,38 @@ public struct ClientFD
     public readonly Errno Read(Memory<byte> dst, ulong offset, out ulong n)
     {
         ulong maxRead = _client.MaxMessageSize - 8;
+        if ((ulong)dst.Length <= maxRead)
+        {
+            // One chunk: what Chunkify does, without its closure.
+            n = 0;
+            return dst.Length == 0 ? Errno.NOERRNO : ReadChunk(_client, _fd, offset, dst, 0, out n);
+        }
+        return ReadChunked(maxRead, dst, offset, out n);
+    }
+
+    private readonly Errno ReadChunked(ulong maxRead, Memory<byte> dst, ulong offset, out ulong n)
+    {
         var client = _client;
         ulong fd = _fd;
-        return Chunkify(maxRead, dst, (Memory<byte> buf, ulong curOff, out ulong got) =>
+        return Chunkify(maxRead, dst, (Memory<byte> buf, ulong curOff, out ulong got) => ReadChunk(client, fd, offset, buf, curOff, out got), out n);
+    }
+
+    private static Errno ReadChunk(Client client, ulong fd, ulong offset, Memory<byte> buf, ulong curOff, out ulong got)
+    {
+        got = 0;
+        var req = new PReadReq { Offset = offset + curOff, FD = fd, Count = (uint)buf.Length };
+        var resp = new PReadResp { Buf = buf };
+        var e = client.SndRcvFixed(MID.PRead, ref req, ref resp, []);
+        if (e != Errno.NOERRNO)
         {
-            got = 0;
-            var req = new PReadReq { Offset = offset + curOff, FD = fd, Count = (uint)buf.Length };
-            var resp = new PReadResp { Buf = buf };
-            var e = client.SndRcvFixed(MID.PRead, ref req, ref resp, []);
-            if (e != Errno.NOERRNO)
-            {
-                return e;
-            }
-            if (resp.NumBytes == 0 && buf.Length > 0)
-            {
-                return GoErr.EOF;
-            }
-            got = resp.NumBytes;
-            return Errno.NOERRNO;
-        }, out n);
+            return e;
+        }
+        if (resp.NumBytes == 0 && buf.Length > 0)
+        {
+            return GoErr.EOF;
+        }
+        got = resp.NumBytes;
+        return Errno.NOERRNO;
     }
 
     /// <summary>Go: ClientFD.Write.</summary>

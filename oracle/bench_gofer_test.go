@@ -6,8 +6,12 @@ package main
 import (
 	"testing"
 
+	"golang.org/x/sys/unix"
+
+	"z.gfire.dev/gvx/pkg/context"
 	"z.gfire.dev/gvx/pkg/flipcall"
 	"z.gfire.dev/gvx/pkg/lisafs"
+	"z.gfire.dev/gvx/pkg/unet"
 )
 
 // BenchmarkLisafs measures message encoding and decoding, 1024 messages per
@@ -69,5 +73,53 @@ func BenchmarkFlipcall(b *testing.B) {
 		}
 		server.Shutdown()
 		client.Shutdown()
+	})
+}
+
+// BenchmarkLisafsServer measures one PRead round trip of 4096 bytes from the
+// lisafs client to the lisafs server serving the memfs fixture
+// (lisafs_memfs_test.go) over a flipcall channel.
+func BenchmarkLisafsServer(b *testing.B) {
+	b.Run("PRead", func(b *testing.B) {
+		fs := newMemServerFS()
+		fs.root.children["file"].data = make([]byte, 8192)
+		server := lisafs.NewServer()
+		clientSock, serverSock, err := unet.SocketPair(false)
+		if err != nil {
+			b.Fatal(err)
+		}
+		conn, err := server.CreateConnection(serverSock, "/", lisafs.ConnectionOpts{}, &memConnImpl{fs: fs, maxSize: 1 << 20, supported: memAllMIDs()})
+		if err != nil {
+			b.Fatal(err)
+		}
+		server.StartConnection(conn)
+		client, root, _, err := lisafs.NewClient(clientSock)
+		if err != nil {
+			b.Fatal(err)
+		}
+		if err := client.StartChannels(); err != nil {
+			b.Fatal(err)
+		}
+		ctx := context.Background()
+		rootFD := client.NewFD(root.ControlFD)
+		ino, err := rootFD.Walk(ctx, "file")
+		if err != nil {
+			b.Fatal(err)
+		}
+		fileFD := client.NewFD(ino.ControlFD)
+		openID, _, err := fileFD.OpenAt(ctx, unix.O_RDONLY)
+		if err != nil {
+			b.Fatal(err)
+		}
+		openFD := client.NewFD(openID)
+		buf := make([]byte, 4096)
+		for b.Loop() {
+			if n, err := openFD.Read(ctx, buf, 0); err != nil || n != 4096 {
+				b.Fatal(n, err)
+			}
+		}
+		client.Close()
+		server.Wait()
+		server.Destroy()
 	})
 }
