@@ -177,6 +177,7 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `sentry/arch` skipped files | `*_state_autogen.go`; `State.Proto` builds `registers_go_proto` messages. | Not ported. The arm64 shadow build drops `Proto`. | Checkpointing comes later; `Gvx.Proto` is not on this branch. | none |
 | `limits.LimitSet` storage | A `map[LimitType]Limit` under a mutex. | A fixed array for the 16 known types plus a dictionary for other keys, under a `Lock`. `Set` returns `Errno` with `out old`. | `Get` allocates nothing and avoids hashing. | `LimitsGoldenTests` |
 | `gomaxprocs` runtime | Calls `runtime.GOMAXPROCS`; `log.Traceback` appends goroutine stacks. | .NET has no GOMAXPROCS: the settable `Gomaxprocs.Runtime` hook has Go's contract and defaults to a stored value that starts at the processor count. Tracebacks append `Environment.StackTrace`. | No runtime knob to drive; hosts can plug one in. | `GomaxprocsGoldenTests` |
+| `systrap/rseqarea` thread pointer | cgo reads the thread pointer register (`%fs:0` or `tpidr_el0`) and adds glibc's `__rseq_offset`; the nocgo build returns (0, 0). | `Gvx.Interop.RseqHost` finds glibc's exported `__rseq_offset` and `__rseq_size`. It takes the thread pointer from `pthread_self()` on x86-64, and from `pthread_self()` plus `_thread_db_sizeof_pthread` on arm64. Other C libraries and architectures return (0, 0). | .NET cannot read the thread pointer register. | `RseqareaTests` |
 
 ## Upstream Defects Reproduced on Purpose
 
