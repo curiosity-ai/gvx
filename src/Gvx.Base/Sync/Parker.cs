@@ -44,6 +44,13 @@ internal sealed class Parker
 
     private static readonly bool s_canSpin = Environment.ProcessorCount > 1;
 
+    // At most half the processors spin at once, as Go bounds its spinning
+    // Ms: when more threads block than there are idle processors, spinning
+    // only takes time from the threads that would wake them.
+    private static readonly int s_maxSpinners = Math.Max(1, Environment.ProcessorCount / 2);
+
+    private static int s_spinners;
+
     private int _state;
 
     /// <summary>The calling thread's Parker.</summary>
@@ -80,8 +87,30 @@ internal sealed class Parker
         return ParkSlow(timeoutMs);
     }
 
-    // Spins for up to the budget; true if a permit arrived and was consumed.
+    // Spins for up to the budget unless enough threads spin already; true
+    // if a permit arrived and was consumed.
     private bool Spin()
+    {
+        if (Volatile.Read(ref s_spinners) >= s_maxSpinners)
+        {
+            return false;
+        }
+        if (Interlocked.Increment(ref s_spinners) > s_maxSpinners)
+        {
+            Interlocked.Decrement(ref s_spinners);
+            return false;
+        }
+        try
+        {
+            return SpinBudget();
+        }
+        finally
+        {
+            Interlocked.Decrement(ref s_spinners);
+        }
+    }
+
+    private bool SpinBudget()
     {
         long start = Stopwatch.GetTimestamp();
         while (true)
