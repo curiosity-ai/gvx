@@ -178,6 +178,18 @@ func (hs *hostfsState) statString(s linux.Statx) string {
 		hostfsTime(s.Mtime), hostfsTime(s.Ctime), hostfsTime(s.Btime), s.Blksize)
 }
 
+// statPString is statString with the owner ids of the process as "me".
+func (hs *hostfsState) statPString(s linux.Statx) string {
+	id := func(v uint32, own int) string {
+		if int(v) == own {
+			return "me"
+		}
+		return strconv.FormatUint(uint64(v), 10)
+	}
+	return fmt.Sprintf("mask=%x ino=%s mode=%o nlink=%d uid=%s gid=%s size=%d mtime=%s",
+		s.Mask, hs.ino(s.Ino), s.Mode, s.Nlink, id(s.UID, os.Geteuid()), id(s.GID, os.Getegid()), s.Size, hostfsTime(s.Mtime))
+}
+
 func hostfsHash(b []byte) string {
 	h := sha256.Sum256(b)
 	return hex.EncodeToString(h[:6])
@@ -384,6 +396,14 @@ func (hs *hostfsState) run(line string) (res string) {
 			return vtErr(err)
 		}
 		return "ok " + hs.statString(stat)
+	case "hstatp":
+		// hstat with the host user and group of the process printed as "me",
+		// for the host-permission modes, whose owners come from the host.
+		stat, err := st.vfs.StatAt(ctx, st.creds, st.vtPop(f[1], !vtHas(f[2:], "nofollow"), nil), &vfs.StatOptions{Mask: linux.STATX_BASIC_STATS | linux.STATX_BTIME})
+		if err != nil {
+			return vtErr(err)
+		}
+		return "ok " + hs.statPString(stat)
 	case "hfstat":
 		stat, err := hs.fd(f[1]).Stat(ctx, vfs.StatOptions{Mask: linux.STATX_BASIC_STATS | linux.STATX_BTIME})
 		if err != nil {
@@ -1181,6 +1201,133 @@ hfstat f
 seek f 0 2
 pread f 0 5
 close f
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmountopt /h perm=host
+hstatp /h/a.txt
+hstatp /h/sub/b.txt
+chmod /h/a.txt 640
+hstatp /h/a.txt
+chmod /h/exec.sh 6755
+hstatp /h/exec.sh
+open n /h/new.txt rdwr|creat 664
+close n
+hstatp /h/new.txt
+mkdir /h/nd 2775
+hstatp /h/nd
+mkdir /h/nx 111
+hstatp /h/nx
+chmod /h/sub 1777
+hstatp /h/sub
+symlink b.txt /h/sub/sl
+readlink /h/sub/sl
+hstatp /h/sub/sl nofollow
+symlink ../../escape /h/sub/sl2
+symlink /abs /h/abs
+mknod /h/fifo 10644
+xset /h/a.txt user.k v
+xget /h/a.txt user.k
+xset /h/a.txt trusted.k v
+xrm /h/a.txt user.k
+xrm /h/a.txt user.k
+hstatp /h/link-out nofollow
+rename /h/a.txt /h/sub/a2.txt
+hstatp /h/sub/a2.txt
+hostmetals
+hostls
+end`,
+	`newvfs
+tree
+open x /f wronly|creat 644
+close x
+hostmountopt /f file=a.txt
+hstat /f
+open r /f rdonly 0
+read r 100
+close r
+open w /f wronly|append 0
+write w more
+close w
+hostread a.txt
+chmod /f 600
+hstat /f
+utimes /f 5 7
+hstat /f
+xset /f trusted.k v
+xget /f trusted.k
+hsync
+hostmetals
+hostmountopt /f file=a.txt,metadir=md
+hostmountopt /f file=a.txt,perm=host
+hostmountopt /f file=a.txt,symlink=contained
+open y /g wronly|creat 644
+close y
+hostmountopt /g file=link-in,ro
+hstat /g
+open r2 /g rdonly 0
+read r2 100
+close r2
+open w2 /g wronly 0
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmountopt /h symlink=contained
+symlink b.txt /h/sub/cl
+readlink /h/sub/cl
+hstat /h/sub/cl nofollow
+symlink ../../out /h/sub/vl
+readlink /h/sub/vl
+symlink /abs /h/abs2
+readlink /h/abs2
+chown /h/sub/cl 5 6 nofollow
+hstat /h/sub/cl nofollow
+hsync
+readmeta
+rename /h/sub/cl /h/cl2
+readlink /h/cl2
+hstat /h/cl2 nofollow
+symlink deep/c.txt /h/sub/dl
+rename /h/sub /h/sub2
+readlink /h/sub2/dl
+open d /h/sub2 rdonly|directory 0
+hdents d
+close d
+hostls
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmountopt /h symlink=host
+hstat /h/link-out nofollow
+readlink /h/link-out
+readlink /h/link-abs
+open d /h rdonly|directory 0
+hdents d
+close d
+symlink /etc/x /h/abs3
+readlink /h/abs3
+symlink sub/b.txt /h/rel3
+readlink /h/rel3
+rename /h/link-abs /h/sub/la
+readlink /h/sub/la
+hostls
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmountopt /h perm=host,symlink=host
+symlink /etc/x /h/abs4
+readlink /h/abs4
+hstatp /h/abs4 nofollow
+symlink ../../esc /h/sub/esc
+readlink /h/sub/esc
+rename /h/link-abs /h/sub/la
+readlink /h/sub/la
+symlink x /h/.gvx_meta
+hostls
 end`,
 }
 

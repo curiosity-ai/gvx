@@ -302,13 +302,23 @@ internal sealed class RegularFD : FileDescriptionImpl
     private HostHandle? _lazyH;
     private readonly HostLock _lazyHMu = new();
 
-    private RegularFD(HostfsDentry d, HostHandle? h, int hostFlags)
+    // roData and roInfo hold the immutable content and metadata of a small
+    // file of a read-only workspace (Go: roData, roInfo). While roData is set
+    // and no handle is open, reads, stat, and seek need no host call.
+    private readonly byte[]? _roData;
+    private readonly HostInfo _roInfo;
+
+    private RegularFD(HostfsDentry d, HostHandle? h, int hostFlags, byte[]? roData = null, HostInfo roInfo = default)
     {
         _d = d;
         _h = h;
         _hostFlags = hostFlags;
+        _roData = roData;
+        _roInfo = roInfo;
         InitLocks(d.Inode.Locks);
     }
+
+    private bool UseROData => _roData is not null && Handle() is null;
 
     private HostHandle? Handle() => _h ?? Volatile.Read(ref _lazyH);
 
@@ -350,7 +360,17 @@ internal sealed class RegularFD : FileDescriptionImpl
         bool writable = VfsPkg.MayWriteFileWithOpenFlags(opts.Flags);
         int hostFlags = LinuxAccessToHostFlags(opts.Flags);
         HostHandle? h = created;
-        if (h is null)
+        byte[]? roData = null;
+        HostInfo roInfo = default;
+        if (h is null && !writable && !d.Inode.Unlinked && d.Fs.Ws.RoCache is not null && (opts.Flags & Linux.O_TRUNC) == 0)
+        {
+            Errno cerr = OpenCached(d, hostFlags, out h, out roData, out roInfo);
+            if (cerr != Errno.NOERRNO)
+            {
+                return cerr;
+            }
+        }
+        if (h is null && roData is null)
         {
             Errno oerr = d.OpenHost(hostFlags, out h);
             if (oerr != Errno.NOERRNO)
@@ -358,7 +378,7 @@ internal sealed class RegularFD : FileDescriptionImpl
                 return TranslateHostError(oerr);
             }
         }
-        var fd = new RegularFD(d, h, hostFlags);
+        var fd = new RegularFD(d, h, hostFlags, roData, roInfo);
         Mount mnt = rp.Mount();
         Errno err = fd.Vfsfd.Init(fd, opts.Flags, rp.Credentials(), mnt, d.Vfsd, new FileDescriptionOptions { AllowDirectIO = true });
         if (err != Errno.NOERRNO)
@@ -386,6 +406,56 @@ internal sealed class RegularFD : FileDescriptionImpl
         return Errno.NOERRNO;
     }
 
+    // openRegularReadOnlyCached: a small file of a read-only workspace comes
+    // from the content cache, or is read once and stored there.
+    private static Errno OpenCached(HostfsDentry d, int hostFlags, out HostHandle? h, out byte[]? data, out HostInfo info)
+    {
+        h = null;
+        data = null;
+        info = default;
+        ROContentCache cache = d.Fs.Ws.RoCache!;
+        Entry e = d.Inode.Snapshot();
+        if (e.Info.Size < 0 || e.Info.Size > ROContentCache.MaxFileBytes)
+        {
+            return Errno.NOERRNO;
+        }
+        if (cache.Get(e.Info, out byte[] hit, out HostInfo hitInfo))
+        {
+            data = hit;
+            info = hitInfo;
+            return Errno.NOERRNO;
+        }
+        Errno err = d.OpenHost(hostFlags, out h);
+        if (err != Errno.NOERRNO)
+        {
+            return TranslateHostError(err);
+        }
+        if (h!.Fstat(out HostInfo st) == Errno.NOERRNO && st.Kind == HostKind.Regular && st.Size >= 0 && st.Size <= ROContentCache.MaxFileBytes)
+        {
+            byte[] buf = new byte[st.Size + 1];
+            int total = 0;
+            Errno rerr = Errno.NOERRNO;
+            while (total < buf.Length)
+            {
+                rerr = h.ReadAt(buf.AsSpan(total), total, out int n);
+                total += n;
+                if (rerr != Errno.NOERRNO || n == 0)
+                {
+                    break;
+                }
+            }
+            if ((rerr == Errno.NOERRNO || rerr == GoErr.EOF) && total == st.Size)
+            {
+                data = buf.AsSpan(0, total).ToArray();
+                info = st;
+                h.DecRef();
+                h = null;
+                cache.Put(st, data);
+            }
+        }
+        return Errno.NOERRNO;
+    }
+
     public override void Release(IContext ctx)
     {
         _h?.DecRef();
@@ -403,17 +473,31 @@ internal sealed class RegularFD : FileDescriptionImpl
             return err;
         }
         Entry e = _d.Inode.Snapshot();
-        err = EnsureHandle(out HostHandle? h);
-        if (err != Errno.NOERRNO)
+        HostInfo info;
+        if (UseROData)
         {
-            return TranslateHostError(err);
+            info = _roInfo;
         }
-        err = h!.Fstat(out HostInfo info);
-        if (err != Errno.NOERRNO)
+        else
         {
-            return TranslateHostError(err);
+            err = EnsureHandle(out HostHandle? h);
+            if (err != Errno.NOERRNO)
+            {
+                return TranslateHostError(err);
+            }
+            err = h!.Fstat(out info);
+            if (err != Errno.NOERRNO)
+            {
+                return TranslateHostError(err);
+            }
         }
         e.Info = info;
+        if (_d.Fs.Ws.PermModeValue == Workspace.PermHost)
+        {
+            e.Attr.Mode = (e.Attr.Mode & Linux.S_IFMT) | Workspace.DefaultPerm(info);
+            e.Attr.UID = info.Uid;
+            e.Attr.GID = info.Gid;
+        }
         stat = _d.Inode.StatxFor(e, _d.Fs.DevMinor);
         return Errno.NOERRNO;
     }
@@ -481,6 +565,10 @@ internal sealed class RegularFD : FileDescriptionImpl
         {
             return Errno.NOERRNO;
         }
+        if (UseROData)
+        {
+            return ReadROData(ctx, dst, offset, out n);
+        }
         ulong end = (ulong)offset + (ulong)want;
         if (end < (ulong)offset)
         {
@@ -510,6 +598,19 @@ internal sealed class RegularFD : FileDescriptionImpl
             return read > 0 ? Errno.NOERRNO : GoErr.EOF;
         }
         return TranslateHostError(err);
+    }
+
+    // The read of cached content (Go: the roData branch of PRead).
+    private Errno ReadROData(IContext ctx, IOSequence dst, long offset, out long n)
+    {
+        n = 0;
+        if (offset >= _roData!.Length)
+        {
+            return GoErr.EOF;
+        }
+        Errno err = dst.CopyOut(ctx, _roData.AsSpan((int)offset), out int copied);
+        n = copied;
+        return err;
     }
 
     public override Errno Read(IContext ctx, IOSequence dst, ReadOptions opts, out long n)
@@ -640,6 +741,11 @@ internal sealed class RegularFD : FileDescriptionImpl
             Errno err = FsutilxPkg.SeekRegular(_off, offset, whence, (out long size) =>
             {
                 size = 0;
+                if (UseROData)
+                {
+                    size = _roData!.Length;
+                    return Errno.NOERRNO;
+                }
                 Errno herr = EnsureHandle(out HostHandle? h);
                 if (herr != Errno.NOERRNO)
                 {

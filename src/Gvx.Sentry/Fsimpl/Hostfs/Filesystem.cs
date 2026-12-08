@@ -310,6 +310,10 @@ internal sealed class Inode
 
     public bool Matches(in Entry e)
     {
+        if (Fs.Ws.SingleFile())
+        {
+            return !e.Virtual && e.Info.Kind == Kind;
+        }
         (bool virt, HostID id) = Identity();
         if (virt != e.Virtual)
         {
@@ -598,6 +602,12 @@ internal sealed class HostfsDentry : IDentryImpl
     /// <summary>openHost: opens the host file for this name.</summary>
     public Errno OpenHost(int flags, out HostHandle? h)
     {
+        if (Fs.Ws.SingleFile())
+        {
+            // The root is the bound file. Its name resolves again, so a file
+            // that a host editor replaced is the file that the guest opens.
+            return Fs.Ws.OpenSingle(flags, out h);
+        }
         string rel = Path();
         Errno err = Fs.Ws.OpenHandleWithAttr(rel, Inode.Snapshot(), flags, out h);
         if (err == Errno.NOERRNO)

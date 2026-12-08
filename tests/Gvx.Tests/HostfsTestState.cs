@@ -311,6 +311,12 @@ internal sealed class HostfsTestState
 
     private static string B(bool b) => b ? "true" : "false";
 
+    private static string OwnId(uint v, uint own) => v == own ? "me" : v.ToString(CultureInfo.InvariantCulture);
+
+    // statPString: statString with the owner ids of the process as "me".
+    private string StatPString(in Statx s) => string.Create(CultureInfo.InvariantCulture,
+        $"mask={s.Mask:x} ino={Ino(s.Ino)} mode={Convert.ToString(s.Mode, 8)} nlink={s.Nlink} uid={OwnId(s.UID, (uint)Posix.Syscall6(Workspace.IsX64 ? 107 : 175, 0, 0, 0, 0, 0, 0))} gid={OwnId(s.GID, (uint)Posix.Syscall6(Workspace.IsX64 ? 108 : 177, 0, 0, 0, 0, 0, 0))} size={s.Size} mtime={TimeStr(s.Mtime)}");
+
     /// <summary>filepath.Join of a base and a relative path.</summary>
     private static string GoJoin(string a, string b) => GoPath.Clean(a + "/" + b);
 
@@ -431,6 +437,12 @@ internal sealed class HostfsTestState
                 PathOperation pop = Pop(f[1], !f.AsSpan(2).Contains("nofollow"));
                 Errno err = _vt.VfsObj.StatAt(ctx, creds, ref pop, new StatOptions { Mask = Linux.STATX_BASIC_STATS | Linux.STATX_BTIME }, out Statx stat);
                 return err != Errno.NOERRNO ? Err(err) : "ok " + StatString(stat);
+            }
+            case "hstatp":
+            {
+                PathOperation pop = Pop(f[1], !f.AsSpan(2).Contains("nofollow"));
+                Errno err = _vt.VfsObj.StatAt(ctx, creds, ref pop, new StatOptions { Mask = Linux.STATX_BASIC_STATS | Linux.STATX_BTIME }, out Statx stat);
+                return err != Errno.NOERRNO ? Err(err) : "ok " + StatPString(stat);
             }
             case "hfstat":
             {

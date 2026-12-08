@@ -502,7 +502,7 @@ internal sealed class HostRoot
         info = default;
         if (rel == ".")
         {
-            return FstatInfo(_dir, out info);
+            return Single.Length != 0 ? LstatatInfo(_dir, CName(Single), out info) : FstatInfo(_dir, out info);
         }
         Errno err = WalkParent(rel, out int parent, out string name, out List<int>? opened);
         if (err != Errno.NOERRNO)
@@ -597,7 +597,8 @@ internal sealed class HostRoot
         info = default;
         if (rel == ".")
         {
-            return Errno.EISDIR;
+            // singleHost.open: the bound file, never created.
+            return Single.Length != 0 ? OpenIn(_dir, CName(Single), flags & ~(O_CREAT | O_EXCL), perm, out fd, out info) : Errno.EISDIR;
         }
         Errno err = WalkParent(rel, out int parent, out string name, out List<int>? opened);
         if (err != Errno.NOERRNO)
@@ -859,6 +860,11 @@ internal sealed class HostRoot
     public Errno ReadDirAt(int dir, out List<HostDirEntry> entries)
     {
         entries = [];
+        if (Single.Length != 0)
+        {
+            // singleHost.readDirAt: the mount shows no sibling of the bound file.
+            return Errno.NOERRNO;
+        }
         int fd = OpenatRetry(dir, ".\0"u8, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC, 0, out Errno err);
         if (err != Errno.NOERRNO)
         {
@@ -967,6 +973,10 @@ internal sealed class HostRoot
     /// <summary>syncDirAt: fsync of a fresh description of dir.</summary>
     public Errno SyncDirAt(int dir)
     {
+        if (Single.Length != 0)
+        {
+            return Errno.NOERRNO;
+        }
         int fd = OpenatRetry(dir, ".\0"u8, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC, 0, out Errno err);
         if (err != Errno.NOERRNO)
         {
@@ -1014,6 +1024,79 @@ internal sealed class HostRoot
     }
 
     /// <summary>chmodAt (inode_linux.go), without the open-file form.</summary>
+    /// <summary>
+    /// chmodAt (inode_linux.go): an open descriptor when fd is not -1, the
+    /// directory itself for ".", and fchmodat2 without following links
+    /// otherwise, with the open-and-fchmod fallback of older kernels.
+    /// </summary>
+    public Errno ChmodAt(int dir, string name, uint mode, int fd)
+    {
+        mode &= 0xFFF;
+        if (fd >= 0)
+        {
+            return ChmodFd(fd, mode);
+        }
+        if (name == ".")
+        {
+            return ChmodFd(dir, mode);
+        }
+        Errno err = CheckChildName(name);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        byte[] n = CName(name);
+        err = FromResult(Retry((dir, n, mode), static s => Posix.Fchmodat2(s.dir, s.n, s.mode, AT_SYMLINK_NOFOLLOW)));
+        if (err != Errno.ENOSYS && err != Errno.EOPNOTSUPP)
+        {
+            return err;
+        }
+        int h = OpenatRetry(dir, n, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, 0, out err);
+        if (err == Errno.EACCES)
+        {
+            int wh = OpenatRetry(dir, n, O_WRONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, 0, out Errno werr);
+            if (werr != Errno.EISDIR)
+            {
+                h = wh;
+                err = werr;
+            }
+        }
+        if (err != Errno.NOERRNO)
+        {
+            return IsLinkRefusal(dir, n, err) ? HostfsErrors.ErrPathTraversal : err;
+        }
+        try
+        {
+            err = FstatInfo(h, out HostInfo info);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            return info.Kind is not HostKind.Regular and not HostKind.Dir ? HostfsErrors.ErrPathTraversal : ChmodFd(h, mode);
+        }
+        finally
+        {
+            Posix.Close(h);
+        }
+    }
+
+    /// <summary>chownAt (inode_linux.go): fchownat with AT_EMPTY_PATH and AT_SYMLINK_NOFOLLOW; -1 keeps an id.</summary>
+    public Errno ChownAt(int dir, string name, int uid, int gid, int fd)
+    {
+        if (fd >= 0 || name == ".")
+        {
+            int target = fd >= 0 ? fd : dir;
+            return FromResult(Retry((target, uid, gid), static s => Posix.Fchownat(s.target, "\0"u8, s.uid, s.gid, AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW)));
+        }
+        Errno err = CheckChildName(name);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        byte[] n = CName(name);
+        return FromResult(Retry((dir, n, uid, gid), static s => Posix.Fchownat(s.dir, s.n, s.uid, s.gid, AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW)));
+    }
+
     public Errno ChmodFd(int fd, uint mode) => FromResult(Retry((fd, mode), static s => Posix.Fchmod(s.fd, s.mode & 0xFFF)));
 
     // Xattr calls (xattr_linux.go).

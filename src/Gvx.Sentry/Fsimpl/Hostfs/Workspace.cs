@@ -1331,12 +1331,16 @@ public sealed partial class Workspace
 
     // --- Lookup (workspace_lookup.go) ---
 
-    private static uint DefaultPerm(in HostInfo info) => info.Perm & 0xFFF;
+    internal static uint DefaultPerm(in HostInfo info) => info.Perm & 0xFFF;
 
     /// <summary>effectiveAttr: the record over the host metadata; the type always comes from the host.</summary>
     private POSIXAttr EffectiveAttr(string rel, in HostInfo info)
     {
         uint typ = info.Kind == HostKind.Dir ? (uint)Linux.S_IFDIR : Linux.S_IFREG;
+        if (PermModeValue == PermHost)
+        {
+            return new POSIXAttr { Mode = typ | DefaultPerm(info), UID = info.Uid, GID = info.Gid };
+        }
         RecKey key = KeyOf(rel, info);
         Rec? r = RecOf(rel, info);
         if (r is not null)
@@ -1402,7 +1406,7 @@ public sealed partial class Workspace
         {
             return ErrClosed;
         }
-        if (IsReservedPath(rel))
+        if (IsReservedPath(rel) || (_single.Length != 0 && rel != "."))
         {
             return ErrNotExist;
         }
@@ -1438,6 +1442,12 @@ public sealed partial class Workspace
     internal POSIXAttr EffectiveSymlinkAttr(string rel, in HostInfo info, string target)
     {
         var a = new POSIXAttr { Mode = Linux.S_IFLNK | 0x1FF, Symlink = target };
+        if (PermModeValue == PermHost)
+        {
+            a.UID = info.Uid;
+            a.GID = info.Gid;
+            return a;
+        }
         Rec? r = RecOf(rel, info);
         if (r is not null)
         {

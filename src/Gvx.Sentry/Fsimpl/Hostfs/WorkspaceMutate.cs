@@ -37,6 +37,10 @@ public sealed partial class Workspace
         {
             return ErrClosed;
         }
+        if ((_single.Length != 0 && (rel != "." || (rel2 is not null && rel2 != "."))))
+        {
+            return ErrNotExist;
+        }
         if (IsReservedPath(rel) || (rel2 is not null && IsReservedPath(rel2)))
         {
             return ErrReservedName;
@@ -138,6 +142,35 @@ public sealed partial class Workspace
     }
 
     /// <summary>openHandle: openRegular that returns a handle.</summary>
+    /// <summary>openSingle: opens the bound file of a single-file workspace again by its host name.</summary>
+    internal Errno OpenSingle(int flags, out HostHandle? h)
+    {
+        h = null;
+        if (_readOnly && (flags & (HostRoot.O_WRONLY | HostRoot.O_RDWR | HostRoot.O_TRUNC)) != 0)
+        {
+            return ErrReadOnly;
+        }
+        Mu.RLock();
+        try
+        {
+            if (Closed)
+            {
+                return ErrClosed;
+            }
+            Errno err = Host.Open(".", flags, 0, out int fd, out _);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            h = new HostHandle(fd, flags);
+            return Errno.NOERRNO;
+        }
+        finally
+        {
+            Mu.RUnlock();
+        }
+    }
+
     internal Errno OpenHandle(string rel, int flags, out HostHandle? h)
     {
         h = null;
@@ -237,13 +270,12 @@ public sealed partial class Workspace
         }
         try
         {
-            err = Host.OpenChildAt(pin!.H, leaf, HostRoot.O_RDWR | HostRoot.O_CREAT | HostRoot.O_EXCL, 0x180, out fd, out HostInfo info);
+            err = OpenNewFileLocked(pin!, leaf, perm, out fd, out HostInfo info, out uint hostPerm);
             if (err != Errno.NOERRNO)
             {
                 return err;
             }
-            FinishCreateLocked(rel, info, perm, uid, gid, out e);
-            return Errno.NOERRNO;
+            return FinishCreateLocked(rel, leaf, pin!, ref fd, info, hostPerm, perm, uid, gid, out e);
         }
         finally
         {
@@ -273,7 +305,7 @@ public sealed partial class Workspace
         }
         try
         {
-            Errno oerr = Host.OpenChildAt(pin!.H, leaf, HostRoot.O_RDWR | HostRoot.O_CREAT | HostRoot.O_EXCL, 0x180, out fd, out HostInfo info);
+            Errno oerr = OpenNewFileLocked(pin!, leaf, perm, out fd, out HostInfo info, out uint hostPerm);
             if (oerr != Errno.NOERRNO)
             {
                 if (IsExist(oerr))
@@ -283,7 +315,7 @@ public sealed partial class Workspace
                 }
                 return false;
             }
-            FinishCreateLocked(rel, info, perm, uid, gid, out e);
+            err = FinishCreateLocked(rel, leaf, pin!, ref fd, info, hostPerm, perm, uid, gid, out e);
             return true;
         }
         finally
@@ -292,12 +324,55 @@ public sealed partial class Workspace
         }
     }
 
-    private void FinishCreateLocked(string rel, in HostInfo info, uint perm, uint uid, uint gid, out Entry e)
+    /// <summary>openNewFileLocked: an exclusive create; PermHost creates with the sanitized guest mode.</summary>
+    private Errno OpenNewFileLocked(DirPin pin, string leaf, uint perm, out int fd, out HostInfo info, out uint hostPerm)
     {
+        uint openPerm = 0x180;
+        hostPerm = 0;
+        if (PermModeValue == PermHost)
+        {
+            hostPerm = SanitizeHostMode(perm, false);
+            openPerm = hostPerm;
+        }
+        return Host.OpenChildAt(pin.H, leaf, HostRoot.O_RDWR | HostRoot.O_CREAT | HostRoot.O_EXCL, openPerm, out fd, out info);
+    }
+
+    /// <summary>
+    /// finishCreateLocked: records a new file. PermHost applies the guest
+    /// mode despite the host umask and keeps no record. On failure the file
+    /// is closed and removed.
+    /// </summary>
+    private Errno FinishCreateLocked(string rel, string leaf, DirPin pin, ref int fd, HostInfo info, uint hostPerm, uint perm, uint uid, uint gid, out Entry e)
+    {
+        e = default;
         RecKey key = KeyOf(rel, info);
-        var attr = new POSIXAttr { Mode = Linux.S_IFREG | (perm & 0xFFF), UID = uid, GID = gid };
-        PutRec(key, attr, rel);
+        POSIXAttr attr;
+        if (PermModeValue == PermHost)
+        {
+            if ((info.Perm & 0x1FF) != hostPerm)
+            {
+                Errno err = Host.ChmodAt(pin.H, leaf, hostPerm, fd);
+                if (err == Errno.NOERRNO)
+                {
+                    err = HostRoot.FstatInfo(fd, out info);
+                }
+                if (err != Errno.NOERRNO)
+                {
+                    Interop.Posix.Close(fd);
+                    fd = -1;
+                    HostRoot.Ignore(Host.UnlinkAt(pin.H, leaf));
+                    return err;
+                }
+            }
+            attr = new POSIXAttr { Mode = Linux.S_IFREG | DefaultPerm(info), UID = info.Uid, GID = info.Gid };
+        }
+        else
+        {
+            attr = new POSIXAttr { Mode = Linux.S_IFREG | (perm & 0xFFF), UID = uid, GID = gid };
+            PutRec(key, attr, rel);
+        }
         e = new Entry { Attr = attr, Info = info, Key = key };
+        return Errno.NOERRNO;
     }
 
     /// <summary>mkdir: the host directory is 0700, and the record holds the guest mode.</summary>
@@ -332,6 +407,10 @@ public sealed partial class Workspace
             }
             try
             {
+                if (PermModeValue == PermHost)
+                {
+                    return MkdirHostLocked(pin!, leaf, mode);
+                }
                 err = Host.MkdirAt(pin!.H, leaf);
                 if (err != Errno.NOERRNO)
                 {
@@ -362,6 +441,131 @@ public sealed partial class Workspace
         }
     }
 
+    // mkdir in PermHost mode: the host directory carries the guest mode.
+    private Errno MkdirHostLocked(DirPin pin, string leaf, uint mode)
+    {
+        uint hostPerm = SanitizeHostMode(mode, true);
+        uint createPerm = hostPerm & 0x1FF;
+        if ((createPerm & 0x140) != 0x140)
+        {
+            // Create owner-accessible first so the directory can be pinned before a restrictive mode applies.
+            createPerm = 0x1C0;
+        }
+        Errno err = Host.MkdirModeAt(pin.H, leaf, createPerm);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = Host.OpenDirAt(pin.H, leaf, out int child, out HostInfo info);
+        if (err != Errno.NOERRNO)
+        {
+            HostRoot.Ignore(Host.RmdirAt(pin.H, leaf));
+            return err;
+        }
+        try
+        {
+            uint want = hostPerm | (info.Perm & Linux.S_ISGID);
+            if ((info.Perm & 0x7FF) != want)
+            {
+                Errno cerr = Host.ChmodAt(child, ".", want, -1);
+                if (cerr != Errno.NOERRNO && (want & Linux.S_ISGID) != 0 && TranslateHostError(cerr) == Errno.EPERM)
+                {
+                    uint plain = want & ~(uint)Linux.S_ISGID;
+                    cerr = (info.Perm & 0x7FF) != plain ? Host.ChmodAt(child, ".", plain, -1) : Errno.NOERRNO;
+                }
+                if (cerr != Errno.NOERRNO)
+                {
+                    HostRoot.Ignore(HostRoot.CloseDir(child));
+                    child = -1;
+                    HostRoot.Ignore(Host.RmdirAt(pin.H, leaf));
+                    return cerr;
+                }
+            }
+            return Errno.NOERRNO;
+        }
+        finally
+        {
+            if (child >= 0)
+            {
+                HostRoot.Ignore(HostRoot.CloseDir(child));
+            }
+        }
+    }
+
+    // setHostAttrLocked: PermHost applies mode and owner to the host entry.
+    private Errno SetHostAttrLocked(string rel, uint? mode, uint? uid, uint? gid, int openFD)
+    {
+        Errno err = LookupProbeLocked(rel, out Entry e, out HostProbe probe);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        if (uid == uint.MaxValue || gid == uint.MaxValue)
+        {
+            return ErrInvalid;
+        }
+        if (e.IsDir() || e.IsSymlink())
+        {
+            openFD = -1;
+        }
+        int dir = -1;
+        string leaf = "";
+        DirPin? pin = null;
+        try
+        {
+            if (openFD < 0)
+            {
+                if (rel == ".")
+                {
+                    dir = Host.RootFD;
+                    leaf = ".";
+                }
+                else
+                {
+                    err = ParentPinLocked(rel, out pin);
+                    if (err != Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                    dir = pin!.H;
+                    leaf = probe.Leaf;
+                }
+            }
+            if (uid is not null || gid is not null)
+            {
+                err = Host.ChownAt(dir, leaf, uid is { } u ? (int)u : -1, gid is { } g ? (int)g : -1, openFD);
+                if (err != Errno.NOERRNO)
+                {
+                    return err;
+                }
+            }
+            if (mode is { } m && !e.IsSymlink())
+            {
+                uint hostMode = SanitizeHostMode(m, e.IsDir());
+                if (e.IsDir() && (hostMode & 0x600) != 0 && leaf != ".")
+                {
+                    err = Host.OpenDirAt(dir, leaf, out int child, out _);
+                    if (err != Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                    err = Host.ChmodAt(child, ".", hostMode, -1);
+                    HostRoot.Ignore(HostRoot.CloseDir(child));
+                    return err;
+                }
+                return Host.ChmodAt(dir, leaf, hostMode, openFD);
+            }
+            return Errno.NOERRNO;
+        }
+        finally
+        {
+            if (pin is not null)
+            {
+                ReleasePin(pin);
+            }
+        }
+    }
+
     /// <summary>setAttrWithHandle: mode and owner live in the record.</summary>
     internal Errno SetAttr(string rel, uint? mode, uint? uid, uint? gid)
     {
@@ -373,6 +577,10 @@ public sealed partial class Workspace
             if (err != Errno.NOERRNO)
             {
                 return err;
+            }
+            if (PermModeValue == PermHost)
+            {
+                return SetHostAttrLocked(rel, mode, uid, gid, -1);
             }
             err = LookupLocked(rel, out Entry e);
             if (err != Errno.NOERRNO)
@@ -768,13 +976,13 @@ public sealed partial class Workspace
         return true;
     }
 
-    private static bool ValidPlainComponent(string curLogicalDir, string comp)
+    private bool ValidPlainComponent(string curLogicalDir, string comp)
     {
         if (comp.Length == 0 || comp == "." || comp == "..")
         {
             return false;
         }
-        if (curLogicalDir == "." && IsReservedRootNameFold(comp))
+        if (curLogicalDir == "." && !_externalMeta && !_ignoreMeta && IsReservedRootNameFold(comp))
         {
             return false;
         }
@@ -2070,7 +2278,11 @@ public sealed partial class Workspace
                 PutRec(e.Key, m, rel);
                 return Errno.NOERRNO;
             }
-            if (rel == ".")
+            if (rel == "." && _single.Length != 0)
+            {
+                err = Host.ChtimesAt(Host.RootFD, _single, atime, mtime);
+            }
+            else if (rel == ".")
             {
                 err = Host.ChtimesAt(Host.RootFD, ".", atime, mtime);
             }
@@ -2140,6 +2352,10 @@ public sealed partial class Workspace
             if (err != Errno.NOERRNO)
             {
                 return err;
+            }
+            if (PermModeValue == PermHost)
+            {
+                return ErrHostUnsupported;
             }
             if (SpecialFileType(mode) == 0)
             {
@@ -2362,6 +2578,15 @@ public sealed partial class Workspace
             {
                 return err;
             }
+            if (PermModeValue == PermHost)
+            {
+                if (!NativeXattrFor(t.Ino, name))
+                {
+                    return Errno.EOPNOTSUPP;
+                }
+                err = WithXattrFD(t, fd => HostRoot.SetXattr(fd, name, value, flags));
+                return err == Errno.NOERRNO ? err : XattrRefused(err) ? Errno.EOPNOTSUPP : HostRoot.NativeXattrError(err);
+            }
             Dictionary<string, byte[]>? cur = MetaXattrsLocked(t);
             bool inMeta = cur is not null && cur.ContainsKey(name);
             if (!inMeta && NativeXattrFor(t.Ino, name))
@@ -2398,6 +2623,15 @@ public sealed partial class Workspace
             if (err != Errno.NOERRNO)
             {
                 return err;
+            }
+            if (PermModeValue == PermHost)
+            {
+                if (!NativeXattrFor(t.Ino, name))
+                {
+                    return Errno.EOPNOTSUPP;
+                }
+                err = WithXattrFD(t, fd => HostRoot.RemoveXattr(fd, name));
+                return err == Errno.NOERRNO ? err : err == Errno.ENODATA ? Errno.ENODATA : XattrRefused(err) ? Errno.EOPNOTSUPP : HostRoot.NativeXattrError(err);
             }
             bool removed = false;
             if (FsutilxPkg.RemoveXattrMap(MetaXattrsLocked(t), name, out Dictionary<string, byte[]>? next) == Errno.NOERRNO)
