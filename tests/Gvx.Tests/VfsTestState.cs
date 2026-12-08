@@ -121,11 +121,11 @@ internal sealed class VtState
 
     private static uint Oct(string s) => Convert.ToUInt32(s, 8);
 
-    private static ulong Hex(string s) => ulong.Parse(s.StartsWith("0x", StringComparison.Ordinal) ? s[2..] : s, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+    internal static ulong Hex(string s) => ulong.Parse(s.StartsWith("0x", StringComparison.Ordinal) ? s[2..] : s, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
-    private static long Int(string s) => long.Parse(s, CultureInfo.InvariantCulture);
+    internal static long Int(string s) => long.Parse(s, CultureInfo.InvariantCulture);
 
-    private static string PathArg(string s) => s == "''" ? "" : s;
+    internal static string PathArg(string s) => s == "''" ? "" : s;
 
     private static readonly Dictionary<string, uint> s_openFlags = new()
     {
@@ -152,7 +152,7 @@ internal sealed class VtState
     }
 
     // Pop builds a PathOperation; path bytes must outlive it.
-    private PathOperation Pop(byte[] p, bool follow, ReadOnlySpan<string> toks)
+    internal PathOperation Pop(byte[] p, bool follow, ReadOnlySpan<string> toks)
     {
         var pop = new PathOperation { Root = Roots[Cur], Path = Fspath.Path.Parse(p), FollowFinalSymlink = follow };
         foreach (string t in toks)
@@ -186,7 +186,7 @@ internal sealed class VtState
         return pop;
     }
 
-    private static byte[] Bytes(string s) => Encoding.UTF8.GetBytes(PathArg(s));
+    internal static byte[] Bytes(string s) => Encoding.UTF8.GetBytes(PathArg(s));
 
     private static bool Has(ReadOnlySpan<string> toks, string t)
     {
@@ -236,6 +236,10 @@ internal sealed class VtState
         string ps = err == Errno.NOERRNO ? p.ToString() : Err(err);
         if (vd.Mount.Filesystem().Impl() is not VtFilesystem)
         {
+            if (KtState.VdString(vd, ps) is { } ks)
+            {
+                return ks;
+            }
             return Inv($"mnt={vd.Mount.ID} anon path={ps}");
         }
         Statx stat = default;

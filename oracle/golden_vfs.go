@@ -257,6 +257,9 @@ func (st *vtState) vdString(vd vfs.VirtualDentry) string {
 	}
 	fs, ok := vd.Mount().Filesystem().Impl().(*vtFilesystem)
 	if !ok {
+		if s, ok := ktVdString(vd, p); ok {
+			return s
+		}
 		return fmt.Sprintf("mnt=%d anon path=%s", vd.Mount().ID, p)
 	}
 	stat, err := fs.statOf(vd)
