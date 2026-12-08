@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 200 of 425 packages, 353144 of 971148 non-test Go lines (36.36%).
+Ported: 213 of 425 packages, 365975 of 971148 non-test Go lines (37.68%).
 
 ### Level 0
 
@@ -222,7 +222,7 @@ Ported: 200 of 425 packages, 353144 of 971148 non-test Go lines (36.36%).
 
 - [x] `pkg/abi/gasket` (514 lines): `Gvx.Abi/Generated/Gasket (4 structs, Ioctl type), Gvx.Abi/Gasket/Gasket.cs (ioctls, Ioctl.ToString)`
 - [x] `pkg/abi/ib` (1109 lines): `Gvx.Abi/Generated/Ib (163 constants, 6 structs), Gvx.Abi/Ib/Ib.cs (RDMAVerbsIoctl, sizes)`
-- [ ] `pkg/aio` (517 lines)
+- [x] `pkg/aio` (517 lines): `Gvx.Host/Aio/`
 - [x] `pkg/bpf` (2469 lines): `Gvx.Abi/Bpf/`
 - [x] `pkg/coretag` (107 lines): `Gvx.Host/Coretag/`
 - [x] `pkg/ebpf` (307 lines): `Gvx.Abi/Ebpf/`
@@ -247,7 +247,7 @@ Ported: 200 of 425 packages, 353144 of 971148 non-test Go lines (36.36%).
 ### Level 8
 
 - [x] `pkg/oci` (8802 lines): `Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)`
-- [ ] `pkg/safecopy` (675 lines)
+- [x] `pkg/safecopy` (675 lines): `Gvx.Memory/Safecopy/ (fault recovery not portable)`
 - [x] `pkg/seccomp` (3387 lines): `Gvx.Sentry/Seccomp/ (SetFilterInChild not ported)`
 - [x] `pkg/tcpip/faketime` (456 lines): `Gvx.Tcpip/Faketime/`
 - [x] `pkg/tcpip/header` (8425 lines): `Gvx.Tcpip/Header/`
@@ -275,7 +275,7 @@ Ported: 200 of 425 packages, 353144 of 971148 non-test Go lines (36.36%).
 ### Level 10
 
 - [x] `pkg/fsutil` (317 lines): `Gvx.Host/Fsutil/`
-- [ ] `pkg/sentry/hostfd` (273 lines)
+- [x] `pkg/sentry/hostfd` (273 lines): `Gvx.Sentry/Hostfd/`
 - [x] `pkg/sentry/hostmm` (392 lines): `Gvx.Sentry/Hostmm/`
 - [x] `pkg/sentry/memmap` (3478 lines): `Gvx.Sentry/Memmap/`
 - [ ] `pkg/sentry/platform/kvm/mmapfilter` (68 lines)
@@ -298,7 +298,7 @@ Ported: 200 of 425 packages, 353144 of 971148 non-test Go lines (36.36%).
 - [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
 - [x] `pkg/sentry/kernel/futex` (1427 lines): `Gvx.Sentry/Kernel/Futex/`
 - [x] `pkg/sentry/platform/hvcommon` (2323 lines): `Gvx.Platform/Hvcommon/`
-- [ ] `pkg/sentry/socket/unix/transport` (4749 lines): partial, `Gvx.Sentry/Socket/Unix/Transport/ (host-backed endpoints pending hostfd)`
+- [ ] `pkg/sentry/socket/unix/transport` (4749 lines): partial, `Gvx.Sentry/Socket/Unix/Transport/ (host-backed endpoints in progress)`
 - [ ] `pkg/sentry/state/stateio` (1916 lines)
 - [ ] `pkg/shim/v1/runsc` (2540 lines)
 - [x] `pkg/tcpip/header/parse` (256 lines): `Gvx.Tcpip/Header/Parse/`
@@ -365,7 +365,7 @@ Ported: 200 of 425 packages, 353144 of 971148 non-test Go lines (36.36%).
 - [ ] `pkg/sentry/platform/systrap/sysmsg` (788 lines)
 - [ ] `pkg/sentry/platform/whpx` (6328 lines)
 - [x] `pkg/sentry/seccheck` (1782 lines): `Gvx.Sentry/Seccheck/`
-- [ ] `pkg/sentry/time` (2367 lines)
+- [x] `pkg/sentry/time` (2367 lines): `Gvx.Sentry/Time/`
 - [ ] `pkg/shim/v1/plugin` (55 lines)
 - [x] `pkg/tcpip/link/tun` (1111 lines): `Gvx.Tcpip/Link/Tun/`
 - [ ] `pkg/tcpip/link/wgtun` (242 lines)
@@ -390,19 +390,19 @@ Ported: 200 of 425 packages, 353144 of 971148 non-test Go lines (36.36%).
 ### Level 15
 
 - [ ] `pkg/netbackend` (9880 lines)
-- [ ] `pkg/sentry/blockdev` (1132 lines)
+- [x] `pkg/sentry/blockdev` (1132 lines): `Gvx.Sentry/Blockdev/`
 - [ ] `pkg/sentry/fdcollector` (116 lines)
 - [ ] `pkg/sentry/fsimpl/ebpffd` (119 lines)
 - [x] `pkg/sentry/fsimpl/eventfd` (502 lines): `Gvx.Sentry/Fsimpl/Eventfd/`
 - [ ] `pkg/sentry/fsimpl/fsconfigfd` (702 lines)
-- [ ] `pkg/sentry/fsimpl/fsutilx` (489 lines)
+- [x] `pkg/sentry/fsimpl/fsutilx` (489 lines): `Gvx.Sentry/Fsimpl/Fsutilx/`
 - [x] `pkg/sentry/fsimpl/kernfs` (6326 lines): `Gvx.Sentry/Fsimpl/Kernfs/`
 - [ ] `pkg/sentry/fsimpl/mountfd` (125 lines)
 - [ ] `pkg/sentry/fsimpl/rpcfs` (2742 lines)
 - [x] `pkg/sentry/fsimpl/timerfd` (213 lines): `Gvx.Sentry/Fsimpl/Timerfd/`
-- [ ] `pkg/sentry/kernel/ipc` (521 lines)
-- [ ] `pkg/sentry/kernel/mq` (957 lines)
-- [ ] `pkg/sentry/kernel/pipe` (1521 lines)
+- [x] `pkg/sentry/kernel/ipc` (521 lines): `Gvx.Sentry/Kernel/Ipc/`
+- [x] `pkg/sentry/kernel/mq` (957 lines): `Gvx.Sentry/Kernel/Mq/`
+- [x] `pkg/sentry/kernel/pipe` (1521 lines): `Gvx.Sentry/Kernel/Pipe/`
 - [x] `pkg/sentry/vfs/memxattr` (219 lines): `Gvx.Sentry/Vfs/Memxattr/`
 - [ ] `runsc/boot/portforward` (1016 lines)
 - [ ] `runsc/boot/sentryapi` (1484 lines)
@@ -410,7 +410,7 @@ Ported: 200 of 425 packages, 353144 of 971148 non-test Go lines (36.36%).
 
 ### Level 16
 
-- [ ] `pkg/sentry/fsimpl/chunkcache` (1000 lines)
+- [x] `pkg/sentry/fsimpl/chunkcache` (1000 lines): `Gvx.Sentry/Fsimpl/Chunkcache/`
 - [ ] `pkg/sentry/fsimpl/erofs` (3195 lines)
 - [ ] `pkg/sentry/fsimpl/mqfs` (917 lines)
 - [x] `pkg/sentry/fsimpl/nsfs` (567 lines): `Gvx.Sentry/Fsimpl/Nsfs/`
@@ -418,9 +418,9 @@ Ported: 200 of 425 packages, 353144 of 971148 non-test Go lines (36.36%).
 - [ ] `pkg/sentry/fsimpl/pipefs` (337 lines)
 - [x] `pkg/sentry/fsimpl/sockfs` (237 lines): `Gvx.Sentry/Fsimpl/Sockfs/`
 - [ ] `pkg/sentry/fsimpl/tmpfs` (6897 lines)
-- [ ] `pkg/sentry/kernel/msgqueue` (1096 lines)
-- [ ] `pkg/sentry/kernel/semaphore` (1200 lines)
-- [ ] `pkg/sentry/kernel/shm` (1083 lines)
+- [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/`
+- [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/`
+- [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
 - [ ] `runsc/cmd/sandboxsetup` (1770 lines)
 - [ ] `runsc/cmd/sentry/forwardcmd` (845 lines)
 - [ ] `runsc/sandbox` (5754 lines)
