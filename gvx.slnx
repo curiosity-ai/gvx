@@ -11,6 +11,7 @@
     <Project Path="src/Gvx.Proto/Gvx.Proto.csproj" />
     <Project Path="src/Gvx.Sentry/Gvx.Sentry.csproj" />
     <Project Path="src/Gvx.State/Gvx.State.csproj" />
+    <Project Path="src/Gvx.State.Generators/Gvx.State.Generators.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Gvx.Tests/Gvx.Tests.csproj" />
