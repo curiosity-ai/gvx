@@ -60,7 +60,7 @@ public interface IChildStackCallbackSetter
 }
 
 /// <summary>A network namespace; see network_namespaces(7) (Go inet.Namespace).</summary>
-public sealed class Namespace : INamespace
+public sealed partial class Namespace : INamespace
 {
     private NsfsInode? _inode;
 

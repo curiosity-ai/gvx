@@ -8,7 +8,7 @@ using Gvx.Errors;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>A session (Go: Session).</summary>
-public sealed class Session
+public sealed partial class Session
 {
     private long _refs = 1;
     internal readonly ThreadGroup Leader;
@@ -47,7 +47,7 @@ public sealed class Session
 }
 
 /// <summary>A process group (Go: ProcessGroup).</summary>
-public sealed class ProcessGroup
+public sealed partial class ProcessGroup
 {
     private long _refs = 1;
     internal readonly ThreadGroup OriginatorField;

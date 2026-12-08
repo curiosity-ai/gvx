@@ -119,7 +119,7 @@ public interface IMechanism
 }
 
 /// <summary>The objects of one mechanism in one IPC namespace (Go ipc.Registry).</summary>
-public sealed class Registry
+public sealed partial class Registry
 {
     /// <summary>Protects the maps and ID allocation (Go Registry.Mu). Callers hold it across lookups and registration.</summary>
     public readonly Lock Mu = new();

@@ -704,7 +704,7 @@ public sealed partial class Workspace
         Errno statErr = MetaHost.LstatAt(MetaDirFD, MetaFileName, out HostInfo diskInfo);
         if (statErr != Errno.NOERRNO)
         {
-            if (IsNotExist(statErr))
+            if (IsGone(statErr))
             {
                 if (j.HasDiskFile)
                 {
@@ -806,7 +806,7 @@ public sealed partial class Workspace
         Errno err = ReadMetaFile(out byte[] raw, out HostInfo fInfo);
         if (err != Errno.NOERRNO)
         {
-            if (IsNotExist(err))
+            if (IsGone(err))
             {
                 ClearMetaDiskState();
                 j.Size = 0;
@@ -1247,7 +1247,16 @@ public sealed partial class Workspace
     private static bool EntryLost(Errno err) => IsNotExist(err) || err == ErrNotDir || err == Errno.ENOTDIR;
 
     // statGuestPath: the host metadata of a guest path by a walk from the root.
-    private Errno StatGuestPath(string rel, out HostInfo info) => Host.Lstat(rel, out info);
+    private Errno StatGuestPath(string rel, out HostInfo info)
+    {
+        Errno err = HostPath(rel, out string hostRel);
+        if (err != Errno.NOERRNO)
+        {
+            info = default;
+            return err;
+        }
+        return Host.Lstat(hostRel, out info);
+    }
 }
 
 /// <summary>Go's text for the errno values hostfs reports in error messages.</summary>

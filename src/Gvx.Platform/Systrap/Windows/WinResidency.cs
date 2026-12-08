@@ -5,24 +5,9 @@
 using System.Runtime.Versioning;
 using Gvx.Interop;
 using Gvx.Sentry.Memmap;
+using Gvx.Sentry.Pgalloc;
 
 namespace Gvx.Sentry.Platform.Systrap.Windows;
-
-/// <summary>The residency methods of a memory file (Go: residencySource, which pgalloc.MemoryFile implements on Windows).</summary>
-public interface IResidencySource
-{
-    /// <summary>Registers fn to fill residency bits of scanned ranges; returns the stop function.</summary>
-    Action ObserveResidency(ResidencyObserver fn);
-
-    /// <summary>The uncommitted subranges of fr and the commit sequence number.</summary>
-    List<FileRange> UncommittedRanges(FileRange fr, out ulong lastCommitSeq);
-
-    /// <summary>Marks the resident pages of fr committed.</summary>
-    void MarkCommittedPages(FileRange fr, ReadOnlySpan<byte> resident, ulong lastCommitSeq);
-}
-
-/// <summary>Fills resident bits for the pages of fr.</summary>
-public delegate void ResidencyObserver(FileRange fr, Span<byte> resident);
 
 /// <summary>The owner of residency views (Go: *addressSpace in the residency index).</summary>
 public interface IResidencyOwner

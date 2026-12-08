@@ -18,7 +18,7 @@ using SemidDS = Gvx.Abi.Amd64.SemidDS;
 namespace Gvx.Sentry.Kernel.Semaphore;
 
 /// <summary>The semaphore sets of one IPC namespace (Go semaphore.Registry).</summary>
-public sealed class Registry
+public sealed partial class Registry
 {
     private const short ValueMax = (short)Linux.SEMVMX;
     private const int SetsMax = (int)Linux.SEMMNI;

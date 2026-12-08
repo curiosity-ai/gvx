@@ -18,7 +18,7 @@ using VfsFns = Gvx.Sentry.Vfs.Vfs;
 namespace Gvx.Sentry.Fsimpl.Tmpfs;
 
 /// <summary>A tmpfs directory (Go tmpfs.directory). A directory has exactly one dentry.</summary>
-internal sealed class Directory : Inode
+internal sealed partial class Directory : Inode
 {
     public readonly Dentry Dentry;
 
@@ -310,7 +310,7 @@ internal sealed partial class Filesystem
 /// The base of tmpfs file descriptions (Go tmpfs.fileDescription). It
 /// embeds the VFS file description and caches the dentry.
 /// </summary>
-internal abstract class TmpfsFD : FileDescriptionImpl
+internal abstract partial class TmpfsFD : FileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
 

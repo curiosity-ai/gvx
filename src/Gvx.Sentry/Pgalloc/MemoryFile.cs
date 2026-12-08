@@ -1,12 +1,10 @@
-// Port of pkg/sentry/pgalloc for Linux hosts: pgalloc.go, pgalloc_unsafe.go,
-// memory_file_xplat.go, memory_file_non_darwin_xplat.go,
-// alloc_aligned_xplat.go, destroy_status_xplat.go, usage_stats_xplat.go,
-// usage_scan_xplat.go, hostwrite_observe_xplat.go, residency_xplat.go, and
-// context.go.
+// Port of pkg/sentry/pgalloc: pgalloc.go, pgalloc_unsafe.go,
+// memory_file_xplat.go, alloc_aligned_xplat.go, destroy_status_xplat.go,
+// usage_stats_xplat.go, usage_scan_xplat.go, hostwrite_observe_xplat.go, and
+// context.go. MemoryFileHost.cs holds the Linux, macOS, and Windows backings.
 //
 // Not ported: save_restore.go and save_restore_xplat.go (checkpointing and
-// asynchronous page loading), and the Darwin and Windows backings. See
-// docs/port/divergences.md.
+// asynchronous page loading). See docs/port/divergences.md.
 
 using System.Diagnostics;
 using Gvx.Errors;
@@ -108,14 +106,14 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
     private const ulong MaxCoalescedScanWindow = 16 << 20;
     private const ulong MaxCoalescedScanBridge = 64 << 10;
 
-    private const int ProtRead = 1;
-    private const int ProtWrite = 2;
-    private const int MapShared = 1;
+    internal const int ProtRead = 1;
+    internal const int ProtWrite = 2;
+    internal const int MapShared = 1;
     private const int FallocFlKeepSize = 1;
     private const int FallocFlPunchHole = 2;
-    private const int MadvHugepage = 14;
-    private const int MadvNohugepage = 15;
-    private const int MadvPopulateWrite = 23;
+    internal const int MadvHugepage = 14;
+    internal const int MadvNohugepage = 15;
+    internal const int MadvPopulateWrite = 23;
 
     private static int s_mlockDisabled;
     private static int s_madvPopulateWriteDisabled;
@@ -141,8 +139,8 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
     // Go: releaseCond. A sticky wakeup; the releaser rechecks its conditions.
     private readonly Gvx.Sync.Notification _releaseCond = new();
 
-    // Go's unix.Getpagesize is a constant; avoid a P/Invoke per call.
-    private static readonly int s_hostPageSize = Posix.Getpagesize();
+    // Go's unix.Getpagesize (os.Getpagesize on Windows) is a constant.
+    private static readonly int s_hostPageSize = Environment.SystemPageSize;
 
     private readonly SegmentSet<ulong, UnwasteInfo, UnwasteSetFunctions> _unwasteSmall = new();
     private readonly SegmentSet<ulong, UnwasteInfo, UnwasteSetFunctions> _unwasteHuge = new();
@@ -228,9 +226,9 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
                 throw new ArgumentException($"invalid MemoryFileOpts.DelayedEviction: {(byte)opts.DelayedEviction}");
         }
         // The file must start empty; Truncate(0) also checks that it is writable.
-        if (Posix.Ftruncate((int)file, 0) is var r && r < 0)
+        if (TruncateHostFile(file, 0) is var terr && terr != Errno.NOERRNO)
         {
-            return Host.HostErrno.FromResult(r);
+            return terr;
         }
         var f = new MemoryFile(file, opts);
         if (opts.DelayedEviction == DelayedEvictionType.DelayedEvictionEnabled && opts.UseHostMemcgPressure)
@@ -306,9 +304,9 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
         ChunkInfo[] chunks = ChunksLoad();
         if (_opts.DecommitOnDestroy && chunks.Length != 0)
         {
-            DecommitRange(new FileRange(0, (ulong)chunks.Length * ChunkSize));
+            DecommitOnDestroyLocked(new FileRange(0, (ulong)chunks.Length * ChunkSize));
         }
-        Posix.Close((int)_file);
+        CloseHostFile(_file);
         _file = -1;
         UnmapBackingChunks(chunks);
     }
@@ -471,6 +469,11 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
                         return err;
                     }
                     continue;
+                }
+                if (CommitRange(fr) is var cerr && cerr != Errno.NOERRNO)
+                {
+                    fr = default;
+                    return cerr;
                 }
                 unfree.Insert(ufgap, fr, new UnfreeInfo(1));
                 _memAcct.InsertRange(fr, new MemAcctInfo(alloc.Opts.Kind, alloc.Opts.MemCgID, false, false, _commitSeq));
@@ -654,14 +657,21 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
         return ufgap;
     }
 
-    private static bool AlignSmallAllocRange(FileRange gap, ulong length, Direction dir, out FileRange fr)
+    // Windows aligns to guest pages only (memory_file_windows.go).
+    private static bool AlignSmallAllocRange(FileRange gap, ulong length, Direction dir, out FileRange fr) =>
+        AlignSmallAllocRange(gap, length, dir, OperatingSystem.IsWindows() ? HostArch.PageSize : (ulong)s_hostPageSize, out fr);
+
+    /// <summary>
+    /// Go: alignSmallAllocRange. With hostPage at most one guest page it is
+    /// the Windows version, which never aligns to host pages.
+    /// </summary>
+    internal static bool AlignSmallAllocRange(FileRange gap, ulong length, Direction dir, ulong hostPage, out FileRange fr)
     {
         fr = default;
         if (gap.Length() < length)
         {
             return false;
         }
-        ulong hostPage = (ulong)s_hostPageSize;
         if (hostPage > HostArch.PageSize)
         {
             ulong mask = hostPage - 1;
@@ -743,59 +753,18 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
         return Errno.NOERRNO;
     }
 
-    private Errno ExtendBackingChunksLocked(ulong oldFileSize, ulong newFileSize, Span<ChunkInfo> newChunks)
-    {
-        if (Posix.Ftruncate((int)_file, (long)newFileSize) is var tr && tr < 0)
-        {
-            return Host.HostErrno.FromResult(tr);
-        }
-        if (newChunks.Length == 0)
-        {
-            return Errno.NOERRNO;
-        }
-        ulong size = (ulong)newChunks.Length * ChunkSize;
-        long m = Posix.Mmap(0, size, ProtRead | ProtWrite, MapShared, (int)_file, (long)oldFileSize);
-        if (m < 0 && m > -4096)
-        {
-            return Host.HostErrno.FromResult(m);
-        }
-        for (int i = 0; i < newChunks.Length; i++)
-        {
-            newChunks[i].Mapping = (nint)m;
-            m += (long)ChunkSize;
-        }
-        return Errno.NOERRNO;
-    }
-
-    private static void UnmapBackingChunks(ChunkInfo[] chunks)
-    {
-        for (int i = 0; i < chunks.Length; i++)
-        {
-            ref ChunkInfo chunk = ref chunks[i];
-            if (chunk.Mapping == 0)
-            {
-                continue;
-            }
-            if (Posix.Munmap(chunk.Mapping, ChunkSize) is var r && r < 0)
-            {
-                Log.Warningf($"Failed to unmap mapping {Memmap.Memmap.Hex((ulong)chunk.Mapping)} for MemoryFile chunk {i}: {Host.HostErrno.FromResult(r).Message()}");
-            }
-            chunk.Mapping = 0;
-        }
-    }
-
     private void MadviseChunkMapping(nint addr, ulong len, bool huge)
     {
         if (huge)
         {
-            if (_opts.AdviseHugepage && Posix.Madvise(addr, len, MadvHugepage) is var r && r < 0)
+            if (_opts.AdviseHugepage && HostMadvise(addr, len, MadvHugepage) is var e && e != Errno.NOERRNO)
             {
-                Log.Warningf($"PERF: madvise({Memmap.Memmap.Hex((ulong)addr)}, {len}, MADV_HUGEPAGE) failed: {Host.HostErrno.FromResult(r).Message()}");
+                Log.Warningf($"PERF: madvise({Memmap.Memmap.Hex((ulong)addr)}, {len}, MADV_HUGEPAGE) failed: {e.Message()}");
             }
         }
-        else if (_opts.AdviseNoHugepage && Posix.Madvise(addr, len, MadvNohugepage) is var r && r < 0)
+        else if (_opts.AdviseNoHugepage && HostMadvise(addr, len, MadvNohugepage) is var e && e != Errno.NOERRNO)
         {
-            Log.Warningf($"madvise({Memmap.Memmap.Hex((ulong)addr)}, {len}, MADV_NOHUGEPAGE) failed: {Host.HostErrno.FromResult(r).Message()}");
+            Log.Warningf($"madvise({Memmap.Memmap.Hex((ulong)addr)}, {len}, MADV_NOHUGEPAGE) failed: {e.Message()}");
         }
     }
 
@@ -812,9 +781,8 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
         {
             return true;
         }
-        if (Posix.Madvise(b.Addr, (ulong)b.Len, MadvPopulateWrite) is var r && r < 0)
+        if (HostMadvise(b.Addr, (ulong)b.Len, MadvPopulateWrite) is var e && e != Errno.NOERRNO)
         {
-            Errno e = Host.HostErrno.FromResult(r);
             if (e == Errno.EINVAL)
             {
                 Log.Infof($"PERF: Disabling pgalloc.MemoryFile.AllocateAndFill pre-population by MADV_POPULATE_WRITE: madvise failed: {e.Message()}");
@@ -845,11 +813,10 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
         {
             return true;
         }
-        int r = Posix.Mlock((nint)start, end - start);
-        Posix.Munlock((nint)start, end - start);
-        if (r < 0)
+        Errno e = HostMlock((nint)start, end - start, true);
+        HostMlock((nint)start, end - start, false);
+        if (e != Errno.NOERRNO)
         {
-            Errno e = Host.HostErrno.FromResult(r);
             if (e is Errno.ENOMEM or Errno.EPERM)
             {
                 Log.Infof($"PERF: Disabling pgalloc.MemoryFile.AllocateAndFill pre-population by mlock: mlock failed: {e.Message()}");
@@ -921,12 +888,6 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
         }
     }
 
-    private int DecommitFile(FileRange fr) =>
-        Posix.Fallocate((int)_file, FallocFlPunchHole | FallocFlKeepSize, (long)fr.Start, (long)fr.Length());
-
-    private Errno CommitFile(FileRange fr) =>
-        Posix.Fallocate((int)_file, 0, (long)fr.Start, (long)fr.Length()) is var r && r < 0 ? Host.HostErrno.FromResult(r) : Errno.NOERRNO;
-
     private bool ManuallyZero(FileRange fr)
     {
         bool wroteAll = true;
@@ -974,37 +935,6 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
             off += end;
         }
         return wroteAll;
-    }
-
-    private void DecommitRange(FileRange fr)
-    {
-        ulong hostPage = (ulong)s_hostPageSize;
-        if (hostPage <= HostArch.PageSize)
-        {
-            if (DecommitFile(fr) is var r && r < 0)
-            {
-                Log.Warningf($"Failed to decommit {fr}: {Host.HostErrno.FromResult(r).Message()}");
-                ManuallyZero(fr);
-            }
-            return;
-        }
-        // Zero partial host pages by hand; punch whole host pages.
-        ulong mask = hostPage - 1;
-        ulong alignedStart = Math.Min(fr.End, (fr.Start + mask) & ~mask);
-        ulong alignedEnd = Math.Max(alignedStart, fr.End & ~mask);
-        if (new FileRange(fr.Start, alignedStart) is var head && head.Length() > 0)
-        {
-            ManuallyZero(head);
-        }
-        if (new FileRange(alignedStart, alignedEnd) is var middle && middle.Length() > 0 && DecommitFile(middle) is var mr && mr < 0)
-        {
-            Log.Warningf($"Failed to decommit {middle}: {Host.HostErrno.FromResult(mr).Message()}");
-            ManuallyZero(middle);
-        }
-        if (new FileRange(alignedEnd, fr.End) is var tail && tail.Length() > 0)
-        {
-            ManuallyZero(tail);
-        }
     }
 
     /// <summary>Reports whether every page of fr has exactly one reference.</summary>
@@ -1275,7 +1205,7 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
         _mu.Unlock();
         try
         {
-            DecommitRange(fr);
+            DecommitReleasedRange(fr);
         }
         finally
         {
@@ -1405,7 +1335,8 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
 
     private FileRange ExpandReleaseRangeLocked(FileRange fr)
     {
-        ulong hostPage = (ulong)s_hostPageSize;
+        // Windows releases guest pages as they are (memory_file_windows.go).
+        ulong hostPage = OperatingSystem.IsWindows() ? HostArch.PageSize : (ulong)s_hostPageSize;
         if (hostPage <= HostArch.PageSize || fr.Length() == 0)
         {
             return fr;
@@ -1792,7 +1723,7 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
                 int r;
                 try
                 {
-                    r = Posix.Mincore(chunk.Mapping + (nint)(chunkFR.Start & ChunkMask), chunkFR.Length(), buf.AsSpan(0, bufLen));
+                    r = QueryResidentPages(chunkFR, chunk.Mapping + (nint)(chunkFR.Start & ChunkMask), buf.AsSpan(0, bufLen));
                 }
                 finally
                 {
@@ -1950,17 +1881,7 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
     }
 
     /// <summary>Returns the bytes the host has committed for the file.</summary>
-    public Errno TotalUsage(out ulong usage)
-    {
-        long blocks = Posix.FstatBlocks((int)_file);
-        if (blocks < 0)
-        {
-            usage = 0;
-            return Host.HostErrno.FromResult(blocks);
-        }
-        usage = (ulong)blocks * 512;
-        return Errno.NOERRNO;
-    }
+    public Errno TotalUsage(out ulong usage) => TotalUsageHost(out usage);
 
     /// <summary>Returns committed bytes not yet known to accounting.</summary>
     public Errno UnaccountedUsage(out ulong unaccounted)

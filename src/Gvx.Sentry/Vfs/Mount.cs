@@ -47,7 +47,7 @@ internal struct FollowerLinker : ILinker<Mount>
 /// (Mount.Key.Parent.Fs) with a Dentry (Root) from another (Fs)
 /// (Go vfs.Mount).
 /// </summary>
-public sealed class Mount : IRefCounter, ICheckedObject
+public sealed partial class Mount : IRefCounter, ICheckedObject
 {
     internal readonly VirtualFilesystem Vfs;
     internal readonly Filesystem Fs;

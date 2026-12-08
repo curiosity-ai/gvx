@@ -48,7 +48,7 @@ public interface IIpcNamespace
 }
 
 /// <summary>The mqueue filesystem type (Go mqfs.FilesystemType).</summary>
-public sealed class FilesystemType : IFilesystemType
+public sealed partial class FilesystemType : IFilesystemType
 {
     /// <inheritdoc/>
     public string Name() => Mqfs.Name;
@@ -86,7 +86,7 @@ public sealed class FilesystemType : IFilesystemType
     }
 }
 
-internal sealed class MqFilesystem(uint devMinor) : KFilesystem
+internal sealed partial class MqFilesystem(uint devMinor) : KFilesystem
 {
     public readonly uint DevMinor = devMinor;
 
@@ -122,7 +122,7 @@ internal sealed class MqFilesystem(uint devMinor) : KFilesystem
 /// mqfs.RegistryImpl). It is not thread-safe; the containing mq.Registry
 /// serializes calls.
 /// </summary>
-public sealed class RegistryImpl : IRegistryImpl
+public sealed partial class RegistryImpl : IRegistryImpl
 {
     // The root dentry. The registry holds a reference until Destroy.
     internal readonly KDentry Root;
@@ -354,7 +354,7 @@ internal sealed class QueueFD(IView queue) : DynamicBytesFileDescriptionImpl
 }
 
 /// <summary>The inode of the root directory, /dev/mqueue (Go mqfs.rootInode).</summary>
-internal sealed class RootInode : OrderedChildrenInode, ICheckedObject
+internal sealed partial class RootInode : OrderedChildrenInode, ICheckedObject
 {
     private AtomicRefCount _refs;
     private readonly FileLocks _locks = new();

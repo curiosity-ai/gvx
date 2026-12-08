@@ -228,7 +228,7 @@ internal sealed class Bucket
 }
 
 /// <summary>Holds futex state for an address space (Go: futex.Manager).</summary>
-public sealed class Manager
+public sealed partial class Manager
 {
     private const int BucketCountBits = 10;
     private const int BucketCount = 1 << BucketCountBits;

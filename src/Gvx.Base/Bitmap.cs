@@ -39,6 +39,12 @@ public struct Bitmap
 
     public readonly bool IsEmpty() => _numOnes == 0;
 
+    /// <summary>The checkpoint state (Go numOnes and bitBlock): the count of set bits, the blocks (capacity), and the slice length.</summary>
+    public readonly (uint NumOnes, ulong[] Blocks, int Length) SaveState() => (_numOnes, _blocks ?? [], _len);
+
+    /// <summary>Restores a bitmap saved by <see cref="SaveState"/>.</summary>
+    public static Bitmap FromState(uint numOnes, ulong[] blocks, int length) => new() { _numOnes = numOnes, _blocks = blocks, _len = length };
+
     /// <summary>Returns the number of bits the bitmap holds (a multiple of 64).</summary>
     public readonly int Size() => _len * 64;
 

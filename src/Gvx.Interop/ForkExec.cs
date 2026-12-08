@@ -44,6 +44,12 @@ public sealed class ForkExecArgs
     /// <summary>Calls setsid(2) in the child.</summary>
     public bool Setsid { get; set; }
 
+    /// <summary>Calls setpgid(0, Pgid) in the child after setsid (Go: SysProcAttr.Setpgid).</summary>
+    public bool Setpgid { get; set; }
+
+    /// <summary>The process group for Setpgid; 0 makes the child a group leader.</summary>
+    public int Pgid { get; set; }
+
     /// <summary>Makes Ctty the controlling terminal.</summary>
     public bool Setctty { get; set; }
 
@@ -105,6 +111,8 @@ public static unsafe partial class ForkExec
         public int MapPipeR;
         public int MapPipeW;
         public int Setsid;
+        public int Setpgid;
+        public int Pgid;
         public int Setctty;
         public int Ctty;
         public int Pdeathsig;
@@ -123,7 +131,7 @@ public static unsafe partial class ForkExec
         // System call numbers, so the child reads no managed statics.
         public long NrRtSigaction, NrRtSigprocmask, NrPrctl, NrClose, NrRead, NrWrite, NrSetsid;
         public long NrSetgroups, NrSetgid, NrSetuid, NrCapget, NrCapset, NrChdir, NrGetppid, NrGetpid;
-        public long NrKill, NrDup3, NrFcntl, NrIoctl, NrExecve, NrExitGroup;
+        public long NrKill, NrDup3, NrFcntl, NrIoctl, NrExecve, NrExitGroup, NrSetpgid;
     }
 
     private const long NrClone3 = 435;
@@ -243,6 +251,8 @@ public static unsafe partial class ForkExec
             c->Ambient = ambient;
             c->NAmbient = a.AmbientCaps.Count;
             c->Setsid = a.Setsid ? 1 : 0;
+            c->Setpgid = a.Setpgid ? 1 : 0;
+            c->Pgid = a.Pgid;
             c->Setctty = a.Setctty ? 1 : 0;
             c->Ctty = a.Ctty;
             c->Pdeathsig = a.Pdeathsig;
@@ -467,6 +477,7 @@ public static unsafe partial class ForkExec
         c->NrIoctl = x ? 16 : 29;
         c->NrExecve = x ? 59 : 221;
         c->NrExitGroup = x ? 231 : 94;
+        c->NrSetpgid = x ? 109 : 154;
     }
 
     // Sys returns the result or the negated errno.
@@ -540,6 +551,15 @@ public static unsafe partial class ForkExec
         if (a->Setsid != 0)
         {
             r = Sys(a->NrSetsid, 0, 0, 0);
+            if (r < 0)
+            {
+                goto childerror;
+            }
+        }
+
+        if (a->Setpgid != 0)
+        {
+            r = Sys(a->NrSetpgid, 0, (ulong)a->Pgid, 0);
             if (r < 0)
             {
                 goto childerror;

@@ -44,6 +44,8 @@ go run . errno-cs "$root/src/Gvx.Base/Errors/Errno.g.cs"
 go run . cpuid-cs "$root/src/Gvx.Base/Cpuid/Generated"
 go run . x86asm-cs "$root/src/Gvx.Platform/X86asm/Generated"
 go run . hostfs-fold-cs "$root/src/Gvx.Sentry/Fsimpl/Hostfs/Generated/FoldTable.g.cs"
+# The C# state model of Sentry checkpoints (oracle/stateifycs.go).
+go run . stateify-cs "$root/src/Gvx.Sentry/StateModel/Generated" "$root/oracle/stateify_types.txt"
 # Protobuf messages: the Go tree ships only .pb.go files, so the oracle dumps
 # their embedded descriptors and protoc (from the Grpc.Tools package) emits C#.
 dotnet="${DOTNET:-$(command -v dotnet || echo /root/.dotnet/dotnet)}"
@@ -56,6 +58,8 @@ protoc="${NUGET_PACKAGES:-$HOME/.nuget/packages}/grpc.tools/2.86.0/tools/$rid/pr
 chmod +x "$protoc" 2>/dev/null || true
 go run . proto-descriptors "$tmp/protos.pb"
 protos="$(cd "$root/.references" && grep -h '^// source:' $(find pkg sandboxexec -path '*_go_proto/*.pb.go') | sed 's|// source: ||' | sort -u)"
+# The containerd task and sandbox APIs that internal/gvxshim serves.
+protos="$protos $(cat "$tmp/protos.pb.containerd")"
 rm -rf "$root/src/Gvx.Proto/Generated" && mkdir -p "$root/src/Gvx.Proto/Generated"
 "$protoc" --descriptor_set_in="$tmp/protos.pb" --csharp_out="$root/src/Gvx.Proto/Generated" \
     --csharp_opt=file_extension=.g.cs,base_namespace=Gvx $protos

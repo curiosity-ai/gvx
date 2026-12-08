@@ -8,7 +8,7 @@ using InetNamespace = Gvx.Sentry.Inet.Namespace;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>A socket in the system-wide socket table (Go: SocketRecord).</summary>
-public sealed class SocketRecord
+public sealed partial class SocketRecord
 {
     internal Kernel? K;
 

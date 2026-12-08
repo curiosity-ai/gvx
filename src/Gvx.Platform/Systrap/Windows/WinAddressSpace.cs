@@ -10,6 +10,7 @@ using Gvx.Errors;
 using Gvx.Interop;
 using Gvx.Safemem;
 using Gvx.Sentry.Memmap;
+using Gvx.Sentry.Pgalloc;
 using TaskContext = Gvx.IContext;
 
 namespace Gvx.Sentry.Platform.Systrap.Windows;

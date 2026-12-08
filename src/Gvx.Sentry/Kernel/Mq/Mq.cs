@@ -63,7 +63,7 @@ public struct OpenOpts
 }
 
 /// <summary>The POSIX message queues of one IPC namespace (Go mq.Registry).</summary>
-public sealed class Registry
+public sealed partial class Registry
 {
     private readonly UserNamespace _userNS;
     private readonly Lock _mu = new();

@@ -55,7 +55,7 @@ public static class Sockfs
     }
 }
 
-internal sealed class SockfsFilesystemType : IFilesystemType
+internal sealed partial class SockfsFilesystemType : IFilesystemType
 {
     public static readonly SockfsFilesystemType Instance = new();
 
@@ -71,7 +71,7 @@ internal sealed class SockfsFilesystemType : IFilesystemType
         throw new InvalidOperationException("sockfs.filesystemType.GetFilesystem should never be called");
 }
 
-internal sealed class SockfsFilesystem(uint devMinor) : KFilesystem
+internal sealed partial class SockfsFilesystem(uint devMinor) : KFilesystem
 {
     public readonly uint DevMinor = devMinor;
 

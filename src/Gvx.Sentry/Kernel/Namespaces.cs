@@ -24,7 +24,7 @@ internal sealed class UserNamespaceAdapter(UserNamespace ns) : INamespace
 }
 
 /// <summary>A UTS namespace (Go: UTSNamespace).</summary>
-public sealed class UTSNamespace : INamespace
+public sealed partial class UTSNamespace : INamespace
 {
     private readonly Lock _mu = new();
     private string _hostName;
@@ -153,7 +153,7 @@ public sealed class UTSNamespace : INamespace
 }
 
 /// <summary>An IPC namespace (Go: IPCNamespace).</summary>
-public sealed class IPCNamespace : INamespace
+public sealed partial class IPCNamespace : INamespace
 {
     private NsfsInode? _inode;
     private readonly UserNamespace _userNS;

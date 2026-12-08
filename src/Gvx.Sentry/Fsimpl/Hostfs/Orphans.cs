@@ -234,11 +234,11 @@ public sealed partial class Workspace
                 {
                     continue;
                 }
-                if ((rel == "." && IsReservedPath(e.Name)) || IsEphemeralName(e.Name))
+                if ((rel == "." && IsReservedPath(e.Name)) || HiddenByName(e.Name))
                 {
                     continue;
                 }
-                string child = JoinRelPath(rel, e.Name);
+                string child = JoinRelPath(rel, Codec.ToGuest(e.Name));
                 if (e.Kind == HostKind.Dir)
                 {
                     c.Queue.Add(child);
@@ -259,7 +259,7 @@ public sealed partial class Workspace
                 Errno serr = Host.LstatAt(pin.H, e.Name, out HostInfo info);
                 if (serr != Errno.NOERRNO)
                 {
-                    if (!IsNotExist(serr))
+                    if (!IsGone(serr))
                     {
                         c.SkipOrBreak(serr);
                     }
@@ -418,7 +418,7 @@ public sealed partial class Workspace
             }
             if (!p.Found)
             {
-                return !p.Collided && IsNotExist(p.Err);
+                return !p.Collided && IsGone(p.Err);
             }
             info = p.Info;
         }
@@ -438,32 +438,12 @@ public sealed partial class Workspace
     private bool EntryGoneLocked(string rel)
     {
         Errno err = LocateLocked(rel, out HostProbe p);
-        if (err != Errno.NOERRNO || p.Found || p.Collided || !IsNotExist(p.Err))
+        if (err != Errno.NOERRNO || p.Found || p.Collided || !IsGone(p.Err))
         {
             return false;
         }
         err = LocatePathLocked(rel, out p);
-        return err == Errno.NOERRNO && !p.Found && !p.Collided && IsNotExist(p.Err);
-    }
-
-    /// <summary>locatePathLocked: locates rel by a walk from the root, without pins.</summary>
-    internal Errno LocatePathLocked(string rel, out HostProbe probe)
-    {
-        (string parent, string name) = SplitParent(rel);
-        string child = JoinRelPath(parent, name);
-        Errno statErr = Host.Lstat(child, out HostInfo info);
-        if (statErr == Errno.NOERRNO)
-        {
-            probe = FoundProbe(parent, name, info);
-            return Errno.NOERRNO;
-        }
-        if (IsNotExist(statErr) || statErr == Errno.ENOTDIR)
-        {
-            probe = new HostProbe { Create = name, Err = IsNotExist(statErr) ? statErr : Errno.ENOENT, Leaf = "", Occupant = "" };
-            return Errno.NOERRNO;
-        }
-        probe = default;
-        return statErr;
+        return err == Errno.NOERRNO && !p.Found && !p.Collided && IsGone(p.Err);
     }
 
     /// <summary>
@@ -511,15 +491,19 @@ public sealed partial class Workspace
         dirs.Insert(0, ".");
         foreach (string dir in dirs)
         {
+            if (HostPath(dir, out string hostDir) != Errno.NOERRNO)
+            {
+                continue;
+            }
             int fd;
             bool owned = false;
-            if (dir == ".")
+            if (hostDir == ".")
             {
                 fd = Host.RootFD;
             }
             else
             {
-                if (Host.OpenDir(dir, out fd) != Errno.NOERRNO)
+                if (Host.OpenDir(hostDir, out fd) != Errno.NOERRNO)
                 {
                     continue;
                 }
@@ -552,7 +536,7 @@ public sealed partial class Workspace
             {
                 if (owned)
                 {
-                    HostRoot.Ignore(HostRoot.CloseDir(fd));
+                    HostRoot.Ignore(Host.CloseDir(fd));
                 }
             }
         }

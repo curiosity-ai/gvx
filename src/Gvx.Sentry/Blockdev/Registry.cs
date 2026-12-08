@@ -104,7 +104,7 @@ public sealed class Device
 }
 
 /// <summary>Lists the disks of one kernel (Go: blockdev.Registry).</summary>
-public sealed class Registry : IDevice
+public sealed partial class Registry : IDevice
 {
     private readonly Lock _mu = new();
     private WeakReference<VirtualFilesystem>? _vfs;

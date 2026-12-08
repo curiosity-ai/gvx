@@ -116,7 +116,7 @@ public sealed class TaskCgroupEntry
 }
 
 /// <summary>A cgroup namespace (Go: CgroupNamespace).</summary>
-public sealed class CgroupNamespace : INamespace
+public sealed partial class CgroupNamespace : INamespace
 {
     private readonly ICgroup2 _root;
     private readonly UserNamespace _userns;

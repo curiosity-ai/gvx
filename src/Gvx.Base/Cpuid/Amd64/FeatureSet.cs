@@ -596,6 +596,13 @@ public readonly partial struct FeatureSet
         return s.AppendMarshal([1]);
     }
 
+    /// <summary>The checkpoint state (Go saveFunction and hwCap).</summary>
+    public (byte[]? Function, ulong HwCap1, ulong HwCap2) SaveState() => (SaveFunction(), HwCap.HwCap1, HwCap.HwCap2);
+
+    /// <summary>Restores a feature set saved by <see cref="SaveState"/>.</summary>
+    public static FeatureSet FromState(ReadOnlySpan<byte> function, ulong hwCap1, ulong hwCap2) =>
+        LoadFunction(function).WithHwCap(new HwCap(hwCap1, hwCap2));
+
     /// <summary>Loads a function saved by <see cref="SaveFunction"/>. Throws where Go panics.</summary>
     internal static FeatureSet LoadFunction(ReadOnlySpan<byte> b)
     {

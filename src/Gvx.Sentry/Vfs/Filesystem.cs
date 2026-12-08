@@ -13,7 +13,7 @@ using FileMode = Gvx.Abi.FileMode;
 namespace Gvx.Sentry.Vfs;
 
 /// <summary>A tree of nodes that represent files (Go vfs.Filesystem). Implementations embed one and call Init.</summary>
-public sealed class Filesystem : ITryRefCounter, ICheckedObject
+public sealed partial class Filesystem : ITryRefCounter, ICheckedObject
 {
     private AtomicRefCount _refs;
     private VirtualFilesystem _vfs = null!;
@@ -180,7 +180,7 @@ public struct RegisterFilesystemTypeOptions
     public bool RequiresDevice;
 }
 
-internal sealed class RegisteredFilesystemType(IFilesystemType fsType, RegisterFilesystemTypeOptions opts)
+internal sealed partial class RegisteredFilesystemType(IFilesystemType fsType, RegisterFilesystemTypeOptions opts)
 {
     public readonly IFilesystemType FsType = fsType;
     public readonly RegisterFilesystemTypeOptions Opts = opts;

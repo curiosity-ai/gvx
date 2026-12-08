@@ -18,7 +18,32 @@ public static class Rand
     /// The default reader. Every Read fills the whole buffer from the host
     /// CSPRNG. Tests may replace it, as Go tests replace <c>rand.Reader</c>.
     /// </summary>
-    public static Stream Reader { get; set; } = new HostReader();
+    public static Stream Reader
+    {
+        get => s_local.Value ?? s_reader;
+        set => s_reader = value;
+    }
+
+    private static Stream s_reader = new HostReader();
+
+    private static readonly AsyncLocal<Stream?> s_local = new();
+
+    /// <summary>
+    /// Replaces Reader for the current execution flow and the threads it
+    /// starts, until the result is disposed. Tests that run in parallel use
+    /// it in place of replacing Reader for the whole process.
+    /// </summary>
+    public static IDisposable UseLocalReader(Stream reader)
+    {
+        Stream? old = s_local.Value;
+        s_local.Value = reader;
+        return new LocalReaderScope(old);
+    }
+
+    private sealed class LocalReaderScope(Stream? old) : IDisposable
+    {
+        public void Dispose() => s_local.Value = old;
+    }
 
     /// <summary>Fills b from Reader, retrying short reads (Go <c>io.ReadFull</c>). Throws on end of stream.</summary>
     public static void Read(Span<byte> b) => Reader.ReadExactly(b);
