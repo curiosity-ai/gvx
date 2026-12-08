@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 240 of 425 packages, 431043 of 971148 non-test Go lines (44.38%).
+Ported: 246 of 425 packages, 438216 of 971148 non-test Go lines (45.12%).
 
 ### Level 0
 
@@ -125,12 +125,12 @@ Ported: 240 of 425 packages, 431043 of 971148 non-test Go lines (44.38%).
 - [ ] `internal/acceptprog/regprobe` (279 lines)
 - [ ] `internal/acceptprog/sigframeprobe` (557 lines)
 - [ ] `internal/acceptprog/voltree` (189 lines)
-- [ ] `internal/gvxshim` (4007 lines)
+- [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core); remaining: lifecycle, service (needs containerd task v3 protos), platform pinning, logs, named pipes`
 - [ ] `internal/testelf/cmd/mkelf` (47 lines)
 - [x] `pkg/errors` (43 lines): `Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)`
 - [x] `pkg/fdchannel` (199 lines): `Gvx.Host/Fdchannel/`
 - [x] `pkg/fspath` (299 lines): `Gvx.Base/Fspath/`
-- [ ] `pkg/gvx/control` (4128 lines)
+- [x] `pkg/gvx/control` (4128 lines): `Gvx.Runsc/Control/ (Linux, macOS, Windows)`
 - [x] `pkg/hostlockdown` (4769 lines): `Gvx.Host/Hostlockdown/ (Linux, Windows, macOS)`
 - [x] `pkg/hostos` (140 lines): `Gvx.Host/Hostos/`
 - [x] `pkg/hostsyscall` (49 lines): `Gvx.Host/Hostsyscall/`
@@ -287,7 +287,7 @@ Ported: 240 of 425 packages, 431043 of 971148 non-test Go lines (44.38%).
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [ ] `runsc/cli` (584 lines)
 - [ ] `runsc/cmd/alias/bwrap` (1227 lines)
-- [ ] `runsc/gofer/filter` (401 lines)
+- [x] `runsc/gofer/filter` (401 lines): `Gvx.Runsc/Gofer/Filter/`
 
 ### Level 11
 
@@ -321,7 +321,7 @@ Ported: 240 of 425 packages, 431043 of 971148 non-test Go lines (44.38%).
 - [x] `pkg/tcpip/transport/packet` (1480 lines): `Gvx.Tcpip/Transport/Packet/`
 - [x] `pkg/urpc` (749 lines): `Gvx.Urpc/`
 - [ ] `runsc/cmd/alias` (58 lines)
-- [ ] `runsc/gofer/fs/filter/config` (837 lines)
+- [x] `runsc/gofer/fs/filter/config` (837 lines): `Gvx.Runsc/Gofer/Fs/Filter/Config.cs`
 - [ ] `runsc/gofer/net/filter/config` (605 lines)
 - [ ] `runsc/hostsettings` (374 lines)
 
@@ -350,9 +350,9 @@ Ported: 240 of 425 packages, 431043 of 971148 non-test Go lines (44.38%).
 - [x] `pkg/tcpip/network/ipv6` (8247 lines): `Gvx.Tcpip/Network/Ipv6/`
 - [x] `pkg/tcpip/transport/raw` (1347 lines): `Gvx.Tcpip/Transport/Raw/`
 - [ ] `runsc/checkpointgofer/gcs` (1879 lines)
-- [ ] `runsc/gofer/fs` (1580 lines)
-- [ ] `runsc/gofer/fs/extension` (124 lines)
-- [ ] `runsc/gofer/fs/filter` (103 lines)
+- [x] `runsc/gofer/fs` (1580 lines): `Gvx.Runsc/Gofer/Fs/`
+- [x] `runsc/gofer/fs/extension` (124 lines): `Gvx.Runsc/Gofer/Fs/Extension/`
+- [x] `runsc/gofer/fs/filter` (103 lines): `Gvx.Runsc/Gofer/Fs/Filter/`
 - [ ] `runsc/gofer/net/filter` (95 lines)
 
 ### Level 13

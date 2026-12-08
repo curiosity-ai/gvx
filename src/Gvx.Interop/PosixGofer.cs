@@ -27,7 +27,6 @@ public static unsafe partial class Posix
     private static readonly long s_nrUmask = IsX64 ? 95 : 166;
     private static readonly long s_nrGetuid = IsX64 ? 102 : 174;
     private static readonly long s_nrGetgid = IsX64 ? 104 : 176;
-    private static readonly long s_nrGeteuid = IsX64 ? 107 : 175;
     private static readonly long s_nrGetegid = IsX64 ? 108 : 177;
 
     /// <summary>mknodat(2). Returns 0 or the negated errno.</summary>
@@ -131,8 +130,7 @@ public static unsafe partial class Posix
     /// <summary>getgid(2).</summary>
     public static int Getgid() => (int)syscall_u(s_nrGetgid, 0, 0, 0, 0, 0, 0);
 
-    /// <summary>geteuid(2).</summary>
-    public static int Geteuid() => (int)syscall_u(s_nrGeteuid, 0, 0, 0, 0, 0, 0);
+    // Geteuid is in PosixIds.cs (libc, so it also works on macOS).
 
     /// <summary>getegid(2).</summary>
     public static int Getegid() => (int)syscall_u(s_nrGetegid, 0, 0, 0, 0, 0, 0);

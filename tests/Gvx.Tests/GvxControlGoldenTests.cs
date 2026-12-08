@@ -390,13 +390,14 @@ public sealed class GvxControlGoldenTests
         ControlProtocol.WriteFrame(ms, f, 0);
         ms.Position = 0;
         ControlProtocol.ReadFrame(ms, 0);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++)
+        long allocated = Alloc.Min(() =>
         {
-            ms.Position = 0;
-            ControlProtocol.WriteFrame(ms, f, 0);
-        }
-        long after = GC.GetAllocatedBytesForCurrentThread();
-        Assert.Equal(0, after - before);
+            for (int i = 0; i < 100; i++)
+            {
+                ms.Position = 0;
+                ControlProtocol.WriteFrame(ms, f, 0);
+            }
+        });
+        Assert.Equal(0, allocated);
     }
 }

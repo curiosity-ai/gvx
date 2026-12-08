@@ -164,6 +164,12 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "runsc/gofer/fs": "Gvx.Runsc/Gofer/Fs/",
+    "runsc/gofer/fs/extension": "Gvx.Runsc/Gofer/Fs/Extension/",
+    "runsc/gofer/fs/filter": "Gvx.Runsc/Gofer/Fs/Filter/",
+    "runsc/gofer/fs/filter/config": "Gvx.Runsc/Gofer/Fs/Filter/Config.cs",
+    "runsc/gofer/filter": "Gvx.Runsc/Gofer/Filter/",
+    "pkg/gvx/control": "Gvx.Runsc/Control/ (Linux, macOS, Windows)",
     "pkg/sentry/fsimpl/overlay": "Gvx.Sentry/Fsimpl/Overlay/ (tar, save/restore, Landlock slots not ported)",
     "pkg/sentry/state/stateio": "Gvx.Sentry/State/Stateio/",
     "pkg/gvx/shm": "Gvx.Runsc/Shm/ (Linux, Darwin, Windows)",
@@ -257,6 +263,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "internal/gvxshim": "Gvx.Runsc/Gvxshim/ (host-independent core); remaining: lifecycle, service (needs containerd task v3 protos), platform pinning, logs, named pipes",
     "pkg/netbackend": "Gvx.Netbackend/ (NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: NAT, port and dynamic forwarders, DNS relay data path, WireGuard data path, PacketLink restore; link round trip 0.21x Go",
     "pkg/sentry/platform/systrap": "Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI",
     "pkg/sentry/fsimpl/hostfs": "Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; codec ported); remaining: Windows and Darwin backends, codec wiring into lookups, RENAME_EXCHANGE/WHITEOUT, save/restore",
