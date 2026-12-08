@@ -15,7 +15,7 @@ This file tracks the C# port of `.references/` (about 929,000 in-scope non-test 
 - [ ] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist`, `segment` sets, `refs`.
 - [ ] Native AOT publishing for `rungvx` with trimming warnings as errors.
 - [x] Native AOT publishing for `runsc` and `gvisor_sentry` (`tools/Directory.Build.props`: non-PIE, no dehydration). `runsc --version` takes 3.5 ms, as Go does.
-- [ ] Source-generate the `Gvx.Specs` type model. Reading the spec costs 5 ms per process under Native AOT, against 0.7 ms in Go.
+- [x] Source-generate the `Gvx.Specs` type model (`SpecGenerator` in `Gvx.State.Generators`). Reading the spec cost 5 ms per process under Native AOT, against 0.7 ms in Go; the timeline step now takes 0.3 ms.
 
 ## 2. Phases
 
