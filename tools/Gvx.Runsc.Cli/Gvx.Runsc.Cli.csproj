@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The runsc executable (Go: runsc/main.go). Its sidecar twin is Gvx.Sentry.Cli. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>runsc</AssemblyName>
+    <RootNamespace>Gvx.Runsc.CliMain</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Gvx.Sentry.Cli\GoArgv.cs" Link="GoArgv.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Runsc\Gvx.Runsc.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,575 @@
+package main
+
+// Whole-system golden data: the real Go runsc runs container workloads (the
+// static guest probes of .references/internal/acceptprog and
+// oracle/sandboxprobe) and the step records what each container prints and
+// its exit status. tests/Gvx.Tests/SandboxE2ETests.cs runs the C# runsc on
+// the same bundles and compares.
+//
+// Running a sandbox needs root on a Linux amd64 host with a C compiler (for
+// the C sidecars and cstatic). On any other host the step keeps the
+// committed data and says why. docs/port/sandbox-e2e.md lists the host setup.
+//
+// `go run . sandboxe2e-kit DIR` builds the same kit the step uses: the
+// probes and data files (DIR/rootfs), the Go runsc with its sidecars
+// (DIR/go), and the C sidecars alone (DIR/sidecars), which the C# runsc
+// needs too. scripts/sandbox-e2e.sh adds the C# runsc and runs the tests.
+//
+// cases.jsonl holds one case per line: its runsc flags, the exact
+// config.json of its bundle (the rootfs is the bundle's "rootfs"
+// directory), the normalization rules, and the outputs. Each case runs
+// twice; the step fails when the normalized outputs differ.
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"syscall"
+	"time"
+)
+
+func init() { registerGolden("sandboxe2e", goldenSandboxE2E) }
+
+// e2eRule rewrites the output of a case. The C# test applies the same rules
+// in the same order.
+type e2eRule struct {
+	// Regexp and Repl replace every match (Go regexp syntax that .NET reads
+	// the same way; Repl has no group references).
+	Regexp string `json:"regexp,omitempty"`
+	Repl   string `json:"repl,omitempty"`
+	// DropPrefix removes every line that starts with it.
+	DropPrefix string `json:"dropPrefix,omitempty"`
+	// Compat replaces each COMPATPROBE_JSON= line with a summary.
+	Compat bool `json:"compat,omitempty"`
+}
+
+type e2eCase struct {
+	Name     string   `json:"name"`
+	Platform string   `json:"platform"`
+	Network  string   `json:"network"`
+	Flags    []string `json:"flags,omitempty"`
+	Spec     string   `json:"spec"`
+	// Netns asks for a network namespace with loopback up: the harness
+	// makes one with unshare(1) and `sandboxprobe lo-up`, and puts its path
+	// for $NETNS in Spec.
+	Netns  bool      `json:"netns,omitempty"`
+	Rules  []e2eRule `json:"rules,omitempty"`
+	Exit   int       `json:"exit"`
+	Stdout string    `json:"stdout"`
+	Stderr string    `json:"stderr"`
+}
+
+// e2eHexRule hides addresses: hex numbers of eight digits or more.
+var e2eHexRule = e2eRule{Regexp: `0x[0-9a-f]{8,}`, Repl: "0xADDR"}
+
+// e2eGoProbes are the acceptprog probes the kit builds, by package name.
+var e2eGoProbes = []string{
+	"gostatic", "brkgrow", "cowprobe", "eintrprobe", "forkprobe", "membarrierprobe", "microbench",
+	"regprobe", "sigframeprobe", "spareprobe", "ptracegs", "codewrite", "compatprobe",
+}
+
+func e2eSpec(args ...string) string {
+	return e2eSpecNS(`{"type":"network"}`, args...)
+}
+
+func e2eSpecNS(netns string, args ...string) string {
+	a, _ := json.Marshal(args)
+	return `{"ociVersion":"1.0.0","process":{"terminal":false,"user":{"uid":0,"gid":0},"args":` + string(a) + `,` +
+		`"env":["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"],"cwd":"/",` +
+		`"capabilities":{"bounding":["CAP_AUDIT_WRITE","CAP_KILL","CAP_NET_BIND_SERVICE"],"effective":["CAP_AUDIT_WRITE","CAP_KILL","CAP_NET_BIND_SERVICE"],"permitted":["CAP_AUDIT_WRITE","CAP_KILL","CAP_NET_BIND_SERVICE"]},` +
+		`"rlimits":[{"type":"RLIMIT_NOFILE","hard":1024,"soft":1024}],"noNewPrivileges":true},` +
+		`"root":{"path":"rootfs","readonly":false},"hostname":"runsc",` +
+		`"mounts":[{"destination":"/proc","type":"proc","source":"proc"},` +
+		`{"destination":"/dev","type":"tmpfs","source":"tmpfs","options":["nosuid","strictatime","mode=755","size=65536k"]},` +
+		`{"destination":"/sys","type":"sysfs","source":"sysfs","options":["nosuid","noexec","nodev","ro"]},` +
+		`{"destination":"/tmp","type":"tmpfs","source":"tmpfs"}],` +
+		`"linux":{"namespaces":[{"type":"pid"},` + netns + `,{"type":"ipc"},{"type":"uts"},{"type":"mount"}]}}` + "\n"
+}
+
+func e2eCases() []e2eCase {
+	var cs []e2eCase
+	add := func(name, platform, network string, flags []string, args ...string) *e2eCase {
+		cs = append(cs, e2eCase{Name: name, Platform: platform, Network: network, Flags: flags, Spec: e2eSpec(args...), Rules: []e2eRule{e2eHexRule}})
+		return &cs[len(cs)-1]
+	}
+	// The default configuration: systrap, no network.
+	// The vector register size that regprobe reports follows the host CPU.
+	vecRule := e2eRule{Regexp: `INFO vector registers: [0-9]+ bytes`, Repl: "INFO vector registers: N bytes"}
+	for _, p := range []string{"gostatic", "cstatic", "brkgrow", "forkprobe", "regprobe", "sigframeprobe", "spareprobe", "ptracegs"} {
+		c := add(p, "systrap", "none", nil, "/"+p)
+		if p == "regprobe" {
+			c.Rules = append(c.Rules, vecRule)
+		}
+	}
+	add("cowprobe", "systrap", "none", nil, "/cowprobe", "dir=/tmp", "dir=/")
+	add("eintrprobe", "systrap", "none", nil, "/eintrprobe", "checks")
+	add("membarrierprobe", "systrap", "none", nil, "/membarrierprobe", "checks")
+	add("codewrite", "systrap", "none", nil, "/codewrite", "dir=/tmp").Rules = []e2eRule{{DropPrefix: "INFO code-"}, e2eHexRule}
+	add("compatprobe", "systrap", "none", nil, "/compatprobe").Rules = []e2eRule{{Compat: true}, e2eHexRule}
+	add("sandboxprobe", "systrap", "none", nil, "/sandboxprobe", "all")
+	add("exit-status", "systrap", "none", nil, "/sandboxprobe", "exit", "3", "to", "stderr")
+	add("missing-binary", "systrap", "none", nil, "/nosuch")
+	// The ptrace platform.
+	for _, p := range []string{"gostatic", "forkprobe", "regprobe", "sigframeprobe"} {
+		c := add("ptrace-"+p, "ptrace", "none", nil, "/"+p)
+		if p == "regprobe" {
+			c.Rules = append(c.Rules, vecRule)
+		}
+	}
+	add("ptrace-sandboxprobe", "ptrace", "none", nil, "/sandboxprobe", "all")
+	// The default netstack. A fresh network namespace has no interface
+	// that is up, so the sandbox gets none; with loopback up, it gets lo.
+	add("netstack-empty-netns", "systrap", "sandbox", nil, "/sandboxprobe", "netif", "tcp", "udp")
+	withLo := func(c *e2eCase) {
+		c.Netns = true
+		c.Spec = strings.Replace(c.Spec, `{"type":"network"}`, `{"type":"network","path":"$NETNS"}`, 1)
+	}
+	withLo(add("netstack-gostatic", "systrap", "sandbox", nil, "/gostatic"))
+	withLo(add("netstack-sandboxprobe", "systrap", "sandbox", nil, "/sandboxprobe", "all"))
+	c := add("netstack-compatprobe", "systrap", "sandbox", nil, "/compatprobe")
+	c.Rules = []e2eRule{{Compat: true}, e2eHexRule}
+	withLo(c)
+	withLo(add("netstack-ptrace-sandboxprobe", "ptrace", "sandbox", nil, "/sandboxprobe", "tcp", "udp", "netif"))
+	// File system variants: no overlay (writes reach the gofer), lisafs
+	// instead of directfs, and the configuration that avoids the sandbox
+	// chroot and the capability re-exec.
+	add("overlay-none", "systrap", "none", []string{"--overlay2=none"}, "/sandboxprobe", "all")
+	add("lisafs", "systrap", "none", []string{"--directfs=false"}, "/sandboxprobe", "all")
+	nonroot := []string{"--TESTONLY-unsafe-nonroot", "--directfs=false"}
+	add("nonroot-gostatic", "systrap", "none", nonroot, "/gostatic")
+	add("nonroot-sandboxprobe", "systrap", "none", nonroot, "/sandboxprobe", "all")
+	add("nonroot-ptrace-gostatic", "ptrace", "none", nonroot, "/gostatic")
+	return cs
+}
+
+func goldenSandboxE2E(dir string) error {
+	keep := func(reason string) error {
+		fmt.Fprintf(os.Stderr, "sandboxe2e: skipped, keeping the committed data: %s\n", reason)
+		return copyDir(filepath.Join("..", "tests", "golden", "sandboxe2e"), dir)
+	}
+	if reason := e2eHostBlocker(); reason != "" {
+		return keep(reason)
+	}
+	tmp, err := os.MkdirTemp("", "sandboxe2e_")
+	if err != nil {
+		return err
+	}
+	defer e2eRemoveAll(tmp)
+	// Without --directfs the sandbox runs as nobody and must reach the
+	// sidecars and the bundle.
+	if err := os.Chmod(tmp, 0o755); err != nil {
+		return err
+	}
+	kit := filepath.Join(tmp, "kit")
+	if err := buildSandboxE2EKit(kit); err != nil {
+		return err
+	}
+	runsc := filepath.Join(kit, "go", "runsc")
+	cases := e2eCases()
+	// A host that cannot start any sandbox keeps the old data.
+	pre := cases[0]
+	if err := e2eRun(&pre, runsc, kit, tmp); err != nil {
+		return err
+	}
+	if pre.Exit != 0 {
+		return keep(fmt.Sprintf("runsc cannot start a sandbox here (exit %d): %s", pre.Exit, pre.Stderr))
+	}
+	out, err := os.Create(filepath.Join(dir, "cases.jsonl"))
+	if err != nil {
+		return err
+	}
+	w := bufio.NewWriter(out)
+	for _, c := range cases {
+		first := c
+		if err := e2eRun(&first, runsc, kit, tmp); err != nil {
+			out.Close()
+			return fmt.Errorf("%s: %w", c.Name, err)
+		}
+		second := c
+		if err := e2eRun(&second, runsc, kit, tmp); err != nil {
+			out.Close()
+			return fmt.Errorf("%s: %w", c.Name, err)
+		}
+		if first.Exit != second.Exit || first.Stdout != second.Stdout || first.Stderr != second.Stderr {
+			out.Close()
+			return fmt.Errorf("%s: two runs differ:\n%d %q %q\n%d %q %q", c.Name, first.Exit, first.Stdout, first.Stderr, second.Exit, second.Stdout, second.Stderr)
+		}
+		b, err := json.Marshal(first)
+		if err != nil {
+			out.Close()
+			return err
+		}
+		w.Write(b)
+		w.WriteByte('\n')
+	}
+	if err := w.Flush(); err != nil {
+		out.Close()
+		return err
+	}
+	return out.Close()
+}
+
+// e2eHostBlocker returns why this host cannot run sandboxes, or "".
+func e2eHostBlocker() string {
+	if os.Getenv("GVX_SANDBOXE2E_SKIP") != "" {
+		return "GVX_SANDBOXE2E_SKIP is set"
+	}
+	if os.Geteuid() != 0 {
+		return "runsc needs root"
+	}
+	if _, err := exec.LookPath("unshare"); err != nil {
+		return "no unshare(1) for network namespaces"
+	}
+	if _, err := exec.LookPath("cc"); err != nil {
+		return "no C compiler (cc) for the C sidecars"
+	}
+	if _, err := os.Stat("/proc/self/ns/user"); err != nil {
+		return "no namespaces"
+	}
+	return ""
+}
+
+func copyDir(src, dst string) error {
+	ents, err := os.ReadDir(src)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	for _, e := range ents {
+		b, err := os.ReadFile(filepath.Join(src, e.Name()))
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(dst, e.Name()), b, 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// buildSandboxE2EKit builds the Go runsc, its sidecars, and the probes into
+// kit. Every binary is static, so a bundle's rootfs needs nothing else.
+func buildSandboxE2EKit(kit string) error {
+	oracleDir, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	refs := filepath.Join(oracleDir, "..", ".references")
+	work := filepath.Join(kit, "work")
+	goDir := filepath.Join(kit, "go")
+	sideDir := filepath.Join(goDir, "gvisor-bin")
+	rootfs := filepath.Join(kit, "rootfs")
+	cSide := filepath.Join(kit, "sidecars")
+	for _, d := range []string{work, sideDir, rootfs, cSide} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			return err
+		}
+	}
+	defer os.RemoveAll(work)
+	for _, d := range []string{rootfs, goDir, cSide} {
+		if err := os.RemoveAll(d); err != nil {
+			return err
+		}
+	}
+	for _, d := range []string{sideDir, rootfs, cSide} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			return err
+		}
+	}
+	// runsc and gvisor_sentry, built in the nested module of the runsccmd step.
+	if err := runsccmdBuild(work, goDir); err != nil {
+		return err
+	}
+	if err := os.Rename(filepath.Join(goDir, "gvisor_sentry"), filepath.Join(sideDir, "gvisor_sentry")); err != nil {
+		return err
+	}
+	modDir := filepath.Join(work, "mod")
+	goBuild := func(dir, out, pkg string) error {
+		cmd := exec.Command("go", "build", "-trimpath", "-o", out, pkg)
+		cmd.WaitDelay = time.Minute
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "CGO_ENABLED=0", "GOOS=linux", "GOARCH=amd64")
+		var stderr bytes.Buffer
+		cmd.Stderr = &stderr
+		if err := runNested(cmd); err != nil {
+			return fmt.Errorf("building %s: %v: %s", pkg, err, stderr.String())
+		}
+		return nil
+	}
+	for _, p := range e2eGoProbes {
+		if err := goBuild(modDir, filepath.Join(rootfs, p), "z.gfire.dev/gvx/internal/acceptprog/"+p); err != nil {
+			return err
+		}
+	}
+	if err := goBuild(oracleDir, filepath.Join(rootfs, "sandboxprobe"), "./sandboxprobe"); err != nil {
+		return err
+	}
+	cc := func(out string, args ...string) error {
+		cmd := exec.Command("cc", append(args, "-o", out)...)
+		cmd.WaitDelay = time.Minute
+		var stderr bytes.Buffer
+		cmd.Stderr = &stderr
+		if err := runNested(cmd); err != nil {
+			return fmt.Errorf("compiling %s: %v: %s", out, err, stderr.String())
+		}
+		return nil
+	}
+	if err := cc(filepath.Join(rootfs, "cstatic"), "-O2", "-static", "-no-pie", "-s", "-Wl,--build-id=none", filepath.Join(refs, "internal", "acceptprog", "cstatic", "main.c")); err != nil {
+		return err
+	}
+	// The C sidecars have no build rules in the tree. They are freestanding:
+	// each has its own _start and makes raw system calls.
+	for _, s := range [][2]string{
+		{"prewarmer/prewarmer.c", "gvisor-sentry-prewarmer"},
+		{"fdparking/fdparking.c", "runsc-fd-parking"},
+		{"procumounter/procumounter.c", "gvisor-proc-umounter"},
+	} {
+		out := filepath.Join(cSide, s[1])
+		if err := cc(out, "-O2", "-static", "-nostdlib", "-fno-stack-protector", "-fno-builtin", "-s", "-Wl,--build-id=none", filepath.Join(refs, "runsc", s[0])); err != nil {
+			return err
+		}
+		b, err := os.ReadFile(out)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(sideDir, s[1]), b, 0o755); err != nil {
+			return err
+		}
+	}
+	// Data files that sandboxprobe reads through the gofer.
+	data := filepath.Join(rootfs, "data")
+	if err := os.MkdirAll(filepath.Join(data, "dir"), 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(data, "hello.txt"), []byte("hello from the rootfs\n"), 0o644); err != nil {
+		return err
+	}
+	big := make([]byte, 300001)
+	for i := range big {
+		big[i] = byte(i*7 + i/251)
+	}
+	if err := os.WriteFile(filepath.Join(data, "big.bin"), big, 0o644); err != nil {
+		return err
+	}
+	if err := os.Symlink("hello.txt", filepath.Join(data, "link")); err != nil {
+		return err
+	}
+	// Fix modes: the umask of the caller must not leak into the goldens.
+	return filepath.Walk(rootfs, func(p string, fi os.FileInfo, err error) error {
+		if err != nil || fi.Mode()&os.ModeSymlink != 0 {
+			return err
+		}
+		mode := os.FileMode(0o644)
+		if fi.IsDir() || fi.Mode()&0o100 != 0 {
+			mode = 0o755
+		}
+		return os.Chmod(p, mode)
+	})
+}
+
+// linkTree copies the directory tree src to dst with hard links for files.
+func linkTree(src, dst string) error {
+	return filepath.Walk(src, func(p string, fi os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(src, p)
+		if err != nil {
+			return err
+		}
+		t := filepath.Join(dst, rel)
+		switch {
+		case fi.IsDir():
+			if err := os.MkdirAll(t, 0o755); err != nil {
+				return err
+			}
+			return os.Chmod(t, fi.Mode().Perm())
+		case fi.Mode()&os.ModeSymlink != 0:
+			target, err := os.Readlink(p)
+			if err != nil {
+				return err
+			}
+			return os.Symlink(target, t)
+		default:
+			return os.Link(p, t)
+		}
+	})
+}
+
+// e2eRemoveAll detaches mounts under dir (runsc binds a network namespace
+// file into its root directory), then removes dir.
+func e2eRemoveAll(dir string) {
+	if b, err := os.ReadFile("/proc/self/mountinfo"); err == nil {
+		var points []string
+		for _, line := range strings.Split(string(b), "\n") {
+			f := strings.Fields(line)
+			if len(f) > 4 && strings.HasPrefix(f[4], dir+"/") {
+				points = append(points, f[4])
+			}
+		}
+		sort.Sort(sort.Reverse(sort.StringSlice(points)))
+		for _, p := range points {
+			syscall.Unmount(p, syscall.MNT_DETACH)
+		}
+	}
+	os.RemoveAll(dir)
+}
+
+var e2eCaseSeq int
+
+// e2eRun runs one case with a fresh bundle and root directory, and records
+// its normalized outputs in c.
+func e2eRun(c *e2eCase, runsc, kit, tmp string) error {
+	e2eCaseSeq++
+	caseDir := filepath.Join(tmp, fmt.Sprintf("case%d", e2eCaseSeq))
+	defer e2eRemoveAll(caseDir)
+	bundle := filepath.Join(caseDir, "bundle")
+	root := filepath.Join(caseDir, "root")
+	if err := os.MkdirAll(root, 0o700); err != nil {
+		return err
+	}
+	if err := linkTree(filepath.Join(kit, "rootfs"), filepath.Join(bundle, "rootfs")); err != nil {
+		return err
+	}
+	spec := c.Spec
+	if c.Netns {
+		netns := filepath.Join(caseDir, "netns")
+		if err := os.WriteFile(netns, nil, 0o644); err != nil {
+			return err
+		}
+		cmd := exec.Command("unshare", "--net="+netns, filepath.Join(kit, "rootfs", "sandboxprobe"), "lo-up")
+		cmd.WaitDelay = time.Minute
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("making a network namespace: %v: %s", err, out)
+		}
+		spec = strings.ReplaceAll(spec, "$NETNS", netns)
+	}
+	if err := os.WriteFile(filepath.Join(bundle, "config.json"), []byte(spec), 0o644); err != nil {
+		return err
+	}
+	args := append([]string{"--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network}, c.Flags...)
+	args = append(args, "run", "--bundle="+bundle, "e2e-"+c.Name)
+	cmd := exec.Command(runsc, args...)
+	cmd.Dir = bundle
+	cmd.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin", "TZ=UTC"}
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	cmd.WaitDelay = time.Minute
+	done := make(chan error, 1)
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go func() { done <- cmd.Wait() }()
+	var err error
+	select {
+	case err = <-done:
+	case <-time.After(5 * time.Minute):
+		cmd.Process.Kill()
+		<-done
+		return errors.New("runsc timed out")
+	}
+	c.Exit = 0
+	if ee, ok := err.(*exec.ExitError); ok {
+		c.Exit = ee.ExitCode()
+	} else if err != nil {
+		return err
+	}
+	norm := func(s string) (string, error) {
+		s = strings.ReplaceAll(s, bundle, "$BUNDLE")
+		s = strings.ReplaceAll(s, root, "$ROOT")
+		s = strings.ReplaceAll(s, kit, "$KIT")
+		s = strings.ReplaceAll(s, caseDir, "$CASE")
+		return e2eApplyRules(s, c.Rules)
+	}
+	if c.Stdout, err = norm(stdout.String()); err != nil {
+		return err
+	}
+	c.Stderr, err = norm(stderr.String())
+	return err
+}
+
+// e2eApplyRules applies rules in order.
+func e2eApplyRules(s string, rules []e2eRule) (string, error) {
+	for _, r := range rules {
+		switch {
+		case r.Regexp != "":
+			s = regexp.MustCompile(r.Regexp).ReplaceAllLiteralString(s, r.Repl)
+		case r.DropPrefix != "":
+			lines := strings.SplitAfter(s, "\n")
+			var kept []string
+			for _, l := range lines {
+				if !strings.HasPrefix(l, r.DropPrefix) {
+					kept = append(kept, l)
+				}
+			}
+			s = strings.Join(kept, "")
+		case r.Compat:
+			lines := strings.SplitAfter(s, "\n")
+			for i, l := range lines {
+				const prefix = "COMPATPROBE_JSON="
+				if !strings.HasPrefix(l, prefix) {
+					continue
+				}
+				sum, err := e2eCompatSummary(strings.TrimSuffix(l[len(prefix):], "\n"))
+				if err != nil {
+					return "", err
+				}
+				lines[i] = sum
+			}
+			s = strings.Join(lines, "")
+		}
+	}
+	return s, nil
+}
+
+// e2eCompatSummary keeps the parts of a compatprobe report that do not
+// depend on the host or on timing: each probe's name, verdict, and digest,
+// the benchmark names, and the overall verdict.
+func e2eCompatSummary(js string) (string, error) {
+	var r struct {
+		Probes []struct {
+			Name   string `json:"name"`
+			Passed bool   `json:"passed"`
+			Digest string `json:"digest"`
+		} `json:"probes"`
+		Benchmarks []struct {
+			Name string `json:"name"`
+		} `json:"benchmarks"`
+		AllPassed bool `json:"all_passed"`
+	}
+	if err := json.Unmarshal([]byte(js), &r); err != nil {
+		return "", fmt.Errorf("compatprobe report: %w", err)
+	}
+	var b strings.Builder
+	for _, p := range r.Probes {
+		fmt.Fprintf(&b, "COMPAT probe %s passed=%t digest=%s\n", p.Name, p.Passed, p.Digest)
+	}
+	for _, m := range r.Benchmarks {
+		fmt.Fprintf(&b, "COMPAT benchmark %s\n", m.Name)
+	}
+	fmt.Fprintf(&b, "COMPAT all_passed=%t\n", r.AllPassed)
+	return b.String(), nil
+}
+
+// genSandboxE2EKit is `go run . sandboxe2e-kit DIR`.
+func genSandboxE2EKit(dir string) error {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(abs, 0o755); err != nil {
+		return err
+	}
+	return buildSandboxE2EKit(abs)
+}

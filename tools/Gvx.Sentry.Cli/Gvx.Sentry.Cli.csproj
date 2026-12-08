@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The gvisor_sentry sidecar executable (Go: runsc/cmd/sentry/sentry_main.go). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>gvisor_sentry</AssemblyName>
+    <RootNamespace>Gvx.Runsc.SentryMain</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Runsc\Gvx.Runsc.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,267 @@
+// Replays tests/golden/sandboxe2e, produced by oracle/golden_sandboxe2e.go:
+// the Go runsc runs container workloads (static guest probes) and the step
+// records their output and exit status. This test runs the C# runsc
+// (tools/Gvx.Runsc.Cli and tools/Gvx.Sentry.Cli) in a child process on the
+// same bundles and compares.
+//
+// The test needs a kit that scripts/sandbox-e2e.sh builds: the probes, the C
+// sidecars, and the published C# runsc. It skips unless GVX_SANDBOX_E2E names
+// the kit, and on hosts where sandboxes cannot run (not Linux, not root).
+
+using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Gvx.Interop;
+
+namespace Gvx.Tests;
+
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class SandboxE2ECollection
+{
+    public const string Name = "sandboxe2e";
+}
+
+[Collection(SandboxE2ECollection.Name)]
+[Trait("Category", "Sandbox")]
+public sealed class SandboxE2ETests
+{
+    /// <summary>The variable that names the kit directory.</summary>
+    public const string Variable = "GVX_SANDBOX_E2E";
+
+    private sealed record Rule(string? Regexp, string? Repl, string? DropPrefix, bool Compat);
+
+    private sealed record Case(
+        string Name,
+        string Platform,
+        string Network,
+        string[] Flags,
+        string Spec,
+        bool Netns,
+        Rule[] Rules,
+        int Exit,
+        string Stdout,
+        string Stderr);
+
+    private static IEnumerable<Case> Cases()
+    {
+        foreach (string line in Golden.Lines("sandboxe2e", "cases.jsonl"))
+        {
+            using JsonDocument doc = JsonDocument.Parse(line);
+            JsonElement e = doc.RootElement;
+            static string? Str(JsonElement e, string name) => e.TryGetProperty(name, out JsonElement v) ? v.GetString() : null;
+            string[] flags = e.TryGetProperty("flags", out JsonElement f) ? [.. f.EnumerateArray().Select(x => x.GetString()!)] : [];
+            Rule[] rules = e.TryGetProperty("rules", out JsonElement r)
+                ? [.. r.EnumerateArray().Select(x => new Rule(Str(x, "regexp"), Str(x, "repl"), Str(x, "dropPrefix"), x.TryGetProperty("compat", out JsonElement c) && c.GetBoolean()))]
+                : [];
+            yield return new Case(
+                Str(e, "name")!,
+                Str(e, "platform")!,
+                Str(e, "network")!,
+                flags,
+                Str(e, "spec")!,
+                e.TryGetProperty("netns", out JsonElement n) && n.GetBoolean(),
+                rules,
+                e.GetProperty("exit").GetInt32(),
+                Str(e, "stdout")!,
+                Str(e, "stderr")!);
+        }
+    }
+
+    public static TheoryData<string> CaseNames()
+    {
+        var data = new TheoryData<string>();
+        foreach (Case c in Cases())
+        {
+            data.Add(c.Name);
+        }
+        return data;
+    }
+
+    /// <summary>Applies the case's normalization rules in order, as oracle/golden_sandboxe2e.go does.</summary>
+    private static string ApplyRules(string s, Rule[] rules)
+    {
+        foreach (Rule r in rules)
+        {
+            if (!string.IsNullOrEmpty(r.Regexp))
+            {
+                string repl = r.Repl ?? "";
+                s = new Regex(r.Regexp, RegexOptions.CultureInvariant).Replace(s, _ => repl);
+            }
+            else if (!string.IsNullOrEmpty(r.DropPrefix))
+            {
+                s = string.Concat(SplitAfterNewline(s).Where(l => !l.StartsWith(r.DropPrefix, StringComparison.Ordinal)));
+            }
+            else if (r.Compat)
+            {
+                const string prefix = "COMPATPROBE_JSON=";
+                s = string.Concat(SplitAfterNewline(s).Select(l => l.StartsWith(prefix, StringComparison.Ordinal) ? CompatSummary(l[prefix.Length..].TrimEnd('\n')) : l));
+            }
+        }
+        return s;
+    }
+
+    private static IEnumerable<string> SplitAfterNewline(string s)
+    {
+        int start = 0;
+        while (start < s.Length)
+        {
+            int i = s.IndexOf('\n', start);
+            int end = i < 0 ? s.Length : i + 1;
+            yield return s[start..end];
+            start = end;
+        }
+    }
+
+    private static string CompatSummary(string json)
+    {
+        using JsonDocument doc = JsonDocument.Parse(json);
+        JsonElement root = doc.RootElement;
+        static string B(bool b) => b ? "true" : "false";
+        var sb = new StringBuilder();
+        foreach (JsonElement p in root.GetProperty("probes").EnumerateArray())
+        {
+            sb.Append($"COMPAT probe {p.GetProperty("name").GetString()} passed={B(p.GetProperty("passed").GetBoolean())} digest={p.GetProperty("digest").GetString()}\n");
+        }
+        foreach (JsonElement m in root.GetProperty("benchmarks").EnumerateArray())
+        {
+            sb.Append($"COMPAT benchmark {m.GetProperty("name").GetString()}\n");
+        }
+        sb.Append($"COMPAT all_passed={B(root.GetProperty("all_passed").GetBoolean())}\n");
+        return sb.ToString();
+    }
+
+    [Fact]
+    public void RulesMatchGo()
+    {
+        Rule[] rules = [new(null, null, "INFO code-", false), new("0x[0-9a-f]{8,}", "0xADDR", null, false)];
+        Assert.Equal("a 0xADDR 0x1234567\nb\n", ApplyRules("a 0xdeadbeef00 0x1234567\nINFO code-x\nb\n", rules));
+        string compat = "COMPATPROBE_JSON={\"probes\":[{\"name\":\"p\",\"passed\":true,\"digest\":\"d$1\"}],\"benchmarks\":[{\"name\":\"b\"}],\"all_passed\":false}\nok\n";
+        Assert.Equal("COMPAT probe p passed=true digest=d$1\nCOMPAT benchmark b\nCOMPAT all_passed=false\nok\n", ApplyRules(compat, [new(null, null, null, true)]));
+    }
+
+    [Theory]
+    [MemberData(nameof(CaseNames))]
+    public void MatchesGo(string name)
+    {
+        string? kit = Environment.GetEnvironmentVariable(Variable);
+        Assert.SkipWhen(string.IsNullOrEmpty(kit), $"{Variable} is unset. Run scripts/sandbox-e2e.sh to build the kit and run these tests.");
+        Assert.SkipUnless(OperatingSystem.IsLinux() && Posix.Geteuid() == 0, "running sandboxes needs root on Linux");
+        // GVX_SANDBOX_E2E_RUNTIME=go runs the kit's Go runsc instead, to check the harness itself.
+        string runtime = Environment.GetEnvironmentVariable("GVX_SANDBOX_E2E_RUNTIME") is { Length: > 0 } rt ? rt : "cs";
+        string runsc = Path.Combine(kit, runtime, "runsc");
+        Assert.True(File.Exists(runsc), $"{runsc} is missing; rerun scripts/sandbox-e2e.sh");
+        Case c = Cases().Single(x => x.Name == name);
+
+        string caseDir = Directory.CreateTempSubdirectory("sandboxe2e_case_").FullName;
+        // Without directfs the sandbox runs as nobody and must reach the bundle.
+        if (OperatingSystem.IsLinux())
+        {
+            File.SetUnixFileMode(caseDir, (UnixFileMode)0x1ED /* 0755 */);
+        }
+        try
+        {
+            string bundle = Path.Combine(caseDir, "bundle");
+            string root = Path.Combine(caseDir, "root");
+            Directory.CreateDirectory(bundle);
+            Directory.CreateDirectory(root);
+            Run("cp", ["-a", "--link", Path.Combine(kit, "rootfs"), Path.Combine(bundle, "rootfs")], TimeSpan.FromMinutes(1));
+            string spec = c.Spec;
+            if (c.Netns)
+            {
+                string netns = Path.Combine(caseDir, "netns");
+                File.WriteAllBytes(netns, []);
+                (int rc, string o, string e) = Run("unshare", ["--net=" + netns, Path.Combine(kit, "rootfs", "sandboxprobe"), "lo-up"], TimeSpan.FromMinutes(1));
+                Assert.True(rc == 0, $"making a network namespace: {o}{e}");
+                spec = spec.Replace("$NETNS", netns, StringComparison.Ordinal);
+            }
+            File.WriteAllText(Path.Combine(bundle, "config.json"), spec);
+
+            List<string> args = ["--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network, .. c.Flags];
+            string? logDir = null;
+            if (Environment.GetEnvironmentVariable("GVX_SANDBOX_E2E_DEBUG") is { Length: > 0 })
+            {
+                logDir = Path.Combine(kit, "logs", c.Name);
+                Directory.CreateDirectory(logDir);
+                args.AddRange(["--debug", "--debug-log=" + logDir + "/"]);
+            }
+            args.AddRange(["run", "--bundle=" + bundle, "e2e-" + c.Name]);
+            (int exit, string stdout, string stderr) = Run(runsc, args, TimeSpan.FromMinutes(5), bundle);
+
+            string Norm(string s)
+            {
+                s = s.Replace(bundle, "$BUNDLE", StringComparison.Ordinal).Replace(root, "$ROOT", StringComparison.Ordinal);
+                s = s.Replace(kit, "$KIT", StringComparison.Ordinal).Replace(caseDir, "$CASE", StringComparison.Ordinal);
+                return ApplyRules(s, c.Rules);
+            }
+            string context = $"case {c.Name}: {runtime} runsc exit {exit}, stderr:\n{stderr}" + (logDir is null ? "" : $"\nlogs in {logDir}");
+            Assert.True(c.Stderr == Norm(stderr), context);
+            Assert.Equal(c.Stdout, Norm(stdout));
+            Assert.True(c.Exit == exit, context);
+        }
+        finally
+        {
+            RemoveAll(caseDir);
+        }
+    }
+
+    private static (int Exit, string Stdout, string Stderr) Run(string file, IEnumerable<string> args, TimeSpan timeout, string? dir = null)
+    {
+        var psi = new ProcessStartInfo(file)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            RedirectStandardInput = true,
+            UseShellExecute = false,
+            WorkingDirectory = dir ?? "",
+        };
+        foreach (string a in args)
+        {
+            psi.ArgumentList.Add(a);
+        }
+        psi.Environment.Clear();
+        psi.Environment["PATH"] = "/usr/sbin:/usr/bin:/sbin:/bin";
+        psi.Environment["TZ"] = "UTC";
+        using Process p = Process.Start(psi)!;
+        p.StandardInput.Close();
+        Task<string> stdout = p.StandardOutput.ReadToEndAsync();
+        Task<string> stderr = p.StandardError.ReadToEndAsync();
+        if (!p.WaitForExit(timeout))
+        {
+            p.Kill(entireProcessTree: true);
+            p.WaitForExit();
+            Assert.Fail($"{file} timed out after {timeout}; stderr:\n{stderr.Result}");
+        }
+        p.WaitForExit();
+        return (p.ExitCode, stdout.Result, stderr.Result);
+    }
+
+    /// <summary>Detaches mounts under dir (runsc binds network namespace files there), then removes it.</summary>
+    private static void RemoveAll(string dir)
+    {
+        var points = new List<string>();
+        foreach (string line in File.ReadAllLines("/proc/self/mountinfo"))
+        {
+            string[] f = line.Split(' ');
+            if (f.Length > 4 && f[4].StartsWith(dir + "/", StringComparison.Ordinal))
+            {
+                points.Add(f[4]);
+            }
+        }
+        foreach (string mp in points.OrderByDescending(x => x, StringComparer.Ordinal))
+        {
+            byte[] path = Encoding.UTF8.GetBytes(mp + "\0");
+            _ = Posix.Umount2(path, 2 /* MNT_DETACH */);
+        }
+        try
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+}
