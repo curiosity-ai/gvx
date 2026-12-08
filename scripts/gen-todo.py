@@ -340,7 +340,7 @@ PARTIAL = {
     "pkg/tcpip/transport/tcp": "Gvx.Tcpip/Transport/Tcp/; remaining: save and restore",
     "pkg/ring0": "Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)",
     "pkg/lisafs": "Gvx.Gofer/Lisafs/ (sample_message.go and stateify of refs and lists not ported)",
-    "pkg/sentry/pgalloc": "Gvx.Sentry/Pgalloc/ (Linux memfd backing; save/restore and other hosts pending)",
+    "pkg/sentry/pgalloc": "Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings); remaining: save/restore",
     "pkg/tcpip/stack": "Gvx.Tcpip/Stack/; remaining: save/restore, HasNICName and SetNICStackWithName (preserved NICs)",
     "pkg/tcpip/network/internal/ip": "Gvx.Tcpip/Network/Internal/Ip/; remaining: save/restore (DAD and GMP Restore)",
 }

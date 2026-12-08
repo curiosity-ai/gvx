@@ -35,9 +35,16 @@ public static unsafe partial class Posix
     /// <summary>membarrier(2) (Linux). Returns the result or the negated errno.</summary>
     public static long Membarrier(int cmd, uint flags) => Ret(syscall(MembarrierNr, cmd, (nint)flags, 0, 0, 0, 0));
 
-    /// <summary>Returns st_blocks of fd (512-byte units), or the negated errno (Linux struct stat layout).</summary>
+    /// <summary>Returns st_blocks of fd (512-byte units), or the negated errno (Linux and Darwin struct stat layouts).</summary>
     public static long FstatBlocks(int fd)
     {
+        if (OperatingSystem.IsMacOS())
+        {
+            byte* dst = stackalloc byte[256];
+            int r0 = (int)Ret(RuntimeInformation.ProcessArchitecture == Architecture.X64 ? fstat_inode64(fd, dst) : fstat_darwin(fd, dst));
+            // Darwin struct stat64: st_blocks follows st_size at offset 96.
+            return r0 < 0 ? r0 : *(long*)(dst + 104);
+        }
         Span<byte> st = stackalloc byte[256];
         int r = Fstatat(fd, "\0"u8, st, AtEmptyPath);
         if (r < 0)

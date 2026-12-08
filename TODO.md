@@ -308,7 +308,7 @@ Ported: 294 of 387 packages, 493937 of 928983 non-test Go lines (53.17%).
 - [x] `pkg/metric` (2776 lines): `Gvx.Metric/`
 - [ ] `pkg/ring0` (2175 lines): partial, `Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)`
 - [x] `pkg/sentry/control/controlapi` (788 lines): `Gvx.Control/Sentry/Control/Controlapi/`
-- [ ] `pkg/sentry/pgalloc` (18402 lines): partial, `Gvx.Sentry/Pgalloc/ (Linux memfd backing; save/restore and other hosts pending)`
+- [ ] `pkg/sentry/pgalloc` (18402 lines): partial, `Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings); remaining: save/restore`
 - [x] `pkg/sentry/platform` (1269 lines): `Gvx.Sentry/Platform/`
 - [x] `pkg/sentry/state/stateipc` (2761 lines): `Gvx.Control/Sentry/State/Stateipc/`
 - [ ] `pkg/shim/v1` (832 lines)

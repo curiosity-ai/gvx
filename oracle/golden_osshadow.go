@@ -38,12 +38,15 @@ type osShadow struct {
 	src     string   // package directory under .references, e.g. "pkg/sync"
 	pkg     string   // the package name in those files
 	files   []string // files to copy, whatever their GOOS and GOARCH
-	drop    []string // top-level names to delete: funcs, "Type.Method", vars, consts, types
+	drop    []string // top-level names to delete: funcs, "Type.Method", vars, consts, types; "file.go:Name" limits a drop to one file
 	emitDir string   // emitter directory under oracle/
 	// rewrite holds exact source edits per file; each must apply once. Use
 	// it only to point a call that the oracle host's GOARCH lacks at an
 	// emitter copy of the other architecture's function.
 	rewrite map[string][][2]string
+	// module, when set, builds the copy as a nested module of that path
+	// under z.gfire.dev/gvx, so it may import the tree's internal packages.
+	module string
 }
 
 func runOSShadow(sh osShadow, out string) error {
@@ -105,9 +108,16 @@ func runOSShadow(sh osShadow, out string) error {
 		return err
 	}
 	cmd := exec.Command("go", "run", "./"+filepath.Base(tmp), abs)
+	cmd.Dir = oracleDir
+	if sh.module != "" {
+		if err := osShadowModule(oracleDir, tmp, sh.module); err != nil {
+			return err
+		}
+		cmd = exec.Command("go", "run", ".", abs)
+		cmd.Dir = tmp
+	}
 	// Bound the wait for output pipes a stray grandchild may hold open.
 	cmd.WaitDelay = time.Minute
-	cmd.Dir = oracleDir
 	var stderr bytes.Buffer
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = &stderr
@@ -115,6 +125,26 @@ func runOSShadow(sh osShadow, out string) error {
 		return fmt.Errorf("%v: %s", err, stderr.String())
 	}
 	return nil
+}
+
+// osShadowModule writes the go.mod and go.sum of a nested module named
+// module into tmp, with the oracle's requirements and replacements.
+func osShadowModule(oracleDir, tmp, module string) error {
+	mod, err := os.ReadFile(filepath.Join(oracleDir, "go.mod"))
+	if err != nil {
+		return err
+	}
+	refs := filepath.Join(oracleDir, "..", ".references")
+	m := strings.Replace(string(mod), "module gvx.oracle\n", "module "+module+"\n", 1)
+	m = strings.Replace(m, "=> ../.references", "=> "+refs, 1)
+	if err := os.WriteFile(filepath.Join(tmp, "go.mod"), []byte(m), 0o644); err != nil {
+		return err
+	}
+	sum, err := os.ReadFile(filepath.Join(oracleDir, "go.sum"))
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(tmp, "go.sum"), sum, 0o644)
 }
 
 // osShadowRewrite renames the package, deletes the dropped declarations, and
@@ -137,8 +167,8 @@ func osShadowRewrite(name, src, pkg string, drop, dropped map[string]bool) ([]by
 			if d.Recv != nil && len(d.Recv.List) == 1 {
 				key = osShadowRecvName(d.Recv.List[0].Type) + "." + key
 			}
-			if drop[key] {
-				dropped[key] = true
+			if k := osShadowDropKey(name, key, drop); k != "" {
+				dropped[k] = true
 				continue
 			}
 		case *ast.GenDecl:
@@ -153,8 +183,8 @@ func osShadowRewrite(name, src, pkg string, drop, dropped map[string]bool) ([]by
 				}
 				n := 0
 				for _, id := range names {
-					if drop[id.Name] {
-						dropped[id.Name] = true
+					if k := osShadowDropKey(name, id.Name, drop); k != "" {
+						dropped[k] = true
 						n++
 					}
 				}
@@ -193,6 +223,17 @@ func osShadowRewrite(name, src, pkg string, drop, dropped map[string]bool) ([]by
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// osShadowDropKey returns the drop entry that deletes key in file name, or "".
+func osShadowDropKey(name, key string, drop map[string]bool) string {
+	if fk := name + ":" + key; drop[fk] {
+		return fk
+	}
+	if drop[key] {
+		return key
+	}
+	return ""
 }
 
 func osShadowRecvName(e ast.Expr) string {

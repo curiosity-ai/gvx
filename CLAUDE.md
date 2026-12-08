@@ -221,6 +221,8 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.Posix` (`PosixRunsc.cs`) | `pivot_root`, `mount_setattr`, `move_mount`, `faccessat`, `chdir`, `capset`, `prctl`, per-thread `setuid` and `setgid`, `kill`, `renameat`, `fchown`, over spans pinned for the call. |
 | `Gvx.Interop.SeccompHost` | Passes a `sock_fprog` pointer to `prctl` and `seccomp(2)`. |
 | `Gvx.Interop.Posix` (`PosixGoferCmd.cs`) | `Chroot` and `Getgroups` through `syscall(2)`, and `SetgroupsAllThreads` through libc `setgroups`, which applies to every thread; spans pinned for the call. |
+| `Gvx.Interop.Win32Mem` | kernel32 `VirtualAlloc`, `VirtualFree`, `VirtualLock`, `VirtualUnlock`, and `DiscardVirtualMemory` in this process, for the Windows pgalloc backing. |
+| `Gvx.Interop.Posix` (`PosixDarwinMm.cs`) | `DarwinFallocate`, the macOS fallocate emulation of internal/xsys/unix (`ftruncate`, `fcntl(F_PUNCHHOLE)` over a stack struct); `FstatBlocks` reads the Darwin `struct stat`. |
 | `Gvx.Bpf.Bpf.Run` and its endian loads | `Unsafe.ReadUnaligned` and `Unsafe.Add` after 64-bit bounds checks; proof in the remarks on `Run`. |
 
 ## 6. Writing Rules
