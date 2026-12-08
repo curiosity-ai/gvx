@@ -62,6 +62,40 @@ public static unsafe partial class Posix
         return r;
     }
 
+    /// <summary>
+    /// fstatat(2) of path relative to the working directory, giving st_mode
+    /// and st_uid. Returns 0 or the negated host errno.
+    /// </summary>
+    public static int StatOwner(ReadOnlySpan<byte> path, bool noFollow, out uint mode, out uint uid)
+    {
+        mode = uid = 0;
+        int r;
+        Span<byte> st = stackalloc byte[256];
+        if (OperatingSystem.IsMacOS())
+        {
+            fixed (byte* p = path)
+            fixed (byte* s = st)
+            {
+                const int atFdcwd = -2, atSymlinkNofollow = 0x20;
+                r = (int)Ret(RuntimeInformation.ProcessArchitecture == Architecture.X64
+                    ? fstatat_inode64(atFdcwd, p, s, noFollow ? atSymlinkNofollow : 0)
+                    : fstatat_darwin(atFdcwd, p, s, noFollow ? atSymlinkNofollow : 0));
+            }
+            // Darwin struct stat64: dev (4), mode (2), nlink (2), ino (8), uid (4).
+            mode = (uint)(st[4] | (st[5] << 8));
+            uid = (uint)(st[16] | (st[17] << 8) | (st[18] << 16) | (st[19] << 24));
+            return r;
+        }
+        const int linuxAtFdcwd = -100, linuxNofollow = 0x100;
+        r = Fstatat(linuxAtFdcwd, path, st, noFollow ? linuxNofollow : 0);
+        // amd64: dev, ino, nlink (8 each), mode (4), uid. arm64: dev, ino, mode, nlink (4), uid.
+        int modeOff = IsX64 ? 24 : 16;
+        int uidOff = IsX64 ? 28 : 24;
+        mode = (uint)(st[modeOff] | (st[modeOff + 1] << 8) | (st[modeOff + 2] << 16) | (st[modeOff + 3] << 24));
+        uid = (uint)(st[uidOff] | (st[uidOff + 1] << 8) | (st[uidOff + 2] << 16) | (st[uidOff + 3] << 24));
+        return r;
+    }
+
     /// <summary>setrlimit(2) with equal soft and hard limits. Returns 0 or the negated errno.</summary>
     public static int Setrlimit(int resource, ulong cur, ulong max)
     {

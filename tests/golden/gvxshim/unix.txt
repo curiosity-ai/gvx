@@ -1,0 +1,146 @@
+ident "" err identifier must not be empty: invalid argument
+ident "a" ok
+ident "a.b-c_d" ok
+ident "-a" err identifier "-a" must match ^[A-Za-z0-9]+(?:[._-](?:[A-Za-z0-9]+))*$: invalid argument
+ident "a-" err identifier "a-" must match ^[A-Za-z0-9]+(?:[._-](?:[A-Za-z0-9]+))*$: invalid argument
+ident "a..b" err identifier "a..b" must match ^[A-Za-z0-9]+(?:[._-](?:[A-Za-z0-9]+))*$: invalid argument
+ident "a.-b" err identifier "a.-b" must match ^[A-Za-z0-9]+(?:[._-](?:[A-Za-z0-9]+))*$: invalid argument
+ident "A9" ok
+ident "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" ok
+ident "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" err identifier "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" greater than maximum length (76 characters): invalid argument
+ident "a b" err identifier "a b" must match ^[A-Za-z0-9]+(?:[._-](?:[A-Za-z0-9]+))*$: invalid argument
+ident "é" err identifier "é" must match ^[A-Za-z0-9]+(?:[._-](?:[A-Za-z0-9]+))*$: invalid argument
+ident "a/b" err identifier "a/b" must match ^[A-Za-z0-9]+(?:[._-](?:[A-Za-z0-9]+))*$: invalid argument
+component "" false
+component "x" true
+component "a." false
+component "a " false
+component "." false
+component ".." false
+component "a:b" false
+component "a/b" false
+component "a\\b" false
+component "a\x00" false
+component "ok-name" true
+component " a" true
+normalize "/run/containerd/containerd.sock" "unix:///run/containerd/containerd.sock" ok
+normalize "unix:///run/c.sock" "unix:///run/c.sock" ok
+normalize "unix:///run//x/../c.sock" "unix:///run/c.sock" ok
+normalize "rel.sock" "" err unsafe filesystem entry
+normalize "unix://rel" "" err unsafe filesystem entry
+normalize "/a\x00b" "" err unsafe filesystem entry
+normalize "/a://b" "" err unsafe filesystem entry
+normalize "\\\\.\\pipe\\containerd-containerd" "" err unsafe filesystem entry
+normalize "npipe:////./pipe/containerd" "" err unsafe filesystem entry
+normalize "\\\\.\\PIPE\\x" "" err unsafe filesystem entry
+normalize "\\\\.\\pipe\\" "" err unsafe filesystem entry
+normalize "\\\\.\\pipe\\a\\b" "" err unsafe filesystem entry
+normalize "\\\\.\\pipe\\a." "" err unsafe filesystem entry
+normalize "\\\\.\\pipe\\.." "" err unsafe filesystem entry
+normalize "//./pipe/c" "unix:///pipe/c" ok
+normalize "c:/x" "" err unsafe filesystem entry
+identity 0 ok
+key 0 9dd096db1d4ddd47b9da0c917c311f4e82184038a981eb8745752fb5ceccf61b
+addresses 0 "unix:///tmp/gvx-shim-1000/9dd096db1d4ddd47b9da0c917c311f4e82184038a981eb8745752fb5ceccf61b/task" "unix:///tmp/gvx-shim-1000/9dd096db1d4ddd47b9da0c917c311f4e82184038a981eb8745752fb5ceccf61b/stop" ok
+identity 1 err unsafe filesystem entry
+key 1 cd72615d18388c172b91397fa4a53bd2d25d77accc176736281589cf2eb69314
+addresses 1 "unix:///tmp/gvx-shim-S-1-5-21-1/cd72615d18388c172b91397fa4a53bd2d25d77accc176736281589cf2eb69314/task" "unix:///tmp/gvx-shim-S-1-5-21-1/cd72615d18388c172b91397fa4a53bd2d25d77accc176736281589cf2eb69314/stop" ok
+identity 2 err identity: invalid shim state
+key 2 2f104c5222c0f789bdb89fe7715f6ee1795aaa987f624bb870de6aff41ba974d
+addresses 2 "unix:///tmp/gvx-shim-/2f104c5222c0f789bdb89fe7715f6ee1795aaa987f624bb870de6aff41ba974d/task" "unix:///tmp/gvx-shim-/2f104c5222c0f789bdb89fe7715f6ee1795aaa987f624bb870de6aff41ba974d/stop" ok
+identity 3 err identity: invalid shim state
+key 3 2cff12a4ecea2e9e469659cfaeb6fe5154dae28903313c530556e0f2c50dc4b2
+addresses 3 "unix:///tmp/gvx-shim-0/2cff12a4ecea2e9e469659cfaeb6fe5154dae28903313c530556e0f2c50dc4b2/task" "unix:///tmp/gvx-shim-0/2cff12a4ecea2e9e469659cfaeb6fe5154dae28903313c530556e0f2c50dc4b2/stop" ok
+identity 4 err identity: invalid shim state
+key 4 443b86c6564e8bf9922615732bc7176a39f87046a565263d09b60326a7857ebd
+addresses 4 "unix:///tmp/gvx-shim-0/443b86c6564e8bf9922615732bc7176a39f87046a565263d09b60326a7857ebd/task" "unix:///tmp/gvx-shim-0/443b86c6564e8bf9922615732bc7176a39f87046a565263d09b60326a7857ebd/stop" ok
+identity 5 err namespace: identifier must not be empty: invalid argument
+key 5 d79ae59abbfb4f8d1067247e8703c50e022a7a12a1d6188bfd2fea74bbb326d0
+addresses 5 "unix:///tmp/gvx-shim-0/d79ae59abbfb4f8d1067247e8703c50e022a7a12a1d6188bfd2fea74bbb326d0/task" "unix:///tmp/gvx-shim-0/d79ae59abbfb4f8d1067247e8703c50e022a7a12a1d6188bfd2fea74bbb326d0/stop" ok
+identity 6 err id: identifier "-i" must match ^[A-Za-z0-9]+(?:[._-](?:[A-Za-z0-9]+))*$: invalid argument
+key 6 270d2d75bf0404a445f1742339fa3f67c548b19d815ede4a83657b9f2498d020
+addresses 6 "unix:///tmp/gvx-shim-0/270d2d75bf0404a445f1742339fa3f67c548b19d815ede4a83657b9f2498d020/task" "unix:///tmp/gvx-shim-0/270d2d75bf0404a445f1742339fa3f67c548b19d815ede4a83657b9f2498d020/stop" ok
+identity 7 err address normalization: invalid shim state
+key 7 704ddf0b71d900553820470cdca8d0244bfc4480ab329364b3b5c95a0c6a1ed9
+addresses 7 "unix:///tmp/gvx-shim-0/704ddf0b71d900553820470cdca8d0244bfc4480ab329364b3b5c95a0c6a1ed9/task" "unix:///tmp/gvx-shim-0/704ddf0b71d900553820470cdca8d0244bfc4480ab329364b3b5c95a0c6a1ed9/stop" ok
+identity 8 err address normalization: invalid shim state
+key 8 b1f655b5ba4e85bbbdcb2bf81cea3f4c4f7d4dae7637d4981145443d5d96d2b6
+addresses 8 "unix:///tmp/gvx-shim-0/b1f655b5ba4e85bbbdcb2bf81cea3f4c4f7d4dae7637d4981145443d5d96d2b6/task" "unix:///tmp/gvx-shim-0/b1f655b5ba4e85bbbdcb2bf81cea3f4c4f7d4dae7637d4981145443d5d96d2b6/stop" ok
+identity 9 ok
+key 9 f6d8f6164e1581747c8158643094631c5936a3276202788fbd80513531fe359e
+addresses 9 "unix:///tmp/gvx-shim-0<&>/f6d8f6164e1581747c8158643094631c5936a3276202788fbd80513531fe359e/task" "unix:///tmp/gvx-shim-0<&>/f6d8f6164e1581747c8158643094631c5936a3276202788fbd80513531fe359e/stop" ok
+addresses-long "" "" err Unix endpoint exceeds platform path limit
+generation "abababababababababababababababababababababababababababababababab" abababab ok
+generation "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB" 00000000 err invalid shim state
+generation "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 00000000 err invalid shim state
+generation "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaag0" aaaaaaaa err invalid shim state|encoding/hex: invalid byte: U+0067 'g'
+generation "0gaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 00000000 err invalid shim state|encoding/hex: invalid byte: U+0067 'g'
+generation "0000000000000000000000000000000000000000000000000000000000000000" 00000000 ok
+record true none ok
+record true version err invalid shim state
+record true identity err invalid shim state
+record true generation err invalid shim state
+record true task-address err invalid shim state
+record true bundle-changed err shim ownership conflict
+record true bundle-zero err invalid shim state
+record true parent-zero ok
+record true log-name err invalid shim state
+record true log-kind err invalid shim state
+record true log-zero err invalid shim state
+record true root-only err invalid shim state
+record true root-mismatch err shim ownership conflict
+record true prepared err invalid shim state
+record true prepared-clean ok
+record true ready-nopid err invalid shim state
+record true socket-name err invalid shim state
+record true phase err invalid shim state
+record false none ok
+record false version err invalid shim state
+record false identity err invalid shim state
+record false generation err invalid shim state
+record false task-address err invalid shim state
+record false bundle-changed err shim ownership conflict
+record false bundle-zero err invalid shim state
+record false parent-zero ok
+record false log-name err invalid shim state
+record false log-kind err invalid shim state
+record false log-zero err invalid shim state
+record false root-only ok
+record false root-mismatch err invalid shim state
+record false prepared err invalid shim state
+record false prepared-clean ok
+record false ready-nopid err invalid shim state
+record false socket-name err invalid shim state
+record false phase err invalid shim state
+marshal {"version":1,"phase":"ready","identity":{"owner":"1000","containerd_address":"unix:///run/containerd/containerd.sock","namespace":"k8s.io","id":"abc","bundle":"/run/b"},"generation":"0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f","shim_pid":77,"paths":{"bundle_parent":{"volume":1,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},"bundle":{"volume":1,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]},"state":{"volume":1,"object":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]},"command_lock":{"volume":1,"object":[4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,251]},"lease":{"volume":1,"object":[5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250]},"unix_endpoint_root":{"volume":3,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},"unix_endpoint_dir":{"volume":3,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}},"task":{"address":"unix:///tmp/t/task","socket":{"name":"task","kind":3,"identity":{"volume":4,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]}}},"stop":{"address":"unix:///tmp/t/stop","socket":{"name":"stop","kind":3,"identity":{"volume":4,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}}},"log":{"name":"diagnostics.log","kind":1,"identity":{"volume":2,"object":[9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,246]}}}
+decode "{\"version\":1,\"phase\":\"ready\",\"identity\":{\"owner\":\"1000\",\"containerd_address\":\"unix:///run/containerd/containerd.sock\",\"namespace\":\"k8s.io\",\"id\":\"abc\",\"bundle\":\"/run/b\"},\"generation\":\"0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f\",\"shim_pid\":77,\"paths\":{\"bundle_parent\":{\"volume\":1,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},\"bundle\":{\"volume\":1,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]},\"state\":{\"volume\":1,\"object\":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]},\"command_lock\":{\"volume\":1,\"object\":[4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,251]},\"lease\":{\"volume\":1,\"object\":[5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250]},\"unix_endpoint_root\":{\"volume\":3,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},\"unix_endpoint_dir\":{\"volume\":3,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}},\"task\":{\"address\":\"unix:///tmp/t/task\",\"socket\":{\"name\":\"task\",\"kind\":3,\"identity\":{\"volume\":4,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]}}},\"stop\":{\"address\":\"unix:///tmp/t/stop\",\"socket\":{\"name\":\"stop\",\"kind\":3,\"identity\":{\"volume\":4,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}}},\"log\":{\"name\":\"diagnostics.log\",\"kind\":1,\"identity\":{\"volume\":2,\"object\":[9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,246]}}}" ok {"version":1,"phase":"ready","identity":{"owner":"1000","containerd_address":"unix:///run/containerd/containerd.sock","namespace":"k8s.io","id":"abc","bundle":"/run/b"},"generation":"0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f","shim_pid":77,"paths":{"bundle_parent":{"volume":1,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},"bundle":{"volume":1,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]},"state":{"volume":1,"object":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]},"command_lock":{"volume":1,"object":[4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,251]},"lease":{"volume":1,"object":[5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250]},"unix_endpoint_root":{"volume":3,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},"unix_endpoint_dir":{"volume":3,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}},"task":{"address":"unix:///tmp/t/task","socket":{"name":"task","kind":3,"identity":{"volume":4,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]}}},"stop":{"address":"unix:///tmp/t/stop","socket":{"name":"stop","kind":3,"identity":{"volume":4,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}}},"log":{"name":"diagnostics.log","kind":1,"identity":{"volume":2,"object":[9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,246]}}}
+decode "{\"version\":1,\"phase\":\"ready\",\"identity\":{\"owner\":\"1000\",\"containerd_address\":\"unix:///run/containerd/containerd.sock\",\"namespace\":\"k8s.io\",\"id\":\"abc\",\"bundle\":\"/run/b\"},\"generation\":\"0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f\",\"shim_pid\":77,\"paths\":{\"bundle_parent\":{\"volume\":1,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},\"bundle\":{\"volume\":1,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]},\"state\":{\"volume\":1,\"object\":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]},\"command_lock\":{\"volume\":1,\"object\":[4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,251]},\"lease\":{\"volume\":1,\"object\":[5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250]},\"unix_endpoint_root\":{\"volume\":3,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},\"unix_endpoint_dir\":{\"volume\":3,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}},\"task\":{\"address\":\"unix:///tmp/t/task\",\"socket\":{\"name\":\"task\",\"kind\":3,\"identity\":{\"volume\":4,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]}}},\"stop\":{\"address\":\"unix:///tmp/t/stop\",\"socket\":{\"name\":\"stop\",\"kind\":3,\"identity\":{\"volume\":4,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}}},\"log\":{\"name\":\"diagnostics.log\",\"kind\":1,\"identity\":{\"volume\":2,\"object\":[9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,246]}}}  \n" ok {"version":1,"phase":"ready","identity":{"owner":"1000","containerd_address":"unix:///run/containerd/containerd.sock","namespace":"k8s.io","id":"abc","bundle":"/run/b"},"generation":"0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f","shim_pid":77,"paths":{"bundle_parent":{"volume":1,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},"bundle":{"volume":1,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]},"state":{"volume":1,"object":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]},"command_lock":{"volume":1,"object":[4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,251]},"lease":{"volume":1,"object":[5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250]},"unix_endpoint_root":{"volume":3,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},"unix_endpoint_dir":{"volume":3,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}},"task":{"address":"unix:///tmp/t/task","socket":{"name":"task","kind":3,"identity":{"volume":4,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]}}},"stop":{"address":"unix:///tmp/t/stop","socket":{"name":"stop","kind":3,"identity":{"volume":4,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}}},"log":{"name":"diagnostics.log","kind":1,"identity":{"volume":2,"object":[9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,246]}}}
+decode "{\"version\":1,\"phase\":\"ready\",\"identity\":{\"owner\":\"1000\",\"containerd_address\":\"unix:///run/containerd/containerd.sock\",\"namespace\":\"k8s.io\",\"id\":\"abc\",\"bundle\":\"/run/b\"},\"generation\":\"0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f\",\"shim_pid\":77,\"paths\":{\"bundle_parent\":{\"volume\":1,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},\"bundle\":{\"volume\":1,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]},\"state\":{\"volume\":1,\"object\":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]},\"command_lock\":{\"volume\":1,\"object\":[4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,251]},\"lease\":{\"volume\":1,\"object\":[5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250]},\"unix_endpoint_root\":{\"volume\":3,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},\"unix_endpoint_dir\":{\"volume\":3,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}},\"task\":{\"address\":\"unix:///tmp/t/task\",\"socket\":{\"name\":\"task\",\"kind\":3,\"identity\":{\"volume\":4,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]}}},\"stop\":{\"address\":\"unix:///tmp/t/stop\",\"socket\":{\"name\":\"stop\",\"kind\":3,\"identity\":{\"volume\":4,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}}},\"log\":{\"name\":\"diagnostics.log\",\"kind\":1,\"identity\":{\"volume\":2,\"object\":[9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,246]}}}{}" err invalid shim state {"version":1,"phase":"ready","identity":{"owner":"1000","containerd_address":"unix:///run/containerd/containerd.sock","namespace":"k8s.io","id":"abc","bundle":"/run/b"},"generation":"0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f","shim_pid":77,"paths":{"bundle_parent":{"volume":1,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},"bundle":{"volume":1,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]},"state":{"volume":1,"object":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]},"command_lock":{"volume":1,"object":[4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,251]},"lease":{"volume":1,"object":[5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250]},"unix_endpoint_root":{"volume":3,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},"unix_endpoint_dir":{"volume":3,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}},"task":{"address":"unix:///tmp/t/task","socket":{"name":"task","kind":3,"identity":{"volume":4,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]}}},"stop":{"address":"unix:///tmp/t/stop","socket":{"name":"stop","kind":3,"identity":{"volume":4,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}}},"log":{"name":"diagnostics.log","kind":1,"identity":{"volume":2,"object":[9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,246]}}}
+decode "{\"version\":1,\"phase\":\"ready\",\"identity\":{\"owner\":\"1000\",\"containerd_address\":\"unix:///run/containerd/containerd.sock\",\"namespace\":\"k8s.io\",\"id\":\"abc\",\"bundle\":\"/run/b\"},\"generation\":\"0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f\",\"shim_pid\":77,\"paths\":{\"bundle_parent\":{\"volume\":1,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},\"bundle\":{\"volume\":1,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]},\"state\":{\"volume\":1,\"object\":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]},\"command_lock\":{\"volume\":1,\"object\":[4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,251]},\"lease\":{\"volume\":1,\"object\":[5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250]},\"unix_endpoint_root\":{\"volume\":3,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},\"unix_endpoint_dir\":{\"volume\":3,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}},\"task\":{\"address\":\"unix:///tmp/t/task\",\"socket\":{\"name\":\"task\",\"kind\":3,\"identity\":{\"volume\":4,\"object\":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]}}},\"stop\":{\"address\":\"unix:///tmp/t/stop\",\"socket\":{\"name\":\"stop\",\"kind\":3,\"identity\":{\"volume\":4,\"object\":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}}},\"log\":{\"name\":\"diagnostics.log\",\"kind\":1,\"identity\":{\"volume\":2,\"object\":[9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,246]}}} x" err invalid shim state|invalid character 'x' looking for beginning of value {"version":1,"phase":"ready","identity":{"owner":"1000","containerd_address":"unix:///run/containerd/containerd.sock","namespace":"k8s.io","id":"abc","bundle":"/run/b"},"generation":"0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f","shim_pid":77,"paths":{"bundle_parent":{"volume":1,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},"bundle":{"volume":1,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]},"state":{"volume":1,"object":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,252]},"command_lock":{"volume":1,"object":[4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,251]},"lease":{"volume":1,"object":[5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,250]},"unix_endpoint_root":{"volume":3,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]},"unix_endpoint_dir":{"volume":3,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}},"task":{"address":"unix:///tmp/t/task","socket":{"name":"task","kind":3,"identity":{"volume":4,"object":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254]}}},"stop":{"address":"unix:///tmp/t/stop","socket":{"name":"stop","kind":3,"identity":{"volume":4,"object":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,253]}}},"log":{"name":"diagnostics.log","kind":1,"identity":{"volume":2,"object":[9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,246]}}}
+decode "{\"version\":1,\"extra\":2}" err json: unknown field "extra" {"version":1,"phase":"","identity":{"owner":"","containerd_address":"","namespace":"","id":"","bundle":""},"generation":"","shim_pid":0,"paths":{"bundle_parent":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"bundle":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"state":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"command_lock":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"lease":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},"task":{"address":""},"stop":{"address":""},"log":{"name":"","kind":0,"identity":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}}
+decode "{\"version\":\"1\"}" err json: cannot unmarshal string into Go struct field stateRecord.version of type uint32 {"version":0,"phase":"","identity":{"owner":"","containerd_address":"","namespace":"","id":"","bundle":""},"generation":"","shim_pid":0,"paths":{"bundle_parent":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"bundle":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"state":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"command_lock":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"lease":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},"task":{"address":""},"stop":{"address":""},"log":{"name":"","kind":0,"identity":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}}
+decode "{\"paths\":{\"bundle\":{\"volume\":1,\"object\":[1,2,3]}}}" ok {"version":0,"phase":"","identity":{"owner":"","containerd_address":"","namespace":"","id":"","bundle":""},"generation":"","shim_pid":0,"paths":{"bundle_parent":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"bundle":{"volume":1,"object":[1,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0]},"state":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"command_lock":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"lease":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},"task":{"address":""},"stop":{"address":""},"log":{"name":"","kind":0,"identity":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}}
+decode "{\"paths\":{\"bundle\":{\"object\":\"AAAA\"}}}" err json: cannot unmarshal string into Go struct field stateRecord.paths.bundle.object of type [16]uint8 {"version":0,"phase":"","identity":{"owner":"","containerd_address":"","namespace":"","id":"","bundle":""},"generation":"","shim_pid":0,"paths":{"bundle_parent":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"bundle":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"state":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"command_lock":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"lease":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},"task":{"address":""},"stop":{"address":""},"log":{"name":"","kind":0,"identity":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}}
+decode "{\"log\":{\"kind\":300}}" err json: cannot unmarshal number 300 into Go struct field stateRecord.log.kind of type gvxshim.entryKind {"version":0,"phase":"","identity":{"owner":"","containerd_address":"","namespace":"","id":"","bundle":""},"generation":"","shim_pid":0,"paths":{"bundle_parent":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"bundle":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"state":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"command_lock":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"lease":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},"task":{"address":""},"stop":{"address":""},"log":{"name":"","kind":0,"identity":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}}
+decode "" err EOF {"version":0,"phase":"","identity":{"owner":"","containerd_address":"","namespace":"","id":"","bundle":""},"generation":"","shim_pid":0,"paths":{"bundle_parent":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"bundle":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"state":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"command_lock":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"lease":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},"task":{"address":""},"stop":{"address":""},"log":{"name":"","kind":0,"identity":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}}
+decode "{" err unexpected EOF {"version":0,"phase":"","identity":{"owner":"","containerd_address":"","namespace":"","id":"","bundle":""},"generation":"","shim_pid":0,"paths":{"bundle_parent":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"bundle":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"state":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"command_lock":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"lease":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},"task":{"address":""},"stop":{"address":""},"log":{"name":"","kind":0,"identity":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}}
+decode "{\"version\":1}[" err invalid shim state|unexpected EOF {"version":1,"phase":"","identity":{"owner":"","containerd_address":"","namespace":"","id":"","bundle":""},"generation":"","shim_pid":0,"paths":{"bundle_parent":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"bundle":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"state":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"command_lock":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"lease":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},"task":{"address":""},"stop":{"address":""},"log":{"name":"","kind":0,"identity":{"volume":0,"object":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}}}
+state 0 true attached=false attach=ok attached=true attach=ok stopping=false
+state 1 false attach=err shim handoff deadline expired stopping=true attached=false attach=err shim is stopping
+state 2 true expire=ok stopping=false attach=ok
+state 3 false expire=ok stopping=true
+state 4 true begin=ok stopping=true attached=true reply=ok reply=err shutdown response has no registered obligation
+state 5 false begin=err shim handoff deadline expired stopping=true
+state 6 true attach=ok begin=ok begin=ok seal=err context canceled reply=ok seal=err context canceled reply=ok seal=ok begin=err shim is stopping
+state 7 true stop=ok begin=ok attach=err shim is stopping reply=ok seal=ok begin=err shim is stopping
+state 8 true reply=err shutdown response has no registered obligation
+observe 0 ok left=0
+observe 1 ok,ok,ok left=0
+observe 2 ok,ok,ok,ok left=0
+observe 3 err invalid outbound ttRPC response frame left=1
+observe 4 err invalid outbound ttRPC response frame left=1
+observe 5 err invalid outbound ttRPC response frame left=1
+observe 6 err shutdown response has no registered obligation left=0
+observe 7 err shutdown response has no registered obligation left=0
+observe 8 err invalid outbound ttRPC response frame left=1
+observe 9 ok,ok,ok,ok left=2
