@@ -102,6 +102,7 @@ public sealed partial class Stack
     private Stack(Options opts)
     {
         _clock = opts.Clock ?? StdClock.NewHostClock();
+        _icmpRateLimiter = ICMPRateLimiter.NewICMPRateLimiter(_clock);
         Stream secure = opts.SecureRNG ?? Rand.Reader;
         _secureRNG = new Rand.RNG(secure);
         ISource randSrc = opts.RandSource ?? new SystemSource((long)new Rand.RNG(secure).Uint64());
