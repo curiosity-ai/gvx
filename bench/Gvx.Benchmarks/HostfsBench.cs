@@ -1,0 +1,68 @@
+using System.Runtime.Versioning;
+using BenchmarkDotNet.Attributes;
+using Gvx.Errors;
+using Gvx.Sentry.Vfs;
+using Gvx.Tests;
+using Gvx.Usermem;
+
+namespace Gvx.Benchmarks;
+
+// Twins of oracle/bench_hostfs_test.go. Both sides mount the fixed tree of
+// the hostfs golden scripts through the script interpreter's state.
+
+[Config(typeof(PortConfig))]
+[SupportedOSPlatform("linux")]
+public class HostfsBench
+{
+    private static readonly byte[] s_path = "/h/sub/b.txt"u8.ToArray();
+
+    private HostfsTestState _hs = null!;
+    private VtState _st = null!;
+    private FileDescription _file = null!;
+    private readonly byte[] _buf = new byte[4096];
+    private IOSequence _dst;
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        _hs = new HostfsTestState();
+        foreach (string cmd in new[] { "newvfs", "tree", "mkdir /h 755", "hostmount /h", "hstat /h/sub/b.txt", "open f /h/big.bin rdonly 0" })
+        {
+            string r = _hs.Run(cmd);
+            if (!r.StartsWith("ok", StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(cmd + " " + r);
+            }
+        }
+        _st = _hs.Vt;
+        _file = _st.FdOf("f");
+        _dst = IOSequence.OfBytes(_buf);
+    }
+
+    [GlobalCleanup]
+    public void Cleanup() => _hs.Run("end");
+
+    [Benchmark(Description = "Hostfs/Lookup")]
+    public void Lookup()
+    {
+        VirtualDentry root = _st.Roots[0];
+        var pop = new PathOperation { Root = root, Start = root, Path = Fspath.Path.Parse(s_path), FollowFinalSymlink = true };
+        Errno err = _st.VfsObj.GetDentryAt(_st.Ctx, _st.Creds, ref pop, default, out VirtualDentry vd);
+        if (err != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException(err.ToString());
+        }
+        vd.DecRef(_st.Ctx);
+    }
+
+    [Benchmark(Description = "Hostfs/Read4K")]
+    public long Read4K()
+    {
+        Errno err = _file.PRead(_st.Ctx, _dst, 4096, default, out long n);
+        if (err != Errno.NOERRNO || n != 4096)
+        {
+            throw new InvalidOperationException(err.ToString());
+        }
+        return n;
+    }
+}

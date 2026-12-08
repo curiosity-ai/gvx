@@ -1,0 +1,1144 @@
+// Port of pkg/sentry/fsimpl/hostfs host.go, host_ops.go, errors.go,
+// inode_unix.go, inode_linux.go, openat_linux.go, readdir_unix.go,
+// readdir_bufsize_other.go, statfs_linux.go, allocate_linux.go, and
+// xattr_linux.go: the Linux host backend.
+//
+// Go names host files with strings, which hold bytes. The port keeps
+// workspace paths in strings with one char per byte (Latin-1), so every
+// host name round-trips and ordinal order equals Go's byte order.
+
+using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Text;
+using Gvx.Errors;
+using Gvx.Interop;
+using InteropTimespec = Gvx.Interop.Timespec;
+
+namespace Gvx.Sentry.Fsimpl.Hostfs;
+
+/// <summary>The kind of a host entry (Go: hostKind).</summary>
+internal enum HostKind : byte
+{
+    None = 0,
+    Regular = 1,
+    Dir,
+    Symlink,
+    Other,
+    Special,
+}
+
+/// <summary>The device and inode of a host file (Go: hostID).</summary>
+internal readonly record struct HostID(ulong Dev, ulong Ino);
+
+/// <summary>The identity that .gvx_meta records key on (Go: fileKey).</summary>
+internal readonly record struct FileKey(ulong Dev, ulong Ino, ulong Ino2, long Btime)
+{
+    public bool IsZero => this == default;
+}
+
+/// <summary>The metadata of a host entry (Go: hostInfo). Times are Unix nanoseconds.</summary>
+internal struct HostInfo
+{
+    public HostKind Kind;
+    public HostID Id;
+    public FileKey Fid;
+    public bool FidOK;
+    public long Size;
+    public long Blocks;
+    public uint Nlink;
+    public uint Perm;
+    public uint Uid;
+    public uint Gid;
+    public long Atime;
+    public long Mtime;
+    public long Ctime;
+    public long Btime;
+}
+
+/// <summary>One entry of a host directory listing (Go: hostDirEntry).</summary>
+internal readonly record struct HostDirEntry(string Name, HostKind Kind, ulong Ino);
+
+/// <summary>The capacity of the host volume (Go: hostVolume).</summary>
+internal readonly record struct HostVolume(ulong BlockSize, ulong Blocks, ulong Free, ulong Avail, ulong Files, ulong FilesFree);
+
+/// <summary>Error sentinels and translation of pkg/sentry/fsimpl/hostfs (errors.go).</summary>
+public static class HostfsErrors
+{
+    private const uint B = GoErr.Base + 0x7400;
+
+    /// <summary>ErrPathTraversal: a path or link escapes the workspace.</summary>
+    public const Errno ErrPathTraversal = (Errno)(B + 1);
+
+    /// <summary>ErrReadOnly: a write to a read-only workspace.</summary>
+    public const Errno ErrReadOnly = (Errno)(B + 2);
+
+    internal const Errno ErrReservedName = (Errno)(B + 3);
+    internal const Errno ErrNotEmpty = (Errno)(B + 4);
+    internal const Errno ErrNotDir = (Errno)(B + 5);
+    internal const Errno ErrIsDir = (Errno)(B + 6);
+    internal const Errno ErrNotPermitted = (Errno)(B + 7);
+    internal const Errno ErrInvalidMove = (Errno)(B + 8);
+    internal const Errno ErrInvalidHostName = (Errno)(B + 9);
+    internal const Errno ErrHostUnsupported = (Errno)(B + 10);
+    internal const Errno ErrFileTooLarge = (Errno)(B + 11);
+    internal const Errno ErrMetaFull = (Errno)(B + 12);
+    internal const Errno ErrNameTooLong = (Errno)(B + 13);
+
+    /// <summary>os.ErrClosed.</summary>
+    internal const Errno ErrClosed = (Errno)(B + 14);
+
+    /// <summary>fs.ErrNotExist without an errno.</summary>
+    internal const Errno ErrNotExist = (Errno)(B + 15);
+
+    /// <summary>fs.ErrExist without an errno.</summary>
+    internal const Errno ErrExist = (Errno)(B + 16);
+
+    /// <summary>fs.ErrInvalid without an errno.</summary>
+    internal const Errno ErrInvalid = (Errno)(B + 17);
+
+    /// <summary>errSymlinkEmpty, which wraps fs.ErrNotExist.</summary>
+    internal const Errno ErrSymlinkEmpty = (Errno)(B + 18);
+
+    /// <summary>errSymlinkNUL, which wraps fs.ErrInvalid.</summary>
+    internal const Errno ErrSymlinkNUL = (Errno)(B + 19);
+
+    internal const Errno ErrFallbackVirtual = (Errno)(B + 20);
+
+    /// <summary>errors.Is(err, fs.ErrNotExist).</summary>
+    internal static bool IsNotExist(Errno e) => e is Errno.ENOENT or ErrNotExist or ErrSymlinkEmpty;
+
+    /// <summary>errors.Is(err, fs.ErrExist): syscall.Errno maps EEXIST and ENOTEMPTY.</summary>
+    internal static bool IsExist(Errno e) => e is Errno.EEXIST or Errno.ENOTEMPTY or ErrExist;
+
+    /// <summary>Converts a workspace or host error to the errno the guest sees (Go: TranslateError).</summary>
+    public static Errno TranslateError(Errno err) => TranslateHostError(err);
+
+    internal static Errno TranslateHostError(Errno err)
+    {
+        switch (err)
+        {
+            case Errno.NOERRNO:
+                return Errno.NOERRNO;
+            case ErrReadOnly:
+                return Errno.EROFS;
+            case ErrPathTraversal:
+                return Errno.EACCES;
+            case ErrReservedName or ErrNotPermitted:
+                return Errno.EPERM;
+            case ErrNotEmpty:
+                return Errno.ENOTEMPTY;
+            case ErrNotDir:
+                return Errno.ENOTDIR;
+            case ErrIsDir:
+                return Errno.EISDIR;
+            case ErrInvalidMove or ErrInvalidHostName:
+                return Errno.EINVAL;
+            case ErrNameTooLong:
+                return Errno.ENAMETOOLONG;
+            case ErrHostUnsupported:
+                return Errno.EOPNOTSUPP;
+            case ErrFileTooLarge:
+                return Errno.EFBIG;
+            case ErrMetaFull:
+                return Errno.ENOSPC;
+            case ErrClosed:
+                return Errno.EIO;
+        }
+        if (HostErrno(err, out Errno le))
+        {
+            return le;
+        }
+        if (IsNotExist(err))
+        {
+            return Errno.ENOENT;
+        }
+        if (IsExist(err))
+        {
+            return Errno.EEXIST;
+        }
+        if (err is ErrInvalid or ErrSymlinkNUL)
+        {
+            return Errno.EINVAL;
+        }
+        return Errno.EIO;
+    }
+
+    /// <summary>translateLookupError: a name the host cannot store does not exist.</summary>
+    internal static Errno TranslateLookupError(Errno err) => err == ErrInvalidHostName ? Errno.ENOENT : TranslateHostError(err);
+
+    /// <summary>hostErrno: the host errnos that map to themselves (EDQUOT maps to ENOSPC).</summary>
+    internal static bool HostErrno(Errno e, out Errno mapped)
+    {
+        mapped = e;
+        switch (e)
+        {
+            case Errno.EOPNOTSUPP:
+            case Errno.ENOENT:
+            case Errno.EEXIST:
+            case Errno.ENOTDIR:
+            case Errno.EISDIR:
+            case Errno.ENOTEMPTY:
+            case Errno.EACCES:
+            case Errno.EPERM:
+            case Errno.EXDEV:
+            case Errno.EINVAL:
+            case Errno.ELOOP:
+            case Errno.ENAMETOOLONG:
+            case Errno.ENOSPC:
+            case Errno.EROFS:
+            case Errno.EBUSY:
+            case Errno.EMLINK:
+            case Errno.EMFILE:
+            case Errno.ENFILE:
+            case Errno.EFBIG:
+            case Errno.ENXIO:
+            case Errno.ETXTBSY:
+            case Errno.EIO:
+            case Errno.ENOMEM:
+            case Errno.EBADF:
+            case Errno.ESTALE:
+                return true;
+            case Errno.EDQUOT:
+                mapped = Errno.ENOSPC;
+                return true;
+        }
+        return false;
+    }
+}
+
+/// <summary>
+/// The Linux host backend (Go: hostRoot): every call is relative to a
+/// directory descriptor pinned before lockdown, and walks never follow
+/// symbolic links.
+/// </summary>
+internal sealed class HostRoot
+{
+    private static readonly bool s_x64 = RuntimeInformation.ProcessArchitecture == Architecture.X64;
+
+    internal const int O_RDONLY = 0;
+    internal const int O_WRONLY = 1;
+    internal const int O_RDWR = 2;
+    internal const int O_ACCMODE = 3;
+    internal const int O_CREAT = 0x40;
+    internal const int O_EXCL = 0x80;
+    internal const int O_TRUNC = 0x200;
+    internal const int O_APPEND = 0x400;
+    internal const int O_NONBLOCK = 0x800;
+    internal const int O_CLOEXEC = 0x80000;
+    internal static readonly int O_DIRECTORY = s_x64 ? 0x10000 : 0x4000;
+    internal static readonly int O_NOFOLLOW = s_x64 ? 0x20000 : 0x8000;
+    private static readonly long O_LARGEFILE = s_x64 ? 0 : 0x20000;
+
+    private const int AT_SYMLINK_NOFOLLOW = 0x100;
+    private const int AT_REMOVEDIR = 0x200;
+    private const int AT_NO_AUTOMOUNT = 0x800;
+    private const int AT_EMPTY_PATH = 0x1000;
+    private const int AT_STATX_DONT_SYNC = 0x4000;
+    private const ulong RESOLVE_NO_SYMLINKS = 0x04;
+    private const ulong RESOLVE_BENEATH = 0x08;
+    private const uint STATX_BASIC_STATS = 0x7ff;
+    private const uint STATX_BTIME = 0x800;
+    private const int F_SETFL = 4;
+    private const int S_IFMT = 0xF000;
+
+    /// <summary>direntBufferSize: one getdents call (readdir_bufsize_other.go).</summary>
+    private const int DirentBufferSize = 8 * 1024;
+
+    private int _dir;
+
+    public HostRoot(int dirFd) => _dir = dirFd;
+
+    public int RootFD => _dir;
+
+    public Errno Close()
+    {
+        int fd = _dir;
+        _dir = -1;
+        return fd >= 0 ? FromResult(Posix.Close(fd)) : Errno.NOERRNO;
+    }
+
+    internal static Errno FromResult(long r) => r < 0 ? (Errno)(-r) : Errno.NOERRNO;
+
+    /// <summary>The bytes of a Latin-1 workspace name, NUL-terminated.</summary>
+    internal static byte[] CName(string s)
+    {
+        byte[] b = new byte[s.Length + 1];
+        Latin1(s, b);
+        return b;
+    }
+
+    internal static void Latin1(string s, Span<byte> dst)
+    {
+        for (int i = 0; i < s.Length; i++)
+        {
+            dst[i] = (byte)s[i];
+        }
+    }
+
+    /// <summary>Decodes host bytes to a Latin-1 workspace string.</summary>
+    internal static string FromBytes(ReadOnlySpan<byte> b) => Encoding.Latin1.GetString(b);
+
+    // retryEINTR around an int-returning call.
+    private static int Retry<TState>(TState s, Func<TState, int> f)
+    {
+        while (true)
+        {
+            int r = f(s);
+            if (r != -(int)Errno.EINTR)
+            {
+                return r;
+            }
+        }
+    }
+
+    /// <summary>hostOpenat: openat2 with RESOLVE_BENEATH and RESOLVE_NO_SYMLINKS, falling back to openat.</summary>
+    private static int HostOpenat(int dirfd, ReadOnlySpan<byte> name, int flags, uint perm, out Errno err)
+    {
+        ulong mode = 0;
+        const int O_TMPFILE = 0x410000;
+        if ((flags & O_CREAT) != 0 || (flags & O_TMPFILE) == O_TMPFILE)
+        {
+            mode = perm & 0xFFF;
+        }
+        Span<byte> how = stackalloc byte[24];
+        BinaryPrimitives.WriteUInt64LittleEndian(how, (ulong)(uint)flags | (ulong)O_LARGEFILE);
+        BinaryPrimitives.WriteUInt64LittleEndian(how[8..], mode);
+        BinaryPrimitives.WriteUInt64LittleEndian(how[16..], RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS);
+        int r = 0;
+        for (int i = 0; i < 32; i++)
+        {
+            r = Posix.Openat2(dirfd, name, how);
+            if (r != -(int)Errno.EAGAIN)
+            {
+                break;
+            }
+        }
+        if (r == -(int)Errno.ENOSYS)
+        {
+            r = Posix.Openat(dirfd, name, flags, perm);
+        }
+        else if (r == -(int)Errno.EXDEV)
+        {
+            err = HostfsErrors.ErrPathTraversal;
+            return -1;
+        }
+        err = r < 0 ? (Errno)(-r) : Errno.NOERRNO;
+        return r;
+    }
+
+    private static int OpenatRetry(int dirfd, ReadOnlySpan<byte> name, int flags, uint perm, out Errno err)
+    {
+        while (true)
+        {
+            int fd = HostOpenat(dirfd, name, flags, perm, out err);
+            if (err != Errno.EINTR)
+            {
+                return fd;
+            }
+        }
+    }
+
+    /// <summary>isLinkRefusal: O_NOFOLLOW refused a symbolic link.</summary>
+    private static bool IsLinkRefusal(int dirfd, ReadOnlySpan<byte> name, Errno err)
+    {
+        if (err != Errno.ELOOP && err != Errno.ENOTDIR)
+        {
+            return false;
+        }
+        Span<byte> st = stackalloc byte[256];
+        if (Posix.Fstatat(dirfd, name, st, AT_SYMLINK_NOFOLLOW) < 0)
+        {
+            return false;
+        }
+        uint m = RuntimeInformation.ProcessArchitecture == Architecture.X64
+            ? BinaryPrimitives.ReadUInt32LittleEndian(st[24..])
+            : BinaryPrimitives.ReadUInt32LittleEndian(st[16..]);
+        return (m & S_IFMT) == 0xA000;
+    }
+
+    /// <summary>checkChildName: one plain entry name.</summary>
+    internal static Errno CheckChildName(string name) =>
+        name.Length == 0 || name == "." || name == ".." || name.Contains('/') ? HostfsErrors.ErrPathTraversal : Errno.NOERRNO;
+
+    /// <summary>walkParent: opens every directory on the path to rel but the last, without following links.</summary>
+    private Errno WalkParent(string rel, out int dirfd, out string name, out List<int>? opened)
+    {
+        dirfd = -1;
+        name = "";
+        opened = null;
+        if (rel == ".")
+        {
+            dirfd = _dir;
+            name = ".";
+            return Errno.NOERRNO;
+        }
+        string[] parts = rel.Split('/');
+        if (Array.IndexOf(parts, "..") >= 0)
+        {
+            return HostfsErrors.ErrPathTraversal;
+        }
+        int cur = _dir;
+        opened = new List<int>(parts.Length);
+        for (int i = 0; i < parts.Length - 1; i++)
+        {
+            byte[] comp = CName(parts[i]);
+            int fd = OpenatRetry(cur, comp, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC, 0, out Errno err);
+            if (err != Errno.NOERRNO)
+            {
+                bool link = IsLinkRefusal(cur, comp, err);
+                Release(opened);
+                opened = null;
+                return link ? HostfsErrors.ErrPathTraversal : err;
+            }
+            opened.Add(fd);
+            cur = fd;
+        }
+        dirfd = cur;
+        name = parts[^1];
+        return Errno.NOERRNO;
+    }
+
+    private static void Release(List<int>? opened)
+    {
+        if (opened is null)
+        {
+            return;
+        }
+        foreach (int fd in opened)
+        {
+            Posix.Close(fd);
+        }
+    }
+
+    // statx and the conversion to HostInfo (inode_linux.go).
+    private static Errno StatxInfo(int dirfd, ReadOnlySpan<byte> name, int flags, out HostInfo info)
+    {
+        info = default;
+        Span<byte> st = stackalloc byte[256];
+        int r;
+        do
+        {
+            r = Posix.Statx(dirfd, name, flags, STATX_BASIC_STATS | STATX_BTIME, st);
+        }
+        while (r == -(int)Errno.EINTR);
+        if (r < 0)
+        {
+            return (Errno)(-r);
+        }
+        info = StatxToHostInfo(st);
+        return Errno.NOERRNO;
+    }
+
+    private static long Ts(ReadOnlySpan<byte> st, int off) =>
+        BinaryPrimitives.ReadInt64LittleEndian(st[off..]) * 1_000_000_000L + BinaryPrimitives.ReadUInt32LittleEndian(st[(off + 8)..]);
+
+    /// <summary>unix.Mkdev: the glibc device number layout.</summary>
+    internal static ulong Mkdev(uint major, uint minor) =>
+        (((ulong)major & 0xfffff000) << 32) | (((ulong)major & 0xfff) << 8) | (((ulong)minor & 0xffffff00) << 12) | ((ulong)minor & 0xff);
+
+    private static HostInfo StatxToHostInfo(ReadOnlySpan<byte> st)
+    {
+        uint mask = BinaryPrimitives.ReadUInt32LittleEndian(st);
+        uint mode = BinaryPrimitives.ReadUInt16LittleEndian(st[28..]);
+        ulong ino = BinaryPrimitives.ReadUInt64LittleEndian(st[32..]);
+        ulong dev = Mkdev(BinaryPrimitives.ReadUInt32LittleEndian(st[136..]), BinaryPrimitives.ReadUInt32LittleEndian(st[140..]));
+        long btime = Ts(st, 80);
+        long ctime = Ts(st, 96);
+        bool fidOK = (mask & STATX_BTIME) != 0 && btime != 0;
+        return new HostInfo
+        {
+            Kind = KindOfMode(mode),
+            Id = new HostID(dev, ino),
+            Fid = new FileKey(dev, ino, 0, btime),
+            FidOK = fidOK,
+            Size = BinaryPrimitives.ReadInt64LittleEndian(st[40..]),
+            Blocks = BinaryPrimitives.ReadInt64LittleEndian(st[48..]),
+            Nlink = BinaryPrimitives.ReadUInt32LittleEndian(st[16..]),
+            Perm = mode & 0xFFF,
+            Uid = BinaryPrimitives.ReadUInt32LittleEndian(st[20..]),
+            Gid = BinaryPrimitives.ReadUInt32LittleEndian(st[24..]),
+            Atime = Ts(st, 64),
+            Mtime = Ts(st, 112),
+            Ctime = ctime,
+            Btime = fidOK ? btime : ctime,
+        };
+    }
+
+    /// <summary>hostKindOfMode.</summary>
+    internal static HostKind KindOfMode(uint mode) => (mode & S_IFMT) switch
+    {
+        0x8000 => HostKind.Regular,
+        0x4000 => HostKind.Dir,
+        0xA000 => HostKind.Symlink,
+        _ => HostKind.Other,
+    };
+
+    internal static Errno FstatInfo(int fd, out HostInfo info) => StatxInfo(fd, "\0"u8, AT_EMPTY_PATH, out info);
+
+    private static Errno FstatCreatedInfo(int fd, out HostInfo info) => StatxInfo(fd, "\0"u8, AT_EMPTY_PATH | AT_STATX_DONT_SYNC, out info);
+
+    private static Errno LstatatInfo(int dirfd, ReadOnlySpan<byte> name, out HostInfo info) =>
+        StatxInfo(dirfd, name, AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT, out info);
+
+    public Errno Lstat(string rel, out HostInfo info)
+    {
+        info = default;
+        if (rel == ".")
+        {
+            return FstatInfo(_dir, out info);
+        }
+        Errno err = WalkParent(rel, out int parent, out string name, out List<int>? opened);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            return LstatatInfo(parent, CName(name), out info);
+        }
+        finally
+        {
+            Release(opened);
+        }
+    }
+
+    public Errno Fstat(int fd, out HostInfo info) => FstatInfo(fd, out info);
+
+    public Errno FstatDir(int dir, out HostInfo info) => FstatInfo(dir, out info);
+
+    public Errno LstatAt(int dir, string name, out HostInfo info)
+    {
+        info = default;
+        Errno err = CheckChildName(name);
+        return err != Errno.NOERRNO ? err : LstatatInfo(dir, CName(name), out info);
+    }
+
+    public Errno OpenDirAt(int dir, string name, out int h, out HostInfo info)
+    {
+        h = -1;
+        info = default;
+        Errno err = CheckChildName(name);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        byte[] n = CName(name);
+        int fd = OpenatRetry(dir, n, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC, 0, out err);
+        if (err != Errno.NOERRNO)
+        {
+            return IsLinkRefusal(dir, n, err) ? HostfsErrors.ErrPathTraversal : err;
+        }
+        err = FstatInfo(fd, out info);
+        if (err != Errno.NOERRNO)
+        {
+            Posix.Close(fd);
+            return err;
+        }
+        h = fd;
+        return Errno.NOERRNO;
+    }
+
+    public static Errno CloseDir(int dir) => FromResult(Posix.Close(dir));
+
+    /// <summary>openChildAt; returns the descriptor and its metadata (Go openChildAtInfo).</summary>
+    public Errno OpenChildAt(int dir, string name, int flags, uint perm, out int fd, out HostInfo info)
+    {
+        fd = -1;
+        info = default;
+        Errno err = CheckChildName(name);
+        return err != Errno.NOERRNO ? err : OpenIn(dir, CName(name), flags, perm, out fd, out info);
+    }
+
+    public Errno Open(string rel, int flags, uint perm, out int fd, out HostInfo info)
+    {
+        fd = -1;
+        info = default;
+        if (rel == ".")
+        {
+            return Errno.EISDIR;
+        }
+        Errno err = WalkParent(rel, out int parent, out string name, out List<int>? opened);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            return OpenIn(parent, CName(name), flags, perm, out fd, out info);
+        }
+        finally
+        {
+            Release(opened);
+        }
+    }
+
+    // openInInfo.
+    private static Errno OpenIn(int parent, byte[] name, int flags, uint perm, out int fd, out HostInfo info)
+    {
+        fd = -1;
+        info = default;
+        if ((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL))
+        {
+            return CreateIn(parent, name, flags, perm, out fd, out info);
+        }
+        int openFlags = (flags & (O_ACCMODE | O_CREAT | O_EXCL | O_TRUNC)) | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK;
+        int h = OpenatRetry(parent, name, openFlags, perm & 0x1FF, out Errno err);
+        if (err != Errno.NOERRNO)
+        {
+            return err == Errno.ELOOP && (flags & O_CREAT) == 0 ? HostfsErrors.ErrPathTraversal : err;
+        }
+        err = FstatInfo(h, out info);
+        if (err != Errno.NOERRNO)
+        {
+            Posix.Close(h);
+            return err;
+        }
+        switch (info.Kind)
+        {
+            case HostKind.Regular:
+                break;
+            case HostKind.Dir:
+                Posix.Close(h);
+                return Errno.EISDIR;
+            default:
+                Posix.Close(h);
+                return Errno.ENXIO;
+        }
+        int r = Posix.Fcntl(h, F_SETFL, flags & O_ACCMODE);
+        if (r < 0)
+        {
+            Posix.Close(h);
+            return (Errno)(-r);
+        }
+        fd = h;
+        return Errno.NOERRNO;
+    }
+
+    private static Errno CreateIn(int parent, byte[] name, int flags, uint perm, out int fd, out HostInfo info)
+    {
+        fd = -1;
+        info = default;
+        int openFlags = (flags & (O_ACCMODE | O_CREAT | O_EXCL | O_TRUNC)) | O_NOFOLLOW | O_CLOEXEC;
+        int h = OpenatRetry(parent, name, openFlags, perm & 0x1FF, out Errno err);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = FstatCreatedInfo(h, out info);
+        if (err != Errno.NOERRNO)
+        {
+            Posix.Close(h);
+            Posix.Unlinkat(parent, name, 0);
+            return err;
+        }
+        fd = h;
+        return Errno.NOERRNO;
+    }
+
+    public Errno MkdirAt(int dir, string name) => MkdirModeAt(dir, name, 0x1C0 /* 0700 */);
+
+    public Errno MkdirModeAt(int dir, string name, uint mode)
+    {
+        Errno err = CheckChildName(name);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        byte[] n = CName(name);
+        return FromResult(Retry((dir, n, mode & 0x7FF), static s => Posix.Mkdirat(s.dir, s.n, s.Item3)));
+    }
+
+    public Errno UnlinkAt(int dir, string name) => UnlinkIn(dir, name, 0);
+
+    public Errno RmdirAt(int dir, string name) => UnlinkIn(dir, name, AT_REMOVEDIR);
+
+    private static Errno UnlinkIn(int dir, string name, int flags)
+    {
+        Errno err = CheckChildName(name);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        byte[] n = CName(name);
+        return FromResult(Retry((dir, n, flags), static s => Posix.Unlinkat(s.dir, s.n, s.flags)));
+    }
+
+    public Errno Unlink(string rel)
+    {
+        if (rel == ".")
+        {
+            return Errno.EBUSY;
+        }
+        Errno err = WalkParent(rel, out int parent, out string name, out List<int>? opened);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            byte[] n = CName(name);
+            return FromResult(Retry((parent, n), static s => Posix.Unlinkat(s.parent, s.n, 0)));
+        }
+        finally
+        {
+            Release(opened);
+        }
+    }
+
+    public Errno RenameAt(int oldDir, string oldName, int newDir, string newName) => Rename2At(oldDir, oldName, newDir, newName, 0);
+
+    /// <summary>renameat2 with flags, used for RENAME_EXCHANGE.</summary>
+    public Errno Rename2At(int oldDir, string oldName, int newDir, string newName, uint flags)
+    {
+        Errno err = CheckChildName(oldName);
+        if (err == Errno.NOERRNO)
+        {
+            err = CheckChildName(newName);
+        }
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        byte[] o = CName(oldName), n = CName(newName);
+        return FromResult(Retry((oldDir, o, newDir, n, flags), static s => Posix.Renameat2(s.oldDir, s.o, s.newDir, s.n, s.flags)));
+    }
+
+    public Errno LinkAt(int oldDir, string oldName, int newDir, string newName)
+    {
+        Errno err = CheckChildName(oldName);
+        if (err == Errno.NOERRNO)
+        {
+            err = CheckChildName(newName);
+        }
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        byte[] o = CName(oldName), n = CName(newName);
+        return FromResult(Retry((oldDir, o, newDir, n), static s => Posix.Linkat(s.oldDir, s.o, s.newDir, s.n, 0)));
+    }
+
+    public Errno SymlinkAt(int dir, string name, string target)
+    {
+        Errno err = CheckChildName(name);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        byte[] n = CName(name), t = CName(target);
+        return FromResult(Retry((dir, n, t), static s => Posix.Symlinkat(s.t, s.dir, s.n)));
+    }
+
+    public Errno Readlink(string rel, out string target)
+    {
+        target = "";
+        if (rel == ".")
+        {
+            return Errno.EINVAL;
+        }
+        Errno err = WalkParent(rel, out int parent, out string name, out List<int>? opened);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            return ReadlinkIn(parent, CName(name), out target);
+        }
+        finally
+        {
+            Release(opened);
+        }
+    }
+
+    public Errno ReadlinkAt(int dir, string name, out string target)
+    {
+        target = "";
+        Errno err = CheckChildName(name);
+        return err != Errno.NOERRNO ? err : ReadlinkIn(dir, CName(name), out target);
+    }
+
+    private static Errno ReadlinkIn(int parent, byte[] name, out string target)
+    {
+        target = "";
+        for (int size = 256; ; size *= 2)
+        {
+            byte[] buf = new byte[size];
+            long n;
+            do
+            {
+                n = Posix.Readlinkat(parent, name, buf);
+            }
+            while (n == -(long)Errno.EINTR);
+            if (n < 0)
+            {
+                return (Errno)(-n);
+            }
+            if (n < size)
+            {
+                target = FromBytes(buf.AsSpan(0, (int)n));
+                return Errno.NOERRNO;
+            }
+            if (size >= 1 << 16)
+            {
+                return Errno.ENAMETOOLONG;
+            }
+        }
+    }
+
+    /// <summary>chtimesIn: a time of long.MinValue stays unchanged.</summary>
+    public Errno ChtimesAt(int dir, string name, long? atime, long? mtime)
+    {
+        if (name != ".")
+        {
+            Errno cerr = CheckChildName(name);
+            if (cerr != Errno.NOERRNO)
+            {
+                return cerr;
+            }
+        }
+        const long UTIME_OMIT = (1L << 30) - 2;
+        var ts = new InteropTimespec[2];
+        ts[0] = atime is { } a ? new InteropTimespec { Sec = FloorDiv(a), Nsec = a - (FloorDiv(a) * 1_000_000_000L) } : new InteropTimespec { Nsec = UTIME_OMIT };
+        ts[1] = mtime is { } m ? new InteropTimespec { Sec = FloorDiv(m), Nsec = m - (FloorDiv(m) * 1_000_000_000L) } : new InteropTimespec { Nsec = UTIME_OMIT };
+        byte[] n = name == "." ? CName("") : CName(name);
+        int flags = name == "." ? AT_EMPTY_PATH : AT_SYMLINK_NOFOLLOW;
+        if (name == ".")
+        {
+            // The workspace root: utimensat on the descriptor itself.
+            return FromResult(Retry((dir, ts), static s => Posix.Utimensat(s.dir, null, s.ts, 0)));
+        }
+        return FromResult(Retry((dir, n, ts, flags), static s => Posix.Utimensat(s.dir, s.n, s.ts, s.flags)));
+    }
+
+    private static long FloorDiv(long ns) => ns >= 0 ? ns / 1_000_000_000L : -((-ns + 999_999_999L) / 1_000_000_000L);
+
+    /// <summary>readDirAt: lists the directory dir names through a fresh description.</summary>
+    public Errno ReadDirAt(int dir, out List<HostDirEntry> entries)
+    {
+        entries = [];
+        int fd = OpenatRetry(dir, ".\0"u8, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC, 0, out Errno err);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            return ReadDirFile(fd, entries);
+        }
+        finally
+        {
+            Posix.Close(fd);
+        }
+    }
+
+    private static Errno ReadDirFile(int fd, List<HostDirEntry> outList)
+    {
+        byte[] buf = new byte[DirentBufferSize];
+        while (true)
+        {
+            long n;
+            do
+            {
+                n = Posix.Getdents64(fd, buf);
+            }
+            while (n == -(long)Errno.EINTR);
+            if (n < 0)
+            {
+                return (Errno)(-n);
+            }
+            if (n == 0)
+            {
+                return Errno.NOERRNO;
+            }
+            ReadOnlySpan<byte> b = buf.AsSpan(0, (int)n);
+            while (b.Length > 0)
+            {
+                if (b.Length < 19)
+                {
+                    return Errno.EIO;
+                }
+                int reclen = BinaryPrimitives.ReadUInt16LittleEndian(b[16..]);
+                if (reclen < 19 || reclen > b.Length)
+                {
+                    return Errno.EIO;
+                }
+                ReadOnlySpan<byte> rec = b[..reclen];
+                b = b[reclen..];
+                ulong ino = BinaryPrimitives.ReadUInt64LittleEndian(rec);
+                if (ino == 0)
+                {
+                    continue;
+                }
+                ReadOnlySpan<byte> nameBytes = rec[19..];
+                int z = nameBytes.IndexOf((byte)0);
+                if (z >= 0)
+                {
+                    nameBytes = nameBytes[..z];
+                }
+                if (nameBytes.IsEmpty || nameBytes.SequenceEqual("."u8) || nameBytes.SequenceEqual(".."u8))
+                {
+                    continue;
+                }
+                string name = FromBytes(nameBytes);
+                byte typ = rec[18];
+                if (!DirentKind(typ, out HostKind kind))
+                {
+                    Errno serr = LstatatInfo(fd, CName(name), out HostInfo info);
+                    if (serr == Errno.ENOENT)
+                    {
+                        continue;
+                    }
+                    if (serr != Errno.NOERRNO)
+                    {
+                        return serr;
+                    }
+                    outList.Add(new HostDirEntry(name, info.Kind, info.Id.Ino));
+                    continue;
+                }
+                outList.Add(new HostDirEntry(name, kind, ino));
+            }
+        }
+    }
+
+    private static bool DirentKind(byte t, out HostKind kind)
+    {
+        switch (t)
+        {
+            case 8:
+                kind = HostKind.Regular;
+                return true;
+            case 4:
+                kind = HostKind.Dir;
+                return true;
+            case 10:
+                kind = HostKind.Symlink;
+                return true;
+            case 0:
+                kind = HostKind.None;
+                return false;
+        }
+        kind = HostKind.Other;
+        return true;
+    }
+
+    /// <summary>syncDirAt: fsync of a fresh description of dir.</summary>
+    public Errno SyncDirAt(int dir)
+    {
+        int fd = OpenatRetry(dir, ".\0"u8, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC, 0, out Errno err);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        Errno serr = FromResult(Posix.Fsync(fd));
+        Errno cerr = FromResult(Posix.Close(fd));
+        return serr != Errno.NOERRNO ? serr : cerr;
+    }
+
+    /// <summary>statfs: fstatfs of the pinned root (statfs_linux.go).</summary>
+    public Errno Statfs(out HostVolume v)
+    {
+        v = default;
+        Span<byte> st = stackalloc byte[120];
+        int r;
+        do
+        {
+            r = Posix.Fstatfs(_dir, st);
+        }
+        while (r == -(int)Errno.EINTR);
+        if (r < 0)
+        {
+            return (Errno)(-r);
+        }
+        // struct statfs on 64-bit Linux: type, bsize, blocks, bfree, bavail,
+        // files, ffree (8 bytes each), fsid (8), namelen, frsize (8 each).
+        ulong bsize = BinaryPrimitives.ReadUInt64LittleEndian(st[8..]);
+        ulong frsize = BinaryPrimitives.ReadUInt64LittleEndian(st[72..]);
+        ulong unit = frsize != 0 ? frsize : bsize;
+        v = new HostVolume(unit,
+            BinaryPrimitives.ReadUInt64LittleEndian(st[16..]),
+            BinaryPrimitives.ReadUInt64LittleEndian(st[24..]),
+            BinaryPrimitives.ReadUInt64LittleEndian(st[32..]),
+            BinaryPrimitives.ReadUInt64LittleEndian(st[40..]),
+            BinaryPrimitives.ReadUInt64LittleEndian(st[48..]));
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>The f_type of the root volume.</summary>
+    public long FsType()
+    {
+        Span<byte> st = stackalloc byte[120];
+        return Posix.Fstatfs(_dir, st) < 0 ? 0 : BinaryPrimitives.ReadInt64LittleEndian(st);
+    }
+
+    /// <summary>chmodAt (inode_linux.go), without the open-file form.</summary>
+    public Errno ChmodFd(int fd, uint mode) => FromResult(Retry((fd, mode), static s => Posix.Fchmod(s.fd, s.mode & 0xFFF)));
+
+    // Xattr calls (xattr_linux.go).
+
+    internal static byte[] XattrName(string name)
+    {
+        byte[] u = Encoding.UTF8.GetBytes(name);
+        Array.Resize(ref u, u.Length + 1);
+        return u;
+    }
+
+    public static Errno GetXattr(int fd, string name, out byte[] value)
+    {
+        value = [];
+        byte[] n = XattrName(name);
+        while (true)
+        {
+            long size;
+            do
+            {
+                size = Posix.Fgetxattr(fd, n, default);
+            }
+            while (size == -(long)Errno.EINTR);
+            if (size < 0)
+            {
+                return (Errno)(-size);
+            }
+            byte[] buf = new byte[size];
+            long got;
+            do
+            {
+                got = size == 0 ? Posix.Fgetxattr(fd, n, default) : Posix.Fgetxattr(fd, n, buf);
+            }
+            while (got == -(long)Errno.EINTR);
+            if (got == -(long)Errno.ERANGE)
+            {
+                continue;
+            }
+            if (got < 0)
+            {
+                return (Errno)(-got);
+            }
+            value = buf.AsSpan(0, (int)Math.Min(got, buf.Length)).ToArray();
+            return Errno.NOERRNO;
+        }
+    }
+
+    public static Errno ListXattr(int fd, List<string> names)
+    {
+        while (true)
+        {
+            long size;
+            do
+            {
+                size = Posix.Flistxattr(fd, default);
+            }
+            while (size == -(long)Errno.EINTR);
+            if (size < 0)
+            {
+                return (Errno)(-size);
+            }
+            if (size == 0)
+            {
+                return Errno.NOERRNO;
+            }
+            byte[] buf = new byte[size];
+            long n;
+            do
+            {
+                n = Posix.Flistxattr(fd, buf);
+            }
+            while (n == -(long)Errno.EINTR);
+            if (n == -(long)Errno.ERANGE)
+            {
+                continue;
+            }
+            if (n < 0)
+            {
+                return (Errno)(-n);
+            }
+            foreach (string s in Encoding.UTF8.GetString(buf, 0, (int)n).Split('\0'))
+            {
+                if (s.Length != 0)
+                {
+                    names.Add(s);
+                }
+            }
+            return Errno.NOERRNO;
+        }
+    }
+
+    public static Errno SetXattr(int fd, string name, byte[] value, uint flags)
+    {
+        byte[] n = XattrName(name);
+        return FromResult(Retry((fd, n, value, flags), static s => Posix.Fsetxattr(s.fd, s.n, s.value, (int)s.flags)));
+    }
+
+    public static Errno RemoveXattr(int fd, string name)
+    {
+        byte[] n = XattrName(name);
+        return FromResult(Retry((fd, n), static s => Posix.Fremovexattr(s.fd, s.n)));
+    }
+
+    /// <summary>nativeXattrRefused: EPERM or EOPNOTSUPP.</summary>
+    internal static bool NativeXattrRefused(Errno e) => e is Errno.EPERM or Errno.EOPNOTSUPP;
+
+    /// <summary>nativeXattrError.</summary>
+    internal static Errno NativeXattrError(Errno e) => e switch
+    {
+        Errno.ENODATA or Errno.ENOSPC or Errno.EDQUOT or Errno.E2BIG or Errno.ERANGE or Errno.EEXIST or Errno.EROFS => e,
+        _ => HostfsErrors.TranslateHostError(e),
+    };
+
+    /// <summary>allocateNative: fallocate on the descriptor.</summary>
+    public static Errno Fallocate(int fd, uint mode, long off, long length) =>
+        FromResult(Retry((fd, mode, off, length), static s => Posix.Fallocate(s.fd, (int)s.mode, s.off, s.length)));
+
+    /// <summary>setFileSize: ftruncate.</summary>
+    public static Errno Ftruncate(int fd, long size) => FromResult(Retry((fd, size), static s => Posix.Ftruncate(s.fd, s.size)));
+
+    public static Errno Fsync(int fd) => FromResult(Retry(fd, static s => Posix.Fsync(s)));
+
+    /// <summary>File.ReadAt: reads until p is full, the end of file (GoErr.EOF), or an error.</summary>
+    public static Errno ReadAt(int fd, Span<byte> p, long off, out int n)
+    {
+        n = 0;
+        while (n < p.Length)
+        {
+            long r = Posix.Pread(fd, p[n..], off + n);
+            if (r == -(long)Errno.EINTR)
+            {
+                continue;
+            }
+            if (r < 0)
+            {
+                return (Errno)(-r);
+            }
+            if (r == 0)
+            {
+                return GoErr.EOF;
+            }
+            n += (int)r;
+        }
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>File.WriteAt: writes all of p or fails.</summary>
+    public static Errno WriteAt(int fd, ReadOnlySpan<byte> p, long off, out int n)
+    {
+        n = 0;
+        while (n < p.Length)
+        {
+            long r = Posix.Pwrite(fd, p[n..], off + n);
+            if (r == -(long)Errno.EINTR)
+            {
+                continue;
+            }
+            if (r < 0)
+            {
+                return (Errno)(-r);
+            }
+            n += (int)r;
+        }
+        return Errno.NOERRNO;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static void Ignore(Errno e) => _ = e;
+}

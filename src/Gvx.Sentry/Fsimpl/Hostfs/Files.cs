@@ -1,0 +1,1061 @@
+// Port of pkg/sentry/fsimpl/hostfs host_handle.go, regular_file.go,
+// directory.go, allocate.go, and durability.go: host file handles, the
+// mapped-page cache of a file, and the regular and directory file
+// descriptions.
+
+using Gvx.Abi;
+using Gvx.Errors;
+using Gvx.Safemem;
+using Gvx.Sentry.Fsimpl.Chunkcache;
+using Gvx.Sentry.Kernel.Auth;
+using Gvx.Sentry.Memmap;
+using Gvx.Sentry.Vfs;
+using Gvx.Usermem;
+using static Gvx.Sentry.Fsimpl.Hostfs.HostfsErrors;
+using AuthPkg = Gvx.Sentry.Kernel.Auth.Auth;
+using ChunkcachePkg = Gvx.Sentry.Fsimpl.Chunkcache.Chunkcache;
+using FsutilxPkg = Gvx.Sentry.Fsimpl.Fsutilx.Fsutilx;
+using HostLock = System.Threading.Lock;
+using VfsPkg = Gvx.Sentry.Vfs.Vfs;
+
+namespace Gvx.Sentry.Fsimpl.Hostfs;
+
+/// <summary>
+/// A reference-counted host file descriptor (Go: hostHandle). Linux never
+/// closes handles for a directory rename, so the handle needs no lock.
+/// </summary>
+internal sealed class HostHandle(int fd, int flags)
+{
+    private int _refs = 1;
+
+    public int FD { get; } = fd;
+
+    /// <summary>The access mode of the host open.</summary>
+    public int Flags { get; } = flags & HostRoot.O_ACCMODE;
+
+    public void IncRef() => Interlocked.Increment(ref _refs);
+
+    /// <summary>Drops a reference; the last one closes the host file.</summary>
+    public Errno DecRef() => Interlocked.Decrement(ref _refs) != 0 ? Errno.NOERRNO : HostRoot.FromResult(Interop.Posix.Close(FD));
+
+    public Errno ReadAt(Span<byte> p, long off, out int n) => HostRoot.ReadAt(FD, p, off, out n);
+
+    public Errno WriteAt(ReadOnlySpan<byte> p, long off, out int n) => HostRoot.WriteAt(FD, p, off, out n);
+
+    public Errno Fstat(out HostInfo info) => HostRoot.FstatInfo(FD, out info);
+
+    public Errno Sync() => HostRoot.Fsync(FD);
+}
+
+/// <summary>The mapped-page cache of a regular file (Go: fileData).</summary>
+internal sealed class FileData : Cache, ICacheBackend
+{
+    private readonly Inode _ino;
+    private long _size;
+    private HostHandle? _mh;
+    private bool _mhWritable;
+    private HostHandle? _pending;
+    private bool _pendingWritable;
+
+    public FileData(Inode ino)
+    {
+        _ino = ino;
+        Init(this);
+    }
+
+    public IChunkMemory? ChunkMemory() => null;
+
+    public ulong FileSizeLocked() => (ulong)_size;
+
+    public Errno TranslateError(Errno err) => TranslateHostError(err);
+
+    public Errno CanTranslateLocked(bool write)
+    {
+        if (_mh is null)
+        {
+            return Errno.ENODEV;
+        }
+        return write && !_mhWritable ? Errno.EACCES : Errno.NOERRNO;
+    }
+
+    public Errno PrepareAddMappingLocked() => RestoreHandleLocked();
+
+    public Errno ReadChunkAtLocked(Span<byte> dst, long off) => _mh!.ReadAt(dst, off, out _);
+
+    public void DropBackendLocked()
+    {
+        if (_mh is not null)
+        {
+            _mh.DecRef();
+            _mh = null;
+        }
+        _mhWritable = false;
+    }
+
+    public Errno AttachHandle(HostHandle h, bool writable)
+    {
+        lock (DataMu)
+        {
+            return AttachLocked(h, writable);
+        }
+    }
+
+    private Errno AttachLocked(HostHandle h, bool writable)
+    {
+        if (_mh is not null && (_mhWritable || !writable))
+        {
+            return Errno.NOERRNO;
+        }
+        if (_mh is null)
+        {
+            Errno err = h.Fstat(out HostInfo info);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            _size = info.Size;
+            Chunks = [];
+        }
+        h.IncRef();
+        HostHandle? old = _mh;
+        _mh = h;
+        _mhWritable = writable;
+        Active.Store(true);
+        old?.DecRef();
+        return Errno.NOERRNO;
+    }
+
+    public void ReserveHandle(HostHandle h, bool writable)
+    {
+        lock (DataMu)
+        {
+            if (_pending is not null)
+            {
+                if (_pendingWritable || !writable)
+                {
+                    return;
+                }
+                _pending.DecRef();
+            }
+            h.IncRef();
+            _pending = h;
+            _pendingWritable = writable;
+        }
+    }
+
+    private Errno RestoreHandleLocked()
+    {
+        HostHandle? p = _pending;
+        if (p is null)
+        {
+            return Errno.NOERRNO;
+        }
+        bool writable = _pendingWritable;
+        _pending = null;
+        _pendingWritable = false;
+        Errno err = AttachLocked(p, writable);
+        p.DecRef();
+        return err;
+    }
+
+    public void Release()
+    {
+        _ = SyncData();
+        lock (MapsMu)
+        {
+            lock (DataMu)
+            {
+                DropLocked();
+                if (_pending is not null)
+                {
+                    _pending.DecRef();
+                    _pending = null;
+                    _pendingWritable = false;
+                }
+            }
+        }
+    }
+
+    public Errno FlushLocked(ulong start, ulong end)
+    {
+        if (Chunks is null || Chunks.Count == 0 || _mh is null)
+        {
+            return Errno.NOERRNO;
+        }
+        Errno first = Errno.NOERRNO;
+        foreach ((ulong idx, Chunk ch) in Chunks)
+        {
+            ulong b = idx << ChunkcachePkg.ChunkShift;
+            if (!ch.Dirty || b >= end || b + ChunkcachePkg.ChunkSize <= start)
+            {
+                continue;
+            }
+            if (b >= (ulong)_size)
+            {
+                ch.Dirty = WritableMaps > 0;
+                continue;
+            }
+            ulong n = Math.Min((ulong)_size - b, ChunkcachePkg.ChunkSize);
+            Errno err = _mh.WriteAt(ch.Span[..(int)n], (long)b, out _);
+            if (err != Errno.NOERRNO)
+            {
+                if (first == Errno.NOERRNO)
+                {
+                    first = err;
+                }
+                continue;
+            }
+            _ino.InvalidateMeta();
+            ch.Dirty = WritableMaps > 0;
+        }
+        return first;
+    }
+
+    /// <summary>writeThrough: copies a guest write into loaded chunks.</summary>
+    public void WriteThrough(long off, ReadOnlySpan<byte> p)
+    {
+        if (!Active.Load())
+        {
+            return;
+        }
+        lock (DataMu)
+        {
+            long end = off + p.Length;
+            if (end > _size)
+            {
+                _size = end;
+            }
+            CopyThroughLocked(off, p);
+        }
+    }
+
+    public void Truncated(long size)
+    {
+        if (!Active.Load())
+        {
+            return;
+        }
+        List<Chunk> dropped;
+        lock (MapsMu)
+        {
+            lock (DataMu)
+            {
+                _size = size;
+                dropped = ShrinkLocked((ulong)size);
+            }
+            InvalidateShrink((ulong)size, dropped);
+        }
+    }
+
+    /// <summary>extended: the host file grew.</summary>
+    public void Extended(long size)
+    {
+        if (!Active.Load())
+        {
+            return;
+        }
+        lock (DataMu)
+        {
+            if (size > _size)
+            {
+                _size = size;
+            }
+        }
+    }
+
+    public Errno SyncHost()
+    {
+        HostHandle? h;
+        lock (DataMu)
+        {
+            h = _mh;
+            h?.IncRef();
+        }
+        if (h is null)
+        {
+            return Errno.NOERRNO;
+        }
+        Errno err = h.Sync();
+        h.DecRef();
+        return err;
+    }
+
+    /// <summary>syncFile.</summary>
+    public Errno SyncFile()
+    {
+        Errno a = SyncData();
+        Errno b = SyncHost();
+        return a != Errno.NOERRNO ? a : b;
+    }
+}
+
+/// <summary>A regular file description (Go: regularFD).</summary>
+internal sealed class RegularFD : FileDescriptionImpl
+{
+    public readonly FileDescription Vfsfd = new();
+    private readonly HostfsDentry _d;
+    private readonly HostHandle? _h;
+    private readonly int _hostFlags;
+    private readonly HostLock _mu = new();
+    private long _off;
+    private int _dirSynced;
+    private HostHandle? _lazyH;
+    private readonly HostLock _lazyHMu = new();
+
+    private RegularFD(HostfsDentry d, HostHandle? h, int hostFlags)
+    {
+        _d = d;
+        _h = h;
+        _hostFlags = hostFlags;
+        InitLocks(d.Inode.Locks);
+    }
+
+    private HostHandle? Handle() => _h ?? Volatile.Read(ref _lazyH);
+
+    private Errno EnsureHandle(out HostHandle? h)
+    {
+        h = Handle();
+        if (h is not null)
+        {
+            return Errno.NOERRNO;
+        }
+        lock (_lazyHMu)
+        {
+            h = _lazyH;
+            if (h is not null)
+            {
+                return Errno.NOERRNO;
+            }
+            Errno err = _d.OpenHost(_hostFlags, out h);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            Volatile.Write(ref _lazyH, h);
+            return Errno.NOERRNO;
+        }
+    }
+
+    private static int LinuxAccessToHostFlags(uint flags) => (flags & Linux.O_ACCMODE) switch
+    {
+        Linux.O_WRONLY => HostRoot.O_WRONLY,
+        Linux.O_RDWR => HostRoot.O_RDWR,
+        _ => HostRoot.O_RDONLY,
+    };
+
+    /// <summary>openRegular and initRegularFD.</summary>
+    public static Errno Open(IContext ctx, HostfsDentry d, ResolvingPath rp, in OpenOptions opts, HostHandle? created, out FileDescription? result)
+    {
+        result = null;
+        bool writable = VfsPkg.MayWriteFileWithOpenFlags(opts.Flags);
+        int hostFlags = LinuxAccessToHostFlags(opts.Flags);
+        HostHandle? h = created;
+        if (h is null)
+        {
+            Errno oerr = d.OpenHost(hostFlags, out h);
+            if (oerr != Errno.NOERRNO)
+            {
+                return TranslateHostError(oerr);
+            }
+        }
+        var fd = new RegularFD(d, h, hostFlags);
+        Mount mnt = rp.Mount();
+        Errno err = fd.Vfsfd.Init(fd, opts.Flags, rp.Credentials(), mnt, d.Vfsd, new FileDescriptionOptions { AllowDirectIO = true });
+        if (err != Errno.NOERRNO)
+        {
+            h?.DecRef();
+            return err;
+        }
+        if (created is null && (opts.Flags & Linux.O_TRUNC) != 0)
+        {
+            err = mnt.CheckBeginWrite();
+            if (err != Errno.NOERRNO)
+            {
+                fd.Vfsfd.DecRef(ctx);
+                return err;
+            }
+            err = d.Inode.Truncate(d, writable ? h : null, 0);
+            mnt.EndWrite();
+            if (err != Errno.NOERRNO)
+            {
+                fd.Vfsfd.DecRef(ctx);
+                return err;
+            }
+        }
+        result = fd.Vfsfd;
+        return Errno.NOERRNO;
+    }
+
+    public override void Release(IContext ctx)
+    {
+        _h?.DecRef();
+        Interlocked.Exchange(ref _lazyH, null)?.DecRef();
+    }
+
+    public override Errno OnClose(IContext ctx) => TranslateHostError(_d.Inode.Data.TakeWritebackErr());
+
+    public override Errno Stat(IContext ctx, StatOptions opts, out Statx stat)
+    {
+        stat = default;
+        Errno err = _d.Refresh(identityOnly: true);
+        if (err != Errno.NOERRNO && err != Errno.ENOENT)
+        {
+            return err;
+        }
+        Entry e = _d.Inode.Snapshot();
+        err = EnsureHandle(out HostHandle? h);
+        if (err != Errno.NOERRNO)
+        {
+            return TranslateHostError(err);
+        }
+        err = h!.Fstat(out HostInfo info);
+        if (err != Errno.NOERRNO)
+        {
+            return TranslateHostError(err);
+        }
+        e.Info = info;
+        stat = _d.Inode.StatxFor(e, _d.Fs.DevMinor);
+        return Errno.NOERRNO;
+    }
+
+    public override Errno SetStat(IContext ctx, SetStatOptions opts)
+    {
+        Errno err = _d.SetStat(ctx, AuthPkg.CredentialsFromContext(ctx), Vfsfd.Mount(), opts, _h);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        uint ev = VfsPkg.InotifyEventFromStatMask(opts.Stat.Mask);
+        if (ev != 0)
+        {
+            _d.InotifyWithParent(ctx, ev, 0, EventType.InodeEvent);
+        }
+        return Errno.NOERRNO;
+    }
+
+    public override Errno StatFS(IContext ctx, out Statfs statfs) => _d.Fs.Ws.StatFS(out statfs);
+
+    private struct HostReadAt(HostHandle h) : IReadAt
+    {
+        public readonly Errno ReadAt(Span<byte> p, long off, out int n) => h.ReadAt(p, off, out n);
+    }
+
+    // hostFileReader. One instance per thread serves every read, so a read
+    // allocates nothing.
+    private sealed class HostFileReader : IReader
+    {
+        private HostHandle? _h;
+        private long _off;
+
+        public void Set(HostHandle? h, long off)
+        {
+            _h = h;
+            _off = off;
+        }
+
+        public Errno ReadToBlocks(BlockSeq dsts, out ulong n)
+        {
+            var r = new HostReadAt(_h!);
+            Errno err = ChunkcachePkg.ReadAtToBlocks(dsts, _off, ref r, out n, out long newOff);
+            _off = newOff;
+            return err;
+        }
+    }
+
+    [ThreadStatic]
+    private static HostFileReader? t_reader;
+
+    public override Errno PRead(IContext ctx, IOSequence dst, long offset, ReadOptions opts, out long n)
+    {
+        n = 0;
+        if (offset < 0)
+        {
+            return Errno.EINVAL;
+        }
+        if ((opts.Flags & ~(uint)Linux.RWF_HIPRI) != 0)
+        {
+            return Errno.EOPNOTSUPP;
+        }
+        long want = dst.NumBytes;
+        if (want == 0)
+        {
+            return Errno.NOERRNO;
+        }
+        ulong end = (ulong)offset + (ulong)want;
+        if (end < (ulong)offset)
+        {
+            end = ulong.MaxValue;
+        }
+        Errno err = _d.Inode.Data.FlushRange((ulong)offset, end);
+        if (err != Errno.NOERRNO)
+        {
+            return TranslateHostError(err);
+        }
+        err = EnsureHandle(out HostHandle? h);
+        if (err != Errno.NOERRNO)
+        {
+            return TranslateHostError(err);
+        }
+        HostFileReader r = t_reader ??= new HostFileReader();
+        r.Set(h!, offset);
+        err = dst.CopyOutFrom(ctx, r, out long read);
+        r.Set(null, 0);
+        n = read;
+        if (err == Errno.NOERRNO)
+        {
+            return Errno.NOERRNO;
+        }
+        if (err == GoErr.EOF)
+        {
+            return read > 0 ? Errno.NOERRNO : GoErr.EOF;
+        }
+        return TranslateHostError(err);
+    }
+
+    public override Errno Read(IContext ctx, IOSequence dst, ReadOptions opts, out long n)
+    {
+        lock (_mu)
+        {
+            Errno err = PRead(ctx, dst, _off, opts, out n);
+            _off += n;
+            return err;
+        }
+    }
+
+    public override Errno PWrite(IContext ctx, IOSequence src, long offset, WriteOptions opts, out long n) =>
+        DoPWrite(ctx, src, offset, opts, out n, out _);
+
+    private sealed class HandleWriter(RegularFD fd, long off) : IWriter
+    {
+        public long Off = off;
+
+        public Errno WriteFromBlocks(BlockSeq srcs, out ulong done)
+        {
+            done = 0;
+            foreach (Block b in srcs)
+            {
+                ReadOnlySpan<byte> p = b.ToSpan();
+                Errno err = fd._h!.WriteAt(p, Off, out int n);
+                if (n > 0)
+                {
+                    fd._d.Inode.MarkDataChanged();
+                    fd._d.Inode.Data.WriteThrough(Off, p[..n]);
+                    Off += n;
+                    done += (ulong)n;
+                }
+                if (err != Errno.NOERRNO)
+                {
+                    return err;
+                }
+            }
+            return Errno.NOERRNO;
+        }
+    }
+
+    private Errno DoPWrite(IContext ctx, IOSequence src, long offset, WriteOptions opts, out long written, out long finalOff)
+    {
+        written = 0;
+        finalOff = offset;
+        if (offset < 0)
+        {
+            return Errno.EINVAL;
+        }
+        if ((opts.Flags & ~(uint)Linux.RWF_HIPRI) != 0)
+        {
+            return Errno.EOPNOTSUPP;
+        }
+        Inode ino = _d.Inode;
+        lock (ino.Wmu)
+        {
+            if ((Vfsfd.StatusFlags() & Linux.O_APPEND) != 0)
+            {
+                Errno serr = _h!.Fstat(out HostInfo info);
+                if (serr != Errno.NOERRNO)
+                {
+                    return TranslateHostError(serr);
+                }
+                offset = info.Size;
+                finalOff = offset;
+            }
+            Errno err = VfsPkg.CheckLimit(ctx, offset, src.NumBytes, out long limit);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            src = src.TakeFirst(limit);
+            if (src.NumBytes == 0)
+            {
+                return Errno.NOERRNO;
+            }
+            var w = new HandleWriter(this, offset);
+            err = src.CopyInTo(ctx, w, out long n);
+            if (err != Errno.NOERRNO)
+            {
+                written = n;
+                finalOff = offset + n;
+                return TranslateHostError(err);
+            }
+            if (n > 0)
+            {
+                uint mode = ino.Mode().Value;
+                if (FsutilxPkg.ClearSUIDAndSGID(mode) != mode)
+                {
+                    uint m = FsutilxPkg.ClearSUIDAndSGID(mode) & 0xFFF;
+                    err = _d.SetAttr(m, null, null);
+                    if (err != Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                    _ = _d.Refresh();
+                }
+            }
+            if (n > 0 && (Vfsfd.StatusFlags() & (Linux.O_DSYNC | Linux.O_SYNC)) != 0)
+            {
+                err = SyncWrite(offset, offset + n);
+                if (err != Errno.NOERRNO)
+                {
+                    return TranslateHostError(err);
+                }
+            }
+            written = n;
+            finalOff = offset + n;
+            return Errno.NOERRNO;
+        }
+    }
+
+    public override Errno Write(IContext ctx, IOSequence src, WriteOptions opts, out long n)
+    {
+        lock (_mu)
+        {
+            Errno err = DoPWrite(ctx, src, _off, opts, out n, out long off);
+            _off = off;
+            return err;
+        }
+    }
+
+    public override Errno Seek(IContext ctx, long offset, int whence, out long result)
+    {
+        lock (_mu)
+        {
+            Errno err = FsutilxPkg.SeekRegular(_off, offset, whence, (out long size) =>
+            {
+                size = 0;
+                Errno herr = EnsureHandle(out HostHandle? h);
+                if (herr != Errno.NOERRNO)
+                {
+                    return TranslateHostError(herr);
+                }
+                herr = h!.Fstat(out HostInfo info);
+                if (herr != Errno.NOERRNO)
+                {
+                    return TranslateHostError(herr);
+                }
+                size = info.Size;
+                return Errno.NOERRNO;
+            }, out result);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            _off = result;
+            return Errno.NOERRNO;
+        }
+    }
+
+    public override Errno Sync(IContext ctx, SyncOptions opts) => TranslateHostError(Persist(true));
+
+    // persist (durability.go).
+    private Errno Persist(bool withDir)
+    {
+        Errno first = _d.Inode.Data.SyncData();
+        Errno herr = EnsureHandle(out HostHandle? h);
+        if (herr != Errno.NOERRNO)
+        {
+            first = first != Errno.NOERRNO ? first : herr;
+        }
+        else
+        {
+            Errno serr = h!.Sync();
+            first = first != Errno.NOERRNO ? first : serr;
+        }
+        if (withDir)
+        {
+            Errno derr = SyncParentDir(_d);
+            first = first != Errno.NOERRNO ? first : derr;
+        }
+        Errno werr = _d.Fs.Ws.Sync();
+        return first != Errno.NOERRNO ? first : werr;
+    }
+
+    private Errno SyncWrite(long start, long end)
+    {
+        Errno err = _d.Inode.Data.FlushRange((ulong)start, (ulong)end);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        bool withDir = Interlocked.CompareExchange(ref _dirSynced, 1, 0) == 0;
+        return Persist(withDir);
+    }
+
+    internal static Errno SyncParentDir(HostfsDentry d)
+    {
+        string rel = d.Path();
+        if (rel == "." || d.IsDead())
+        {
+            return Errno.NOERRNO;
+        }
+        Errno err = d.Fs.Ws.SyncDir(Workspace.SplitParent(rel).Parent);
+        return err != Errno.NOERRNO && !IsNotExist(err) ? err : Errno.NOERRNO;
+    }
+
+    public override Errno ConfigureMMap(IContext ctx, MMapOpts opts)
+    {
+        if (!opts.Private && opts.Perms.Write)
+        {
+            Errno werr = _d.Inode.CheckWritable();
+            if (werr != Errno.NOERRNO)
+            {
+                return werr;
+            }
+        }
+        Errno err = EnsureHandle(out HostHandle? h);
+        if (err != Errno.NOERRNO)
+        {
+            return TranslateHostError(err);
+        }
+        bool writable = Vfsfd.IsWritable() && Vfsfd.IsReadable();
+        err = _d.Inode.Data.AttachHandle(h!, writable);
+        if (err != Errno.NOERRNO)
+        {
+            return TranslateHostError(err);
+        }
+        err = VfsPkg.GenericConfigureMMap(Vfsfd, _d.Inode.Data, opts);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        _d.Inode.Data.ReserveHandle(h!, writable);
+        opts.SentryOwnedContent = true;
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>Allocate (allocate.go): modes 0, KEEP_SIZE, and PUNCH_HOLE with KEEP_SIZE.</summary>
+    public override Errno Allocate(IContext ctx, ulong mode, ulong offset, ulong length)
+    {
+        Errno err = FsutilxPkg.ParseFallocateMode(mode, FsutilxPkg.HostfsFallocateModes, out Fsutilx.FallocateOp op, out bool keepSize);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = FsutilxPkg.CheckFallocateRange(offset, length, long.MaxValue, out ulong end);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = FsutilxPkg.CheckFallocateLimit(ctx, offset, length, !keepSize);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        bool punch = op == Fsutilx.FallocateOp.FallocatePunchHole;
+        Inode ino = _d.Inode;
+        Mount mnt = Vfsfd.Mount();
+        err = mnt.CheckBeginWrite();
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            if (_d.Fs.Ws.ReadOnly())
+            {
+                return Errno.EROFS;
+            }
+            lock (ino.Wmu)
+            {
+                if (punch)
+                {
+                    err = ino.Data.FlushRange(offset, end);
+                    if (err != Errno.NOERRNO)
+                    {
+                        return TranslateHostError(err);
+                    }
+                }
+                err = AllocateFile(_h!, _d.Fs.Ws.Caps.NativeFallocate, mode, (long)offset, (long)length);
+                if (err != Errno.NOERRNO)
+                {
+                    return TranslateHostError(err);
+                }
+                ino.InvalidateMeta();
+                if (punch)
+                {
+                    ino.Data.Punched(offset, length);
+                }
+                else if (!keepSize && _h!.Fstat(out HostInfo info) == Errno.NOERRNO)
+                {
+                    ino.Data.Extended(info.Size);
+                }
+                return Errno.NOERRNO;
+            }
+        }
+        finally
+        {
+            mnt.EndWrite();
+        }
+    }
+
+    private static Errno AllocateFile(HostHandle h, bool native, ulong mode, long off, long length)
+    {
+        if (native)
+        {
+            Errno err = HostRoot.Fallocate(h.FD, (uint)mode, off, length);
+            bool unsupported = err != Errno.NOERRNO && (err == ErrHostUnsupported || (HostErrors(err, out Errno m) && m == Errno.EOPNOTSUPP));
+            if (!unsupported)
+            {
+                return err;
+            }
+        }
+        Errno serr = h.Fstat(out HostInfo info);
+        if (serr != Errno.NOERRNO)
+        {
+            return serr;
+        }
+        long size = info.Size;
+        if ((mode & Linux.FALLOC_FL_PUNCH_HOLE) != 0)
+        {
+            long n = Math.Min(length, size - off);
+            if (n <= 0)
+            {
+                return Errno.NOERRNO;
+            }
+            byte[] zeros = new byte[Math.Min(n, 64 << 10)];
+            while (n > 0)
+            {
+                int c = (int)Math.Min(n, zeros.Length);
+                Errno werr = h.WriteAt(zeros.AsSpan(0, c), off, out _);
+                if (werr != Errno.NOERRNO)
+                {
+                    return werr;
+                }
+                off += c;
+                n -= c;
+            }
+            return Errno.NOERRNO;
+        }
+        if ((mode & Linux.FALLOC_FL_KEEP_SIZE) != 0)
+        {
+            return Errno.NOERRNO;
+        }
+        return off + length > size ? HostRoot.Ftruncate(h.FD, off + length) : Errno.NOERRNO;
+    }
+
+    private static bool HostErrors(Errno e, out Errno mapped) => HostfsErrors.HostErrno(e, out mapped);
+
+    public override Errno ListXattr(IContext ctx, ulong size, out List<string>? names) =>
+        _d.ListXattr(AuthPkg.CredentialsFromContext(ctx), size, Handle(), out names);
+
+    public override Errno GetXattr(IContext ctx, GetXattrOptions opts, out ByteString value) =>
+        _d.GetXattr(AuthPkg.CredentialsFromContext(ctx), opts, Handle(), out value);
+
+    public override Errno SetXattr(IContext ctx, SetXattrOptions opts)
+    {
+        Errno err = _d.SetXattr(AuthPkg.CredentialsFromContext(ctx), Vfsfd.Mount(), opts, _h);
+        if (err == Errno.NOERRNO)
+        {
+            _d.InotifyWithParent(ctx, Linux.IN_ATTRIB, 0, EventType.InodeEvent);
+        }
+        return err;
+    }
+
+    public override Errno RemoveXattr(IContext ctx, string name)
+    {
+        Errno err = _d.RemoveXattr(AuthPkg.CredentialsFromContext(ctx), Vfsfd.Mount(), name, _h);
+        if (err == Errno.NOERRNO)
+        {
+            _d.InotifyWithParent(ctx, Linux.IN_ATTRIB, 0, EventType.InodeEvent);
+        }
+        return err;
+    }
+}
+
+/// <summary>A directory file description (Go: dirFD).</summary>
+internal sealed class DirFD : DirectoryFileDescriptionImpl
+{
+    public readonly FileDescription Vfsfd = new();
+    private readonly HostfsDentry _d;
+    private readonly DirCursor _cursor = new();
+
+    public DirFD(HostfsDentry d)
+    {
+        _d = d;
+        InitLocks(d.Inode.Locks);
+    }
+
+    public override void Release(IContext ctx)
+    {
+    }
+
+    public override Errno Stat(IContext ctx, StatOptions opts, out Statx stat)
+    {
+        stat = default;
+        Errno err = _d.Refresh();
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        stat = _d.Inode.StatxFor(_d.Inode.Snapshot(), _d.Fs.DevMinor);
+        return Errno.NOERRNO;
+    }
+
+    public override Errno SetStat(IContext ctx, SetStatOptions opts)
+    {
+        Errno err = _d.SetStat(ctx, AuthPkg.CredentialsFromContext(ctx), Vfsfd.Mount(), opts, null);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        uint ev = VfsPkg.InotifyEventFromStatMask(opts.Stat.Mask);
+        if (ev != 0)
+        {
+            _d.InotifyWithParent(ctx, ev, 0, EventType.InodeEvent);
+        }
+        return Errno.NOERRNO;
+    }
+
+    public override Errno StatFS(IContext ctx, out Statfs statfs) => _d.Fs.Ws.StatFS(out statfs);
+
+    private static byte DirentType(in DirListing l)
+    {
+        switch (l.Special)
+        {
+            case Linux.S_IFSOCK:
+                return Linux.DT_SOCK;
+            case Linux.S_IFIFO:
+                return Linux.DT_FIFO;
+            case Linux.S_IFCHR:
+                return Linux.DT_CHR;
+            case Linux.S_IFBLK:
+                return Linux.DT_BLK;
+        }
+        return l.Kind switch
+        {
+            HostKind.Dir => Linux.DT_DIR,
+            HostKind.Symlink => Linux.DT_LNK,
+            _ => Linux.DT_REG,
+        };
+    }
+
+    private static bool MatchesListing(Inode i, in DirListing l)
+    {
+        (bool virt, HostID id) = i.Identity();
+        if (virt || l.Virtual)
+        {
+            return virt == l.Virtual;
+        }
+        HostKind kind = l.Special != 0 ? HostKind.Special : l.Kind;
+        return i.Kind == kind && (l.Ino == 0 || l.Ino == id.Ino);
+    }
+
+    private Errno Load(out Dirent[]? snapshot)
+    {
+        snapshot = null;
+        HostfsFilesystem fs = _d.Fs;
+        fs.Mu.Lock();
+        _d.Inode.NegClear();
+        fs.Mu.Unlock();
+        string rel = _d.Path();
+        Errno err = fs.Ws.ListDir(rel, out List<DirListing> children);
+        if (err != Errno.NOERRNO)
+        {
+            return TranslateHostError(err);
+        }
+        fs.Mu.Lock();
+        ulong parentIno = _d.Inode.InoNum();
+        if (_d.Parent is not null)
+        {
+            parentIno = _d.Parent.Inode.InoNum();
+        }
+        if (_d.Children is not null)
+        {
+            foreach ((string name, HostfsDentry c) in _d.Children)
+            {
+                int i = children.BinarySearch(new DirListing { Name = name }, Comparer<DirListing>.Create(static (a, b) => string.CompareOrdinal(a.Name, b.Name)));
+                if (i < 0 || !MatchesListing(c.Inode, children[i]))
+                {
+                    c.Inode.InvalidateMeta();
+                }
+            }
+        }
+        fs.Mu.Unlock();
+        var snap = new List<Dirent>(children.Count + 2)
+        {
+            new() { Name = new ByteString("."u8), Type = Linux.DT_DIR, Ino = _d.Inode.InoNum() },
+            new() { Name = new ByteString(".."u8), Type = Linux.DT_DIR, Ino = parentIno },
+        };
+        foreach (DirListing c in children)
+        {
+            ulong ino = c.Ino;
+            if (c.Virtual)
+            {
+                ino = HostfsFilesystem.VirtualInoFor(Workspace.JoinRelPath(rel, c.Name));
+            }
+            else if (ino == 0)
+            {
+                if (fs.Ws.LookupIn(rel, c.Name, out Entry e) != Errno.NOERRNO)
+                {
+                    continue;
+                }
+                ino = e.Info.Id.Ino;
+            }
+            snap.Add(new Dirent { Name = new ByteString(HostRoot.CName(c.Name).AsSpan(0, c.Name.Length)), Type = DirentType(c), Ino = ino });
+        }
+        Dirent[] arr = [.. snap];
+        for (int i = 0; i < arr.Length; i++)
+        {
+            arr[i].NextOff = i + 1;
+        }
+        snapshot = arr;
+        return Errno.NOERRNO;
+    }
+
+    public override Errno IterDirents(IContext ctx, IIterDirentsCallback cb) => _cursor.IterDirents(cb, Load);
+
+    public override Errno Seek(IContext ctx, long offset, int whence, out long result) => _cursor.SeekDir(offset, whence, out result);
+
+    public override Errno Sync(IContext ctx, SyncOptions opts)
+    {
+        Errno first = _d.Fs.Ws.SyncDir(_d.Path());
+        Errno p = RegularFD.SyncParentDir(_d);
+        first = first != Errno.NOERRNO ? first : p;
+        Errno s = _d.Fs.Sync(ctx);
+        first = first != Errno.NOERRNO ? first : s;
+        return TranslateHostError(first);
+    }
+
+    public override Errno ListXattr(IContext ctx, ulong size, out List<string>? names) =>
+        _d.ListXattr(AuthPkg.CredentialsFromContext(ctx), size, null, out names);
+
+    public override Errno GetXattr(IContext ctx, GetXattrOptions opts, out ByteString value) =>
+        _d.GetXattr(AuthPkg.CredentialsFromContext(ctx), opts, null, out value);
+
+    public override Errno SetXattr(IContext ctx, SetXattrOptions opts)
+    {
+        Errno err = _d.SetXattr(AuthPkg.CredentialsFromContext(ctx), Vfsfd.Mount(), opts, null);
+        if (err == Errno.NOERRNO)
+        {
+            _d.InotifyWithParent(ctx, Linux.IN_ATTRIB, 0, EventType.InodeEvent);
+        }
+        return err;
+    }
+
+    public override Errno RemoveXattr(IContext ctx, string name)
+    {
+        Errno err = _d.RemoveXattr(AuthPkg.CredentialsFromContext(ctx), Vfsfd.Mount(), name, null);
+        if (err == Errno.NOERRNO)
+        {
+            _d.InotifyWithParent(ctx, Linux.IN_ATTRIB, 0, EventType.InodeEvent);
+        }
+        return err;
+    }
+}

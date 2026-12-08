@@ -46,6 +46,7 @@
     <!-- vtfs and the vfs script interpreter shared with the golden tests. -->
     <Compile Include="..\..\tests\Gvx.Tests\VfsTestFs.cs" Link="VfsTestFs.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\VfsTestState.cs" Link="VfsTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\HostfsTestState.cs" Link="HostfsTestState.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\KernfsTestFs.cs" Link="KernfsTestFs.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\SentryFsTestState.cs" Link="SentryFsTestState.cs" />
   </ItemGroup>
