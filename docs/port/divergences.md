@@ -375,6 +375,7 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `vfs` Landlock | Landlock rulesets, domains, objects, and the gate. | Only the gate; it consults credentials whose domain implements `ILandlockFsDomain`. `IDentryImpl` has no `LandlockSlot`. | Landlock is not ported. | None. |
 | `vfs` save and restore | `+stateify savable` types and save_restore.go. | Not ported; no `[Savable]` types in the vfs core. | Types hold interfaces, pointers into intrusive lists, and locks; deferred. | None. |
 | `vfs.VirtualFilesystem.mountMu`, `Dentry.mu` | Non-reentrant `sync.Mutex`. | `System.Threading.Lock`, which is reentrant. | Same behavior on code that does not deadlock in Go. | None. |
+| `sentry/vfs/memxattr` | `ListXattr` returns names in map order and counts name bytes; `SetXattr` rewrites `opts.Value` through the pointer; values are Go strings; stateify saves the map. | Names come in insertion order and are counted as UTF-8 bytes (names are `string`, as in `Gvx.Sentry.Vfs`); `SetXattr` takes `ref SetXattrOptions`; values are `ByteString` copies of `byte[]`; stateify is not ported. | Map order; guest bytes stay bytes. | `MemxattrGoldenTests` (sorts listed names) |
 
 ## Upstream Defects Reproduced on Purpose
 

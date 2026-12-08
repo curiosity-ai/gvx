@@ -13,7 +13,7 @@ namespace Gvx.Tests;
 /// </summary>
 public class VfsPermissionsGoldenTests
 {
-    private static Credentials[] CredsTable()
+    internal static Credentials[] CredsTable()
     {
         UserNamespace ns = UserNamespace.NewRootUserNamespace();
         static TaskCapabilities Caps(params long[] cs)
@@ -33,7 +33,7 @@ public class VfsPermissionsGoldenTests
         ];
     }
 
-    private static readonly FileMode[] s_modes =
+    internal static readonly FileMode[] s_modes =
     [
         M(Linux.ModeRegular | 0x1a4), M(Linux.ModeRegular | 0x1ed), M(Linux.ModeRegular | 0x180), M(Linux.ModeRegular | 0x38),
         M(Linux.ModeRegular | 0x7), M(Linux.ModeRegular), M(Linux.ModeRegular | 0x9ed | Linux.S_ISGID), M(Linux.ModeRegular | 0x5c8),
@@ -43,7 +43,7 @@ public class VfsPermissionsGoldenTests
 
     private static FileMode M(int v) => new((ushort)v);
 
-    private static readonly (uint Uid, uint Gid)[] s_owners = [(0, 0), (1000, 1000), (1001, 2000), (4000, 3000)];
+    internal static readonly (uint Uid, uint Gid)[] s_owners = [(0, 0), (1000, 1000), (1001, 2000), (4000, 3000)];
 
     private static PosixACL?[] Acls() =>
     [
