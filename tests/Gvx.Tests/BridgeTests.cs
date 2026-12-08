@@ -44,7 +44,7 @@ public class BridgeTests
     private static readonly LinkAddress RemoteMac = Mac(2, 0, 0, 0, 0, 0x55);
     private static readonly LinkAddress RouterMac = Mac(2, 0, 0, 0, 0, 0x90);
 
-    private static Address V6(ushort prefix, byte last)
+    internal static Address V6(ushort prefix, byte last)
     {
         var b = new byte[16];
         b[0] = (byte)(prefix >> 8);
@@ -61,7 +61,7 @@ public class BridgeTests
 
     private static readonly Address[] RouterIps = [Address.AddrFrom4(10, 9, 0, 1), V6(0xfd09, 1)];
 
-    private static NetworkProtocolNumber Proto(int v6) => v6 == 1 ? H.IPv6ProtocolNumber : H.IPv4ProtocolNumber;
+    internal static NetworkProtocolNumber Proto(int v6) => v6 == 1 ? H.IPv6ProtocolNumber : H.IPv4ProtocolNumber;
 
     private sealed class World
     {
@@ -137,7 +137,7 @@ public class BridgeTests
         return w;
     }
 
-    private static byte[] Payload(int n)
+    internal static byte[] Payload(int n)
     {
         var b = new byte[n];
         for (int i = 0; i < n; i++)
@@ -147,7 +147,7 @@ public class BridgeTests
         return b;
     }
 
-    private static byte[] IPPacket(int v6, string kind, Address src, Address dst, ushort sport, ushort dport, byte[] payload, bool bad)
+    internal static byte[] IPPacket(int v6, string kind, Address src, Address dst, ushort sport, ushort dport, byte[] payload, bool bad)
     {
         byte[] l4;
         TransportProtocolNumber proto;

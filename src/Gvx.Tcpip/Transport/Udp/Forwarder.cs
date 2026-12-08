@@ -65,6 +65,10 @@ public sealed class ForwarderRequest
         try
         {
             var ep = new Endpoint(_stack, pkt.NetworkProtocolNumber, queue);
+            if (pkt.NATInput().RelayOwner() is { } owner)
+            {
+                ep.SetOwner(owner);
+            }
             ep.Mu.Lock();
             try
             {

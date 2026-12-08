@@ -1,7 +1,5 @@
-// Port of pkg/tcpip/transport/tcp/forwarder.go.
-//
-// Not ported: CreateNATRelayEndpoint and CompleteNATRejection of
-// relay_owner_xplat.go, which wait for the stack's NAT relay.
+// Port of pkg/tcpip/transport/tcp/forwarder.go and the request methods of
+// relay_owner_xplat.go (CreateNATRelayEndpoint, CompleteNATRejection).
 
 using Gvx.Tcpip.Header;
 using Gvx.Tcpip.Seqnum;
@@ -45,6 +43,16 @@ public sealed class Forwarder
         }
         var listen = new ListenContext(s, TcpProtocol.FromStack(s), null, new Size((uint)rcvWnd), true, 0);
         return new Forwarder(s, maxInFlight, handler, listen);
+    }
+
+    /// <summary>Reports whether id has a handshake in flight and how many do (test hook for the in-flight set).</summary>
+    internal bool InFlight(TransportEndpointID id, out int count)
+    {
+        lock (_mu)
+        {
+            count = _inFlight.Count;
+            return _inFlight.Contains(id);
+        }
     }
 
     /// <summary>
@@ -167,6 +175,68 @@ public sealed class ForwarderRequest
             ep = n;
             return null;
         }
+    }
+
+    /// <summary>
+    /// Starts a handshake for an admitted private NAT flow
+    /// (CreateNATRelayEndpoint). Cancellation aborts the handshake; the caller
+    /// must still complete the request.
+    /// </summary>
+    public Error? CreateNATRelayEndpoint(CancellationToken ct, Queue queue, out IEndpoint? ep)
+    {
+        ep = null;
+        lock (_mu)
+        {
+            if (_segment is null)
+            {
+                return ErrInvalidEndpointState.Instance;
+            }
+            if (ct.IsCancellationRequested)
+            {
+                return ErrAborted.Instance;
+            }
+            IPacketOwner? owner = _segment.Pkt.NATInput().RelayOwner();
+            Error? err = Forwarder!.Listen.PerformHandshakeCancelable(_segment, _synOptions, queue, owner, ct, out Endpoint? n);
+            if (err is not null)
+            {
+                return err;
+            }
+            ep = n;
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Admits the retained SYN as packet-only traffic before it sends a
+    /// rejection (CompleteNATRejection). A null reply sends a TCP reset. The
+    /// caller gives up the request, even when the meter drops the SYN.
+    /// </summary>
+    public void CompleteNATRejection(Action<TransportEndpointID>? reply)
+    {
+        PacketBuffer syn = _segment!.Pkt;
+        NATPacketInput? input = syn.NATInput();
+        void Finish()
+        {
+            reply?.Invoke(ID());
+            Complete(reply is null);
+        }
+        if (input is null)
+        {
+            Finish();
+            return;
+        }
+        bool completed = false;
+        input.AdmitWithRelease(syn, _ =>
+        {
+            completed = true;
+            Finish();
+        }, () =>
+        {
+            if (!completed)
+            {
+                Complete(false);
+            }
+        });
     }
 
     /// <summary>The experiment option of the SYN, if it carried one (ForwardedPacketExperimentOption).</summary>

@@ -75,6 +75,9 @@ internal sealed class TransportProtocolState(ITransportProtocol proto)
 {
     internal readonly ITransportProtocol Proto = proto;
     internal Func<TransportEndpointID, PacketBuffer, bool>? DefaultHandler;
+
+    // The default handler is an admitting NAT relay (natRelay).
+    internal bool NatRelay;
 }
 
 /// <summary>A network stack (stack.Stack).</summary>
@@ -223,6 +226,7 @@ public sealed partial class Stack
             if (TransportProtocols.TryGetValue(p, out TransportProtocolState? state))
             {
                 state.DefaultHandler = h;
+                state.NatRelay = false;
             }
         }
         finally

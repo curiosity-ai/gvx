@@ -1,6 +1,6 @@
 // Port of pkg/tcpip/network/internal/fragmentation/fragmentation.go,
-// reassembler.go, and the reassemblerList of reassembler_list.go.
-// Pending: ProcessOnIngress (nat_reassembly_xplat.go), which waits for NAT.
+// reassembler.go, the reassemblerList of reassembler_list.go, and
+// nat_reassembly_xplat.go (ProcessOnIngress).
 
 using Gvx.Errors;
 using Gvx.Ilist;
@@ -234,6 +234,54 @@ public sealed class Fragmentation
             blockSize = MinBlockSize;
         }
         return new Fragmentation(blockSize, highMemoryLimit, lowMemoryLimit, reassemblingTimeout, clock, timeoutHandler);
+    }
+
+    /// <summary>
+    /// Adds a fragment like Process, but gives each private NAT pipe epoch its
+    /// own reassembler (ProcessOnIngress). Packets on other links use this one.
+    /// </summary>
+    public GoError? ProcessOnIngress(FragmentID id, ushort first, ushort last, bool more, byte proto, PacketBuffer pkt, out PacketBuffer? resPkt, out byte firstFragmentProto, out bool done)
+    {
+        if (pkt.NATInput() is not { } input)
+        {
+            return Process(id, first, last, more, proto, pkt, out resPkt, out firstFragmentProto, out done);
+        }
+        return ProcessNAT(input, id, first, last, more, proto, pkt, out resPkt, out firstFragmentProto, out done);
+    }
+
+    // The NAT path of ProcessOnIngress; separate so that its closures are not
+    // allocated on the ordinary path.
+    private GoError? ProcessNAT(NATPacketInput input, FragmentID id, ushort first, ushort last, bool more, byte proto, PacketBuffer pkt, out PacketBuffer? resPkt, out byte firstFragmentProto, out bool done) =>
+        NATPacketInput.ReassembleNAT(input, pkt.NetworkProtocolNumber, () =>
+        {
+            ITimeoutHandler? timeout = null;
+            if (_timeoutHandler is not null)
+            {
+                timeout = new GuardedTimeoutHandler(input.GuardReassemblyTimeout(_timeoutHandler.OnReassemblyTimeout));
+            }
+            return new NatFragmentation(NewFragmentation(_blockSize, _highLimit, _lowLimit, _timeout, _clock, timeout));
+        }, (NatFragmentation n, out PacketBuffer? r, out byte p, out bool d) => n.F.Process(id, first, last, more, proto, pkt, out r, out p, out d),
+        out resPkt, out firstFragmentProto, out done);
+
+    // A reassembler of one NAT pipe epoch (natFragmentation). Release also
+    // cancels the release job.
+    private sealed class NatFragmentation(Fragmentation f) : INATReassembler
+    {
+        internal readonly Fragmentation F = f;
+
+        public void Release()
+        {
+            F.Release();
+            lock (F._mu)
+            {
+                F._releaseJob.Cancel();
+            }
+        }
+    }
+
+    private sealed class GuardedTimeoutHandler(Action<PacketBuffer?> h) : ITimeoutHandler
+    {
+        public void OnReassemblyTimeout(PacketBuffer? pkt) => h(pkt);
     }
 
     /// <summary>
