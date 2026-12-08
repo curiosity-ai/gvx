@@ -17,14 +17,14 @@ using Gvx.Interop;
 namespace Gvx.Safecopy;
 
 /// <summary>Go: SegvError, returned when a copy receives SIGSEGV.</summary>
-public sealed class SegvError(ulong addr) : GoError("SIGSEGV at " + Safecopy.Hex(addr))
+public sealed class SegvError(ulong addr) : GoError("SIGSEGV at " + Safecopy.Hex(addr)), ISafecopyFault
 {
     /// <summary>The address at which the SIGSEGV occurred.</summary>
     public ulong Addr { get; } = addr;
 }
 
 /// <summary>Go: BusError, returned when a copy receives SIGBUS.</summary>
-public sealed class BusError(ulong addr) : GoError("SIGBUS at " + Safecopy.Hex(addr))
+public sealed class BusError(ulong addr) : GoError("SIGBUS at " + Safecopy.Hex(addr)), ISafecopyFault
 {
     /// <summary>The address at which the SIGBUS occurred.</summary>
     public ulong Addr { get; } = addr;
@@ -32,7 +32,7 @@ public sealed class BusError(ulong addr) : GoError("SIGBUS at " + Safecopy.Hex(a
 
 /// <summary>Go: AlignmentError, returned for an address that breaks an alignment rule.</summary>
 public sealed class AlignmentError(ulong addr, ulong alignment)
-    : GoError("address " + Safecopy.Hex(addr) + " is not aligned to a " + alignment.ToString(CultureInfo.InvariantCulture) + "-byte boundary")
+    : GoError("address " + Safecopy.Hex(addr) + " is not aligned to a " + alignment.ToString(CultureInfo.InvariantCulture) + "-byte boundary"), ISafecopyFault
 {
     /// <summary>The invalid address.</summary>
     public ulong Addr { get; } = addr;
