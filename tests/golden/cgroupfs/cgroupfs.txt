@@ -1,0 +1,771 @@
+> read 1 /proc/cgroups
+= "#subsys_name\thierarchy\tnum_cgroups\tenabled\n"
+> read 1 /proc/1/cgroup
+= ""
+> ls 1 /proc/1/ns
+  ipc l 0777 1 0 0
+  mnt l 0777 1 0 0
+  net l 0777 1 0 0
+  pid l 0777 1 0 0
+  user l 0777 1 0 0
+  uts l 0777 1 0 0
+= 6
+> mount 1 cgroup2 /cg2 -
+= ok
+> lsi 1 /cg2
+  cgroup.controllers f 0444 1 0 0 0:8 3
+  cgroup.max.depth f 0644 1 0 0 0:8 6
+  cgroup.max.descendants f 0644 1 0 0 0:8 5
+  cgroup.procs f 0644 1 0 0 0:8 2
+  cgroup.stat f 0444 1 0 0 0:8 7
+  cgroup.subtree_control f 0644 1 0 0 0:8 4
+  cpu.stat f 0444 1 0 0 0:8 8
+  cpuset.cpus.effective f 0444 1 0 0 0:8 10
+  cpuset.mems.effective f 0444 1 0 0 0:8 11
+  io.stat f 0444 1 0 0 0:8 12
+  memory.stat f 0444 1 0 0 0:8 9
+= 11
+> stat 1 /cg2
+= d 0755 2 0 0 0:8 1
+> read 1 /cg2/cgroup.controllers
+= "cpu memory pids cpuset io\n"
+> read 1 /cg2/cgroup.subtree_control
+= ""
+> read 1 /cg2/cgroup.procs
+= "1\n"
+> read 1 /cg2/cgroup.stat
+= "nr_descendants 0\nnr_dying_descendants 0\n"
+> read 1 /cg2/cpuset.cpus.effective
+= "0-3\n"
+> read 1 /cg2/cpuset.mems.effective
+= "0\n"
+> read 1 /cg2/io.stat
+= ""
+> read 1 /proc/1/cgroup
+= "0::/\n"
+> ls 1 /proc/1/ns
+  ipc l 0777 1 0 0
+  mnt l 0777 1 0 0
+  net l 0777 1 0 0
+  pid l 0777 1 0 0
+  user l 0777 1 0 0
+  uts l 0777 1 0 0
+= 6
+> write 1 /cg2/cgroup.subtree_control +bogus
+= 0 err 22
+> write 1 /cg2/cgroup.subtree_control +
+= 0 err 22
+> write 1 /cg2/cgroup.subtree_control +pids_+memory_+cpu_+cpuset_+io
+= 30
+> read 1 /cg2/cgroup.subtree_control
+= "cpu memory pids cpuset io\n"
+> write 1 /cg2/cgroup.controllers cpu
+= 0 err 22
+> mkdir 1 /cg2/a 0755
+= ok
+> mkdir 1 /cg2/bad\nname 0755
+= err 22
+> lsi 1 /cg2/a
+  cgroup.controllers f 0444 1 0 0 0:8 15
+  cgroup.events f 0444 1 0 0 0:8 23
+  cgroup.freeze f 0644 1 0 0 0:8 22
+  cgroup.kill f 0200 1 0 0 0:8 21
+  cgroup.max.depth f 0644 1 0 0 0:8 18
+  cgroup.max.descendants f 0644 1 0 0 0:8 17
+  cgroup.procs f 0644 1 0 0 0:8 14
+  cgroup.stat f 0444 1 0 0 0:8 19
+  cgroup.subtree_control f 0644 1 0 0 0:8 16
+  cgroup.type f 0444 1 0 0 0:8 20
+  cpu.idle f 0644 1 0 0 0:8 28
+  cpu.max f 0644 1 0 0 0:8 25
+  cpu.max.burst f 0644 1 0 0 0:8 27
+  cpu.stat f 0444 1 0 0 0:8 24
+  cpu.weight f 0644 1 0 0 0:8 26
+  cpuset.cpus f 0644 1 0 0 0:8 48
+  cpuset.cpus.effective f 0444 1 0 0 0:8 50
+  cpuset.mems f 0644 1 0 0 0:8 49
+  cpuset.mems.effective f 0444 1 0 0 0:8 51
+  io.max f 0644 1 0 0 0:8 54
+  io.stat f 0444 1 0 0 0:8 52
+  io.weight f 0644 1 0 0 0:8 53
+  memory.current f 0444 1 0 0 0:8 30
+  memory.events f 0444 1 0 0 0:8 29
+  memory.events.local f 0444 1 0 0 0:8 42
+  memory.high f 0644 1 0 0 0:8 33
+  memory.low f 0644 1 0 0 0:8 36
+  memory.max f 0644 1 0 0 0:8 32
+  memory.min f 0644 1 0 0 0:8 35
+  memory.oom.group f 0644 1 0 0 0:8 34
+  memory.stat f 0444 1 0 0 0:8 31
+  memory.swap.current f 0444 1 0 0 0:8 39
+  memory.swap.events f 0444 1 0 0 0:8 41
+  memory.swap.high f 0644 1 0 0 0:8 38
+  memory.swap.max f 0644 1 0 0 0:8 37
+  memory.swap.peak f 0444 1 0 0 0:8 40
+  pids.current f 0444 1 0 0 0:8 45
+  pids.events f 0444 1 0 0 0:8 43
+  pids.events.local f 0444 1 0 0 0:8 44
+  pids.max f 0644 1 0 0 0:8 46
+  pids.peak f 0444 1 0 0 0:8 47
+= 41
+> stat 1 /cg2/a
+= d 0755 2 0 0 0:8 13
+> read 1 /cg2/a/cgroup.controllers
+= "cpu memory pids cpuset io\n"
+> read 1 /cg2/a/cgroup.subtree_control
+= ""
+> read 1 /cg2/a/cgroup.type
+= "domain\n"
+> read 1 /cg2/a/cgroup.events
+= "populated 0\nfrozen 0\n"
+> read 1 /cg2/a/cgroup.freeze
+= "0\n"
+> read 1 /cg2/a/cgroup.max.depth
+= "max\n"
+> read 1 /cg2/a/pids.max
+= "max\n"
+> read 1 /cg2/a/memory.max
+= "max\n"
+> read 1 /cg2/a/memory.events
+= "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+> read 1 /cg2/a/memory.swap.events
+= "high 0\nmax 0\nfail 0\n"
+> read 1 /cg2/a/cpu.max
+= "max 100000\n"
+> read 1 /cg2/a/cpu.weight
+= "100\n"
+> read 1 /cg2/a/io.weight
+= "default 100\n"
+> read 1 /cg2/a/cpuset.cpus
+= "\n"
+> write 1 /cg2/a/pids.max 2
+= 1
+> write 1 /cg2/a/pids.max -1
+= 0 err 22
+> write 1 /cg2/a/pids.max 9999999
+= 0 err 22
+> read 1 /cg2/a/pids.max
+= "2\n"
+> write 1 /cg2/a/memory.max 1G
+= 2
+> read 1 /cg2/a/memory.max
+= "1073741824\n"
+> write 1 /cg2/a/memory.max 4097
+= 4
+> read 1 /cg2/a/memory.max
+= "4096\n"
+> write 1 /cg2/a/memory.max 3kib
+= 4
+> read 1 /cg2/a/memory.max
+= "0\n"
+> write 1 /cg2/a/memory.max 1x
+= 0 err 22
+> write 1 /cg2/a/memory.high 99999999999999999999999
+= 23
+> read 1 /cg2/a/memory.high
+= "max\n"
+> write 1 /cg2/a/memory.oom.group 1
+= 1
+> read 1 /cg2/a/memory.oom.group
+= "1\n"
+> write 1 /cg2/a/memory.min 2m
+= 2
+> read 1 /cg2/a/memory.min
+= "2097152\n"
+> write 1 /cg2/a/cpu.max 50000_100000
+= 12
+> read 1 /cg2/a/cpu.max
+= "50000 100000\n"
+> write 1 /cg2/a/cpu.max 10
+= 0 err 22
+> write 1 /cg2/a/cpu.max max
+= 3
+> read 1 /cg2/a/cpu.max
+= "max 100000\n"
+> write 1 /cg2/a/cpu.max.burst 1000
+= 4
+> read 1 /cg2/a/cpu.max.burst
+= "1000\n"
+> write 1 /cg2/a/cpu.weight 0
+= 0 err 34
+> write 1 /cg2/a/cpu.weight 300
+= 3
+> read 1 /cg2/a/cpu.weight
+= "300\n"
+> write 1 /cg2/a/cpu.idle 2
+= 0 err 22
+> write 1 /cg2/a/cpu.idle 1
+= 1
+> read 1 /cg2/a/cpu.idle
+= "1\n"
+> write 1 /cg2/a/cpuset.cpus 0-1,3
+= 5
+> read 1 /cg2/a/cpuset.cpus
+= "0-1,3\n"
+> read 1 /cg2/a/cpuset.cpus.effective
+= "0-1,3\n"
+> write 1 /cg2/a/cpuset.cpus 9
+= 0 err 22
+> write 1 /cg2/a/cpuset.mems 0
+= 1
+> read 1 /cg2/a/cpuset.mems
+= "0\n"
+> write 1 /cg2/a/io.weight default_50
+= 10
+> write 1 /cg2/a/io.weight 8:0_200
+= 7
+> write 1 /cg2/a/io.weight 8:0_0
+= 0 err 22
+> read 1 /cg2/a/io.weight
+= "default 50\n8:0 200\n"
+> write 1 /cg2/a/io.max 8:0_rbps=100_wiops=max
+= 22
+> write 1 /cg2/a/io.max 8:1_bogus=1
+= 0 err 22
+> read 1 /cg2/a/io.max
+= "8:0 rbps=100 wbps=max riops=max wiops=max\n"
+> write 1 /cg2/a/cgroup.procs 0
+= 1
+> read 1 /cg2/a/cgroup.procs
+= "1\n"
+> read 1 /cg2/cgroup.procs
+= ""
+> read 1 /cg2/a/cgroup.events
+= "populated 1\nfrozen 0\n"
+> read 1 /cg2/a/pids.current
+= "1\n"
+> read 1 /cg2/a/cgroup.stat
+= "nr_descendants 0\nnr_dying_descendants 0\n"
+> memcg 1
+= 2
+> read 1 /proc/1/cgroup
+= "0::/a\n"
+> fork 1
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> fork 1
+= 1 -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> read 1 /cg2/a/pids.current
+= "2\n"
+> read 1 /cg2/a/pids.peak
+= "2\n"
+> read 1 /cg2/a/pids.events
+= "max 1\n"
+> read 1 /cg2/a/pids.events.local
+= "max 1\n"
+> read 1 /proc/2/cgroup
+= "0::/a\n"
+> memcg 2
+= 2
+> mkdir 1 /cg2/a/b 0755
+= ok
+> read 1 /cg2/a/cgroup.stat
+= "nr_descendants 1\nnr_dying_descendants 0\n"
+> read 1 /cg2/cgroup.stat
+= "nr_descendants 2\nnr_dying_descendants 0\n"
+> write 1 /cg2/a/cgroup.subtree_control +pids
+= 0 err 16
+> write 1 /cg2/a/b/cgroup.procs 2
+= 1
+> write 1 /cg2/a/b/cgroup.procs 77
+= 0 err 3
+> write 1 /cg2/a/b/cgroup.procs x
+= 0 err 22
+> read 1 /cg2/a/b/cgroup.procs
+= "2\n"
+> read 1 /cg2/a/cgroup.procs
+= "1\n"
+> read 1 /cg2/a/b/cgroup.events
+= "populated 1\nfrozen 0\n"
+> read 1 /cg2/a/pids.current
+= "2\n"
+> read 1 /proc/2/cgroup
+= "0::/a/b\n"
+> rmdir 1 /cg2/a/b
+= err 16
+> rmdir 1 /cg2/a/b/cgroup.procs
+= err 20
+> rename 1 /cg2/a/b /cg2/a/c
+= err 1
+> write 1 /cg2/a/cgroup.max.depth 1
+= 1
+> mkdir 1 /cg2/a/b/d 0755
+= err 11
+> write 1 /cg2/a/cgroup.max.depth max
+= 3
+> write 1 /cg2/a/cgroup.max.descendants 1
+= 1
+> mkdir 1 /cg2/a/e 0755
+= err 11
+> write 1 /cg2/a/cgroup.max.descendants max
+= 3
+> mkdir 1 /cg2/a/b/d 0755
+= ok
+> rmdir 1 /cg2/a/b/d
+= ok
+> write 1 /cg2/a/b/cgroup.freeze 2
+= 0 err 34
+> write 1 /cg2/a/b/cgroup.freeze 1
+= 1
+> quiesce
+> read 1 /cg2/a/b/cgroup.freeze
+= "1\n"
+> read 1 /cg2/a/b/cgroup.events
+= "populated 1\nfrozen 1\n"
+> read 1 /cg2/a/cgroup.events
+= "populated 1\nfrozen 0\n"
+> write 1 /cg2/a/b/cgroup.freeze 0
+= 1
+> quiesce
+> read 1 /cg2/a/b/cgroup.events
+= "populated 1\nfrozen 0\n"
+> write 1 /cg2/a/b/cgroup.kill 2
+= 0 err 34
+> write 1 /cg2/a/b/cgroup.kill 1
+= 1
+> quiesce
+> dump
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x9
+> wait 1 -1 0x0
+= 1 2 status=0x9 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> read 1 /cg2/a/b/cgroup.events
+= "populated 0\nfrozen 0\n"
+> read 1 /cg2/a/pids.current
+= "1\n"
+> rmdir 1 /cg2/a/b
+= ok
+> read 1 /cg2/a/b/cgroup.events
+= err 2
+> read 1 /cg2/cgroup.stat
+= "nr_descendants 1\nnr_dying_descendants 0\n"
+> ctlr 1 v2 /a pids.max
+= "2\n"
+> ctlw 1 v2 /a pids.max max
+= ok
+> ctlr 1 v2 /a pids.max
+= "max\n"
+> ctlr 1 v2 /a nope
+= err "no such control file"
+> ctlr 1 v2 /nope pids.max
+= find err "no such file or directory"
+> ctlr 1 v2 a pids.max
+= find err "path must be absolute"
+> ctlw 1 v2 /a cgroup.events 1
+= err "control file not writable"
+> ctlr 1 v2 /a cgroup.events
+= "populated 1\nfrozen 0\n"
+> setxattr 1 /cg2/a user.k v1
+= ok
+> setxattr 1 /cg2/a other.k v1
+= err 95
+> getxattr 1 /cg2/a user.k
+= "v1"
+> getxattr 1 /cg2/a user.none
+= err 61
+> listxattr 1 /cg2/a
+= user.k
+> removexattr 1 /cg2/a user.k
+= ok
+> listxattr 1 /cg2/a
+= 
+> clone 1 0x02000011 0
+= 1 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> read 1 /proc/3/cgroup
+= "0::/a\n"
+> read 3 /proc/3/cgroup
+= "0::/\n"
+> read 3 /proc/1/cgroup
+= "0::/\n"
+> write 1 /cg2/cgroup.procs 0
+= 1
+> read 3 /proc/1/cgroup
+= "0::/..\n"
+> read 1 /cg2/a/cgroup.procs
+= "3\n"
+> exit 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 -1 0x0
+= 1 3 status=0x0 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> mount 1 cgroup /cpu cpu,cpuacct
+= err 16
+> write 1 /cg2/a/cgroup.subtree_control -cpu
+= 4
+> write 1 /cg2/cgroup.subtree_control -cpu
+= 4
+> read 1 /cg2/cgroup.subtree_control
+= "memory pids cpuset io\n"
+> mount 1 cgroup /cpu cpu,cpuacct
+= ok
+> lsi 1 /cpu
+  cgroup.procs f 0644 1 0 0 0:11 1
+  cpu.cfs_period_us f 0644 1 0 0 0:11 3
+  cpu.cfs_quota_us f 0644 1 0 0 0:11 4
+  cpu.shares f 0644 1 0 0 0:11 5
+  cpuacct.stat f 0444 1 0 0 0:11 6
+  cpuacct.usage f 0444 1 0 0 0:11 7
+  cpuacct.usage_sys f 0444 1 0 0 0:11 9
+  cpuacct.usage_user f 0444 1 0 0 0:11 8
+  tasks f 0644 1 0 0 0:11 2
+= 9
+> stat 1 /cpu
+= d 0555 2 0 0 0:11 10
+> ls 1 /cg2
+  a d 0755 2 0 0
+  cgroup.controllers f 0444 1 0 0
+  cgroup.max.depth f 0644 1 0 0
+  cgroup.max.descendants f 0644 1 0 0
+  cgroup.procs f 0644 1 0 0
+  cgroup.stat f 0444 1 0 0
+  cgroup.subtree_control f 0644 1 0 0
+  cpuset.cpus.effective f 0444 1 0 0
+  cpuset.mems.effective f 0444 1 0 0
+  io.stat f 0444 1 0 0
+  memory.stat f 0444 1 0 0
+= 11
+> read 1 /cg2/cgroup.controllers
+= "memory pids cpuset io\n"
+> write 1 /cg2/cgroup.subtree_control +cpu
+= 0 err 2
+> read 1 /proc/cgroups
+= "#subsys_name\thierarchy\tnum_cgroups\tenabled\ncpu\t2\t1\t1\ncpuacct\t2\t1\t1\n"
+> read 1 /proc/1/cgroup
+= "2:cpu,cpuacct:/\n0::/\n"
+> read 1 /cpu/cpu.shares
+= "1024\n"
+> write 1 /cpu/cpu.shares 512
+= 3
+> read 1 /cpu/cpu.shares
+= "512\n"
+> write 1 /cpu/cpu.shares x
+= 0 err 22
+> read 1 /cpu/cpu.cfs_quota_us
+= "-1\n"
+> read 1 /cpu/tasks
+= "1\n"
+> read 1 /cpu/cgroup.procs
+= "1\n"
+> mkdir 1 /cpu/x 0755
+= ok
+> ls 1 /cpu/x
+  cgroup.procs f 0644 1 0 0
+  cpu.cfs_period_us f 0644 1 0 0
+  cpu.cfs_quota_us f 0644 1 0 0
+  cpu.shares f 0644 1 0 0
+  cpuacct.stat f 0444 1 0 0
+  cpuacct.usage f 0444 1 0 0
+  cpuacct.usage_sys f 0444 1 0 0
+  cpuacct.usage_user f 0444 1 0 0
+  tasks f 0644 1 0 0
+= 9
+> read 1 /cpu/x/cpu.shares
+= "512\n"
+> write 1 /cpu/x/tasks 1
+= 1
+> write 1 /cpu/x/tasks 77
+= 0 err 22
+> read 1 /cpu/x/tasks
+= "1\n"
+> read 1 /cpu/tasks
+= ""
+> read 1 /proc/1/cgroup
+= "2:cpu,cpuacct:/x\n0::/\n"
+> rename 1 /cpu/x /cpu/y
+= ok
+> rename 1 /cpu/y/cpu.shares /cpu/y/z
+= err 20
+> read 1 /proc/1/cgroup
+= "2:cpu,cpuacct:/y\n0::/\n"
+> rmdir 1 /cpu/y
+= err 39
+> write 1 /cpu/cgroup.procs 1
+= 1
+> rmdir 1 /cpu/y
+= ok
+> read 1 /proc/cgroups
+= "#subsys_name\thierarchy\tnum_cgroups\tenabled\ncpu\t2\t1\t1\ncpuacct\t2\t1\t1\n"
+> mount 1 cgroup /multi cpu
+= err 16
+> mount 1 cgroup /multi cpuacct,cpu
+= ok
+> ls 1 /multi
+  cgroup.procs f 0644 1 0 0
+  cpu.cfs_period_us f 0644 1 0 0
+  cpu.cfs_quota_us f 0644 1 0 0
+  cpu.shares f 0644 1 0 0
+  cpuacct.stat f 0444 1 0 0
+  cpuacct.usage f 0444 1 0 0
+  cpuacct.usage_sys f 0444 1 0 0
+  cpuacct.usage_user f 0444 1 0 0
+  tasks f 0644 1 0 0
+= 9
+> umount 1 /multi
+= ok
+> mount 1 cgroup /multi all
+= err 16
+> mount 1 cgroup /multi all,cpu
+= err 22
+> mount 1 cgroup /multi none
+= err 22
+> mount 1 cgroup /multi none,cpu,name=x
+= err 22
+> mount 1 cgroup /multi bogus
+= err 22
+> mount 1 cgroup /named none,name=foo
+= ok
+> ls 1 /named
+  cgroup.procs f 0644 1 0 0
+  tasks f 0644 1 0 0
+= 2
+> read 1 /proc/1/cgroup
+= "3:name=foo:/\n2:cpu,cpuacct:/\n0::/\n"
+> mount 1 cgroup /multi name=foo,cpu
+= err 16
+> mount 1 cgroup /pids pids
+= err 16
+> write 1 /cg2/cgroup.subtree_control -pids
+= 5
+> mount 1 cgroup /pids pids
+= ok
+> ls 1 /cg2/a
+  cgroup.controllers f 0444 1 0 0
+  cgroup.events f 0444 1 0 0
+  cgroup.freeze f 0644 1 0 0
+  cgroup.kill f 0200 1 0 0
+  cgroup.max.depth f 0644 1 0 0
+  cgroup.max.descendants f 0644 1 0 0
+  cgroup.procs f 0644 1 0 0
+  cgroup.stat f 0444 1 0 0
+  cgroup.subtree_control f 0644 1 0 0
+  cgroup.type f 0444 1 0 0
+  cpuset.cpus f 0644 1 0 0
+  cpuset.cpus.effective f 0444 1 0 0
+  cpuset.mems f 0644 1 0 0
+  cpuset.mems.effective f 0444 1 0 0
+  io.max f 0644 1 0 0
+  io.stat f 0444 1 0 0
+  io.weight f 0644 1 0 0
+  memory.current f 0444 1 0 0
+  memory.events f 0444 1 0 0
+  memory.events.local f 0444 1 0 0
+  memory.high f 0644 1 0 0
+  memory.low f 0644 1 0 0
+  memory.max f 0644 1 0 0
+  memory.min f 0644 1 0 0
+  memory.oom.group f 0644 1 0 0
+  memory.stat f 0444 1 0 0
+  memory.swap.current f 0444 1 0 0
+  memory.swap.events f 0444 1 0 0
+  memory.swap.high f 0644 1 0 0
+  memory.swap.max f 0644 1 0 0
+  memory.swap.peak f 0444 1 0 0
+= 31
+> lsi 1 /pids
+  cgroup.procs f 0644 1 0 0 0:19 1
+  pids.current f 0444 1 0 0 0:19 3
+  tasks f 0644 1 0 0 0:19 2
+= 3
+> read 1 /pids/pids.current
+= "1\n"
+> mkdir 1 /pids/p 0755
+= ok
+> write 1 /pids/p/pids.max 1
+= 1
+> read 1 /pids/p/pids.max
+= "1\n"
+> write 1 /pids/p/cgroup.procs 1
+= 1
+> read 1 /pids/p/pids.current
+= "1\n"
+> fork 1
+= 1 -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> write 1 /pids/p/pids.max max
+= 3
+> fork 1
+= 1 4
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> read 1 /pids/p/pids.current
+= "2\n"
+> read 1 /pids/p/tasks
+= "1\n4\n"
+> read 1 /proc/4/cgroup
+= "5:pids:/p\n2:cpu,cpuacct:/\n0::/\n"
+> exit 4 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 -1 0x0
+= 1 4 status=0x0 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> read 1 /pids/p/pids.current
+= "1\n"
+> mount 1 cgroup /dev devices,memory,cpuset,job
+= err 16
+> write 1 /cg2/cgroup.subtree_control -memory
+= 7
+> memcg 1
+= 1
+> mount 1 cgroup /dev devices,memory,cpuset,job
+= ok
+> lsi 1 /dev
+  cgroup.procs f 0644 1 0 0 0:20 1
+  cpuset.cpus f 0644 1 0 0 0:20 3
+  cpuset.mems f 0644 1 0 0 0:20 4
+  devices.allow f 0644 1 0 0 0:20 5
+  devices.deny f 0644 1 0 0 0:20 6
+  devices.list f 0444 1 0 0 0:20 7
+  job.id f 0644 1 0 0 0:20 8
+  memory.limit_in_bytes f 0644 1 0 0 0:20 10
+  memory.move_charge_at_immigrate f 0644 1 0 0 0:20 12
+  memory.pressure_level f 0644 1 0 0 0:20 13
+  memory.soft_limit_in_bytes f 0644 1 0 0 0:20 11
+  memory.usage_in_bytes f 0444 1 0 0 0:20 9
+  tasks f 0644 1 0 0 0:20 2
+= 13
+> read 1 /dev/devices.list
+= "a *:* rwm"
+> write 1 /dev/devices.deny a
+= 1
+> read 1 /dev/devices.list
+= ""
+> write 1 /dev/devices.allow c_1:3_rwm
+= 9
+> write 1 /dev/devices.allow b_8:*_r
+= 7
+> write 1 /dev/devices.allow c_1:3_x
+= 0 err 22
+> write 1 /dev/devices.allow q_1:3_r
+= 0 err 22
+> write 1 /dev/devices.allow c_1
+= 0 err 22
+> reads 1 /dev/devices.list
+= "b 8:* r\nc 1:3 rwm"
+> write 1 /dev/devices.deny c_1:3_w
+= 7
+> reads 1 /dev/devices.list
+= "b 8:* r\nc 1:3 rm"
+> write 1 /dev/devices.allow a
+= 1
+> write 1 /dev/devices.deny c_5:*_rw
+= 8
+> write 1 /dev/devices.deny c_5:1_r
+= 7
+> reads 1 /dev/devices.list
+= "a *:* rwm"
+> read 1 /dev/cpuset.cpus
+= "0-3\n"
+> write 1 /dev/cpuset.cpus 1-2
+= 3
+> read 1 /dev/cpuset.cpus
+= "1-2\n"
+> write 1 /dev/cpuset.mems 1
+= 0 err 22
+> read 1 /dev/cpuset.mems
+= "0\n"
+> read 1 /dev/memory.limit_in_bytes
+= "9223372036854775807\n"
+> read 1 /dev/memory.pressure_level
+= "0\n"
+> write 1 /dev/memory.pressure_level 1
+= 0 err 5
+> write 1 /dev/job.id 42
+= 2
+> mkdir 1 /dev/k 0700
+= ok
+> stat 1 /dev/k
+= d 0700 2 0 0 0:20 28
+> read 1 /dev/k/job.id
+= "42\n"
+> read 1 /dev/k/cpuset.cpus
+= "1-2\n"
+> reads 1 /dev/k/devices.list
+= "a *:* rwm"
+> write 1 /dev/k/cgroup.procs 1
+= 1
+> memcg 1
+= 12
+> read 1 /proc/1/cgroup
+= "7:cpuset,devices,job,memory:/k\n5:pids:/p\n3:name=foo:/\n2:cpu,cpuacct:/\n0::/\n"
+> read 1 /proc/cgroups
+= "#subsys_name\thierarchy\tnum_cgroups\tenabled\ncpu\t2\t1\t1\ncpuacct\t2\t1\t1\ncpuset\t7\t2\t1\ndevices\t7\t2\t1\njob\t7\t2\t1\nmemory\t7\t2\t1\npids\t5\t2\t1\n"
+> ctlr 1 cpu / cpu.shares
+= find err "controller not active"
+> ctlw 1 cpu / cpu.shares 100
+= find err "controller not active"
+> ctlr 1 cpu / cpu.shares
+= find err "controller not active"
+> ctlr 1 pids /p cgroup.procs
+= err "this control may not be accessed from a background context"
+> ctlr 1 pids /p pids.max
+= "max\n"
+> ctlw 1 pids /p pids.max 3
+= err "control file not writable"
+> ctlw 1 cpuset / cpuset.cpus 0
+= find err "controller not active"
+> ctlr 1 job /k job.id
+= find err "controller not active"
+> ctlr 1 job /nope job.id
+= find err "controller not active"
+> ctlr 1 job k job.id
+= find err "path must be absolute"
+> ctlr 1 memory /k memory.nope
+= find err "controller not active"
+> write 1 /dev/cgroup.procs 1
+= 1
+> memcg 1
+= 11
+> umount 1 /pids
+= ok
+> read 1 /proc/cgroups
+= "#subsys_name\thierarchy\tnum_cgroups\tenabled\ncpu\t2\t1\t1\ncpuacct\t2\t1\t1\ncpuset\t7\t2\t1\ndevices\t7\t2\t1\njob\t7\t2\t1\nmemory\t7\t2\t1\n"
+> read 1 /proc/1/cgroup
+= "7:cpuset,devices,job,memory:/\n3:name=foo:/\n2:cpu,cpuacct:/\n0::/\n"
+> ls 1 /cg2/a
+  cgroup.controllers f 0444 1 0 0
+  cgroup.events f 0444 1 0 0
+  cgroup.freeze f 0644 1 0 0
+  cgroup.kill f 0200 1 0 0
+  cgroup.max.depth f 0644 1 0 0
+  cgroup.max.descendants f 0644 1 0 0
+  cgroup.procs f 0644 1 0 0
+  cgroup.stat f 0444 1 0 0
+  cgroup.subtree_control f 0644 1 0 0
+  cgroup.type f 0444 1 0 0
+  cpuset.cpus f 0644 1 0 0
+  cpuset.cpus.effective f 0444 1 0 0
+  cpuset.mems f 0644 1 0 0
+  cpuset.mems.effective f 0444 1 0 0
+  io.max f 0644 1 0 0
+  io.stat f 0444 1 0 0
+  io.weight f 0644 1 0 0
+= 17
+> ctlr 1 pids /p pids.max
+= find err "controller not active"
+> umount 1 /cpu
+= ok
+> read 1 /proc/cgroups
+= "#subsys_name\thierarchy\tnum_cgroups\tenabled\ncpuset\t7\t2\t1\ndevices\t7\t2\t1\njob\t7\t2\t1\nmemory\t7\t2\t1\n"
+> read 1 /cg2/cgroup.subtree_control
+= "cpuset io\n"
+> ls 1 /cg2
+  a d 0755 2 0 0
+  cgroup.controllers f 0444 1 0 0
+  cgroup.max.depth f 0644 1 0 0
+  cgroup.max.descendants f 0644 1 0 0
+  cgroup.procs f 0644 1 0 0
+  cgroup.stat f 0444 1 0 0
+  cgroup.subtree_control f 0644 1 0 0
+  cpu.stat f 0444 1 0 0
+  cpuset.cpus.effective f 0444 1 0 0
+  cpuset.mems.effective f 0444 1 0 0
+  io.stat f 0444 1 0 0
+= 11

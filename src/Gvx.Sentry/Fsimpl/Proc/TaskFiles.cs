@@ -1606,9 +1606,14 @@ internal sealed class NamespaceSymlink : StaticSymlink
                 inode = t.UTSNamespace()?.GetInode();
                 break;
             case Linux.CLONE_NEWCGROUP:
-                // Stage 1 has no cgroup namespaces; Go returns nil unless
-                // cgroupfs v2 was mounted.
-                return null;
+                if (!t.Kernel().Cgroup2EverMounted())
+                {
+                    return null;
+                }
+                // Go takes a namespace reference here that it never drops;
+                // the port takes only the inode reference below.
+                inode = t.CgroupNamespace()?.GetInode();
+                break;
             case Linux.CLONE_NEWNS:
                 inode = t.MountNamespace()?.Refs as NsfsInode;
                 break;
@@ -1772,8 +1777,14 @@ internal sealed class TaskCgroupData(KTask task) : DynamicInodeSetAttr
 
         var sb = new StringBuilder();
         task.GenerateProcTaskCgroup(sb);
+        if (v2Mounted)
+        {
+            // The path is relative to the cgroup namespace of the reader, as
+            // in Linux's proc_cgroup_show().
+            CgroupNamespace? readerNS = KernelT.TaskFromContext(ctx)?.CgroupNamespace();
+            sb.Append("0::").Append(task.GetCgroup2Entry(readerNS).Path).Append('\n');
+        }
         ProcText.WriteBuilder(buf, sb);
-        // Stage 1 has no cgroupfs v2, so there is no "0::" line.
         return Errno.NOERRNO;
     }
 }
