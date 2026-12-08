@@ -1,8 +1,8 @@
-// Port of pkg/tcpip/transport/tcp/endpoint.go and save_restore_xplat.go
-// (FreezeSave, FinishRestore, purgeSegmentQueue).
+// Port of pkg/tcpip/transport/tcp/endpoint.go, save_restore_xplat.go
+// (FreezeSave, FinishRestore, purgeSegmentQueue), and the NATRelayOwner
+// method of relay_owner_xplat.go.
 //
-// Not ported: stateify save and load (endpoint_state.go), PrepareSave, the
-// dangling endpoint registry of tcpip.AddDanglingEndpoint, and NATRelayOwner.
+// Not ported: stateify save and load (endpoint_state.go) and PrepareSave.
 
 
 using Gvx.Errors;
@@ -49,7 +49,7 @@ internal sealed class AcceptQueue
 }
 
 /// <summary>A TCP endpoint (tcp.Endpoint). It is safe for concurrent use.</summary>
-public sealed partial class Endpoint : DefaultSocketOptionsHandler, IEndpoint, ITransportEndpoint
+public sealed partial class Endpoint : DefaultSocketOptionsHandler, IEndpoint, ITransportEndpoint, INATRelayEndpoint
 {
     /// <summary>The receive window is a 1/2^rcvAdvWndScale fraction of the free buffer space.</summary>
     private const int RcvAdvWndScale = 1;
@@ -581,6 +581,7 @@ public sealed partial class Endpoint : DefaultSocketOptionsHandler, IEndpoint, I
         }
 
         ClosedFlag = true;
+        Tcpip.AddDanglingEndpoint(this);
 
         EventMask eventMask = EventMask.ReadableEvents | EventMask.WritableEvents;
         switch (EndpointState())
@@ -696,6 +697,7 @@ public sealed partial class Endpoint : DefaultSocketOptionsHandler, IEndpoint, I
             PurgeReadQueue();
         }
         Stack.CompleteTransportEndpointCleanup(this);
+        Tcpip.DeleteDanglingEndpoint(this);
     }
 
     internal static int WndFromSpace(int space) => space >> RcvAdvWndScale;
@@ -789,6 +791,12 @@ public sealed partial class Endpoint : DefaultSocketOptionsHandler, IEndpoint, I
     }
 
     public void SetOwner(IPacketOwner owner) => Owner = owner;
+
+    /// <summary>
+    /// The owner of a private NAT endpoint, or null (NATRelayOwner). The
+    /// forwarder sets it before it registers the endpoint or sends the first SYN-ACK.
+    /// </summary>
+    public NATRelayOwner? NATRelayOwner() => Owner as NATRelayOwner;
 
     internal Error? HardErrorLocked()
     {

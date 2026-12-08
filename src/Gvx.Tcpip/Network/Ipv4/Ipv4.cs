@@ -1,8 +1,7 @@
 // Port of pkg/tcpip/network/ipv4/ipv4.go, martian_xplat.go, and
 // local_delivery_xplat.go: the IPv4 network protocol (RFC 791), with
-// forwarding, fragmentation, reassembly, options, and multicast forwarding.
-//
-// Not ported: NAT input metering (NATPacketInput is always null).
+// forwarding, fragmentation, reassembly, options, and multicast forwarding,
+// including the NAT input metering of a private NAT stack.
 
 using System.Runtime.CompilerServices;
 using Gvx.AtomicBitops;
@@ -482,6 +481,10 @@ internal sealed partial class Endpoint :
             while (true)
             {
                 PacketBuffer fragPkt = Ipv4.BuildNextFragment(ref pf, pkt.NetworkHeader().Slice(), out bool more);
+                if (pkt.Owner is NATRelayOwner owner)
+                {
+                    fragPkt.Owner = owner;
+                }
                 Error? err = Nic.WritePacket(r, fragPkt);
                 fragPkt.DecRef();
                 if (err is not null)
@@ -679,12 +682,35 @@ internal sealed partial class Endpoint :
         PacketBuffer newPkt = pkt.DeepCopyForForwarding(route.MaxHeaderLength());
         try
         {
+            if (pkt.NATInput() is { } input)
+            {
+                newPkt.NICID = pkt.NICID;
+                newPkt.NetworkPacketInfo.LocalAddressBroadcast = pkt.NetworkPacketInfo.LocalAddressBroadcast;
+                if (input.Metered())
+                {
+                    AdmitForwarded(input, route, newPkt, updateOptions);
+                    return null;
+                }
+                input.Forwarded(newPkt);
+            }
             return WriteForwardedPacket(route, pkt, newPkt, updateOptions);
         }
         finally
         {
             newPkt.DecRef();
         }
+    }
+
+    // The metered forwarding path; separate so that its closure is not
+    // allocated on the ordinary path.
+    private void AdmitForwarded(NATPacketInput input, StackRoute route, PacketBuffer newPkt, bool updateOptions)
+    {
+        route.Acquire();
+        input.AdmitWithRelease(newPkt, p =>
+        {
+            input.Forwarded(p);
+            HandleForwardingError(WriteForwardedPacket(route, null, p, updateOptions));
+        }, route.Release);
     }
 
     private ForwardingError? WriteForwardedPacket(StackRoute route, PacketBuffer? original, PacketBuffer newPkt, bool updateOptions)
@@ -1181,6 +1207,11 @@ internal sealed partial class Endpoint :
             if (p == H.ICMPv4ProtocolNumber)
             {
                 pkt.TransportProtocolNumber = p;
+                if (pkt.NATInput() is { } icmpInput && icmpInput.Metered())
+                {
+                    icmpInput.Admit(pkt, HandleICMP);
+                    return;
+                }
                 HandleICMP(pkt);
                 return;
             }
@@ -1204,10 +1235,17 @@ internal sealed partial class Endpoint :
             }
             if (p == H.IGMPProtocolNumber)
             {
-                lock (Mu)
+                if (pkt.NATInput() is { } igmpInput && igmpInput.Metered())
                 {
-                    Igmp.HandleIGMP(pkt, hasRouterAlertOption);
+                    AdmitIGMP(igmpInput, pkt, hasRouterAlertOption);
+                    return;
                 }
+                DeliverIGMP(pkt, hasRouterAlertOption);
+                return;
+            }
+            if (pkt.NATInput() is { } input && input.Metered())
+            {
+                NATPacketInput.DeliverNATLocalTransportPacket(_dispatcher, p, pkt, new LocalDone(this));
                 return;
             }
             LocalTransportDisposition(pkt, _dispatcher.DeliverTransportPacket(p, pkt));
@@ -1254,7 +1292,7 @@ internal sealed partial class Endpoint :
         }
         byte proto = h.Protocol();
         var id = new FragmentID(h.SourceAddress(), h.DestinationAddress(), h.ID(), proto);
-        Gvx.Errors.GoError? err = Proto.Fragmentation.Process(id, start, (ushort)(start + (ushort)pkt.Data().Size() - 1), h.More(), proto, pkt,
+        Gvx.Errors.GoError? err = Proto.Fragmentation.ProcessOnIngress(id, start, (ushort)(start + (ushort)pkt.Data().Size() - 1), h.More(), proto, pkt,
             out PacketBuffer? res, out byte transProtoNum, out bool ready);
         if (err is not null)
         {
@@ -1267,6 +1305,10 @@ internal sealed partial class Endpoint :
             return false;
         }
         resPkt = res;
+        if (res!.NATInput().Stale())
+        {
+            return false;
+        }
         pkt = res!;
         h = pkt.NetworkHeader().Slice();
         int totalLength = pkt.Data().Size() + h.AsSpan().Length;
@@ -1283,7 +1325,36 @@ internal sealed partial class Endpoint :
         return true;
     }
 
-    private void ReplyToPacketError(IcmpReason reason, PacketBuffer pkt, bool local) => Proto.ReturnError(reason, pkt, local);
+    // The done of a metered local delivery (localTransportDisposition).
+    private readonly struct LocalDone(Endpoint e) : INATLocalDone
+    {
+        public void Done(PacketBuffer pkt, TransportPacketDisposition res) => e.LocalTransportDisposition(pkt, res);
+    }
+
+    private void DeliverIGMP(PacketBuffer pkt, bool hasRouterAlertOption)
+    {
+        lock (Mu)
+        {
+            Igmp.HandleIGMP(pkt, hasRouterAlertOption);
+        }
+    }
+
+    private void AdmitIGMP(NATPacketInput input, PacketBuffer pkt, bool hasRouterAlertOption) =>
+        input.Admit(pkt, p => DeliverIGMP(p, hasRouterAlertOption));
+
+    // An IP error before transport dispatch is a packet-only effect.
+    private void ReplyToPacketError(IcmpReason reason, PacketBuffer pkt, bool local)
+    {
+        if (pkt.NATInput() is { } input && input.Metered())
+        {
+            AdmitError(input, reason, pkt, local);
+            return;
+        }
+        Proto.ReturnError(reason, pkt, local);
+    }
+
+    private void AdmitError(NATPacketInput input, IcmpReason reason, PacketBuffer pkt, bool local) =>
+        input.Admit(pkt, p => Proto.ReturnError(reason, p, local));
 
     private void LocalTransportDisposition(PacketBuffer pkt, TransportPacketDisposition res)
     {

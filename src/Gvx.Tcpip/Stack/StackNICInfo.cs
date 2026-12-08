@@ -223,7 +223,7 @@ public sealed partial class Stack
         }
     }
 
-    /// <summary>Checks that mid can coordinate NICs (ValidateCoordinatorTarget). No bridge is ported, so isBridge is false.</summary>
+    /// <summary>Checks that mid can coordinate NICs and reports whether it is a bridge (ValidateCoordinatorTarget).</summary>
     public Error? ValidateCoordinatorTarget(NICID mid, out bool isBridge)
     {
         isBridge = false;
@@ -234,7 +234,12 @@ public sealed partial class Stack
             {
                 return ErrUnknownNICID.Instance;
             }
-            return m.Link is ICoordinatorNIC ? null : ErrNotSupported.Instance;
+            if (m.Link is not ICoordinatorNIC)
+            {
+                return ErrNotSupported.Instance;
+            }
+            isBridge = m.Link is BridgeEndpoint;
+            return null;
         }
         finally
         {
@@ -249,7 +254,16 @@ public sealed partial class Stack
         _mu.RLock();
         try
         {
-            return CheckCoordinatorRLocked(id, mid, out Nic? nic, out _) ?? (nic!.Primary is not null && nic.Primary.ID() != mid ? ErrEndpointBusy.Instance : null);
+            if (CheckCoordinatorRLocked(id, mid, out Nic? nic, out ICoordinatorNIC? m) is { } err)
+            {
+                return err;
+            }
+            if (nic!.Primary is not null && nic.Primary.ID() != mid)
+            {
+                return ErrEndpointBusy.Instance;
+            }
+            isBridge = m is BridgeEndpoint;
+            return null;
         }
         finally
         {

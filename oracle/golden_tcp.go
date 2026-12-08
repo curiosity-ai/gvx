@@ -20,6 +20,13 @@ package main
 // time order, then in the order they were armed. Operations that may abort
 // a listener's pending connections, which Go visits in map order, sort the
 // packets they emit. tests/Gvx.Tests/TcpTests.cs replays the file.
+//
+// Scenarios 60 and later run the same driver over IPv6 (fd00::1 and fd00::2).
+// Their scenario line adds v6=1; the earlier scenarios are unchanged.
+//
+// dangling.txt holds scripted IPv4 and IPv6 scenarios that close endpoints
+// in every state. After every operation it lists the slots whose endpoints
+// sit in the dangling endpoint registry (tcpip.GetDanglingEndpoints).
 
 import (
 	"bufio"
@@ -41,6 +48,7 @@ import (
 	"z.gfire.dev/gvx/pkg/tcpip/checksum"
 	"z.gfire.dev/gvx/pkg/tcpip/header"
 	"z.gfire.dev/gvx/pkg/tcpip/network/ipv4"
+	"z.gfire.dev/gvx/pkg/tcpip/network/ipv6"
 	"z.gfire.dev/gvx/pkg/tcpip/stack"
 	"z.gfire.dev/gvx/pkg/tcpip/transport/tcp"
 	"z.gfire.dev/gvx/pkg/waiter"
@@ -194,10 +202,18 @@ func tcpFnv(b []byte) uint32 {
 	return h.Sum32()
 }
 
+// tcpIHL returns the length of the IP header of a wire packet.
+func tcpIHL(b []byte) int {
+	if b[0]>>4 == 6 {
+		return header.IPv6MinimumSize
+	}
+	return int(b[0]&0xf) * 4
+}
+
 // tcpPkt formats a wire packet: the IP and TCP headers in hex, then the
 // payload length and its FNV-1a hash.
 func tcpPkt(b []byte) string {
-	ihl := int(b[0]&0xf) * 4
+	ihl := tcpIHL(b)
 	if len(b) < ihl+header.TCPMinimumSize {
 		return fmt.Sprintf("short:%x", b)
 	}
@@ -295,7 +311,26 @@ func (p *tcpPayload) Read(b []byte) (int, error) {
 var (
 	tcpAddrA = tcpip.AddrFrom4([4]byte{10, 0, 0, 1})
 	tcpAddrB = tcpip.AddrFrom4([4]byte{10, 0, 0, 2})
+
+	tcpAddr6A = tcpip.AddrFrom16([16]byte{0: 0xfd, 15: 1})
+	tcpAddr6B = tcpip.AddrFrom16([16]byte{0: 0xfd, 15: 2})
 )
+
+// tcpAddrs returns the addresses of stacks A and B.
+func (t *tcpWorld) tcpAddrs() [2]tcpip.Address {
+	if t.v6 {
+		return [2]tcpip.Address{tcpAddr6A, tcpAddr6B}
+	}
+	return [2]tcpip.Address{tcpAddrA, tcpAddrB}
+}
+
+// tcpNetProto returns the network protocol of the scenario.
+func (t *tcpWorld) tcpNetProto() tcpip.NetworkProtocolNumber {
+	if t.v6 {
+		return ipv6.ProtocolNumber
+	}
+	return ipv4.ProtocolNumber
+}
 
 type tcpSlot struct {
 	ep   tcpip.Endpoint
@@ -317,6 +352,8 @@ type tcpWorld struct {
 	sort                    bool
 	loss, reorder, readRate int
 	bulk                    bool
+	v6                      bool
+	dangle                  bool
 
 	// Forwarder state: the requests handed to the handler, a mirror of the
 	// forwarder's in-flight set, and endpoints still in CreateEndpoint.
@@ -354,8 +391,14 @@ var tcpSides = []string{"A", "B"}
 func (t *tcpWorld) newStack(side int, cfg map[string]int) {
 	probe := func(s *tcp.TCPEndpointState) { t.add(tcpProbeLine(tcpSides[side], s)) }
 	cc := []string{"reno", "cubic"}[cfg["cc"+tcpSides[side]]]
+	netProto := stack.NetworkProtocolFactory(ipv4.NewProtocol)
+	prefix := 24
+	if t.v6 {
+		netProto = ipv6.NewProtocol
+		prefix = 64
+	}
 	s := stack.New(stack.Options{
-		NetworkProtocols:   []stack.NetworkProtocolFactory{ipv4.NewProtocol},
+		NetworkProtocols:   []stack.NetworkProtocolFactory{netProto},
 		TransportProtocols: []stack.TransportProtocolFactory{tcp.NewProtocolProbe(probe)},
 		Clock:              t.clock,
 		RandSource:         &splitMixSource{s: uint64(cfg["seed"]*2 + side)},
@@ -370,11 +413,11 @@ func (t *tcpWorld) newStack(side int, cfg map[string]int) {
 	if err := s.CreateNIC(1, link); err != nil {
 		panic(err)
 	}
-	addr := []tcpip.Address{tcpAddrA, tcpAddrB}[side]
-	if err := s.AddProtocolAddress(1, tcpip.ProtocolAddress{Protocol: ipv4.ProtocolNumber, AddressWithPrefix: tcpip.AddressWithPrefix{Address: addr, PrefixLen: 24}}, stack.AddressProperties{}); err != nil {
+	addr := t.tcpAddrs()[side]
+	if err := s.AddProtocolAddress(1, tcpip.ProtocolAddress{Protocol: t.tcpNetProto(), AddressWithPrefix: tcpip.AddressWithPrefix{Address: addr, PrefixLen: prefix}}, stack.AddressProperties{}); err != nil {
 		panic(err)
 	}
-	s.SetRouteTable([]tcpip.Route{{Destination: tcpip.AddressWithPrefix{Address: addr, PrefixLen: 24}.Subnet(), NIC: 1}})
+	s.SetRouteTable([]tcpip.Route{{Destination: tcpip.AddressWithPrefix{Address: addr, PrefixLen: prefix}.Subnet(), NIC: 1}})
 	opts := []tcpip.SettableTransportProtocolOption{
 		tcpOpt(tcpip.TCPSACKEnabled(cfg["sack"+tcpSides[side]] != 0)),
 		tcpOpt(tcpip.TCPRecovery(cfg["rack"+tcpSides[side]])),
@@ -546,6 +589,25 @@ func (t *tcpWorld) run(op string) {
 		fmt.Fprintln(t.w, l)
 	}
 	fmt.Fprintln(t.w, t.states())
+	if t.dangle {
+		fmt.Fprintln(t.w, t.tcpDangling())
+	}
+}
+
+// tcpDangling lists the slots whose endpoints are in the dangling registry.
+// Other golden steps may leave endpoints there, so only slots are listed.
+func (t *tcpWorld) tcpDangling() string {
+	set := make(map[tcpip.Endpoint]bool)
+	for _, e := range tcpip.GetDanglingEndpoints() {
+		set[e] = true
+	}
+	var b []string
+	for i, sl := range t.slots {
+		if sl != nil && sl.ep != nil && set[sl.ep] {
+			b = append(b, fmt.Sprint(i))
+		}
+	}
+	return " dangling " + strings.Join(b, ",")
 }
 
 func tcpAtoi(s string) int {
@@ -565,7 +627,7 @@ func (t *tcpWorld) exec(f []string) string {
 	case "new":
 		side := tcpAtoi(f[2])
 		var wq waiter.Queue
-		ep, err := t.stacks[side].NewEndpoint(tcp.ProtocolNumber, ipv4.ProtocolNumber, &wq)
+		ep, err := t.stacks[side].NewEndpoint(tcp.ProtocolNumber, t.tcpNetProto(), &wq)
 		if err != nil {
 			return coreErr(err)
 		}
@@ -573,7 +635,7 @@ func (t *tcpWorld) exec(f []string) string {
 		return "ok"
 	case "bind":
 		sl := slot(1)
-		addr := []tcpip.Address{tcpAddrA, tcpAddrB}[sl.side]
+		addr := t.tcpAddrs()[sl.side]
 		if f[3] == "0" {
 			addr = tcpip.Address{}
 		}
@@ -582,7 +644,7 @@ func (t *tcpWorld) exec(f []string) string {
 		return coreErr(slot(1).ep.Listen(tcpAtoi(f[2])))
 	case "connect":
 		sl := slot(1)
-		peer := []tcpip.Address{tcpAddrB, tcpAddrA}[sl.side]
+		peer := t.tcpAddrs()[1-sl.side]
 		return coreErr(sl.ep.Connect(tcpip.FullAddress{Addr: peer, Port: uint16(tcpAtoi(f[2]))}))
 	case "accept":
 		sl := slot(1)
@@ -682,15 +744,25 @@ func (t *tcpWorld) opt(ep tcpip.Endpoint, name string, v int) string {
 	case "clamp":
 		return coreErr(ep.SetSockOptInt(tcpip.TCPWindowClampOption, v))
 	case "ttl":
+		if t.v6 {
+			return coreErr(ep.SetSockOptInt(tcpip.IPv6HopLimitOption, v))
+		}
 		return coreErr(ep.SetSockOptInt(tcpip.IPv4TTLOption, v))
 	case "tos":
+		if t.v6 {
+			return coreErr(ep.SetSockOptInt(tcpip.IPv6TrafficClassOption, v))
+		}
 		return coreErr(ep.SetSockOptInt(tcpip.IPv4TOSOption, v))
 	case "syncnt":
 		return coreErr(ep.SetSockOptInt(tcpip.TCPSynCountOption, v))
 	case "get":
 		var out []string
-		for _, o := range []tcpip.SockOptInt{tcpip.KeepaliveCountOption, tcpip.IPv4TOSOption, tcpip.MaxSegOption, tcpip.ReceiveQueueSizeOption,
-			tcpip.IPv4TTLOption, tcpip.TCPSynCountOption, tcpip.TCPWindowClampOption} {
+		opts := []tcpip.SockOptInt{tcpip.KeepaliveCountOption, tcpip.IPv4TOSOption, tcpip.MaxSegOption, tcpip.ReceiveQueueSizeOption,
+			tcpip.IPv4TTLOption, tcpip.TCPSynCountOption, tcpip.TCPWindowClampOption}
+		if t.v6 {
+			opts = append(opts, tcpip.IPv6TrafficClassOption, tcpip.IPv6HopLimitOption)
+		}
+		for _, o := range opts {
 			x, err := ep.GetSockOptInt(o)
 			out = append(out, fmt.Sprintf("%d:%s", x, coreErr(err)))
 		}
@@ -741,13 +813,12 @@ func (t *tcpWorld) deliver(side, idx int, mode string) string {
 		return "dropped"
 	case mode == "c":
 		// Flip a bit of the TCP checksum.
-		ihl := int(b[0]&0xf) * 4
-		b[ihl+16] ^= 0x40
+		b[tcpIHL(b)+16] ^= 0x40
 	case strings.HasPrefix(mode, "m"):
 		// m<flags>/<dseq>/<dack>: rewrite the TCP header.
 		var flags, dseq, dack int
 		fmt.Sscanf(mode, "m%d/%d/%d", &flags, &dseq, &dack)
-		ihl := int(b[0]&0xf) * 4
+		ihl := tcpIHL(b)
 		tcpHdr := header.TCP(b[ihl:])
 		if flags >= 0 {
 			tcpHdr.SetFlags(uint8(flags))
@@ -757,19 +828,28 @@ func (t *tcpWorld) deliver(side, idx int, mode string) string {
 		if header.TCPFlags(tcpHdr.Flags()).Contains(header.TCPFlagRst) {
 			// RSTs carry no data.
 			b = b[:ihl+int(tcpHdr.DataOffset())]
-			ip := header.IPv4(b)
-			ip.SetTotalLength(uint16(len(b)))
-			ip.SetChecksum(0)
-			ip.SetChecksum(^ip.CalculateChecksum())
+			if t.v6 {
+				header.IPv6(b).SetPayloadLength(uint16(len(b) - ihl))
+			} else {
+				ip := header.IPv4(b)
+				ip.SetTotalLength(uint16(len(b)))
+				ip.SetChecksum(0)
+				ip.SetChecksum(^ip.CalculateChecksum())
+			}
 		}
 		tcpHdr = header.TCP(b[ihl:])
 		tcpHdr.SetChecksum(0)
-		ip := header.IPv4(b)
-		xsum := header.PseudoHeaderChecksum(header.TCPProtocolNumber, ip.SourceAddress(), ip.DestinationAddress(), uint16(len(b)-ihl))
+		var src, dst tcpip.Address
+		if t.v6 {
+			src, dst = header.IPv6(b).SourceAddress(), header.IPv6(b).DestinationAddress()
+		} else {
+			src, dst = header.IPv4(b).SourceAddress(), header.IPv4(b).DestinationAddress()
+		}
+		xsum := header.PseudoHeaderChecksum(header.TCPProtocolNumber, src, dst, uint16(len(b)-ihl))
 		tcpHdr.SetChecksum(^checksum.Checksum(b[ihl:], xsum))
 	}
 	pkt := stack.NewPacketBuffer(stack.PacketBufferOptions{Payload: buffer.MakeWithData(b)})
-	t.links[1-side].disp.DeliverNetworkPacket(ipv4.ProtocolNumber, pkt)
+	t.links[1-side].disp.DeliverNetworkPacket(t.tcpNetProto(), pkt)
 	pkt.DecRef()
 	return tcpPkt(b)
 }
@@ -778,20 +858,116 @@ func goldenTcp(dir string) error {
 	old := runtime.GOMAXPROCS(1)
 	defer runtime.GOMAXPROCS(old)
 	r := rand.New(rand.NewPCG(793, 9293))
-	return createText(filepath.Join(dir, "tcp.txt"), func(w *bufio.Writer) {
+	err := createText(filepath.Join(dir, "tcp.txt"), func(w *bufio.Writer) {
 		fmt.Fprintf(w, "segoverhead %d\n", tcp.SegOverheadSize)
-		for sc := 0; sc < 60; sc++ {
-			tcpScenario(w, r, sc)
+		for sc := 0; sc < tcpScenarios; sc++ {
+			tcpScenario(w, r, sc, false)
 		}
+	})
+	if err != nil {
+		return err
+	}
+	return createText(filepath.Join(dir, "dangling.txt"), func(w *bufio.Writer) {
+		tcpDangleScenario(w, false)
+		tcpDangleScenario(w, true)
 	})
 }
 
+// tcpDangleScenario runs a scripted scenario that closes, aborts, and resets
+// endpoints in each state and lets TIME-WAIT expire.
+func tcpDangleScenario(w *bufio.Writer, v6 bool) {
+	cfg := map[string]int{"seed": 1, "mtu": 1500, "tw": 1000}
+	for _, s := range tcpSides {
+		cfg["sack"+s] = 1
+		cfg["dack"+s] = 1
+	}
+	var kv []string
+	for _, k := range tcpCfgKeys {
+		kv = append(kv, fmt.Sprintf("%s=%d", k, cfg[k]))
+	}
+	if v6 {
+		kv = append(kv, "v6=1")
+	}
+	fmt.Fprintf(w, "scenario %s\n", strings.Join(kv, " "))
+	t := &tcpWorld{w: w, clock: &tcpClock{}, v6: v6, dangle: true}
+	t.newStack(0, cfg)
+	t.newStack(1, cfg)
+	drain := func() {
+		for k := 0; k < 100 && len(t.wire[0])+len(t.wire[1]) > 0; k++ {
+			side := 0
+			if len(t.wire[0]) == 0 {
+				side = 1
+			}
+			t.run(fmt.Sprintf("deliver %d 0 d", side))
+		}
+	}
+	for _, op := range []string{"new 0 1", "bind 0 80 1", "listen 0 4", "new 1 0", "connect 1 80"} {
+		t.run(op)
+	}
+	drain()
+	t.run("accept 0 2")
+	t.run("new 3 0")
+	t.run("connect 3 80")
+	drain()
+	t.run("accept 0 4")
+	t.run("write 1 3000 7 0")
+	drain()
+	t.run("read 2 5000 0")
+	// An active close, then the passive close of its peer.
+	t.run("close 1")
+	drain()
+	t.run("close 2")
+	drain()
+	// A close with a zero linger resets, then the peer aborts.
+	t.run("opt 3 linger 0")
+	t.run("close 3")
+	drain()
+	t.run("abort 4")
+	// Closes of an unconnected endpoint and of the listener.
+	t.run("new 5 0")
+	t.run("close 5")
+	t.run("new 6 1")
+	t.run("bind 6 81 1")
+	t.run("abort 6")
+	t.run("close 0")
+	drain()
+	// A half-open connection: the peer never answers the FIN.
+	t.run("new 0 1")
+	t.run("bind 0 82 1")
+	t.run("listen 0 1")
+	t.run("new 5 0")
+	t.run("connect 5 82")
+	drain()
+	t.run("accept 0 6")
+	t.run("close 5")
+	t.run("deliver 0 0 x")
+	t.run("close 0")
+	for k := 0; k < 40 && t.hasTimers(); k++ {
+		t.run(t.advNext())
+		drain()
+	}
+	t.tcpFinish(cfg)
+}
+
+// tcpScenarios counts every scenario; tcpV6First is the first IPv6 one, and
+// IPv6 scenarios from tcpV6Bulk on move bulk data.
+const (
+	tcpScenarios = 76
+	tcpV6First   = 60
+	tcpV6Bulk    = 72
+)
+
 var tcpCfgKeys = []string{"seed", "clock", "mtu", "tw", "buf", "ccA", "ccB", "sackA", "sackB", "rackA", "rackB", "dackA", "dackB", "modA", "modB", "cookieA", "cookieB", "nagleA", "nagleB"}
 
-func tcpScenario(w *bufio.Writer, r *rand.Rand, sc int) {
+func tcpScenario(w *bufio.Writer, r *rand.Rand, sc int, dangle bool) {
+	v6 := sc >= tcpV6First
 	cfg := map[string]int{"seed": sc}
 	cfg["clock"] = r.IntN(1000) * int(time.Millisecond)
-	cfg["mtu"] = []int{1500, 1500, 576, 1280, 9000}[r.IntN(5)]
+	if v6 {
+		cfg["mtu"] = []int{1500, 1500, 1280, 1400, 9000}[r.IntN(5)]
+	} else {
+		cfg["mtu"] = []int{1500, 1500, 576, 1280, 9000}[r.IntN(5)]
+	}
 	cfg["tw"] = []int{60000, 1000, 5000}[r.IntN(3)]
 	cfg["buf"] = []int{0, 0, 8192, 65536}[r.IntN(4)]
 	for _, s := range tcpSides {
@@ -807,15 +983,18 @@ func tcpScenario(w *bufio.Writer, r *rand.Rand, sc int) {
 	for _, k := range tcpCfgKeys {
 		kv = append(kv, fmt.Sprintf("%s=%d", k, cfg[k]))
 	}
+	if v6 {
+		kv = append(kv, "v6=1")
+	}
 	fmt.Fprintf(w, "scenario %s\n", strings.Join(kv, " "))
 
-	t := &tcpWorld{w: w, r: r, clock: &tcpClock{now: int64(cfg["clock"])}}
+	t := &tcpWorld{w: w, r: r, clock: &tcpClock{now: int64(cfg["clock"])}, v6: v6, dangle: dangle}
 	// Driver parameters, in percent; the C# test does not need them.
 	t.loss = []int{0, 0, 2, 8, 20}[r.IntN(5)]
 	t.reorder = []int{0, 5, 20}[r.IntN(3)]
 	t.readRate = []int{2, 10, 25}[r.IntN(3)]
 	// The last scenarios move bulk data through a lossy wire.
-	t.bulk = sc >= 40
+	t.bulk = sc >= 40 && sc < tcpV6First || sc >= tcpV6Bulk
 	if t.bulk {
 		t.loss = []int{2, 5, 10, 20}[r.IntN(4)]
 	}
@@ -877,6 +1056,13 @@ func tcpScenario(w *bufio.Writer, r *rand.Rand, sc int) {
 		}
 	}
 
+	t.tcpFinish(cfg)
+}
+
+// tcpFinish records the counters, aborts every endpoint, and closes the
+// stacks.
+func (t *tcpWorld) tcpFinish(cfg map[string]int) {
+	w := t.w
 	t.finishCreates(true)
 	for i, s := range t.stacks {
 		fmt.Fprintf(w, "stats %s %s %d\n", tcpSides[i], tcpStatValues(reflect.ValueOf(s.Stats().TCP)), s.Stats().DroppedPackets.Value())
@@ -892,6 +1078,9 @@ func tcpScenario(w *bufio.Writer, r *rand.Rand, sc int) {
 		}
 	}
 	t.barrier()
+	if t.dangle {
+		fmt.Fprintln(w, "dangling"+strings.TrimPrefix(t.tcpDangling(), " dangling"))
+	}
 	for _, s := range t.stacks {
 		s.Close()
 		s.Wait()

@@ -96,7 +96,7 @@ internal sealed class TransportEndpoints
 }
 
 /// <summary>The endpoints of one 4-tuple, by bound NIC (stack.endpointsByNIC).</summary>
-internal sealed class EndpointsByNIC(uint seed)
+internal sealed partial class EndpointsByNIC(uint seed)
 {
     internal readonly uint Seed = seed;
     internal RWMutex Mu;
@@ -218,7 +218,7 @@ internal sealed class EndpointsByNIC(uint seed)
 }
 
 /// <summary>Endpoints sharing a port through SO_REUSEPORT or SO_REUSEADDR (stack.multiPortEndpoint).</summary>
-internal sealed class MultiPortEndpoint(TransportDemuxer demux, NetworkProtocolNumber netProto, TransportProtocolNumber transProto)
+internal sealed partial class MultiPortEndpoint(TransportDemuxer demux, NetworkProtocolNumber netProto, TransportProtocolNumber transProto)
 {
     internal readonly TransportDemuxer Demux = demux;
     internal readonly NetworkProtocolNumber NetProto = netProto;
@@ -353,7 +353,7 @@ internal sealed class MultiPortEndpoint(TransportDemuxer demux, NetworkProtocolN
 }
 
 /// <summary>Delivers packets to transport endpoints by 4-tuple (stack.transportDemuxer).</summary>
-internal sealed class TransportDemuxer
+internal sealed partial class TransportDemuxer
 {
     private readonly Stack _stack;
     private readonly Dictionary<ProtocolIDs, TransportEndpoints> _protocol = [];

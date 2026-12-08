@@ -7,8 +7,8 @@
 //
 // Go returns header.Network and header.Transport interfaces from GetHeaders.
 // Header views are ref structs here, so GetHeaders returns a PacketHeaders
-// ref struct with both spans and their protocols. The NAT relay of
-// nat.go (NATPacketInput, the meter, and its demuxer paths) is not ported.
+// ref struct with both spans and their protocols. The NAT relay and its
+// packet meter (nat_bandwidth_xplat.go) live in NatBandwidth.cs.
 
 using Gvx.Errors;
 using Gvx.Tcpip.Header;

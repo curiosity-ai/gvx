@@ -1,8 +1,7 @@
 // Port of pkg/tcpip/transport/udp/endpoint.go, endpoint_state.go (freeze,
 // thaw, Restore, Resume), relay_owner_xplat.go, and udp_packet_list.go.
 //
-// Not ported: stateify save and load, and NATRelayOwner, which waits for the
-// stack's NAT relay (Stack/Nat.cs).
+// Not ported: stateify save and load.
 
 using Gvx.Errors;
 using Gvx.Io;
@@ -49,7 +48,7 @@ internal struct UdpPacketInfo
 }
 
 /// <summary>A UDP endpoint (udp.endpoint). It is safe for concurrent use.</summary>
-internal sealed class Endpoint : DefaultSocketOptionsHandler, IEndpoint, ITransportEndpoint, IEndpointWithPreflight
+internal sealed class Endpoint : DefaultSocketOptionsHandler, IEndpoint, ITransportEndpoint, IEndpointWithPreflight, INATRelayEndpoint
 {
     internal readonly StackT Stack;
     private readonly Queue _waiterQueue;
@@ -1116,6 +1115,9 @@ internal sealed class Endpoint : DefaultSocketOptionsHandler, IEndpoint, ITransp
     }
 
     public void SetOwner(IPacketOwner owner) => Net.SetOwner(owner);
+
+    /// <summary>The owner of an endpoint the private NAT relay created, or null (NATRelayOwner).</summary>
+    public NATRelayOwner? NATRelayOwner() => Net.PacketOwner() as NATRelayOwner;
 
     public SocketOptions SocketOptions() => _ops;
 

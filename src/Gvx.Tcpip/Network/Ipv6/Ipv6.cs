@@ -3,7 +3,7 @@
 // forwarding, fragmentation, reassembly, multicast forwarding, source
 // address selection (RFC 6724), and the iptables hooks.
 //
-// Not ported: NAT input metering (NATInput is always null) and the
+// It includes the NAT input metering of a private NAT stack. Not ported: the
 // save/restore of DAD, NDP, and MLD timers.
 
 using System.Runtime.CompilerServices;
@@ -762,6 +762,10 @@ internal sealed partial class Endpoint :
             while (true)
             {
                 PacketBuffer fragPkt = Ipv6.BuildNextFragment(ref pf, pkt.NetworkHeader().Slice(), transProto, id, out bool more);
+                if (pkt.Owner is NATRelayOwner owner)
+                {
+                    fragPkt.Owner = owner;
+                }
                 Error? err = Nic.WritePacket(r, fragPkt);
                 fragPkt.DecRef();
                 if (err is not null)
@@ -986,12 +990,34 @@ internal sealed partial class Endpoint :
         PacketBuffer newPkt = pkt.DeepCopyForForwarding(route.MaxHeaderLength());
         try
         {
+            if (pkt.NATInput() is { } input)
+            {
+                newPkt.NICID = pkt.NICID;
+                if (input.Metered())
+                {
+                    AdmitForwarded(input, route, newPkt);
+                    return null;
+                }
+                input.Forwarded(newPkt);
+            }
             return WriteForwardedPacket(route, pkt, newPkt);
         }
         finally
         {
             newPkt.DecRef();
         }
+    }
+
+    // The metered forwarding path; separate so that its closure is not
+    // allocated on the ordinary path.
+    private void AdmitForwarded(NATPacketInput input, StackRoute route, PacketBuffer newPkt)
+    {
+        route.Acquire();
+        input.AdmitWithRelease(newPkt, p =>
+        {
+            input.Forwarded(p);
+            HandleForwardingError(WriteForwardedPacket(route, null, p));
+        }, route.Release);
     }
 
     private ForwardingError? WriteForwardedPacket(StackRoute route, PacketBuffer? original, PacketBuffer newPkt)
@@ -1491,10 +1517,34 @@ internal sealed partial class Endpoint :
         stats.PacketsDelivered.Increment();
         if (proto == H.ICMPv6ProtocolNumber)
         {
+            if (pkt.NATInput() is { } icmpInput && icmpInput.Metered())
+            {
+                AdmitICMP(icmpInput, pkt, hasFragmentHeader, routerAlert);
+                return false;
+            }
             HandleICMP(pkt, hasFragmentHeader, routerAlert);
             return false;
         }
+        if (pkt.NATInput() is { } input && input.Metered())
+        {
+            DeliverNATLocal(proto, pkt, previousHeaderStart);
+            return false;
+        }
         return LocalTransportDisposition(pkt, previousHeaderStart, _dispatcher.DeliverTransportPacket(proto, pkt));
+    }
+
+    // The metered local delivery paths; separate so that their closures are
+    // not allocated on the ordinary path.
+    private void AdmitICMP(NATPacketInput input, PacketBuffer pkt, bool hasFragmentHeader, IPv6RouterAlertOption? routerAlert) =>
+        input.Admit(pkt, p => HandleICMP(p, hasFragmentHeader, routerAlert));
+
+    private void DeliverNATLocal(TransportProtocolNumber proto, PacketBuffer pkt, uint previousHeaderStart) =>
+        NATPacketInput.DeliverNATLocalTransportPacket(_dispatcher, proto, pkt, new LocalDone(this, previousHeaderStart));
+
+    // The done of a metered local delivery (localTransportDisposition).
+    private readonly struct LocalDone(Endpoint e, uint previousHeaderStart) : INATLocalDone
+    {
+        public void Done(PacketBuffer pkt, TransportPacketDisposition res) => e.LocalTransportDisposition(pkt, previousHeaderStart, res);
     }
 
     private bool LocalTransportDisposition(PacketBuffer pkt, uint previousHeaderStart, TransportPacketDisposition res)
@@ -1524,7 +1574,19 @@ internal sealed partial class Endpoint :
     }
 
     // replyToPacketError sends an ICMP error before transport dispatch.
-    private void ReplyToPacketError(IcmpReason reason, PacketBuffer pkt, bool local) => Proto.ReturnError(reason, pkt, local);
+    // An IP error before transport dispatch is a packet-only effect.
+    private void ReplyToPacketError(IcmpReason reason, PacketBuffer pkt, bool local)
+    {
+        if (pkt.NATInput() is { } input && input.Metered())
+        {
+            AdmitError(input, reason, pkt, local);
+            return;
+        }
+        Proto.ReturnError(reason, pkt, local);
+    }
+
+    private void AdmitError(NATPacketInput input, IcmpReason reason, PacketBuffer pkt, bool local) =>
+        input.Admit(pkt, p => Proto.ReturnError(reason, p, local));
 
     private bool ProcessIPv6RoutingExtHeader(IPv6RoutingExtHdr extHdr, ref IPv6PayloadIterator it, PacketBuffer pkt)
     {
@@ -1690,7 +1752,7 @@ internal sealed partial class Endpoint :
             IPv6View h = origPkt.NetworkHeader().Slice();
             // IPv6 ignores the protocol in the ID (RFC 8200 section 4.5).
             var id = new FragmentID(h.SourceAddress(), h.DestinationAddress(), extHdr.ID(), 0);
-            Gvx.Errors.GoError? err = Proto.Fragmentation.Process(id, start, (ushort)(start + (ushort)fragmentPayloadLen - 1), extHdr.More(),
+            Gvx.Errors.GoError? err = Proto.Fragmentation.ProcessOnIngress(id, start, (ushort)(start + (ushort)fragmentPayloadLen - 1), extHdr.More(),
                 (byte)rawPayload.Identifier, pkt, out PacketBuffer? resPkt, out byte proto, out bool ready);
             if (err is not null)
             {
@@ -1700,6 +1762,12 @@ internal sealed partial class Endpoint :
             }
             if (ready)
             {
+                if (resPkt!.NATInput().Stale())
+                {
+                    // The fragment attachment changed during reassembly.
+                    resPkt!.DecRef();
+                    return true;
+                }
                 // The reassembled payload may hold more extension headers
                 // (RFC 8200 section 4.5).
                 it.Release();

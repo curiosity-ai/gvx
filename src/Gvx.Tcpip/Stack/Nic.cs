@@ -745,13 +745,29 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
     public TransportPacketDisposition DeliverTransportPacket(TransportProtocolNumber protocol, PacketBuffer pkt) =>
         DeliverTransportPacketWithDefaultHandlerResult(protocol, pkt, out _);
 
-    public TransportPacketDisposition DeliverTransportPacketWithDefaultHandlerResult(TransportProtocolNumber protocol, PacketBuffer pkt, out bool handledByDefault)
+    public TransportPacketDisposition DeliverTransportPacketWithDefaultHandlerResult(TransportProtocolNumber protocol, PacketBuffer pkt, out bool handledByDefault) =>
+        DeliverTransportPacket(protocol, pkt, default(NoNATLocalDone), false, out handledByDefault);
+
+    /// <summary>
+    /// Delivers a transport packet (deliverTransportPacket). With metered set,
+    /// a packet from a private NAT pipe takes the metered path, and done gets
+    /// the disposition of packet-only effects, maybe after this returns. done
+    /// is a struct, so the relay path allocates nothing.
+    /// </summary>
+    internal TransportPacketDisposition DeliverTransportPacket<TDone>(TransportProtocolNumber protocol, PacketBuffer pkt, TDone done, bool metered, out bool handledByDefault)
+        where TDone : struct, INATLocalDone
     {
         handledByDefault = false;
+        NATPacketInput? input = metered ? pkt.NATInput() : null;
         if (!Stack.TransportProtocols.TryGetValue(protocol, out TransportProtocolState? state))
         {
             LocalStats.UnknownL4ProtocolRcvdPacketCounts.Increment((ulong)protocol);
             _globalStats.UnknownL4ProtocolRcvdPacketCounts.Increment((ulong)protocol);
+            if (input is not null)
+            {
+                AdmitUnreachable(input, pkt, done);
+                return TransportPacketDisposition.TransportPacketHandled;
+            }
             return TransportPacketDisposition.TransportPacketProtocolUnreachable;
         }
         ITransportProtocol transProto = state.Proto;
@@ -772,17 +788,39 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         }
         (Address src, Address dst) = netProto.ParseAddresses(pkt.NetworkHeader().Slice());
         var id = new TransportEndpointID(dstPort, dst, srcPort, src);
-        if (Stack.Demux.DeliverPacket(protocol, pkt, id))
+        if (input is null ? Stack.Demux.DeliverPacket(protocol, pkt, id) : Stack.Demux.DeliverNATPacket(protocol, pkt, id, input))
         {
             return TransportPacketDisposition.TransportPacketHandled;
         }
-        if (state.DefaultHandler is { } handler && handler(id, pkt))
+        Func<TransportEndpointID, PacketBuffer, bool>? handler = state.DefaultHandler;
+        if (handler is not null && (input is null || state.NatRelay) && handler(id, pkt))
         {
             handledByDefault = true;
             return TransportPacketDisposition.TransportPacketHandled;
         }
+        if (input is not null)
+        {
+            AdmitUnknownDestination(input, transProto, id, pkt, handler is not null && !state.NatRelay ? handler : null, done);
+            return TransportPacketDisposition.TransportPacketHandled;
+        }
         return UnknownTransportDestination(transProto, id, pkt);
     }
+
+    // The metered paths of deliverTransportPacket. They are separate so that
+    // their closures are not allocated on the ordinary path.
+    private static void AdmitUnreachable<TDone>(NATPacketInput input, PacketBuffer pkt, TDone done)
+        where TDone : struct, INATLocalDone =>
+        input.Admit(pkt, p => done.Done(p, TransportPacketDisposition.TransportPacketProtocolUnreachable));
+
+    private void AdmitUnknownDestination<TDone>(NATPacketInput input, ITransportProtocol transProto, TransportEndpointID id, PacketBuffer pkt, Func<TransportEndpointID, PacketBuffer, bool>? callDefault, TDone done)
+        where TDone : struct, INATLocalDone =>
+        input.Admit(pkt, p =>
+        {
+            if (callDefault is null || !callDefault(id, p))
+            {
+                done.Done(p, UnknownTransportDestination(transProto, id, p));
+            }
+        });
 
     private TransportPacketDisposition UnknownTransportDestination(ITransportProtocol transProto, TransportEndpointID id, PacketBuffer pkt)
     {

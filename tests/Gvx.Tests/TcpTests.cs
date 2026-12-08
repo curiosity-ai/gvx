@@ -2,7 +2,9 @@
 // tests/golden/tcp/tcp.txt from oracle/golden_tcp.go. Each operation line
 // carries its inputs; the test runs it on two C# stacks wired like the
 // oracle's and compares every packet, waiter event, probe snapshot, endpoint
-// state, and counter.
+// state, and counter. Scenarios marked v6=1 run the same driver over IPv6.
+// dangling.txt adds the slots in the dangling endpoint registry after each
+// operation.
 
 using System.Globalization;
 using System.Reflection;
@@ -12,6 +14,7 @@ using Gvx.Io;
 using Gvx.Tcpip;
 using Gvx.Tcpip.Header;
 using Gvx.Tcpip.Network.Ipv4;
+using Gvx.Tcpip.Network.Ipv6;
 using Gvx.Tcpip.Stack;
 using Gvx.Tcpip.Transport.Tcp;
 using Gvx.Time;
@@ -252,6 +255,8 @@ public class TcpTests
 {
     private static readonly Address AddrA = Address.AddrFrom4(10, 0, 0, 1);
     private static readonly Address AddrB = Address.AddrFrom4(10, 0, 0, 2);
+    private static readonly Address Addr6A = Address.AddrFrom16([0xfd, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+    private static readonly Address Addr6B = Address.AddrFrom16([0xfd, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]);
     private static readonly string[] Sides = ["A", "B"];
 
     internal static string ErrName(Error? e) => e is null ? "nil" : e.GetType().Name;
@@ -267,9 +272,12 @@ public class TcpTests
         return h;
     }
 
+    /// <summary>The length of the IP header of a wire packet (tcpIHL).</summary>
+    private static int Ihl(byte[] b) => b[0] >> 4 == 6 ? H.IPv6MinimumSize : (b[0] & 0xf) * 4;
+
     internal static string Pkt(byte[] b)
     {
-        int ihl = (b[0] & 0xf) * 4;
+        int ihl = Ihl(b);
         if (b.Length < ihl + H.TCPMinimumSize)
         {
             return "short:" + Convert.ToHexStringLower(b);
@@ -364,12 +372,18 @@ public class TcpTests
         public readonly Lock LogMu = new();
         public bool Sort;
         public bool Corrupt;
+        public bool V6;
+        public bool Dangle;
         public Forwarder? Fwd;
         public readonly System.Collections.Concurrent.BlockingCollection<ForwarderRequest> FwdCh = new(1);
         public long FwdMax;
         public readonly List<ForwarderRequest> FwdPending = [];
         public readonly HashSet<TransportEndpointID> FwdMirror = [];
         public readonly List<Create> Creates = [];
+
+        public Address Addr(int side) => V6 ? side == 0 ? Addr6A : Addr6B : side == 0 ? AddrA : AddrB;
+
+        public NetworkProtocolNumber NetProto => V6 ? H.IPv6ProtocolNumber : H.IPv4ProtocolNumber;
 
         public void Add(string s)
         {
@@ -519,7 +533,7 @@ public class TcpTests
         string cc = cfg["cc" + sd] == 0 ? "reno" : "cubic";
         var s = StackT.New(new Gvx.Tcpip.Stack.Options
         {
-            NetworkProtocols = [Ipv4.NewProtocol],
+            NetworkProtocols = [w.V6 ? Ipv6.NewProtocol : Ipv4.NewProtocol],
             TransportProtocols = [Tcp.NewProtocolWithProcessors("reno", st => w.Add(ProbeLine(sd, st)), 1)],
             Clock = w.Clock,
             RandSource = new SplitMixSource((ulong)(cfg["seed"] * 2 + side)),
@@ -534,9 +548,10 @@ public class TcpTests
             }
         });
         Assert.Null(s.CreateNIC((NICID)1, link));
-        Address addr = side == 0 ? AddrA : AddrB;
-        Assert.Null(s.AddProtocolAddress((NICID)1, new ProtocolAddress { Protocol = H.IPv4ProtocolNumber, AddressWithPrefix = new AddressWithPrefix(addr, 24) }, default));
-        s.SetRouteTable([new TcpipRoute { Destination = new AddressWithPrefix(addr, 24).Subnet(), NIC = (NICID)1 }]);
+        Address addr = w.Addr(side);
+        int prefix = w.V6 ? 64 : 24;
+        Assert.Null(s.AddProtocolAddress((NICID)1, new ProtocolAddress { Protocol = w.NetProto, AddressWithPrefix = new AddressWithPrefix(addr, prefix) }, default));
+        s.SetRouteTable([new TcpipRoute { Destination = new AddressWithPrefix(addr, prefix).Subnet(), NIC = (NICID)1 }]);
         var opts = new List<ISettableTransportProtocolOption>
         {
             new TCPSACKEnabled { Value = cfg["sack" + sd] != 0 },
@@ -597,7 +612,7 @@ public class TcpTests
             {
                 int side = I(f[2]);
                 var wq = new Queue();
-                Error? err = w.Stacks[side].NewEndpoint(Tcp.ProtocolNumber, H.IPv4ProtocolNumber, wq, out IEndpoint? ep);
+                Error? err = w.Stacks[side].NewEndpoint(Tcp.ProtocolNumber, w.NetProto, wq, out IEndpoint? ep);
                 if (err is not null)
                 {
                     return ErrName(err);
@@ -608,7 +623,7 @@ public class TcpTests
             case "bind":
             {
                 Slot sl = Sl(1);
-                Address addr = f[3] == "0" ? default : sl.Side == 0 ? AddrA : AddrB;
+                Address addr = f[3] == "0" ? default : w.Addr(sl.Side);
                 return ErrName(sl.Ep!.Bind(new FullAddress { Addr = addr, Port = (ushort)I(f[2]) }));
             }
             case "listen":
@@ -616,7 +631,7 @@ public class TcpTests
             case "connect":
             {
                 Slot sl = Sl(1);
-                Address peer = sl.Side == 0 ? AddrB : AddrA;
+                Address peer = w.Addr(1 - sl.Side);
                 return ErrName(sl.Ep!.Connect(new FullAddress { Addr = peer, Port = (ushort)I(f[2]) }));
             }
             case "accept":
@@ -667,7 +682,7 @@ public class TcpTests
             case "rdy":
                 return ((ulong)Sl(1).Ep!.Readiness((EventMask)0xffff)).ToString("x", CultureInfo.InvariantCulture);
             case "opt":
-                return Opt(Sl(1).Ep!, f[2], I(f[3]));
+                return Opt(w, Sl(1).Ep!, f[2], I(f[3]));
             case "info":
                 return Info(Sl(1).Ep!);
             case "err":
@@ -684,7 +699,7 @@ public class TcpTests
         }
     }
 
-    private static string Opt(IEndpoint ep, string name, int v)
+    private static string Opt(World w, IEndpoint ep, string name, int v)
     {
         SocketOptions ops = ep.SocketOptions();
         bool b = v != 0;
@@ -734,16 +749,22 @@ public class TcpTests
             case "clamp":
                 return ErrName(ep.SetSockOptInt(SockOptInt.TCPWindowClampOption, v));
             case "ttl":
-                return ErrName(ep.SetSockOptInt(SockOptInt.IPv4TTLOption, v));
+                return ErrName(ep.SetSockOptInt(w.V6 ? SockOptInt.IPv6HopLimitOption : SockOptInt.IPv4TTLOption, v));
             case "tos":
-                return ErrName(ep.SetSockOptInt(SockOptInt.IPv4TOSOption, v));
+                return ErrName(ep.SetSockOptInt(w.V6 ? SockOptInt.IPv6TrafficClassOption : SockOptInt.IPv4TOSOption, v));
             case "syncnt":
                 return ErrName(ep.SetSockOptInt(SockOptInt.TCPSynCountOption, v));
             case "get":
             {
                 var out_ = new List<string>();
-                foreach (SockOptInt o in new[] { SockOptInt.KeepaliveCountOption, SockOptInt.IPv4TOSOption, SockOptInt.MaxSegOption, SockOptInt.ReceiveQueueSizeOption,
-                    SockOptInt.IPv4TTLOption, SockOptInt.TCPSynCountOption, SockOptInt.TCPWindowClampOption })
+                var opts = new List<SockOptInt> { SockOptInt.KeepaliveCountOption, SockOptInt.IPv4TOSOption, SockOptInt.MaxSegOption, SockOptInt.ReceiveQueueSizeOption,
+                    SockOptInt.IPv4TTLOption, SockOptInt.TCPSynCountOption, SockOptInt.TCPWindowClampOption };
+                if (w.V6)
+                {
+                    opts.Add(SockOptInt.IPv6TrafficClassOption);
+                    opts.Add(SockOptInt.IPv6HopLimitOption);
+                }
+                foreach (SockOptInt o in opts)
                 {
                     Error? err = ep.GetSockOptInt(o, out long x);
                     out_.Add($"{x}:{ErrName(err)}");
@@ -796,7 +817,7 @@ public class TcpTests
         {
             return "dropped";
         }
-        int ihl = (b[0] & 0xf) * 4;
+        int ihl = Ihl(b);
         if (mode == "c")
         {
             b[ihl + 16] ^= 0x40;
@@ -817,31 +838,71 @@ public class TcpTests
             if (tcp.Flags().Contains(H.TCPFlagRst))
             {
                 b = b[..(ihl + tcp.DataOffset())];
-                var ip = new IPv4(b);
-                ip.SetTotalLength((ushort)b.Length);
-                ip.SetChecksum(0);
-                ip.SetChecksum((ushort)~ip.CalculateChecksum());
+                if (w.V6)
+                {
+                    new IPv6(b).SetPayloadLength((ushort)(b.Length - ihl));
+                }
+                else
+                {
+                    var ip = new IPv4(b);
+                    ip.SetTotalLength((ushort)b.Length);
+                    ip.SetChecksum(0);
+                    ip.SetChecksum((ushort)~ip.CalculateChecksum());
+                }
             }
             tcp = new TCP(b.AsSpan(ihl));
             tcp.SetChecksum(0);
-            var ip2 = new IPv4(b);
-            ushort xsum = H.PseudoHeaderChecksum(H.TCPProtocolNumber, ip2.SourceAddress(), ip2.DestinationAddress(), (ushort)(b.Length - ihl));
+            Address src, dst;
+            if (w.V6)
+            {
+                src = new IPv6(b).SourceAddress();
+                dst = new IPv6(b).DestinationAddress();
+            }
+            else
+            {
+                src = new IPv4(b).SourceAddress();
+                dst = new IPv4(b).DestinationAddress();
+            }
+            ushort xsum = H.PseudoHeaderChecksum(H.TCPProtocolNumber, src, dst, (ushort)(b.Length - ihl));
             tcp.SetChecksum((ushort)~Xsum.Calculate(b.AsSpan(ihl), xsum));
         }
         PacketBuffer pkt = PacketBuffer.NewPacketBuffer(new PacketBufferOptions { Payload = Gvx.Buffer.MakeWithData(b) });
-        w.Links[1 - side].Disp!.DeliverNetworkPacket(H.IPv4ProtocolNumber, pkt);
+        w.Links[1 - side].Disp!.DeliverNetworkPacket(w.NetProto, pkt);
         pkt.DecRef();
         return Pkt(b);
     }
 
-    [Fact]
-    public void Connections()
+    /// <summary>The slots whose endpoints are in the dangling registry (tcpDangling).</summary>
+    private static string Dangling(World w)
     {
-        string path = Golden.PathOf("tcp", "tcp.txt");
+        var set = new HashSet<IEndpoint>(Tcpip.Tcpip.GetDanglingEndpoints(), ReferenceEqualityComparer.Instance);
+        var b = new List<string>();
+        for (int i = 0; i < w.Slots.Length; i++)
+        {
+            if (w.Slots[i] is { Ep: { } ep } && set.Contains(ep))
+            {
+                b.Add(i.ToString(CultureInfo.InvariantCulture));
+            }
+        }
+        return " dangling " + string.Join(",", b);
+    }
+
+    [Fact]
+    public void Connections() => Replay("tcp.txt", true, false, 76);
+
+    [Fact]
+    public void DanglingRegistry() => Replay("dangling.txt", false, true, 2);
+
+    private static void Replay(string name, bool segOverhead, bool dangle, int want)
+    {
+        string path = Golden.PathOf("tcp", name);
         using var reader = new StreamReader(path);
         string? line = reader.ReadLine();
-        Assert.Equal($"segoverhead {Tcp.SegOverheadSize}", line);
-        line = reader.ReadLine();
+        if (segOverhead)
+        {
+            Assert.Equal($"segoverhead {Tcp.SegOverheadSize}", line);
+            line = reader.ReadLine();
+        }
         int scenarios = 0;
         while (line is not null)
         {
@@ -852,18 +913,19 @@ public class TcpTests
                 string[] p = kv.Split('=');
                 cfg[p[0]] = long.Parse(p[1], CultureInfo.InvariantCulture);
             }
-            line = RunScenario(reader, cfg, scenarios);
+            line = RunScenario(reader, cfg, scenarios, dangle);
             scenarios++;
         }
-        Assert.Equal(60, scenarios);
+        Assert.Equal(want, scenarios);
     }
 
-    private static string? RunScenario(StreamReader reader, Dictionary<string, long> cfg, int sc)
+    private static string? RunScenario(StreamReader reader, Dictionary<string, long> cfg, int sc, bool dangle)
     {
-        var w = new World();
+        var w = new World { Dangle = dangle };
         string? line = reader.ReadLine();
         Assert.NotNull(line);
         w.Clock = new TcpTestClock(cfg["clock"]);
+        w.V6 = cfg.GetValueOrDefault("v6") != 0;
         NewStack(w, 0, cfg);
         NewStack(w, 1, cfg);
         try
@@ -899,6 +961,10 @@ public class TcpTests
                 var actual = new List<string> { " = " + res };
                 actual.AddRange(lines);
                 actual.Add(States(w));
+                if (w.Dangle)
+                {
+                    actual.Add(Dangling(w));
+                }
                 Assert.True(expected.SequenceEqual(actual), $"scenario {sc} op {op}\nexpected:\n{string.Join("\n", expected)}\nactual:\n{string.Join("\n", actual)}");
             }
 
@@ -915,6 +981,16 @@ public class TcpTests
                     Assert.Equal($"epstats {i} {StatValues(ep.Stats())}", line);
                     line = reader.ReadLine();
                 }
+            }
+            if (w.Dangle)
+            {
+                foreach (Slot? sl in w.Slots)
+                {
+                    sl?.Ep?.Abort();
+                }
+                w.Barrier();
+                Assert.Equal("dangling" + Dangling(w)[" dangling".Length..], line);
+                line = reader.ReadLine();
             }
             Assert.Equal("end", line);
             return reader.ReadLine();

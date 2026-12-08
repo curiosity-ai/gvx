@@ -75,6 +75,9 @@ internal sealed class TransportProtocolState(ITransportProtocol proto)
 {
     internal readonly ITransportProtocol Proto = proto;
     internal Func<TransportEndpointID, PacketBuffer, bool>? DefaultHandler;
+
+    // The default handler is an admitting NAT relay (natRelay).
+    internal bool NatRelay;
 }
 
 /// <summary>A network stack (stack.Stack).</summary>
@@ -223,6 +226,7 @@ public sealed partial class Stack
             if (TransportProtocols.TryGetValue(p, out TransportProtocolState? state))
             {
                 state.DefaultHandler = h;
+                state.NatRelay = false;
             }
         }
         finally
@@ -416,6 +420,61 @@ public sealed partial class Stack
     {
         prev = false;
         return GetNIC(id) is { } n ? n.SetForwarding(protocol, enable, out prev) : ErrUnknownNICID.Instance;
+    }
+
+    /// <summary>
+    /// Sets forwarding for the protocol on every NIC and as the default of
+    /// new NICs (SetForwardingDefaultAndAllNICs).
+    /// </summary>
+    public Error? SetForwardingDefaultAndAllNICs(NetworkProtocolNumber protocol, bool enable)
+    {
+        _mu.Lock();
+        try
+        {
+            bool doneOnce = false;
+            foreach ((NICID id, Nic nic) in _nics)
+            {
+                if (nic.SetForwarding(protocol, enable, out _) is { } err)
+                {
+                    // Forwarding must be settable on every NIC if it was on one.
+                    if (doneOnce)
+                    {
+                        throw new InvalidOperationException($"nic(id={(int)id}).setForwarding({(uint)protocol}, {(enable ? "true" : "false")}): {err}");
+                    }
+                    return err;
+                }
+                doneOnce = true;
+            }
+            SetForwardingDefaultLocked(protocol, enable);
+            return null;
+        }
+        finally
+        {
+            _mu.Unlock();
+        }
+    }
+
+    /// <summary>
+    /// Sets the forwarding setting that new NICs get for the protocol, and
+    /// leaves the existing NICs as they are (SetForwardingDefault, forwarding_xplat.go).
+    /// </summary>
+    public void SetForwardingDefault(NetworkProtocolNumber protocol, bool enable)
+    {
+        _mu.Lock();
+        SetForwardingDefaultLocked(protocol, enable);
+        _mu.Unlock();
+    }
+
+    private void SetForwardingDefaultLocked(NetworkProtocolNumber protocol, bool enable)
+    {
+        if (enable)
+        {
+            _defaultForwardingEnabled.Add(protocol);
+        }
+        else
+        {
+            _defaultForwardingEnabled.Remove(protocol);
+        }
     }
 
     public Error? NICForwarding(NICID id, NetworkProtocolNumber protocol, out bool forwarding)

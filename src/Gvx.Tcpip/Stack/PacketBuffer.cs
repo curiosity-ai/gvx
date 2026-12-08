@@ -847,9 +847,10 @@ public sealed partial class Stack
         return clone;
     }
 
-    /// <summary>Appends the data of frag to dst (MergeFragment). NAT input merging waits for conntrack.</summary>
+    /// <summary>Appends the data of frag to dst and merges their NAT input (MergeFragment).</summary>
     public static void MergeFragment(PacketBuffer dst, PacketBuffer frag)
     {
+        NATPacketInput.Merge(dst, frag);
         frag._buf.TrimFront(frag.DataOffset());
         dst._buf.Merge(ref frag._buf);
     }
