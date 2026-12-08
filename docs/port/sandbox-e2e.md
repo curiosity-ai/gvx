@@ -1,0 +1,54 @@
+# Whole-System Sandbox Harness
+
+The package goldens check each layer of the boot path alone. This harness checks the integrated system: the Go runsc and the C# runsc run the same container workloads, and the C# output must match the Go output.
+
+## Parts
+
+| Part | Role |
+| :--- | :--- |
+| `oracle/golden_sandboxe2e.go` | Golden step `sandboxe2e`. Builds the kit, runs every case twice under the Go runsc, fails if the two runs differ, and writes `tests/golden/sandboxe2e/cases.jsonl`. `go run . sandboxe2e-kit DIR` builds the kit alone. |
+| `oracle/sandboxprobe` | A static guest probe for what the acceptprog probes leave out: gofer and tmpfs file I/O, pipes, Unix sockets with descriptor passing, loopback TCP and UDP, `/proc`, signals, threads, fork and exec, mmap, and exit status. `sandboxprobe lo-up` also brings up loopback in a host network namespace for the harness. |
+| `tools/Gvx.Runsc.Cli`, `tools/Gvx.Sentry.Cli` | The `runsc` and `gvisor_sentry` executables, as `runsc/main.go` and `runsc/cmd/sentry/sentry_main.go`. |
+| `tests/Gvx.Tests/SandboxE2ETests.cs` | Trait `Category=Sandbox`. Runs the kit's C# runsc on each golden case and compares stdout, stderr, and exit status. Skips unless `GVX_SANDBOX_E2E` names a kit. |
+| `scripts/sandbox-e2e.sh` | Builds the kit, publishes the C# runsc into it, and runs the tests (`test`), or times both runtimes (`bench`). |
+
+## Kit Layout
+
+| Path | Contents |
+| :--- | :--- |
+| `rootfs/` | The acceptprog probes (static, `-trimpath`), `cstatic` (gcc `-static -no-pie`), `sandboxprobe`, and `data/` files that `sandboxprobe` reads. Each case hard-links it into a fresh bundle. |
+| `go/runsc`, `go/gvisor-bin/` | The Go runsc, `gvisor_sentry`, and the C sidecars. |
+| `sidecars/` | The C sidecars (`gvisor-sentry-prewarmer`, `runsc-fd-parking`, `gvisor-proc-umounter`). The tree has no build rule for them; they build freestanding with `cc -O2 -static -nostdlib -fno-stack-protector -fno-builtin`. |
+| `cs/runsc`, `cs/gvisor-bin/` | The C# runsc and Sentry, published self-contained, plus the C sidecars. |
+
+The C# executables must be self-contained. The Sentry starts with an empty environment (only `TMPDIR`), so a framework-dependent app host cannot find the .NET runtime.
+
+## Host Setup
+
+The Go runsc runs every case on a Linux amd64 host where the harness runs as root with full capabilities, without extra setup:
+
+* Platforms `systrap` and `ptrace` both work. Yama is absent (`/proc/sys/kernel/yama` does not exist), so ptrace needs no change.
+* Cgroups are v1 with a v2 `unified` mount; runsc creates its cgroups under them. `--ignore-cgroups` is not needed.
+* Namespaces: runsc creates user, PID, mount, IPC, UTS, and network namespaces as root. No sysctl gates them.
+* runsc looks for its sidecars in `gvisor-bin/` next to its executable (or in `GVISOR_SIDECAR_BINARIES_DIR`). `gvisor_sentry`, `gvisor-sentry-prewarmer`, and `gvisor-proc-umounter` are required. Without `runsc-fd-parking` runsc only logs a warning; the netgofer and metric server are not used here.
+* With `--directfs=false` the Sentry runs as `nobody` in a new user namespace. Every directory above the kit and the bundle must then be searchable by others. Use a kit under `/tmp`, not under a mode 0700 directory.
+* `--network=sandbox` copies the interfaces of the container's network namespace. A fresh namespace has no interface that is up, so the sandbox gets no loopback (case `netstack-empty-netns`). The other netstack cases bind a namespace made with `unshare --net=FILE sandboxprobe lo-up`.
+* runsc binds a network namespace file into its `--root` directory (`null-netns`). Unmount it before removing the directory.
+* `go`, `cc` (gcc with static glibc), and `unshare(1)` must be installed. Without root, `cc`, or `unshare`, the golden step keeps the committed data and prints why. `GVX_SANDBOXE2E_SKIP=1` forces that.
+
+Nothing in the Go runsc needed `--rootless`, `--ignore-cgroups`, or `--TESTONLY-unsafe-nonroot` on this host. The goldens still include `--TESTONLY-unsafe-nonroot --directfs=false` cases, because that configuration skips the Sentry chroot and the capability re-exec, which the C# Sentry does not port yet.
+
+## Running
+
+```bash
+scripts/sandbox-e2e.sh                     # build the kit in /tmp/gvx-sandbox-e2e and run the Sandbox tests
+GVX_SANDBOX_E2E_DEBUG=1 scripts/sandbox-e2e.sh   # also keep C# runsc debug logs in KIT/logs/CASE
+GVX_SANDBOX_E2E=/tmp/gvx-sandbox-e2e GVX_SANDBOX_E2E_RUNTIME=go \
+  dotnet test --project tests/Gvx.Tests -- --filter-trait "Category=Sandbox"   # check the harness with the Go runsc
+scripts/sandbox-e2e.sh bench               # start-to-exit and microbench timings for both runtimes
+GVX_GOLDEN_ONLY=sandboxe2e scripts/gen.sh  # regenerate the goldens
+```
+
+## Normalization
+
+Each case lists its rules in `cases.jsonl`; both sides apply them in order. Paths of the bundle, the root directory, the kit, and the case directory become `$BUNDLE`, `$ROOT`, `$KIT`, and `$CASE`. Hex numbers of eight digits or more become `0xADDR`. `regprobe` reports the vector register size of the host CPU, which becomes `N`. `codewrite` timing lines (`INFO code-`) are dropped. The `compatprobe` JSON report becomes one line per probe (name, verdict, digest), the benchmark names, and the overall verdict; its fingerprint and timings are dropped. `microbench` is timed, not compared.
