@@ -234,6 +234,8 @@ public sealed class SysvIpcGoldenTests
         public MqRegistry Mq = null!;
         public MqFakeImpl Impl = null!;
         public readonly List<(SemSet Set, int Num, Notification Ch)?> Waits = [];
+        public SemSet? LastSet;
+        public MsgQueue? LastQueue;
     }
 
     private static string MqName(string shown) => shown switch
@@ -302,6 +304,7 @@ public sealed class SysvIpcGoldenTests
                 {
                     Errno err = sc.Sem.FindOrCreate(ctx, int.Parse(f[1]), int.Parse(f[2]), (FileMode)Convert.ToUInt32(f[3], 8), f[4] == "1", f[5] == "1", f[6] == "1", out SemSet? set);
                     o.Add(err != Errno.NOERRNO ? $"= {IpcTestContext.Err(err)}" : $"= id={set!.ID()} size={set.Size()}");
+                    sc.LastSet = set ?? sc.LastSet;
                     return;
                 }
             case "semrm":
@@ -483,6 +486,7 @@ public sealed class SysvIpcGoldenTests
                 {
                     Errno err = sc.Msg.FindOrCreate(ctx, int.Parse(f[1]), (FileMode)Convert.ToUInt32(f[2], 8), f[3] == "1", f[4] == "1", f[5] == "1", out MsgQueue? q);
                     o.Add(err != Errno.NOERRNO ? $"= {IpcTestContext.Err(err)}" : $"= id={q!.ID()}");
+                    sc.LastQueue = q ?? sc.LastQueue;
                     return;
                 }
             case "msgrm":
@@ -581,6 +585,38 @@ public sealed class SysvIpcGoldenTests
                     o.Add($"= {sb.ToString().TrimEnd('\n')}");
                     ctx.HasTgid = false;
                     return;
+                }
+            case "woken":
+                o.Add($"= {B(sc.Waits[0]!.Value.Ch.TryReceive())}");
+                return;
+            case "semopstale":
+                {
+                    string[] q = f[1].Split(':');
+                    Sembuf[] sops = [new Sembuf { SemNum = ushort.Parse(q[0]), SemOp = short.Parse(q[1]), SemFlg = short.Parse(q[2]) }];
+                    o.Add($"= {IpcTestContext.Err(sc.LastSet!.ExecuteOps(ctx, sops, c, 7, out _, out _))}");
+                    return;
+                }
+            case "msgsndstale":
+                o.Add($"= {IpcTestContext.Err(sc.LastQueue!.Send(ctx, new Gvx.Sentry.Kernel.Msgqueue.Message(1, "x"u8.ToArray()), true, 7))}");
+                return;
+            case "msgrcvstale":
+                o.Add($"= {IpcTestContext.Err(sc.LastQueue!.Receive(ctx, 0, 100, 0, 7, out _))}");
+                return;
+            case "semfill" or "msgfill":
+                {
+                    int n = 0;
+                    while (true)
+                    {
+                        Errno err = f[0] == "semfill"
+                            ? sc.Sem.FindOrCreate(ctx, 0, 1, (FileMode)0x180, true, true, false, out _)
+                            : sc.Msg.FindOrCreate(ctx, 0, (FileMode)0x180, true, true, false, out _);
+                        if (err != Errno.NOERRNO)
+                        {
+                            o.Add($"= {n} {IpcTestContext.Err(err)}");
+                            return;
+                        }
+                        n++;
+                    }
                 }
             case "mqdestroy":
                 sc.Mq.Destroy(ctx);

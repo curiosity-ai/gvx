@@ -205,7 +205,82 @@ func goldenSysvIpc(dir string) error {
 		for sc := 0; sc < 40; sc++ {
 			ipcScenario(w, r, sc)
 		}
+		ipcStaleScenario(w)
 	})
+}
+
+// ipcStaleScenario uses objects after IPC_RMID (EIDRM) and fills the
+// registries until they run out of IDs (ENOSPC). Its inputs are fixed.
+//
+//	semopstale <ops>, msgsndstale, msgrcvstale   act on the last removed object
+//	semfill, msgfill                             create private objects until an error
+func ipcStaleScenario(w *bufio.Writer) {
+	creds := ipcMakeCreds()
+	clock := &ktime.SyntheticClock{}
+	clock.Store(ktime.FromNanoseconds(1_700_000_000_000_000_000))
+	ctx := &ipcCtx{Context: context.Background(), creds: creds[0], clock: clock}
+	fmt.Fprintf(w, "scenario stale %d\n", clock.Now().Nanoseconds())
+	ns := creds[0].UserNamespace
+	semReg := semaphore.NewRegistry(ns)
+	msgReg := msgqueue.NewRegistry(ns)
+
+	fmt.Fprintf(w, "semget 0 2 600 1 1 0\n")
+	set, err := semReg.FindOrCreate(ctx, 0, 2, 0o600, true, true, false)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Fprintf(w, "= id=%d size=%d\n", set.ID(), set.Size())
+	fmt.Fprintf(w, "semop %d 7 0:-1:0\n", set.ID())
+	ch, num, _ := set.ExecuteOps(ctx, []linux.Sembuf{{SemNum: 0, SemOp: -1}}, ctx.creds, 7)
+	fmt.Fprintf(w, "= wait %d w0\n", num)
+	fmt.Fprintf(w, "semrm %d\n", set.ID())
+	fmt.Fprintf(w, "= %s\n", ipcErr(semReg.Remove(set.ID(), ctx.creds)))
+	select {
+	case <-ch:
+		fmt.Fprintf(w, "woken\n= true\n")
+	default:
+		fmt.Fprintf(w, "woken\n= false\n")
+	}
+	fmt.Fprintf(w, "semopstale 0:1:0\n")
+	_, _, err = set.ExecuteOps(ctx, []linux.Sembuf{{SemNum: 0, SemOp: 1}}, ctx.creds, 7)
+	fmt.Fprintf(w, "= %s\n", ipcErr(err))
+
+	fmt.Fprintf(w, "msgget 0 600 1 1 0\n")
+	q, err := msgReg.FindOrCreate(ctx, 0, 0o600, true, true, false)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Fprintf(w, "= id=%d\n", q.ID())
+	fmt.Fprintf(w, "msgrm %d\n", q.ID())
+	fmt.Fprintf(w, "= %s\n", ipcErr(msgReg.Remove(q.ID(), ctx.creds)))
+	fmt.Fprintf(w, "msgsndstale\n")
+	fmt.Fprintf(w, "= %s\n", ipcErr(q.Send(ctx, msgqueue.Message{Type: 1, Text: []byte("x")}, true, 7)))
+	fmt.Fprintf(w, "msgrcvstale\n")
+	_, err = q.Receive(ctx, 0, 100, 0, 7)
+	fmt.Fprintf(w, "= %s\n", ipcErr(err))
+
+	fmt.Fprintf(w, "semfill\n")
+	n := 0
+	for {
+		if _, err := semReg.FindOrCreate(ctx, 0, 1, 0o600, true, true, false); err != nil {
+			fmt.Fprintf(w, "= %d %s\n", n, ipcErr(err))
+			break
+		}
+		n++
+	}
+	fmt.Fprintf(w, "msgfill\n")
+	n = 0
+	for {
+		if _, err := msgReg.FindOrCreate(ctx, 0, 0o600, true, true, false); err != nil {
+			fmt.Fprintf(w, "= %d %s\n", n, ipcErr(err))
+			break
+		}
+		n++
+	}
+	fmt.Fprintf(w, "seminfo\n")
+	fmt.Fprintf(w, "= %s / %s highest=%d\n", ipcSemInfo(semReg.SemInfo()), ipcSemInfo(semReg.IPCInfo()), semReg.HighestIndex())
+	fmt.Fprintf(w, "msginfo\n")
+	fmt.Fprintf(w, "= %s / %s\n", ipcMsgInfo(msgReg.MsgInfo(ctx)), ipcMsgInfo(msgReg.IPCInfo(ctx)))
 }
 
 func ipcScenario(w *bufio.Writer, r *rand.Rand, sc int) {

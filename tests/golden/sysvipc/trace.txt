@@ -19286,3 +19286,30 @@ setval 2 -1 32767 89
 mqdestroy
   destroy 1
 = ok
+scenario stale 1700000000000000000
+semget 0 2 600 1 1 0
+= id=1 size=2
+semop 1 7 0:-1:0
+= wait 0 w0
+semrm 1
+= ok
+woken
+= true
+semopstale 0:1:0
+= err=43
+msgget 0 600 1 1 0
+= id=1
+msgrm 1
+= ok
+msgsndstale
+= err=43
+msgrcvstale
+= err=43
+semfill
+= 32000 err=28
+msgfill
+= 32000 err=28
+seminfo
+= 1024000000 32000 1024000000 1024000000 32000 500 500 32000 32767 32000 / 1024000000 32000 1024000000 1024000000 32000 500 500 20 32767 32767 highest=31999
+msginfo
+= 32000 0 8192 16384 32000 16 0 65535 / 512000 16384 8192 16384 32000 16 16384 65535
