@@ -243,6 +243,10 @@ internal static class GoTypes
     private static readonly Lock s_lock = new();
     private static readonly NullabilityInfoContext s_nullability = new();
 
+    // Native AOT has no metadata tokens; it lists fields in declaration order already.
+    private static IEnumerable<FieldInfo> DeclarationOrder(FieldInfo[] fields) =>
+        fields.Length > 0 && fields[0].HasMetadataToken() ? fields.OrderBy(f => f.MetadataToken) : fields;
+
     public static GoStructType StructOf([DynamicallyAccessedMembers(GoStruct.Members)] Type t)
     {
         lock (s_lock)
@@ -261,7 +265,7 @@ internal static class GoTypes
         st = new GoStructType(name, t);
         s_structs[t] = st;
         var fields = new List<GoField>();
-        foreach (FieldInfo f in t.GetFields(BindingFlags.Public | BindingFlags.Instance).OrderBy(f => f.MetadataToken))
+        foreach (FieldInfo f in DeclarationOrder(t.GetFields(BindingFlags.Public | BindingFlags.Instance)))
         {
             JsonAttribute? json = f.GetCustomAttribute<JsonAttribute>();
             if (json is null)

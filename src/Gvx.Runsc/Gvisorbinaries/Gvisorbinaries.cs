@@ -322,7 +322,7 @@ public static class Gvisorbinaries
     {
         List<string> argv = opts.Argv.Count == 0 ? [path] : opts.Argv;
         SysProcAttr sys = opts.SysProcAttr ?? new SysProcAttr();
-        int pid = Interop.ForkExec.Start(new ForkExecArgs
+        var a = new ForkExecArgs
         {
             Path = path,
             Argv = argv,
@@ -344,7 +344,9 @@ public static class Gvisorbinaries
             Groups = sys.Credential?.Groups ?? [],
             NoSetGroups = sys.Credential?.NoSetGroups ?? false,
             AmbientCaps = sys.AmbientCaps,
-        });
+        };
+        // A child with a parent death signal dies with its forking thread.
+        int pid = a.Pdeathsig != 0 ? PdeathsigThread.Fork(() => Interop.ForkExec.Start(a)) : Interop.ForkExec.Start(a);
         if (pid < 0)
         {
             throw new GoSyscallError(Gvx.Host.HostErrno.FromResult(pid));

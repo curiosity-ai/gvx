@@ -15,7 +15,8 @@ public static partial class Specutils
     /// thread's namespaces. Runs on a dedicated thread, since joining a
     /// namespace changes only the calling thread. If a namespace cannot be
     /// restored, that thread blocks forever, as in Go: its child may hold a
-    /// parent death signal tied to it.
+    /// parent death signal tied to it. For the same reason the thread lives
+    /// until a child with a parent death signal exits.
     /// </summary>
     public static void StartInNS(ExecCmd cmd, IReadOnlyList<LinuxNamespace> nss)
     {
@@ -23,6 +24,10 @@ public static partial class Specutils
         using var started = new ManualResetEventSlim(false);
         var t = new Thread(() =>
         {
+            // The child may hold a parent death signal tied to this thread,
+            // so the thread lives until the child exits (Go keeps the locked
+            // thread in its pool).
+            PdeathsigThread.MarkKeeper();
             List<Func<Exception?>> restores = [];
             try
             {
@@ -39,6 +44,10 @@ public static partial class Specutils
                     Log.Debugf($"Block the current system thread due to: {rerr.Message}");
                     Thread.Sleep(Timeout.Infinite);
                 }
+            }
+            if (err is null && cmd.Pid > 0 && (cmd.SysProcAttr?.Pdeathsig ?? 0) != 0)
+            {
+                PdeathsigThread.HoldUntilExit(cmd.Pid);
             }
         })
         {

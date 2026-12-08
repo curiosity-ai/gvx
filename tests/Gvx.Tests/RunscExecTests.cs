@@ -151,4 +151,31 @@ public sealed class RunscExecTests
         }
         Assert.Throws<RunscException>(() => RunscConsole.NewWithSocket(Path.Combine(dir, "missing")));
     }
+
+    // Linux sends the parent death signal when the forking thread exits.
+    // Before the fix, StartInNS's thread exited right after Start, and the
+    // kernel killed the gofer and the sandbox.
+    [Fact]
+    public void PdeathsigChildOutlivesTheStartingThread()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux() && File.Exists("/bin/sleep"), "Linux fork and exec");
+        ExecCmd viaNS = ExecCmd.Command("/bin/sleep", "30");
+        viaNS.SysProcAttr = new SysProcAttr { Pdeathsig = 9 };
+        Gvx.Runsc.Specutils.Specutils.StartInNS(viaNS, []);
+
+        ExecCmd viaThread = ExecCmd.Command("/bin/sleep", "30");
+        viaThread.SysProcAttr = new SysProcAttr { Pdeathsig = 9 };
+        var t = new Thread(viaThread.Start);
+        t.Start();
+        t.Join();
+
+        Thread.Sleep(300);
+        foreach (ExecCmd cmd in new[] { viaNS, viaThread })
+        {
+            Assert.Equal(0L, Posix.Wait4(cmd.Pid, out int _, 1 /* WNOHANG */));
+            Assert.Equal(0, Posix.Kill(cmd.Pid, 9));
+            int status = cmd.Wait();
+            Assert.Equal(9, status & 0x7f);
+        }
+    }
 }

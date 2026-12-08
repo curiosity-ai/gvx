@@ -16,7 +16,7 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | `bench/Gvx.Benchmarks/` | BenchmarkDotNet twins of the Go benchmarks in `oracle/bench_test.go`. |
 | `oracle/` | Go module (replaces `z.gfire.dev/gvx` with `../.references`) that emits golden data, generated C# tables, and Go benchmarks. |
 | `scripts/` | `gen.sh` (regenerate oracle outputs), `bench-compare.sh` (performance gate), `sandbox-e2e.sh` (whole-system Go vs C# runsc harness). |
-| `tools/` | Executables `runsc` and `gvisor_sentry` (`Gvx.Runsc.Cli`, `Gvx.Sentry.Cli`). Publish them self-contained: the Sentry starts with an empty environment. |
+| `tools/` | Executables `runsc` and `gvisor_sentry` (`Gvx.Runsc.Cli`, `Gvx.Sentry.Cli`). Publish them self-contained: the Sentry starts with an empty environment. `tools/Directory.Build.props` publishes them with Native AOT, non-PIE, and without dehydration, for start-up time. |
 
 ### 1.1 Assemblies
 
@@ -58,6 +58,9 @@ Root `Gvx` types (`Gvx.Addr`) hide a file-level alias of the same name inside `G
 ## 2. Porting Workflow
 
 Port packages bottom-up in the order of `TODO.md`. A package is done only when all five steps pass.
+
+> [!CAUTION]
+> Never run `runsc gofer`, `runsc boot`, `runsc run`, or `gvisor_sentry boot` (Go or C#) by hand outside a fresh mount namespace (`unshare -m --propagation private`), and never in the session's own mount namespace. The gofer's root setup pivots the root of its mount namespace; run in the session's namespace, it broke a whole container. Use `scripts/sandbox-e2e.sh`, which re-execs itself in a private mount namespace. Tell every subagent this rule.
 
 1. Read the Go package and its callers in `.references/`. Note panics, integer widths, and shift semantics.
 2. Extend `oracle/golden.go` to emit golden vectors from the real Go code. Use real producers (the Go EROFS compiler, the Go netstack) rather than hand-built fixtures.

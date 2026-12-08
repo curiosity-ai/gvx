@@ -139,7 +139,7 @@ public sealed class WhpxEngineTests
         }
         else
         {
-            Assert.Equal(["ptrace"], Platforms.Names());
+            Assert.Equal(["ptrace", "systrap"], Platforms.Names());
         }
     }
 

@@ -171,7 +171,7 @@ public sealed partial class ExecCmd
                 NoSetGroups = sys.Credential?.NoSetGroups ?? false,
                 AmbientCaps = sys.AmbientCaps,
             };
-            int pid = ForkExec.Start(a);
+            int pid = a.Pdeathsig != 0 ? PdeathsigThread.Fork(() => ForkExec.Start(a)) : ForkExec.Start(a);
             if (pid < 0)
             {
                 Errno e = Gvx.Host.HostErrno.FromResult(pid);

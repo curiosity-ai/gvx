@@ -1,0 +1,15 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- runsc execs itself (gofer) and the Sentry for every container, so start-up time matters. -->
+  <PropertyGroup>
+    <PublishAot>true</PublishAot>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <!-- Rehydration costs about 15M instructions per start. -->
+    <IlcDehydrate>false</IlcDehydrate>
+    <!-- A PIE image has about 249k relative relocations (2 ms per start). Go builds runsc non-PIE on linux/amd64 too. -->
+    <PositionIndependentExecutable>false</PositionIndependentExecutable>
+    <!-- Gvx.Specs uses NullabilityInfoContext to tell *T from T. -->
+    <NullabilityInfoContextSupport>true</NullabilityInfoContextSupport>
+  </PropertyGroup>
+</Project>

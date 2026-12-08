@@ -31,13 +31,37 @@ if [ "$(id -u)" != 0 ]; then
   exit 1
 fi
 
+# runsc gofer pivots the root of its mount namespace. Never let it run in the
+# session's own namespace: re-exec in a fresh private mount namespace.
+if [ "${GVX_SANDBOX_E2E_MNTNS:-}" != "$(readlink /proc/self/ns/mnt)" ]; then
+  if [ -n "${GVX_SANDBOX_E2E_UNSHARING:-}" ]; then
+    echo "sandbox-e2e: could not enter a private mount namespace" >&2
+    exit 1
+  fi
+  export GVX_SANDBOX_E2E_UNSHARING=1
+  exec unshare -m --propagation private -- /bin/sh -c 'GVX_SANDBOX_E2E_MNTNS="$(readlink /proc/self/ns/mnt)" exec "$0" "$@"' "$0" ${mode} "$kit"
+fi
+
+case "$(uname -m)" in
+  x86_64) rid=linux-x64 ;;
+  aarch64) rid=linux-arm64 ;;
+  *) echo "sandbox-e2e: unsupported machine $(uname -m)" >&2; exit 1 ;;
+esac
+
 build_kit() {
   (cd "$root/oracle" && go run . sandboxe2e-kit "$kit")
-  # The C# runsc is self-contained: the sandbox process runs with an empty
-  # environment, so an app host could not find a shared .NET runtime.
+  # The C# tools publish with Native AOT (tools/Directory.Build.props), which
+  # is self-contained: the sandbox process runs with an empty environment, so
+  # an app host could not find a shared .NET runtime.
+  local pub
+  pub="$(mktemp -d /tmp/sandbox-e2e-publish.XXXXXX)"
+  "$dotnet" publish "$root/tools/Gvx.Runsc.Cli" -c Release -r "$rid" -o "$pub/runsc" -v quiet -nologo
+  "$dotnet" publish "$root/tools/Gvx.Sentry.Cli" -c Release -r "$rid" -o "$pub/sentry" -v quiet -nologo
   rm -rf "$kit/cs"
-  "$dotnet" publish "$root/tools/Gvx.Runsc.Cli" -c Release -r linux-x64 --self-contained -o "$kit/cs" -v quiet -nologo
-  "$dotnet" publish "$root/tools/Gvx.Sentry.Cli" -c Release -r linux-x64 --self-contained -o "$kit/cs/gvisor-bin" -v quiet -nologo
+  mkdir -p "$kit/cs/gvisor-bin"
+  cp "$pub/runsc/runsc" "$pub/runsc/runsc.dbg" "$pub/sentry/gvisor_sentry" "$pub/sentry/gvisor_sentry.dbg" "$kit/cs/"
+  cp "$pub/runsc/runsc" "$pub/runsc/runsc.dbg" "$pub/sentry/gvisor_sentry" "$pub/sentry/gvisor_sentry.dbg" "$kit/cs/gvisor-bin/"
+  rm -rf "$pub"
   cp "$kit"/sidecars/* "$kit/cs/gvisor-bin/"
   # Without directfs the sandbox runs as nobody; it must reach the sidecars.
   chmod -R o+rX "$kit"
@@ -95,11 +119,21 @@ run() {
 mkdir -p "$work/root-go" "$work/root-cs"
 # Process start cost: runsc execs itself (gofer) and the Sentry for every
 # container, so each start pays it three times.
-for rt in go cs; do
+# time_cli LABEL CMD...: mean wall time of a command whose status is ignored
+# (the usage paths exit non-zero).
+time_cli() {
+  local label="$1" t0 t1
+  shift
   t0=$(date +%s%N)
-  for _ in $(seq "$runs"); do env -i "$kit/$rt/runsc" --version > /dev/null; done
+  for _ in $(seq "$runs"); do env -i "$@" > /dev/null 2>&1 || true; done
   t1=$(date +%s%N)
-  echo "cli-start $rt: $(((t1 - t0) / runs / 1000000)) ms mean over $runs runs (runsc --version)"
+  echo "cli-start $label: $(((t1 - t0) / runs / 1000)) us mean over $runs runs"
+}
+for rt in go cs; do
+  time_cli "$rt runsc --version" "$kit/$rt/runsc" --version
+  time_cli "$rt runsc help" "$kit/$rt/runsc" help
+  time_cli "$rt runsc gofer (usage)" "$kit/$rt/runsc" gofer
+  time_cli "$rt gvisor_sentry boot (usage)" "$kit/$rt/gvisor-bin/gvisor_sentry" boot
 done
 for rt in go cs; do
   total=0 ok=0 status=0 err=""
