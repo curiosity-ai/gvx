@@ -48,7 +48,7 @@ public sealed class Writer : Stream
     public override void Write(byte[] buffer, int offset, int count)
     {
         Log.Infof($"{Encoding.UTF8.GetString(buffer, offset, count)}");
-        using Stream stdout = Console.OpenStandardOutput();
+        using Stream stdout = System.Console.OpenStandardOutput();
         stdout.Write(buffer, offset, count);
     }
 
@@ -76,8 +76,8 @@ public static partial class Util
     public static void Infof(string msg)
     {
         Log.Infof($"{msg}");
-        Console.Out.Write(msg + "\n");
-        Console.Out.Flush();
+        System.Console.Out.Write(msg + "\n");
+        System.Console.Out.Flush();
     }
 
     /// <summary>The JSON line Errorf writes to ErrorLogger (Go: jsonError).</summary>
@@ -93,8 +93,8 @@ public static partial class Util
     public static int Errorf(string msg)
     {
         Log.Warningf($"FATAL ERROR: {msg}");
-        Console.Error.Write(msg + "\n");
-        Console.Error.Flush();
+        System.Console.Error.Write(msg + "\n");
+        System.Console.Error.Flush();
         if (ErrorLogger is { } w)
         {
             w.Write(Encoding.UTF8.GetBytes(JsonError(msg, GoTime.Now())));

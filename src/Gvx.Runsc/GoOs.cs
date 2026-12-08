@@ -73,6 +73,33 @@ public readonly record struct GoFileInfo(uint Mode, ulong Ino)
     public bool IsSymlink => (Mode & S_IFMT) == 0xa000;
 }
 
+/// <summary>
+/// An *os.File: a stream over a descriptor that remembers the name it was
+/// opened with, as Go's File.Name reports it.
+/// </summary>
+public sealed class GoFile(int fd, string name, FileAccess access = FileAccess.ReadWrite, bool ownsHandle = true)
+    : FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle(fd, ownsHandle), access, bufferSize: 0)
+{
+    /// <summary>The name the file was opened or created with.</summary>
+    public override string Name { get; } = name;
+
+    /// <summary>
+    /// The descriptor number (Go: File.Fd). It is cached: FileStream's
+    /// SafeFileHandle getter moves the file offset to the stream's own
+    /// position, which would undo direct reads and writes.
+    /// </summary>
+    public int Fd { get; } = fd;
+
+    /// <summary>The descriptor of f, without touching its offset when f is a GoFile.</summary>
+    public static int FdOf(FileStream f) => f is GoFile g ? g.Fd : (int)f.SafeFileHandle.DangerousGetHandle();
+
+    /// <summary>Go: os.NewFile. Takes ownership of fd.</summary>
+    public static GoFile NewFile(int fd, string name) => new(fd, name);
+
+    /// <summary>os.Stdin, os.Stdout, and os.Stderr: files over descriptors 0 to 2 that are never closed.</summary>
+    public static GoFile Stdio(int fd) => new(fd, fd switch { 0 => "/dev/stdin", 1 => "/dev/stdout", _ => "/dev/stderr" }, fd == 0 ? FileAccess.Read : FileAccess.Write, ownsHandle: false);
+}
+
 /// <summary>Go os functions over Posix calls.</summary>
 public static class GoOs
 {
@@ -149,6 +176,31 @@ public static class GoOs
         }
     }
 
+    /// <summary>io.ReadAll of fd; a failure throws a PathError with op "read".</summary>
+    public static byte[] ReadAll(int fd, string path)
+    {
+        var w = new ArrayBufferWriter<byte>(512);
+        while (true)
+        {
+            Span<byte> buf = w.GetSpan(4096);
+            long n = Posix.Read(fd, buf);
+            if (n < 0)
+            {
+                Errno e = Err(n);
+                if (e == Errno.EINTR)
+                {
+                    continue;
+                }
+                throw new GoPathError("read", path, e);
+            }
+            if (n == 0)
+            {
+                return w.WrittenSpan.ToArray();
+            }
+            w.Advance((int)n);
+        }
+    }
+
     /// <summary>Writes all of data to fd; a failure throws a PathError with op "write".</summary>
     public static void WriteAll(int fd, string path, ReadOnlySpan<byte> data)
     {
@@ -165,6 +217,59 @@ public static class GoOs
                 throw new GoPathError("write", path, e);
             }
             data = data[(int)n..];
+        }
+    }
+
+    /// <summary>os.OpenFile returning a file; throws a PathError with op "open".</summary>
+    public static GoFile OpenFile(string path, int flags, uint perm)
+    {
+        int fd = Open(path, flags, perm);
+        int acc = flags & 3;
+        return new GoFile(fd, path, acc == LinuxAbi.O_WRONLY ? FileAccess.Write : acc == LinuxAbi.O_RDONLY ? FileAccess.Read : FileAccess.ReadWrite);
+    }
+
+    /// <summary>
+    /// log.OpenFile with Go's open flags and error text. Returns null for
+    /// an empty pattern.
+    /// </summary>
+    public static GoFile? OpenLogFile(string logPattern, int flags, ILogFileOpts opts)
+    {
+        if (logPattern.Length == 0)
+        {
+            return null;
+        }
+        string logPath = opts.Build(logPattern);
+        string dir = GoPath.Dir(logPath);
+        try
+        {
+            MkdirAll(dir, 0x1ed /* 0o755 */);
+        }
+        catch (GoPathError e)
+        {
+            throw new RunscException($"error creating dir {GoText.Quote(dir)}: {e.Message}", e);
+        }
+        try
+        {
+            return OpenFile(logPath, flags, 0x1a4 /* 0o644 */);
+        }
+        catch (GoPathError e)
+        {
+            throw new RunscException($"error opening file {GoText.Quote(logPath)}: {e.Message}", e);
+        }
+    }
+
+    /// <summary>os.WriteFile: creates or truncates path and writes data.</summary>
+    public static void WriteFile(string path, ReadOnlySpan<byte> data, uint perm)
+    {
+        // Go: O_WRONLY | O_CREATE | O_TRUNC.
+        int fd = Open(path, LinuxAbi.O_WRONLY | LinuxAbi.O_CREAT | LinuxAbi.O_TRUNC, perm);
+        try
+        {
+            WriteAll(fd, path, data);
+        }
+        finally
+        {
+            Posix.Close(fd);
         }
     }
 
@@ -243,6 +348,116 @@ public static class GoOs
 
     /// <summary>unix.Rmdir: returns the bare errno.</summary>
     public static Errno Rmdir(string path) => Err(Posix.Unlinkat(LinuxAbi.AT_FDCWD, CString(path), LinuxAbi.AT_REMOVEDIR));
+
+    /// <summary>filepath.EvalSymlinks on Unix, with Go's errors (a port of walkSymlinks).</summary>
+    public static string EvalSymlinks(string path)
+    {
+        int volLen = path.Length > 0 && path[0] == '/' ? 1 : 0;
+        string vol = path[..volLen];
+        string dest = vol;
+        int linksWalked = 0;
+        for (int start = volLen, end = volLen; start < path.Length; start = end)
+        {
+            while (start < path.Length && path[start] == '/')
+            {
+                start++;
+            }
+            end = start;
+            while (end < path.Length && path[end] != '/')
+            {
+                end++;
+            }
+            if (end == start)
+            {
+                break;
+            }
+            string comp = path[start..end];
+            if (comp == ".")
+            {
+                continue;
+            }
+            if (comp == "..")
+            {
+                int r;
+                for (r = dest.Length - 1; r >= volLen; r--)
+                {
+                    if (dest[r] == '/')
+                    {
+                        break;
+                    }
+                }
+                if (r < volLen || dest[(r + 1)..] == "..")
+                {
+                    if (dest.Length > volLen)
+                    {
+                        dest += "/";
+                    }
+                    dest += "..";
+                }
+                else
+                {
+                    dest = dest[..r];
+                }
+                continue;
+            }
+            if (dest.Length > 0 && dest[^1] != '/')
+            {
+                dest += "/";
+            }
+            dest += comp;
+            GoFileInfo fi = Stat(dest, follow: false);
+            if (!fi.IsSymlink)
+            {
+                if (!fi.IsDir && end < path.Length)
+                {
+                    throw new GoSyscallError(Errno.ENOTDIR);
+                }
+                continue;
+            }
+            if (++linksWalked > 255)
+            {
+                throw new RunscException("EvalSymlinks: too many links");
+            }
+            string link = Readlink(dest);
+            path = link + path[end..];
+            if (link.Length > 0 && link[0] == '/')
+            {
+                dest = "/";
+                end = 1;
+                vol = "/";
+                volLen = 1;
+            }
+            else
+            {
+                int r;
+                for (r = dest.Length - 1; r >= volLen; r--)
+                {
+                    if (dest[r] == '/')
+                    {
+                        break;
+                    }
+                }
+                dest = r < volLen ? vol : dest[..r];
+                end = 0;
+            }
+        }
+        return GoPath.Clean(dest);
+    }
+
+    /// <summary>
+    /// os.Environ: the environment as KEY=VALUE strings. .NET keeps no
+    /// order, so the keys are sorted.
+    /// </summary>
+    public static List<string> Environ()
+    {
+        var env = new List<string>();
+        foreach (System.Collections.DictionaryEntry e in Environment.GetEnvironmentVariables())
+        {
+            env.Add($"{e.Key}={e.Value}");
+        }
+        env.Sort(StringComparer.Ordinal);
+        return env;
+    }
 
     /// <summary>os.Readlink.</summary>
     public static string Readlink(string path)

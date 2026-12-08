@@ -8,6 +8,7 @@
     <ProjectReference Include="..\Gvx.Gofer\Gvx.Gofer.csproj" />
     <ProjectReference Include="..\Gvx.Urpc\Gvx.Urpc.csproj" />
     <ProjectReference Include="..\Gvx.State\Gvx.State.csproj" />
+    <ProjectReference Include="..\Gvx.Control\Gvx.Control.csproj" />
   </ItemGroup>
 
   <ItemGroup>
