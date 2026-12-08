@@ -4,7 +4,8 @@ package main
 // (tests/golden/gvxshim). Two shadow builds run oracle/gvxshimshadow/emit.go:
 // unix.txt with platform_unix.go and windows.txt with platform_windows.go,
 // each with its host calls dropped. Both use Linux path rules for the
-// bundle check, as the shadow runs on Linux.
+// bundle check, as the shadow runs on Linux. service.txt comes from a third
+// build that adds service.go and runs oracle/gvxshimsvcshadow/emit.go.
 
 import (
 	"path/filepath"
@@ -35,6 +36,15 @@ func goldenGvxshim(dir string) error {
 		drop:    unixDrop,
 		emitDir: "gvxshimshadow",
 	}, filepath.Join(dir, "unix.txt")); err != nil {
+		return err
+	}
+	if err := runOSShadow(osShadow{
+		src:     "internal/gvxshim",
+		pkg:     "gvxshim",
+		files:   append(append([]string{}, gvxshimCommonFiles...), "platform_unix.go", "service.go"),
+		drop:    unixDrop,
+		emitDir: "gvxshimsvcshadow",
+	}, filepath.Join(dir, "service.txt")); err != nil {
 		return err
 	}
 	winDrop := append(append([]string{}, gvxshimCommonDrop...),

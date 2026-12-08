@@ -76,6 +76,13 @@ public static class SpecJson
     public static string? DecodeStrictLoose(ReadOnlySpan<byte> data, GoStruct target) =>
         Decode(data, target, disallowUnknown: false, decoder: true);
 
+    /// <summary>
+    /// Registers the factory of a list or map type that fields of struct
+    /// classes outside this assembly use.
+    /// </summary>
+    public static void RegisterCollection<T>(Func<T> make)
+        where T : class => GoTypes.RegisterCollection(typeof(T), make);
+
     /// <summary>json.Unmarshal into a map[string]*T. Returns Go's error text, or null.</summary>
     public static string? UnmarshalMap<[DynamicallyAccessedMembers(GoStruct.Members)] T>(ReadOnlySpan<byte> data, out Dictionary<string, T?>? m)
         where T : GoStruct

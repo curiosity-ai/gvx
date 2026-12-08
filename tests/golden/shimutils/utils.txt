@@ -1,0 +1,122 @@
+key "dev.gvisor.spec.mount.vol.type" true "vol" "type"
+key "dev.gvisor.spec.mount.a.b.c" true "a" "c"
+key "dev.gvisor.spec.mount." true "" ""
+key "other.key" false "other" "key"
+key "dev.gvisor.spec.mount.x" true "x" "x"
+hassize "" false
+hassize "size=1" true
+hassize "rw,size=2k" true
+hassize "rw,nosize=1" false
+hassize " size=1" false
+hassize "rw," false
+subpath "/a/b" "/a" true
+subpath "/a" "/a/" true
+subpath "/ab" "/a" false
+subpath "/a/../b" "/b" true
+subpath "/x" "/" true
+subpath "rel" "rel" true
+subpath "/a/b" "/a/b/c" false
+lockpath /run/gvx/.shim-rootfs-cleanup/b221b4f9835ec75210d323cbb0118816f8e7a10a0d75b4b0a2feff7f04497e82
+forceshared v true
+forceshared w false
+forceshared x false
+forceshared y false
+logs 0 - "-" ""
+logs 1 true "" ""
+logs 2 true "/var/log/pods/ns_name_uid1/gvisor.log" "/var/log/pods/ns_name_uid1/gvisor_panic.log"
+logs 3 false "x/gvisor.log" "x/gvisor_panic.log"
+parse [51 52 54 56 57 60]
+findmounts-nofile []
+findpod-nofile []
+findmounts 0 []
+findmounts 1 []
+findmounts 2 [51]
+findmounts 3 [51 52]
+findmounts 4 []
+findmounts 5 [52 60]
+findpod "" []
+findpod "uid1" [54]
+findpod "uid2" [56]
+findpod "uid3" []
+abort-nodir err failed to abort FUSE connection 51: sysfs fusectl directory "$ROOT/fusectl" is not mounted on host|failed to abort FUSE connection 52: sysfs fusectl directory "$ROOT/fusectl" is not mounted on host
+abort err failed to abort FUSE connection 52: open $ROOT/fusectl/52/abort: is a directory
+abort-file "1"
+abort-none ok
+writespec ok
+written {"ociVersion":"1.0.2","annotations":{"dev.gvisor.fuse.abort-on-teardown":"true","io.kubernetes.cri.sandbox-uid":"pod-uid-9"}}
+readspec sb1 "1.0.2" ok
+readspec bad "" err unexpected end of JSON input
+readspec missing "" err open $ROOT/bundles/missing/config.json: no such file or directory
+poduid 0 "" err could not determine pod UID from spec
+fuseabort 0 false
+poduid 1 "" err could not determine pod UID from spec
+fuseabort 1 false
+poduid 2 "u0" ok
+fuseabort 2 false
+poduid 3 "olduid" ok
+fuseabort 3 false
+poduid 4 "newuid" ok
+fuseabort 4 false
+poduid 5 "" err could not determine pod UID from spec
+fuseabort 5 false
+poduid 6 "pod-uid-9" ok
+fuseabort 6 true
+poduid 7 "" err could not determine pod UID from spec
+fuseabort 7 false
+poduid 8 "" err could not determine pod UID from spec
+fuseabort 8 false
+poduid 9 "" err could not determine pod UID from spec
+fuseabort 9 false
+poduid 10 "" err could not determine pod UID from spec
+fuseabort 10 false
+poduid 11 "" err could not determine pod UID from spec
+fuseabort 11 false
+fuseabort-own true
+goferpid $ROOT/runsc  "c1" 123
+goferpid $ROOT/runsc $ROOT/bundles/c2 "c2" 456
+goferpid $ROOT/runsc  "c2" 789
+goferpid $ROOT/runsc  "c3" 0
+goferpid $ROOT/runsc  "c4" 0
+goferpid $ROOT/runsc $ROOT/bundles/c5 "c5" 0
+goferpid   "c1" 0
+goferpid $ROOT/runsc  "" 0
+goferpid $ROOT/runsc $ROOT/bundles/missing "c1" 123
+dead false true
+waitexit-dead ok
+waitexit-stopped err process wait stopped by caller
+abortcontainer "uid1"  ok
+abortcontainer "" $ROOT/bundles/fc ok
+abortcontainer "" $ROOT/bundles/missing err open $ROOT/bundles/missing/config.json: no such file or directory
+abortcontainer ""  err neither podUID nor bundleDir provided for container "c"
+cleanup-ok ok
+cleanup-err err boom
+cleanup-after ran=2 removed=true
+cleanup-canceled err context canceled ran=2
+cleanup-baddir err mkdir $ROOT/locks/file: not a directory
+volumes 0 true ok {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.mem.options":"size=1048576","dev.gvisor.spec.mount.mem.source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/mem","dev.gvisor.spec.mount.mem.type":"tmpfs","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 1 true ok {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.mem.options":"rw,size=1m","dev.gvisor.spec.mount.mem.source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/mem","dev.gvisor.spec.mount.mem.type":"tmpfs","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 2 true ok {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.mem.options":"ro,size=1048576","dev.gvisor.spec.mount.mem.source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/mem","dev.gvisor.spec.mount.mem.type":"tmpfs","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 3 true ok {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.disk.source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/disk","dev.gvisor.spec.mount.disk.type":"tmpfs","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 4 true ok {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.zerofr.options":"size=5120","dev.gvisor.spec.mount.zerofr.source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/zerofr","dev.gvisor.spec.mount.zerofr.type":"tmpfs","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 5 true ok {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.full.share":"shared","dev.gvisor.spec.mount.full.source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/full","dev.gvisor.spec.mount.full.type":"bind","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 6 true ok {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.selfstore.source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/selfstore","dev.gvisor.spec.mount.selfstore.type":"tmpfs","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 7 true ok {"ociVersion":"","annotations":{"dev.gvisor.flag.host-uds":"open","dev.gvisor.spec.mount.gke-gcsfuse-tmp.share":"shared","dev.gvisor.spec.mount.gke-gcsfuse-tmp.source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/gke-gcsfuse-tmp","dev.gvisor.spec.mount.gke-gcsfuse-tmp.type":"bind","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 8 true ok {"ociVersion":"","annotations":{"dev.gvisor.flag.host-uds":"all","dev.gvisor.spec.mount.gke-gcsfuse-tmp.share":"shared","dev.gvisor.spec.mount.gke-gcsfuse-tmp.source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/gke-gcsfuse-tmp","dev.gvisor.spec.mount.gke-gcsfuse-tmp.type":"bind","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 9 true ok {"ociVersion":"","annotations":{"dev.gvisor.empty-dir.forced.force-shared":"true","dev.gvisor.spec.mount.forced.share":"shared","dev.gvisor.spec.mount.forced.source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/forced","dev.gvisor.spec.mount.forced.type":"bind","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 10 true ok {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.sec.source":"$ROOT/pods/uid1/volumes/kubernetes.io~secret/sec","dev.gvisor.spec.mount.sec.type":"bind","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 11 false err get volume path for "twice": unexpected matched volume list [$ROOT/pods/uid1/volumes/a/twice $ROOT/pods/uid1/volumes/b/twice] {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.twice.type":"bind","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 12 false err get volume path for "none": unexpected matched volume list [] {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.none.type":"bind","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 13 false ok {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.mem.type":"tmpfs"}}
+volumes 14 false ok {"ociVersion":"","annotations":{"dev.gvisor.spec.mount.mem.share":"pod","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 15 true ok {"ociVersion":"","mounts":[{"destination":"/m","type":"tmpfs","source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/mem","options":["rw"]},{"destination":"/o","type":"bind","source":"/other"}],"annotations":{"dev.gvisor.spec.mount.mem.type":"tmpfs","io.kubernetes.cri.container-type":"container"}}
+volumes 16 false ok {"ociVersion":"","mounts":[{"destination":"/f","type":"bind","source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/full","options":["rbind"]}],"annotations":{"dev.gvisor.spec.mount.full.type":"tmpfs","io.kubernetes.cri.container-type":"container"}}
+volumes 17 false ok {"ociVersion":"","mounts":[{"destination":"/g","type":"bind","source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/gke-gcsfuse-tmp"}],"annotations":{"dev.gvisor.flag.host-uds":"open","dev.gvisor.spec.mount.gke-gcsfuse-tmp.type":"tmpfs","io.kubernetes.cri.container-type":"container"}}
+volumes 18 false ok {"ociVersion":"","mounts":[{"destination":"/g","type":"bind","source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/forced"}],"annotations":{"dev.gvisor.empty-dir.forced.force-shared":"true","dev.gvisor.spec.mount.forced.type":"tmpfs","io.kubernetes.cri.container-type":"container"}}
+volumes 19 true ok {"ociVersion":"","mounts":[{"destination":"/s","type":"tmpfs","source":"$ROOT/pods/uid1/volumes/kubernetes.io~secret/sec"}],"annotations":{"dev.gvisor.spec.mount.sec.type":"tmpfs","io.kubernetes.cri.container-type":"container"}}
+volumes 20 false ok {"ociVersion":"","mounts":[{"destination":"/m","type":"bind","source":"$ROOT/pods/uid1/volumes/kubernetes.io~empty-dir/mem"}],"annotations":{"dev.gvisor.spec.mount.mem.type":"bind","io.kubernetes.cri.container-type":"container"}}
+volumes 21 true ok {"ociVersion":"","mounts":[{"destination":"/dev/shm","type":"tmpfs","source":"/run/shm","options":["rw"]}],"annotations":{"dev.gvisor.spec.mount.gvisorinternaldevshm.options":"rw,size=1048576","dev.gvisor.spec.mount.gvisorinternaldevshm.share":"pod","dev.gvisor.spec.mount.gvisorinternaldevshm.source":"/run/shm","dev.gvisor.spec.mount.gvisorinternaldevshm.type":"tmpfs","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 22 true ok {"ociVersion":"","mounts":[{"destination":"/dev/shm","type":"tmpfs","source":"/run/x/shm"}],"annotations":{"dev.gvisor.spec.mount.gvisorinternaldevshm.options":"rw,size=1048576","dev.gvisor.spec.mount.gvisorinternaldevshm.share":"pod","dev.gvisor.spec.mount.gvisorinternaldevshm.source":"/run/x/shm","dev.gvisor.spec.mount.gvisorinternaldevshm.type":"tmpfs","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 23 true ok {"ociVersion":"","mounts":[{"destination":"/dev/shm","type":"tmpfs","source":"/run/fail"}],"annotations":{"dev.gvisor.spec.mount.gvisorinternaldevshm.options":"rw","dev.gvisor.spec.mount.gvisorinternaldevshm.share":"pod","dev.gvisor.spec.mount.gvisorinternaldevshm.source":"/run/fail","dev.gvisor.spec.mount.gvisorinternaldevshm.type":"tmpfs","io.kubernetes.cri.container-type":"sandbox","io.kubernetes.cri.sandbox-uid":"uid1"}}
+volumes 24 true ok {"ociVersion":"","mounts":[{"destination":"/dev/shm","type":"tmpfs","source":"/run/shm"}],"annotations":{"io.kubernetes.cri.container-type":"container"}}
+volumes 25 true ok {"ociVersion":"","mounts":[{"destination":"/dev/shm","type":"tmpfs","source":"/run/shm"}],"annotations":{"dev.gvisor.spec.mount.gvisorinternaldevshm.options":"rw,size=1048576","dev.gvisor.spec.mount.gvisorinternaldevshm.share":"pod","dev.gvisor.spec.mount.gvisorinternaldevshm.source":"/run/shm","dev.gvisor.spec.mount.gvisorinternaldevshm.type":"tmpfs"}}
+volumes 26 false ok {"ociVersion":"","mounts":[{"destination":"/dev/shm","type":"tmpfs","source":"/run/shm"}],"annotations":{"io.kubernetes.cri.container-type":"container"}}
