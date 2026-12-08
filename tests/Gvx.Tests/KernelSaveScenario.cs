@@ -30,6 +30,11 @@ internal static class KernelSaveScenario
             "sock pair 1 5 0", "sock send 2 0 01020304", "sock send 2 0 05", "sock setopt 3 1 16 01000000", "sock shutdown 2 1",
             "sock pair 1 2 0", "sock send 4 0 aabb", "sock setopt 5 1 7 00400000", "sock socket 1 2 0", "fork 1",
         ],
+        "cputimers" =>
+        [
+            "setitimer 1 1 50000 0", "setitimer 1 2 70000 10000", "tcreate 1 2 0 12 0 7", "tset 1 0 0 30000000 0",
+            "tcreate 1 3 0 14 0 8", "tset 1 1 0 20000000 5000000", "tcreate 1 3 0 14 0 9", "tset 1 2 0 20000000 0",
+        ],
         "pidfd" => ["fork 1", "clone 2 0x50f00 1", "pidfd 1 2 0", "pidfd 1 2 0", "pidfd 1 3 0x80"],
         _ => throw new ArgumentException(name),
     };

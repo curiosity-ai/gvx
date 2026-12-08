@@ -188,6 +188,27 @@ var kernelSaveScenarios = []struct {
 		"sock ready 0",
 		"sock recv 0 0 16",
 	}},
+	// Armed CPU-time interval timers and POSIX timers on the process and
+	// thread CPU clocks.
+	{"cputimers", []string{
+		"setitimer 1 1 50000 0",
+		"setitimer 1 2 70000 10000",
+		"tcreate 1 2 0 12 0 7",
+		"tset 1 0 0 30000000 0",
+		"tcreate 1 3 0 14 0 8",
+		"tset 1 1 0 20000000 5000000",
+		"tcreate 1 3 0 14 0 9",
+		"tset 1 2 0 20000000 0",
+	}, []string{
+		"getitimer 1 1",
+		"getitimer 1 2",
+		"tget 1 0",
+		"tget 1 1",
+		"tget 1 2",
+		"tdel 1 1",
+		"setitimer 1 1 0 0",
+		"tget 1 2",
+	}},
 	{"pidfd", []string{
 		"fork 1",
 		"clone 2 0x50f00 1",
