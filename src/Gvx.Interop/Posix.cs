@@ -209,6 +209,9 @@ public static unsafe partial class Posix
     /// <summary>dup(2).</summary>
     public static int Dup(int fd) => (int)Ret(dup(fd));
 
+    /// <summary>dup2(2).</summary>
+    public static int Dup2(int oldfd, int newfd) => (int)Ret(dup2(oldfd, newfd));
+
     /// <summary>fcntl(2) with an integer argument.</summary>
     public static int Fcntl(int fd, int cmd, long arg) =>
         (int)Ret(s_darwinArm64 ? fcntl_va(fd, cmd, 0, 0, 0, 0, 0, 0, (nint)arg) : fcntl(fd, cmd, (nint)arg));
@@ -318,6 +321,9 @@ public static unsafe partial class Posix
 
     /// <summary>munmap(2).</summary>
     public static int Munmap(nint addr, ulong length) => (int)Ret(munmap(addr, (nuint)length));
+
+    /// <summary>mprotect(2).</summary>
+    public static int Mprotect(nint addr, ulong length, int prot) => (int)Ret(mprotect(addr, (nuint)length, prot));
 
     /// <summary>memfd_create(2) (Linux). name is NUL-terminated.</summary>
     public static int MemfdCreate(ReadOnlySpan<byte> name, uint flags)
@@ -638,6 +644,9 @@ public static unsafe partial class Posix
     private static partial int dup(int fd);
 
     [LibraryImport(Libc, SetLastError = true)]
+    private static partial int dup2(int oldfd, int newfd);
+
+    [LibraryImport(Libc, SetLastError = true)]
     private static partial int fcntl(int fd, int cmd, nint arg);
 
     // Apple arm64 passes variadic arguments on the stack. Six dummies fill the
@@ -695,6 +704,9 @@ public static unsafe partial class Posix
 
     [LibraryImport(Libc, SetLastError = true)]
     private static partial int munmap(nint addr, nuint length);
+
+    [LibraryImport(Libc, SetLastError = true)]
+    private static partial int mprotect(nint addr, nuint length, int prot);
 
     [LibraryImport(Libc, SetLastError = true)]
     private static partial int memfd_create(byte* name, uint flags);
