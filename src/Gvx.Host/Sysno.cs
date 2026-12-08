@@ -32,6 +32,14 @@ public static class Sysno
     public static readonly long Setns = s_x64 ? 308 : 268;
     public static readonly long PidfdSendSignal = 424;
     public static readonly long PidfdOpen = 434;
+    public static readonly long Pread64 = s_x64 ? 17 : 67;
+    public static readonly long Pwrite64 = s_x64 ? 18 : 68;
+    public static readonly long Preadv2 = s_x64 ? 327 : 286;
+    public static readonly long Pwritev2 = s_x64 ? 328 : 287;
+    public static readonly long IoSetup = s_x64 ? 206 : 0;
+    public static readonly long IoDestroy = s_x64 ? 207 : 1;
+    public static readonly long IoGetevents = s_x64 ? 208 : 4;
+    public static readonly long IoSubmit = s_x64 ? 209 : 2;
 
     /// <summary>Looks up a number by its Go name without the SYS_ prefix, or returns -1.</summary>
     public static long ByName(string name) => name switch
@@ -54,6 +62,14 @@ public static class Sysno
         "RT_TGSIGQUEUEINFO" => RtTgsigqueueinfo,
         "GETRANDOM" => Getrandom,
         "MEMBARRIER" => Membarrier,
+        "PREAD64" => Pread64,
+        "PWRITE64" => Pwrite64,
+        "PREADV2" => Preadv2,
+        "PWRITEV2" => Pwritev2,
+        "IO_SETUP" => IoSetup,
+        "IO_DESTROY" => IoDestroy,
+        "IO_GETEVENTS" => IoGetevents,
+        "IO_SUBMIT" => IoSubmit,
         _ => -1,
     };
 }
