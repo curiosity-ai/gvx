@@ -17,6 +17,8 @@
   <ItemGroup>
     <!-- The seccomp rule text parser shared with the golden tests. -->
     <Compile Include="..\..\tests\Gvx.Tests\SeccompText.cs" Link="SeccompText.cs" />
+    <!-- The in-memory lisafs server fixture shared with the server golden tests. -->
+    <Compile Include="..\..\tests\Gvx.Tests\LisafsMemFS.cs" Link="LisafsMemFS.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Gvx.Base\Gvx.Base.csproj" />

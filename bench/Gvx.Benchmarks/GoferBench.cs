@@ -95,3 +95,48 @@ public class FlipcallBench
         return n;
     }
 }
+
+[Config(typeof(PortConfig))]
+public class LisafsServerBench
+{
+    private Server _server = null!;
+    private Client _client = null!;
+    private ClientFD _openFD;
+    private readonly byte[] _buf = new byte[4096];
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        var fs = Gvx.Tests.MemFS.NewServerFS();
+        fs.Root.Children![ByteString.FromString("file")].Data = new byte[8192];
+        _server = new Server();
+        Gvx.Unet.Socket.SocketPair(false, out var clientSock, out var serverSock);
+        _server.CreateConnection(serverSock!, "/", default, new Gvx.Tests.MemConnImpl(fs, 1 << 20, Gvx.Tests.MemConnImpl.AllMIDs()), out var conn);
+        _server.StartConnection(conn!);
+        Client.NewClient(clientSock!, out var client, out var root, out _);
+        _client = client!;
+        _client.StartChannels();
+        _client.NewFD(root.ControlFD).Walk(new SizedString("file"), out var ino);
+        _client.NewFD(ino.ControlFD).OpenAt(0, out ulong openID, out _);
+        _openFD = _client.NewFD(openID);
+        if (PRead() != 4096)
+        {
+            throw new InvalidOperationException("LisafsServer/PRead setup failed");
+        }
+    }
+
+    [GlobalCleanup]
+    public void Cleanup()
+    {
+        _client.Close();
+        _server.Wait();
+        _server.Destroy();
+    }
+
+    [Benchmark(Description = "LisafsServer/PRead")]
+    public ulong PRead()
+    {
+        _openFD.Read(_buf, 0, out ulong n);
+        return n;
+    }
+}

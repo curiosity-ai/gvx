@@ -287,7 +287,7 @@ func goldenLisafs(dir string) error {
 	if err != nil {
 		return err
 	}
-	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenLisafs$", ".")
+	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenLisafs(Server)?$", ".")
 	// Bound the wait for output pipes a stray grandchild may hold open.
 	cmd.WaitDelay = time.Minute
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_LISAFS="+abs)
