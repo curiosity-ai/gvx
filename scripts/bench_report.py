@@ -16,6 +16,7 @@ TOLERANCE = float(os.environ.get("BENCH_TOLERANCE", "1.05"))
 EXCEPTIONS = {
     "AtomicBitops/XorUint64": ".NET has no atomic XOR, so it is a CAS loop; nothing in the Go tree calls XorUint64",
     "AtomicBitops/XorUint32": ".NET has no atomic XOR, so it is a CAS loop; nothing in the Go tree calls XorUint32",
+    "Syncevent/WaiterPingPong": "Go hands off between goroutines without a kernel wakeup; .NET threads park in the kernel after a short spin",
 }
 
 
