@@ -689,6 +689,31 @@ public sealed class Server
     }
 
     /// <summary>
+    /// Registers a method as the overload with a zeroArg does, but resolves
+    /// the JSON contracts on the first call. A source-generated contract
+    /// configures itself and its property types when first read, which
+    /// costs milliseconds per type under Native AOT; most methods are never
+    /// called.
+    /// </summary>
+    public void Register<TArg, TResult>(string name, Func<TArg, TResult> fn, Func<JsonTypeInfo<TArg>> argInfo, Func<JsonTypeInfo<TResult>> resultInfo, Func<TArg> zeroArg)
+    {
+        lock (_mu)
+        {
+            if (_methods.ContainsKey(name))
+            {
+                throw new InvalidOperationException($"method {name} is duplicated.");
+            }
+            _methods[name] = new Registered(
+                typeof(TArg),
+                () => zeroArg()!,
+                span => JsonSerializer.Deserialize(span, argInfo()),
+                () => null,
+                (a, _) => fn((TArg)a),
+                (dst, r) => Urpc.EncodeResult(dst, (TResult)r!, resultInfo()));
+        }
+    }
+
+    /// <summary>
     /// Adds a Stop callback, as Register does for a handler with a Stop
     /// method. Use it with the typed Register overloads.
     /// </summary>

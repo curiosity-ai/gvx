@@ -470,6 +470,34 @@ public sealed class SentrycmdGoldenTests
     }
 
     [Fact]
+    public void ElfInterpreterReadsOnlyHeaders()
+    {
+        Assert.SkipUnless(Linux, "reads a Linux ELF executable");
+        // The test host runs a dynamically linked executable; compare with a
+        // parse of the whole file.
+        const string exe = "/proc/self/exe";
+        byte[] b = File.ReadAllBytes(exe);
+        string? want = null;
+        ulong phoff = System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(b.AsSpan(32));
+        int phentsize = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(54));
+        int phnum = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(56));
+        for (int i = 0; i < phnum; i++)
+        {
+            int off = (int)phoff + i * phentsize;
+            if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(off)) == 3)
+            {
+                int o = (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(b.AsSpan(off + 8));
+                int n = (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(b.AsSpan(off + 32));
+                want = Encoding.UTF8.GetString(b, o, n).TrimEnd('\0');
+                break;
+            }
+        }
+        Assert.NotNull(want);
+        Assert.Equal(want, Chroot.ElfInterpreter(exe));
+        Assert.Null(Chroot.ElfInterpreter("/proc/self/status"));
+    }
+
+    [Fact]
     public async Task RealChrootInMountNamespace()
     {
         Assert.SkipUnless(Linux && File.Exists("/usr/bin/unshare"), "needs Linux and unshare(1)");
