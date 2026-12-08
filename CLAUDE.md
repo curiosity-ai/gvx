@@ -25,7 +25,7 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | `Gvx.Base` | `bits`, `bitmap`, `hostarch`, `errors`, `errors/linuxerr`, `abi/linux/errno`, `log`, `secio`, `atomicbitops`, `sync`, `sleep`, `cpuid` (both architectures, namespaces `Gvx.Cpuid.Amd64` and `Gvx.Cpuid.Arm64`), `segment` (generic `SegmentSet`), `gomaxprocs`, `Gvx.Time.DurationParser`, `tcpip/checksum`, and other level-0 utilities | No dependencies. The checksum lives here because `Gvx.Buffer` needs it. |
 | `Gvx.Abi` | `abi/**`, `bpf`, `ebpf` | Linux and device ABIs. `Generated/<Package>/` comes from `oracle/abigen.go`; hand-written partial files add methods. |
 | `Gvx.Buffer` | `buffer` | Pooled, reference-counted packet and I/O buffers. |
-| `Gvx.Tcpip` | `tcpip/**` except `checksum` | Netstack. |
+| `Gvx.Tcpip` | `tcpip/**` except `checksum` | Netstack. References Gvx.Base, Gvx.Buffer, and Gvx.Interop (for `link/stopfd`). `pkg/tcpip/link/<x>` is namespace `Gvx.Tcpip.Link.<X>` with a package class `<X>` holding the factories. Go embedding (`nested.Endpoint`) becomes inheritance with virtual members. |
 | `Gvx.Erofs` | `erofs` | EROFS image reader. |
 | `Gvx.Memory` | `safecopy`, `safemem`, `usermem` | Guest and host memory access. Host pointers go through `Gvx.Interop.HostMemory`. |
 | `Gvx.Oci` | `oci` (compile path only) | OCI layer tar to EROFS compiler. References Gvx.Base, Gvx.Abi, and Gvx.Erofs. Registry, store, and cache code is not ported yet. |
@@ -143,7 +143,7 @@ Protobuf messages come from `go run . proto-descriptors`, which dumps the file d
 ## 4. Performance Rules
 
 * Match or beat the Go benchmark for every ported hot path. Record results with `scripts/bench-compare.sh`.
-* Report zero bytes allocated per operation on hot paths. Assert it in tests with `GC.GetAllocatedBytesForCurrentThread()`. Do not use xUnit `Assert.Equal` inside measured loops; it allocates for enums.
+* Report zero bytes allocated per operation on hot paths. Assert it in tests with `GC.GetAllocatedBytesForCurrentThread()` or `Alloc.Min`. The test project disables tiered compilation so recompilation never allocates inside a measured loop. Do not use xUnit `Assert.Equal` inside measured loops; it allocates for enums.
 * Use `Vector128/256/512` with scalar fallbacks for byte crunching (checksums, copies, scans). Guard each width with `IsHardwareAccelerated`.
 * Use `stackalloc` for small fixed scratch, `ArrayPool<T>.Shared` for larger buffers, and object pools for hot reusable objects.
 * Store hot memory views inline (`RegionView`) rather than behind an extra object reference.

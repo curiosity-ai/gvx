@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 140 of 425 packages, 195854 of 971148 non-test Go lines (20.17%).
+Ported: 155 of 425 packages, 201741 of 971148 non-test Go lines (20.77%).
 
 ### Level 0
 
@@ -175,7 +175,7 @@ Ported: 140 of 425 packages, 195854 of 971148 non-test Go lines (20.17%).
 - [x] `pkg/sleep` (608 lines): `Gvx.Base/Sleep/`
 - [x] `pkg/state/pretty` (341 lines): `Gvx.State/Pretty/`
 - [x] `pkg/state/statefile` (363 lines): `Gvx.State/Statefile/`
-- [ ] `pkg/tcpip/link/stopfd` (114 lines)
+- [x] `pkg/tcpip/link/stopfd` (114 lines): `Gvx.Tcpip/Link/Stopfd/`
 - [x] `pkg/waiter` (707 lines): `Gvx.Base/Waiter/Waiter.cs`
 - [ ] `tools/gostateify/internal/testfixture` (339 lines)
 
@@ -302,22 +302,22 @@ Ported: 140 of 425 packages, 195854 of 971148 non-test Go lines (20.17%).
 - [ ] `pkg/sentry/state/stateio` (1916 lines)
 - [ ] `pkg/shim/v1/runsc` (2540 lines)
 - [ ] `pkg/tcpip/header/parse` (256 lines)
-- [ ] `pkg/tcpip/link/channel` (741 lines)
-- [ ] `pkg/tcpip/link/loopback` (300 lines)
-- [ ] `pkg/tcpip/link/muxed` (325 lines)
-- [ ] `pkg/tcpip/link/nested` (238 lines)
-- [ ] `pkg/tcpip/link/pipe` (311 lines)
-- [ ] `pkg/tcpip/link/qdisc` (152 lines)
+- [x] `pkg/tcpip/link/channel` (741 lines): `Gvx.Tcpip/Link/Channel/`
+- [x] `pkg/tcpip/link/loopback` (300 lines): `Gvx.Tcpip/Link/Loopback/`
+- [x] `pkg/tcpip/link/muxed` (325 lines): `Gvx.Tcpip/Link/Muxed/`
+- [x] `pkg/tcpip/link/nested` (238 lines): `Gvx.Tcpip/Link/Nested/`
+- [x] `pkg/tcpip/link/pipe` (311 lines): `Gvx.Tcpip/Link/Pipe/`
+- [x] `pkg/tcpip/link/qdisc` (152 lines): `Gvx.Tcpip/Link/Qdisc/`
 - [ ] `pkg/tcpip/link/sharedmem` (2554 lines)
-- [ ] `pkg/tcpip/link/veth` (661 lines)
-- [ ] `pkg/tcpip/link/waitable` (351 lines)
+- [x] `pkg/tcpip/link/veth` (661 lines): `Gvx.Tcpip/Link/Veth/`
+- [x] `pkg/tcpip/link/waitable` (351 lines): `Gvx.Tcpip/Link/Waitable/`
 - [x] `pkg/tcpip/network/internal/fragmentation` (1163 lines): `Gvx.Tcpip/Network/Internal/Fragmentation/`
 - [ ] `pkg/tcpip/network/internal/ip` (2601 lines): partial, `Gvx.Tcpip/Network/Internal/Ip/`
 - [x] `pkg/tcpip/network/internal/multicast` (580 lines): `Gvx.Tcpip/Network/Internal/Multicast/`
 - [ ] `pkg/tcpip/nftables` (12090 lines)
 - [x] `pkg/tcpip/stack/gro` (1023 lines): `Gvx.Tcpip/Stack/Gro/`
-- [ ] `pkg/tcpip/transport/internal/network` (1363 lines)
-- [ ] `pkg/tcpip/transport/internal/noop` (218 lines)
+- [x] `pkg/tcpip/transport/internal/network` (1363 lines): `Gvx.Tcpip/Transport/Internal/Network/`
+- [x] `pkg/tcpip/transport/internal/noop` (218 lines): `Gvx.Tcpip/Transport/Internal/Noop/`
 - [ ] `pkg/tcpip/transport/packet` (1480 lines)
 - [x] `pkg/urpc` (749 lines): `Gvx.Urpc/`
 - [ ] `runsc/cmd/alias` (58 lines)
@@ -339,12 +339,12 @@ Ported: 140 of 425 packages, 195854 of 971148 non-test Go lines (20.17%).
 - [ ] `pkg/sentry/state/stateipc` (2761 lines)
 - [ ] `pkg/shim/v1` (832 lines)
 - [ ] `pkg/sigframe` (108 lines)
-- [ ] `pkg/tcpip/link/ethernet` (175 lines)
+- [x] `pkg/tcpip/link/ethernet` (175 lines): `Gvx.Tcpip/Link/Ethernet/`
 - [ ] `pkg/tcpip/link/fdbased` (2764 lines)
-- [ ] `pkg/tcpip/link/packetsocket` (98 lines)
-- [ ] `pkg/tcpip/link/qdisc/fifo` (309 lines)
+- [x] `pkg/tcpip/link/packetsocket` (98 lines): `Gvx.Tcpip/Link/Packetsocket/`
+- [x] `pkg/tcpip/link/qdisc/fifo` (309 lines): `Gvx.Tcpip/Link/Qdisc/Fifo/`
 - [ ] `pkg/tcpip/link/qdisc/tbf` (374 lines)
-- [ ] `pkg/tcpip/link/sniffer` (531 lines)
+- [x] `pkg/tcpip/link/sniffer` (531 lines): `Gvx.Tcpip/Link/Sniffer/`
 - [x] `pkg/tcpip/network/arp` (729 lines): `Gvx.Tcpip/Network/Arp/`
 - [ ] `pkg/tcpip/network/ipv4` (5309 lines)
 - [ ] `pkg/tcpip/network/ipv6` (8247 lines)
