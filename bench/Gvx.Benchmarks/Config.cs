@@ -16,5 +16,8 @@ public sealed class PortConfig : ManualConfig
             : Job.Default.WithWarmupCount(3).WithIterationCount(10).WithId("port"));
         AddDiagnoser(MemoryDiagnoser.Default);
         AddExporter(JsonExporter.Full);
+        // A loaded host can take longer than the default two minutes to build
+        // the generated benchmark project.
+        WithBuildTimeout(TimeSpan.FromMinutes(15));
     }
 }

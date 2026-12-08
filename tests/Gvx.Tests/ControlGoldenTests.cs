@@ -220,7 +220,7 @@ public class ControlGoldenTests
         new Process { UID = new KUID(4294967295), PID = -3, TTY = "caf" + (char)0xe9, Cmd = "tab\tcmd" },
     ];
 
-    private static SafeFileHandle[] DevNulls(int n)
+    internal static SafeFileHandle[] DevNulls(int n)
     {
         var fs = new SafeFileHandle[n];
         for (int i = 0; i < n; i++)
@@ -230,7 +230,7 @@ public class ControlGoldenTests
         return fs;
     }
 
-    private static (byte[]? Data, int Fds) ReadMessage(UnetSocket s)
+    internal static (byte[]? Data, int Fds) ReadMessage(UnetSocket s)
     {
         var all = new List<byte>();
         int fds = 0;
@@ -259,7 +259,7 @@ public class ControlGoldenTests
         }
     }
 
-    private static void WriteMessage(UnetSocket s, byte[] data, int fds)
+    internal static void WriteMessage(UnetSocket s, byte[] data, int fds)
     {
         SafeFileHandle[] fs = DevNulls(fds);
         try
