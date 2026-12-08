@@ -245,6 +245,31 @@ internal sealed class KernelTestPlatform : IPlatform
     public long NumCPUs() => NoCPUNumbers.NumCPUs();
 }
 
+/// <summary>
+/// Changes to the kernel that KernelTestFixture.Init builds (Go
+/// kernelFixtureOpts). The defaults give the kernel of tasks.txt.
+/// </summary>
+internal sealed class KernelTestOptions
+{
+    /// <summary>Replaces the host feature set.</summary>
+    public Gvx.Cpuid.Amd64.FeatureSet? FeatureSet;
+
+    /// <summary>Replaces the calibrated host clocks.</summary>
+    public IClocks? Clocks;
+
+    /// <summary>Returns the root network namespace.</summary>
+    public Func<UserNamespace, Gvx.Sentry.Inet.Namespace>? NetNS;
+
+    /// <summary>The arguments of init.</summary>
+    public string[]? Argv;
+
+    /// <summary>The environment of init.</summary>
+    public string[]? Envv;
+
+    /// <summary>Runs on the root of the mount namespace before init starts.</summary>
+    public Action<TaskContext, VirtualFilesystem, Credentials, VirtualDentry>? Setup;
+}
+
 /// <summary>The kernel under test and the driver of the Go golden (kernelFixture).</summary>
 internal sealed class KernelTestFixture
 {
@@ -255,7 +280,7 @@ internal sealed class KernelTestFixture
     public KernelTestPlatform Plat = new();
     public readonly List<string> Out = [];
     private Credentials _creds = null!;
-    private readonly Dictionary<FileDescription, string> _names = new(ReferenceEqualityComparer.Instance);
+    public readonly Dictionary<FileDescription, string> Names = new(ReferenceEqualityComparer.Instance);
     private int _pipes;
     private Addr _alt;
     private readonly Lock _waitMu = new();
@@ -419,7 +444,7 @@ internal sealed class KernelTestFixture
                     var fds = new List<string>();
                     fdt.ForEach(sctx, (fd, file, flags) =>
                     {
-                        string s = $"{D(fd)}:{_names.GetValueOrDefault(file, "?")}";
+                        string s = $"{D(fd)}:{Names.GetValueOrDefault(file, "?")}";
                         if (flags.CloseOnExec)
                         {
                             s += "*";
@@ -638,8 +663,8 @@ internal sealed class KernelTestFixture
             try
             {
                 f._pipes++;
-                f._names[r!] = $"p{f._pipes}r";
-                f._names[w!] = $"p{f._pipes}w";
+                f.Names[r!] = $"p{f._pipes}r";
+                f.Names[w!] = $"p{f._pipes}w";
                 err = t.NewFDs(0, [r!, w!], default, out var fds);
                 return err != Errno.NOERRNO ? (0, null, err) : ((ulong)fds![0], null, Errno.NOERRNO);
             }
@@ -746,8 +771,9 @@ internal sealed class KernelTestFixture
         return b;
     }
 
-    public void Init()
+    public void Init(KernelTestOptions? opts = null)
     {
+        opts ??= new KernelTestOptions();
         lock (s_tableMu)
         {
             s_current = this;
@@ -775,12 +801,13 @@ internal sealed class KernelTestFixture
             throw new InvalidOperationException("Allocate failed");
         }
         var parameters = new VDSOParamPage(mf, paramsRange);
-        tk.SetClocks(new CalibratedClocks(false), parameters);
+        tk.SetClocks(opts.Clocks ?? new CalibratedClocks(false), parameters);
         var userNS = UserNamespace.NewRootUserNamespace();
         _creds = Credentials.NewRootCredentials(userNS);
         string? ierr = K.Init(new InitKernelArgs
         {
-            FeatureSetAmd64 = Gvx.Cpuid.Amd64.Cpuid.HostFeatureSet(),
+            FeatureSetAmd64 = opts.FeatureSet ?? Gvx.Cpuid.Amd64.Cpuid.HostFeatureSet(),
+            RootNetworkNamespace = opts.NetNS?.Invoke(userNS),
             Timekeeper = tk,
             RootUserNamespace = userNS,
             ApplicationCores = 4,
@@ -811,6 +838,7 @@ internal sealed class KernelTestFixture
         }
         initFD!.Write(sctx, IOSequence.OfBytes(Elf()), default, out _);
         initFD.DecRef(sctx);
+        opts.Setup?.Invoke(sctx, vfsObj, _creds, root);
         root.DecRef(sctx);
         var ls = Limits.NewLinuxLimitSet();
         ls.SetUnchecked(LimitType.AS, new Limit(Limits.Infinity, Limits.Infinity));
@@ -820,7 +848,8 @@ internal sealed class KernelTestFixture
         string? cerr = K.CreateProcess(new CreateProcessArgs
         {
             Filename = "/init",
-            Argv = ["/init"],
+            Argv = opts.Argv ?? ["/init"],
+            Envv = opts.Envv ?? [],
             WorkingDirectory = "/",
             Credentials = _creds,
             FDTable = fdTable,
