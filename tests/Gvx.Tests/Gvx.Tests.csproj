@@ -18,6 +18,7 @@
     <ProjectReference Include="..\..\src\Gvx.Oci\Gvx.Oci.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Proto\Gvx.Proto.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Sentry\Gvx.Sentry.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Shim\Gvx.Shim.csproj" />
     <ProjectReference Include="..\..\src\Gvx.State\Gvx.State.csproj" />
   </ItemGroup>
   <ItemGroup>

@@ -150,6 +150,11 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `stack.Route` link resolution | Resolves next hops through the neighbor cache and queues packets meanwhile. | Pending: routes never require resolution, and `ResolvedFields` returns the known fields. | Neighbor cache not ported yet. | None |
 | `stack.nic` stats | `sharedStats` with per-NIC and global counters, including neighbor stats. | Per-NIC and global packet, byte, unknown-protocol, and malformed counters. | Neighbor stats wait for the neighbor cache. | `StackCoreTests.Golden` (stats) |
 | `stack` registration contracts | Go structs, interfaces, and multi-value returns. | Record structs, `I`-prefixed interfaces, and `out` parameters. | Translation rules. | `StackCoreTests.Golden` |
+| `shim/v1/taskserver` ttrpc data frames | A data frame for an unknown stream dereferences a nil handler and panics the shim. | Replies `InvalidArgument` "StreamID is no longer active" and keeps the connection. | Streaming methods are not ported; a panic helps nobody. | None yet. |
+| `shim/v1/taskserver` ttrpc parse errors | Status text embeds protobuf-go messages ("proto: cannot parse invalid wire-format data"). | Embeds the Google.Protobuf exception message; the code and prefix match. | Different protobuf runtimes. | `ShimGoldenTests.TaskServerReplaysGoExchanges` (bad-request, bad-payload) |
+| `shim/v1/taskserver` errors from methods | `convertCode` inspects Go error values (`io.EOF`, `os.IsNotExist`, ...). | `Server.StatusOf` maps .NET exceptions (`RpcException`, `FileNotFoundException`, `GoErrorException`, errno `IOException`) to the same codes. | No Go error values in .NET. | `ShimGoldenTests` |
+| `shim/v1/taskserver` `Shutdown` | Closes listeners, then waits for idle connections. | Closes listeners and shuts down every connection at once. | Simpler; in-flight replies may be lost. | `ShimGoldenTests.TaskServerReplaysGoExchanges` |
+| `shim/v1/extension` task API types | `task.CreateTaskRequest` and `task.StartRequest` from containerd, and `TaskServiceExt` embeds `task.TTRPCTaskService`. | Requests hold `Google.Protobuf.IMessage`; `ITaskServiceExt` has only the two extension methods. | The containerd task API is not generated yet. | None yet. |
 
 ## Upstream Defects Reproduced on Purpose
 
