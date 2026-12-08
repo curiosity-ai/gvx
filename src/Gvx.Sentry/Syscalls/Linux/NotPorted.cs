@@ -39,8 +39,6 @@ public static partial class Linux
 
     internal static Errno FSOpen(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
-    internal static Errno GetMempolicy(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
-
     internal static Errno GetPeerName(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
     internal static Errno GetSockName(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
@@ -73,10 +71,6 @@ public static partial class Linux
 
     internal static Errno Listen(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
-    internal static Errno Mbind(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
-
-    internal static Errno Membarrier(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
-
     internal static Errno MoveMount(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
     internal static Errno OpenTree(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
@@ -86,10 +80,6 @@ public static partial class Linux
     internal static Errno PIDFDOpen(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
     internal static Errno PIDFDSendSignal(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
-
-    internal static Errno ProcessVMReadv(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
-
-    internal static Errno ProcessVMWritev(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
     internal static Errno Ptrace(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
@@ -109,8 +99,6 @@ public static partial class Linux
 
     internal static Errno SendTo(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
-    internal static Errno SetMempolicy(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
-
     internal static Errno SetSockOpt(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
     internal static Errno Setitimer(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
@@ -125,8 +113,6 @@ public static partial class Linux
 
     internal static Errno Sysinfo(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
-    internal static Errno Syslog(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
-
     internal static Errno TimerCreate(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
     internal static Errno TimerDelete(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
@@ -138,7 +124,5 @@ public static partial class Linux
     internal static Errno TimerSettime(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
     internal static Errno Unshare(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
-
-    internal static Errno SyslogXplat(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
 
 }

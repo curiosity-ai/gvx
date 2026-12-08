@@ -10,6 +10,9 @@
 // syscalls through the real table, and prints every input and result.
 // tests/Gvx.Tests/SyscallsGoldenTests.cs replays the scripts against the C#
 // kernel and compares the output.
+//
+// kernellog.txt drives the kernel log ring behind syslog(2) with a manual
+// clock (kernellog_golden_test.go).
 package syscallsgolden
 
 import (
@@ -592,6 +595,9 @@ func TestGoldenSyscalls(t *testing.T) {
 		}
 		return nil
 	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeFile(filepath.Join(dir, "kernellog.txt"), writeKernelLog); err != nil {
 		t.Fatal(err)
 	}
 }

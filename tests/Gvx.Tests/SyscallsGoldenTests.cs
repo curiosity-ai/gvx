@@ -670,6 +670,126 @@ public sealed class SyscallsGoldenTests
         }
     }
 
+    /// <summary>
+    /// Replays kernellog.txt (oracle/syscallsgolden/kernellog_golden_test.go):
+    /// the kernel log ring behind syslog(2), driven with a manual clock.
+    /// </summary>
+    [Fact]
+    public void KernelLogMatchesGo()
+    {
+        string[] golden = Golden.Lines("syscalls", "kernellog.txt");
+        var outp = new List<string>();
+        long now = 0;
+        KernelLog? l = null;
+        var ci = CultureInfo.InvariantCulture;
+        foreach (string line in golden)
+        {
+            if (!line.StartsWith("> ", StringComparison.Ordinal))
+            {
+                continue;
+            }
+            string op = line[2..];
+            outp.Add(line);
+            string[] fs = op.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            int N(int i) => int.Parse(fs[i], ci);
+            long N64(int i) => long.Parse(fs[i], ci);
+            switch (fs[0])
+            {
+                case "new":
+                    l = new KernelLog(N(1), () => now);
+                    break;
+                case "buflen":
+                    outp.Add(l!.BufLen().ToString(ci));
+                    break;
+                case "now":
+                    now = N64(1);
+                    break;
+                case "emit":
+                    l!.Emit(N(1), N(2), fs.Length > 3 ? Convert.FromHexString(fs[3]) : []);
+                    break;
+                case "flood":
+                    for (int i = 0; i < N(1); i++)
+                    {
+                        l!.Emit(KernelLogConsts.LogFacilityKern, KernelLogConsts.LogInfo, Encoding.ASCII.GetBytes(new string('x', N(2))));
+                    }
+                    break;
+                case "readall":
+                    outp.Add(GoText.Quote(l!.ReadAll(N(1), N(2) != 0)));
+                    break;
+                case "read":
+                    outp.Add(GoText.Quote(l!.Read(N(1))));
+                    break;
+                case "unread":
+                    outp.Add(l!.UnreadSize().ToString(ci));
+                    break;
+                case "seqs":
+                    outp.Add(string.Create(ci, $"{l!.FirstSeq()} {l.NextSeq()} {l.ClearSeq()}"));
+                    break;
+                case "kmsg":
+                    {
+                        bool ok = l!.Lookup((ulong)N(1), out var rec);
+                        if (rec.Text is null)
+                        {
+                            rec = rec with { Text = [] };
+                        }
+                        var b = new List<byte>();
+                        rec.AppendKmsg(b);
+                        outp.Add(string.Create(ci, $"{(ok ? "true" : "false")} {rec.Seq} {GoText.Quote(b.ToArray())}"));
+                        break;
+                    }
+                case "levels":
+                    outp.Add("[" + string.Join(' ', l!.Levels()) + "]");
+                    break;
+                case "console":
+                    outp.Add(l!.SetConsoleLevel(N(1)) ? "true" : "false");
+                    break;
+                case "off":
+                    l!.ConsoleOff();
+                    break;
+                case "on":
+                    l!.ConsoleOn();
+                    break;
+                case "clear":
+                    l!.Clear();
+                    break;
+                default:
+                    throw new InvalidOperationException($"unknown op {op}");
+            }
+        }
+        Assert.Equal(golden, outp);
+    }
+
+    /// <summary>
+    /// The dmesg easter egg of Go's syslog.go has its shape: a start line, ten
+    /// distinct messages at increasing times, and a ready line.
+    /// </summary>
+    [Fact]
+    public void SyslogMessagesHaveGoShape()
+    {
+        string log = Encoding.ASCII.GetString(new SyslogMessages().Log());
+        string[] lines = log.Split('\n');
+        Assert.Equal(13, lines.Length);
+        Assert.Equal("", lines[12]);
+        Assert.Equal("<6>[   0.000000] Starting gVisor...", lines[0]);
+        Assert.EndsWith("] Ready!", lines[11]);
+        double last = 0;
+        var seen = new HashSet<string>();
+        for (int i = 1; i < 12; i++)
+        {
+            Assert.StartsWith("<6>[", lines[i]);
+            Assert.Equal(15, lines[i].IndexOf(']', StringComparison.Ordinal));
+            double time = double.Parse(lines[i][4..15], CultureInfo.InvariantCulture);
+            Assert.True(time > last);
+            last = time;
+            if (i < 11)
+            {
+                seen.Add(lines[i][17..]);
+            }
+        }
+        // "Checking naughty and nice process list..." appears twice in Go's list.
+        Assert.True(seen.Count >= 9);
+    }
+
     public static TheoryData<string> Scripts()
     {
         var data = new TheoryData<string>();

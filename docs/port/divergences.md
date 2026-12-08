@@ -592,6 +592,10 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `syscalls/linux` mmap tracing | `mmap` sends a seccheck point when one is registered. | No point. | seccheck points are not wired into syscalls. | None. |
 | `syscalls/linux` semctl and semid_ds | `semid_ds` uses the build architecture's layout. | The semaphore package and `semctl` use the amd64 layout on every task. | The ported semaphore package fixes the layout. | `SyscallsGoldenTests` (`ipc`) |
 | `syscalls/linux` mq_open and mq_unlink | Queue names are Go strings (bytes). | The C# mq registry takes `string`; names are decoded as UTF-8. | Registry API choice; identical for ASCII. | `SyscallsGoldenTests` (`ipc`) |
+| `syscalls/linux` sendfile and copy_file_range buffers | `sendfile` to a non-pipe takes a 1 MiB buffer from a `sync.Pool`; `copy_file_range` allocates a buffer of up to 64 KiB per call. | Both rent from `ArrayPool<byte>.Shared` and use the same chunk sizes. | Fewer allocations; same reads and writes. | `SyscallsGoldenTests` (`splice`) |
+| `syscalls/linux` membarrier RSEQ commands | `RSeqAvailable` holds when the kernel uses host cores or the platform has CPU numbers, and the platform detects preemption. | The handler checks only the platform; the C# kernel never uses host cores. | Option not ported. | `SyscallsGoldenTests` (`memmisc`) |
+| `kernel.syslog` easter egg | Picks lines and times with `math/rand`. | Uses `Random.Shared`, with the same format. | Unseeded randomness; the text differs per run in both. Bind replaces this `syslog` handler with the kernel log ring, as in Go. | `SyscallsGoldenTests.SyslogMessagesHaveGoShape` |
+| `kernel.KernelLog` | Lives in a weak map with checkpoint state in `kernelExtState`; `Printkf` formats with `fmt`. | Lives in a `ConditionalWeakTable`; not saved in checkpoints; no `Printkf`. The kmsg sysctls of `/proc/sys/kernel` read it through `KernelLogSettings`. | Kernel checkpointing is not ported. | `SyscallsGoldenTests.KernelLogMatchesGo` |
 
 ## Upstream Defects Reproduced on Purpose
 
