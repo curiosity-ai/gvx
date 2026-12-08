@@ -1,0 +1,212 @@
+newtf 1073741824 => ok
+mkdir /etc 0755 => ok
+tmount /etc '' => ok
+mkdir /bin 0755 => ok
+tmount /bin '' => ok
+mkdir /usr 0755 => ok
+mkdir /usr/bin 0755 => ok
+tmount /usr/bin '' => ok
+home 0 - => ok HOME=/
+home 5 A=1,HOME=/x,B=2 => ok A=1,HOME=/x,B=2
+ids root => ok uid=0 gid=0
+ids '' => ok uid=0 gid=0
+ids 1000 => ok uid=1000 gid=0
+ids +1000 => ok uid=1000 gid=0
+ids 1000:2000 => ok uid=1000 gid=2000
+ids 1000:wheel => ok uid=1000 gid=0
+ids root:+7 => ok uid=0 gid=7
+ids +5:-0 => err invalid group "-0": strconv.ParseUint: parsing "-0": invalid syntax
+ids -1 => err invalid user "-1": strconv.ParseUint: parsing "-1": invalid syntax
+ids 4294967295 => err invalid user "4294967295": ID "4294967295" is reserved: value out of range
+ids 4294967296 => err invalid user "4294967296": strconv.ParseUint: parsing "4294967296": value out of range
+ids 1:4294967295 => err invalid group "4294967295": ID "4294967295" is reserved: value out of range
+ids 1:99999999999 => err invalid group "99999999999": strconv.ParseUint: parsing "99999999999": value out of range
+ids a:b:c => ok uid=0 gid=0
+ufile /etc/passwd 0644 txt:root:x:0:0:root:/root:/bin/bash\nnobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin\nuser:x:1000:1001::/home/user:\nnohome:x:1002:1002:::/bin/sh\n => ok
+home 0 - => ok HOME=/root
+home 1000 A=1 => ok A=1,HOME=/home/user
+home 1002 - => ok HOME=
+home 4242 - => ok HOME=/
+home 65534 HOME= => ok HOME=
+ids root => ok uid=0 gid=0
+ids nobody => ok uid=65534 gid=65534
+ids user => ok uid=1000 gid=1001
+ids 1000 => ok uid=1000 gid=1001
+ids 1002 => err empty field 5 for user "1002": invalid syntax
+ids missing => ok uid=0 gid=0
+ids 77 => ok uid=77 gid=0
+ids user:wheel => ok uid=1000 gid=0
+ids user:42 => ok uid=1000 gid=0
+ufile /etc/group 0644 txt:#\scomment\nroot:x:0:\n\swheel\s:x:10:user\nstaff:x:\x2b20:\nbad:x:abc:\nshort\nreserved:x:4294967295:\n => ok
+ids user:wheel => ok uid=1000 gid=0
+ids user:staff => ok uid=1000 gid=20
+ids nobody:root => ok uid=65534 gid=0
+ids user:bad => err invalid GID for group "bad": strconv.ParseUint: parsing "abc": invalid syntax
+ids user:short => err missing GID for group "short": invalid syntax
+ids user:reserved => err invalid GID for group "reserved": ID "4294967295" is reserved: value out of range
+ids user:none => ok uid=1000 gid=0
+ids user:-3 => err invalid group "-3": strconv.ParseUint: parsing "-3": invalid syntax
+ids 9:'' => ok uid=9 gid=0
+ufile /etc/passwd 0644 txt:\n\s\s\nshort:1000\nx:y:abc:1:2:/abc\nuser:x:1000\r\nfull:x:\x2b1001:1:2:/plus\ndup:x:1003:1:2:/first\ndup2:x:1003:1:2:/second\nextra:x:1004:1:2:/extra:sh:more:fields\nsp:x:\s1005:1:2:/sp\n => ok
+home 1000 - => ok HOME=
+home 1001 - => ok HOME=/
+home 1003 - => ok HOME=/first
+home 1004 - => ok HOME=/extra
+home 1005 - => ok HOME=/
+home 0 - => ok HOME=/
+mkdir /etc/d 0755 => ok
+ufile /etc/passwd 0000 txt:user:x:1000:1000::/home/user:\n => ok
+home 1000 - => ok HOME=/home/user
+as user => ok
+home 1000 - => ok HOME=/
+ids 1000 => ok uid=1000 gid=0
+ids user => ok uid=0 gid=0
+ids user:wheel => ok uid=0 gid=0
+as root => ok
+unlink /etc/passwd => ok
+home 1000 - => ok HOME=/
+mkdir /etc/passwd 0755 => ok
+home 1000 - => ok HOME=/
+ids user => ok uid=0 gid=0
+rmdir /etc/passwd => ok
+symlink /etc/real /etc/passwd => ok
+ufile /etc/real 0644 txt:user:x:1000:1000::/home/link:\n => ok
+home 1000 - => ok HOME=/
+ids user => ok uid=0 gid=0
+unlink /etc/passwd => ok
+ufile /etc/passwd 0644 rep:65535:61+txt:\nuser:x:1000:1000::/long:\n => ok
+home 1000 - => ok HOME=/long
+ufile /etc/passwd 0644 rep:65536:61+txt:\nuser:x:1000:1000::/long:\n => ok
+home 1000 - => ok HOME=/
+ufile /etc/passwd 0644 txt:a\n+rep:65535:62+txt:\nuser:x:1000:1000::/long2: => ok
+home 1000 - => ok HOME=/long2
+ufile /etc/passwd 0644 rep:65535:62 => ok
+home 1000 - => ok HOME=/
+ufile /etc/passwd 0644 txt:user:x:1000:1000::/h:\n+rep:65536:62 => ok
+home 1000 - => ok HOME=/h
+ufile /etc/passwd 0644 txt:user:x:1000:1000::/h:\n+rep:65535:62 => ok
+home 1000 - => ok HOME=/h
+ufile /etc/passwd 0644 txt:u:x:1000:1:2:\xc2\xa0/nbsp\xc2\xa0\n => ok
+home 1000 - => ok HOME= /nbsp
+ufile /etc/passwd 0644 txt:u:x:1000:1:2:/sp\xe3\x80\x80\x20\n => ok
+home 1000 - => ok HOME=/sp
+pw - root => ok uid=0 gid=0
+pw - 12:34 => ok uid=12 gid=34
+pw - +12:+34 => ok uid=12 gid=34
+pw - name:34 => ok uid=0 gid=34
+pw - 12:name => ok uid=12 gid=0
+pw - -12 => err invalid user "-12": strconv.ParseUint: parsing "-12": invalid syntax
+pw txt:root:x:0:0:root:/root:/bin/bash\n root => ok uid=0 gid=0
+pw txt:root:x:0:0:root:/root:/bin/bash\n 0 => ok uid=0 gid=0
+pw txt:root:x:0:0:root:/root:/bin/bash\n +0 => ok uid=0 gid=0
+pw txt:a:x:1:2:g:/h:/s\nb:x:3:4:g:/h:/s\n b => ok uid=3 gid=4
+pw txt:a:x:1:2:g:/h:/s\nb:x:3:4:g:/h:/s\n 3 => ok uid=3 gid=4
+pw txt:a:x:1:2:g:/h:/s\nb:x:3:4:g:/h:/s\n 3:9 => ok uid=3 gid=4
+pw txt:a:x:1:2:g:/h:/s\nb:x:3:4:g:/h:/s\n b:9 => ok uid=3 gid=4
+pw txt:#\sc\n\na:x:1:2:g:/h:/s\n a => ok uid=1 gid=2
+pw txt:a:x:1:2:g:/h\nb:x:3:4:g:/h:/s\n b => ok uid=0 gid=0
+pw txt:a:x:1:2:g:/h\nb:x:3:4:g:/h:/s\n 5:6 => ok uid=5 gid=6
+pw txt:a:x:1:2:g:/h\n a => err invalid passwd record for user "a": invalid syntax
+pw txt:a:x:1:2:g:/h\n 1 => err invalid passwd record for user "1": invalid syntax
+pw txt:a:x:1:2:g:/h:/s:extra\n a => err invalid passwd record for user "a": invalid syntax
+pw txt:a::1:2:::\n a => err empty field 5 for user "a": invalid syntax
+pw txt:a:x::2:g:/h:/s\n a => err empty field 2 for user "a": invalid syntax
+pw txt:a:x:1::g:/h:/s\n a => err empty field 3 for user "a": invalid syntax
+pw txt::x:1:2:g:/h:/s\n a => ok uid=0 gid=0
+pw txt:a:x:1:2:g::/s\n a => err empty field 5 for user "a": invalid syntax
+pw txt:a:x:1:2:g::/s\n 7:8 => ok uid=7 gid=8
+pw txt:b:x:::g:/h:/s\na:x:1:2:g:/h:/s\n a => ok uid=0 gid=0
+pw txt:a:x:z:2:g:/h:/s\n a => err invalid UID for user "a": strconv.ParseUint: parsing "z": invalid syntax
+pw txt:a:x:1:z:g:/h:/s\n a => err invalid GID for user "a": strconv.ParseUint: parsing "z": invalid syntax
+pw txt:a:x:\x2b1:2:g:/h:/s\n a => err invalid UID for user "a": strconv.ParseUint: parsing "+1": invalid syntax
+pw txt:a:x:4294967295:2:g:/h:/s\n a => err invalid UID for user "a": ID "4294967295" is reserved: value out of range
+pw txt:a:x:1:4294967295:g:/h:/s\n a => err invalid GID for user "a": ID "4294967295" is reserved: value out of range
+pw txt:a:x:1:2:g:/h:/s\n -1 => err invalid user "-1": strconv.ParseUint: parsing "-1": invalid syntax
+pw txt:a:x:1:2:g:/h:/s\n 4294967295 => err invalid user "4294967295": ID "4294967295" is reserved: value out of range
+pw txt:a:x:1:2:g:/h:/s\r\n a => ok uid=1 gid=2
+pw txt:\x20\ta:x:1:2:g:/h:/s\x20\x20\n a => ok uid=1 gid=2
+pw txt:a:x:1:2:g:/h:/s a => ok uid=1 gid=2
+pw rep:65535:61+txt:\na:x:1:2:g:/h:/s\n a => ok uid=0 gid=0
+pw rep:65536:61+txt:\na:x:1:2:g:/h:/s\n a => ok uid=0 gid=0
+pw rep:65536:61+txt:\na:x:1:2:g:/h:/s\n 5:6 => ok uid=5 gid=6
+pw txt:a:x:1:2:g:/h:/s\n '' => ok uid=0 gid=0
+pw txt::x:1:2:g:/h:/s\n '' => err empty field 0 for user "": invalid syntax
+pw txt:\xff:x:1:2:g:/h:/s\n a => ok uid=0 gid=0
+grp - 42 => ok gid=42
+grp - +42 => ok gid=42
+grp - -1 => err invalid group "-1": strconv.ParseUint: parsing "-1": invalid syntax
+grp - +-1 => ok gid=0
+grp - 4294967295 => err invalid group "4294967295": ID "4294967295" is reserved: value out of range
+grp - 4294967296 => err invalid group "4294967296": strconv.ParseUint: parsing "4294967296": value out of range
+grp - staff => ok gid=0
+grp - '' => ok gid=0
+grp txt:wheel:x:10:a,b\n wheel => ok gid=10
+grp txt:#wheel:x:1\nwheel:x:\x2b11\n wheel => ok gid=11
+grp txt:wheel\n wheel => err missing GID for group "wheel": invalid syntax
+grp txt:wheel:x\n wheel => err missing GID for group "wheel": invalid syntax
+grp txt:wheel:x:\n wheel => err invalid GID for group "wheel": strconv.ParseUint: parsing "": invalid syntax
+grp txt:wheel:x:abc\n wheel => err invalid GID for group "wheel": strconv.ParseUint: parsing "abc": invalid syntax
+grp txt:wheel:x:4294967295\n wheel => err invalid GID for group "wheel": ID "4294967295" is reserved: value out of range
+grp txt:wheel:x:-1\n wheel => err invalid GID for group "wheel": strconv.ParseUint: parsing "-1": invalid syntax
+grp txt:\n\n\swheel:x:12:\r\n wheel => ok gid=12
+grp txt:wheel:x:13 wheel => ok gid=13
+grp txt:other:x:1\nwheel:x:14:\nwheel:x:15:\n wheel => ok gid=14
+grp rep:65535:61+txt:\nwheel:x:7\n wheel => ok gid=7
+grp rep:65536:61+txt:\nwheel:x:7\n wheel => ok gid=0
+grp txt:wheel:x:7\n+rep:70000:61 wheel => ok gid=7
+grp txt:\xc2\xa0wheel:x:8\xc2\xa0\n wheel => ok gid=8
+grp txt::x:9:\n '' => ok gid=9
+ufile /bin/sh 0755 txt:#!\n => ok
+ufile /bin/noexec 0644 - => ok
+ufile /usr/bin/noexec 0644 - => ok
+ufile /usr/bin/tool 0755 - => ok
+ufile /usr/bin/sh 0755 - => ok
+ufile /usr/bin/private 0700 - => ok
+ufile /usr/bin/loop 0755 - => ok
+symlink loop /bin/loop => ok
+symlink /usr/bin/tool /bin/tl => ok
+mkdir /bin/dir 0755 => ok
+resolve - - - - => err no filename or command provided
+resolve '' - - - => err no filename or command provided
+resolve - '' - - => exec-err error finding executable "" in PATH []: no such file or directory
+resolve /abs/x - - - => ok /abs/x
+resolve /abs/../x - - /bin => ok /abs/../x
+resolve - /a - - => ok /a
+resolve - a/b - - => ok /a/b
+resolve - a/b /w - => ok /w/a/b
+resolve - a/../../b /w/v - => ok /w/b
+resolve - a/b rel - => err working directory "rel" must be absolute
+resolve - ./x /w - => ok /w/x
+resolve x/ - /w/ - => ok /w/x
+resolve sh - - /bin:/usr/bin => ok /bin/sh
+resolve sh - - /usr/bin:/bin => ok /usr/bin/sh
+resolve - sh - /bin => ok /bin/sh
+resolve tool - - rel:/bin:/usr/bin => ok /usr/bin/tool
+resolve tool - - rel:.:/usr/bin/ => ok /usr/bin/tool
+resolve tool - - /usr//bin/../bin => ok /usr/bin/tool
+resolve missing - - /bin => exec-err error finding executable "missing" in PATH [/bin]: no such file or directory
+resolve missing - - /bin:/usr/bin:/etc => exec-err error finding executable "missing" in PATH [/bin /usr/bin /etc]: no such file or directory
+resolve noexec - - /bin:/usr/bin => exec-err error finding executable "noexec" in PATH [/bin /usr/bin]: permission denied
+resolve noexec - - /bin:/nowhere => exec-err error finding executable "noexec" in PATH [/bin /nowhere]: permission denied
+resolve sh - - - => exec-err error finding executable "sh" in PATH []: no such file or directory
+resolve sh - - '' => exec-err error finding executable "sh" in PATH []: no such file or directory
+resolve sh - - : => exec-err error finding executable "sh" in PATH [ ]: no such file or directory
+resolve sh - - rel:other => exec-err error finding executable "sh" in PATH [rel other]: no such file or directory
+resolve x - - /etc/group:/bin => exec-err error finding executable "x" in PATH [/etc/group /bin]: no such file or directory
+resolve loop - - /bin:/usr/bin => exec-err error finding executable "loop" in PATH [/bin /usr/bin]: too many symbolic links encountered
+resolve loop - - /usr/bin:/bin => ok /usr/bin/loop
+resolve tl - - /bin => ok /bin/tl
+resolve dir - - /bin:/usr/bin => exec-err error finding executable "dir" in PATH [/bin /usr/bin]: permission denied
+resolve private - - /usr/bin => ok /usr/bin/private
+as user => ok
+resolve private - - /usr/bin:/bin => exec-err error finding executable "private" in PATH [/usr/bin /bin]: permission denied
+resolve sh - - /usr/bin => ok /usr/bin/sh
+resolve noexec - - /usr/bin:/missing => exec-err error finding executable "noexec" in PATH [/usr/bin /missing]: permission denied
+as root => ok
+chmod /usr/bin 0700 => ok
+as user => ok
+resolve sh - - /usr/bin:/bin => ok /bin/sh
+resolve tool - - /usr/bin:/bin => exec-err error finding executable "tool" in PATH [/usr/bin /bin]: permission denied
+as root => ok
+chmod /usr/bin 0755 => ok
+resolve private - - /usr/bin => ok /usr/bin/private
