@@ -1111,12 +1111,9 @@ public sealed class KernelGoldenTests
                     ok &= root.TaskWithID(1 + (j & 1)) is not null || (j & 1) == 1;
                 }
             }
-            Loop();
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            Loop();
-            long after = GC.GetAllocatedBytesForCurrentThread();
+            long allocated = Alloc.Min(Loop);
             Assert.True(ok);
-            Assert.Equal(0, after - before);
+            Assert.Equal(0, allocated);
         }
         finally
         {

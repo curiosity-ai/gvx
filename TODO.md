@@ -448,7 +448,7 @@ Ported: 246 of 425 packages, 438216 of 971148 non-test Go lines (45.12%).
 
 ### Level 19
 
-- [ ] `pkg/sentry/kernel` (35965 lines)
+- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (stage 1: tasks, PID namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper); remaining: ptrace attach, timers, cgroups, seccomp, rseq, pidfd, TTY, keyrings, save/restore`
 - [ ] `runsc/cmd` (7729 lines)
 - [ ] `runsc/metricserver` (1581 lines)
 

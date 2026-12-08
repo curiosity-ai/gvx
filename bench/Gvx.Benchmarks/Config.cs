@@ -16,5 +16,8 @@ public sealed class PortConfig : ManualConfig
             : Job.Default.WithWarmupCount(3).WithIterationCount(10).WithId("port"));
         AddDiagnoser(MemoryDiagnoser.Default);
         AddExporter(JsonExporter.Full);
+        // The default 120 s limit for building the generated benchmark project
+        // fails on a loaded shared host.
+        WithBuildTimeout(TimeSpan.FromMinutes(10));
     }
 }
