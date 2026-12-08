@@ -1169,6 +1169,77 @@ public sealed partial class Task
                 }
                 BinaryPrimitives.WriteUInt64LittleEndian(word, data.Value);
                 return target.CopyContext(this, new IOOpts { IgnorePermissions = true }).CopyOutBytes(addr, word[..width], out _);
+            case Linux.PTRACE_GETREGSET:
+                {
+                    // "data points to a struct iovec, which describes the
+                    // destination buffer's location and length. On return, the
+                    // kernel modifies iov.len to indicate the actual number of
+                    // bytes returned." - ptrace(2)
+                    var err = CopyInIovecs(data, 1, out var ars);
+                    if (err != Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                    var ar = ars.Head();
+                    var dst = IOAt(ar.Start);
+                    int n;
+                    switch (target.Arch())
+                    {
+                        case Amd64Context ac:
+                            err = ac.PtraceGetRegSet(addr.Value, dst, (int)ar.Length(), target.K.FeatureSetAmd64, out n);
+                            break;
+                        case Arm64Context ac:
+                            err = ac.PtraceGetRegSet(addr.Value, dst, (int)ar.Length(), target.K.FeatureSetArm64, out n);
+                            break;
+                        default:
+                            return Errno.EIO;
+                    }
+                    if (err != Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                    // Describe the range of the written register set.
+                    var end = ar.Start.AddLength((ulong)n, out bool ok);
+                    if (!ok)
+                    {
+                        throw new InvalidOperationException($"{GoText.Hx(ar.Start.Value)} + {GoText.Hx((ulong)n)} overflows. Invalid reg size > {GoText.Hx(ar.Length())}");
+                    }
+                    return CopyOutIovecs(data, AddrRangeSeq.Of(new AddrRange(ar.Start, end)));
+                }
+            case Linux.PTRACE_SETREGSET:
+                {
+                    var err = CopyInIovecs(data, 1, out var ars);
+                    if (err != Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                    var ar = ars.Head();
+                    ulong oldGS = target.Arch().GS();
+                    var src = IOAt(ar.Start);
+                    int n;
+                    switch (target.Arch())
+                    {
+                        case Amd64Context ac:
+                            err = ac.PtraceSetRegSet(addr.Value, src, (int)ar.Length(), target.K.FeatureSetAmd64, out n);
+                            break;
+                        case Arm64Context ac:
+                            err = ac.PtraceSetRegSet(addr.Value, src, (int)ar.Length(), target.K.FeatureSetArm64, out n);
+                            break;
+                        default:
+                            return Errno.EIO;
+                    }
+                    if (err != Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                    target.P.FullStateChanged();
+                    err = PtraceUserModifiedGS(target, oldGS);
+                    if (err != Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                    return CopyOutIovecs(data, AddrRangeSeq.Of(new AddrRange(ar.Start, new Addr(ar.End.Value - (ulong)n))));
+                }
             case Linux.PTRACE_GETSIGINFO:
                 Tg.Pidns.Owner.Mu.RLock();
                 try

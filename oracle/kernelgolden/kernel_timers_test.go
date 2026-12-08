@@ -157,6 +157,7 @@ func kernelExtraSyscalls(table map[uintptr]kernel.Syscall) {
 	kernelSeccompSyscalls(table)
 	kernelIdentitySyscalls(table)
 	kernelPtraceSyscalls(table)
+	kernelUsermemSyscalls(table)
 	table[302] = sc("prlimit64", func(t *kernel.Task, _ uintptr, a arch.SyscallArguments) (uintptr, *kernel.SyscallControl, error) {
 		lim := limits.Limit{Cur: a[0].Uint64(), Max: a[1].Uint64()}
 		if _, err := t.ThreadGroup().Limits().Set(limits.CPU, lim, true); err != nil {

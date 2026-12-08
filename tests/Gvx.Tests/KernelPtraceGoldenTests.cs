@@ -59,6 +59,12 @@ internal sealed partial class KernelTestFixture
                         SetExtra(t, $"orig_rax={R(15)} rax={R(10)} rdi={R(14)} rsi={R(13)} rdx={R(12)} cs={R(17)} eflags={R(18)} ss={R(20)}");
                         break;
                     }
+                case Linux.PTRACE_GETREGSET or Linux.PTRACE_SETREGSET:
+                    {
+                        var b = Read(16);
+                        SetExtra(t, $"iov={s_current!.AltRel(BinaryPrimitives.ReadUInt64LittleEndian(b))},{X(BinaryPrimitives.ReadUInt64LittleEndian(b.AsSpan(8)))}");
+                        break;
+                    }
                 case Linux.PTRACE_GETSIGINFO:
                     {
                         var b = Read(32);
@@ -76,7 +82,7 @@ internal sealed partial class KernelTestFixture
     {
         if (fs[0] != "ptrace")
         {
-            return false;
+            return UsertrapOp(fs);
         }
         var args = new ulong[5];
         for (int i = 0; i < args.Length; i++)

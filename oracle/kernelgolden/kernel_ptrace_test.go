@@ -53,6 +53,9 @@ func kernelPtraceSyscalls(table map[uintptr]kernel.Syscall) {
 			r := func(i int) uint64 { return le.Uint64(b[i*8:]) }
 			kernelSetExtra(t, fmt.Sprintf("orig_rax=%#x rax=%#x rdi=%#x rsi=%#x rdx=%#x cs=%#x eflags=%#x ss=%#x",
 				r(15), r(10), r(14), r(13), r(12), r(17), r(18), r(20)))
+		case linux.PTRACE_GETREGSET, linux.PTRACE_SETREGSET:
+			b := read(16)
+			kernelSetExtra(t, fmt.Sprintf("iov=%s,%#x", kernelCur.altRel(le.Uint64(b)), le.Uint64(b[8:])))
 		case linux.PTRACE_GETSIGINFO:
 			b := read(32)
 			kernelSetExtra(t, fmt.Sprintf("si=%d,%d,%d,%d,%d", int32(le.Uint32(b[0:])), int32(le.Uint32(b[4:])),
@@ -66,7 +69,7 @@ func kernelPtraceSyscalls(table map[uintptr]kernel.Syscall) {
 // "a+<hex>" offsets in the alternate stack region.
 func (f *kernelFixture) ptraceOp(fs []string) bool {
 	if fs[0] != "ptrace" {
-		return false
+		return f.usertrapOp(fs)
 	}
 	var args [5]uint64
 	for i := range args {
@@ -301,5 +304,28 @@ var kernelPtraceScript = []string{
 	"ptrace 1 7 16 0 0",
 	"exitgroup 16 0",
 	"wait 1 16 0x0",
+	// Register sets through iovecs.
+	"fork 1",
+	"ptrace 1 0x4206 18 0 0",
+	"ptrace 1 0x4207 18 0 0",
+	"wait 1 18 0x40000000",
+	"poke 1 a+0xc00 a+0xd00",
+	"poke 1 a+0xc08 0x200",
+	"ptrace 1 0x4204 18 1 a+0xc00",
+	"poke 1 a+0xc08 0x10",
+	"ptrace 1 0x4204 18 1 a+0xc00",
+	"ptrace 1 0x4204 18 2 a+0xc00",
+	"ptrace 1 0x4204 18 0x99 a+0xc00",
+	"poke 1 a+0xc08 0",
+	"ptrace 1 0x4204 18 1 a+0xc00",
+	"poke 1 a+0xc08 0x200",
+	"ptrace 1 0x4204 18 1 a+0xc00",
+	"ptrace 1 0x4205 18 1 a+0xc00",
+	"poke 1 a+0xc08 0x10",
+	"ptrace 1 0x4205 18 1 a+0xc00",
+	"ptrace 1 0x4204 18 1 0x0",
+	"ptrace 1 17 18 0 0",
+	"exitgroup 18 0",
+	"wait 1 18 0x0",
 	"killall 0",
 }

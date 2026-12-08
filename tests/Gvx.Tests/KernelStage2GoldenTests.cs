@@ -360,6 +360,7 @@ internal sealed partial class KernelTestFixture
         });
         AddIdentitySyscalls(add);
         AddPtraceSyscalls(add);
+        AddUsermemSyscalls(add);
         add(302, "prlimit64", (t, a) =>
         {
             var err = t.ThreadGroup().Limits().Set(LimitType.CPU, new Limit(a[0].Value, a[1].Value), true, out _);

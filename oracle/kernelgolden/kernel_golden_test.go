@@ -1000,6 +1000,7 @@ func TestGoldenKernel(t *testing.T) {
 	kernelSeccompGolden(t, filepath.Join(dir, "seccomp.txt"))
 	kernelIdentityGolden(t, filepath.Join(dir, "identity.txt"))
 	kernelPtraceGolden(t, filepath.Join(dir, "ptrace.txt"))
+	kernelUsertrapGolden(t, filepath.Join(dir, "usertrap.txt"))
 }
 
 // kernelClocks is a fake sentrytime.Clocks whose readings come from lists.
