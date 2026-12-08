@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 168 of 425 packages, 275829 of 971148 non-test Go lines (28.40%).
+Ported: 171 of 425 packages, 280670 of 971148 non-test Go lines (28.90%).
 
 ### Level 0
 
@@ -348,7 +348,7 @@ Ported: 168 of 425 packages, 275829 of 971148 non-test Go lines (28.40%).
 - [x] `pkg/tcpip/network/arp` (729 lines): `Gvx.Tcpip/Network/Arp/`
 - [x] `pkg/tcpip/network/ipv4` (5309 lines): `Gvx.Tcpip/Network/Ipv4/`
 - [ ] `pkg/tcpip/network/ipv6` (8247 lines)
-- [ ] `pkg/tcpip/transport/raw` (1347 lines)
+- [x] `pkg/tcpip/transport/raw` (1347 lines): `Gvx.Tcpip/Transport/Raw/`
 - [ ] `runsc/checkpointgofer/gcs` (1879 lines)
 - [ ] `runsc/gofer/fs` (1580 lines)
 - [ ] `runsc/gofer/fs/extension` (124 lines)
@@ -370,9 +370,9 @@ Ported: 168 of 425 packages, 275829 of 971148 non-test Go lines (28.40%).
 - [ ] `pkg/tcpip/link/tun` (1111 lines)
 - [ ] `pkg/tcpip/link/wgtun` (242 lines)
 - [ ] `pkg/tcpip/link/xdp` (588 lines)
-- [ ] `pkg/tcpip/transport/icmp` (1474 lines)
+- [x] `pkg/tcpip/transport/icmp` (1474 lines): `Gvx.Tcpip/Transport/Icmp/`
 - [ ] `pkg/tcpip/transport/tcp` (17342 lines)
-- [ ] `pkg/tcpip/transport/udp` (2020 lines)
+- [x] `pkg/tcpip/transport/udp` (2020 lines): `Gvx.Tcpip/Transport/Udp/`
 - [ ] `runsc/checkpointgofer` (177 lines)
 - [ ] `runsc/profile` (288 lines)
 - [ ] `tools/xdp/cmd` (730 lines)
