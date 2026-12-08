@@ -161,6 +161,64 @@ public static unsafe partial class Win32
         return (pn.Group, pn.Number);
     }
 
+    /// <summary>
+    /// CreateFileMappingW over a file handle, or the paging file when h is
+    /// INVALID_HANDLE_VALUE. Returns 0 or the Win32 error.
+    /// </summary>
+    public static int CreateFileMapping(nint h, uint protect, ulong maxSize, out nint section)
+    {
+        nint r = CreateFileMappingW(h, null, protect, (uint)(maxSize >> 32), (uint)maxSize, null);
+        section = r;
+        return r == 0 ? Marshal.GetLastPInvokeError() : 0;
+    }
+
+    private static readonly nint s_mapViewOfFile3 =
+        NativeLibrary.TryLoad("kernelbase.dll", out nint kb) && NativeLibrary.TryGetExport(kb, "MapViewOfFile3", out nint f) ? f : 0;
+
+    /// <summary>Whether kernelbase exports MapViewOfFile3 (Windows 10 version 1803 and later).</summary>
+    public static bool HasMapViewOfFile3 => s_mapViewOfFile3 != 0;
+
+    /// <summary>MapViewOfFile3 into this process at a system-chosen address. Returns 0 or the Win32 error.</summary>
+    public static int MapViewOfFile3(nint section, ulong offset, nuint size, uint pageProtection, out nint addr)
+    {
+        var fn = (delegate* unmanaged<nint, nint, nint, ulong, nuint, uint, uint, void*, uint, nint>)s_mapViewOfFile3;
+        Marshal.SetLastPInvokeError(0);
+        nint r = fn(section, GetCurrentProcess(), 0, offset, size, 0, pageProtection, null, 0);
+        int err = r == 0 ? Marshal.GetLastSystemError() : 0;
+        addr = r;
+        return err;
+    }
+
+    /// <summary>MapViewOfFile. Returns 0 or the Win32 error.</summary>
+    public static int MapViewOfFile(nint section, uint access, ulong offset, nuint size, out nint addr)
+    {
+        nint r = MapViewOfFileNative(section, access, (uint)(offset >> 32), (uint)offset, size);
+        addr = r;
+        return r == 0 ? Marshal.GetLastPInvokeError() : 0;
+    }
+
+    /// <summary>VirtualProtect. Returns 0 or the Win32 error.</summary>
+    public static int VirtualProtect(nint addr, nuint size, uint protect)
+    {
+        uint old;
+        return Err(VirtualProtectNative(addr, size, protect, &old) != 0);
+    }
+
+    /// <summary>UnmapViewOfFile. Returns 0 or the Win32 error.</summary>
+    public static int UnmapViewOfFile(nint addr) => Err(UnmapViewOfFileNative(addr) != 0);
+
+    [LibraryImport(Kernel32, SetLastError = true)]
+    private static partial nint CreateFileMappingW(nint h, void* sa, uint protect, uint maxHigh, uint maxLow, char* name);
+
+    [LibraryImport(Kernel32, EntryPoint = "MapViewOfFile", SetLastError = true)]
+    private static partial nint MapViewOfFileNative(nint section, uint access, uint offHigh, uint offLow, nuint size);
+
+    [LibraryImport(Kernel32, EntryPoint = "VirtualProtect", SetLastError = true)]
+    private static partial int VirtualProtectNative(nint addr, nuint size, uint protect, uint* old);
+
+    [LibraryImport(Kernel32, EntryPoint = "UnmapViewOfFile", SetLastError = true)]
+    private static partial int UnmapViewOfFileNative(nint addr);
+
     [StructLayout(LayoutKind.Sequential)]
     private struct ProcessorNumber
     {

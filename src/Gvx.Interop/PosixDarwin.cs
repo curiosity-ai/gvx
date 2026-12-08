@@ -40,6 +40,32 @@ public static unsafe partial class Posix
         return r;
     }
 
+    /// <summary>task_self_trap: the task port of this process, or 0 (MACH_PORT_NULL).</summary>
+    [SupportedOSPlatform("macos")]
+    public static uint TaskSelfTrap() => task_self_trap();
+
+    /// <summary>
+    /// mach_vm_remap(task, &amp;target, size, 0, VM_FLAGS_ANYWHERE, task, src,
+    /// FALSE, &amp;cur, &amp;max, VM_INHERIT_SHARE): a shared alias of
+    /// [src, src+size) at a new address. Returns the kern_return_t.
+    /// </summary>
+    [SupportedOSPlatform("macos")]
+    public static int MachVmRemapAlias(uint task, nint src, ulong size, out ulong target)
+    {
+        ulong t = 0;
+        int cur = 0, max = 0;
+        int rc = mach_vm_remap(task, &t, size, 0, 1, task, (ulong)src, 0, &cur, &max, 0);
+        target = t;
+        return rc;
+    }
+
+    [LibraryImport(Libc)]
+    private static partial uint task_self_trap();
+
+    [LibraryImport(Libc)]
+    private static partial int mach_vm_remap(uint targetTask, ulong* targetAddress, ulong size, ulong mask, int flags,
+        uint srcTask, ulong srcAddress, int copy, int* curProtection, int* maxProtection, uint inheritance);
+
     [LibraryImport(Libc, SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
     private static partial int sysctlbyname(string name, void* oldp, nuint* oldlenp, void* newp, nuint newlen);
 

@@ -2,9 +2,8 @@
 // memfd_exec_verify_xplat.go, memfd_exec_verify_other_xplat.go, and the
 // CreateMemFD functions of memutil_darwin.go and memutil_windows.go.
 //
-// Not ported: the arena functions of the macOS and Windows builds
-// (AllocateAnonymousArena, RemapAnonymousView, UnmapView) and the Windows
-// MapFile, which need mach_vm_remap and section views. See divergences.md.
+// Arena.cs ports arena_registry_xplat.go, the arena functions of the macOS
+// and Windows builds, and the Windows MapFile.
 
 using System.Security.Cryptography;
 using System.Text;
@@ -38,14 +37,14 @@ public readonly struct HostSlice(nint address, ulong length)
 }
 
 /// <summary>An error from pkg/memutil that Go reports with fmt.Errorf.</summary>
-public sealed class MemutilException(string message, Errno errno) : IOException(message)
+public sealed partial class MemutilException(string message, Errno errno) : IOException(message)
 {
     /// <summary>The wrapped errno, if any.</summary>
     public Errno Errno { get; } = errno;
 }
 
 /// <summary>Shared memory file helpers (Go: package memutil).</summary>
-public static class Memutil
+public static partial class Memutil
 {
     /// <summary>
     /// Creates a memfd and returns its descriptor. macOS creates an unlinked
@@ -140,7 +139,8 @@ public static class Memutil
     {
         if (OperatingSystem.IsWindows())
         {
-            throw new PlatformNotSupportedException("memutil.MapFile is not ported for Windows");
+            mapped = MapFileWindows(addr, size, prot, flags, fd, offset);
+            return Errno.NOERRNO;
         }
         long r = Posix.Mmap((nint)addr, size, (int)prot, (int)flags, (int)fd, (long)offset);
         if (r < 0 && r > -4096)
@@ -160,8 +160,35 @@ public static class Memutil
         return err;
     }
 
-    /// <summary>Unmaps a mapping returned by MapSlice.</summary>
-    public static Errno UnmapSlice(HostSlice slice) => HostErrno.FromResult(Posix.Munmap(slice.Address, slice.Length));
+    /// <summary>
+    /// Unmaps a mapping returned by MapSlice. On Windows it releases the view
+    /// that MapFile or RemapAnonymousView recorded, as Go does.
+    /// </summary>
+    public static Errno UnmapSlice(HostSlice slice)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            if (slice.Length == 0)
+            {
+                return Errno.NOERRNO;
+            }
+            try
+            {
+                UnmapView(slice);
+                return Errno.NOERRNO;
+            }
+            catch (MemutilException e) when (e.Cause == ErrNotMapped)
+            {
+            }
+            int err = Win32.UnmapViewOfFile(slice.Address);
+            if (err != 0)
+            {
+                throw new MemutilException("UnmapViewOfFile: " + Win32.ErrorText((uint)err), HostErrno.FromWindows(err));
+            }
+            return Errno.NOERRNO;
+        }
+        return HostErrno.FromResult(Posix.Munmap(slice.Address, slice.Length));
+    }
 
     /// <summary>
     /// Maps one page of fd with PROT_EXEC and unmaps it, so a host that
