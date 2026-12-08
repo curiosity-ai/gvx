@@ -3,13 +3,12 @@
 // DomainNamePoller, SpecEnvironByName), task_sched.go (Kernel.CPUStats,
 // Task.Priority), total_memory_xplat.go (SetReportedMemory,
 // ReportedMemory), seccomp.go (SeccompMode), thread_group.go
-// (ControllingTTYStat), task_cgroup.go
-// (GenerateProcTaskCgroup), cgroup.go (GenerateProcCgroups), context.go
+// (ControllingTTYStat), context.go
 // (ContextCanTrace), ptrace.go (CheckLandlockTaskAccess), and task_files.go
 // (GetFileAndFlags).
 //
 // Stage 1 of the kernel has no seccomp filters, controlling terminals,
-// cgroups, Landlock domains, or container environments. These accessors
+// Landlock domains, or container environments. These accessors
 // return what Go returns when the feature is unused.
 
 using System.Text;
@@ -88,18 +87,11 @@ public sealed partial class Kernel
     /// </summary>
     public string[]? SpecEnvironByName(string containerName) => null;
 
-    /// <summary>
-    /// Whether cgroupfs v2 was ever mounted (Go:
-    /// Cgroup2FS().EverMounted()). Stage 1 has no cgroupfs.
-    /// </summary>
-    public bool Cgroup2EverMounted() => false;
+    /// <summary>Whether cgroupfs v2 was ever mounted (Go: Cgroup2FS().EverMounted()).</summary>
+    public bool Cgroup2EverMounted() => Cgroup2FS().EverMounted();
 
-    /// <summary>
-    /// Writes /proc/cgroups (Go: CgroupRegistry.GenerateProcCgroups). Stage 1
-    /// registers no controllers, so only the header is written.
-    /// </summary>
-    public void GenerateProcCgroups(StringBuilder buf) =>
-        buf.Append("#subsys_name\thierarchy\tnum_cgroups\tenabled\n");
+    /// <summary>Writes /proc/cgroups (Go: CgroupRegistry.GenerateProcCgroups).</summary>
+    public void GenerateProcCgroups(StringBuilder buf) => CgroupRegistryField!.GenerateProcCgroups(buf);
 }
 
 public sealed partial class Task
@@ -131,14 +123,6 @@ public sealed partial class Task
             }
             return FdTable.Get(fd, out flags);
         }
-    }
-
-    /// <summary>
-    /// Writes the v1 cgroup lines of /proc/[pid]/cgroup (Go:
-    /// GenerateProcTaskCgroup). Stage 1 tasks belong to no cgroups.
-    /// </summary>
-    public void GenerateProcTaskCgroup(StringBuilder buf)
-    {
     }
 }
 

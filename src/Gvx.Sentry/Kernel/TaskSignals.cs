@@ -1,8 +1,6 @@
 // Port of pkg/sentry/kernel/task_signals.go and signal.go.
 //
-// cgroup v2 freezing (frozenStop, freeze credits) is stage 2: no cgroup2fs
-// is mounted, so freezeOrdered stays false and wakeFrozenTasks never runs.
-// ptrace is stage 2 too: no task has a tracer, so the ptrace branches are
+// ptrace is stage 2: no task has a tracer, so the ptrace branches are
 // the "no tracer" paths of Go.
 
 using System.Numerics;
@@ -282,6 +280,10 @@ public sealed partial class Task
         if (!ignored || sig.Value != Linux.SIGKILL)
         {
             Tg.ApplySignalSideEffectsLocked(sig);
+        }
+        if (!ignored && K.Cgroup2FS().EverMounted())
+        {
+            Tg.WakeFrozenTasksForFatalSignalLocked(sig);
         }
         if (ignored)
         {
@@ -811,11 +813,17 @@ internal sealed class RunInterrupt : TaskRunState
             }
             t.TrapStopPending = false;
             t.TrapNotifyPending = false;
+            var delta = FreezeCreditDelta.None;
+            ICgroup2? creditCg = null;
             if (!t.KilledLocked())
             {
                 t.BeginInternalStopLocked(GroupStop.Instance);
+                // A group-stopped task counts as frozen, and it never reaches
+                // the frozenStop park below: resolve its credit now.
+                delta = t.ResolveFreezeCreditSigLocked(out creditCg);
             }
             sh.Mu.Exit();
+            creditCg?.ApplyFreezeCreditDelta(t, delta);
             tg.Pidns.Owner.Mu.RLock();
             try
             {
@@ -859,6 +867,12 @@ internal sealed class RunInterrupt : TaskRunState
             var act = sh.DequeueAction(new Signal(info.Signo));
             sh.Mu.Exit();
             return t.DeliverSignal(ref info, act);
+        }
+        // Park a freeze-ordered task; thaw ends the stop in
+        // ApplyFreezeTasksLocked.
+        if (t.TryParkFrozenLocked())
+        {
+            return Instance;
         }
         t.UnsetInterrupted();
         sh.Mu.Exit();

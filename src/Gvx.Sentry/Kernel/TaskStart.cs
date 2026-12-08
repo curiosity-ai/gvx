@@ -1,7 +1,4 @@
 // Port of pkg/sentry/kernel/task_start.go and the UserCounters of kernel.go.
-//
-// cgroups (v1 and v2) are stage 2: tasks join no cgroup and the PID
-// controller charges nothing.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -68,6 +65,13 @@ public sealed class TaskConfig
     public UserCounters UserCounters = null!;
     public uint Personality;
     public TaskOrigin Origin;
+    public CgroupNamespace? CgroupNamespace;
+    public Dictionary<Cgroup, byte>? InitialCgroups;
+    public ICgroup2? InitialCgroupV2;
+
+    // The CLONE_INTO_CGROUP descriptor; valid if CloneIntoCgroup is set.
+    internal ulong CgroupFD;
+    internal bool CloneIntoCgroup;
 }
 
 public sealed partial class TaskSet
@@ -83,6 +87,7 @@ public sealed partial class TaskSet
             cfg.FDTable.DecRef(ctx);
             cfg.UTSNamespace.DecRef(ctx);
             cfg.IPCNamespace.DecRef(ctx);
+            cfg.CgroupNamespace?.DecRef(ctx);
             cfg.NetworkNamespace?.DecRef(ctx);
             cfg.MountNamespace?.DecRef(ctx);
         }
@@ -108,24 +113,96 @@ public sealed partial class TaskSet
         result = null;
         var srcT = Kernel.TaskFromContext(ctx);
         var tg = cfg.ThreadGroup;
-        var t = new Task(cfg);
+        Task? t = null;
         TTY? inhTTY = null;
-        Mu.Lock();
+        // The reserved cgroup PIDs charge: committed when t enters the
+        // cgroup, or rolled back on failure.
+        bool charged = false, committed = false;
+        Cgroup cg = default;
+        // Run on failure (Go: cu).
+        Action? abortV2 = null;
+        bool treeRLocked = false;
+        ICgroup2? cgroup2 = null;
+        ulong cachedKillSeq = 0;
+        Action? commitCgroupV2 = null;
         try
         {
-            if (srcT is not null && srcT.Killed())
+            if (cfg.CloneIntoCgroup)
             {
-                return Errno.EINTR;
+                Errno gerr = srcT!.GetCgroup2NodeFromFD(cfg.CgroupFD, out ICgroup2? c);
+                if (gerr != Errno.NOERRNO)
+                {
+                    return gerr;
+                }
+                CgroupNamespace? srcCgroupNS = srcT.CgroupNamespace();
+                // Lock the tree so that the destination cannot be removed
+                // until the new task is in it.
+                srcT.K.Cgroup2FS().RLockTree();
+                treeRLocked = true;
+                Errno cerr = c!.CanCloneInto(ctx, srcT.Credentials(), srcCgroupNS);
+                if (cerr != Errno.NOERRNO)
+                {
+                    return cerr;
+                }
+                cgroup2 = c;
+                cachedKillSeq = cgroup2.KillSeq();
             }
-            // Inherit the controlling terminal of srcT, as Linux's
-            // copy_process() does. GetTTY takes the reference under srcT's
-            // signal mutex, before the child's is locked.
-            inhTTY = srcT?.Tg.GetTTY();
-            var sh = tg.SignalHandlersField;
-            sh.Mu.Enter();
-            bool shLocked = true;
+            t = new Task(cfg);
+            t.InitCgroupState(cfg, cgroup2);
+            bool shLocked = false;
+            Mu.Lock();
             try
             {
+                // Task creation outside a task (init, exec) bypasses the pids
+                // limit. Charging under Mu keeps srcT in its cgroups until t
+                // enters them below.
+                if (srcT is not null)
+                {
+                    Errno cherr = srcT.ChargeFor(t, CgroupControllerType.PIDs, CgroupResourceType.PID, 1, out charged, out cg);
+                    if (cherr != Errno.NOERRNO)
+                    {
+                        return cherr;
+                    }
+                }
+                // Inherit the controlling terminal of srcT, as Linux's
+                // copy_process() does. GetTTY takes the reference under
+                // srcT's signal mutex, before the child's is locked.
+                inhTTY = srcT?.Tg.GetTTY();
+                if (!cfg.CloneIntoCgroup)
+                {
+                    if (srcT is not null)
+                    {
+                        cgroup2 = srcT.Cgroup2();
+                    }
+                    else if (cfg.InitialCgroupV2 is not null)
+                    {
+                        cgroup2 = cfg.InitialCgroupV2;
+                    }
+                    else if (cfg.CgroupNamespace is not null)
+                    {
+                        cgroup2 = cfg.CgroupNamespace.Root();
+                    }
+                    else
+                    {
+                        cgroup2 = cfg.Kernel.Cgroup2FS().RootCgroup();
+                    }
+                    t.SetCgroup2Unlocked(cgroup2);
+                    // Either a racing cgroup.kill finds t in the cgroup, or
+                    // the check at the end sees the new sequence number.
+                    cachedKillSeq = cgroup2.KillSeq();
+                    if (srcT is not null && srcT.Killed())
+                    {
+                        return Errno.EINTR;
+                    }
+                }
+                Errno eerr = cgroup2!.CanEnter(ctx, t, out abortV2, out commitCgroupV2);
+                if (eerr != Errno.NOERRNO)
+                {
+                    return eerr;
+                }
+                var sh = tg.SignalHandlersField;
+                sh.Mu.Enter();
+                shLocked = true;
                 if (tg.Exiting || tg.Execing is not null)
                 {
                     return Errno.EINTR;
@@ -139,6 +216,8 @@ public sealed partial class TaskSet
                 {
                     return aerr;
                 }
+                // Below this point, newTask does not fail.
+                abortV2 = null;
                 LiveTasks++;
                 if (cfg.InheritParent is not null)
                 {
@@ -148,6 +227,8 @@ public sealed partial class TaskSet
                 {
                     t.ParentField.ChildrenLocked[t] = 0;
                 }
+                t.EnterInitialV1Cgroups(srcT, cfg.InitialCgroups);
+                committed = true;
                 if (tg.LeaderLocked is null)
                 {
                     tg.LeaderLocked = t;
@@ -187,17 +268,48 @@ public sealed partial class TaskSet
             {
                 if (shLocked)
                 {
-                    sh.Mu.Exit();
+                    tg.SignalHandlersField.Mu.Exit();
                 }
+                Mu.Unlock();
+                abortV2?.Invoke();
             }
+            // Committing with the signal mutex held would violate lock order.
+            commitCgroupV2!.Invoke();
+            if (treeRLocked)
+            {
+                treeRLocked = false;
+                t.K.Cgroup2FS().RUnlockTree();
+            }
+            // We raced with a cgroup.kill write; later kills find t in the
+            // cgroup's task list.
+            if (t.Cgroup2().KillSeq() != cachedKillSeq)
+            {
+                t.SendSignalFrom(srcT, Signals.SignalInfoPriv(new Signal(Linux.SIGKILL)));
+            }
+            result = t;
+            return Errno.NOERRNO;
         }
         finally
         {
-            Mu.Unlock();
+            if (treeRLocked)
+            {
+                srcT!.K.Cgroup2FS().RUnlockTree();
+            }
             inhTTY?.DecRef(ctx);
+            if (charged)
+            {
+                if (!committed)
+                {
+                    Errno rerr = cg.Charge(t!, CgroupControllerType.PIDs, CgroupResourceType.PID, -1);
+                    if (rerr != Errno.NOERRNO)
+                    {
+                        throw new InvalidOperationException($"Failed to clean up PIDs charge on task creation failure: {rerr.Message()}");
+                    }
+                }
+                // The reference from ChargeFor.
+                cg.DecRef(ctx);
+            }
         }
-        result = t;
-        return Errno.NOERRNO;
     }
 
     private Errno AssignTIDsLocked(Task t)

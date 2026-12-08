@@ -1,5 +1,5 @@
 // Port of pkg/sentry/kernel/task_exit.go. pidfd notifications, seccheck
-// points, kcov, cgroups, and ptrace (tracers and tracees) are stage 2; with
+// points, kcov, and ptrace (tracers and tracees) are stage 2; with
 // no tracer, Go's ptrace branches reduce to the paths below.
 
 using Gvx.Abi;
@@ -61,7 +61,12 @@ internal sealed class RunExitMain : TaskRunState
         t.UnstopVforkParent();
         t.FSContext().DecRef(t);
         t.FdTable!.DecRef(t);
+        // Detach the task from all cgroups before the last reference to a
+        // cgroupfs mount may drop below.
+        t.LeaveCgroups();
+        t.Cgroup2().Exit(t, t);
         t.ClearNamespacesForExit(out var mntns, out var utsns, out var ipcns, out var netns, out var childPIDNS);
+        t.TakeCgroupNamespaceForExit()?.DecRef(t);
         var userns = t.Credentials().UserNamespace;
         mntns?.DecRef(t);
         utsns?.DecRef(t);

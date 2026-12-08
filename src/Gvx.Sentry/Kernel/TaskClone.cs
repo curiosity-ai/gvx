@@ -1,6 +1,6 @@
 // Port of pkg/sentry/kernel/task_clone.go: Clone, vfork stops, and
-// UnshareFdTable. Setns and Unshare, pidfds (CLONE_PIDFD), cgroup
-// namespaces, seccheck points, and ptrace clone events are stage 2.
+// UnshareFdTable. Setns and Unshare, pidfds (CLONE_PIDFD), seccheck points,
+// and ptrace clone events are stage 2.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -29,9 +29,8 @@ public sealed partial class Task
         {
             return Errno.EINVAL;
         }
-        if ((flags & (Linux.CLONE_NEWCGROUP | Linux.CLONE_INTO_CGROUP)) != 0)
+        if (!K.Cgroup2FS().EverMounted() && (flags & (Linux.CLONE_NEWCGROUP | Linux.CLONE_INTO_CGROUP)) != 0)
         {
-            // No cgroup2fs is ever mounted in stage 1.
             return Errno.EINVAL;
         }
         if ((flags & (Linux.CLONE_SIGHAND | Linux.CLONE_VM)) == Linux.CLONE_SIGHAND)
@@ -138,6 +137,20 @@ public sealed partial class Task
                 ipcns.IncRef();
             }
             cleanups.Add(() => ipcns.DecRef(this));
+            CgroupNamespace cgroupns;
+            if ((flags & Linux.CLONE_NEWCGROUP) != 0)
+            {
+                // The new namespace is rooted at the current cgroup of t, even
+                // if the child goes elsewhere through CLONE_INTO_CGROUP (Linux
+                // copy_cgroup_ns()).
+                cgroupns = K.NewCgroupNamespace(this, Cgroup2(), userns);
+            }
+            else
+            {
+                cgroupns = CgroupNamespace()!;
+                cgroupns.IncRef();
+            }
+            cleanups.Add(() => cgroupns.DecRef(this));
             var netns = _netns;
             if ((flags & Linux.CLONE_NEWNET) != 0)
             {
@@ -277,6 +290,9 @@ public sealed partial class Task
                     UserCounters = uc,
                     Personality = _personality.Load(),
                     Origin = Origin,
+                    CgroupNamespace = cgroupns,
+                    CgroupFD = args.Cgroup,
+                    CloneIntoCgroup = (flags & Linux.CLONE_INTO_CGROUP) != 0,
                 };
                 if ((flags & (Linux.CLONE_THREAD | Linux.CLONE_PARENT)) == 0)
                 {

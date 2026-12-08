@@ -3,7 +3,7 @@
 // (sendExternalSignal), thread_group.go (NewThreadGroup), and the CPU clock
 // ticker of task_sched.go.
 //
-// Stage 2 holds save and restore, cgroups (v1 and v2), sockets records,
+// Stage 2 holds save and restore, sockets records,
 // syslog, the netlink port manager, dev gofers, TTYs, and the vDSO time
 // pausing of interval timers and timerfds.
 
@@ -69,7 +69,16 @@ public sealed class InitKernelArgs
     public int MaxFDLimit;
     public SignalUnkillablePolicy SignalUnkillable;
     public Signal DumpGoroutinesSignal;
+
+    /// <summary>
+    /// Creates the cgroup2fs singleton (Go: Cgroup2FSInit). Go requires it;
+    /// when null, Init uses cgroup2fs.NewFilesystem.
+    /// </summary>
+    public Cgroup2FSInitFunc? Cgroup2FSInit;
 }
+
+/// <summary>Creates the cgroup2fs singleton of k (Go: InitKernelArgs.Cgroup2FSInit).</summary>
+public delegate Errno Cgroup2FSInitFunc(IContext ctx, Kernel k, VirtualFilesystem vfsObj, out Gvx.Sentry.Vfs.Filesystem? fs);
 
 /// <summary>The arguments of Kernel.CreateProcess (Go: CreateProcessArgs).</summary>
 public sealed class CreateProcessArgs
@@ -91,6 +100,15 @@ public sealed class CreateProcessArgs
     public MountNamespace? MountNamespace;
     public string ContainerID = "";
     public TaskOrigin Origin;
+
+    /// <summary>The cgroups the process starts in (Go: InitialCgroups).</summary>
+    public Dictionary<Cgroup, byte>? InitialCgroups;
+
+    /// <summary>The cgroup2 node the process starts in; the root if null (Go: InitialCgroupV2).</summary>
+    public ICgroup2? InitialCgroupV2;
+
+    /// <summary>The cgroup namespace; the root namespace if null (Go: CgroupNamespace).</summary>
+    public CgroupNamespace? CgroupNamespace;
 }
 
 /// <summary>The sandbox kernel (Go: kernel.Kernel).</summary>
@@ -144,9 +162,6 @@ public sealed partial class Kernel : INamespaceInodeGetter
     private Mount? _shmMount;
     private Mount? _socketMount;
     internal uint SysVShmDevID;
-
-    /// <summary>The device minor Go's cgroup2fs singleton would hold; cgroup2fs is not ported.</summary>
-    internal uint CgroupReservedDevMinor;
 
     private readonly Lock _userCountersMapMu = new();
     private readonly Dictionary<KUID, UserCounters> _userCountersMap = [];
@@ -260,16 +275,18 @@ public sealed partial class Kernel : INamespaceInodeGetter
         }
         SysVShmDevID = Linux.MakeDeviceID(Linux.UNNAMED_MAJOR, sysVShmDevMinor);
 
-        // cgroup2fs is not ported. Go creates its singleton here, which takes
-        // an anonymous device minor, and then gives the root cgroup namespace
-        // an nsfs inode. Reserve both numbers so that later file systems and
-        // namespaces get the same device and inode numbers as in Go.
-        err = _vfs.GetAnonBlockDevMinor(out CgroupReservedDevMinor);
+        CgroupRegistryField = new CgroupRegistry();
+        Cgroup2FSInitFunc init = args.Cgroup2FSInit ?? Gvx.Sentry.Fsimpl.Cgroup2fs.Cgroup2fs.NewFilesystem;
+        err = init(ctx, this, _vfs, out var cfs);
         if (err != Errno.NOERRNO)
         {
-            return $"failed to initialize cgroup2fs: {err}";
+            return $"failed to initialize cgroup2fs: {err.Message()}";
         }
-        ((Gvx.Sentry.Fsimpl.Nsfs.NsfsFilesystem)NsfsMount.Filesystem().Impl()).NextIno();
+        CgroupRegistryField.V2fs = cfs;
+        // The root cgroup namespace is rooted at the root of the cgroup2fs
+        // singleton, so it must be created after it.
+        RootCgroupNamespaceField = new CgroupNamespace(Cgroup2FS().RootCgroup(), _rootUserNamespace);
+        RootCgroupNamespaceField.SetInode(NsfsPkg.NewInode(ctx, NsfsMount, RootCgroupNamespaceField));
         return null;
     }
 
@@ -434,9 +451,13 @@ public sealed partial class Kernel : INamespaceInodeGetter
                             UserCounters = GetUserCounters(args.Credentials.RealKUID),
                             Origin = args.Origin,
                             Personality = (uint)Linux.PER_LINUX,
+                            CgroupNamespace = args.CgroupNamespace ?? RootCgroupNamespaceField,
+                            InitialCgroups = args.InitialCgroups,
+                            InitialCgroupV2 = args.InitialCgroupV2,
                         };
                         config.UTSNamespace.IncRef();
                         config.IPCNamespace.IncRef();
+                        config.CgroupNamespace!.IncRef();
                         config.NetworkNamespace!.IncRef();
                         config.Credentials.UserNamespace.IncRef();
                         releaseMntns = false;
@@ -891,6 +912,25 @@ public sealed partial class Kernel : INamespaceInodeGetter
 
     private sealed class CreateProcessContext(Kernel k, CreateProcessArgs args) : NoTask, IContext
     {
+        // The ID of the initial memory cgroup, or 0 (Go: getMemoryCgroupID).
+        private uint MemoryCgroupID()
+        {
+            if (args.InitialCgroups is not null)
+            {
+                foreach (Cgroup cg in args.InitialCgroups.Keys)
+                {
+                    foreach (ICgroupController ctl in cg.Controllers())
+                    {
+                        if (ctl.Type() == CgroupControllerType.Memory)
+                        {
+                            return cg.ID();
+                        }
+                    }
+                }
+            }
+            return 0;
+        }
+
         public object? Value(object key)
         {
             switch (key)
@@ -900,7 +940,7 @@ public sealed partial class Kernel : INamespaceInodeGetter
                 case ContextID.CtxPIDNamespace:
                     return args.PIDNamespace;
                 case ContextID.CtxCgroupNamespace:
-                    return null;
+                    return args.CgroupNamespace;
                 case ContextID.CtxUTSNamespace:
                     args.UTSNamespace.IncRef();
                     return args.UTSNamespace;
@@ -919,7 +959,7 @@ public sealed partial class Kernel : INamespaceInodeGetter
                 case KtimeContextID.CtxRealtimeClock:
                     return k.RealtimeClock();
                 case PgallocContextID.CtxMemoryCgroupID:
-                    return Kernel.BoxedZeroCgroupID;
+                    return Task.BoxMemCgID(MemoryCgroupID());
                 case PgallocContextID.CtxMemoryFile:
                     return k._mf;
                 case PlatformContextID.CtxPlatform:
