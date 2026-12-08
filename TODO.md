@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
+Ported: 75 of 425 packages, 142240 of 971148 non-test Go lines (14.65%).
 
 ### Level 0
 
@@ -234,7 +234,7 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 - [ ] `pkg/sentry/fsimpl/lock` (3038 lines)
 - [ ] `pkg/sentry/kernel/auth` (5219 lines)
 - [x] `pkg/sentry/ktime` (4070 lines): `Gvx.Sentry/Ktime/`
-- [ ] `pkg/sentry/limits` (466 lines)
+- [x] `pkg/sentry/limits` (466 lines): `Gvx.Sentry/Limits/`
 - [x] `pkg/sentry/socket/netlink/nlmsg` (546 lines): `Gvx.Sentry/Socket/Netlink/Nlmsg/`
 - [ ] `pkg/sighandling` (268 lines)
 - [x] `pkg/tcpip` (9312 lines): `Gvx.Tcpip/*.cs`
@@ -262,7 +262,7 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 - [ ] `pkg/eventfd` (225 lines)
 - [x] `pkg/safemem` (984 lines): `Gvx.Memory/Block.cs, BlockSeq.cs, IO.cs`
 - [x] `pkg/seccomp/precompiledseccomp` (614 lines): `Gvx.Sentry/Seccomp/`
-- [ ] `pkg/sentry/arch/fpu` (819 lines)
+- [x] `pkg/sentry/arch/fpu` (819 lines): `Gvx.Sentry/Arch/Fpu/`
 - [ ] `pkg/shim/v1/utils` (1090 lines)
 - [x] `pkg/syserr` (784 lines): `Gvx.Base/Syserr/Syserr.cs`
 - [x] `pkg/tcpip/transport/tcpconntrack` (508 lines): `Gvx.Tcpip/Transport/Tcpconntrack/`
@@ -295,7 +295,7 @@ Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 - [ ] `pkg/gvx/shm` (751 lines)
 - [ ] `pkg/ipset` (3644 lines)
 - [ ] `pkg/lisafs` (14013 lines)
-- [ ] `pkg/sentry/arch` (4458 lines)
+- [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
 - [ ] `pkg/sentry/kernel/futex` (1427 lines)
 - [ ] `pkg/sentry/platform/hvcommon` (2323 lines)
 - [ ] `pkg/sentry/socket/unix/transport` (4749 lines)
