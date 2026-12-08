@@ -279,16 +279,44 @@ internal sealed class KernelTestFixture
     public KernelT K = null!;
     public KernelTestPlatform Plat = new();
     public readonly List<string> Out = [];
-    private Credentials _creds = null!;
-    public readonly Dictionary<FileDescription, string> Names = new(ReferenceEqualityComparer.Instance);
+    internal Credentials _creds = null!;
+    private readonly Dictionary<FileDescription, string> _names = new(ReferenceEqualityComparer.Instance);
     private int _pipes;
     private Addr _alt;
     private readonly Lock _waitMu = new();
     private readonly Dictionary<int, string> _waits = [];
 
     private static readonly Lock s_tableMu = new();
-    private static KernelTestFixture? s_current;
     private static SyscallTable? s_table;
+    // Fixtures by kernel, so tests that run in parallel find their own.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<KernelT, KernelTestFixture> s_fixtures = new();
+
+    /// <summary>
+    /// Extra handlers that sibling goldens install (Go kernelExtraSyscalls),
+    /// by system call number. The table routes ExtraSyscallNumbers to them.
+    /// </summary>
+    public readonly Dictionary<ulong, SyscallFn> Extra = [];
+
+    /// <summary>The numbers the shared table routes to Extra.</summary>
+    public static readonly ulong[] ExtraSyscallNumbers = [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009];
+
+    /// <summary>Names file in the fd lists of the dump.</summary>
+    public void SetName(FileDescription file, string name)
+    {
+        lock (_names)
+        {
+            _names[file] = name;
+        }
+    }
+
+    /// <summary>Records text printed after the next return line of tid.</summary>
+    public void SetResult(int tid, string text)
+    {
+        lock (_waitMu)
+        {
+            _waits[tid] = text;
+        }
+    }
 
     private sealed class Work(Action<KTask> fn) : ITaskWorker
     {
@@ -444,7 +472,11 @@ internal sealed class KernelTestFixture
                     var fds = new List<string>();
                     fdt.ForEach(sctx, (fd, file, flags) =>
                     {
-                        string s = $"{D(fd)}:{Names.GetValueOrDefault(file, "?")}";
+                        string s;
+                        lock (_names)
+                        {
+                            s = $"{D(fd)}:{_names.GetValueOrDefault(file, "?")}";
+                        }
                         if (flags.CloseOnExec)
                         {
                             s += "*";
@@ -470,7 +502,7 @@ internal sealed class KernelTestFixture
 
     private static SyscallTable BuildTable()
     {
-        KernelTestFixture F() => s_current!;
+        static KernelTestFixture F(KTask t) => s_fixtures.TryGetValue(t.Kernel(), out var f) ? f : throw new InvalidOperationException("no fixture");
         var table = new Dictionary<ulong, Sentry.Kernel.Syscall>();
         void Add(ulong nr, string name, Func<KTask, SyscallArguments, (ulong, SyscallControl?, Errno)> f) =>
             table[nr] = new Sentry.Kernel.Syscall { Name = name, Fn = Fn(f) };
@@ -550,7 +582,7 @@ internal sealed class KernelTestFixture
             {
                 return (0, null, err);
             }
-            var f = F();
+            var f = F(t);
             lock (f._waitMu)
             {
                 f._waits[f.K.TaskSet()!.Root.IDOfTask(t).Value] =
@@ -610,7 +642,7 @@ internal sealed class KernelTestFixture
         });
         Add(112, "setsid", (t, _) =>
         {
-            var err = t.ThreadGroup().CreateSession(out var sid);
+            var err = t.ThreadGroup().CreateSession(t, out var sid);
             return ((ulong)(long)sid.Value, null, err);
         });
         Add(109, "setpgid", (t, a) =>
@@ -643,7 +675,7 @@ internal sealed class KernelTestFixture
             var ss = new SignalStack { Flags = (uint)Linux.SS_DISABLE };
             if (a[0].Value != 0)
             {
-                ss = new SignalStack { Addr = F()._alt.Value, Size = 16 * PageSize };
+                ss = new SignalStack { Addr = F(t)._alt.Value, Size = 16 * PageSize };
             }
             return (0, null, t.SetSignalStack(ss) ? Errno.NOERRNO : Errno.EPERM);
         });
@@ -654,7 +686,7 @@ internal sealed class KernelTestFixture
         });
         Add(22, "pipe", (t, _) =>
         {
-            var f = F();
+            var f = F(t);
             var err = Pipefs.NewConnectedPipeFDs(t, f.K.PipeMount()!, 0, out var r, out var w);
             if (err != Errno.NOERRNO)
             {
@@ -663,8 +695,8 @@ internal sealed class KernelTestFixture
             try
             {
                 f._pipes++;
-                f.Names[r!] = $"p{f._pipes}r";
-                f.Names[w!] = $"p{f._pipes}w";
+                f.SetName(r!, $"p{f._pipes}r");
+                f.SetName(w!, $"p{f._pipes}w");
                 err = t.NewFDs(0, [r!, w!], default, out var fds);
                 return err != Errno.NOERRNO ? (0, null, err) : ((ulong)fds![0], null, Errno.NOERRNO);
             }
@@ -729,6 +761,23 @@ internal sealed class KernelTestFixture
             var err = t.ThreadGroup().Limits().Set(LimitType.NumberOfFiles, new Limit(a[0].Value, Limits.Infinity), true, out _);
             return (0, null, err);
         });
+        foreach (ulong nr in ExtraSyscallNumbers)
+        {
+            table[nr] = new Sentry.Kernel.Syscall
+            {
+                Name = "extra",
+                Fn = (KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) =>
+                {
+                    if (F(t).Extra.TryGetValue(sysno, out var fn))
+                    {
+                        return fn(t, sysno, in args, out rval, out ctrl);
+                    }
+                    rval = 0;
+                    ctrl = null;
+                    return Errno.ENOSYS;
+                },
+            };
+        }
         return new SyscallTable
         {
             OS = OS.Linux,
@@ -783,10 +832,10 @@ internal sealed class KernelTestFixture
         K = new KernelT(Plat);
         lock (s_tableMu)
         {
-            s_current = this;
             s_table ??= BuildTable();
         }
         TestSyscallRouter.Use(K, s_table);
+        s_fixtures.Add(K, this);
         K.SetMemoryFile(mf!);
         if (Vdso.PrepareVDSO(mf!, out VDSO? vdso) != Errno.NOERRNO)
         {

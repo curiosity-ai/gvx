@@ -209,16 +209,27 @@ public sealed class ProcessGroup
 public static class SessionOps
 {
     /// <summary>Makes tg the leader of a new session (Go: CreateSession).</summary>
-    public static Errno CreateSession(this ThreadGroup tg, out SessionID sid)
+    public static Errno CreateSession(this ThreadGroup tg, out SessionID sid) =>
+        tg.CreateSession(Gvx.Context.Background(), out sid);
+
+    /// <summary>Makes tg the leader of a new session and drops its controlling terminal (Go: CreateSession).</summary>
+    public static Errno CreateSession(this ThreadGroup tg, IContext ctx, out SessionID sid)
     {
+        TTY? oldTTY = null;
         tg.Pidns.Owner.Mu.Lock();
         try
         {
-            return tg.CreateSessionLocked(out sid);
+            Errno err = tg.CreateSessionLocked(out sid);
+            if (err == Errno.NOERRNO)
+            {
+                oldTTY = tg.TakeTTYForNewSessionLocked();
+            }
+            return err;
         }
         finally
         {
             tg.Pidns.Owner.Mu.Unlock();
+            oldTTY?.DecRef(ctx);
         }
     }
 

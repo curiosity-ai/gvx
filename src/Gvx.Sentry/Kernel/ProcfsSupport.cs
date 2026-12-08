@@ -157,11 +157,4 @@ public static class ProcfsContext
     /// CheckLandlockTaskAccess). Stage 1 has no Landlock domains.
     /// </summary>
     public static Gvx.Errors.Errno CheckLandlockTaskAccess(IContext ctx, Task target) => Gvx.Errors.Errno.NOERRNO;
-
-    /// <summary>
-    /// The terminal device number and foreground process group of the
-    /// controlling terminal (Go: ControllingTTYStat). Stage 1 has no
-    /// terminals, so this is (0, -1).
-    /// </summary>
-    public static (uint TtyNr, int Tpgid) ControllingTTYStat(this ThreadGroup tg, PIDNamespace pidns) => (0, -1);
 }

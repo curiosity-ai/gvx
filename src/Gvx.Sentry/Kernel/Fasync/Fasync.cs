@@ -1,45 +1,63 @@
-// Port of pkg/sentry/kernel/fasync/fasync.go: asynchronous I/O signals
-// (F_SETOWN, F_SETSIG, O_ASYNC).
+// Port of pkg/sentry/kernel/fasync: fasync.go, file_mutex.go, and
+// reg_mutex.go. FIOASYNC and F_SETOWN: signals when a file is ready for I/O.
 
 using Gvx.Abi;
 using Gvx.Errors;
 using Gvx.Sentry.Kernel.Auth;
 using Gvx.Sentry.Vfs;
 using Gvx.Waiter;
-using static Gvx.Abi.Linux;
+using Lock = System.Threading.Lock;
 
 namespace Gvx.Sentry.Kernel.Fasync;
 
-/// <summary>Sends a signal when a registered file is ready for I/O (Go: FileAsync).</summary>
-public sealed class FileAsync : IFileAsync, IEventListener
+/// <summary>Package functions of fasync.</summary>
+public static class Fasync
 {
-    // Go: bandTable, from fs/fcntl.c:band_table.
-    private static readonly (EventMask Mask, long Band)[] s_bandTable =
+    // Waiter event masks to si_band codes, from fs/fcntl.c:band_table (Go
+    // bandTable). Go ranges over a map; OR is order-independent.
+    internal static readonly (EventMask Mask, long Band)[] BandTable =
     [
-        (EventMask.EventIn, EPOLLIN | EPOLLRDNORM),
-        (EventMask.EventOut, EPOLLOUT | EPOLLWRNORM | EPOLLWRBAND),
-        (EventMask.EventErr, EPOLLERR),
-        (EventMask.EventPri, EPOLLPRI | EPOLLRDBAND),
-        (EventMask.EventHUp, EPOLLHUP | EPOLLERR),
+        (EventMask.EventIn, Linux.EPOLLIN | Linux.EPOLLRDNORM),
+        (EventMask.EventOut, Linux.EPOLLOUT | Linux.EPOLLWRNORM | Linux.EPOLLWRBAND),
+        (EventMask.EventErr, Linux.EPOLLERR),
+        (EventMask.EventPri, Linux.EPOLLPRI | Linux.EPOLLRDBAND),
+        (EventMask.EventHUp, Linux.EPOLLHUP | Linux.EPOLLERR),
     ];
 
+    /// <summary>Returns a function that creates a FileAsync for fd (Go New).</summary>
+    public static Func<IFileAsync> New(int fd) => () => new FileAsync(fd);
+}
+
+/// <summary>Sends signals when the registered file is ready for I/O (Go FileAsync).</summary>
+public sealed class FileAsync : IFileAsync, IEventListener
+{
+    // Reinitialized for each registration. Protected by _regMu.
     private readonly Entry _e = new();
+
+    // The fd passed in siginfo.si_fd. Immutable, as in fs/fcntl.c:fasync_helper.
     private readonly int _fd;
+
+    // Protects registration decisions through the registration itself.
+    // Lock order: _regMu, then _mu. Waiter queue locks precede _mu, since
+    // notifications take _mu.
     private readonly Lock _regMu = new();
     private readonly Lock _mu = new();
+
     private Credentials? _requester;
     private bool _registered;
+
+    // The signal to deliver; 0 means the default, SIGIO.
     private Signal _signal;
+
+    // At most one recipient is set.
     private ProcessGroup? _recipientPG;
     private ThreadGroup? _recipientTG;
     private Task? _recipientT;
 
-    private FileAsync(int fd) => _fd = fd;
+    /// <summary>Creates a FileAsync for fd.</summary>
+    public FileAsync(int fd) => _fd = fd;
 
-    /// <summary>A factory of FileAsync for fd (Go: New).</summary>
-    public static Func<IFileAsync> New(int fd) => () => new FileAsync(fd);
-
-    /// <summary>Sends the signal to the owner (Go: NotifyEvent).</summary>
+    /// <summary>Signals the owner for the events in mask (Go NotifyEvent).</summary>
     public void NotifyEvent(EventMask mask)
     {
         Task? t;
@@ -65,12 +83,14 @@ public sealed class FileAsync : IFileAsync, IEventListener
         {
             t = tg.Leader();
         }
-        if (t is null || creds is null)
+        if (t is null)
         {
+            // No recipient is registered.
             return;
         }
-        var tCreds = t.Credentials();
-        bool permCheck = creds.EffectiveKUID.Value == 0 ||
+        Credentials tCreds = t.Credentials();
+        // sigio_perm in fs/fcntl.c.
+        bool permCheck = creds!.EffectiveKUID.Value == 0 ||
             creds.EffectiveKUID == tCreds.SavedKUID ||
             creds.EffectiveKUID == tCreds.RealKUID ||
             creds.RealKUID == tCreds.SavedKUID ||
@@ -79,32 +99,36 @@ public sealed class FileAsync : IFileAsync, IEventListener
         {
             return;
         }
-        var info = new SignalInfo { Signo = (int)SIGIO, Code = (int)SI_KERNEL };
+        var signalInfo = new SignalInfo
+        {
+            Signo = (int)Linux.SIGIO,
+            Code = (int)Linux.SI_KERNEL,
+        };
         if (sig.Value != 0)
         {
-            info.Signo = (int)sig.Value;
-            info.SetFD((uint)_fd);
+            signalInfo.Signo = (int)sig.Value;
+            signalInfo.SetFD((uint)_fd);
             long band = 0;
-            foreach (var (m, code) in s_bandTable)
+            foreach (var (m, bandCode) in Fasync.BandTable)
             {
                 if ((m & mask) != 0)
                 {
-                    band |= code;
+                    band |= bandCode;
                 }
             }
-            info.SetBand(band);
+            signalInfo.SetBand(band);
         }
         if (tg is not null)
         {
-            t.SendGroupSignal(info);
+            t.SendGroupSignal(signalInfo);
         }
         else
         {
-            t.SendSignal(info);
+            t.SendSignal(signalInfo);
         }
     }
 
-    /// <summary>Registers with w (Go: Register).</summary>
+    /// <summary>Starts monitoring w, which must not be registered (Go Register).</summary>
     public Errno Register(IWaitable w)
     {
         lock (_regMu)
@@ -117,7 +141,7 @@ public sealed class FileAsync : IFileAsync, IEventListener
                 }
                 _e.Init(this, EventMask.ReadableEvents | EventMask.WritableEvents | EventMask.EventErr | EventMask.EventHUp);
             }
-            var err = w.EventRegister(_e);
+            Errno err = w.EventRegister(_e);
             if (err != Errno.NOERRNO)
             {
                 return err;
@@ -130,7 +154,7 @@ public sealed class FileAsync : IFileAsync, IEventListener
         }
     }
 
-    /// <summary>Unregisters from w (Go: Unregister).</summary>
+    /// <summary>Stops monitoring w, which must be registered (Go Unregister).</summary>
     public void Unregister(IWaitable w)
     {
         lock (_regMu)
@@ -147,8 +171,8 @@ public sealed class FileAsync : IFileAsync, IEventListener
         }
     }
 
-    /// <summary>The owner: a task, a thread group, or a process group (Go: Owner).</summary>
-    public (Task? T, ThreadGroup? TG, ProcessGroup? PG) Owner()
+    /// <summary>Who receives signals; all null if no one (Go Owner).</summary>
+    public (Task? T, ThreadGroup? Tg, ProcessGroup? Pg) Owner()
     {
         lock (_mu)
         {
@@ -156,8 +180,8 @@ public sealed class FileAsync : IFileAsync, IEventListener
         }
     }
 
-    /// <summary>Go: SetOwnerTask.</summary>
-    public void SetOwnerTask(Task requester, Task recipient)
+    /// <summary>Makes recipient the only receiver (Go SetOwnerTask).</summary>
+    public void SetOwnerTask(Task requester, Task? recipient)
     {
         lock (_mu)
         {
@@ -168,8 +192,8 @@ public sealed class FileAsync : IFileAsync, IEventListener
         }
     }
 
-    /// <summary>Go: SetOwnerThreadGroup.</summary>
-    public void SetOwnerThreadGroup(Task requester, ThreadGroup recipient)
+    /// <summary>Makes the thread group recipient the only receiver (Go SetOwnerThreadGroup).</summary>
+    public void SetOwnerThreadGroup(Task requester, ThreadGroup? recipient)
     {
         lock (_mu)
         {
@@ -180,8 +204,8 @@ public sealed class FileAsync : IFileAsync, IEventListener
         }
     }
 
-    /// <summary>Go: SetOwnerProcessGroup.</summary>
-    public void SetOwnerProcessGroup(Task requester, ProcessGroup recipient)
+    /// <summary>Makes the process group recipient the only receiver (Go SetOwnerProcessGroup).</summary>
+    public void SetOwnerProcessGroup(Task requester, ProcessGroup? recipient)
     {
         lock (_mu)
         {
@@ -192,7 +216,7 @@ public sealed class FileAsync : IFileAsync, IEventListener
         }
     }
 
-    /// <summary>Go: ClearOwner.</summary>
+    /// <summary>Clears the receiver (Go ClearOwner).</summary>
     public void ClearOwner()
     {
         lock (_mu)
@@ -204,7 +228,7 @@ public sealed class FileAsync : IFileAsync, IEventListener
         }
     }
 
-    /// <summary>Go: Signal.</summary>
+    /// <summary>The signal to send; 0 means SIGIO (Go Signal).</summary>
     public Signal Signal()
     {
         lock (_mu)
@@ -213,7 +237,7 @@ public sealed class FileAsync : IFileAsync, IEventListener
         }
     }
 
-    /// <summary>Go: SetSignal.</summary>
+    /// <summary>Overrides the signal; 0 restores SIGIO (Go SetSignal).</summary>
     public Errno SetSignal(Signal signal)
     {
         if (signal.Value != 0 && !signal.IsValid())

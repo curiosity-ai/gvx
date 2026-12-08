@@ -1,0 +1,155 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> open 1 tty 0x2
+= 1 -6
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> ioctlv 1 2 0x540e 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> open 1 tty 0x2
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:tty#1 1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> fork 1
+= 1 4
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:tty#1 1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:tty#1 1:ptmx#2 2:peer#1]
+> open 4 tty 0x2
+= 4 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:tty#1 1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:tty#1 1:ptmx#2 2:peer#1 3:tty#2]
+> ioctl 1 0 0x5429 - 4
+= 1 0 out=01000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:tty#1 1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:tty#1 1:ptmx#2 2:peer#1 3:tty#2]
+> stat 1 0
+= 1 0 mode=020600 ino=4 nlink=1 uid=0 gid=0 size=0 rdev=136:1 blksize=1024
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:tty#1 1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:tty#1 1:ptmx#2 2:peer#1 3:tty#2]
+> close 1 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:tty#1 1:ptmx#2 2:peer#1 3:tty#2]
+> exitgroup 4 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 4 0x0
+= 1 4 status=0x0 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> open 1 null 0x2
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> write 1 0 s:abc
+= 1 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> read 1 0 16
+= 1 0 data=
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> seek 1 0 5 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> stat 1 0
+= 1 0 mode=020666 ino=3 nlink=1 uid=0 gid=0 size=0 rdev=1:3 blksize=4096
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> open 1 zero 0x2
+= 1 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> read 1 3 16
+= 1 16 data=00000000000000000000000000000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> read 1 3 4096
+= 1 4096 len=4096 fnv=76efddc5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> write 1 3 s:zz
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> open 1 full 0x2
+= 1 4
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> write 1 4 s:x
+= 1 -28
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> read 1 4 8
+= 1 8 data=0000000000000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> open 1 urandom 0x0
+= 1 5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1 5:urandom#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> read 1 5 32
+= 1 32 data=0db45b02a950f79e45ec933ae1882fd67d24cb7219c0670eb55c03aa51f89f46
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1 5:urandom#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> read 1 5 4096
+= 1 4096 len=4096 fnv=470a3585
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1 5:urandom#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> seek 1 5 0 0
+= 1 4128
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1 5:urandom#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> write 1 5 s:mix
+= 1 -9
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1 5:urandom#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> seek 1 5 0 1
+= 1 4128
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1 5:urandom#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> open 1 random 0x0
+= 1 6
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1 5:urandom#1 6:random#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> read 1 6 16
+= 1 16 data=5d04ab52f9a047ee953ce38a31d87f26
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1 5:urandom#1 6:random#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> stat 1 6
+= 1 0 mode=020666 ino=6 nlink=1 uid=0 gid=0 size=0 rdev=1:8 blksize=4096
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1 5:urandom#1 6:random#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> poll 1 6
+= 1 325
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:null#1 1:ptmx#2 2:peer#1 3:zero#1 4:full#1 5:urandom#1 6:random#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> close 1 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:ptmx#2 2:peer#1 3:zero#1 4:full#1 5:urandom#1 6:random#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> close 1 3
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:ptmx#2 2:peer#1 4:full#1 5:urandom#1 6:random#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> close 1 4
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:ptmx#2 2:peer#1 5:urandom#1 6:random#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> close 1 5
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:ptmx#2 2:peer#1 6:random#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]
+> close 1 6
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:ptmx#2 2:peer#1]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pts0#1]

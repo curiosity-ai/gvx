@@ -242,7 +242,7 @@ internal sealed class ProcfsScenario
                 }
                 try
                 {
-                    F.Names[fd!] = "data";
+                    F.SetName(fd!, "data");
                     if (t.NewFDFrom(0, fd!, new FDFlags(true), out _) != Errno.NOERRNO)
                     {
                         throw new InvalidOperationException("NewFDFrom");

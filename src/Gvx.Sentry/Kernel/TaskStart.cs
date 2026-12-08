@@ -109,6 +109,7 @@ public sealed partial class TaskSet
         var srcT = Kernel.TaskFromContext(ctx);
         var tg = cfg.ThreadGroup;
         var t = new Task(cfg);
+        TTY? inhTTY = null;
         Mu.Lock();
         try
         {
@@ -116,6 +117,10 @@ public sealed partial class TaskSet
             {
                 return Errno.EINTR;
             }
+            // Inherit the controlling terminal of srcT, as Linux's
+            // copy_process() does. GetTTY takes the reference under srcT's
+            // signal mutex, before the child's is locked.
+            inhTTY = srcT?.Tg.GetTTY();
             var sh = tg.SignalHandlersField;
             sh.Mu.Enter();
             bool shLocked = true;
@@ -156,6 +161,8 @@ public sealed partial class TaskSet
                     {
                         parentPG.IncRefWithParent(parentPG);
                         tg.ProcessGroupField = parentPG;
+                        tg.TtyField = inhTTY;
+                        inhTTY = null;
                     }
                     if (t.ParentField is not null)
                     {
@@ -187,6 +194,7 @@ public sealed partial class TaskSet
         finally
         {
             Mu.Unlock();
+            inhTTY?.DecRef(ctx);
         }
         result = t;
         return Errno.NOERRNO;

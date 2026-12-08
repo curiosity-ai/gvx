@@ -846,7 +846,7 @@ public static partial class Linux
                     }
                 case F_SETSIG:
                     {
-                        var err = file.SetAsyncHandler(FileAsync.New(fd), out var a);
+                        var err = file.SetAsyncHandler(Gvx.Sentry.Kernel.Fasync.Fasync.New(fd), out var a);
                         if (err != Errno.NOERRNO)
                         {
                             return err;
@@ -899,7 +899,7 @@ public static partial class Linux
             default:
                 return Errno.EINVAL;
         }
-        var err = file.SetAsyncHandler(FileAsync.New(fd), out var h);
+        var err = file.SetAsyncHandler(Gvx.Sentry.Kernel.Fasync.Fasync.New(fd), out var h);
         if (err != Errno.NOERRNO)
         {
             return err;

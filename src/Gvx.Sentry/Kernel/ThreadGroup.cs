@@ -16,7 +16,7 @@ using WaiterQueue = Gvx.Waiter.Queue;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>A thread group: a process (Go: ThreadGroup).</summary>
-public sealed class ThreadGroup
+public sealed partial class ThreadGroup
 {
     // threadGroupNode.
     internal readonly PIDNamespace Pidns;
@@ -166,7 +166,11 @@ public sealed class ThreadGroup
     public LimitSet Limits() => _limits;
 
     /// <summary>Releases the group's resources (Go: Release).</summary>
-    public void Release(IContext ctx) => Pidns.DecRef(ctx);
+    public void Release(IContext ctx)
+    {
+        ReleaseTTY(ctx);
+        Pidns.DecRef(ctx);
+    }
 
     internal void ForEachChildThreadGroupLocked(Action<ThreadGroup> fn) =>
         WalkDescendantThreadGroupsLocked(child =>

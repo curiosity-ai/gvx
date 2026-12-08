@@ -912,7 +912,8 @@ internal sealed class TaskStatData(KTask task, PIDNamespace pidns, bool tgstats)
         Num(buf, pg is null ? 0 : pidns.IDOfProcessGroup(pg).Value);
         Session? s = pg?.Session();
         Num(buf, s is null ? 0 : pidns.IDOfSession(s).Value);
-        (uint ttyNr, int tpgid) = tg.ControllingTTYStat(pidns);
+        (uint ttyNr, ProcessGroupID tpgidID) = tg.ControllingTTYStat(pidns);
+        int tpgid = tpgidID.Value;
         ProcText.WriteUint(buf, ttyNr);
         ProcText.WriteByte(buf, (byte)' ');
         ProcText.WriteInt(buf, tpgid);
