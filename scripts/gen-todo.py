@@ -198,7 +198,7 @@ PARTIAL = {
     "pkg/sentry/socket/unix/transport": "Gvx.Sentry/Socket/Unix/Transport/ (host-backed endpoints pending hostfd)",
     "pkg/sentry/vfs": "Gvx.Sentry/Vfs/ (permissions, POSIX ACLs, options); core VFS pending",
     "pkg/syserr": "Gvx.Base/Syserr/ plus Gvx.Tcpip/SyserrNetstack.cs",
-    "pkg/tcpip/transport/tcp": "Gvx.Tcpip/Transport/Tcp/ (sack.go, sack_scoreboard.go); remaining: everything else",
+    "pkg/tcpip/transport/tcp": "Gvx.Tcpip/Transport/Tcp/; remaining: save and restore, NAT relay, dangling registry, IPv6 golden coverage",
     "pkg/ring0": "Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)",
     "pkg/lisafs": "Gvx.Gofer/Lisafs/ (messages, communicators, client); server side pending",
     "pkg/sentry/pgalloc": "Gvx.Sentry/Pgalloc/ (Linux memfd backing; save/restore and other hosts pending)",
