@@ -3,10 +3,9 @@
 // netconf_xplat.go and tasks_sys_neigh_xplat.go.
 //
 // Go keeps the node-scoped values of each kernel in a weak map; the port
-// keeps them in a ConditionalWeakTable. Go reads kernel.printk and friends
-// from Kernel.KernelLog and shm_rmid_forced from IPCNamespace; the kernel
-// port has neither yet, so the port keeps those values here, per kernel and
-// per IPC namespace.
+// keeps them in a ConditionalWeakTable. kernel.printk and friends come from
+// Kernel.KernelLog. Go reads shm_rmid_forced from IPCNamespace; the kernel
+// port has no such field yet, so the port keeps it here, per IPC namespace.
 
 using System.Buffers;
 using System.Runtime.CompilerServices;
@@ -97,43 +96,31 @@ public enum DevkmsgMode
     Off,
 }
 
-/// <summary>The kmsg sysctls of a kernel (the settings part of Go KernelLog).</summary>
+/// <summary>
+/// The kmsg sysctls of a kernel: a view of the settings of its
+/// Gvx.Sentry.Kernel.KernelLog that speaks DevkmsgMode.
+/// </summary>
 public sealed class KernelLogSettings
 {
-    private readonly System.Threading.Lock _mu = new();
-    private int[] _levels = [7, 4, 1, 7];
-    private volatile int _devkmsg;
-    private volatile bool _dmesgRestrict;
+    private readonly Gvx.Sentry.Kernel.KernelLog _log;
 
-    private static readonly ConditionalWeakTable<KernelT, KernelLogSettings> s_logs = new();
+    private KernelLogSettings(Gvx.Sentry.Kernel.KernelLog log) => _log = log;
 
     /// <summary>The settings of k (Go Kernel.KernelLog).</summary>
-    public static KernelLogSettings Of(KernelT k) => s_logs.GetValue(k, _ => new KernelLogSettings());
+    public static KernelLogSettings Of(KernelT k) => new(k.KernelLog());
 
-    public bool DmesgRestrict() => _dmesgRestrict;
+    public bool DmesgRestrict() => _log.DmesgRestrict();
 
-    public void SetDmesgRestrict(bool restrict) => _dmesgRestrict = restrict;
+    public void SetDmesgRestrict(bool restrict) => _log.SetDmesgRestrict(restrict);
 
-    public DevkmsgMode DevkmsgMode() => (DevkmsgMode)_devkmsg;
+    public DevkmsgMode DevkmsgMode() => (DevkmsgMode)_log.DevkmsgMode();
 
-    public void SetDevkmsgMode(DevkmsgMode m) => _devkmsg = (int)m;
+    public void SetDevkmsgMode(DevkmsgMode m) => _log.SetDevkmsgMode((int)m);
 
     /// <summary>console_loglevel, default_message_loglevel, minimum_console_loglevel, default_console_loglevel.</summary>
-    public int[] Levels()
-    {
-        lock (_mu)
-        {
-            return (int[])_levels.Clone();
-        }
-    }
+    public int[] Levels() => _log.Levels();
 
-    public void SetLevels(int[] levels)
-    {
-        lock (_mu)
-        {
-            _levels = (int[])levels.Clone();
-        }
-    }
+    public void SetLevels(int[] levels) => _log.SetLevels(levels);
 
     /// <summary>Go DevkmsgMode.String.</summary>
     public static string ModeString(DevkmsgMode m) => m switch

@@ -31,6 +31,12 @@ public class SyscallsBench
     private SyscallArguments _pipeW;
     private SyscallArguments _pipeR;
     private SyscallArguments _open;
+    private SyscallArguments _futexWake;
+    private SyscallArguments _futexWait;
+    private SyscallArguments _spliceThere;
+    private SyscallArguments _spliceBack;
+    private SyscallArguments _sendfile;
+    private SyscallArguments _pipe2R;
 
     private static SyscallArguments Args(params ulong[] vals)
     {
@@ -94,12 +100,30 @@ public class SyscallsBench
         file.DecRef(t);
         r!.DecRef(t);
         w!.DecRef(t);
+        // A second pipe at fds 6 (read) and 7 (write).
+        if (Pipefs.NewConnectedPipeFDs(t, k.PipeMount()!, 0, out r, out w) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("pipe");
+        }
+        if (fdt.NewFDs(t, 6, [r!, w!], default, out _) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("fds");
+        }
+        r!.DecRef(t);
+        w!.DecRef(t);
         ulong buf = ScratchAddr + 4 * PageSize;
         _lseek = Args(3, 0, (ulong)Linux.SEEK_SET);
         _rw = Args(3, buf, 4096);
         _pipeW = Args(5, buf, 4096);
         _pipeR = Args(4, buf, 4096);
         _open = Args(unchecked((ulong)(long)Linux.AT_FDCWD), ScratchAddr, (ulong)Linux.O_RDONLY, 0);
+        ulong futexWord = ScratchAddr + 8 * PageSize;
+        _futexWake = Args(futexWord, (ulong)(Linux.FUTEX_WAKE | Linux.FUTEX_PRIVATE_FLAG), 1);
+        _futexWait = Args(futexWord, (ulong)(Linux.FUTEX_WAIT | Linux.FUTEX_PRIVATE_FLAG), 1);
+        _spliceThere = Args(4, 0, 7, 0, 4096, 0);
+        _spliceBack = Args(6, 0, 5, 0, 4096, 0);
+        _sendfile = Args(7, 3, 0, 4096);
+        _pipe2R = Args(6, buf, 4096);
     }
 
     [Benchmark(Description = "Syscalls/Getpid")]
@@ -168,6 +192,72 @@ public class SyscallsBench
             if (SyscallsLinux.Close(_t, 3, close, out _, out _) != Errno.NOERRNO)
             {
                 throw new InvalidOperationException("close");
+            }
+        }
+    }
+
+    /// <summary>
+    /// The non-blocking futex paths: a wake with no waiters, then a wait whose
+    /// value differs (EAGAIN). The created task cannot block.
+    /// </summary>
+    [Benchmark(Description = "Syscalls/FutexWakeWait")]
+    public void FutexWakeWait()
+    {
+        for (int j = 0; j < 1024; j++)
+        {
+            if (SyscallsLinux.Futex(_t, 202, _futexWake, out ulong n, out _) != Errno.NOERRNO || n != 0)
+            {
+                throw new InvalidOperationException("wake");
+            }
+            if (SyscallsLinux.Futex(_t, 202, _futexWait, out _, out _) != Errno.EAGAIN)
+            {
+                throw new InvalidOperationException("wait");
+            }
+        }
+    }
+
+    /// <summary>GlobalSetup plus 4 KiB queued in the pipe at 4 and 5, which the splices move back and forth.</summary>
+    [GlobalSetup(Target = nameof(SplicePipe4K))]
+    public void SpliceGlobalSetup()
+    {
+        GlobalSetup();
+        if (SyscallsLinux.Write(_t, 1, _pipeW, out ulong n, out _) != Errno.NOERRNO || n != 4096)
+        {
+            throw new InvalidOperationException("write");
+        }
+    }
+
+    /// <summary>Moves 4 KiB from the pipe at 4 and 5 to the pipe at 6 and 7 and back.</summary>
+    [Benchmark(Description = "Syscalls/SplicePipe4K")]
+    public void SplicePipe4K()
+    {
+        for (int j = 0; j < 1024; j++)
+        {
+            if (SyscallsLinux.Splice(_t, 275, _spliceThere, out ulong n, out _) != Errno.NOERRNO || n != 4096)
+            {
+                throw new InvalidOperationException("splice");
+            }
+            if (SyscallsLinux.Splice(_t, 275, _spliceBack, out n, out _) != Errno.NOERRNO || n != 4096)
+            {
+                throw new InvalidOperationException("splice");
+            }
+        }
+    }
+
+    /// <summary>Sends 4 KiB of /bench into the pipe at 6 and 7, then reads it back.</summary>
+    [Benchmark(Description = "Syscalls/SendfileTmpfsToPipe4K")]
+    public void SendfileTmpfsToPipe4K()
+    {
+        for (int j = 0; j < 1024; j++)
+        {
+            SyscallsLinux.Lseek(_t, 8, _lseek, out _, out _);
+            if (SyscallsLinux.Sendfile(_t, 40, _sendfile, out ulong n, out _) != Errno.NOERRNO || n != 4096)
+            {
+                throw new InvalidOperationException("sendfile");
+            }
+            if (SyscallsLinux.Read(_t, 0, _pipe2R, out n, out _) != Errno.NOERRNO || n != 4096)
+            {
+                throw new InvalidOperationException("read");
             }
         }
     }
