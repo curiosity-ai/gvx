@@ -10,6 +10,7 @@
     <Project Path="src/Gvx.Oci/Gvx.Oci.csproj" />
     <Project Path="src/Gvx.Sentry/Gvx.Sentry.csproj" />
     <Project Path="src/Gvx.State/Gvx.State.csproj" />
+    <Project Path="src/Gvx.Host/Gvx.Host.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Gvx.Tests/Gvx.Tests.csproj" />
