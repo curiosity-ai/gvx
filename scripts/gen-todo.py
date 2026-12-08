@@ -342,6 +342,34 @@ PARTIAL = {
 }
 
 
+# Packages the port does not cover. They stay listed but count toward no total.
+OUT_OF_SCOPE = {
+    "tools/androidprobe": "Android is out of scope",
+    "tools/checklocks": "Go lock-annotation checker",
+    "tools/checklocks/cmd/checklocks": "Go lock-annotation checker",
+    "tools/gvisorlint": "Go linter",
+    "tools/gvisorlint/checkconst": "Go linter",
+    "tools/gvisorlint/checklinkname": "Go linter",
+    "tools/licenses": "Go build tool",
+    "tools/slimlink": "Go linker tool",
+    "tools/upstream": "Go repository tool",
+    "tools/gostateify": "replaced by Gvx.State.Generators",
+    "tools/gostateify/stateify": "replaced by Gvx.State.Generators",
+    "tools/gostateify/internal/testfixture": "replaced by Gvx.State.Generators",
+}
+# Guest programs: inputs to the whole-system harness, not code to port.
+OUT_OF_SCOPE_PREFIXES = {"internal/acceptprog": "guest test program, run inside sandboxes"}
+
+
+def out_of_scope(rel):
+    if rel in OUT_OF_SCOPE:
+        return OUT_OF_SCOPE[rel]
+    for pre, why in OUT_OF_SCOPE_PREFIXES.items():
+        if rel == pre or rel.startswith(pre + "/"):
+            return why
+    return None
+
+
 def main():
     env = dict(os.environ, GOOS="linux", GOARCH="amd64")
     out = subprocess.run(["go", "list", "-f", "{{.ImportPath}}|{{join .Imports \" \"}}", "./..."],
@@ -374,10 +402,14 @@ def main():
         by_level.setdefault(lvl[p], []).append(p[len(P):])
     total = done = 0
     body = []
+    skipped = []
     for L in sorted(by_level):
         body.append(f"\n### Level {L}\n")
         for rel in sorted(by_level[L]):
             n = lines(rel)
+            if (why := out_of_scope(rel)) is not None:
+                skipped.append(f"- `{rel}` ({n} lines): {why}")
+                continue
             total += n
             if rel in PORTED:
                 done += n
@@ -386,8 +418,11 @@ def main():
                 body.append(f"- [ ] `{rel}` ({n} lines): partial, `{PARTIAL[rel]}`")
             else:
                 body.append(f"- [ ] `{rel}` ({n} lines)")
-    print(f"Ported: {len(PORTED)} of {len(deps)} packages, {done} of {total} non-test Go lines ({100 * done / total:.2f}%).")
+    inscope = len(deps) - len(skipped)
+    print(f"Ported: {len(PORTED)} of {inscope} packages, {done} of {total} non-test Go lines ({100 * done / total:.2f}%).")
     print("\n".join(body))
+    print("\n### Out of scope\n")
+    print("\n".join(skipped))
 
 
 if __name__ == "__main__":

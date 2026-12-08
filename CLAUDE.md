@@ -1,6 +1,6 @@
 # C# Port of `gvx`: Agent Operating Manual
 
-This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and Android hosts) to C# on .NET 11. The Go source lives untouched in `.references/` and serves as the behavioral oracle. The port must match the original bit for bit where behavior is observable, and must run at least as fast with fewer allocations.
+This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and Android hosts) to C# on .NET 11. The port targets Linux, macOS, and Windows only; Android is out of scope, so skip `*_android*.go` files, `android/`, and `tools/androidprobe`. Linux comes first. The Go source lives untouched in `.references/` and serves as the behavioral oracle. The port must match the original bit for bit where behavior is observable, and must run at least as fast with fewer allocations.
 
 `TODO.md` tracks every task. `docs/port/benchmarks.md` holds the latest performance comparison. `docs/port/divergences.md` lists every intentional behavioral difference.
 

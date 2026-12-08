@@ -1,6 +1,6 @@
 # Port To-Do List
 
-This file tracks the C# port of `.references/` (about 971,000 non-test Go lines in 425 packages for `linux/amd64`, plus host-specific files for Windows, macOS, and Android). Work top to bottom. Section 3 lists every Go package in dependency order. Regenerate it with `python3 scripts/gen-todo.py` after a package lands, then paste the output over Section 3.
+This file tracks the C# port of `.references/` (about 929,000 in-scope non-test Go lines in 387 packages for `linux/amd64`, plus host-specific files for Windows and macOS; Android is out of scope). Work top to bottom. Section 4 lists every Go package in dependency order. Regenerate it with `python3 scripts/gen-todo.py` after a package lands, then paste the output over Section 4.
 
 ## 1. Infrastructure
 
@@ -23,38 +23,28 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 2. **Netstack (`pkg/tcpip/**`).** Headers, buffer views, link endpoints, IPv4/IPv6, TCP, UDP, ICMP, NAT. Golden data: packets produced by the Go stack; benchmark: TCP throughput over a loopback pair.
 3. **Images (`pkg/oci`, `pkg/erofs`).** Tar to EROFS compiler, layer cache, registry pull. Golden data: byte-identical `.erofs` output for the same tar.
 4. **Sentry core (`pkg/sentry/kernel`, `mm`, `vfs`, `fsimpl/*`, `syscalls/linux`).** The largest phase. Golden data: syscall traces from guest probes in `internal/acceptprog`.
-5. **Platforms.** `kvm` and `systrap` (Linux, Android), `whpx` and `winsystrap` (Windows, P/Invoke to `WinHvPlatform.dll`), `hvf` (macOS, `Hypervisor.framework`). These need `Gvx.Interop`.
+5. **Platforms.** `kvm` and `systrap` (Linux), `whpx` and `winsystrap` (Windows, P/Invoke to `WinHvPlatform.dll`), `hvf` (macOS, `Hypervisor.framework`). These need `Gvx.Interop`.
 6. **Host lockdown (`pkg/hostlockdown`), networking backend (`pkg/netbackend`), `pkg/gvx` sandbox API, control protocol `gvx-ctrl/2`.**
-7. **Front ends.** `cmd/rungvx` CLI, containerd shim (`internal/gvxshim`), `ext/` GPU extension, Android packaging.
+7. **Front ends.** `cmd/rungvx` CLI, containerd shim (`internal/gvxshim`), `ext/` GPU extension. Android packaging is out of scope.
 8. **End-to-end.** Port `e2e/` black-box tests to xUnit; run the same suite against the Go and C# binaries.
 
-## 3. Package Checklist
+## 3. Current Order
 
-Ported: 290 of 425 packages, 483579 of 971148 non-test Go lines (49.79%).
+Agreed with the owner: Linux first, then macOS and Windows. Android is out of scope.
+
+1. **Linux boot.** Finish the `boot` command gaps (chroot setup, `--apply-caps`, rootless, OCI seccomp profiles, fuse, tundev) and strace, then run a container end to end with the C# `runsc`.
+2. **Whole-system validation.** Run the `internal/acceptprog` guest programs and real workloads under the Go and the C# `runsc` on the same bundles and compare their output. Cover ptrace and systrap.
+3. **Whole-system performance.** Compare container start time, syscall, file, pipe, and network benchmarks between the two runtimes. Close the package-level gaps (netbackend link, stateipc wake, aio hand-off, misaligned copies, systrap Switch). Run the full `bench-compare.sh` gate on a quiet machine.
+4. **macOS and Windows** (`pkg/gvx`, `pkg/rungvx`, `internal/gvxshim`, `pkg/shim/v1/runsc`, the hostfs, ext4lite, and pgalloc host backends, booting through WHPX and HVF), in parallel with **checkpoint and restore** (kernel `SaveTo`/`LoadFrom`, file system, socket, and cgroup state).
+5. **Remaining features** as needed: io_uring, aio, keyctl, landlock, bpf, cgroup limit enforcement, directfs, kvm, slimvm, GPU and TPU proxies, WireGuard netlink.
+
+## 4. Package Checklist
+
+Ported: 290 of 387 packages, 483579 of 928983 non-test Go lines (52.05%).
 
 ### Level 0
 
 - [ ] `e2e` (72 lines)
-- [ ] `internal/acceptprog` (1573 lines)
-- [ ] `internal/acceptprog/brkgrow` (71 lines)
-- [ ] `internal/acceptprog/checkpointprobe` (1334 lines)
-- [ ] `internal/acceptprog/codewrite` (1243 lines)
-- [ ] `internal/acceptprog/compatprobe/report` (128 lines)
-- [ ] `internal/acceptprog/cowprobe` (332 lines)
-- [ ] `internal/acceptprog/cpumaxprobe` (1014 lines)
-- [ ] `internal/acceptprog/ctprobe` (441 lines)
-- [ ] `internal/acceptprog/eintrprobe` (462 lines)
-- [ ] `internal/acceptprog/gostatic` (128 lines)
-- [ ] `internal/acceptprog/guestcpu` (1364 lines)
-- [ ] `internal/acceptprog/membarrierprobe` (312 lines)
-- [ ] `internal/acceptprog/microbench` (474 lines)
-- [ ] `internal/acceptprog/nodeprobe` (8025 lines)
-- [ ] `internal/acceptprog/parityprobe` (3375 lines)
-- [ ] `internal/acceptprog/ptracegs` (237 lines)
-- [ ] `internal/acceptprog/spareprobe` (375 lines)
-- [ ] `internal/acceptprog/statprobe` (226 lines)
-- [ ] `internal/acceptprog/svcprobe` (238 lines)
-- [ ] `internal/acceptprog/warmhttp` (82 lines)
 - [ ] `internal/benchreport` (421 lines)
 - [ ] `internal/hvtest` (121 lines)
 - [ ] `internal/pjdfsreport` (284 lines)
@@ -109,22 +99,10 @@ Ported: 290 of 425 packages, 483579 of 971148 non-test Go lines (49.79%).
 - [x] `runsc/sandbox/bpf` (37 lines): `Gvx.Runsc/`
 - [x] `runsc/version` (34 lines): `Gvx.Runsc/`
 - [x] `sandboxexec/proto/sandbox_options_go_proto` (833 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
-- [ ] `tools/checklocks` (3383 lines)
-- [ ] `tools/gostateify/stateify` (2565 lines)
-- [ ] `tools/gvisorlint/checkconst` (524 lines)
-- [ ] `tools/gvisorlint/checklinkname` (634 lines)
-- [ ] `tools/licenses` (1885 lines)
-- [ ] `tools/slimlink` (618 lines)
 - [ ] `tools/snapshotimage` (1050 lines)
 
 ### Level 1
 
-- [ ] `internal/acceptprog/compatprobe` (1654 lines)
-- [ ] `internal/acceptprog/forkprobe` (325 lines)
-- [ ] `internal/acceptprog/fsfeatures` (383 lines)
-- [ ] `internal/acceptprog/regprobe` (279 lines)
-- [ ] `internal/acceptprog/sigframeprobe` (557 lines)
-- [ ] `internal/acceptprog/voltree` (189 lines)
 - [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core); remaining: lifecycle, service (needs containerd task v3 protos), platform pinning, logs, named pipes`
 - [ ] `internal/testelf/cmd/mkelf` (47 lines)
 - [x] `pkg/errors` (43 lines): `Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)`
@@ -146,10 +124,6 @@ Ported: 290 of 425 packages, 483579 of 971148 non-test Go lines (49.79%).
 - [x] `pkg/sync` (1823 lines): `Gvx.Base/Sync/`
 - [x] `runsc/console` (109 lines): `Gvx.Runsc/Console/`
 - [x] `runsc/coretagprime` (85 lines): `Gvx.Runsc/Coretagprime/`
-- [ ] `tools/checklocks/cmd/checklocks` (23 lines)
-- [ ] `tools/gostateify` (65 lines)
-- [ ] `tools/gvisorlint` (235 lines)
-- [ ] `tools/upstream` (6651 lines)
 
 ### Level 2
 
@@ -177,7 +151,6 @@ Ported: 290 of 425 packages, 483579 of 971148 non-test Go lines (49.79%).
 - [x] `pkg/state/statefile` (363 lines): `Gvx.State/Statefile/`
 - [x] `pkg/tcpip/link/stopfd` (114 lines): `Gvx.Tcpip/Link/Stopfd/`
 - [x] `pkg/waiter` (707 lines): `Gvx.Base/Waiter/Waiter.cs`
-- [ ] `tools/gostateify/internal/testfixture` (339 lines)
 
 ### Level 4
 
@@ -242,7 +215,6 @@ Ported: 290 of 425 packages, 483579 of 971148 non-test Go lines (49.79%).
 - [x] `runsc/cmd/metricserver/metricservercmd` (66 lines): `Gvx.Runsc/Cmd/Metricserver/`
 - [x] `runsc/cmd/nvproxy` (155 lines): `Gvx.Runsc/Cmd/Nvproxy/`
 - [x] `runsc/cmd/util` (299 lines): `Gvx.Runsc/Cmd/Util/`
-- [ ] `tools/androidprobe` (422 lines)
 
 ### Level 8
 
@@ -552,3 +524,44 @@ Ported: 290 of 425 packages, 483579 of 971148 non-test Go lines (49.79%).
 ### Level 31
 
 - [ ] `runsc/cmd/sentry` (57 lines)
+
+### Out of scope
+
+- `internal/acceptprog` (1573 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/brkgrow` (71 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/checkpointprobe` (1334 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/codewrite` (1243 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/compatprobe/report` (128 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/cowprobe` (332 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/cpumaxprobe` (1014 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/ctprobe` (441 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/eintrprobe` (462 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/gostatic` (128 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/guestcpu` (1364 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/membarrierprobe` (312 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/microbench` (474 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/nodeprobe` (8025 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/parityprobe` (3375 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/ptracegs` (237 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/spareprobe` (375 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/statprobe` (226 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/svcprobe` (238 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/warmhttp` (82 lines): guest test program, run inside sandboxes
+- `tools/checklocks` (3383 lines): Go lock-annotation checker
+- `tools/gostateify/stateify` (2565 lines): replaced by Gvx.State.Generators
+- `tools/gvisorlint/checkconst` (524 lines): Go linter
+- `tools/gvisorlint/checklinkname` (634 lines): Go linter
+- `tools/licenses` (1885 lines): Go build tool
+- `tools/slimlink` (618 lines): Go linker tool
+- `internal/acceptprog/compatprobe` (1654 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/forkprobe` (325 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/fsfeatures` (383 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/regprobe` (279 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/sigframeprobe` (557 lines): guest test program, run inside sandboxes
+- `internal/acceptprog/voltree` (189 lines): guest test program, run inside sandboxes
+- `tools/checklocks/cmd/checklocks` (23 lines): Go lock-annotation checker
+- `tools/gostateify` (65 lines): replaced by Gvx.State.Generators
+- `tools/gvisorlint` (235 lines): Go linter
+- `tools/upstream` (6651 lines): Go repository tool
+- `tools/gostateify/internal/testfixture` (339 lines): replaced by Gvx.State.Generators
+- `tools/androidprobe` (422 lines): Android is out of scope
