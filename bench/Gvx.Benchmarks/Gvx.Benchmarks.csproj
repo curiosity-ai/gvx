@@ -21,4 +21,7 @@
     <ProjectReference Include="..\..\src\Gvx.Sentry\Gvx.Sentry.csproj" />
     <ProjectReference Include="..\..\src\Gvx.State\Gvx.State.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\tests\Gvx.Tests\StackTestNet.cs" Link="StackTestNet.cs" />
+  </ItemGroup>
 </Project>
