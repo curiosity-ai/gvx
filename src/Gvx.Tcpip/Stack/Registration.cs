@@ -1,7 +1,7 @@
 // Port of pkg/tcpip/stack/registration.go: the contracts between the stack,
 // link endpoints, network protocols, and transport protocols.
 //
-// Pending: packet mmap endpoints and RawFactory, which wait for raw sockets.
+// Pending: packet mmap endpoints. RawFactory lives in StackEndpoints.cs.
 
 using Gvx.Tcpip.Header;
 using Gvx.Time;

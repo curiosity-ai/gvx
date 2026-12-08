@@ -38,6 +38,13 @@ public static class HeaderTypeExtensions
     };
 }
 
+/// <summary>Receives the release of a packet without a closure (see PacketBufferOptions.ReleaseHandler).</summary>
+public interface IPacketReleaseHandler
+{
+    /// <summary>Runs when the last reference of a packet is dropped.</summary>
+    void OnPacketRelease(long arg);
+}
+
 /// <summary>Options for <see cref="PacketBuffer.NewPacketBuffer"/> (stack.PacketBufferOptions).</summary>
 public struct PacketBufferOptions
 {
@@ -52,6 +59,15 @@ public struct PacketBufferOptions
 
     /// <summary>Runs when the last reference is dropped.</summary>
     public Action? OnRelease;
+
+    /// <summary>
+    /// Like OnRelease, but runs ReleaseHandler.OnPacketRelease(ReleaseArg), so
+    /// hot paths need no closure. This has no Go counterpart.
+    /// </summary>
+    public IPacketReleaseHandler? ReleaseHandler;
+
+    /// <summary>The argument passed to ReleaseHandler.</summary>
+    public long ReleaseArg;
 
     /// <summary>The packet mark.</summary>
     public uint Mark;
@@ -142,6 +158,8 @@ public sealed partial class PacketBuffer : ICheckedObject
     internal ConnTuple? Tuple;
 
     private Action? _onRelease;
+    private IPacketReleaseHandler? _releaseHandler;
+    private long _releaseArg;
 
     private PacketBuffer()
     {
@@ -165,6 +183,8 @@ public sealed partial class PacketBuffer : ICheckedObject
         }
         pk.NetworkPacketInfo.IsForwardedPacket = opts.IsForwardedPacket;
         pk._onRelease = opts.OnRelease;
+        pk._releaseHandler = opts.ReleaseHandler;
+        pk._releaseArg = opts.ReleaseArg;
         pk.Mark = opts.Mark;
         pk._refs.InitRefs(pk);
         return pk;
@@ -206,6 +226,8 @@ public sealed partial class PacketBuffer : ICheckedObject
         BridgedTo = null;
         Tuple = null;
         _onRelease = null;
+        _releaseHandler = null;
+        _releaseArg = 0;
     }
 
     /// <summary>Adds a reference and returns the packet.</summary>
@@ -227,6 +249,7 @@ public sealed partial class PacketBuffer : ICheckedObject
         if (_refs.DecRef(this))
         {
             _onRelease?.Invoke();
+            _releaseHandler?.OnPacketRelease(_releaseArg);
             _buf.Release();
             s_pool.Put(this);
         }

@@ -51,6 +51,9 @@ public sealed class Options
 
     /// <summary>Builds the initial iptables rules; null uses IPTables.DefaultTables.</summary>
     public Func<IClock, GoRand, IPTables>? DefaultIPTables;
+
+    /// <summary>Produces raw endpoints; null disables raw sockets.</summary>
+    public IRawFactory? RawFactory;
 }
 
 /// <summary>Flow fields that policy rules match on (stack.RouteFlow).</summary>
@@ -117,6 +120,7 @@ public sealed partial class Stack
         SeedValue = _secureRNG.Uint32();
         _tsOffsetSecret = _secureRNG.Uint32();
         _packetEndpointWriteSupported = opts.AllowPacketEndpointWrite;
+        _rawFactory = opts.RawFactory;
     }
 
     /// <summary>Creates a stack with the given protocols (New).</summary>
