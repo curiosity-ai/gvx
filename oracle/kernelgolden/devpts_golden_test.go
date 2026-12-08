@@ -985,6 +985,7 @@ var devptsSections = []struct {
 }{
 	{"pty.txt", (*devptsState).setupPty, devptsPtyScript},
 	{"devices.txt", (*devptsState).setupDevices, devptsDevicesScript},
+	{"fasync.txt", func(*devptsState, *testing.T) {}, devptsFasyncScript},
 	{"hostfd.txt", (*devptsState).setupHost, devptsHostScript},
 }
 

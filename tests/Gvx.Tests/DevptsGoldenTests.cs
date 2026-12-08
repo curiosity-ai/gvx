@@ -617,7 +617,7 @@ public sealed class DevptsGoldenTests
         System.Runtime.InteropServices.Architecture.X64 && Environment.SystemPageSize == 4096;
 
     // The golden files in order; each continues the state of the previous.
-    private static readonly string[] s_sections = ["pty.txt", "devices.txt", "hostfd.txt"];
+    private static readonly string[] s_sections = ["pty.txt", "devices.txt", "fasync.txt", "hostfd.txt"];
 
     [Fact]
     public void MatchesGo()
