@@ -81,6 +81,7 @@ dotnet build gvx.slnx                  # warnings are errors
 dotnet test --solution gvx.slnx        # unit and differential tests
 scripts/bench-compare.sh               # Go vs C# performance gate; rewrites docs/port/benchmarks.md
 scripts/bench-compare.sh '*Sync*' 'Sync'  # filtered run: C# glob, then Go -bench regexp
+# On a loaded host, compare C# changes A/B back to back; separate runs drift 20 to 30%.
 GVX_GOLDEN_ONLY=log,secio scripts/gen.sh  # run only named golden steps; other golden data is kept
 (cd oracle && go vet ./...)            # oracle hygiene
 ```
@@ -176,6 +177,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.UnixSocket` | libc socket calls with `msghdr` and `iovec` over pinned buffers, in Linux and Apple layouts, for fd passing. |
 | `Gvx.Interop.RseqHost` | P/Invoke to `pthread_self` and reads of the glibc exports `__rseq_offset`, `__rseq_size`, and `_thread_db_sizeof_pthread`. |
 | `Gvx.Interop.FutexHost` | `syscall(2)` for futex wait and wake, and `sched_yield`. |
+| `Gvx.Ring0.Pagetables.Amd64.PTEs`, `Arm64.PTEs` indexers | `Unsafe.Add` over `HostMemory.Ref`, bounded by the entry count. Pages come from `PinnedPageSlab` (pinned object heap, no `unsafe` keyword). |
 | `Gvx.Ring0.Amd64.PinnedPages` | `GC.AllocateArray(pinned: true)` and `Marshal.UnsafeAddrOfPinnedArrayElement` give stable guest-visible addresses. No `unsafe` keyword. |
 | `Gvx.Interop.SeccompHost` | Passes a `sock_fprog` pointer to `prctl` and `seccomp(2)`. |
 | `Gvx.Bpf.Bpf.Run` and its endian loads | `Unsafe.ReadUnaligned` and `Unsafe.Add` after 64-bit bounds checks; proof in the remarks on `Run`. |
