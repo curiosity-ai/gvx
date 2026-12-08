@@ -8,7 +8,13 @@ import (
 	"math/rand/v2"
 	"reflect"
 	"testing"
+	"unsafe"
 
+	"golang.org/x/sys/unix"
+	"z.gfire.dev/gvx/pkg/tcpip"
+	"z.gfire.dev/gvx/pkg/tcpip/header"
+	xdplink "z.gfire.dev/gvx/pkg/tcpip/link/xdp"
+	"z.gfire.dev/gvx/pkg/tcpip/stack"
 	"z.gfire.dev/gvx/pkg/xdp"
 )
 
@@ -63,4 +69,52 @@ func BenchmarkXdpRxRoundTrip(b *testing.B) {
 		cb.UMEM.Unlock()
 		cb.RX.Release(n)
 	}
+}
+
+// xdpWordOffset returns the offset in the queue memory of its shared word
+// field name.
+func xdpWordOffset(q any, name string) int {
+	mem := xdpField(q, "mem").Bytes()
+	p := xdpField(q, name).Pointer()
+	return int(p - uintptr(unsafe.Pointer(&mem[0])))
+}
+
+// BenchmarkXdpLinkWrite writes one 64-byte packet through a real AF_XDP
+// endpoint (unbound) and completes it as the kernel would.
+func BenchmarkXdpLinkWrite(b *testing.B) {
+	fd, err := unix.Socket(unix.AF_XDP, unix.SOCK_RAW, 0)
+	if err != nil {
+		b.Skipf("AF_XDP socket: %v", err)
+	}
+	defer unix.Close(fd)
+	ep, err := xdplink.New(&xdplink.Options{FD: fd, Address: lnkMACs[0]})
+	if err != nil {
+		b.Skipf("xdp.New: %v", err)
+	}
+	defer ep.Close()
+	cb := (*xdp.ControlBlock)(unsafe.Pointer(reflect.ValueOf(ep).Elem().FieldByName("control").Pointer()))
+	txm := xdpField(&cb.TX, "mem").Bytes()
+	crm := xdpField(&cb.Completion, "mem").Bytes()
+	txCons := xdpWordOffset(&cb.TX, "consumer")
+	crProd := xdpWordOffset(&cb.Completion, "producer")
+	txDesc := int(uintptr(xdpField(&cb.TX, "ring").Pointer()) - uintptr(unsafe.Pointer(&txm[0])))
+	crDesc := int(uintptr(xdpField(&cb.Completion, "ring").Pointer()) - uintptr(unsafe.Pointer(&crm[0])))
+	mask := uint32(xdpField(&cb.TX, "mask").Uint())
+	pkt := lnkNewPkt(header.IPv4ProtocolNumber, lnkBenchPayload, lnkMACs[0], lnkMACs[1], tcpip.Address{})
+	ep.AddHeader(pkt)
+	var l stack.PacketBufferList
+	l.PushBack(pkt)
+	b.ReportAllocs()
+	for i := 0; i < b.N; i++ {
+		if _, err := ep.WritePackets(l); err != nil {
+			b.Fatal(err)
+		}
+		tc := binary.LittleEndian.Uint32(txm[txCons:])
+		addr := binary.LittleEndian.Uint64(txm[txDesc+int(tc&mask)*16:])
+		binary.LittleEndian.PutUint32(txm[txCons:], tc+1)
+		cp := binary.LittleEndian.Uint32(crm[crProd:])
+		binary.LittleEndian.PutUint64(crm[crDesc+int(cp&mask)*8:], addr)
+		binary.LittleEndian.PutUint32(crm[crProd:], cp+1)
+	}
+	l.Reset()
 }

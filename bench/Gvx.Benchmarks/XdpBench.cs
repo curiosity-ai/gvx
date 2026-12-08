@@ -1,8 +1,13 @@
-// C# twins of oracle/bench_xdp_test.go: the pkg/xdp rings over pinned memory.
+// C# twins of oracle/bench_xdp_test.go: the pkg/xdp rings over pinned
+// memory, and the AF_XDP link endpoint write path over a real socket.
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using BenchmarkDotNet.Attributes;
+using Gvx.Interop;
+using Gvx.Tcpip;
+using Gvx.Tcpip.Stack;
 using Gvx.Xdp;
+using LinkXdp = Gvx.Tcpip.Link.Xdp;
 
 namespace Gvx.Benchmarks;
 
@@ -18,7 +23,7 @@ public class XdpBench
 
     private static nint A(byte[] b) => Marshal.UnsafeAddrOfPinnedArrayElement(b, 0);
 
-    [GlobalSetup]
+    [GlobalSetup(Target = nameof(XdpRxRoundTrip))]
     public void Setup()
     {
         var off = new XDPRingOffset { Producer = 0, Consumer = 4, Flags = 8, Desc = 64 };
@@ -55,5 +60,60 @@ public class XdpBench
         }
         cb.UMEM.Unlock();
         cb.RX.Release(n);
+    }
+
+    private int _fd = -1;
+    private LinkXdp.Endpoint? _ep;
+    private PacketBufferList _list;
+    private nint _txCons;
+    private nint _txRing;
+    private nint _crProd;
+    private nint _crRing;
+    private uint _mask;
+
+    [GlobalSetup(Target = nameof(XdpLinkWrite))]
+    public void SetupLink()
+    {
+        _fd = Posix.Socket(XdpConsts.AF_XDP, 3, 0);
+        if (_fd < 0)
+        {
+            throw new InvalidOperationException($"AF_XDP socket: errno {-_fd}");
+        }
+        var mac0 = new LinkAddress([2, 0, 0, 0, 0, 1]);
+        _ep = (LinkXdp.Endpoint)LinkXdp.Xdp.New(new LinkXdp.Options { FD = _fd, Address = mac0 });
+        ControlBlock cb = _ep.Control;
+        _txCons = cb.TX._r.Consumer;
+        _txRing = cb.TX._r.Ring;
+        _crProd = cb.Completion._r.Producer;
+        _crRing = cb.Completion._r.Ring;
+        _mask = cb.TX._mask;
+        PacketBuffer pkt = PacketBuffer.NewPacketBuffer(new PacketBufferOptions { ReserveHeaderBytes = 32, Payload = Gvx.Buffer.MakeWithData(new byte[64]) });
+        pkt.NetworkProtocolNumber = (NetworkProtocolNumber)0x0800;
+        pkt.EgressRoute.LocalLinkAddress = mac0;
+        pkt.EgressRoute.RemoteLinkAddress = new LinkAddress([2, 0, 0, 0, 0, 2]);
+        _ep.AddHeader(pkt);
+        _list.PushBack(pkt);
+    }
+
+    [GlobalCleanup(Target = nameof(XdpLinkWrite))]
+    public void CleanupLink()
+    {
+        _list.Reset();
+        _ep?.Close();
+        Posix.Close(_fd);
+    }
+
+    [Benchmark]
+    public void XdpLinkWrite()
+    {
+        _ep!.WritePackets(_list, out _);
+        ref uint tcons = ref HostMemory.Ref<uint>(_txCons);
+        uint tc = tcons;
+        ulong addr = HostMemory.Ref<ulong>(_txRing + (nint)((tc & _mask) * 16));
+        tcons = tc + 1;
+        ref uint cprod = ref HostMemory.Ref<uint>(_crProd);
+        uint cp = cprod;
+        HostMemory.Ref<ulong>(_crRing + (nint)((cp & _mask) * 8)) = addr;
+        cprod = cp + 1;
     }
 }
