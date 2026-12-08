@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Text;
 using Gvx.Abi;
 using Gvx.Errors;
+using Gvx.Sentry.Arch;
 using Gvx.Sentry.Kernel;
 using Gvx.Sentry.Kernel.Auth;
 using Gvx.Sentry.Limits;
@@ -367,7 +368,11 @@ internal sealed class SyscallsTestFixture
                     break;
                 }
             case "poke":
-                CopyOut(tid, N(fs[2]), Convert.FromHexString(fs[3]));
+                // A user access that faults prints "fault" instead of failing.
+                if (Task(tid).MemoryManager()!.CopyOut(K.SupervisorContext(), new Addr(N(fs[2])), Convert.FromHexString(fs[3]), default, out _) != Errno.NOERRNO)
+                {
+                    Out.Add("fault");
+                }
                 break;
             case "u64":
             case "u32":
@@ -389,7 +394,11 @@ internal sealed class SyscallsTestFixture
                     break;
                 }
             case "peek":
-                Out.Add(Convert.ToHexStringLower(CopyIn(tid, N(fs[2]), (int)N(fs[3]))));
+                {
+                    var b = new byte[N(fs[3])];
+                    Out.Add(Task(tid).MemoryManager()!.CopyIn(K.SupervisorContext(), new Addr(N(fs[2])), b, default, out _) != Errno.NOERRNO
+                        ? "fault" : Convert.ToHexStringLower(b));
+                }
                 break;
             case "cstr":
                 {
@@ -476,6 +485,91 @@ public sealed class SyscallsGoldenTests
             }
         }
         Assert.Equal(Golden.Lines("syscalls", "table.txt"), outp);
+    }
+
+    private static SyscallArguments Args(params ulong[] vals)
+    {
+        var a = default(SyscallArguments);
+        for (int i = 0; i < vals.Length; i++)
+        {
+            a[i] = new SyscallArgument(vals[i]);
+        }
+        return a;
+    }
+
+    /// <summary>
+    /// getpid, read and write of 4 KiB on tmpfs, and a pipe round trip allocate
+    /// nothing, as in Go (oracle/syscallsgolden/bench_test.go).
+    /// </summary>
+    [Fact]
+    public void HotSyscallsDoNotAllocate()
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        var f = new SyscallsTestFixture();
+        f.Init();
+        try
+        {
+            long getpid = -1, read = -1, write = -1, pipe = -1;
+            bool ok = true;
+            f.Run(1, t =>
+            {
+                const ulong scratch = SyscallsTestFixture.ScratchAddr;
+                ulong buf = scratch + 4 * 4096;
+                t.CopyOutBytes(new Addr(scratch), "/bench\0"u8, out _);
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Openat(t, 257, Args(unchecked((ulong)(long)Linux.AT_FDCWD), scratch, (ulong)(Linux.O_CREAT | Linux.O_RDWR), 0x1a4), out ulong fd, out _));
+                Assert.Equal(3UL, fd);
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Pipe2(t, 293, Args(scratch + 0x100, 0), out _, out _));
+                var noArgs = default(SyscallArguments);
+                var lseek = Args(3, 0, (ulong)Linux.SEEK_SET);
+                var rw = Args(3, buf, 4096);
+                var pr = Args(4, buf, 4096);
+                var pw = Args(5, buf, 4096);
+                SyscallsLinux.Write(t, 1, rw, out _, out _);
+                getpid = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        SyscallsLinux.Getpid(t, 39, noArgs, out _, out _);
+                    }
+                });
+                read = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        SyscallsLinux.Lseek(t, 8, lseek, out _, out _);
+                        ok &= SyscallsLinux.Read(t, 0, rw, out ulong n, out _) == Errno.NOERRNO && n == 4096;
+                    }
+                });
+                write = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        SyscallsLinux.Lseek(t, 8, lseek, out _, out _);
+                        ok &= SyscallsLinux.Write(t, 1, rw, out ulong n, out _) == Errno.NOERRNO && n == 4096;
+                    }
+                });
+                pipe = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        ok &= SyscallsLinux.Write(t, 1, pw, out ulong n, out _) == Errno.NOERRNO && n == 4096;
+                        ok &= SyscallsLinux.Read(t, 0, pr, out n, out _) == Errno.NOERRNO && n == 4096;
+                    }
+                });
+            });
+            Assert.True(ok);
+            Assert.Equal(0, getpid);
+            Assert.Equal(0, read);
+            Assert.Equal(0, write);
+            Assert.Equal(0, pipe);
+        }
+        finally
+        {
+            f.Close();
+        }
     }
 
     public static TheoryData<string> Scripts()

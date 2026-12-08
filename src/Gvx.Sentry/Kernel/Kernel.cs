@@ -804,6 +804,9 @@ public sealed partial class Kernel : INamespaceInodeGetter
     /// <summary>The PID namespace in ctx, or null (Go: PIDNamespaceFromContext).</summary>
     public static PIDNamespace? PIDNamespaceFromContext(IContext ctx) => ctx.Value(s_ctxPIDNamespace) as PIDNamespace;
 
+    // Go stores small integers in interfaces without allocating; share one box.
+    internal static readonly object BoxedZeroCgroupID = 0u;
+
     private static readonly object s_ctxTask = ContextID.CtxTask;
     private static readonly object s_ctxKernel = ContextID.CtxKernel;
     private static readonly object s_ctxPIDNamespace = ContextID.CtxPIDNamespace;
@@ -902,7 +905,7 @@ public sealed partial class Kernel : INamespaceInodeGetter
                 case KtimeContextID.CtxRealtimeClock:
                     return k.RealtimeClock();
                 case PgallocContextID.CtxMemoryCgroupID:
-                    return 0u;
+                    return Kernel.BoxedZeroCgroupID;
                 case PgallocContextID.CtxMemoryFile:
                     return k._mf;
                 case PlatformContextID.CtxPlatform:

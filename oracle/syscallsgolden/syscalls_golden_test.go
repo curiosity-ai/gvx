@@ -456,10 +456,10 @@ func (f *sysFixture) copyOut(tid int, addr uint64, b []byte) {
 //
 //	sys <tid> <sysno> <args...>     queue a syscall; prints "= <tid> <ret>" for each return
 //	str <tid> <addr> <text>         write text and a NUL (text is the rest of the line)
-//	poke <tid> <addr> <hex>         write bytes
+//	poke <tid> <addr> <hex>         write bytes; prints "fault" if the access faults
 //	u64 <tid> <addr> <values...>    write little-endian 64-bit values
 //	u32 <tid> <addr> <values...>    write little-endian 32-bit values
-//	peek <tid> <addr> <len>         print bytes in hex
+//	peek <tid> <addr> <len>         print bytes in hex, or "fault"
 //	cstr <tid> <addr> <max>         print the NUL-terminated string at addr
 //	stat <tid> <addr>               print struct stat without its times
 //	statx <tid> <addr>              print struct statx without its times
@@ -501,7 +501,10 @@ func (f *sysFixture) op(line string) {
 		if err != nil {
 			f.t.Fatalf("bad hex in %q", line)
 		}
-		f.copyOut(tid(), n(2), b)
+		// A user access that faults prints "fault" instead of failing.
+		if _, err := f.mm(tid()).CopyOut(f.k.SupervisorContext(), hostarch.Addr(n(2)), b, usermem.IOOpts{}); err != nil {
+			fmt.Fprintln(f.w, "fault")
+		}
 	case "u64", "u32":
 		var b []byte
 		for i := 3; i < len(fs); i++ {
@@ -513,7 +516,12 @@ func (f *sysFixture) op(line string) {
 		}
 		f.copyOut(tid(), n(2), b)
 	case "peek":
-		fmt.Fprintf(f.w, "%x\n", f.copyIn(tid(), n(2), int(n(3))))
+		b := make([]byte, n(3))
+		if _, err := f.mm(tid()).CopyIn(f.k.SupervisorContext(), hostarch.Addr(n(2)), b, usermem.IOOpts{}); err != nil {
+			fmt.Fprintln(f.w, "fault")
+		} else {
+			fmt.Fprintf(f.w, "%x\n", b)
+		}
 	case "cstr":
 		b := f.copyIn(tid(), n(2), int(n(3)))
 		if i := bytes.IndexByte(b, 0); i >= 0 {

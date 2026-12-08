@@ -556,6 +556,12 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `syscalls/linux` xattr and mount strings | Names, sources, types, and data are Go strings (bytes). | The C# VFS takes `string`; the handlers decode them as UTF-8. | VFS API choice; identical for ASCII. | `SyscallsGoldenTests` (`dirs`) |
 | `syscalls/linux` landlock checks | `CheckMountChange` refuses for any `vfs.LandlockDomain`. | Refuses when the credentials carry an `ILandlockDomain`; nothing sets one until Landlock is ported. | Landlock syscalls are not ported. | None yet. |
 | `syscallsgolden` fixture | Go's `Kernel.Init` mounts cgroup2fs, which takes an anonymous device minor. | The C# fixture takes one minor by hand so the root tmpfs gets Go's device number. | Stage 1 has no cgroups. | `SyscallsGoldenTests` |
+| `syscalls/linux` CPU clocks and seccomp | `clock_nanosleep` on a CPU-time clock sleeps on that clock's timer; `prctl(PR_SET_SECCOMP)` installs a filter; `PR_GET_SECCOMP` reports the task's mode. | `clock_nanosleep` on a CPU-time clock returns `ENOSYS`; `PR_SET_SECCOMP` returns `ENOSYS`; `PR_GET_SECCOMP` returns 0. | The kernel has no CPU-time timers or task seccomp yet. | `SyscallsGoldenTests` (`process`) |
+| `syscalls/linux` setrlimit | Raising or lowering `RLIMIT_CPU` resets the thread group's CPU timer. | Only the limit changes. | The kernel has no RLIMIT_CPU timer yet. | `SyscallsGoldenTests` (`process`) |
+| `syscalls/linux` uname, sethostname, setdomainname | Names are Go strings (bytes). | The UTS namespace stores `string`; the handlers decode names as UTF-8. | Kernel API choice; identical for ASCII. | `SyscallsGoldenTests` (`process`) |
+| `syscalls/linux` getrandom | Reads from Go's `crypto/rand`. | Reads from `RandomNumberGenerator`. | Host source; both are cryptographic. | `SyscallsGoldenTests` (`process`, length only) |
+| `syscalls/linux` sysinfo | `sysinfoXplat` reports memory from `usage.ReportedMemory` overrides when set. | Reports the memory file's usage and total; reported-memory overrides are not ported. | Not ported. | None yet. |
+| `syscalls/linux` sched_setaffinity | `SetCPUMask` uses host cores when the kernel is configured with `useHostCores`. | Same rule, but the C# kernel never sets that option. | Option not ported. | `SyscallsGoldenTests` (`process`) |
 
 ## Upstream Defects Reproduced on Purpose
 
