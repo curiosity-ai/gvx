@@ -367,9 +367,9 @@ public static class Usage
         try
         {
             MemutilPkg.CreateMemFD(name, 0, out long fd);
-            if (Posix.Ftruncate((int)fd, RTMemoryStats.Size) is var r && r < 0)
+            if (Host.HostFile.Truncate(fd, RTMemoryStats.Size) is var terr && terr != Errno.NOERRNO)
             {
-                return new IOException($"error truncating usage file: {Host.HostErrno.FromResult(r).Message()}");
+                return new IOException($"error truncating usage file: {terr.Message()}");
             }
             Errno err = MemutilPkg.MapFile(0, RTMemoryStats.Size, ProtRead | ProtWrite, MapShared, (ulong)fd, 0, out ulong mmap);
             if (err != Errno.NOERRNO)

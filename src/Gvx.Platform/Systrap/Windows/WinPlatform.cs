@@ -10,6 +10,7 @@ using Gvx.Abi;
 using Gvx.Errors;
 using Gvx.Interop;
 using Gvx.Sentry.Memmap;
+using Gvx.Sentry.Pgalloc;
 using Gvx.Sentry.Platform.Interrupt;
 using PlatformContext = Gvx.Sentry.Platform.IContext;
 using TaskContext = Gvx.IContext;
@@ -128,19 +129,6 @@ public enum BlockState : byte
 {
     Data,
     Exec,
-}
-
-/// <summary>A memory file that reports the writes of Sentry code (Go: hostWriteSource).</summary>
-public interface IHostWriteSource
-{
-    /// <summary>Registers fn for writes; returns the stop function.</summary>
-    Action ObserveHostWrites(Action<FileRange> fn);
-}
-
-/// <summary>A memory file backed by per-chunk pagefile sections (Go: chunkSectionFile).</summary>
-public interface IChunkSectionFile
-{
-    bool ChunkSection(ulong off, out nint section, out ulong chunkStart, out ulong chunkLen, out ulong fileID);
 }
 
 /// <summary>The pure helpers and constants of the Windows engine (Go: platform_windows.go).</summary>
