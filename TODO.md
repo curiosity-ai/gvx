@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 234 of 425 packages, 409207 of 971148 non-test Go lines (42.14%).
+Ported: 237 of 425 packages, 420671 of 971148 non-test Go lines (43.32%).
 
 ### Level 0
 
@@ -359,11 +359,11 @@ Ported: 234 of 425 packages, 409207 of 971148 non-test Go lines (42.14%).
 
 - [x] `pkg/sentry/fsmetric` (143 lines): `Gvx.Sentry/Fsmetric/`
 - [x] `pkg/sentry/fsutil` (13302 lines): `Gvx.Sentry/Fsutil/`
-- [ ] `pkg/sentry/platform/hvf` (5037 lines)
+- [x] `pkg/sentry/platform/hvf` (5037 lines): `Gvx.Platform/Hvf/ (real-hypervisor runs only on macOS; no self-sign and re-exec)`
 - [x] `pkg/sentry/platform/ptrace` (2670 lines): `Gvx.Platform/Ptrace/ (linux/amd64 engine; arm64 host pieces pending)`
 - [ ] `pkg/sentry/platform/slimvm` (3125 lines)
 - [x] `pkg/sentry/platform/systrap/sysmsg` (788 lines): `Gvx.Platform/Systrap/Sysmsg/`
-- [ ] `pkg/sentry/platform/whpx` (6328 lines)
+- [x] `pkg/sentry/platform/whpx` (6328 lines): `Gvx.Platform/Whpx/ (real-hypervisor runs only on WHPX hosts)`
 - [x] `pkg/sentry/seccheck` (1782 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/time` (2367 lines): `Gvx.Sentry/Time/`
 - [ ] `pkg/shim/v1/plugin` (55 lines)
@@ -493,7 +493,7 @@ Ported: 234 of 425 packages, 409207 of 971148 non-test Go lines (42.14%).
 ### Level 22
 
 - [ ] `internal/systraptest` (145 lines)
-- [ ] `pkg/sentry/platform/platforms` (99 lines)
+- [x] `pkg/sentry/platform/platforms` (99 lines): `Gvx.Platform/Platforms.cs (call Platforms.Register())`
 - [ ] `pkg/sentry/socket/hostinet` (2975 lines)
 - [ ] `pkg/sentry/socket/netstack` (10400 lines)
 
