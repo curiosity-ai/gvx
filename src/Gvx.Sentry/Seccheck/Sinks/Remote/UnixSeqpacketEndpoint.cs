@@ -32,6 +32,13 @@ public sealed class UnixSeqpacketEndpoint : ISinkEndpoint
     {
         endpoint = null;
         Log.Debugf($"Remote sink connecting to {GoText.Quote(path)}");
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsAndroid())
+        {
+            // Go builds the remote sink only for Linux. The port keeps it on
+            // every host and fails its setup where Unix SOCK_SEQPACKET
+            // sockets are missing (see docs/port/divergences.md).
+            return new GoError("socket(AF_UNIX, SOCK_SEQPACKET, 0): " + Errno.ENOSYS.HostMessage());
+        }
         NetSocket socket;
         try
         {

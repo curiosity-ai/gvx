@@ -48,6 +48,7 @@ public sealed class HostHandle
     {
         if (IsWindows)
         {
+            WindowsFileBroker.BindThreadIfLocked();
             return OpenWindows(path, flags);
         }
         Errno err = HostIO.Openat(HostIO.AtFdcwd, Encoding.UTF8.GetBytes(path), flags | OCloexec, mode, out long fd);

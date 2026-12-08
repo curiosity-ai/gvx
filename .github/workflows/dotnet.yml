@@ -37,9 +37,23 @@ jobs:
           & "$env:RUNNER_TEMP/dotnet-install.ps1" -JsonFile global.json -InstallDir "$env:USERPROFILE/.dotnet"
           "DOTNET_ROOT=$env:USERPROFILE/.dotnet" | Out-File -Append $env:GITHUB_ENV
           "$env:USERPROFILE/.dotnet" | Out-File -Append $env:GITHUB_PATH
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: oracle/go.mod
+          cache-dependency-path: oracle/go.sum
       - name: Build
         run: dotnet build gvx.slnx -c Release
+      - name: Host goldens
+        # Go behavior that depends on the host OS, recorded on this runner for
+        # the HostGolden tests (oracle/hostgolden).
+        working-directory: oracle
+        shell: bash
+        env:
+          GVX_HOST_GOLDEN: ${{ runner.temp }}/hostgolden
+        run: go run ./hostgolden
       - name: Test
+        env:
+          GVX_HOST_GOLDEN: ${{ runner.temp }}/hostgolden
         run: dotnet test --solution gvx.slnx -c Release --no-build
       - name: Benchmark smoke run
         # One quick pass of every benchmark proves the twins still run.
@@ -66,6 +80,13 @@ jobs:
       - name: Vet
         working-directory: oracle
         run: go vet ./...
+      - name: Cross-compile host goldens
+        # oracle/hostgolden must build on every build-test runner.
+        working-directory: oracle
+        run: |
+          for t in linux/amd64 linux/arm64 windows/amd64 windows/arm64 darwin/amd64 darwin/arm64; do
+            GOOS="${t%/*}" GOARCH="${t#*/}" go build -o /dev/null ./hostgolden
+          done
       - name: Regenerate
         run: scripts/gen.sh
       - name: Check generated files are committed

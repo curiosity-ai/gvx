@@ -79,18 +79,17 @@ public static partial class Seccheck
     private static readonly Lock SessionsMu = new();
     private static readonly Dictionary<string, State> Sessions = [];
 
-    /// <summary>Converts a JSON float64 to Go int the way the host CPU does.</summary>
+    /// <summary>
+    /// Converts a JSON float64 to Go int as Go on amd64 does, on every host.
+    /// Out of range values and NaN give CVTTSD2SQ's "integer indefinite"
+    /// value, math.MinInt64. Go on arm64 saturates instead (FCVTZS); see
+    /// docs/port/divergences.md.
+    /// </summary>
     internal static long GoFloatToInt(double f)
     {
         if (f >= -9223372036854775808.0 && f < 9223372036854775808.0)
         {
             return (long)f;
-        }
-        // Out of range or NaN: amd64 CVTTSD2SQ yields the "integer
-        // indefinite" value; arm64 FCVTZS saturates and maps NaN to 0.
-        if (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64)
-        {
-            return double.IsNaN(f) ? 0 : f < 0 ? long.MinValue : long.MaxValue;
         }
         return long.MinValue;
     }

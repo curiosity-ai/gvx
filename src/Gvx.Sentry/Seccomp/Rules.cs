@@ -334,7 +334,7 @@ public struct PerArg : ISyscallRule
 /// <summary>Maps syscall numbers to rules (Go: seccomp.SyscallRules, a map wrapper with reference semantics).</summary>
 /// <remarks>
 /// Go iterates the map in random order. This class keeps insertion order;
-/// <see cref="UsefulTestCases"/> is the only observable difference.
+/// <see cref="UsefulTestCases()"/> is the only observable difference.
 /// </remarks>
 public sealed class SyscallRules
 {
@@ -480,7 +480,13 @@ public sealed class SyscallRules
     /// combination of each argument's interesting values. Go returns them in
     /// random map order; the port orders them by insertion and argument.
     /// </summary>
-    public List<SeccompData> UsefulTestCases()
+    public List<SeccompData> UsefulTestCases() => UsefulTestCases(Seccomp.LinuxAuditArch);
+
+    /// <summary>
+    /// <see cref="UsefulTestCases()"/> for the given AUDIT_ARCH, which Go
+    /// fixes at build time.
+    /// </summary>
+    public List<SeccompData> UsefulTestCases(uint auditArch)
     {
         var testCases = new List<SeccompData>();
         foreach ((ulong sysno, ISyscallRule r) in _rules)
@@ -514,7 +520,7 @@ public sealed class SyscallRules
             }
             Process(r);
 
-            var cases = new List<SeccompData> { new() { Nr = (int)sysno, Arch = Seccomp.LinuxAuditArch } };
+            var cases = new List<SeccompData> { new() { Nr = (int)sysno, Arch = auditArch } };
             foreach ((int argNum, List<IValueMatcher> vms) in matchers)
             {
                 var values = new SortedSet<ulong> { 0 };

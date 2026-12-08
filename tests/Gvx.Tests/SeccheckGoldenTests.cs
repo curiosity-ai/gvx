@@ -353,6 +353,8 @@ public sealed class SeccheckGoldenTests
     [Fact]
     public void ConfigScripts()
     {
+        // The oracle registers linux/amd64 syscall points; use them on every host.
+        Assert.True(Sc.Initialize(arm64: false), "the seccheck point registry holds arm64 points");
         Reset();
         string[] lines = Golden.Lines(Dir, "config.txt");
         var got = new List<string>();
@@ -418,6 +420,17 @@ public sealed class SeccheckGoldenTests
                     break;
                 }
             }
+        }
+        if (!OperatingSystem.IsLinux())
+        {
+            // The golden connects the remote sink on Linux. Go builds that sink
+            // only for Linux; elsewhere the port fails at socket(2), as
+            // docs/port/divergences.md records.
+            const string enoent = "connect(\"/nonexistent-gvx-seccheck/sock\"): no such file or directory";
+            const string nosys = "socket(AF_UNIX, SOCK_SEQPACKET, 0): function not implemented";
+            int i = Array.IndexOf(lines, "result " + Hex(enoent));
+            Assert.True(i > 0, "the golden has no remote connect result");
+            lines[i] = "result " + Hex(nosys);
         }
         Assert.Equal(lines, got);
     }
