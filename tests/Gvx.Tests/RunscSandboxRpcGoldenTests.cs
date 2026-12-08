@@ -63,7 +63,7 @@ public sealed partial class RunscSandboxRpcGoldenTests
     }
 
     /// <summary>A urpc server that records requests and answers with scripted replies.</summary>
-    private sealed class RecordingServer
+    internal sealed class RecordingServer
     {
         private readonly int _fd;
         private readonly string _tmp;
@@ -73,9 +73,12 @@ public sealed partial class RunscSandboxRpcGoldenTests
         private readonly Dictionary<string, Queue<(string Json, int Files)>> _replies = [];
         private readonly Lock _mu = new();
 
-        public RecordingServer(string path, string tmp, JsonElement replies)
+        private readonly Func<string, string?>? _defaults;
+
+        public RecordingServer(string path, string tmp, JsonElement replies, Func<string, string?>? defaults = null)
         {
             _tmp = tmp;
+            _defaults = defaults;
             File.Delete(path);
             if (replies.ValueKind == JsonValueKind.Object)
             {
@@ -166,6 +169,10 @@ public sealed partial class RunscSandboxRpcGoldenTests
                         if (_replies.TryGetValue(method, out var q) && q.Count > 0)
                         {
                             reply = q.Dequeue();
+                        }
+                        else if (_defaults?.Invoke(method) is { } d)
+                        {
+                            reply = (d, 0);
                         }
                     }
                     var files = new List<FileStream>();

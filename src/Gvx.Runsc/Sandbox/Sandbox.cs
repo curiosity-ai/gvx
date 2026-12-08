@@ -822,21 +822,28 @@ public sealed partial class Sandbox
     /// <summary>Destroys a container of the sandbox; the root container destroys the sandbox.</summary>
     public void DestroyContainer(string cid)
     {
+        try
+        {
+            DestroyContainerCore(cid);
+        }
+        catch (RunscException) when (!IsRunning())
+        {
+            // The sandbox is gone, and its containers with it.
+        }
+    }
+
+    private void DestroyContainerCore(string cid)
+    {
         if (IsRootContainer(cid))
         {
+            Log.Debugf($"Destroying root container by destroying sandbox, cid: {cid}");
             DestroyCore();
             return;
         }
-        if (!IsRunning())
-        {
-            // The sandbox is gone, and its containers with it.
-            return;
-        }
-        Log.Debugf($"Destroying container, cid: {cid}");
+        Log.Debugf($"Destroying container, cid: {cid}, sandbox: {ID}");
         try
         {
-            string arg = cid;
-            CallNoResult(Sentryapi.ContMgrDestroySubcontainer, arg, SentryapiJson.Default.String);
+            CallNoResult(Sentryapi.ContMgrDestroySubcontainer, cid, SentryapiJson.Default.String);
         }
         catch (RunscException e)
         {

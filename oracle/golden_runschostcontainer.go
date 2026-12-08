@@ -38,6 +38,18 @@ func init() {
 		}, filepath.Join(dir, "sandboxproc.txt")); err != nil {
 			return err
 		}
+		if err := runschostShadow(runschostShadowSpec{
+			src:     "runsc/container",
+			pkg:     "container",
+			emitDir: "containerlifeshadow",
+			env:     []string{"CGO_ENABLED=0"},
+			rewrite: map[string][][2]string{"container.go": {
+				{"if err := specutils.StartInNS(cmd, nss); err != nil {", "if err := ctrStartGofer(cmd, nss); err != nil {"},
+				{"sand, err := sandbox.New(conf, sandArgs)", "sand, err := ctrSandboxNew(conf, sandArgs)"},
+			}},
+		}, filepath.Join(dir, "containerlife.txt")); err != nil {
+			return err
+		}
 		return runschostShadow(runschostShadowSpec{
 			src:     "runsc/sandbox",
 			pkg:     "sandbox",

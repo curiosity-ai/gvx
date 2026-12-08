@@ -725,6 +725,34 @@ public sealed partial class Sandbox
         }
     }
 
+    /// <summary>
+    /// The NVIDIA driver ABI version nvproxy uses, or "latest", which the
+    /// sentry resolves to the newest supported ABI.
+    /// </summary>
+    public static string NVProxyDriverVersion(Config conf)
+    {
+        switch (conf.NVProxyDriverVersion)
+        {
+            case "":
+                if (!Gvx.Sentry.Devices.Nvproxy.Nvconf.Nvconf.TryHostDriverVersion(out string version, out string error))
+                {
+                    throw new RunscException(error);
+                }
+                return version;
+            case "latest":
+                return conf.NVProxyDriverVersion;
+            default:
+                try
+                {
+                    return Gvx.Sentry.Devices.Nvproxy.Nvconf.Nvconf.DriverVersionFrom(conf.NVProxyDriverVersion).ToString();
+                }
+                catch (FormatException e)
+                {
+                    throw new RunscException(e.Message, e);
+                }
+        }
+    }
+
     /// <summary>The error for a sandbox that exited before a container started in it.</summary>
     public static RunscException ExitedBeforeStartError(Config conf)
     {
