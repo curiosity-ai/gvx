@@ -234,7 +234,9 @@ public sealed class PTrace : IPlatform
         {
             if (!s_initialized)
             {
-                s_initialized = true;
+                // Go panics here and the process dies. A throw would otherwise
+                // leave a half-initialized platform with no master, so the flag
+                // is set only once the master exists.
                 Stub.Init();
                 opts.StartupTimer.Reached("ptrace stub initialized");
 
@@ -247,6 +249,7 @@ public sealed class PTrace : IPlatform
                 }
                 opts.StartupTimer.Reached("ptrace master process created");
                 Subprocess.Master = master;
+                s_initialized = true;
             }
         }
         opts.StartupTimer.Reached("waiting for membarrier");

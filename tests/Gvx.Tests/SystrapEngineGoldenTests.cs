@@ -3,6 +3,7 @@
 // platform syscall filters, and an end-to-end run of guest code through the
 // engine with real stub processes.
 
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Gvx.Abi;
@@ -170,10 +171,54 @@ public sealed class SystrapEngineGoldenTests
         Assert.Empty(LinuxStub.ParseMaps(maps, 0x1800, 0x8000, 0x10000));
     }
 
+    // Go runs one platform per process. The systrap engine leaves its stub and
+    // seccomp state in the process for good, which stops the ptrace engine
+    // from starting later (and the other way round). So the engine tests run
+    // only in a child process of the test binary, which EngineInChildProcess
+    // starts with this variable set.
+    private const string ChildEnv = "GVX_SYSTRAP_CHILD";
+
+    private static bool InChild => Environment.GetEnvironmentVariable(ChildEnv) == "1";
+
+    private static bool EngineHost => OperatingSystem.IsLinux() && RuntimeInformation.ProcessArchitecture == Architecture.X64;
+
+    [Fact]
+    public async Task EngineInChildProcess()
+    {
+        Assert.SkipUnless(EngineHost, "the systrap Linux engine runs on linux/amd64 only");
+        Assert.SkipWhen(InChild, "this is the child process");
+        string dll = typeof(SystrapEngineGoldenTests).Assembly.Location;
+        string host = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } h ? h :
+            Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "dotnet" ? Environment.ProcessPath! : "dotnet";
+        var psi = new ProcessStartInfo(host) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        foreach (string a in (ReadOnlySpan<string>)[dll, "-class", typeof(SystrapEngineGoldenTests).FullName!])
+        {
+            psi.ArgumentList.Add(a);
+        }
+        psi.Environment[ChildEnv] = "1";
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        timeout.CancelAfter(TimeSpan.FromMinutes(5));
+        using Process child = Process.Start(psi)!;
+        Task<string> err = child.StandardError.ReadToEndAsync(timeout.Token);
+        Task<string> output = child.StandardOutput.ReadToEndAsync(timeout.Token);
+        try
+        {
+            await child.WaitForExitAsync(timeout.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            child.Kill(entireProcessTree: true);
+            throw;
+        }
+        string text = await output + await err;
+        Assert.True(child.ExitCode == 0 && text.Contains("Errors: 0, Failed: 0,", StringComparison.Ordinal), $"systrap engine tests in the child exited {child.ExitCode}:\n{text}");
+    }
+
     /// <summary>Creates the platform, or skips the test when the host cannot run it.</summary>
     internal static SystrapPlatform NewPlatformOrSkip()
     {
-        Assert.SkipUnless(OperatingSystem.IsLinux() && RuntimeInformation.ProcessArchitecture == Architecture.X64, "the systrap Linux engine runs on linux/amd64 only");
+        Assert.SkipUnless(EngineHost, "the systrap Linux engine runs on linux/amd64 only");
+        Assert.SkipUnless(InChild, $"runs in its own process through {nameof(EngineInChildProcess)}");
         // The Sentry initializes the host feature set at boot.
         X86.Initialize();
         string? why = null;
