@@ -558,7 +558,7 @@ public sealed class SysvIpcGoldenTests
                     }
                     else
                     {
-                        o.Add($"= flags={IpcTestContext.Hex(fd!.StatusFlags())}");
+                        o.Add($"= flags={IpcTestContext.Hex(VtState.Amd64OpenFlags(fd!.StatusFlags()))}");
                         fd.DecRef(ctx);
                     }
                     return;
