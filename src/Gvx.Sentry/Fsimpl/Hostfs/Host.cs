@@ -112,7 +112,10 @@ public static class HostfsErrors
     internal const Errno ErrNameMismatch = (Errno)(B + 22);
 
     /// <summary>errors.Is(err, fs.ErrNotExist).</summary>
-    internal static bool IsNotExist(Errno e) => e is Errno.ENOENT or ErrNotExist or ErrSymlinkEmpty;
+    internal static bool IsNotExist(Errno e) => e is Errno.ENOENT or ErrNotExist or ErrSymlinkEmpty or ErrNameMismatch;
+
+    /// <summary>isNotExist (orphans.go): a host answer that proves the absence of an entry; a name mismatch does not.</summary>
+    internal static bool IsGone(Errno e) => IsNotExist(e) && e != ErrNameMismatch;
 
     /// <summary>errors.Is(err, fs.ErrExist): syscall.Errno maps EEXIST and ENOTEMPTY.</summary>
     internal static bool IsExist(Errno e) => e is Errno.EEXIST or Errno.ENOTEMPTY or ErrExist;
@@ -218,7 +221,7 @@ public static class HostfsErrors
 /// directory descriptor pinned before lockdown, and walks never follow
 /// symbolic links.
 /// </summary>
-internal sealed class HostRoot
+internal class HostRoot
 {
     private static readonly bool s_x64 = RuntimeInformation.ProcessArchitecture == Architecture.X64;
 
@@ -497,7 +500,7 @@ internal sealed class HostRoot
     private static Errno LstatatInfo(int dirfd, ReadOnlySpan<byte> name, out HostInfo info) =>
         StatxInfo(dirfd, name, AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT, out info);
 
-    public Errno Lstat(string rel, out HostInfo info)
+    public virtual Errno Lstat(string rel, out HostInfo info)
     {
         info = default;
         if (rel == ".")
@@ -519,11 +522,11 @@ internal sealed class HostRoot
         }
     }
 
-    public Errno Fstat(int fd, out HostInfo info) => FstatInfo(fd, out info);
+    public virtual Errno Fstat(int fd, out HostInfo info) => FstatInfo(fd, out info);
 
-    public Errno FstatDir(int dir, out HostInfo info) => FstatInfo(dir, out info);
+    public virtual Errno FstatDir(int dir, out HostInfo info) => FstatInfo(dir, out info);
 
-    public Errno LstatAt(int dir, string name, out HostInfo info)
+    public virtual Errno LstatAt(int dir, string name, out HostInfo info)
     {
         info = default;
         Errno err = CheckChildName(name);
@@ -531,14 +534,14 @@ internal sealed class HostRoot
     }
 
     /// <summary>openAnonAt (tmpfile_linux.go): a native unnamed file in dir.</summary>
-    public Errno OpenAnonAt(int dir, out int fd)
+    public virtual Errno OpenAnonAt(int dir, out int fd)
     {
         fd = OpenatRetry(dir, ".\0"u8, 0x400000 | O_DIRECTORY | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0x180, out Errno err);
         return err;
     }
 
     /// <summary>Opens the directory rel by a walk from the root that follows no link.</summary>
-    public Errno OpenDir(string rel, out int h)
+    public virtual Errno OpenDir(string rel, out int h)
     {
         h = -1;
         if (rel == ".")
@@ -554,7 +557,7 @@ internal sealed class HostRoot
         }
         try
         {
-            return OpenDirAt(parent, name, out h, out _);
+            return OpenDirIn(parent, name, out h, out _);
         }
         finally
         {
@@ -562,7 +565,9 @@ internal sealed class HostRoot
         }
     }
 
-    public Errno OpenDirAt(int dir, string name, out int h, out HostInfo info)
+    public virtual Errno OpenDirAt(int dir, string name, out int h, out HostInfo info) => OpenDirIn(dir, name, out h, out info);
+
+    private Errno OpenDirIn(int dir, string name, out int h, out HostInfo info)
     {
         h = -1;
         info = default;
@@ -587,10 +592,20 @@ internal sealed class HostRoot
         return Errno.NOERRNO;
     }
 
-    public static Errno CloseDir(int dir) => FromResult(Posix.Close(dir));
+    /// <summary>closeDir: closes a handle that OpenDirAt or OpenDir returned.</summary>
+    public virtual Errno CloseDir(int dir) => CloseDirFd(dir);
+
+    /// <summary>Closes a directory descriptor that no backend tracks.</summary>
+    internal static Errno CloseDirFd(int dir) => FromResult(Posix.Close(dir));
+
+    /// <summary>caseInsensitive: the volume resolves names that differ in case to one entry (Linux: never).</summary>
+    public virtual bool CaseInsensitive() => false;
+
+    /// <summary>caseVerified: the backend itself fails a lookup whose case differs from the stored name.</summary>
+    public virtual bool CaseVerified() => false;
 
     /// <summary>openChildAt; returns the descriptor and its metadata (Go openChildAtInfo).</summary>
-    public Errno OpenChildAt(int dir, string name, int flags, uint perm, out int fd, out HostInfo info)
+    public virtual Errno OpenChildAt(int dir, string name, int flags, uint perm, out int fd, out HostInfo info)
     {
         fd = -1;
         info = default;
@@ -598,7 +613,7 @@ internal sealed class HostRoot
         return err != Errno.NOERRNO ? err : OpenIn(dir, CName(name), flags, perm, out fd, out info);
     }
 
-    public Errno Open(string rel, int flags, uint perm, out int fd, out HostInfo info)
+    public virtual Errno Open(string rel, int flags, uint perm, out int fd, out HostInfo info)
     {
         fd = -1;
         info = default;
@@ -685,9 +700,11 @@ internal sealed class HostRoot
         return Errno.NOERRNO;
     }
 
-    public Errno MkdirAt(int dir, string name) => MkdirModeAt(dir, name, 0x1C0 /* 0700 */);
+    public virtual Errno MkdirAt(int dir, string name) => MkdirIn(dir, name, 0x1C0 /* 0700 */);
 
-    public Errno MkdirModeAt(int dir, string name, uint mode)
+    public virtual Errno MkdirModeAt(int dir, string name, uint mode) => MkdirIn(dir, name, mode);
+
+    private Errno MkdirIn(int dir, string name, uint mode)
     {
         Errno err = CheckChildName(name);
         if (err != Errno.NOERRNO)
@@ -698,9 +715,9 @@ internal sealed class HostRoot
         return FromResult(Retry((dir, n, mode & 0x7FF), static s => Posix.Mkdirat(s.dir, s.n, s.Item3)));
     }
 
-    public Errno UnlinkAt(int dir, string name) => UnlinkIn(dir, name, 0);
+    public virtual Errno UnlinkAt(int dir, string name) => UnlinkIn(dir, name, 0);
 
-    public Errno RmdirAt(int dir, string name) => UnlinkIn(dir, name, AT_REMOVEDIR);
+    public virtual Errno RmdirAt(int dir, string name) => UnlinkIn(dir, name, AT_REMOVEDIR);
 
     private static Errno UnlinkIn(int dir, string name, int flags)
     {
@@ -713,7 +730,7 @@ internal sealed class HostRoot
         return FromResult(Retry((dir, n, flags), static s => Posix.Unlinkat(s.dir, s.n, s.flags)));
     }
 
-    public Errno Unlink(string rel)
+    public virtual Errno Unlink(string rel)
     {
         if (rel == ".")
         {
@@ -735,10 +752,10 @@ internal sealed class HostRoot
         }
     }
 
-    public Errno RenameAt(int oldDir, string oldName, int newDir, string newName) => Rename2At(oldDir, oldName, newDir, newName, 0);
+    public virtual Errno RenameAt(int oldDir, string oldName, int newDir, string newName) => Rename2At(oldDir, oldName, newDir, newName, 0);
 
     /// <summary>renameat2 with flags, used for RENAME_EXCHANGE.</summary>
-    public Errno Rename2At(int oldDir, string oldName, int newDir, string newName, uint flags)
+    public virtual Errno Rename2At(int oldDir, string oldName, int newDir, string newName, uint flags)
     {
         Errno err = CheckChildName(oldName);
         if (err == Errno.NOERRNO)
@@ -753,7 +770,7 @@ internal sealed class HostRoot
         return FromResult(Retry((oldDir, o, newDir, n, flags), static s => Posix.Renameat2(s.oldDir, s.o, s.newDir, s.n, s.flags)));
     }
 
-    public Errno LinkAt(int oldDir, string oldName, int newDir, string newName)
+    public virtual Errno LinkAt(int oldDir, string oldName, int newDir, string newName)
     {
         Errno err = CheckChildName(oldName);
         if (err == Errno.NOERRNO)
@@ -768,7 +785,7 @@ internal sealed class HostRoot
         return FromResult(Retry((oldDir, o, newDir, n), static s => Posix.Linkat(s.oldDir, s.o, s.newDir, s.n, 0)));
     }
 
-    public Errno SymlinkAt(int dir, string name, string target)
+    public virtual Errno SymlinkAt(int dir, string name, string target)
     {
         Errno err = CheckChildName(name);
         if (err != Errno.NOERRNO)
@@ -779,7 +796,7 @@ internal sealed class HostRoot
         return FromResult(Retry((dir, n, t), static s => Posix.Symlinkat(s.t, s.dir, s.n)));
     }
 
-    public Errno Readlink(string rel, out string target)
+    public virtual Errno Readlink(string rel, out string target)
     {
         target = "";
         if (rel == ".")
@@ -801,7 +818,7 @@ internal sealed class HostRoot
         }
     }
 
-    public Errno ReadlinkAt(int dir, string name, out string target)
+    public virtual Errno ReadlinkAt(int dir, string name, out string target)
     {
         target = "";
         Errno err = CheckChildName(name);
@@ -837,7 +854,7 @@ internal sealed class HostRoot
     }
 
     /// <summary>chtimesIn: a time of long.MinValue stays unchanged.</summary>
-    public Errno ChtimesAt(int dir, string name, long? atime, long? mtime)
+    public virtual Errno ChtimesAt(int dir, string name, long? atime, long? mtime)
     {
         if (name != ".")
         {
@@ -864,7 +881,7 @@ internal sealed class HostRoot
     private static long FloorDiv(long ns) => ns >= 0 ? ns / 1_000_000_000L : -((-ns + 999_999_999L) / 1_000_000_000L);
 
     /// <summary>readDirAt: lists the directory dir names through a fresh description.</summary>
-    public Errno ReadDirAt(int dir, out List<HostDirEntry> entries)
+    public virtual Errno ReadDirAt(int dir, out List<HostDirEntry> entries)
     {
         entries = [];
         if (Single.Length != 0)
@@ -978,7 +995,7 @@ internal sealed class HostRoot
     }
 
     /// <summary>syncDirAt: fsync of a fresh description of dir.</summary>
-    public Errno SyncDirAt(int dir)
+    public virtual Errno SyncDirAt(int dir)
     {
         if (Single.Length != 0)
         {
@@ -995,7 +1012,7 @@ internal sealed class HostRoot
     }
 
     /// <summary>statfs: fstatfs of the pinned root (statfs_linux.go).</summary>
-    public Errno Statfs(out HostVolume v)
+    public virtual Errno Statfs(out HostVolume v)
     {
         v = default;
         Span<byte> st = stackalloc byte[120];
@@ -1036,7 +1053,7 @@ internal sealed class HostRoot
     /// directory itself for ".", and fchmodat2 without following links
     /// otherwise, with the open-and-fchmod fallback of older kernels.
     /// </summary>
-    public Errno ChmodAt(int dir, string name, uint mode, int fd)
+    public virtual Errno ChmodAt(int dir, string name, uint mode, int fd)
     {
         mode &= 0xFFF;
         if (fd >= 0)
@@ -1088,7 +1105,7 @@ internal sealed class HostRoot
     }
 
     /// <summary>chownAt (inode_linux.go): fchownat with AT_EMPTY_PATH and AT_SYMLINK_NOFOLLOW; -1 keeps an id.</summary>
-    public Errno ChownAt(int dir, string name, int uid, int gid, int fd)
+    public virtual Errno ChownAt(int dir, string name, int uid, int gid, int fd)
     {
         if (fd >= 0 || name == ".")
         {

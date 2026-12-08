@@ -15,7 +15,7 @@ This file tracks the C# port of `.references/` (about 929,000 in-scope non-test 
 - [ ] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist`, `segment` sets, `refs`.
 - [ ] Native AOT publishing for `rungvx` with trimming warnings as errors.
 - [x] Native AOT publishing for `runsc` and `gvisor_sentry` (`tools/Directory.Build.props`: non-PIE, no dehydration). `runsc --version` takes 3.5 ms, as Go does.
-- [ ] Source-generate the `Gvx.Specs` type model. Reading the spec costs 5 ms per process under Native AOT, against 0.7 ms in Go.
+- [x] Source-generate the `Gvx.Specs` type model (`SpecGenerator` in `Gvx.State.Generators`). Reading the spec cost 5 ms per process under Native AOT, against 0.7 ms in Go; the timeline step now takes 0.3 ms.
 
 ## 2. Phases
 
@@ -403,7 +403,7 @@ Ported: 297 of 387 packages, 495972 of 928983 non-test Go lines (53.39%).
 
 - [x] `pkg/sentry/fsimpl/dev` (267 lines): `Gvx.Sentry/Fsimpl/Dev/`
 - [ ] `pkg/sentry/fsimpl/ext4lite` (15207 lines)
-- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; codec ported); remaining: Windows and Darwin backends, codec wiring into lookups, RENAME_EXCHANGE/WHITEOUT, save/restore`
+- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; name codec wired into every host boundary); remaining: Windows and Darwin backends, RENAME_EXCHANGE/WHITEOUT, save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save through the state model; restore and async page loading not ported)`
 - [ ] `runsc/container` (4099 lines): partial, `Gvx.Runsc/Container/; remaining: ID-mapped OpenMount`

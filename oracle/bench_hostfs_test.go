@@ -39,6 +39,20 @@ func BenchmarkHostfs(b *testing.B) {
 			vd.DecRef(st.ctx)
 		}
 	})
+	// LookupMiss resolves a missing name: each lookup asks the host through
+	// locateIn, the boundary of the name codec.
+	b.Run("LookupMiss", func(b *testing.B) {
+		st := hostfsBenchState(b).vt
+		root := st.roots[0]
+		pop := &vfs.PathOperation{Root: root, Start: root, FollowFinalSymlink: true}
+		b.ReportAllocs()
+		for b.Loop() {
+			pop.Path = fspath.Parse("/h/sub/missing.txt")
+			if _, err := st.vfs.GetDentryAt(st.ctx, st.creds, pop, &vfs.GetDentryOptions{}); err == nil {
+				b.Fatal("found")
+			}
+		}
+	})
 	b.Run("Read4K", func(b *testing.B) {
 		st := hostfsBenchState(b).vt
 		fd := st.fds["f"]

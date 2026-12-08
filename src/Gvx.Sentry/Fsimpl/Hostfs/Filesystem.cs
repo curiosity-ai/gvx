@@ -296,7 +296,10 @@ internal sealed class Inode
         }
     }
 
-    public bool NegHit(string name, long now)
+    public bool NegHit(string name, long now) => NegHit(name.AsSpan(), now);
+
+    /// <summary>negHit for a name in a span, so a cached miss needs no string.</summary>
+    public bool NegHit(ReadOnlySpan<char> name, long now)
     {
         if (_negChildren is null || _negChildren.Count == 0)
         {
@@ -307,7 +310,7 @@ internal sealed class Inode
             _negChildren = null;
             return false;
         }
-        return _negChildren.Contains(name);
+        return _negChildren.GetAlternateLookup<ReadOnlySpan<char>>().Contains(name);
     }
 
     public bool NegHitReadOnly(string name, long now) =>
@@ -1361,9 +1364,10 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
     /// The fast path of traverseChildLocked and lookupChildLocked: a cached
     /// child whose attributes are still fresh, found without a string.
     /// </summary>
-    private HostfsDentry? CachedChildLocked(ResolvingPath rp, HostfsDentry parent, ReadOnlySpan<byte> comp)
+    private HostfsDentry? CachedChildLocked(ResolvingPath rp, HostfsDentry parent, ReadOnlySpan<byte> comp, out bool negative)
     {
-        if (parent.Children is null || comp.Length > Workspace.MaxFilenameLen)
+        negative = false;
+        if (comp.Length > Workspace.MaxFilenameLen)
         {
             return null;
         }
@@ -1372,8 +1376,11 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
         {
             chars[i] = (char)comp[i];
         }
-        if (!parent.Children.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(chars, out HostfsDentry? child))
+        HostfsDentry? child = null;
+        if (parent.Children is null || !parent.Children.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(chars, out child))
         {
+            // lookupChildStatLocked answers a fresh negative entry from the cache.
+            negative = parent.Inode.NegHit(chars, Ws.NowNano());
             return null;
         }
         long now = Ws.NowNano();
@@ -1444,7 +1451,11 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
         {
             return Errno.ENAMETOOLONG;
         }
-        HostfsDentry? child = CachedChildLocked(rp, d, comp);
+        HostfsDentry? child = CachedChildLocked(rp, d, comp, out bool negative);
+        if (negative)
+        {
+            return Errno.ENOENT;
+        }
         if (child is null)
         {
             err = TraverseChildLocked(rp, d, NameOf(comp), out child);
