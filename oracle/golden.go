@@ -50,7 +50,12 @@ func init() {
 // rerunning on the same .references tree yields identical bytes.
 func writeGolden(dir string) error {
 	sort.Slice(goldenSteps, func(i, j int) bool { return goldenSteps[i].name < goldenSteps[j].name })
+	// GVX_GOLDEN_ONLY=a,b limits a run to some steps while porting.
+	only := os.Getenv("GVX_GOLDEN_ONLY")
 	for _, s := range goldenSteps {
+		if only != "" && !strings.Contains(","+only+",", ","+s.name+",") {
+			continue
+		}
 		d := filepath.Join(dir, s.name)
 		if err := os.MkdirAll(d, 0o755); err != nil {
 			return err

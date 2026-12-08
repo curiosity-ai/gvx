@@ -385,6 +385,71 @@ public sealed class BpfGoldenTests
     }
 
     [Fact]
+    public void FastPathMatchesPlainInterpreter()
+    {
+        // Exec runs fused, precompiled code; InstrumentedExec runs the plain
+        // loop. Both must agree on results and error PCs for every input length.
+        var rng = new Random(5);
+        var metrics = new ExecutionMetrics();
+        int fusedPairs = 0;
+        foreach (string line in Golden.Lines("bpf", "programs.txt"))
+        {
+            if (!line.StartsWith("p ", StringComparison.Ordinal))
+            {
+                continue;
+            }
+            Instruction[] insns = Insns(line.Split(' ')[2]);
+            for (int pc = 0; pc + 1 < insns.Length; pc++)
+            {
+                if (insns[pc].OpCode == (BpfPkg.Ld | BpfPkg.Abs | BpfPkg.W) && insns[pc + 1].IsConditionalJump())
+                {
+                    fusedPairs++;
+                }
+            }
+            foreach (bool optimize in new[] { false, true })
+            {
+                if (!BpfPkg.TryCompile(insns, optimize, out Program p, out _))
+                {
+                    break;
+                }
+                for (int n = 0; n < 72; n += 1 + rng.Next(6))
+                {
+                    byte[] input = new byte[n];
+                    rng.NextBytes(input);
+                    bool ok = BpfPkg.TryExec<BigEndian>(p, input, out uint v, out Error e);
+                    Error? want = BpfPkg.InstrumentedExecWithMetrics<BigEndian>(p, input, metrics);
+                    Assert.Equal(want is null, ok);
+                    if (ok)
+                    {
+                        Assert.Equal(metrics.ReturnValue, v);
+                    }
+                    else
+                    {
+                        Assert.Equal(want, e);
+                    }
+                }
+            }
+        }
+        Assert.True(fusedPairs > 500, $"only {fusedPairs} fusable pairs");
+    }
+
+    [Fact]
+    public void JumpIntoFusedPairRunsThePlainCompare()
+    {
+        // 0: ja 1 -> 2; 1: ld [0]; 2: jeq 7 (fused into 1); 3: ret 1; 4: ret 2.
+        Program p = BpfPkg.Compile(
+        [
+            BpfPkg.Jump(BpfPkg.Jmp | BpfPkg.Ja, 1, 0, 0),
+            BpfPkg.Stmt(BpfPkg.Ld | BpfPkg.Abs | BpfPkg.W, 0),
+            BpfPkg.Jump(BpfPkg.Jmp | BpfPkg.Jeq | BpfPkg.K, 0, 0, 1),
+            BpfPkg.Stmt(BpfPkg.Ret | BpfPkg.K, 1),
+            BpfPkg.Stmt(BpfPkg.Ret | BpfPkg.K, 2),
+        ], false);
+        // A is still 0 at pc 2, so the compare is true even with a short input.
+        Assert.Equal(1u, BpfPkg.Exec<NativeEndian>(p, []));
+    }
+
+    [Fact]
     public void StructInputMatchesBytes()
     {
         Program p = BpfPkg.Compile(BpfPkg.ParseBytecode(Golden.Bytes("bpf", "bench_raw_filter.bin")), true);

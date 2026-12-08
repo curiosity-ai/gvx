@@ -8,7 +8,15 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The pkg/state fixture types; the generator emits their code here too. -->
+    <Compile Include="..\..\tests\Gvx.Tests\StateFixture.cs" Link="StateFixture.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The seccomp rule text parser shared with the golden tests. -->
+    <Compile Include="..\..\tests\Gvx.Tests\SeccompText.cs" Link="SeccompText.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Gvx.Base\Gvx.Base.csproj" />
@@ -22,6 +30,7 @@
     <ProjectReference Include="..\..\src\Gvx.Shim\Gvx.Shim.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Urpc\Gvx.Urpc.csproj" />
     <ProjectReference Include="..\..\src\Gvx.State\Gvx.State.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.State.Generators\Gvx.State.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\tests\Gvx.Tests\StackTestNet.cs" Link="StackTestNet.cs" />

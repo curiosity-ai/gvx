@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\src\Gvx.Shim\Gvx.Shim.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Urpc\Gvx.Urpc.csproj" />
     <ProjectReference Include="..\..\src\Gvx.State\Gvx.State.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.State.Generators\Gvx.State.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

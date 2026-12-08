@@ -185,7 +185,7 @@ public static partial class Bpf
     public static bool TryExec<TEndian>(Program p, ReadOnlySpan<byte> input, out uint result, out Error error)
         where TEndian : IEndianness
     {
-        int code = Run<TEndian, NoMetrics>(p.Code ?? [], input, out result, out int pc, null);
+        int code = RunFast<TEndian>(p.Fast, input, out result, out int pc);
         if (code < 0)
         {
             error = default;

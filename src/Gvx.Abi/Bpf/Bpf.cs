@@ -552,10 +552,14 @@ public readonly struct Program
     /// <summary>Insns with dense opcodes (see Bpf.Op), which the interpreter runs.</summary>
     internal readonly Instruction[]? Code;
 
+    /// <summary>The precompiled form that Exec runs.</summary>
+    internal readonly FastProgram? Fast;
+
     internal Program(Instruction[] insns)
     {
         Insns = insns;
         Code = Bpf.DenseCode(insns);
+        Fast = FastProgram.Build(Code);
     }
 
     /// <summary>Returns the number of instructions.</summary>

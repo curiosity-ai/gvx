@@ -1,6 +1,7 @@
 namespace Gvx.Tests;
 
 /// <summary>Replays tests/golden/rand (pkg/rand) over its fixed byte stream.</summary>
+[Collection(ArchGlobalsCollection.Name)]
 public sealed class RandGoldenTests
 {
     [Fact]
