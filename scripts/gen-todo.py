@@ -164,6 +164,7 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "pkg/sentry/socket/netfilter": "Gvx.Sentry/Socket/Netfilter/",
     "pkg/sentry/fsimpl/user": "Gvx.Sentry/Fsimpl/User/",
     "runsc/boot/filter": "Gvx.Runsc/Boot/Filter/",
     "runsc/boot/filter/config": "Gvx.Runsc/Boot/Filter/Config/",
@@ -306,6 +307,8 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/sentry/socket/netlink/netfilter": "Gvx.Sentry/Socket/Netlink/Netfilter/; remaining: ipset netlink subsystem",
+    "pkg/sentry/socket/hostinet": "Gvx.Sentry/Socket/Hostinet/ (sockopt checks, type and ioctl decisions); remaining: host socket I/O and ioctls, host inet.Stack, save/restore",
     "runsc/boot": "Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, directfs, hostinet and plugin networks, NAT blob, OCI seccomp profiles, strace, fuse/tundev registration",
     "pkg/sentry/fsimpl/gofer": "Gvx.Sentry/Fsimpl/Gofer/ (lisafs mode); remaining: directfs, save/restore, Landlock slots",
     "pkg/sentry/fsimpl/cgroupfs": "Gvx.Sentry/Fsimpl/Cgroupfs/; remaining: memory and cpu limit enforcement, save/restore",
@@ -316,7 +319,7 @@ PARTIAL = {
     "runsc/cmd/sentry/sentrycmd": "Gvx.Runsc/Cmd/Sentry/Sentrycmd/; boot runs the loader; remaining: --setup-root chroot, --apply-caps re-exec, rootless user namespaces",
     "runsc/cmd/alias/bwrap": "Gvx.Runsc/Cmd/Alias/; command surface only",
     "pkg/sentry/socket": "Gvx.Sentry/Socket/; remaining: save/restore",
-    "pkg/sentry/socket/netstack": "Gvx.Sentry/Socket/Netstack/; remaining: packet mmap rings, metric registration, iptables sockopts (needs socket/netfilter), save/restore",
+    "pkg/sentry/socket/netstack": "Gvx.Sentry/Socket/Netstack/; remaining: packet mmap rings, metric registration, save/restore",
     "pkg/sentry/socket/netlink": "Gvx.Sentry/Socket/Netlink/; remaining: genetlink, netfilter families",
     "pkg/sentry/devices/memdev": "Gvx.Sentry/Devices/Memdev/; remaining: /dev/kmsg (needs the kernel log)",
     "pkg/sentry/fsimpl/host": "Gvx.Sentry/Fsimpl/Host/; remaining: host socket import (Host.SocketFileDescriptionFactory), save/restore wiring",
