@@ -1,0 +1,71 @@
+newtf 1073741824 => ok
+mkdir /dev1 0755 => ok
+mkdir /dev2 0755 => ok
+dtreg => ok
+dtmount /dev1 => ok
+dtmount /dev2 => ok
+stat /dev1 => ok ino=1 mode=40755 nlink=4 uid=0 gid=0 size=180 mnt=4 dev=0:3 attr=2000/2000 mask=1fff
+stat /dev2 => ok ino=1 mode=40755 nlink=4 uid=0 gid=0 size=180 mnt=5 dev=0:3 attr=2000/2000 mask=1fff
+mknod /dev1/zz 0100644 => ok
+stat /dev2/zz => ok ino=9 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=5 dev=0:3 attr=0/2000 mask=1fff
+dtmount /missing => err=2
+newtf 1073741824 => ok
+fscnew c1 tmpfs => ok flags=2
+fscpeek c1 => err=22
+fscset c1 source s:mysrc => ok
+fscset c1 source s:again => err=22
+fscset c1 ro flag => ok
+fscset c1 rw flag => ok
+fscset c1 ro flag => ok
+fscset c1 mode s:700 => ok
+fsccreate c1 => ok
+fscpeek c1 => ok tmpfs ro=true
+fsccreate c1 => err=16
+fscset c1 size s:1m => err=16
+fscreconf c1 => err=16
+fscmount c1 m1 => ok flags=0
+mfdinfo m1 => ok mode=40700 root=true ro=true
+fscpeek c1 => err=16
+fscset c1 size s:1m => ok
+fscset c1 source s:x => err=22
+fscreconf c1 => ok
+fscmount c1 m2 => err=16
+close m1 => ok
+close c1 => ok
+fscnew c2 nosuchfs => ok flags=2
+fsccreate c2 => err=19
+fscpeek c2 => err=16
+fscset c2 ro flag => err=16
+fscnew c3 tmpfs => ok flags=2
+fscset c3 path p:/x => ok
+fsccreate c3 => err=22
+fscnew c4 tmpfs => ok flags=2
+fscset c4 blob b:0001 => ok
+fsccreate c4 => err=22
+fscnew c5 tmpfs => ok flags=2
+fscset c5 source p:/notastring => err=22
+fscnew c6 tmpfs => ok flags=2
+fscset c6 mode s:1777 => ok
+fsccreate c6 => ok
+fscmount c6 m6 => ok flags=0
+mfdinfo m6 => ok mode=41777 root=true ro=false
+fscreconf c6 => ok
+close c6 => ok
+close m6 => ok
+newtf 1073741824 => ok
+ebpf p1 3 1 => ok flags=2 id=0 type=1 mode=600 pread=err=29
+ebpf p2 0 6 => ok flags=2 id=0 type=6 mode=600 pread=err=29
+ebpf p3 1 0 => ok flags=2 id=0 type=0 mode=600 pread=err=29
+close p1 => ok
+newtf 1073741824 => ok
+mkdir /t 0755 => ok
+tmount /t '' => ok
+open f /t/data creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/t/data
+write f hello-world => ok n=11
+close f => ok
+collect /t/data => ok 68x1,65x1,6cx2,6fx1,2dx1,77x1,6fx1,72x1,6cx1,64x1
+collect /t/missing => err=2
+open g /t/big creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/t/big
+setstat /t/big size=10000 => ok
+close g => ok
+collect /t/big => ok 00x10000
