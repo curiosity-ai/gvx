@@ -2,9 +2,11 @@
 // tsc_offset_unsafe.go, host_tsc.go, calibrated_clock_windows.go, and the
 // syscallTSCReferenceClocks of sampler.go.
 //
-// .NET exposes no RDTSC. The cycle counter is the Stopwatch timestamp, and
-// the reference clocks are the managed realtime and monotonic clocks. See
-// docs/port/divergences.md.
+// .NET exposes no RDTSC. On Linux amd64 the cycle counter is the TSC, read
+// through Gvx.Interop.CycleCounter, because the guest vDSO computes time from
+// the TSC with the parameters calibrated here. Elsewhere it is the Stopwatch
+// timestamp. The reference clocks are the managed realtime and monotonic
+// clocks. See docs/port/divergences.md.
 
 using System.Diagnostics;
 using AtomicInt64 = Gvx.AtomicBitops.Int64;
@@ -30,8 +32,10 @@ internal sealed class HostClocks : IHostClocks
 
     private static readonly double s_nsPerTick = 1e9 / Stopwatch.Frequency;
 
+    private static readonly bool s_tsc = OperatingSystem.IsLinux() && CycleCounter.Available;
+
     /// <inheritdoc/>
-    public long Rdtsc() => Stopwatch.GetTimestamp();
+    public long Rdtsc() => OperatingSystem.IsLinux() && s_tsc ? (long)CycleCounter.Read() : Stopwatch.GetTimestamp();
 
     /// <inheritdoc/>
     public long ClockGettime(ClockID c) => c switch

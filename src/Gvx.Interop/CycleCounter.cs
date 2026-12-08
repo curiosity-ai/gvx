@@ -1,8 +1,9 @@
 // The raw cycle counter of the host CPU (Go: sentrytime.Rdtsc on amd64 and
 // the CNTVCT_EL0 read of the arm64 stub). The Windows systrap stub polls the
 // same counter, so the Sentry must convert its spin windows into the same
-// ticks. .NET exposes neither instruction, so the reader is a tiny machine
-// code thunk in an executable page.
+// ticks. On Linux amd64 the guest vDSO reads the TSC directly, so the Sentry's
+// clock calibration must use it too. .NET exposes neither instruction, so the
+// reader is a tiny machine code thunk in an executable page.
 //
 // Why unsafe: the thunk is called through an unmanaged function pointer.
 
@@ -11,8 +12,9 @@ using System.Runtime.Versioning;
 
 namespace Gvx.Interop;
 
-/// <summary>Reads the TSC on amd64 and CNTVCT_EL0 on arm64 (Windows only).</summary>
+/// <summary>Reads the TSC on amd64 and CNTVCT_EL0 on arm64 (Windows), or the TSC on Linux amd64.</summary>
 [SupportedOSPlatform("windows")]
+[SupportedOSPlatform("linux")]
 public static unsafe partial class CycleCounter
 {
     private static readonly nint s_thunk = Build();
@@ -25,6 +27,10 @@ public static unsafe partial class CycleCounter
 
     private static nint Build()
     {
+        if (OperatingSystem.IsLinux())
+        {
+            return BuildLinux();
+        }
         ReadOnlySpan<byte> code = RuntimeInformation.ProcessArchitecture switch
         {
             // rdtsc; shl rdx, 32; or rax, rdx; ret
@@ -50,6 +56,30 @@ public static unsafe partial class CycleCounter
         }
         FlushInstructionCache(GetCurrentProcess(), page, 4096);
         return page;
+    }
+
+    // Go's Rdtsc: lfence; rdtsc; shl rdx, 32; or rax, rdx; ret. The page is
+    // made executable before the seccomp filters forbid new executable
+    // mappings, because the clocks read the counter at startup.
+    private static nint BuildLinux()
+    {
+        if (RuntimeInformation.ProcessArchitecture != Architecture.X64)
+        {
+            return 0;
+        }
+        ReadOnlySpan<byte> code = [0x0F, 0xAE, 0xE8, 0x0F, 0x31, 0x48, 0xC1, 0xE2, 0x20, 0x48, 0x09, 0xD0, 0xC3];
+        const int protRead = 1, protWrite = 2, protExec = 4, mapPrivate = 2, mapAnonymous = 0x20;
+        long page = Posix.Mmap(0, 4096, protRead | protWrite, mapPrivate | mapAnonymous, -1, 0);
+        if (page < 0)
+        {
+            return 0;
+        }
+        code.CopyTo(new Span<byte>((void*)page, code.Length));
+        if (Posix.Mprotect((nint)page, 4096, protRead | protExec) < 0)
+        {
+            return 0;
+        }
+        return (nint)page;
     }
 
     [LibraryImport("kernel32")]
