@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shim packages (pkg/shim/v1/...) and the subset of containerd/ttrpc that
+       the taskserver endpoint needs. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Proto\Gvx.Proto.csproj" />
+  </ItemGroup>
+</Project>
