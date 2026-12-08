@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"time"
 
 	"z.gfire.dev/gvx/pkg/abi/linux"
 	"z.gfire.dev/gvx/pkg/lisafs"
@@ -287,6 +288,8 @@ func goldenLisafs(dir string) error {
 		return err
 	}
 	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenLisafs$", ".")
+	// Bound the wait for output pipes a stray grandchild may hold open.
+	cmd.WaitDelay = time.Minute
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_LISAFS="+abs)
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr

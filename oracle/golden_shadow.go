@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 func runPackageShadow(src, pkg, emitDir, out string) error {
@@ -69,6 +70,8 @@ func runPackageShadow(src, pkg, emitDir, out string) error {
 		return err
 	}
 	cmd := exec.Command("go", "run", "./"+filepath.Base(tmp), abs)
+	// Bound the wait for output pipes a stray grandchild may hold open.
+	cmd.WaitDelay = time.Minute
 	cmd.Dir = oracleDir
 	var stderr bytes.Buffer
 	cmd.Stdout = os.Stdout

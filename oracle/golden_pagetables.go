@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 func init() { registerGolden("pagetables", goldenPagetables) }
@@ -127,6 +128,8 @@ func pagetablesShadow(oracleDir, src, arch, out string) error {
 		}
 	}
 	cmd := exec.Command("go", "run", "./"+filepath.Base(tmp), out)
+	// Bound the wait for output pipes a stray grandchild may hold open.
+	cmd.WaitDelay = time.Minute
 	cmd.Dir = oracleDir
 	var stderr bytes.Buffer
 	cmd.Stdout = os.Stdout

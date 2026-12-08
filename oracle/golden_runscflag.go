@@ -17,7 +17,7 @@ func init() { registerGolden("runscflag", goldenRunscFlag) }
 // the same type.
 type flagList []string
 
-func (l *flagList) String() string     { return strings.Join(*l, ",") }
+func (l *flagList) String() string { return strings.Join(*l, ",") }
 func (l *flagList) Set(s string) error {
 	if s == "bad" {
 		return fmt.Errorf("bad list item")

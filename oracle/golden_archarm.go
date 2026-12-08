@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"golang.org/x/tools/imports"
 )
@@ -114,6 +115,8 @@ func goldenArchArm64(dir string) error {
 		return err
 	}
 	cmd := exec.Command("go", "run", ".", abs)
+	// Bound the wait for output pipes a stray grandchild may hold open.
+	cmd.WaitDelay = time.Minute
 	cmd.Dir = tmp
 	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod")
 	var stderr bytes.Buffer

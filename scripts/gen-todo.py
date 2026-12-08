@@ -48,6 +48,7 @@ PORTED = {
     "pkg/pool": "Gvx.Base/Pool.cs",
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
     "pkg/log": "Gvx.Base/Log/",
+    "pkg/ipset": "Gvx.Sentry/Ipset/",
     "pkg/sentry/fsimpl/lock": "Gvx.Sentry/Fsimpl/Lock/",
     "pkg/tcpip/network/ipv6": "Gvx.Tcpip/Network/Ipv6/",
     "pkg/tcpip/transport/packet": "Gvx.Tcpip/Transport/Packet/",
@@ -190,6 +191,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/tcpip/nftables": "Gvx.Sentry/Tcpip/Nftables/ (hooks not yet wired into ipv4 and ipv6)",
     "pkg/sentry/socket/unix/transport": "Gvx.Sentry/Socket/Unix/Transport/ (host-backed endpoints pending hostfd)",
     "pkg/sentry/vfs": "Gvx.Sentry/Vfs/ (permissions, POSIX ACLs, options); core VFS pending",
     "pkg/syserr": "Gvx.Base/Syserr/ plus Gvx.Tcpip/SyserrNetstack.cs",

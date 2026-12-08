@@ -32,9 +32,9 @@ func (l *ip4NullLink) WritePackets(pkts stack.PacketBufferList) (int, tcpip.Erro
 type ip4NullEndpoint struct{ n int }
 
 func (e *ip4NullEndpoint) HandlePacket(stack.TransportEndpointID, *stack.PacketBuffer) { e.n++ }
-func (*ip4NullEndpoint) HandleError(stack.TransportError, *stack.PacketBuffer)          {}
-func (*ip4NullEndpoint) Abort()                                                         {}
-func (*ip4NullEndpoint) Wait()                                                          {}
+func (*ip4NullEndpoint) HandleError(stack.TransportError, *stack.PacketBuffer)         {}
+func (*ip4NullEndpoint) Abort()                                                        {}
+func (*ip4NullEndpoint) Wait()                                                         {}
 
 func ip4BenchStack(b *testing.B) (*stack.Stack, *ip4NullLink) {
 	var log []string

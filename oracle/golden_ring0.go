@@ -19,6 +19,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 )
 
 func init() { registerGolden("ring0", goldenRing0) }
@@ -133,6 +134,8 @@ func ring0Shadow(oracleDir, src, arch, out string) error {
 		return err
 	}
 	cmd := exec.Command("go", "run", "./"+filepath.Base(tmp), out)
+	// Bound the wait for output pipes a stray grandchild may hold open.
+	cmd.WaitDelay = time.Minute
 	cmd.Dir = oracleDir
 	var stderr bytes.Buffer
 	cmd.Stdout = os.Stdout

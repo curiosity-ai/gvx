@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"gvx.oracle/statefixture"
 	pkgstate "z.gfire.dev/gvx/pkg/state"
@@ -71,6 +72,8 @@ func goldenState(dir string) error {
 		return err
 	}
 	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenGraph$", "./statefixture")
+	// Bound the wait for output pipes a stray grandchild may hold open.
+	cmd.WaitDelay = time.Minute
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_STATEGRAPH="+abs)
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr

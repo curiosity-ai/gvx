@@ -327,7 +327,9 @@ var iptV6 = iptAddrs{
 	any:     tcpip.AddrFrom16([16]byte{}),
 }
 
-func (a *iptAddrs) all() []tcpip.Address { return append(append([]tcpip.Address{}, a.locals...), a.remotes...) }
+func (a *iptAddrs) all() []tcpip.Address {
+	return append(append([]tcpip.Address{}, a.locals...), a.remotes...)
+}
 
 func iptMask(n, bits int) tcpip.Address {
 	b := make([]byte, bits/8)

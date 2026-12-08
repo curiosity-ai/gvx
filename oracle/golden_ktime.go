@@ -73,7 +73,7 @@ func ktimeSetting(s ktime.Setting) string {
 // ktimeFixedClock is a Clock that always reads now.
 type ktimeFixedClock struct{ now ktime.Time }
 
-func (c ktimeFixedClock) Now() ktime.Time                      { return c.now }
+func (c ktimeFixedClock) Now() ktime.Time                     { return c.now }
 func (c ktimeFixedClock) NewTimer(ktime.Listener) ktime.Timer { panic("unused") }
 
 func goldenKtime(dir string) error {
@@ -91,6 +91,8 @@ func goldenKtime(dir string) error {
 		return err
 	}
 	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenKtimeSampled$", ".")
+	// Bound the wait for output pipes a stray grandchild may hold open.
+	cmd.WaitDelay = time.Minute
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_KTIME="+abs)
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr

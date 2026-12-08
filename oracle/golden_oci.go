@@ -411,8 +411,8 @@ func ociCases() ([]ociCase, error) {
 		{hdr: tar.Header{Name: "etc/mode-zero", Typeflag: tar.TypeReg, Mode: 0, Size: 1, ModTime: epoch}, data: []byte("0")},
 		{hdr: tar.Header{Name: "etc/ping", Typeflag: tar.TypeReg, Mode: 0o755, Size: 1, ModTime: epoch,
 			PAXRecords: map[string]string{
-				"SCHILY.xattr.security.capability": "\x01\x00\x00\x02",
-				"SCHILY.xattr.user.comment":        "hi",
+				"SCHILY.xattr.security.capability":     "\x01\x00\x00\x02",
+				"SCHILY.xattr.user.comment":            "hi",
 				"SCHILY.xattr.system.posix_acl_access": "acl",
 				"SCHILY.xattr.trusted.overlay.opaque":  "y",
 				"SCHILY.xattr.other.name":              "o",

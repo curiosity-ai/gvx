@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"time"
 )
 
 func init() { registerGolden("timing", goldenTiming) }
@@ -17,6 +18,8 @@ func goldenTiming(dir string) error {
 		return err
 	}
 	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenTiming$", ".")
+	// Bound the wait for output pipes a stray grandchild may hold open.
+	cmd.WaitDelay = time.Minute
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_TIMING="+abs, "TZ=UTC")
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr

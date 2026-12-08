@@ -57,7 +57,9 @@ func (m *pktepMMap) Readiness(mask waiter.EventMask) waiter.EventMask {
 	return 0
 }
 
-func (m *pktepMMap) Stats() tcpip.TpacketStats { return tcpip.TpacketStats{Packets: m.handled, Dropped: 7} }
+func (m *pktepMMap) Stats() tcpip.TpacketStats {
+	return tcpip.TpacketStats{Packets: m.handled, Dropped: 7}
+}
 
 var pktepLinkAddrs = []tcpip.LinkAddress{
 	"", tcpip.LinkAddress([]byte{2, 0, 0, 0, 0, 1}), tcpip.LinkAddress([]byte{2, 0, 0, 0, 0, 2}),
