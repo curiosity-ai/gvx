@@ -1,0 +1,7 @@
+layout size 304
+layout ctxoffset 304
+layout minstack 4096
+layout stack 16
+layout sigset 296
+layout rax 144
+layout fpstate 224

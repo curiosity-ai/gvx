@@ -1,5 +1,6 @@
 // libc socket option and socket name calls for the host-backed link
-// endpoints (pkg/tcpip/link/fdbased and tun). Results are the call result or
+// endpoints (pkg/tcpip/link/fdbased and tun) and the port forwarder's host
+// connection (runsc/boot/portforward). Results are the call result or
 // the negated errno, as elsewhere in Posix.
 
 using System.Runtime.InteropServices;
@@ -52,6 +53,15 @@ public static unsafe partial class Posix
         }
     }
 
+    /// <summary>connect(2) with addr as the raw socket address bytes (Go: unix.Connect).</summary>
+    public static int ConnectRaw(int fd, ReadOnlySpan<byte> addr)
+    {
+        fixed (byte* p = addr)
+        {
+            return (int)Ret(connect(fd, p, (uint)addr.Length));
+        }
+    }
+
     /// <summary>getrlimit(2). On success cur and max hold the soft and hard limits.</summary>
     public static int Getrlimit(int resource, out ulong cur, out ulong max)
     {
@@ -64,6 +74,9 @@ public static unsafe partial class Posix
 
     [LibraryImport(Libc, SetLastError = true)]
     private static partial int bind(int fd, byte* addr, uint len);
+
+    [LibraryImport(Libc, SetLastError = true)]
+    private static partial int connect(int fd, byte* addr, uint len);
 
     [LibraryImport(Libc, SetLastError = true)]
     private static partial int getrlimit(int resource, ulong* rlim);

@@ -6,6 +6,8 @@
     <ProjectReference Include="..\Gvx.Tcpip\Gvx.Tcpip.csproj" />
     <ProjectReference Include="..\Gvx.Sentry\Gvx.Sentry.csproj" />
     <ProjectReference Include="..\Gvx.Gofer\Gvx.Gofer.csproj" />
+    <ProjectReference Include="..\Gvx.Urpc\Gvx.Urpc.csproj" />
+    <ProjectReference Include="..\Gvx.State\Gvx.State.csproj" />
   </ItemGroup>
 
   <ItemGroup>
