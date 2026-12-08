@@ -43,6 +43,31 @@ public static unsafe partial class Posix
         return r;
     }
 
+    /// <summary>bind(2) with addr as the raw socket address bytes (Go: unix.Bind).</summary>
+    public static int BindRaw(int fd, ReadOnlySpan<byte> addr)
+    {
+        fixed (byte* p = addr)
+        {
+            return (int)Ret(bind(fd, p, (uint)addr.Length));
+        }
+    }
+
+    /// <summary>getrlimit(2). On success cur and max hold the soft and hard limits.</summary>
+    public static int Getrlimit(int resource, out ulong cur, out ulong max)
+    {
+        ulong* r = stackalloc ulong[2];
+        int ret = (int)Ret(getrlimit(resource, r));
+        cur = r[0];
+        max = r[1];
+        return ret;
+    }
+
+    [LibraryImport(Libc, SetLastError = true)]
+    private static partial int bind(int fd, byte* addr, uint len);
+
+    [LibraryImport(Libc, SetLastError = true)]
+    private static partial int getrlimit(int resource, ulong* rlim);
+
     [LibraryImport(Libc, SetLastError = true)]
     private static partial int setsockopt(int fd, int level, int name, byte* val, uint len);
 
