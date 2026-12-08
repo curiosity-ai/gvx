@@ -15,6 +15,10 @@
     <PackageReference Include="BenchmarkDotNet" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The seccomp rule text parser shared with the golden tests. -->
+    <Compile Include="..\..\tests\Gvx.Tests\SeccompText.cs" Link="SeccompText.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Gvx.Base\Gvx.Base.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Buffer\Gvx.Buffer.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Tcpip\Gvx.Tcpip.csproj" />
