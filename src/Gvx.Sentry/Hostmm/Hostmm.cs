@@ -84,7 +84,7 @@ public static class Hostmm
             }
             start = open + 1;
         }
-        throw new HostmmException($"failed to find selected option in {GoQuote(data)}");
+        throw new HostmmException($"failed to find selected option in {GoText.Quote(data)}");
     }
 
     /// <summary>
@@ -113,9 +113,9 @@ public static class Hostmm
             eventFD.Close();
             string e = n < 0 ? HostErrno.FromResult(n).ToString() : "<nil>";
             throw new HostmmException(
-                $"error writing {GoQuote(eventControlStr)} to {eventControlPath}: got ({Math.Max(n, 0)}, {e}), wanted ({bytes.Length}, nil)");
+                $"error writing {GoText.Quote(eventControlStr)} to {eventControlPath}: got ({Math.Max(n, 0)}, {e}), wanted ({bytes.Length}, nil)");
         }
-        Log.Debugf($"Receiving memory pressure level notifications from {pressurePath} at level {GoQuote(level)}");
+        Log.Debugf($"Receiving memory pressure level notifications from {pressurePath} at level {GoText.Quote(level)}");
         // The stop function sets the most significant bit of the eventfd value;
         // 2**63 pressure events between two reads are not plausible.
         const ulong stopVal = 1UL << 63;
@@ -250,7 +250,7 @@ public static class Hostmm
             string[] fields = line.Split(':');
             if (fields.Length != 3)
             {
-                throw new HostmmException($"failed to parse {path}: line {GoQuote(line)}: got {fields.Length} fields, wanted 3");
+                throw new HostmmException($"failed to parse {path}: line {GoText.Quote(line)}: got {fields.Length} fields, wanted 3");
             }
             if (fields[1].Split(',').Contains(ctrl))
             {
@@ -313,33 +313,5 @@ public static class Hostmm
         }
         string r = string.Join('/', parts);
         return rooted ? "/" + r : r.Length == 0 ? "." : r;
-    }
-
-    // Go's %q for the ASCII text these files hold.
-    private static string GoQuote(string s)
-    {
-        var sb = new StringBuilder("\"");
-        foreach (char c in s)
-        {
-            switch (c)
-            {
-                case '"': sb.Append("\\\""); break;
-                case '\\': sb.Append("\\\\"); break;
-                case '\n': sb.Append("\\n"); break;
-                case '\t': sb.Append("\\t"); break;
-                case '\r': sb.Append("\\r"); break;
-                default:
-                    if (c < 0x20 || c == 0x7f)
-                    {
-                        sb.Append("\\x").Append(((int)c).ToString("x2", System.Globalization.CultureInfo.InvariantCulture));
-                    }
-                    else
-                    {
-                        sb.Append(c);
-                    }
-                    break;
-            }
-        }
-        return sb.Append('"').ToString();
     }
 }

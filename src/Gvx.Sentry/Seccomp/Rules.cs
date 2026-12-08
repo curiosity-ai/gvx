@@ -312,7 +312,7 @@ public struct PerArg : ISyscallRule
                 if (sb[j] == ';')
                 {
                     string r = sb.ToString(before, sb.Length - before);
-                    throw new InvalidOperationException($"ValueMatcher {vm} (type {vm.GoType}) returned representation {GoFmt.Quote(r)} containing illegal character ';'");
+                    throw new InvalidOperationException($"ValueMatcher {vm} (type {vm.GoType}) returned representation {GoText.Quote(r)} containing illegal character ';'");
                 }
             }
             sb.Append(");");
@@ -501,7 +501,7 @@ public sealed class SyscallRules
                     {
                         reprs[argNum] = seen = [];
                     }
-                    if (seen.Add(GoFmt.Repr(arg)))
+                    if (seen.Add(MatcherRepr.Repr(arg)))
                     {
                         if (!matchers.TryGetValue(argNum, out List<IValueMatcher>? list))
                         {

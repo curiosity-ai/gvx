@@ -189,7 +189,7 @@ public sealed class HostSettings
         }
         if (!uint.TryParse(m.Groups[1].ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out uint n))
         {
-            Log.Warningf($"Failed to parse ImexChannelCount {m.Groups[1].Value}: strconv.ParseUint: parsing {GoFmt.Quote(m.Groups[1].Value)}: value out of range");
+            Log.Warningf($"Failed to parse ImexChannelCount {m.Groups[1].Value}: strconv.ParseUint: parsing {GoText.Quote(m.Groups[1].Value)}: value out of range");
             return 0;
         }
         return n;
@@ -234,7 +234,7 @@ public static partial class Nvconf
             if (!TryIndividualCapabilityFromString(capName, out DriverCaps cap))
             {
                 hasAll = false;
-                throw new FormatException($"invalid capability: {GoFmt.Quote(capName)}");
+                throw new FormatException($"invalid capability: {GoText.Quote(capName)}");
             }
             cs |= cap.Value;
         }
@@ -285,7 +285,7 @@ public static partial class Nvconf
         string[] parts = version.Split('.');
         if (parts.Length is < 2 or > 3)
         {
-            throw new FormatException($"invalid format of version string {GoFmt.Quote(version)}");
+            throw new FormatException($"invalid format of version string {GoText.Quote(version)}");
         }
         long major = Atoi(parts[0], "major", version);
         long minor = Atoi(parts[1], "minor", version);
@@ -295,60 +295,11 @@ public static partial class Nvconf
 
     private static long Atoi(string s, string what, string version)
     {
-        if (TryGoAtoi(s, out long v, out string err))
+        if (GoText.TryAtoi(s, out long v, out string? err))
         {
             return v;
         }
-        throw new FormatException($"invalid format for {what} version {GoFmt.Quote(version)}: {err}");
-    }
-
-    /// <summary>Go strconv.Atoi on 64-bit hosts, with its error text.</summary>
-    internal static bool TryGoAtoi(string s, out long v, out string err)
-    {
-        v = 0;
-        err = "";
-        ReadOnlySpan<char> d = s;
-        bool neg = false;
-        if (d.Length > 0 && (d[0] == '+' || d[0] == '-'))
-        {
-            neg = d[0] == '-';
-            d = d[1..];
-        }
-        if (d.Length == 0)
-        {
-            err = $"strconv.Atoi: parsing {GoFmt.Quote(s)}: invalid syntax";
-            return false;
-        }
-        // strconv.ParseUint stops at the first bad digit or the first overflow.
-        const ulong cutoff = ulong.MaxValue / 10 + 1;
-        ulong n = 0;
-        foreach (char c in d)
-        {
-            if (c is < '0' or > '9')
-            {
-                err = $"strconv.Atoi: parsing {GoFmt.Quote(s)}: invalid syntax";
-                return false;
-            }
-            ulong n1 = n * 10 + (ulong)(c - '0');
-            if (n >= cutoff || n1 < n * 10)
-            {
-                return RangeError(s, neg, out v, out err);
-            }
-            n = n1;
-        }
-        if ((!neg && n >= 1UL << 63) || (neg && n > 1UL << 63))
-        {
-            return RangeError(s, neg, out v, out err);
-        }
-        v = neg ? (long)(0 - n) : (long)n;
-        return true;
-    }
-
-    private static bool RangeError(string s, bool neg, out long v, out string err)
-    {
-        v = neg ? long.MinValue : long.MaxValue;
-        err = $"strconv.Atoi: parsing {GoFmt.Quote(s)}: value out of range";
-        return false;
+        throw new FormatException($"invalid format for {what} version {GoText.Quote(version)}: {err}");
     }
 
     /// <summary>
@@ -405,7 +356,7 @@ public static partial class Nvconf
         string digits = m.Groups[1].Value;
         if (!uint.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out uint minor))
         {
-            throw new FormatException($"failed to parse DeviceFileMinor {digits}: strconv.ParseUint: parsing {GoFmt.Quote(digits)}: value out of range");
+            throw new FormatException($"failed to parse DeviceFileMinor {digits}: strconv.ParseUint: parsing {GoText.Quote(digits)}: value out of range");
         }
         return minor;
     }

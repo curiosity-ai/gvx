@@ -26,7 +26,7 @@ public sealed class HostCpuTests
     // Go slices one byte past the start of a multibyte non-digit rune.
     [InlineData("1\u00e97", "strconv.ParseUint: parsing \"\\xa97\": invalid syntax")]
     public void ReportsGoErrors(string s, string message) =>
-        Assert.Equal(message, Assert.Throws<FormatException>(() => HostCpu.MaxValueInLinuxBitmap(Encoding.UTF8.GetBytes(s))).Message);
+        Assert.Equal(message, Assert.ThrowsAny<FormatException>(() => HostCpu.MaxValueInLinuxBitmap(Encoding.UTF8.GetBytes(s))).Message);
 
     [Fact]
     public void HostValuesAreConsistent()

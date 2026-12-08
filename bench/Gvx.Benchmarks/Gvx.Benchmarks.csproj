@@ -26,6 +26,7 @@
     <ProjectReference Include="..\..\src\Gvx.Memory\Gvx.Memory.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Oci\Gvx.Oci.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Proto\Gvx.Proto.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Platform\Gvx.Platform.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Metric\Gvx.Metric.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Prometheus\Gvx.Prometheus.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Sentry\Gvx.Sentry.csproj" />

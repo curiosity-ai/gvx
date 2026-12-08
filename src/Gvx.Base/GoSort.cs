@@ -6,10 +6,10 @@
 
 using System.Numerics;
 
-namespace Gvx.Timing;
+namespace Gvx;
 
 /// <summary>Go's unstable sort.Slice.</summary>
-internal static class GoSort
+public static class GoSort
 {
     private enum SortedHint
     {

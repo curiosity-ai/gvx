@@ -20,7 +20,7 @@ public sealed class CheckpointGoldenTests
             ResourceID id = ids[i];
             string json = JsonSerializer.Serialize(id, opts);
             Assert.Equal(lines[i],
-                $"{Cpuid.GoText.Quote(id.ContainerName)} {Cpuid.GoText.Quote(id.Path)} {(id.Ok() ? "true" : "false")} {Cpuid.GoText.Quote(id.ToString())} {json}");
+                $"{GoText.Quote(id.ContainerName)} {GoText.Quote(id.Path)} {(id.Ok() ? "true" : "false")} {GoText.Quote(id.ToString())} {json}");
         }
     }
 }

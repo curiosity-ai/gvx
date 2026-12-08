@@ -57,93 +57,6 @@ internal sealed class TarHeader
         flag is TypeLink or TypeSymlink or TypeChar or TypeBlock or TypeDir or TypeFifo;
 }
 
-/// <summary>Go strconv subset with archive/tar semantics.</summary>
-internal static class GoStrconv
-{
-    /// <summary>strconv.ParseUint(s, base, 64) for base 8 or 10, reporting only success.</summary>
-    public static bool TryParseUint(ReadOnlySpan<byte> s, int radix, out ulong v)
-    {
-        v = 0;
-        if (s.IsEmpty)
-        {
-            return false;
-        }
-        ulong cutoff = ulong.MaxValue / (ulong)radix + 1;
-        foreach (byte c in s)
-        {
-            uint d = (uint)(c - '0');
-            if (d >= (uint)radix)
-            {
-                return false;
-            }
-            if (v >= cutoff)
-            {
-                return false;
-            }
-            v *= (ulong)radix;
-            ulong n1 = v + d;
-            if (n1 < v)
-            {
-                return false;
-            }
-            v = n1;
-        }
-        return true;
-    }
-
-    /// <summary>strconv.ParseInt(s, 10, 64), reporting only success.</summary>
-    public static bool TryParseInt(ReadOnlySpan<byte> s, out long v)
-    {
-        v = 0;
-        if (s.IsEmpty)
-        {
-            return false;
-        }
-        bool neg = false;
-        if (s[0] == '+')
-        {
-            s = s[1..];
-        }
-        else if (s[0] == '-')
-        {
-            neg = true;
-            s = s[1..];
-        }
-        if (!TryParseUint(s, 10, out ulong un))
-        {
-            return false;
-        }
-        const ulong cutoff = 1UL << 63;
-        if (!neg && un >= cutoff)
-        {
-            return false;
-        }
-        if (neg && un > cutoff)
-        {
-            return false;
-        }
-        v = neg ? -(long)un : (long)un;
-        return true;
-    }
-
-    /// <summary>time.Unix(sec, nsec) normalization.</summary>
-    public static (long Sec, long Nsec) NormalizeUnix(long sec, long nsec)
-    {
-        if (nsec < 0 || nsec >= 1_000_000_000)
-        {
-            long n = nsec / 1_000_000_000;
-            sec += n;
-            nsec -= n * 1_000_000_000;
-            if (nsec < 0)
-            {
-                nsec += 1_000_000_000;
-                sec--;
-            }
-        }
-        return (sec, nsec);
-    }
-}
-
 /// <summary>The numeric and string field parser of archive/tar (parser).</summary>
 internal struct TarParser
 {
@@ -198,7 +111,7 @@ internal struct TarParser
         {
             return 0;
         }
-        if (!GoStrconv.TryParseUint(CutNul(b), 8, out ulong x))
+        if (!GoText.TryParseUint(CutNul(b), 8, out ulong x))
         {
             Err = TarErrors.Header;
         }
@@ -538,7 +451,7 @@ internal sealed class TarReader : IGoReader
         }
         if (!size.IsEmpty)
         {
-            if (!GoStrconv.TryParseInt(size, out long n))
+            if (!GoText.TryParseInt(size, 10, out long n))
             {
                 err = TarErrors.Header;
                 return null;
@@ -572,12 +485,12 @@ internal sealed class TarReader : IGoReader
                 }
                 else if (k == PaxUid)
                 {
-                    ok = GoStrconv.TryParseInt(v, out long id);
+                    ok = GoText.TryParseInt(v, 10, out long id);
                     hdr.Uid = id;
                 }
                 else if (k == PaxGid)
                 {
-                    ok = GoStrconv.TryParseInt(v, out long id);
+                    ok = GoText.TryParseInt(v, 10, out long id);
                     hdr.Gid = id;
                 }
                 else if (k == PaxAtime || k == PaxCtime)
@@ -595,7 +508,7 @@ internal sealed class TarReader : IGoReader
                 }
                 else if (k == PaxSize)
                 {
-                    ok = GoStrconv.TryParseInt(v, out long size);
+                    ok = GoText.TryParseInt(v, 10, out long size);
                     hdr.Size = size;
                 }
                 if (!ok)
@@ -616,7 +529,7 @@ internal sealed class TarReader : IGoReader
         int dot = s.IndexOf((byte)'.');
         ReadOnlySpan<byte> ss = dot >= 0 ? s[..dot] : s;
         ReadOnlySpan<byte> sn = dot >= 0 ? s[(dot + 1)..] : default;
-        if (!GoStrconv.TryParseInt(ss, out long secs))
+        if (!GoText.TryParseInt(ss, 10, out long secs))
         {
             return false;
         }
@@ -642,7 +555,7 @@ internal sealed class TarReader : IGoReader
         {
             nsecs = -nsecs;
         }
-        (sec, nsec) = GoStrconv.NormalizeUnix(secs, nsecs);
+        (sec, nsec) = Gvx.Time.GoTime.NormalizeUnix(secs, nsecs);
         return true;
     }
 
@@ -707,7 +620,7 @@ internal sealed class TarReader : IGoReader
         }
         ReadOnlySpan<byte> nStr = s[..sp];
         ReadOnlySpan<byte> rest = s[(sp + 1)..];
-        if (!GoStrconv.TryParseInt(nStr, out long n) || n < 5 || n > s.Length)
+        if (!GoText.TryParseInt(nStr, 10, out long n) || n < 5 || n > s.Length)
         {
             return false;
         }
@@ -982,7 +895,7 @@ internal sealed class TarReader : IGoReader
         {
             return null;
         }
-        if (!GoStrconv.TryParseInt(NextToken(), out long numEntries) || numEntries < 0 || 2 * numEntries < numEntries)
+        if (!GoText.TryParseInt(NextToken(), 10, out long numEntries) || numEntries < 0 || 2 * numEntries < numEntries)
         {
             err = TarErrors.Header;
             return null;
@@ -994,8 +907,8 @@ internal sealed class TarReader : IGoReader
         var spd = new List<SparseEntry>();
         for (long i = 0; i < numEntries; i++)
         {
-            bool ok1 = GoStrconv.TryParseInt(NextToken(), out long offset);
-            bool ok2 = GoStrconv.TryParseInt(NextToken(), out long length);
+            bool ok1 = GoText.TryParseInt(NextToken(), 10, out long offset);
+            bool ok2 = GoText.TryParseInt(NextToken(), 10, out long length);
             if (!ok1 || !ok2)
             {
                 err = TarErrors.Header;
@@ -1012,7 +925,7 @@ internal sealed class TarReader : IGoReader
     private List<SparseEntry>? ReadGNUSparseMap0x1(TarHeader hdr, out Exception? err)
     {
         err = null;
-        if (!GoStrconv.TryParseInt(Pax(hdr, GnuSparseNumBlocks), out long numEntries) || numEntries < 0 || 2 * numEntries < numEntries)
+        if (!GoText.TryParseInt(Pax(hdr, GnuSparseNumBlocks), 10, out long numEntries) || numEntries < 0 || 2 * numEntries < numEntries)
         {
             err = TarErrors.Header;
             return null;
@@ -1034,8 +947,8 @@ internal sealed class TarReader : IGoReader
         var spd = new List<SparseEntry>();
         for (int i = 0; i + 1 < parts.Count; i += 2)
         {
-            bool ok1 = GoStrconv.TryParseInt(map[parts[i]], out long offset);
-            bool ok2 = GoStrconv.TryParseInt(map[parts[i + 1]], out long length);
+            bool ok1 = GoText.TryParseInt(map[parts[i]], 10, out long offset);
+            bool ok2 = GoText.TryParseInt(map[parts[i + 1]], 10, out long length);
             if (!ok1 || !ok2)
             {
                 err = TarErrors.Header;

@@ -12,7 +12,6 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Gvx.Errors;
-using Gvx.Fmt;
 
 namespace Gvx.Prometheus;
 
@@ -330,14 +329,14 @@ internal static class LabelMerger
                 {
                     continue;
                 }
-                if (smallest is null || GoFormat.CompareUtf8(k, smallest) < 0)
+                if (smallest is null || GoText.CompareUtf8(k, smallest) < 0)
                 {
                     smallest = k;
                     index = i;
                 }
                 else if (k == smallest)
                 {
-                    return "got duplicate label " + GoFormat.Quote(smallest);
+                    return "got duplicate label " + GoText.Quote(smallest);
                 }
             }
             if (index == -1)
@@ -368,11 +367,11 @@ internal static class LabelMerger
         string? best = null;
         foreach (string k in m.Keys)
         {
-            if (prev is not null && GoFormat.CompareUtf8(k, prev) <= 0)
+            if (prev is not null && GoText.CompareUtf8(k, prev) <= 0)
             {
                 continue;
             }
-            if (best is null || GoFormat.CompareUtf8(k, best) < 0)
+            if (best is null || GoText.CompareUtf8(k, best) < 0)
             {
                 best = k;
             }
@@ -608,7 +607,7 @@ public sealed class ReusableWriter
             string? best = null;
             foreach (string k in m!.Keys)
             {
-                if ((prev is null || GoFormat.CompareUtf8(k, prev) > 0) && (best is null || GoFormat.CompareUtf8(k, best) < 0))
+                if ((prev is null || GoText.CompareUtf8(k, prev) > 0) && (best is null || GoText.CompareUtf8(k, best) < 0))
                 {
                     best = k;
                 }

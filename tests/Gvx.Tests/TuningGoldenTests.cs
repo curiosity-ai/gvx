@@ -121,13 +121,13 @@ public sealed class TuningGoldenTests
         Values v = default(Values).WithInt(TuningPkg.NATMTU, 9000);
         Assert.Equal(Line("with mtu "), $"with mtu \"<nil>\" {v.Int(TuningPkg.NATMTU)}");
         string err = Err(() => v.WithInt(TuningPkg.NATMTU, 1));
-        Assert.Equal(Line("with mtu1 "), $"with mtu1 {Cpuid.GoText.Quote(err)} {v.Int(TuningPkg.NATMTU)} {v.Int(TuningPkg.NATMTU)}");
+        Assert.Equal(Line("with mtu1 "), $"with mtu1 {GoText.Quote(err)} {v.Int(TuningPkg.NATMTU)} {v.Int(TuningPkg.NATMTU)}");
         err = Err(() => v.WithDuration(TuningPkg.DNSTimeout, 2 * 3_600_000_000_000L));
-        Assert.Equal(Line("with dns "), $"with dns {Cpuid.GoText.Quote(err)} {v.Duration(TuningPkg.DNSTimeout)}");
+        Assert.Equal(Line("with dns "), $"with dns {GoText.Quote(err)} {v.Duration(TuningPkg.DNSTimeout)}");
         Values v2 = v.WithDuration(TuningPkg.DNSTimeout, 30_000_000_000L);
         Assert.Equal(Line("with dns30 "), $"with dns30 \"<nil>\" {v2.Duration(TuningPkg.DNSTimeout)}");
         err = Err(() => v.WithSize(TuningPkg.ControlMaxFrameBytes, 3));
-        Assert.Equal(Line("with frame "), $"with frame {Cpuid.GoText.Quote(err)} {v.Size(TuningPkg.ControlMaxFrameBytes)}");
+        Assert.Equal(Line("with frame "), $"with frame {GoText.Quote(err)} {v.Size(TuningPkg.ControlMaxFrameBytes)}");
 
         Dictionary<string, string>[] maps =
         [
@@ -140,7 +140,7 @@ public sealed class TuningGoldenTests
         {
             Values p = TuningPkg.Parse(maps[i], out TuningException? pe);
             string e = pe?.Message ?? "<nil>";
-            Assert.Equal(want[i], $"parse {Cpuid.GoText.Quote(e)} {Cpuid.GoText.Quote(Dump(p))}");
+            Assert.Equal(want[i], $"parse {GoText.Quote(e)} {GoText.Quote(Dump(p))}");
         }
         Assert.Equal(1500L, default(Values).Int(TuningPkg.NATMTU));
         Assert.True(TuningPkg.IsMutable("net.dns.timeout"));

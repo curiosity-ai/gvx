@@ -264,7 +264,7 @@ public sealed class GraphDecoder
         }
         if (_types[i] is null)
         {
-            State.Failf($"type name {GoFmt.Q(_typeNames[i] ?? "")} is not available");
+            State.Failf($"type name {GoText.Quote(_typeNames[i] ?? "")} is not available");
         }
         return _types[i]!;
     }
@@ -340,7 +340,7 @@ public sealed class GraphDecoder
                         {
                             if (name != rootType.StateName)
                             {
-                                State.Failf($"root has type {GoFmt.Q(name)}, want {rootType}");
+                                State.Failf($"root has type {GoText.Quote(name)}, want {rootType}");
                             }
                         }
                         else if (!CompatibleShape(t, rootType))
@@ -1112,7 +1112,7 @@ public sealed class GraphDecoder
                 {
                     b.Append(" => ");
                 }
-                b.Append(GoFmt.Q(ObjTypeName(cycle[i])));
+                b.Append(GoText.Quote(ObjTypeName(cycle[i])));
             }
             b.Append('}');
             State.Failf($"incomplete graph: {b}");

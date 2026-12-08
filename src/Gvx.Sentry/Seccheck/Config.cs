@@ -2,7 +2,6 @@
 // creation, sink setup, deletion, and listing.
 
 using Gvx.Errors;
-using Gvx.Fmt;
 
 namespace Gvx.Sentry.Seccheck;
 
@@ -111,14 +110,14 @@ public static partial class Seccheck
             {
                 if (!force)
                 {
-                    return new GoError($"session {GoFormat.Quote(conf.Name)} already exists");
+                    return new GoError($"session {GoText.Quote(conf.Name)} already exists");
                 }
                 GoError? derr = DeleteLocked(conf.Name);
                 if (derr is not null)
                 {
                     return derr;
                 }
-                Log.Infof($"Trace session {GoFormat.Quote(conf.Name)} was deleted to be replaced");
+                Log.Infof($"Trace session {GoText.Quote(conf.Name)} was deleted to be replaced");
             }
             if (conf.Name != DefaultSessionName)
             {
@@ -146,7 +145,7 @@ public static partial class Seccheck
                 {
                     if (conf.IgnoreMissing)
                     {
-                        Log.Warningf($"Skipping point {GoFormat.Quote(ptConfig.Name)}: {err}");
+                        Log.Warningf($"Skipping point {GoText.Quote(ptConfig.Name)}: {err}");
                         continue;
                     }
                     return err;
@@ -155,13 +154,13 @@ public static partial class Seccheck
                 err = SetFields(ptConfig.OptionalFields, desc.OptionalFields, conf.IgnoreMissing, out FieldMask mask);
                 if (err is not null)
                 {
-                    return new GoError($"configuring point {GoFormat.Quote(ptConfig.Name)}: {err.Message}", err);
+                    return new GoError($"configuring point {GoText.Quote(ptConfig.Name)}: {err.Message}", err);
                 }
                 req.Fields.Local = mask;
                 err = SetFields(ptConfig.ContextFields, desc.ContextFields, conf.IgnoreMissing, out mask);
                 if (err is not null)
                 {
-                    return new GoError($"configuring point {GoFormat.Quote(ptConfig.Name)}: {err.Message}", err);
+                    return new GoError($"configuring point {GoText.Quote(ptConfig.Name)}: {err.Message}", err);
                 }
                 req.Fields.Context = mask;
                 reqs.Add(req);
@@ -250,7 +249,7 @@ public static partial class Seccheck
     {
         if (!Sessions.TryGetValue(name, out State? session))
         {
-            return new GoError($"session {GoFormat.Quote(name)} not found");
+            return new GoError($"session {GoText.Quote(name)} not found");
         }
         session.ClearSink();
         Sessions.Remove(name);
@@ -282,7 +281,7 @@ public static partial class Seccheck
         {
             return null;
         }
-        return new GoError($"point {GoFormat.Quote(name)} not found");
+        return new GoError($"point {GoText.Quote(name)} not found");
     }
 
     private static GoError? FindField(string name, FieldDesc[]? fields, out FieldDesc desc)
@@ -296,7 +295,7 @@ public static partial class Seccheck
             }
         }
         desc = default;
-        return new GoError($"field {GoFormat.Quote(name)} not found");
+        return new GoError($"field {GoText.Quote(name)} not found");
     }
 
     private static GoError? SetFields(List<string>? names, FieldDesc[]? fields, bool ignoreMissing, out FieldMask fm)
@@ -309,7 +308,7 @@ public static partial class Seccheck
             {
                 if (ignoreMissing)
                 {
-                    Log.Warningf($"Skipping field {GoFormat.Quote(name)}: {err}");
+                    Log.Warningf($"Skipping field {GoText.Quote(name)}: {err}");
                     continue;
                 }
                 fm = default;
@@ -326,6 +325,6 @@ public static partial class Seccheck
         {
             return null;
         }
-        return new GoError($"sink {GoFormat.Quote(name)} not found");
+        return new GoError($"sink {GoText.Quote(name)} not found");
     }
 }

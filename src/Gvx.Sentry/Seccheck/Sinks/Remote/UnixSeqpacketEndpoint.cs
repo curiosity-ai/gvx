@@ -6,7 +6,6 @@ using System.Net.Sockets;
 using NetSocket = System.Net.Sockets.Socket;
 using Google.Protobuf;
 using Gvx.Errors;
-using Gvx.Fmt;
 using Gvx.Sentry.Seccheck.Points.Proto;
 using WireConsts = Gvx.Sentry.Seccheck.Sinks.Remote.Wire.Wire;
 
@@ -32,7 +31,7 @@ public sealed class UnixSeqpacketEndpoint : ISinkEndpoint
     public static GoError? Setup(string path, out UnixSeqpacketEndpoint? endpoint)
     {
         endpoint = null;
-        Log.Debugf($"Remote sink connecting to {GoFormat.Quote(path)}");
+        Log.Debugf($"Remote sink connecting to {GoText.Quote(path)}");
         NetSocket socket;
         try
         {
@@ -51,7 +50,7 @@ public sealed class UnixSeqpacketEndpoint : ISinkEndpoint
             }
             catch (SocketException e)
             {
-                return new GoError($"connect({GoFormat.Quote(path)}): {ErrorText(e.SocketErrorCode)}");
+                return new GoError($"connect({GoText.Quote(path)}): {ErrorText(e.SocketErrorCode)}");
             }
 
             // Perform handshake. See common.proto for details about the protocol.

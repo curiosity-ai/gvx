@@ -8,6 +8,7 @@
     <Project Path="src/Gvx.Erofs/Gvx.Erofs.csproj" />
     <Project Path="src/Gvx.Memory/Gvx.Memory.csproj" />
     <Project Path="src/Gvx.Oci/Gvx.Oci.csproj" />
+    <Project Path="src/Gvx.Platform/Gvx.Platform.csproj" />
     <Project Path="src/Gvx.Proto/Gvx.Proto.csproj" />
     <Project Path="src/Gvx.Metric/Gvx.Metric.csproj" />
     <Project Path="src/Gvx.Prometheus/Gvx.Prometheus.csproj" />

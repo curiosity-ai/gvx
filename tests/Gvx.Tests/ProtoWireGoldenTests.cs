@@ -133,9 +133,9 @@ public class ProtoWireGoldenTests
             int bits = int.Parse(f[0], System.Globalization.CultureInfo.InvariantCulture);
             ulong raw = ulong.Parse(f[1], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture);
             double v = bits == 64 ? BitConverter.UInt64BitsToDouble(raw) : BitConverter.UInt32BitsToSingle((uint)raw);
-            Assert.Equal(f[2], GoFloat.Format(v, 'e', bits));
-            Assert.Equal(f[3], GoFloat.Format(v, 'f', bits));
-            Assert.Equal(f[4], GoFloat.Format(v, 'g', bits));
+            Assert.Equal(f[2], GoText.FormatFloat(v, 'e', bits));
+            Assert.Equal(f[3], GoText.FormatFloat(v, 'f', bits));
+            Assert.Equal(f[4], GoText.FormatFloat(v, 'g', bits));
         }
     }
 

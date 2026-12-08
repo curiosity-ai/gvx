@@ -49,7 +49,7 @@ public sealed class GomaxprocsGoldenTests
                     {
                         string w = m["Warning ".Length..];
                         int i = w.IndexOf(":\n", StringComparison.Ordinal);
-                        warnings.Add(Cpuid.GoText.Quote(i >= 0 ? w[..i] : w));
+                        warnings.Add(GoText.Quote(i >= 0 ? w[..i] : w));
                     }
                 }
                 string want = line[(line.IndexOf('[', StringComparison.Ordinal))..];

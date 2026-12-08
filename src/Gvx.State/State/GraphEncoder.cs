@@ -988,7 +988,7 @@ public sealed class GraphEncoder
         StateType? st = StateRegistry.ByClrType(value.GetType());
         if (st is null)
         {
-            State.Failf($"type {GoFmt.Q(value.GetType().FullName ?? value.GetType().Name)} is not known");
+            State.Failf($"type {GoText.Quote(value.GetType().FullName ?? value.GetType().Name)} is not known");
         }
         Out.Uvarint((ulong)_types.ExactIndex(st!.BoxedGoType) + 1);
         st.GraphEncodeBoxed(this, value);
@@ -1546,7 +1546,7 @@ internal sealed class TypeTable
         {
             if (v < 0)
             {
-                State.Failf($"type {GoFmt.Q(ti.TypeString)} is not registered");
+                State.Failf($"type {GoText.Quote(ti.TypeString)} is not registered");
             }
             idx = v - 1;
             return true;
@@ -1590,14 +1590,14 @@ internal sealed class TypeTable
         {
             if (exact && !ti.IsBuiltin)
             {
-                State.Failf($"type {GoFmt.Q(ti.TypeString)} is not known");
+                State.Failf($"type {GoText.Quote(ti.TypeString)} is not known");
             }
             b.Byte(TypeBuiltin);
             b.Byte((byte)ti.Kind);
         }
         else if (exact && ti.Name.Length > 0)
         {
-            State.Failf($"type {GoFmt.Q(ti.TypeString)} is not registered");
+            State.Failf($"type {GoText.Quote(ti.TypeString)} is not registered");
         }
         else if (ti.Kind == GoKind.Pointer)
         {
@@ -1631,7 +1631,7 @@ internal sealed class TypeTable
         }
         else
         {
-            State.Failf($"type {GoFmt.Q(ti.TypeString)} is not known");
+            State.Failf($"type {GoText.Quote(ti.TypeString)} is not known");
         }
         int idx = _types.Count;
         _types.Add(ti);

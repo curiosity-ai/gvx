@@ -339,7 +339,7 @@ internal static class MacTrust
                 case "integer":
                     try
                     {
-                        return GoStrconv.ParseInt(text.Trim(), 10);
+                        return GoText.ParseInt(text.Trim(), 10);
                     }
                     catch (GoNumError e)
                     {

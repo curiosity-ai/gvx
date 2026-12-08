@@ -164,8 +164,6 @@ public sealed class K8sJsonEmitter(LogWriter writer) : IEmitter
 /// <summary>Byte-exact formatting shared by the emitters.</summary>
 public static class LogFormat
 {
-    private const string Hex = "0123456789abcdef";
-
     [ThreadStatic]
     private static ArrayBufferWriter<byte>? t_scratch;
 
@@ -283,7 +281,7 @@ public static class LogFormat
         w.Write("\""u8);
         if (file != null)
         {
-            JsonEscape(w, BaseName(file));
+            GoText.JsonEscape(w, BaseName(file));
             Span<byte> tmp = stackalloc byte[16];
             tmp[0] = (byte)':';
             Utf8Formatter.TryFormat(line, tmp[1..], out int n);
@@ -291,7 +289,7 @@ public static class LogFormat
             tmp[n + 2] = (byte)' ';
             w.Write(tmp[..(n + 3)]);
         }
-        JsonEscape(w, message);
+        GoText.JsonEscape(w, message);
         w.Write("\",\"level\":"u8);
         WriteUtf8(w, levelJson);
         w.Write(",\"time\":\""u8);
@@ -323,86 +321,7 @@ public static class LogFormat
         {
             return LogLevel.Debug;
         }
-        throw new FormatException($"unknown level {GoQuote(b)}");
-    }
-
-    private static string GoQuote(ReadOnlySpan<byte> b)
-    {
-        var sb = new StringBuilder("\"");
-        foreach (byte c in b)
-        {
-            switch (c)
-            {
-                case (byte)'"': sb.Append("\\\""); break;
-                case (byte)'\\': sb.Append("\\\\"); break;
-                case (byte)'\n': sb.Append("\\n"); break;
-                case (byte)'\t': sb.Append("\\t"); break;
-                case (byte)'\r': sb.Append("\\r"); break;
-                default:
-                    if (c < 0x20 || c >= 0x7f)
-                    {
-                        sb.Append("\\x").Append(Hex[c >> 4]).Append(Hex[c & 0xF]);
-                    }
-                    else
-                    {
-                        sb.Append((char)c);
-                    }
-                    break;
-            }
-        }
-        return sb.Append('"').ToString();
-    }
-
-    /// <summary>
-    /// Escapes s as Go's encoding/json does with HTML escaping on: '&lt;',
-    /// '&gt;', '&amp;', U+2028, and U+2029 become \u escapes and invalid UTF-16
-    /// becomes �.
-    /// </summary>
-    public static void JsonEscape(IBufferWriter<byte> w, ReadOnlySpan<char> s)
-    {
-        Span<byte> esc = stackalloc byte[6];
-        while (!s.IsEmpty)
-        {
-            var status = Rune.DecodeFromUtf16(s, out Rune r, out int used);
-            s = s[used..];
-            if (status != OperationStatus.Done)
-            {
-                w.Write("\\ufffd"u8);
-                continue;
-            }
-            int v = r.Value;
-            if (v < 0x80)
-            {
-                byte c = (byte)v;
-                if (c >= 0x20 && c != '"' && c != '\\' && c != '<' && c != '>' && c != '&')
-                {
-                    w.Write([c]);
-                    continue;
-                }
-                switch (c)
-                {
-                    case (byte)'\\': w.Write("\\\\"u8); continue;
-                    case (byte)'"': w.Write("\\\""u8); continue;
-                    case (byte)'\b': w.Write("\\b"u8); continue;
-                    case (byte)'\f': w.Write("\\f"u8); continue;
-                    case (byte)'\n': w.Write("\\n"u8); continue;
-                    case (byte)'\r': w.Write("\\r"u8); continue;
-                    case (byte)'\t': w.Write("\\t"u8); continue;
-                }
-                "\\u00"u8.CopyTo(esc);
-                esc[4] = (byte)Hex[c >> 4];
-                esc[5] = (byte)Hex[c & 0xF];
-                w.Write(esc);
-                continue;
-            }
-            if (v == 0x2028 || v == 0x2029)
-            {
-                w.Write(v == 0x2028 ? "\\u2028"u8 : "\\u2029"u8);
-                continue;
-            }
-            var span = w.GetSpan(4);
-            w.Advance(r.EncodeToUtf8(span));
-        }
+        throw new FormatException($"unknown level {GoText.Quote(b)}");
     }
 
     /// <summary>Writes Go's time.RFC3339Nano form: fraction without trailing zeros, "Z" for a zero offset.</summary>

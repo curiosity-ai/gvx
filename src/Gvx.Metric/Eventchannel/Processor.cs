@@ -24,7 +24,7 @@ public sealed class EventProcessor
     private readonly HashSet<string> _allowlist;
 
     /// <summary>Clock for the timestamp line; defaults to the host clock.</summary>
-    internal Func<string> Now { get; init; } = GoTime.NowString;
+    internal Func<string> Now { get; init; } = static () => Gvx.Time.GoTime.Now().GoString();
 
     public EventProcessor(IEnumerable<string> filters)
     {
@@ -156,51 +156,3 @@ public sealed class EventProcessor
     }
 }
 
-/// <summary>Go's time.Time.String for the current time.</summary>
-internal static class GoTime
-{
-    private static readonly long s_start = Stopwatch.GetTimestamp();
-
-    /// <summary>
-    /// Formats now as "2006-01-02 15:04:05.999999999 -0700 MST m=+0.000000001".
-    /// The zone abbreviation is "UTC" at offset zero and the numeric offset
-    /// otherwise; the monotonic reading counts from first use.
-    /// </summary>
-    public static string NowString()
-    {
-        var now = DateTimeOffset.Now;
-        long mono = (long)((Stopwatch.GetTimestamp() - s_start) * (1e9 / Stopwatch.Frequency));
-        return Format(now, mono);
-    }
-
-    internal static string Format(DateTimeOffset t, long monoNs)
-    {
-        var sb = new StringBuilder(64);
-        sb.Append(t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
-        long frac = (t.Ticks % TimeSpan.TicksPerSecond) * 100;
-        if (frac != 0)
-        {
-            sb.Append('.').Append(frac.ToString("D9", CultureInfo.InvariantCulture).TrimEnd('0'));
-        }
-        var off = t.Offset;
-        char sign = off < TimeSpan.Zero ? '-' : '+';
-        var abs = off.Duration();
-        sb.Append(' ').Append(sign).Append(abs.Hours.ToString("D2", CultureInfo.InvariantCulture)).Append(abs.Minutes.ToString("D2", CultureInfo.InvariantCulture));
-        if (off == TimeSpan.Zero)
-        {
-            sb.Append(" UTC");
-        }
-        else
-        {
-            sb.Append(' ').Append(sign).Append(abs.Hours.ToString("D2", CultureInfo.InvariantCulture));
-            if (abs.Minutes != 0)
-            {
-                sb.Append(abs.Minutes.ToString("D2", CultureInfo.InvariantCulture));
-            }
-        }
-        sb.Append(" m=").Append(monoNs < 0 ? '-' : '+');
-        long m = Math.Abs(monoNs);
-        sb.Append((m / 1_000_000_000).ToString(CultureInfo.InvariantCulture)).Append('.').Append((m % 1_000_000_000).ToString("D9", CultureInfo.InvariantCulture));
-        return sb.ToString();
-    }
-}

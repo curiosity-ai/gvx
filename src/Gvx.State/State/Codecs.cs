@@ -58,7 +58,7 @@ public abstract class Codec<T>
     private protected bool EncodeAsNil(T value, bool asValue) => !asValue && ZeroKind == ZeroKind.Zero && IsZero(value);
 
     private protected static void WrongKind(IObject encoded, string kind) =>
-        State.Failf($"unknown object {WireText.Of(encoded)} for {GoFmt.Q(kind)}");
+        State.Failf($"unknown object {WireText.Of(encoded)} for {GoText.Quote(kind)}");
 
     /// <summary>The Go type of values (reflect.Type of the field).</summary>
     public abstract GoType GoType { get; }
@@ -143,7 +143,7 @@ internal sealed class BoolCodec : Codec<bool>
         {
             State.Failf($"reflect: call of reflect.Value.{method} on {kind} Value");
         }
-        State.Failf($"unknown object {WireText.Of(encoded)} for {GoFmt.Q(kind)}");
+        State.Failf($"unknown object {WireText.Of(encoded)} for {GoText.Quote(kind)}");
     }
 
     internal override ITypeSpec FindType(Encoder e) => e.FindPrimitive("bool");
@@ -379,7 +379,7 @@ internal sealed class Float32Codec : Codec<float>
         }
     }
 
-    internal override void GraphPrint(GraphPrinter p, float value, int depth) => p.Write(GoFmt.Float(value));
+    internal override void GraphPrint(GraphPrinter p, float value, int depth) => p.Write(GoText.FormatFloatV(value));
 }
 
 internal sealed class Float64Codec : Codec<double>
@@ -423,7 +423,7 @@ internal sealed class Float64Codec : Codec<double>
         }
     }
 
-    internal override void GraphPrint(GraphPrinter p, double value, int depth) => p.Write(GoFmt.Float(value));
+    internal override void GraphPrint(GraphPrinter p, double value, int depth) => p.Write(GoText.FormatFloatV(value));
 }
 
 internal sealed class Complex64Codec : Codec<Complex64>
@@ -472,7 +472,7 @@ internal sealed class Complex64Codec : Codec<Complex64>
         }
     }
 
-    internal override void GraphPrint(GraphPrinter p, Complex64 value, int depth) => p.Write(GoFmt.Complex(new Complex(value.Real, value.Imag)));
+    internal override void GraphPrint(GraphPrinter p, Complex64 value, int depth) => p.Write(GoText.FormatComplex(new Complex(value.Real, value.Imag)));
 }
 
 internal sealed class Complex128Codec : Codec<Complex>
@@ -521,7 +521,7 @@ internal sealed class Complex128Codec : Codec<Complex>
         }
     }
 
-    internal override void GraphPrint(GraphPrinter p, Complex value, int depth) => p.Write(GoFmt.Complex(value));
+    internal override void GraphPrint(GraphPrinter p, Complex value, int depth) => p.Write(GoText.FormatComplex(value));
 }
 
 internal sealed class StringCodec : Codec<ByteString>
@@ -566,7 +566,7 @@ internal sealed class StringCodec : Codec<ByteString>
         }
     }
 
-    internal override void GraphPrint(GraphPrinter p, ByteString value, int depth) => p.Text(Statefile.GoQuote.Quote(value.Span));
+    internal override void GraphPrint(GraphPrinter p, ByteString value, int depth) => p.Text(GoText.Quote(value.Span));
 }
 
 /// <summary>A wrapper type that encodes as its underlying value (GoInt and friends).</summary>
@@ -897,7 +897,7 @@ public sealed class InterfaceCodec<T> : Codec<T>
         StateType? st = StateRegistry.ByClrType(value.GetType());
         if (st is null)
         {
-            State.Failf($"type {GoFmt.Q(value.GetType().FullName ?? value.GetType().Name)} is not known");
+            State.Failf($"type {GoText.Quote(value.GetType().FullName ?? value.GetType().Name)} is not known");
         }
         // Go finds the type before it encodes the value.
         var i = new Interface { Type = st!.FindBoxedType(e) };
@@ -1343,7 +1343,7 @@ internal sealed class ClassObjectCodec<T>(ClassStateType<T> type) : ObjectCodec 
                 d.DecodeStruct(ods, type, (T)obj, s);
                 break;
             default:
-                State.Failf($"unknown object {WireText.Of(encoded)} for {GoFmt.Q(type.GoTypeString)}");
+                State.Failf($"unknown object {WireText.Of(encoded)} for {GoText.Quote(type.GoTypeString)}");
                 break;
         }
     }
@@ -1473,7 +1473,7 @@ internal sealed class ArrayObjectCodec<T> : ObjectCodec
                 DecodeElements(d, ods, elem, (T[])obj, a);
                 break;
             default:
-                State.Failf($"unknown object {WireText.Of(encoded)} for {GoFmt.Q("array")}");
+                State.Failf($"unknown object {WireText.Of(encoded)} for {GoText.Quote("array")}");
                 break;
         }
     }
@@ -1568,7 +1568,7 @@ internal sealed class MapObjectCodec<TKey, TValue>(Codec<TKey> key, Codec<TValue
                 }
                 break;
             default:
-                State.Failf($"unknown object {WireText.Of(encoded)} for {GoFmt.Q("map")}");
+                State.Failf($"unknown object {WireText.Of(encoded)} for {GoText.Quote("map")}");
                 break;
         }
     }

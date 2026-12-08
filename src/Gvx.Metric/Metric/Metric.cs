@@ -262,7 +262,7 @@ public sealed class MetricSet
     {
         if (!name.StartsWith('/'))
         {
-            return new GoError($"metric name must start with a '/': {Field.GoQuote(name)}");
+            return new GoError($"metric name must start with a '/': {GoText.Quote(name)}");
         }
         bool ok = true;
         bool segmentEmpty = true;
@@ -290,7 +290,7 @@ public sealed class MetricSet
         }
         if (!ok || segmentEmpty)
         {
-            return new GoError($"invalid metric name: {Field.GoQuote(name)}");
+            return new GoError($"invalid metric name: {GoText.Quote(name)}");
         }
         return null;
     }

@@ -171,17 +171,7 @@ public static class Statefile
     /// Formats a UTC time as Go's time.Time.String: fractional seconds lose
     /// trailing zeros and are omitted when zero.
     /// </summary>
-    internal static string GoTimeString(DateTimeOffset t)
-    {
-        DateTime u = t.UtcDateTime;
-        string s = u.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
-        long ns = u.Ticks % TimeSpan.TicksPerSecond * 100;
-        if (ns != 0)
-        {
-            s += "." + ns.ToString("D9", CultureInfo.InvariantCulture).TrimEnd('0');
-        }
-        return s + " +0000 UTC";
-    }
+    internal static string GoTimeString(DateTimeOffset t) => Gvx.Time.GoTime.FromDateTimeOffset(t).GoString();
 
     /// <summary>
     /// Reads the metadata of a state file and checks its HMAC when key is

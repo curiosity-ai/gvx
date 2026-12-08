@@ -243,11 +243,11 @@ internal sealed class Compiler
     {
         if (name.Length >= MaxTarName)
         {
-            throw new OciException($"oci: tar entry name {GoFmt.Quote(name, 64)} has {name.Length} bytes, the limit is {MaxTarName - 1} bytes");
+            throw new OciException($"oci: tar entry name {GoText.Quote(name, 64)} has {name.Length} bytes, the limit is {MaxTarName - 1} bytes");
         }
         if (name.Contains((byte)0))
         {
-            throw new OciException($"oci: tar entry name {GoFmt.Quote(name)} contains a NUL byte");
+            throw new OciException($"oci: tar entry name {GoText.Quote(name)} contains a NUL byte");
         }
         Span<Range> parts = name.Length < 1024 ? stackalloc Range[name.Length + 1] : new Range[name.Length + 1];
         int np = 0;
@@ -263,14 +263,14 @@ internal sealed class Compiler
             {
                 if (np == 0)
                 {
-                    throw new OciException($"oci: tar entry {GoFmt.Quote(name)} escapes the layer root");
+                    throw new OciException($"oci: tar entry {GoText.Quote(name)} escapes the layer root");
                 }
                 np--;
                 continue;
             }
             if (comp.Length > ErofsFormat.MaxNameLen)
             {
-                throw new OciException($"oci: tar entry {GoFmt.Quote(name)} has a component longer than {ErofsFormat.MaxNameLen} bytes");
+                throw new OciException($"oci: tar entry {GoText.Quote(name)} has a component longer than {ErofsFormat.MaxNameLen} bytes");
             }
             parts[np++] = r;
         }
@@ -321,7 +321,7 @@ internal sealed class Compiler
             }
             else if (!next.IsDir)
             {
-                throw new OciException($"oci: tar entry below non-directory {GoFmt.Quote(part)}");
+                throw new OciException($"oci: tar entry below non-directory {GoText.Quote(part)}");
             }
             cur = next;
         }
@@ -373,7 +373,7 @@ internal sealed class Compiler
     {
         if (hdr.Uid < 0 || hdr.Uid > uint.MaxValue || hdr.Gid < 0 || hdr.Gid > uint.MaxValue)
         {
-            throw new OciException($"oci: tar entry {GoFmt.Quote(hdr.Name)} has owner {hdr.Uid}:{hdr.Gid} outside the 32-bit range");
+            throw new OciException($"oci: tar entry {GoText.Quote(hdr.Name)} has owner {hdr.Uid}:{hdr.Gid} outside the 32-bit range");
         }
         var n = new FsNode
         {
@@ -388,7 +388,7 @@ internal sealed class Compiler
         ErofsLayout.EncodeXattrIbody(n.Xattrs, out string? err);
         if (err is not null)
         {
-            throw new OciException($"oci: tar entry {GoFmt.Quote(hdr.Name)}: {err}");
+            throw new OciException($"oci: tar entry {GoText.Quote(hdr.Name)}: {err}");
         }
         return n;
     }
@@ -428,7 +428,7 @@ internal sealed class Compiler
         {
             if (hdr.Typeflag != TarHeader.TypeDir)
             {
-                throw new OciException($"oci: tar entry {GoFmt.Quote(hdr.Name)} names the layer root but is not a directory");
+                throw new OciException($"oci: tar entry {GoText.Quote(hdr.Name)} names the layer root but is not a directory");
             }
             ApplyDirMeta(_root, hdr);
             return;
@@ -453,7 +453,7 @@ internal sealed class Compiler
             ReadOnlySpan<byte> target = baseName[s_whiteoutPrefix.Length..];
             if (target.IsEmpty)
             {
-                throw new OciException($"oci: tar entry {GoFmt.Quote(hdr.Name)} is an empty whiteout");
+                throw new OciException($"oci: tar entry {GoText.Quote(hdr.Name)} is an empty whiteout");
             }
             FsNode wh = NewNode(hdr, S_IFCHR);
             // Linux marks whiteouts as character device 0:0 with no permissions.
@@ -485,7 +485,7 @@ internal sealed class Compiler
                 {
                     if (hdr.Size < 0 || hdr.Size > _lim.MaxEntryBytes)
                     {
-                        throw new LimitException($"size of {GoFmt.Quote(hdr.Name)}", _lim.MaxEntryBytes);
+                        throw new LimitException($"size of {GoText.Quote(hdr.Name)}", _lim.MaxEntryBytes);
                     }
                     FsNode n = NewNode(hdr, S_IFREG);
                     try
@@ -494,7 +494,7 @@ internal sealed class Compiler
                     }
                     catch (OciException e)
                     {
-                        throw new OciException($"oci: read regular file {GoFmt.Quote(hdr.Name)}: {e.Message}", e);
+                        throw new OciException($"oci: read regular file {GoText.Quote(hdr.Name)}: {e.Message}", e);
                     }
                     children[baseName] = n;
                     return;
@@ -504,7 +504,7 @@ internal sealed class Compiler
                     FsNode n = NewNode(hdr, S_IFLNK);
                     if (hdr.Linkname.Length == 0 || hdr.Linkname.Length >= ErofsLayout.MaxSymlinkTarget)
                     {
-                        throw new OciException($"oci: symlink {GoFmt.Quote(hdr.Name)} has an invalid target length {hdr.Linkname.Length}");
+                        throw new OciException($"oci: symlink {GoText.Quote(hdr.Name)} has an invalid target length {hdr.Linkname.Length}");
                     }
                     n.Mode = S_IFLNK | 0b111_111_111;
                     n.Target = hdr.Linkname;
@@ -515,7 +515,7 @@ internal sealed class Compiler
                 {
                     byte[] targetPath = CleanTarPath(hdr.Linkname);
                     FsNode target = LookupFile(targetPath)
-                        ?? throw new OciException($"oci: hardlink {GoFmt.Quote(hdr.Name)} targets {GoFmt.Quote(hdr.Linkname)}, which is not in the same layer");
+                        ?? throw new OciException($"oci: hardlink {GoText.Quote(hdr.Name)} targets {GoText.Quote(hdr.Linkname)}, which is not in the same layer");
                     children[baseName] = target;
                     return;
                 }
@@ -528,14 +528,14 @@ internal sealed class Compiler
                     FsNode n = NewNode(hdr, hdr.Typeflag == TarHeader.TypeBlock ? S_IFBLK : S_IFCHR);
                     if (hdr.Devmajor < 0 || hdr.Devmajor > 0xfff || hdr.Devminor < 0 || hdr.Devminor > 0xfffff)
                     {
-                        throw new OciException($"oci: device {GoFmt.Quote(hdr.Name)} has number {hdr.Devmajor}:{hdr.Devminor} that EROFS cannot encode");
+                        throw new OciException($"oci: device {GoText.Quote(hdr.Name)} has number {hdr.Devmajor}:{hdr.Devminor} that EROFS cannot encode");
                     }
                     n.Rdev = MakeDeviceID((ushort)hdr.Devmajor, (uint)hdr.Devminor);
                     children[baseName] = n;
                     return;
                 }
             default:
-                throw new OciException($"oci: tar entry {GoFmt.Quote(hdr.Name)} has unsupported type {GoFmt.QuoteRune(hdr.Typeflag)}");
+                throw new OciException($"oci: tar entry {GoText.Quote(hdr.Name)} has unsupported type {GoText.QuoteRune(hdr.Typeflag)}");
         }
     }
 
