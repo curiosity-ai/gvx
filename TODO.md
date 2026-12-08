@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 237 of 425 packages, 420671 of 971148 non-test Go lines (43.32%).
+Ported: 238 of 425 packages, 421422 of 971148 non-test Go lines (43.39%).
 
 ### Level 0
 
@@ -75,7 +75,7 @@ Ported: 237 of 425 packages, 420671 of 971148 non-test Go lines (43.32%).
 - [x] `pkg/gohacks` (122 lines): `not needed: spans, MemoryMarshal, and Encoding replace the unsafe string and slice casts`
 - [x] `pkg/goid` (28 lines): `Gvx.Interop/HostThread.cs (ManagedId)`
 - [x] `pkg/gvx/hostcerts` (1031 lines): `Gvx.Runsc/Hostcerts/`
-- [x] `pkg/gvx/tuning` (556 lines): `Gvx.Runsc/Tuning/`
+- [x] `pkg/gvx/tuning` (556 lines): `Gvx.Base/Tuning/`
 - [x] `pkg/hosttid` (33 lines): `Gvx.Interop/HostThread.cs (Current)`
 - [x] `pkg/metric/metric_go_proto` (701 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/ringdeque` (154 lines): `Gvx.Base/Ringdeque/`
@@ -292,7 +292,7 @@ Ported: 237 of 425 packages, 420671 of 971148 non-test Go lines (43.32%).
 ### Level 11
 
 - [x] `pkg/eventchannel` (419 lines): `Gvx.Metric/Eventchannel/`
-- [ ] `pkg/gvx/shm` (751 lines)
+- [x] `pkg/gvx/shm` (751 lines): `Gvx.Runsc/Shm/ (Linux, Darwin, Windows)`
 - [x] `pkg/ipset` (3644 lines): `Gvx.Sentry/Ipset/`
 - [ ] `pkg/lisafs` (14013 lines): partial, `Gvx.Gofer/Lisafs/ (sample_message.go and stateify of refs and lists not ported)`
 - [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
@@ -389,7 +389,7 @@ Ported: 237 of 425 packages, 420671 of 971148 non-test Go lines (43.32%).
 
 ### Level 15
 
-- [ ] `pkg/netbackend` (9880 lines)
+- [ ] `pkg/netbackend` (9880 lines): partial, `Gvx.Netbackend/ (NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: NAT, port and dynamic forwarders, DNS relay data path, WireGuard data path, PacketLink restore; link round trip 0.21x Go`
 - [x] `pkg/sentry/blockdev` (1132 lines): `Gvx.Sentry/Blockdev/`
 - [ ] `pkg/sentry/fdcollector` (116 lines)
 - [ ] `pkg/sentry/fsimpl/ebpffd` (119 lines)

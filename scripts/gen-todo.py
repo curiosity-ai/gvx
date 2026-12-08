@@ -110,7 +110,7 @@ PORTED = {
     "runsc/gofer/net/egressfilter": "Gvx.Runsc/",
     "runsc/mitigate": "Gvx.Runsc/",
     "runsc/flag": "Gvx.Runsc/",
-    "pkg/gvx/tuning": "Gvx.Runsc/Tuning/",
+    "pkg/gvx/tuning": "Gvx.Base/Tuning/",
     "pkg/gvx/hostcerts": "Gvx.Runsc/Hostcerts/",
     "pkg/hostos": "Gvx.Host/Hostos/",
     "pkg/fd": "Gvx.Host/Fd/",
@@ -164,6 +164,7 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "pkg/gvx/shm": "Gvx.Runsc/Shm/ (Linux, Darwin, Windows)",
     "pkg/sentry/platform/whpx": "Gvx.Platform/Whpx/ (real-hypervisor runs only on WHPX hosts)",
     "pkg/sentry/platform/hvf": "Gvx.Platform/Hvf/ (real-hypervisor runs only on macOS; no self-sign and re-exec)",
     "pkg/sentry/platform/platforms": "Gvx.Platform/Platforms.cs (call Platforms.Register())",
@@ -254,6 +255,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/netbackend": "Gvx.Netbackend/ (NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: NAT, port and dynamic forwarders, DNS relay data path, WireGuard data path, PacketLink restore; link round trip 0.21x Go",
     "pkg/sentry/platform/systrap": "Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI",
     "pkg/sentry/fsimpl/hostfs": "Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; codec ported); remaining: Windows and Darwin backends, codec wiring into lookups, RENAME_EXCHANGE/WHITEOUT, save/restore",
     "pkg/sentry/vfs": "Gvx.Sentry/Vfs/; remaining: Landlock, save and restore",

@@ -232,7 +232,12 @@ func goldenNetbeLink(dir string) error {
 					}
 					bad := r.IntN(6) == 0
 					dst := guest
-					if r.IntN(8) == 0 {
+					// A frame to an unbound port makes the stack answer with an
+					// ICMP error. While quiesced, whether that answer is drained
+					// or sent after resume depends on timing, so quiesced frames
+					// always go to the bound port. The draw stays, so later
+					// inputs do not shift.
+					if r.IntN(8) == 0 && !quiesced {
 						dst = netip.MustParseAddrPort("10.0.2.15:7001")
 					}
 					p := netbeLinkUDPFrame(netip.MustParseAddrPort(src), dst, netbeLinkPattern(n, byte(op)), bad)
