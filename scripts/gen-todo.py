@@ -233,13 +233,13 @@ PARTIAL = {
     "pkg/sentry/socket/unix/transport": "Gvx.Sentry/Socket/Unix/Transport/ (host-backed endpoints in progress)",
     "pkg/sentry/vfs": "Gvx.Sentry/Vfs/; remaining: Landlock, save and restore",
     "pkg/syserr": "Gvx.Base/Syserr/ plus Gvx.Tcpip/SyserrNetstack.cs",
-    "pkg/tcpip/transport/tcp": "Gvx.Tcpip/Transport/Tcp/; remaining: save and restore, NAT relay, dangling registry, IPv6 golden coverage",
+    "pkg/tcpip/transport/tcp": "Gvx.Tcpip/Transport/Tcp/; remaining: save and restore",
     "pkg/ring0": "Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)",
     "pkg/lisafs": "Gvx.Gofer/Lisafs/ (sample_message.go and stateify of refs and lists not ported)",
     "pkg/sentry/pgalloc": "Gvx.Sentry/Pgalloc/ (Linux memfd backing; save/restore and other hosts pending)",
     "pkg/sentry/control/controlapi": "Gvx.Control/ (metrics.go, state.go, usage.go pending)",
-    "pkg/tcpip/stack": "Gvx.Tcpip/Stack/; remaining: NAT relay and meter, bridge netfilter, queued transport demux, save/restore",
-    "pkg/tcpip/network/internal/ip": "Gvx.Tcpip/Network/Internal/Ip/",
+    "pkg/tcpip/stack": "Gvx.Tcpip/Stack/; remaining: save/restore, HasNICName and SetNICStackWithName (preserved NICs)",
+    "pkg/tcpip/network/internal/ip": "Gvx.Tcpip/Network/Internal/Ip/; remaining: save/restore (DAD and GMP Restore)",
 }
 
 

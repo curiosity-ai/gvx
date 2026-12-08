@@ -282,7 +282,7 @@ Ported: 213 of 425 packages, 365975 of 971148 non-test Go lines (37.68%).
 - [ ] `pkg/sentry/platform/ptrace/stubfilter` (199 lines)
 - [ ] `pkg/sentry/platform/systrap/stubfilter` (378 lines)
 - [ ] `pkg/shim/v1/proc` (2214 lines)
-- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/; remaining: NAT relay and meter, bridge netfilter, queued transport demux, save/restore`
+- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/; remaining: save/restore, HasNICName and SetNICStackWithName (preserved NICs)`
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [ ] `runsc/cli` (584 lines)
@@ -312,7 +312,7 @@ Ported: 213 of 425 packages, 365975 of 971148 non-test Go lines (37.68%).
 - [x] `pkg/tcpip/link/veth` (661 lines): `Gvx.Tcpip/Link/Veth/`
 - [x] `pkg/tcpip/link/waitable` (351 lines): `Gvx.Tcpip/Link/Waitable/`
 - [x] `pkg/tcpip/network/internal/fragmentation` (1163 lines): `Gvx.Tcpip/Network/Internal/Fragmentation/`
-- [ ] `pkg/tcpip/network/internal/ip` (2601 lines): partial, `Gvx.Tcpip/Network/Internal/Ip/`
+- [ ] `pkg/tcpip/network/internal/ip` (2601 lines): partial, `Gvx.Tcpip/Network/Internal/Ip/; remaining: save/restore (DAD and GMP Restore)`
 - [x] `pkg/tcpip/network/internal/multicast` (580 lines): `Gvx.Tcpip/Network/Internal/Multicast/`
 - [x] `pkg/tcpip/nftables` (12090 lines): `Gvx.Sentry/Tcpip/Nftables/`
 - [x] `pkg/tcpip/stack/gro` (1023 lines): `Gvx.Tcpip/Stack/Gro/`
@@ -371,7 +371,7 @@ Ported: 213 of 425 packages, 365975 of 971148 non-test Go lines (37.68%).
 - [ ] `pkg/tcpip/link/wgtun` (242 lines)
 - [ ] `pkg/tcpip/link/xdp` (588 lines)
 - [x] `pkg/tcpip/transport/icmp` (1474 lines): `Gvx.Tcpip/Transport/Icmp/`
-- [ ] `pkg/tcpip/transport/tcp` (17342 lines): partial, `Gvx.Tcpip/Transport/Tcp/; remaining: save and restore, NAT relay, dangling registry, IPv6 golden coverage`
+- [ ] `pkg/tcpip/transport/tcp` (17342 lines): partial, `Gvx.Tcpip/Transport/Tcp/; remaining: save and restore`
 - [x] `pkg/tcpip/transport/udp` (2020 lines): `Gvx.Tcpip/Transport/Udp/`
 - [ ] `runsc/checkpointgofer` (177 lines)
 - [ ] `runsc/profile` (288 lines)

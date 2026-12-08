@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"golang.org/x/sys/unix"
 	"io"
 	"os"
 	"path/filepath"
@@ -532,7 +533,13 @@ func specutilsReadSpec(w *bufio.Writer) error {
 		if err != nil {
 			return err
 		}
-		named := os.NewFile(f.Fd(), "config.json")
+		// Dup the descriptor: two Files on one number would let a finalizer
+		// close it after a later step reused it.
+		nfd, err := unix.Dup(int(f.Fd()))
+		if err != nil {
+			return err
+		}
+		named := os.NewFile(uintptr(nfd), "config.json")
 		// Move the offset to show that ReadSpecFromFile reads from 0.
 		named.Seek(3, io.SeekStart)
 		s, rerr := specutils.ReadSpecFromFile("/bundle/dir", named, specutils.SpecOpts{Conf: newRunscConf(nil)})
@@ -542,6 +549,7 @@ func specutilsReadSpec(w *bufio.Writer) error {
 		}
 		off, _ := named.Seek(0, io.SeekCurrent)
 		writeJSONLine(w, funcCase{Fn: "ReadSpecFromFile", Spec: in, Out: out + " " + strconv.FormatInt(off, 10), Err: normPlus(suErr(rerr))})
+		named.Close()
 		f.Close()
 	}
 	return nil

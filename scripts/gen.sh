@@ -4,6 +4,12 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root/oracle"
+# Golden steps share one process. A second os.File on another File's
+# descriptor lets a finalizer close the number after a later step reused it.
+if grep -rn --include='*.go' 'os\.NewFile([^)]*\.Fd()' . ; then
+  echo "gen: wrap a dup of the descriptor instead (see CLAUDE.md section 2)" >&2
+  exit 1
+fi
 # The ABI generator writes the Go struct registry that the golden step compiles.
 go run . abi-cs "$root/src/Gvx.Abi/Generated" "$root/oracle/abi_registry_gen.go"
 # Real segment set instantiations for the segment golden step (oracle/segsetgen.go).
