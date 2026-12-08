@@ -12,7 +12,8 @@ namespace Gvx.Sentry.StateModel.Sentry.Kernel.Pipe;
 [Savable("pkg/sentry/kernel/pipe.Pipe")]
 public sealed partial class Pipe
 {
-    public global::Gvx.Sentry.StateModel.Waiter.Queue queue;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue queue = new();
     public bool isNamed;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 readers;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 totalReaders;

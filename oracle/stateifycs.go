@@ -320,6 +320,7 @@ func (g *smGen) emitType(b *bytes.Buffer, t *smType) error {
 	}
 	fmt.Fprintf(b, "\n/// <summary>The saved fields of Go %s.%s.</summary>\n", t.pkg, t.name)
 	fmt.Fprintf(b, "[Savable(%q)]\npublic %s %s\n{\n", t.pkg+"."+t.name, kind, t.cs)
+	hasInit := false
 	for i := 0; i < st.NumFields(); i++ {
 		ft, ok := g.savedType(t.named, st, i)
 		if !ok {
@@ -359,8 +360,14 @@ func (g *smGen) emitType(b *bytes.Buffer, t *smType) error {
 		}
 		if init == "" {
 			init = ";"
+		} else {
+			hasInit = true
 		}
 		fmt.Fprintf(b, "    public %s %s%s\n", cs, name, init)
+	}
+	if hasInit && !t.class {
+		// C# runs the field initializers of a struct only in a constructor.
+		fmt.Fprintf(b, "\n    public %s()\n    {\n    }\n", t.cs)
 	}
 	b.WriteString("}\n")
 	return nil

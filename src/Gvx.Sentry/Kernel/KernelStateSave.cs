@@ -689,8 +689,12 @@ internal static class KernelModelExtensions
         {
             throw new StateException("a waiter queue has waiters; Go saves them, and the port cannot");
         }
-        return default;
+        return new();
     }
+
+    /// <summary>The model of a waiter queue that Go points to, shared by every pointer to q.</summary>
+    internal static MWaiter.Queue ToModel(this Waiter.Queue q, ModelSaver s) =>
+        s.TryGet(q, out MWaiter.Queue m) ? m : s.Add(q, q.ToModel());
 
     internal static MUsage.CPUStats ToModel(this Usage.CPUStats c) =>
         new() { UserTime = c.UserTime, SysTime = c.SysTime, VoluntarySwitches = c.VoluntarySwitches };
