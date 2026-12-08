@@ -61,8 +61,8 @@ func goldenSentryFsutil(dir string) error {
 	return nil
 }
 
-// sfErr prints an error as an errno number, "EOF", or 0 for nil.
-func sfErr(err error) string {
+// sfuErr prints an error as an errno number, "EOF", or 0 for nil.
+func sfuErr(err error) string {
 	switch {
 	case err == nil:
 		return "0"
@@ -229,7 +229,7 @@ func sfCacheRead(s *fsutil.FileRangeSet, mf *pgalloc.MemoryFile, mr memmap.Mappa
 		sr := seg.Range().Intersect(mr)
 		ims, err := mf.MapInternal(seg.FileRangeOf(sr), hostarch.Read)
 		if err != nil {
-			parts = append(parts, "err "+sfErr(err))
+			parts = append(parts, "err "+sfuErr(err))
 			continue
 		}
 		parts = append(parts, fmt.Sprintf("%d-%d:%08x", sr.Start, sr.End, sfFnv(sfReadSeq(ims))))
@@ -367,7 +367,7 @@ func sfFileRange(w *bufio.Writer) error {
 				}
 				line += fmt.Sprintf(" %d", opts.Mode)
 				n, err := cache.Fill(ctx, req, opt, fileSize, mf, opts, readAt)
-				res = fmt.Sprintf("%d %s %s %s", n, sfErr(err), sfCalls(rd.calls), sfCacheDump(&cache))
+				res = fmt.Sprintf("%d %s %s %s", n, sfuErr(err), sfCalls(rd.calls), sfCacheDump(&cache))
 			case op < 5:
 				req := pgRange()
 				opt := memmap.MappableRange{Start: req.Start - min(req.Start, uint64(r.IntN(4))*pg), End: req.End + uint64(r.IntN(4))*pg}
@@ -442,7 +442,7 @@ func sfFileRange(w *bufio.Writer) error {
 					line = fmt.Sprintf("sync %d %d %d %d %d", mr.Start, mr.End, max, wr.mode, wr.errAt)
 					err = fsutil.SyncDirty(ctx, mr, &cache, &dirty, max, mf, wr.writeAt)
 				}
-				res = fmt.Sprintf("%s %s %s", sfErr(err), sfCalls(wr.calls), sfDirtyDump(&dirty))
+				res = fmt.Sprintf("%s %s %s", sfuErr(err), sfCalls(wr.calls), sfDirtyDump(&dirty))
 			default:
 				line = "dropall"
 				n := cache.DropAll(mf)
@@ -539,7 +539,7 @@ func sfMapOp(f memmap.File, memfd int, fr memmap.FileRange, write bool, seed byt
 	}
 	ims, err := f.MapInternal(fr, at)
 	if err != nil {
-		return "err " + sfErr(err)
+		return "err " + sfuErr(err)
 	}
 	if ims.NumBytes() != fr.Length() {
 		return fmt.Sprintf("short %d", ims.NumBytes())
@@ -550,13 +550,13 @@ func sfMapOp(f memmap.File, memfd int, fr memmap.FileRange, write bool, seed byt
 			buf[i] = sfByte(fr.Start+uint64(i), seed)
 		}
 		if _, err := safemem.CopySeq(ims, safemem.BlockSeqOf(safemem.BlockFromSafeSlice(buf))); err != nil {
-			return "err " + sfErr(err)
+			return "err " + sfuErr(err)
 		}
 	}
 	mapped := sfFnv(sfReadSeq(ims))
 	file := make([]byte, fr.Length())
 	if _, err := unix.Pread(memfd, file, int64(fr.Start)); err != nil {
-		return "err " + sfErr(err)
+		return "err " + sfuErr(err)
 	}
 	return fmt.Sprintf("%08x %08x", mapped, sfFnv(file))
 }
@@ -608,7 +608,7 @@ func sfMmapFile(w *bufio.Writer) error {
 		f.Closer = &f
 		_, err = f.MapInternal(memmap.FileRange{Start: 0, End: pg}, hostarch.Read)
 		dfd, derr := f.DataFD(memmap.FileRange{Start: 0, End: pg})
-		fmt.Fprintf(w, "nointernal => %s %t %s %t\n", sfErr(err), dfd == fd, sfErr(derr), f.FD() == fd)
+		fmt.Fprintf(w, "nointernal => %s %t %s %t\n", sfuErr(err), dfd == fd, sfuErr(derr), f.FD() == fd)
 		f.IncRef(memmap.FileRange{Start: 0, End: pg}, 0)
 		f.MappableRelease()
 		open := f.FD() >= 0
@@ -736,7 +736,7 @@ func sfMmapFile(w *bufio.Writer) error {
 					return unix.Dup3(newFD, cf.FD(), 0)
 				})
 				unix.Close(newFD)
-				res = sfErr(err)
+				res = sfuErr(err)
 			case op < 15 && !released && step > 35:
 				line = "release"
 				f.(fsutil.MmapFile).MappableRelease()

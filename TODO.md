@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 194 of 425 packages, 349193 of 971148 non-test Go lines (35.96%).
+Ported: 200 of 425 packages, 353144 of 971148 non-test Go lines (36.36%).
 
 ### Level 0
 
@@ -393,13 +393,13 @@ Ported: 194 of 425 packages, 349193 of 971148 non-test Go lines (35.96%).
 - [ ] `pkg/sentry/blockdev` (1132 lines)
 - [ ] `pkg/sentry/fdcollector` (116 lines)
 - [ ] `pkg/sentry/fsimpl/ebpffd` (119 lines)
-- [ ] `pkg/sentry/fsimpl/eventfd` (502 lines)
+- [x] `pkg/sentry/fsimpl/eventfd` (502 lines): `Gvx.Sentry/Fsimpl/Eventfd/`
 - [ ] `pkg/sentry/fsimpl/fsconfigfd` (702 lines)
 - [ ] `pkg/sentry/fsimpl/fsutilx` (489 lines)
 - [x] `pkg/sentry/fsimpl/kernfs` (6326 lines): `Gvx.Sentry/Fsimpl/Kernfs/`
 - [ ] `pkg/sentry/fsimpl/mountfd` (125 lines)
 - [ ] `pkg/sentry/fsimpl/rpcfs` (2742 lines)
-- [ ] `pkg/sentry/fsimpl/timerfd` (213 lines)
+- [x] `pkg/sentry/fsimpl/timerfd` (213 lines): `Gvx.Sentry/Fsimpl/Timerfd/`
 - [ ] `pkg/sentry/kernel/ipc` (521 lines)
 - [ ] `pkg/sentry/kernel/mq` (957 lines)
 - [ ] `pkg/sentry/kernel/pipe` (1521 lines)
@@ -413,10 +413,10 @@ Ported: 194 of 425 packages, 349193 of 971148 non-test Go lines (35.96%).
 - [ ] `pkg/sentry/fsimpl/chunkcache` (1000 lines)
 - [ ] `pkg/sentry/fsimpl/erofs` (3195 lines)
 - [ ] `pkg/sentry/fsimpl/mqfs` (917 lines)
-- [ ] `pkg/sentry/fsimpl/nsfs` (567 lines)
+- [x] `pkg/sentry/fsimpl/nsfs` (567 lines): `Gvx.Sentry/Fsimpl/Nsfs/`
 - [ ] `pkg/sentry/fsimpl/overlay` (7705 lines)
 - [ ] `pkg/sentry/fsimpl/pipefs` (337 lines)
-- [ ] `pkg/sentry/fsimpl/sockfs` (237 lines)
+- [x] `pkg/sentry/fsimpl/sockfs` (237 lines): `Gvx.Sentry/Fsimpl/Sockfs/`
 - [ ] `pkg/sentry/fsimpl/tmpfs` (6897 lines)
 - [ ] `pkg/sentry/kernel/msgqueue` (1096 lines)
 - [ ] `pkg/sentry/kernel/semaphore` (1200 lines)
@@ -427,10 +427,10 @@ Ported: 194 of 425 packages, 349193 of 971148 non-test Go lines (35.96%).
 
 ### Level 17
 
-- [ ] `pkg/sentry/fsimpl/dev` (267 lines)
+- [x] `pkg/sentry/fsimpl/dev` (267 lines): `Gvx.Sentry/Fsimpl/Dev/`
 - [ ] `pkg/sentry/fsimpl/ext4lite` (15207 lines)
 - [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines)
-- [ ] `pkg/sentry/inet` (2165 lines)
+- [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [ ] `pkg/sentry/mm` (13929 lines)
 - [ ] `runsc/container` (4099 lines)
 - [ ] `runsc/gofer/net` (1071 lines)
