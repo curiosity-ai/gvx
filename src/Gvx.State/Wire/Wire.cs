@@ -458,7 +458,20 @@ public static class Wire
             case Tags.Struct:
             {
                 ulong id = r.ReadUint();
-                return new Struct(id, Load(r));
+                ulong fieldsTag = r.ReadUint();
+                if (fieldsTag != Tags.MultipleObjects)
+                {
+                    return new Struct(id, LoadPayload(r, fieldsTag));
+                }
+                // Read the fields straight into the struct's array.
+                ulong count = r.ReadUint();
+                CheckMake(count, 16);
+                IObject?[] values = NewElements<IObject?>(count);
+                for (ulong i = 0; i < count; i++)
+                {
+                    Put(ref values, i, Load(r));
+                }
+                return new Struct(id, Finish(values, count));
             }
             case Tags.Interface:
             {

@@ -52,8 +52,14 @@ func emitLogs() {
 	}
 }
 
-// pickRuns is how often pick repeats an operation.
-const pickRuns = 200
+// pickRuns is how often pick repeats an operation at least, to check that
+// the preferred outcome is unique. pickMaxRuns bounds the search for it: some
+// outcomes need a rare map order, and a fixed 200 runs missed them now and
+// then, which made gen.sh flaky.
+const (
+	pickRuns    = 200
+	pickMaxRuns = 200000
+)
 
 // pick runs op repeatedly. Some operations iterate a Go map whose order
 // changes the result (see docs/port/divergences.md). op reports whether its
@@ -62,7 +68,7 @@ const pickRuns = 200
 func pick(what string, op func() (string, bool)) string {
 	var want string
 	found := false
-	for i := 0; i < pickRuns; i++ {
+	for i := 0; i < pickMaxRuns && (i < pickRuns || !found); i++ {
 		s, ok := op()
 		if !ok {
 			continue
@@ -73,7 +79,7 @@ func pick(what string, op func() (string, bool)) string {
 		want, found = s, true
 	}
 	if !found {
-		panic(fmt.Sprintf("%s: preferred outcome never showed in %d runs", what, pickRuns))
+		panic(fmt.Sprintf("%s: preferred outcome never showed in %d runs", what, pickMaxRuns))
 	}
 	return want
 }
