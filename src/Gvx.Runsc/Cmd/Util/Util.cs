@@ -1,35 +1,48 @@
 // Port of runsc/cmd/util/util.go and tpu.go: helpers shared by runsc
 // commands.
-//
-// The subcommands package is not ported; ISubCommand holds only FetchSpec.
 
 using System.Text;
 using System.Text.RegularExpressions;
+using Gvx.Runsc.Subcommands;
 using Gvx.Specs;
 using Gvx.Time;
+using OciSpec = Gvx.Specs.Spec;
 using TpuConsts = Gvx.Abi.Tpu.Tpu;
 
 namespace Gvx.Runsc.Cmd.Util;
 
-/// <summary>A subcommand that may run a container (Go: util.SubCommand, without subcommands.Command).</summary>
-public interface ISubCommand
+/// <summary>
+/// A command that can fetch the spec of the container it targets
+/// (Go: util.SubCommand). Errors are thrown.
+/// </summary>
+public interface ISubCommand : ICommand
 {
-    /// <summary>Returns the container ID and spec, if the command has them.</summary>
-    (string Id, Spec? Spec) FetchSpec(Config conf, FlagSet f);
+    /// <summary>Returns the container ID and spec, or ("", null) if the command does not target a container.</summary>
+    (string Id, OciSpec? Spec) FetchSpec(Config conf, FlagSet f);
 }
 
 /// <summary>A command for internal use that has no flags or spec (Go: util.InternalCommand).</summary>
 public interface IInternalCommand
 {
-    (string Id, Spec? Spec) InternalFetchSpec();
+    (string Id, OciSpec? Spec) InternalFetchSpec();
 }
 
-/// <summary>Implements FetchSpec for internal commands (Go: util.InternalSubCommand).</summary>
-public class InternalSubCommand : ISubCommand, IInternalCommand
+/// <summary>Implements FetchSpec for internal commands (Go: util.InternalSubCommand, embedded).</summary>
+public abstract class InternalSubCommand : ISubCommand, IInternalCommand
 {
-    public (string Id, Spec? Spec) FetchSpec(Config conf, FlagSet f) => InternalFetchSpec();
+    public (string Id, OciSpec? Spec) FetchSpec(Config conf, FlagSet f) => InternalFetchSpec();
 
-    public virtual (string Id, Spec? Spec) InternalFetchSpec() => ("", null);
+    public virtual (string Id, OciSpec? Spec) InternalFetchSpec() => ("", null);
+
+    public abstract string Name();
+
+    public abstract string Synopsis();
+
+    public abstract string Usage();
+
+    public abstract void SetFlags(FlagSet f);
+
+    public abstract ExitStatus Execute(FlagSet f, params object?[] args);
 }
 
 /// <summary>Writes to the log and stdout (Go: util.Writer).</summary>
@@ -48,8 +61,8 @@ public sealed class Writer : Stream
     public override void Write(byte[] buffer, int offset, int count)
     {
         Log.Infof($"{Encoding.UTF8.GetString(buffer, offset, count)}");
-        using Stream stdout = System.Console.OpenStandardOutput();
-        stdout.Write(buffer, offset, count);
+        GoProcess.Stdout.Write(Encoding.UTF8.GetString(buffer, offset, count));
+        GoProcess.Stdout.Flush();
     }
 
     public override void Flush()
@@ -67,7 +80,7 @@ public sealed class Writer : Stream
 public static partial class Util
 {
     /// <summary>subcommands.ExitFailure.</summary>
-    public const int ExitFailure = 1;
+    public const ExitStatus ExitFailure = ExitStatus.ExitFailure;
 
     /// <summary>Where Errorf also writes errors as JSON, if set.</summary>
     public static Stream? ErrorLogger { get; set; }
@@ -76,8 +89,8 @@ public static partial class Util
     public static void Infof(string msg)
     {
         Log.Infof($"{msg}");
-        System.Console.Out.Write(msg + "\n");
-        System.Console.Out.Flush();
+        GoProcess.Stdout.Write(msg + "\n");
+        GoProcess.Stdout.Flush();
     }
 
     /// <summary>The JSON line Errorf writes to ErrorLogger (Go: jsonError).</summary>
@@ -90,11 +103,11 @@ public static partial class Util
     }
 
     /// <summary>Logs and prints msg as an error. Returns ExitFailure.</summary>
-    public static int Errorf(string msg)
+    public static ExitStatus Errorf(string msg)
     {
         Log.Warningf($"FATAL ERROR: {msg}");
-        System.Console.Error.Write(msg + "\n");
-        System.Console.Error.Flush();
+        GoProcess.Stderr.Write(msg + "\n");
+        GoProcess.Stderr.Flush();
         if (ErrorLogger is { } w)
         {
             w.Write(Encoding.UTF8.GetBytes(JsonError(msg, GoTime.Now())));
@@ -107,7 +120,7 @@ public static partial class Util
     public static void Fatalf(string msg)
     {
         Errorf(msg);
-        Environment.Exit(128);
+        GoProcess.Exit(128);
     }
 
     // ---------------------------------------------------------------- tpu.go

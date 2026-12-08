@@ -1,5 +1,5 @@
 // Port of the parts of Go's text/tabwriter (tabwriter.go) that
-// ProcessListToTable uses: left alignment, a non-tab pad character, and no
+// ProcessListToTable and runsc list use: left alignment, a non-tab pad character, and no
 // flags. Escapes (0xff) are not handled; UTF-8 text from .NET strings never
 // contains that byte.
 
@@ -8,7 +8,7 @@ using System.Text;
 namespace Gvx.Sentry.Control.Controlapi;
 
 /// <summary>A tab-separated cell aligner with Go's text/tabwriter layout.</summary>
-internal sealed class TabWriter(int minwidth, int padding, byte padchar)
+public sealed class TabWriter(int minwidth, int padding, byte padchar)
 {
     private struct Cell
     {

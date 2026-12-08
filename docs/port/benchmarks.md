@@ -24,3 +24,5 @@ Times are medians in ns/op. Speedup is Go time divided by C# time. Allocation is
 | `Erofs/Lookup/hit` | 111.1 | 108.5 | 1.02x | 0 / 0 | parity |
 | `Erofs/Lookup/miss` | 130.3 | 127.5 | 1.02x | 0 / 0 | parity |
 | `Erofs/MapBlocks/chunked` | 963.7 | 574.9 | 1.68x | 0 / 0 | faster |
+| `Runsccmd/Dispatch` | 6874.0 | 1027.1 | 6.69x | 1945 / 2832 | faster |
+| `Runsccmd/Explain` | 3719.0 | 601.8 | 6.18x | 808 / 1632 | faster |

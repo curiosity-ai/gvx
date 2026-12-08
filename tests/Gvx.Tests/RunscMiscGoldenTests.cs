@@ -179,7 +179,7 @@ public partial class RunscMiscGoldenTests
         int status;
         try
         {
-            status = Util.Errorf("bad thing <&> 7");
+            status = (int)Util.Errorf("bad thing <&> 7");
         }
         finally
         {
@@ -187,7 +187,7 @@ public partial class RunscMiscGoldenTests
         }
         string json = JsonTime().Replace(Encoding.UTF8.GetString(buf.ToArray()), "\"time\":\"T\"");
         Assert.Equal(Str(Cases("runscutil", "util.txt", "Errorf").Single(), "out"), $"{status} {json}");
-        (string id, Spec? spec) = new InternalSubCommand().FetchSpec(SpecutilsGoldenTests.NewConf(null), new FlagSet("x", ErrorHandling.ContinueOnError));
+        (string id, Spec? spec) = new TestInternalCommand().FetchSpec(SpecutilsGoldenTests.NewConf(null), new FlagSet("x", ErrorHandling.ContinueOnError));
         Assert.Equal(Str(Cases("runscutil", "util.txt", "InternalSubCommand").Single(), "out"), $"{GoText.Quote(id)} {B(spec is null)} <nil>");
     }
 
@@ -230,5 +230,21 @@ public partial class RunscMiscGoldenTests
         {
             Directory.Delete(tmp, recursive: true);
         }
+    }
+
+    // An internal command with no behavior, to call the inherited FetchSpec.
+    private sealed class TestInternalCommand : InternalSubCommand
+    {
+        public override string Name() => "test";
+
+        public override string Synopsis() => "";
+
+        public override string Usage() => "";
+
+        public override void SetFlags(FlagSet f)
+        {
+        }
+
+        public override Gvx.Runsc.Subcommands.ExitStatus Execute(FlagSet f, params object?[] args) => Gvx.Runsc.Subcommands.ExitStatus.ExitSuccess;
     }
 }
