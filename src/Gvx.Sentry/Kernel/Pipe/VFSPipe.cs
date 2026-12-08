@@ -13,7 +13,7 @@ using AuthPkg = Gvx.Sentry.Kernel.Auth.Auth;
 namespace Gvx.Sentry.Kernel.Pipe;
 
 /// <summary>A pipe with its VFS file descriptions (Go pipe.VFSPipe).</summary>
-public sealed class VFSPipe
+public sealed class VFSPipe : Gvx.Sentry.Fsimpl.Chunkcache.IFifoOpener
 {
     private readonly Pipe _pipe;
 
