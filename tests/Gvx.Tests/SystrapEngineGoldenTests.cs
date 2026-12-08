@@ -461,11 +461,28 @@ public sealed class SystrapEngineGoldenTests
             }
         }
         Run();
-        long allocated = Alloc.Min(Run);
+        // When the host is loaded, the dispatcher can time out and start a
+        // new sysmsg thread, which allocates (in Go too). That is a slow
+        // path, so only windows that created no thread count; at least one
+        // window must be clean, and its switches must not allocate.
+        var sp = (Subprocess)a;
+        long best = long.MaxValue;
+        int clean = 0;
+        for (int window = 0; window < 10 && best != 0; window++)
+        {
+            long threads = Volatile.Read(ref sp.NumSysmsgThreads);
+            long bytes = Alloc.Bytes(Run);
+            if (Volatile.Read(ref sp.NumSysmsgThreads) == threads)
+            {
+                clean++;
+                best = Math.Min(best, bytes);
+            }
+        }
         Assert.True(ok);
         // Not released: EndToEnd counts the pool of released subprocesses.
         Posix.Close(fd);
-        Assert.Equal(0, allocated);
+        Assert.True(clean > 0, "every window started a sysmsg thread");
+        Assert.Equal(0, best);
     }
 
     [Fact]

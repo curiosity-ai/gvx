@@ -156,7 +156,7 @@ Protobuf messages come from `go run . proto-descriptors`, which dumps the file d
 ## 4. Performance Rules
 
 * Match or beat the Go benchmark for every ported hot path. Record results with `scripts/bench-compare.sh`.
-* Report zero bytes allocated per operation on hot paths. Assert it in tests with `GC.GetAllocatedBytesForCurrentThread()` or `Alloc.Min`. The test project disables tiered compilation so recompilation never allocates inside a measured loop. Do not use xUnit `Assert.Equal` inside measured loops; it allocates for enums.
+* Report zero bytes allocated per operation on hot paths. Measure only through `tests/Gvx.Tests/Alloc.cs`: `Alloc.Min` warms up, then keeps the best of up to five windows; `Alloc.Min(state, body)` takes span state, and `Alloc.MinWindows` handles per-window setup or several measured regions. Never call `GC.GetAllocatedBytesForCurrentThread` in a test, and never raise a bound to pass. Allocation tests must pass in the full parallel suite, not only alone. The test project disables tiered compilation and concurrent GC: a background GC voids allocation contexts without crediting the unused remainder, so the counter jumps by up to 8 KB. Do not use xUnit `Assert.Equal` inside measured loops; it allocates for enums.
 * Use `Vector128/256/512` with scalar fallbacks for byte crunching (checksums, copies, scans). Guard each width with `IsHardwareAccelerated`.
 * Use `stackalloc` for small fixed scratch, `ArrayPool<T>.Shared` for larger buffers, and object pools for hot reusable objects.
 * Store hot memory views inline (`RegionView`) rather than behind an extra object reference.
