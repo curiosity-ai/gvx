@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 132 of 425 packages, 194651 of 971148 non-test Go lines (20.04%).
+Ported: 134 of 425 packages, 194728 of 971148 non-test Go lines (20.05%).
 
 ### Level 0
 
@@ -327,13 +327,13 @@ Ported: 132 of 425 packages, 194651 of 971148 non-test Go lines (20.04%).
 
 ### Level 12
 
-- [ ] `pkg/control/api` (41 lines)
-- [ ] `pkg/control/client` (36 lines)
+- [x] `pkg/control/api` (41 lines): `Gvx.Control/`
+- [x] `pkg/control/client` (36 lines): `Gvx.Control/`
 - [ ] `pkg/control/server` (172 lines)
 - [ ] `pkg/devutil` (198 lines)
 - [x] `pkg/metric` (2776 lines): `Gvx.Metric/`
 - [ ] `pkg/ring0` (2175 lines)
-- [ ] `pkg/sentry/control/controlapi` (788 lines)
+- [ ] `pkg/sentry/control/controlapi` (788 lines): partial, `Gvx.Control/ (metrics.go, state.go, usage.go pending)`
 - [ ] `pkg/sentry/pgalloc` (18402 lines)
 - [ ] `pkg/sentry/platform` (1269 lines)
 - [ ] `pkg/sentry/state/stateipc` (2761 lines)

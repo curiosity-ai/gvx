@@ -35,6 +35,7 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | `Gvx.Shim` | `shim/v1/{runtimeoptions,extension,taskserver}` | Plus the unary subset of containerd ttrpc (`Gvx.Shim.Ttrpc`). References Gvx.Base and Gvx.Proto. |
 | `Gvx.Urpc` | `unet`, `urpc` | Namespaces `Gvx.Unet` and `Gvx.Urpc`. References Gvx.Base and Gvx.Interop. |
 | `Gvx.Prometheus` | `prometheus` | Exposition writer and Verifier. References Gvx.Base and Gvx.Proto. |
+| `Gvx.Control` | `control/api`, `control/client`, `sentry/control/controlapi` | Namespaces `Gvx.Control.Api`, `Gvx.Control.Client`, `Gvx.Sentry.Control.Controlapi`. References Gvx.Base, Gvx.Urpc, and Gvx.Sentry. |
 | `Gvx.Runsc` | `runsc/**`, `pkg/gvx/**` | The CLI layer. `pkg/gvx/<x>` maps to namespace `Gvx.<X>` (`Gvx.Tuning`, `Gvx.Hostcerts`). |
 | `Gvx.Sentry` | `sentry/**`, `seccomp/**`, `timing`, `runsc/starttime` | The sandbox kernel. References Gvx.Base, Gvx.Abi, Gvx.Interop, and Gvx.Memory. Includes `kernel/auth`, `memmap`, and `seccheck/**`. `sentry/arch` and `arch/fpu` ship both architectures (`Gvx.Sentry.Arch.Amd64`, `.Arm64`, `Gvx.Sentry.Arch.Fpu.Amd64`, `.Arm64`). Starts with `kernel/sched`, `kernel/version`, and `platform/interrupt`. |
 | `Gvx.State` | `state`, `state/wire`, `compressio`, `state/statefile`, `state/pretty` | Checkpoint serialization (namespaces `Gvx.State`, `Gvx.State.Wire`, `Gvx.Compressio`, `Gvx.State.Statefile`). Both engines; `Save` defaults to the graph engine, as in Go. |
@@ -78,7 +79,7 @@ dotnet build gvx.slnx                  # warnings are errors
 dotnet test --solution gvx.slnx        # unit and differential tests
 scripts/bench-compare.sh               # Go vs C# performance gate; rewrites docs/port/benchmarks.md
 scripts/bench-compare.sh '*Sync*' 'Sync'  # filtered run: C# glob, then Go -bench regexp
-GVX_GOLDEN_ONLY=log,secio scripts/gen.sh  # limit the golden step to named packages while iterating
+GVX_GOLDEN_ONLY=log,secio scripts/gen.sh  # run only named golden steps; other golden data is kept
 (cd oracle && go vet ./...)            # oracle hygiene
 ```
 

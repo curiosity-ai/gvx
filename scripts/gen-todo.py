@@ -49,6 +49,8 @@ PORTED = {
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
     "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
     "pkg/log": "Gvx.Base/Log/",
+    "pkg/control/api": "Gvx.Control/",
+    "pkg/control/client": "Gvx.Control/",
     "pkg/sentry/seccheck": "Gvx.Sentry/Seccheck/",
     "pkg/sentry/seccheck/sinks/null": "Gvx.Sentry/Seccheck/",
     "pkg/sentry/seccheck/sinks/remote": "Gvx.Sentry/Seccheck/",
@@ -149,6 +151,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/sentry/control/controlapi": "Gvx.Control/ (metrics.go, state.go, usage.go pending)",
     "pkg/tcpip/stack": "Gvx.Tcpip/Stack/; remaining: NAT relay and meter, bridge netfilter, queued transport demux, save/restore",
     "pkg/tcpip/network/internal/ip": "Gvx.Tcpip/Network/Internal/Ip/",
 }
