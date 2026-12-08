@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 285 of 425 packages, 470200 of 971148 non-test Go lines (48.42%).
+Ported: 286 of 425 packages, 470433 of 971148 non-test Go lines (48.44%).
 
 ### Level 0
 
@@ -465,7 +465,7 @@ Ported: 285 of 425 packages, 470200 of 971148 non-test Go lines (48.42%).
 - [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [ ] `pkg/sentry/fsimpl/fuse` (6024 lines)
 - [ ] `pkg/sentry/fsimpl/iouringfs` (1042 lines)
-- [ ] `pkg/sentry/fsimpl/signalfd` (233 lines)
+- [x] `pkg/sentry/fsimpl/signalfd` (233 lines): `Gvx.Sentry/Fsimpl/Signalfd/`
 - [ ] `pkg/sentry/fsimpl/user` (564 lines)
 - [x] `pkg/sentry/kernel/fasync` (501 lines): `Gvx.Sentry/Kernel/Fasync/`
 - [ ] `pkg/sentry/kernel/memevent` (119 lines)
@@ -520,7 +520,7 @@ Ported: 285 of 425 packages, 470200 of 971148 non-test Go lines (48.42%).
 - [ ] `pkg/sentry/socket/netlink/rdma` (322 lines)
 - [x] `pkg/sentry/socket/netlink/route` (2214 lines): `Gvx.Sentry/Socket/Netlink/Route/`
 - [x] `pkg/sentry/socket/netlink/uevent` (101 lines): `Gvx.Sentry/Socket/Netlink/Uevent/`
-- [ ] `pkg/sentry/syscalls/linux` (18338 lines): partial, `Gvx.Sentry/Syscalls/Linux/; remaining: futex and robust lists, timers, signalfd, pidfd, ptrace, setns/unshare, seccomp, rseq, membarrier, mempolicy, keyctl, landlock, bpf, io_uring, aio, splice family, process_vm_*, new mount API, syslog`
+- [ ] `pkg/sentry/syscalls/linux` (18338 lines): partial, `Gvx.Sentry/Syscalls/Linux/; remaining: timers and itimers, seccomp, rseq, pidfd, setns/unshare, ptrace, io_uring, aio, keyctl, landlock, bpf`
 
 ### Level 26
 
