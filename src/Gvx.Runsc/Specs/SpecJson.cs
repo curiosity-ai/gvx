@@ -536,7 +536,17 @@ public static class SpecJson
 
     private sealed class Decoder(string rootType, string rootName, bool disallowUnknown)
     {
-        private readonly List<string> _path = [];
+        // The path of the value being decoded, for error text: an object
+        // key, or an array index when Key is null. Index strings are only
+        // built when an error is reported.
+        private readonly List<(string? Key, int Index)> _path = [];
+
+        // Value returns this when the slot keeps its current value, so the
+        // caller skips the setter (and need not box the current value).
+        private static readonly object s_unchanged = new();
+
+        private static readonly object s_true = true;
+        private static readonly object s_false = false;
 
         public string? Error { get; private set; }
 
@@ -554,11 +564,13 @@ public static class SpecJson
                 return;
             }
             var sb = new StringBuilder();
-            foreach (string p in _path)
+            foreach ((string? key, int index) in _path)
             {
+                string p = key ?? index.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 sb.Append('.').Append(p.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal));
             }
-            string last = _path[^1];
+            (string? lastKey, int lastIndex) = _path[^1];
+            string last = lastKey ?? lastIndex.ToString(System.Globalization.CultureInfo.InvariantCulture);
             string into = last.Length > 0 && last.AsSpan().TrimEnd("0123456789").IsEmpty ? "" : "Go struct field ";
             Error = $"json: cannot unmarshal {kind} into {into}{rootName}{sb} of type {t.Name}{suffix}";
         }
@@ -616,7 +628,7 @@ public static class SpecJson
                     }
                     for (int i = 0; ; i++)
                     {
-                        _path.Add(i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                        _path.Add((null, i));
                         list.Add(Value(b, ref pos, sl.Elem, GoTypes.Zero(sl.Elem)));
                         _path.RemoveAt(_path.Count - 1);
                         pos = GoJsonSyntax.SkipSpace(b, pos);
@@ -637,12 +649,17 @@ public static class SpecJson
                         return cur;
                     }
                     IDictionary dict = (IDictionary?)cur ?? m.New();
-                    ObjectEntries(b, ref pos, (ReadOnlySpan<byte> bb, ref int p, string key) =>
+                    if (BeginObject(b, ref pos))
                     {
-                        _path.Add(key);
-                        dict[key] = Value(bb, ref p, m.Elem, GoTypes.Zero(m.Elem));
-                        _path.RemoveAt(_path.Count - 1);
-                    });
+                        do
+                        {
+                            string key = ReadKey(b, ref pos);
+                            _path.Add((key, 0));
+                            dict[key] = Value(b, ref pos, m.Elem, GoTypes.Zero(m.Elem));
+                            _path.RemoveAt(_path.Count - 1);
+                        }
+                        while (NextEntry(b, ref pos));
+                    }
                     return dict;
                 }
                 case GoStructType st:
@@ -663,21 +680,109 @@ public static class SpecJson
 
         public void StructInto(ReadOnlySpan<byte> b, ref int pos, GoStructType st, object target)
         {
-            ObjectEntries(b, ref pos, (ReadOnlySpan<byte> bb, ref int p, string key) =>
+            if (!BeginObject(b, ref pos))
             {
-                if (!FindField(st, target, key, out GoField? f, out object? holder))
+                return;
+            }
+            do
+            {
+                int end = GoJsonSyntax.SkipString(b, pos);
+                ReadOnlySpan<byte> raw = b[(pos + 1)..(end - 1)];
+                GoField? f;
+                object? holder;
+                string key;
+                // A key without escapes matches a field name byte for byte
+                // and needs no string; others decode as Go does.
+                if (raw.IndexOf((byte)'\\') < 0 && FindExact(st, target, raw, out f, out holder))
+                {
+                    key = f!.JsonName;
+                }
+                else
+                {
+                    key = GoJsonSyntax.Unquote(b[pos..end]);
+                    FindField(st, target, key, out f, out holder);
+                }
+                pos = GoJsonSyntax.SkipSpace(b, end);
+                pos = GoJsonSyntax.SkipSpace(b, pos + 1); // ':'
+                if (f is null)
                 {
                     if (disallowUnknown && Error is null)
                     {
                         Error = $"json: unknown field {GoText.Quote(key)}";
                     }
-                    p = GoJsonSyntax.SkipValue(bb, p);
-                    return;
+                    pos = GoJsonSyntax.SkipValue(b, pos);
+                    continue;
                 }
-                _path.Add(key);
-                f!.Set(holder!, Value(bb, ref p, f.Type, f.Get(holder!)));
+                _path.Add((key, 0));
+                // Only pointers, structs, and maps decode into the current
+                // value; other kinds replace it or keep it on failure.
+                object? cur = f.Type.Kind is GoKind.Ptr or GoKind.Struct or GoKind.Map ? f.Get(holder!) : s_unchanged;
+                object? v = Value(b, ref pos, f.Type, cur);
+                if (!ReferenceEquals(v, s_unchanged))
+                {
+                    f.Set(holder!, v);
+                }
                 _path.RemoveAt(_path.Count - 1);
-            });
+            }
+            while (NextEntry(b, ref pos));
+        }
+
+        // Skips the '{' at pos; returns false (past the '}') for an empty object.
+        private static bool BeginObject(ReadOnlySpan<byte> b, ref int pos)
+        {
+            pos = GoJsonSyntax.SkipSpace(b, pos + 1);
+            if (b[pos] == '}')
+            {
+                pos++;
+                return false;
+            }
+            return true;
+        }
+
+        // Reads a key and its ':'; pos ends at the value.
+        private static string ReadKey(ReadOnlySpan<byte> b, ref int pos)
+        {
+            int end = GoJsonSyntax.SkipString(b, pos);
+            string key = GoJsonSyntax.Unquote(b[pos..end]);
+            pos = GoJsonSyntax.SkipSpace(b, end);
+            pos = GoJsonSyntax.SkipSpace(b, pos + 1); // ':'
+            return key;
+        }
+
+        // Moves past ',' to the next key, or past '}' and returns false.
+        private static bool NextEntry(ReadOnlySpan<byte> b, ref int pos)
+        {
+            pos = GoJsonSyntax.SkipSpace(b, pos);
+            if (b[pos++] == '}')
+            {
+                return false;
+            }
+            pos = GoJsonSyntax.SkipSpace(b, pos);
+            return true;
+        }
+
+        private static bool FindExact(GoStructType st, object target, ReadOnlySpan<byte> key, out GoField? field, out object? holder)
+        {
+            foreach (GoField f in st.Fields)
+            {
+                if (f.Embedded)
+                {
+                    if (FindExact((GoStructType)f.Type, f.Get(target)!, key, out field, out holder))
+                    {
+                        return true;
+                    }
+                    continue;
+                }
+                if (key.SequenceEqual(f.JsonNameUtf8))
+                {
+                    field = f;
+                    holder = target;
+                    return true;
+                }
+            }
+            field = null;
+            holder = null;
+            return false;
         }
 
         private static bool FindField(GoStructType st, object target, string key, out GoField? field, out object? holder)
@@ -719,32 +824,6 @@ public static class SpecJson
             return false;
         }
 
-        private delegate void EntryFn(ReadOnlySpan<byte> b, ref int pos, string key);
-
-        private static void ObjectEntries(ReadOnlySpan<byte> b, ref int pos, EntryFn fn)
-        {
-            pos = GoJsonSyntax.SkipSpace(b, pos + 1);
-            if (b[pos] == '}')
-            {
-                pos++;
-                return;
-            }
-            while (true)
-            {
-                int end = GoJsonSyntax.SkipString(b, pos);
-                string key = GoJsonSyntax.Unquote(b[pos..end]);
-                pos = GoJsonSyntax.SkipSpace(b, end);
-                pos = GoJsonSyntax.SkipSpace(b, pos + 1); // ':'
-                fn(b, ref pos, key);
-                pos = GoJsonSyntax.SkipSpace(b, pos);
-                if (b[pos++] == '}')
-                {
-                    return;
-                }
-                pos = GoJsonSyntax.SkipSpace(b, pos);
-            }
-        }
-
         private object? Scalar(ReadOnlySpan<byte> b, int pos, int end, GoScalar s, object? cur)
         {
             byte c = b[pos];
@@ -759,7 +838,7 @@ public static class SpecJson
                 case GoKind.Bool:
                     if (c is (byte)'t' or (byte)'f')
                     {
-                        return c == 't';
+                        return c == 't' ? s_true : s_false;
                     }
                     break;
                 case GoKind.Int:
@@ -965,10 +1044,10 @@ public static class SpecJson
                     return null;
                 case (byte)'t':
                     pos += 4;
-                    return true;
+                    return s_true;
                 case (byte)'f':
                     pos += 5;
-                    return false;
+                    return s_false;
                 case (byte)'[':
                 {
                     var list = new List<object?>();
@@ -980,7 +1059,7 @@ public static class SpecJson
                     }
                     while (true)
                     {
-                        _path.Add(list.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                        _path.Add((null, list.Count));
                         list.Add(AnyValue(b, ref pos));
                         _path.RemoveAt(_path.Count - 1);
                         pos = GoJsonSyntax.SkipSpace(b, pos);
@@ -994,12 +1073,17 @@ public static class SpecJson
                 case (byte)'{':
                 {
                     var dict = new Dictionary<string, object?>(StringComparer.Ordinal);
-                    ObjectEntries(b, ref pos, (ReadOnlySpan<byte> bb, ref int p, string key) =>
+                    if (BeginObject(b, ref pos))
                     {
-                        _path.Add(key);
-                        dict[key] = AnyValue(bb, ref p);
-                        _path.RemoveAt(_path.Count - 1);
-                    });
+                        do
+                        {
+                            string key = ReadKey(b, ref pos);
+                            _path.Add((key, 0));
+                            dict[key] = AnyValue(b, ref pos);
+                            _path.RemoveAt(_path.Count - 1);
+                        }
+                        while (NextEntry(b, ref pos));
+                    }
                     return dict;
                 }
                 default:
