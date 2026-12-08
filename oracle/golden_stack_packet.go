@@ -29,6 +29,7 @@ func goldenStack(dir string) error {
 		fn   func(w *bufio.Writer, r *rand.Rand)
 	}{
 		{"packet.txt", goldenStackPacket},
+		{"nud.txt", goldenStackNUD},
 	}
 	for i, s := range steps {
 		r := rand.New(rand.NewPCG(uint64(400+i), 17))

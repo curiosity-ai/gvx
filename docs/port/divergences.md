@@ -119,6 +119,8 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `stack.PacketBuffer.ID` | The packet address. | `RuntimeHelpers.GetHashCode`. | No stable addresses in .NET. | None |
 | `stack.PacketBuffer` header and data slices | `[]byte` into the buffer. | `Span<byte>` into the buffer; `AsSlices` returns `ArraySegment<byte>` items. | Same memory, no copies. | `StackPacketTests.Golden` |
 | `stack.PacketBuffer` pool | `sync.Pool`. | `TieredPool` (now public in `Gvx.Buffer`). | Bounded per-thread and shared stacks, as for buffer chunks. | `StackPacketAllocationTests` |
+| `math/rand` (used by `stack.NUDState`, `Stack.InsecureRNG`) | `rand.NewSource(seed)` is an additive lagged Fibonacci generator. | `GoRand` ports the `Rand` methods exactly over any `ISource`; `SystemSource` (System.Random) replaces `NewSource`, so seeded sequences differ. | The 607-entry cooked table buys nothing for random values. Inject a source where values must match. | `StackNudTests.GoRandMatchesMathRand` |
+| `stack.NUDState` reachable time | `int64(float32)` conversion on amd64. | Same, including MinInt64 for out-of-range values (.NET saturates by default). | Bit equality. | `StackNudTests.Golden` |
 
 ## Upstream Defects Reproduced on Purpose
 
