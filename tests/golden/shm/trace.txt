@@ -1,0 +1,6144 @@
+scenario 0 1700000994241291625 37
+shminfo
+= used=0 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 3 12288 400 0 1 0 4
+= h0 id=1 eff=12288 refs=2
+shmstat h0
+= key=3 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000994 cpid=4 lpid=0 nattach=0
+shmfind 0
+= nil
+shmat h0 0x50000 1 0 0
+= len=12288 off=0 addr=0x50000 fixed=false perms=r-- max=r-x same=true ok refs=3
+translate h0 12288 24576 4096 28672
+= bus=err=14 n=1 [4096,12288)@4096/rwx
+shmstat h0
+= key=3 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=12288 atime=1700000994 dtime=0 ctime=1700000994 cpid=4 lpid=0 nattach=1
+shmget 0 4096 0 1 1 0 58
+= h1 id=2 eff=4096 refs=2
+shmget -7 65536 604 0 0 1 32
+= err=2
+shmrmid h0
+= ok refs=2
+shmrmid h0
+= ok refs=2
+translate h0 12288 20480 0 20480
+= bus=err=14 n=1 [0,12288)@0/rwx
+rmidforced 1
+= 0
+shmstat h1
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=0 seq=0 segsz=4096 atime=0 dtime=0 ctime=1700000994 cpid=58 lpid=0 nattach=0
+shmdt h0
+= refs=1
+shmget 0 18446744073692774400 666 1 1 0 7
+= err=22
+shmput h1
+= ok
+rmidforced 1
+= 1
+shmget 2 4097 0 0 1 1 74
+= h2 id=3 eff=8192 refs=2
+shmat h2 0x60000 1 1 0
+= len=4097 off=0 addr=0x60000 fixed=false perms=r-x max=r-x same=true ok refs=3
+shmdt h2
+= refs=2
+rmidforced 2
+= 1
+shmat h2 0x50000 0 0 1
+= len=4097 off=0 addr=0x50000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmget 1 18446744073692774400 400 0 1 1 57
+= err=22
+shmput h0
+= ok
+shmfind 1
+= nil
+shmdt h2
+= refs=2
+shmstat h2
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=0 seq=0 segsz=4097 atime=1700000994 dtime=1700000994 ctime=1700000994 cpid=74 lpid=0 nattach=0
+shmset h2 1000 1000 2740
+= ok
+translate h2 0 4096 0 4096
+= ok n=1 [0,4096)@16384/rwx
+tick 1271227348
+shmget 1 18446744073692774400 0 0 1 1 44
+= err=22
+as u3000
+shmrmid h2
+= err=1 refs=2
+translate h2 8192 16384 0 20480
+= bus=err=14 n=1 [0,8192)@16384/rwx
+tick 3587442197
+shmrmid h2
+= err=1 refs=2
+translate h2 12288 20480 4096 28672
+= bus=err=14 n=1 [4096,8192)@20480/rwx
+shminfo
+= used=3 tot=3 rss=3 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 0 18446744073709551615 600 1 1 0 7
+= err=22
+shmat h2 0x0 1 0 0
+= len=4097 off=0 addr=0x0 fixed=false perms=r-- max=r-x same=true ok refs=3
+shmdt h2
+= refs=2
+shmget 3 1048576 644 0 1 0 67
+= h3 id=4 eff=1048576 refs=2
+rmidforced 0
+= 2
+shmstat h3
+= key=3 uid=3000 gid=3000 cuid=3000 cgid=3000 mode=644 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000999 cpid=67 lpid=0 nattach=0
+shmstat h3
+= key=3 uid=3000 gid=3000 cuid=3000 cgid=3000 mode=644 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000999 cpid=67 lpid=0 nattach=0
+shmfind 0
+= nil
+shmget 3 100 666 0 0 0 90
+= h4 id=4 eff=1048576 refs=3
+shmput h3
+= ok
+shmput h4
+= ok
+shmget 1 0 666 0 1 1 19
+= err=22
+shmstat h2
+= key=2 uid=1000 gid=1000 cuid=0 cgid=0 mode=740 seq=0 segsz=4097 atime=1700000999 dtime=1700000999 ctime=1700000994 cpid=74 lpid=0 nattach=0
+shmname h2
+= SYSV00000002 dev=37 ino=3 huge=false
+shmat h2 0x90000 0 0 0
+= err=13
+tick 1232345998
+tgid 0
+shmget 0 4097 600 1 1 0 37
+= h5 id=5 eff=8192 refs=2
+shmname h2
+= SYSV00000002 dev=37 ino=3 huge=false
+shmat h5 0x80000 0 0 1
+= len=4097 off=0 addr=0x80000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shminfo
+= used=5 tot=261 rss=261 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h2
+= key=2 uid=1000 gid=1000 cuid=0 cgid=0 mode=740 seq=0 segsz=4097 atime=1700000999 dtime=1700000999 ctime=1700000994 cpid=74 lpid=0 nattach=0
+shmstat h2
+= key=2 uid=1000 gid=1000 cuid=0 cgid=0 mode=740 seq=0 segsz=4097 atime=1700000999 dtime=1700000999 ctime=1700000994 cpid=74 lpid=0 nattach=0
+shmstat h2
+= key=2 uid=1000 gid=1000 cuid=0 cgid=0 mode=740 seq=0 segsz=4097 atime=1700000999 dtime=1700000999 ctime=1700000994 cpid=74 lpid=0 nattach=0
+shmput h2
+= ok
+shmstat h5
+= key=0 uid=3000 gid=3000 cuid=3000 cgid=3000 mode=600 seq=0 segsz=4097 atime=1700001000 dtime=0 ctime=1700001000 cpid=37 lpid=0 nattach=1
+shminfo
+= used=5 tot=261 rss=261 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmdt h5
+= refs=2
+shmat h5 0x80000 0 0 0
+= len=4097 off=0 addr=0x80000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmstat h5
+= key=0 uid=3000 gid=3000 cuid=3000 cgid=3000 mode=600 seq=0 segsz=4097 atime=1700001000 dtime=1700001000 ctime=1700001000 cpid=37 lpid=0 nattach=1
+shmstat h5
+= key=0 uid=3000 gid=3000 cuid=3000 cgid=3000 mode=600 seq=0 segsz=4097 atime=1700001000 dtime=1700001000 ctime=1700001000 cpid=37 lpid=0 nattach=1
+shminfo
+= used=5 tot=261 rss=261 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h5 0 12288 0 12288
+= bus=err=14 n=1 [0,8192)@0/rwx
+shmget 2 1048576 400 0 1 0 80
+= err=22
+shmget 1 1048576 644 0 0 0 56
+= err=2
+shmget 1 1048576 604 0 1 0 49
+= h6 id=6 eff=1048576 refs=2
+translate h5 4096 8192 4096 16384
+= ok n=1 [4096,8192)@4096/rwx
+shmrmid h5
+= ok refs=2
+shmstat h5
+= key=0 uid=3000 gid=3000 cuid=3000 cgid=3000 mode=1600 seq=0 segsz=4097 atime=1700001000 dtime=1700001000 ctime=1700001000 cpid=37 lpid=0 nattach=1
+shmrmid h6
+= ok refs=1
+tgid 1
+shmput h6
+= ok
+shmdt h5
+= refs=1
+shmat h5 0xb0000 0 0 0
+= len=4097 off=0 addr=0xb0000 fixed=false perms=rw- max=rwx same=true ok refs=2
+shminfo
+= used=6 tot=261 rss=261 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget -7 65536 666 0 1 1 55
+= h7 id=7 eff=65536 refs=2
+shmset h7 2000 3000 1205
+= ok
+shmstat h7
+= err=13
+translate h7 8192 20480 4096 24576
+= ok n=1 [4096,24576)@1077248/rwx
+shmrmid h5
+= ok refs=2
+shmstat h7
+= err=13
+shmat h7 0x20000 1 0 0
+= err=13
+shmset h5 1000 3000 7301
+= ok
+shmstat h5
+= err=13
+rmidforced 2
+= 0
+shmget 3 18446744073709551615 666 0 1 0 19
+= err=22
+shmget -7 100 400 0 1 0 2
+= h8 id=7 eff=65536 refs=3
+shmfind 1
+= nil
+shmat h7 0x90000 1 1 1
+= err=13
+translate h7 24576 28672 0 32768
+= ok n=1 [0,32768)@1073152/rwx
+shmfind 2
+= h9 refs=2
+shmget -7 18446744073709551615 644 0 0 0 85
+= err=13
+release
+= tot=19
+shmdt h5
+= refs=1
+shmput h5
+= ok
+shmput h7
+= ok
+shmput h8
+= ok
+shmput h9
+= ok
+shminfo
+= used=7 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 1 1700000195271307717 68
+shmfind 1
+= nil
+shmget -7 100 666 0 0 0 74
+= err=2
+shminfo
+= used=0 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmfind 2
+= nil
+rmidforced 2
+= 0
+shmget 1 65536 644 0 1 1 49
+= h0 id=1 eff=65536 refs=2
+shmset h0 5 0 767
+= ok
+shmstat h0
+= key=1 uid=5 gid=0 cuid=0 cgid=0 mode=767 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000195 cpid=49 lpid=0 nattach=0
+shmfind 3
+= nil
+as root
+shmat h0 0xb0000 1 0 0
+= len=65536 off=0 addr=0xb0000 fixed=false perms=r-- max=r-x same=true ok refs=3
+shmdt h0
+= refs=2
+as u4000
+shmset h0 5 0 5624
+= err=1
+shmstat h0
+= key=1 uid=5 gid=0 cuid=0 cgid=0 mode=767 seq=0 segsz=65536 atime=1700000195 dtime=1700000195 ctime=1700000195 cpid=49 lpid=0 nattach=0
+shmget 0 16777216 600 1 0 0 15
+= h1 id=2 eff=16777216 refs=2
+rmidforced 0
+= 2
+shminfo
+= used=2 tot=4112 rss=4112 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmat h1 0x70000 0 0 1
+= len=16777216 off=0 addr=0x70000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shminfo
+= used=2 tot=4112 rss=4112 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=2 tot=4112 rss=4112 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=2 tot=4112 rss=4112 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tick 3944520246
+shmget -7 12288 600 0 0 1 31
+= err=2
+shmget 2 16777216 400 0 0 0 92
+= err=2
+tgid 0
+shmname h0
+= SYSV00000001 dev=68 ino=1 huge=false
+rmidforced 0
+= 0
+shmset h0 5 0 4275
+= err=1
+tick 2095423969
+shmfind 0
+= nil
+tgid 0
+shmname h0
+= SYSV00000001 dev=68 ino=1 huge=false
+shmput h0
+= ok
+shmget 3 4096 400 0 1 0 74
+= h2 id=3 eff=4096 refs=2
+shmget 3 1 0 0 1 1 32
+= err=17
+shmrmid h1
+= ok refs=2
+shmstat h2
+= key=3 uid=4000 gid=4000 cuid=4000 cgid=4000 mode=400 seq=0 segsz=4096 atime=0 dtime=0 ctime=1700000201 cpid=74 lpid=0 nattach=0
+shmget 3 65536 0 0 1 1 51
+= err=17
+shmrmid h1
+= ok refs=2
+shmget 2 100 666 0 1 1 97
+= h3 id=4 eff=4096 refs=2
+shmget 3 4097 644 0 0 0 40
+= err=22
+translate h3 8192 12288 4096 12288
+= bus=err=14 n=0
+shmget 0 65536 600 1 0 1 29
+= h4 id=5 eff=65536 refs=2
+as childroot
+as u2000
+rmidforced 0
+= 0
+shmset h4 5 1000 4055
+= err=1
+shmat h3 0x90000 1 1 0
+= err=13
+shmget -7 100 600 0 0 0 49
+= err=2
+shmat h4 0xd0000 0 0 1
+= err=13
+shmfind -1
+= nil
+shminfo
+= used=5 tot=4130 rss=4130 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h4
+= err=13
+shmput h2
+= ok
+shmget 0 1048576 0 1 1 0 47
+= h5 id=6 eff=1048576 refs=2
+rmidforced 0
+= 0
+as child
+shmget 2 65536 640 0 0 1 80
+= err=22
+shmget 1 4096 666 0 1 1 30
+= err=17
+shmstat h3
+= key=2 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=666 seq=0 segsz=100 atime=0 dtime=0 ctime=1700000201 cpid=97 lpid=0 nattach=0
+shmdt h1
+= refs=1
+shmget 1 65536 0 0 1 1 32
+= err=17
+shmget 1 65536 0 0 0 0 81
+= h6 id=1 eff=65536 refs=2
+shmstat h4
+= err=13
+shmstat h6
+= key=1 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=767 seq=0 segsz=65536 atime=1700000195 dtime=1700000195 ctime=1700000195 cpid=49 lpid=0 nattach=0
+shmget 2 18446744073709551615 600 0 0 1 41
+= err=22
+shminfo
+= used=6 tot=4386 rss=4386 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h4
+= err=1 refs=2
+shmat h5 0xd0000 0 0 1
+= err=13
+shmstat h5
+= err=13
+shmat h1 0x0 0 0 0
+= err=13
+shmat h5 0xa0000 1 0 0
+= err=13
+shmget 3 1 400 0 1 0 5
+= h7 id=3 eff=4096 refs=2
+shmfind 1
+= h8 refs=3
+shmat h8 0xf0000 1 1 1
+= len=65536 off=0 addr=0xf0000 fixed=true perms=r-x max=r-x same=true ok refs=4
+shmat h5 0x80000 0 1 1
+= err=13
+shmput h5
+= ok
+shmname h4
+= SYSV00000000 dev=68 ino=5 huge=false
+as u3000
+shmstat h4
+= err=13
+shmstat h6
+= key=1 uid=5 gid=0 cuid=0 cgid=0 mode=767 seq=0 segsz=65536 atime=1700000201 dtime=1700000195 ctime=1700000195 cpid=49 lpid=0 nattach=2
+rmidforced 0
+= 0
+shmget 1 16777216 400 0 1 0 26
+= err=22
+shmfind 2
+= h9 refs=2
+shmname h4
+= SYSV00000000 dev=68 ino=5 huge=false
+shmname h3
+= SYSV00000002 dev=68 ino=4 huge=false
+shmname h6
+= SYSV00000001 dev=68 ino=1 huge=false
+shmget 3 4096 600 0 1 1 71
+= err=17
+translate h3 4096 12288 0 20480
+= bus=err=14 n=1 [0,4096)@16846848/rwx
+shmget 3 4096 600 0 0 1 63
+= h10 id=3 eff=4096 refs=3
+shmget -7 0 640 0 1 0 43
+= err=22
+as u4000
+shmfind -1
+= nil
+translate h8 8192 16384 0 16384
+= ok n=1 [0,16384)@0/rwx
+shmfind 1
+= h11 refs=5
+tgid 2
+tick 206416720
+shminfo
+= used=6 tot=4386 rss=4386 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmset h3 1000 0 5304
+= ok
+shmget 1 1048576 0 0 0 1 3
+= err=22
+shmrmid h4
+= ok refs=1
+tick 2417390740
+rmidforced 1
+= 0
+shmstat h6
+= key=1 uid=5 gid=0 cuid=0 cgid=0 mode=767 seq=0 segsz=65536 atime=1700000201 dtime=1700000195 ctime=1700000195 cpid=49 lpid=0 nattach=3
+shmstat h8
+= key=1 uid=5 gid=0 cuid=0 cgid=0 mode=767 seq=0 segsz=65536 atime=1700000201 dtime=1700000195 ctime=1700000195 cpid=49 lpid=0 nattach=3
+shmget 1 1 400 0 1 0 95
+= h12 id=1 eff=65536 refs=6
+tick 3890974636
+rmidforced 2
+= 1
+shmat h4 0xf0000 1 1 1
+= err=13
+shmat h9 0x50000 0 1 0
+= err=13
+release
+= tot=4130
+shmput h1
+= ok
+shmput h3
+= ok
+shmput h4
+= ok
+shmput h6
+= ok
+shmput h7
+= ok
+shmdt h8
+= refs=3
+shmput h8
+= ok
+shmput h9
+= ok
+shmput h10
+= ok
+shmput h11
+= ok
+shmput h12
+= ok
+shminfo
+= used=6 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 2 1700000113822179584 64
+as u4000
+shmget 1 100 0 0 0 0 20
+= err=2
+as u3000
+shmget 0 18446744073709551615 644 1 1 0 19
+= err=22
+shmfind 4
+= nil
+shmget 2 16777216 640 0 0 0 83
+= err=2
+tick 3727393699
+shmget 0 18446744073692774400 0 1 1 1 96
+= err=22
+shmget 3 0 400 0 1 0 54
+= err=22
+as u2000
+shmget 1 4097 604 0 0 1 85
+= err=2
+shmget 2 18446744073692774400 604 0 1 0 89
+= err=22
+as childroot
+tick 3169875271
+tgid 1
+as root
+shmget 1 4097 400 0 1 1 7
+= h0 id=1 eff=8192 refs=2
+shmat h0 0x10000 1 0 0
+= len=4097 off=0 addr=0x10000 fixed=false perms=r-- max=r-x same=true ok refs=3
+shmset h0 0 0 720
+= ok
+translate h0 4096 8192 0 12288
+= ok n=1 [0,8192)@0/rwx
+shmget 3 16777216 400 0 1 0 84
+= h1 id=2 eff=16777216 refs=2
+translate h0 12288 20480 4096 24576
+= bus=err=14 n=1 [4096,8192)@4096/rwx
+shmset h0 2000 0 1673
+= ok
+shmstat h0
+= key=1 uid=2000 gid=0 cuid=0 cgid=0 mode=673 seq=0 segsz=4097 atime=1700000120 dtime=0 ctime=1700000120 cpid=7 lpid=1 nattach=1
+shmget 2 0 666 0 1 1 16
+= err=22
+shmput h1
+= ok
+shmset h0 5 1000 3602
+= ok
+shmstat h0
+= key=1 uid=5 gid=1000 cuid=0 cgid=0 mode=602 seq=0 segsz=4097 atime=1700000120 dtime=0 ctime=1700000120 cpid=7 lpid=1 nattach=1
+translate h0 12288 16384 4096 24576
+= bus=err=14 n=1 [4096,8192)@4096/rwx
+shmfind -1
+= nil
+translate h0 4096 12288 4096 12288
+= bus=err=14 n=1 [4096,8192)@4096/rwx
+shminfo
+= used=2 tot=4098 rss=4098 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=2 tot=4098 rss=4098 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=2 tot=4098 rss=4098 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h0
+= key=1 uid=5 gid=1000 cuid=0 cgid=0 mode=602 seq=0 segsz=4097 atime=1700000120 dtime=0 ctime=1700000120 cpid=7 lpid=1 nattach=1
+translate h0 8192 12288 0 20480
+= bus=err=14 n=1 [0,8192)@0/rwx
+translate h0 4096 12288 0 16384
+= bus=err=14 n=1 [0,8192)@0/rwx
+shmget -7 12288 644 0 0 0 66
+= err=2
+as u1000
+shmdt h0
+= refs=2
+shmput h0
+= ok
+tick 583563071
+shmget 1 4097 644 0 1 1 93
+= err=13
+tgid 1
+shmfind 2
+= h2 refs=2
+shmstat h2
+= err=13
+translate h2 5074944 5083136 0 5083136
+= ok n=1 [0,5083136)@8192/rwx
+shmfind 1
+= h3 refs=2
+shmat h3 0x50000 0 0 1
+= err=13
+shmset h3 5 1000 5126
+= err=1
+shmget 0 4097 400 1 0 0 32
+= h4 id=3 eff=8192 refs=2
+shmset h4 5 0 6132
+= ok
+shmput h2
+= ok
+shmget 1 65536 640 0 1 0 84
+= err=22
+shmrmid h4
+= ok refs=1
+shmget -7 1 604 0 1 0 49
+= h5 id=4 eff=4096 refs=2
+shmstat h3
+= err=13
+shmfind 1
+= h6 refs=3
+shmstat h4
+= err=13
+shmstat h6
+= err=13
+shmat h4 0x30000 0 1 1
+= err=13
+shmget 1 16777216 640 0 0 0 78
+= err=22
+shmset h6 1000 3000 3051
+= err=1
+as root
+shmget -7 12288 400 0 0 0 7
+= err=22
+shmfind 4
+= h7 refs=3
+tick 4484826700
+shmget 1 18446744073692774400 604 0 1 0 0
+= err=22
+as root
+shmrmid h7
+= ok refs=2
+as root
+rmidforced 2
+= 0
+tgid 2
+shmrmid h3
+= ok refs=2
+shmfind 2
+= h8 refs=2
+as u3000
+shmat h5 0x70000 0 0 0
+= err=13
+shmstat h6
+= err=13
+shmget 3 0 600 0 1 0 83
+= err=22
+shmput h5
+= ok
+tgid 2
+shmrmid h7
+= err=1 refs=1
+shminfo
+= used=4 tot=4101 rss=4101 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmfind 4
+= h9 refs=2
+shmput h7
+= ok
+translate h8 16527360 16535552 0 16535552
+= ok n=1 [0,16535552)@8192/rwx
+shminfo
+= used=4 tot=4101 rss=4101 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmat h3 0x50000 0 0 0
+= err=13
+shmstat h8
+= err=13
+release
+= tot=4101
+shmput h3
+= ok
+shmput h4
+= ok
+shmput h6
+= ok
+shmput h8
+= ok
+shmput h9
+= ok
+shminfo
+= used=4 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 3 1700000258165940653 78
+shmget 0 65536 644 1 0 1 83
+= h0 id=1 eff=65536 refs=2
+translate h0 16384 20480 0 28672
+= ok n=1 [0,28672)@0/rwx
+shmget 1 18446744073709551615 644 0 1 0 38
+= err=22
+shmget 3 12288 400 0 1 0 88
+= h1 id=2 eff=12288 refs=2
+shmget 3 4097 640 0 1 0 93
+= h2 id=2 eff=12288 refs=3
+as u1000
+shmfind 0
+= nil
+shmstat h0
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000258 cpid=83 lpid=0 nattach=0
+as childroot
+shmset h1 2000 1000 2035
+= err=22
+shmat h1 0x90000 0 1 0
+= err=13
+shmrmid h2
+= ok refs=2
+shmstat h2
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1400 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000258 cpid=88 lpid=0 nattach=1
+rmidforced 2
+= 0
+translate h0 32768 45056 4096 53248
+= ok n=1 [4096,53248)@4096/rwx
+shmget 2 4096 400 0 1 0 78
+= h3 id=3 eff=4096 refs=2
+shmput h3
+= ok
+shmat h2 0xf0000 1 0 1
+= len=12288 off=0 addr=0xf0000 fixed=true perms=r-- max=r-x same=true ok refs=3
+shmget 3 18446744073692774400 644 0 1 0 91
+= err=22
+shmat h1 0x0 1 1 0
+= err=13
+shmfind 3
+= h4 refs=2
+tick 978428855
+shminfo
+= used=3 tot=20 rss=20 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tick 2646618658
+shmfind 4
+= nil
+shmat h0 0x90000 1 0 0
+= len=65536 off=0 addr=0x90000 fixed=false perms=r-- max=r-x same=true ok refs=3
+shmrmid h0
+= ok refs=2
+shmstat h4
+= key=2 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=400 seq=0 segsz=4096 atime=0 dtime=0 ctime=1700000258 cpid=78 lpid=0 nattach=0
+shmget -7 1048576 666 0 1 0 80
+= h5 id=4 eff=1048576 refs=2
+shminfo
+= used=4 tot=276 rss=276 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h5 790528 798720 4096 802816
+= ok n=1 [4096,802816)@86016/rwx
+shmname h0
+= SYSV00000000 dev=78 ino=1 huge=false
+shmstat h2
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1400 seq=0 segsz=12288 atime=1700000258 dtime=0 ctime=1700000258 cpid=88 lpid=0 nattach=2
+shminfo
+= used=4 tot=276 rss=276 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tgid 1
+shmrmid h4
+= ok refs=1
+shmget 0 4096 640 1 1 1 99
+= h6 id=5 eff=4096 refs=2
+shmget 2 65536 600 0 0 1 12
+= err=2
+shmrmid h1
+= ok refs=3
+shmrmid h6
+= ok refs=1
+shmat h1 0x30000 0 0 0
+= err=13
+shmat h5 0x0 0 1 0
+= err=13
+shmstat h5
+= key=4294967289 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=666 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000261 cpid=80 lpid=0 nattach=0
+as u3000
+shmrmid h5
+= err=1 refs=2
+shmget 0 1048576 600 1 0 0 21
+= h7 id=6 eff=1048576 refs=2
+shmstat h4
+= err=13
+shmget 3 4096 400 0 0 0 49
+= err=2
+shminfo
+= used=6 tot=533 rss=533 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h5 708608 716800 0 720896
+= ok n=1 [0,720896)@81920/rwx
+shmget 2 16777216 644 0 1 1 44
+= h8 id=7 eff=16777216 refs=2
+tick 2759993819
+shmat h6 0x90000 1 0 0
+= err=13
+translate h6 8192 20480 0 20480
+= bus=err=14 n=1 [0,4096)@1130496/rwx
+shmrmid h6
+= err=1 refs=1
+shmfind 0
+= nil
+rmidforced 2
+= 2
+shmrmid h1
+= err=1 refs=3
+translate h0 57344 65536 0 69632
+= ok n=1 [0,65536)@0/rwx
+shmdt h0
+= refs=1
+rmidforced 2
+= 2
+shmput h8
+= ok
+shmstat h6
+= err=13
+shmrmid h4
+= err=1 refs=1
+shmstat h2
+= err=13
+shmget 2 1 640 0 1 1 41
+= err=17
+shmat h7 0xe0000 1 0 0
+= len=1048576 off=0 addr=0xe0000 fixed=false perms=r-- max=r-x same=true ok refs=3
+tick 2779747332
+shmstat h2
+= err=13
+shminfo
+= used=7 tot=4629 rss=4629 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=7 tot=4629 rss=4629 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h5
+= err=1 refs=2
+shmstat h5
+= key=4294967289 uid=0 gid=0 cuid=0 cgid=0 mode=666 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000261 cpid=80 lpid=0 nattach=0
+shmat h4 0xc0000 0 0 1
+= err=13
+shminfo
+= used=7 tot=4629 rss=4629 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h0
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1644 seq=0 segsz=65536 atime=1700000261 dtime=1700000264 ctime=1700000258 cpid=83 lpid=1 nattach=0
+shmstat h1
+= err=13
+shminfo
+= used=7 tot=4629 rss=4629 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 2 100 600 0 1 0 63
+= h9 id=7 eff=16777216 refs=2
+translate h0 20480 32768 4096 40960
+= ok n=1 [4096,40960)@4096/rwx
+shmget 2 65536 0 0 0 0 11
+= h10 id=7 eff=16777216 refs=3
+shmput h10
+= ok
+shmget -7 16777216 640 0 0 1 17
+= err=22
+tick 611652953
+translate h2 0 4096 0 12288
+= ok n=1 [0,12288)@65536/rwx
+shmstat h2
+= err=13
+shmget 1 12288 666 0 1 0 82
+= h11 id=8 eff=12288 refs=2
+shmrmid h0
+= err=1 refs=1
+shminfo
+= used=8 tot=4632 rss=4632 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmfind 4
+= h12 refs=3
+shminfo
+= used=8 tot=4632 rss=4632 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+as u4000
+rmidforced 1
+= 2
+translate h4 0 12288 4096 12288
+= bus=err=14 n=0
+as child
+shmset h2 5 1000 7564
+= err=22
+shmname h4
+= SYSV00000000 dev=78 ino=3 huge=false
+shmput h1
+= ok
+shmdt h2
+= refs=1
+shmfind 0
+= nil
+tick 417687453
+shmstat h5
+= key=4294967289 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=666 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000261 cpid=80 lpid=0 nattach=1
+rmidforced 2
+= 1
+shmget 3 65536 600 0 0 0 75
+= err=2
+release
+= tot=4632
+shmput h0
+= ok
+shmput h2
+= ok
+shmput h4
+= ok
+shmput h5
+= ok
+shmput h6
+= ok
+shmdt h7
+= refs=1
+shmput h7
+= ok
+shmput h9
+= ok
+shmput h11
+= ok
+shmput h12
+= ok
+shminfo
+= used=8 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 4 1700000780218853813 16
+tick 1107535143
+shmfind 0
+= nil
+tick 2477788101
+rmidforced 2
+= 0
+shmget -7 100 644 0 1 0 57
+= h0 id=1 eff=4096 refs=2
+shmname h0
+= SYSV-0000007 dev=16 ino=1 huge=false
+shmput h0
+= ok
+rmidforced 1
+= 2
+shminfo
+= used=1 tot=1 rss=1 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 2 1 640 0 1 0 65
+= h1 id=2 eff=4096 refs=2
+shmat h1 0x30000 1 0 0
+= len=1 off=0 addr=0x30000 fixed=false perms=r-- max=r-x same=true ok refs=3
+shmget 0 4096 400 1 0 0 18
+= h2 id=3 eff=4096 refs=2
+shmset h1 5 3000 14
+= ok
+tick 1723669877
+shmget 1 1 0 0 1 0 89
+= h3 id=4 eff=4096 refs=2
+shmrmid h2
+= ok refs=1
+translate h2 8192 16384 4096 24576
+= bus=err=14 n=0
+shmat h3 0x90000 0 0 0
+= len=1 off=0 addr=0x90000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmrmid h3
+= ok refs=2
+shmget -7 18446744073692774400 600 0 1 0 81
+= err=22
+shmget -7 4096 640 0 0 0 48
+= err=22
+rmidforced 1
+= 1
+rmidforced 0
+= 1
+shmfind 1
+= h4 refs=2
+shmget 0 4096 640 1 1 0 99
+= h5 id=5 eff=4096 refs=2
+shmat h2 0x70000 1 0 0
+= len=4096 off=0 addr=0x70000 fixed=false perms=r-- max=r-x same=true ok refs=2
+shmput h5
+= ok
+translate h2 0 8192 0 16384
+= bus=err=14 n=1 [0,4096)@8192/rwx
+shmstat h1
+= key=2 uid=5 gid=3000 cuid=0 cgid=0 mode=14 seq=0 segsz=1 atime=1700000783 dtime=0 ctime=1700000783 cpid=65 lpid=0 nattach=1
+shmstat h3
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1000 seq=0 segsz=1 atime=1700000785 dtime=0 ctime=1700000785 cpid=89 lpid=0 nattach=1
+shmrmid h4
+= ok refs=1
+as child
+tgid 0
+shmat h4 0xa0000 0 0 1
+= err=13
+shmstat h4
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1644 seq=0 segsz=100 atime=0 dtime=0 ctime=1700000783 cpid=57 lpid=0 nattach=0
+tick 4082120390
+shmrmid h1
+= err=1 refs=3
+shmget 1 100 640 0 0 1 12
+= err=2
+shmat h4 0x0 1 1 1
+= err=13
+shmset h3 5 1000 7607
+= err=22
+shmget 1 4097 0 0 0 0 84
+= err=2
+shminfo
+= used=5 tot=5 rss=5 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmfind 1
+= h6 refs=2
+shmname h2
+= SYSV00000000 dev=16 ino=3 huge=false
+shmget -7 1048576 400 0 1 1 69
+= h7 id=6 eff=1048576 refs=2
+shmat h6 0x20000 0 1 0
+= err=13
+shmname h7
+= SYSV-0000007 dev=16 ino=6 huge=false
+shmstat h7
+= key=4294967289 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000789 cpid=69 lpid=0 nattach=0
+tick 4080902142
+tick 3946482820
+translate h3 4096 8192 0 8192
+= bus=err=14 n=1 [0,4096)@12288/rwx
+shmget 0 1048576 666 1 1 0 56
+= h8 id=7 eff=1048576 refs=2
+shmstat h8
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=666 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000797 cpid=56 lpid=0 nattach=0
+shmfind 1
+= h9 refs=3
+shmget 3 4096 600 0 1 0 44
+= h10 id=8 eff=4096 refs=2
+shmfind 1
+= h11 refs=4
+shmget 0 1 600 1 1 1 64
+= h12 id=9 eff=4096 refs=2
+tick 4603016093
+shmat h9 0x80000 0 0 1
+= err=13
+as root
+translate h9 4096 16384 0 16384
+= bus=err=14 n=1 [0,4096)@0/rwx
+shmrmid h8
+= ok refs=1
+shmstat h2
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1400 seq=0 segsz=4096 atime=1700000785 dtime=0 ctime=1700000783 cpid=18 lpid=0 nattach=1
+shmrmid h1
+= ok refs=2
+shmset h4 1000 0 5736
+= ok
+shmrmid h10
+= ok refs=1
+shmfind -1
+= nil
+shmget 1 1048576 640 0 0 1 72
+= err=2
+shmat h9 0x80000 0 0 1
+= len=100 off=0 addr=0x80000 fixed=true perms=rw- max=rwx same=true ok refs=5
+tgid 0
+shmstat h3
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1000 seq=0 segsz=1 atime=1700000785 dtime=0 ctime=1700000785 cpid=89 lpid=0 nattach=1
+rmidforced 1
+= 0
+shmget 3 4096 600 0 1 1 81
+= h13 id=10 eff=4096 refs=2
+rmidforced 1
+= 1
+translate h7 208896 212992 4096 221184
+= ok n=1 [4096,221184)@24576/rwx
+as child
+shmput h6
+= ok
+shmget 1 0 600 0 1 1 87
+= err=22
+shmfind 1
+= h14 refs=5
+shmget 0 18446744073709551615 400 1 0 0 33
+= err=22
+shmget 2 100 666 0 1 0 79
+= h15 id=11 eff=4096 refs=2
+shmget 0 16777216 0 1 1 1 29
+= h16 id=12 eff=16777216 refs=2
+rmidforced 2
+= 1
+shmput h16
+= ok
+shmget 1 4096 604 0 0 0 15
+= err=2
+shmget 0 18446744073709551615 400 1 1 0 9
+= err=22
+shmat h10 0x30000 0 1 1
+= err=13
+shmrmid h7
+= ok refs=1
+shmdt h9
+= refs=4
+shmset h2 2000 3000 3072
+= err=22
+shmat h4 0x30000 0 0 0
+= len=100 off=0 addr=0x30000 fixed=false perms=rw- max=rwx same=true ok refs=5
+shmput h14
+= ok
+shmget 2 1 600 0 1 0 38
+= h17 id=11 eff=4096 refs=3
+shmget 3 4096 0 0 1 1 95
+= err=17
+shmput h10
+= ok
+release
+= tot=519
+shmdt h1
+= refs=1
+shmput h1
+= ok
+shmdt h2
+= refs=1
+shmput h2
+= ok
+shmdt h3
+= refs=1
+shmput h3
+= ok
+shmdt h4
+= refs=3
+shmput h4
+= ok
+shmput h7
+= ok
+shmput h8
+= ok
+shmput h9
+= ok
+shmput h11
+= ok
+shmput h12
+= ok
+shmput h13
+= ok
+shmput h15
+= ok
+shmput h17
+= ok
+shminfo
+= used=12 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 5 1700000889974786556 13
+rmidforced 2
+= 0
+shmget 3 100 600 0 1 0 71
+= h0 id=1 eff=4096 refs=2
+shmset h0 1000 1000 3202
+= ok
+translate h0 4096 12288 0 12288
+= bus=err=14 n=1 [0,4096)@0/rwx
+shmat h0 0xb0000 0 0 1
+= len=100 off=0 addr=0xb0000 fixed=true perms=rw- max=rwx same=true ok refs=3
+translate h0 0 4096 0 12288
+= ok n=1 [0,4096)@0/rwx
+as child
+shmget -7 18446744073692774400 0 0 1 0 6
+= err=22
+shmrmid h0
+= ok refs=2
+tick 2963954855
+shmdt h0
+= refs=1
+as u4000
+shmput h0
+= ok
+rmidforced 0
+= 2
+shmget 1 4097 644 0 0 0 37
+= err=2
+tick 2589272348
+shminfo
+= used=1 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+as u4000
+shmget -7 100 600 0 0 0 96
+= err=2
+tick 2466318208
+tick 3272560371
+shmget 3 18446744073692774400 0 0 0 0 48
+= err=2
+rmidforced 1
+= 0
+shmget 3 1048576 666 0 1 0 63
+= h1 id=2 eff=1048576 refs=2
+shmput h1
+= ok
+shminfo
+= used=2 tot=256 rss=256 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+rmidforced 0
+= 1
+shmget 2 4097 640 0 0 1 64
+= err=2
+tgid 0
+shmget -7 4096 0 0 1 0 47
+= h2 id=3 eff=4096 refs=2
+shmput h2
+= ok
+shmfind 1
+= nil
+shmfind 0
+= nil
+shmget 3 18446744073692774400 0 0 1 1 15
+= err=22
+tgid 2
+shmget 3 4096 604 0 0 1 95
+= h3 id=2 eff=1048576 refs=2
+shmget 3 12288 666 0 0 0 19
+= h4 id=2 eff=1048576 refs=3
+shmset h3 1000 0 6647
+= ok
+as childroot
+shmname h4
+= SYSV00000003 dev=13 ino=2 huge=false
+shmget 1 16777216 644 0 1 1 52
+= h5 id=4 eff=16777216 refs=2
+shmat h5 0xa0000 0 0 0
+= len=16777216 off=0 addr=0xa0000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shminfo
+= used=4 tot=4353 rss=4353 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmput h4
+= ok
+as u3000
+as child
+rmidforced 1
+= 0
+translate h3 307200 319488 4096 327680
+= ok n=1 [4096,327680)@4096/rwx
+shmname h5
+= SYSV00000001 dev=13 ino=4 huge=false
+shmget 2 18446744073692774400 640 0 1 0 15
+= err=22
+shminfo
+= used=4 tot=4353 rss=4353 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+rmidforced 2
+= 1
+shmname h5
+= SYSV00000001 dev=13 ino=4 huge=false
+shmfind 3
+= h6 refs=2
+shmset h6 0 1000 6742
+= err=22
+translate h6 8192 12288 0 20480
+= bus=err=14 n=1 [0,4096)@1048576/rwx
+shmget 0 18446744073692774400 604 1 1 1 91
+= err=22
+tgid 0
+as child
+as childroot
+shmat h3 0xe0000 0 0 1
+= err=13
+release
+= tot=4353
+shmput h3
+= ok
+shmdt h5
+= refs=1
+shmput h5
+= ok
+shmput h6
+= ok
+shminfo
+= used=4 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 6 1700000996611993188 10
+tick 1617605068
+shmget -7 12288 640 0 1 0 50
+= h0 id=1 eff=12288 refs=2
+as child
+translate h0 4096 16384 4096 20480
+= bus=err=14 n=1 [4096,12288)@4096/rwx
+shmat h0 0x30000 0 0 1
+= err=13
+shmput h0
+= ok
+shmget 0 16777216 400 1 1 0 97
+= h1 id=2 eff=16777216 refs=2
+shmrmid h1
+= ok refs=1
+tgid 0
+shmat h1 0x80000 1 0 1
+= len=16777216 off=0 addr=0x80000 fixed=true perms=r-- max=r-x same=true ok refs=2
+as childroot
+shmget 2 18446744073709551615 0 0 1 0 1
+= err=22
+shmstat h1
+= err=13
+shmget 2 100 666 0 0 0 65
+= err=2
+translate h1 11157504 11165696 4096 11169792
+= ok n=1 [4096,11169792)@16384/rwx
+shmget 0 12288 0 1 1 0 9
+= h2 id=3 eff=12288 refs=2
+shmget 2 1048576 600 0 1 0 41
+= h3 id=4 eff=1048576 refs=2
+shmput h3
+= ok
+tick 1189722146
+shmput h2
+= ok
+shmfind 0
+= nil
+as child
+shmfind 2
+= h4 refs=3
+rmidforced 1
+= 0
+shmname h1
+= SYSV00000000 dev=10 ino=2 huge=false
+translate h4 12316672 12328960 0 12328960
+= ok n=1 [0,12328960)@12288/rwx
+shmname h4
+= SYSV00000000 dev=10 ino=2 huge=false
+shminfo
+= used=4 tot=4358 rss=4358 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 3 65536 604 0 1 0 69
+= h5 id=5 eff=65536 refs=2
+shmstat h1
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1400 seq=0 segsz=16777216 atime=1700000998 dtime=0 ctime=1700000998 cpid=97 lpid=0 nattach=2
+shmfind 1
+= h6 refs=2
+shmfind 0
+= nil
+shmget 1 1 604 0 1 1 87
+= h7 id=6 eff=4096 refs=2
+shmget 2 1 0 0 1 0 32
+= h8 id=4 eff=1048576 refs=2
+shmput h4
+= ok
+shmset h6 1000 1000 5420
+= err=22
+tick 3044083176
+shmput h7
+= ok
+shmget 1 0 0 0 1 0 87
+= err=22
+shmget 2 12288 644 0 1 0 97
+= err=13
+shmset h5 1000 1000 1373
+= err=22
+shmget 1 1048576 0 0 1 0 82
+= err=22
+shmget -7 0 604 0 0 1 30
+= err=13
+shmget -7 4096 400 0 1 1 41
+= err=17
+shmfind 4
+= h9 refs=3
+tgid 1
+shmdt h1
+= refs=1
+as u4000
+shmname h5
+= SYSV00000003 dev=10 ino=5 huge=false
+shmput h9
+= ok
+as childroot
+shmstat h6
+= key=4294967289 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=640 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000998 cpid=50 lpid=0 nattach=0
+as u1000
+shmstat h6
+= err=13
+shmput h8
+= ok
+shmput h1
+= ok
+translate h5 16384 20480 0 20480
+= ok n=1 [0,20480)@17850368/rwx
+as u4000
+shmget -7 1048576 400 0 1 0 96
+= err=22
+shmget -7 18446744073709551615 644 0 1 0 55
+= err=22
+shmat h6 0xc0000 0 1 1
+= err=13
+shmstat h6
+= err=13
+shmget 3 16777216 666 0 1 1 13
+= err=13
+translate h5 65536 73728 4096 73728
+= bus=err=14 n=1 [4096,65536)@17854464/rwx
+shmstat h5
+= key=3 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=604 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000999 cpid=69 lpid=0 nattach=0
+shmget 1 0 0 0 0 0 24
+= h10 id=6 eff=4096 refs=2
+shmget 2 100 644 0 1 0 46
+= err=13
+shmget 0 12288 604 1 0 0 32
+= h11 id=7 eff=12288 refs=2
+shmstat h10
+= key=1 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=604 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000999 cpid=87 lpid=0 nattach=0
+shmset h10 5 1000 5564
+= err=1
+translate h11 16384 20480 4096 24576
+= bus=err=14 n=1 [4096,12288)@16384/rwx
+shmput h11
+= ok
+shmget 2 100 604 0 1 0 2
+= err=13
+shmget 1 16777216 640 0 1 0 4
+= err=22
+shmstat h5
+= key=3 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=604 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000999 cpid=69 lpid=0 nattach=0
+shmfind 3
+= h12 refs=2
+shmat h6 0xa0000 1 1 0
+= err=13
+shmstat h6
+= err=13
+translate h12 12288 16384 4096 24576
+= bus=err=14 n=1 [4096,12288)@16793600/rwx
+shmget 2 18446744073692774400 600 0 0 1 54
+= err=22
+rmidforced 0
+= 1
+shmput h5
+= ok
+tick 1407024724
+shminfo
+= used=7 tot=282 rss=282 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmname h10
+= SYSV00000001 dev=10 ino=6 huge=false
+shmat h10 0x50000 0 0 0
+= err=13
+shmstat h10
+= key=1 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=604 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000999 cpid=87 lpid=0 nattach=0
+shmget 0 18446744073709551615 0 1 0 1 2
+= err=22
+shminfo
+= used=7 tot=282 rss=282 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h12 16384 24576 4096 28672
+= bus=err=14 n=1 [4096,12288)@16793600/rwx
+translate h10 0 4096 0 8192
+= ok n=1 [0,4096)@17915904/rwx
+shmat h12 0x10000 1 0 0
+= err=13
+shmget 0 4096 644 1 1 1 16
+= h13 id=8 eff=4096 refs=2
+shmat h12 0xc0000 0 0 1
+= err=13
+shmstat h6
+= err=13
+shmat h10 0x90000 1 0 0
+= len=1 off=0 addr=0x90000 fixed=false perms=r-- max=r-x same=true ok refs=3
+shmfind 0
+= nil
+shmget 0 18446744073692774400 666 1 1 0 45
+= err=22
+shmstat h6
+= err=13
+shmget 3 1048576 640 0 1 0 88
+= err=22
+shmfind 3
+= h14 refs=3
+shminfo
+= used=8 tot=283 rss=283 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmset h6 5 0 161
+= err=1
+release
+= tot=8
+shmput h6
+= ok
+shmdt h10
+= refs=1
+shmput h10
+= ok
+shmput h12
+= ok
+shmput h13
+= ok
+shmput h14
+= ok
+shminfo
+= used=8 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 7 1700000571991666149 81
+shmget 0 4097 640 1 1 1 29
+= h0 id=1 eff=8192 refs=2
+shmget -7 1 0 0 1 0 58
+= h1 id=2 eff=4096 refs=2
+tick 4847098882
+shmrmid h0
+= ok refs=1
+shmstat h1
+= key=4294967289 uid=0 gid=0 cuid=0 cgid=0 mode=0 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000571 cpid=58 lpid=0 nattach=0
+shmput h0
+= ok
+shmat h1 0x60000 0 1 1
+= len=1 off=0 addr=0x60000 fixed=true perms=rwx max=rwx same=true ok refs=3
+translate h1 4096 16384 4096 20480
+= bus=err=14 n=0
+shmrmid h1
+= ok refs=2
+shminfo
+= used=2 tot=1 rss=1 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h1 4096 12288 0 16384
+= bus=err=14 n=1 [0,4096)@8192/rwx
+shmdt h1
+= refs=1
+shmfind 3
+= nil
+tick 1123997214
+shmput h1
+= ok
+shmget 2 12288 604 0 1 0 26
+= h2 id=3 eff=12288 refs=2
+shmfind 2
+= nil
+tick 3846266520
+shmput h2
+= ok
+shmget 3 0 666 0 1 0 46
+= err=22
+tgid 2
+rmidforced 2
+= 0
+rmidforced 0
+= 2
+shmget -7 0 0 0 1 1 79
+= err=22
+shmget 0 1 400 1 0 0 98
+= h3 id=4 eff=4096 refs=2
+shmfind 0
+= nil
+shmstat h3
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000581 cpid=98 lpid=0 nattach=0
+shmstat h3
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000581 cpid=98 lpid=0 nattach=0
+shmat h3 0xd0000 1 0 1
+= len=1 off=0 addr=0xd0000 fixed=true perms=r-- max=r-x same=true ok refs=3
+shmget 1 100 666 0 1 0 10
+= h4 id=5 eff=4096 refs=2
+shmget -7 16777216 644 0 1 1 73
+= h5 id=6 eff=16777216 refs=2
+shmstat h3
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=1 atime=1700000581 dtime=0 ctime=1700000581 cpid=98 lpid=2 nattach=1
+shmput h5
+= ok
+shmat h4 0x40000 0 0 0
+= len=100 off=0 addr=0x40000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmrmid h3
+= ok refs=2
+shmget 3 18446744073709551615 604 0 1 1 94
+= err=22
+shmstat h4
+= key=1 uid=0 gid=0 cuid=0 cgid=0 mode=666 seq=0 segsz=100 atime=1700000581 dtime=0 ctime=1700000581 cpid=10 lpid=2 nattach=1
+shminfo
+= used=6 tot=4101 rss=4101 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h4
+= ok refs=2
+tick 4138471600
+tick 3899263624
+shmstat h3
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1400 seq=0 segsz=1 atime=1700000581 dtime=0 ctime=1700000581 cpid=98 lpid=2 nattach=1
+shminfo
+= used=6 tot=4101 rss=4101 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h4
+= ok refs=2
+translate h4 0 12288 4096 16384
+= bus=err=14 n=0
+shmstat h3
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1400 seq=0 segsz=1 atime=1700000581 dtime=0 ctime=1700000581 cpid=98 lpid=2 nattach=1
+as root
+shmget 0 12288 644 1 1 0 83
+= h6 id=7 eff=12288 refs=2
+shmstat h3
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1400 seq=0 segsz=1 atime=1700000581 dtime=0 ctime=1700000581 cpid=98 lpid=2 nattach=1
+tgid 1
+tick 1023145500
+shmget 0 18446744073692774400 604 1 0 0 61
+= err=22
+shminfo
+= used=7 tot=4104 rss=4104 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=7 tot=4104 rss=4104 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmset h4 0 3000 1217
+= ok
+tick 2394723674
+shmrmid h3
+= ok refs=2
+shmat h6 0xb0000 1 0 0
+= len=12288 off=0 addr=0xb0000 fixed=false perms=r-- max=r-x same=true ok refs=3
+shminfo
+= used=7 tot=4104 rss=4104 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 1 1 604 0 1 0 68
+= h7 id=8 eff=4096 refs=2
+shmget -7 12288 604 0 1 0 10
+= h8 id=6 eff=16777216 refs=2
+shmget -7 4097 640 0 1 0 33
+= h9 id=6 eff=16777216 refs=3
+shmfind 2
+= nil
+shmat h9 0x0 0 1 1
+= len=16777216 off=0 addr=0x0 fixed=true perms=rwx max=rwx same=true ok refs=4
+tgid 2
+shmdt h9
+= refs=3
+shmput h9
+= ok
+shmrmid h4
+= ok refs=2
+shmdt h3
+= refs=1
+shmget 0 18446744073709551615 0 1 0 0 68
+= err=22
+shmfind 2
+= nil
+shmat h8 0x10000 0 0 0
+= len=16777216 off=0 addr=0x10000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmrmid h6
+= ok refs=2
+shmfind 0
+= nil
+shmget 0 65536 640 1 0 0 28
+= h10 id=9 eff=65536 refs=2
+translate h4 8192 20480 0 28672
+= bus=err=14 n=1 [0,4096)@16384/rwx
+shmput h10
+= ok
+shminfo
+= used=9 tot=4121 rss=4121 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h3
+= ok refs=1
+shmfind 3
+= h11 refs=2
+tick 2923807277
+tick 2343163910
+shminfo
+= used=9 tot=4121 rss=4121 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h6
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1644 seq=0 segsz=12288 atime=1700000593 dtime=0 ctime=1700000589 cpid=83 lpid=1 nattach=1
+shmdt h6
+= refs=1
+shmstat h11
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=604 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000577 cpid=26 lpid=0 nattach=0
+shmstat h8
+= key=4294967289 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=16777216 atime=1700000593 dtime=1700000593 ctime=1700000581 cpid=73 lpid=2 nattach=1
+shmat h11 0x40000 1 0 1
+= len=12288 off=0 addr=0x40000 fixed=true perms=r-- max=r-x same=true ok refs=3
+shmget 1 1048576 666 0 1 0 19
+= err=22
+translate h4 8192 12288 0 16384
+= bus=err=14 n=1 [0,4096)@16384/rwx
+translate h7 4096 8192 0 8192
+= bus=err=14 n=1 [0,4096)@16809984/rwx
+shmstat h8
+= key=4294967289 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=16777216 atime=1700000593 dtime=1700000593 ctime=1700000581 cpid=73 lpid=2 nattach=1
+shmname h6
+= SYSV00000000 dev=81 ino=7 huge=false
+translate h8 12726272 12734464 0 12742656
+= ok n=1 [0,12742656)@20480/rwx
+shmget 0 4096 600 1 0 0 42
+= h12 id=10 eff=4096 refs=2
+translate h4 8192 16384 4096 20480
+= bus=err=14 n=0
+shmstat h11
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=604 seq=0 segsz=12288 atime=1700000598 dtime=0 ctime=1700000577 cpid=26 lpid=2 nattach=1
+shmfind 4
+= h13 refs=2
+shmname h11
+= SYSV00000002 dev=81 ino=3 huge=false
+release
+= tot=4106
+shmput h3
+= ok
+shmdt h4
+= refs=1
+shmput h4
+= ok
+shmput h6
+= ok
+shmput h7
+= ok
+shmdt h8
+= refs=1
+shmput h8
+= ok
+shmdt h11
+= refs=1
+shmput h11
+= ok
+shmput h12
+= ok
+shmput h13
+= ok
+shminfo
+= used=10 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 8 1700000538637719336 51
+shminfo
+= used=0 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 1 1 666 0 1 1 3
+= h0 id=1 eff=4096 refs=2
+shmput h0
+= ok
+as u2000
+tgid 2
+tgid 2
+shmget 3 100 600 0 0 0 12
+= err=2
+tick 2565481902
+rmidforced 2
+= 0
+shmget 3 65536 604 0 1 1 64
+= h1 id=2 eff=65536 refs=2
+shmput h1
+= ok
+shmget 3 100 640 0 1 0 49
+= h2 id=2 eff=65536 refs=2
+shmput h2
+= ok
+tick 498736343
+shmget 3 65536 604 0 1 0 56
+= h3 id=2 eff=65536 refs=2
+shmput h3
+= ok
+shmfind 2
+= h4 refs=2
+shmstat h4
+= key=3 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=604 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000541 cpid=64 lpid=0 nattach=0
+shmat h4 0x60000 0 0 0
+= len=65536 off=0 addr=0x60000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmget 3 16777216 0 0 1 0 61
+= err=22
+shmfind -1
+= nil
+shminfo
+= used=2 tot=17 rss=17 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 2 12288 644 0 1 1 23
+= h5 id=3 eff=12288 refs=2
+shmstat h5
+= key=2 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=644 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000541 cpid=23 lpid=0 nattach=0
+shmget 1 65536 400 0 1 0 29
+= err=22
+shmstat h5
+= key=2 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=644 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000541 cpid=23 lpid=0 nattach=0
+translate h4 0 4096 4096 12288
+= ok n=1 [4096,12288)@8192/rwx
+shmat h5 0xb0000 0 0 1
+= len=12288 off=0 addr=0xb0000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmstat h5
+= key=2 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=644 seq=0 segsz=12288 atime=1700000541 dtime=0 ctime=1700000541 cpid=23 lpid=2 nattach=1
+shmdt h5
+= refs=2
+translate h4 57344 69632 0 77824
+= bus=err=14 n=1 [0,65536)@4096/rwx
+shmname h5
+= SYSV00000002 dev=51 ino=3 huge=false
+shmrmid h5
+= ok refs=1
+tick 303776963
+shmget 2 12288 400 0 1 0 43
+= h6 id=4 eff=12288 refs=2
+shmget 2 18446744073692774400 640 0 1 1 49
+= err=22
+shmstat h4
+= key=3 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=604 seq=0 segsz=65536 atime=1700000541 dtime=0 ctime=1700000541 cpid=64 lpid=2 nattach=1
+shmfind 1
+= h7 refs=2
+translate h4 24576 28672 0 32768
+= ok n=1 [0,32768)@4096/rwx
+shmget 2 65536 666 0 1 0 23
+= err=13
+shmat h7 0x30000 1 0 1
+= len=1 off=0 addr=0x30000 fixed=true perms=r-- max=r-x same=true ok refs=3
+shmset h5 0 1000 10
+= ok
+shmset h4 1000 1000 1317
+= ok
+shmget 2 4097 400 0 0 0 44
+= h8 id=4 eff=12288 refs=3
+shmget -7 16777216 666 0 1 1 40
+= h9 id=5 eff=16777216 refs=2
+shmname h9
+= SYSV-0000007 dev=51 ino=5 huge=false
+shmname h7
+= SYSV00000001 dev=51 ino=1 huge=false
+shmfind 2
+= h10 refs=4
+shmget -7 1048576 666 0 0 0 31
+= h11 id=5 eff=16777216 refs=3
+shmname h9
+= SYSV-0000007 dev=51 ino=5 huge=false
+as u2000
+shmget -7 4097 644 0 0 0 95
+= h12 id=5 eff=16777216 refs=4
+shmstat h11
+= key=4294967289 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=666 seq=0 segsz=16777216 atime=0 dtime=0 ctime=1700000542 cpid=40 lpid=0 nattach=2
+shmrmid h8
+= ok refs=2
+shmfind 4
+= h13 refs=3
+shmget -7 1 400 0 1 0 25
+= h14 id=5 eff=16777216 refs=5
+translate h4 53248 65536 0 69632
+= ok n=1 [0,65536)@4096/rwx
+shmname h13
+= SYSV00000000 dev=51 ino=4 huge=false
+shmget 2 100 604 0 0 1 3
+= err=2
+translate h4 16384 24576 4096 28672
+= ok n=1 [4096,28672)@8192/rwx
+shmat h12 0xc0000 1 0 1
+= len=16777216 off=0 addr=0xc0000 fixed=true perms=r-- max=r-x same=true ok refs=6
+shmdt h4
+= refs=3
+shmget 2 18446744073709551615 604 0 1 0 22
+= err=22
+tick 3696262157
+shmrmid h4
+= ok refs=2
+shmget 1 1 600 0 1 0 94
+= h15 id=1 eff=4096 refs=4
+shmstat h5
+= err=13
+shmstat h11
+= key=4294967289 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=666 seq=0 segsz=16777216 atime=1700000542 dtime=0 ctime=1700000542 cpid=40 lpid=2 nattach=4
+shmname h15
+= SYSV00000001 dev=51 ino=1 huge=false
+tick 1582485111
+shmat h10 0x0 1 0 0
+= err=13
+translate h12 10989568 10997760 0 11005952
+= ok n=1 [0,11005952)@94208/rwx
+shmat h10 0xc0000 1 0 0
+= err=13
+shmrmid h8
+= ok refs=3
+as u1000
+shmstat h15
+= key=1 uid=0 gid=0 cuid=0 cgid=0 mode=666 seq=0 segsz=1 atime=1700000542 dtime=0 ctime=1700000538 cpid=3 lpid=2 nattach=2
+rmidforced 0
+= 2
+tgid 0
+tgid 2
+shmfind 2
+= h16 refs=3
+shmfind 4
+= h17 refs=4
+shmstat h12
+= key=4294967289 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=666 seq=0 segsz=16777216 atime=1700000542 dtime=0 ctime=1700000542 cpid=40 lpid=2 nattach=4
+shmstat h13
+= err=13
+shminfo
+= used=5 tot=4119 rss=4119 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h13
+= err=13
+shmset h7 1000 1000 170
+= err=1
+shmget 3 100 0 0 1 1 66
+= h18 id=6 eff=4096 refs=2
+tick 2255448604
+release
+= tot=4120
+shmput h4
+= ok
+shmput h5
+= ok
+shmput h6
+= ok
+shmdt h7
+= refs=2
+shmput h7
+= ok
+shmput h8
+= ok
+shmput h9
+= ok
+shmput h10
+= ok
+shmput h11
+= ok
+shmdt h12
+= refs=2
+shmput h12
+= ok
+shmput h13
+= ok
+shmput h14
+= ok
+shmput h15
+= ok
+shmput h16
+= ok
+shmput h17
+= ok
+shmput h18
+= ok
+shminfo
+= used=6 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 9 1700000790886265725 77
+rmidforced 1
+= 0
+shmget 0 65536 600 1 0 0 44
+= h0 id=1 eff=65536 refs=2
+as child
+shmget 1 65536 640 0 1 1 7
+= h1 id=2 eff=65536 refs=2
+shminfo
+= used=2 tot=32 rss=32 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+rmidforced 1
+= 1
+shmget 0 65536 640 1 1 0 85
+= h2 id=3 eff=65536 refs=2
+translate h1 57344 65536 4096 65536
+= ok n=1 [4096,65536)@69632/rwx
+shminfo
+= used=3 tot=48 rss=48 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tick 1956846853
+shmget -7 16777216 640 0 1 1 72
+= h3 id=4 eff=16777216 refs=2
+shmstat h0
+= err=13
+shmstat h1
+= key=1 uid=0 gid=0 cuid=0 cgid=0 mode=640 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000790 cpid=7 lpid=0 nattach=0
+shmstat h1
+= key=1 uid=0 gid=0 cuid=0 cgid=0 mode=640 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000790 cpid=7 lpid=0 nattach=0
+shmfind 0
+= nil
+shminfo
+= used=4 tot=4144 rss=4144 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tick 178792143
+shmget 3 65536 400 0 0 1 69
+= err=2
+shmat h1 0x80000 0 0 0
+= len=65536 off=0 addr=0x80000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmget 1 12288 400 0 1 0 23
+= h4 id=2 eff=65536 refs=4
+shminfo
+= used=4 tot=4144 rss=4144 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h4
+= ok refs=3
+shmdt h1
+= refs=2
+shmstat h1
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1640 seq=0 segsz=65536 atime=1700000793 dtime=1700000793 ctime=1700000790 cpid=7 lpid=0 nattach=1
+shmget 0 18446744073709551615 604 1 1 0 76
+= err=22
+shmget 2 18446744073692774400 0 0 1 0 27
+= err=22
+shmat h4 0x40000 0 1 1
+= err=13
+shmrmid h2
+= ok refs=1
+shmget 1 4097 600 0 0 0 61
+= err=2
+rmidforced 1
+= 1
+shmget 2 16777216 600 0 0 1 41
+= err=2
+shmat h4 0x30000 1 0 1
+= len=65536 off=0 addr=0x30000 fixed=true perms=r-- max=r-x same=true ok refs=3
+shmget 2 1 644 0 0 1 11
+= err=2
+tick 2068114455
+rmidforced 2
+= 1
+as childroot
+shmget -7 100 604 0 1 0 63
+= err=13
+tgid 1
+shmat h3 0x90000 1 0 1
+= err=13
+shmat h1 0x20000 0 1 0
+= err=13
+shmat h2 0x50000 0 0 0
+= err=13
+translate h2 0 4096 4096 4096
+= ok n=0
+shmname h1
+= SYSV00000000 dev=77 ino=2 huge=false
+shmat h2 0x70000 0 0 0
+= err=13
+tgid 2
+shmstat h4
+= err=13
+tgid 1
+translate h3 7663616 7675904 0 7680000
+= ok n=1 [0,7680000)@196608/rwx
+shmat h0 0x40000 0 0 1
+= len=65536 off=0 addr=0x40000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmname h1
+= SYSV00000000 dev=77 ino=2 huge=false
+shmput h1
+= ok
+shmget 3 12288 666 0 1 0 13
+= h5 id=5 eff=12288 refs=2
+as u2000
+shmput h5
+= ok
+shmat h3 0x70000 1 0 1
+= len=16777216 off=0 addr=0x70000 fixed=true perms=r-- max=r-x same=true ok refs=3
+shmget 1 12288 400 0 0 0 30
+= err=2
+shmstat h2
+= key=0 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=1640 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000790 cpid=85 lpid=0 nattach=0
+translate h2 49152 61440 0 65536
+= ok n=1 [0,65536)@131072/rwx
+shmget 0 4097 640 1 1 1 9
+= h6 id=6 eff=8192 refs=2
+shmget 1 12288 666 0 0 1 22
+= err=2
+shmget 0 1 600 1 1 1 3
+= h7 id=7 eff=4096 refs=2
+shmput h2
+= ok
+shmdt h4
+= refs=1
+shmstat h6
+= key=0 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=640 seq=0 segsz=4097 atime=0 dtime=0 ctime=1700000795 cpid=9 lpid=0 nattach=0
+shmget 1 1 0 0 1 0 47
+= h8 id=8 eff=4096 refs=2
+tick 1351595433
+shmfind 0
+= nil
+shmdt h0
+= refs=2
+shmat h6 0x90000 0 0 1
+= len=4097 off=0 addr=0x90000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmstat h0
+= err=13
+shmstat h7
+= key=0 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=600 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000795 cpid=3 lpid=0 nattach=0
+shmstat h6
+= key=0 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=640 seq=0 segsz=4097 atime=1700000796 dtime=0 ctime=1700000795 cpid=9 lpid=1 nattach=1
+translate h8 4096 8192 4096 16384
+= bus=err=14 n=0
+shmput h8
+= ok
+shmget 1 1048576 600 0 1 1 28
+= err=17
+rmidforced 0
+= 2
+shmat h4 0x80000 0 0 1
+= err=13
+shmrmid h6
+= ok refs=2
+shmget 1 0 0 0 1 0 45
+= err=22
+shmset h6 2000 0 3075
+= ok
+shmset h6 5 0 7351
+= ok
+shmat h0 0xf0000 0 0 1
+= err=13
+shmrmid h3
+= err=1 refs=3
+shmstat h0
+= err=13
+shmstat h7
+= key=0 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=600 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000795 cpid=3 lpid=0 nattach=0
+shmget 1 65536 604 0 0 0 33
+= err=13
+shmat h4 0x60000 1 1 0
+= err=13
+shmfind 2
+= h9 refs=2
+shmat h7 0xa0000 0 0 0
+= len=1 off=0 addr=0xa0000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmname h0
+= SYSV00000000 dev=77 ino=1 huge=false
+tgid 2
+shmget -7 65536 0 0 1 1 31
+= err=17
+shmat h0 0x0 1 0 0
+= err=13
+as childroot
+shmget 1 1048576 644 0 1 0 61
+= err=13
+shmget 2 12288 0 0 0 0 49
+= err=2
+shmat h4 0x20000 0 0 0
+= err=13
+shmstat h6
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=0 mode=1351 seq=0 segsz=4097 atime=1700000796 dtime=0 ctime=1700000796 cpid=9 lpid=1 nattach=1
+shmset h0 5 3000 6603
+= err=22
+release
+= tot=4131
+shmput h0
+= ok
+shmdt h3
+= refs=1
+shmput h3
+= ok
+shmput h4
+= ok
+shmdt h6
+= refs=1
+shmput h6
+= ok
+shmdt h7
+= refs=1
+shmput h7
+= ok
+shmput h9
+= ok
+shminfo
+= used=8 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 10 1700000972168024126 81
+shmget 1 12288 666 0 1 1 76
+= h0 id=1 eff=12288 refs=2
+shmstat h0
+= key=1 uid=0 gid=0 cuid=0 cgid=0 mode=666 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000972 cpid=76 lpid=0 nattach=0
+shmset h0 2000 1000 1746
+= ok
+as child
+rmidforced 0
+= 0
+shmget 2 12288 644 0 0 0 11
+= err=2
+shmput h0
+= ok
+shmget 0 4097 604 1 1 0 21
+= h1 id=2 eff=8192 refs=2
+shmat h1 0x90000 0 0 0
+= len=4097 off=0 addr=0x90000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shminfo
+= used=2 tot=5 rss=5 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+as u1000
+shmfind -1
+= nil
+translate h1 8192 12288 4096 16384
+= bus=err=14 n=1 [4096,8192)@16384/rwx
+rmidforced 2
+= 0
+shmrmid h1
+= ok refs=2
+shmget 0 4097 0 1 1 1 65
+= h2 id=3 eff=8192 refs=2
+translate h1 4096 16384 4096 24576
+= bus=err=14 n=1 [4096,8192)@16384/rwx
+tick 4604703871
+shmget -7 0 604 0 0 0 13
+= err=2
+shmget 1 1 666 0 1 0 22
+= err=13
+shmstat h1
+= key=0 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=1604 seq=0 segsz=4097 atime=1700000972 dtime=0 ctime=1700000972 cpid=21 lpid=0 nattach=1
+shmat h2 0xb0000 1 0 1
+= err=13
+translate h2 8192 12288 0 16384
+= bus=err=14 n=1 [0,8192)@20480/rwx
+shmstat h2
+= err=13
+shmget 2 65536 400 0 0 0 83
+= err=2
+rmidforced 1
+= 2
+shmstat h1
+= key=0 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=1604 seq=0 segsz=4097 atime=1700000972 dtime=0 ctime=1700000972 cpid=21 lpid=0 nattach=1
+shmname h2
+= SYSV00000000 dev=81 ino=3 huge=false
+shmstat h2
+= err=13
+shmname h1
+= SYSV00000000 dev=81 ino=2 huge=false
+tgid 2
+tgid 2
+shmstat h2
+= err=13
+shmput h2
+= ok
+shmrmid h1
+= ok refs=2
+rmidforced 1
+= 1
+shmget 0 4096 400 1 1 1 31
+= h3 id=4 eff=4096 refs=2
+rmidforced 0
+= 1
+shmget 3 1 600 0 1 0 34
+= h4 id=5 eff=4096 refs=2
+as u3000
+shmput h3
+= ok
+shmname h4
+= SYSV00000003 dev=81 ino=5 huge=false
+shminfo
+= used=5 tot=9 rss=9 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 3 0 604 0 0 0 35
+= err=13
+shmfind 1
+= h5 refs=2
+shmfind -1
+= nil
+shmget 2 4097 666 0 1 1 41
+= h6 id=6 eff=8192 refs=2
+shmset h4 2000 1000 5175
+= err=1
+shminfo
+= used=6 tot=11 rss=11 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmput h4
+= ok
+shmstat h1
+= err=13
+shmfind -1
+= nil
+shmfind 3
+= h7 refs=2
+shmrmid h1
+= err=1 refs=2
+tick 3219417840
+shmat h5 0xf0000 0 0 1
+= err=13
+shmstat h5
+= key=1 uid=2000 gid=1000 cuid=0 cgid=0 mode=746 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000972 cpid=76 lpid=0 nattach=0
+shmstat h5
+= key=1 uid=2000 gid=1000 cuid=0 cgid=0 mode=746 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000972 cpid=76 lpid=0 nattach=0
+shmget 1 0 666 0 1 1 90
+= err=22
+shmset h7 1000 3000 4323
+= err=1
+shmget 3 65536 400 0 1 0 11
+= err=22
+shmput h5
+= ok
+shmput h7
+= ok
+tick 3153910605
+shmdt h1
+= refs=1
+shmget 2 100 400 0 1 0 46
+= h8 id=6 eff=8192 refs=3
+translate h6 12288 20480 4096 28672
+= bus=err=14 n=1 [4096,8192)@40960/rwx
+shmstat h6
+= key=2 uid=3000 gid=3000 cuid=3000 cgid=3000 mode=666 seq=0 segsz=4097 atime=0 dtime=0 ctime=1700000976 cpid=41 lpid=0 nattach=1
+shmget 1 100 0 0 1 1 64
+= err=17
+translate h1 4096 8192 0 16384
+= ok n=1 [0,8192)@12288/rwx
+rmidforced 0
+= 0
+shmrmid h1
+= err=1 refs=1
+shmat h8 0x50000 0 0 1
+= len=4097 off=0 addr=0x50000 fixed=true perms=rw- max=rwx same=true ok refs=4
+shmname h8
+= SYSV00000002 dev=81 ino=6 huge=false
+tgid 0
+shmname h1
+= SYSV00000000 dev=81 ino=2 huge=false
+shmfind 3
+= h9 refs=2
+translate h1 12288 20480 4096 28672
+= bus=err=14 n=1 [4096,8192)@16384/rwx
+translate h1 8192 12288 0 20480
+= bus=err=14 n=1 [0,8192)@12288/rwx
+shmget 2 65536 0 0 0 1 49
+= err=22
+shmat h9 0x0 0 0 0
+= err=13
+shmfind 2
+= h10 refs=2
+shminfo
+= used=6 tot=11 rss=11 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmset h6 5 1000 4231
+= ok
+shmat h1 0xf0000 0 1 1
+= err=13
+translate h1 12288 20480 4096 28672
+= bus=err=14 n=1 [4096,8192)@16384/rwx
+shmstat h1
+= err=13
+shmname h6
+= SYSV00000002 dev=81 ino=6 huge=false
+tick 2442320052
+shmstat h6
+= err=13
+rmidforced 2
+= 0
+shminfo
+= used=6 tot=11 rss=11 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h1
+= err=13
+shmget 1 1 644 0 1 0 49
+= h11 id=1 eff=12288 refs=2
+shmget 3 16777216 0 0 1 1 1
+= err=17
+shmset h1 0 3000 14
+= err=1
+as u1000
+shmget 0 65536 400 1 1 0 88
+= h12 id=7 eff=65536 refs=2
+rmidforced 1
+= 2
+shmfind 4
+= h13 refs=2
+translate h1 12288 20480 4096 28672
+= bus=err=14 n=1 [4096,8192)@16384/rwx
+shmget 0 1 600 1 1 0 84
+= h14 id=8 eff=4096 refs=2
+shmstat h12
+= key=0 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=400 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000985 cpid=88 lpid=0 nattach=0
+translate h9 8192 16384 0 16384
+= bus=err=14 n=1 [0,8192)@20480/rwx
+shmget -7 65536 400 0 1 0 44
+= h15 id=9 eff=65536 refs=2
+shmrmid h11
+= err=1 refs=2
+shmat h12 0x50000 1 0 1
+= len=65536 off=0 addr=0x50000 fixed=true perms=r-- max=r-x same=true ok refs=3
+translate h12 65536 73728 0 73728
+= bus=err=14 n=1 [0,65536)@45056/rwx
+release
+= tot=43
+shmput h1
+= ok
+shmput h6
+= ok
+shmdt h8
+= refs=1
+shmput h8
+= ok
+shmput h9
+= ok
+shmput h10
+= ok
+shmput h11
+= ok
+shmdt h12
+= refs=1
+shmput h12
+= ok
+shmput h13
+= ok
+shmput h14
+= ok
+shmput h15
+= ok
+shminfo
+= used=9 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 11 1700000164474976657 4
+tgid 1
+rmidforced 1
+= 0
+rmidforced 1
+= 1
+rmidforced 0
+= 1
+shmget 1 18446744073692774400 604 0 0 0 33
+= err=2
+as child
+shmget -7 1048576 604 0 0 0 5
+= err=2
+shminfo
+= used=0 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+as u2000
+shmget 3 100 644 0 1 1 7
+= h0 id=1 eff=4096 refs=2
+shmget 0 18446744073709551615 400 1 1 0 74
+= err=22
+shmset h0 2000 1000 7340
+= ok
+tgid 2
+shmrmid h0
+= ok refs=1
+shmat h0 0x40000 1 1 1
+= err=13
+shmget 3 16777216 600 0 1 0 54
+= h1 id=2 eff=16777216 refs=2
+shmstat h0
+= err=13
+as childroot
+shmget 3 100 400 0 1 0 42
+= h2 id=2 eff=16777216 refs=3
+shmput h0
+= ok
+shmat h2 0xc0000 0 0 1
+= err=13
+shmname h2
+= SYSV00000003 dev=4 ino=2 huge=false
+as u1000
+shmat h2 0x30000 0 0 0
+= err=13
+shmstat h1
+= err=13
+shmget 2 4096 640 0 0 0 29
+= err=2
+shmget -7 1048576 600 0 1 0 1
+= h3 id=3 eff=1048576 refs=2
+shmget 1 1 644 0 1 0 56
+= h4 id=4 eff=4096 refs=2
+shminfo
+= used=4 tot=4353 rss=4353 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmat h2 0x30000 0 1 0
+= err=13
+shmput h2
+= ok
+shmput h1
+= ok
+tgid 0
+rmidforced 1
+= 0
+shmget -7 4096 600 0 0 0 30
+= h5 id=3 eff=1048576 refs=3
+shmget 2 16777216 600 0 1 0 45
+= h6 id=5 eff=16777216 refs=2
+shmput h5
+= ok
+shmset h6 1000 0 4502
+= ok
+shmput h6
+= ok
+tick 127559541
+shmstat h3
+= key=4294967289 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=600 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000164 cpid=1 lpid=0 nattach=0
+shmat h3 0x40000 0 0 1
+= len=1048576 off=0 addr=0x40000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmstat h3
+= key=4294967289 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=600 seq=0 segsz=1048576 atime=1700000164 dtime=0 ctime=1700000164 cpid=1 lpid=0 nattach=1
+shmstat h4
+= key=1 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=644 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000164 cpid=56 lpid=0 nattach=0
+shmfind 4
+= h7 refs=3
+shminfo
+= used=5 tot=8449 rss=8449 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmat h4 0x90000 1 0 0
+= len=1 off=0 addr=0x90000 fixed=false perms=r-- max=r-x same=true ok refs=4
+shmfind 3
+= h8 refs=4
+as u1000
+as root
+shmrmid h8
+= ok refs=3
+shmstat h8
+= key=0 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=1600 seq=0 segsz=1048576 atime=1700000164 dtime=0 ctime=1700000164 cpid=1 lpid=0 nattach=2
+shmstat h7
+= key=1 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=644 seq=0 segsz=1 atime=1700000164 dtime=0 ctime=1700000164 cpid=56 lpid=0 nattach=2
+shmget 3 1048576 0 0 1 1 54
+= err=17
+shmget -7 1048576 666 0 1 0 72
+= h9 id=6 eff=1048576 refs=2
+shmstat h7
+= key=1 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=644 seq=0 segsz=1 atime=1700000164 dtime=0 ctime=1700000164 cpid=56 lpid=0 nattach=2
+as childroot
+shmfind 4
+= h10 refs=5
+shmput h10
+= ok
+shmget 2 18446744073709551615 604 0 0 1 55
+= err=13
+shmstat h3
+= err=13
+translate h8 577536 585728 0 593920
+= ok n=1 [0,593920)@16781312/rwx
+tick 3897354582
+shmrmid h9
+= ok refs=1
+shmget 3 18446744073692774400 640 0 1 0 92
+= err=22
+translate h8 819200 823296 4096 823296
+= ok n=1 [4096,823296)@16785408/rwx
+shmstat h8
+= err=13
+rmidforced 0
+= 1
+shmget 1 4096 600 0 1 1 38
+= err=17
+shmget -7 100 0 0 1 0 54
+= h11 id=7 eff=4096 refs=2
+shminfo
+= used=7 tot=8706 rss=8706 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h9
+= ok refs=1
+tick 1370396292
+shmat h8 0x30000 0 0 1
+= err=13
+shmget 0 16777216 666 1 1 0 44
+= h12 id=8 eff=16777216 refs=2
+shmget 3 1 604 0 1 1 30
+= err=13
+shmput h11
+= ok
+shmat h8 0x50000 0 0 0
+= err=13
+shmset h7 2000 3000 4465
+= err=22
+shmat h9 0x10000 1 0 0
+= len=1048576 off=0 addr=0x10000 fixed=false perms=r-- max=r-x same=true ok refs=2
+shmget 3 4096 666 0 1 1 78
+= err=13
+shmstat h9
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1666 seq=0 segsz=1048576 atime=1700000169 dtime=0 ctime=1700000164 cpid=72 lpid=0 nattach=1
+shmstat h9
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1666 seq=0 segsz=1048576 atime=1700000169 dtime=0 ctime=1700000164 cpid=72 lpid=0 nattach=1
+shmget 1 18446744073692774400 604 0 1 0 10
+= err=22
+shmget 0 1048576 0 1 0 0 15
+= h13 id=9 eff=1048576 refs=2
+translate h4 8192 12288 4096 12288
+= bus=err=14 n=0
+translate h9 274432 282624 4096 290816
+= ok n=1 [4096,290816)@34611200/rwx
+shmrmid h9
+= ok refs=2
+shmstat h12
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=666 seq=0 segsz=16777216 atime=0 dtime=0 ctime=1700000169 cpid=44 lpid=0 nattach=0
+shmget 3 4096 666 0 0 1 47
+= err=13
+shmname h4
+= SYSV00000001 dev=4 ino=4 huge=false
+tick 1219147685
+shmput h13
+= ok
+translate h9 815104 823296 4096 831488
+= ok n=1 [4096,831488)@34611200/rwx
+shmstat h7
+= key=1 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=1 atime=1700000164 dtime=0 ctime=1700000164 cpid=56 lpid=0 nattach=2
+as u2000
+rmidforced 0
+= 0
+release
+= tot=4609
+shmdt h3
+= refs=2
+shmput h3
+= ok
+shmdt h4
+= refs=2
+shmput h4
+= ok
+shmput h7
+= ok
+shmput h8
+= ok
+shmdt h9
+= refs=1
+shmput h9
+= ok
+shmput h12
+= ok
+shminfo
+= used=9 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 12 1700000952685238317 17
+shmget 0 0 666 1 0 0 26
+= err=22
+tgid 0
+shmget -7 4096 640 0 0 0 81
+= err=2
+shminfo
+= used=0 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmfind 0
+= nil
+shmfind -1
+= nil
+shmfind 4
+= nil
+shmfind 3
+= nil
+shmget 2 12288 604 0 0 0 92
+= err=2
+shmget 2 18446744073709551615 400 0 0 0 58
+= err=2
+as u4000
+tick 3194960926
+tick 2840890555
+shmfind 2
+= nil
+as child
+shmget 0 4096 0 1 1 0 43
+= h0 id=1 eff=4096 refs=2
+shmget 0 1 0 1 1 1 90
+= h1 id=2 eff=4096 refs=2
+shminfo
+= used=2 tot=2 rss=2 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tick 2968113017
+shmname h1
+= SYSV00000000 dev=17 ino=2 huge=false
+shmget 0 16777216 0 1 1 0 21
+= h2 id=3 eff=16777216 refs=2
+rmidforced 1
+= 0
+shminfo
+= used=3 tot=4098 rss=4098 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmat h1 0xa0000 0 0 0
+= err=13
+shmget 3 1 640 0 1 0 95
+= h3 id=4 eff=4096 refs=2
+shmget -7 1048576 604 0 1 0 27
+= h4 id=5 eff=1048576 refs=2
+shmrmid h2
+= ok refs=1
+shmput h4
+= ok
+rmidforced 0
+= 1
+shminfo
+= used=5 tot=4355 rss=4355 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmat h3 0xe0000 0 0 0
+= len=1 off=0 addr=0xe0000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmput h1
+= ok
+shmfind 3
+= h5 refs=2
+shmget 2 4096 644 0 1 0 64
+= h6 id=6 eff=4096 refs=2
+shmget 1 4096 604 0 1 0 43
+= h7 id=7 eff=4096 refs=2
+shminfo
+= used=7 tot=4357 rss=4357 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h5
+= ok refs=2
+shmput h0
+= ok
+translate h5 14888960 14901248 0 14905344
+= ok n=1 [0,14905344)@8192/rwx
+translate h2 516096 524288 4096 528384
+= ok n=1 [4096,528384)@12288/rwx
+rmidforced 0
+= 0
+shmname h7
+= SYSV00000001 dev=17 ino=7 huge=false
+shmstat h5
+= err=13
+shmget -7 12288 0 0 1 0 34
+= h8 id=5 eff=1048576 refs=2
+shmname h2
+= SYSV00000000 dev=17 ino=3 huge=false
+tick 746504420
+shminfo
+= used=7 tot=4357 rss=4357 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tick 512975878
+shmget 1 4096 604 0 0 0 28
+= h9 id=7 eff=4096 refs=3
+shmget 0 12288 640 1 1 0 71
+= h10 id=8 eff=12288 refs=2
+as u2000
+shmget 2 1 0 0 0 0 93
+= h11 id=6 eff=4096 refs=3
+rmidforced 1
+= 0
+shmput h7
+= ok
+shmstat h11
+= key=2 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=644 seq=0 segsz=4096 atime=0 dtime=0 ctime=1700000961 cpid=64 lpid=0 nattach=1
+shmset h2 5 3000 3437
+= err=1
+shmrmid h10
+= err=1 refs=2
+shmstat h2
+= err=13
+shmname h2
+= SYSV00000000 dev=17 ino=3 huge=false
+shmfind -1
+= nil
+shmget 0 0 0 1 1 1 31
+= err=22
+shmstat h2
+= err=13
+shmrmid h6
+= err=1 refs=3
+rmidforced 1
+= 1
+shmget 1 0 0 0 1 0 93
+= err=22
+shminfo
+= used=8 tot=4360 rss=4360 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmat h2 0x50000 0 1 0
+= err=13
+rmidforced 1
+= 1
+translate h11 0 4096 0 12288
+= ok n=1 [0,4096)@17838080/rwx
+translate h6 4096 16384 0 20480
+= bus=err=14 n=1 [0,4096)@17838080/rwx
+shmstat h10
+= key=0 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=640 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000962 cpid=71 lpid=0 nattach=0
+shmget 0 0 644 1 0 1 18
+= err=22
+translate h11 0 8192 4096 8192
+= bus=err=14 n=0
+as childroot
+shmrmid h8
+= err=1 refs=2
+shmfind 0
+= nil
+tick 678356022
+as root
+shmget 2 0 640 0 1 1 95
+= err=22
+shmrmid h10
+= ok refs=1
+shmget 2 16777216 604 0 1 1 88
+= err=17
+shmstat h2
+= key=0 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=1000 seq=0 segsz=16777216 atime=0 dtime=0 ctime=1700000961 cpid=21 lpid=0 nattach=1
+rmidforced 2
+= 1
+shmdt h3
+= refs=2
+rmidforced 2
+= 2
+shmfind -1
+= nil
+shmrmid h8
+= ok refs=1
+shminfo
+= used=8 tot=4360 rss=4360 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h6 4096 12288 4096 16384
+= bus=err=14 n=0
+as u1000
+shmstat h2
+= err=13
+translate h3 8192 16384 4096 16384
+= bus=err=14 n=0
+shminfo
+= used=8 tot=4360 rss=4360 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+release
+= tot=4358
+shmput h2
+= ok
+shmput h3
+= ok
+shmput h5
+= ok
+shmput h6
+= ok
+shmput h8
+= ok
+shmput h9
+= ok
+shmput h10
+= ok
+shmput h11
+= ok
+shminfo
+= used=8 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 13 1700000251773685739 51
+rmidforced 2
+= 0
+shmget 3 16777216 640 0 1 0 3
+= h0 id=1 eff=16777216 refs=2
+shmset h0 1000 0 7266
+= ok
+shmget 1 65536 600 0 1 1 2
+= h1 id=2 eff=65536 refs=2
+shmget 2 1 640 0 1 1 12
+= h2 id=3 eff=4096 refs=2
+shmname h1
+= SYSV00000001 dev=51 ino=2 huge=false
+rmidforced 2
+= 2
+as u3000
+translate h2 8192 16384 0 16384
+= bus=err=14 n=1 [0,4096)@16842752/rwx
+shmput h1
+= ok
+shmat h2 0x90000 1 0 1
+= err=13
+shmstat h0
+= key=3 uid=1000 gid=0 cuid=0 cgid=0 mode=266 seq=0 segsz=16777216 atime=0 dtime=0 ctime=1700000251 cpid=3 lpid=0 nattach=0
+shmget -7 18446744073692774400 666 0 1 0 80
+= err=22
+tick 800412528
+shmput h0
+= ok
+shmrmid h2
+= err=1 refs=2
+tgid 1
+shminfo
+= used=3 tot=4113 rss=4113 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h2 4096 8192 0 8192
+= bus=err=14 n=1 [0,4096)@16842752/rwx
+as root
+tgid 1
+shmput h2
+= ok
+shmfind 2
+= h3 refs=2
+shmat h3 0x30000 0 0 0
+= len=65536 off=0 addr=0x30000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmstat h3
+= key=1 uid=0 gid=0 cuid=0 cgid=0 mode=600 seq=0 segsz=65536 atime=1700000252 dtime=0 ctime=1700000251 cpid=2 lpid=1 nattach=1
+shmget 1 4097 400 0 1 0 48
+= h4 id=2 eff=65536 refs=4
+shmget 3 0 644 0 0 1 43
+= h5 id=1 eff=16777216 refs=2
+shmdt h3
+= refs=3
+shmget 3 1 666 0 1 1 72
+= err=17
+shmat h3 0x80000 1 0 0
+= len=65536 off=0 addr=0x80000 fixed=false perms=r-- max=r-x same=true ok refs=4
+shmget 0 1 644 1 1 0 19
+= h6 id=4 eff=4096 refs=2
+shmget 3 12288 604 0 1 1 69
+= err=17
+shmget -7 100 400 0 1 1 41
+= h7 id=5 eff=4096 refs=2
+translate h5 4071424 4079616 4096 4087808
+= ok n=1 [4096,4087808)@4096/rwx
+shmget 0 12288 640 1 0 0 22
+= h8 id=6 eff=12288 refs=2
+shmset h3 5 0 4471
+= ok
+shmget -7 65536 666 0 1 1 16
+= err=17
+shmput h4
+= ok
+rmidforced 1
+= 2
+shmset h6 2000 1000 1346
+= ok
+shmname h7
+= SYSV-0000007 dev=51 ino=5 huge=false
+shmset h3 1000 3000 2606
+= ok
+tick 2032710589
+shmget 3 1048576 600 0 1 0 68
+= h9 id=1 eff=16777216 refs=3
+translate h8 0 8192 0 16384
+= ok n=1 [0,12288)@16855040/rwx
+shmget 0 18446744073709551615 600 1 0 0 21
+= err=22
+shminfo
+= used=6 tot=4118 rss=4118 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmdt h3
+= refs=2
+shmat h8 0x0 0 0 0
+= len=12288 off=0 addr=0x0 fixed=false perms=rw- max=rwx same=true ok refs=3
+tick 95258384
+shmdt h8
+= refs=2
+tgid 2
+shmget 2 65536 640 0 0 0 8
+= err=22
+shmget 0 100 666 1 1 0 21
+= h10 id=7 eff=4096 refs=2
+tick 4091339140
+shmrmid h10
+= ok refs=1
+translate h7 4096 16384 0 20480
+= bus=err=14 n=1 [0,4096)@16850944/rwx
+shmstat h5
+= key=3 uid=1000 gid=0 cuid=0 cgid=0 mode=266 seq=0 segsz=16777216 atime=0 dtime=0 ctime=1700000251 cpid=3 lpid=0 nattach=1
+shmrmid h8
+= ok refs=1
+shmfind -1
+= nil
+shmat h5 0x40000 1 0 1
+= len=16777216 off=0 addr=0x40000 fixed=true perms=r-- max=r-x same=true ok refs=4
+shmstat h8
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1640 seq=0 segsz=12288 atime=1700000254 dtime=1700000254 ctime=1700000252 cpid=22 lpid=1 nattach=0
+shmget 1 0 644 0 1 0 48
+= err=22
+shminfo
+= used=7 tot=4119 rss=4119 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 3 4096 0 0 1 1 6
+= err=17
+shmfind 2
+= h11 refs=3
+shmfind -1
+= nil
+shmstat h8
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1640 seq=0 segsz=12288 atime=1700000254 dtime=1700000254 ctime=1700000252 cpid=22 lpid=1 nattach=0
+shmat h6 0xa0000 0 0 1
+= len=1 off=0 addr=0xa0000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmname h10
+= SYSV00000000 dev=51 ino=7 huge=false
+shmname h11
+= SYSV00000001 dev=51 ino=2 huge=false
+tick 80941401
+tick 3692182467
+shmput h3
+= ok
+shmget 3 65536 644 0 1 1 0
+= err=17
+shmput h9
+= ok
+translate h6 8192 12288 0 12288
+= bus=err=14 n=1 [0,4096)@16846848/rwx
+shmset h7 0 0 6270
+= ok
+tgid 1
+shmput h11
+= ok
+translate h6 4096 8192 0 8192
+= bus=err=14 n=1 [0,4096)@16846848/rwx
+shmget 3 18446744073692774400 640 0 0 1 35
+= err=22
+shmstat h5
+= key=3 uid=1000 gid=0 cuid=0 cgid=0 mode=266 seq=0 segsz=16777216 atime=1700000258 dtime=0 ctime=1700000251 cpid=3 lpid=2 nattach=1
+shmfind -1
+= nil
+rmidforced 1
+= 1
+shminfo
+= used=7 tot=4119 rss=4119 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h7
+= key=4294967289 uid=0 gid=0 cuid=0 cgid=0 mode=270 seq=0 segsz=100 atime=0 dtime=0 ctime=1700000262 cpid=41 lpid=0 nattach=0
+shmstat h5
+= key=3 uid=1000 gid=0 cuid=0 cgid=0 mode=266 seq=0 segsz=16777216 atime=1700000258 dtime=0 ctime=1700000251 cpid=3 lpid=2 nattach=1
+shmname h10
+= SYSV00000000 dev=51 ino=7 huge=false
+shmstat h6
+= key=0 uid=2000 gid=1000 cuid=0 cgid=0 mode=346 seq=0 segsz=1 atime=1700000258 dtime=0 ctime=1700000252 cpid=19 lpid=2 nattach=1
+shmget 1 18446744073709551615 0 0 1 0 62
+= err=22
+shmrmid h7
+= ok refs=1
+shmat h7 0x80000 0 0 0
+= len=100 off=0 addr=0x80000 fixed=false perms=rw- max=rwx same=true ok refs=2
+shmname h7
+= SYSV00000000 dev=51 ino=5 huge=false
+shmstat h7
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1270 seq=0 segsz=100 atime=1700000262 dtime=0 ctime=1700000262 cpid=41 lpid=1 nattach=1
+shmrmid h6
+= ok refs=2
+as u3000
+translate h8 0 8192 4096 12288
+= ok n=1 [4096,12288)@16859136/rwx
+shmrmid h8
+= err=1 refs=1
+shmget 0 16777216 640 1 1 0 70
+= h12 id=8 eff=16777216 refs=2
+shmget -7 12288 604 0 1 0 82
+= h13 id=9 eff=12288 refs=2
+shmget 1 65536 400 0 1 1 85
+= err=17
+tgid 2
+shmput h12
+= ok
+shmfind 0
+= nil
+shmget 1 0 666 0 0 0 69
+= err=13
+translate h10 4096 16384 4096 24576
+= bus=err=14 n=0
+release
+= tot=4105
+shmdt h5
+= refs=1
+shmput h5
+= ok
+shmdt h6
+= refs=1
+shmput h6
+= ok
+shmdt h7
+= refs=1
+shmput h7
+= ok
+shmput h8
+= ok
+shmput h10
+= ok
+shmput h13
+= ok
+shminfo
+= used=9 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 14 1700000659129779399 3
+shmget 0 18446744073692774400 640 1 1 0 94
+= err=22
+shmget 0 18446744073709551615 666 1 0 1 51
+= err=22
+shmget 3 16777216 400 0 1 0 35
+= h0 id=1 eff=16777216 refs=2
+rmidforced 1
+= 0
+shmget 1 100 666 0 0 1 30
+= err=2
+shmget 2 1 604 0 1 0 23
+= h1 id=2 eff=4096 refs=2
+shmat h1 0x10000 0 1 1
+= len=1 off=0 addr=0x10000 fixed=true perms=rwx max=rwx same=true ok refs=3
+shmdt h1
+= refs=2
+shmname h1
+= SYSV00000002 dev=3 ino=2 huge=false
+as u3000
+shmput h0
+= ok
+shmat h1 0x30000 0 0 1
+= err=13
+shmget -7 4096 604 0 1 0 85
+= h2 id=3 eff=4096 refs=2
+shmrmid h1
+= err=1 refs=2
+shmget 2 18446744073692774400 600 0 1 0 39
+= err=22
+as u4000
+rmidforced 1
+= 1
+translate h1 0 12288 0 20480
+= bus=err=14 n=1 [0,4096)@16777216/rwx
+shmget 2 1048576 666 0 1 0 7
+= err=13
+translate h2 8192 20480 4096 20480
+= bus=err=14 n=0
+shmstat h1
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=604 seq=0 segsz=1 atime=1700000659 dtime=1700000659 ctime=1700000659 cpid=23 lpid=0 nattach=0
+shmat h2 0xa0000 0 1 1
+= err=13
+shmat h2 0xe0000 0 1 0
+= err=13
+shmname h2
+= SYSV-0000007 dev=3 ino=3 huge=false
+shmfind -1
+= nil
+shmat h1 0x60000 0 1 1
+= err=13
+tick 353437819
+shmat h2 0x60000 0 1 1
+= err=13
+shmat h1 0x50000 0 0 0
+= err=13
+shmput h1
+= ok
+tick 350599
+shminfo
+= used=3 tot=4098 rss=4098 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmat h2 0xf0000 1 0 0
+= len=4096 off=0 addr=0xf0000 fixed=false perms=r-- max=r-x same=true ok refs=3
+shmfind 2
+= h3 refs=2
+shmget 3 4096 644 0 0 0 14
+= err=13
+shmdt h2
+= refs=2
+shmrmid h2
+= err=1 refs=2
+shmget 1 16777216 0 0 1 0 46
+= h4 id=4 eff=16777216 refs=2
+shmput h3
+= ok
+shmput h4
+= ok
+shmget 2 18446744073692774400 640 0 1 1 18
+= err=22
+shmfind 2
+= h5 refs=2
+as u3000
+shminfo
+= used=4 tot=8194 rss=8194 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=4 tot=8194 rss=8194 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+rmidforced 1
+= 1
+shmget -7 12288 600 0 1 0 22
+= err=22
+shmat h5 0xf0000 0 1 0
+= err=13
+shmput h5
+= ok
+shmfind 2
+= h6 refs=2
+shminfo
+= used=4 tot=8194 rss=8194 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 0 12288 644 1 0 0 2
+= h7 id=5 eff=12288 refs=2
+translate h2 0 4096 4096 4096
+= ok n=0
+shminfo
+= used=5 tot=8197 rss=8197 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 3 18446744073692774400 666 0 1 0 57
+= err=22
+shmat h7 0x90000 1 0 1
+= len=12288 off=0 addr=0x90000 fixed=true perms=r-- max=r-x same=true ok refs=3
+shmfind 3
+= h8 refs=3
+shmput h8
+= ok
+shmput h2
+= ok
+tgid 0
+shmget 0 12288 640 1 1 0 89
+= h9 id=6 eff=12288 refs=2
+shmname h6
+= SYSV00000002 dev=3 ino=2 huge=false
+shmat h9 0x0 1 0 0
+= len=12288 off=0 addr=0x0 fixed=false perms=r-- max=r-x same=true ok refs=3
+shmfind 1
+= h10 refs=2
+tgid 2
+as u1000
+translate h9 0 8192 4096 16384
+= ok n=1 [4096,12288)@33579008/rwx
+shmstat h6
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=604 seq=0 segsz=1 atime=1700000659 dtime=1700000659 ctime=1700000659 cpid=23 lpid=0 nattach=0
+shmfind 4
+= h11 refs=2
+shmstat h7
+= key=0 uid=3000 gid=3000 cuid=3000 cgid=3000 mode=644 seq=0 segsz=12288 atime=1700000659 dtime=0 ctime=1700000659 cpid=2 lpid=0 nattach=1
+tgid 1
+shmfind -1
+= nil
+shmstat h9
+= err=13
+shmget 3 18446744073709551615 666 0 1 1 97
+= err=22
+shmget 1 12288 0 0 1 1 24
+= err=17
+shmat h10 0xf0000 0 0 1
+= err=13
+translate h9 0 12288 4096 12288
+= ok n=1 [4096,12288)@33579008/rwx
+shmget 0 0 600 1 1 0 31
+= err=22
+shmat h6 0xa0000 0 1 1
+= err=13
+shmstat h9
+= err=13
+as root
+tgid 0
+shmget 3 12288 400 0 1 0 83
+= h12 id=1 eff=16777216 refs=3
+shminfo
+= used=6 tot=8200 rss=8200 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmput h12
+= ok
+shmrmid h9
+= ok refs=2
+shmat h6 0x10000 1 1 0
+= len=1 off=0 addr=0x10000 fixed=false perms=r-x max=r-x same=true ok refs=3
+translate h6 8192 16384 4096 24576
+= bus=err=14 n=0
+translate h9 4096 16384 4096 20480
+= bus=err=14 n=1 [4096,12288)@33579008/rwx
+shmrmid h9
+= ok refs=2
+shmat h10 0xb0000 1 0 1
+= len=16777216 off=0 addr=0xb0000 fixed=true perms=r-- max=r-x same=true ok refs=3
+rmidforced 0
+= 1
+rmidforced 2
+= 0
+shmfind -1
+= nil
+shmset h10 0 1000 5726
+= ok
+shmrmid h9
+= ok refs=2
+translate h9 16384 28672 0 32768
+= bus=err=14 n=1 [0,12288)@33574912/rwx
+shmfind 4
+= h13 refs=3
+tick 3682062207
+translate h10 11530240 11538432 4096 11542528
+= ok n=1 [4096,11542528)@4096/rwx
+shmset h13 5 3000 4233
+= ok
+shmfind 4
+= h14 refs=4
+shmget 2 4096 640 0 0 0 64
+= err=22
+translate h14 6103040 6115328 4096 6123520
+= ok n=1 [4096,6123520)@16789504/rwx
+release
+= tot=8199
+shmdt h6
+= refs=1
+shmput h6
+= ok
+shmdt h7
+= refs=1
+shmput h7
+= ok
+shmdt h9
+= refs=1
+shmput h9
+= ok
+shmdt h10
+= refs=1
+shmput h10
+= ok
+shmput h11
+= ok
+shmput h13
+= ok
+shmput h14
+= ok
+shminfo
+= used=6 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 15 1700000945494181459 37
+tgid 0
+rmidforced 0
+= 0
+shmget 1 1048576 400 0 1 1 69
+= h0 id=1 eff=1048576 refs=2
+shmput h0
+= ok
+shmget 3 16777216 644 0 0 1 77
+= err=2
+shmget -7 0 640 0 1 0 95
+= err=22
+shmget 2 16777216 666 0 1 0 78
+= h1 id=2 eff=16777216 refs=2
+translate h1 13635584 13647872 4096 13647872
+= ok n=1 [4096,13647872)@1052672/rwx
+shmset h1 5 3000 2334
+= ok
+shmput h1
+= ok
+shminfo
+= used=2 tot=4352 rss=4352 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tgid 0
+shmget 0 1048576 0 1 1 1 11
+= h2 id=3 eff=1048576 refs=2
+tick 4467484613
+shmget 3 1048576 640 0 1 1 44
+= h3 id=4 eff=1048576 refs=2
+shmstat h3
+= key=3 uid=0 gid=0 cuid=0 cgid=0 mode=640 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000949 cpid=44 lpid=0 nattach=0
+shminfo
+= used=4 tot=4864 rss=4864 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h3
+= key=3 uid=0 gid=0 cuid=0 cgid=0 mode=640 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000949 cpid=44 lpid=0 nattach=0
+tick 2478049819
+tgid 0
+shmstat h3
+= key=3 uid=0 gid=0 cuid=0 cgid=0 mode=640 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000949 cpid=44 lpid=0 nattach=0
+shmat h2 0x40000 1 1 1
+= len=1048576 off=0 addr=0x40000 fixed=true perms=r-x max=r-x same=true ok refs=3
+shmdt h2
+= refs=2
+shmrmid h2
+= ok refs=1
+shmrmid h2
+= ok refs=1
+rmidforced 0
+= 0
+tgid 2
+translate h2 577536 589824 4096 598016
+= ok n=1 [4096,598016)@17829888/rwx
+shmrmid h2
+= ok refs=1
+shmfind 3
+= h4 refs=2
+shmrmid h3
+= ok refs=1
+shmput h3
+= ok
+shmset h2 1000 3000 1203
+= ok
+shmat h2 0xc0000 0 1 1
+= len=1048576 off=0 addr=0xc0000 fixed=true perms=rwx max=rwx same=true ok refs=3
+tgid 0
+shmdt h2
+= refs=2
+shmput h2
+= ok
+shminfo
+= used=4 tot=4608 rss=4608 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=4 tot=4608 rss=4608 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h4
+= key=0 uid=1000 gid=3000 cuid=0 cgid=0 mode=1203 seq=0 segsz=1048576 atime=1700000952 dtime=1700000952 ctime=1700000952 cpid=11 lpid=2 nattach=0
+shmput h4
+= ok
+shmget 3 12288 666 0 1 0 52
+= h5 id=5 eff=12288 refs=2
+shmfind 1
+= h6 refs=2
+shmfind 1
+= h7 refs=3
+shmname h5
+= SYSV00000003 dev=37 ino=5 huge=false
+shmname h7
+= SYSV00000001 dev=37 ino=1 huge=false
+shmname h5
+= SYSV00000003 dev=37 ino=5 huge=false
+shmstat h6
+= key=1 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000945 cpid=69 lpid=0 nattach=1
+shmput h7
+= ok
+shmrmid h6
+= ok refs=1
+shmat h6 0x70000 0 1 1
+= len=1048576 off=0 addr=0x70000 fixed=true perms=rwx max=rwx same=true ok refs=2
+shmdt h6
+= refs=1
+shmset h6 1000 3000 4436
+= ok
+shmset h6 5 1000 1524
+= ok
+tgid 1
+shmget 1 12288 0 0 1 1 35
+= h8 id=6 eff=12288 refs=2
+shmget -7 4096 604 0 1 0 94
+= h9 id=7 eff=4096 refs=2
+shmstat h6
+= key=0 uid=5 gid=1000 cuid=0 cgid=0 mode=1524 seq=0 segsz=1048576 atime=1700000952 dtime=1700000952 ctime=1700000952 cpid=69 lpid=0 nattach=0
+shmstat h8
+= key=1 uid=0 gid=0 cuid=0 cgid=0 mode=0 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000952 cpid=35 lpid=0 nattach=0
+shmput h6
+= ok
+shmrmid h5
+= ok refs=1
+as childroot
+shmget -7 18446744073709551615 0 0 0 0 38
+= err=22
+shmset h9 5 1000 5664
+= err=22
+shmget 0 0 604 1 1 1 8
+= err=22
+rmidforced 0
+= 0
+shmrmid h8
+= ok refs=1
+tick 1984899014
+shmrmid h8
+= ok refs=1
+shmput h9
+= ok
+rmidforced 0
+= 0
+shminfo
+= used=7 tot=4103 rss=4103 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h5
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1666 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000952 cpid=52 lpid=0 nattach=0
+translate h5 0 12288 0 12288
+= ok n=1 [0,12288)@17825792/rwx
+shmstat h5
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1666 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000952 cpid=52 lpid=0 nattach=0
+tgid 2
+shminfo
+= used=7 tot=4103 rss=4103 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h8
+= err=13
+shmget 3 4096 666 0 1 0 2
+= h10 id=8 eff=4096 refs=2
+shmname h10
+= SYSV00000003 dev=37 ino=8 huge=false
+shmrmid h10
+= ok refs=1
+shmat h8 0xe0000 1 0 1
+= err=13
+rmidforced 2
+= 0
+shmstat h10
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1666 seq=0 segsz=4096 atime=0 dtime=0 ctime=1700000954 cpid=2 lpid=0 nattach=0
+shmstat h5
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1666 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000952 cpid=52 lpid=0 nattach=0
+shmat h5 0x40000 0 1 1
+= err=13
+shmstat h8
+= err=13
+shmget 3 4096 604 0 1 1 5
+= h11 id=9 eff=4096 refs=2
+shmset h11 5 1000 1557
+= err=22
+translate h5 0 4096 4096 8192
+= ok n=1 [4096,8192)@17829888/rwx
+shmstat h11
+= key=3 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=604 seq=0 segsz=4096 atime=0 dtime=0 ctime=1700000954 cpid=5 lpid=0 nattach=0
+release
+= tot=8
+shmput h5
+= ok
+shmput h8
+= ok
+shmput h10
+= ok
+shmput h11
+= ok
+shminfo
+= used=9 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 16 1700000261126448670 69
+tgid 0
+shmget 2 1048576 640 0 1 0 50
+= h0 id=1 eff=1048576 refs=2
+shmrmid h0
+= ok refs=1
+shminfo
+= used=1 tot=256 rss=256 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h0 761856 774144 0 782336
+= ok n=1 [0,782336)@0/rwx
+shmname h0
+= SYSV00000000 dev=69 ino=1 huge=false
+translate h0 561152 573440 0 573440
+= ok n=1 [0,573440)@0/rwx
+shmat h0 0x90000 1 0 0
+= len=1048576 off=0 addr=0x90000 fixed=false perms=r-- max=r-x same=true ok refs=2
+shmname h0
+= SYSV00000000 dev=69 ino=1 huge=false
+tick 336776115
+shmset h0 0 3000 6230
+= ok
+shmstat h0
+= key=0 uid=0 gid=3000 cuid=0 cgid=0 mode=1230 seq=0 segsz=1048576 atime=1700000261 dtime=0 ctime=1700000261 cpid=50 lpid=0 nattach=1
+shmget 3 1048576 644 0 0 1 50
+= err=2
+translate h0 1048576 1060864 0 1069056
+= bus=err=14 n=1 [0,1048576)@0/rwx
+shmstat h0
+= key=0 uid=0 gid=3000 cuid=0 cgid=0 mode=1230 seq=0 segsz=1048576 atime=1700000261 dtime=0 ctime=1700000261 cpid=50 lpid=0 nattach=1
+shmget 0 100 666 1 1 0 80
+= h1 id=2 eff=4096 refs=2
+shmfind 0
+= nil
+shmget 0 65536 644 1 1 0 0
+= h2 id=3 eff=65536 refs=2
+shmstat h2
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000261 cpid=0 lpid=0 nattach=0
+shmrmid h0
+= ok refs=2
+shmat h2 0xf0000 0 0 0
+= len=65536 off=0 addr=0xf0000 fixed=false perms=rw- max=rwx same=true ok refs=3
+tick 406796347
+shmget 2 4096 400 0 1 1 7
+= h3 id=4 eff=4096 refs=2
+shmstat h3
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=4096 atime=0 dtime=0 ctime=1700000261 cpid=7 lpid=0 nattach=0
+shmdt h0
+= refs=1
+shmget 0 0 644 1 1 0 16
+= err=22
+shmrmid h1
+= ok refs=1
+shmput h0
+= ok
+shmfind 0
+= nil
+shmrmid h2
+= ok refs=2
+tick 2707493454
+shmat h1 0x90000 0 0 0
+= len=100 off=0 addr=0x90000 fixed=false perms=rw- max=rwx same=true ok refs=2
+shmfind 0
+= nil
+shmstat h2
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1644 seq=0 segsz=65536 atime=1700000261 dtime=0 ctime=1700000261 cpid=0 lpid=0 nattach=1
+shmstat h3
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=4096 atime=0 dtime=0 ctime=1700000261 cpid=7 lpid=0 nattach=0
+shmget 1 4096 600 0 1 0 72
+= h4 id=5 eff=4096 refs=2
+tick 4037480652
+tgid 1
+shmstat h3
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=4096 atime=0 dtime=0 ctime=1700000261 cpid=7 lpid=0 nattach=0
+shmat h3 0xc0000 0 1 1
+= len=4096 off=0 addr=0xc0000 fixed=true perms=rwx max=rwx same=true ok refs=3
+shmat h4 0x80000 1 0 1
+= len=4096 off=0 addr=0x80000 fixed=true perms=r-- max=r-x same=true ok refs=3
+shmrmid h2
+= ok refs=2
+shmdt h4
+= refs=2
+translate h4 4096 16384 4096 16384
+= bus=err=14 n=0
+shmget 3 12288 644 0 0 0 2
+= err=2
+shmfind 2
+= h5 refs=3
+tick 2905627892
+shmrmid h5
+= ok refs=3
+shmget 2 0 604 0 0 1 4
+= h6 id=4 eff=4096 refs=4
+shmname h5
+= SYSV00000000 dev=69 ino=2 huge=false
+shmget -7 0 400 0 1 1 20
+= err=22
+shmstat h6
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=4096 atime=1700000268 dtime=0 ctime=1700000261 cpid=7 lpid=1 nattach=2
+as u4000
+shmset h2 0 1000 2750
+= err=1
+shmset h2 5 0 6206
+= err=1
+shmget 0 18446744073692774400 640 1 1 0 10
+= err=22
+tgid 0
+shmname h6
+= SYSV00000002 dev=69 ino=4 huge=false
+tgid 2
+shmname h5
+= SYSV00000000 dev=69 ino=2 huge=false
+tgid 1
+as u3000
+shmstat h4
+= err=13
+shmdt h2
+= refs=1
+translate h5 8192 20480 4096 28672
+= bus=err=14 n=0
+shmname h3
+= SYSV00000002 dev=69 ino=4 huge=false
+shmstat h2
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1644 seq=0 segsz=65536 atime=1700000261 dtime=1700000271 ctime=1700000261 cpid=0 lpid=1 nattach=0
+shmat h6 0x50000 0 0 1
+= err=13
+shmget -7 18446744073709551615 600 0 1 0 79
+= err=22
+translate h4 8192 20480 0 24576
+= bus=err=14 n=1 [0,4096)@0/rwx
+shmset h4 0 3000 763
+= err=1
+shmstat h4
+= err=13
+shmrmid h1
+= err=1 refs=3
+tick 3172384015
+shmget 2 1048576 640 0 0 0 28
+= err=22
+shmat h4 0x0 0 0 1
+= err=13
+shmat h5 0xa0000 1 0 0
+= len=100 off=0 addr=0xa0000 fixed=false perms=r-- max=r-x same=true ok refs=4
+shmrmid h4
+= err=1 refs=2
+as u1000
+shmstat h3
+= err=13
+shmat h6 0x0 0 0 1
+= err=13
+shmrmid h5
+= err=1 refs=4
+shmrmid h2
+= err=1 refs=1
+shmstat h3
+= err=13
+shmstat h6
+= err=13
+shmstat h6
+= err=13
+shmget -7 18446744073709551615 0 0 1 0 27
+= err=22
+translate h4 8192 12288 0 16384
+= bus=err=14 n=1 [0,4096)@0/rwx
+shmset h2 5 1000 3222
+= err=1
+translate h4 0 4096 0 12288
+= ok n=1 [0,4096)@0/rwx
+shmrmid h3
+= err=1 refs=4
+shmname h5
+= SYSV00000000 dev=69 ino=2 huge=false
+tick 1361176783
+shmset h3 5 0 300
+= err=1
+shmfind 0
+= nil
+shmput h4
+= ok
+shmrmid h5
+= err=1 refs=4
+release
+= tot=18
+shmdt h1
+= refs=3
+shmput h1
+= ok
+shmput h2
+= ok
+shmdt h3
+= refs=2
+shmput h3
+= ok
+shmdt h5
+= refs=1
+shmput h5
+= ok
+shmput h6
+= ok
+shminfo
+= used=5 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 17 1700000097692231596 13
+shmget -7 1048576 400 0 0 0 35
+= err=2
+tgid 1
+shmget 1 18446744073709551615 666 0 1 1 96
+= err=22
+shminfo
+= used=0 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+rmidforced 1
+= 0
+rmidforced 0
+= 1
+shmget 2 12288 644 0 0 1 0
+= err=2
+shmfind -1
+= nil
+shmget -7 18446744073709551615 644 0 0 0 82
+= err=2
+shmget 0 18446744073709551615 604 1 0 0 40
+= err=22
+shmget 0 16777216 640 1 1 1 67
+= h0 id=1 eff=16777216 refs=2
+shmat h0 0x50000 0 0 0
+= len=16777216 off=0 addr=0x50000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmset h0 5 1000 3005
+= ok
+translate h0 1765376 1777664 4096 1785856
+= ok n=1 [4096,1785856)@4096/rwx
+shmdt h0
+= refs=2
+shmat h0 0xf0000 0 1 0
+= len=16777216 off=0 addr=0xf0000 fixed=false perms=rwx max=rwx same=true ok refs=3
+translate h0 11780096 11792384 0 11796480
+= ok n=1 [0,11796480)@0/rwx
+rmidforced 0
+= 0
+shmget -7 18446744073692774400 666 0 1 0 22
+= err=22
+rmidforced 2
+= 0
+shmrmid h0
+= ok refs=2
+tick 3375249485
+translate h0 1060864 1073152 0 1077248
+= ok n=1 [0,1077248)@0/rwx
+rmidforced 0
+= 2
+shminfo
+= used=1 tot=4096 rss=4096 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h0 16359424 16371712 0 16375808
+= ok n=1 [0,16375808)@0/rwx
+shmstat h0
+= key=0 uid=5 gid=1000 cuid=0 cgid=0 mode=1005 seq=0 segsz=16777216 atime=1700000097 dtime=1700000097 ctime=1700000097 cpid=67 lpid=1 nattach=1
+shmrmid h0
+= ok refs=2
+tick 3592928869
+shmname h0
+= SYSV00000000 dev=13 ino=1 huge=false
+shmstat h0
+= key=0 uid=5 gid=1000 cuid=0 cgid=0 mode=1005 seq=0 segsz=16777216 atime=1700000097 dtime=1700000097 ctime=1700000097 cpid=67 lpid=1 nattach=1
+shmdt h0
+= refs=1
+shmat h0 0xb0000 0 0 1
+= len=16777216 off=0 addr=0xb0000 fixed=true perms=rw- max=rwx same=true ok refs=2
+shminfo
+= used=1 tot=4096 rss=4096 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+as u2000
+shmrmid h0
+= err=1 refs=2
+shminfo
+= used=1 tot=4096 rss=4096 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h0
+= err=1 refs=2
+translate h0 11542528 11550720 0 11558912
+= ok n=1 [0,11558912)@0/rwx
+shmget -7 65536 666 0 1 0 16
+= h1 id=2 eff=65536 refs=2
+as u3000
+shmget 3 4096 640 0 1 0 36
+= h2 id=3 eff=4096 refs=2
+shmat h2 0xe0000 0 0 1
+= len=4096 off=0 addr=0xe0000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shminfo
+= used=3 tot=4113 rss=4113 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmname h1
+= SYSV-0000007 dev=13 ino=2 huge=false
+shmstat h1
+= key=4294967289 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=666 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000104 cpid=16 lpid=0 nattach=0
+shmget 3 16777216 666 0 1 0 32
+= err=22
+shmstat h1
+= key=4294967289 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=666 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000104 cpid=16 lpid=0 nattach=0
+shmget 3 12288 644 0 1 0 88
+= err=22
+shmput h1
+= ok
+shmrmid h0
+= err=1 refs=2
+shmrmid h0
+= err=1 refs=2
+shmrmid h0
+= err=1 refs=2
+translate h2 8192 12288 0 20480
+= bus=err=14 n=1 [0,4096)@16842752/rwx
+shmget -7 16777216 0 0 1 0 5
+= err=22
+shmstat h0
+= err=13
+shmget -7 1 604 0 1 0 1
+= h3 id=2 eff=65536 refs=2
+shmput h3
+= ok
+translate h2 4096 16384 4096 24576
+= bus=err=14 n=0
+as root
+rmidforced 2
+= 0
+shmfind 2
+= h4 refs=2
+rmidforced 1
+= 2
+shmget -7 12288 600 0 1 0 38
+= h5 id=2 eff=65536 refs=3
+shmname h5
+= SYSV-0000007 dev=13 ino=2 huge=false
+as u1000
+shmput h5
+= ok
+shmfind 2
+= h6 refs=3
+shmstat h6
+= key=4294967289 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=666 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000104 cpid=16 lpid=0 nattach=1
+as child
+shmget 3 65536 640 0 1 0 41
+= err=22
+shmset h4 0 3000 3267
+= err=22
+shminfo
+= used=3 tot=4113 rss=4113 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h4
+= key=4294967289 uid=4294967295 gid=0 cuid=4294967295 cgid=0 mode=666 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000104 cpid=16 lpid=0 nattach=1
+shmget -7 1 400 0 1 1 92
+= err=17
+translate h6 40960 49152 4096 49152
+= ok n=1 [4096,49152)@16781312/rwx
+rmidforced 0
+= 1
+shmget 2 18446744073692774400 400 0 1 1 59
+= err=22
+shmat h4 0xe0000 0 0 1
+= len=65536 off=0 addr=0xe0000 fixed=true perms=rw- max=rwx same=true ok refs=4
+shmstat h2
+= err=13
+shmstat h2
+= err=13
+shmfind 1
+= h7 refs=3
+shmget 1 16777216 400 0 1 1 26
+= h8 id=4 eff=16777216 refs=2
+shmget 0 0 600 1 0 0 67
+= err=22
+as u3000
+shmstat h7
+= err=13
+shminfo
+= used=4 tot=8209 rss=8209 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 1 16777216 644 0 1 0 4
+= err=13
+shminfo
+= used=4 tot=8209 rss=8209 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+release
+= tot=8209
+shmdt h0
+= refs=2
+shmput h0
+= ok
+shmdt h2
+= refs=1
+shmput h2
+= ok
+shmdt h4
+= refs=2
+shmput h4
+= ok
+shmput h6
+= ok
+shmput h7
+= ok
+shmput h8
+= ok
+shminfo
+= used=4 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 18 1700000550050202632 72
+shmget 2 65536 640 0 1 1 48
+= h0 id=1 eff=65536 refs=2
+tgid 0
+shmset h0 2000 3000 5775
+= ok
+translate h0 57344 65536 0 65536
+= ok n=1 [0,65536)@0/rwx
+shmput h0
+= ok
+shmfind 4
+= nil
+tick 1737371103
+tick 1328845717
+shmget -7 18446744073692774400 644 0 0 1 20
+= err=2
+rmidforced 1
+= 0
+tick 936882666
+tick 1525143650
+shmfind 3
+= nil
+shmget -7 1 604 0 1 1 93
+= h1 id=2 eff=4096 refs=2
+shmget 3 0 666 0 1 1 68
+= err=22
+shmput h1
+= ok
+shmget 2 4096 0 0 1 0 75
+= h2 id=1 eff=65536 refs=2
+shmstat h2
+= key=2 uid=2000 gid=3000 cuid=0 cgid=0 mode=775 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000550 cpid=48 lpid=0 nattach=0
+translate h2 16384 20480 0 20480
+= ok n=1 [0,20480)@0/rwx
+shmput h2
+= ok
+tick 3414542208
+shmfind 2
+= h3 refs=2
+shmrmid h3
+= ok refs=1
+shmat h3 0x10000 1 0 0
+= len=1 off=0 addr=0x10000 fixed=false perms=r-- max=r-x same=true ok refs=2
+translate h3 0 12288 0 20480
+= bus=err=14 n=1 [0,4096)@65536/rwx
+shmname h3
+= SYSV00000000 dev=72 ino=2 huge=false
+shmget 0 100 666 1 0 1 49
+= h4 id=3 eff=4096 refs=2
+shmstat h4
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=666 seq=0 segsz=100 atime=0 dtime=0 ctime=1700000558 cpid=49 lpid=0 nattach=0
+shmdt h3
+= refs=1
+tgid 0
+rmidforced 0
+= 1
+translate h4 0 12288 0 16384
+= bus=err=14 n=1 [0,4096)@69632/rwx
+shmname h4
+= SYSV00000000 dev=72 ino=3 huge=false
+shmget 2 18446744073709551615 666 0 1 0 67
+= err=22
+shmset h4 0 0 1712
+= ok
+shmfind 1
+= h5 refs=2
+shminfo
+= used=3 tot=18 rss=18 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+rmidforced 1
+= 0
+translate h3 8192 16384 4096 16384
+= bus=err=14 n=0
+shmput h4
+= ok
+shmget -7 4096 640 0 1 0 2
+= h6 id=4 eff=4096 refs=2
+shminfo
+= used=4 tot=19 rss=19 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 1 0 666 0 1 1 27
+= err=22
+shmstat h3
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1604 seq=0 segsz=1 atime=1700000558 dtime=1700000558 ctime=1700000555 cpid=93 lpid=0 nattach=0
+shmfind 3
+= h7 refs=2
+shmname h5
+= SYSV00000002 dev=72 ino=1 huge=false
+shmat h6 0xd0000 1 0 1
+= len=4096 off=0 addr=0xd0000 fixed=true perms=r-- max=r-x same=true ok refs=3
+tgid 2
+shmrmid h6
+= ok refs=2
+shminfo
+= used=4 tot=19 rss=19 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget -7 65536 0 0 1 1 40
+= h8 id=5 eff=65536 refs=2
+shmat h5 0x50000 0 0 1
+= len=65536 off=0 addr=0x50000 fixed=true perms=rw- max=rwx same=true ok refs=3
+translate h7 0 12288 4096 12288
+= bus=err=14 n=0
+as root
+as childroot
+shmget 1 18446744073709551615 604 0 1 0 48
+= err=22
+tick 2461157563
+shmname h7
+= SYSV00000000 dev=72 ino=3 huge=false
+shmget 0 65536 600 1 0 0 25
+= h9 id=6 eff=65536 refs=2
+shmat h9 0x60000 1 0 1
+= len=65536 off=0 addr=0x60000 fixed=true perms=r-- max=r-x same=true ok refs=3
+shmget 0 18446744073692774400 400 1 0 0 41
+= err=22
+shmstat h8
+= err=13
+shmat h3 0xe0000 0 0 0
+= len=1 off=0 addr=0xe0000 fixed=false perms=rw- max=rwx same=true ok refs=2
+shmget 2 4097 666 0 1 0 63
+= err=13
+shmrmid h9
+= ok refs=2
+shmfind 1
+= h10 refs=4
+tick 2224360353
+shmset h8 0 1000 3027
+= err=22
+shmget 2 4096 400 0 1 0 6
+= h11 id=1 eff=65536 refs=5
+shmrmid h7
+= ok refs=1
+tick 789912500
+rmidforced 1
+= 1
+shmstat h7
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1712 seq=0 segsz=100 atime=0 dtime=0 ctime=1700000558 cpid=49 lpid=0 nattach=0
+shmat h7 0x50000 0 0 1
+= len=100 off=0 addr=0x50000 fixed=true perms=rw- max=rwx same=true ok refs=2
+tick 4575701552
+tgid 0
+translate h10 57344 61440 0 65536
+= ok n=1 [0,65536)@0/rwx
+shmrmid h5
+= ok refs=4
+shmrmid h8
+= ok refs=1
+shmget 1 4096 666 0 1 0 32
+= h12 id=7 eff=4096 refs=2
+rmidforced 0
+= 1
+shmget 3 4097 644 0 1 0 38
+= h13 id=8 eff=8192 refs=2
+shmstat h6
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1640 seq=0 segsz=4096 atime=1700000558 dtime=0 ctime=1700000558 cpid=2 lpid=0 nattach=1
+tick 4952727171
+translate h9 69632 81920 4096 81920
+= bus=err=14 n=1 [4096,65536)@147456/rwx
+shminfo
+= used=8 tot=54 rss=54 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget -7 1 640 0 1 1 67
+= h14 id=9 eff=4096 refs=2
+shmstat h13
+= key=3 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=644 seq=0 segsz=4097 atime=0 dtime=0 ctime=1700000569 cpid=38 lpid=0 nattach=0
+shmdt h9
+= refs=1
+shmrmid h14
+= ok refs=1
+shmget 0 0 400 1 1 0 37
+= err=22
+tick 705597097
+rmidforced 1
+= 0
+shmget 3 0 666 0 1 0 21
+= err=22
+shmdt h6
+= refs=1
+release
+= tot=55
+shmdt h3
+= refs=1
+shmput h3
+= ok
+shmdt h5
+= refs=3
+shmput h5
+= ok
+shmput h6
+= ok
+shmdt h7
+= refs=1
+shmput h7
+= ok
+shmput h8
+= ok
+shmput h9
+= ok
+shmput h10
+= ok
+shmput h11
+= ok
+shmput h12
+= ok
+shmput h13
+= ok
+shmput h14
+= ok
+shminfo
+= used=9 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 19 1700000665680788938 99
+shminfo
+= used=0 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 0 1048576 400 1 1 0 34
+= h0 id=1 eff=1048576 refs=2
+shmat h0 0x80000 0 0 1
+= len=1048576 off=0 addr=0x80000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmget -7 12288 666 0 1 1 14
+= h1 id=2 eff=12288 refs=2
+translate h0 978944 987136 4096 991232
+= ok n=1 [4096,991232)@4096/rwx
+shminfo
+= used=2 tot=259 rss=259 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 0 1 604 1 0 0 6
+= h2 id=3 eff=4096 refs=2
+shmname h1
+= SYSV-0000007 dev=99 ino=2 huge=false
+shmget 3 1048576 604 0 0 0 48
+= err=2
+shmget 1 12288 640 0 0 0 82
+= err=2
+shmset h0 0 1000 5124
+= ok
+tgid 1
+rmidforced 0
+= 0
+shmfind 2
+= h3 refs=3
+shmstat h1
+= key=4294967289 uid=0 gid=0 cuid=0 cgid=0 mode=666 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000665 cpid=14 lpid=0 nattach=1
+shmput h3
+= ok
+shmget 3 1 600 0 0 1 55
+= err=2
+translate h0 200704 212992 4096 217088
+= ok n=1 [4096,217088)@4096/rwx
+shmfind 0
+= nil
+tick 4495894725
+shmput h1
+= ok
+shmrmid h2
+= ok refs=1
+shmat h2 0x0 0 0 0
+= len=1 off=0 addr=0x0 fixed=false perms=rw- max=rwx same=true ok refs=2
+shmdt h2
+= refs=1
+shmset h2 1000 1000 6277
+= ok
+shmget 2 65536 0 0 0 0 2
+= err=2
+shmstat h2
+= key=0 uid=1000 gid=1000 cuid=0 cgid=0 mode=1277 seq=0 segsz=1 atime=1700000670 dtime=1700000670 ctime=1700000670 cpid=6 lpid=1 nattach=0
+shmget -7 4097 0 0 1 1 24
+= err=17
+shmget 2 18446744073692774400 604 0 1 0 16
+= err=22
+shmstat h2
+= key=0 uid=1000 gid=1000 cuid=0 cgid=0 mode=1277 seq=0 segsz=1 atime=1700000670 dtime=1700000670 ctime=1700000670 cpid=6 lpid=1 nattach=0
+shmget 1 65536 604 0 1 0 54
+= h4 id=4 eff=65536 refs=2
+shmdt h0
+= refs=2
+shmrmid h2
+= ok refs=1
+shmput h2
+= ok
+shmat h4 0x40000 0 0 1
+= len=65536 off=0 addr=0x40000 fixed=true perms=rw- max=rwx same=true ok refs=3
+rmidforced 2
+= 0
+shmget -7 12288 0 0 1 0 26
+= h5 id=2 eff=12288 refs=2
+shmget 2 18446744073692774400 600 0 1 1 28
+= err=22
+shmrmid h5
+= ok refs=1
+tick 3758071314
+shmrmid h4
+= ok refs=2
+shmrmid h0
+= ok refs=1
+shmrmid h0
+= ok refs=1
+shmat h0 0x60000 0 0 0
+= len=1048576 off=0 addr=0x60000 fixed=false perms=rw- max=rwx same=true ok refs=2
+shmget -7 12288 604 0 1 0 55
+= h6 id=5 eff=12288 refs=2
+tgid 1
+shmget 1 12288 640 0 0 0 80
+= err=2
+shmget 2 100 640 0 0 0 33
+= err=2
+tick 4548746014
+tgid 1
+shmdt h4
+= refs=1
+shminfo
+= used=5 tot=278 rss=278 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h0
+= key=0 uid=0 gid=1000 cuid=0 cgid=0 mode=1124 seq=0 segsz=1048576 atime=1700000673 dtime=1700000670 ctime=1700000665 cpid=34 lpid=1 nattach=1
+shmput h4
+= ok
+shmstat h6
+= key=4294967289 uid=0 gid=0 cuid=0 cgid=0 mode=604 seq=0 segsz=12288 atime=0 dtime=0 ctime=1700000673 cpid=55 lpid=0 nattach=0
+shmget -7 4097 604 0 1 1 17
+= err=17
+shmstat h0
+= key=0 uid=0 gid=1000 cuid=0 cgid=0 mode=1124 seq=0 segsz=1048576 atime=1700000673 dtime=1700000670 ctime=1700000665 cpid=34 lpid=1 nattach=1
+shmput h6
+= ok
+shmfind 3
+= nil
+shmdt h0
+= refs=1
+shmat h0 0x10000 0 0 0
+= len=1048576 off=0 addr=0x10000 fixed=false perms=rw- max=rwx same=true ok refs=2
+shmstat h0
+= key=0 uid=0 gid=1000 cuid=0 cgid=0 mode=1124 seq=0 segsz=1048576 atime=1700000678 dtime=1700000678 ctime=1700000665 cpid=34 lpid=1 nattach=1
+shmat h5 0xf0000 0 1 0
+= len=12288 off=0 addr=0xf0000 fixed=false perms=rwx max=rwx same=true ok refs=2
+shmname h5
+= SYSV00000000 dev=99 ino=2 huge=false
+translate h0 192512 196608 4096 200704
+= ok n=1 [4096,200704)@4096/rwx
+tgid 0
+shmget 2 1 0 0 0 0 8
+= err=2
+shmset h0 5 1000 3262
+= ok
+shmfind 4
+= nil
+shminfo
+= used=5 tot=262 rss=262 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tick 3286363890
+shminfo
+= used=5 tot=262 rss=262 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 0 1048576 666 1 1 1 15
+= h7 id=6 eff=1048576 refs=2
+tgid 0
+shmfind 1
+= h8 refs=3
+shmstat h0
+= key=0 uid=5 gid=1000 cuid=0 cgid=0 mode=1262 seq=0 segsz=1048576 atime=1700000678 dtime=1700000678 ctime=1700000678 cpid=34 lpid=1 nattach=2
+shmget 1 4097 644 0 1 0 76
+= h9 id=7 eff=8192 refs=2
+translate h8 229376 233472 0 237568
+= ok n=1 [0,237568)@0/rwx
+tgid 2
+shmstat h5
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1666 seq=0 segsz=12288 atime=1700000678 dtime=0 ctime=1700000665 cpid=14 lpid=1 nattach=1
+tick 1561772323
+shmput h9
+= ok
+shmset h8 0 3000 1346
+= ok
+shmget -7 0 0 0 1 0 75
+= err=22
+shmrmid h8
+= ok refs=3
+shmdt h5
+= refs=1
+shmset h7 5 0 702
+= ok
+shmstat h8
+= key=0 uid=0 gid=3000 cuid=0 cgid=0 mode=1346 seq=0 segsz=1048576 atime=1700000678 dtime=1700000678 ctime=1700000683 cpid=34 lpid=1 nattach=2
+shminfo
+= used=7 tot=520 rss=520 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmput h8
+= ok
+tick 956028291
+shminfo
+= used=7 tot=520 rss=520 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmfind -1
+= nil
+shmget 3 4097 600 0 1 1 80
+= h10 id=8 eff=8192 refs=2
+shmrmid h0
+= ok refs=2
+tgid 0
+shminfo
+= used=8 tot=522 rss=522 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmat h10 0xe0000 0 0 0
+= len=4097 off=0 addr=0xe0000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmstat h7
+= key=0 uid=5 gid=0 cuid=0 cgid=0 mode=702 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000683 cpid=15 lpid=0 nattach=0
+tgid 1
+shmat h5 0x10000 0 0 1
+= len=12288 off=0 addr=0x10000 fixed=true perms=rw- max=rwx same=true ok refs=2
+shmfind -1
+= nil
+shmrmid h10
+= ok refs=2
+shmfind 3
+= nil
+shmput h7
+= ok
+shmstat h5
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1666 seq=0 segsz=12288 atime=1700000684 dtime=1700000683 ctime=1700000665 cpid=14 lpid=1 nattach=1
+shmrmid h0
+= ok refs=2
+release
+= tot=261
+shmdt h0
+= refs=1
+shmput h0
+= ok
+shmdt h5
+= refs=1
+shmput h5
+= ok
+shmdt h10
+= refs=1
+shmput h10
+= ok
+shminfo
+= used=8 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 20 1700000560161024658 18
+shmget 3 4097 666 0 1 1 37
+= h0 id=1 eff=8192 refs=2
+translate h0 0 8192 4096 8192
+= ok n=1 [4096,8192)@4096/rwx
+shmstat h0
+= key=3 uid=0 gid=0 cuid=0 cgid=0 mode=666 seq=0 segsz=4097 atime=0 dtime=0 ctime=1700000560 cpid=37 lpid=0 nattach=0
+shmfind 4
+= nil
+shmat h0 0x40000 0 1 1
+= len=4097 off=0 addr=0x40000 fixed=true perms=rwx max=rwx same=true ok refs=3
+shmget 1 4097 666 0 1 0 70
+= h1 id=2 eff=8192 refs=2
+shmget 3 100 604 0 1 0 33
+= h2 id=1 eff=8192 refs=4
+shmfind 4
+= nil
+shminfo
+= used=2 tot=4 rss=4 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 1 16777216 400 0 1 0 16
+= err=22
+translate h2 12288 20480 4096 28672
+= bus=err=14 n=1 [4096,8192)@4096/rwx
+shmput h2
+= ok
+shmset h1 5 1000 4311
+= ok
+shmset h0 0 1000 5476
+= ok
+tick 3407915092
+shmstat h0
+= key=3 uid=0 gid=1000 cuid=0 cgid=0 mode=476 seq=0 segsz=4097 atime=1700000560 dtime=0 ctime=1700000560 cpid=37 lpid=0 nattach=1
+shmdt h0
+= refs=2
+shmstat h1
+= key=1 uid=5 gid=1000 cuid=0 cgid=0 mode=311 seq=0 segsz=4097 atime=0 dtime=0 ctime=1700000560 cpid=70 lpid=0 nattach=0
+shmstat h1
+= key=1 uid=5 gid=1000 cuid=0 cgid=0 mode=311 seq=0 segsz=4097 atime=0 dtime=0 ctime=1700000560 cpid=70 lpid=0 nattach=0
+shmput h0
+= ok
+shmrmid h1
+= ok refs=1
+shminfo
+= used=2 tot=4 rss=4 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 2 100 644 0 0 0 99
+= err=2
+shmget -7 100 640 0 1 0 77
+= h3 id=3 eff=4096 refs=2
+shmfind -1
+= nil
+shmstat h3
+= key=4294967289 uid=0 gid=0 cuid=0 cgid=0 mode=640 seq=0 segsz=100 atime=0 dtime=0 ctime=1700000563 cpid=77 lpid=0 nattach=0
+rmidforced 1
+= 0
+shmget 0 4096 604 1 1 0 84
+= h4 id=4 eff=4096 refs=2
+rmidforced 2
+= 1
+shmfind 4
+= h5 refs=3
+shmfind -1
+= nil
+translate h4 0 12288 4096 12288
+= bus=err=14 n=0
+as childroot
+as u2000
+translate h1 8192 20480 0 20480
+= bus=err=14 n=1 [0,8192)@8192/rwx
+as u2000
+shmat h1 0x30000 0 1 0
+= err=13
+shmget 3 1048576 0 0 1 1 12
+= err=17
+shmat h4 0x90000 0 0 1
+= err=13
+translate h5 8192 20480 0 24576
+= bus=err=14 n=1 [0,4096)@20480/rwx
+shmget 2 12288 0 0 1 1 28
+= h6 id=5 eff=12288 refs=2
+shmget 0 16777216 600 1 1 0 71
+= h7 id=6 eff=16777216 refs=2
+shmat h3 0x90000 0 1 1
+= err=13
+shmset h6 5 0 7231
+= ok
+translate h6 12288 20480 4096 28672
+= bus=err=14 n=1 [4096,12288)@28672/rwx
+tgid 1
+shmset h6 1000 1000 6571
+= ok
+shmname h1
+= SYSV00000000 dev=18 ino=2 huge=false
+translate h5 4096 16384 0 24576
+= bus=err=14 n=1 [0,4096)@20480/rwx
+shmget 2 65536 640 0 1 1 17
+= err=17
+shmget 3 16777216 640 0 0 1 84
+= err=22
+shmput h6
+= ok
+shmput h1
+= ok
+rmidforced 2
+= 2
+shminfo
+= used=6 tot=4103 rss=4103 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 2 1048576 666 0 1 1 3
+= err=17
+shmput h5
+= ok
+shmrmid h7
+= ok refs=1
+shmat h4 0x60000 0 0 1
+= err=13
+as u2000
+shmstat h4
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=604 seq=0 segsz=4096 atime=0 dtime=0 ctime=1700000563 cpid=84 lpid=0 nattach=0
+shmat h4 0xc0000 1 0 1
+= len=4096 off=0 addr=0xc0000 fixed=true perms=r-- max=r-x same=true ok refs=3
+shmstat h4
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=604 seq=0 segsz=4096 atime=1700000563 dtime=0 ctime=1700000563 cpid=84 lpid=1 nattach=1
+shmat h7 0xb0000 0 1 0
+= err=13
+shmat h7 0x50000 1 1 0
+= err=13
+translate h7 3960832 3969024 4096 3969024
+= ok n=1 [4096,3969024)@40960/rwx
+tick 4368792105
+shmset h7 2000 1000 5130
+= ok
+shmget 1 0 600 0 1 1 94
+= err=22
+shmput h7
+= ok
+translate h4 8192 12288 0 12288
+= bus=err=14 n=1 [0,4096)@20480/rwx
+shmat h3 0xf0000 0 0 1
+= err=13
+shmget 2 12288 644 0 1 0 46
+= h8 id=5 eff=12288 refs=2
+shmdt h4
+= refs=2
+tgid 1
+translate h8 0 8192 0 12288
+= ok n=1 [0,12288)@24576/rwx
+shmget 3 18446744073709551615 400 0 1 0 41
+= err=22
+shmat h8 0x30000 0 0 1
+= len=12288 off=0 addr=0x30000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmstat h3
+= err=13
+shmstat h4
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=604 seq=0 segsz=4096 atime=1700000563 dtime=1700000567 ctime=1700000563 cpid=84 lpid=1 nattach=0
+shmstat h8
+= key=2 uid=1000 gid=1000 cuid=2000 cgid=1000 mode=571 seq=0 segsz=12288 atime=1700000567 dtime=0 ctime=1700000563 cpid=28 lpid=1 nattach=1
+translate h3 4096 12288 0 20480
+= bus=err=14 n=1 [0,4096)@16384/rwx
+shmat h4 0x90000 0 0 1
+= err=13
+translate h3 0 12288 0 12288
+= bus=err=14 n=1 [0,4096)@16384/rwx
+shmstat h3
+= err=13
+shmget 3 0 600 0 1 0 25
+= err=22
+shminfo
+= used=6 tot=7 rss=7 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmfind -1
+= nil
+shmname h3
+= SYSV-0000007 dev=18 ino=3 huge=false
+shmget -7 4097 644 0 0 0 61
+= err=13
+shmat h4 0xd0000 0 0 1
+= err=13
+shmrmid h3
+= err=1 refs=2
+rmidforced 2
+= 2
+shmdt h8
+= refs=2
+translate h4 8192 20480 4096 24576
+= bus=err=14 n=0
+shmat h4 0xc0000 0 0 0
+= err=13
+rmidforced 2
+= 2
+shmset h4 5 1000 5375
+= err=1
+shmget 3 1048576 400 0 0 0 15
+= err=22
+rmidforced 1
+= 2
+tick 4862663404
+shmname h8
+= SYSV00000002 dev=18 ino=5 huge=false
+shmset h3 1000 3000 3442
+= err=1
+shmname h3
+= SYSV-0000007 dev=18 ino=3 huge=false
+shmstat h4
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=604 seq=0 segsz=4096 atime=1700000563 dtime=1700000567 ctime=1700000563 cpid=84 lpid=1 nattach=0
+shmget -7 18446744073709551615 400 0 1 1 85
+= err=22
+shmat h4 0xe0000 0 1 1
+= err=13
+shmset h3 2000 0 412
+= err=1
+tick 3202205267
+shmstat h8
+= key=2 uid=1000 gid=1000 cuid=2000 cgid=1000 mode=571 seq=0 segsz=12288 atime=1700000567 dtime=1700000567 ctime=1700000563 cpid=28 lpid=1 nattach=0
+release
+= tot=5
+shmput h3
+= ok
+shmput h4
+= ok
+shmput h8
+= ok
+shminfo
+= used=6 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 21 1700000721039105145 62
+shmget 0 12288 604 1 1 0 43
+= h0 id=1 eff=12288 refs=2
+translate h0 16384 24576 0 24576
+= bus=err=14 n=1 [0,12288)@0/rwx
+shmat h0 0x0 0 0 1
+= len=12288 off=0 addr=0x0 fixed=true perms=rw- max=rwx same=true ok refs=3
+tick 2389469902
+shmrmid h0
+= ok refs=2
+shmfind -1
+= nil
+as childroot
+shmstat h0
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1604 seq=0 segsz=12288 atime=1700000721 dtime=0 ctime=1700000721 cpid=43 lpid=0 nattach=1
+shmset h0 2000 1000 3644
+= err=22
+shmstat h0
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1604 seq=0 segsz=12288 atime=1700000721 dtime=0 ctime=1700000721 cpid=43 lpid=0 nattach=1
+shmset h0 2000 1000 3036
+= err=22
+tick 1714287528
+shminfo
+= used=1 tot=3 rss=3 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h0
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1604 seq=0 segsz=12288 atime=1700000721 dtime=0 ctime=1700000721 cpid=43 lpid=0 nattach=1
+shminfo
+= used=1 tot=3 rss=3 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tgid 0
+shmget 2 4097 400 0 0 0 97
+= err=2
+shmrmid h0
+= ok refs=2
+shmstat h0
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1604 seq=0 segsz=12288 atime=1700000721 dtime=0 ctime=1700000721 cpid=43 lpid=0 nattach=1
+translate h0 0 8192 4096 12288
+= ok n=1 [4096,12288)@4096/rwx
+shmfind 4
+= nil
+translate h0 16384 24576 4096 32768
+= bus=err=14 n=1 [4096,12288)@4096/rwx
+shmset h0 1000 0 1300
+= err=22
+translate h0 8192 12288 0 16384
+= ok n=1 [0,12288)@0/rwx
+shmget 0 18446744073692774400 640 1 1 0 7
+= err=22
+tick 4375533842
+tick 3253925445
+shmget 2 4096 0 0 1 0 94
+= h1 id=2 eff=4096 refs=2
+shminfo
+= used=2 tot=4 rss=4 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h0
+= ok refs=2
+shmget 1 4096 666 0 1 0 39
+= h2 id=3 eff=4096 refs=2
+shmat h2 0x30000 0 0 1
+= len=4096 off=0 addr=0x30000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shminfo
+= used=3 tot=5 rss=5 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h1
+= err=13
+shmput h1
+= ok
+tgid 1
+rmidforced 0
+= 0
+shmname h0
+= SYSV00000000 dev=62 ino=1 huge=false
+shmstat h0
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1604 seq=0 segsz=12288 atime=1700000721 dtime=0 ctime=1700000721 cpid=43 lpid=0 nattach=1
+rmidforced 2
+= 0
+shmget -7 1 400 0 0 0 22
+= err=2
+shmdt h0
+= refs=1
+shminfo
+= used=3 tot=5 rss=5 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h0
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1604 seq=0 segsz=12288 atime=1700000721 dtime=1700000732 ctime=1700000721 cpid=43 lpid=1 nattach=0
+as childroot
+translate h2 4096 16384 0 16384
+= bus=err=14 n=1 [0,4096)@16384/rwx
+as childroot
+shmrmid h0
+= ok refs=1
+shmget 1 18446744073709551615 0 0 1 0 67
+= err=22
+shmset h2 5 0 2265
+= ok
+shmrmid h2
+= ok refs=2
+shmrmid h2
+= ok refs=2
+shmfind 0
+= nil
+translate h0 12288 24576 0 24576
+= bus=err=14 n=1 [0,12288)@0/rwx
+shmget 1 16777216 640 0 0 0 24
+= err=2
+shmfind 0
+= nil
+shmget 1 18446744073709551615 0 0 0 0 60
+= err=2
+shmget 1 1048576 640 0 1 0 40
+= h3 id=4 eff=1048576 refs=2
+shmput h3
+= ok
+shmname h0
+= SYSV00000000 dev=62 ino=1 huge=false
+shmname h2
+= SYSV00000000 dev=62 ino=3 huge=false
+shmstat h0
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1604 seq=0 segsz=12288 atime=1700000721 dtime=1700000732 ctime=1700000721 cpid=43 lpid=1 nattach=0
+shmget 2 100 0 0 0 1 29
+= h4 id=2 eff=4096 refs=2
+shmfind 4
+= h5 refs=2
+shmset h5 5 1000 1764
+= err=22
+shmrmid h5
+= ok refs=1
+shmstat h5
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1640 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000732 cpid=40 lpid=0 nattach=0
+shmfind 4
+= h6 refs=2
+shmget 3 1 640 0 1 0 83
+= h7 id=5 eff=4096 refs=2
+shmget 0 12288 666 1 0 1 72
+= h8 id=6 eff=12288 refs=2
+as child
+translate h6 602112 610304 4096 614400
+= ok n=1 [4096,614400)@24576/rwx
+shmat h8 0xb0000 0 0 0
+= len=12288 off=0 addr=0xb0000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmat h0 0x50000 0 0 1
+= err=13
+translate h8 8192 12288 0 20480
+= ok n=1 [0,12288)@1073152/rwx
+shmname h7
+= SYSV00000003 dev=62 ino=5 huge=false
+tgid 1
+shmset h5 5 3000 6652
+= err=22
+translate h2 0 4096 4096 12288
+= ok n=0
+shmat h5 0xa0000 0 0 0
+= err=13
+as root
+translate h0 8192 16384 0 20480
+= bus=err=14 n=1 [0,12288)@0/rwx
+shmat h4 0x50000 0 0 1
+= len=4096 off=0 addr=0x50000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmname h4
+= SYSV00000002 dev=62 ino=2 huge=false
+shmfind 0
+= nil
+translate h6 634880 643072 4096 651264
+= ok n=1 [4096,651264)@24576/rwx
+shmrmid h6
+= ok refs=2
+rmidforced 2
+= 2
+shmget 1 16777216 666 0 0 1 42
+= err=2
+shmdt h4
+= refs=2
+shmget 2 4097 666 0 0 1 51
+= err=22
+as childroot
+shmset h8 2000 1000 0
+= err=22
+rmidforced 0
+= 2
+shmstat h7
+= key=3 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=640 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000732 cpid=83 lpid=0 nattach=0
+shmstat h8
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=666 seq=0 segsz=12288 atime=1700000732 dtime=0 ctime=1700000732 cpid=72 lpid=1 nattach=1
+shmget 2 1048576 640 0 0 1 50
+= err=22
+shmstat h2
+= key=0 uid=5 gid=0 cuid=4294967295 cgid=4294967295 mode=1265 seq=0 segsz=4096 atime=1700000732 dtime=0 ctime=1700000732 cpid=39 lpid=0 nattach=1
+shmname h2
+= SYSV00000000 dev=62 ino=3 huge=false
+shmget 2 1048576 400 0 1 0 33
+= err=22
+shmstat h6
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1640 seq=0 segsz=1048576 atime=0 dtime=0 ctime=1700000732 cpid=40 lpid=0 nattach=1
+translate h4 4096 8192 0 12288
+= bus=err=14 n=1 [0,4096)@12288/rwx
+shmget -7 16777216 400 0 1 0 89
+= h9 id=7 eff=16777216 refs=2
+shmget 1 18446744073692774400 666 0 1 0 70
+= err=22
+release
+= tot=4361
+shmput h0
+= ok
+shmdt h2
+= refs=1
+shmput h2
+= ok
+shmput h4
+= ok
+shmput h5
+= ok
+shmput h6
+= ok
+shmput h7
+= ok
+shmdt h8
+= refs=1
+shmput h8
+= ok
+shmput h9
+= ok
+shminfo
+= used=7 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 22 1700000078344668274 50
+shmget 0 100 0 1 1 0 50
+= h0 id=1 eff=4096 refs=2
+shmfind 4
+= nil
+as child
+shmset h0 1000 1000 3627
+= err=22
+rmidforced 2
+= 0
+as u1000
+shmfind 4
+= nil
+shmput h0
+= ok
+shmfind 2
+= nil
+shmget -7 18446744073692774400 644 0 1 1 67
+= err=22
+shminfo
+= used=1 tot=1 rss=1 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tick 2032183406
+rmidforced 1
+= 2
+shmget -7 0 0 0 1 0 97
+= err=22
+shmfind 1
+= h1 refs=2
+shmat h1 0xe0000 1 0 0
+= err=13
+shmfind 0
+= nil
+rmidforced 2
+= 1
+shmput h1
+= ok
+shmget 3 1048576 0 0 1 0 10
+= h2 id=2 eff=1048576 refs=2
+shmget 2 0 644 0 1 0 14
+= err=22
+shmget 0 18446744073692774400 604 1 0 1 43
+= err=22
+tick 4573035298
+shmget -7 4096 640 0 0 1 83
+= err=2
+shmget 0 0 400 1 1 0 40
+= err=22
+shmget 3 4096 640 0 0 1 71
+= h3 id=2 eff=1048576 refs=3
+tick 2641641052
+shmget 1 65536 640 0 1 0 8
+= h4 id=3 eff=65536 refs=2
+shmat h4 0x0 1 0 0
+= len=65536 off=0 addr=0x0 fixed=false perms=r-- max=r-x same=true ok refs=3
+as u2000
+shmstat h2
+= err=13
+shmget -7 1048576 666 0 0 0 24
+= err=2
+shmget 3 4096 600 0 1 0 29
+= h5 id=2 eff=1048576 refs=4
+shmstat h3
+= err=13
+translate h2 217088 225280 0 225280
+= ok n=1 [0,225280)@4096/rwx
+shmget 1 18446744073709551615 0 0 1 0 35
+= err=22
+shmstat h4
+= key=1 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=640 seq=0 segsz=65536 atime=1700000087 dtime=0 ctime=1700000087 cpid=8 lpid=0 nattach=1
+shmget -7 18446744073692774400 644 0 1 0 58
+= err=22
+shmstat h4
+= key=1 uid=1000 gid=1000 cuid=1000 cgid=1000 mode=640 seq=0 segsz=65536 atime=1700000087 dtime=0 ctime=1700000087 cpid=8 lpid=0 nattach=1
+shmat h3 0xa0000 1 0 1
+= err=13
+shmfind 2
+= h6 refs=5
+shmrmid h2
+= err=1 refs=5
+rmidforced 0
+= 2
+shmget 3 18446744073709551615 644 0 0 0 82
+= err=13
+shmset h6 0 0 5616
+= err=1
+shmstat h3
+= err=13
+rmidforced 0
+= 0
+shmrmid h6
+= err=1 refs=5
+shmfind 3
+= h7 refs=4
+translate h3 196608 208896 0 208896
+= ok n=1 [0,208896)@4096/rwx
+shmname h4
+= SYSV00000001 dev=50 ino=3 huge=false
+rmidforced 1
+= 0
+shmdt h4
+= refs=3
+as child
+shmname h6
+= SYSV00000003 dev=50 ino=2 huge=false
+tick 3485323662
+as root
+translate h7 20480 24576 4096 24576
+= ok n=1 [4096,24576)@1056768/rwx
+translate h2 761856 770048 4096 770048
+= ok n=1 [4096,770048)@8192/rwx
+shmput h5
+= ok
+translate h2 1019904 1024000 0 1024000
+= ok n=1 [0,1024000)@4096/rwx
+tgid 2
+as u1000
+shmget 1 1 0 0 0 0 35
+= h8 id=3 eff=65536 refs=4
+shmstat h6
+= err=13
+shmstat h3
+= err=13
+translate h8 49152 61440 0 61440
+= ok n=1 [0,61440)@1052672/rwx
+shmfind 2
+= h9 refs=5
+shmset h7 1000 0 373
+= ok
+shmput h3
+= ok
+translate h6 999424 1011712 0 1011712
+= ok n=1 [0,1011712)@4096/rwx
+shmset h7 5 1000 7035
+= ok
+shmget 3 12288 0 0 0 0 57
+= h10 id=2 eff=1048576 refs=5
+shmat h4 0x10000 0 0 0
+= err=13
+tgid 2
+shmat h6 0x10000 0 0 0
+= err=13
+shmat h2 0xe0000 0 0 0
+= err=13
+as u4000
+shmget 0 18446744073692774400 604 1 0 0 74
+= err=22
+shmstat h2
+= err=13
+shminfo
+= used=3 tot=273 rss=273 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tick 1407941612
+shmget -7 18446744073709551615 640 0 1 0 1
+= err=22
+translate h8 49152 53248 0 57344
+= ok n=1 [0,57344)@1052672/rwx
+tgid 0
+shmget 1 18446744073692774400 666 0 1 0 60
+= err=22
+shmfind 3
+= h11 refs=5
+shmrmid h6
+= err=1 refs=5
+shminfo
+= used=3 tot=273 rss=273 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmfind 1
+= h12 refs=2
+shmput h2
+= ok
+release
+= tot=273
+shmput h4
+= ok
+shmput h6
+= ok
+shmput h7
+= ok
+shmput h8
+= ok
+shmput h9
+= ok
+shmput h10
+= ok
+shmput h11
+= ok
+shmput h12
+= ok
+shminfo
+= used=3 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 23 1700000692582451907 69
+shmget 1 100 400 0 1 0 48
+= h0 id=1 eff=4096 refs=2
+shmat h0 0xf0000 1 0 0
+= len=100 off=0 addr=0xf0000 fixed=false perms=r-- max=r-x same=true ok refs=3
+tgid 1
+tick 4103956703
+shmget 0 65536 644 1 1 0 6
+= h1 id=2 eff=65536 refs=2
+shmput h1
+= ok
+shmdt h0
+= refs=2
+shminfo
+= used=2 tot=17 rss=17 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=2 tot=17 rss=17 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h0 4096 12288 4096 12288
+= bus=err=14 n=0
+shmstat h0
+= key=1 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=100 atime=1700000692 dtime=1700000696 ctime=1700000692 cpid=48 lpid=1 nattach=0
+shmput h0
+= ok
+tick 3788805011
+shminfo
+= used=2 tot=17 rss=17 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 1 4097 644 0 0 0 23
+= err=22
+tgid 2
+shmfind 3
+= nil
+shmget -7 16777216 640 0 1 1 76
+= h2 id=3 eff=16777216 refs=2
+shmput h2
+= ok
+shmget 0 4096 640 1 1 0 4
+= h3 id=4 eff=4096 refs=2
+shmput h3
+= ok
+tick 4111403529
+shmget 3 1048576 666 0 1 1 77
+= h4 id=5 eff=1048576 refs=2
+shmset h4 0 1000 6044
+= ok
+tgid 2
+shmget -7 100 640 0 0 1 94
+= h5 id=3 eff=16777216 refs=2
+shmat h4 0x10000 0 1 0
+= len=1048576 off=0 addr=0x10000 fixed=false perms=rwx max=rwx same=true ok refs=3
+as u1000
+shmrmid h4
+= err=1 refs=3
+translate h5 15507456 15519744 4096 15523840
+= ok n=1 [4096,15523840)@73728/rwx
+shmget -7 1048576 604 0 1 0 5
+= err=13
+shmset h5 1000 0 565
+= err=1
+tgid 1
+as childroot
+translate h4 49152 57344 4096 61440
+= ok n=1 [4096,61440)@16855040/rwx
+shmrmid h4
+= ok refs=2
+shmstat h4
+= err=13
+shmget -7 16777216 640 0 0 0 33
+= h6 id=3 eff=16777216 refs=3
+shmrmid h6
+= ok refs=2
+shmat h6 0x90000 0 0 0
+= len=16777216 off=0 addr=0x90000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmstat h4
+= err=13
+shminfo
+= used=5 tot=4370 rss=4370 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmname h5
+= SYSV00000000 dev=69 ino=3 huge=false
+shmget 1 65536 604 0 1 0 74
+= err=22
+shmget 0 65536 400 1 0 0 26
+= h7 id=6 eff=65536 refs=2
+shmget 2 1 604 0 1 0 20
+= h8 id=7 eff=4096 refs=2
+shmget -7 65536 640 0 0 0 91
+= err=2
+rmidforced 2
+= 0
+shmrmid h7
+= ok refs=1
+shmrmid h4
+= ok refs=2
+translate h5 159744 167936 4096 176128
+= ok n=1 [4096,176128)@73728/rwx
+shmstat h5
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1640 seq=0 segsz=16777216 atime=1700000704 dtime=0 ctime=1700000700 cpid=76 lpid=1 nattach=2
+shmstat h8
+= key=2 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=604 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000704 cpid=20 lpid=0 nattach=0
+shmdt h4
+= refs=1
+translate h5 6873088 6877184 4096 6877184
+= ok n=1 [4096,6877184)@73728/rwx
+shmat h5 0x0 0 0 0
+= len=16777216 off=0 addr=0x0 fixed=false perms=rw- max=rwx same=true ok refs=4
+shmstat h8
+= key=2 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=604 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000704 cpid=20 lpid=0 nattach=0
+tgid 2
+shmget 3 18446744073692774400 600 0 1 0 19
+= err=22
+shmput h8
+= ok
+shmstat h4
+= err=13
+shmstat h5
+= key=0 uid=4294967295 gid=4294967295 cuid=4294967295 cgid=4294967295 mode=1640 seq=0 segsz=16777216 atime=1700000704 dtime=0 ctime=1700000700 cpid=76 lpid=1 nattach=3
+as u1000
+shmset h4 2000 0 2725
+= err=1
+shmset h4 0 0 6
+= err=1
+tick 1555163346
+shmname h4
+= SYSV00000000 dev=69 ino=5 huge=false
+shmget 0 65536 0 1 0 0 31
+= h9 id=8 eff=65536 refs=2
+shmstat h5
+= err=13
+shmfind 1
+= h10 refs=2
+shmset h7 1000 3000 4511
+= err=1
+shminfo
+= used=8 tot=4403 rss=4403 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmname h6
+= SYSV00000000 dev=69 ino=3 huge=false
+translate h9 36864 40960 4096 49152
+= ok n=1 [4096,49152)@17973248/rwx
+shmat h10 0x10000 0 1 0
+= err=13
+shmget 2 16777216 400 0 1 0 50
+= err=22
+shmat h7 0x90000 0 0 0
+= err=13
+shminfo
+= used=8 tot=4403 rss=4403 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+rmidforced 2
+= 2
+shmget 3 65536 666 0 1 0 50
+= h11 id=9 eff=65536 refs=2
+shmname h9
+= SYSV00000000 dev=69 ino=8 huge=false
+tgid 1
+shmget 2 16777216 0 0 1 0 24
+= err=22
+shmget 3 100 600 0 0 1 83
+= h12 id=9 eff=65536 refs=3
+shmput h7
+= ok
+shmget 3 18446744073709551615 644 0 1 0 2
+= err=22
+as u2000
+shmget -7 16777216 400 0 0 1 44
+= err=2
+shmname h10
+= SYSV00000001 dev=69 ino=1 huge=false
+shmput h12
+= ok
+shmput h11
+= ok
+as u4000
+shmat h9 0x20000 0 0 0
+= err=13
+shmset h6 2000 1000 6235
+= err=1
+tick 3486392227
+shmget 2 4096 644 0 0 1 82
+= err=22
+shminfo
+= used=9 tot=4403 rss=4403 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+release
+= tot=4369
+shmput h4
+= ok
+shmdt h5
+= refs=3
+shmput h5
+= ok
+shmdt h6
+= refs=1
+shmput h6
+= ok
+shmput h9
+= ok
+shmput h10
+= ok
+shminfo
+= used=9 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 24 1700000050758414253 56
+shmfind -1
+= nil
+tgid 0
+shmget 1 100 600 0 1 0 68
+= h0 id=1 eff=4096 refs=2
+as u3000
+tgid 1
+shmput h0
+= ok
+shmget 0 0 666 1 1 0 20
+= err=22
+shmget 2 18446744073692774400 644 0 1 1 41
+= err=22
+shmget 3 18446744073692774400 400 0 0 1 61
+= err=2
+shminfo
+= used=1 tot=1 rss=1 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tgid 1
+tgid 2
+shmget 1 1 644 0 1 1 50
+= err=13
+shmget -7 1048576 604 0 0 1 43
+= err=2
+tgid 0
+as root
+shmget -7 0 640 0 0 0 5
+= err=2
+shmget 1 18446744073692774400 604 0 1 1 32
+= err=22
+shmget -7 0 600 0 0 0 62
+= err=2
+shminfo
+= used=1 tot=1 rss=1 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=1 tot=1 rss=1 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+rmidforced 1
+= 0
+shmget 2 1048576 600 0 0 0 7
+= err=2
+shmget 1 1 644 0 1 0 80
+= h1 id=1 eff=4096 refs=2
+as u3000
+shmstat h1
+= err=13
+shmfind 3
+= nil
+shmget 0 1048576 640 1 1 1 31
+= h2 id=2 eff=1048576 refs=2
+shmget 1 16777216 0 0 1 0 46
+= err=22
+shmfind 1
+= h3 refs=3
+shmrmid h3
+= err=1 refs=3
+rmidforced 2
+= 1
+rmidforced 2
+= 2
+tgid 0
+shmat h2 0x90000 0 0 1
+= len=1048576 off=0 addr=0x90000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmfind 3
+= nil
+shmat h3 0x90000 0 1 0
+= err=13
+shmget 2 12288 400 0 1 0 42
+= h4 id=3 eff=12288 refs=2
+translate h3 4096 16384 4096 16384
+= bus=err=14 n=0
+shmat h4 0x70000 1 0 1
+= len=12288 off=0 addr=0x70000 fixed=true perms=r-- max=r-x same=true ok refs=3
+as u2000
+tick 973824600
+shmfind 1
+= h5 refs=4
+translate h5 8192 12288 4096 12288
+= bus=err=14 n=0
+shmset h2 1000 0 5444
+= err=1
+shmrmid h5
+= err=1 refs=4
+shmat h5 0xc0000 0 0 0
+= err=13
+shmget 3 12288 604 0 0 1 32
+= err=2
+shmput h1
+= ok
+shmput h5
+= ok
+shmrmid h3
+= err=1 refs=2
+shmfind 4
+= nil
+tick 3766271641
+shmdt h4
+= refs=2
+shmat h3 0x20000 1 0 0
+= err=13
+shmfind 4
+= nil
+shmrmid h4
+= err=1 refs=2
+translate h2 507904 520192 0 528384
+= ok n=1 [0,528384)@4096/rwx
+shmname h2
+= SYSV00000000 dev=56 ino=2 huge=false
+shmrmid h2
+= err=1 refs=3
+shmget 2 18446744073692774400 666 0 0 1 0
+= err=13
+shmat h4 0x90000 0 0 0
+= err=13
+tgid 2
+translate h4 0 12288 0 20480
+= ok n=1 [0,12288)@1052672/rwx
+shmget 2 65536 0 0 1 0 54
+= err=22
+shmget 3 1048576 640 0 1 0 74
+= h6 id=4 eff=1048576 refs=2
+shmrmid h3
+= err=1 refs=2
+tick 3291263289
+shmget 3 4097 666 0 1 1 41
+= err=17
+shmrmid h4
+= err=1 refs=2
+shmget 2 16777216 666 0 0 0 40
+= err=13
+shmget 1 4096 604 0 1 0 21
+= err=13
+translate h6 978944 991232 0 991232
+= ok n=1 [0,991232)@1064960/rwx
+shmget 1 65536 0 0 1 0 70
+= err=22
+shmget -7 4097 604 0 1 0 68
+= h7 id=5 eff=8192 refs=2
+shmget -7 1048576 400 0 0 1 69
+= err=22
+shmget 3 1 666 0 0 0 50
+= h8 id=4 eff=1048576 refs=3
+shmstat h7
+= key=4294967289 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=604 seq=0 segsz=4097 atime=0 dtime=0 ctime=1700000058 cpid=68 lpid=0 nattach=0
+shmset h7 1000 1000 1332
+= ok
+tick 112840687
+shminfo
+= used=5 tot=518 rss=518 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 1 1048576 604 0 0 0 76
+= err=13
+shmname h3
+= SYSV00000001 dev=56 ino=1 huge=false
+shmget 1 0 644 0 1 0 96
+= err=22
+shmstat h4
+= err=13
+shmfind 3
+= h9 refs=3
+release
+= tot=518
+shmdt h2
+= refs=1
+shmput h2
+= ok
+shmput h3
+= ok
+shmput h4
+= ok
+shmput h6
+= ok
+shmput h7
+= ok
+shmput h8
+= ok
+shmput h9
+= ok
+shminfo
+= used=5 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 25 1700000414801041265 14
+as u2000
+shmget 2 4096 666 0 1 0 13
+= h0 id=1 eff=4096 refs=2
+tgid 0
+shmfind 4
+= nil
+shmget 2 12288 600 0 1 0 76
+= err=22
+shmat h0 0xd0000 1 0 0
+= len=4096 off=0 addr=0xd0000 fixed=false perms=r-- max=r-x same=true ok refs=3
+shmget 0 100 600 1 0 1 23
+= h1 id=2 eff=4096 refs=2
+translate h0 8192 16384 0 20480
+= bus=err=14 n=1 [0,4096)@0/rwx
+shmrmid h1
+= ok refs=1
+shmget 0 1 400 1 0 0 35
+= h2 id=3 eff=4096 refs=2
+translate h2 8192 16384 4096 24576
+= bus=err=14 n=0
+shmname h2
+= SYSV00000000 dev=14 ino=3 huge=false
+shmput h2
+= ok
+shmat h1 0xe0000 0 0 0
+= len=100 off=0 addr=0xe0000 fixed=false perms=rw- max=rwx same=true ok refs=2
+shmget 0 1048576 600 1 1 1 57
+= h3 id=4 eff=1048576 refs=2
+shmfind 3
+= h4 refs=2
+shmget 1 4097 600 0 0 1 81
+= err=2
+shmfind 3
+= h5 refs=3
+shmget 0 16777216 400 1 1 0 80
+= h6 id=5 eff=16777216 refs=2
+rmidforced 2
+= 0
+shmstat h4
+= key=0 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=400 seq=0 segsz=1 atime=0 dtime=0 ctime=1700000414 cpid=35 lpid=0 nattach=1
+shmrmid h3
+= ok refs=1
+tick 4302539792
+shmget -7 1048576 666 0 0 0 78
+= err=2
+shmname h6
+= SYSV00000000 dev=14 ino=5 huge=false
+shmget -7 4096 400 0 0 0 45
+= err=2
+translate h5 8192 12288 0 12288
+= bus=err=14 n=1 [0,4096)@8192/rwx
+shmget 1 12288 666 0 1 0 24
+= h7 id=6 eff=12288 refs=2
+as u2000
+shmput h7
+= ok
+shmat h3 0x60000 0 0 0
+= len=1048576 off=0 addr=0x60000 fixed=false perms=rw- max=rwx same=true ok refs=2
+translate h4 4096 16384 4096 16384
+= bus=err=14 n=0
+shminfo
+= used=6 tot=4358 rss=4358 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h1
+= ok refs=2
+shminfo
+= used=6 tot=4358 rss=4358 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget -7 4096 600 0 1 1 96
+= h8 id=7 eff=4096 refs=2
+shmfind 4
+= h9 refs=3
+shmget 2 18446744073692774400 400 0 1 0 59
+= err=22
+shmput h4
+= ok
+shminfo
+= used=7 tot=4359 rss=4359 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmfind 1
+= h10 refs=4
+shmat h8 0x50000 0 0 0
+= len=4096 off=0 addr=0x50000 fixed=false perms=rw- max=rwx same=true ok refs=3
+shmat h9 0x90000 0 1 0
+= err=13
+shmget 0 4096 0 1 1 0 2
+= h11 id=8 eff=4096 refs=2
+shmstat h8
+= key=4294967289 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=600 seq=0 segsz=4096 atime=1700000419 dtime=0 ctime=1700000419 cpid=96 lpid=0 nattach=1
+shmset h11 2000 0 267
+= ok
+shmat h10 0xb0000 1 0 0
+= len=4096 off=0 addr=0xb0000 fixed=false perms=r-- max=r-x same=true ok refs=5
+shmrmid h6
+= ok refs=1
+shmget 3 0 640 0 1 0 8
+= err=22
+shmget 0 16777216 400 1 0 0 33
+= h12 id=9 eff=16777216 refs=2
+shmget -7 0 400 0 1 0 11
+= err=22
+shmrmid h12
+= ok refs=1
+shmstat h8
+= key=4294967289 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=600 seq=0 segsz=4096 atime=1700000419 dtime=0 ctime=1700000419 cpid=96 lpid=0 nattach=1
+rmidforced 0
+= 2
+shmget -7 65536 644 0 0 0 5
+= err=22
+rmidforced 2
+= 0
+translate h9 503808 512000 4096 516096
+= ok n=1 [4096,516096)@16384/rwx
+shmdt h1
+= refs=1
+as child
+shmget 3 18446744073692774400 0 0 1 0 99
+= err=22
+translate h10 0 4096 4096 4096
+= ok n=0
+shmget 3 16777216 0 0 0 0 79
+= err=2
+shminfo
+= used=9 tot=8456 rss=8456 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmset h12 5 0 2051
+= err=1
+tgid 1
+shmget 0 4097 600 1 1 0 32
+= h13 id=10 eff=8192 refs=2
+shmstat h10
+= key=2 uid=4294967295 gid=0 cuid=4294967295 cgid=0 mode=666 seq=0 segsz=4096 atime=1700000419 dtime=0 ctime=1700000414 cpid=13 lpid=0 nattach=3
+translate h8 8192 16384 4096 20480
+= bus=err=14 n=0
+shmget 1 4097 644 0 1 1 74
+= err=17
+shmput h13
+= ok
+shmput h1
+= ok
+shmstat h9
+= err=13
+shmname h12
+= SYSV00000000 dev=14 ino=9 huge=false
+shmdt h3
+= refs=2
+rmidforced 0
+= 2
+as u2000
+shmat h11 0x80000 1 0 1
+= err=13
+shmget 0 0 400 1 0 1 30
+= err=22
+shmrmid h11
+= ok refs=1
+shmname h6
+= SYSV00000000 dev=14 ino=5 huge=false
+tgid 0
+shmget 3 1048576 0 0 1 1 22
+= h14 id=11 eff=1048576 refs=2
+shmput h3
+= ok
+translate h10 4096 16384 0 24576
+= bus=err=14 n=1 [0,4096)@0/rwx
+shmput h9
+= ok
+shmrmid h6
+= ok refs=1
+shminfo
+= used=11 tot=8457 rss=8457 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+tick 49725891
+shmfind 2
+= nil
+shmstat h10
+= key=2 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=666 seq=0 segsz=4096 atime=1700000419 dtime=0 ctime=1700000414 cpid=13 lpid=0 nattach=3
+shmget 2 1048576 604 0 0 1 52
+= err=22
+shmdt h0
+= refs=4
+shmrmid h10
+= ok refs=3
+shmget 1 4096 600 0 0 0 77
+= h15 id=6 eff=12288 refs=2
+shmget 0 4097 0 1 1 1 42
+= h16 id=12 eff=8192 refs=2
+shminfo
+= used=12 tot=8459 rss=8459 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=12 tot=8459 rss=8459 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmat h15 0x40000 0 1 1
+= err=13
+rmidforced 1
+= 0
+rmidforced 2
+= 1
+shmat h6 0x60000 0 0 1
+= err=13
+shmput h6
+= ok
+shmat h15 0x70000 0 0 1
+= len=12288 off=0 addr=0x70000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmdt h15
+= refs=2
+shmget 3 0 666 0 0 0 0
+= err=13
+tick 4606371823
+shmname h16
+= SYSV00000000 dev=14 ino=12 huge=false
+shmput h12
+= ok
+shmfind 0
+= nil
+shmname h10
+= SYSV00000000 dev=14 ino=1 huge=false
+release
+= tot=265
+shmput h0
+= ok
+shmput h5
+= ok
+shmdt h8
+= refs=1
+shmput h8
+= ok
+shmdt h10
+= refs=1
+shmput h10
+= ok
+shmput h11
+= ok
+shmput h14
+= ok
+shmput h15
+= ok
+shmput h16
+= ok
+shminfo
+= used=12 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 26 1700000266100484171 31
+tgid 1
+rmidforced 0
+= 0
+shmget 0 12288 600 1 1 0 24
+= h0 id=1 eff=12288 refs=2
+rmidforced 1
+= 0
+shmat h0 0xa0000 0 0 1
+= len=12288 off=0 addr=0xa0000 fixed=true perms=rw- max=rwx same=true ok refs=3
+tick 1601820109
+as u4000
+as u4000
+shmdt h0
+= refs=2
+tick 3713051298
+shmget 2 100 604 0 0 0 80
+= err=2
+shmget 2 1 400 0 1 1 57
+= h1 id=2 eff=4096 refs=2
+shmat h1 0xc0000 0 0 0
+= err=13
+shminfo
+= used=2 tot=4 rss=4 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmput h1
+= ok
+shmset h0 0 3000 1610
+= err=1
+shmstat h0
+= err=13
+shmstat h0
+= err=13
+shminfo
+= used=2 tot=4 rss=4 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h0 8192 20480 0 28672
+= bus=err=14 n=1 [0,12288)@0/rwx
+shmfind 4
+= nil
+shmname h0
+= SYSV00000000 dev=31 ino=1 huge=false
+translate h0 4096 12288 4096 16384
+= ok n=1 [4096,12288)@4096/rwx
+shmput h0
+= ok
+tgid 1
+as child
+shmfind 4
+= nil
+shmget 0 0 0 1 1 1 74
+= err=22
+rmidforced 1
+= 1
+shmget 3 16777216 600 0 1 1 19
+= h2 id=3 eff=16777216 refs=2
+shmstat h2
+= key=3 uid=0 gid=0 cuid=0 cgid=0 mode=600 seq=0 segsz=16777216 atime=0 dtime=0 ctime=1700000271 cpid=19 lpid=0 nattach=0
+translate h2 5791744 5799936 0 5804032
+= ok n=1 [0,5804032)@16384/rwx
+shmset h2 5 3000 4026
+= err=22
+shmstat h2
+= key=3 uid=0 gid=0 cuid=0 cgid=0 mode=600 seq=0 segsz=16777216 atime=0 dtime=0 ctime=1700000271 cpid=19 lpid=0 nattach=0
+shmget 1 18446744073709551615 640 0 0 0 7
+= err=2
+shminfo
+= used=3 tot=4100 rss=4100 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h2 1220608 1228800 4096 1236992
+= ok n=1 [4096,1236992)@20480/rwx
+tick 2399793083
+shmstat h2
+= key=3 uid=0 gid=0 cuid=0 cgid=0 mode=600 seq=0 segsz=16777216 atime=0 dtime=0 ctime=1700000271 cpid=19 lpid=0 nattach=0
+shmname h2
+= SYSV00000003 dev=31 ino=3 huge=false
+translate h2 10960896 10969088 0 10969088
+= ok n=1 [0,10969088)@16384/rwx
+shmset h2 1000 3000 1763
+= err=22
+translate h2 14839808 14852096 0 14856192
+= ok n=1 [0,14856192)@16384/rwx
+shmstat h2
+= key=3 uid=0 gid=0 cuid=0 cgid=0 mode=600 seq=0 segsz=16777216 atime=0 dtime=0 ctime=1700000271 cpid=19 lpid=0 nattach=0
+shmget 3 18446744073709551615 644 0 1 0 69
+= err=22
+shmat h2 0x30000 1 0 1
+= len=16777216 off=0 addr=0x30000 fixed=true perms=r-- max=r-x same=true ok refs=3
+shmdt h2
+= refs=2
+shmrmid h2
+= ok refs=1
+translate h2 2576384 2580480 0 2580480
+= ok n=1 [0,2580480)@16384/rwx
+shmname h2
+= SYSV00000000 dev=31 ino=3 huge=false
+shmrmid h2
+= ok refs=1
+as u2000
+shmfind 0
+= nil
+shmrmid h2
+= err=1 refs=1
+shmget 1 1 0 0 0 1 62
+= err=2
+shmput h2
+= ok
+tick 506142072
+shmfind -1
+= nil
+shminfo
+= used=3 tot=4 rss=4 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=3 tot=4 rss=4 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+rmidforced 2
+= 1
+as u4000
+shmget 2 65536 640 0 1 1 45
+= err=17
+shmget 3 16777216 400 0 0 0 9
+= err=2
+shmget 2 18446744073709551615 600 0 0 1 19
+= err=22
+shmget 1 1048576 0 0 0 0 51
+= err=2
+rmidforced 2
+= 2
+as u1000
+rmidforced 2
+= 2
+shmget 1 0 604 0 1 0 16
+= err=22
+shmget 2 100 0 0 1 0 8
+= err=22
+tick 1071883606
+shmget -7 4096 0 0 1 0 41
+= h3 id=4 eff=4096 refs=2
+shmat h3 0xf0000 0 0 1
+= err=13
+shmat h3 0x90000 1 0 1
+= err=13
+shmat h3 0x10000 0 0 1
+= err=13
+rmidforced 1
+= 2
+shmfind 4
+= h4 refs=3
+shminfo
+= used=4 tot=5 rss=5 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h3 4096 16384 0 24576
+= bus=err=14 n=1 [0,4096)@16384/rwx
+shmrmid h3
+= ok refs=2
+shmstat h3
+= err=13
+shminfo
+= used=4 tot=5 rss=5 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h3
+= ok refs=2
+shmget 2 16777216 400 0 1 1 94
+= err=17
+shmat h4 0xd0000 0 0 0
+= err=13
+shmat h3 0x0 0 0 0
+= err=13
+as u1000
+shmstat h3
+= err=13
+release
+= tot=1
+shmput h3
+= ok
+shmput h4
+= ok
+shminfo
+= used=4 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 27 1700000666405758155 75
+shmget 1 1 0 0 1 0 62
+= h0 id=1 eff=4096 refs=2
+shmget 2 4096 400 0 0 0 7
+= err=2
+shmget -7 16777216 640 0 1 1 12
+= h1 id=2 eff=16777216 refs=2
+shmrmid h1
+= ok refs=1
+shmstat h1
+= key=0 uid=0 gid=0 cuid=0 cgid=0 mode=1640 seq=0 segsz=16777216 atime=0 dtime=0 ctime=1700000666 cpid=12 lpid=0 nattach=0
+shmput h0
+= ok
+shmat h1 0x90000 1 0 1
+= len=16777216 off=0 addr=0x90000 fixed=true perms=r-- max=r-x same=true ok refs=2
+shmdt h1
+= refs=1
+rmidforced 2
+= 0
+shminfo
+= used=2 tot=4097 rss=4097 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmfind 3
+= nil
+shmat h1 0xc0000 1 0 1
+= len=16777216 off=0 addr=0xc0000 fixed=true perms=r-- max=r-x same=true ok refs=2
+shminfo
+= used=2 tot=4097 rss=4097 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shminfo
+= used=2 tot=4097 rss=4097 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+as u1000
+translate h1 5844992 5857280 4096 5861376
+= ok n=1 [4096,5861376)@8192/rwx
+as child
+shmget 1 65536 640 0 0 1 50
+= err=22
+shmrmid h1
+= err=1 refs=2
+shminfo
+= used=2 tot=4097 rss=4097 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmset h1 5 3000 2416
+= err=22
+shmget 0 12288 666 1 1 0 6
+= h2 id=3 eff=12288 refs=2
+translate h2 16384 24576 0 28672
+= bus=err=14 n=1 [0,12288)@16781312/rwx
+shmname h2
+= SYSV00000000 dev=75 ino=3 huge=false
+shmfind 1
+= h3 refs=2
+shmfind 4
+= nil
+shmrmid h3
+= err=1 refs=2
+shmfind -1
+= nil
+shmat h3 0x70000 0 0 0
+= err=13
+shmget 2 4097 0 0 1 1 47
+= h4 id=4 eff=8192 refs=2
+shmfind 4
+= h5 refs=3
+shmput h2
+= ok
+shmget -7 4097 400 0 1 0 73
+= h6 id=5 eff=8192 refs=2
+shmat h4 0x10000 0 1 1
+= err=13
+tgid 2
+translate h3 0 12288 4096 20480
+= bus=err=14 n=0
+shmat h4 0x20000 0 0 0
+= err=13
+shmat h5 0x20000 0 0 1
+= err=13
+shmstat h1
+= err=13
+tgid 0
+shmget 3 18446744073692774400 640 0 1 0 85
+= err=22
+tick 1112963289
+shmrmid h5
+= ok refs=2
+shmat h3 0x20000 0 0 1
+= err=13
+tgid 0
+shminfo
+= used=5 tot=4104 rss=4104 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h6
+= key=4294967289 uid=0 gid=0 cuid=0 cgid=0 mode=400 seq=0 segsz=4097 atime=0 dtime=0 ctime=1700000666 cpid=73 lpid=0 nattach=0
+rmidforced 2
+= 2
+shmrmid h4
+= ok refs=2
+shmget 1 1 640 0 1 0 4
+= h7 id=1 eff=4096 refs=3
+translate h4 0 4096 0 12288
+= ok n=1 [0,8192)@16793600/rwx
+rmidforced 0
+= 2
+tgid 0
+shmput h3
+= ok
+translate h7 8192 12288 0 20480
+= bus=err=14 n=1 [0,4096)@0/rwx
+as u2000
+shmget 3 100 400 0 1 0 15
+= h8 id=6 eff=4096 refs=2
+shmdt h1
+= refs=1
+shmset h8 2000 0 6262
+= ok
+tgid 0
+shmput h8
+= ok
+shmput h6
+= ok
+shmrmid h4
+= err=1 refs=2
+shmput h4
+= ok
+shminfo
+= used=6 tot=4105 rss=4105 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget -7 4096 640 0 1 1 44
+= err=17
+shmget -7 100 640 0 0 0 39
+= h9 id=5 eff=8192 refs=2
+shmget 2 1048576 600 0 0 1 15
+= err=2
+tick 1182561177
+shmstat h7
+= err=13
+shmset h5 1000 1000 1167
+= err=1
+shmat h1 0x10000 0 1 0
+= err=13
+shmat h1 0x80000 0 0 0
+= err=13
+shmfind 1
+= h10 refs=3
+shmget 1 18446744073692774400 400 0 1 0 74
+= err=22
+shmstat h7
+= err=13
+shmget 3 16777216 400 0 1 1 72
+= err=17
+shmname h9
+= SYSV-0000007 dev=75 ino=5 huge=false
+shmat h1 0x50000 1 0 0
+= err=13
+shmget 1 18446744073692774400 640 0 0 1 37
+= err=22
+shmget 0 1048576 640 1 1 1 93
+= h11 id=7 eff=1048576 refs=2
+shmat h11 0x60000 1 1 0
+= err=13
+shmget 2 16777216 604 0 1 0 64
+= h12 id=8 eff=16777216 refs=2
+tgid 1
+shminfo
+= used=8 tot=8457 rss=8457 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget 3 4097 600 0 0 0 84
+= err=22
+rmidforced 2
+= 0
+shmrmid h11
+= ok refs=1
+shmput h10
+= ok
+rmidforced 2
+= 2
+shmrmid h9
+= err=1 refs=2
+tick 4383477782
+shmat h5 0x20000 0 0 0
+= err=13
+shmput h9
+= ok
+as root
+shmget -7 16777216 644 0 1 1 6
+= err=17
+shmset h11 0 0 441
+= ok
+shmrmid h7
+= ok refs=1
+shmat h7 0x50000 0 0 0
+= len=1 off=0 addr=0x50000 fixed=false perms=rw- max=rwx same=true ok refs=2
+shmname h5
+= SYSV00000000 dev=75 ino=4 huge=false
+tick 4934473740
+shmdt h7
+= refs=1
+shmname h1
+= SYSV00000000 dev=75 ino=2 huge=false
+shmget 2 65536 604 0 1 0 20
+= h13 id=8 eff=16777216 refs=3
+shmat h12 0xd0000 0 0 1
+= len=16777216 off=0 addr=0xd0000 fixed=true perms=rw- max=rwx same=true ok refs=4
+translate h7 0 4096 0 8192
+= ok n=1 [0,4096)@0/rwx
+release
+= tot=8451
+shmput h1
+= ok
+shmput h5
+= ok
+shmput h7
+= ok
+shmput h11
+= ok
+shmdt h12
+= refs=2
+shmput h12
+= ok
+shmput h13
+= ok
+shminfo
+= used=8 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 28 1700000423017290816 74
+shmget 1 65536 600 0 1 0 62
+= h0 id=1 eff=65536 refs=2
+translate h0 57344 69632 4096 77824
+= bus=err=14 n=1 [4096,65536)@4096/rwx
+shmget 2 4096 644 0 1 0 5
+= h1 id=2 eff=4096 refs=2
+shmput h0
+= ok
+translate h1 8192 16384 0 24576
+= bus=err=14 n=1 [0,4096)@65536/rwx
+shmget 3 0 604 0 1 0 43
+= err=22
+shmat h1 0x70000 1 0 0
+= len=4096 off=0 addr=0x70000 fixed=false perms=r-- max=r-x same=true ok refs=3
+shmstat h1
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=4096 atime=1700000423 dtime=0 ctime=1700000423 cpid=5 lpid=0 nattach=1
+shminfo
+= used=2 tot=17 rss=17 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+as root
+as u1000
+translate h1 4096 16384 4096 24576
+= bus=err=14 n=0
+shminfo
+= used=2 tot=17 rss=17 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmstat h1
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=4096 atime=1700000423 dtime=0 ctime=1700000423 cpid=5 lpid=0 nattach=1
+shmget 1 1048576 600 0 1 0 21
+= err=22
+rmidforced 1
+= 0
+tgid 0
+shminfo
+= used=2 tot=17 rss=17 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h1
+= err=1 refs=3
+as u3000
+shmfind -1
+= nil
+shmget 0 4096 644 1 1 0 66
+= h2 id=3 eff=4096 refs=2
+shmstat h2
+= key=0 uid=3000 gid=3000 cuid=3000 cgid=3000 mode=644 seq=0 segsz=4096 atime=0 dtime=0 ctime=1700000423 cpid=66 lpid=0 nattach=0
+shmrmid h2
+= ok refs=1
+shmfind -1
+= nil
+shmstat h1
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=4096 atime=1700000423 dtime=0 ctime=1700000423 cpid=5 lpid=0 nattach=1
+shminfo
+= used=3 tot=18 rss=18 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmname h2
+= SYSV00000000 dev=74 ino=3 huge=false
+shmset h2 5 0 553
+= ok
+rmidforced 2
+= 1
+shmname h2
+= SYSV00000000 dev=74 ino=3 huge=false
+shmput h2
+= ok
+shmdt h1
+= refs=2
+shmget 1 100 400 0 0 1 2
+= h3 id=1 eff=65536 refs=2
+shmfind 0
+= nil
+shmstat h1
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=4096 atime=1700000423 dtime=1700000423 ctime=1700000423 cpid=5 lpid=0 nattach=0
+translate h1 4096 16384 4096 20480
+= bus=err=14 n=0
+shmget 2 18446744073709551615 666 0 1 1 6
+= err=22
+shmput h3
+= ok
+shmat h1 0xc0000 1 1 0
+= err=13
+shmrmid h1
+= err=1 refs=2
+as root
+tick 1715193139
+shmat h1 0xe0000 0 0 1
+= len=4096 off=0 addr=0xe0000 fixed=true perms=rw- max=rwx same=true ok refs=3
+rmidforced 0
+= 2
+shmget 2 100 666 0 1 0 34
+= h4 id=2 eff=4096 refs=4
+shmget 0 18446744073692774400 604 1 1 1 90
+= err=22
+as u2000
+shmget 0 18446744073692774400 600 1 0 0 26
+= err=22
+shmstat h4
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=4096 atime=1700000424 dtime=1700000423 ctime=1700000423 cpid=5 lpid=0 nattach=2
+shminfo
+= used=3 tot=17 rss=17 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+rmidforced 0
+= 0
+shmname h1
+= SYSV00000002 dev=74 ino=2 huge=false
+shmget 1 100 600 0 0 1 95
+= h5 id=1 eff=65536 refs=2
+shmget 3 18446744073692774400 666 0 1 1 44
+= err=22
+shmrmid h4
+= err=1 refs=4
+shmget 0 100 604 1 1 0 30
+= h6 id=4 eff=4096 refs=2
+shmrmid h5
+= err=1 refs=2
+shmrmid h5
+= err=1 refs=2
+shmget -7 100 400 0 0 0 7
+= err=2
+shmrmid h1
+= err=1 refs=4
+tick 4133305500
+shmstat h1
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=4096 atime=1700000424 dtime=1700000423 ctime=1700000423 cpid=5 lpid=0 nattach=2
+translate h1 0 8192 4096 12288
+= bus=err=14 n=0
+shmat h6 0x40000 0 0 1
+= len=100 off=0 addr=0x40000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmat h4 0x80000 1 0 0
+= len=4096 off=0 addr=0x80000 fixed=false perms=r-- max=r-x same=true ok refs=5
+tick 1486769216
+shminfo
+= used=4 tot=18 rss=18 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h4 0 4096 4096 8192
+= ok n=0
+tgid 1
+shmstat h1
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=4096 atime=1700000428 dtime=1700000423 ctime=1700000423 cpid=5 lpid=0 nattach=3
+shmdt h1
+= refs=4
+translate h6 4096 16384 4096 16384
+= bus=err=14 n=0
+translate h5 16384 20480 4096 24576
+= ok n=1 [4096,24576)@4096/rwx
+shmrmid h5
+= err=1 refs=2
+shmfind 3
+= nil
+shmget 3 65536 644 0 1 0 69
+= h7 id=5 eff=65536 refs=2
+shmfind -1
+= nil
+shmfind 2
+= h8 refs=5
+shmset h6 1000 3000 6646
+= ok
+shmdt h6
+= refs=2
+rmidforced 1
+= 0
+shmstat h8
+= key=2 uid=0 gid=0 cuid=0 cgid=0 mode=644 seq=0 segsz=4096 atime=1700000428 dtime=1700000430 ctime=1700000423 cpid=5 lpid=1 nattach=3
+shmfind 3
+= nil
+shmput h6
+= ok
+shmget -7 100 666 0 1 0 58
+= h9 id=6 eff=4096 refs=2
+as childroot
+shmat h5 0x20000 1 1 1
+= err=13
+shmget 3 0 644 0 1 0 22
+= err=22
+shmset h4 0 0 5541
+= ok
+rmidforced 2
+= 1
+shmname h8
+= SYSV00000002 dev=74 ino=2 huge=false
+tick 2021712983
+tgid 1
+translate h1 4096 12288 4096 20480
+= bus=err=14 n=0
+as u1000
+shmstat h8
+= key=2 uid=1000 gid=1000 cuid=0 cgid=0 mode=541 seq=0 segsz=4096 atime=1700000428 dtime=1700000430 ctime=1700000430 cpid=5 lpid=1 nattach=3
+shmname h1
+= SYSV00000002 dev=74 ino=2 huge=false
+tick 1318350904
+tick 1487953822
+shmfind 2
+= h10 refs=6
+shmat h10 0x60000 0 0 0
+= err=13
+shmfind 1
+= h11 refs=3
+shmdt h4
+= refs=5
+shmrmid h1
+= ok refs=4
+shmstat h4
+= key=0 uid=1000 gid=1000 cuid=0 cgid=0 mode=1541 seq=0 segsz=4096 atime=1700000428 dtime=1700000435 ctime=1700000430 cpid=5 lpid=1 nattach=3
+shmat h5 0x40000 0 0 0
+= err=13
+shmstat h7
+= key=3 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=644 seq=0 segsz=65536 atime=0 dtime=0 ctime=1700000430 cpid=69 lpid=0 nattach=0
+rmidforced 1
+= 2
+tick 660693687
+shmstat h9
+= key=4294967289 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=666 seq=0 segsz=100 atime=0 dtime=0 ctime=1700000430 cpid=58 lpid=0 nattach=0
+shmset h9 0 1000 3307
+= err=1
+release
+= tot=34
+shmput h1
+= ok
+shmput h4
+= ok
+shmput h5
+= ok
+shmput h7
+= ok
+shmput h8
+= ok
+shmput h9
+= ok
+shmput h10
+= ok
+shmput h11
+= ok
+shminfo
+= used=6 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario 29 1700000459767590231 80
+rmidforced 2
+= 0
+shmget 1 0 604 0 1 0 79
+= err=22
+shmget 1 4097 666 0 1 0 22
+= h0 id=1 eff=8192 refs=2
+shmat h0 0xb0000 1 1 0
+= len=4097 off=0 addr=0xb0000 fixed=false perms=r-x max=r-x same=true ok refs=3
+shmset h0 2000 0 4050
+= ok
+shmfind 0
+= nil
+as u3000
+shmdt h0
+= refs=2
+shmat h0 0x40000 0 0 1
+= err=13
+tgid 2
+shmat h0 0xc0000 0 0 1
+= err=13
+shmput h0
+= ok
+shmfind -1
+= nil
+as root
+rmidforced 1
+= 2
+rmidforced 2
+= 1
+as u1000
+as u2000
+shmget 2 4097 666 0 1 0 5
+= h1 id=2 eff=8192 refs=2
+rmidforced 2
+= 2
+shmput h1
+= ok
+shmget 2 12288 600 0 1 0 62
+= err=22
+shmget 0 1048576 644 1 0 0 65
+= h2 id=3 eff=1048576 refs=2
+shmget -7 4096 600 0 1 0 29
+= h3 id=4 eff=4096 refs=2
+tgid 1
+rmidforced 1
+= 2
+shmat h2 0x60000 0 0 1
+= len=1048576 off=0 addr=0x60000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmfind 0
+= nil
+shmat h3 0x50000 0 0 1
+= len=4096 off=0 addr=0x50000 fixed=true perms=rw- max=rwx same=true ok refs=3
+shmget 3 12288 666 0 1 1 62
+= h4 id=5 eff=12288 refs=2
+shmfind 2
+= h5 refs=2
+shmrmid h5
+= ok refs=1
+shminfo
+= used=5 tot=264 rss=264 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmget -7 4097 640 0 1 0 18
+= err=22
+shminfo
+= used=5 tot=264 rss=264 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmat h4 0xb0000 0 0 0
+= len=12288 off=0 addr=0xb0000 fixed=false perms=rw- max=rwx same=true ok refs=3
+translate h4 4096 12288 0 20480
+= ok n=1 [0,12288)@1069056/rwx
+shmset h2 2000 3000 6231
+= ok
+shmset h4 2000 3000 3601
+= ok
+shmget -7 18446744073709551615 640 0 0 0 59
+= err=22
+shmat h5 0x0 0 0 0
+= len=4097 off=0 addr=0x0 fixed=false perms=rw- max=rwx same=true ok refs=2
+shmstat h5
+= key=0 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=1666 seq=0 segsz=4097 atime=1700000459 dtime=0 ctime=1700000459 cpid=5 lpid=1 nattach=1
+shmget 1 4097 600 0 1 0 78
+= h6 id=1 eff=8192 refs=2
+tgid 1
+shminfo
+= used=5 tot=264 rss=264 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+translate h2 753664 757760 4096 757760
+= ok n=1 [4096,757760)@20480/rwx
+translate h2 856064 860160 0 864256
+= ok n=1 [0,864256)@16384/rwx
+shmrmid h5
+= ok refs=2
+shmstat h4
+= key=3 uid=2000 gid=3000 cuid=2000 cgid=1000 mode=601 seq=0 segsz=12288 atime=1700000459 dtime=0 ctime=1700000459 cpid=62 lpid=1 nattach=1
+shmstat h4
+= key=3 uid=2000 gid=3000 cuid=2000 cgid=1000 mode=601 seq=0 segsz=12288 atime=1700000459 dtime=0 ctime=1700000459 cpid=62 lpid=1 nattach=1
+rmidforced 1
+= 1
+translate h5 0 4096 0 4096
+= ok n=1 [0,4096)@8192/rwx
+shmfind 1
+= h7 refs=3
+shmat h6 0xa0000 0 0 0
+= err=13
+shmstat h5
+= key=0 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=1666 seq=0 segsz=4097 atime=1700000459 dtime=0 ctime=1700000459 cpid=5 lpid=1 nattach=1
+shmget -7 18446744073709551615 640 0 1 0 57
+= err=22
+tgid 1
+shmat h7 0x90000 1 1 1
+= err=13
+shmstat h5
+= key=0 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=1666 seq=0 segsz=4097 atime=1700000459 dtime=0 ctime=1700000459 cpid=5 lpid=1 nattach=1
+shmstat h3
+= key=4294967289 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=600 seq=0 segsz=4096 atime=1700000459 dtime=0 ctime=1700000459 cpid=29 lpid=1 nattach=1
+shmstat h7
+= err=13
+rmidforced 2
+= 1
+shmset h2 5 3000 1752
+= ok
+shmfind 2
+= h8 refs=3
+shmfind 0
+= nil
+shmdt h3
+= refs=2
+shmstat h8
+= key=0 uid=2000 gid=1000 cuid=2000 cgid=1000 mode=1666 seq=0 segsz=4097 atime=1700000459 dtime=0 ctime=1700000459 cpid=5 lpid=1 nattach=2
+translate h5 12288 24576 0 24576
+= bus=err=14 n=1 [0,8192)@8192/rwx
+shmstat h6
+= err=13
+tgid 0
+shmat h7 0xe0000 0 0 1
+= err=13
+shmput h3
+= ok
+shmput h6
+= ok
+shmstat h2
+= err=13
+translate h8 4096 12288 4096 20480
+= bus=err=14 n=1 [4096,8192)@12288/rwx
+shmget 1 65536 0 0 1 0 93
+= err=22
+shmfind 0
+= nil
+shmfind 2
+= h9 refs=4
+translate h9 4096 8192 0 8192
+= ok n=1 [0,8192)@8192/rwx
+shmget 2 1 640 0 1 0 62
+= h10 id=6 eff=4096 refs=2
+shmat h9 0x0 0 1 0
+= err=13
+shmput h10
+= ok
+shmget 0 65536 0 1 0 0 32
+= h11 id=7 eff=65536 refs=2
+shmfind -1
+= nil
+translate h2 983040 991232 4096 995328
+= ok n=1 [4096,995328)@20480/rwx
+shmput h8
+= ok
+shminfo
+= used=7 tot=281 rss=281 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+shmrmid h2
+= ok refs=2
+shmstat h11
+= err=13
+shmget 3 18446744073692774400 600 0 0 0 65
+= err=22
+shmget 1 0 0 0 1 0 9
+= err=22
+release
+= tot=279
+shmdt h2
+= refs=1
+shmput h2
+= ok
+shmdt h4
+= refs=1
+shmput h4
+= ok
+shmdt h5
+= refs=2
+shmput h5
+= ok
+shmput h7
+= ok
+shmput h9
+= ok
+shmput h11
+= ok
+shminfo
+= used=7 tot=0 rss=0 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+scenario fill 1700000000000000000 9
+shmfill
+= 4096 err=28
+shminfo
+= used=4096 tot=4096 rss=4096 swp=0 / 18446744073692774399 1 4096 4096 18446744073692774399
+release
+= tot=4096
