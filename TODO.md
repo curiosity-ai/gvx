@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 174 of 425 packages, 296295 of 971148 non-test Go lines (30.51%).
+Ported: 175 of 425 packages, 308385 of 971148 non-test Go lines (31.75%).
 
 ### Level 0
 
@@ -314,7 +314,7 @@ Ported: 174 of 425 packages, 296295 of 971148 non-test Go lines (30.51%).
 - [x] `pkg/tcpip/network/internal/fragmentation` (1163 lines): `Gvx.Tcpip/Network/Internal/Fragmentation/`
 - [ ] `pkg/tcpip/network/internal/ip` (2601 lines): partial, `Gvx.Tcpip/Network/Internal/Ip/`
 - [x] `pkg/tcpip/network/internal/multicast` (580 lines): `Gvx.Tcpip/Network/Internal/Multicast/`
-- [ ] `pkg/tcpip/nftables` (12090 lines): partial, `Gvx.Sentry/Tcpip/Nftables/ (hooks not yet wired into ipv4 and ipv6)`
+- [x] `pkg/tcpip/nftables` (12090 lines): `Gvx.Sentry/Tcpip/Nftables/`
 - [x] `pkg/tcpip/stack/gro` (1023 lines): `Gvx.Tcpip/Stack/Gro/`
 - [x] `pkg/tcpip/transport/internal/network` (1363 lines): `Gvx.Tcpip/Transport/Internal/Network/`
 - [x] `pkg/tcpip/transport/internal/noop` (218 lines): `Gvx.Tcpip/Transport/Internal/Noop/`
