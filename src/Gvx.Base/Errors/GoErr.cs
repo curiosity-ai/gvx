@@ -30,10 +30,14 @@ public static class GoErr
     /// <summary>secio.ErrReachedLimit.</summary>
     public const Errno ReachedLimit = (Errno)(Base + 6);
 
+    /// <summary>memmap.BufferedIOFallbackErr.</summary>
+    public const Errno BufferedIOFallback = (Errno)(Base + 7);
+
     private static readonly string[] s_messages =
     [
         "", "EOF", "unexpected EOF", "short write", "write beyond end of BlockSeq", "write beyond end of IOSequence",
         "reached limit",
+        "memmap.File.MapInternal() is unsupported, fall back to buffered R/W for internally-mapped I/O",
     ];
 
     /// <summary>Reports whether e is a Go sentinel rather than a Linux errno.</summary>

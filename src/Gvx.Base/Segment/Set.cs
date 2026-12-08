@@ -58,7 +58,7 @@ public interface ISegmentVisitor<TKey, TValue, TFunctions>
 /// A B-tree of non-overlapping key ranges with values (Go: segment Set).
 /// Not thread-safe. Iterators stay valid until the next mutation.
 /// </summary>
-public sealed class SegmentSet<TKey, TValue, TFunctions>
+public class SegmentSet<TKey, TValue, TFunctions>
     where TKey : unmanaged, IBinaryInteger<TKey>, IUnsignedNumber<TKey>
     where TFunctions : ISetFunctions<TKey, TValue>
 {

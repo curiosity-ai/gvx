@@ -31,8 +31,8 @@ func (segGapFunctions) Split(r segGapRange, v uint64, split uint64) (uint64, uin
 
 type segNoFunctions struct{}
 
-func (segNoFunctions) MinKey() uint32 { return 0 }
-func (segNoFunctions) MaxKey() uint32 { return math.MaxUint32 }
+func (segNoFunctions) MinKey() uint32     { return 0 }
+func (segNoFunctions) MaxKey() uint32     { return math.MaxUint32 }
 func (segNoFunctions) ClearValue(*uint32) {}
 func (segNoFunctions) Merge(r1 segNoRange, v1 uint32, _ segNoRange, v2 uint32) (uint32, bool) {
 	if v1+r1.Length() != v2 {
