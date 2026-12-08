@@ -14,6 +14,8 @@ fi
 go run . abi-cs "$root/src/Gvx.Abi/Generated" "$root/oracle/abi_registry_gen.go"
 # Real segment set instantiations for the segment golden step (oracle/segsetgen.go).
 go run . segset-go "$root/oracle/segset_gen.go"
+# Copies of systrap files for the benchmarks of bench_systrap_test.go.
+go run . systrap-bench-go "$root/oracle/systrapbench"
 # The state golden step saves statefixture types; regenerate their stateify code.
 go run z.gfire.dev/gvx/tools/gostateify -root . -partition-by-tier=false -pkg ./statefixture
 # Build into a scratch directory so a failing step keeps the old data.
@@ -40,6 +42,7 @@ else
 fi
 go run . errno-cs "$root/src/Gvx.Base/Errors/Errno.g.cs"
 go run . cpuid-cs "$root/src/Gvx.Base/Cpuid/Generated"
+go run . x86asm-cs "$root/src/Gvx.Platform/X86asm/Generated"
 # Protobuf messages: the Go tree ships only .pb.go files, so the oracle dumps
 # their embedded descriptors and protoc (from the Grpc.Tools package) emits C#.
 dotnet="${DOTNET:-$(command -v dotnet || echo /root/.dotnet/dotnet)}"
