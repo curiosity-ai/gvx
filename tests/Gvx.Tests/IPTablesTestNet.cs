@@ -327,6 +327,20 @@ internal static class IptTest
         }
     }
 
+    /// <summary>The first IPv4 filter table that tests/golden/netfilter sets (nfBenchFilterBlob).</summary>
+    public static byte[] NetfilterFilterBlob(IEnumerable<string> golden)
+    {
+        const string prefix = "> setopt 0 0 64 66696c746572";
+        foreach (string line in golden)
+        {
+            if (line.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                return Convert.FromHexString(line["> setopt 0 0 64 ".Length..]);
+            }
+        }
+        throw new InvalidOperationException("no filter table in the golden");
+    }
+
     public static NetworkProtocolNumber Proto(bool v6) => v6 ? H.IPv6ProtocolNumber : H.IPv4ProtocolNumber;
 
     /// <summary>Builds a parsed packet from raw bytes, as iptRun does.</summary>
@@ -433,6 +447,24 @@ internal static class IptTest
             }
             (byte[] ack, _, _) = BuildV4(H.TCPProtocolNumber, V4Remotes[0], V4Remotes[3], 40000, 80, H.TCPFlagAck, 101, 0, 64);
             b.Init(ack, nhl, thl);
+            return b;
+        }
+
+        /// <summary>
+        /// A UDP flow from 10.0.0.3:1234 to port 7050 of the first local
+        /// address, with tables that setTables installs (nfBench of
+        /// oracle/bench_netfilter_test.go).
+        /// </summary>
+        public static BenchSetup Udp7050(Action<Gvx.Tcpip.Stack.Stack> setTables)
+        {
+            var b = new BenchSetup { W = new World(7) };
+            setTables(b.W.S);
+            (byte[] p, int nhl, int thl) = BuildV4(H.UDPProtocolNumber, Address.AddrFrom4(10, 0, 0, 3), V4Locals[0], 1234, 7050, default, 0, 0, 32);
+            b.Init(p, nhl, thl);
+            if (!b.RunIn())
+            {
+                throw new InvalidOperationException("dropped");
+            }
             return b;
         }
 

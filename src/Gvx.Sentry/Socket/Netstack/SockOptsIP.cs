@@ -22,9 +22,9 @@ namespace Gvx.Sentry.Socket.Netstack;
 /// <summary>Package-level hooks of the netstack socket package.</summary>
 public static partial class Netstack
 {
-    private static INetfilterSockOpts? s_netfilter;
+    private static INetfilterSockOpts? s_netfilter = Gvx.Sentry.Socket.Netfilter.NetfilterSockOpts.Instance;
 
-    /// <summary>Installs the iptables socket options (pkg/sentry/socket/netfilter).</summary>
+    /// <summary>Replaces the iptables socket options (pkg/sentry/socket/netfilter); tests may install a fake.</summary>
     public static void SetNetfilter(INetfilterSockOpts? nf) => Volatile.Write(ref s_netfilter, nf);
 
     internal static INetfilterSockOpts? Netfilter => Volatile.Read(ref s_netfilter);
