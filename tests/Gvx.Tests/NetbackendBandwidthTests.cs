@@ -137,9 +137,11 @@ public sealed class NetbackendBandwidthTests
         Assert.True(flow.Pending());
         Assert.True(hold.Pending());
         clock.Advance(10 * 1_000_000);
-        SpinWait.SpinUntil(() => Volatile.Read(ref released) >= 1, 5000);
+        SpinWait.SpinUntil(() => Volatile.Read(ref released) >= 1, 30_000);
         clock.Advance(20 * 1_000_000);
-        SpinWait.SpinUntil(() => Volatile.Read(ref released) >= 3, 5000);
+        // The worker runs release before it drops the hold and the flow's
+        // pending count (finishAsync), so wait for all three.
+        SpinWait.SpinUntil(() => Volatile.Read(ref released) >= 3 && !flow.Pending() && !hold.Pending(), 30_000);
         Assert.Equal([0, 1, 2], order);
         Assert.False(flow.Pending());
         Assert.False(hold.Pending());

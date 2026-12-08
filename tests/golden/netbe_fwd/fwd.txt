@@ -1,0 +1,810 @@
+scenario 0 auto=true policy=
+prebind [0 1 2 3 5 6 7] -> err "netbackend: guest Unix socket /run/x.sock requires protocol unix, not tcp"
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 2 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 4 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 5 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+removeall []
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30001 10.0.2.15:30001 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 1 tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+client -> closed n=0 err "EOF"
+glisten L0 "127.0.0.1" 7000 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30002 10.0.2.15:30002 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+removeall []
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30003 10.0.2.15:30003 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+glisten L1 "127.0.0.1" 8080 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30004 10.0.2.15:30004 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+gclose L1
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30005 10.0.2.15:30005 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+remove tcp/41000/8080 force=false -> [] err "netbackend: port forward rule not found"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30006 10.0.2.15:30006 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+gunix true
+bind tcp4 127.0.0.1:41002
+bind udp4 127.0.0.1:0
+dynadd [tcp/127.0.0.1/41002/9090/ udp//0/5353/] replace=true -> [tcp 127.0.0.1:41002 10.0.2.15:9090 hs="" gs=""; udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""] ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30007 10.0.2.15:30007 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+glisten L2 "10.0.2.15" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30008 10.0.2.15:30008 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+remove udp/41000/9090 force=false -> [] err "netbackend: port forward rule not found"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30009 10.0.2.15:30009 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 2 tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+client -> closed n=0 err "EOF"
+remove /41001/0 force=true -> [] err "netbackend: port forward rule not found"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30010 10.0.2.15:30010 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 2 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 4 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 5 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 6 dynamic tcp 127.0.0.1:41002 10.0.2.15:9090 hs="" gs=""
+rule 7 dynamic udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 8 auto tcp 127.0.0.1:30011 10.0.2.15:30011 hs="" gs=""
+gudp 8080
+dynadd [unix/127.0.0.1/41001/0/relative tcp//41002/8080/] replace=false -> [] err "netbackend: invalid guest Unix socket \"relative\": guest Unix socket path must be absolute"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30011 10.0.2.15:30011 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+bind tcp4 127.0.0.1:41000
+dynadd [tcp//41000/5353/ sctp//41002/5353/] replace=false -> [] err "netbackend: unsupported protocol \"sctp\""
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30012 10.0.2.15:30012 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 1 tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+client -> accepted L2 from 10.0.2.15 read hello back="world" ok
+glisten L3 "10.0.2.15" 9090 -> err "bind tcp 10.0.2.15:9090: port is in use"
+client 5 tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+client -> accepted L2 from 10.0.2.15 read hello back="world" ok
+remove /41000/5353 force=true -> [] err "netbackend: port forward rule not found"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30013 10.0.2.15:30013 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+glisten L4 "" 8080 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30014 10.0.2.15:30014 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+glisten L5 "10.0.2.15" 8080 -> err "bind tcp 10.0.2.15:8080: port is in use"
+glisten L6 "127.0.0.1" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30015 10.0.2.15:30015 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 6 tcp 127.0.0.1:* 10.0.2.15:30016 hs="" gs=""
+client -> accepted L-1 from 10.0.2.15 read hello back="world" ok
+close ok
+end 0
+scenario 1 auto=true policy=
+prebind [0 2 3 6] -> ok
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 2 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 3 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+gudp 5353
+bind tcp4 127.0.0.1:41000
+dynadd [unix/127.0.0.1/41000/0//run/g.sock] replace=true -> [unix 127.0.0.1:41000 :0 hs="" gs="/run/g.sock"] ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30001 10.0.2.15:30001 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 2 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 3 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 4 dynamic unix 127.0.0.1:41000 :0 hs="" gs="/run/g.sock"
+rule 5 auto tcp 127.0.0.1:30002 10.0.2.15:30002 hs="" gs=""
+gudp close 5353
+client 4 tcp 127.0.0.1:* 10.0.2.15:30002 hs="" gs=""
+client -> accepted L-1 from 10.0.2.15 read hello back="world" ok
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 2 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 3 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 4 dynamic unix 127.0.0.1:41000 :0 hs="" gs="/run/g.sock"
+rule 5 auto tcp 127.0.0.1:30002 10.0.2.15:30002 hs="" gs=""
+gunix false
+remove /41000/9090 force=true -> [] err "netbackend: port forward rule not found"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30002 10.0.2.15:30002 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+glisten L0 "10.0.2.15" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event bind tcp4 127.0.0.1:9090
+event publish tcp 127.0.0.1:30003 10.0.2.15:30003 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+event publish tcp 127.0.0.1:9090 10.0.2.15:9090 hs="" gs="" added=true
+gclose L0
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30004 10.0.2.15:30004 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+event publish tcp 127.0.0.1:9090 10.0.2.15:9090 hs="" gs="" added=false
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m402
+uclient skip
+removeall [unix 127.0.0.1:41000 :0 hs="" gs="/run/g.sock"]
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30005 10.0.2.15:30005 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+qclient 0 tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+client -> closed n=0 err "EOF"
+dynadd [unix/127.0.0.1/0/0/relative] replace=true -> [] err "netbackend: invalid guest Unix socket \"relative\": guest Unix socket path must be absolute"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30006 10.0.2.15:30006 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+remove udp/41001/8080 force=false -> [] err "netbackend: port forward rule not found"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30007 10.0.2.15:30007 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+gudp 8080
+glisten L1 "127.0.0.1" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event bind tcp4 127.0.0.1:9090
+event publish tcp 127.0.0.1:30008 10.0.2.15:30008 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+event publish tcp 127.0.0.1:9090 127.0.0.1:9090 hs="" gs="" added=true
+glisten L2 "" 9090 -> err "bind tcp :9090: port is in use"
+glisten L3 "10.0.2.15" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event bind tcp4 127.0.0.1:9090
+event publish tcp 127.0.0.1:30009 10.0.2.15:30009 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+event publish tcp 127.0.0.1:9090 10.0.2.15:9090 hs="" gs="" added=true
+event publish tcp 127.0.0.1:9090 127.0.0.1:9090 hs="" gs="" added=false
+glisten L4 "127.0.0.1" 7000 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30010 10.0.2.15:30010 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 1 tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+client -> closed n=0 err "EOF"
+bind tcp4 127.0.0.1:41002
+bind tcp4 127.0.0.1:41001
+dynadd [tcp//41002/5353/ tcp//41001/5353/] replace=true -> [tcp 127.0.0.1:41002 10.0.2.15:5353 hs="" gs=""; tcp 127.0.0.1:41001 10.0.2.15:5353 hs="" gs=""] ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30011 10.0.2.15:30011 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 2 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 3 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 4 dynamic tcp 127.0.0.1:41002 10.0.2.15:5353 hs="" gs=""
+rule 5 dynamic tcp 127.0.0.1:41001 10.0.2.15:5353 hs="" gs=""
+rule 6 auto tcp 127.0.0.1:9090 10.0.2.15:9090 hs="" gs=""
+rule 7 auto tcp 127.0.0.1:30012 10.0.2.15:30012 hs="" gs=""
+gudp 5353
+glisten L5 "127.0.0.1" 7000 -> err "bind tcp 127.0.0.1:7000: port is in use"
+close ok
+end 1
+scenario 2 auto=true policy=
+prebind [0 1 2 3 4 5 6] -> ok
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 2 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 4 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 5 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 6 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+glisten L0 "10.0.2.15" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30001 10.0.2.15:30001 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m397
+uclient skip
+qclient 4 unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+client -> closed n=0 err "EOF"
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m104
+uclient skip
+gudp 8080
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m561
+uclient skip
+gunix true
+dynadd [unix/127.0.0.1/0/0/relative udp//0/8080/] replace=false -> [] err "netbackend: invalid guest Unix socket \"relative\": guest Unix socket path must be absolute"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30002 10.0.2.15:30002 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 0 tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+client -> closed n=0 err "EOF"
+glisten L1 "10.0.2.15" 8080 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30003 10.0.2.15:30003 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+glisten L2 "10.0.2.15" 7000 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30004 10.0.2.15:30004 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+remove udp/41000/9090 force=true -> [] err "netbackend: port forward rule not found"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30005 10.0.2.15:30005 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+glisten L3 "127.0.0.1" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30006 10.0.2.15:30006 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+glisten L4 "10.0.2.15" 8080 -> err "bind tcp 10.0.2.15:8080: port is in use"
+glisten L5 "10.0.2.15" 8080 -> err "bind tcp 10.0.2.15:8080: port is in use"
+bind tcp4 127.0.0.1:0
+dynadd [tcp//0/8080/] replace=false -> [tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""] ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30007 10.0.2.15:30007 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+bind tcp4 127.0.0.1:0
+dynadd [tcp/127.0.0.1/0/5353/] replace=false -> [tcp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""] ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30008 10.0.2.15:30008 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m765
+uclient skip
+client 4 unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+client -> closed n=0 err "EOF"
+client 0 tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+client -> accepted L1 from 10.0.2.15 read hello back="world" ok
+removeall [tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""; tcp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""]
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30009 10.0.2.15:30009 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+remove tcp/41000/0 force=false -> [] err "netbackend: port forward rule not found"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30010 10.0.2.15:30010 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+gclose L3
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30011 10.0.2.15:30011 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 2 tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+client -> accepted L1 from 10.0.2.15 read hello back="world" ok
+glisten L6 "127.0.0.1" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30012 10.0.2.15:30012 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+close ok
+end 2
+scenario 3 auto=false policy={"egress":{"default":"allow"},"ingress":{"default":"deny","rules":[{"action":"allow","cidr":"127.0.0.0/8"},{"action":"deny","cidr":"0.0.0.0/0","protocol":"tcp","ports":"8080"}]}}
+prebind [0 1 3 4 5 7] -> err "netbackend: guest Unix socket /run/x.sock requires protocol unix, not tcp"
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 2 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 4 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+client 4 unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+client -> closed n=0 err "EOF"
+bind udp4 127.0.0.1:0
+bind tcp4 127.0.0.1:41002
+dynadd [udp//0/5353/ tcp/127.0.0.1/41002/9090/] replace=true -> [udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""; tcp 127.0.0.1:41002 10.0.2.15:9090 hs="" gs=""] ok
+client 0 tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+client -> closed n=0 err "EOF"
+gunix true
+remove tcp/0/5353 force=false -> [] err "netbackend: port forward rule not found"
+gudp 5353
+client 4 unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+client -> closed n=0 err "EOF"
+qclient 2 tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+client -> closed n=0 err "EOF"
+client 1 tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+client -> closed n=0 err "EOF"
+remove tcp/41000/9090 force=true -> [] err "netbackend: port forward rule not found"
+remove tcp/41000/0 force=false -> [] err "netbackend: port forward rule not found"
+bind udp4 127.0.0.1:0
+dynadd [udp//0/9090/] replace=true -> [udp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""] ok
+gudp 8080
+glisten L0 "10.0.2.15" 7000 -> ok
+bind tcp4 127.0.0.1:41000
+dynadd [tcp/127.0.0.1/41000/9090/] replace=false -> [tcp 127.0.0.1:41000 10.0.2.15:9090 hs="" gs=""] ok
+qclient 6 tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+client -> closed n=0 err "EOF"
+client 4 unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+client -> closed n=0 err "EOF"
+remove udp/41000/9090 force=false -> [] err "netbackend: port forward rule not found"
+client 3 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> accepted unix from - read hello back="world" ok
+uclient 1 udp 127.0.0.1:* 10.0.2.15:9090 hs="" gs="" m448
+uclient skip
+gudp close 5353
+gclose L0
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 2 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 4 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 5 dynamic tcp 127.0.0.1:41002 10.0.2.15:9090 hs="" gs=""
+rule 6 dynamic tcp 127.0.0.1:41000 10.0.2.15:9090 hs="" gs=""
+rule 7 dynamic udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 8 dynamic udp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+gudp 5353
+client 1 tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+client -> closed n=0 err "EOF"
+close ok
+end 3
+scenario 4 auto=false policy=
+prebind [0 2 4 5 6 7] -> err "netbackend: guest Unix socket /run/x.sock requires protocol unix, not tcp"
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 2 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 3 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 4 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 2 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 3 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 4 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+gudp 5353
+qclient 0 tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+client -> closed n=0 err "EOF"
+bind tcp4 127.0.0.1:41001
+dynadd [tcp/127.0.0.1/41001/5353/] replace=false -> [tcp 127.0.0.1:41001 10.0.2.15:5353 hs="" gs=""] ok
+gudp close 5353
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 2 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 3 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 4 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 5 dynamic tcp 127.0.0.1:41001 10.0.2.15:5353 hs="" gs=""
+gunix true
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m23
+uclient skip
+gunix true
+glisten L0 "" 8080 -> ok
+qclient 1 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> accepted unix from - read hello back="world" ok
+bind tcp4 127.0.0.1:0
+bind udp4 127.0.0.1:0
+dynadd [unix//0/0//run/g.sock udp/127.0.0.1/0/9090/] replace=false -> [unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"; udp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""] ok
+glisten L1 "" 7000 -> ok
+gclose L1
+dynadd [unix/127.0.0.1/41001/0/relative] replace=false -> [] err "netbackend: invalid guest Unix socket \"relative\": guest Unix socket path must be absolute"
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m830
+uclient skip
+removeall [tcp 127.0.0.1:41001 10.0.2.15:5353 hs="" gs=""; unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"; udp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""]
+gunix false
+glisten L2 "" 8080 -> err "bind tcp :8080: port is in use"
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m358
+uclient skip
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m621
+uclient skip
+gudp 5353
+qclient 3 tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+client -> closed n=0 err "EOF"
+dynadd [tcp//41002/0/ tcp/127.0.0.1/0/9090/] replace=true -> [] err "netbackend: guest port must be non-zero"
+remove udp/0/5353 force=false -> [] err "netbackend: removing a static port rule requires force"
+close ok
+end 4
+scenario 5 auto=true policy=
+prebind [4 5 7] -> err "netbackend: guest Unix socket /run/x.sock requires protocol unix, not tcp"
+rule 0 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 1 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+dynadd [udp/127.0.0.1/0/0/] replace=false -> [] err "netbackend: guest port must be non-zero"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30001 10.0.2.15:30001 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+gunix true
+client 0 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> accepted unix from - read hello back="world" ok
+glisten L0 "127.0.0.1" 7000 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event bind tcp4 127.0.0.1:7000
+event binderror tcp 7000 scripted bind failure
+event publish tcp 127.0.0.1:30002 10.0.2.15:30002 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+glisten L1 "10.0.2.15" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event bind tcp4 127.0.0.1:9090
+event publish tcp 127.0.0.1:30003 10.0.2.15:30003 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+event publish tcp 127.0.0.1:9090 10.0.2.15:9090 hs="" gs="" added=true
+remove tcp/41001/5353 force=false -> [] err "netbackend: port forward rule not found"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30004 10.0.2.15:30004 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+list
+rule 0 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 1 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 2 auto tcp 127.0.0.1:9090 10.0.2.15:9090 hs="" gs=""
+rule 3 auto tcp 127.0.0.1:30005 10.0.2.15:30005 hs="" gs=""
+list
+rule 0 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 1 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 2 auto tcp 127.0.0.1:9090 10.0.2.15:9090 hs="" gs=""
+rule 3 auto tcp 127.0.0.1:30005 10.0.2.15:30005 hs="" gs=""
+glisten L2 "" 7000 -> err "bind tcp :7000: port is in use"
+uclient none
+client 1 unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+client -> closed n=0 err "EOF"
+glisten L3 "127.0.0.1" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30005 10.0.2.15:30005 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 2 tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+client -> accepted L1 from 10.0.2.15 read hello back="world" ok
+glisten L4 "" 8080 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event bind tcp4 127.0.0.1:8080
+event publish tcp 127.0.0.1:30006 10.0.2.15:30006 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+event publish tcp 127.0.0.1:8080 10.0.2.15:8080 hs="" gs="" added=true
+dynadd [sctp//41001/5353/ unix/127.0.0.1/41002/0//run/g.sock] replace=false -> [] err "netbackend: unsupported protocol \"sctp\""
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30007 10.0.2.15:30007 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+uclient none
+list
+rule 0 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 1 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 2 auto tcp 127.0.0.1:8080 10.0.2.15:8080 hs="" gs=""
+rule 3 auto tcp 127.0.0.1:9090 10.0.2.15:9090 hs="" gs=""
+rule 4 auto tcp 127.0.0.1:30008 10.0.2.15:30008 hs="" gs=""
+glisten L5 "" 7000 -> err "bind tcp :7000: port is in use"
+list
+rule 0 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 1 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 2 auto tcp 127.0.0.1:8080 10.0.2.15:8080 hs="" gs=""
+rule 3 auto tcp 127.0.0.1:9090 10.0.2.15:9090 hs="" gs=""
+rule 4 auto tcp 127.0.0.1:30008 10.0.2.15:30008 hs="" gs=""
+list
+rule 0 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 1 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 2 auto tcp 127.0.0.1:8080 10.0.2.15:8080 hs="" gs=""
+rule 3 auto tcp 127.0.0.1:9090 10.0.2.15:9090 hs="" gs=""
+rule 4 auto tcp 127.0.0.1:30008 10.0.2.15:30008 hs="" gs=""
+gclose L3
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30008 10.0.2.15:30008 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+gudp 8080
+client 0 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> accepted unix from - read hello back="world" ok
+client 1 unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+client -> closed n=0 err "EOF"
+dynadd [sctp//0/0/ unix/127.0.0.1/41001/0/relative] replace=false -> [] err "netbackend: unsupported protocol \"sctp\""
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30009 10.0.2.15:30009 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+close ok
+end 5
+scenario 6 auto=true policy=
+prebind [0 1 2 3 4 5 6] -> ok
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 2 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 4 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 5 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 6 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 5 tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+client -> closed n=0 err "EOF"
+glisten L0 "127.0.0.1" 8080 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30001 10.0.2.15:30001 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+gclose L0
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30002 10.0.2.15:30002 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m183
+uclient skip
+glisten L1 "10.0.2.15" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30003 10.0.2.15:30003 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+gudp 8080
+gunix false
+glisten L2 "10.0.2.15" 9090 -> err "bind tcp 10.0.2.15:9090: port is in use"
+dynadd [tcp//41001/0/ udp//0/9090/] replace=false -> [] err "netbackend: guest port must be non-zero"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30004 10.0.2.15:30004 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m288
+uclient skip
+glisten L3 "" 9090 -> err "bind tcp :9090: port is in use"
+client 0 tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+client -> closed n=0 err "EOF"
+glisten L4 "10.0.2.15" 8080 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30005 10.0.2.15:30005 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+qclient 3 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> closed n=0 err "EOF"
+glisten L5 "" 8080 -> err "bind tcp :8080: port is in use"
+glisten L6 "" 9090 -> err "bind tcp :9090: port is in use"
+glisten L7 "" 9090 -> err "bind tcp :9090: port is in use"
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 2 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 4 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 5 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 6 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 7 auto tcp 127.0.0.1:30006 10.0.2.15:30006 hs="" gs=""
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 2 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 4 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 5 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 6 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 7 auto tcp 127.0.0.1:30006 10.0.2.15:30006 hs="" gs=""
+gudp close 8080
+glisten L8 "" 8080 -> err "bind tcp :8080: port is in use"
+gunix true
+gudp 8080
+glisten L9 "10.0.2.15" 7000 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30006 10.0.2.15:30006 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+qclient 1 tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+client -> accepted L1 from 10.0.2.15 read hello back="world" ok
+close ok
+end 6
+scenario 7 auto=false policy={"egress":{"default":"allow"},"ingress":{"default":"deny","rules":[{"action":"allow","cidr":"127.0.0.0/8","protocol":"tcp"},{"action":"deny","cidr":"0.0.0.0/0","protocol":"tcp","ports":"8080"}]}}
+prebind [2 4 7] -> err "netbackend: guest Unix socket /run/x.sock requires protocol unix, not tcp"
+rule 0 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 1 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+client 0 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> closed n=0 err "EOF"
+client 0 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> closed n=0 err "EOF"
+gunix false
+gunix false
+list
+rule 0 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 1 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+bind tcp4 127.0.0.1:41000
+bind udp4 127.0.0.1:0
+dynadd [tcp/127.0.0.1/41000/5353/ udp//0/8080/] replace=false -> [tcp 127.0.0.1:41000 10.0.2.15:5353 hs="" gs=""; udp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""] ok
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m72
+uclient skip
+list
+rule 0 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 1 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 2 dynamic tcp 127.0.0.1:41000 10.0.2.15:5353 hs="" gs=""
+rule 3 dynamic udp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+glisten L0 "127.0.0.1" 8080 -> ok
+remove udp/0/0 force=false -> [] err "netbackend: port forward rule not found"
+glisten L1 "10.0.2.15" 7000 -> ok
+list
+rule 0 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 1 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 2 dynamic tcp 127.0.0.1:41000 10.0.2.15:5353 hs="" gs=""
+rule 3 dynamic udp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+client 1 tcp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+client -> closed n=0 err "EOF"
+qclient 0 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> closed n=0 err "EOF"
+client 0 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> closed n=0 err "EOF"
+dynadd [sctp//41001/0/ tcp//41000/9090/] replace=false -> [] err "netbackend: unsupported protocol \"sctp\""
+qclient 0 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> closed n=0 err "EOF"
+qclient 0 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> closed n=0 err "EOF"
+client 0 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> closed n=0 err "EOF"
+gudp 8080
+uclient 1 udp 127.0.0.1:* 10.0.2.15:8080 hs="" gs="" m730
+uclient guest timeout
+uclient reply timeout
+gudp 5353
+qclient 1 tcp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+client -> closed n=0 err "EOF"
+uclient 1 udp 127.0.0.1:* 10.0.2.15:8080 hs="" gs="" m556
+uclient guest timeout
+uclient reply timeout
+removeall [tcp 127.0.0.1:41000 10.0.2.15:5353 hs="" gs=""; udp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""]
+close ok
+end 7
+scenario 8 auto=false policy=
+prebind [0 1 2 3 5 6 7] -> err "netbackend: guest Unix socket /run/x.sock requires protocol unix, not tcp"
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 2 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 4 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 5 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+client 4 tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+client -> closed n=0 err "EOF"
+bind tcp4 127.0.0.1:0
+bind tcp4 127.0.0.1:41002
+dynadd [tcp/127.0.0.1/0/9090/ tcp/127.0.0.1/41002/9090/] replace=true -> [tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""; tcp 127.0.0.1:41002 10.0.2.15:9090 hs="" gs=""] ok
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 2 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 4 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 5 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 6 dynamic tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 7 dynamic tcp 127.0.0.1:41002 10.0.2.15:9090 hs="" gs=""
+gunix false
+client 4 tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+client -> closed n=0 err "EOF"
+glisten L0 "127.0.0.1" 9090 -> ok
+remove udp/41001/0 force=false -> [] err "netbackend: port forward rule not found"
+gudp 8080
+client 2 tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+client -> closed n=0 err "EOF"
+client 4 tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+client -> closed n=0 err "EOF"
+bind udp4 127.0.0.1:0
+dynadd [udp//0/8080/] replace=false -> [udp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""] ok
+client 0 tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+client -> closed n=0 err "EOF"
+qclient 3 unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+client -> closed n=0 err "EOF"
+client 5 tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+client -> accepted L0 from 127.0.0.1 read hello back="world" ok
+gudp 5353
+dynadd [tcp/127.0.0.1/41002/9090/ tcp/127.0.0.1/41000/0/] replace=true -> [] err "netbackend: guest port must be non-zero"
+glisten L1 "127.0.0.1" 7000 -> ok
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+rule 1 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 2 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 4 static tcp 127.0.0.1:* 127.0.0.1:7000 hs="" gs=""
+rule 5 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 6 dynamic tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 7 dynamic tcp 127.0.0.1:41002 10.0.2.15:9090 hs="" gs=""
+rule 8 dynamic udp 127.0.0.1:* 10.0.2.15:8080 hs="" gs=""
+glisten L2 "10.0.2.15" 7000 -> ok
+glisten L3 "" 9090 -> err "bind tcp :9090: port is in use"
+qclient 2 tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+client -> closed n=0 err "EOF"
+glisten L4 "" 7000 -> err "bind tcp :7000: port is in use"
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m709
+uclient guest G5353 "m709" from 10.0.2.15
+uclient reply "re:m709" ok
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m779
+uclient guest G5353 "m779" from 10.0.2.15
+uclient reply "re:m779" ok
+uclient 1 udp 127.0.0.1:* 10.0.2.15:8080 hs="" gs="" m825
+uclient guest G8080 "m825" from 10.0.2.15
+uclient reply "re:m825" ok
+close ok
+end 8
+scenario 9 auto=true policy=
+prebind [1 2 3 4 5 7] -> err "netbackend: guest Unix socket /run/x.sock requires protocol unix, not tcp"
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 1 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 2 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 4 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+remove udp/41001/0 force=false -> [] err "netbackend: port forward rule not found"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30001 10.0.2.15:30001 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+qclient 2 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> closed n=0 err "EOF"
+bind tcp4 127.0.0.1:41002
+dynadd [tcp/127.0.0.1/41002/9090/] replace=true -> [tcp 127.0.0.1:41002 10.0.2.15:9090 hs="" gs=""] ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30002 10.0.2.15:30002 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+dynadd [unix/127.0.0.1/41001/0/relative udp//0/5353/] replace=false -> [] err "netbackend: invalid guest Unix socket \"relative\": guest Unix socket path must be absolute"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30003 10.0.2.15:30003 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 2 unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+client -> closed n=0 err "EOF"
+client 1 tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+client -> closed n=0 err "EOF"
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 1 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 2 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 4 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 5 dynamic tcp 127.0.0.1:41002 10.0.2.15:9090 hs="" gs=""
+rule 6 auto tcp 127.0.0.1:30004 10.0.2.15:30004 hs="" gs=""
+uclient 0 udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs="" m568
+uclient skip
+remove udp/41000/5353 force=false -> [] err "netbackend: port forward rule not found"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30004 10.0.2.15:30004 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+removeall [tcp 127.0.0.1:41002 10.0.2.15:9090 hs="" gs=""]
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30005 10.0.2.15:30005 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 0 tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+client -> closed n=0 err "EOF"
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 1 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 2 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 4 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 5 auto tcp 127.0.0.1:30006 10.0.2.15:30006 hs="" gs=""
+bind tcp4 127.0.0.1:0
+dynadd [tcp/127.0.0.1/0/5353/ unix/127.0.0.1/0/0/relative] replace=true -> [] err "netbackend: invalid guest Unix socket \"relative\": guest Unix socket path must be absolute"
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30006 10.0.2.15:30006 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+glisten L0 "" 8080 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30007 10.0.2.15:30007 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 1 tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+client -> accepted L0 from 10.0.2.15 read hello back="world" ok
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 1 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 2 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 4 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 5 auto tcp 127.0.0.1:30008 10.0.2.15:30008 hs="" gs=""
+gclose L0
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30008 10.0.2.15:30008 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 1 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 2 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 4 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 5 auto tcp 127.0.0.1:30009 10.0.2.15:30009 hs="" gs=""
+glisten L1 "10.0.2.15" 9090 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30009 10.0.2.15:30009 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+list
+rule 0 static tcp 127.0.0.1:* 10.0.2.15:9090 hs="" gs=""
+rule 1 static tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+rule 2 static unix 127.0.0.1:* :0 hs="" gs="/run/g.sock"
+rule 3 static unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+rule 4 static udp 127.0.0.1:* 10.0.2.15:5353 hs="" gs=""
+rule 5 auto tcp 127.0.0.1:30010 10.0.2.15:30010 hs="" gs=""
+gclose L1
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30010 10.0.2.15:30010 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+client 3 unix 127.0.0.1:* :0 hs="" gs="/run/gone.sock"
+client -> closed n=0 err "EOF"
+client 1 tcp :0 10.0.2.15:8080 hs="$D/a.sock" gs=""
+client -> closed n=0 err "EOF"
+glisten L2 "127.0.0.1" 8080 -> ok
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30011 10.0.2.15:30011 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+removeall []
+event bind tcp4 127.0.0.1:SENTINEL
+event publish tcp 127.0.0.1:30012 10.0.2.15:30012 hs="" gs="" added=false
+event publish tcp 127.0.0.1:SENTINEL 10.0.2.15:SENTINEL hs="" gs="" added=true
+close ok
+end 9
