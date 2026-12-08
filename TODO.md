@@ -429,7 +429,7 @@ Ported: 237 of 425 packages, 420671 of 971148 non-test Go lines (43.32%).
 
 - [x] `pkg/sentry/fsimpl/dev` (267 lines): `Gvx.Sentry/Fsimpl/Dev/`
 - [ ] `pkg/sentry/fsimpl/ext4lite` (15207 lines)
-- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux, default options, in-memory metadata); remaining: .gvx_meta journal, Windows and Darwin, other mount options, host watcher, save/restore, O_TMPFILE`
+- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; codec ported); remaining: Windows and Darwin backends, codec wiring into lookups, RENAME_EXCHANGE/WHITEOUT, save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save/restore and async page loading not ported)`
 - [ ] `runsc/container` (4099 lines)
@@ -483,7 +483,7 @@ Ported: 237 of 425 packages, 420671 of 971148 non-test Go lines (43.32%).
 - [ ] `pkg/sentry/devices/rdmaproxy/efaproxy` (74 lines)
 - [ ] `pkg/sentry/devices/rdmaproxy/genericproxy` (51 lines)
 - [ ] `pkg/sentry/devices/tpuproxy` (246 lines)
-- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (pure logic, x86asm, patchers, stub code, Windows/macOS layouts); remaining: Linux engine, Windows and macOS host files`
+- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI`
 - [ ] `pkg/sentry/socket/control` (821 lines)
 - [ ] `pkg/sentry/socket/netstack/packetmmap` (885 lines)
 - [ ] `pkg/sentry/socket/plugin/stack` (1479 lines)
