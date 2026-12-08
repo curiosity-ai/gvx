@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 266 of 425 packages, 457485 of 971148 non-test Go lines (47.11%).
+Ported: 268 of 425 packages, 458117 of 971148 non-test Go lines (47.17%).
 
 ### Level 0
 
@@ -467,12 +467,12 @@ Ported: 266 of 425 packages, 457485 of 971148 non-test Go lines (47.11%).
 - [ ] `pkg/sentry/fsimpl/iouringfs` (1042 lines)
 - [ ] `pkg/sentry/fsimpl/signalfd` (233 lines)
 - [ ] `pkg/sentry/fsimpl/user` (564 lines)
-- [ ] `pkg/sentry/kernel/fasync` (501 lines)
+- [x] `pkg/sentry/kernel/fasync` (501 lines): `Gvx.Sentry/Kernel/Fasync/`
 - [ ] `pkg/sentry/kernel/memevent` (119 lines)
 - [x] `pkg/sentry/platform/systrap/usertrap` (1315 lines): `Gvx.Platform/Systrap/Usertrap.cs (State waits on kernel.Task)`
 - [ ] `pkg/sentry/socket` (743 lines)
 - [ ] `pkg/sentry/socket/netfilter` (10680 lines)
-- [ ] `pkg/sentry/syscalls` (131 lines)
+- [x] `pkg/sentry/syscalls` (131 lines): `Gvx.Sentry/Syscalls/`
 - [ ] `pkg/sentry/watchdog` (496 lines)
 - [ ] `runsc/cli/maincli` (117 lines)
 - [ ] `runsc/cmd/metricserver` (74 lines)
@@ -520,7 +520,7 @@ Ported: 266 of 425 packages, 457485 of 971148 non-test Go lines (47.11%).
 - [ ] `pkg/sentry/socket/netlink/rdma` (322 lines)
 - [ ] `pkg/sentry/socket/netlink/route` (2214 lines)
 - [ ] `pkg/sentry/socket/netlink/uevent` (101 lines)
-- [ ] `pkg/sentry/syscalls/linux` (18338 lines)
+- [ ] `pkg/sentry/syscalls/linux` (18338 lines): partial, `Gvx.Sentry/Syscalls/Linux/; remaining: socket syscalls, futex and robust lists, timers, signalfd, pidfd, ptrace, setns/unshare, seccomp, rseq, membarrier, mempolicy, keyctl, landlock, bpf, io_uring, aio, splice family, process_vm_*, new mount API, syslog`
 
 ### Level 26
 

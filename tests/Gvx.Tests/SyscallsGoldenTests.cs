@@ -182,13 +182,6 @@ internal sealed class SyscallsTestFixture
         }
         var sctx = K.SupervisorContext();
         var vfsObj = K.VFS();
-        // Go's Init mounts the cgroup2fs singleton, which takes an anonymous
-        // device minor. Stage 1 has no cgroups; take the minor so the root
-        // tmpfs gets Go's device number.
-        if (vfsObj.GetAnonBlockDevMinor(out _) != Errno.NOERRNO)
-        {
-            throw new InvalidOperationException("GetAnonBlockDevMinor failed");
-        }
         vfsObj.MustRegisterFilesystemType("tmpfs", new TmpfsType(), new RegisterFilesystemTypeOptions { AllowUserMount = true });
         if (vfsObj.NewMountNamespace(sctx, creds, "", "tmpfs", new MountOptions(), K, out var mntns) != Errno.NOERRNO)
         {
