@@ -40,6 +40,10 @@ type osShadow struct {
 	files   []string // files to copy, whatever their GOOS and GOARCH
 	drop    []string // top-level names to delete: funcs, "Type.Method", vars, consts, types
 	emitDir string   // emitter directory under oracle/
+	// rewrite holds exact source edits per file; each must apply once. Use
+	// it only to point a call that the oracle host's GOARCH lacks at an
+	// emitter copy of the other architecture's function.
+	rewrite map[string][][2]string
 }
 
 func runOSShadow(sh osShadow, out string) error {
@@ -62,7 +66,14 @@ func runOSShadow(sh osShadow, out string) error {
 		if err != nil {
 			return err
 		}
-		s, err := osShadowRewrite(name, buildLine.ReplaceAllString(string(b), ""), sh.pkg, drop, dropped)
+		src := string(b)
+		for _, e := range sh.rewrite[name] {
+			if strings.Count(src, e[0]) != 1 {
+				return fmt.Errorf("%s: rewrite %q does not apply exactly once", name, e[0])
+			}
+			src = strings.Replace(src, e[0], e[1], 1)
+		}
+		s, err := osShadowRewrite(name, buildLine.ReplaceAllString(src, ""), sh.pkg, drop, dropped)
 		if err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
