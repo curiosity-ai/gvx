@@ -3,7 +3,7 @@
 // getMountNameAndOptions), and the rootfs, submount, /tmp, cgroup, shared,
 // and overlay mounts of each container.
 //
-// fuse, nvproxy, tpuproxy, RDMA devices, and filesystem checkpoints are not
+// nvproxy, tpuproxy, RDMA devices, and filesystem checkpoints are not
 // ported; specs that need them fail with a clear error.
 
 using System.Globalization;
@@ -24,6 +24,7 @@ using DevptsPkg = Gvx.Sentry.Fsimpl.Devpts.Devpts;
 using DevtmpfsPkg = Gvx.Sentry.Fsimpl.Devtmpfs.Devtmpfs;
 using ErofsPkg = Gvx.Sentry.Fsimpl.Erofs.Erofs;
 using FileMode = Gvx.Abi.FileMode;
+using FusePkg = Gvx.Sentry.Fsimpl.Fuse.Fuse;
 using GoferPkg = Gvx.Sentry.Fsimpl.Gofer.Gofer;
 using HostFD = Gvx.Fd.FD;
 using HostFSAccess = Gvx.Runsc.Boot.Filter.Config.HostFSAccess;
@@ -133,7 +134,7 @@ public sealed partial class Loader
     internal static Dictionary<string, long>? CgroupfsMemoryDefaults(ulong memoryLimit) =>
         memoryLimit == 0 ? null : new Dictionary<string, long>(StringComparer.Ordinal) { ["memory.limit_in_bytes"] = (long)memoryLimit };
 
-    // Go: registerFilesystems. fuse is not ported.
+    // Go: registerFilesystems.
     internal static void RegisterFilesystems(KernelT k, ContainerInfo info)
     {
         VirtualFilesystem vfsObj = k.VFS();
@@ -147,6 +148,7 @@ public sealed partial class Loader
         vfsObj.MustRegisterFilesystemType(DevPkg.Name, new Gvx.Sentry.Fsimpl.Dev.FilesystemType(), default);
         vfsObj.MustRegisterFilesystemType(DevtmpfsPkg.Name, new Gvx.Sentry.Fsimpl.Devtmpfs.FilesystemType(), userAll);
         vfsObj.MustRegisterFilesystemType(ErofsPkg.Name, new Gvx.Sentry.Fsimpl.Erofs.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserList = true });
+        vfsObj.MustRegisterFilesystemType(FusePkg.Name, new Gvx.Sentry.Fsimpl.Fuse.FilesystemType(), userAll);
         vfsObj.MustRegisterFilesystemType(GoferPkg.Name, new Gvx.Sentry.Fsimpl.Gofer.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserList = true });
         vfsObj.MustRegisterFilesystemType(OverlayPkg.Name, new Gvx.Sentry.Fsimpl.Overlay.FilesystemType(), userAll);
         vfsObj.MustRegisterFilesystemType(ProcPkg.Name, new Gvx.Sentry.Fsimpl.Proc.FilesystemType(), userAll);
@@ -160,6 +162,14 @@ public sealed partial class Loader
         if (Gvx.Sentry.Devices.Tundev.Tundev.IsNetTunSupported(k.RootNetworkNamespace()?.Stack()))
         {
             Gvx.Sentry.Devices.Tundev.Tundev.Register(vfsObj);
+        }
+        try
+        {
+            FusePkg.Register(vfsObj);
+        }
+        catch (InvalidOperationException e)
+        {
+            throw new InvalidOperationException($"registering fusedev: {e.Message}", e);
         }
         if (SpecUtil.NVProxyEnabled(info.Spec, info.Conf))
         {

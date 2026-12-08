@@ -227,6 +227,7 @@ PORTED = {
     "pkg/sentry/loader": "Gvx.Sentry/Loader/ (save/restore not ported)",
     "pkg/sentry/fsimpl/pipefs": "Gvx.Sentry/Fsimpl/Pipefs/",
     "pkg/sentry/fsimpl/mqfs": "Gvx.Sentry/Fsimpl/Mqfs/",
+    "pkg/sentry/fsimpl/fuse": "Gvx.Sentry/Fsimpl/Fuse/",
     "pkg/devutil": "Gvx.Gofer/Devutil/",
     "internal/testelf": "none: fixtures come from oracle/testelfshadow",
     "pkg/hostlockdown": "Gvx.Host/Hostlockdown/ (Linux, Windows, macOS)",
@@ -312,7 +313,7 @@ PORTED = {
 PARTIAL = {
     "pkg/sentry/socket/netlink/netfilter": "Gvx.Sentry/Socket/Netlink/Netfilter/; remaining: ipset netlink subsystem",
     "pkg/sentry/socket/hostinet": "Gvx.Sentry/Socket/Hostinet/ (sockopt checks, type and ioctl decisions); remaining: host socket I/O and ioctls, host inet.Stack, save/restore",
-    "runsc/boot": "Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, directfs, hostinet and plugin networks, NAT blob, fuse registration, compat log",
+    "runsc/boot": "Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, directfs, hostinet and plugin networks, NAT blob, compat log",
     "pkg/sentry/fsimpl/gofer": "Gvx.Sentry/Fsimpl/Gofer/ (lisafs mode); remaining: directfs, save/restore, Landlock slots",
     "pkg/sentry/fsimpl/cgroupfs": "Gvx.Sentry/Fsimpl/Cgroupfs/; remaining: memory and cpu limit enforcement, save/restore",
     "pkg/sentry/fsimpl/cgroup2fs": "Gvx.Sentry/Fsimpl/Cgroup2fs/; remaining: memory.max and cpu.max enforcement (memory enforcer, CPU bandwidth), save/restore",

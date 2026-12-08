@@ -34,7 +34,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 Agreed with the owner: Linux first, then macOS and Windows. Android is out of scope.
 
-1. **Linux boot.** Finish the `boot` command gaps (chroot setup, `--apply-caps`, rootless, OCI seccomp profiles, fuse, tundev) and strace, then run a container end to end with the C# `runsc`.
+1. **Linux boot.** Finish the `boot` command gaps (chroot setup, `--apply-caps`, rootless, OCI seccomp profiles, tundev) and strace, then run a container end to end with the C# `runsc`.
 2. **Whole-system validation.** Run the `internal/acceptprog` guest programs and real workloads under the Go and the C# `runsc` on the same bundles and compare their output. Cover ptrace and systrap.
 3. **Whole-system performance.** Compare container start time, syscall, file, pipe, and network benchmarks between the two runtimes. Close the package-level gaps (netbackend link, stateipc wake, aio hand-off, misaligned copies, systrap Switch). Run the full `bench-compare.sh` gate on a quiet machine.
 4. **macOS and Windows** (`pkg/gvx`, `pkg/rungvx`, `internal/gvxshim`, `pkg/shim/v1/runsc`, the hostfs, ext4lite, and pgalloc host backends, booting through WHPX and HVF), in parallel with **checkpoint and restore** (kernel `SaveTo`/`LoadFrom`, file system, socket, and cgroup state).
@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 293 of 387 packages, 487913 of 928983 non-test Go lines (52.52%).
+Ported: 294 of 387 packages, 493937 of 928983 non-test Go lines (53.17%).
 
 ### Level 0
 
@@ -437,7 +437,7 @@ Ported: 293 of 387 packages, 487913 of 928983 non-test Go lines (52.52%).
 - [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/; remaining: memory.max and cpu.max enforcement (memory enforcer, CPU bandwidth), save/restore`
 - [ ] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): partial, `Gvx.Sentry/Fsimpl/Cgroupfs/; remaining: memory and cpu limit enforcement, save/restore`
 - [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
-- [ ] `pkg/sentry/fsimpl/fuse` (6024 lines)
+- [x] `pkg/sentry/fsimpl/fuse` (6024 lines): `Gvx.Sentry/Fsimpl/Fuse/`
 - [ ] `pkg/sentry/fsimpl/iouringfs` (1042 lines)
 - [x] `pkg/sentry/fsimpl/signalfd` (233 lines): `Gvx.Sentry/Fsimpl/Signalfd/`
 - [x] `pkg/sentry/fsimpl/user` (564 lines): `Gvx.Sentry/Fsimpl/User/`
@@ -512,7 +512,7 @@ Ported: 293 of 387 packages, 487913 of 928983 non-test Go lines (52.52%).
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
 - [ ] `pkg/rungvx` (12888 lines)
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, directfs, hostinet and plugin networks, NAT blob, fuse registration, compat log`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, directfs, hostinet and plugin networks, NAT blob, compat log`
 
 ### Level 29
 
