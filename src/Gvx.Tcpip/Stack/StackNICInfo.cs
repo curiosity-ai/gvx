@@ -126,6 +126,27 @@ public sealed partial class Stack
         return info;
     }
 
+    /// <summary>Returns the link endpoint of the NIC named name, or null (GetLinkEndpointByName).</summary>
+    public ILinkEndpoint? GetLinkEndpointByName(string name)
+    {
+        _mu.RLock();
+        try
+        {
+            foreach (Nic nic in _nics.Values)
+            {
+                if (nic.Name() == name)
+                {
+                    return nic.Link;
+                }
+            }
+            return null;
+        }
+        finally
+        {
+            _mu.RUnlock();
+        }
+    }
+
     /// <summary>A snapshot of one NIC (SingleNICInfo).</summary>
     public bool SingleNICInfo(NICID id, out NICInfo info)
     {

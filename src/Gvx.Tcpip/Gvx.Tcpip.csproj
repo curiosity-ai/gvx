@@ -3,5 +3,6 @@
     <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
     <ProjectReference Include="..\Gvx.Buffer\Gvx.Buffer.csproj" />
     <ProjectReference Include="..\Gvx.Interop\Gvx.Interop.csproj" />
+    <ProjectReference Include="..\Gvx.Host\Gvx.Host.csproj" />
   </ItemGroup>
 </Project>
