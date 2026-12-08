@@ -145,8 +145,44 @@ public readonly struct Block
         Span<byte> d = dst.ToSpan();
         ReadOnlySpan<byte> s = src.ToSpan();
         n = Math.Min(d.Length, s.Length);
-        s[..n].CopyTo(d);
+        CopyBytes(s[..n], d);
         return Errno.NOERRNO;
+    }
+
+    // Span.CopyTo calls the native memmove above 2 KiB on x64 and arm64,
+    // through a GC transition that costs more than a managed copy of a few
+    // pages. Copy medium spans in managed chunks instead.
+    private const int ManagedCopyChunk = 2048;
+    private const int NativeCopyMin = 16384;
+
+    /// <summary>
+    /// Copies src to the start of dst, like src.CopyTo(dst), but in managed
+    /// 2 KiB chunks for medium lengths. Overlapping spans fall back to CopyTo.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void CopyBytes(ReadOnlySpan<byte> src, Span<byte> dst)
+    {
+        if (src.Length <= ManagedCopyChunk || src.Length >= NativeCopyMin)
+        {
+            src.CopyTo(dst);
+            return;
+        }
+        CopyChunked(src, dst);
+    }
+
+    private static void CopyChunked(ReadOnlySpan<byte> src, Span<byte> dst)
+    {
+        if (src.Overlaps(dst) || dst.Length < src.Length)
+        {
+            src.CopyTo(dst);
+            return;
+        }
+        int off = 0;
+        for (; off + ManagedCopyChunk <= src.Length; off += ManagedCopyChunk)
+        {
+            src.Slice(off, ManagedCopyChunk).CopyTo(dst.Slice(off, ManagedCopyChunk));
+        }
+        src[off..].CopyTo(dst[off..]);
     }
 
     /// <summary>Zeroes dst. n is the count zeroed.</summary>

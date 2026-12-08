@@ -559,6 +559,12 @@ public static unsafe partial class Posix
     /// <summary>getpagesize(2).</summary>
     public static int Getpagesize() => getpagesize();
 
+    /// <summary>
+    /// usleep(3). Sleeps for at least usec microseconds plus the host timer
+    /// slack; Thread.Sleep only has millisecond granularity.
+    /// </summary>
+    public static long Usleep(uint usec) => Ret(usleep(usec));
+
     /// <summary>readlink(2) into buf. path is NUL-terminated.</summary>
     public static long Readlink(ReadOnlySpan<byte> path, Span<byte> buf)
     {
@@ -759,6 +765,9 @@ public static unsafe partial class Posix
 
     [LibraryImport(Libc)]
     private static partial int getpagesize();
+
+    [LibraryImport(Libc, SetLastError = true)]
+    private static partial int usleep(uint usec);
 
     [LibraryImport(Libc, SetLastError = true)]
     private static partial nint readlink(byte* path, byte* buf, nuint size);

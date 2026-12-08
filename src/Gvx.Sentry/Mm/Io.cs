@@ -200,7 +200,7 @@ public sealed partial class MemoryManager
                 }
                 Span<byte> d = b.ToSpan();
                 int c = Math.Min(d.Length, s.Length - done);
-                s.Slice(done, c).CopyTo(d);
+                Block.CopyBytes(s.Slice(done, c), d);
                 done += c;
             }
             n = (ulong)done;
@@ -224,7 +224,7 @@ public sealed partial class MemoryManager
                 }
                 Span<byte> s = b.ToSpan();
                 int c = Math.Min(s.Length, d.Length - done);
-                s[..c].CopyTo(d.Slice(done, c));
+                Block.CopyBytes(s[..c], d.Slice(done, c));
                 done += c;
             }
             n = (ulong)done;
