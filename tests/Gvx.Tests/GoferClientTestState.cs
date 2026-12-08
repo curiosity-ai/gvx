@@ -20,14 +20,115 @@ using GoferFsType = Gvx.Sentry.Fsimpl.Gofer.FilesystemType;
 using GoferPkg = Gvx.Sentry.Fsimpl.Gofer.Gofer;
 using SysErr = Gvx.Syserr.Error;
 using UnetSocket = Gvx.Unet.Socket;
+using AbiLinux = Gvx.Abi.Linux;
+using FileMode = Gvx.Abi.FileMode;
 
 namespace Gvx.Tests;
 
 /// <summary>The interpreter of oracle/goferclient_golden_test.go (Go gcState).</summary>
 internal sealed partial class GoferClientState : IDisposable
 {
+    /// <summary>A temporary host tree served by the real gofer server (Go gcHostTree).</summary>
+    private sealed class HostTree(string root, int listener)
+    {
+        public readonly string Root = root;
+        public readonly int Listener = listener;
+    }
+
+    /// <summary>A host-bound endpoint for bind(2) through the gofer (Go gcHostEP).</summary>
+    private sealed class HostEp(string name, bool fail) : IBoundEndpoint, IHostBoundEndpoint, IEndpoint
+    {
+        public readonly string Name = name;
+        public IBoundSocketFD? BsFD;
+
+        public SockType Type() => (SockType)Linux.SOCK_STREAM;
+
+        public bool Passcred() => false;
+
+        public void Release(IContext ctx)
+        {
+        }
+
+        public SysErr? BidirectionalConnect(IContext ctx, IConnectingEndpoint ep, Action<IReceiver, ISender> returnConnect) => Syserr.ErrConnectionRefused;
+
+        public SysErr? UnidirectionalConnect(IContext ctx, out ISender? sender)
+        {
+            sender = null;
+            return Syserr.ErrConnectionRefused;
+        }
+
+        public Errno SetBoundSocketFD(IContext ctx, IBoundSocketFD bsFD)
+        {
+            if (fail)
+            {
+                bsFD.Close(ctx);
+                return Errno.EADDRINUSE;
+            }
+            BsFD = bsFD;
+            return Errno.NOERRNO;
+        }
+
+        public void ResetBoundSocketFD(IContext ctx)
+        {
+            BsFD?.Close(ctx);
+            BsFD = null;
+        }
+
+        // The rest of IEndpoint is never called.
+        public void Close(IContext ctx) => throw new NotSupportedException();
+
+        public SysErr? RecvMsg(IContext ctx, Span<Memory<byte>> data, RecvArgs args, out RecvOutput output, out Action? notify) => throw new NotSupportedException();
+
+        public SysErr? SendMsg(IContext ctx, ReadOnlySpan<ReadOnlyMemory<byte>> data, ControlMessages c, IBoundEndpoint? to, out long n, out Action? notify) => throw new NotSupportedException();
+
+        public SysErr? Connect(IContext ctx, IBoundEndpoint server) => throw new NotSupportedException();
+
+        public SysErr? Shutdown(Tcpip.ShutdownFlags flags) => throw new NotSupportedException();
+
+        public SysErr? Listen(IContext ctx, long backlog) => throw new NotSupportedException();
+
+        public SysErr? Accept(IContext ctx, System.Runtime.CompilerServices.StrongBox<Address>? peerAddr, out IEndpoint? ep) => throw new NotSupportedException();
+
+        public SysErr? Bind(Address address) => throw new NotSupportedException();
+
+        public Tcpip.Error? GetLocalAddress(out Address addr) => throw new NotSupportedException();
+
+        public Tcpip.Error? GetRemoteAddress(out Address addr) => throw new NotSupportedException();
+
+        public Tcpip.Error? SetSockOpt(Tcpip.ISettableSocketOption opt) => throw new NotSupportedException();
+
+        public Tcpip.Error? SetSockOptInt(Tcpip.SockOptInt opt, long v) => throw new NotSupportedException();
+
+        public Tcpip.Error? GetSockOpt(Tcpip.IGettableSocketOption opt) => throw new NotSupportedException();
+
+        public Tcpip.Error? GetSockOptInt(Tcpip.SockOptInt opt, out long v) => throw new NotSupportedException();
+
+        public uint State() => throw new NotSupportedException();
+
+        public Tcpip.Error? LastError() => throw new NotSupportedException();
+
+        public Tcpip.SocketOptions SocketOptions() => throw new NotSupportedException();
+
+        public bool ConnectedPasscred() => throw new NotSupportedException();
+
+        public ICredentialsControlMessage? PeerCreds() => throw new NotSupportedException();
+
+        public void SetPeerCreds(ICredentialsControlMessage? creds) => throw new NotSupportedException();
+
+        public Waiter.EventMask Readiness(Waiter.EventMask mask) => throw new NotSupportedException();
+
+        public Errno EventRegister(Waiter.Entry e) => throw new NotSupportedException();
+
+        public void EventUnregister(Waiter.Entry e) => throw new NotSupportedException();
+    }
+
     public readonly TmpfsState Tf = new();
     private Dictionary<string, MemFS> _srvs = [];
+    private Dictionary<string, HostTree> _hosts = [];
+    private Dictionary<string, HostEp> _eps = [];
+
+    // HostMode normalizes host-dependent fields once a host tree is mounted.
+    private bool _hostMode;
 
     private static string Err(Errno e) => VtState.Err(e);
 
@@ -35,14 +136,94 @@ internal sealed partial class GoferClientState : IDisposable
 
     private static string Inv(FormattableString s) => s.ToString(CultureInfo.InvariantCulture);
 
-    public void Dispose() => Tf.Dispose();
+    public void Dispose()
+    {
+        CleanupHosts();
+        Tf.Dispose();
+    }
 
     /// <summary>Runs one command and waits for the releaser.</summary>
     public string Run(string line)
     {
         string res = Run1(line);
+        if (_hostMode)
+        {
+            res = HostNorm(res);
+        }
         Tf.Idle();
         return res;
+    }
+
+    [GeneratedRegex(@"\b([amcb])=-?\d+")]
+    private static partial Regex TimeRe();
+
+    [GeneratedRegex(@"blksize=\d+")]
+    private static partial Regex BlkRe();
+
+    [GeneratedRegex(@"mode=(40\d+) nlink=\d+ (uid=\d+ gid=\d+) size=\d+ blocks=\d+")]
+    private static partial Regex DirStatRe();
+
+    [GeneratedRegex(@":(40\d+):\d+:\d+:")]
+    private static partial Regex DirTreeRe();
+
+    // Go gcHostNorm.
+    private static string HostNorm(string res)
+    {
+        res = TimeRe().Replace(res, "$1=T");
+        res = BlkRe().Replace(res, "blksize=B");
+        res = DirStatRe().Replace(res, "mode=$1 nlink=N $2 size=S blocks=K");
+        return DirTreeRe().Replace(res, ":$1:S:N:");
+    }
+
+    // Go gcHostBuild.
+    private static HostTree HostBuild()
+    {
+        string root = Directory.CreateTempSubdirectory("gc").FullName;
+        Chmod(root, 0x1ed);
+        File.WriteAllBytes(Path.Combine(root, "hfile"), Enumerable.Repeat((byte)'h', 8192).ToArray());
+        Chmod(Path.Combine(root, "hfile"), 0x1a4);
+        Directory.CreateDirectory(Path.Combine(root, "hdir"));
+        Chmod(Path.Combine(root, "hdir"), 0x1ed);
+        File.WriteAllText(Path.Combine(root, "hdir", "inner"), "inner");
+        Chmod(Path.Combine(root, "hdir", "inner"), 0x180);
+        if (Interop.Posix.Mknodat(-100, Encoding.UTF8.GetBytes(Path.Combine(root, "hfifo") + "\0"), AbiLinux.S_IFIFO | 0x1a4, 0) < 0)
+        {
+            throw new InvalidOperationException("mkfifo failed");
+        }
+        Chmod(Path.Combine(root, "hfifo"), 0x1a4);
+        File.CreateSymbolicLink(Path.Combine(root, "hlnk"), "hfile");
+        int lfd = HostListen(Path.Combine(root, "hsock"));
+        return new HostTree(root, lfd);
+    }
+
+    private static void Chmod(string path, uint mode)
+    {
+        if (Interop.Posix.ChmodPath(Encoding.UTF8.GetBytes(path + "\0"), mode) < 0)
+        {
+            throw new InvalidOperationException("chmod failed");
+        }
+    }
+
+    // Binds and listens on a unix socket at path, keeping its file.
+    private static int HostListen(string path)
+    {
+        var s = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.Unix, System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Unspecified);
+        s.Bind(new System.Net.Sockets.UnixDomainSocketEndPoint(path));
+        s.Listen(16);
+        // Keep the socket file: take the descriptor out of the Socket.
+        int fd = (int)Interop.Posix.Syscall6(Gvx.Host.Sysno.Dup, (ulong)s.Handle, 0, 0, 0, 0, 0);
+        s.SafeHandle.SetHandleAsInvalid();
+        return fd;
+    }
+
+    private void CleanupHosts()
+    {
+        foreach (HostTree h in _hosts.Values)
+        {
+            Interop.Posix.Close(h.Listener);
+            Directory.Delete(h.Root, true);
+        }
+        _hosts = [];
     }
 
     [GeneratedRegex(@"([rw]fdno)=\d+")]
@@ -260,6 +441,9 @@ internal sealed partial class GoferClientState : IDisposable
         string[] f = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (f[0] == "newgc")
         {
+            CleanupHosts();
+            _eps = [];
+            _hostMode = false;
             Tf.Reset(ulong.Parse(f[1], CultureInfo.InvariantCulture));
             Tf.Vt.VfsObj.MustRegisterFilesystemType(GoferPkg.Name, new GoferFsType(), new RegisterFilesystemTypeOptions { AllowUserMount = true });
             _srvs = [];
@@ -310,6 +494,128 @@ internal sealed partial class GoferClientState : IDisposable
                     // A failed mount may or may not own the FD by now, so it is left open.
                     PathOperation pop = st.Pop(VtState.Bytes(f[1]), true, default);
                     return Err(st.VfsObj.MountAt(ctx, st.Creds, "none", ref pop, GoferPkg.Name, opts, out _));
+                }
+            case "hmount":
+                {
+                    if (!_hosts.TryGetValue(f[2], out HostTree? h))
+                    {
+                        h = HostBuild();
+                        _hosts[f[2]] = h;
+                    }
+                    if (Runsc.Gofer.Fs.Fs.ProcSelfFD() < 0)
+                    {
+                        Runsc.Gofer.Fs.Fs.OpenProcSelfFD("/proc/self/fd");
+                    }
+                    var server = new Server();
+                    if (UnetSocket.SocketPair(false, out UnetSocket? clientSock, out UnetSocket? serverSock) != Errno.NOERRNO)
+                    {
+                        throw new InvalidOperationException("socketpair failed");
+                    }
+                    var config = new Runsc.Gofer.Fs.Config
+                    {
+                        HostUDS = Runsc.HostUDS.All,
+                        HostFifo = Runsc.HostFifo.Open,
+                        RUID = Interop.Posix.Getuid(),
+                        EUID = Interop.Posix.Geteuid(),
+                        RGID = Interop.Posix.Getgid(),
+                        EGID = Interop.Posix.Getegid(),
+                        Groups = [0],
+                    };
+                    if (server.CreateConnection(serverSock!, h.Root, Runsc.Gofer.Fs.Fs.ConnectionOpts(false), Runsc.Gofer.Fs.Fs.NewConnectionImpl(config), out Connection? conn) != Errno.NOERRNO)
+                    {
+                        throw new InvalidOperationException("CreateConnection failed");
+                    }
+                    server.StartConnection(conn!);
+                    if (clientSock!.Release(out int sfd) != Errno.NOERRNO)
+                    {
+                        throw new InvalidOperationException("Release failed");
+                    }
+                    string data = Inv($"trans=fd,rfdno={sfd},wfdno={sfd},virtual_inode_numbers");
+                    if (f[3] != "-")
+                    {
+                        data += "," + VtState.PathArg(f[3]);
+                    }
+                    var opts = new MountOptions();
+                    opts.GetFilesystemOptions.Data = data;
+                    _hostMode = true;
+                    PathOperation pop = st.Pop(VtState.Bytes(f[1]), true, default);
+                    return Err(st.VfsObj.MountAt(ctx, st.Creds, "none", ref pop, GoferPkg.Name, opts, out _));
+                }
+            case "hcat":
+                {
+                    byte[] b;
+                    try
+                    {
+                        b = File.ReadAllBytes(Path.Combine(_hosts[f[1]].Root, f[2]));
+                    }
+                    catch (IOException)
+                    {
+                        return "error";
+                    }
+                    return Inv($"ok len={b.Length} data={Runs(b)}");
+                }
+            case "hwrite":
+                {
+                    try
+                    {
+                        using var hf = new FileStream(Path.Combine(_hosts[f[1]].Root, f[2]), System.IO.FileMode.Open, FileAccess.Write);
+                        hf.Seek(VtState.Int(f[3]), SeekOrigin.Begin);
+                        hf.Write(Encoding.UTF8.GetBytes(f[4]));
+                    }
+                    catch (IOException)
+                    {
+                        return "error";
+                    }
+                    return "ok";
+                }
+            case "hfifow":
+                {
+                    byte[] p = Encoding.UTF8.GetBytes(Path.Combine(_hosts[f[1]].Root, f[2]) + "\0");
+                    int wfd = Interop.Posix.Open(p, AbiLinux.O_WRONLY | AbiLinux.O_NONBLOCK | AbiLinux.O_CLOEXEC, 0);
+                    if (wfd < 0)
+                    {
+                        return Inv($"err={-wfd}");
+                    }
+                    long n = Interop.Posix.Write(wfd, Encoding.UTF8.GetBytes(f[3]));
+                    Interop.Posix.Close(wfd);
+                    if (n < 0)
+                    {
+                        return Inv($"err={-n}");
+                    }
+                    return Inv($"ok n={n}");
+                }
+            case "hbind":
+                {
+                    var ep = new HostEp(f[2], f.AsSpan(3).Contains("fail"));
+                    _eps[f[2]] = ep;
+                    PathOperation pop = st.Pop(VtState.Bytes(f[1]), false, default);
+                    err = st.VfsObj.MknodAt(ctx, st.Creds, ref pop, new MknodOptions { Mode = new FileMode((ushort)(AbiLinux.S_IFSOCK | 0x1ff)), Endpoint = ep });
+                    return $"{Err(err)} bound={B(ep.BsFD is not null)}";
+                }
+            case "hep":
+                {
+                    if (!_eps.TryGetValue(f[1], out HostEp? ep) || ep.BsFD is null)
+                    {
+                        return "nobsfd";
+                    }
+                    switch (f[2])
+                    {
+                        case "listen":
+                            return Err(ep.BsFD.Listen(ctx, (int)VtState.Int(f[3])));
+                        case "accept":
+                            err = ep.BsFD.Accept(ctx, out int afd);
+                            if (err == Errno.NOERRNO)
+                            {
+                                Interop.Posix.Close(afd);
+                            }
+                            return Err(err);
+                        case "notify":
+                            return $"ok {B(ep.BsFD.NotificationFD() >= 0)}";
+                        case "close":
+                            ep.ResetBoundSocketFD(ctx);
+                            return "ok";
+                    }
+                    return "badhep";
                 }
             case "gmopts":
                 {
@@ -408,6 +714,10 @@ internal sealed partial class GoferClientState : IDisposable
                         return Err(err);
                     }
                     string kind = ep!.GetType().Name == "Ep" ? "tmpfs" : "other";
+                    if (ep is HostEp hep)
+                    {
+                        kind = "host:" + hep.Name;
+                    }
                     SysErr? serr = ep.UnidirectionalConnect(ctx, out _);
                     string cerr = serr is null ? "ok" : Err(serr.ToLinux());
                     if (kind == "other")

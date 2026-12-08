@@ -456,4 +456,143 @@ fready f
 close f
 umount /m
 `,
+	// Sockets bound through the gofer by a host-bound endpoint.
+	`newgc 8589934592
+mkdir /m 0755
+gmount /m a -
+hbind /m/hb ep1
+tstat /m/hb
+gtree /m
+gbep /m/hb
+hep ep1 notify
+hep ep1 accept
+hep ep1 listen -1
+hep ep1 listen 4
+hep ep1 accept
+hbind /m/hb ep2
+hbind /m/hb2 ep3 fail
+tstat /m/hb2
+srv a ls .
+hep ep3 notify
+unlink /m/hb
+gtree /m
+gcache /m
+hep ep1 close
+hep ep1 notify
+umount /m
+`,
+	// Host FD donation over the real gofer server (runsc/gofer/fs).
+	`newgc 8589934592
+mkdir /h 0755
+hmount /h t -
+gmopts /h
+tstat /h/hfile
+open f /h/hfile rdonly 0
+gtree /h
+rsum f 0 9000
+open g /h/hfile rdwr 0
+gtree /h
+pwrite g 4 XY
+rsum f 0 10
+hcat t hfile
+hwrite t hfile 0 Z
+rsum g 0 4
+pwbytes g 8190 4 e
+tfstat f
+hcat t hfile
+mmap m1 f ms1 0x10000 0x2000 0 0
+translate m1 0 0x1000 0 0x2000
+mmap m2 g ms2 0x20000 0x1000 0 1
+translate m2 0 0x1000 0 0x1000
+munmap m1
+munmap m2
+fallocate g 0 0 9000
+tfstat g
+fsync g
+seek g 0 2
+close f
+close g
+open w /h/hfile wronly 0
+pwrite w 0 W
+close w
+hcat t hfile
+open d /h/hdir rdonly|directory 0
+fstatx d 7ff
+close d
+tstat /h/hdir/inner
+tstat /h/hlnk
+readlink /h/hlnk nofollow
+tstat /h/hfifo
+open p /h/hfifo wronly|nonblock 0
+open r /h/hfifo rdonly|nonblock 0
+fready r
+read r 10
+hfifow t hfifo pipedata
+fready r
+read r 4
+read r 10
+close p
+open p /h/hfifo wronly|nonblock 0
+write p xyz
+read r 10
+close p
+close r
+tstat /h/hsock
+gbep /h/hsock
+mkdir /h/new 0700
+open n /h/new/f creat|rdwr 0640
+write n created
+tfstat n
+close n
+hcat t new/f
+rename /h/new/f /h/new/g
+hcat t new/g
+symlink hfile /h/sl
+readlink /h/sl
+link /h/hfile /h/hl
+tstat /h/hl
+unlink /h/hl
+setstat /h/new/g size=3 mode=0600
+hcat t new/g
+tstat /h/new/g
+setx /h/new/g user.k v 0
+getx /h/new/g user.k 10
+listx /h/new/g 100
+rmx /h/new/g user.k
+listx /h/new/g 100
+gtree /h
+umount /h
+hmount /h t force_page_cache
+open f /h/hfile rdwr 0
+rsum f 0 9000
+pwrite f 0 P
+hcat t hfile
+fsync f
+hcat t hfile
+mmap m3 f ms3 0x10000 0x1000 0 1
+translate m3 0 0x1000 0 0x1000
+munmap m3
+close f
+umount /h
+hmount /h t cache=remote_revalidating
+open f /h/hfile rdonly 0
+rsum f 0 4
+hwrite t hfile 0 Q
+rsum f 0 4
+mmap m4 f ms4 0x10000 0x1000 0 0
+translate m4 0 0x1000 0 0x1000
+munmap m4
+close f
+umount /h
+hmount /h t disable_file_handle_sharing
+open f /h/hfile rdwr 0
+pwrite f 0 S
+pread f 0 3
+mmap m5 f ms5 0x10000 0x1000 0 0
+translate m5 0 0x1000 0 0x1000
+munmap m5
+close f
+hcat t hfile
+umount /h
+`,
 }

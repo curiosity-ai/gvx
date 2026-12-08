@@ -25,24 +25,131 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"z.gfire.dev/gvx/pkg/abi/linux"
 	"z.gfire.dev/gvx/pkg/atomicbitops"
+	"z.gfire.dev/gvx/pkg/context"
+	"z.gfire.dev/gvx/pkg/errors/linuxerr"
 	"z.gfire.dev/gvx/pkg/hostarch"
 	"z.gfire.dev/gvx/pkg/lisafs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/gofer"
+	"z.gfire.dev/gvx/pkg/sentry/socket/unix/transport"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
+	"z.gfire.dev/gvx/pkg/syserr"
 	"z.gfire.dev/gvx/pkg/unet"
+	"z.gfire.dev/gvx/runsc/config"
+	fsgofer "z.gfire.dev/gvx/runsc/gofer/fs"
 )
 
 // gcState is the interpreter state.
 type gcState struct {
-	tf   *tmpfsState
-	srvs map[string]*memFS
+	tf    *tmpfsState
+	srvs  map[string]*memFS
+	hosts map[string]*gcHostTree
+	eps   map[string]*gcHostEP
+	// hostMode normalizes host-dependent fields once a host tree is mounted.
+	hostMode bool
+}
+
+// gcHostTree is a temporary host directory served by the real gofer
+// server (runsc/gofer/fs).
+type gcHostTree struct {
+	root     string
+	listener int
+}
+
+// gcHostEP is a host-bound endpoint for bind(2) through the gofer. Only
+// Type and the BoundEndpoint and HostBoundEndpoint methods are called.
+type gcHostEP struct {
+	transport.Endpoint
+	name string
+	fail bool
+	bsFD transport.BoundSocketFD
+}
+
+func (e *gcHostEP) Type() linux.SockType    { return linux.SOCK_STREAM }
+func (e *gcHostEP) Passcred() bool          { return false }
+func (e *gcHostEP) Release(context.Context) {}
+func (e *gcHostEP) BidirectionalConnect(context.Context, transport.ConnectingEndpoint, func(transport.Receiver, transport.Sender)) *syserr.Error {
+	return syserr.ErrConnectionRefused
+}
+func (e *gcHostEP) UnidirectionalConnect(context.Context) (transport.Sender, *syserr.Error) {
+	return nil, syserr.ErrConnectionRefused
+}
+func (e *gcHostEP) SetBoundSocketFD(ctx context.Context, bsFD transport.BoundSocketFD) error {
+	if e.fail {
+		bsFD.Close(ctx)
+		return linuxerr.EADDRINUSE
+	}
+	e.bsFD = bsFD
+	return nil
+}
+func (e *gcHostEP) ResetBoundSocketFD(ctx context.Context) {
+	if e.bsFD != nil {
+		e.bsFD.Close(ctx)
+		e.bsFD = nil
+	}
 }
 
 func (gc *gcState) run(line string) string {
 	res := gcErrnos(gc.run1(line))
+	if gc.hostMode {
+		res = gcHostNorm(res)
+	}
 	gc.tf.idle()
 	return res
+}
+
+var (
+	gcTimeRe    = regexp.MustCompile(`\b([amcb])=-?\d+`)
+	gcBlkRe     = regexp.MustCompile(`blksize=\d+`)
+	gcDirStatRe = regexp.MustCompile(`mode=(40\d+) nlink=\d+ (uid=\d+ gid=\d+) size=\d+ blocks=\d+`)
+	gcDirTreeRe = regexp.MustCompile(`:(40\d+):\d+:\d+:`)
+)
+
+// gcHostNorm replaces host-dependent fields: times, block sizes, and the
+// sizes and link counts of directories.
+func gcHostNorm(res string) string {
+	res = gcTimeRe.ReplaceAllString(res, "$1=T")
+	res = gcBlkRe.ReplaceAllString(res, "blksize=B")
+	res = gcDirStatRe.ReplaceAllString(res, "mode=$1 nlink=N $2 size=S blocks=K")
+	return gcDirTreeRe.ReplaceAllString(res, ":$1:S:N:")
+}
+
+// gcHostBuild makes the host tree: hfile (8192 bytes of 'h', 0644), hdir
+// (0755) with hdir/inner (0600), hfifo (0644), hlnk -> hfile, and hsock, a
+// listening socket.
+func gcHostBuild() *gcHostTree {
+	root, err := os.MkdirTemp("", "gc")
+	if err != nil {
+		panic(err)
+	}
+	must := func(err error) {
+		if err != nil {
+			panic(err)
+		}
+	}
+	must(os.Chmod(root, 0o755))
+	must(os.WriteFile(filepath.Join(root, "hfile"), []byte(strings.Repeat("h", 8192)), 0o644))
+	must(os.Chmod(filepath.Join(root, "hfile"), 0o644))
+	must(os.Mkdir(filepath.Join(root, "hdir"), 0o755))
+	must(os.Chmod(filepath.Join(root, "hdir"), 0o755))
+	must(os.WriteFile(filepath.Join(root, "hdir", "inner"), []byte("inner"), 0o600))
+	must(unix.Mkfifo(filepath.Join(root, "hfifo"), 0o644))
+	must(os.Chmod(filepath.Join(root, "hfifo"), 0o644))
+	must(os.Symlink("hfile", filepath.Join(root, "hlnk")))
+	lfd, err := unix.Socket(unix.AF_UNIX, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, 0)
+	must(err)
+	must(unix.Bind(lfd, &unix.SockaddrUnix{Name: filepath.Join(root, "hsock")}))
+	must(unix.Listen(lfd, 16))
+	return &gcHostTree{root: root, listener: lfd}
+}
+
+func (gc *gcState) cleanupHosts() {
+	for _, h := range gc.hosts {
+		unix.Close(h.listener)
+		os.RemoveAll(h.root)
+	}
+	gc.hosts = map[string]*gcHostTree{}
 }
 
 // gcErrnoMsgs lists host errno messages, longest first.
@@ -250,6 +357,9 @@ func (gc *gcState) run1(line string) string {
 	f := strings.Fields(line)
 	tf := gc.tf
 	if f[0] == "newgc" {
+		gc.cleanupHosts()
+		gc.eps = map[string]*gcHostEP{}
+		gc.hostMode = false
 		tf.reset(uint64(vtInt(f[1])))
 		tf.vt.vfs.MustRegisterFilesystemType(gofer.Name, &gofer.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true})
 		gc.srvs = map[string]*memFS{}
@@ -298,6 +408,114 @@ func (gc *gcState) run1(line string) string {
 		// A failed mount may or may not own fd by now, so fd is left open.
 		_, err = st.vfs.MountAt(ctx, st.creds, "none", st.vtPop(f[1], true, nil), gofer.Name, opts)
 		return vtErr(err)
+	case "hmount":
+		// hmount <path> <tree> <opts|->: serves the host tree named tree
+		// (made on first use) with the real gofer server, and mounts the
+		// gofer client on it with virtual inode numbers.
+		h := gc.hosts[f[2]]
+		if h == nil {
+			h = gcHostBuild()
+			gc.hosts[f[2]] = h
+		}
+		if fsgofer.ProcSelfFD() < 0 {
+			if err := fsgofer.OpenProcSelfFD("/proc/self/fd"); err != nil {
+				panic(err)
+			}
+		}
+		server := lisafs.NewServer()
+		clientSock, serverSock, err := unet.SocketPair(false)
+		if err != nil {
+			panic(err)
+		}
+		impl := fsgofer.NewConnectionImpl(&fsgofer.Config{
+			HostUDS:  config.HostUDSAll,
+			HostFifo: config.HostFifoOpen,
+			RUID:     os.Getuid(),
+			EUID:     os.Geteuid(),
+			RGID:     os.Getgid(),
+			EGID:     os.Getegid(),
+			Groups:   []int{0},
+		})
+		conn, err := server.CreateConnection(serverSock, h.root, fsgofer.ConnectionOpts(false), impl)
+		if err != nil {
+			panic(err)
+		}
+		server.StartConnection(conn)
+		fd, err := clientSock.Release()
+		if err != nil {
+			panic(err)
+		}
+		data := fmt.Sprintf("trans=fd,rfdno=%d,wfdno=%d,virtual_inode_numbers", fd, fd)
+		if f[3] != "-" {
+			data += "," + vtPathArg(f[3])
+		}
+		opts := &vfs.MountOptions{}
+		opts.GetFilesystemOptions.Data = data
+		gc.hostMode = true
+		_, err = st.vfs.MountAt(ctx, st.creds, "none", st.vtPop(f[1], true, nil), gofer.Name, opts)
+		return vtErr(err)
+	case "hcat":
+		// hcat <tree> <path>: the host file's contents.
+		b, err := os.ReadFile(filepath.Join(gc.hosts[f[1]].root, f[2]))
+		if err != nil {
+			return "error"
+		}
+		return fmt.Sprintf("ok len=%d data=%s", len(b), tmpfsRuns(b))
+	case "hwrite":
+		// hwrite <tree> <path> <off> <data>: writes the host file directly.
+		hf, err := os.OpenFile(filepath.Join(gc.hosts[f[1]].root, f[2]), os.O_WRONLY, 0)
+		if err != nil {
+			return "error"
+		}
+		_, err = hf.WriteAt([]byte(f[4]), vtInt(f[3]))
+		hf.Close()
+		if err != nil {
+			return "error"
+		}
+		return "ok"
+	case "hfifow":
+		// hfifow <tree> <path> <data>: writes data to the host fifo, which
+		// must have a reader.
+		wfd, err := unix.Open(filepath.Join(gc.hosts[f[1]].root, f[2]), unix.O_WRONLY|unix.O_NONBLOCK|unix.O_CLOEXEC, 0)
+		if err != nil {
+			return fmt.Sprintf("err=%d", int(err.(unix.Errno)))
+		}
+		n, err := unix.Write(wfd, []byte(f[3]))
+		unix.Close(wfd)
+		if err != nil {
+			return fmt.Sprintf("err=%d", int(err.(unix.Errno)))
+		}
+		return fmt.Sprintf("ok n=%d", n)
+	case "hbind":
+		// hbind <path> <name> [fail]: mknod of a socket bound by a
+		// host-bound endpoint, as unix bind(2) does.
+		ep := &gcHostEP{name: f[2], fail: vtHas(f[3:], "fail")}
+		gc.eps[f[2]] = ep
+		err := st.vfs.MknodAt(ctx, st.creds, st.vtPop(f[1], false, nil), &vfs.MknodOptions{Mode: linux.S_IFSOCK | 0777, Endpoint: ep})
+		return fmt.Sprintf("%s bound=%t", vtErr(err), ep.bsFD != nil)
+	case "hep":
+		// hep <name> listen <backlog> | accept | notify | close: the bound
+		// socket FD of a host-bound endpoint.
+		ep := gc.eps[f[1]]
+		if ep == nil || ep.bsFD == nil {
+			return "nobsfd"
+		}
+		switch f[2] {
+		case "listen":
+			return vtErr(ep.bsFD.Listen(ctx, int32(vtInt(f[3]))))
+		case "accept":
+			afd, err := ep.bsFD.Accept(ctx)
+			if err == nil {
+				unix.Close(afd)
+			}
+			return vtErr(err)
+		case "notify":
+			return fmt.Sprintf("ok %t", ep.bsFD.NotificationFD() >= 0)
+		case "close":
+			ep.ResetBoundSocketFD(ctx)
+			return "ok"
+		}
+		return "badhep"
 	case "gmopts":
 		vd, err := getVD(f[1])
 		if err != nil {
@@ -373,6 +591,9 @@ func (gc *gcState) run1(line string) string {
 		if _, ok := ep.(*tmpfsEP); ok {
 			kind = "tmpfs"
 		}
+		if hep, ok := ep.(*gcHostEP); ok {
+			kind = "host:" + hep.name
+		}
 		_, serr := ep.UnidirectionalConnect(ctx)
 		cerr := "ok"
 		if serr != nil {
@@ -395,7 +616,7 @@ func (gc *gcState) run1(line string) string {
 // gcScripts runs every script and returns the transcript.
 func gcScripts() string {
 	var b strings.Builder
-	gc := &gcState{tf: &tmpfsState{}}
+	gc := &gcState{tf: &tmpfsState{}, hosts: map[string]*gcHostTree{}}
 	for _, script := range goferClientScripts {
 		for _, line := range strings.Split(strings.TrimSpace(script), "\n") {
 			line = strings.TrimSpace(line)
@@ -412,6 +633,7 @@ func gcScripts() string {
 			fmt.Fprintf(&b, "%s => %s\n", line, res)
 		}
 	}
+	gc.cleanupHosts()
 	if gc.tf.mf != nil {
 		gc.tf.mf.Destroy()
 	}
