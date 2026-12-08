@@ -1,0 +1,134 @@
+image pkg/sentry/loader/vdsodata/vdso_amd64.so - 0 loads ffffffffff700000:0:1484 exec ffffffffff701000-ffffffffff701484
+bias 7f0000039000 a3d4d1 0 0
+bias 7f000003e000 86def9 0 0
+bias 7f0000030000 21e26f 0 0
+bias 7f000000c000 23622b 0 0
+bias 7f0000016000 d2816c 0 0
+bias 7f0000033000 b8b7ab 0 0
+bias 7f0000015000 27d6d 0 0
+bias 7f000002e000 4f6460 0 0
+bias 7f000002e000 3000 0 0
+bias 7f0000016000 1000 7f0000915000 1 7f0000016000-7f0000016484
+bias 7f000002d000 d9606d 0 0
+bias 7f0000001000 3000 0 0
+bias 7f0000038000 1000 7f0000937000 1 7f0000038000-7f0000038484
+bias 7f0000002000 433b1c 0 0
+bias 7f000003c000 7000 0 0
+bias 7f0000025000 1000 7f0000924000 1 7f0000025000-7f0000025484
+bias 7f0000019000 2000 0 0
+bias 7f0000014000 1000 7f0000913000 1 7f0000014000-7f0000014484
+bias 7f0000002000 3000 0 0
+bias 7f0000002000 deda99 0 0
+image pkg/sentry/loader/vdsodata/vdso_arm64.so - 0 err
+image pkg/sentry/loader/vdsodata/vdso_amd64.so noshdr 0 loads ffffffffff700000:0:1484 exec ffffffffff7000e8-ffffffffff701484
+bias 7f0000007000 6000 0 0
+bias 7f0000032000 bc6e9 0 0
+bias 7f000001e000 43e776 0 0
+bias 7f000000f000 2000 0 0
+bias 7f0000024000 54ba4f 0 0
+bias 7f0000004000 1000 7f0000903000 1 7f0000004000-7f0000004484
+bias 7f0000017000 4000 0 0
+bias 7f0000012000 5ef6cc 0 0
+bias 7f0000030000 3000 0 0
+bias 7f000001c000 306b65 0 0
+bias 7f000001c000 8a5a9f 0 0
+bias 7f0000025000 2000 0 0
+bias 7f0000032000 c993e6 0 0
+bias 7f0000034000 5000 0 0
+bias 7f0000020000 6000 0 0
+bias 7f0000038000 7000 0 0
+bias 7f000000a000 5000 0 0
+bias 7f000000c000 5000 0 0
+bias 7f0000022000 6000 0 0
+bias 7f0000023000 1000 7f0000922000 1 7f0000023000-7f0000023484
+image pkg/sentry/loader/vdsodata/vdso_amd64.so noexec 0 err
+image pkg/sentry/loader/vdsodata/vdso_amd64.so trunc 40 err
+image pkg/sentry/loader/vdsodata/vdso_amd64.so elfmachine 183 err
+image runsc/sandbox/bpf/af_xdp_ebpf.o - 0 err
+image runsc/sandbox/bpf/af_xdp_ebpf.o elfmachine 62 err
+image stub-amd64 - 0 loads 1000:200:200 exec 1000-1200
+bias 7f000003d000 6000 0 0
+bias 7f000003d000 0 7f000003c200 1 7f000003d200-7f000003d400
+bias 7f0000026000 7d7fef 0 0
+bias 7f0000016000 5000 0 0
+bias 7f000000a000 4000 0 0
+bias 7f000000b000 7000 0 0
+bias 7f0000009000 604729 0 0
+bias 7f0000012000 b41b35 0 0
+bias 7f000000c000 4000 0 0
+bias 7f000001b000 2000 0 0
+bias 7f0000036000 7000 0 0
+bias 7f0000021000 c622ed 0 0
+bias 7f0000022000 404303 0 0
+bias 7f0000005000 2000 0 0
+bias 7f0000000000 6000 0 0
+bias 7f0000001000 6f34c0 0 0
+bias 7f0000008000 6000 0 0
+bias 7f000000b000 2000 0 0
+bias 7f000001e000 d1cfa5 0 0
+bias 7f000002d000 0 7f000002c200 1 7f000002d200-7f000002d400
+image stub-arm64 - 0 err
+image stub-amd64 pemachine 43620 err
+image stub-amd64 peopt 267 err
+image stub-amd64 trunc 256 err
+image pkg/sentry/platform/systrap/sysmsg/sighandler.built-in.amd64.bin - 0 err
+scope 1 0 17e5 cb 1 0
+scope 1 0 1b18 150 1 0
+scope 1 0 1614 eb 1 0
+scope 1 0 1f8b 11 1 0
+scope 1 0 194e 3f 1 0
+scope 1 0 1d46 1d8 1 0
+scope 1 0 178a 221 1 0
+scope 1 0 1208 1d3 1 0
+scope 1 0 12d2 1d8 1 0
+scope 1 0 108b 292 1 0
+scope 1 0 18a5 1ce 1 0
+scope 1 0 118f 171 1 0
+scope 1 0 1520 25d 1 0
+scope 1 0 1a1a 20c 1 0
+scope 1 0 1b4f 2f7 1 0
+scope 1 0 1636 12c 1 0
+scope 1 0 142a 183 1 0
+scope 1 0 1fed 2e6 1 0
+scope 1 0 1eaf 1d4 1 0
+scope 1 0 1a09 28e 1 0
+scope 0 1 161e a7 0 0
+scope 0 1 1a14 14b 0 0
+scope 0 1 176d fd 0 0
+scope 0 1 195c 1bd 0 0
+scope 0 1 112f 41 0 0
+scope 0 1 131c 269 0 0
+scope 0 1 20fa 25d 0 0
+scope 0 1 105b 232 0 0
+scope 0 1 1cbc 12e 0 0
+scope 0 1 16f9 1c7 0 0
+scope 0 1 108e 1b6 0 0
+scope 0 1 1b4e 2a 0 0
+scope 0 1 1e9a 11f 0 0
+scope 0 1 1b30 19d 0 0
+scope 0 1 15a3 65 0 0
+scope 0 1 1307 5d 0 0
+scope 0 1 1544 10e 0 0
+scope 0 1 1ce1 75 0 0
+scope 0 1 1924 268 0 0
+scope 0 1 19ce 153 0 0
+scope 0 0 1240 192 1 1
+scope 0 0 14b8 2b 1 1
+scope 0 0 154b 1aa 1 1
+scope 0 0 118d 2ba 1 1
+scope 0 0 1e6b 21b 0 1
+scope 0 0 1e4f 22a 0 1
+scope 0 0 136b 1e1 1 1
+scope 0 0 1944 b7 1 1
+scope 0 0 1ad6 106 1 1
+scope 0 0 14f7 7e 1 1
+scope 0 0 20a9 a4 0 1
+scope 0 0 15a3 2b9 0 1
+scope 0 0 1bd1 2ff 1 1
+scope 0 0 1798 2ca 0 1
+scope 0 0 1b88 1de 1 1
+scope 0 0 1012 1d3 1 1
+scope 0 0 1978 1ad 1 1
+scope 0 0 1b80 d4 1 1
+scope 0 0 1c7b 270 1 1
+scope 0 0 14fd a2 1 1

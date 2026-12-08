@@ -9,9 +9,12 @@ package main
 
 import (
 	"bufio"
+	"bytes"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"os"
 	"sort"
 	"strings"
 
@@ -281,5 +284,112 @@ func emitSmall(w *bufio.Writer) {
 	for i := 0; i < 100; i++ {
 		active, out, nr, limit := r.IntN(10), r.IntN(5), r.IntN(10), r.IntN(12)
 		fmt.Fprintf(w, "budget %d %d %d %d %d %d\n", active, out, nr, limit, b2i(canCreateSysmsgThread(active, out, nr, limit)), sysmsgThreadLimit(limit))
+	}
+}
+
+// codeImageInput returns the bytes of one golden input: a file of the
+// reference tree or a stub image, with a mutation.
+func codeImageInput(src, mut string, arg int) []byte {
+	var b []byte
+	switch src {
+	case "stub-amd64":
+		b = buildStubImage(peMachineAMD64)
+	case "stub-arm64":
+		b = buildStubImage(peMachineARM64)
+	default:
+		var err error
+		b, err = os.ReadFile(refPath(strings.Split(src, "/")...))
+		if err != nil {
+			panic(err)
+		}
+	}
+	b = append([]byte{}, b...)
+	switch mut {
+	case "trunc":
+		b = b[:min(arg, len(b))]
+	case "noshdr":
+		for i := 40; i < 48; i++ {
+			b[i] = 0
+		}
+		b[60], b[61], b[62], b[63] = 0, 0, 0, 0
+	case "elfmachine":
+		binary.LittleEndian.PutUint16(b[18:], uint16(arg))
+	case "pemachine":
+		binary.LittleEndian.PutUint16(b[0x44:], uint16(arg))
+	case "peopt":
+		binary.LittleEndian.PutUint16(b[0x58:], uint16(arg))
+	case "noexec":
+		// Clear PF_X of every program header.
+		phoff := binary.LittleEndian.Uint64(b[32:])
+		phnum := binary.LittleEndian.Uint16(b[56:])
+		for i := 0; i < int(phnum); i++ {
+			b[phoff+uint64(i)*56+4] &^= 1
+		}
+	}
+	return b
+}
+
+func emitCodeImage(w *bufio.Writer) {
+	r := rand.New(rand.NewPCG(19, 20))
+	type input struct {
+		src, mut string
+		arg      int
+	}
+	inputs := []input{
+		{"pkg/sentry/loader/vdsodata/vdso_amd64.so", "-", 0},
+		{"pkg/sentry/loader/vdsodata/vdso_arm64.so", "-", 0},
+		{"pkg/sentry/loader/vdsodata/vdso_amd64.so", "noshdr", 0},
+		{"pkg/sentry/loader/vdsodata/vdso_amd64.so", "noexec", 0},
+		{"pkg/sentry/loader/vdsodata/vdso_amd64.so", "trunc", 40},
+		{"pkg/sentry/loader/vdsodata/vdso_amd64.so", "elfmachine", 183},
+		{"runsc/sandbox/bpf/af_xdp_ebpf.o", "-", 0},
+		{"runsc/sandbox/bpf/af_xdp_ebpf.o", "elfmachine", 62},
+		{"stub-amd64", "-", 0},
+		{"stub-arm64", "-", 0},
+		{"stub-amd64", "pemachine", 0xaa64},
+		{"stub-amd64", "peopt", 0x10b},
+		{"stub-amd64", "trunc", 0x100},
+		{"pkg/sentry/platform/systrap/sysmsg/sighandler.built-in.amd64.bin", "-", 0},
+	}
+	for _, in := range inputs {
+		b := codeImageInput(in.src, in.mut, in.arg)
+		ci, err := parseCodeImage(bytes.NewReader(b))
+		fmt.Fprintf(w, "image %s %s %d", in.src, in.mut, in.arg)
+		if err != nil {
+			fmt.Fprintln(w, " err")
+			continue
+		}
+		fmt.Fprint(w, " loads")
+		for _, l := range ci.loads {
+			fmt.Fprintf(w, " %x:%x:%x", l.vaddr, l.off, l.filesz)
+		}
+		fmt.Fprint(w, " exec")
+		for _, s := range ci.exec {
+			fmt.Fprintf(w, " %x-%x", s.lo, s.hi)
+		}
+		fmt.Fprintln(w)
+		for i := 0; i < 20; i++ {
+			base := uint64(0x7f0000000000 + 0x1000*r.IntN(64))
+			off := uint64(0x1000 * r.IntN(8))
+			if r.IntN(4) == 0 {
+				off = r.Uint64() >> 40
+			}
+			bias, ok := ci.bias(base, off)
+			fmt.Fprintf(w, "bias %x %x %x %d", base, off, bias, b2i(ok))
+			if ok {
+				for _, s := range ci.codeInRange(base, blockSize, bias) {
+					fmt.Fprintf(w, " %x-%x", s.lo, s.hi)
+				}
+			}
+			fmt.Fprintln(w)
+		}
+	}
+	scopes := []codeScope{{all: true}, {none: true}, {spans: []span{{0x1000, 0x1800}, {0x1900, 0x2000}}}}
+	for _, s := range scopes {
+		for i := 0; i < 20; i++ {
+			a := uint64(0x1000 + r.IntN(0x1100))
+			n := uint64(r.IntN(0x300))
+			fmt.Fprintf(w, "scope %d %d %x %x %d %d\n", b2i(s.all), b2i(s.none), a, n, b2i(s.containsRange(a, n)), b2i(s.proven()))
+		}
 	}
 }
