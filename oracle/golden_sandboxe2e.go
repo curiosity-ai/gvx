@@ -60,11 +60,16 @@ type e2eCase struct {
 	// Netns asks for a network namespace with loopback up: the harness
 	// makes one with unshare(1) and `sandboxprobe lo-up`, and puts its path
 	// for $NETNS in Spec.
-	Netns  bool      `json:"netns,omitempty"`
-	Rules  []e2eRule `json:"rules,omitempty"`
-	Exit   int       `json:"exit"`
-	Stdout string    `json:"stdout"`
-	Stderr string    `json:"stderr"`
+	Netns bool `json:"netns,omitempty"`
+	// HostRoot cases run on the host's root file system, read-only
+	// (e2eHostSpec): the bundle holds only config.json. Requires names the
+	// host programs they need; the C# test skips the case without them.
+	HostRoot bool      `json:"hostRoot,omitempty"`
+	Requires []string  `json:"requires,omitempty"`
+	Rules    []e2eRule `json:"rules,omitempty"`
+	Exit     int       `json:"exit"`
+	Stdout   string    `json:"stdout"`
+	Stderr   string    `json:"stderr"`
 }
 
 // e2eHexRule hides addresses: hex numbers of eight digits or more.
@@ -147,7 +152,163 @@ func e2eCases() []e2eCase {
 	add("nonroot-gostatic", "systrap", "none", nonroot, "/gostatic")
 	add("nonroot-sandboxprobe", "systrap", "none", nonroot, "/sandboxprobe", "all")
 	add("nonroot-ptrace-gostatic", "ptrace", "none", nonroot, "/gostatic")
+	return append(cs, e2eHostCases()...)
+}
+
+// e2eHostSpec is a bundle whose root is the host's root file system,
+// read-only, with /proc and a tmpfs /tmp. The process runs /bin/sh -c script.
+func e2eHostSpec(netns, script string) string {
+	a, _ := json.Marshal([]string{"/bin/sh", "-c", script})
+	return `{"ociVersion":"1.0.0","process":{"terminal":false,"user":{"uid":0,"gid":0},"args":` + string(a) + `,` +
+		`"env":["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","LC_ALL=C"],"cwd":"/",` +
+		`"capabilities":{"bounding":["CAP_AUDIT_WRITE","CAP_KILL","CAP_NET_BIND_SERVICE"],"effective":["CAP_AUDIT_WRITE","CAP_KILL","CAP_NET_BIND_SERVICE"],"permitted":["CAP_AUDIT_WRITE","CAP_KILL","CAP_NET_BIND_SERVICE"]},` +
+		`"rlimits":[{"type":"RLIMIT_NOFILE","hard":1024,"soft":1024}],"noNewPrivileges":true},` +
+		`"root":{"path":"/","readonly":true},"hostname":"runsc",` +
+		`"mounts":[{"destination":"/proc","type":"proc","source":"proc"},` +
+		`{"destination":"/tmp","type":"tmpfs","source":"tmpfs"}],` +
+		`"linux":{"namespaces":[{"type":"pid"},` + netns + `,{"type":"ipc"},{"type":"uts"},{"type":"mount"}]}}` + "\n"
+}
+
+// e2eShellScript runs ordinary distribution programs: the shell, coreutils,
+// grep, and python3.
+const e2eShellScript = `echo "uname: $(uname -s -n -r -m)"
+echo "os-release: $(. /etc/os-release && echo "$PRETTY_NAME")"
+n1=$(ls -A /usr/bin | wc -l)
+n2=$(python3 -c 'import os; print(len(os.listdir("/usr/bin")))')
+echo "usr-bin entries: $n1"
+[ "$n1" = "$n2" ] && echo "usr-bin count agrees with python" || echo "usr-bin count differs: $n1 $n2"
+python3 -c 'import os, sys; print("python", sys.version.split()[0], "pid", os.getpid(), "ppid", os.getppid())'
+grep -E '^(Name|State|Tgid|Pid|PPid|TracerPid|Uid|Gid|Threads|CapEff|NoNewPrivs):' /proc/self/status
+echo "id: $(id -u):$(id -g) cwd: $(pwd)"
+echo done
+`
+
+// e2eBuildScript compiles and runs an 8-thread C program with gcc, then
+// runs python3 threads, a subprocess, and hashlib.
+const e2eBuildScript = `set -e
+mkdir /tmp/build
+cd /tmp/build
+cat > threads.c <<'EOF'
+#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#define N 8
+static uint64_t out[N];
+static uint64_t total;
+static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
+static void *work(void *arg) {
+  uintptr_t id = (uintptr_t)arg;
+  uint64_t x = id + 1;
+  for (int i = 0; i < 2000000; i++) x = x * 6364136223846793005ULL + 1442695040888963407ULL;
+  out[id] = x;
+  pthread_mutex_lock(&mu);
+  total += x >> 40;
+  pthread_mutex_unlock(&mu);
+  return 0;
+}
+int main(void) {
+  pthread_t t[N];
+  for (uintptr_t i = 0; i < N; i++)
+    if (pthread_create(&t[i], 0, work, (void *)i)) return 1;
+  for (int i = 0; i < N; i++) pthread_join(t[i], 0);
+  for (int i = 0; i < N; i++) printf("thread %d: %016llx\n", i, (unsigned long long)out[i]);
+  printf("total %llu\n", (unsigned long long)total);
+  return 0;
+}
+EOF
+gcc -O2 -pthread -o threads threads.c
+./threads
+echo "gcc exit $?"
+python3 - <<'EOF'
+import concurrent.futures, hashlib, subprocess
+def h(i):
+    return hashlib.sha256(str(i).encode() * 100000).hexdigest()[:16]
+with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+    for i, d in enumerate(ex.map(h, range(16))):
+        print("job", i, d)
+gcc = "/usr/bin/gcc"
+with open(gcc, "rb") as f:
+    a = hashlib.sha256(f.read()).hexdigest()
+b = subprocess.run(["sha256sum", gcc], capture_output=True, text=True, check=True).stdout.split()[0]
+print("gcc sha256 agrees with sha256sum:", a == b)
+print("gcc sha256:", a)
+EOF
+echo done
+`
+
+// e2eHTTPScript serves files with python3 http.server on loopback and
+// fetches them from a second python3 process in the same container.
+const e2eHTTPScript = `mkdir /tmp/www
+printf 'hello over loopback\n' > /tmp/www/hello.txt
+cd /tmp/www
+python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &
+srv=$!
+python3 - <<'EOF'
+import time, urllib.error, urllib.request
+r = None
+for i in range(400):
+    try:
+        r = urllib.request.urlopen("http://127.0.0.1:8080/hello.txt", timeout=10)
+        break
+    except OSError:
+        time.sleep(0.05)
+print("status", r.status, "length", r.headers["Content-Length"], "type", r.headers["Content-Type"])
+print("body", r.read().decode().strip())
+listing = urllib.request.urlopen("http://127.0.0.1:8080/", timeout=10).read().decode()
+print("listing has hello.txt:", "hello.txt" in listing)
+try:
+    urllib.request.urlopen("http://127.0.0.1:8080/missing", timeout=10)
+except urllib.error.HTTPError as e:
+    print("missing:", e.code)
+EOF
+kill $srv
+wait $srv
+echo "server exit $?"
+`
+
+// e2eHostCases run real distribution workloads from the host's root file
+// system. Values that follow the host's installed packages are normalized:
+// the distribution name, the number of programs in /usr/bin, the python3
+// version, and the sha256 of gcc. The count and the hash are also checked
+// inside the sandbox against a second way of computing them.
+func e2eHostCases() []e2eCase {
+	hostRules := []e2eRule{
+		{Regexp: `(?m)^os-release: .*$`, Repl: "os-release: HOST"},
+		{Regexp: `(?m)^usr-bin entries: [0-9]+$`, Repl: "usr-bin entries: N"},
+		{Regexp: `(?m)^python 3\.[0-9]+\.[0-9]+ `, Repl: "python 3.X "},
+		{Regexp: `(?m)^gcc sha256: [0-9a-f]{64}$`, Repl: "gcc sha256: HASH"},
+		e2eHexRule,
+	}
+	var cs []e2eCase
+	add := func(name, platform, network string, flags, requires []string, script string) *e2eCase {
+		cs = append(cs, e2eCase{Name: name, Platform: platform, Network: network, Flags: flags, Spec: e2eHostSpec(`{"type":"network"}`, script),
+			HostRoot: true, Requires: requires, Rules: hostRules})
+		return &cs[len(cs)-1]
+	}
+	shell := []string{"python3"}
+	build := []string{"gcc", "python3", "sha256sum"}
+	add("host-shell", "systrap", "none", nil, shell, e2eShellScript)
+	add("host-build", "systrap", "none", nil, build, e2eBuildScript)
+	add("ptrace-host-shell", "ptrace", "none", nil, shell, e2eShellScript)
+	add("ptrace-host-build", "ptrace", "none", nil, build, e2eBuildScript)
+	add("lisafs-host-shell", "systrap", "none", []string{"--directfs=false"}, shell, e2eShellScript)
+	add("lisafs-host-build", "systrap", "none", []string{"--directfs=false"}, build, e2eBuildScript)
+	c := add("netstack-host-http", "systrap", "sandbox", nil, shell, e2eHTTPScript)
+	c.Netns = true
+	c.Spec = e2eHostSpec(`{"type":"network","path":"$NETNS"}`, e2eHTTPScript)
 	return cs
+}
+
+// e2eHostMissing returns the host programs the host-rootfs cases need that
+// this host lacks.
+func e2eHostMissing() []string {
+	var missing []string
+	for _, p := range []string{"gcc", "python3", "sha256sum"} {
+		if _, err := exec.LookPath(p); err != nil {
+			missing = append(missing, p)
+		}
+	}
+	return missing
 }
 
 func goldenSandboxE2E(dir string) error {
@@ -157,6 +318,9 @@ func goldenSandboxE2E(dir string) error {
 	}
 	if reason := e2eHostBlocker(); reason != "" {
 		return keep(reason)
+	}
+	if missing := e2eHostMissing(); len(missing) > 0 {
+		return keep("the host-rootfs cases need " + strings.Join(missing, ", ") + " on the host")
 	}
 	tmp, err := os.MkdirTemp("", "sandboxe2e_")
 	if err != nil {
@@ -438,7 +602,11 @@ func e2eRun(c *e2eCase, runsc, kit, tmp string) error {
 	if err := os.MkdirAll(root, 0o700); err != nil {
 		return err
 	}
-	if err := linkTree(filepath.Join(kit, "rootfs"), filepath.Join(bundle, "rootfs")); err != nil {
+	if c.HostRoot {
+		if err := os.MkdirAll(bundle, 0o755); err != nil {
+			return err
+		}
+	} else if err := linkTree(filepath.Join(kit, "rootfs"), filepath.Join(bundle, "rootfs")); err != nil {
 		return err
 	}
 	spec := c.Spec
@@ -459,7 +627,9 @@ func e2eRun(c *e2eCase, runsc, kit, tmp string) error {
 	}
 	args := append([]string{"--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network}, c.Flags...)
 	args = append(args, "run", "--bundle="+bundle, "e2e-"+c.Name)
-	cmd := exec.Command(runsc, args...)
+	// runsc gofer pivots the root of its mount namespace: never run runsc
+	// in this process's mount namespace.
+	cmd := exec.Command("unshare", append([]string{"-m", "--propagation", "private", "--", runsc}, args...)...)
 	cmd.Dir = bundle
 	cmd.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin", "TZ=UTC"}
 	var stdout, stderr bytes.Buffer

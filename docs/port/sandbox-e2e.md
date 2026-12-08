@@ -23,6 +23,22 @@ The package goldens check each layer of the boot path alone. This harness checks
 
 The C# executables must be self-contained. The Sentry starts with an empty environment (only `TMPDIR`), so a framework-dependent app host cannot find the .NET runtime.
 
+## Host-Rootfs Cases
+
+Cases marked `hostRoot` run real distribution programs. Their bundle holds only `config.json`, whose root is the host's `/`, read-only, with `/proc` and a tmpfs `/tmp`. The process is `/bin/sh -c SCRIPT`:
+
+| Case | Workload |
+| :--- | :--- |
+| `host-shell`, `ptrace-host-shell`, `lisafs-host-shell` | `uname`, `/etc/os-release`, counting `/usr/bin` with `ls` and with python3, python3 printing its version and pid, `grep` of `/proc/self/status`, `id`. |
+| `host-build`, `ptrace-host-build`, `lisafs-host-build` | gcc compiles and runs an 8-thread pthreads program written to `/tmp`; python3 runs a `ThreadPoolExecutor`, `sha256sum` in a subprocess, and `hashlib` over `/usr/bin/gcc`. |
+| `netstack-host-http` | `python3 -m http.server` on 127.0.0.1 and a python3 client in a second process, on the sandbox netstack with loopback up. |
+
+The `lisafs-` variants pass `--directfs=false`. Each case lists the host programs it needs in `requires`; the C# test skips a case whose programs are missing, and the golden step keeps the committed data on a host without gcc, python3, or sha256sum.
+
+## Safety
+
+`runsc gofer` pivots the root of its mount namespace. The golden step and the C# test start every `runsc run` through `unshare -m --propagation private`, and `scripts/sandbox-e2e.sh` re-execs itself in a private mount namespace too. Never run `runsc` by hand in the session's own mount namespace.
+
 ## Host Setup
 
 The Go runsc runs every case on a Linux amd64 host where the harness runs as root with full capabilities, without extra setup:
@@ -51,4 +67,4 @@ GVX_GOLDEN_ONLY=sandboxe2e scripts/gen.sh  # regenerate the goldens
 
 ## Normalization
 
-Each case lists its rules in `cases.jsonl`; both sides apply them in order. Paths of the bundle, the root directory, the kit, and the case directory become `$BUNDLE`, `$ROOT`, `$KIT`, and `$CASE`. Hex numbers of eight digits or more become `0xADDR`. `regprobe` reports the vector register size of the host CPU, which becomes `N`. `codewrite` timing lines (`INFO code-`) are dropped. The `compatprobe` JSON report becomes one line per probe (name, verdict, digest), the benchmark names, and the overall verdict; its fingerprint and timings are dropped. `microbench` is timed, not compared.
+Each case lists its rules in `cases.jsonl`; both sides apply them in order. Paths of the bundle, the root directory, the kit, and the case directory become `$BUNDLE`, `$ROOT`, `$KIT`, and `$CASE`. Hex numbers of eight digits or more become `0xADDR`. `regprobe` reports the vector register size of the host CPU, which becomes `N`. `codewrite` timing lines (`INFO code-`) are dropped. The `compatprobe` JSON report becomes one line per probe (name, verdict, digest), the benchmark names, and the overall verdict; its fingerprint and timings are dropped. `microbench` is timed, not compared. The host-rootfs cases hide what follows the host's installed packages: the `PRETTY_NAME` of `/etc/os-release`, the number of entries in `/usr/bin`, the python3 version, and the sha256 of gcc. The count and the hash are each also computed a second way inside the sandbox, and the case prints whether the two agree. The pids and the kernel release are the sandbox's own and are kept.
