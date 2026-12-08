@@ -58,7 +58,7 @@ internal sealed class SockTestFixture
         }
     }
 
-    public static InetNamespace NewNetNS(UserNamespace userNS, out TcpipStack s, out ChannelEp ch)
+    public static InetNamespace NewNetNS(UserNamespace userNS, out TcpipStack s, out ChannelEp ch, Func<IClock, Gvx.MathRand.GoRand, IPTables>? defaultIPTables = null)
     {
         s = TcpipStack.New(new Options
         {
@@ -66,6 +66,7 @@ internal sealed class SockTestFixture
             TransportProtocols = [Gvx.Tcpip.Transport.Tcp.Tcp.NewProtocol, Gvx.Tcpip.Transport.Udp.Udp.NewProtocol, Gvx.Tcpip.Transport.Icmp.Icmp.NewProtocol4, Gvx.Tcpip.Transport.Icmp.Icmp.NewProtocol6],
             HandleLocal = true,
             RawFactory = new Gvx.Tcpip.Transport.Raw.EndpointFactory(),
+            DefaultIPTables = defaultIPTables,
         });
         Check(s.SetTransportProtocolOption(Gvx.Tcpip.Transport.Tcp.Tcp.ProtocolNumber, new TCPSACKEnabled { Value = true }));
         Check(s.SetNetworkProtocolOption(Gvx.Tcpip.Network.Ipv4.Ipv4.ProtocolNumber, new DefaultTTLOption { Value = Gvx.Sentry.Socket.Netstack.Netstack.DefaultTTL }));
@@ -97,14 +98,18 @@ internal sealed class SockTestFixture
         }
     }
 
-    public void Init()
+    /// <summary>The scratch mapping that socket options read from.</summary>
+    public Addr Scratch => _scratch;
+
+    public void Init(Func<IClock, Gvx.MathRand.GoRand, IPTables>? defaultIPTables = null, Action<TcpipStack>? configure = null)
     {
         RegisterProviders();
         K.Init(new KernelTestOptions
         {
             NetNS = userNS =>
             {
-                var ns = NewNetNS(userNS, out var s, out var ch);
+                var ns = NewNetNS(userNS, out var s, out var ch, defaultIPTables);
+                configure?.Invoke(s);
                 S = s;
                 Ch = ch;
                 return ns;
@@ -243,9 +248,9 @@ internal sealed class SockTestFixture
         return $"#{b.Length}/{h:x8}";
     }
 
-    private static string Err(SysErr? err) => err is null ? "0" : "-" + ((int)err.ToLinux()).ToString(CultureInfo.InvariantCulture);
+    internal static string Err(SysErr? err) => err is null ? "0" : "-" + ((int)err.ToLinux()).ToString(CultureInfo.InvariantCulture);
 
-    private static (FileDescription? File, ISocket? S) Sock(KTask t, int fd)
+    internal static (FileDescription? File, ISocket? S) Sock(KTask t, int fd)
     {
         var file = t.GetFile(fd);
         return (file, file?.Impl() as ISocket);

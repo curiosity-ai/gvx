@@ -3,9 +3,9 @@
 // socket-level option handlers shared with Unix sockets live in
 // SockOpts.cs and the ioctls in Ioctl.cs.
 //
-// The iptables socket options (IPT_SO_*, IP6T_SO_*, SO_IP_SET) need
-// pkg/sentry/socket/netfilter, which is not ported; they go through
-// INetfilterSockOpts, and without one they fail with ENOPROTOOPT.
+// The iptables socket options (IPT_SO_*, IP6T_SO_*, SO_IP_SET) go to
+// pkg/sentry/socket/netfilter through INetfilterSockOpts, whose default is
+// Gvx.Sentry.Socket.Netfilter.NetfilterSockOpts.
 
 using System.Buffers.Binary;
 using Gvx.Abi;
@@ -61,8 +61,8 @@ public interface ICommonEndpoint
 }
 
 /// <summary>
-/// The iptables socket options of pkg/sentry/socket/netfilter, which is not
-/// ported. Register an implementation with Netstack.SetNetfilter.
+/// The iptables socket options of pkg/sentry/socket/netfilter. The default is
+/// NetfilterSockOpts.Instance; Netstack.SetNetfilter replaces it.
 /// </summary>
 public interface INetfilterSockOpts
 {

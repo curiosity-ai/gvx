@@ -147,6 +147,7 @@ public static class Netlink
         SocketPkg.RegisterProvider(Linux.AF_NETLINK, new SocketProvider());
         RegisterProvider(Linux.NETLINK_ROUTE, Route.Protocol.NewProtocol);
         RegisterProvider(Linux.NETLINK_KOBJECT_UEVENT, Uevent.Protocol.NewProtocol);
+        RegisterProvider(Linux.NETLINK_NETFILTER, Netfilter.Protocol.NewProtocol);
     }
 
     /// <summary>Extracts a SockAddrNetlink from b (Go: ExtractSockAddr).</summary>

@@ -1,9 +1,17 @@
 // Port of the filter tables of pkg/sentry/socket/hostinet: AllowedSocketType,
 // AllowedSocketTypes, and AllowedRawSocketTypes (socket.go), and SockOpt and
-// SockOpts (sockopt.go). The host socket implementation is not ported yet;
-// runsc/boot/filter/config builds its syscall filters from these tables.
+// SockOpts (sockopt.go). runsc/boot/filter/config builds its syscall filters
+// from these tables.
+//
+// It also ports the host-independent decisions of the package: the socket
+// option map and the checks of GetSockOpt and SetSockOpt before their host
+// syscall (sockopt.go, sockopt_impl.go), the socket type validation of
+// socketProvider.Socket, the ioctl commands that reach the host
+// (socket_unsafe.go), translateIOSyscallError, and isOversizedPing. The host
+// socket, its I/O, and the host Stack are not ported yet.
 
 using Gvx.Abi;
+using Gvx.Errors;
 
 namespace Gvx.Sentry.Socket.Hostinet;
 
@@ -142,4 +150,194 @@ public static class Hostinet
 
         O(Linux.SOL_ICMPV6, Linux.ICMPV6_FILTER, (ulong)Linux.ICMP6FilterSize, true, true, true),
     ];
+
+    /// <summary>The kind of an ioctl command on a host socket (the cases of socket_unsafe.go ioctl).</summary>
+    public enum IoctlKind
+    {
+        /// <summary>Not supported: ENOTTY.</summary>
+        Unsupported,
+
+        /// <summary>TIOCINQ and TIOCOUTQ: an int32 from the host.</summary>
+        QueueSize,
+
+        /// <summary>An ifreq query the host answers.</summary>
+        IfReq,
+
+        /// <summary>SIOCGIFCONF with a guest buffer.</summary>
+        IfConf,
+
+        /// <summary>SIOCETHTOOL; only ETHTOOL_GFEATURES is answered, from the sentry stack.</summary>
+        Ethtool,
+    }
+
+    private static readonly Lazy<Dictionary<(ulong Level, ulong Name), SockOpt>> s_sockOptMap = new(() => NewSockOptMap(SockOpts));
+
+    /// <summary>
+    /// Builds the option map; throws for duplicate options, as Go panics
+    /// (initSockOptMap). extraSockOpts adds nothing in this build.
+    /// </summary>
+    internal static Dictionary<(ulong Level, ulong Name), SockOpt> NewSockOptMap(ReadOnlySpan<SockOpt> opts)
+    {
+        var m = new Dictionary<(ulong, ulong), SockOpt>(opts.Length);
+        foreach (SockOpt opt in opts)
+        {
+            if (!m.TryAdd((opt.Level, opt.Name), opt))
+            {
+                throw new InvalidOperationException($"multiple sockopts with level={opt.Level} and name={opt.Name}");
+            }
+        }
+        return m;
+    }
+
+    /// <summary>The option with the level and name, if hostinet passes it to the host.</summary>
+    public static bool LookupSockOpt(long level, long name, out SockOpt opt) =>
+        s_sockOptMap.Value.TryGetValue(((ulong)level, (ulong)name), out opt);
+
+    /// <summary>
+    /// Checks a getsockopt of an option other than SO_RCVTIMEO and
+    /// SO_SNDTIMEO before the host call (Socket.GetSockOpt). On success,
+    /// bufLen is the size of the host buffer and outLen the size the guest
+    /// gets. A closed socket (hasFD false) answers SO_ERROR with ECONNRESET
+    /// itself (soErrorReset).
+    /// </summary>
+    public static Syserr.Error? CheckGetSockOpt(long level, long name, long optLen, bool hasFD, out int bufLen, out int outLen, out bool soErrorReset)
+    {
+        bufLen = outLen = 0;
+        soErrorReset = false;
+        if (optLen < 0)
+        {
+            return Syserr.ErrInvalidArgument;
+        }
+        if (!LookupSockOpt(level, name, out SockOpt opt))
+        {
+            return Syserr.ErrProtocolNotAvailable;
+        }
+        if (!opt.AllowGet)
+        {
+            return Syserr.ErrInvalidArgument;
+        }
+        if (!hasFD)
+        {
+            if (level == Linux.SOL_SOCKET && name == Linux.SO_ERROR)
+            {
+                soErrorReset = true;
+                return null;
+            }
+            return Syserr.ErrConnectionAborted;
+        }
+        if (opt.Size > 0)
+        {
+            if ((ulong)optLen < opt.Size && !opt.AllowTruncatedGet)
+            {
+                return Syserr.ErrInvalidArgument;
+            }
+            bufLen = (int)opt.Size;
+        }
+        else
+        {
+            bufLen = (int)optLen;
+        }
+        // The host may return less; the guest gets at most optLen bytes of a
+        // fixed-size option.
+        outLen = (ulong)optLen < opt.Size ? (int)optLen : bufLen;
+        return null;
+    }
+
+    /// <summary>
+    /// Checks a setsockopt of an option other than SO_RCVTIMEO and
+    /// SO_SNDTIMEO before the host call (Socket.SetSockOpt). It returns
+    /// null with pass false for options it ignores; with pass true, len is
+    /// the number of bytes to pass to the host. hasNetAdmin is the root
+    /// CAP_NET_ADMIN of the task.
+    /// </summary>
+    public static Syserr.Error? CheckSetSockOpt(long level, long name, int optLen, bool hasFD, bool hasNetAdmin, out bool pass, out int len)
+    {
+        pass = false;
+        len = optLen;
+        if (level == Linux.SOL_TLS || (level == Linux.SOL_TCP && name == Linux.TCP_ULP))
+        {
+            return Syserr.ErrProtocolNotAvailable;
+        }
+        if (!LookupSockOpt(level, name, out SockOpt opt))
+        {
+            // Unknown options succeed without effect.
+            return null;
+        }
+        if (!opt.AllowSet)
+        {
+            return Syserr.ErrInvalidArgument;
+        }
+        if (!hasFD)
+        {
+            return Syserr.ErrConnectionAborted;
+        }
+        if (opt.Size > 0)
+        {
+            if ((ulong)optLen < opt.Size)
+            {
+                return Syserr.ErrInvalidArgument;
+            }
+            len = (int)opt.Size;
+        }
+        if (level == Linux.SOL_SOCKET && name == Linux.SO_RCVBUFFORCE && !hasNetAdmin)
+        {
+            return Syserr.ErrNotPermitted;
+        }
+        pass = true;
+        return null;
+    }
+
+    /// <summary>
+    /// Resolves IPPROTO_IP and reports whether hostinet creates the socket
+    /// (socketProvider.Socket). A false result leaves the socket to other
+    /// providers.
+    /// </summary>
+    public static bool SocketSupported(ReadOnlySpan<AllowedSocketType> allowed, long family, long stype, ref long protocol)
+    {
+        if (protocol == Linux.IPPROTO_IP && (family == AF_INET || family == AF_INET6))
+        {
+            switch (stype)
+            {
+                case SOCK_STREAM:
+                    protocol = IPPROTO_TCP;
+                    break;
+                case SOCK_DGRAM:
+                    protocol = IPPROTO_UDP;
+                    break;
+            }
+        }
+        foreach (AllowedSocketType a in allowed)
+        {
+            if (family == a.Family && stype == a.Type && (protocol == a.Protocol || a.Protocol == AllowAllProtocols))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Reports whether socket() needs CAP_NET_RAW: raw and packet sockets (socketProvider.Socket).</summary>
+    public static bool NeedsNetRaw(long family, long stype) => stype == SOCK_RAW || family == AF_PACKET;
+
+    /// <summary>The handling of an ioctl command on a host socket (ioctl).</summary>
+    public static IoctlKind ClassifyIoctl(ulong cmd) => cmd switch
+    {
+        Linux.TIOCINQ or Linux.TIOCOUTQ => IoctlKind.QueueSize,
+        Linux.SIOCGIFFLAGS or Linux.SIOCGIFHWADDR or Linux.SIOCGIFINDEX or Linux.SIOCGIFMTU or
+            Linux.SIOCGIFNAME or Linux.SIOCGIFNETMASK or Linux.SIOCGIFTXQLEN => IoctlKind.IfReq,
+        Linux.SIOCGIFCONF => IoctlKind.IfConf,
+        Linux.SIOCETHTOOL => IoctlKind.Ethtool,
+        _ => IoctlKind.Unsupported,
+    };
+
+    /// <summary>Maps EAGAIN of a host I/O call to the sentry's would-block error (translateIOSyscallError).</summary>
+    public static Errno TranslateIOSyscallError(Errno err) => err == Errno.EAGAIN ? Errno.EWOULDBLOCK : err;
+
+    /// <summary>
+    /// The size check of ping_common_sendmsg, done before the guest buffer is
+    /// read so that EMSGSIZE wins over EFAULT (isOversizedPing).
+    /// </summary>
+    public static bool IsOversizedPing(long family, long stype, long protocol, long length) =>
+        length > 0xffff && stype == SOCK_DGRAM &&
+        ((family == AF_INET && protocol == IPPROTO_ICMP) || (family == AF_INET6 && protocol == IPPROTO_ICMPV6));
 }
