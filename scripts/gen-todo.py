@@ -124,6 +124,7 @@ PORTED = {
     "pkg/shim/v1/runtimeoptions": "Gvx.Shim/",
     "pkg/shim/v1/extension": "Gvx.Shim/",
     "pkg/shim/v1/taskserver": "Gvx.Shim/",
+    "pkg/shim/v1/runsccmd": "Gvx.Shim/V1/Runsccmd/ (go-runc subset in Gvx.Shim/GoRunc/)",
     "pkg/unet": "Gvx.Urpc/Unet/",
     "pkg/urpc": "Gvx.Urpc/",
     "pkg/sentry/kernel/auth": "Gvx.Sentry/Kernel/Auth/",

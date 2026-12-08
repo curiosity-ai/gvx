@@ -4,5 +4,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
     <ProjectReference Include="..\Gvx.Proto\Gvx.Proto.csproj" />
+    <ProjectReference Include="..\Gvx.Runsc\Gvx.Runsc.csproj" />
   </ItemGroup>
 </Project>

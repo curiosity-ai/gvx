@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 294 of 387 packages, 493937 of 928983 non-test Go lines (53.17%).
+Ported: 295 of 387 packages, 494875 of 928983 non-test Go lines (53.27%).
 
 ### Level 0
 
@@ -120,7 +120,7 @@ Ported: 294 of 387 packages, 493937 of 928983 non-test Go lines (53.17%).
 - [ ] `pkg/sentry/devices/tpuproxy/util` (59 lines)
 - [x] `pkg/sentry/kernel/uncaught_signal_go_proto` (162 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/sentry/unimpl/unimplemented_syscall_go_proto` (134 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
-- [ ] `pkg/shim/v1/runsccmd` (938 lines)
+- [x] `pkg/shim/v1/runsccmd` (938 lines): `Gvx.Shim/V1/Runsccmd/ (go-runc subset in Gvx.Shim/GoRunc/)`
 - [x] `pkg/shim/v1/taskserver` (134 lines): `Gvx.Shim/`
 - [x] `pkg/state/wire` (839 lines): `Gvx.State/Wire/`
 - [x] `pkg/sync` (1823 lines): `Gvx.Base/Sync/`
