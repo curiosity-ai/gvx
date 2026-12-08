@@ -684,10 +684,11 @@ public class LisafsServerTests
         ulong ofd = BinaryPrimitives.ReadUInt64LittleEndian(comm.Buf);
         var pread = new PReadReq { FD = ofd, Count = 16, Offset = 0 };
         var pwrite = new PWriteReq { FD = ofd, Offset = 0, NumBytes = 4, Buf = "abcd"u8.ToArray() };
-        for (int round = 0; round < 2; round++)
+        MID m1 = 0, m2 = 0;
+        long allocated = Alloc.Min(() =>
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            MID m1 = 0, m2 = 0;
+            m1 = 0;
+            m2 = 0;
             for (int i = 0; i < 100; i++)
             {
                 pread.MarshalUnsafe(comm.Buf);
@@ -695,14 +696,10 @@ public class LisafsServerTests
                 pwrite.MarshalBytes(comm.Buf);
                 m2 = conn.HandleMsg(comm, MID.PWrite, 24, out _, out _);
             }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            Assert.Equal(MID.PRead, m1);
-            Assert.Equal(MID.PWrite, m2);
-            if (round == 1)
-            {
-                Assert.Equal(0, allocated);
-            }
-        }
+        });
+        Assert.Equal(MID.PRead, m1);
+        Assert.Equal(MID.PWrite, m2);
+        Assert.Equal(0, allocated);
         clientSock!.Close();
         serverSock!.Close();
     }

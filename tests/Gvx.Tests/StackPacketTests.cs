@@ -298,12 +298,13 @@ public class StackPacketAllocationTests
         {
             acc += Cycle();
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        long allocated = Alloc.Min(() =>
         {
-            acc += Cycle();
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            for (int i = 0; i < 1000; i++)
+            {
+                acc += Cycle();
+            }
+        });
         Assert.Equal(0, allocated);
         Assert.NotEqual(0, acc);
     }

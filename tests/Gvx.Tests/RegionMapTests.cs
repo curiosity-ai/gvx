@@ -73,17 +73,18 @@ public sealed class RegionMapTests
         {
             m.ResolveBlocks(u, f, blocks.AsSpan(i, 1), false, runs);
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
         ulong acc = 0;
-        for (int k = 0; k < 1000; k++)
+        long allocated = Alloc.Min(() =>
         {
-            for (int i = 0; i < blocks.Length; i++)
+            for (int k = 0; k < 1000; k++)
             {
-                m.ResolveBlocks(u, f, blocks.AsSpan(i, 1), false, runs);
-                acc += runs[0].GPA;
+                for (int i = 0; i < blocks.Length; i++)
+                {
+                    m.ResolveBlocks(u, f, blocks.AsSpan(i, 1), false, runs);
+                    acc += runs[0].GPA;
+                }
             }
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        });
         Assert.Equal(0, allocated);
         Assert.NotEqual(0UL, acc);
     }

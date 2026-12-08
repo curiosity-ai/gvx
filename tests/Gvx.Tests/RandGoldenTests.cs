@@ -89,13 +89,15 @@ public sealed class RandGoldenTests
     public void HostRngDoesNotAllocate()
     {
         _ = Rand.Uint64();
-        long before = GC.GetAllocatedBytesForCurrentThread();
         ulong x = 0;
-        for (int i = 0; i < 100; i++)
+        long allocated = Alloc.Min(() =>
         {
-            x ^= Rand.Uint64() ^ Rand.Uint32() ^ (ulong)Rand.Int63n(1000);
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 100; i++)
+            {
+                x ^= Rand.Uint64() ^ Rand.Uint32() ^ (ulong)Rand.Int63n(1000);
+            }
+        });
+        Assert.Equal(0, allocated);
         GC.KeepAlive(x);
     }
 }

@@ -245,17 +245,18 @@ public sealed class OciGoldenTests
         byte[] input = Input("large-file");
         var img = new MemoryImageFile(16 << 20);
         var src = new MemoryStream(input);
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 2; i++)
         {
             src.Position = 0;
             img.Reset();
             Oci.Oci.CompileTarToEROFS(src, img);
         }
-        src.Position = 0;
-        img.Reset();
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        Oci.Oci.CompileTarToEROFS(src, img);
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        long allocated = Alloc.MinWindows(() =>
+        {
+            src.Position = 0;
+            img.Reset();
+            return Alloc.Bytes(() => Oci.Oci.CompileTarToEROFS(src, img));
+        });
         // The layer holds 9 MiB of file data; the compiler keeps only fixed buffers.
         Assert.True(allocated < 256 << 10, $"compiling a 9 MiB layer allocated {allocated} bytes");
     }

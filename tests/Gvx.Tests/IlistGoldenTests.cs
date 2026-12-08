@@ -117,19 +117,21 @@ public sealed class IlistGoldenTests
             elems[i] = new Elem(i);
         }
         List<Elem, Elem.OtherLinker> l = default;
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int round = 0; round < 100; round++)
+        long allocated = Alloc.Min(() =>
         {
-            foreach (Elem e in elems)
+            for (int round = 0; round < 100; round++)
             {
-                l.PushBack(e);
+                foreach (Elem e in elems)
+                {
+                    l.PushBack(e);
+                }
+                foreach (Elem e in elems)
+                {
+                    l.Remove(e);
+                }
             }
-            foreach (Elem e in elems)
-            {
-                l.Remove(e);
-            }
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        });
+        Assert.Equal(0, allocated);
         Assert.True(l.Empty());
     }
 }

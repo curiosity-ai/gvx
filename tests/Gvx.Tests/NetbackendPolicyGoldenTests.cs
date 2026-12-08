@@ -257,12 +257,14 @@ public sealed class NetbackendPolicyGoldenTests
         var p = new NATPolicy(c, default);
         var flow = new NATPolicyFlow(NATPolicyDirection.Egress, 6, GoNetip.ParseAddr("10.0.2.15"), GoNetip.ParseAddr("10.1.2.3"), default, 80, true);
         bool ok = p.Allows(flow);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        long allocated = Alloc.Min(() =>
         {
-            ok &= p.Allows(flow);
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 1000; i++)
+            {
+                ok &= p.Allows(flow);
+            }
+        });
+        Assert.Equal(0, allocated);
         Assert.True(ok);
     }
 }

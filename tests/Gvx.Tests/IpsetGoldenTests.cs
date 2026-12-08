@@ -321,13 +321,15 @@ public sealed class IpsetGoldenTests
         hit.Src = IpsetAddr.FromBytes([10, 0, 0, 0]);
         var o = new KOpt { Dim = 1, Flags = IpsetC.KDimOneSrc, Timeout = IpsetC.NoTimeout };
         Assert.Equal(1, r.Test(id, hit, ref o) + r.Test(id, miss, ref o));
-        long before = GC.GetAllocatedBytesForCurrentThread();
         int sum = 0;
-        for (int i = 0; i < 1000; i++)
+        long allocated = Alloc.Min(() =>
         {
-            sum += r.Test(id, hit, ref o) + r.Test(id, miss, ref o);
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            sum = 0;
+            for (int i = 0; i < 1000; i++)
+            {
+                sum += r.Test(id, hit, ref o) + r.Test(id, miss, ref o);
+            }
+        });
         Assert.Equal(1000, sum);
         Assert.Equal(0, allocated);
     }

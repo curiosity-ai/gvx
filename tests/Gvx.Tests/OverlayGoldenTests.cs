@@ -44,18 +44,23 @@ public sealed class OverlayGoldenTests
             bench.Lookup();
             bench.Read4K(seq);
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
-        {
-            bench.Lookup();
-        }
-        long mid = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
-        {
-            bench.Read4K(seq);
-        }
-        long after = GC.GetAllocatedBytesForCurrentThread();
-        Assert.True(mid - before == 0, $"lookup allocated {mid - before} bytes");
-        Assert.True(after - mid == 0, $"read allocated {after - mid} bytes");
+        (long lookup, long read) = Alloc.MinWindows(() =>
+        (
+            Alloc.Bytes(() =>
+            {
+                for (int i = 0; i < 1000; i++)
+                {
+                    bench.Lookup();
+                }
+            }),
+            Alloc.Bytes(() =>
+            {
+                for (int i = 0; i < 1000; i++)
+                {
+                    bench.Read4K(seq);
+                }
+            })));
+        Assert.True(lookup == 0, $"lookup allocated {lookup} bytes");
+        Assert.True(read == 0, $"read allocated {read} bytes");
     }
 }

@@ -593,19 +593,14 @@ public sealed class PtraceGoldenTests
                 ac.Regs.Rip = 0x400000;
                 ok &= c.Switch(ctx, mm, ac, 0, out _, out _) is null;
             }
-            // A loaded host can push one window onto a slow path, so keep the
-            // best of up to five windows, as Alloc.Min does.
-            long best = long.MaxValue;
-            for (int window = 0; window < 5 && best != 0; window++)
+            long best = Alloc.Min(() =>
             {
-                long before = GC.GetAllocatedBytesForCurrentThread();
                 for (int i = 0; i < 100; i++)
                 {
                     ac.Regs.Rip = 0x400000;
                     ok &= c.Switch(ctx, mm, ac, 0, out _, out _) is null;
                 }
-                best = Math.Min(best, GC.GetAllocatedBytesForCurrentThread() - before);
-            }
+            });
             Assert.True(ok);
             // Not released: EndToEnd counts the pool of released subprocesses.
             Posix.Close(fd);

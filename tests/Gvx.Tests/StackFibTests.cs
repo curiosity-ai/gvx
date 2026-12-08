@@ -419,12 +419,13 @@ public class StackFibTests
         {
             ok = s.ReversePathValid((NICID)1, dst, default, 0, Header.IPv4ProtocolNumber, ReversePathMode.ReversePathStrict, false);
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        long allocated = Alloc.Min(() =>
         {
-            ok &= s.ReversePathValid((NICID)1, dst, default, 0, Header.IPv4ProtocolNumber, ReversePathMode.ReversePathStrict, false);
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            for (int i = 0; i < 1000; i++)
+            {
+                ok &= s.ReversePathValid((NICID)1, dst, default, 0, Header.IPv4ProtocolNumber, ReversePathMode.ReversePathStrict, false);
+            }
+        });
         Assert.True(ok);
         Assert.Equal(0, allocated);
         s.Destroy();

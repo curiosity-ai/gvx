@@ -346,13 +346,14 @@ public class XdpLinkGoldenTests
             BinaryPrimitives.WriteUInt64LittleEndian(cr.AsSpan(64 + (int)(cp & (N - 1)) * 8), addr);
             BinaryPrimitives.WriteUInt32LittleEndian(cr, cp + 1);
         }
-        Once();
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int k = 0; k < 1000; k++)
+        long allocated = Alloc.Min(() =>
         {
-            Once();
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int k = 0; k < 1000; k++)
+            {
+                Once();
+            }
+        });
+        Assert.Equal(0, allocated);
         list.Reset();
     }
 

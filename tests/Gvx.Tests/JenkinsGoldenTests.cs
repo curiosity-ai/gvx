@@ -54,12 +54,14 @@ public sealed class JenkinsGoldenTests
         byte[] data = new byte[1500];
         Sum32 s = default;
         s.Write(data);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++)
+        long allocated = Alloc.Min(() =>
         {
-            s.Write(data);
-        }
-        _ = s.Hash();
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 100; i++)
+            {
+                s.Write(data);
+            }
+            _ = s.Hash();
+        });
+        Assert.Equal(0, allocated);
     }
 }

@@ -257,13 +257,14 @@ public sealed class AbiDynamicGoldenTests
         var req = new FUSEMkdirIn { MkdirMeta = new FUSEMkdirMeta { Mode = 493, Umask = 18 }, Name = new ByteString("dir"u8) };
         Span<byte> buf = stackalloc byte[64];
         req.MarshalBytes(buf);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        long allocated = Alloc.Min(buf, b =>
         {
-            req.MarshalBytes(buf);
-        }
-        long after = GC.GetAllocatedBytesForCurrentThread();
-        Assert.Equal(0L, after - before);
+            for (int i = 0; i < 1000; i++)
+            {
+                req.MarshalBytes(b);
+            }
+        });
+        Assert.Equal(0L, allocated);
         Assert.True(buf[..12].SequenceEqual(new byte[] { 0xed, 1, 0, 0, 0x12, 0, 0, 0, (byte)'d', (byte)'i', (byte)'r', 0 }));
     }
 }

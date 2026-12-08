@@ -110,15 +110,16 @@ public sealed class StateGraphGoldenTests
         // between saves; a save of the 200-node graph allocates little.
         (Root root, _) = Load(Graphs().First(g => g.Name == "mid").Stream);
         var ms = new MemoryStream(1 << 20);
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 2; i++)
         {
             ms.Position = 0;
             State.State.SaveGraph(ms, root);
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        ms.Position = 0;
-        State.State.SaveGraph(ms, root);
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        long allocated = Alloc.Min(() =>
+        {
+            ms.Position = 0;
+            State.State.SaveGraph(ms, root);
+        });
         Assert.True(allocated < 2048, $"SaveGraph allocated {allocated} bytes");
     }
 

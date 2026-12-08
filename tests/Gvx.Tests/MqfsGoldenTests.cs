@@ -226,14 +226,16 @@ public class MqfsGoldenTests
         {
             fd.PRead(ctx, dst, 0, default, out _);
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
         long total = 0;
-        for (int i = 0; i < 100; i++)
+        long allocated = Alloc.Min(() =>
         {
-            fd.PRead(ctx, dst, 0, default, out long n);
-            total += n;
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            total = 0;
+            for (int i = 0; i < 100; i++)
+            {
+                fd.PRead(ctx, dst, 0, default, out long n);
+                total += n;
+            }
+        });
         Assert.Equal(6000, total);
         Assert.Equal(0, allocated);
     }

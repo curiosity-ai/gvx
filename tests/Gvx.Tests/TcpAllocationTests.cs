@@ -200,37 +200,32 @@ public class TcpAllocationTests
             var sink = new Sink();
             byte[] data = new byte[1000];
             const int rounds = 300;
-            // A loaded host can push one window onto a slow path (timers,
-            // pool refills), so keep the best of up to five windows.
-            long bestWrite = long.MaxValue, bestRead = long.MaxValue;
-            for (int window = 0; window < 5 && (bestWrite != 0 || bestRead != 0); window++)
+            (long Write, long Read) Window(int count)
             {
-            long writeBytes = 0;
-            long readBytes = 0;
-            for (int i = 0; i < rounds + (window == 0 ? 1500 : 0); i++)
-            {
-                payload.Reset(data);
-                long before = GC.GetAllocatedBytesForCurrentThread();
-                Error? werr = c.Write(payload, default, out long n);
-                long after = GC.GetAllocatedBytesForCurrentThread();
-                Assert.Null(werr);
-                Assert.Equal(data.Length, n);
-                p.Pump();
-                long before2 = GC.GetAllocatedBytesForCurrentThread();
-                Error? rerr = srv!.Read(sink, default, out ReadResult res);
-                long after2 = GC.GetAllocatedBytesForCurrentThread();
-                Assert.Null(rerr);
-                Assert.Equal(data.Length, res.Count);
-                p.Pump();
-                if (i >= (window == 0 ? 1500 : 0))
+                long writeBytes = 0;
+                long readBytes = 0;
+                for (int i = 0; i < count; i++)
                 {
+                    payload.Reset(data);
+                    long before = Alloc.Now;
+                    Error? werr = c.Write(payload, default, out long n);
+                    long after = Alloc.Now;
+                    Assert.Null(werr);
+                    Assert.Equal(data.Length, n);
+                    p.Pump();
+                    long before2 = Alloc.Now;
+                    Error? rerr = srv!.Read(sink, default, out ReadResult res);
+                    long after2 = Alloc.Now;
+                    Assert.Null(rerr);
+                    Assert.Equal(data.Length, res.Count);
+                    p.Pump();
                     writeBytes += after - before;
                     readBytes += after2 - before2;
                 }
+                return (writeBytes / count, readBytes / count);
             }
-            bestWrite = Math.Min(bestWrite, writeBytes / rounds);
-            bestRead = Math.Min(bestRead, readBytes / rounds);
-            }
+            Window(1500);
+            (long bestWrite, long bestRead) = Alloc.MinWindows(() => Window(rounds));
             Assert.Equal(0, bestWrite);
             Assert.Equal(0, bestRead);
             c.Abort();

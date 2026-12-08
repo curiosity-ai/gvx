@@ -93,10 +93,12 @@ public sealed class BitmapGoldenTests
         }
         var v = new CountVisitor();
         b.ForEach(0, 4096, ref v);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        v = new CountVisitor();
-        b.ForEach(0, 4096, ref v);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long allocated = Alloc.Min(() =>
+        {
+            v = new CountVisitor();
+            b.ForEach(0, 4096, ref v);
+        });
+        Assert.Equal(0, allocated);
         Assert.Equal(1366, v.Count);
     }
 

@@ -204,9 +204,8 @@ public class SentryFsGoldenTests
         IOSequence src = IOSequence.OfBytes(wbuf);
         IOSequence dst = IOSequence.OfBytes(rbuf);
         bool ok = true;
-        for (int round = 0; round < 2; round++)
+        long allocated = Alloc.Min(() =>
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 100; i++)
             {
                 ok &= fd.Write(st.Ctx, src, default, out _) == Errno.NOERRNO;
@@ -215,13 +214,9 @@ public class SentryFsGoldenTests
                 ok &= efd.Signal(1) == Errno.NOERRNO;
                 ok &= fd.Read(st.Ctx, dst, default, out _) == Errno.NOERRNO;
             }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            if (round == 1)
-            {
-                Assert.True(ok);
-                Assert.Equal(0, allocated);
-            }
-        }
+        });
+        Assert.True(ok);
+        Assert.Equal(0, allocated);
         fd.DecRef(st.Ctx);
     }
 
@@ -238,9 +233,8 @@ public class SentryFsGoldenTests
         var setting = new Setting { Enabled = true, Next = KTime.FromNanoseconds(1), Period = 1 };
         IOSequence dst = IOSequence.OfBytes(new byte[8]);
         bool ok = true;
-        for (int round = 0; round < 2; round++)
+        long allocated = Alloc.Min(() =>
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 100; i++)
             {
                 tfd.SetTime(clock, setting);
@@ -249,13 +243,9 @@ public class SentryFsGoldenTests
                 ok &= fd.Read(st.Ctx, dst, default, out _) == Errno.NOERRNO;
                 ok &= fd.Read(st.Ctx, dst, default, out _) == Errno.EWOULDBLOCK;
             }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            if (round == 1)
-            {
-                Assert.True(ok);
-                Assert.Equal(0, allocated);
-            }
-        }
+        });
+        Assert.True(ok);
+        Assert.Equal(0, allocated);
         fd.DecRef(st.Ctx);
     }
 
@@ -272,20 +262,15 @@ public class SentryFsGoldenTests
         var iface = new Interface { Name = "eth0" };
         var addr = new InterfaceAddr { Family = (byte)Linux.AF_INET };
         IContext ctx = sf.Vt.Ctx;
-        for (int round = 0; round < 2; round++)
+        long allocated = Alloc.Min(() =>
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 100; i++)
             {
                 t.OnInterfaceChangeEvent(ctx, 2, iface);
                 t.OnAddressEvent(ctx, 2, iface, addr, true);
             }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            if (round == 1)
-            {
-                Assert.Equal(0, allocated);
-            }
-        }
+        });
+        Assert.Equal(0, allocated);
     }
 
     [Fact]

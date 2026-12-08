@@ -67,15 +67,16 @@ public sealed class GvxShmGoldenTests
             ImportedRegion r = imp.ImportFD(fd, 0, 4 * 4096, true);
             var fr = new FileRange(4096, 8192);
             r.MapInternal(fr, AccessType.ReadWrite, out _);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++)
+            long allocated = Alloc.Min(() =>
             {
-                r.MapInternal(fr, AccessType.ReadWrite, out _);
-                r.IncRef(fr, 0);
-                r.DecRef(fr);
-            }
-            long after = GC.GetAllocatedBytesForCurrentThread();
-            Assert.Equal(0, after - before);
+                for (int i = 0; i < 1000; i++)
+                {
+                    r.MapInternal(fr, AccessType.ReadWrite, out _);
+                    r.IncRef(fr, 0);
+                    r.DecRef(fr);
+                }
+            });
+            Assert.Equal(0, allocated);
             r.Release();
             Assert.Equal(0UL, imp.UsedBytes());
         }

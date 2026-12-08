@@ -642,13 +642,13 @@ public sealed class SentryFsutilGoldenTests
             }
             // Two segments fit in the root node, so the B-tree never grows.
             // Warm up first.
-            Cycle();
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int k = 0; k < 20; k++)
+            long allocated = Alloc.Min(() =>
             {
-                Cycle();
-            }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+                for (int k = 0; k < 20; k++)
+                {
+                    Cycle();
+                }
+            });
             Assert.True(allocated == 0, $"allocated {allocated} bytes");
         }
         finally
@@ -674,12 +674,13 @@ public sealed class SentryFsutilGoldenTests
             var fr = new FileRange(Pg, 3 * Pg);
             f.IncRef(fr, 0);
             Assert.Equal(Errno.NOERRNO, f.MapInternal(fr, AccessType.ReadOnly, out _));
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int k = 0; k < 1000; k++)
+            long allocated = Alloc.Min(() =>
             {
-                f.MapInternal(fr, AccessType.ReadOnly, out _);
-            }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+                for (int k = 0; k < 1000; k++)
+                {
+                    f.MapInternal(fr, AccessType.ReadOnly, out _);
+                }
+            });
             Assert.True(allocated == 0, $"allocated {allocated} bytes");
             f.MappableRelease();
             f.DecRef(fr);

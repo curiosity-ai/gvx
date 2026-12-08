@@ -7,6 +7,12 @@
          recompilation can allocate during a measured loop on a loaded machine,
          so tests JIT each method once at full optimization. -->
     <TieredCompilation>false</TieredCompilation>
+    <!-- A background GC voids every thread's allocation context at the end
+         of its mark phase without crediting the unused remainder, so
+         GC.GetAllocatedBytesForCurrentThread jumps by up to one allocation
+         quantum (about 8 KB) on threads that allocated nothing. Blocking GCs
+         account for the remainder, so allocation tests run without them. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />

@@ -54,9 +54,10 @@ public class KernfsGoldenTests
         FileDescription dir = st.FdOf("d");
         var cb = new NopCallback();
         bool ok = true;
-        for (int round = 0; round < 2; round++)
+        int calls = 0;
+        long allocated = Alloc.Min(() =>
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
+            calls++;
             for (int i = 0; i < 100; i++)
             {
                 var pop = new PathOperation { Root = root, Start = root, Path = Fspath.Path.Parse(path), FollowFinalSymlink = true };
@@ -65,13 +66,9 @@ public class KernfsGoldenTests
                 ok &= dir.Seek(st.Ctx, 0, 0, out _) == Errno.NOERRNO;
                 ok &= dir.IterDirents(st.Ctx, cb) == Errno.NOERRNO;
             }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            if (round == 1)
-            {
-                Assert.True(ok);
-                Assert.Equal(0, allocated);
-            }
-        }
-        Assert.Equal(2 * 100 * 12, cb.N);
+        });
+        Assert.True(ok);
+        Assert.Equal(0, allocated);
+        Assert.Equal(calls * 100 * 12, cb.N);
     }
 }

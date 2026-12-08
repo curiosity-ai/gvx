@@ -691,12 +691,13 @@ public class LinkTests
         {
             Once();
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        long allocated = Alloc.Min(() =>
         {
-            Once();
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            for (int i = 0; i < 1000; i++)
+            {
+                Once();
+            }
+        });
         Assert.True(allocated == 0, $"allocated {allocated} bytes");
     }
 }

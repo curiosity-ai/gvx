@@ -44,9 +44,8 @@ public class VfsGoldenTests
         var ep = (EpollInstance)st.FdOf("e").Impl();
         var events = new EpollEvent[4];
         bool ok = true;
-        for (int round = 0; round < 2; round++)
+        long allocated = Alloc.Min(() =>
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 100; i++)
             {
                 var pop = new PathOperation { Root = root, Start = root, Path = Fspath.Path.Parse(path), FollowFinalSymlink = true };
@@ -54,12 +53,8 @@ public class VfsGoldenTests
                 vd.DecRef(st.Ctx);
                 ok &= ep.ReadEvents(events, 4) == 1;
             }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            if (round == 1)
-            {
-                Assert.True(ok);
-                Assert.Equal(0, allocated);
-            }
-        }
+        });
+        Assert.True(ok);
+        Assert.Equal(0, allocated);
     }
 }

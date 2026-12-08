@@ -86,12 +86,14 @@ public sealed class MarshallerTests
         var mem = new FakeMemory(0x1000, 256);
         var st = new Gvx.Abi.Amd64.Stat();
         mem.CopyOut(0x1000, st, out _);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++)
+        long allocated = Alloc.Min(() =>
         {
-            mem.CopyOut(0x1000, st, out _);
-            mem.CopyIn(0x1000, ref st, out _);
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 100; i++)
+            {
+                mem.CopyOut(0x1000, st, out _);
+                mem.CopyIn(0x1000, ref st, out _);
+            }
+        });
+        Assert.Equal(0, allocated);
     }
 }

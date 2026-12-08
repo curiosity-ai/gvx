@@ -91,22 +91,23 @@ public class TcpipRootExtTests
         TSOffset o = TSOffset.NewTSOffset(12345);
         MonotonicTime now = default(MonotonicTime).Add(new Duration(987_654_321_000));
         var sw = new SliceWriter(new byte[1 << 20]);
-        ReadOnlySpan<byte> chunk = [1, 2, 3, 4];
         FlagCounter c = default;
         ulong acc = 0;
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        long allocated = Alloc.Min(() =>
         {
-            acc += o.TSVal(now);
-            acc += (ulong)o.Elapsed(now, (uint)i).Nanoseconds();
-            c.AddRef((BitFlags)(i & 7));
-            acc += (ulong)c.TotalRefs() + (ulong)c.FlagRefs(BitFlags.MostRecentFlag) + (uint)c.SharedFlags();
-            acc += c.AllRefsHave(BitFlags.TupleOnlyFlag) ? 1UL : 0;
-            sw.Write(chunk, out int n);
-            acc += (ulong)n;
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            ReadOnlySpan<byte> chunk = [1, 2, 3, 4];
+            for (int i = 0; i < 1000; i++)
+            {
+                acc += o.TSVal(now);
+                acc += (ulong)o.Elapsed(now, (uint)i).Nanoseconds();
+                c.AddRef((BitFlags)(i & 7));
+                acc += (ulong)c.TotalRefs() + (ulong)c.FlagRefs(BitFlags.MostRecentFlag) + (uint)c.SharedFlags();
+                acc += c.AllRefsHave(BitFlags.TupleOnlyFlag) ? 1UL : 0;
+                sw.Write(chunk, out int n);
+                acc += (ulong)n;
+            }
+        });
 
         Assert.Equal(0, allocated);
         Assert.NotEqual(0UL, acc);

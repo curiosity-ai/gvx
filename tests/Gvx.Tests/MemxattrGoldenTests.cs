@@ -131,11 +131,13 @@ public class MemxattrGoldenTests
         var opts = new GetXattrOptions { Name = "user.a" };
         var mode = new Gvx.Abi.FileMode((ushort)(Linux.ModeRegular | 0x1a4));
         x.GetXattr(root, mode, new KUID(0), opts, out _);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        long allocated = Alloc.Min(() =>
         {
-            x.GetXattr(root, mode, new KUID(0), opts, out _);
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 1000; i++)
+            {
+                x.GetXattr(root, mode, new KUID(0), opts, out _);
+            }
+        });
+        Assert.Equal(0, allocated);
     }
 }

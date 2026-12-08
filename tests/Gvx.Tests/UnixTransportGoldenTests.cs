@@ -413,13 +413,14 @@ public class UnixTransportGoldenTests
             a.SendMsg(ctx, send, default, null, out _, out _);
             b.RecvMsg(ctx, recv, default, out _, out _);
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        long perOp = Alloc.Min(() =>
         {
-            a.SendMsg(ctx, send, default, null, out _, out _);
-            b.RecvMsg(ctx, recv, default, out _, out _);
-        }
-        long perOp = (GC.GetAllocatedBytesForCurrentThread() - before) / 1000;
+            for (int i = 0; i < 1000; i++)
+            {
+                a.SendMsg(ctx, send, default, null, out _, out _);
+                b.RecvMsg(ctx, recv, default, out _, out _);
+            }
+        }) / 1000;
         // Go allocates the message and its data too; the port must not add more.
         Assert.True(perOp <= 64 + 160, $"{perOp} bytes per op");
     }

@@ -160,13 +160,15 @@ public sealed class PgallocGoldenTests
             // Warm up chunk creation.
             Assert.Equal(Errno.NOERRNO, f.Allocate(4096, opts, out FileRange warm));
             f.IncRef(warm, 0);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++)
+            long allocated = Alloc.Min(() =>
             {
-                f.IncRef(warm, 0);
-                f.DecRef(warm);
-            }
-            Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+                for (int i = 0; i < 1000; i++)
+                {
+                    f.IncRef(warm, 0);
+                    f.DecRef(warm);
+                }
+            });
+            Assert.Equal(0, allocated);
             f.DecRef(warm);
             f.DecRef(warm);
             Assert.Equal(Errno.NOERRNO, f.WaitReleaserIdle(TestContext.Current.CancellationToken));

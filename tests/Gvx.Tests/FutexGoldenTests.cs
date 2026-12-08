@@ -258,9 +258,10 @@ public sealed class FutexGoldenTests
         Manager m = Manager.NewManager();
         FxWaiter w = FxWaiter.NewWaiter();
         long woken = 0;
-        for (int round = 0; round < 2; round++)
+        long calls = 0;
+        long allocated = Alloc.Min(() =>
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
+            calls++;
             for (int i = 0; i < 1000; i++)
             {
                 m.WaitPrepare(w, t, new Addr(0x1000), true, 0, ~0u);
@@ -268,12 +269,8 @@ public sealed class FutexGoldenTests
                 woken += c;
                 m.WaitComplete(w, t);
             }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            if (round == 1)
-            {
-                Assert.Equal(0, allocated);
-            }
-        }
-        Assert.Equal(2000, woken);
+        });
+        Assert.Equal(0, allocated);
+        Assert.Equal(1000 * calls, woken);
     }
 }

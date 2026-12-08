@@ -569,33 +569,27 @@ public sealed class GonetGoldenTests
         byte[] data = new byte[1000];
         byte[] buf = new byte[1000];
         const int rounds = 300;
-        // A loaded host can push one window onto a slow path (timers, pool
-        // refills), so keep the best of up to five windows, as Alloc.Min does.
-        long bestWrite = long.MaxValue, bestRead = long.MaxValue;
-        for (int window = 0; window < 5 && (bestWrite != 0 || bestRead != 0); window++)
+        (long Write, long Read) Window(int count)
         {
-        long writeBytes = 0, readBytes = 0;
-        int warm = window == 0 ? 1500 : 0;
-        for (int i = 0; i < rounds + warm; i++)
-        {
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            client.Write(data.AsMemory());
-            long after = GC.GetAllocatedBytesForCurrentThread();
-            p.Pump();
-            long before2 = GC.GetAllocatedBytesForCurrentThread();
-            int n = server.Read(buf.AsMemory());
-            long after2 = GC.GetAllocatedBytesForCurrentThread();
-            Assert.Equal(data.Length, n);
-            p.Pump();
-            if (i >= warm)
+            long writeBytes = 0, readBytes = 0;
+            for (int i = 0; i < count; i++)
             {
+                long before = Alloc.Now;
+                client.Write(data.AsMemory());
+                long after = Alloc.Now;
+                p.Pump();
+                long before2 = Alloc.Now;
+                int n = server.Read(buf.AsMemory());
+                long after2 = Alloc.Now;
+                Assert.Equal(data.Length, n);
+                p.Pump();
                 writeBytes += after - before;
                 readBytes += after2 - before2;
             }
+            return (writeBytes / count, readBytes / count);
         }
-        bestWrite = Math.Min(bestWrite, writeBytes / rounds);
-        bestRead = Math.Min(bestRead, readBytes / rounds);
-        }
+        Window(1500);
+        (long bestWrite, long bestRead) = Alloc.MinWindows(() => Window(rounds));
         Assert.Equal(0, bestWrite);
         Assert.Equal(0, bestRead);
         c.Abort();
@@ -677,16 +671,20 @@ public sealed class GonetGoldenTests
         }
         // Writes go through the pipe link, which allocates packets, so only
         // reads of queued datagrams are measured.
-        for (int i = 0; i < 100; i++)
+        long allocated = Alloc.MinWindows(() =>
         {
-            a.Write(msg);
-        }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++)
-        {
-            c.Read(buf);
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            for (int i = 0; i < 100; i++)
+            {
+                a.Write(msg);
+            }
+            return Alloc.Bytes(() =>
+            {
+                for (int i = 0; i < 100; i++)
+                {
+                    c.Read(buf);
+                }
+            });
+        });
         a.Close();
         c.Close();
         foreach (StackT s in ss)

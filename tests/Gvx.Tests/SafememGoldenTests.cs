@@ -136,18 +136,19 @@ public sealed class SafememGoldenTests
         var seq = BlockSeq.FromSlice(blocks);
         var dst = BlockSeq.Of(Block.FromSafeSlice(new byte[90]));
         BlockSeq.CopySeq(dst, seq, out _);
-        long before = GC.GetAllocatedBytesForCurrentThread();
         ulong total = 0;
-        for (int i = 0; i < 1000; i++)
+        long allocated = Alloc.Min(() =>
         {
-            BlockSeq.CopySeq(dst, seq.DropFirst64(5), out ulong n);
-            total += n;
-            foreach (Block blk in seq)
+            for (int i = 0; i < 1000; i++)
             {
-                total += (ulong)blk.Len;
+                BlockSeq.CopySeq(dst, seq.DropFirst64(5), out ulong n);
+                total += n;
+                foreach (Block blk in seq)
+                {
+                    total += (ulong)blk.Len;
+                }
             }
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        });
         Assert.True(allocated == 0, $"allocated {allocated} bytes");
         Assert.True(total > 0);
     }

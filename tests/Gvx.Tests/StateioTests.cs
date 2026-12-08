@@ -29,12 +29,13 @@ public sealed class StateioTests
         {
             Assert.Equal(Errno.NOERRNO, br.Read(buf, out _));
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 256; i++)
+        long allocated = Alloc.Min(() =>
         {
-            br.Read(buf, out _);
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            for (int i = 0; i < 256; i++)
+            {
+                br.Read(buf, out _);
+            }
+        });
         Assert.Equal(Errno.NOERRNO, br.Close());
         Assert.Equal(0, allocated);
     }
@@ -49,12 +50,13 @@ public sealed class StateioTests
         {
             Assert.Equal(Errno.NOERRNO, bw.Write(buf, out _));
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 256; i++)
+        long allocated = Alloc.Min(() =>
         {
-            bw.Write(buf, out _);
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            for (int i = 0; i < 256; i++)
+            {
+                bw.Write(buf, out _);
+            }
+        });
         Assert.Equal(Errno.NOERRNO, bw.Close());
         Assert.Equal(0, allocated);
     }

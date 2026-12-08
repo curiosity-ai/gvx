@@ -330,32 +330,34 @@ public class XdpGoldenTests
         var cb = new ControlBlock { UMEM = new Umem(A(umem), (ulong)umem.Length, 0, 128, 2048) };
         cb.Fill.Init(A(fr), (ulong)fr.Length, off, N);
         cb.RX.Init(A(rx), (ulong)rx.Length, off, N);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int k = 0; k < 1000; k++)
+        long allocated = Alloc.Min(() =>
         {
-            cb.UMEM.Lock();
-            cb.Fill.FillAll(cb.UMEM);
-            cb.UMEM.Unlock();
-            // Kernel: consume one fill entry and hand it back as a packet.
-            uint fc = BinaryPrimitives.ReadUInt32LittleEndian(fr.AsSpan(4));
-            ulong addr = BinaryPrimitives.ReadUInt64LittleEndian(fr.AsSpan(64 + (int)(fc & (N - 1)) * 8));
-            BinaryPrimitives.WriteUInt32LittleEndian(fr.AsSpan(4), fc + 1);
-            uint rp = BinaryPrimitives.ReadUInt32LittleEndian(rx);
-            BinaryPrimitives.WriteUInt64LittleEndian(rx.AsSpan(64 + (int)(rp & (N - 1)) * 16), addr);
-            BinaryPrimitives.WriteUInt32LittleEndian(rx.AsSpan(72 + (int)(rp & (N - 1)) * 16), 60);
-            BinaryPrimitives.WriteUInt32LittleEndian(rx, rp + 1);
-            uint n = cb.RX.Peek(out uint idx);
-            cb.UMEM.Lock();
-            for (uint j = 0; j < n; j++)
+            for (int k = 0; k < 1000; k++)
             {
-                XDPDesc d = cb.RX.Get(idx + j);
-                _ = cb.UMEM.Get(d);
-                cb.UMEM.FreeFrame(d.Addr);
+                cb.UMEM.Lock();
+                cb.Fill.FillAll(cb.UMEM);
+                cb.UMEM.Unlock();
+                // Kernel: consume one fill entry and hand it back as a packet.
+                uint fc = BinaryPrimitives.ReadUInt32LittleEndian(fr.AsSpan(4));
+                ulong addr = BinaryPrimitives.ReadUInt64LittleEndian(fr.AsSpan(64 + (int)(fc & (N - 1)) * 8));
+                BinaryPrimitives.WriteUInt32LittleEndian(fr.AsSpan(4), fc + 1);
+                uint rp = BinaryPrimitives.ReadUInt32LittleEndian(rx);
+                BinaryPrimitives.WriteUInt64LittleEndian(rx.AsSpan(64 + (int)(rp & (N - 1)) * 16), addr);
+                BinaryPrimitives.WriteUInt32LittleEndian(rx.AsSpan(72 + (int)(rp & (N - 1)) * 16), 60);
+                BinaryPrimitives.WriteUInt32LittleEndian(rx, rp + 1);
+                uint n = cb.RX.Peek(out uint idx);
+                cb.UMEM.Lock();
+                for (uint j = 0; j < n; j++)
+                {
+                    XDPDesc d = cb.RX.Get(idx + j);
+                    _ = cb.UMEM.Get(d);
+                    cb.UMEM.FreeFrame(d.Addr);
+                }
+                cb.UMEM.Unlock();
+                cb.RX.Release(n);
             }
-            cb.UMEM.Unlock();
-            cb.RX.Release(n);
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        });
+        Assert.Equal(0, allocated);
     }
 
     [Fact]

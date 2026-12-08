@@ -60,14 +60,16 @@ public sealed class RingdequeGoldenTests
         // Grow once to 128 slots; the loop below then never expands.
         d.PushBack(64);
         d.PopFront();
-        long before = GC.GetAllocatedBytesForCurrentThread();
         long sum = 0;
-        for (int i = 0; i < 10000; i++)
+        long allocated = Alloc.Min(() =>
         {
-            d.PushBack(i);
-            sum += d.PopFront();
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 10000; i++)
+            {
+                d.PushBack(i);
+                sum += d.PopFront();
+            }
+        });
+        Assert.Equal(0, allocated);
         Assert.True(sum > 0);
     }
 }

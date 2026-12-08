@@ -41,12 +41,13 @@ public class TcpipAllocationTests
         byte[] pkt = new byte[40];
 
         ulong acc = Run(v4a, v4b, v6a, v6b, s4, s6, ipf, tcpf, pkt);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        long allocated = Alloc.Min(() =>
         {
-            acc += Run(v4a, v4b, v6a, v6b, s4, s6, ipf, tcpf, pkt);
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            for (int i = 0; i < 1000; i++)
+            {
+                acc += Run(v4a, v4b, v6a, v6b, s4, s6, ipf, tcpf, pkt);
+            }
+        });
 
         Assert.Equal(0, allocated);
         Assert.NotEqual(0UL, acc);

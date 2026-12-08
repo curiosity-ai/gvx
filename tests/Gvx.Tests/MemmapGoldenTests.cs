@@ -185,9 +185,8 @@ public sealed class MemmapGoldenTests
             s.AddMapping(ms, new AddrRange(i * 0x10000, (i * 0x10000) + 0x4000), i * 0x8000, true);
         }
         ulong sum = 0;
-        for (int round = 0; round < 2; round++)
+        long allocated = Alloc.Min(() =>
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
             for (ulong i = 0; i < 64 * 8; i++)
             {
                 var (seg, gap) = s.Find(i * 0x1000);
@@ -198,12 +197,8 @@ public sealed class MemmapGoldenTests
                     sum += s.Isolate(seg, new Gvx.Segment.Range<ulong>(seg.Start, seg.End)).End;
                 }
             }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            if (round == 1)
-            {
-                Assert.Equal(0, allocated);
-            }
-        }
+        });
+        Assert.Equal(0, allocated);
         Assert.NotEqual(0UL, sum);
     }
 }

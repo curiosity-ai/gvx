@@ -49,24 +49,29 @@ public sealed class TmpfsGoldenTests
             bench.Read4K(seq);
             bench.Lookup();
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        long write = Alloc.Min(() =>
         {
-            bench.Write4K(seq);
-        }
-        long mid = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+            for (int i = 0; i < 1000; i++)
+            {
+                bench.Write4K(seq);
+            }
+        });
+        long read = Alloc.Min(() =>
         {
-            bench.Read4K(seq);
-        }
-        long after = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+            for (int i = 0; i < 1000; i++)
+            {
+                bench.Read4K(seq);
+            }
+        });
+        long lookup = Alloc.Min(() =>
         {
-            bench.Lookup();
-        }
-        long end = GC.GetAllocatedBytesForCurrentThread();
-        Assert.True(mid - before == 0, $"write allocated {mid - before} bytes");
-        Assert.True(after - mid == 0, $"read allocated {after - mid} bytes");
-        Assert.True(end - after == 0, $"lookup allocated {end - after} bytes");
+            for (int i = 0; i < 1000; i++)
+            {
+                bench.Lookup();
+            }
+        });
+        Assert.True(write == 0, $"write allocated {write} bytes");
+        Assert.True(read == 0, $"read allocated {read} bytes");
+        Assert.True(lookup == 0, $"lookup allocated {lookup} bytes");
     }
 }

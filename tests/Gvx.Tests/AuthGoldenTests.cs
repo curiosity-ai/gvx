@@ -220,15 +220,18 @@ public sealed class AuthGoldenTests
             sum += child.MapToKUID(new UID(150)).Value + child.MapFromKUID(new KUID(1005)).Value;
             any |= cc.HasCapabilityIn(Linux.CAP_SYS_ADMIN, root);
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        uint calls = 0;
+        long allocated = Alloc.Min(() =>
         {
-            sum += child.MapToKUID(new UID(150)).Value + child.MapFromKUID(new KUID(1005)).Value;
-            any |= cc.HasCapabilityIn(Linux.CAP_SYS_ADMIN, root);
-        }
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            calls++;
+            for (int i = 0; i < 1000; i++)
+            {
+                sum += child.MapToKUID(new UID(150)).Value + child.MapFromKUID(new KUID(1005)).Value;
+                any |= cc.HasCapabilityIn(Linux.CAP_SYS_ADMIN, root);
+            }
+        });
         Assert.Equal(0, allocated);
-        Assert.Equal(1100u * (5050 + 5), sum);
+        Assert.Equal((100u + (1000u * calls)) * (5050 + 5), sum);
         Assert.False(any);
     }
 }

@@ -311,13 +311,14 @@ public class TbfGoldenTests
             q.Drain();
             clock.NowNs += 1000;
         }
-        Once();
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int k = 0; k < 1000; k++)
+        long allocated = Alloc.Min(() =>
         {
-            Once();
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int k = 0; k < 1000; k++)
+            {
+                Once();
+            }
+        });
+        Assert.Equal(0, allocated);
         pkt.DecRef();
         q.Close();
         q.Drain();

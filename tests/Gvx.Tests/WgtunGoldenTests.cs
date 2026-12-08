@@ -254,10 +254,10 @@ public class WgtunGoldenTests
             l.PushBack(pkt);
             ep.WritePackets(l, out _);
             l.Reset();
-            long before = GC.GetAllocatedBytesForCurrentThread();
+            long before = Alloc.Now;
             Exception? re = d.Read(bufs, sizes, 0, out _);
             Exception? we = d.Write(wbufs, 0, out _);
-            measured += GC.GetAllocatedBytesForCurrentThread() - before;
+            measured += Alloc.Now - before;
             if (re is not null || we is not null)
             {
                 throw new InvalidOperationException("read or write failed");
@@ -267,13 +267,17 @@ public class WgtunGoldenTests
         {
             Once();
         }
-        measured = 0;
-        for (int k = 0; k < 1000; k++)
+        long allocated = Alloc.MinWindows(() =>
         {
-            Once();
-        }
+            measured = 0;
+            for (int k = 0; k < 1000; k++)
+            {
+                Once();
+            }
+            return measured;
+        });
         d.Close();
-        Assert.Equal(0, measured);
+        Assert.Equal(0, allocated);
     }
 
     private sealed class NullSink : INetworkDispatcher

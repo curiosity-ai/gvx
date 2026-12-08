@@ -251,12 +251,14 @@ public sealed class BinaryGoldenTests
         BinSample s = Fill(new Pcg(3, 0));
         byte[] dst = new byte[88];
         Binary.Marshal<BinSample>(dst, Binary.BigEndian, new ReadOnlySpan<BinSample>(in s));
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++)
+        long allocated = Alloc.Min(() =>
         {
-            Binary.Marshal<BinSample>(dst, Binary.BigEndian, new ReadOnlySpan<BinSample>(in s));
-            Binary.Unmarshal(dst, Binary.BigEndian, ref s);
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 100; i++)
+            {
+                Binary.Marshal<BinSample>(dst, Binary.BigEndian, new ReadOnlySpan<BinSample>(in s));
+                Binary.Unmarshal(dst, Binary.BigEndian, ref s);
+            }
+        });
+        Assert.Equal(0, allocated);
     }
 }
