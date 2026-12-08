@@ -1006,7 +1006,14 @@ internal sealed class PacketsPendingLinkResolution(Nic nic)
     private readonly Dictionary<ResolutionToken, List<(RouteInfo RouteInfo, PacketBuffer Pkt)>> _packets = new(ReferenceEqualityComparer.Instance);
     private readonly List<ResolutionToken> _cancelChans = [];
 
-    private void IncrementOutgoingPacketErrors(PacketBuffer pkt) => nic.Stack.StatsValue.IP.OutgoingPacketErrors.Increment();
+    private void IncrementOutgoingPacketErrors(PacketBuffer pkt)
+    {
+        nic.Stack.StatsValue.IP.OutgoingPacketErrors.Increment();
+        if (nic.GetNetworkEndpoint(pkt.NetworkProtocolNumber)!.Stats() is IIPNetworkEndpointStats ipEndpointStats)
+        {
+            ipEndpointStats.IPStats().OutgoingPacketErrors.Increment();
+        }
+    }
 
     internal void Cancel()
     {

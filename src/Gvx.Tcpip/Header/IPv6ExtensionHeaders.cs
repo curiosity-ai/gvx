@@ -467,6 +467,15 @@ public readonly struct IPv6ExtHdrSerializer(IPv6SerializableExtHdr[]? headers)
     /// <summary>The number of headers.</summary>
     public int Count => _headers?.Length ?? 0;
 
+    /// <summary>Returns a serializer with h after the headers (Go's append to the slice).</summary>
+    public IPv6ExtHdrSerializer Append(IPv6SerializableExtHdr h)
+    {
+        IPv6SerializableExtHdr[] n = new IPv6SerializableExtHdr[Count + 1];
+        _headers?.CopyTo(n, 0);
+        n[^1] = h;
+        return new IPv6ExtHdrSerializer(n);
+    }
+
     /// <summary>
     /// Writes the headers into b, chaining Next Header values, with
     /// transportProtocol last. Returns the first header's identifier and the

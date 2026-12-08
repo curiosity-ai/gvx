@@ -351,6 +351,39 @@ public sealed partial class PacketBuffer : ICheckedObject
 
     internal int HeaderLength(HeaderType typ) => _headers[(int)typ].Length;
 
+    /// <summary>
+    /// Returns the packet bytes from skip bytes into the header typ to the end
+    /// of the packet when one view holds them all. The memory borrows the
+    /// packet's chunk and is valid while the packet is.
+    /// </summary>
+    internal bool TryContiguousFrom(HeaderType typ, int skip, out ReadOnlyMemory<byte> mem) =>
+        TryContiguousFrom((long)HeaderOffsetOf(typ) + skip, out mem);
+
+    /// <summary>Like TryContiguousFrom, for the data after the headers.</summary>
+    internal bool TryContiguousData(out ReadOnlyMemory<byte> mem) => TryContiguousFrom(DataOffset(), out mem);
+
+    private bool TryContiguousFrom(long start, out ReadOnlyMemory<byte> mem)
+    {
+        long end = _buf.Size;
+        long pos = 0;
+        for (View? v = _buf.AsViewList().Front; v is not null; v = v.Next)
+        {
+            int size = v.Size;
+            if (start >= pos && end <= pos + size)
+            {
+                mem = v.AsSegment().AsMemory((int)(start - pos), (int)(end - start));
+                return true;
+            }
+            if (start < pos + size)
+            {
+                break;
+            }
+            pos += size;
+        }
+        mem = default;
+        return false;
+    }
+
     internal Span<byte> HeaderView(HeaderType typ)
     {
         ref HeaderInfo h = ref _headers[(int)typ];

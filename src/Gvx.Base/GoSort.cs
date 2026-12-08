@@ -21,15 +21,27 @@ public static class GoSort
     /// <summary>Sorts data in place with Go's sort.Slice algorithm.</summary>
     public static void Slice<T>(List<T> data, Func<T, T, bool> less)
     {
-        var ls = new LessSwap<T>(data, less);
+        var ls = new LessSwap<T>(data, less, null);
         int length = data.Count;
         int limit = 64 - BitOperations.LeadingZeroCount((ulong)length);
         Pdqsort(ls, 0, length, limit);
     }
 
-    private readonly struct LessSwap<T>(List<T> data, Func<T, T, bool> less)
+    /// <summary>
+    /// Sorts data in place with Go's sort.Slice algorithm, with a less
+    /// function over the current indexes, as Go's closures over the slice see them.
+    /// </summary>
+    public static void SliceByIndex<T>(List<T> data, Func<int, int, bool> less)
     {
-        public bool Less(int i, int j) => less(data[i], data[j]);
+        var ls = new LessSwap<T>(data, null, less);
+        int length = data.Count;
+        int limit = 64 - BitOperations.LeadingZeroCount((ulong)length);
+        Pdqsort(ls, 0, length, limit);
+    }
+
+    private readonly struct LessSwap<T>(List<T> data, Func<T, T, bool>? less, Func<int, int, bool>? lessIndex)
+    {
+        public bool Less(int i, int j) => lessIndex is not null ? lessIndex(i, j) : less!(data[i], data[j]);
 
         public void Swap(int i, int j) => (data[i], data[j]) = (data[j], data[i]);
     }

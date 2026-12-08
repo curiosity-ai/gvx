@@ -1,6 +1,6 @@
 // Test doubles shared by the IPv4 and IPv6 golden replays: the twins of
 // ip4Reader, ip4Transport, ip4Endpoint, ip4Raw, ip4McastDisp, and
-// ip4StatValues in oracle/golden_ipv4.go.
+// ip4StatValues in oracle/golden_ipv4.go, also used by oracle/golden_ipv6.go.
 
 using System.Buffers.Binary;
 using System.Reflection;
@@ -51,12 +51,15 @@ internal sealed class IpTestReader(ulong seed) : Stream
     public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 }
 
-/// <summary>A transport with a 4-byte port header (ip4Transport).</summary>
-internal sealed class IpTestTransport(List<string> log) : ITransportProtocol
+/// <summary>A transport with a 4-byte port header (ip4Transport, and ip6Transport with number 250).</summary>
+internal sealed class IpTestTransport(List<string> log, TransportProtocolNumber number = IpTestTransport.Proto) : ITransportProtocol
 {
     public const TransportProtocolNumber Proto = (TransportProtocolNumber)253;
 
-    public TransportProtocolNumber Number() => Proto;
+    /// <summary>The IPv6 test protocol; 253 is the IPv6 experiment extension header.</summary>
+    public const TransportProtocolNumber Proto6 = (TransportProtocolNumber)250;
+
+    public TransportProtocolNumber Number() => number;
 
     public Error? NewEndpoint(NetworkProtocolNumber netProto, Queue waitQueue, out IEndpoint? ep)
     {
