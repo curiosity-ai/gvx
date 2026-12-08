@@ -1,0 +1,606 @@
+// Script state for the hostfs differential tests (oracle/golden_hostfs.go).
+// HostfsTestState mirrors hostfsState.run: it builds the same host tree in
+// a temporary directory, mounts it with Gvx.Sentry.Fsimpl.Hostfs, and runs
+// the commands the vfs interpreter (VfsTestState.cs) does not have.
+
+using System.Globalization;
+using System.Runtime.Versioning;
+using System.Security.Cryptography;
+using System.Text;
+using Gvx.Abi;
+using Gvx.Errors;
+using Gvx.Fsutil;
+using Gvx.Interop;
+using Gvx.Safemem;
+using Gvx.Sentry.Fsimpl.Hostfs;
+using Gvx.Sentry.Kernel.Auth;
+using Gvx.Sentry.Memmap;
+using Gvx.Sentry.Socket.Unix.Transport;
+using Gvx.Sentry.UniqueId;
+using Gvx.Sentry.Vfs;
+using Gvx.Usermem;
+using FileMode = Gvx.Abi.FileMode;
+using HostfsType = Gvx.Sentry.Fsimpl.Hostfs.FilesystemType;
+using IEndpoint = Gvx.Sentry.Socket.Unix.Transport.IEndpoint;
+using InteropTimespec = Gvx.Interop.Timespec;
+using Workspace = Gvx.Sentry.Fsimpl.Hostfs.Workspace;
+
+namespace Gvx.Tests;
+
+[SupportedOSPlatform("linux")]
+internal sealed class HostfsTestState
+{
+    private const long FixedTime = 1_000_000_000;
+
+    private readonly VtState _vt = new();
+
+    /// <summary>The vfs interpreter state under the hostfs commands.</summary>
+    public VtState Vt => _vt;
+    private string _base = "";
+    private readonly List<Workspace> _wss = [];
+    private Dictionary<ulong, int> _inos = [];
+    private Dictionary<string, IEndpoint> _eps = [];
+    private Dictionary<string, Mapping> _maps = [];
+    private readonly List<string> _inval = [];
+
+    private sealed class Ids : IProvider
+    {
+        private ulong _next;
+
+        public ulong UniqueID() => ++_next;
+    }
+
+    private sealed record Mapping(FileDescription Fd, MMapOpts Opts, Space Ms, AddrRange Ar, ulong Off, bool Write);
+
+    private sealed class Space(List<string> log, string name) : IMappingSpace
+    {
+        public void Invalidate(AddrRange ar, InvalidateOpts opts) => log.Add($"{name}:{(ulong)ar.Start:x}-{(ulong)ar.End:x}");
+    }
+
+    private readonly record struct TreeFile(string Path, string Kind, string Data, uint Mode);
+
+    private static readonly TreeFile[] s_tree =
+    [
+        new("a.txt", "file", "hello world\n", 0x1A4),
+        new("big.bin", "file", BigData(), 0x180),
+        new("sub", "dir", "", 0x1ED),
+        new("sub/b.txt", "file", "bee", 0x1A0),
+        new("sub/deep", "dir", "", 0x1C0),
+        new("sub/deep/c.txt", "file", "sea", 0x124),
+        new("sub/up", "link", "../a.txt", 0),
+        new("empty", "dir", "", 0x1ED),
+        new("link-in", "link", "a.txt", 0),
+        new("link-out", "link", "../outside", 0),
+        new("link-abs", "link", "/etc/passwd", 0),
+        new("~gvx~tmp.stale", "file", "stale", 0x180),
+        new("hostfifo", "fifo", "", 0x1A4),
+        new("exec.sh", "file", "#!/bin/sh\n", 0x1ED),
+    ];
+
+    private static string BigData()
+    {
+        var b = new char[200000];
+        for (int i = 0; i < b.Length; i++)
+        {
+            b[i] = (char)(byte)(i * 7 % 251);
+        }
+        return new string(b);
+    }
+
+    private static byte[] L1(string s) => Encoding.Latin1.GetBytes(s);
+
+    private static byte[] Z(string s) => Encoding.UTF8.GetBytes(s + "\0");
+
+    private static void Check(long r)
+    {
+        if (r < 0)
+        {
+            throw new InvalidOperationException($"host call failed: errno {-r}");
+        }
+    }
+
+    private static void SetTimes(string p, long atime, long mtime, bool nofollow)
+    {
+        InteropTimespec[] ts = [new() { Sec = atime }, new() { Sec = mtime }];
+        Check(Posix.Utimensat(-100, Z(p), ts, nofollow ? 0x100 : 0));
+    }
+
+    private static void MakeTree(string dir)
+    {
+        for (int i = 0; i < s_tree.Length; i++)
+        {
+            TreeFile e = s_tree[i];
+            string p = Path.Combine(dir, e.Path);
+            switch (e.Kind)
+            {
+                case "file":
+                    File.WriteAllBytes(p, L1(e.Data));
+                    File.SetUnixFileMode(p, (UnixFileMode)e.Mode);
+                    break;
+                case "dir":
+                    Directory.CreateDirectory(p);
+                    File.SetUnixFileMode(p, (UnixFileMode)0x1C0);
+                    break;
+                case "link":
+                    File.CreateSymbolicLink(p, e.Data);
+                    break;
+                case "fifo":
+                    MakeFifo(p, e.Mode);
+                    break;
+            }
+            SetTimes(p, FixedTime + i, FixedTime + 100 + i, true);
+        }
+        for (int i = s_tree.Length - 1; i >= 0; i--)
+        {
+            TreeFile e = s_tree[i];
+            if (e.Kind != "dir")
+            {
+                continue;
+            }
+            string p = Path.Combine(dir, e.Path);
+            File.SetUnixFileMode(p, (UnixFileMode)e.Mode);
+            SetTimes(p, FixedTime + i, FixedTime + 100 + i, true);
+        }
+        File.SetUnixFileMode(dir, (UnixFileMode)0x1ED);
+        SetTimes(dir, FixedTime - 1, FixedTime + 99, false);
+    }
+
+    private static void MakeFifo(string p, uint mode)
+    {
+        // mknodat(AT_FDCWD, p, S_IFIFO|mode, 0).
+        byte[] z = Z(p);
+        Check(Posix.SyscallPtr2(Workspace.IsX64 ? 259 : 33, unchecked((ulong)-100L), z, 0x1000 | mode));
+    }
+
+    private static string TimeStr(StatxTimestamp ts)
+    {
+        if (ts.Sec >= FixedTime - 10 && ts.Sec < FixedTime + 1000 && ts.Nsec == 0)
+        {
+            return (ts.Sec - FixedTime).ToString(CultureInfo.InvariantCulture);
+        }
+        if (ts.Sec >= 1_600_000_000)
+        {
+            return "new";
+        }
+        return $"odd{ts.Sec}.{ts.Nsec}";
+    }
+
+    private string Ino(ulong n)
+    {
+        if (!_inos.TryGetValue(n, out int id))
+        {
+            id = _inos.Count + 1;
+            _inos[n] = id;
+        }
+        return "i" + id.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private string StatString(in Statx s) => string.Create(CultureInfo.InvariantCulture,
+        $"mask={s.Mask:x} ino={Ino(s.Ino)} mode={Convert.ToString(s.Mode, 8)} nlink={s.Nlink} uid={s.UID} gid={s.GID} size={s.Size} rdev={s.RdevMajor}:{s.RdevMinor} mtime={TimeStr(s.Mtime)} ctime={TimeStr(s.Ctime)} btime={TimeStr(s.Btime)} blksize={s.Blksize}");
+
+    private static string Hash(ReadOnlySpan<byte> b) => Convert.ToHexStringLower(SHA256.HashData(b).AsSpan(0, 6));
+
+    private static string Quote(ReadOnlySpan<byte> b) => GoText.Quote(b);
+
+    private string HostLs()
+    {
+        string root = Path.Combine(_base, "ws");
+        var lines = new List<string>();
+        Walk(root, ".", lines);
+        return string.Join("; ", lines);
+    }
+
+    private static void Walk(string root, string rel, List<string> lines)
+    {
+        string p = rel == "." ? root : Path.Combine(root, rel);
+        if (rel.StartsWith(".gvx_meta", StringComparison.Ordinal))
+        {
+            return;
+        }
+        Errno err = Fsutil.Fsutil.StatAt(-100, p, out Stat st);
+        if (err != Errno.NOERRNO)
+        {
+            lines.Add("err");
+            return;
+        }
+        uint fmt = st.Mode & 0xF000;
+        string desc;
+        switch (fmt)
+        {
+            case 0xA000:
+            {
+                byte[] buf = new byte[4096];
+                long n = Posix.Readlink(Z(p), buf);
+                desc = "link " + Quote(buf.AsSpan(0, (int)Math.Max(n, 0)));
+                break;
+            }
+            case 0x4000:
+                desc = "dir " + Convert.ToString(st.Mode & 0x1FF, 8);
+                break;
+            case 0x1000:
+                desc = "fifo";
+                break;
+            default:
+            {
+                byte[] data = File.ReadAllBytes(p);
+                desc = $"file {Convert.ToString(st.Mode & 0xFFF, 8)} size={st.Size.ToString(CultureInfo.InvariantCulture)} sha={Hash(data)}";
+                break;
+            }
+        }
+        if (fmt != 0xA000 && fmt != 0x1000)
+        {
+            desc += Xattrs(p);
+        }
+        lines.Add(rel + " " + desc);
+        if (fmt == 0x4000)
+        {
+            var names = Directory.EnumerateFileSystemEntries(p).Select(Path.GetFileName).ToList();
+            names.Sort(string.CompareOrdinal);
+            foreach (string? name in names)
+            {
+                Walk(root, rel == "." ? name! : rel + "/" + name, lines);
+            }
+        }
+    }
+
+    private static string Xattrs(string p)
+    {
+        int fd = Posix.Openat(-100, Z(p), 0x80000, 0);
+        if (fd < 0)
+        {
+            return "";
+        }
+        try
+        {
+            byte[] list = new byte[4096];
+            long n = Posix.Flistxattr(fd, list);
+            if (n <= 0)
+            {
+                return "";
+            }
+            var names = new List<string>();
+            foreach (string name in Encoding.UTF8.GetString(list, 0, (int)n).Split('\0'))
+            {
+                if (!name.StartsWith("user.", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                byte[] v = new byte[256];
+                long vn = Posix.Fgetxattr(fd, Z(name), v);
+                names.Add(name + "=" + Quote(v.AsSpan(0, (int)Math.Max(vn, 0))));
+            }
+            names.Sort(string.CompareOrdinal);
+            return names.Count > 0 ? " x[" + string.Join(',', names) + "]" : "";
+        }
+        finally
+        {
+            Posix.Close(fd);
+        }
+    }
+
+    public void Close()
+    {
+        foreach (Workspace ws in _wss)
+        {
+            ws.Close();
+        }
+        _wss.Clear();
+        if (_base.Length != 0)
+        {
+            Directory.Delete(_base, true);
+            _base = "";
+        }
+    }
+
+    private FileDescription Fd(string name) => _vt._fds.TryGetValue(name, out FileDescription? fd) ? fd : throw new KeyNotFoundException();
+
+    private PathOperation Pop(string p, bool follow) => _vt.Pop(VtState.Bytes(p), follow, []);
+
+    private static string Err(Errno e) => VtState.Err(e);
+
+    private static string CErr(Errno e, bool bus)
+    {
+        string s = e switch
+        {
+            Errno.NOERRNO => "0",
+            GoErr.EOF => "EOF",
+            _ => ((uint)e).ToString(CultureInfo.InvariantCulture),
+        };
+        return bus ? "bus:" + s : s;
+    }
+
+    public string Run(string line)
+    {
+        try
+        {
+            return RunInner(line);
+        }
+        catch (KeyNotFoundException)
+        {
+            return "nofd";
+        }
+    }
+
+    private string RunInner(string line)
+    {
+        string[] f = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        IContext ctx = _vt.Ctx;
+        Credentials creds = _vt.Creds;
+        switch (f[0])
+        {
+            case "newvfs":
+            {
+                Close();
+                _inos = [];
+                _eps = [];
+                _maps = [];
+                string r = _vt.Run(line);
+                _vt.VfsObj.MustRegisterFilesystemType("hostfs", new HostfsType(), new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                return r;
+            }
+            case "tree":
+            {
+                _base = Directory.CreateTempSubdirectory("hostfs-golden-").FullName;
+                string ws = Path.Combine(_base, "ws");
+                Directory.CreateDirectory(ws);
+                File.SetUnixFileMode(ws, (UnixFileMode)0x1C0);
+                MakeTree(ws);
+                return "ok";
+            }
+            case "hostmount":
+            {
+                bool ro = f.AsSpan(2).Contains("ro");
+                Errno err = Workspace.OpenWorkspace(Path.Combine(_base, "ws"), ro, out Workspace? ws);
+                if (err != Errno.NOERRNO)
+                {
+                    return "error " + Err(err);
+                }
+                _wss.Add(ws!);
+                var opts = new MountOptions { ReadOnly = ro };
+                opts.GetFilesystemOptions.InternalData = new InternalFilesystemOptions { Workspace = ws };
+                PathOperation pop = Pop(f[1], true);
+                return Err(_vt.VfsObj.MountAt(ctx, creds, "none", ref pop, "hostfs", opts, out _));
+            }
+            case "hstat":
+            {
+                PathOperation pop = Pop(f[1], !f.AsSpan(2).Contains("nofollow"));
+                Errno err = _vt.VfsObj.StatAt(ctx, creds, ref pop, new StatOptions { Mask = Linux.STATX_BASIC_STATS | Linux.STATX_BTIME }, out Statx stat);
+                return err != Errno.NOERRNO ? Err(err) : "ok " + StatString(stat);
+            }
+            case "hfstat":
+            {
+                Errno err = Fd(f[1]).Stat(ctx, new StatOptions { Mask = Linux.STATX_BASIC_STATS | Linux.STATX_BTIME }, out Statx stat);
+                return err != Errno.NOERRNO ? Err(err) : "ok " + StatString(stat);
+            }
+            case "hdents":
+            {
+                var cb = new Dents(this);
+                Errno err = Fd(f[1]).IterDirents(ctx, cb);
+                return $"{Err(err)} {string.Join(',', cb.Ents)}";
+            }
+            case "hostls":
+                return HostLs();
+            case "hostcreate":
+                File.WriteAllBytes(Path.Combine(_base, "ws", f[1]), L1(f[2]));
+                File.SetUnixFileMode(Path.Combine(_base, "ws", f[1]), (UnixFileMode)0x1A4);
+                return "ok";
+            case "hostread":
+            {
+                string p = Path.Combine(_base, "ws", f[1]);
+                if (!File.Exists(p))
+                {
+                    return "error";
+                }
+                byte[] data = File.ReadAllBytes(p);
+                return data.Length > 64 ? $"len={data.Length.ToString(CultureInfo.InvariantCulture)} sha={Hash(data)}" : Quote(data);
+            }
+            case "truncate":
+            {
+                PathOperation pop = Pop(f[1], true);
+                return Err(_vt.VfsObj.SetStatAt(ctx, creds, ref pop, new SetStatOptions { Stat = new Statx { Mask = Linux.STATX_SIZE, Size = (ulong)VtState.Int(f[2]) } }));
+            }
+            case "ftruncate":
+                return Err(Fd(f[1]).SetStat(ctx, new SetStatOptions { Stat = new Statx { Mask = Linux.STATX_SIZE, Size = (ulong)VtState.Int(f[2]) } }));
+            case "utimes":
+            {
+                StatxTimestamp at = f[2] == "now" ? new StatxTimestamp { Nsec = Linux.UTIME_NOW } : new StatxTimestamp { Sec = FixedTime + VtState.Int(f[2]) };
+                var mt = new StatxTimestamp { Sec = FixedTime + VtState.Int(f[3]) };
+                PathOperation pop = Pop(f[1], !f.AsSpan(4).Contains("nofollow"));
+                return Err(_vt.VfsObj.SetStatAt(ctx, creds, ref pop, new SetStatOptions { Stat = new Statx { Mask = Linux.STATX_ATIME | Linux.STATX_MTIME, Atime = at, Mtime = mt } }));
+            }
+            case "xset":
+            {
+                uint flags = 0;
+                if (f.AsSpan(4).Contains("create"))
+                {
+                    flags = Linux.XATTR_CREATE;
+                }
+                if (f.AsSpan(4).Contains("replace"))
+                {
+                    flags = Linux.XATTR_REPLACE;
+                }
+                PathOperation pop = Pop(f[1], true);
+                return Err(_vt.VfsObj.SetXattrAt(ctx, creds, ref pop, new SetXattrOptions { Name = f[2], Value = L1(f[3]), Flags = flags }));
+            }
+            case "xget":
+            {
+                PathOperation pop = Pop(f[1], true);
+                Errno err = _vt.VfsObj.GetXattrAt(ctx, creds, ref pop, new GetXattrOptions { Name = f[2], Size = 256 }, out ByteString v);
+                return err != Errno.NOERRNO ? Err(err) : "ok " + Quote(v.Span);
+            }
+            case "xlist":
+            {
+                PathOperation pop = Pop(f[1], true);
+                Errno err = _vt.VfsObj.ListXattrAt(ctx, creds, ref pop, 4096, out List<string>? names);
+                if (err != Errno.NOERRNO)
+                {
+                    return Err(err);
+                }
+                List<string> sorted = [.. names ?? []];
+                sorted.Sort(string.CompareOrdinal);
+                return "ok [" + string.Join(',', sorted) + "]";
+            }
+            case "xrm":
+            {
+                PathOperation pop = Pop(f[1], true);
+                return Err(_vt.VfsObj.RemoveXattrAt(ctx, creds, ref pop, f[2]));
+            }
+            case "fxset":
+                return Err(Fd(f[1]).SetXattr(ctx, new SetXattrOptions { Name = f[2], Value = L1(f[3]) }));
+            case "fxget":
+            {
+                Errno err = Fd(f[1]).GetXattr(ctx, new GetXattrOptions { Name = f[2], Size = 256 }, out ByteString v);
+                return err != Errno.NOERRNO ? Err(err) : "ok " + Quote(v.Span);
+            }
+            case "sockbind":
+            {
+                IEndpoint ep = Transport.NewConnectioned(ctx, new SockType(Linux.SOCK_STREAM), new Ids());
+                _eps[f[1]] = ep;
+                PathOperation pop = Pop(f[1], false);
+                return Err(_vt.VfsObj.MknodAt(ctx, creds, ref pop, new MknodOptions { Mode = new FileMode((ushort)(Linux.ModeSocket | 0x1ED)), Endpoint = (IBoundEndpoint)ep }));
+            }
+            case "bep":
+            {
+                PathOperation pop = Pop(f[1], true);
+                Errno err = _vt.VfsObj.BoundEndpointAt(ctx, creds, ref pop, new BoundEndpointOptions(), out IBoundEndpoint? bep);
+                if (err != Errno.NOERRNO)
+                {
+                    return Err(err);
+                }
+                foreach ((string name, IEndpoint ep) in _eps)
+                {
+                    if (ReferenceEquals(ep, bep))
+                    {
+                        return "ok " + name;
+                    }
+                }
+                return "ok other";
+            }
+            case "fdops2":
+            {
+                FileDescription file = Fd(f[1]);
+                Errno e1 = file.Sync(ctx);
+                Errno e2 = file.StatFS(ctx, out Statfs s);
+                return $"sync={Err(e1)} statfs={Err(e2)} type={s.Type:x} namelen={s.NameLength}";
+            }
+            case "falloc":
+                return Err(Fd(f[1]).Allocate(ctx, (ulong)VtState.Int(f[2]), (ulong)VtState.Int(f[3]), (ulong)VtState.Int(f[4])));
+            case "mmap":
+            {
+                FileDescription file = Fd(f[2]);
+                ulong off = (ulong)VtState.Int(f[3]);
+                ulong length = (ulong)VtState.Int(f[4]);
+                bool write = f[5] == "w";
+                var opts = new MMapOpts { Length = length, Offset = off, Perms = write ? AccessType.ReadWrite : AccessType.ReadOnly, MaxPerms = AccessType.AnyAccess, Private = f.AsSpan(6).Contains("private") };
+                Errno err = file.ConfigureMMap(ctx, opts);
+                if (err != Errno.NOERRNO)
+                {
+                    return Err(err);
+                }
+                var ms = new Space(_inval, f[1]);
+                var ar = new AddrRange(0x100000, 0x100000 + length);
+                bool w = write && !opts.Private;
+                err = opts.Mappable!.AddMapping(ctx, ms, ar, off, w);
+                if (err != Errno.NOERRNO)
+                {
+                    opts.MappingIdentity!.DecRef(ctx);
+                    return Err(err);
+                }
+                _maps[f[1]] = new Mapping(file, opts, ms, ar, off, w);
+                return "ok sentryowned=" + (opts.SentryOwnedContent ? "true" : "false");
+            }
+            case "mtrans":
+            {
+                if (!_maps.TryGetValue(f[1], out Mapping? m))
+                {
+                    return "nomap";
+                }
+                ulong start = (ulong)VtState.Int(f[2]);
+                ulong end = start + (ulong)VtState.Int(f[3]);
+                AccessType at = f[4] == "w" ? AccessType.ReadWrite : AccessType.ReadOnly;
+                Errno err = m.Opts.Mappable!.Translate(ctx, new MappableRange(start, end), new MappableRange(start, end), at, out Translation[] ts, out bool bus);
+                var parts = new List<string>();
+                foreach (Translation t in ts ?? [])
+                {
+                    Errno merr = t.File!.MapInternal(t.FileRange(), AccessType.ReadOnly, out BlockSeq bs);
+                    var hb = new List<byte>();
+                    foreach (Block b in bs)
+                    {
+                        hb.AddRange(b.ToSpan());
+                    }
+                    parts.Add(string.Create(CultureInfo.InvariantCulture, $"{t.Source.Start}-{t.Source.End}:{t.Offset}:{t.Perms}:{Err(merr)}:{Hash([.. hb])}"));
+                }
+                return $"{CErr(err, bus)} [{string.Join(' ', parts)}]";
+            }
+            case "mpoke":
+            {
+                if (!_maps.TryGetValue(f[1], out Mapping? m))
+                {
+                    return "nomap";
+                }
+                ulong off = (ulong)VtState.Int(f[2]);
+                byte[] data = L1(f[3]);
+                ulong page = off & ~0xFFFUL;
+                Errno err = m.Opts.Mappable!.Translate(ctx, new MappableRange(page, page + 4096), new MappableRange(page, page + 4096), AccessType.ReadWrite, out Translation[] ts, out bool bus);
+                if (err != Errno.NOERRNO)
+                {
+                    return CErr(err, bus);
+                }
+                Translation t = ts[0];
+                ulong fs = t.Offset + (off - t.Source.Start);
+                err = t.File!.MapInternal(new FileRange(fs, fs + (ulong)data.Length), AccessType.WriteOnly, out BlockSeq bs);
+                if (err != Errno.NOERRNO)
+                {
+                    return Err(err);
+                }
+                int n = 0;
+                foreach (Block b in bs)
+                {
+                    int c = Math.Min(b.Len, data.Length - n);
+                    data.AsSpan(n, c).CopyTo(b.ToSpan());
+                    n += c;
+                }
+                return $"{n} ok";
+            }
+            case "munmap":
+            {
+                if (!_maps.TryGetValue(f[1], out Mapping? m))
+                {
+                    return "nomap";
+                }
+                m.Opts.Mappable!.RemoveMapping(ctx, m.Ms, m.Ar, m.Off, m.Write);
+                m.Opts.MappingIdentity!.DecRef(ctx);
+                _maps.Remove(f[1]);
+                return "ok";
+            }
+            case "inval":
+            {
+                string s = string.Join(',', _inval);
+                _inval.Clear();
+                return s.Length == 0 ? "-" : s;
+            }
+            case "end":
+            {
+                foreach (FileDescription fd in _vt._fds.Values)
+                {
+                    fd.DecRef(ctx);
+                }
+                _vt._fds.Clear();
+                Close();
+                return "ok";
+            }
+        }
+        return _vt.Run(line);
+    }
+
+    private sealed class Dents(HostfsTestState st) : IIterDirentsCallback
+    {
+        public readonly List<string> Ents = [];
+
+        public Errno Handle(Dirent d)
+        {
+            Ents.Add(string.Create(CultureInfo.InvariantCulture, $"{Encoding.Latin1.GetString(d.Name.Span)}:{d.Type}:{st.Ino(d.Ino)}:{d.NextOff}"));
+            return Errno.NOERRNO;
+        }
+    }
+}

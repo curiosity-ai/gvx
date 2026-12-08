@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Gvx.Abi;
+using Gvx.Errors;
 using Gvx.Sentry.Socket.Unix.Transport;
 using Gvx.Sentry.UniqueId;
 using Gvx.Tcpip;
@@ -93,6 +94,10 @@ public class UnixTransportGoldenTests
         {
             parts.Add($"rights{r.Id}");
         }
+        if (c.Rights is SCMRights hr)
+        {
+            parts.Add($"hostrights{I(hr.FDs?.Length ?? 0)}");
+        }
         if (c.Credentials is Creds cr)
         {
             parts.Add($"creds{cr.Id}");
@@ -100,8 +105,67 @@ public class UnixTransportGoldenTests
         return parts.Count == 0 ? "-" : string.Join('+', parts);
     }
 
+    // A host bound socket whose Accept hands out queued host sockets. Its
+    // notification fd is a pipe holding one byte while a connection is queued.
+    private sealed class BoundFD(string name, List<string> log, int notifyR, int notifyW) : IBoundSocketFD
+    {
+        public readonly List<int> Pending = [];
+
+        public int NotifyW => notifyW;
+
+        public void Close(IContext ctx)
+        {
+            log.Add("bsclose-" + name);
+            foreach (int fd in Pending)
+            {
+                Interop.Posix.Close(fd);
+            }
+            Pending.Clear();
+            Interop.Posix.Close(notifyR);
+            Interop.Posix.Close(notifyW);
+        }
+
+        public int NotificationFD() => notifyR;
+
+        public Errno Listen(IContext ctx, int backlog)
+        {
+            log.Add($"bslisten-{name}-{I(backlog)}");
+            return Errno.NOERRNO;
+        }
+
+        public Errno Accept(IContext ctx, out int fd)
+        {
+            if (Pending.Count == 0)
+            {
+                fd = -1;
+                return Errno.EWOULDBLOCK;
+            }
+            fd = Pending[0];
+            Pending.RemoveAt(0);
+            if (Pending.Count == 0)
+            {
+                Span<byte> one = stackalloc byte[1];
+                Interop.Posix.Read(notifyR, one);
+            }
+            return Errno.NOERRNO;
+        }
+    }
+
+    private static (int Fd, int Peer) HostPair(int stype)
+    {
+        const int SOCK_CLOEXEC = 0x80000;
+        Assert.Equal(0, Interop.Posix.Socketpair(1, stype | SOCK_CLOEXEC, 0, out int a, out int b));
+        Interop.UnixSocket.SetNonblock(b);
+        return (a, b);
+    }
+
+    private static string ErrnoStr(long r) => r < 0 ? $"errno={I(-r)}" : "ok";
+
     private sealed class Script
     {
+        public readonly Dictionary<string, int> Raw = [];
+        public readonly Dictionary<string, BoundFD> Bsfd = [];
+
         public readonly IContext Ctx = Context.Background();
         public readonly Ids Ids = new();
         public readonly Dictionary<string, IEndpoint> Eps = [];
@@ -233,6 +297,72 @@ public class UnixTransportGoldenTests
                 case "close":
                     Eps[f[1]].Close(Ctx);
                     return "ok";
+                case "hostpair":
+                {
+                    int st = Atoi(f[3]);
+                    (int fd, int peer) = HostPair(st);
+                    var q = new Queue();
+                    if (SCMSender.NewSCMSender(fd, q, ByteString.FromString("/host/" + f[1]), out SCMSender? scme) is { } serr)
+                    {
+                        return Err(serr);
+                    }
+                    scme!.Init();
+                    Eps[f[1]] = Transport.NewExternal(new SockType(st), Ids, q, scme, scme);
+                    Raw[f[2]] = peer;
+                    return "ok";
+                }
+                case "hostwrite":
+                {
+                    long n = Interop.Posix.Write(Raw[f[1]], Data(f[2]));
+                    return n < 0 ? ErrnoStr(n) : I(n);
+                }
+                case "hostread":
+                {
+                    byte[] b = new byte[Atoi(f[2])];
+                    long n = Interop.Posix.Read(Raw[f[1]], b);
+                    return n < 0 ? ErrnoStr(n) : $"{I(n)} {Summary(b[..(int)n])}";
+                }
+                case "hostsendfd":
+                {
+                    var fds = new List<int>();
+                    for (int i = 0; i < Atoi(f[3]); i++)
+                    {
+                        Assert.True(Interop.Posix.Pipe2(0x80000, out int r, out int w) >= 0);
+                        Interop.Posix.Close(w);
+                        fds.Add(r);
+                    }
+                    int e = Interop.UnixSocket.SendMsg(Raw[f[1]], Data(f[2]), Interop.UnixSocket.UnixRights([.. fds]), out _);
+                    foreach (int fd in fds)
+                    {
+                        Interop.Posix.Close(fd);
+                    }
+                    return ErrnoStr(-e);
+                }
+                case "hostclose":
+                    return ErrnoStr(Interop.Posix.Close(Raw[f[1]]));
+                case "hostbound":
+                {
+                    Assert.True(Interop.Posix.Pipe2(0x80000 | 0x800, out int r, out int w) >= 0);
+                    var b = new BoundFD(f[1], Log, r, w);
+                    Errno err = ((IHostBoundEndpoint)Eps[f[1]]).SetBoundSocketFD(Ctx, b);
+                    if (err == Errno.NOERRNO)
+                    {
+                        Bsfd[f[1]] = b;
+                    }
+                    return ErrnoStr(-(long)err);
+                }
+                case "hostpending":
+                {
+                    (int fd, int peer) = HostPair(Atoi(f[3]));
+                    BoundFD b = Bsfd[f[1]];
+                    if (b.Pending.Count == 0)
+                    {
+                        Interop.Posix.Write(b.NotifyW, [1]);
+                    }
+                    b.Pending.Add(fd);
+                    Raw[f[2]] = peer;
+                    return "ok";
+                }
                 case "log":
                 {
                     string s = string.Join(',', Log);
@@ -291,5 +421,31 @@ public class UnixTransportGoldenTests
         long perOp = (GC.GetAllocatedBytesForCurrentThread() - before) / 1000;
         // Go allocates the message and its data too; the port must not add more.
         Assert.True(perOp <= 64 + 160, $"{perOp} bytes per op");
+    }
+
+    [Fact]
+    public void HostSenderPassesSentryCredentials()
+    {
+        IContext ctx = Context.Background();
+        (int fd, int peer) = HostPair((int)Linux.SOCK_STREAM);
+        var q = new Queue();
+        Assert.Null(SCMSender.NewSCMSender(fd, q, ByteString.FromString("/c"), out SCMSender? scme));
+        scme!.Init();
+        IEndpoint ep = Transport.NewExternal(new SockType(Linux.SOCK_STREAM), new Ids(), q, scme, scme);
+        Assert.Equal(Errno.NOERRNO, Gvx.Fsutil.Fsutil.Fstat(fd, out Gvx.Fsutil.Stat st));
+        SysErr? err = ep.SendMsg(ctx, [new byte[] { 7 }], new ControlMessages { Credentials = new Creds(1) }, null, out long n, out _);
+        if (st.Uid == 0 || st.Gid == 0)
+        {
+            // Go's fdWriteVec refuses root credentials with EINVAL.
+            Assert.NotNull(err);
+            Assert.Equal(Errno.EINVAL, err!.ToLinux());
+        }
+        else
+        {
+            Assert.Null(err);
+            Assert.Equal(1, n);
+        }
+        ep.Close(ctx);
+        Interop.Posix.Close(peer);
     }
 }

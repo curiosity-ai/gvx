@@ -1,0 +1,1488 @@
+// Port of pkg/sentry/fsimpl/hostfs hostfs.go (Workspace), dirpin.go,
+// names.go and codec.go (the Linux identity codec), clutter.go (Linux has
+// no clutter rules), caps_linux.go and caps_ids*.go (volume probes),
+// meta_keys.go, and workspace_lookup.go, for directory workspaces with
+// virtual permissions on Linux.
+
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Gvx.Abi;
+using Gvx.Errors;
+using Gvx.Interop;
+using RWMutex = Gvx.Sync.RWMutex;
+using static Gvx.Sentry.Fsimpl.Hostfs.HostfsErrors;
+using HostLock = System.Threading.Lock;
+
+namespace Gvx.Sentry.Fsimpl.Hostfs;
+
+/// <summary>The capabilities of the host volume (Go: WorkspaceCaps).</summary>
+public struct WorkspaceCaps
+{
+    public bool CaseSensitive;
+    public bool UnicodeNormalized;
+    public bool RestrictsWinNames;
+    public bool LocksOpenDirMove;
+    public bool NativeXattr;
+    public bool NativeRenameSwap;
+    public bool NativeFallocate;
+    public bool StableIDs;
+    public bool ExistsByID;
+}
+
+/// <summary>One pinned directory handle of a Workspace (Go: dirPin).</summary>
+internal sealed class DirPin
+{
+    public int H;
+    public HostID Id;
+    public FileKey Key;
+    public bool Root;
+    public int Refs;
+    public long LastUse;
+    public long CheckedAt;
+    public bool Retired;
+    public bool Closed;
+    public string Rel = "";
+    public DirPin? LruPrev;
+    public DirPin? LruNext;
+}
+
+/// <summary>Where the host holds an entry (Go: hostProbe).</summary>
+internal struct HostProbe
+{
+    public bool Found;
+    public string Leaf;
+    public HostInfo Info;
+    public bool Hidden;
+    public bool Clutter;
+    public bool Collided;
+    public string Occupant;
+    public string Create;
+    public Errno Err;
+
+    /// <summary>missingError.</summary>
+    public readonly Errno MissingError() => Collided ? ErrNotExist : Err != Errno.NOERRNO && !Found ? Err : ErrNotExist;
+}
+
+/// <summary>One directory entry with its type (Go: dirListing).</summary>
+internal struct DirListing
+{
+    public string Name;
+    public HostKind Kind;
+    public ulong Ino;
+    public bool Virtual;
+    public string Leaf;
+    public uint Special;
+}
+
+/// <summary>
+/// A host directory pinned before lockdown, with its .gvx_meta table (Go:
+/// Workspace).
+/// </summary>
+public sealed partial class Workspace
+{
+    /// <summary>The VFS filesystem type name.</summary>
+    public const string Name = "hostfs";
+
+    /// <summary>The hidden metadata file in the workspace root.</summary>
+    public const string MetaFileName = ".gvx_meta";
+
+    /// <summary>The hidden lock file in the workspace root.</summary>
+    public const string MetaLockFileName = ".gvx_meta.lock";
+
+    private const string MetaTempName = ".gvx_meta.tmp";
+    private const string MetaTempPrefix = ".gvx_meta.tmp.";
+
+    /// <summary>maxFilenameLen: NAME_MAX.</summary>
+    internal const int MaxFilenameLen = 255;
+
+    internal const string CodecPrefix = "~gvx~";
+    internal const string EphemeralTmpPrefix = CodecPrefix + "tmp.";
+    internal const string EphemeralSwapPrefix = CodecPrefix + "swap.";
+    internal const string UnlinkedTmpPrefix = ".gvx_tmp_";
+
+    private const int MaxDirPins = 512;
+
+    /// <summary>cacheTTL: one second.</summary>
+    internal const long CacheTTL = 1_000_000_000L;
+
+    // metaLimit: the default memory cap of the table (meta_limit.go).
+    private const long DefaultMaxMetaBytes = 512L << 20;
+
+    // Lock order: filesystem.mu, then mu, then pinMu.
+    internal RWMutex Mu;
+    private readonly string _rootPath;
+    internal readonly HostRoot Host;
+    private readonly bool _readOnly;
+    internal bool Closed;
+    private bool _closing;
+    internal readonly MetaTable Meta = new();
+    internal readonly bool PathKeys;
+    private readonly ulong _rootDev;
+    internal readonly RecKey RootKey;
+    private readonly HostLock _pinMu = new();
+    private readonly Dictionary<string, DirPin> _pins = new(StringComparer.Ordinal);
+    private DirPin? _pinHead;
+    private DirPin? _pinTail;
+    internal readonly DirPin RootPin;
+    private bool _pinsClosed;
+    private readonly long _clockStart = Stopwatch.GetTimestamp();
+    internal readonly WorkspaceCaps Caps;
+    private readonly long _maxMetaBytes = DefaultMaxMetaBytes;
+
+    /// <summary>Times of virtual symlink changes in directories without a record (Go: dirTimes).</summary>
+    internal readonly Dictionary<RecKey, long> DirTimes = [];
+
+    private Workspace(string absPath, HostRoot host, bool readOnly, HostInfo rootInfo, WorkspaceCaps caps)
+    {
+        _rootPath = absPath;
+        Host = host;
+        _readOnly = readOnly;
+        Caps = caps;
+        _rootDev = rootInfo.Fid.Dev;
+        PathKeys = !caps.StableIDs;
+        RootPin = new DirPin { H = host.RootFD, Root = true };
+        if (PathKeys)
+        {
+            RootKey = RecKey.OfPath(".");
+        }
+        else
+        {
+            RootKey = RecKey.OfInode(StoredID(rootInfo.Fid));
+            RootPin.Key = RootKey.Id;
+        }
+    }
+
+    /// <summary>
+    /// Opens hostPath, which must be a directory, before lockdown (Go:
+    /// OpenWorkspace). Single-file workspaces, metadata directories, and
+    /// host permission modes are not ported.
+    /// </summary>
+    public static Errno OpenWorkspace(string hostPath, bool readOnly, out Workspace? ws)
+    {
+        ws = null;
+        string abs = Path.GetFullPath(hostPath);
+        int fd = Posix.Openat(-100 /* AT_FDCWD */, System.Text.Encoding.UTF8.GetBytes(abs + "\0"), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
+        if (fd < 0)
+        {
+            return (Errno)(-fd);
+        }
+        var host = new HostRoot(fd);
+        Errno err = host.Lstat(".", out HostInfo rootInfo);
+        if (err != Errno.NOERRNO)
+        {
+            host.Close();
+            return err;
+        }
+        if (rootInfo.Kind != HostKind.Dir)
+        {
+            host.Close();
+            return Errno.ENOTDIR;
+        }
+        WorkspaceCaps caps = PlatformCaps(host, readOnly);
+        ProbeFileIDs(host, rootInfo, readOnly, ref caps);
+        ws = new Workspace(abs, host, readOnly, rootInfo, caps);
+        if (!readOnly)
+        {
+            ws.SweepEphemeral();
+        }
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>
+    /// sweepEphemeral (orphans.go): removes stale internal host files. The
+    /// table starts empty without the journal, so only the root is swept.
+    /// </summary>
+    private void SweepEphemeral()
+    {
+        if (Host.ReadDirAt(Host.RootFD, out List<HostDirEntry> entries) != Errno.NOERRNO)
+        {
+            return;
+        }
+        foreach (HostDirEntry e in entries)
+        {
+            if (!IsEphemeralName(e.Name))
+            {
+                continue;
+            }
+            if (Host.Lstat(e.Name, out HostInfo info) != Errno.NOERRNO || info.Kind != HostKind.Regular)
+            {
+                continue;
+            }
+            Host.Unlink(e.Name);
+        }
+    }
+
+    /// <summary>The absolute host path of the workspace.</summary>
+    public string HostPath() => _rootPath;
+
+    /// <summary>Reports whether the workspace refuses mutations.</summary>
+    public bool ReadOnly() => _readOnly;
+
+    /// <summary>The probed volume capabilities.</summary>
+    public WorkspaceCaps GetCaps() => Caps;
+
+    /// <summary>Closes every pinned handle and the root (Go: Close).</summary>
+    public Errno Close()
+    {
+        Mu.Lock();
+        if (_closing)
+        {
+            Mu.Unlock();
+            return Errno.NOERRNO;
+        }
+        _closing = true;
+        Mu.Unlock();
+        Mu.Lock();
+        Closed = true;
+        Mu.Unlock();
+        Errno pinErr = ClosePins();
+        Errno hostErr = Host.Close();
+        return pinErr != Errno.NOERRNO ? pinErr : hostErr;
+    }
+
+    /// <summary>Writes pending metadata (Go: Sync). The journal is not ported, so there is nothing to write.</summary>
+    public Errno Sync() => Errno.NOERRNO;
+
+    /// <summary>nowNano: monotonic nanoseconds for cache expiry.</summary>
+    internal long NowNano() => (long)Stopwatch.GetElapsedTime(_clockStart).TotalNanoseconds;
+
+    // platformCaps (caps_linux.go).
+    private static WorkspaceCaps PlatformCaps(HostRoot host, bool readOnly)
+    {
+        var caps = new WorkspaceCaps { CaseSensitive = true, NativeXattr = true, NativeRenameSwap = true, NativeFallocate = true };
+        if (readOnly)
+        {
+            long r = Posix.Fgetxattr(host.RootFD, "user.gvx.probe\0"u8, default);
+            if (r == -(long)Errno.EOPNOTSUPP)
+            {
+                caps.NativeXattr = false;
+            }
+            return caps;
+        }
+        string b = ProbeBase();
+        if (CreateProbeFile(host, b + "a", out int fa) != Errno.NOERRNO)
+        {
+            return caps;
+        }
+        try
+        {
+            if (CreateProbeFile(host, b + "b", out int fb) != Errno.NOERRNO)
+            {
+                return caps;
+            }
+            try
+            {
+                if (Posix.Fsetxattr(fa, "user.gvx.probe\0"u8, [1], 0) < 0)
+                {
+                    caps.NativeXattr = false;
+                }
+                if (Posix.Fallocate(fa, 0, 0, 4096) < 0)
+                {
+                    caps.NativeFallocate = false;
+                }
+                const uint RENAME_EXCHANGE = 2;
+                if (host.Rename2At(host.RootFD, b + "a", host.RootFD, b + "b", RENAME_EXCHANGE) != Errno.NOERRNO)
+                {
+                    caps.NativeRenameSwap = false;
+                }
+            }
+            finally
+            {
+                RemoveProbe(host, fb, b + "b");
+            }
+        }
+        finally
+        {
+            RemoveProbe(host, fa, b + "a");
+        }
+        return caps;
+    }
+
+    private static long s_probeSeq;
+
+    private static string ProbeBase() =>
+        $".gvx-probe-{Environment.ProcessId:x}-{DateTime.UtcNow.Ticks:x}-{Interlocked.Increment(ref s_probeSeq):x}-";
+
+    private static Errno CreateProbeFile(HostRoot host, string name, out int fd) =>
+        host.Open(name, HostRoot.O_RDWR | HostRoot.O_CREAT | HostRoot.O_EXCL, 0x180, out fd, out _);
+
+    private static void RemoveProbe(HostRoot host, int fd, string name)
+    {
+        Posix.Close(fd);
+        host.Unlink(name);
+    }
+
+    // probeFileIDs (caps_ids.go) with volumeIDsTrusted (caps_ids_linux.go).
+    private static void ProbeFileIDs(HostRoot host, HostInfo root, bool readOnly, ref WorkspaceCaps caps)
+    {
+        caps.StableIDs = false;
+        caps.ExistsByID = false;
+        if (!root.FidOK || root.Fid.IsZero || !VolumeIDsTrusted(host, readOnly))
+        {
+            return;
+        }
+        if (readOnly)
+        {
+            caps.StableIDs = true;
+            return;
+        }
+        string name = ProbeBase() + "i";
+        if (CreateProbeFile(host, name, out int fd) != Errno.NOERRNO)
+        {
+            return;
+        }
+        try
+        {
+            if (host.Fstat(fd, out HostInfo before) != Errno.NOERRNO || !before.FidOK || before.Fid.IsZero)
+            {
+                return;
+            }
+            if (Posix.Write(fd, [0]) < 0)
+            {
+                return;
+            }
+            if (host.Fstat(fd, out HostInfo after) != Errno.NOERRNO || after.Fid != before.Fid)
+            {
+                return;
+            }
+            caps.StableIDs = true;
+        }
+        finally
+        {
+            RemoveProbe(host, fd, name);
+        }
+    }
+
+    private static bool VolumeIDsTrusted(HostRoot host, bool readOnly)
+    {
+        switch ((ulong)host.FsType() & 0xffffffff)
+        {
+            case 0x4d44 or 0x2011bab0 or 0x5346544e or 0x7366746e or 0x6969 or 0x517b or 0xfe534d42 or 0xff534d42 or 0x65735546 or 0x01021997:
+                return false;
+        }
+        return readOnly || NoRepeatedKeys(host);
+    }
+
+    private static bool NoRepeatedKeys(HostRoot host)
+    {
+        string name = $"{EphemeralTmpPrefix}probe.{Environment.ProcessId:x}.{DateTime.UtcNow.Ticks:x}";
+        var seen = new HashSet<FileKey>();
+        for (int i = 0; i < 64; i++)
+        {
+            if (CreateProbeFile(host, name, out int fd) != Errno.NOERRNO)
+            {
+                return true;
+            }
+            Errno err = host.Fstat(fd, out HostInfo info);
+            RemoveProbe(host, fd, name);
+            if (err != Errno.NOERRNO)
+            {
+                return true;
+            }
+            if (!seen.Add(info.Fid))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>Validates and cleans a workspace-relative path (Go: CleanRelativePath).</summary>
+    public static Errno CleanRelativePath(string rel, out string cleaned)
+    {
+        cleaned = ".";
+        if (rel.StartsWith('/'))
+        {
+            rel = rel[1..];
+        }
+        if (rel.Length == 0 || rel == ".")
+        {
+            return Errno.NOERRNO;
+        }
+        foreach (string part in rel.Split('/'))
+        {
+            if (part == "..")
+            {
+                return ErrPathTraversal;
+            }
+        }
+        string c = GoPath.Clean(rel);
+        if (c == ".." || c.StartsWith("../", StringComparison.Ordinal) || c.StartsWith('/'))
+        {
+            return ErrPathTraversal;
+        }
+        cleaned = c;
+        return Errno.NOERRNO;
+    }
+
+    internal static (string Parent, string Name) SplitParent(string rel)
+    {
+        int i = rel.LastIndexOf('/');
+        return i < 0 ? (".", rel) : (rel[..i], rel[(i + 1)..]);
+    }
+
+    internal static string JoinRelPath(string parentRel, string comp) =>
+        parentRel.Length == 0 || parentRel == "." ? comp : parentRel + "/" + comp;
+
+    private static bool IsMetaTempName(string rel)
+    {
+        if (rel.Contains('/'))
+        {
+            return false;
+        }
+        if (string.Equals(rel, MetaTempName, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        return rel.Length >= MetaTempPrefix.Length && string.Equals(rel[..MetaTempPrefix.Length], MetaTempPrefix, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>isReservedPath: the hidden metadata files, ignoring case.</summary>
+    internal bool IsReservedPath(string rel) =>
+        string.Equals(rel, MetaFileName, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(rel, MetaLockFileName, StringComparison.OrdinalIgnoreCase) ||
+        IsMetaTempName(rel);
+
+    /// <summary>isEphemeralName: internal host files that listings hide.</summary>
+    internal static bool IsEphemeralName(string name) =>
+        name.StartsWith(EphemeralTmpPrefix, StringComparison.Ordinal) ||
+        name.StartsWith(EphemeralSwapPrefix, StringComparison.Ordinal) ||
+        name.StartsWith(UnlinkedTmpPrefix, StringComparison.Ordinal);
+
+    /// <summary>specialFileType (special_node.go).</summary>
+    internal static uint SpecialFileType(uint mode)
+    {
+        uint t = mode & Linux.S_IFMT;
+        return t is Linux.S_IFSOCK or Linux.S_IFIFO or Linux.S_IFCHR or Linux.S_IFBLK ? t : 0;
+    }
+
+    /// <summary>placeholderType: a socket, FIFO, or device record over an empty regular file.</summary>
+    internal static uint PlaceholderType(in HostInfo info, in POSIXAttr m) =>
+        info.Kind != HostKind.Regular || info.Size != 0 ? 0 : SpecialFileType(m.Mode);
+
+    internal static ulong PackRdev(uint major, uint minor) => ((ulong)major << 32) | minor;
+
+    internal static (uint Major, uint Minor) UnpackRdev(ulong rdev) => ((uint)(rdev >> 32), (uint)rdev);
+
+    // --- Pins (dirpin.go) ---
+
+    internal Errno AcquirePin(string rel, out DirPin? pin)
+    {
+        lock (_pinMu)
+        {
+            return AcquirePinLocked(rel, false, out pin);
+        }
+    }
+
+    internal Errno AcquireFreshPin(string rel, out DirPin? pin)
+    {
+        lock (_pinMu)
+        {
+            return AcquirePinLocked(rel, true, out pin);
+        }
+    }
+
+    private Errno AcquirePinLocked(string rel, bool fresh, out DirPin? pin)
+    {
+        pin = null;
+        if (_pinsClosed)
+        {
+            return ErrClosed;
+        }
+        if (rel == ".")
+        {
+            pin = RootPin;
+            return Errno.NOERRNO;
+        }
+        long now = NowNano();
+        DirPin? p = _pins.GetValueOrDefault(rel);
+        if (!fresh && p is not null && now - p.CheckedAt < CacheTTL)
+        {
+            p.Refs++;
+            p.LastUse = now;
+            TouchPinLocked(p);
+            pin = p;
+            return Errno.NOERRNO;
+        }
+        (string parentRel, string name) = SplitParent(rel);
+        Errno err = AcquirePinLocked(parentRel, fresh, out DirPin? parent);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        p = _pins.GetValueOrDefault(rel);
+        if (p is not null && !p.Retired)
+        {
+            if (PinStillNamedLocked(parentRel, parent!, name, p))
+            {
+                ReleasePinLocked(parent!);
+                p.CheckedAt = now;
+                p.Refs++;
+                p.LastUse = now;
+                TouchPinLocked(p);
+                pin = p;
+                return Errno.NOERRNO;
+            }
+            RetireSubtreeLocked(rel);
+        }
+        err = OpenDirNamed(parentRel, parent!, name, out int h, out HostInfo info);
+        ReleasePinLocked(parent!);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        if (info.Kind != HostKind.Dir)
+        {
+            HostRoot.CloseDir(h);
+            return ErrNotDir;
+        }
+        EvictPinsLocked();
+        p = new DirPin { H = h, Id = info.Id, Key = PinKey(info), Refs = 1, LastUse = now, CheckedAt = now, Rel = rel };
+        _pins[rel] = p;
+        PushPinFrontLocked(p);
+        pin = p;
+        return Errno.NOERRNO;
+    }
+
+    private bool PinStillNamedLocked(string parentRel, DirPin parent, string name, DirPin p)
+    {
+        Errno err = LocateIn(parentRel, name, parent, out HostProbe probe);
+        return err == Errno.NOERRNO && probe.Found && !probe.Hidden && probe.Info.Kind == HostKind.Dir && probe.Info.Id == p.Id;
+    }
+
+    private Errno OpenDirNamed(string parentRel, DirPin parent, string name, out int h, out HostInfo info)
+    {
+        h = -1;
+        info = default;
+        Errno err = Host.OpenDirAt(parent.H, name, out int oh, out HostInfo oinfo);
+        HostProbe probe;
+        if (err == Errno.NOERRNO)
+        {
+            probe = FoundProbe(parentRel, name, oinfo);
+        }
+        else if (IsNotExist(err))
+        {
+            probe = new HostProbe { Create = name, Err = err, Leaf = "", Occupant = "" };
+        }
+        else
+        {
+            return err;
+        }
+        if (!probe.Found || probe.Hidden)
+        {
+            if (err == Errno.NOERRNO)
+            {
+                HostRoot.CloseDir(oh);
+            }
+            return probe.MissingError();
+        }
+        h = oh;
+        info = probe.Info;
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>holdPin: takes a reference on a cached pin without a host call, or returns null.</summary>
+    internal DirPin? HoldPin(string rel)
+    {
+        lock (_pinMu)
+        {
+            if (_pinsClosed)
+            {
+                return null;
+            }
+            if (rel == ".")
+            {
+                return RootPin;
+            }
+            DirPin? p = _pins.GetValueOrDefault(rel);
+            if (p is not null)
+            {
+                p.Refs++;
+            }
+            return p;
+        }
+    }
+
+    internal void ReleasePin(DirPin p)
+    {
+        lock (_pinMu)
+        {
+            ReleasePinLocked(p);
+        }
+    }
+
+    private void ReleasePinLocked(DirPin p)
+    {
+        if (p.Root)
+        {
+            return;
+        }
+        p.Refs--;
+        if (p.Refs == 0 && p.Retired && !p.Closed)
+        {
+            p.Closed = true;
+            HostRoot.CloseDir(p.H);
+        }
+    }
+
+    private Errno RetirePinLocked(string rel, DirPin p)
+    {
+        if (_pins.TryGetValue(rel, out DirPin? cur) && ReferenceEquals(cur, p))
+        {
+            _pins.Remove(rel);
+        }
+        UnlinkPinLocked(p);
+        p.Retired = true;
+        if (p.Refs == 0 && !p.Closed)
+        {
+            p.Closed = true;
+            return HostRoot.CloseDir(p.H);
+        }
+        return Errno.NOERRNO;
+    }
+
+    private void PushPinFrontLocked(DirPin p)
+    {
+        p.LruPrev = null;
+        p.LruNext = _pinHead;
+        if (_pinHead is not null)
+        {
+            _pinHead.LruPrev = p;
+        }
+        else
+        {
+            _pinTail = p;
+        }
+        _pinHead = p;
+    }
+
+    private void TouchPinLocked(DirPin p)
+    {
+        if (ReferenceEquals(_pinHead, p))
+        {
+            return;
+        }
+        UnlinkPinLocked(p);
+        PushPinFrontLocked(p);
+    }
+
+    private void UnlinkPinLocked(DirPin p)
+    {
+        if (p.LruPrev is not null)
+        {
+            p.LruPrev.LruNext = p.LruNext;
+        }
+        else if (ReferenceEquals(_pinHead, p))
+        {
+            _pinHead = p.LruNext;
+        }
+        if (p.LruNext is not null)
+        {
+            p.LruNext.LruPrev = p.LruPrev;
+        }
+        else if (ReferenceEquals(_pinTail, p))
+        {
+            _pinTail = p.LruPrev;
+        }
+        p.LruPrev = null;
+        p.LruNext = null;
+    }
+
+    /// <summary>closeSubtreeHandlesLocked: retires the pins of rel and below.</summary>
+    internal void CloseSubtreeHandlesLocked(string rel)
+    {
+        lock (_pinMu)
+        {
+            RetireSubtreeLocked(rel);
+        }
+    }
+
+    private void RetireSubtreeLocked(string rel)
+    {
+        string prefix = rel + "/";
+        foreach ((string k, DirPin p) in _pins.ToArray())
+        {
+            if (rel == "." || k == rel || k.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                RetirePinLocked(k, p);
+            }
+        }
+    }
+
+    /// <summary>checkPin: retires a stale pin after a lookup.</summary>
+    internal void CheckPin(string rel, HostID id, bool isDir)
+    {
+        lock (_pinMu)
+        {
+            DirPin? p = _pins.GetValueOrDefault(rel);
+            if (p is null)
+            {
+                return;
+            }
+            if (!isDir || p.Id != id)
+            {
+                RetireSubtreeLocked(rel);
+            }
+            else
+            {
+                p.CheckedAt = NowNano();
+            }
+        }
+    }
+
+    private void EvictPinsLocked()
+    {
+        while (_pins.Count >= MaxDirPins)
+        {
+            DirPin? victim = null;
+            for (DirPin? p = _pinTail; p is not null; p = p.LruPrev)
+            {
+                if (p.Refs == 0)
+                {
+                    victim = p;
+                    break;
+                }
+            }
+            if (victim is null)
+            {
+                return;
+            }
+            RetirePinLocked(victim.Rel, victim);
+        }
+    }
+
+    private Errno ClosePins()
+    {
+        lock (_pinMu)
+        {
+            _pinsClosed = true;
+            Errno first = Errno.NOERRNO;
+            foreach ((string k, DirPin p) in _pins.ToArray())
+            {
+                Errno err = RetirePinLocked(k, p);
+                if (first == Errno.NOERRNO)
+                {
+                    first = err;
+                }
+            }
+            return first;
+        }
+    }
+
+    internal Errno ParentPinLocked(string rel, out DirPin? pin) => AcquirePin(SplitParent(rel).Parent, out pin);
+
+    internal Errno ParentFreshPinLocked(string rel, out DirPin? pin) => AcquireFreshPin(SplitParent(rel).Parent, out pin);
+
+    // --- Names (names.go with the inactive Linux codec) ---
+
+    /// <summary>locateIn: on Linux the guest name is the host leaf.</summary>
+    internal Errno LocateIn(string parentRel, string name, DirPin pin, out HostProbe probe)
+    {
+        Errno statErr = Host.LstatAt(pin.H, name, out HostInfo info);
+        if (statErr == Errno.NOERRNO)
+        {
+            probe = FoundProbe(parentRel, name, info);
+            return Errno.NOERRNO;
+        }
+        if (IsNotExist(statErr))
+        {
+            probe = new HostProbe { Create = name, Err = statErr, Leaf = "", Occupant = "" };
+            return Errno.NOERRNO;
+        }
+        probe = default;
+        return statErr;
+    }
+
+    private static HostProbe FoundProbe(string parentRel, string leaf, in HostInfo info) =>
+        new() { Found = true, Leaf = leaf, Info = info, Hidden = IsEphemeralName(leaf), Occupant = "", Create = "" };
+
+    internal Errno LocateLocked(string rel, out HostProbe probe)
+    {
+        (string parent, string name) = SplitParent(rel);
+        Errno err = AcquirePin(parent, out DirPin? pin);
+        if (err != Errno.NOERRNO)
+        {
+            if (!IsNotExist(err))
+            {
+                probe = default;
+                return err;
+            }
+            probe = new HostProbe { Create = name, Err = err, Leaf = "", Occupant = "" };
+            return Errno.NOERRNO;
+        }
+        try
+        {
+            return LocateIn(parent, name, pin!, out probe);
+        }
+        finally
+        {
+            ReleasePin(pin!);
+        }
+    }
+
+    // --- Keys (meta_keys.go) ---
+
+    internal FileKey StoredID(FileKey k) => k.Dev == _rootDev ? k with { Dev = 0 } : k;
+
+    internal FileKey RawID(FileKey k) => k.Dev == 0 ? k with { Dev = _rootDev } : k;
+
+    internal static bool HasIdentity(in HostInfo info) => info.FidOK && !info.Fid.IsZero;
+
+    internal RecKey KeyOf(string rel, in HostInfo info) =>
+        PathKeys || !HasIdentity(info) ? RecKey.OfPath(rel) : RecKey.OfInode(StoredID(info.Fid));
+
+    internal RecKey DirKeyOf(DirPin pin, string rel) =>
+        PathKeys || pin.Key.IsZero ? RecKey.OfPath(rel) : RecKey.OfInode(pin.Key);
+
+    internal Errno NameKeyLocked(string rel, out RecKey key)
+    {
+        (string parent, string name) = SplitParent(rel);
+        if (PathKeys)
+        {
+            key = new RecKey(RecKind.PathName, default, parent, name);
+            return Errno.NOERRNO;
+        }
+        Errno err = ParentPinLocked(rel, out DirPin? pin);
+        if (err != Errno.NOERRNO)
+        {
+            key = default;
+            return err;
+        }
+        try
+        {
+            key = DirKeyOf(pin!, parent).WithName(name);
+            return Errno.NOERRNO;
+        }
+        finally
+        {
+            ReleasePin(pin!);
+        }
+    }
+
+    internal (RecKey Key, Rec? Rec) VirtualAtLocked(string rel)
+    {
+        if (!Meta.HasNames())
+        {
+            return (default, null);
+        }
+        if (NameKeyLocked(rel, out RecKey k) != Errno.NOERRNO)
+        {
+            return (default, null);
+        }
+        return (k, Meta.Get(k));
+    }
+
+    internal (RecKey Key, Rec? Rec) VirtualIn(DirPin pin, string parentRel, string name)
+    {
+        if (!Meta.HasNames())
+        {
+            return (default, null);
+        }
+        RecKey k = DirKeyOf(pin, parentRel).WithName(name);
+        return (k, Meta.Get(k));
+    }
+
+    internal Rec? RecOf(string rel, in HostInfo info) => RecOfGone(rel, info, default);
+
+    internal Rec? RecOfGone(string rel, in HostInfo info, RecKey gone)
+    {
+        RecKey k = KeyOf(rel, info);
+        Rec? r = Meta.Get(k);
+        if (r is not null)
+        {
+            if (!k.IsPath && (r.Hint != rel || r.Parent.IsZero) && info.Nlink <= 1)
+            {
+                (FileKey parent, string leaf) = LocOf(rel);
+                if (!parent.IsZero)
+                {
+                    Meta.SetLoc(k, r, rel, parent, leaf);
+                }
+            }
+            return r;
+        }
+        return k.IsPath ? null : Adopt(rel, k, info, gone);
+    }
+
+    internal (FileKey Parent, string Leaf) LocOf(string rel)
+    {
+        (string dir, string leaf) = SplitParent(rel);
+        if (AcquirePin(dir, out DirPin? pin) != Errno.NOERRNO)
+        {
+            return (default, leaf);
+        }
+        try
+        {
+            return (pin!.Key, leaf);
+        }
+        finally
+        {
+            ReleasePin(pin!);
+        }
+    }
+
+    // adopt: a host process replaced the file under a recorded name.
+    private Rec? Adopt(string rel, RecKey k, in HostInfo info, RecKey gone)
+    {
+        if (_readOnly || k.Kind != RecKind.Inode || (info.Kind != HostKind.Regular && info.Kind != HostKind.Dir))
+        {
+            return null;
+        }
+        (FileKey parent, string leaf) = LocOf(rel);
+        if (parent.IsZero)
+        {
+            return null;
+        }
+        (RecKey oldKey, Rec? old) = Meta.ByLeaf(parent, leaf);
+        if (old is null || oldKey == k || oldKey.Id.Dev != k.Id.Dev)
+        {
+            return null;
+        }
+        if (((old.Attr.Mode & Linux.S_IFMT) == Linux.S_IFDIR) != (info.Kind == HostKind.Dir))
+        {
+            return null;
+        }
+        if (info.Nlink > 1)
+        {
+            return null;
+        }
+        if (oldKey.Id.Btime != 0 && k.Id.Btime != 0 && k.Id.Btime < oldKey.Id.Btime)
+        {
+            return null;
+        }
+        if (oldKey != gone)
+        {
+            (bool alive, string where) = RecordFileExists(oldKey, rel);
+            if (alive)
+            {
+                if (where.Length != 0)
+                {
+                    Meta.SetLoc(oldKey, old, where, old.Parent, old.Leaf);
+                }
+                return null;
+            }
+        }
+        Rec adopted = old.WithLoc(rel, parent, leaf);
+        adopted.Attr.Mode &= ~(uint)(Linux.S_ISUID | Linux.S_ISGID);
+        RekeyLocked(oldKey, k, adopted, rel);
+        return adopted;
+    }
+
+    private void RekeyLocked(RecKey oldKey, RecKey newKey, Rec r, string rel)
+    {
+        Meta.Del(oldKey);
+        Meta.Put(newKey, r);
+        if ((r.Attr.Mode & Linux.S_IFMT) != Linux.S_IFDIR)
+        {
+            return;
+        }
+        foreach (string name in Meta.KidsOf(oldKey))
+        {
+            RecKey from = oldKey.WithName(name);
+            Rec? kid = Meta.Get(from);
+            if (kid is not null)
+            {
+                Meta.Del(from);
+                Meta.Put(newKey.WithName(name), kid);
+            }
+        }
+        lock (_pinMu)
+        {
+            RetireSubtreeLocked(rel);
+        }
+    }
+
+    // recordFileExists, with dirInoNames (dirinos.go) as a plain listing.
+    private (bool Alive, string Where) RecordFileExists(RecKey key, string rel)
+    {
+        string parent = SplitParent(rel).Parent;
+        if (AcquirePin(parent, out DirPin? pin) != Errno.NOERRNO)
+        {
+            return (true, "");
+        }
+        try
+        {
+            if (Host.ReadDirAt(pin!.H, out List<HostDirEntry> entries) != Errno.NOERRNO)
+            {
+                return (true, "");
+            }
+            string? name = null;
+            foreach (HostDirEntry e in entries)
+            {
+                if (e.Ino == key.Id.Ino)
+                {
+                    name = e.Name;
+                }
+            }
+            if (name is null)
+            {
+                return (false, "");
+            }
+            Errno err = Host.LstatAt(pin.H, name, out HostInfo info);
+            if (IsNotExist(err))
+            {
+                return (false, "");
+            }
+            if (err != Errno.NOERRNO || !HasIdentity(info))
+            {
+                return (true, JoinRelPath(parent, name));
+            }
+            if (StoredID(info.Fid) != key.Id)
+            {
+                return (false, "");
+            }
+            return (true, JoinRelPath(parent, name));
+        }
+        finally
+        {
+            ReleasePin(pin!);
+        }
+    }
+
+    internal void PutRec(RecKey k, POSIXAttr attr, string hint)
+    {
+        var r = new Rec { Attr = attr, Hint = hint };
+        if (k.Kind == RecKind.Inode)
+        {
+            (r.Parent, r.Leaf) = LocOf(hint);
+        }
+        Meta.Put(k, r);
+    }
+
+    internal Errno CheckMetaRoom(RecKey k) =>
+        Meta.MemBytes() < _maxMetaBytes || (k != default && Meta.Has(k)) ? Errno.NOERRNO : ErrMetaFull;
+
+    internal Errno CheckMetaRoomBytes(long extra) =>
+        extra <= 0 || Meta.MemBytes() + extra <= _maxMetaBytes ? Errno.NOERRNO : ErrMetaFull;
+
+    private FileKey PinKey(in HostInfo info) => PathKeys || !HasIdentity(info) ? default : StoredID(info.Fid);
+
+    // --- Lookup (workspace_lookup.go) ---
+
+    private static uint DefaultPerm(in HostInfo info) => info.Perm & 0xFFF;
+
+    /// <summary>effectiveAttr: the record over the host metadata; the type always comes from the host.</summary>
+    private POSIXAttr EffectiveAttr(string rel, in HostInfo info)
+    {
+        uint typ = info.Kind == HostKind.Dir ? (uint)Linux.S_IFDIR : Linux.S_IFREG;
+        RecKey key = KeyOf(rel, info);
+        Rec? r = RecOf(rel, info);
+        if (r is not null)
+        {
+            POSIXAttr m = r.Attr;
+            var a = new POSIXAttr { Mode = typ | (m.Mode & 0xFFF), UID = m.UID, GID = m.GID, Mtime = m.Mtime, Ctime = m.Ctime, Xattrs = m.Xattrs };
+            uint st = PlaceholderType(info, m);
+            if (st != 0)
+            {
+                a.Mode = st | (m.Mode & 0xFFF);
+                a.Rdev = m.Rdev;
+            }
+            if (DirTimes.TryGetValue(key, out long t) && t > 0)
+            {
+                a.Mtime = Math.Max(a.Mtime, t);
+                a.Ctime = Math.Max(a.Ctime, t);
+            }
+            return a;
+        }
+        var d = new POSIXAttr { Mode = typ | DefaultPerm(info) };
+        if (DirTimes.TryGetValue(key, out long dt) && dt > 0)
+        {
+            d.Mtime = dt;
+            d.Ctime = dt;
+        }
+        return d;
+    }
+
+    /// <summary>touchDirLocked: a virtual symlink changed in dir without a host mutation.</summary>
+    internal void TouchDirLocked(string dir, long now)
+    {
+        if (AcquirePin(dir, out DirPin? pin) != Errno.NOERRNO)
+        {
+            return;
+        }
+        try
+        {
+            RecKey key = DirKeyOf(pin!, dir);
+            Rec? r = Meta.Get(key);
+            if (r is not null)
+            {
+                var next = new Rec { Attr = r.Attr, Hint = r.Hint, Parent = r.Parent, Leaf = r.Leaf };
+                next.Attr.Mtime = now;
+                next.Attr.Ctime = now;
+                Meta.Put(key, next);
+                return;
+            }
+            DirTimes[key] = now;
+        }
+        finally
+        {
+            ReleasePin(pin!);
+        }
+    }
+
+    internal Errno LookupLocked(string rel, out Entry e) => LookupProbeLocked(rel, out e, out _);
+
+    internal Errno LookupProbeLocked(string rel, out Entry e, out HostProbe probe)
+    {
+        e = default;
+        probe = default;
+        if (Closed)
+        {
+            return ErrClosed;
+        }
+        if (IsReservedPath(rel))
+        {
+            return ErrNotExist;
+        }
+        (RecKey k, Rec? r) = VirtualAtLocked(rel);
+        if (r is not null)
+        {
+            e = VirtualEntry(k, r);
+            return Errno.NOERRNO;
+        }
+        Errno err;
+        if (rel == ".")
+        {
+            err = Host.Lstat(rel, out HostInfo info);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            probe = new HostProbe { Found = true, Info = info, Leaf = "", Occupant = "", Create = "" };
+            return EntryFromInfo(rel, info, out e);
+        }
+        err = LocateLocked(rel, out probe);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        if (!probe.Found || probe.Hidden)
+        {
+            return probe.MissingError();
+        }
+        return EntryFromInfo(rel, probe.Info, out e);
+    }
+
+    internal POSIXAttr EffectiveSymlinkAttr(string rel, in HostInfo info, string target)
+    {
+        var a = new POSIXAttr { Mode = Linux.S_IFLNK | 0x1FF, Symlink = target };
+        Rec? r = RecOf(rel, info);
+        if (r is not null)
+        {
+            a.UID = r.Attr.UID;
+            a.GID = r.Attr.GID;
+            a.Ctime = r.Attr.Ctime;
+            a.Xattrs = r.Attr.Xattrs;
+        }
+        return a;
+    }
+
+    internal Errno EntryFromInfo(string rel, in HostInfo info, out Entry e) => EntryFromInfoAt(rel, "", null, info, out e);
+
+    internal Errno EntryFromInfoAt(string rel, string leaf, DirPin? pin, HostInfo info, out Entry e)
+    {
+        e = default;
+        switch (info.Kind)
+        {
+            case HostKind.Dir:
+            case HostKind.Regular:
+            {
+                POSIXAttr attr = EffectiveAttr(rel, info);
+                if (SpecialFileType(attr.Mode) != 0)
+                {
+                    info.Kind = HostKind.Special;
+                    info.Size = 0;
+                    info.Blocks = 0;
+                }
+                e = new Entry { Attr = attr, Info = info, Key = KeyOf(rel, info) };
+                return Errno.NOERRNO;
+            }
+            case HostKind.Symlink:
+            {
+                string target;
+                Errno err = pin is not null && leaf.Length != 0 ? Host.ReadlinkAt(pin.H, leaf, out target) : Host.Readlink(rel, out target);
+                if (err != Errno.NOERRNO)
+                {
+                    return err;
+                }
+                if (!HostSymlinkVisible(rel, target))
+                {
+                    return ErrPathTraversal;
+                }
+                e = new Entry { Attr = EffectiveSymlinkAttr(rel, info, target), Info = info, Key = KeyOf(rel, info) };
+                return Errno.NOERRNO;
+            }
+            default:
+                return ErrPathTraversal;
+        }
+    }
+
+    internal static Entry VirtualEntry(RecKey k, Rec r)
+    {
+        POSIXAttr m = r.Attr;
+        return new Entry
+        {
+            Attr = m,
+            Virtual = true,
+            Key = k,
+            Info = new HostInfo
+            {
+                Kind = HostKind.Symlink,
+                Size = m.Symlink.Length,
+                Nlink = 1,
+                Perm = 0x1FF,
+                Atime = m.Atime,
+                Mtime = m.Mtime,
+                Ctime = m.Ctime,
+                Btime = m.Ctime,
+            },
+        };
+    }
+
+    internal Errno Lookup(string rel, out Entry e)
+    {
+        Mu.RLock();
+        try
+        {
+            return LookupLocked(rel, out e);
+        }
+        finally
+        {
+            Mu.RUnlock();
+        }
+    }
+
+    /// <summary>lookupInStat: one name in a pinned directory. cached uses AT_STATX_DONT_SYNC in Go; the port stats normally.</summary>
+    internal Errno LookupIn(string parentRel, string name, out Entry e)
+    {
+        e = default;
+        Mu.RLock();
+        try
+        {
+            if (Closed)
+            {
+                return ErrClosed;
+            }
+            string rel = JoinRelPath(parentRel, name);
+            if (IsReservedPath(rel))
+            {
+                return ErrNotExist;
+            }
+            Errno err = AcquirePin(parentRel, out DirPin? pin);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            try
+            {
+                (RecKey k, Rec? r) = VirtualIn(pin!, parentRel, name);
+                if (r is not null)
+                {
+                    e = VirtualEntry(k, r);
+                    return Errno.NOERRNO;
+                }
+                err = LocateIn(parentRel, name, pin!, out HostProbe p);
+                if (err != Errno.NOERRNO)
+                {
+                    return err;
+                }
+                if (!p.Found || p.Hidden)
+                {
+                    CheckPin(rel, default, false);
+                    return p.MissingError();
+                }
+                CheckPin(rel, p.Info.Id, p.Info.Kind == HostKind.Dir);
+                return EntryFromInfoAt(rel, p.Leaf, pin, p.Info, out e);
+            }
+            finally
+            {
+                ReleasePin(pin!);
+            }
+        }
+        finally
+        {
+            Mu.RUnlock();
+        }
+    }
+
+    internal Errno LookupPath(string rel, out Entry e)
+    {
+        if (rel == ".")
+        {
+            return Lookup(rel, out e);
+        }
+        (string parent, string name) = SplitParent(rel);
+        return LookupIn(parent, name, out e);
+    }
+
+    /// <summary>listDir: the visible children of rel, host entries and virtual symlinks, sorted by name.</summary>
+    internal Errno ListDir(string rel, out List<DirListing> listing)
+    {
+        Mu.RLock();
+        try
+        {
+            return ListDirLocked(rel, out listing, out _);
+        }
+        finally
+        {
+            Mu.RUnlock();
+        }
+    }
+
+    internal Errno ListDirLocked(string rel, out List<DirListing> listing, out List<string> clutter)
+    {
+        listing = [];
+        clutter = [];
+        if (Closed)
+        {
+            return ErrClosed;
+        }
+        Errno err = AcquirePin(rel, out DirPin? pin);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            RecKey dirKey = DirKeyOf(pin!, rel);
+            err = Host.ReadDirAt(pin!.H, out List<HostDirEntry> entries);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            var byName = new Dictionary<string, DirListing>(StringComparer.Ordinal);
+            foreach (HostDirEntry e in entries)
+            {
+                if (!ClassifyDirEntryLocked(pin, rel, dirKey, e, out DirListing l, out bool isClutter))
+                {
+                    if (isClutter)
+                    {
+                        clutter.Add(e.Name);
+                    }
+                    continue;
+                }
+                if (byName.TryGetValue(l.Name, out DirListing old) && old.Leaf == l.Name)
+                {
+                    continue;
+                }
+                byName[l.Name] = l;
+            }
+            foreach (string name in Meta.KidsOf(dirKey))
+            {
+                byName[name] = new DirListing { Name = name, Kind = HostKind.Symlink, Virtual = true, Leaf = "" };
+            }
+            listing = [.. byName.Values];
+            listing.Sort(static (a, b) => string.CompareOrdinal(a.Name, b.Name));
+            return Errno.NOERRNO;
+        }
+        finally
+        {
+            ReleasePin(pin!);
+        }
+    }
+
+    private bool ClassifyDirEntryLocked(DirPin pin, string rel, RecKey dirKey, HostDirEntry e, out DirListing listing, out bool isClutter)
+    {
+        listing = default;
+        isClutter = false;
+        if (rel == "." && IsReservedPath(e.Name))
+        {
+            return false;
+        }
+        if (e.Kind == HostKind.Other || IsEphemeralName(e.Name))
+        {
+            isClutter = e.Kind == HostKind.Regular && IsEphemeralName(e.Name);
+            return false;
+        }
+        string guest = e.Name;
+        if (e.Kind == HostKind.Symlink)
+        {
+            if (Meta.Has(dirKey.WithName(guest)))
+            {
+                return false;
+            }
+            string full = JoinRelPath(rel, guest);
+            if (Host.ReadlinkAt(pin.H, e.Name, out string target) != Errno.NOERRNO || !HostSymlinkVisible(full, target))
+            {
+                return false;
+            }
+        }
+        listing = new DirListing { Name = guest, Kind = e.Kind, Ino = e.Ino, Leaf = e.Name };
+        if (e.Kind == HostKind.Regular)
+        {
+            listing.Special = PlaceholderOfLocked(pin, rel, guest, e);
+        }
+        return true;
+    }
+
+    private uint PlaceholderOfLocked(DirPin pin, string rel, string guest, HostDirEntry e)
+    {
+        Rec? r = Meta.Get(RecKey.OfPath(JoinRelPath(rel, guest)));
+        if (r is not null)
+        {
+            return SpecialFileType(r.Attr.Mode);
+        }
+        if (PathKeys || e.Ino == 0 || !Meta.HasSpecialIno(e.Ino))
+        {
+            return 0;
+        }
+        if (Host.LstatAt(pin.H, e.Name, out HostInfo info) != Errno.NOERRNO || !HasIdentity(info))
+        {
+            return 0;
+        }
+        r = Meta.Get(KeyOf("", info));
+        return r is not null ? PlaceholderType(info, r.Attr) : 0;
+    }
+
+    /// <summary>purgeEmptyDirLocked: fails with errNotEmpty when rel has visible entries, and removes hidden clutter.</summary>
+    internal Errno PurgeEmptyDirLocked(string rel, string hostDir)
+    {
+        Errno err = ListDirLocked(rel, out List<DirListing> visible, out List<string> clutter);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        if (visible.Count > 0)
+        {
+            return ErrNotEmpty;
+        }
+        foreach (string leaf in clutter)
+        {
+            err = Host.Unlink(JoinRelPath(hostDir, leaf));
+            if (err != Errno.NOERRNO && !IsNotExist(err))
+            {
+                return err;
+            }
+        }
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>statfs: the capacity of the host volume.</summary>
+    internal Errno StatFS(out Statfs st)
+    {
+        st = default;
+        Errno err = Host.Statfs(out HostVolume v);
+        if (err != Errno.NOERRNO)
+        {
+            return TranslateHostError(err);
+        }
+        st = new Statfs
+        {
+            Type = 0x686f7374,
+            BlockSize = (long)v.BlockSize,
+            FragmentSize = (long)v.BlockSize,
+            Blocks = v.Blocks,
+            BlocksFree = v.Free,
+            BlocksAvailable = v.Avail,
+            Files = v.Files,
+            FilesFree = v.FilesFree,
+            NameLength = (ulong)MaxFilenameLen,
+        };
+        if (_readOnly)
+        {
+            st.Flags |= Linux.ST_RDONLY;
+        }
+        return Errno.NOERRNO;
+    }
+
+    internal static bool IsX64 => RuntimeInformation.ProcessArchitecture == Architecture.X64;
+}
