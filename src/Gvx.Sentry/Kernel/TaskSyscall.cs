@@ -1,6 +1,5 @@
-// Port of pkg/sentry/kernel/task_syscall.go and syscalls.go. strace,
-// seccheck points, external hooks, vsyscall emulation, and ptrace syscall
-// stops are not ported yet.
+// Port of pkg/sentry/kernel/task_syscall.go and syscalls.go. External
+// hooks, runtime/trace regions, and vsyscall emulation are not ported yet.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -43,7 +42,7 @@ public enum SyscallSupportLevel
     SupportFull = 3,
 }
 
-/// <summary>A syscall table entry (Go: Syscall). Seccheck point callbacks are not ported.</summary>
+/// <summary>A syscall table entry (Go: Syscall).</summary>
 public sealed class Syscall
 {
     public string Name = "";
@@ -51,6 +50,9 @@ public sealed class Syscall
     public SyscallSupportLevel SupportLevel;
     public string Note = "";
     public string[]? URLs;
+
+    /// <summary>Converts the arguments to a proto for seccheck sinks, or null (Go: PointCallback).</summary>
+    public SyscallToProto? PointCallback;
 }
 
 /// <summary>The syscalls of an OS and architecture (Go: SyscallTable).</summary>
@@ -71,7 +73,24 @@ public sealed class SyscallTable
     public Dictionary<ulong, ulong> Emulate = [];
     public MissingFn? Missing;
 
+    /// <summary>Traces this table (Go: Stracer).</summary>
+    public IStracer? Stracer;
+
+    /// <summary>The strace and seccheck enable bits (Go: FeatureEnable).</summary>
+    public readonly SyscallFlagsTable FeatureEnable = new();
+
     private readonly SyscallFn?[] _lookup = new SyscallFn?[MaxSyscallNum + 1];
+
+    private readonly SyscallToProto?[] _pointCallbacks = new SyscallToProto?[MaxSyscallNum + 1];
+
+    /// <summary>A snapshot of the registered tables (Go: SyscallTables).</summary>
+    public static SyscallTable[] SyscallTables()
+    {
+        lock (s_mu)
+        {
+            return [.. s_tables];
+        }
+    }
 
     /// <summary>Looks up a registered table (Go: LookupSyscallTable).</summary>
     public static SyscallTable? Lookup(OS os, Arch.Arch a)
@@ -119,7 +138,27 @@ public sealed class SyscallTable
         foreach (var (num, sc) in Table)
         {
             _lookup[num] = sc.Fn;
+            _pointCallbacks[num] = sc.PointCallback;
         }
+        FeatureEnable.Init(Table);
+    }
+
+    /// <summary>The seccheck callback of sysno, or null (Go: LookupSyscallToProto).</summary>
+    public SyscallToProto? LookupSyscallToProto(ulong sysno) => sysno <= MaxSyscallNum ? _pointCallbacks[sysno] : null;
+
+    /// <summary>The number of the syscall named name (Go: LookupNo).</summary>
+    public bool LookupNo(string name, out ulong sysno)
+    {
+        foreach (var (num, sc) in Table)
+        {
+            if (sc.Name == name)
+            {
+                sysno = num;
+                return true;
+            }
+        }
+        sysno = 0;
+        return false;
     }
 
     /// <summary>The implementation of sysno, or null (Go: Lookup).</summary>
@@ -231,9 +270,14 @@ public sealed partial class Task
         }
     }
 
-    private Errno ExecuteSyscall(ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl)
+    internal Errno ExecuteSyscall(ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl)
     {
         var s = SyscallTable()!;
+        // One load and branch: strace and seccheck are rare.
+        if ((s.FeatureEnable.Word(sysno) & ~SyscallFlags.SyscallPresent) != 0)
+        {
+            return ExecuteSyscallTraced(s, sysno, args, out rval, out ctrl);
+        }
         var fn = s.Lookup(sysno);
         if (fn is not null)
         {
@@ -241,6 +285,39 @@ public sealed partial class Task
         }
         ctrl = null;
         return s.Missing!(this, sysno, args, out rval);
+    }
+
+    // The part of Go's executeSyscall that runs when a strace or seccheck
+    // bit is set for sysno.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private Errno ExecuteSyscallTraced(SyscallTable s, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl)
+    {
+        uint fe = s.FeatureEnable.Word(sysno);
+        object? straceContext = null;
+        if ((fe & SyscallFlags.StraceEnableBits) != 0)
+        {
+            straceContext = s.Stracer!.SyscallEnter(this, sysno, args, fe);
+        }
+        SeccheckSyscallEnter(s, fe, sysno, args);
+
+        Errno err;
+        var fn = s.Lookup(sysno);
+        if (fn is not null)
+        {
+            err = fn(this, sysno, args, out rval, out ctrl);
+        }
+        else
+        {
+            ctrl = null;
+            err = s.Missing!(this, sysno, args, out rval);
+        }
+
+        if ((fe & SyscallFlags.StraceEnableBits) != 0)
+        {
+            s.Stracer!.SyscallExit(straceContext, this, sysno, rval, err);
+        }
+        SeccheckSyscallExit(s, fe, sysno, args, rval, err);
+        return err;
     }
 
     internal TaskRunState DoSyscall()
