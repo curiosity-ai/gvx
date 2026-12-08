@@ -266,7 +266,7 @@ public static partial class Specutils
         {
             throw new RunscException($"cannot create memfd: {HostErrno.FromResult(fd).HostMessage()}");
         }
-        var f = new FileStream(new SafeFileHandle(fd, ownsHandle: true), FileAccess.ReadWrite);
+        var f = new GoFile(fd, "config.json");
         try
         {
             ReadOnlySpan<byte> rest = data;

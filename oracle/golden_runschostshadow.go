@@ -22,6 +22,7 @@ type runschostShadowSpec struct {
 	pkg     string                 // the package name in those files
 	emitDir string                 // emitter directory under oracle/
 	rewrite map[string][][2]string // exact edits per file; each applies once
+	env     []string               // extra environment of the build and run
 }
 
 func runschostShadow(sh runschostShadowSpec, out string) error {
@@ -109,7 +110,7 @@ func runschostShadow(sh runschostShadowSpec, out string) error {
 	// Bound the wait for output pipes a stray grandchild may hold open.
 	cmd.WaitDelay = time.Minute
 	cmd.Dir = tmp
-	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod")
+	cmd.Env = append(append(os.Environ(), "GOFLAGS=-mod=mod"), sh.env...)
 	var stderr bytes.Buffer
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = &stderr

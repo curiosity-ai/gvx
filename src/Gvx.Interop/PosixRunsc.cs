@@ -1,7 +1,7 @@
 // System calls for runsc's host setup (runsc/cmd/sandboxsetup,
 // runsc/container, runsc/sandbox): pivot_root, mount_setattr, move_mount,
 // faccessat, chdir, capset, prctl, setuid, setgid, getuid, geteuid, getgid,
-// kill, and renameat. Linux only.
+// kill, fchown, and renameat. Linux only.
 //
 // Why unsafe: the calls take pointers to spans pinned by `fixed` for the
 // length of the call. Paths must be NUL-terminated.
@@ -26,6 +26,7 @@ public static unsafe partial class Posix
     private static readonly long s_nrGetgid = IsX64 ? 104 : 176;
     private static readonly long s_nrKill = IsX64 ? 62 : 129;
     private static readonly long s_nrRenameat = IsX64 ? 264 : 38;
+    private static readonly long s_nrFchown = IsX64 ? 93 : 55;
 
     /// <summary>pivot_root(2). Returns 0 or the negated errno.</summary>
     public static int PivotRoot(ReadOnlySpan<byte> newRoot, ReadOnlySpan<byte> putOld)
@@ -107,6 +108,9 @@ public static unsafe partial class Posix
 
     /// <summary>getgid(2).</summary>
     public static uint Getgid() => (uint)syscall_u(s_nrGetgid, 0, 0, 0, 0, 0, 0);
+
+    /// <summary>fchown(2). Returns 0 or the negated errno.</summary>
+    public static int Fchown(int fd, uint uid, uint gid) => (int)Ret(syscall_u(s_nrFchown, (ulong)(long)fd, uid, gid, 0, 0, 0));
 
     /// <summary>renameat(2) relative to the working directory. Returns 0 or the negated errno.</summary>
     public static int Rename(ReadOnlySpan<byte> oldPath, ReadOnlySpan<byte> newPath)

@@ -2,8 +2,10 @@ package main
 
 // Golden data for the state files of runsc/container and the sandbox state
 // they embed (runsc/sandbox), runsc/boot/sentryapi mount hints, and the
-// unexported helpers of runsc/sandbox. The work runs in nested-module
-// package copies (oracle/containershadow, oracle/sandboxshadow), since the
+// unexported helpers of runsc/sandbox and its process creation, which
+// stops where the sandbox process would start. The work runs in nested-module
+// package copies (oracle/containershadow, oracle/sandboxshadow,
+// oracle/sandboxprocshadow), since the
 // oracle module does not carry those packages' dependencies.
 
 import "path/filepath"
@@ -17,10 +19,22 @@ func init() {
 		}, dir); err != nil {
 			return err
 		}
-		return runschostShadow(runschostShadowSpec{
+		if err := runschostShadow(runschostShadowSpec{
 			src:     "runsc/sandbox",
 			pkg:     "sandbox",
 			emitDir: "sandboxshadow",
-		}, filepath.Join(dir, "sandbox.txt"))
+		}, filepath.Join(dir, "sandbox.txt")); err != nil {
+			return err
+		}
+		return runschostShadow(runschostShadowSpec{
+			src:     "runsc/sandbox",
+			pkg:     "sandbox",
+			emitDir: "sandboxprocshadow",
+			// The C# port has no cgo; match config.CgoEnabled.
+			env: []string{"CGO_ENABLED=0"},
+			rewrite: map[string][][2]string{"sandbox.go": {
+				{"if err := specutils.StartInNS(cmd, nss); err != nil {", "if err := sbRecordStart(cmd, nss); err != nil {"},
+			}},
+		}, filepath.Join(dir, "sandboxproc.txt"))
 	})
 }

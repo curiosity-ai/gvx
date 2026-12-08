@@ -18,7 +18,7 @@ public static class Console
     /// </summary>
     public static FileStream NewWithSocket(string socketPath)
     {
-        (int master, int replica) = OpenPty();
+        (int master, int replica, string name) = OpenPtyNamed();
         try
         {
             int sock;
@@ -55,11 +55,17 @@ public static class Console
         {
             Posix.Close(master);
         }
-        return new FileStream(new SafeFileHandle(replica, ownsHandle: true), FileAccess.ReadWrite, bufferSize: 0);
+        return new GoFile(replica, name);
     }
 
     /// <summary>Opens a new pty pair (Go: github.com/creack/pty.Open). Returns the master and replica.</summary>
     public static (int Master, int Replica) OpenPty()
+    {
+        (int m, int r, _) = OpenPtyNamed();
+        return (m, r);
+    }
+
+    private static (int Master, int Replica, string Name) OpenPtyNamed()
     {
         int master = GoOs.Open("/dev/ptmx", LinuxAbi.O_RDWR, 0);
         try
@@ -78,8 +84,9 @@ public static class Console
             {
                 throw new RunscException($"opening pty: {Gvx.Host.HostErrno.FromResult(r).HostMessage()}");
             }
-            int replica = GoOs.Open("/dev/pts/" + ptn.ToString(CultureInfo.InvariantCulture), LinuxAbi.O_RDWR | LinuxAbi.O_NOCTTY, 0);
-            return (master, replica);
+            string name = "/dev/pts/" + ptn.ToString(CultureInfo.InvariantCulture);
+            int replica = GoOs.Open(name, LinuxAbi.O_RDWR | LinuxAbi.O_NOCTTY, 0);
+            return (master, replica, name);
         }
         catch
         {

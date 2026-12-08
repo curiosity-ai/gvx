@@ -77,8 +77,8 @@ public readonly record struct GoFileInfo(uint Mode, ulong Ino)
 /// An *os.File: a stream over a descriptor that remembers the name it was
 /// opened with, as Go's File.Name reports it.
 /// </summary>
-public sealed class GoFile(int fd, string name, FileAccess access = FileAccess.ReadWrite)
-    : FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle(fd, ownsHandle: true), access, bufferSize: 0)
+public sealed class GoFile(int fd, string name, FileAccess access = FileAccess.ReadWrite, bool ownsHandle = true)
+    : FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle(fd, ownsHandle), access, bufferSize: 0)
 {
     /// <summary>The name the file was opened or created with.</summary>
     public override string Name { get; } = name;
@@ -95,6 +95,9 @@ public sealed class GoFile(int fd, string name, FileAccess access = FileAccess.R
 
     /// <summary>Go: os.NewFile. Takes ownership of fd.</summary>
     public static GoFile NewFile(int fd, string name) => new(fd, name);
+
+    /// <summary>os.Stdin, os.Stdout, and os.Stderr: files over descriptors 0 to 2 that are never closed.</summary>
+    public static GoFile Stdio(int fd) => new(fd, fd switch { 0 => "/dev/stdin", 1 => "/dev/stdout", _ => "/dev/stderr" }, fd == 0 ? FileAccess.Read : FileAccess.Write, ownsHandle: false);
 }
 
 /// <summary>Go os functions over Posix calls.</summary>
