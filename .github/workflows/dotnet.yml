@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A new push supersedes the run still queued or running for the same ref.
+concurrency:
+  group: dotnet-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-test:
     strategy:
