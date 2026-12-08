@@ -287,6 +287,11 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `tcpip/stack` `Stack.Option` | Fills a `*TCPInvalidRateLimitOption` (a `time.Duration`). | Fills a `StrongBox<TCPInvalidRateLimitOption>`; the option is a record struct. | A boxed struct cannot be updated through `object`. | `LinkTests.Noop` (via `SocketOptions.InitHandler`) |
 | `tcpip/link/stopfd` | Linux only (`eventfd`). | `StopFD.New` throws with ENOSYS on hosts without `eventfd`. | The package builds on every host. | `LinkTests.StopFDSignals` |
 | `tcpip/link/qdisc/fifo` dispatchers | One goroutine per queue, woken through `sleep.Waker`. | One background thread per queue with the ported `Sleeper`. Queues interleave freely in both, so the golden data groups output by queue. | Threads stand in for goroutines. | `LinkTests.Endpoints` |
+| `tcpip/nftables` names | Table, chain, set, and object names are Go strings of netlink bytes. | Names are `System.String` values decoded as UTF-8. Invalid UTF-8 names do not round-trip. | Names are compared and printed far more often than they carry binary data. | `NftablesGoldenTests.Script` (ASCII names) |
+| `tcpip/nftables` error values | Uses `syserr.ErrNotSupported` and `syserr.ErrNoSuchFile` from `syserr/netstack.go`. | `NftSyserr` defines both with the same errno and message, because `syserr/netstack.go` is not ported yet. | Avoids porting the netstack error table for two values. | `NftablesGoldenTests.Script` |
+| `tcpip/nftables` map order | Tables, chains, sets, and parsed attributes live in Go maps, so walks and the first reported validation error follow a random order. | `Dictionary` order (insertion order) and the first invalid attribute in message order. | One of Go's possible outcomes; the golden data avoids requests with two invalid attributes. | `NftablesGoldenTests.Script` |
+| `tcpip/nftables` `meta time` | `time.Now().UnixNano()` has nanosecond resolution. | Nanoseconds from a `ManualClock`; other clocks give 100 ns ticks. Day and hour use `TimeZoneInfo.Local`, or `NftClock.ZoneOverride` in tests. | .NET wall clocks tick in 100 ns. | `NftablesGoldenTests.Script` |
+| `tcpip/nftables` hooks | `ipv4` and `ipv6` call `CheckPrerouting` and the other hooks. | The hooks exist but no network protocol calls them yet; `Stack.NFTables()` is not added. | `network/ipv4` and `network/ipv6` are not ported. | `NftablesAllocTests` |
 
 ## Upstream Defects Reproduced on Purpose
 
@@ -316,3 +321,9 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `prometheus.WriteHex` | Panics dividing by zero for values of 2^60 and up: the divisor shifts to zero. | Throws `DivideByZeroException` (`PrometheusGoldenTests.Numbers`). |
 | `prometheus` escaping | A quote inside a quoted label value becomes two backslashes and a quote; a newline becomes a backslash and a real newline. | Same bytes (`PrometheusGoldenTests.WriteCases`). |
 | `prometheus.Verifier.Verify` | Panics with "not a float" when a stored sum of squared deviations is an integral float, such as 13.0. | Throws `InvalidOperationException("not a float")` (`PrometheusGoldenTests.VerifyScenarios`). |
+| `nftables.DeleteRule` | Destroys the rule before it removes the handle, so `handleToRule` keeps a stale entry and a later lookup by that handle still finds the rule. | Same stale entry (`NftablesGoldenTests.Script`). |
+| `nftables` set element commit | Adding an existing element with `NLM_F_EXCL` returns `err`, which is nil at that point, so the add succeeds silently. | Returns success (`NftablesGoldenTests.Script`). |
+| `nftables` masquerade dump | Converts the flags to network order twice, so a dump carries them in host order. | Same bytes (`NftablesGoldenTests.Script`). |
+| `nftables` set description dump | Writes each concatenated field length as one byte instead of a 32-bit attribute. | Same bytes (`NftablesGoldenTests.Script`). |
+| `nftables.InterpretByteorder` | Swaps the source and destination registers. | Same swap (`NftablesGoldenTests.Script`). |
+| `nftables.InterpretCounter` | Stores the parsed packet count as bytes and the byte count as packets. | Same swap (`NftablesGoldenTests.Script`). |
