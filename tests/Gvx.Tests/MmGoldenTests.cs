@@ -64,6 +64,8 @@ internal sealed class MmTestNames
         {
             "AioMappable" => "*mm.aioMappable",
             "SpecialMappable" => "*mm.SpecialMappable",
+            "RegularFile" => "*tmpfs.regularFile",
+            "FileDescription" => "*vfs.FileDescription",
             string n => n,
         };
     }

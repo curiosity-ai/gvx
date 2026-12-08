@@ -1,0 +1,91 @@
+newpf => ok
+pfminor => ok 3
+pipefs => ok mnt=3 name=pipefs opts=""
+pfminor => ok 4
+pipe r w => ok r=0/true/false w=1/false/true mnt=3 kino=1 path=pipe:[1]
+pipe r2 w2 nonblock|cloexec => ok r=80800/true/false w=80801/false/true mnt=3 kino=2 path=pipe:[2]
+pipe r3 w3 direct => ok r=4000/true/false w=4001/false/true mnt=3 kino=3 path=pipe:[3]
+pstat r => ok mask=7ff blksize=4096 nlink=1 uid=0 gid=0 mode=10600 ino=1 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+pstat w => ok mask=7ff blksize=4096 nlink=1 uid=0 gid=0 mode=10600 ino=1 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+pstat r2 => ok mask=7ff blksize=4096 nlink=1 uid=0 gid=0 mode=10600 ino=2 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+fstat r => ok ino=1 mode=10600 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=17ff
+pstatat r => ok mask=7ff blksize=4096 nlink=1 uid=0 gid=0 mode=10600 ino=1 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3 fstype=50495045 namelen=255 bsize=4096
+fstatfs w => ok type=50495045
+ppath r => ok pipe:[1] getcwd=ok (unreachable)/pipe:[1]
+ppath w2 => ok pipe:[2] getcwd=ok (unreachable)/pipe:[2]
+pmappedname r => ok pipe:[1]
+readiness r 1 => ok 0
+readiness w 4 => ok 104
+write w hello => ok n=5
+readiness r 1 => ok 41
+read r 3 => ok n=3 data=68656c
+read r 10 => ok n=2 data=6c6f
+read r2 4 => err=11 n=0 data=-
+write r nope => err=9 n=0
+read w 4 => err=9 n=0 data=-
+pfclock 5000 => ok
+pstat r => ok mask=7ff blksize=4096 nlink=1 uid=0 gid=0 mode=10600 ino=1 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+pipe r4 w4 => ok r=0/true/false w=1/false/true mnt=3 kino=4 path=pipe:[4]
+pstat r4 => ok mask=7ff blksize=4096 nlink=1 uid=0 gid=0 mode=10600 ino=4 size=0 blocks=0 a=1000005000 c=1000005000 m=1000005000 dev=0:3
+psetstat r4 uid=7 => ok
+psetstat r4 gid=8 => ok
+psetstat r4 uid=9 gid=10 => ok
+pstat r4 => ok mask=7ff blksize=4096 nlink=1 uid=9 gid=10 mode=10600 ino=4 size=0 blocks=0 a=1000005000 c=1000005000 m=1000005000 dev=0:3
+psetstat r4 mode=0644 => err=1
+psetstat r4 size=0 => err=1
+psetstat r4 atime=5 => err=1
+pstat r4 => ok mask=7ff blksize=4096 nlink=1 uid=9 gid=10 mode=10600 ino=4 size=0 blocks=0 a=1000005000 c=1000005000 m=1000005000 dev=0:3
+fchmod r4 0600 => err=1
+as user => ok
+psetstat r uid=1000 => err=1
+psetstat r gid=1000 => err=1
+pipe r5 w5 => ok r=0/true/false w=1/false/true mnt=3 kino=5 path=pipe:[5]
+pstat r5 => ok mask=7ff blksize=4096 nlink=1 uid=1000 gid=1000 mode=10600 ino=5 size=0 blocks=0 a=1000005000 c=1000005000 m=1000005000 dev=0:3
+psetstat r5 uid=1000 => ok
+psetstat r5 gid=1000 => ok
+psetstat r5 uid=0 => err=1
+pstat r5 => ok mask=7ff blksize=4096 nlink=1 uid=1000 gid=1000 mode=10600 ino=5 size=0 blocks=0 a=1000005000 c=1000005000 m=1000005000 dev=0:3
+as root => ok
+close r => ok
+close w => ok
+close r2 => ok
+close w2 => ok
+close r3 => ok
+close w3 => ok
+close r4 => ok
+close w4 => ok
+close r5 => ok
+close w5 => ok
+pfput => ok
+pfminor => ok 3
+newpf => ok
+pipefs => ok mnt=3 name=pipefs opts=""
+pipe r w => ok r=0/true/false w=1/false/true mnt=3 kino=1 path=pipe:[1]
+preopen r2 r rdonly => ok flags=0 r=true w=false mnt=3 kino=1 path=pipe:[1]
+preopen w2 w wronly|nonblock => ok flags=801 r=false w=true mnt=3 kino=1 path=pipe:[1]
+preopen rw r rdwr => ok flags=2 r=true w=true mnt=3 kino=1 path=pipe:[1]
+preopen x r rdonly|nonblock|creat|excl|trunc|append|sync => err=17
+preopen d r rdonly|directory => err=20
+write w2 abc => ok n=3
+read r2 8 => ok n=3 data=616263
+read rw 8 => err=11 n=0 data=-
+write rw xyz => ok n=3
+read r 8 => ok n=3 data=78797a
+as user => ok
+preopen u r rdonly => err=13
+preopen u2 r wronly|nonblock => err=13
+as root => ok
+psetstat r uid=1000 gid=1000 => ok
+as user => ok
+preopen u3 r rdonly => ok flags=0 r=true w=false mnt=3 kino=1 path=pipe:[1]
+preopen u4 w wronly => ok flags=1 r=false w=true mnt=3 kino=1 path=pipe:[1]
+pstat u3 => ok mask=7ff blksize=4096 nlink=1 uid=1000 gid=1000 mode=10600 ino=1 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+as root => ok
+close r => ok
+close w => ok
+close r2 => ok
+close w2 => ok
+close rw => ok
+close u3 => ok
+close u4 => ok
+pfput => ok

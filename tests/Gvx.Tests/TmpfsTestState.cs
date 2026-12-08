@@ -66,6 +66,9 @@ internal sealed class TmpfsState : IDisposable
     public VtState Vt = null!;
     private TmpfsClock _clock = null!;
     private MemoryFile? _mf;
+
+    /// <summary>The memory file of the current script.</summary>
+    internal MemoryFile? Mf => _mf;
     private MemoryLocked _acct = null!;
     private Dictionary<string, Mapping> _maps = [];
     private readonly List<string> _log = [];
@@ -99,7 +102,7 @@ internal sealed class TmpfsState : IDisposable
         _mf = null;
     }
 
-    private void Reset(ulong hostMem)
+    internal void Reset(ulong hostMem)
     {
         _mf?.Destroy();
         _acct = MemoryLocked.NewMemoryLocked();
@@ -125,7 +128,7 @@ internal sealed class TmpfsState : IDisposable
         Vt.VfsObj.MustRegisterFilesystemType(TmpfsPkg.Name, new FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
     }
 
-    private void Idle()
+    internal void Idle()
     {
         if (_mf is not null && _mf.WaitReleaserIdle() != Errno.NOERRNO)
         {

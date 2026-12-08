@@ -1,5 +1,6 @@
 // Port of pkg/sentry/kernel/mq/mq.go and message_list.go.
 
+using System.Buffers;
 using System.Text;
 using Gvx.Abi;
 using Gvx.Errors;
@@ -213,7 +214,7 @@ public sealed class Subscriber
 }
 
 /// <summary>A POSIX message queue (Go mq.Queue).</summary>
-public sealed class Queue : IWaitable
+public sealed class Queue : IWaitable, IDynamicBytesSource
 {
     internal readonly Lock Mu = new();
     private readonly WaiterQueue _queue = new();
@@ -240,6 +241,60 @@ public sealed class Queue : IWaitable
             buf.Append($"QSIZE:{ByteCount,-10} NOTIFY:{method,-5} SIGNO:{sigNumber,-5} NOTIFY_PID:{pid,-6}\n");
             return Errno.NOERRNO;
         }
+    }
+
+    /// <summary>
+    /// Writes the queue's status line (Go Queue.Generate, as
+    /// vfs.DynamicBytesSource). mqfs serves it as the queue file's contents.
+    /// </summary>
+    public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
+    {
+        ulong byteCount;
+        int pid;
+        lock (Mu)
+        {
+            byteCount = ByteCount;
+            pid = Subscriber?.Pid ?? 0;
+        }
+        // Go: "QSIZE:%-10d NOTIFY:%-5d SIGNO:%-5d NOTIFY_PID:%-6d\n". Method
+        // and signal number stay 0 until mq_notify(2) is implemented.
+        Span<byte> dst = buf.GetSpan(128);
+        int n = 0;
+        n += Put(dst[n..], "QSIZE:"u8);
+        n += PutPadded(dst[n..], byteCount, false, 10);
+        n += Put(dst[n..], " NOTIFY:"u8);
+        n += PutPadded(dst[n..], 0, false, 5);
+        n += Put(dst[n..], " SIGNO:"u8);
+        n += PutPadded(dst[n..], 0, false, 5);
+        n += Put(dst[n..], " NOTIFY_PID:"u8);
+        n += PutPadded(dst[n..], (ulong)(long)pid, pid < 0, 6);
+        dst[n++] = (byte)'\n';
+        buf.Advance(n);
+        return Errno.NOERRNO;
+    }
+
+    private static int Put(Span<byte> dst, ReadOnlySpan<byte> s)
+    {
+        s.CopyTo(dst);
+        return s.Length;
+    }
+
+    // Writes v (negated if neg) left-justified in width columns, as %-Nd does.
+    private static int PutPadded(Span<byte> dst, ulong v, bool neg, int width)
+    {
+        int n = 0;
+        if (neg)
+        {
+            dst[n++] = (byte)'-';
+            v = 0 - v;
+        }
+        System.Buffers.Text.Utf8Formatter.TryFormat(v, dst[n..], out int w);
+        n += w;
+        while (n < width)
+        {
+            dst[n++] = (byte)' ';
+        }
+        return n;
     }
 
     /// <summary>Removes the caller's notification registration.</summary>

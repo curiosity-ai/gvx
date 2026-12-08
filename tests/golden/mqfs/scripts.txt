@@ -1,0 +1,112 @@
+newmq => ok
+mqinit => ok
+mqopen a q1 rw 1 0 0 0644 => ok flags=2 r=true w=true mnt=3 kino=2 path=/
+mqopen b q1 r 1 1 0 0644 => err=17
+mqopen b q1 r 0 0 0 0644 => ok flags=0 r=true w=false mnt=3 kino=2 path=/
+mqopen c q1 w 1 0 1 0600 => ok flags=801 r=false w=true mnt=3 kino=2 path=/
+mqopen d q2 r 0 0 0 0644 => err=2
+mqopen e q3 rw 1 0 0 0640 10 512 => ok flags=2 r=true w=true mnt=3 kino=3 path=/
+mqopen e2 q4 rw 1 0 0 0640 0 512 => err=22
+mqopen e3 q4 rw 1 0 0 0640 10 0 => err=22
+mqopen e4 q4 rw 1 0 0 0640 70000 16 => err=22
+mqopen e5 q4 rw 1 0 0 0640 20 16 => ok flags=2 r=true w=true mnt=3 kino=4 path=/
+mqopen e6 q4 rw 1 0 0 0640 10 9000 => ok flags=2 r=true w=true mnt=3 kino=4 path=/
+mqopen f '' rw 1 0 0 0644 => err=2
+mqopen f a/b rw 1 0 0 0644 => err=13
+mqopen f . rw 1 0 0 0644 => err=22
+mqopen f .. rw 1 0 0 0644 => err=22
+mqlong 255 open => ok
+mqlong 256 open => err=36
+mqlong 256 unlink => err=36
+mqlong 255 unlink => ok
+mqfstat a => ok mask=1ff blksize=4096 nlink=1 uid=0 gid=0 mode=100644 ino=2 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+mqfstat b => ok mask=1ff blksize=4096 nlink=1 uid=0 gid=0 mode=100644 ino=2 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+mqfstat e => ok mask=1ff blksize=4096 nlink=1 uid=0 gid=0 mode=100640 ino=3 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+fstat c => ok ino=2 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+read a 100 => ok n=60 data=5153495a453a30202020202020202020204e4f544946593a3020202020205349474e4f3a3020202020204e4f544946595f5049443a3020202020200a
+read a 100 => EOF n=0 data=-
+seek a 0 0 => ok off=0
+read a 7 => ok n=7 data=5153495a453a30
+pread a 5 6 => ok n=6 data=3a3020202020
+seek a 2 1 => ok off=9
+seek a 0 2 => err=22 off=0
+read c 10 => err=9 n=0 data=-
+write a x => err=5 n=0
+pwrite a 0 x => err=5 n=0
+readiness a ffff => ok 104
+readiness b ffff => ok 104
+readiness c ffff => ok 104
+mqfsetstat a 0600 => err=1
+mqfdinfo a => ok epollable=true locks=true
+fstatfs a => err=38 type=0
+setfl c rdwr|nonblock => ok flags=801
+mqtgid 5 => ok
+close a => ok
+close b => ok
+close c => ok
+mqunlink q1 => ok
+mqunlink q1 => err=2
+mqunlink q2 => err=2
+mqopen g q1 rw 0 0 0 0644 => err=2
+mqopen g q3 rw 0 0 0 0644 => ok flags=2 r=true w=true mnt=3 kino=3 path=/
+close g => ok
+close e => ok
+mqns => ok decs=0
+mqdestroy => ok
+newmq => ok
+mqinit => ok
+mqopen a q1 rw 1 0 0 0644 => ok flags=2 r=true w=true mnt=3 kino=2 path=/
+mqopen b q2 w 1 0 0 0600 => ok flags=1 r=false w=true mnt=3 kino=3 path=/
+mkdir /mq 0755 => ok
+mount none /mq type=mqueue => ok
+mqns => ok decs=1
+mqstat /mq => ok mask=1ff blksize=4096 nlink=2 uid=0 gid=0 mode=41777 ino=1 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+mqstat /mq/q1 => ok mask=1ff blksize=4096 nlink=1 uid=0 gid=0 mode=100644 ino=2 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+mqstat /mq/q2 => ok mask=1ff blksize=4096 nlink=1 uid=0 gid=0 mode=100600 ino=3 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+mqstat /mq/none => err=2
+stat /mq/q1 => ok ino=2 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=4 dev=0:3 attr=0/2000 mask=11ff
+open d /mq rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=4 kino=1 path=/mq
+dirents d => ok .:4:1:1,..:4:1:2,q1:8:2:3,q2:8:3:4
+seek d 0 2 => ok off=0
+seek d 0 0 => ok off=0
+open x /mq/q1 rdonly 0 => ok created=false r=true w=false flags=0 mnt=4 kino=2 path=/mq/q1
+read x 200 => ok n=60 data=5153495a453a30202020202020202020204e4f544946593a3020202020205349474e4f3a3020202020204e4f544946595f5049443a3020202020200a
+open y /mq/q2 rdwr 0 => ok created=false r=true w=true flags=2 mnt=4 kino=3 path=/mq/q2
+open z /mq/new rdwr|creat 0644 => err=1 follow=true
+mkdir /mq/sub 0755 => err=1
+symlink q1 /mq/ln => err=1
+mknod /mq/node 0644 => err=1
+rename /mq/q1 /mq/q9 => err=1
+chmod /mq 0700 => err=1
+chmod /mq/q1 0600 => err=1
+statfs /mq => ok type=19800202 flags=0 namelen=255
+pathname /mq/q1 => wd=/mq/q1/ok r=/mq/q1/ok cwd=/mq/q1/ok fs=/q1/ok
+as user => ok
+open u /mq/q2 rdonly 0 => err=13 follow=true
+mqopen u2 q2 r 0 0 0 0644 => err=13
+mqopen u3 q1 r 0 0 0 0644 => ok flags=0 r=true w=false mnt=3 kino=2 path=/
+unlink /mq/q1 => err=1
+mqunlink q1 => err=1
+mqopen u4 qu rw 1 0 0 0600 => ok flags=2 r=true w=true mnt=3 kino=4 path=/
+as root => ok
+unlink /mq/q2 => ok
+mqstat /mq/q2 => err=2
+mqopen h q2 rw 0 0 0 0644 => err=2
+unlink /mq/qu => ok
+unlink /mq/none => err=2
+close d => ok
+open d /mq rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=4 kino=1 path=/mq
+dirents d => ok .:4:1:1,..:4:1:2,q1:8:2:3
+close d => ok
+close x => ok
+close a => ok
+close b => ok
+mkdir /mq2 0755 => ok
+mount none /mq2 type=mqueue => ok
+mqstat /mq2/q1 => ok mask=1ff blksize=4096 nlink=1 uid=0 gid=0 mode=100644 ino=2 size=0 blocks=0 a=1000000000 c=1000000000 m=1000000000 dev=0:3
+mqns => ok decs=2
+mqnoreg => ok
+mkdir /mq3 0755 => ok
+mount none /mq3 type=mqueue => error: mqfs.FilesystemType.GetFilesystem: ipc namespace doesn't have a POSIX registry
+mqnons => ok
+mount none /mq3 type=mqueue => error: mqfs.FilesystemType.GetFilesystem: ipc namespace doesn't exist
