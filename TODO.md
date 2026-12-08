@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 294 of 387 packages, 493937 of 928983 non-test Go lines (53.17%).
+Ported: 296 of 387 packages, 495965 of 928983 non-test Go lines (53.39%).
 
 ### Level 0
 
@@ -105,7 +105,7 @@ Ported: 294 of 387 packages, 493937 of 928983 non-test Go lines (53.17%).
 
 ### Level 1
 
-- [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core); remaining: lifecycle, service (needs containerd task v3 protos), platform pinning, logs, named pipes`
+- [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service); remaining: lifecycle, platform pinning, logs, named pipes`
 - [ ] `internal/testelf/cmd/mkelf` (47 lines)
 - [x] `pkg/errors` (43 lines): `Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)`
 - [x] `pkg/fdchannel` (199 lines): `Gvx.Host/Fdchannel/`
@@ -120,7 +120,7 @@ Ported: 294 of 387 packages, 493937 of 928983 non-test Go lines (53.17%).
 - [ ] `pkg/sentry/devices/tpuproxy/util` (59 lines)
 - [x] `pkg/sentry/kernel/uncaught_signal_go_proto` (162 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/sentry/unimpl/unimplemented_syscall_go_proto` (134 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
-- [ ] `pkg/shim/v1/runsccmd` (938 lines)
+- [x] `pkg/shim/v1/runsccmd` (938 lines): `Gvx.Shim/V1/Runsccmd/ (go-runc subset in Gvx.Shim/GoRunc/)`
 - [x] `pkg/shim/v1/taskserver` (134 lines): `Gvx.Shim/`
 - [x] `pkg/state/wire` (839 lines): `Gvx.State/Wire/`
 - [x] `pkg/sync` (1823 lines): `Gvx.Base/Sync/`
@@ -237,7 +237,7 @@ Ported: 294 of 387 packages, 493937 of 928983 non-test Go lines (53.17%).
 - [x] `pkg/safemem` (984 lines): `Gvx.Memory/Block.cs, BlockSeq.cs, IO.cs`
 - [x] `pkg/seccomp/precompiledseccomp` (614 lines): `Gvx.Sentry/Seccomp/`
 - [x] `pkg/sentry/arch/fpu` (819 lines): `Gvx.Sentry/Arch/Fpu/`
-- [ ] `pkg/shim/v1/utils` (1090 lines)
+- [x] `pkg/shim/v1/utils` (1090 lines): `Gvx.Shim/V1/Utils/`
 - [x] `pkg/syserr` (784 lines): `Gvx.Base/Syserr/ plus Gvx.Tcpip/SyserrNetstack.cs`
 - [x] `pkg/tcpip/transport/tcpconntrack` (508 lines): `Gvx.Tcpip/Transport/Tcpconntrack/`
 - [x] `runsc/autoplatform` (242 lines): `Gvx.Runsc/Autoplatform/`
