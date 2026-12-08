@@ -1,0 +1,639 @@
+exec first fail=- chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+openumounter
+setuprootfs confs=lisafs:self dev=-1 opener=false cid="cid" bundle="/bundle"
+syncchroot ok
+procumounter {UMOUNTER}
+clearcloexec {SYNC}
+setcapsandcallself ["runsc" "gofer" "--apply-caps=false" "--bundle=/bundle" "--gofer-mount-confs=lisafs:self" "--io-fds=1010" "--mounts-fd={MOUNTS}" "--proc-mount-sync-fd={SYNC}" "--rpc-fd=-1" "--setup-root=false" "--spec-fd={SPEC}" "--sync-chroot-fd=-1" "--sync-userns-fd=-1" "cid"] b=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] e=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] p=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] i=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] a=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT]
+exit 0
+stderr ""
+end
+exec first-rpc-chroot fail=- chroot="byte" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--rpc-fd=6","--sync-chroot-fd=5","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+rpcsocket {RPC}
+openumounter
+setuprootfs confs=lisafs:self dev=-1 opener=true cid="cid" bundle="/bundle"
+syncchroot ok
+rpcclose
+procumounter {UMOUNTER}
+clearcloexec {SYNC}
+setcapsandcallself ["runsc" "gofer" "--apply-caps=false" "--bundle=/bundle" "--gofer-mount-confs=lisafs:self" "--io-fds=1010" "--mounts-fd={MOUNTS}" "--proc-mount-sync-fd={SYNC}" "--rpc-fd=-1" "--setup-root=false" "--spec-fd={SPEC}" "--sync-chroot-fd=-1" "--sync-userns-fd=-1" "cid"] b=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] e=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] p=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] i=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] a=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT]
+exit 0
+stderr ""
+end
+exec first-chroot-eof fail=- chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--sync-chroot-fd=5","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+openumounter
+setuprootfs confs=lisafs:self dev=-1 opener=false cid="cid" bundle="/bundle"
+syncchroot err "waiting for runsc to finish filesystem setup: EOF"
+procumounter {UMOUNTER}
+clearcloexec {SYNC}
+setcapsandcallself ["runsc" "gofer" "--apply-caps=false" "--bundle=/bundle" "--gofer-mount-confs=lisafs:self" "--io-fds=1010" "--mounts-fd={MOUNTS}" "--proc-mount-sync-fd={SYNC}" "--rpc-fd=-1" "--setup-root=false" "--spec-fd={SPEC}" "--sync-chroot-fd=-1" "--sync-userns-fd=-1" "cid"] b=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] e=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] p=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] i=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] a=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT]
+exit 0
+stderr ""
+end
+exec first-setup-fails fail=setuprootfs:1 chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+openumounter
+setuprootfs confs=lisafs:self dev=-1 opener=false cid="cid" bundle="/bundle"
+syncchroot ok
+exit 128
+stderr "Error setting up root FS: injected setuprootfs failure\n"
+end
+exec first-cloexec-fails fail=clearcloexec:1 chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+openumounter
+setuprootfs confs=lisafs:self dev=-1 opener=false cid="cid" bundle="/bundle"
+syncchroot ok
+procumounter {UMOUNTER}
+clearcloexec {SYNC}
+exit 128
+stderr "error clearing CLOEXEC: bad file descriptor\n"
+end
+exec first-uds fail=- chroot="" setgroups=true
+argv ["runsc","--host-uds=all","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+openumounter
+setuprootfs confs=lisafs:self dev=-1 opener=false cid="cid" bundle="/bundle"
+syncchroot ok
+procumounter {UMOUNTER}
+clearcloexec {SYNC}
+setcapsandcallself ["runsc" "--host-uds=all" "gofer" "--apply-caps=false" "--bundle=/bundle" "--gofer-mount-confs=lisafs:self" "--io-fds=1010" "--mounts-fd={MOUNTS}" "--proc-mount-sync-fd={SYNC}" "--rpc-fd=-1" "--setup-root=false" "--spec-fd={SPEC}" "--sync-chroot-fd=-1" "--sync-userns-fd=-1" "cid"] b=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SETGID,CAP_SETUID,CAP_SYS_CHROOT] e=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SETGID,CAP_SETUID,CAP_SYS_CHROOT] p=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SETGID,CAP_SETUID,CAP_SYS_CHROOT] i=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] a=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT]
+exit 0
+stderr ""
+end
+exec first-rootless fail=- chroot="" setgroups=true
+argv ["runsc","--rootless","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--sync-userns-fd=4","--uid=1000","--gid=1001","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+syncuserns {USERNS} 1000 1001
+openumounter
+setuprootfs confs=lisafs:self dev=-1 opener=false cid="cid" bundle="/bundle"
+syncchroot ok
+procumounter {UMOUNTER}
+clearcloexec {SYNC}
+setcapsandcallself ["runsc" "--rootless" "gofer" "--apply-caps=false" "--bundle=/bundle" "--gid=1001" "--gofer-mount-confs=lisafs:self" "--io-fds=1010" "--mounts-fd={MOUNTS}" "--proc-mount-sync-fd={SYNC}" "--rpc-fd=-1" "--setup-root=false" "--spec-fd={SPEC}" "--sync-chroot-fd=-1" "--sync-userns-fd=-1" "--uid=1000" "cid"] b=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] e=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] p=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] i=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] a=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT]
+exit 0
+stderr ""
+end
+exec first-testonly fail=- chroot="" setgroups=true
+argv ["runsc","--TESTONLY-unsafe-nonroot","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+setuprootfs confs=lisafs:self dev=-1 opener=false cid="cid" bundle="/bundle"
+syncchroot ok
+setcapsandcallself ["runsc" "--TESTONLY-unsafe-nonroot" "gofer" "--apply-caps=false" "--bundle=/bundle" "--gofer-mount-confs=lisafs:self" "--io-fds=1010" "--mounts-fd={MOUNTS}" "--proc-mount-sync-fd=-1" "--rpc-fd=-1" "--setup-root=false" "--spec-fd={SPEC}" "--sync-chroot-fd=-1" "--sync-userns-fd=-1" "cid"] b=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] e=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] p=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] i=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] a=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT]
+exit 0
+stderr ""
+end
+exec first-mounts fail=- chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010,1011,1012,1013","--gofer-mount-confs=lisafs:self,lisafs:none,none:self,lisafs:none,lisafs:none:nodirectfs","--dev-io-fd=1014","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"},"mounts":[{"destination":"/proc","type":"proc","source":"proc"},{"destination":"/data","type":"bind","source":"/host/data","options":["rbind"]},{"destination":"/ro","type":"bind","source":"/host/ro","options":["rbind","ro"]},{"destination":"/tmp","type":"tmpfs","source":"tmpfs"},{"destination":"/etc/hosts.file","type":"bind","source":"/host/hosts","options":["bind"]},{"destination":"/cache","type":"bind","source":"/host/cache","options":["rbind"]}]}
+openumounter
+setuprootfs confs=lisafs:self,lisafs:none,none:self,lisafs:none,lisafs:none:nodirectfs dev=1014 opener=false cid="cid" bundle="/bundle"
+syncchroot ok
+procumounter {UMOUNTER}
+clearcloexec {SYNC}
+setcapsandcallself ["runsc" "gofer" "--apply-caps=false" "--bundle=/bundle" "--dev-io-fd=1014" "--gofer-mount-confs=lisafs:self,lisafs:none,none:self,lisafs:none,lisafs:none:nodirectfs" "--io-fds=1010,1011,1012,1013" "--mounts-fd={MOUNTS}" "--proc-mount-sync-fd={SYNC}" "--rpc-fd=-1" "--setup-root=false" "--spec-fd={SPEC}" "--sync-chroot-fd=-1" "--sync-userns-fd=-1" "cid"] b=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] e=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] p=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] i=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] a=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT]
+exit 0
+stderr ""
+end
+exec reexec fail=- chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=none procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-directfs fail=- chroot="" setgroups=true
+argv ["runsc","--directfs","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=none procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-nodirectfs fail=- chroot="" setgroups=true
+argv ["runsc","--directfs=false","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=readonly procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-ro fail=- chroot="" setgroups=true
+argv ["runsc","--directfs=false","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:none","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs","readonly":true}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=readonly procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-mounts fail=- chroot="" setgroups=true
+argv ["runsc","--directfs=false","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010,1011,1012,1013","--gofer-mount-confs=lisafs:self,lisafs:none,none:self,lisafs:none,lisafs:none:nodirectfs","--dev-io-fd=1014","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"},"mounts":[{"destination":"/proc","type":"proc","source":"proc"},{"destination":"/data","type":"bind","source":"/host/data","options":["rbind"]},{"destination":"/ro","type":"bind","source":"/host/ro","options":["rbind","ro"]},{"destination":"/tmp","type":"tmpfs","source":"tmpfs"},{"destination":"/etc/hosts.file","type":"bind","source":"/host/hosts","options":["bind"]},{"destination":"/cache","type":"bind","source":"/host/cache","options":["rbind"]}]}
+resolvemounts root="/root" n=6
+writemounts {MOUNTS} [{"spec":{"destination":"/proc","type":"proc","source":"/bundle/proc"}},{"spec":{"destination":"/data","type":"bind","source":"/host/data","options":["rbind"]}},{"spec":{"destination":"/ro","type":"bind","source":"/host/ro","options":["rbind","ro"]}},{"spec":{"destination":"/tmp","type":"tmpfs","source":"/bundle/tmpfs"}},{"spec":{"destination":"/etc/hosts.file","type":"bind","source":"/host/hosts","options":["bind"]},"nonDir":true},{"spec":{"destination":"/cache","type":"bind","source":"/host/cache","options":["rbind"]}}]
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=readwrite procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1011
+createconnection path="/data" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1012
+createconnection path="/etc/hosts.file" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1013
+createconnection path="/cache" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=none hostfifo=none chardev=passthrough inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1014
+createconnection path="/dev" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-mounts-directfs fail=- chroot="" setgroups=true
+argv ["runsc","--directfs","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010,1011,1012,1013","--gofer-mount-confs=lisafs:self,lisafs:none,none:self,lisafs:none,lisafs:none:nodirectfs","--dev-io-fd=1014","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"},"mounts":[{"destination":"/proc","type":"proc","source":"proc"},{"destination":"/data","type":"bind","source":"/host/data","options":["rbind"]},{"destination":"/ro","type":"bind","source":"/host/ro","options":["rbind","ro"]},{"destination":"/tmp","type":"tmpfs","source":"tmpfs"},{"destination":"/etc/hosts.file","type":"bind","source":"/host/hosts","options":["bind"]},{"destination":"/cache","type":"bind","source":"/host/cache","options":["rbind"]}]}
+resolvemounts root="/root" n=6
+writemounts {MOUNTS} [{"spec":{"destination":"/proc","type":"proc","source":"/bundle/proc"}},{"spec":{"destination":"/data","type":"bind","source":"/host/data","options":["rbind"]}},{"spec":{"destination":"/ro","type":"bind","source":"/host/ro","options":["rbind","ro"]}},{"spec":{"destination":"/tmp","type":"tmpfs","source":"/bundle/tmpfs"}},{"spec":{"destination":"/etc/hosts.file","type":"bind","source":"/host/hosts","options":["bind"]},"nonDir":true},{"spec":{"destination":"/cache","type":"bind","source":"/host/cache","options":["rbind"]}}]
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=readwrite procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1011
+createconnection path="/data" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1012
+createconnection path="/etc/hosts.file" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1013
+createconnection path="/cache" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=none hostfifo=none chardev=passthrough inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1014
+createconnection path="/dev" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-uds fail=- chroot="" setgroups=true
+argv ["runsc","--host-uds=all","--directfs=false","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010,1011,1012,1013","--gofer-mount-confs=lisafs:self,lisafs:none,none:self,lisafs:none,lisafs:none:nodirectfs","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"},"mounts":[{"destination":"/proc","type":"proc","source":"proc"},{"destination":"/data","type":"bind","source":"/host/data","options":["rbind"]},{"destination":"/ro","type":"bind","source":"/host/ro","options":["rbind","ro"]},{"destination":"/tmp","type":"tmpfs","source":"tmpfs"},{"destination":"/etc/hosts.file","type":"bind","source":"/host/hosts","options":["bind"]},{"destination":"/cache","type":"bind","source":"/host/cache","options":["rbind"]}]}
+resolvemounts root="/root" n=6
+writemounts {MOUNTS} [{"spec":{"destination":"/proc","type":"proc","source":"/bundle/proc"}},{"spec":{"destination":"/data","type":"bind","source":"/host/data","options":["rbind"]}},{"spec":{"destination":"/ro","type":"bind","source":"/host/ro","options":["rbind","ro"]}},{"spec":{"destination":"/tmp","type":"tmpfs","source":"/bundle/tmpfs"}},{"spec":{"destination":"/etc/hosts.file","type":"bind","source":"/host/hosts","options":["bind"]},"nonDir":true},{"spec":{"destination":"/cache","type":"bind","source":"/host/cache","options":["rbind"]}}]
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+setgroups []
+getgroups
+filter udsopen=true udscreate=true profile=false hostfs=readwrite procselffd={PROCSELF} extra=0
+connimpl hostuds=all hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=all hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1011
+createconnection path="/data" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=all hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1012
+createconnection path="/etc/hosts.file" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=all hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1013
+createconnection path="/cache" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-uds-ro fail=- chroot="" setgroups=true
+argv ["runsc","--host-uds=create","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:none","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs","readonly":true}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=none procselffd={PROCSELF} extra=0
+connimpl hostuds=create hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-uds-nosetgroups fail=- chroot="" setgroups=false
+argv ["runsc","--host-uds=open","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed false
+umountproc 1009
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=true udscreate=false profile=false hostfs=none procselffd={PROCSELF} extra=0
+connimpl hostuds=open hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=false rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-setgroups-eperm fail=setgroups:1 chroot="" setgroups=true
+argv ["runsc","--host-uds=open","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+setgroups []
+getgroups
+filter udsopen=true udscreate=false profile=false hostfs=none procselffd={PROCSELF} extra=0
+connimpl hostuds=open hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=false rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-setgroups-einval fail=setgroups-einval:1 chroot="" setgroups=true
+argv ["runsc","--host-uds=open","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+setgroups []
+exit 128
+stderr "dropping supplementary groups: invalid argument\n"
+end
+exec reexec-fdlimit fail=- chroot="" setgroups=true
+argv ["runsc","--fdlimit=4096","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+setrlimit 7 4096 4096
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=none procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-fdlimit-eperm fail=setrlimit:1 chroot="" setgroups=true
+argv ["runsc","--fdlimit=4096","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+setrlimit 7 4096 4096
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=none procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-fdlimit-einval fail=setrlimit-einval:1 chroot="" setgroups=true
+argv ["runsc","--fdlimit=4096","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+setrlimit 7 4096 4096
+exit 128
+stderr "Failed to set RLIMIT_NOFILE: invalid argument\n"
+end
+exec reexec-testonly fail=- chroot="" setgroups=true
+argv ["runsc","--TESTONLY-unsafe-nonroot","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/bundle/rootfs" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/self/fd"
+setgroupsallowed true
+chroot "/bundle/rootfs"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=none procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec reexec-resolve-fails fail=resolvemounts:1 chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+exit 128
+stderr "Failure to resolve mounts: injected resolvemounts failure\n"
+end
+exec reexec-procself-fails fail=openprocselffd:1 chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+exit 128
+stderr "failed to open /proc/self/fd: error opening /proc/self/fd: injected openprocselffd failure\n"
+end
+exec reexec-chroot-fails fail=chroot:1 chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+exit 128
+stderr "failed to chroot to \"/root\": operation not permitted\n"
+end
+exec reexec-chdir-fails fail=chdir:1 chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+exit 128
+stderr "changing working dir: no such file or directory\n"
+end
+exec reexec-getgroups-fails fail=getgroups:1 chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+getgroups
+exit 128
+stderr "reading supplementary groups: invalid argument\n"
+end
+exec reexec-install-fails fail=install:1 chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=none procselffd={PROCSELF} extra=0
+exit 128
+stderr "installing seccomp filters: injected install failure\n"
+end
+exec reexec-connection-fails fail=createconnection:2 chroot="" setgroups=true
+argv ["runsc","--directfs=false","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010,1011,1012,1013","--gofer-mount-confs=lisafs:self,lisafs:none,none:self,lisafs:none,lisafs:none:nodirectfs","--proc-mount-sync-fd=1009","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"},"mounts":[{"destination":"/proc","type":"proc","source":"proc"},{"destination":"/data","type":"bind","source":"/host/data","options":["rbind"]},{"destination":"/ro","type":"bind","source":"/host/ro","options":["rbind","ro"]},{"destination":"/tmp","type":"tmpfs","source":"tmpfs"},{"destination":"/etc/hosts.file","type":"bind","source":"/host/hosts","options":["bind"]},{"destination":"/cache","type":"bind","source":"/host/cache","options":["rbind"]}]}
+resolvemounts root="/root" n=6
+writemounts {MOUNTS} [{"spec":{"destination":"/proc","type":"proc","source":"/bundle/proc"}},{"spec":{"destination":"/data","type":"bind","source":"/host/data","options":["rbind"]}},{"spec":{"destination":"/ro","type":"bind","source":"/host/ro","options":["rbind","ro"]}},{"spec":{"destination":"/tmp","type":"tmpfs","source":"/bundle/tmpfs"}},{"spec":{"destination":"/etc/hosts.file","type":"bind","source":"/host/hosts","options":["bind"]},"nonDir":true},{"spec":{"destination":"/cache","type":"bind","source":"/host/cache","options":["rbind"]}}]
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountproc 1009
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=readwrite procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=false ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1011
+createconnection path="/data" readonly=false walkstat=true setattrdel=true allocdel=true opendel=true
+exit 128
+stderr "starting connection on FD 1011 for gofer mount failed: injected createconnection failure\n"
+end
+exec caps-in-process fail=- chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--setup-root=false","--apply-caps","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+setcapsandcallself ["runsc" "gofer" "--apply-caps=false" "--bundle=/bundle" "--gofer-mount-confs=lisafs:self" "--io-fds=1010" "--mounts-fd={MOUNTS}" "--proc-mount-sync-fd=-1" "--rpc-fd=-1" "--setup-root=false" "--spec-fd={SPEC}" "--sync-chroot-fd=-1" "--sync-userns-fd=-1" "cid"] b=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] e=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] p=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] i=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT] a=[CAP_CHOWN,CAP_DAC_OVERRIDE,CAP_DAC_READ_SEARCH,CAP_FOWNER,CAP_FSETID,CAP_SYS_CHROOT]
+exit 0
+stderr ""
+end
+exec setup-no-caps fail=- chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--apply-caps=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+setuprootfs confs=lisafs:self dev=-1 opener=false cid="cid" bundle="/bundle"
+syncchroot ok
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountprocinprocess
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=none procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec setup-no-caps-fails fail=applycaps:1 chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self","--apply-caps=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+setuprootfs confs=lisafs:self dev=-1 opener=false cid="cid" bundle="/bundle"
+syncchroot ok
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+umountprocinprocess
+chroot "/root"
+chdir "/"
+getgroups
+filter udsopen=false udscreate=false profile=false hostfs=none procselffd={PROCSELF} extra=0
+connimpl hostuds=none hostfifo=none chardev=emulated-only inodes=passthrough donate=true ruid=1000 euid=0 rgid=1001 egid=0 groups=[4 27] cansetgroups=true rejectdir=false
+newsocket 1010
+createconnection path="/" readonly=true walkstat=true setattrdel=true allocdel=true opendel=true
+startconnection
+status 0
+exit 0
+stderr ""
+end
+exec too-many-fds fail=- chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010,1011","--gofer-mount-confs=lisafs:self","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+resolvemounts root="/root" n=0
+writemounts {MOUNTS} []
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+chroot "/root"
+chdir "/"
+getgroups
+exit 128
+stderr "too many FDs passed for mounts. mounts: 1, FDs: 2\n"
+end
+exec no-fd-for-mount fail=- chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--io-fds=1010","--gofer-mount-confs=lisafs:self,lisafs:none,none:self,lisafs:none,lisafs:none:nodirectfs","--apply-caps=false","--setup-root=false","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"},"mounts":[{"destination":"/proc","type":"proc","source":"proc"},{"destination":"/data","type":"bind","source":"/host/data","options":["rbind"]},{"destination":"/ro","type":"bind","source":"/host/ro","options":["rbind","ro"]},{"destination":"/tmp","type":"tmpfs","source":"tmpfs"},{"destination":"/etc/hosts.file","type":"bind","source":"/host/hosts","options":["bind"]},{"destination":"/cache","type":"bind","source":"/host/cache","options":["rbind"]}]}
+resolvemounts root="/root" n=6
+writemounts {MOUNTS} [{"spec":{"destination":"/proc","type":"proc","source":"/bundle/proc"}},{"spec":{"destination":"/data","type":"bind","source":"/host/data","options":["rbind"]}},{"spec":{"destination":"/ro","type":"bind","source":"/host/ro","options":["rbind","ro"]}},{"spec":{"destination":"/tmp","type":"tmpfs","source":"/bundle/tmpfs"}},{"spec":{"destination":"/etc/hosts.file","type":"bind","source":"/host/hosts","options":["bind"]},"nonDir":true},{"spec":{"destination":"/cache","type":"bind","source":"/host/cache","options":["rbind"]}}]
+umask 0
+openprocselffd "/proc/fs"
+setgroupsallowed true
+chroot "/root"
+chdir "/"
+getgroups
+exit 128
+stderr "no FD found for mount. Did you forget --io-fd? FDs: 1, Mount: &{Destination:/data Type:bind Source:/host/data Options:[rbind] UIDMappings:[] GIDMappings:[]}\n"
+end
+exec usage fail=- chroot="" setgroups=true
+argv ["runsc","gofer","--bundle=/bundle","--spec-fd=3","--mounts-fd=7","--gofer-mount-confs=lisafs:self","cid"]
+spec {"ociVersion":"1.0.0","process":{"user":{"uid":0,"gid":0},"args":["/init"],"cwd":"/"},"root":{"path":"/bundle/rootfs"}}
+usage
+status 2
+exit 0
+stderr ""
+end

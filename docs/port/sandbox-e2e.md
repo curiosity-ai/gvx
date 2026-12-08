@@ -36,7 +36,7 @@ The Go runsc runs every case on a Linux amd64 host where the harness runs as roo
 * runsc binds a network namespace file into its `--root` directory (`null-netns`). Unmount it before removing the directory.
 * `go`, `cc` (gcc with static glibc), and `unshare(1)` must be installed. Without root, `cc`, or `unshare`, the golden step keeps the committed data and prints why. `GVX_SANDBOXE2E_SKIP=1` forces that.
 
-Nothing in the Go runsc needed `--rootless`, `--ignore-cgroups`, or `--TESTONLY-unsafe-nonroot` on this host. The goldens still include `--TESTONLY-unsafe-nonroot --directfs=false` cases, because that configuration skips the Sentry chroot and the capability re-exec, which the C# Sentry does not port yet.
+Nothing in the Go runsc needed `--rootless`, `--ignore-cgroups`, or `--TESTONLY-unsafe-nonroot` on this host. The goldens also include `--TESTONLY-unsafe-nonroot --directfs=false` cases, which skip the Sentry chroot and the capability re-exec of the gofer and the Sentry.
 
 ## Running
 

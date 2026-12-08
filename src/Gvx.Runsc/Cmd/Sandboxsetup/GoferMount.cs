@@ -55,9 +55,11 @@ public static partial class Sandboxsetup
     /// Prepares the filesystem that the gofer serves: steps 1 to 4 of the
     /// Go comment (staging tmpfs at /proc/fs, the rootfs bind, OCI mounts,
     /// createContainer hooks, then pivot_root into /proc/fs).
-    /// mountConfs[0] is the rootfs configuration.
+    /// mountConfs[0] is the rootfs configuration. bindRuntime, if set, runs
+    /// on the staging root before the OCI mounts, to bind what a .NET
+    /// re-exec needs there (see docs/port/divergences.md).
     /// </summary>
-    public static void SetupRootFS(Spec spec, Config conf, IReadOnlyList<GoferMountConf> mountConfs, int devIoFD, MountOpener? mountOpener, Func<bool, Exception?>? syncChroot, string containerID, string bundleDir)
+    public static void SetupRootFS(Spec spec, Config conf, IReadOnlyList<GoferMountConf> mountConfs, int devIoFD, MountOpener? mountOpener, Func<bool, Exception?>? syncChroot, string containerID, string bundleDir, Action<string>? bindRuntime = null)
     {
         GoferMountConf rootfsConf = mountConfs[0];
         bool hasCreateContainerHooks = spec.Hooks is not null && spec.Hooks.CreateContainer is { Count: > 0 };
@@ -127,6 +129,7 @@ public static partial class Sandboxsetup
             {
                 Log.Warningf($"Failed to copy /etc/localtime: {e.Message}. UTC timezone will be used.");
             }
+            bindRuntime?.Invoke("/proc/fs");
             goferRootFs = "/proc/fs/root";
             procPath = "/proc/fs/proc";
         }

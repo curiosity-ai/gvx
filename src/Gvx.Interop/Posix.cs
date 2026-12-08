@@ -457,13 +457,18 @@ public static unsafe partial class Posix
         }
     }
 
-    /// <summary>renameat2(2) (Linux). Null names pass NULL pointers, as Go does for empty names.</summary>
+    /// <summary>
+    /// renameat2(2) (Linux). Null names pass NULL pointers, as Go does for
+    /// empty names. It makes the system call itself, as Go does: glibc's
+    /// renameat2 calls renameat(2) when flags is 0, which the gofer's
+    /// seccomp filter does not allow.
+    /// </summary>
     public static int Renameat2(int olddirfd, ReadOnlySpan<byte> oldName, int newdirfd, ReadOnlySpan<byte> newName, uint flags)
     {
         fixed (byte* o = oldName)
         fixed (byte* n = newName)
         {
-            return (int)Ret(renameat2(olddirfd, o, newdirfd, n, flags));
+            return (int)Ret(syscall_u(IsX64 ? 316 : 276, (ulong)olddirfd, (ulong)o, (ulong)newdirfd, (ulong)n, flags, 0));
         }
     }
 
@@ -746,9 +751,6 @@ public static unsafe partial class Posix
 
     [LibraryImport(Libc, SetLastError = true)]
     private static partial nint getdents64(int fd, byte* buf, nuint count);
-
-    [LibraryImport(Libc, SetLastError = true)]
-    private static partial int renameat2(int olddirfd, byte* oldpath, int newdirfd, byte* newpath, uint flags);
 
     [LibraryImport(Libc, SetLastError = true)]
     private static partial int utimensat(int dirfd, byte* path, Timespec* times, int flags);
