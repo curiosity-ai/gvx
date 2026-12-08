@@ -127,6 +127,21 @@ public interface ITransportDispatcherWithDefaultHandlerResult : ITransportDispat
     TransportPacketDisposition DeliverTransportPacketWithDefaultHandlerResult(TransportProtocolNumber protocol, PacketBuffer pkt, out bool handledByDefault);
 }
 
+/// <summary>
+/// A transport protocol that takes packets through QueuePacket instead of the
+/// endpoint's HandlePacket (stack.queuedTransportProtocol).
+/// </summary>
+public interface IQueuedTransportProtocol
+{
+    void QueuePacket(ITransportEndpoint ep, TransportEndpointID id, PacketBuffer pkt);
+}
+
+/// <summary>A protocol that reports its send buffer limits (stack.SendBufSizeProto).</summary>
+public interface ISendBufSizeProto
+{
+    (long Min, long Default, long Max) SendBufferSize();
+}
+
 /// <summary>Parameters of an outgoing network header (stack.NetworkHeaderParams).</summary>
 public struct NetworkHeaderParams
 {

@@ -201,6 +201,19 @@ public sealed partial class Stack : IStackHandler
         }
     }
 
+    /// <summary>The TCP invalid segment rate limit, without boxing (Option of TCPInvalidRateLimitOption).</summary>
+    internal Duration TCPInvalidRateLimit()
+    {
+        lock (_optMu)
+        {
+            return _tcpInvalidRateLimit;
+        }
+    }
+
+    /// <summary>The TCP send buffer limits of the stack (TCPSendBufferLimits).</summary>
+    public (long Min, long Default, long Max) TCPSendBufferLimits() =>
+        ((ISendBufSizeProto)TransportProtocols[TCPProtocolNumber].Proto).SendBufferSize();
+
     /// <summary>
     /// Fills a stack option: a SendBufferSizeOption or ReceiveBufferSizeOption
     /// to fill, or a StrongBox of TCPInvalidRateLimitOption (Option).

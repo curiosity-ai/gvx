@@ -135,6 +135,12 @@ internal sealed class EndpointsByNIC(uint seed)
             return true;
         }
         ITransportEndpoint transEP = mpep.SelectEndpoint(id, Seed);
+        if (mpep.Demux.QueuedProtocol(mpep.NetProto, mpep.TransProto) is { } queued)
+        {
+            queued.QueuePacket(transEP, id, pkt);
+            Mu.RUnlock();
+            return true;
+        }
         Mu.RUnlock();
         transEP.HandlePacket(id, pkt);
         return true;
@@ -263,13 +269,28 @@ internal sealed class MultiPortEndpoint(TransportDemuxer demux, NetworkProtocolN
         _mu.RLock();
         try
         {
+            IQueuedTransportProtocol? queued = Demux.QueuedProtocol(NetProto, TransProto);
             for (int i = 0; i < _endpoints.Count - 1; i++)
             {
                 PacketBuffer clone = pkt.Clone();
-                _endpoints[i].HandlePacket(id, clone);
+                if (queued is not null)
+                {
+                    queued.QueuePacket(_endpoints[i], id, clone);
+                }
+                else
+                {
+                    _endpoints[i].HandlePacket(id, clone);
+                }
                 clone.DecRef();
             }
-            _endpoints[^1].HandlePacket(id, pkt);
+            if (queued is not null)
+            {
+                queued.QueuePacket(_endpoints[^1], id, pkt);
+            }
+            else
+            {
+                _endpoints[^1].HandlePacket(id, pkt);
+            }
         }
         finally
         {
@@ -337,17 +358,30 @@ internal sealed class TransportDemuxer
     private readonly Stack _stack;
     private readonly Dictionary<ProtocolIDs, TransportEndpoints> _protocol = [];
 
+    // Protocols that take packets through QueuePacket instead of
+    // HandlePacket (queuedProtocols).
+    private readonly Dictionary<ProtocolIDs, IQueuedTransportProtocol> _queuedProtocols = [];
+
     internal TransportDemuxer(Stack stack)
     {
         _stack = stack;
         foreach (NetworkProtocolNumber netProto in stack.NetworkProtocols.Keys)
         {
-            foreach (TransportProtocolNumber proto in stack.TransportProtocols.Keys)
+            foreach ((TransportProtocolNumber proto, TransportProtocolState state) in stack.TransportProtocols)
             {
-                _protocol[new ProtocolIDs(netProto, proto)] = new TransportEndpoints();
+                var ids = new ProtocolIDs(netProto, proto);
+                _protocol[ids] = new TransportEndpoints();
+                if (state.Proto is IQueuedTransportProtocol q)
+                {
+                    _queuedProtocols[ids] = q;
+                }
             }
         }
     }
+
+    /// <summary>The queueing protocol for the pair, or null when packets go to HandlePacket.</summary>
+    internal IQueuedTransportProtocol? QueuedProtocol(NetworkProtocolNumber netProto, TransportProtocolNumber transProto) =>
+        _queuedProtocols.TryGetValue(new ProtocolIDs(netProto, transProto), out IQueuedTransportProtocol? q) ? q : null;
 
     internal static bool IsInboundMulticastOrBroadcast(PacketBuffer pkt, Address localAddr) =>
         pkt.NetworkPacketInfo.LocalAddressBroadcast || Header.Header.IsV4MulticastAddress(localAddr) || Header.Header.IsV6MulticastAddress(localAddr);

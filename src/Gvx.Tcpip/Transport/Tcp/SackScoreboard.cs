@@ -21,7 +21,7 @@ public sealed class SACKScoreboard
     // The duplicate ACK threshold of RFC 6675 (nDupAckThreshold in snd.go).
     internal const int NDupAckThreshold = 3;
 
-    private readonly ushort _smss;
+    private ushort _smss;
     private Value _maxSACKED;
     private Size _sacked;
 
@@ -324,4 +324,7 @@ public sealed class SACKScoreboard
 
     /// <summary>The sender MSS used for loss detection (SMSS).</summary>
     public ushort SMSS() => _smss;
+
+    /// <summary>Sets the sender MSS after a path MTU change (the smss field).</summary>
+    internal void SetSMSS(ushort smss) => _smss = smss;
 }

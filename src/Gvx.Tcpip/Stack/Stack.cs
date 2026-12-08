@@ -9,6 +9,7 @@
 // limiter.
 
 using Gvx.MathRand;
+using Gvx.Time;
 using Gvx.Sync;
 using Gvx.Tcpip.Ports;
 using TcpipRoute = Gvx.Tcpip.Route;
@@ -57,6 +58,9 @@ public sealed class Options
 
     /// <summary>Produces raw endpoints; null disables raw sockets.</summary>
     public IRawFactory? RawFactory;
+
+    /// <summary>An upper bound on the clock's quantization interval; negative means zero.</summary>
+    public Duration ClockResolution;
 }
 
 /// <summary>Flow fields that policy rules match on (stack.RouteFlow).</summary>
@@ -99,6 +103,7 @@ public sealed partial class Stack
     private readonly GoRand _insecureRNG;
     private readonly Rand.RNG _secureRNG;
     private readonly uint _tsOffsetSecret;
+    private readonly Duration _clockResolution;
     private readonly bool _packetEndpointWriteSupported;
 
     /// <summary>The port manager (embedded *ports.PortManager in Go).</summary>
@@ -125,6 +130,7 @@ public sealed partial class Stack
         _tsOffsetSecret = _secureRNG.Uint32();
         _packetEndpointWriteSupported = opts.AllowPacketEndpointWrite;
         _rawFactory = opts.RawFactory;
+        _clockResolution = opts.ClockResolution < Duration.Zero ? Duration.Zero : opts.ClockResolution;
     }
 
     /// <summary>Creates a stack with the given protocols (New).</summary>
@@ -185,6 +191,9 @@ public sealed partial class Stack
     public uint Seed() => SeedValue;
 
     public uint TSOffsetSecret() => _tsOffsetSecret;
+
+    /// <summary>An upper bound on the clock's quantization interval (ClockResolution).</summary>
+    public Duration ClockResolution() => _clockResolution;
 
     public GoRand InsecureRNG() => _insecureRNG;
 
