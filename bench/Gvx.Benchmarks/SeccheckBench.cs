@@ -113,7 +113,10 @@ public class SeccheckBench
         int n = 0;
         for (ulong p = 0; p < 64; p++)
         {
-            n += state.Enabled((Point)p) ? 1 : 0;
+            if (state.Enabled((Point)p))
+            {
+                n++;
+            }
         }
         return n;
     }
@@ -125,7 +128,10 @@ public class SeccheckBench
         int n = 0;
         for (ulong sysno = 0; sysno < 64; sysno++)
         {
-            n += state.SyscallEnabled(SyscallType.Enter, sysno) ? 1 : 0;
+            if (state.SyscallEnabled(SyscallType.Enter, sysno))
+            {
+                n++;
+            }
         }
         if (state.SyscallEnabled(SyscallType.Enter, 5000))
         {

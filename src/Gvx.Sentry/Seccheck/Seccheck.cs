@@ -368,9 +368,7 @@ public sealed class State
         {
             return false;
         }
-        // word < NumPointBitmaskUint32s was just checked, so the element is
-        // inside the inline array; Unsafe.Add skips the second bounds check.
-        uint bits = Volatile.Read(ref Unsafe.Add(ref Unsafe.As<EnabledPointBits, uint>(ref _enabledPoints), (nint)word));
+        uint bits = Volatile.Read(ref _enabledPoints[(int)word]);
         return ((bits >> (int)((uint)p % NumPointsPerUint32)) & 1) != 0;
     }
 
