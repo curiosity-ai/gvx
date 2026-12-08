@@ -49,6 +49,7 @@ PORTED = {
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
     "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
     "pkg/log": "Gvx.Base/Log/",
+    "pkg/tcpip/network/ipv6": "Gvx.Tcpip/Network/Ipv6/",
     "pkg/tcpip/transport/packet": "Gvx.Tcpip/Transport/Packet/",
     "pkg/tcpip/transport/udp": "Gvx.Tcpip/Transport/Udp/",
     "pkg/tcpip/transport/icmp": "Gvx.Tcpip/Transport/Icmp/",

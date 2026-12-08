@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 172 of 425 packages, 282150 of 971148 non-test Go lines (29.05%).
+Ported: 173 of 425 packages, 290397 of 971148 non-test Go lines (29.90%).
 
 ### Level 0
 
@@ -347,7 +347,7 @@ Ported: 172 of 425 packages, 282150 of 971148 non-test Go lines (29.05%).
 - [x] `pkg/tcpip/link/sniffer` (531 lines): `Gvx.Tcpip/Link/Sniffer/`
 - [x] `pkg/tcpip/network/arp` (729 lines): `Gvx.Tcpip/Network/Arp/`
 - [x] `pkg/tcpip/network/ipv4` (5309 lines): `Gvx.Tcpip/Network/Ipv4/`
-- [ ] `pkg/tcpip/network/ipv6` (8247 lines)
+- [x] `pkg/tcpip/network/ipv6` (8247 lines): `Gvx.Tcpip/Network/Ipv6/`
 - [x] `pkg/tcpip/transport/raw` (1347 lines): `Gvx.Tcpip/Transport/Raw/`
 - [ ] `runsc/checkpointgofer/gcs` (1879 lines)
 - [ ] `runsc/gofer/fs` (1580 lines)
