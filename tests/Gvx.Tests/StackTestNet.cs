@@ -22,13 +22,13 @@ internal static class TestNet
 }
 
 /// <summary>The tnProtocol of the oracle.</summary>
-internal sealed class TnProtocol : INetworkProtocol
+internal sealed class TnProtocol(NetworkProtocolNumber number = TestNet.TnProto) : INetworkProtocol
 {
-    public NetworkProtocolNumber Number() => TestNet.TnProto;
+    public NetworkProtocolNumber Number() => number;
 
     public (Address Src, Address Dst) ParseAddresses(ReadOnlySpan<byte> b) => (Address.AddrFrom4Slice(b[4..8]), Address.AddrFrom4Slice(b[0..4]));
 
-    public INetworkEndpoint NewEndpoint(INetworkInterface nic, ITransportDispatcher dispatcher) => new TnEndpoint(nic, dispatcher);
+    public INetworkEndpoint NewEndpoint(INetworkInterface nic, ITransportDispatcher dispatcher) => new TnEndpoint(nic, dispatcher, number);
 
     public Error? SetOption(ISettableNetworkProtocolOption option) => ErrUnknownProtocolOption.Instance;
 
@@ -62,12 +62,14 @@ internal sealed class TnEndpoint : INetworkEndpoint, IAddressableEndpoint
     private readonly AddressableEndpointState _addrs = new();
     private readonly INetworkInterface _nic;
     private readonly ITransportDispatcher _disp;
+    private readonly NetworkProtocolNumber _number;
     private bool _enabled;
 
-    public TnEndpoint(INetworkInterface nic, ITransportDispatcher disp)
+    public TnEndpoint(INetworkInterface nic, ITransportDispatcher disp, NetworkProtocolNumber number = TestNet.TnProto)
     {
         _nic = nic;
         _disp = disp;
+        _number = number;
         _addrs.Init(this, default);
     }
 
@@ -136,7 +138,7 @@ internal sealed class TnEndpoint : INetworkEndpoint, IAddressableEndpoint
 
     public void Close() => _addrs.Cleanup();
 
-    public NetworkProtocolNumber NetworkProtocolNumber() => TestNet.TnProto;
+    public NetworkProtocolNumber NetworkProtocolNumber() => _number;
 
     public INetworkEndpointStats Stats() => null!;
 

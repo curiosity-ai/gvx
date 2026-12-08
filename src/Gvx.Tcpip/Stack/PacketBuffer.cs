@@ -1,12 +1,10 @@
 // Port of pkg/tcpip/stack/packet_buffer.go, packet_buffer_refs.go,
 // packet_buffer_unsafe.go, packet_buffer_list.go, and headertype_string.go.
 //
-// Pending with conntrack (stage d): the tuple field and the NAT methods
-// (IsConnTrackConfigured, FillConnTrackInfo, IsReplyPacket, IsNAT*,
-// Configure*NAT, ConfigureMasquerade, FinalizeConnTrack), GetHeaders,
-// GetEmbeddedNetAndTransHeaders, and UpdateHeaders. Network() returns an
-// interface of header views in Go; header views are ref structs here, so
-// callers wrap NetworkHeader().Slice() themselves.
+// The conntrack and NAT methods (GetHeaders, UpdateHeaders, and the tuple
+// accessors) live in Nat.cs. Network() returns an interface of header views
+// in Go; header views are ref structs here, so callers wrap
+// NetworkHeader().Slice() themselves.
 
 using System.Runtime.CompilerServices;
 using Gvx.Errors;
@@ -78,7 +76,7 @@ internal struct HeaderInfos
 /// positions of parsed headers (stack.PacketBuffer). Reference counted and
 /// pooled; call DecRef when done.
 /// </summary>
-public sealed class PacketBuffer : ICheckedObject
+public sealed partial class PacketBuffer : ICheckedObject
 {
     private static readonly TieredPool<PacketBuffer> s_pool = new(64, 1024);
 
@@ -140,8 +138,8 @@ public sealed class PacketBuffer : ICheckedObject
     /// <summary>The bridge port the packet goes to.</summary>
     public string? BridgedTo;
 
-    /// <summary>The conntrack tuple; typed when conntrack is ported.</summary>
-    internal object? Tuple;
+    /// <summary>The conntrack tuple of the packet, if tracked (tuple).</summary>
+    internal ConnTuple? Tuple;
 
     private Action? _onRelease;
 
