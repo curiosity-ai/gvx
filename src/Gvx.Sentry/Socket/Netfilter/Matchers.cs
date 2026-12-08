@@ -21,7 +21,7 @@ using TcpipStack = Gvx.Tcpip.Stack.Stack;
 namespace Gvx.Sentry.Socket.Netfilter;
 
 /// <summary>Matches TCP ports and flags (netfilter.TCPMatcher).</summary>
-public sealed class TCPMatcher : INfMatcher
+public sealed class TCPMatcher : INfMatcher, IDestinationPortRangeMatcher
 {
     internal ushort SourcePortStart, SourcePortEnd, DestinationPortStart, DestinationPortEnd;
     internal byte FlagMask, FlagCompare, InverseFlags;
@@ -67,7 +67,7 @@ public sealed class TCPMatcher : INfMatcher
 }
 
 /// <summary>Matches UDP ports (netfilter.UDPMatcher).</summary>
-public sealed class UDPMatcher : INfMatcher
+public sealed class UDPMatcher : INfMatcher, IDestinationPortRangeMatcher
 {
     internal ushort SourcePortStart, SourcePortEnd, DestinationPortStart, DestinationPortEnd;
 

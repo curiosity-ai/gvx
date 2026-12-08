@@ -138,8 +138,11 @@ internal sealed record NfSNATTarget(SNATTarget Inner, byte Revision) : INfTarget
 }
 
 /// <summary>DNAT with the revision it came in (netfilter.dnatTarget).</summary>
-internal sealed record NfDNATTarget(DNATTarget Inner, byte Revision) : INfTarget
+internal sealed record NfDNATTarget(DNATTarget Inner, byte Revision) : INfTarget, IDNATTargetMarker
 {
+    /// <summary>The wrapper embeds DNATTarget in Go, so it is a DNAT target too (IsDNATTarget).</summary>
+    public bool IsDNATTarget() => true;
+
     public TargetID Id => new(Netfilter.DNATTargetName, Inner.NetworkProtocol, Revision);
 
     public (RuleVerdict Verdict, int JumpTo) Action(PacketBuffer pkt, Hook hook, SRoute? r, IAddressableEndpoint? addressEP) => Inner.Action(pkt, hook, r, addressEP);

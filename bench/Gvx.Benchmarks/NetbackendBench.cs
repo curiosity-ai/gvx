@@ -1,6 +1,7 @@
 // C# twins of BenchmarkNetbackendLink and BenchmarkNetbackendPolicy in
 // oracle/bench_netbe_test.go. The link runs over a synchronous in-memory
-// pipe, as Go's net.Pipe.
+// pipe, as Go's net.Pipe. A round trip makes six handoffs between three
+// threads; without the pipe's spin, each costs a futex sleep and wakeup.
 
 using System.Buffers.Binary;
 using System.Net;
@@ -44,6 +45,7 @@ internal sealed class BenchPipe
 
         public override int Read(Span<byte> buffer)
         {
+            SpinUntilFull(@in);
             lock (@in.Mu)
             {
                 while (!@in.Full)
@@ -59,7 +61,7 @@ internal sealed class BenchPipe
                 @in.Offset += n;
                 if (@in.Offset == @in.Len)
                 {
-                    @in.Full = false;
+                    Volatile.Write(ref @in.Full, false);
                     Monitor.PulseAll(@in.Mu);
                 }
                 return n;
@@ -83,8 +85,12 @@ internal sealed class BenchPipe
                 buffer.CopyTo(@out.Data);
                 @out.Len = buffer.Length;
                 @out.Offset = 0;
-                @out.Full = buffer.Length > 0;
+                Volatile.Write(ref @out.Full, buffer.Length > 0);
                 Monitor.PulseAll(@out.Mu);
+            }
+            SpinUntilDrained(@out);
+            lock (@out.Mu)
+            {
                 while (@out.Full && !@out.Closed)
                 {
                     Monitor.Wait(@out.Mu);
@@ -94,6 +100,29 @@ internal sealed class BenchPipe
 
         public override void Flush()
         {
+        }
+
+        // net.Pipe parks a goroutine, which costs Go a fraction of a thread
+        // wakeup. The pipe spins for up to 50 us before it blocks, as Go's
+        // scheduler spins idle threads before it parks them.
+        private static readonly long s_spinTicks = System.Diagnostics.Stopwatch.Frequency / 20_000;
+
+        private static void SpinUntilFull(Direction d)
+        {
+            long until = System.Diagnostics.Stopwatch.GetTimestamp() + s_spinTicks;
+            while (!Volatile.Read(ref d.Full) && !Volatile.Read(ref d.Closed) && System.Diagnostics.Stopwatch.GetTimestamp() < until)
+            {
+                Thread.SpinWait(20);
+            }
+        }
+
+        private static void SpinUntilDrained(Direction d)
+        {
+            long until = System.Diagnostics.Stopwatch.GetTimestamp() + s_spinTicks;
+            while (Volatile.Read(ref d.Full) && !Volatile.Read(ref d.Closed) && System.Diagnostics.Stopwatch.GetTimestamp() < until)
+            {
+                Thread.SpinWait(20);
+            }
         }
 
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
