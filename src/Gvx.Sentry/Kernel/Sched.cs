@@ -62,6 +62,9 @@ public readonly struct CPUSet(byte[] bytes)
 
     public CPUSet Copy() => new((byte[])_bytes.Clone());
 
+    /// <summary>The mask bytes (Go: the CPUSet byte slice).</summary>
+    public Span<byte> AsSpan() => _bytes;
+
     /// <summary>Adds cpu. Out of range indexes throw, as Go panics.</summary>
     public void Set(ulong cpu) => _bytes[cpu / BitsPerByte] |= (byte)(1 << (int)(cpu % BitsPerByte));
 

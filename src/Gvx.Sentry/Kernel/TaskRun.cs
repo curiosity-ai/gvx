@@ -289,6 +289,10 @@ public sealed partial class Task
     public Errno BlockWithDeadline(Notification? c, bool haveDeadline, Ktime.Time deadline) =>
         haveDeadline ? BlockWithDeadlineFromSampledClock(c, K.MonotonicClock(), deadline) : BlockImpl(c, null);
 
+    /// <summary>Blocks until c is signalled or clock reaches deadline (Go: BlockWithDeadlineFrom for sampled clocks).</summary>
+    public Errno BlockWithDeadlineFrom(Notification? c, ISampledClock clock, Ktime.Time deadline) =>
+        BlockWithDeadlineFromSampledClock(c, clock, deadline);
+
     private Errno BlockWithDeadlineFromSampledClock(Notification? c, ISampledClock clock, Ktime.Time deadline)
     {
         _blockingTimer.SetClock(clock, new Setting { Enabled = true, Next = deadline });

@@ -1,0 +1,627 @@
+// Replays tests/golden/syscalls (oracle/syscallsgolden/syscalls_golden_test.go):
+// the syscall tables of pkg/sentry/syscalls/linux, and scenario scripts that
+// issue real syscalls through the ported table against the C# kernel.
+
+using System.Buffers.Binary;
+using System.Globalization;
+using System.Text;
+using Gvx.Abi;
+using Gvx.Errors;
+using Gvx.Sentry.Arch;
+using Gvx.Sentry.Kernel;
+using Gvx.Sentry.Kernel.Auth;
+using Gvx.Sentry.Limits;
+using Gvx.Sentry.Memmap;
+using Gvx.Sentry.Pgalloc;
+using Gvx.Sentry.Time;
+using Gvx.Sentry.Usage;
+using Gvx.Sentry.Vfs;
+using Gvx.Usermem;
+using FileMode = Gvx.Abi.FileMode;
+using KernelT = Gvx.Sentry.Kernel.Kernel;
+using KTask = Gvx.Sentry.Kernel.Task;
+using MemutilPkg = Gvx.Memutil.Memutil;
+using SyscallsLinux = Gvx.Sentry.Syscalls.Linux.Linux;
+using TmpfsType = Gvx.Sentry.Fsimpl.Tmpfs.FilesystemType;
+using Vdso = Gvx.Sentry.Loader.Vdso;
+using VDSO = Gvx.Sentry.Loader.VDSO;
+
+namespace Gvx.Tests;
+
+/// <summary>The kernel under test and the script driver of the Go golden (sysFixture).</summary>
+internal sealed class SyscallsTestFixture
+{
+    public const ulong ScratchAddr = 0x10000000;
+    private const ulong PageSize = 4096;
+    private const ulong ScratchPages = 64;
+
+    public KernelT K = null!;
+    public readonly KernelTestPlatform Plat = new();
+    public readonly List<string> Out = [];
+
+    private sealed class Work(Action<KTask> fn) : ITaskWorker
+    {
+        public void TaskWork(KTask t) => fn(t);
+    }
+
+    public KTask Task(int tid) => K.TaskSet()!.Root.TaskWithID(tid) ?? throw new InvalidOperationException($"no task {tid}");
+
+    public void Run(int tid, Action<KTask> fn)
+    {
+        var t = Task(tid);
+        using var done = new ManualResetEventSlim();
+        Exception? failure = null;
+        t.RegisterWork(new Work(t2 =>
+        {
+            try
+            {
+                fn(t2);
+            }
+            catch (Exception e)
+            {
+                failure = e;
+            }
+            done.Set();
+        }));
+        Plat.Ctx(t)!.Interrupt();
+        if (!done.Wait(TimeSpan.FromSeconds(20)))
+        {
+            throw new InvalidOperationException($"task {tid} did not run its work");
+        }
+        if (failure is not null)
+        {
+            throw new InvalidOperationException("task work failed", failure);
+        }
+    }
+
+    public void Syscall(int tid, ulong sysno, ulong[] args)
+    {
+        var p = new ulong[7];
+        p[0] = sysno;
+        args.CopyTo(p, 1);
+        Plat.Ctx(Task(tid))!.Queue(p);
+    }
+
+    public void Quiesce()
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        int stable = 0;
+        while (stable < 3)
+        {
+            if (DateTime.UtcNow > deadline)
+            {
+                throw new InvalidOperationException("tasks did not quiesce");
+            }
+            Thread.Sleep(2);
+            bool ok = true;
+            foreach (var t in K.TaskSet()!.Root.TasksList())
+            {
+                switch (t.TaskGoroutineState())
+                {
+                    case TaskGoroutineState.TaskGoroutineNonexistent:
+                    case TaskGoroutineState.TaskGoroutineStopped:
+                    case TaskGoroutineState.TaskGoroutineBlockedInterruptible:
+                        break;
+                    case TaskGoroutineState.TaskGoroutineRunningApp:
+                        if (Plat.Ctx(t) is not { } c || !c.Idle())
+                        {
+                            ok = false;
+                        }
+                        break;
+                    default:
+                        ok = false;
+                        break;
+                }
+            }
+            stable = ok ? stable + 1 : 0;
+        }
+    }
+
+    private List<KTask> SortedTasks()
+    {
+        var root = K.TaskSet()!.Root;
+        var ts = root.TasksList();
+        ts.Sort((a, b) => root.IDOfTask(a).Value.CompareTo(root.IDOfTask(b).Value));
+        return ts;
+    }
+
+    private void Returns()
+    {
+        Quiesce();
+        var root = K.TaskSet()!.Root;
+        foreach (var t in SortedTasks())
+        {
+            if (Plat.Ctx(t)!.TakeRet(out ulong r))
+            {
+                Out.Add(string.Create(CultureInfo.InvariantCulture, $"= {root.IDOfTask(t).Value} {(long)r}"));
+            }
+        }
+    }
+
+    public void Init()
+    {
+        Gvx.Cpuid.Amd64.Cpuid.Initialize();
+        MemutilPkg.CreateMemFD("syscalls-golden", 0, out long memfd);
+        if (MemoryFile.NewMemoryFile(memfd, new MemoryFileOpts { Accounting = MemoryLocked.NewMemoryLocked() }, out var mf) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("NewMemoryFile failed");
+        }
+        K = new KernelT(Plat);
+        SyscallsLinux.Bind();
+        TestSyscallRouter.Use(K, SyscallsLinux.AMD64);
+        K.SetMemoryFile(mf!);
+        if (Vdso.PrepareVDSO(mf!, out VDSO? vdso) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("PrepareVDSO failed");
+        }
+        var tk = new Timekeeper();
+        if (mf!.Allocate(PageSize, new AllocOpts { Kind = MemoryKind.System }, out var paramsRange) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("Allocate failed");
+        }
+        var parameters = new VDSOParamPage(mf, paramsRange);
+        tk.SetClocks(new CalibratedClocks(false), parameters);
+        var userNS = UserNamespace.NewRootUserNamespace();
+        var creds = Credentials.NewRootCredentials(userNS);
+        string? ierr = K.Init(new InitKernelArgs
+        {
+            FeatureSetAmd64 = Gvx.Cpuid.Amd64.Cpuid.HostFeatureSet(),
+            Timekeeper = tk,
+            RootUserNamespace = userNS,
+            ApplicationCores = 4,
+            Vdso = vdso,
+            VdsoParams = parameters,
+            RootUTSNamespace = new UTSNamespace("host", "domain", userNS),
+            RootIPCNamespace = new IPCNamespace(userNS),
+            RootPIDNamespace = PIDNamespace.NewRoot(userNS),
+            MaxFDLimit = KernelConsts.MaxFdLimit,
+        });
+        if (ierr is not null)
+        {
+            throw new InvalidOperationException($"Init: {ierr}");
+        }
+        var sctx = K.SupervisorContext();
+        var vfsObj = K.VFS();
+        // Go's Init mounts the cgroup2fs singleton, which takes an anonymous
+        // device minor. Stage 1 has no cgroups; take the minor so the root
+        // tmpfs gets Go's device number.
+        if (vfsObj.GetAnonBlockDevMinor(out _) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("GetAnonBlockDevMinor failed");
+        }
+        vfsObj.MustRegisterFilesystemType("tmpfs", new TmpfsType(), new RegisterFilesystemTypeOptions { AllowUserMount = true });
+        if (vfsObj.NewMountNamespace(sctx, creds, "", "tmpfs", new MountOptions(), K, out var mntns) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("NewMountNamespace failed");
+        }
+        var root = mntns!.Root(sctx);
+        var pop = new PathOperation { Root = root, Start = root, Path = Fspath.Path.Parse("/init"u8) };
+        var oopts = new OpenOptions { Flags = (uint)(Linux.O_CREAT | Linux.O_WRONLY), Mode = (FileMode)493 };
+        if (vfsObj.OpenAt(sctx, creds, ref pop, ref oopts, out var initFD) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("OpenAt failed");
+        }
+        initFD!.Write(sctx, IOSequence.OfBytes(KernelElf()), default, out _);
+        initFD.DecRef(sctx);
+        root.DecRef(sctx);
+        var ls = Limits.NewLinuxLimitSet();
+        ls.SetUnchecked(LimitType.AS, new Limit(Limits.Infinity, Limits.Infinity));
+        ls.SetUnchecked(LimitType.NumberOfFiles, new Limit(64, 4096));
+        ls.SetUnchecked(LimitType.ProcessCount, new Limit(Limits.Infinity, Limits.Infinity));
+        var fdTable = K.NewFDTable();
+        string? cerr = K.CreateProcess(new CreateProcessArgs
+        {
+            Filename = "/init",
+            Argv = ["/init"],
+            WorkingDirectory = "/",
+            Credentials = creds,
+            FDTable = fdTable,
+            Umask = 0x12,
+            MountNamespace = mntns,
+            Limits = ls,
+            MaxSymlinkTraversals = Linux.MaxSymlinkTraversals,
+            UTSNamespace = K.RootUTSNamespace()!,
+            IPCNamespace = K.RootIPCNamespace()!,
+            PIDNamespace = K.RootPIDNamespace(),
+            Origin = TaskOrigin.OriginExec,
+        }, out _, out _);
+        fdTable.DecRef(sctx);
+        if (cerr is not null)
+        {
+            throw new InvalidOperationException($"CreateProcess: {cerr}");
+        }
+        if (K.Start() is { } serr)
+        {
+            throw new InvalidOperationException($"Start: {serr}");
+        }
+        Quiesce();
+        Run(1, t =>
+        {
+            var mm = t.MemoryManager()!;
+            if (mm.MMap(t, new MMapOpts { Length = 16 * PageSize, Private = true, Perms = AccessType.ReadWrite, MaxPerms = AccessType.AnyAccess }, out var stack) != Errno.NOERRNO)
+            {
+                throw new InvalidOperationException("MMap failed");
+            }
+            t.Arch().SetStack(stack.Value + 16 * PageSize);
+            if (mm.MMap(t, new MMapOpts
+            {
+                Length = ScratchPages * PageSize,
+                Addr = new Addr(ScratchAddr),
+                Fixed = true,
+                Private = true,
+                Perms = AccessType.ReadWrite,
+                MaxPerms = AccessType.AnyAccess,
+            }, out _) != Errno.NOERRNO)
+            {
+                throw new InvalidOperationException("MMap failed");
+            }
+            var r = t.FSContext().RootDirectory();
+            var p = new PathOperation { Root = r, Start = r, Path = Fspath.Path.Parse("/"u8) };
+            var o = new OpenOptions { Flags = (uint)Linux.O_RDONLY };
+            if (t.Kernel().VFS().OpenAt(t, t.Credentials(), ref p, ref o, out var file) != Errno.NOERRNO)
+            {
+                throw new InvalidOperationException("OpenAt failed");
+            }
+            if (t.NewFDs(0, [file!, file!, file!], default, out _) != Errno.NOERRNO)
+            {
+                throw new InvalidOperationException("NewFDs failed");
+            }
+            file!.DecRef(t);
+            r.DecRef(t);
+        });
+    }
+
+    public void Close()
+    {
+        K.Kill(Linux.WaitStatusExit(0));
+        K.WaitExited();
+    }
+
+    internal static byte[] KernelElf()
+    {
+        var b = new byte[64 + 56];
+        b[0] = 0x7f;
+        b[1] = (byte)'E';
+        b[2] = (byte)'L';
+        b[3] = (byte)'F';
+        b[4] = 2;
+        b[5] = 1;
+        b[6] = 1;
+        BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(16), 2);
+        BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(18), 62);
+        BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(20), 1);
+        BinaryPrimitives.WriteUInt64LittleEndian(b.AsSpan(24), 0x400000);
+        BinaryPrimitives.WriteUInt64LittleEndian(b.AsSpan(32), 64);
+        BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(52), 64);
+        BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(54), 56);
+        BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(56), 1);
+        var ph = b.AsSpan(64);
+        BinaryPrimitives.WriteUInt32LittleEndian(ph, 1);
+        BinaryPrimitives.WriteUInt32LittleEndian(ph[4..], 5);
+        BinaryPrimitives.WriteUInt64LittleEndian(ph[16..], 0x400000);
+        BinaryPrimitives.WriteUInt64LittleEndian(ph[24..], 0x400000);
+        BinaryPrimitives.WriteUInt64LittleEndian(ph[32..], 120);
+        BinaryPrimitives.WriteUInt64LittleEndian(ph[40..], 120);
+        BinaryPrimitives.WriteUInt64LittleEndian(ph[48..], 0x10000);
+        return b;
+    }
+
+    private byte[] CopyIn(int tid, ulong addr, int n)
+    {
+        var b = new byte[n];
+        if (Task(tid).MemoryManager()!.CopyIn(K.SupervisorContext(), new Addr(addr), b, default, out _) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException($"CopyIn {addr:x}");
+        }
+        return b;
+    }
+
+    private void CopyOut(int tid, ulong addr, ReadOnlySpan<byte> b)
+    {
+        if (Task(tid).MemoryManager()!.CopyOut(K.SupervisorContext(), new Addr(addr), b, default, out _) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException($"CopyOut {addr:x}");
+        }
+    }
+
+    private static ulong N(string s)
+    {
+        bool neg = s.StartsWith('-');
+        if (neg)
+        {
+            s = s[1..];
+        }
+        ulong v = s.StartsWith("0x", StringComparison.Ordinal)
+            ? ulong.Parse(s[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture)
+            : ulong.Parse(s, CultureInfo.InvariantCulture);
+        return neg ? (ulong)-(long)v : v;
+    }
+
+    private static string X(ulong v) => "0x" + v.ToString("x", CultureInfo.InvariantCulture);
+
+    private static string O(ulong v) => v == 0 ? "0" : "0" + Convert.ToString((long)v, 8);
+
+    public void Op(string line)
+    {
+        Out.Add("> " + line);
+        string[] fs = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        int tid = fs.Length > 1 ? (int)N(fs[1]) : 0;
+        var ci = CultureInfo.InvariantCulture;
+        switch (fs[0])
+        {
+            case "sys":
+                {
+                    var args = new ulong[fs.Length - 3];
+                    for (int i = 3; i < fs.Length; i++)
+                    {
+                        args[i - 3] = N(fs[i]);
+                    }
+                    Syscall(tid, N(fs[2]), args);
+                    Returns();
+                    break;
+                }
+            case "str":
+                {
+                    string[] rest = line.Split(' ', 4);
+                    string text = rest.Length == 4 ? rest[3] : "";
+                    CopyOut(tid, N(fs[2]), [.. Encoding.UTF8.GetBytes(text), 0]);
+                    break;
+                }
+            case "poke":
+                // A user access that faults prints "fault" instead of failing.
+                if (Task(tid).MemoryManager()!.CopyOut(K.SupervisorContext(), new Addr(N(fs[2])), Convert.FromHexString(fs[3]), default, out _) != Errno.NOERRNO)
+                {
+                    Out.Add("fault");
+                }
+                break;
+            case "u64":
+            case "u32":
+                {
+                    int w = fs[0] == "u64" ? 8 : 4;
+                    var b = new byte[(fs.Length - 3) * w];
+                    for (int i = 3; i < fs.Length; i++)
+                    {
+                        if (w == 8)
+                        {
+                            BinaryPrimitives.WriteUInt64LittleEndian(b.AsSpan((i - 3) * 8), N(fs[i]));
+                        }
+                        else
+                        {
+                            BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan((i - 3) * 4), (uint)N(fs[i]));
+                        }
+                    }
+                    CopyOut(tid, N(fs[2]), b);
+                    break;
+                }
+            case "peek":
+                {
+                    var b = new byte[N(fs[3])];
+                    Out.Add(Task(tid).MemoryManager()!.CopyIn(K.SupervisorContext(), new Addr(N(fs[2])), b, default, out _) != Errno.NOERRNO
+                        ? "fault" : Convert.ToHexStringLower(b));
+                }
+                break;
+            case "cstr":
+                {
+                    var b = CopyIn(tid, N(fs[2]), (int)N(fs[3]));
+                    int i = Array.IndexOf(b, (byte)0);
+                    Out.Add(GoText.Quote(i >= 0 ? b.AsSpan(0, i) : b));
+                    break;
+                }
+            case "stat":
+                {
+                    var b = CopyIn(tid, N(fs[2]), 144).AsSpan();
+                    Out.Add(string.Create(ci,
+                        $"dev={X(BinaryPrimitives.ReadUInt64LittleEndian(b))} ino={BinaryPrimitives.ReadUInt64LittleEndian(b[8..])} nlink={BinaryPrimitives.ReadUInt64LittleEndian(b[16..])} mode={O(BinaryPrimitives.ReadUInt32LittleEndian(b[24..]))} uid={BinaryPrimitives.ReadUInt32LittleEndian(b[28..])} gid={BinaryPrimitives.ReadUInt32LittleEndian(b[32..])} rdev={X(BinaryPrimitives.ReadUInt64LittleEndian(b[40..]))} size={BinaryPrimitives.ReadInt64LittleEndian(b[48..])} blksize={BinaryPrimitives.ReadInt64LittleEndian(b[56..])} blocks={BinaryPrimitives.ReadInt64LittleEndian(b[64..])}"));
+                    break;
+                }
+            case "statx":
+                {
+                    var b = CopyIn(tid, N(fs[2]), 256).AsSpan();
+                    Out.Add(string.Create(ci,
+                        $"mask={X(BinaryPrimitives.ReadUInt32LittleEndian(b))} blksize={BinaryPrimitives.ReadUInt32LittleEndian(b[4..])} attr={X(BinaryPrimitives.ReadUInt64LittleEndian(b[8..]))} nlink={BinaryPrimitives.ReadUInt32LittleEndian(b[16..])} uid={BinaryPrimitives.ReadUInt32LittleEndian(b[20..])} gid={BinaryPrimitives.ReadUInt32LittleEndian(b[24..])} mode={O(BinaryPrimitives.ReadUInt16LittleEndian(b[28..]))} ino={BinaryPrimitives.ReadUInt64LittleEndian(b[32..])} size={BinaryPrimitives.ReadUInt64LittleEndian(b[40..])} blocks={BinaryPrimitives.ReadUInt64LittleEndian(b[48..])} amask={X(BinaryPrimitives.ReadUInt64LittleEndian(b[56..]))} rdev={BinaryPrimitives.ReadUInt32LittleEndian(b[128..])}:{BinaryPrimitives.ReadUInt32LittleEndian(b[132..])} dev={BinaryPrimitives.ReadUInt32LittleEndian(b[136..])}:{BinaryPrimitives.ReadUInt32LittleEndian(b[140..])}"));
+                    break;
+                }
+            case "fds":
+                {
+                    var outs = new List<string>();
+                    Task(tid).FDTable()!.ForEach(K.SupervisorContext(), (fd, file, flags) =>
+                    {
+                        string s = string.Create(CultureInfo.InvariantCulture, $"{fd}:{X(file.StatusFlags())}");
+                        if (flags.CloseOnExec)
+                        {
+                            s += "*";
+                        }
+                        outs.Add(s);
+                        return true;
+                    });
+                    Out.Add("fds [" + string.Join(' ', outs) + "]");
+                    break;
+                }
+            case "tasks":
+                {
+                    Quiesce();
+                    var root = K.TaskSet()!.Root;
+                    foreach (var t in SortedTasks())
+                    {
+                        int ppid = t.Parent() is { } p ? root.IDOfTask(p).Value : 0;
+                        Out.Add(string.Create(ci, $"t {root.IDOfTask(t).Value} tg={root.IDOfThreadGroup(t.ThreadGroup()).Value} pp={ppid} x={t.ExitState()} es={X(t.ExitStatus().Value)}"));
+                    }
+                    break;
+                }
+            default:
+                throw new InvalidOperationException($"unknown op {line}");
+        }
+    }
+}
+
+public sealed class SyscallsGoldenTests
+{
+    private static bool Supported() =>
+        OperatingSystem.IsLinux() && System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
+        System.Runtime.InteropServices.Architecture.X64 && Environment.SystemPageSize == 4096;
+
+    private static string Quote(string s) => GoText.Quote(s);
+
+    private static string QuoteList(string[]? urls) =>
+        "[" + string.Join(' ', (urls ?? []).Select(Quote)) + "]";
+
+    [Fact]
+    public void TableMatchesGo()
+    {
+        SyscallsLinux.Bind();
+        var outp = new List<string>();
+        foreach (var (st, name) in new[] { (SyscallsLinux.AMD64, "amd64"), (SyscallsLinux.ARM64, "arm64") })
+        {
+            outp.Add($"table {name} audit=0x{st.AuditNumber.ToString("x", CultureInfo.InvariantCulture)}");
+            foreach (var (n, sc) in st.Table.OrderBy(kv => kv.Key))
+            {
+                outp.Add(string.Create(CultureInfo.InvariantCulture,
+                    $"{n} {sc.Name} {(int)sc.SupportLevel} {Quote(sc.Note)} {QuoteList(sc.URLs)}"));
+                Assert.NotNull(sc.Fn);
+            }
+            foreach (var (a, n) in st.Emulate.OrderBy(kv => kv.Key))
+            {
+                outp.Add(string.Create(CultureInfo.InvariantCulture, $"emulate 0x{a:x} {n}"));
+            }
+        }
+        Assert.Equal(Golden.Lines("syscalls", "table.txt"), outp);
+    }
+
+    private static SyscallArguments Args(params ulong[] vals)
+    {
+        var a = default(SyscallArguments);
+        for (int i = 0; i < vals.Length; i++)
+        {
+            a[i] = new SyscallArgument(vals[i]);
+        }
+        return a;
+    }
+
+    /// <summary>
+    /// getpid, read and write of 4 KiB on tmpfs, and a pipe round trip allocate
+    /// nothing, as in Go (oracle/syscallsgolden/bench_test.go).
+    /// </summary>
+    [Fact]
+    public void HotSyscallsDoNotAllocate()
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        var f = new SyscallsTestFixture();
+        f.Init();
+        try
+        {
+            long getpid = -1, read = -1, write = -1, pipe = -1;
+            bool ok = true;
+            f.Run(1, t =>
+            {
+                const ulong scratch = SyscallsTestFixture.ScratchAddr;
+                ulong buf = scratch + 4 * 4096;
+                t.CopyOutBytes(new Addr(scratch), "/bench\0"u8, out _);
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Openat(t, 257, Args(unchecked((ulong)(long)Linux.AT_FDCWD), scratch, (ulong)(Linux.O_CREAT | Linux.O_RDWR), 0x1a4), out ulong fd, out _));
+                Assert.Equal(3UL, fd);
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Pipe2(t, 293, Args(scratch + 0x100, 0), out _, out _));
+                var noArgs = default(SyscallArguments);
+                var lseek = Args(3, 0, (ulong)Linux.SEEK_SET);
+                var rw = Args(3, buf, 4096);
+                var pr = Args(4, buf, 4096);
+                var pw = Args(5, buf, 4096);
+                SyscallsLinux.Write(t, 1, rw, out _, out _);
+                getpid = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        SyscallsLinux.Getpid(t, 39, noArgs, out _, out _);
+                    }
+                });
+                read = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        SyscallsLinux.Lseek(t, 8, lseek, out _, out _);
+                        ok &= SyscallsLinux.Read(t, 0, rw, out ulong n, out _) == Errno.NOERRNO && n == 4096;
+                    }
+                });
+                write = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        SyscallsLinux.Lseek(t, 8, lseek, out _, out _);
+                        ok &= SyscallsLinux.Write(t, 1, rw, out ulong n, out _) == Errno.NOERRNO && n == 4096;
+                    }
+                });
+                pipe = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        ok &= SyscallsLinux.Write(t, 1, pw, out ulong n, out _) == Errno.NOERRNO && n == 4096;
+                        ok &= SyscallsLinux.Read(t, 0, pr, out n, out _) == Errno.NOERRNO && n == 4096;
+                    }
+                });
+            });
+            Assert.True(ok);
+            Assert.Equal(0, getpid);
+            Assert.Equal(0, read);
+            Assert.Equal(0, write);
+            Assert.Equal(0, pipe);
+        }
+        finally
+        {
+            f.Close();
+        }
+    }
+
+    public static TheoryData<string> Scripts()
+    {
+        var data = new TheoryData<string>();
+        foreach (string line in Golden.Lines("syscalls", "scripts.txt"))
+        {
+            if (line.StartsWith("# ", StringComparison.Ordinal))
+            {
+                data.Add(line[2..]);
+            }
+        }
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(Scripts))]
+    public void ScriptMatchesGo(string name)
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        string[] all = Golden.Lines("syscalls", "scripts.txt");
+        int start = Array.IndexOf(all, "# " + name) + 1;
+        int end = start;
+        while (end < all.Length && !all[end].StartsWith("# ", StringComparison.Ordinal))
+        {
+            end++;
+        }
+        var golden = all[start..end];
+        var f = new SyscallsTestFixture();
+        f.Init();
+        try
+        {
+            int i = 0;
+            while (i < golden.Length)
+            {
+                string line = golden[i];
+                Assert.StartsWith("> ", line);
+                int first = f.Out.Count;
+                f.Op(line[2..]);
+                for (int j = first; j < f.Out.Count; j++, i++)
+                {
+                    Assert.True(i < golden.Length, $"extra output: {f.Out[j]}");
+                    Assert.Equal(golden[i], f.Out[j]);
+                }
+            }
+        }
+        finally
+        {
+            f.Close();
+        }
+    }
+}
