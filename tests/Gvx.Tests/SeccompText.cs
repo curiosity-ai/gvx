@@ -132,6 +132,58 @@ internal sealed class SeccompText(string s, Values? vals)
         return isOr ? new Or([.. rules]) : new And([.. rules]);
     }
 
+    /// <summary>Formats a matcher in the rule text format (twin of bfMatcherText in oracle/golden_bootfilter.go).</summary>
+    public static string Format(IValueMatcher? vm) => vm switch
+    {
+        null => "_",
+        AnyValue => "*",
+        NonNegativeFD => "fd",
+        EqualTo m => "eq" + m.Value.ToString("x", CultureInfo.InvariantCulture),
+        NotEqual m => "ne" + m.Value.ToString("x", CultureInfo.InvariantCulture),
+        GreaterThan m => "gt" + m.Value.ToString("x", CultureInfo.InvariantCulture),
+        GreaterThanOrEqual m => "ge" + m.Value.ToString("x", CultureInfo.InvariantCulture),
+        LessThan m => "lt" + m.Value.ToString("x", CultureInfo.InvariantCulture),
+        LessThanOrEqual m => "le" + m.Value.ToString("x", CultureInfo.InvariantCulture),
+        MaskedEqualMatcher m => "me" + m.Mask.ToString("x", CultureInfo.InvariantCulture) + "/" + m.Value.ToString("x", CultureInfo.InvariantCulture),
+        _ => throw new FormatException("matcher " + vm.GetType().Name),
+    };
+
+    /// <summary>Formats a rule in the rule text format (twin of bfRuleText in oracle/golden_bootfilter.go).</summary>
+    public static string Format(ISyscallRule r)
+    {
+        switch (r)
+        {
+            case MatchAll:
+                return "A";
+            case PerArg pa:
+                var parts = new string[PerArg.Length];
+                for (int k = 0; k < PerArg.Length; k++)
+                {
+                    parts[k] = Format(pa[k]);
+                }
+                return "P(" + string.Join(",", parts) + ")";
+            case CompoundRule c:
+                var subs = new string[c.Count];
+                for (int k = 0; k < c.Count; k++)
+                {
+                    subs[k] = Format(c[k]);
+                }
+                return (c is Or ? "O(" : "N(") + string.Join(",", subs) + ")";
+        }
+        throw new FormatException("rule " + r.GetType().Name);
+    }
+
+    /// <summary>Formats rules as "sysno=rule" entries in sysno order, or "-" when empty.</summary>
+    public static string Format(SyscallRules sr)
+    {
+        var parts = new List<string>();
+        foreach (ulong sysno in sr.Sysnos())
+        {
+            parts.Add(sysno.ToString(CultureInfo.InvariantCulture) + "=" + Format(sr.Get(sysno)!));
+        }
+        return parts.Count == 0 ? "-" : string.Join(" ", parts);
+    }
+
     public static ISyscallRule ParseRule(string s, Values? vals = null)
     {
         var p = new SeccompText(s, vals);
