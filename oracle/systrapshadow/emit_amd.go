@@ -23,6 +23,9 @@ func main() {
 	dir := os.Args[1]
 	emitFile(filepath.Join(dir, "x86decode.txt"), emitDecode)
 	emitFile(filepath.Join(dir, "patcher_amd64.txt"), emitPatcher)
+	emitFile(filepath.Join(dir, "viewmap.txt"), emitViewMap)
+	emitFile(filepath.Join(dir, "islands.txt"), emitIslands)
+	emitFile(filepath.Join(dir, "small.txt"), emitSmall)
 }
 
 func emitFile(path string, fn func(w *bufio.Writer)) {

@@ -196,8 +196,14 @@ func systrapAmd64Spec() systrapShadowSpec {
 			"sites_amd64_xplat.go",
 			"islandarena_xplat.go",
 			"islandslot_xplat.go",
+			"viewmap_xplat.go",
+			"windowlayout_xplat.go",
+			"stubimage_xplat.go",
+			"fault_access_xplat.go",
+			"sysmsg_budget_xplat.go",
+			"sysmsg_limit_xplat.go",
 		},
-		emitters: []string{"emit_amd.go"},
+		emitters: []string{"emit_amd.go", "emit_small.go"},
 	}
 }
 
