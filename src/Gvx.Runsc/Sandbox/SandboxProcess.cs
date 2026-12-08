@@ -282,18 +282,7 @@ public sealed partial class Sandbox
         donations.DonateLogFile("pod-init-config-fd", conf.PodInitConfig, LinuxAbi.O_RDONLY, lfOpts);
         donations.DonateAndClose("sink-fds", [.. args.SinkFiles]);
 
-        if (conf.TestOnlyAutosaveImagePath.Length != 0)
-        {
-            throw new RunscException("failed to create auto save files: checkpoint files are not supported by this port yet");
-        }
-        if (args.FSRestoreImagePaths.Any(p => p.Length != 0))
-        {
-            throw new RunscException("failed to open filesystem checkpoint files: filesystem restore is not supported by this port yet");
-        }
-        if (spec.Annotations is { } ann && (ann.ContainsKey("dev.gvisor.internal.checkpoint.path") || ann.ContainsKey("dev.gvisor.internal.fscheckpoint.path")))
-        {
-            throw new RunscException("workload-triggered checkpoints are not supported by this port yet");
-        }
+        ConfigureSandboxProcessCheckpointFiles(conf, args, cmd, donations);
 
         Platformdesc.Desc gPlatform;
         try
@@ -573,7 +562,7 @@ public sealed partial class Sandbox
             donations.Donate("exec-fd", args.ExecFile);
         }
         nextFD = donations.Transfer(cmd, nextFD);
-        CheckNotDirectories([.. cmd.ExtraFiles.Select(f => f.SafeFileHandle)]);
+        CheckNotDirectories([.. cmd.ExtraFiles.Select(f => (f.SafeFileHandle, f.Name))]);
         // Files passed with --pass-fd may be directories.
         _ = Agency.DonateAndTransferCustomFiles(cmd, nextFD, args.PassFiles);
         // The container id is the last argument.
@@ -741,31 +730,9 @@ public sealed partial class Sandbox
 
     private void ConfigureStdios(Config conf, FileStream[] stdios)
     {
-        CheckNotDirectories([.. stdios.Select(f => new Microsoft.Win32.SafeHandles.SafeFileHandle(GoFile.FdOf(f), ownsHandle: false))]);
-        if (conf.Rootless || conf.TestOnlyAllowRunAsCurrentUserWithoutChroot)
-        {
-            // Rootless and test sandboxes run as the current user.
-            return;
-        }
-        if (UID < 0 || GID < 0)
-        {
-            throw new InvalidOperationException($"sandbox UID/GID is not set: {UID}/{GID}");
-        }
-        foreach (FileStream file in stdios)
-        {
-            Log.Debugf($"Changing {GoText.Quote(file.Name)} ownership to {UID}/{GID}");
-            int r = Posix.Fchown(GoFile.FdOf(file), (uint)UID, (uint)GID);
-            if (r < 0)
-            {
-                Errno e = Gvx.Host.HostErrno.FromResult(r);
-                if (e is Errno.EINVAL or Errno.EPERM or Errno.EROFS)
-                {
-                    Log.Warningf($"can't change an owner of {file.Name}: chown {file.Name}: {e.HostMessage()}");
-                    continue;
-                }
-                throw new GoPathError("chown", file.Name, e);
-            }
-        }
+        (Microsoft.Win32.SafeHandles.SafeFileHandle, string)[] named = [.. stdios.Select(f => (new Microsoft.Win32.SafeHandles.SafeFileHandle(GoFile.FdOf(f), ownsHandle: false), f.Name))];
+        CheckNotDirectories(named);
+        ChownStdios(conf, named);
     }
 
     // checkBinaryPermissions explains a failure to execute the sentry.

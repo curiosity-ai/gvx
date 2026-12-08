@@ -427,7 +427,10 @@ public sealed partial class Sandbox
     }
 
     /// <summary>Connects to the sandbox's control server. The client refuses to send directories.</summary>
-    internal UrpcClient SandboxConnect()
+    internal UrpcClient SandboxConnect() => SandboxConnect(checkFiles: true);
+
+    /// <summary>Connects to the sandbox's control server; checkFiles refuses to send directories.</summary>
+    internal UrpcClient SandboxConnect(bool checkFiles)
     {
         Log.Debugf($"Connecting to sandbox {GoText.Quote(ID)}");
         string path = GetControlSocketPath();
@@ -454,7 +457,7 @@ public sealed partial class Sandbox
             {
                 throw ConnError(Gvx.Unet.Unet.Message(e));
             }
-            return new UrpcClient(conn!.Socket) { CheckFiles = CheckNotDirectories };
+            return checkFiles ? new UrpcClient(conn!.Socket) { CheckFiles = CheckNotDirectories } : conn!;
         }
         finally
         {
@@ -492,25 +495,28 @@ public sealed partial class Sandbox
     }
 
     /// <summary>Throws if a file to send is a directory (Go: checkNotDirectories).</summary>
-    internal static void CheckNotDirectories(Microsoft.Win32.SafeHandles.SafeFileHandle[] files)
+    internal static void CheckNotDirectories(Microsoft.Win32.SafeHandles.SafeFileHandle[] files) =>
+        CheckNotDirectories([.. files.Where(f => f is not null).Select(f => (f, FdName(f)))]);
+
+    /// <summary>
+    /// Throws if a file to send is a directory (Go: checkNotDirectories).
+    /// Names are the names Go's os.File would carry.
+    /// </summary>
+    internal static void CheckNotDirectories(IReadOnlyList<(Microsoft.Win32.SafeHandles.SafeFileHandle File, string Name)> files)
     {
         Span<byte> st = stackalloc byte[256];
-        foreach (Microsoft.Win32.SafeHandles.SafeFileHandle f in files)
+        foreach ((Microsoft.Win32.SafeHandles.SafeFileHandle f, string name) in files)
         {
-            if (f is null)
-            {
-                continue;
-            }
             int fd = (int)f.DangerousGetHandle();
             int r = Posix.Fstatat(fd, "\0"u8, st, 0x1000 /* AT_EMPTY_PATH */);
             if (r < 0)
             {
-                throw new RunscException($"checking file (FD {fd}) before passing it to the sandbox: {Gvx.Host.HostErrno.FromResult(r).HostMessage()}");
+                throw new RunscException($"checking file {GoText.Quote(name)} (FD {fd}) before passing it to the sandbox: stat {name}: {Gvx.Host.HostErrno.FromResult(r).HostMessage()}");
             }
             uint mode = System.Runtime.InteropServices.MemoryMarshal.Read<uint>(st[(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64 ? 24 : 16)..]);
             if ((mode & 0xf000) == 0x4000)
             {
-                throw new RunscException($"cannot pass directory (FD {fd}) to the sandbox");
+                throw new RunscException($"cannot pass directory {GoText.Quote(name)} (FD {fd}) to the sandbox");
             }
         }
     }
@@ -816,21 +822,28 @@ public sealed partial class Sandbox
     /// <summary>Destroys a container of the sandbox; the root container destroys the sandbox.</summary>
     public void DestroyContainer(string cid)
     {
+        try
+        {
+            DestroyContainerCore(cid);
+        }
+        catch (RunscException) when (!IsRunning())
+        {
+            // The sandbox is gone, and its containers with it.
+        }
+    }
+
+    private void DestroyContainerCore(string cid)
+    {
         if (IsRootContainer(cid))
         {
+            Log.Debugf($"Destroying root container by destroying sandbox, cid: {cid}");
             DestroyCore();
             return;
         }
-        if (!IsRunning())
-        {
-            // The sandbox is gone, and its containers with it.
-            return;
-        }
-        Log.Debugf($"Destroying container, cid: {cid}");
+        Log.Debugf($"Destroying container, cid: {cid}, sandbox: {ID}");
         try
         {
-            string arg = cid;
-            CallNoResult(Sentryapi.ContMgrDestroySubcontainer, arg, SentryapiJson.Default.String);
+            CallNoResult(Sentryapi.ContMgrDestroySubcontainer, cid, SentryapiJson.Default.String);
         }
         catch (RunscException e)
         {

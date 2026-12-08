@@ -33,7 +33,7 @@ public record struct Mapping(
 public record struct CgroupEntry(uint HierarchyID, ByteString Controllers, ByteString Path);
 
 /// <summary>The procfs dump of one process (Go <c>procfs.ProcessProcfsDump</c>). See proc(5).</summary>
-public sealed class ProcessProcfsDump
+public sealed partial class ProcessProcfsDump
 {
     /// <summary>The target of /proc/[pid]/exe.</summary>
     public ByteString Exe;

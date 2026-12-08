@@ -257,7 +257,14 @@ public sealed class Debug : ISubCommand
             {
                 RunscUtil.Fatalf($"Mount failed: invalid option: {_mount.Value}");
             }
-            throw CmdFuncs.Unported("Sandbox.Mount (runsc/sandbox/sandbox.go)");
+            try
+            {
+                c.Sandbox.Mount(c.ID, opts[0], opts[1], opts[2]);
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                RunscUtil.Fatalf(e.Message);
+            }
         }
         if (_drainDcache.Value.Length != 0)
         {
@@ -270,10 +277,136 @@ public sealed class Debug : ISubCommand
                 return RunscUtil.Errorf($"draining dentry cache: {e.Message}");
             }
         }
-        if (_profileBlock.Value.Length != 0 || _profileCPU.Value.Length != 0 || _profileHeap.Value.Length != 0 || _profileMutex.Value.Length != 0 || _trace.Value.Length != 0)
+        return CollectProfiles(c);
+    }
+
+    // One profile to collect: its output, the call that writes it, and its name in errors.
+    private sealed record ProfileJob(GoFile File, Action<GoFile> Collect, string What)
+    {
+        public Exception? Err;
+    }
+
+    // Opens the profile outputs, collects the profiles in parallel, and
+    // reports the errors (the end of Go's Debug.Execute).
+    private ExitStatus CollectProfiles(RunscContainer c)
+    {
+        Gvx.Runsc.Sandbox.Sandbox sb = c.Sandbox!;
+        var jobs = new List<ProfileJob>();
+        try
         {
-            throw CmdFuncs.Unported("Sandbox profiling calls (runsc/sandbox/sandbox.go and runsc/boot/pprof)");
+            (string Path, string Open, string What, Action<GoFile> Collect)[] specs =
+            [
+                (_profileBlock.Value, "blocking", "block", f => sb.BlockProfile(f, _duration.Value)),
+                (_profileCPU.Value, "cpu", "cpu", f => sb.CPUProfile(f, _duration.Value)),
+                (_profileHeap.Value, "heap", "heap", f => sb.HeapProfile(f, _delay.Value)),
+                (_profileMutex.Value, "mutex", "mutex", f => sb.MutexProfile(f, _duration.Value)),
+                (_trace.Value, "trace", "trace", f => sb.Trace(f, _duration.Value)),
+            ];
+            foreach ((string path, string open, string what, Action<GoFile> collect) in specs)
+            {
+                if (path.Length == 0)
+                {
+                    continue;
+                }
+                try
+                {
+                    jobs.Add(new ProfileJob(GoOs.OpenFile(path, Gvx.Abi.Linux.O_CREAT | Gvx.Abi.Linux.O_WRONLY | Gvx.Abi.Linux.O_TRUNC, 0x1a4), collect, what));
+                }
+                catch (Exception e) when (e is RunscException or IOException)
+                {
+                    return RunscUtil.Errorf($"error opening {open} profile output: {e.Message}");
+                }
+            }
+            if (jobs.Count == 0)
+            {
+                return ExitStatus.ExitSuccess;
+            }
+
+            // Collect profiles.
+            var threads = new List<Thread>();
+            foreach (ProfileJob job in jobs)
+            {
+                var t = new Thread(() =>
+                {
+                    try
+                    {
+                        job.Collect(job.File);
+                    }
+                    catch (Exception e) when (e is RunscException or IOException)
+                    {
+                        job.Err = e;
+                    }
+                })
+                { IsBackground = true };
+                t.Start();
+                threads.Add(t);
+            }
+            using var ready = new ManualResetEventSlim(false);
+            new Thread(() =>
+            {
+                foreach (Thread t in threads)
+                {
+                    t.Join();
+                }
+                ready.Set();
+            })
+            { IsBackground = true }.Start();
+
+            // Before sleeping, allow us to catch signals and try to exit
+            // gracefully before just exiting. If we can't wait for the
+            // collectors, then we will not be able to read the errors below
+            // safely.
+            using var signals = new SemaphoreSlim(0);
+            Action stop = Gvx.Sighandling.Sighandling.StartSignalForwarding(sig =>
+            {
+                if (sig is 15 /* SIGTERM */ or 2 /* SIGINT */)
+                {
+                    signals.Release();
+                }
+            });
+            try
+            {
+                if (WaitHandle.WaitAny([ready.WaitHandle, signals.AvailableWaitHandle]) == 1)
+                {
+                    signals.Wait();
+                    RunscUtil.Infof("caught signal, waiting at most one more second.");
+                    int which = WaitHandle.WaitAny([ready.WaitHandle, signals.AvailableWaitHandle], TimeSpan.FromSeconds(1));
+                    if (which == 1)
+                    {
+                        RunscUtil.Infof("caught second signal, exiting immediately.");
+                        GoProcess.Exit(1); // Not finished.
+                    }
+                    else if (which == WaitHandle.WaitTimeout)
+                    {
+                        RunscUtil.Infof("timeout, exiting.");
+                        GoProcess.Exit(1); // Not finished.
+                    }
+                }
+            }
+            finally
+            {
+                stop();
+            }
+
+            // Collect all errors.
+            int errorCount = 0;
+            foreach (ProfileJob job in jobs)
+            {
+                if (job.Err is { } err)
+                {
+                    errorCount++;
+                    RunscUtil.Infof($"error collecting {job.What} profile: {err.Message}");
+                    Gvx.Interop.Posix.Unlinkat(Gvx.Abi.Linux.AT_FDCWD, GoOs.CString(job.File.Name), 0);
+                }
+            }
+            return errorCount > 0 ? ExitStatus.ExitFailure : ExitStatus.ExitSuccess;
         }
-        return ExitStatus.ExitSuccess;
+        finally
+        {
+            foreach (ProfileJob job in jobs)
+            {
+                job.File.Dispose();
+            }
+        }
     }
 }
