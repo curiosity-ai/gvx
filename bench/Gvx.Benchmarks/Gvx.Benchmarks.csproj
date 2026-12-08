@@ -41,5 +41,8 @@
     <Compile Include="..\..\tests\Gvx.Tests\StackTestNet.cs" Link="StackTestNet.cs" />
     <ProjectReference Include="..\..\src\Gvx.Host\Gvx.Host.csproj" />
     <Compile Include="..\..\tests\Gvx.Tests\IPTablesTestNet.cs" Link="IPTablesTestNet.cs" />
+    <!-- vtfs and the vfs script interpreter shared with the golden tests. -->
+    <Compile Include="..\..\tests\Gvx.Tests\VfsTestFs.cs" Link="VfsTestFs.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\VfsTestState.cs" Link="VfsTestState.cs" />
   </ItemGroup>
 </Project>

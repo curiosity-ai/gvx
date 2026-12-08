@@ -177,6 +177,13 @@ public readonly ref struct Iterator
         return new Iterator(rest, nextEnd);
     }
 
+    /// <summary>
+    /// The pathname from the start of this component to the end of the last
+    /// component, with trailing separators removed. Empty if terminal. Lets
+    /// vfs.ResolvingPath copy the remaining path into storage it owns.
+    /// </summary>
+    public ReadOnlySpan<byte> Remaining => _partial;
+
     /// <summary>Equivalent to Next().Ok(), but faster. Precondition: Ok().</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool NextOk() => _end != _partial.Length;

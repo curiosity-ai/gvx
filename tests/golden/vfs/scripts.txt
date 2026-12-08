@@ -1,0 +1,656 @@
+newvfs => ok
+mkdir /a 0755 => ok
+mkdir /a/b 0755 => ok
+mkdir /a/b/c 0700 => ok
+mknod /a/f 0100644 => ok
+symlink b /a/lb => ok
+symlink /a/b/c /a/abs => ok
+symlink ../f /a/b/up => ok
+symlink loop1 /a/loop2 => ok
+symlink loop2 /a/loop1 => ok
+symlink '' /a/empty => ok
+symlink f/ /a/tdir => ok
+symlink nonexist /a/dangle => ok
+symlink /a/b/ /a/absdir => ok
+stat /a => ok ino=2 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/ => ok ino=2 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/f => ok ino=5 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/f/ => err=20
+stat /a/f/. => err=20
+stat /a/f/.. => err=20
+stat /a/b/c/../../f => ok ino=5 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/lb => ok ino=3 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/lb nofollow => ok ino=6 mode=120777 nlink=1 uid=0 gid=0 size=1 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/lb/ => ok ino=3 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/lb/c => ok ino=4 mode=40700 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/abs => ok ino=4 mode=40700 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/abs/.. => ok ino=3 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/b/up => ok ino=5 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/b/up/ => err=20
+stat /a/loop1 => err=40
+stat /a/loop1 nofollow => ok ino=10 mode=120777 nlink=1 uid=0 gid=0 size=5 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/loop1/x => err=40
+stat /a/empty => err=2
+stat /a/empty nofollow => ok ino=11 mode=120777 nlink=1 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/tdir => err=20
+stat /a/dangle => err=2
+stat /a/dangle nofollow => ok ino=13 mode=120777 nlink=1 uid=0 gid=0 size=8 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/absdir => ok ino=3 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/absdir nofollow => ok ino=14 mode=120777 nlink=1 uid=0 gid=0 size=5 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat '' => ok ino=1 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=2000/2000 mask=131f
+stat / => ok ino=1 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=2000/2000 mask=131f
+stat // => ok ino=1 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=2000/2000 mask=131f
+stat /.. => ok ino=1 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=2000/2000 mask=131f
+stat /../../a => ok ino=2 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat ///a///b// => ok ino=3 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /a/./b/./c/. => ok ino=4 mode=40700 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /nonexist => err=2
+stat /nonexist/x => err=2
+stat /a/f/x => err=20
+stat a => ok ino=2 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat a/b/../lb/c => ok ino=4 mode=40700 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+readlink /a/lb => ok b
+readlink /a/abs => ok /a/b/c
+readlink /a/f => err=22
+readlink /a/lb/ => err=22
+readlink /a/empty => ok 
+readlink '' => err=22
+get /a/b => ok mnt=2 ino=3 path=/a/b
+get /a/lb => ok mnt=2 ino=3 path=/a/b
+get /a/lb nofollow => ok mnt=2 ino=6 path=/a/lb
+get /a/b search => ok mnt=2 ino=3 path=/a/b
+get /a/f search => err=20
+get /a/abs/../.. => ok mnt=2 ino=2 path=/a
+cd /a/b => ok mnt=2 ino=3 path=/a/b
+stat .. => ok ino=2 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat ../f => ok ino=5 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat up => ok ino=5 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat ../lb/c => ok ino=4 mode=40700 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+get . => ok mnt=2 ino=3 path=/a/b
+get .. => ok mnt=2 ino=2 path=/a
+get '' => ok mnt=2 ino=3 path=/a/b
+cd /a/f => err=20
+cd /a/lb => ok mnt=2 ino=3 path=/a/b
+get . => ok mnt=2 ino=3 path=/a/b
+cd / => ok mnt=2 ino=1 path=/
+stat a/b nosym => ok ino=3 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat a/lb nosym => err=40
+stat a/lb nofollow nosym => ok ino=6 mode=120777 nlink=1 uid=0 gid=0 size=1 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat a/b beneath => err=22
+get a/b beneath => ok mnt=2 ino=3 path=/a/b
+get a/b/../.. beneath => ok mnt=2 ino=1 path=/
+get a/abs beneath => err=18
+get a/lb beneath => ok mnt=2 ino=3 path=/a/b
+get a/b inroot => ok mnt=2 ino=3 path=/a/b
+get /a/b inroot => ok mnt=2 ino=3 path=/a/b
+get a/b noxdev => ok mnt=2 ino=3 path=/a/b
+get a/abs noxdev => ok mnt=2 ino=4 path=/a/b/c
+cd /a => ok mnt=2 ino=2 path=/a
+get .. inroot => ok mnt=2 ino=2 path=/a
+get ../.. inroot => ok mnt=2 ino=2 path=/a
+get /b inroot => ok mnt=2 ino=3 path=/a/b
+get abs inroot => err=2
+get /lb inroot => ok mnt=2 ino=3 path=/a/b
+get lb beneath => ok mnt=2 ino=3 path=/a/b
+get ../a beneath => err=18
+access /a/f 4 => ok
+access /a/f 1 => err=13
+access /a/b/c 7 => ok
+statfs /a => ok type=5654 flags=0 namelen=255
+as user => ok
+stat /a/b/c/x => err=13
+access /a/b/c 1 => err=13
+access /a/f 2 => err=13
+mkdir /a/u 0755 => err=13
+as root => ok
+chmod /a/b/c 0755 => ok
+as user => ok
+stat /a/b/c => ok ino=4 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+as root => ok
+stat /a/b/c/../../../a/./lb/../b/c => ok ino=4 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+xattr /a/f => get=err=95 list=ok/0 set=err=95 rm=err=95 acl=ok/true bep=err=111
+xattr /a/missing => get=err=2 list=err=2/0 set=err=2 rm=err=2 acl=err=2/true bep=err=2
+pathname /a/b/c => wd=/a/b/c/ok r=/a/b/c/ok cwd=/a/b/c/ok fs=/a/b/c/ok
+pathname /a/lb => wd=/a/lb/ok r=/a/lb/ok cwd=/a/lb/ok fs=/a/lb/ok
+pathname / => wd=//ok r=//ok cwd=//ok fs=//ok
+mkdirall /x/y/z => ok
+stat /x/y/z => ok ino=17 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+mkdirall /x/y/z mustbedir => ok
+mkdirall /a/f/g => error: stat failed for "/a/f/g" during directory creation: not a directory
+mkdirall /a/f mustbedir => err=20
+mkdirall /a/lb/n/o => ok
+stat /a/b/n/o => ok ino=19 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+mkdirall /q/r/.. => ok
+synthmp /m/n/o => ok
+synthmp /a/f => ok
+synthmp /a/f/g => error: failed to create parent directory of mountpoint "/a/f/g": not a directory
+newvfs => ok
+mkdir '' 0755 => err=2
+mkdir / 0755 => err=17
+mkdir /d 0755 follow => err=22
+mkdir /d 01777 => ok
+stat /d => ok ino=2 mode=41777 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+mkdir /d 0755 => err=17
+mkdir /d/. 0755 => err=17
+mkdir /d/.. 0755 => err=17
+mkdir /nonexist/x 0755 => err=2
+mknod /d/f 0100600 => ok
+mknod /d/f/x 0100600 => err=20
+mknod /d/p 010644 => ok
+mknod /d/bad 0644 => err=22
+symlink t '' => err=2
+symlink t / => err=17
+symlink f /d/s => ok
+symlink t /d/s => err=17
+link /d/f /d/g => ok
+stat /d/g => ok ino=3 mode=100600 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+link /d/f '' => err=2
+link /d/f / => err=17
+link /d /d/dl => err=1
+link /d/missing /d/x => err=2
+link /d/f /d/s => err=17
+unlink '' => err=2
+unlink / => err=16
+unlink /d => err=21
+unlink /d/missing => err=2
+unlink /d/. => err=21
+unlink /d/f/ => err=20
+unlink /d/g => ok
+stat /d/f => ok ino=3 mode=100600 nlink=1 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+rmdir '' => err=2
+rmdir / => err=16
+rmdir /d => err=39
+rmdir /d/. => err=22
+rmdir /d/.. => err=39
+rmdir /d/f => err=20
+mkdir /d/e 0755 => ok
+mkdir /d/e/sub 0755 => ok
+rmdir /d/e => err=39
+rmdir /d/e/sub => ok
+rmdir /d/e => ok
+rename '' /d/x => err=2
+rename / /d/x => err=16
+rename /d/f '' => err=2
+rename /d/f / => err=16
+rename /d/f /d/. => err=16
+rename /d/. /d/x => err=16
+rename /d/.. /d/x => err=16
+rename /d/f /d/h => ok
+stat /d/h => ok ino=3 mode=100600 nlink=1 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+stat /d/f => err=2
+rename /d/h /d/s noreplace => err=17
+rename /d/h /d/h => ok
+mkdir /d/e 0755 => ok
+rename /d/h /d/e => err=21
+rename /d/e /d/h => err=20
+rename /d/e /d/e/x => err=22
+rename /d/h /d/e/h => ok
+rename /d/missing /d/x => err=2
+rename /d/h/ /d/x => err=2
+rename /d/e /d/x/ => ok
+stat /d/x => ok ino=8 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+link /d/e/h /d/x/l => err=2
+as user => ok
+mkdir /d/user 0700 => ok
+stat /d/user => ok ino=9 mode=40700 nlink=2 uid=1000 gid=1000 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+unlink /d/e/h => err=2
+chown /d/user 0 0 => err=1
+as root => ok
+chown /d/user 5 6 => ok
+stat /d/user => ok ino=9 mode=40700 nlink=2 uid=5 gid=6 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+newvfs => ok
+mkdir /d 0755 => ok
+open f1 /d/f creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=2 ino=3 path=/d/f
+write f1 hello => ok n=5
+write f1 -world => ok n=6
+seek f1 0 0 => ok off=0
+read f1 3 => ok n=3 data=68656c
+read f1 100 => ok n=8 data=6c6f2d776f726c64
+read f1 10 => EOF n=0 data=-
+pread f1 6 5 => ok n=5 data=776f726c64
+pread f1 100 5 => EOF n=0 data=-
+seek f1 -1 0 => err=22 off=0
+seek f1 2 1 => ok off=13
+seek f1 -2 2 => ok off=9
+seek f1 0 7 => err=22 off=0
+fstat f1 => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=11 mnt=2 dev=0:2 attr=0/2000 mask=131f
+fstatfs f1 => err=38 type=0
+fchmod f1 0600 => ok
+fstat f1 => ok ino=3 mode=100600 nlink=1 uid=0 gid=0 size=11 mnt=2 dev=0:2 attr=0/2000 mask=131f
+setfl f1 append|nonblock => ok flags=c02
+write f1 ! => ok n=1
+pread f1 0 100 => ok n=12 data=68656c6c6f2d776f726c6421
+setfl f1 direct => ok flags=4002
+setfl f1 rdonly => ok flags=2
+fdops f1 0x5401 => alloc=err=19 sync=err=22 syncdata=err=22 list=ok get=err=95 set=err=95 rm=err=95 ioctl=err=25 acl=ok/true syncfs=ok epollable=false locks=true dev=2 ino=3
+fdops f1 0x40049409 => alloc=err=19 sync=err=22 syncdata=err=22 list=ok get=err=95 set=err=95 rm=err=95 ioctl=err=95 acl=ok/true syncfs=ok epollable=false locks=true dev=2 ino=3
+mappedname f1 => /d/f
+lockp f1 1 1 0 10 => ok
+lockp f1 2 0 5 10 => err=11
+testp f1 2 1 0 0 => ok type=1 pid=1 start=0 len=10
+testp f1 1 1 0 0 => ok type=2 pid=0 start=0 len=0
+unlockp f1 1 0 10 => ok
+testp f1 2 1 0 0 => ok type=2 pid=0 start=0 len=0
+flock f1 7 1 => ok
+funlock f1 => ok
+numfiles => ok 1
+open f2 /d/f creat|excl|wronly 0644 => err=17 follow=true
+open f2 /d/f wronly|trunc 0644 => ok created=false r=false w=true flags=1 mnt=2 ino=3 path=/d/f
+fstat f2 => ok ino=3 mode=100600 nlink=1 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+read f2 10 => err=9 n=0 data=-
+pread f2 0 4 => err=9 n=0 data=-
+write f2 abc => ok n=3
+close f2 => ok
+readfull f1 0 3 => ok n=3 data=616263
+readfull f1 1 10 => error: unexpected EOF n=2 data=6263
+close f1 => ok
+numfiles => ok 0
+open f3 /d/f rdonly 0 => ok created=false r=true w=false flags=0 mnt=2 ino=3 path=/d/f
+write f3 x => err=9 n=0
+pwrite f3 0 x => err=9 n=0
+close f3 => ok
+open d1 /d rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=2 ino=2 path=/d
+dirents d1 => ok .:4:2:1,..:4:1:2,f:8:3:3
+dirents d1 => ok 
+seek d1 1 0 => ok off=1
+dirents d1 2 => err=22 ..:4:1:2,f:8:3:3
+dirents d1 => ok f:8:3:3
+read d1 4 => err=21 n=0 data=-
+write d1 x => err=9 n=0
+fdops d1 0 => alloc=err=9 sync=err=22 syncdata=err=22 list=ok get=err=95 set=err=95 rm=err=95 ioctl=err=25 acl=ok/true syncfs=ok epollable=false locks=true dev=2 ino=2
+close d1 => ok
+open d2 /d rdwr 0 => err=21 follow=true
+open d2 /d/f directory 0 => err=20 follow=true
+open d2 /d/f/ rdonly 0 => err=20 follow=true
+open d2 /d/ creat|rdwr 0644 => err=21 follow=true
+open d2 /d/new/ creat|rdwr 0644 => err=21 follow=true
+open d2 /d creat|rdonly 0644 => err=21 follow=true
+open d2 /d tmpfile 0644 => err=22 follow=true
+open d2 /d tmpfile|rdwr 0644 => err=22 follow=true
+open d2 /d tmpfile|rdwr|directory 0644 => err=95 follow=true
+open d2 /d tmpfile|rdwr|directory|creat 0644 => err=22 follow=true
+symlink f /d/s => ok
+symlink /d/nonexist /d/dangle => ok
+symlink f/ /d/sdir => ok
+open s1 /d/s rdonly 0 => ok created=false r=true w=false flags=0 mnt=2 ino=3 path=/d/f
+close s1 => ok
+open s1 /d/s rdonly|nofollow 0 => err=40 follow=false
+open s1 /d/s rdonly 0 nofollow => err=40 follow=false
+open s1 /d/s path|nofollow 0 => ok created=false r=true w=false flags=220000 mnt=2 ino=4 path=/d/s
+fstat s1 => ok ino=4 mode=120777 nlink=1 uid=0 gid=0 size=1 mnt=2 dev=0:2 attr=0/2000 mask=131f
+fdops s1 0 => alloc=err=9 sync=err=9 syncdata=err=9 list=err=9 get=err=9 set=err=9 rm=err=9 ioctl=err=9 acl=err=9/true syncfs=ok epollable=false locks=false dev=2 ino=4
+read s1 1 => err=9 n=0 data=-
+dirents s1 => err=9 
+seek s1 0 0 => err=9 off=0
+close s1 => ok
+open s1 /d/dangle creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=2 ino=7 path=/d/nonexist
+stat /d/nonexist => ok ino=7 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+close s1 => ok
+open s1 /d/dangle creat|excl|rdwr 0644 => err=17 follow=true
+open s1 /d/sdir rdonly 0 => err=20 follow=true
+open s1 /d/s rdonly|directory 0 => err=20 follow=true
+open s1 /d path|directory 0 => ok created=false r=true w=false flags=210000 mnt=2 ino=2 path=/d
+close s1 => ok
+open s1 /d/f path|directory 0 => err=20 follow=true
+open s1 /d/f rdonly|exec 0 => err=13 follow=true
+mknod /d/fifo 010644 => ok
+open s1 /d/fifo rdonly 0 => err=6 follow=true
+open s1 /d/f rdonly|cloexec|sync 0 => ok created=false r=true w=false flags=101000 mnt=2 ino=3 path=/d/f
+close s1 => ok
+open s1 /d/f rdonly|noatime 0 => ok created=false r=true w=false flags=40000 mnt=2 ino=3 path=/d/f
+close s1 => ok
+as user => ok
+open u1 /d/f rdwr 0 => err=13 follow=true
+open u1 /d/f rdonly 0 => err=13 follow=true
+setfl u1 noatime => nofd
+close u1 => nofd
+open u1 /d/new creat|rdwr 0644 => err=13 follow=true
+as root => ok
+numfiles => ok 0
+newvfs => ok
+mkdir /a 0755 => ok
+mkdir /b 0755 => ok
+mkdir /c 0755 => ok
+mknod /a/f 0100644 => ok
+mount src1 /a => ok
+stat /a => ok ino=1 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=2000/2000 mask=131f
+stat /a/f => err=2
+mkdir /a/sub 0755 => ok
+stat /a/sub/.. => ok ino=1 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=2000/2000 mask=131f
+stat /a/.. => ok ino=1 mode=40755 nlink=5 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=2000/2000 mask=131f
+stat /a/sub/../.. => ok ino=1 mode=40755 nlink=5 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=2000/2000 mask=131f
+get /a/sub/../../a => ok mnt=3 ino=1 path=/a
+pathname /a/sub => wd=/a/sub/ok r=/a/sub/ok cwd=/a/sub/ok fs=/sub/ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [] 0:3 / rw vtfs src1 rw
+rawinfo => 2 2 0:2 / / rw - vtfs rootfs rw ; 3 2 0:3 / /a rw - vtfs src1 rw
+rawmounts => rootfs / vtfs rw 0 0 ; src1 /a vtfs rw 0 0
+mount src2 /a data=x=1,y nosuid => ok
+stat /a/sub => err=2
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [] 0:3 / rw vtfs src1 rw ; 2 1 /a [] 0:4 / rw,nosuid vtfs src2 rw,x=1,y
+umount /a => ok
+stat /a/sub => ok ino=2 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=131f
+umount /a => ok
+stat /a/f => ok ino=5 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+umount /a => err=22
+umount / => err=22
+umount /c => err=22
+umount /a/f => err=22
+umount /a bad => err=22
+mount src3 /a ro noexec => ok
+mkdir /a/x 0755 => err=30
+open f /a/y creat|rdwr 0644 => err=30 follow=true
+remount /a => ok
+mkdir /a/x 0755 => ok
+remount /a ro => ok
+open f /a/x rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=5 ino=2 path=/a/x
+remount /a nosuid => ok
+statfs /a => ok type=5654 flags=2 namelen=255
+mount src4 /a/x => ok
+stat /a/x/.. => ok ino=1 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=5 dev=0:3 attr=2000/2000 mask=131f
+stat /a/x/../.. => ok ino=1 mode=40755 nlink=5 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=2000/2000 mask=131f
+symlink /b /a/x/tob => ok
+mkdir /b/inb 0755 => ok
+stat /a/x/tob/inb => ok ino=6 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+symlink ../../c /a/x/toc => ok
+stat /a/x/toc => ok ino=4 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=0/2000 mask=131f
+get /a/x/toc => ok mnt=2 ino=4 path=/c
+get /a/x/tob noxdev => err=18
+get /a/x/inner noxdev => err=18
+mkdir /a/x/m 0755 => ok
+get /a/x/m/.. noxdev => err=18
+get /a/x/.. noxdev => err=18
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [] 0:3 / rw,nosuid vtfs src3 rw ; 2 1 /a/x [] 0:4 / rw vtfs src4 rw
+bind /a/x /b => ok
+stat /b/m => ok ino=4 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=7 dev=0:4 attr=0/2000 mask=131f
+stat /b/.. => ok ino=1 mode=40755 nlink=5 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=2000/2000 mask=131f
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [] 0:3 / rw,nosuid vtfs src3 rw ; 2 1 /a/x [] 0:4 / rw vtfs src4 rw ; 3 0 /b [] 0:4 / rw vtfs src4 rw
+bind /a/x/m /c => ok
+pathname /c => wd=/c/ok r=/c/ok cwd=/c/ok fs=/m/ok
+get /c/.. => ok mnt=2 ino=1 path=/
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [] 0:3 / rw,nosuid vtfs src3 rw ; 2 1 /a/x [] 0:4 / rw vtfs src4 rw ; 3 0 /b [] 0:4 / rw vtfs src4 rw ; 4 0 /c [] 0:4 /m rw vtfs src4 rw
+bind /a/x /a/x/m => ok
+bind /a/x /a/f => err=2
+bind /missing /c => err=2
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [] 0:3 / rw,nosuid vtfs src3 rw ; 2 1 /a/x [] 0:4 / rw vtfs src4 rw ; 3 2 /a/x/m [] 0:4 / rw vtfs src4 rw ; 4 0 /b [] 0:4 / rw vtfs src4 rw ; 5 0 /c [] 0:4 /m rw vtfs src4 rw
+umount /a/x => err=16
+umount /a/x detach => ok
+stat /a/x/m => err=2
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [] 0:3 / rw,nosuid vtfs src3 rw ; 2 0 /b [] 0:4 / rw vtfs src4 rw ; 3 0 /c [] 0:4 /m rw vtfs src4 rw
+mkdir /a/q 0755 => ok
+unlink /a/q => err=21
+rmdir /c => err=16
+umount /c => ok
+rmdir /c => ok
+mountmax 4 => ok
+mkdir /p 0755 => ok
+mount s5 /p => ok
+mount s6 /p => ok
+mount s7 /p => err=28
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [] 0:3 / rw,nosuid vtfs src3 rw ; 2 0 /b [] 0:4 / rw vtfs src4 rw ; 3 0 /p [] 0:5 / rw vtfs s5 rw ; 4 3 /p [] 0:6 / rw vtfs s6 rw
+mountmax 10000 => ok
+mount s8 /p type=nope => err=19
+umount /p detach => ok
+umount /p detach => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [] 0:3 / rw,nosuid vtfs src3 rw ; 2 0 /b [] 0:4 / rw vtfs src4 rw
+newvfs => ok
+mkdir /a 0755 => ok
+mkdir /b 0755 => ok
+mount s1 /a => ok
+prop /a shared => ok
+mkdir /a/x 0755 => ok
+mkdir /a/y 0755 => ok
+bind /a /b => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g1] 0:3 / rw vtfs s1 rw ; 2 0 /b [shared:g1] 0:3 / rw vtfs s1 rw
+mount s2 /a/x => ok
+stat /b/x/.. => ok ino=1 mode=40755 nlink=4 uid=0 gid=0 size=0 mnt=4 dev=0:3 attr=2000/2000 mask=131f
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g1] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g2] 0:4 / rw vtfs s2 rw ; 3 0 /b [shared:g1] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [shared:g2] 0:4 / rw vtfs s2 rw
+umount /b/x => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g1] 0:3 / rw vtfs s1 rw ; 2 0 /b [shared:g1] 0:3 / rw vtfs s1 rw
+mount s3 /b/x => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g1] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g2] 0:4 / rw vtfs s3 rw ; 3 0 /b [shared:g1] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [shared:g2] 0:4 / rw vtfs s3 rw
+prop /b slave => ok
+mount s4 /a/y => ok
+mount s5 /b/y => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g1] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g2] 0:4 / rw vtfs s3 rw ; 3 1 /a/y [shared:g3] 0:5 / rw vtfs s4 rw ; 4 0 /b [master:g1] 0:3 / rw vtfs s1 rw ; 5 4 /b/x [shared:g2] 0:4 / rw vtfs s3 rw ; 6 4 /b/y [master:g3] 0:5 / rw vtfs s4 rw ; 7 6 /b/y [] 0:6 / rw vtfs s5 rw
+umount /a/y => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g1] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g2] 0:4 / rw vtfs s3 rw ; 3 0 /b [master:g1] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [shared:g2] 0:4 / rw vtfs s3 rw ; 5 3 /b/y [] 0:6 / rw vtfs s5 rw
+prop /b private => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g1] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g2] 0:4 / rw vtfs s3 rw ; 3 0 /b [] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [shared:g2] 0:4 / rw vtfs s3 rw ; 5 3 /b/y [] 0:6 / rw vtfs s5 rw
+prop /a private => ok
+prop /a shared|slave => err=22
+prop /a bogus => err=22
+prop /a unbindable => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /a [] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g1] 0:4 / rw vtfs s3 rw ; 3 0 /b [] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [shared:g1] 0:4 / rw vtfs s3 rw ; 5 3 /b/y [] 0:6 / rw vtfs s5 rw
+prop / shared|rec => ok
+mountinfo => 0 - / [shared:g1] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g2] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g3] 0:4 / rw vtfs s3 rw ; 3 0 /b [shared:g4] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [shared:g3] 0:4 / rw vtfs s3 rw ; 5 3 /b/y [shared:g5] 0:6 / rw vtfs s5 rw
+newns => ok ns=1
+mountinfo => 0 - / [shared:g1] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g2] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g3] 0:4 / rw vtfs s3 rw ; 3 0 /b [shared:g4] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [shared:g3] 0:4 / rw vtfs s3 rw ; 5 3 /b/y [shared:g5] 0:6 / rw vtfs s5 rw
+mkdir /a/z 0755 => ok
+mount s6 /a/z => ok
+mountinfo => 0 - / [shared:g1] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g2] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g3] 0:4 / rw vtfs s3 rw ; 3 1 /a/z [shared:g4] 0:5 / rw vtfs s6 rw ; 4 0 /b [shared:g5] 0:3 / rw vtfs s1 rw ; 5 4 /b/x [shared:g3] 0:4 / rw vtfs s3 rw ; 6 4 /b/y [shared:g6] 0:6 / rw vtfs s5 rw
+usens 0 => ok
+mountinfo => 0 - / [shared:g1] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g2] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g3] 0:4 / rw vtfs s3 rw ; 3 1 /a/z [shared:g4] 0:5 / rw vtfs s6 rw ; 4 0 /b [shared:g5] 0:3 / rw vtfs s1 rw ; 5 4 /b/x [shared:g3] 0:4 / rw vtfs s3 rw ; 6 4 /b/y [shared:g6] 0:6 / rw vtfs s5 rw
+umount /a/z => ok
+mountinfo => 0 - / [shared:g1] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g2] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g3] 0:4 / rw vtfs s3 rw ; 3 0 /b [shared:g4] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [shared:g3] 0:4 / rw vtfs s3 rw ; 5 3 /b/y [shared:g5] 0:6 / rw vtfs s5 rw
+usens 1 => ok
+mountinfo => 0 - / [shared:g1] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g2] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g3] 0:4 / rw vtfs s3 rw ; 3 0 /b [shared:g4] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [shared:g3] 0:4 / rw vtfs s3 rw ; 5 3 /b/y [shared:g5] 0:6 / rw vtfs s5 rw
+usens 0 => ok
+newuserns => ok ns=2
+mountinfo => 0 - / [master:g1] 0:2 / rw vtfs rootfs rw ; 1 0 /a [master:g2] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [master:g3] 0:4 / rw vtfs s3 rw ; 3 0 /b [master:g4] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [master:g3] 0:4 / rw vtfs s3 rw ; 5 3 /b/y [master:g5] 0:6 / rw vtfs s5 rw
+mount s7 /b/y => ok
+umount /a => err=22
+mountinfo => 0 - / [master:g1] 0:2 / rw vtfs rootfs rw ; 1 0 /a [master:g2] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [master:g3] 0:4 / rw vtfs s3 rw ; 3 0 /b [master:g4] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [master:g3] 0:4 / rw vtfs s3 rw ; 5 3 /b/y [master:g5] 0:6 / rw vtfs s5 rw ; 6 5 /b/y [] 0:5 / rw vtfs s7 rw
+usens 0 => ok
+mountinfo => 0 - / [shared:g1] 0:2 / rw vtfs rootfs rw ; 1 0 /a [shared:g2] 0:3 / rw vtfs s1 rw ; 2 1 /a/x [shared:g3] 0:4 / rw vtfs s3 rw ; 3 0 /b [shared:g4] 0:3 / rw vtfs s1 rw ; 4 3 /b/x [shared:g3] 0:4 / rw vtfs s3 rw ; 5 3 /b/y [shared:g5] 0:6 / rw vtfs s5 rw
+newvfs => ok
+mkdir /m 0755 => ok
+mount s0 /m => ok
+mkdir /m/a 0755 => ok
+mkdir /m/b 0755 => ok
+mkdir /m/c 0755 => ok
+mount s1 /m/a => ok
+mkdir /m/a/x 0755 => ok
+prop /m/a shared => ok
+bind /m/a /m/b => ok
+bind /m/a /m/c => ok
+prop /m/c slave => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /m [] 0:3 / rw vtfs s0 rw ; 2 1 /m/a [shared:g1] 0:4 / rw vtfs s1 rw ; 3 1 /m/b [shared:g1] 0:4 / rw vtfs s1 rw ; 4 1 /m/c [master:g1] 0:4 / rw vtfs s1 rw
+mount s2 /m/a/x => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /m [] 0:3 / rw vtfs s0 rw ; 2 1 /m/a [shared:g1] 0:4 / rw vtfs s1 rw ; 3 2 /m/a/x [shared:g2] 0:5 / rw vtfs s2 rw ; 4 1 /m/b [shared:g1] 0:4 / rw vtfs s1 rw ; 5 4 /m/b/x [shared:g2] 0:5 / rw vtfs s2 rw ; 6 1 /m/c [master:g1] 0:4 / rw vtfs s1 rw ; 7 6 /m/c/x [master:g2] 0:5 / rw vtfs s2 rw
+mount s3 /m/c/x => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /m [] 0:3 / rw vtfs s0 rw ; 2 1 /m/a [shared:g1] 0:4 / rw vtfs s1 rw ; 3 2 /m/a/x [shared:g2] 0:5 / rw vtfs s2 rw ; 4 1 /m/b [shared:g1] 0:4 / rw vtfs s1 rw ; 5 4 /m/b/x [shared:g2] 0:5 / rw vtfs s2 rw ; 6 1 /m/c [master:g1] 0:4 / rw vtfs s1 rw ; 7 6 /m/c/x [master:g2] 0:5 / rw vtfs s2 rw ; 8 7 /m/c/x [] 0:6 / rw vtfs s3 rw
+umount /m/a/x => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /m [] 0:3 / rw vtfs s0 rw ; 2 1 /m/a [shared:g1] 0:4 / rw vtfs s1 rw ; 3 1 /m/b [shared:g1] 0:4 / rw vtfs s1 rw ; 4 1 /m/c [master:g1] 0:4 / rw vtfs s1 rw ; 5 4 /m/c/x [] 0:6 / rw vtfs s3 rw
+prop /m/b slave => ok
+prop /m/b shared => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /m [] 0:3 / rw vtfs s0 rw ; 2 1 /m/a [shared:g1] 0:4 / rw vtfs s1 rw ; 3 1 /m/b [shared:g2,master:g1] 0:4 / rw vtfs s1 rw ; 4 1 /m/c [master:g1] 0:4 / rw vtfs s1 rw ; 5 4 /m/c/x [] 0:6 / rw vtfs s3 rw
+mount s4 /m/b/x => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /m [] 0:3 / rw vtfs s0 rw ; 2 1 /m/a [shared:g1] 0:4 / rw vtfs s1 rw ; 3 1 /m/b [shared:g2,master:g1] 0:4 / rw vtfs s1 rw ; 4 3 /m/b/x [shared:g3] 0:5 / rw vtfs s4 rw ; 5 1 /m/c [master:g1] 0:4 / rw vtfs s1 rw ; 6 5 /m/c/x [] 0:6 / rw vtfs s3 rw
+umount /m/b/x detach => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /m [] 0:3 / rw vtfs s0 rw ; 2 1 /m/a [shared:g1] 0:4 / rw vtfs s1 rw ; 3 1 /m/b [shared:g2,master:g1] 0:4 / rw vtfs s1 rw ; 4 1 /m/c [master:g1] 0:4 / rw vtfs s1 rw ; 5 4 /m/c/x [] 0:6 / rw vtfs s3 rw
+mkdir /n 0755 => ok
+mount s5 /n => ok
+mkdir /n/one 0755 => ok
+mount s6 /n/one => ok
+bind /n /m/a/x rec => ok
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /m [] 0:3 / rw vtfs s0 rw ; 2 1 /m/a [shared:g1] 0:4 / rw vtfs s1 rw ; 3 2 /m/a/x [shared:g2] 0:5 / rw vtfs s5 rw ; 4 3 /m/a/x/one [shared:g3] 0:7 / rw vtfs s6 rw ; 5 1 /m/b [shared:g4,master:g1] 0:4 / rw vtfs s1 rw ; 6 5 /m/b/x [shared:g5,master:g2] 0:5 / rw vtfs s5 rw ; 7 6 /m/b/x/one [shared:g6,master:g3] 0:7 / rw vtfs s6 rw ; 8 1 /m/c [master:g1] 0:4 / rw vtfs s1 rw ; 9 8 /m/c/x [master:g2] 0:5 / rw vtfs s5 rw ; 10 9 /m/c/x [] 0:6 / rw vtfs s3 rw ; 11 9 /m/c/x/one [master:g3] 0:7 / rw vtfs s6 rw ; 12 0 /n [] 0:5 / rw vtfs s5 rw ; 13 12 /n/one [] 0:7 / rw vtfs s6 rw
+mkdir /o 0755 => ok
+move /n /o => ok
+move /m /o => ok
+move /n/one /o => err=2
+mount s7 /o => ok
+move /n/one /o => err=2
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /o [] 0:5 / rw vtfs s5 rw ; 2 1 /o [] 0:3 / rw vtfs s0 rw ; 3 2 /o [] 0:8 / rw vtfs s7 rw ; 4 2 /o/a [shared:g1] 0:4 / rw vtfs s1 rw ; 5 4 /o/a/x [shared:g2] 0:5 / rw vtfs s5 rw ; 6 5 /o/a/x/one [shared:g3] 0:7 / rw vtfs s6 rw ; 7 2 /o/b [shared:g4,master:g1] 0:4 / rw vtfs s1 rw ; 8 7 /o/b/x [shared:g5,master:g2] 0:5 / rw vtfs s5 rw ; 9 8 /o/b/x/one [shared:g6,master:g3] 0:7 / rw vtfs s6 rw ; 10 2 /o/c [master:g1] 0:4 / rw vtfs s1 rw ; 11 10 /o/c/x [master:g2] 0:5 / rw vtfs s5 rw ; 12 11 /o/c/x [] 0:6 / rw vtfs s3 rw ; 13 11 /o/c/x/one [master:g3] 0:7 / rw vtfs s6 rw ; 14 1 /o/one [] 0:7 / rw vtfs s6 rw
+mkdir /pr 0755 => ok
+mount newroot /pr => ok
+mkdir /pr/old 0755 => ok
+pivot /pr /pr/old => err=22
+pivot / /old => err=2
+mkdir /old/pr2 0755 => err=2
+pivot /pr/old /pr/old => err=22
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /o [] 0:5 / rw vtfs s5 rw ; 2 1 /o [] 0:3 / rw vtfs s0 rw ; 3 2 /o [] 0:8 / rw vtfs s7 rw ; 4 2 /o/a [shared:g1] 0:4 / rw vtfs s1 rw ; 5 4 /o/a/x [shared:g2] 0:5 / rw vtfs s5 rw ; 6 5 /o/a/x/one [shared:g3] 0:7 / rw vtfs s6 rw ; 7 2 /o/b [shared:g4,master:g1] 0:4 / rw vtfs s1 rw ; 8 7 /o/b/x [shared:g5,master:g2] 0:5 / rw vtfs s5 rw ; 9 8 /o/b/x/one [shared:g6,master:g3] 0:7 / rw vtfs s6 rw ; 10 2 /o/c [master:g1] 0:4 / rw vtfs s1 rw ; 11 10 /o/c/x [master:g2] 0:5 / rw vtfs s5 rw ; 12 11 /o/c/x [] 0:6 / rw vtfs s3 rw ; 13 11 /o/c/x/one [master:g3] 0:7 / rw vtfs s6 rw ; 14 1 /o/one [] 0:7 / rw vtfs s6 rw ; 15 0 /pr [] 0:9 / rw vtfs newroot rw
+stat /old/m => err=2
+newvfs => ok
+epoll e => ok mnt=1 anon path=anon_inode:[eventpoll]
+evfd a => ok
+evfd b => ok
+evfd c => ok
+ewait e 10 => ok 0 []
+readiness e 0x1 => ok 0
+ectl e add a 3 0x1 100 => ok
+ectl e add a 3 0x1 100 => err=17
+ectl e mod a 4 0x1 1 => err=2
+ectl e del a 4 => err=2
+ectl e add b 4 0x4 200 => ok
+ectl e add c 5 0x80000001 300 => ok
+ewait e 10 => ok 0 []
+ready a 0x1 => ok
+readiness e 0x1 => ok 41
+readiness e 0x4 => ok 0
+ewait e 10 => ok 1 [1/100/101]
+ewait e 10 => ok 1 [1/100/101]
+ready a 0x0 => ok
+ewait e 10 => ok 0 []
+ready b 0x4 => ok
+ready c 0x1 => ok
+ewait e 1 => ok 1 [4/200/201]
+ewait e 10 => ok 2 [1/300/301 4/200/201]
+ewait e 10 => ok 1 [4/200/201]
+ready c 0x1 => ok
+ewait e 10 => ok 2 [4/200/201 1/300/301]
+ectl e mod a 3 0x4 7 => ok
+ready a 0x5 => ok
+ewait e 10 => ok 2 [4/200/201 4/7/8]
+ectl e mod a 3 0x40000001 8 => ok
+ewait e 10 => ok 2 [4/200/201 1/8/9]
+ewait e 10 => ok 1 [4/200/201]
+ectl e mod a 3 0x1 9 => ok
+ewait e 10 => ok 2 [4/200/201 1/9/10]
+ectl e add a 6 0x10000001 10 => ok
+ectl e mod a 6 0x10000001 10 => err=22
+ectl e add a 7 0x10000400 10 => err=22
+ectl e del a 6 => ok
+ectl e del a 6 => err=2
+ready a 0x8 => ok
+ewait e 10 => ok 2 [4/200/201 8/9/10]
+epoll e2 => ok mnt=1 anon path=anon_inode:[eventpoll]
+ectl e2 add e 1 0x1 50 => ok
+ewait e2 10 => ok 1 [1/50/51]
+ectl e add e2 1 0x1 60 => err=40
+ectl e2 add e 2 0x10000001 50 => err=22
+epoll e3 => ok mnt=1 anon path=anon_inode:[eventpoll]
+epoll e4 => ok mnt=1 anon path=anon_inode:[eventpoll]
+epoll e5 => ok mnt=1 anon path=anon_inode:[eventpoll]
+epoll e6 => ok mnt=1 anon path=anon_inode:[eventpoll]
+ectl e3 add e2 1 0x1 0 => ok
+ectl e4 add e3 1 0x1 0 => ok
+ectl e5 add e4 1 0x1 0 => ok
+ectl e6 add e5 1 0x1 0 => ok
+close b => ok
+ewait e 10 => ok 1 [8/9/10]
+close a => ok
+ewait e 10 => ok 0 []
+ectl e del c 5 => ok
+ewait e 10 => ok 0 []
+close e2 => ok
+close e => ok
+numfiles => ok 5
+newvfs => ok
+mkdir /d 0755 => ok
+mkdir /d/s 0755 => ok
+inotify i => ok mnt=1 anon path=anon_inode:[inotifyfd:1]
+inotify bad bad => err=22
+iwatch i /d 0xfff => ok wd=1
+iwatch i /d/s 0x100 => ok wd=2
+iwatch i /d 0x2 => ok wd=1
+iwatch i /d 0x20000100 => ok wd=1
+iread i 16 => err=11 n=0 data=-
+iread i 1 => err=22 n=0 data=-
+open f /d/new creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=2 ino=4 path=/d/new
+iread i 4096 => ok n=32 data=010000000001000000000000100000006e657700000000000000000000000000
+write f abc => ok n=3
+pread f 0 3 => ok n=3 data=616263
+fchmod f 0600 => ok
+close f => ok
+iread i 4096 => ok n=32 data=010000000200000000000000100000006e657700000000000000000000000000
+iwatch i /d 0xfff => ok wd=1
+ifionread i => ok 00000000
+readiness i 0x1 => ok 0
+mkdir /d/s/x 0755 => ok
+iread i 4096 => ok n=32 data=0200000000010040000000001000000078000000000000000000000000000000
+readiness i 0x1 => ok 0
+mkdir /d/sub 0755 => ok
+rename /d/new /d/s/moved => ok
+iread i 4096 => ok n=64 data=0100000000010040000000001000000073756200000000000000000000000000010000004000000001000000100000006e657700000000000000000000000000
+iread i 40 => err=11 n=0 data=-
+iread i 4096 => err=11 n=0 data=-
+iread i 4096 => err=11 n=0 data=-
+iwatch i /d/s/moved 0x80000004 => ok wd=3
+chmod /d/s/moved 0700 => ok
+chmod /d/s/moved 0700 => ok
+iread i 4096 => ok n=32 data=0300000004000000000000000000000003000000008000000000000000000000
+open g /d/s/moved rdonly 0 => ok created=false r=true w=false flags=0 mnt=2 ino=4 path=/d/s/moved
+close g => ok
+iread i 4096 => err=11 n=0 data=-
+unlink /d/s/moved => ok
+iread i 4096 => err=11 n=0 data=-
+iwatch i /d/sub 0x4000400 => ok wd=4
+rmdir /d/sub => ok
+iread i 4096 => ok n=64 data=01000000000200400000000010000000737562000000000000000000000000000400000000040000000000000000000004000000008000000000000000000000
+irm i 1 => ok
+irm i 1 => err=22
+irm i 99 => err=22
+iread i 4096 => ok n=16 data=01000000008000000000000000000000
+iread i 4096 => err=11 n=0 data=-
+inotify j nonblock => ok mnt=1 anon path=anon_inode:[inotifyfd:2]
+iwatch j /d 0x100 => ok wd=1
+iwatch i /d 0x100 => ok wd=5
+open f /d/a creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=2 ino=7 path=/d/a
+close f => ok
+iread j 4096 => ok n=32 data=0100000000010000000000001000000061000000000000000000000000000000
+iread i 4096 => ok n=32 data=0500000000010000000000001000000061000000000000000000000000000000
+open f /d/a rdwr|trunc 0 => ok created=false r=true w=true flags=2 mnt=2 ino=7 path=/d/a
+close f => ok
+iread i 4096 => err=11 n=0 data=-
+close j => ok
+epoll e => ok mnt=1 anon path=anon_inode:[eventpoll]
+ectl e add i 1 0x1 5 => ok
+ewait e 10 => ok 0 []
+open f /d/b creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=2 ino=8 path=/d/b
+ewait e 10 => ok 1 [1/5/6]
+iread i 4096 => ok n=32 data=0500000000010000000000001000000062000000000000000000000000000000
+ewait e 10 => ok 0 []
+close f => ok
+close i => ok
+numfiles => ok 1
+newvfs => ok
+dyn d hello => ok
+read d 4 => ok n=4 data=67656e20
+read d 100 => ok n=8 data=312068656c6c6f0a
+read d 100 => EOF n=0 data=-
+pread d 0 5 => ok n=5 data=67656e2032
+pread d 2 100 => ok n=10 data=6e20332068656c6c6f0a
+seek d 0 1 => ok off=12
+seek d 3 0 => ok off=3
+read d 3 => ok n=3 data=203420
+seek d -1 0 => err=22 off=0
+seek d 0 2 => err=22 off=0
+seek d 2 1 => ok off=8
+read d 100 => ok n=4 data=6c6c6f0a
+write d ABC => ok n=3
+pread d 0 100 => ok n=15 data=67656e20362068656c6c6f4142430a
+pwrite d 60 0123456789 => ok n=4
+pwrite d 70 x => err=7 n=0
+read d 100 => ok n=4 data=3132330a
+fstat d => ok ino=1 mode=600 nlink=1 uid=0 gid=0 size=0 mnt=1 dev=0:1 attr=0/2000 mask=171f
+fstatfs d => ok type=9041934
+fdops d 0 => alloc=err=19 sync=err=22 syncdata=err=22 list=ok get=err=95 set=err=1 rm=err=1 ioctl=err=25 acl=ok/true syncfs=ok epollable=false locks=false dev=1 ino=1
+mappedname d => anon_inode:[vtdyn]
+static s fixed => ok
+read s 3 => ok n=3 data=666978
+read s 100 => ok n=2 data=6564
+pread s 1 2 => ok n=2 data=6978
+write s x => err=9 n=0
+close d => ok
+close s => ok
+numfiles => ok 0
