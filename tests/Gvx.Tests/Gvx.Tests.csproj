@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\src\Gvx.Memory\Gvx.Memory.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Oci\Gvx.Oci.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Proto\Gvx.Proto.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Platform\Gvx.Platform.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Sentry\Gvx.Sentry.csproj" />
     <ProjectReference Include="..\..\src\Gvx.State\Gvx.State.csproj" />
     <ProjectReference Include="..\..\src\Gvx.State.Generators\Gvx.State.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
