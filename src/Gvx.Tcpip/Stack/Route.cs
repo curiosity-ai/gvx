@@ -1,6 +1,4 @@
 // Port of pkg/tcpip/stack/route.go.
-//
-// GSO capability queries wait for a GSO link endpoint contract.
 
 using Gvx.Sync;
 
@@ -179,6 +177,16 @@ public sealed class Route
     public bool RequiresTXTransportChecksum() =>
         !Local() && (_outgoingNIC.Link.Capabilities() & LinkEndpointCapabilities.CapabilityTXChecksumOffload) == 0;
 
+    /// <summary>Reports whether the route supports gVisor GSO (HasGVisorGSOCapability).</summary>
+    public bool HasGVisorGSOCapability() => _outgoingNIC.Link is IGSOEndpoint gso && gso.SupportedGSO() == SupportedGSO.GVisorGSOSupported;
+
+    /// <summary>Reports whether the route supports host GSO (HasHostGSOCapability).</summary>
+    public bool HasHostGSOCapability() => _outgoingNIC.Link is IGSOEndpoint gso && gso.SupportedGSO() == SupportedGSO.HostGSOSupported;
+
+    /// <summary>The maximum GSO packet size of the link, or zero (GSOMaxSize).</summary>
+    public uint GSOMaxSize() => _outgoingNIC.Link is IGSOEndpoint gso ? gso.GSOMaxSize() : 0;
+
+    /// <summary>Reports whether the link can save and restore (HasSaveRestoreCapability).</summary>
     public bool HasSaveRestoreCapability() => (_outgoingNIC.Link.Capabilities() & LinkEndpointCapabilities.CapabilitySaveRestore) != 0;
 
     /// <summary>Sets the remote link address.</summary>
