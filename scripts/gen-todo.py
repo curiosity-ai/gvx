@@ -164,6 +164,14 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "pkg/xdp": "Gvx.Host/Xdp/ (BPF loader is tools/xdp/cmd)",
+    "pkg/rdma": "Gvx.Host/Rdma/",
+    "pkg/tcpip/link/xdp": "Gvx.Tcpip/Link/Xdp/",
+    "pkg/tcpip/link/qdisc/tbf": "Gvx.Tcpip/Link/Qdisc/Tbf/",
+    "pkg/tcpip/link/wgtun": "Gvx.Tcpip/Link/Wgtun/",
+    "pkg/sentry/platform/systrap/sysmsg": "Gvx.Platform/Systrap/Sysmsg/",
+    "pkg/sentry/platform/systrap/stubfilter": "Gvx.Platform/Systrap/Stubfilter/",
+    "pkg/sentry/platform/systrap/usertrap": "Gvx.Platform/Systrap/Usertrap.cs (State waits on kernel.Task)",
     "pkg/sentry/mm": "Gvx.Sentry/Mm/ (save/restore and async page loading not ported)",
     "pkg/sentry/socket/unix/transport": "Gvx.Sentry/Socket/Unix/Transport/",
     "pkg/sentry/fsimpl/tmpfs": "Gvx.Sentry/Fsimpl/Tmpfs/ (tar, fscheckpoint, and save/restore deferred)",
@@ -236,6 +244,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/sentry/platform/systrap": "Gvx.Platform/Systrap/ (pure logic, x86asm, patchers, stub code, Windows/macOS layouts); remaining: Linux engine, Windows and macOS host files",
     "pkg/sentry/fsimpl/hostfs": "Gvx.Sentry/Fsimpl/Hostfs/ (Linux, default options, in-memory metadata); remaining: .gvx_meta journal, Windows and Darwin, other mount options, host watcher, save/restore, O_TMPFILE",
     "pkg/sentry/vfs": "Gvx.Sentry/Vfs/; remaining: Landlock, save and restore",
     "pkg/syserr": "Gvx.Base/Syserr/ plus Gvx.Tcpip/SyserrNetstack.cs",

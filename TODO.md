@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 219 of 425 packages, 394487 of 971148 non-test Go lines (40.62%).
+Ported: 227 of 425 packages, 399984 of 971148 non-test Go lines (41.19%).
 
 ### Level 0
 
@@ -194,7 +194,7 @@ Ported: 219 of 425 packages, 394487 of 971148 non-test Go lines (40.62%).
 - [x] `pkg/syncevent` (652 lines): `Gvx.Base/Syncevent/`
 - [x] `pkg/tcpip/link/sharedmem/pipe` (502 lines): `Gvx.Tcpip/Link/Sharedmem/Pipe/`
 - [x] `pkg/timing` (990 lines): `Gvx.Sentry/Timing/`
-- [ ] `pkg/xdp` (1099 lines)
+- [x] `pkg/xdp` (1099 lines): `Gvx.Host/Xdp/ (BPF loader is tools/xdp/cmd)`
 - [ ] `webhook/pkg/injector` (266 lines)
 
 ### Level 5
@@ -230,7 +230,7 @@ Ported: 219 of 425 packages, 394487 of 971148 non-test Go lines (40.62%).
 - [x] `pkg/flipcall` (1094 lines): `Gvx.Gofer/Flipcall/`
 - [x] `pkg/p9` (625 lines): `Gvx.Gofer/P9/ (this fork's p9 holds only type helpers)`
 - [x] `pkg/pinring` (155 lines): `Gvx.Host/Pinring/`
-- [ ] `pkg/rdma` (713 lines)
+- [x] `pkg/rdma` (713 lines): `Gvx.Host/Rdma/`
 - [x] `pkg/sentry/fsimpl/lock` (3038 lines): `Gvx.Sentry/Fsimpl/Lock/`
 - [x] `pkg/sentry/kernel/auth` (5219 lines): `Gvx.Sentry/Kernel/Auth/`
 - [x] `pkg/sentry/ktime` (4070 lines): `Gvx.Sentry/Ktime/`
@@ -280,7 +280,7 @@ Ported: 219 of 425 packages, 394487 of 971148 non-test Go lines (40.62%).
 - [x] `pkg/sentry/memmap` (3478 lines): `Gvx.Sentry/Memmap/`
 - [x] `pkg/sentry/platform/kvm/mmapfilter` (68 lines): `Gvx.Platform/Kvm/Mmapfilter.cs`
 - [x] `pkg/sentry/platform/ptrace/stubfilter` (199 lines): `Gvx.Platform/Ptrace/Stubfilter.cs`
-- [ ] `pkg/sentry/platform/systrap/stubfilter` (378 lines)
+- [x] `pkg/sentry/platform/systrap/stubfilter` (378 lines): `Gvx.Platform/Systrap/Stubfilter/`
 - [ ] `pkg/shim/v1/proc` (2214 lines)
 - [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/; remaining: save/restore, HasNICName and SetNICStackWithName (preserved NICs)`
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
@@ -343,7 +343,7 @@ Ported: 219 of 425 packages, 394487 of 971148 non-test Go lines (40.62%).
 - [x] `pkg/tcpip/link/fdbased` (2764 lines): `Gvx.Tcpip/Link/Fdbased/`
 - [x] `pkg/tcpip/link/packetsocket` (98 lines): `Gvx.Tcpip/Link/Packetsocket/`
 - [x] `pkg/tcpip/link/qdisc/fifo` (309 lines): `Gvx.Tcpip/Link/Qdisc/Fifo/`
-- [ ] `pkg/tcpip/link/qdisc/tbf` (374 lines)
+- [x] `pkg/tcpip/link/qdisc/tbf` (374 lines): `Gvx.Tcpip/Link/Qdisc/Tbf/`
 - [x] `pkg/tcpip/link/sniffer` (531 lines): `Gvx.Tcpip/Link/Sniffer/`
 - [x] `pkg/tcpip/network/arp` (729 lines): `Gvx.Tcpip/Network/Arp/`
 - [x] `pkg/tcpip/network/ipv4` (5309 lines): `Gvx.Tcpip/Network/Ipv4/`
@@ -362,14 +362,14 @@ Ported: 219 of 425 packages, 394487 of 971148 non-test Go lines (40.62%).
 - [ ] `pkg/sentry/platform/hvf` (5037 lines)
 - [x] `pkg/sentry/platform/ptrace` (2670 lines): `Gvx.Platform/Ptrace/ (linux/amd64 engine; arm64 host pieces pending)`
 - [ ] `pkg/sentry/platform/slimvm` (3125 lines)
-- [ ] `pkg/sentry/platform/systrap/sysmsg` (788 lines)
+- [x] `pkg/sentry/platform/systrap/sysmsg` (788 lines): `Gvx.Platform/Systrap/Sysmsg/`
 - [ ] `pkg/sentry/platform/whpx` (6328 lines)
 - [x] `pkg/sentry/seccheck` (1782 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/time` (2367 lines): `Gvx.Sentry/Time/`
 - [ ] `pkg/shim/v1/plugin` (55 lines)
 - [x] `pkg/tcpip/link/tun` (1111 lines): `Gvx.Tcpip/Link/Tun/`
-- [ ] `pkg/tcpip/link/wgtun` (242 lines)
-- [ ] `pkg/tcpip/link/xdp` (588 lines)
+- [x] `pkg/tcpip/link/wgtun` (242 lines): `Gvx.Tcpip/Link/Wgtun/`
+- [x] `pkg/tcpip/link/xdp` (588 lines): `Gvx.Tcpip/Link/Xdp/`
 - [x] `pkg/tcpip/transport/icmp` (1474 lines): `Gvx.Tcpip/Transport/Icmp/`
 - [ ] `pkg/tcpip/transport/tcp` (17342 lines): partial, `Gvx.Tcpip/Transport/Tcp/; remaining: save and restore`
 - [x] `pkg/tcpip/transport/udp` (2020 lines): `Gvx.Tcpip/Transport/Udp/`
@@ -469,7 +469,7 @@ Ported: 219 of 425 packages, 394487 of 971148 non-test Go lines (40.62%).
 - [ ] `pkg/sentry/fsimpl/user` (564 lines)
 - [ ] `pkg/sentry/kernel/fasync` (501 lines)
 - [ ] `pkg/sentry/kernel/memevent` (119 lines)
-- [ ] `pkg/sentry/platform/systrap/usertrap` (1315 lines)
+- [x] `pkg/sentry/platform/systrap/usertrap` (1315 lines): `Gvx.Platform/Systrap/Usertrap.cs (State waits on kernel.Task)`
 - [ ] `pkg/sentry/socket` (743 lines)
 - [ ] `pkg/sentry/socket/netfilter` (10680 lines)
 - [ ] `pkg/sentry/syscalls` (131 lines)
@@ -483,7 +483,7 @@ Ported: 219 of 425 packages, 394487 of 971148 non-test Go lines (40.62%).
 - [ ] `pkg/sentry/devices/rdmaproxy/efaproxy` (74 lines)
 - [ ] `pkg/sentry/devices/rdmaproxy/genericproxy` (51 lines)
 - [ ] `pkg/sentry/devices/tpuproxy` (246 lines)
-- [ ] `pkg/sentry/platform/systrap` (29706 lines)
+- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (pure logic, x86asm, patchers, stub code, Windows/macOS layouts); remaining: Linux engine, Windows and macOS host files`
 - [ ] `pkg/sentry/socket/control` (821 lines)
 - [ ] `pkg/sentry/socket/netstack/packetmmap` (885 lines)
 - [ ] `pkg/sentry/socket/plugin/stack` (1479 lines)

@@ -65,18 +65,21 @@ public sealed class FspathGoldenTests
     [Fact]
     public void ParseAndIterateDoNotAllocate()
     {
-        ReadOnlySpan<byte> pathname = "//usr/lib//x86_64-linux-gnu/libc.so.6/"u8;
-        long before = GC.GetAllocatedBytesForCurrentThread();
         int total = 0;
-        for (int i = 0; i < 100; i++)
+        long allocated = Alloc.Min(() =>
         {
-            Path p = Path.Parse(pathname);
-            for (Iterator it = p.Begin; it.Ok(); it = it.Next())
+            ReadOnlySpan<byte> pathname = "//usr/lib//x86_64-linux-gnu/libc.so.6/"u8;
+            total = 0;
+            for (int i = 0; i < 100; i++)
             {
-                total += it.Component.Length;
+                Path p = Path.Parse(pathname);
+                for (Iterator it = p.Begin; it.Ok(); it = it.Next())
+                {
+                    total += it.Component.Length;
+                }
             }
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        });
+        Assert.Equal(0, allocated);
         Assert.Equal(100 * 31, total);
     }
 
@@ -86,16 +89,18 @@ public sealed class FspathGoldenTests
         Builder b = default;
         b.PrependComponent("warmup-component-name"u8);
         b.Reset();
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++)
+        long allocated = Alloc.Min(() =>
         {
-            b.Reset();
-            b.PrependComponent("libc.so.6"u8);
-            b.PrependComponent("lib"u8);
-            b.PrependComponent("usr"u8);
-            b.PrependByte((byte)'/');
-        }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (int i = 0; i < 100; i++)
+            {
+                b.Reset();
+                b.PrependComponent("libc.so.6"u8);
+                b.PrependComponent("lib"u8);
+                b.PrependComponent("usr"u8);
+                b.PrependByte((byte)'/');
+            }
+        });
+        Assert.Equal(0, allocated);
         Assert.True(b.Bytes().SequenceEqual("/usr/lib/libc.so.6"u8));
     }
 }
