@@ -234,6 +234,44 @@ public sealed class NetfilterGoldenTests
     }
 }
 
+[Collection(KernelFixtureCollection.Name)]
+public sealed class NfnetlinkGoldenTests
+{
+    /// <summary>Replays tests/golden/netfilter/nfnetlink.txt: NETLINK_NETFILTER requests and replies.</summary>
+    [Fact]
+    public void NfnetlinkMatchesGo()
+    {
+        if (!(OperatingSystem.IsLinux() && System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
+            System.Runtime.InteropServices.Architecture.X64 && Environment.SystemPageSize == 4096))
+        {
+            return;
+        }
+        string[] golden = Golden.Lines("netfilter", "nfnetlink.txt");
+        Assert.True(golden.Length > 50);
+        Gvx.Tcpip.Nftables.Nft.EnableNFTables();
+        var f = new SockTestFixture();
+        f.Init(Netfilter.DefaultLinuxTables, s =>
+        {
+            s.SetNFTables(Gvx.Tcpip.Nftables.NFTables.NewNFTables(s, s.Clock(), new Gvx.Rand.RNG(new NftRandStream(1))));
+            IPTables it = s.IPTables();
+            it.ForceReplaceTable(TableID.FilterID, it.GetTable(TableID.FilterID, false), false);
+        });
+        int i = 0;
+        while (i < golden.Length)
+        {
+            string line = golden[i];
+            Assert.StartsWith("> ", line);
+            int start = f.Out.Count;
+            f.Op(line[2..]);
+            for (int j = start; j < f.Out.Count; j++, i++)
+            {
+                Assert.True(i < golden.Length, $"extra output: {f.Out[j]}");
+                Assert.Equal(golden[i], f.Out[j]);
+            }
+        }
+    }
+}
+
 public sealed class NetfilterAllocTests
 {
     /// <summary>

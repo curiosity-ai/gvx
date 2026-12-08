@@ -101,7 +101,7 @@ internal sealed class SockTestFixture
     /// <summary>The scratch mapping that socket options read from.</summary>
     public Addr Scratch => _scratch;
 
-    public void Init(Func<IClock, Gvx.MathRand.GoRand, IPTables>? defaultIPTables = null)
+    public void Init(Func<IClock, Gvx.MathRand.GoRand, IPTables>? defaultIPTables = null, Action<TcpipStack>? configure = null)
     {
         RegisterProviders();
         K.Init(new KernelTestOptions
@@ -109,6 +109,7 @@ internal sealed class SockTestFixture
             NetNS = userNS =>
             {
                 var ns = NewNetNS(userNS, out var s, out var ch, defaultIPTables);
+                configure?.Invoke(s);
                 S = s;
                 Ch = ch;
                 return ns;
