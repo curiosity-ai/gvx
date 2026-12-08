@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 175 of 425 packages, 308385 of 971148 non-test Go lines (31.75%).
+Ported: 178 of 425 packages, 312132 of 971148 non-test Go lines (32.14%).
 
 ### Level 0
 
@@ -229,7 +229,7 @@ Ported: 175 of 425 packages, 308385 of 971148 non-test Go lines (31.75%).
 - [x] `pkg/erofs` (2184 lines): `Gvx.Erofs/`
 - [x] `pkg/flipcall` (1094 lines): `Gvx.Gofer/Flipcall/`
 - [x] `pkg/p9` (625 lines): `Gvx.Gofer/P9/ (this fork's p9 holds only type helpers)`
-- [ ] `pkg/pinring` (155 lines)
+- [x] `pkg/pinring` (155 lines): `Gvx.Host/Pinring/`
 - [ ] `pkg/rdma` (713 lines)
 - [x] `pkg/sentry/fsimpl/lock` (3038 lines): `Gvx.Sentry/Fsimpl/Lock/`
 - [x] `pkg/sentry/kernel/auth` (5219 lines): `Gvx.Sentry/Kernel/Auth/`
@@ -297,7 +297,7 @@ Ported: 175 of 425 packages, 308385 of 971148 non-test Go lines (31.75%).
 - [ ] `pkg/lisafs` (14013 lines): partial, `Gvx.Gofer/Lisafs/ (messages, communicators, client); server side pending`
 - [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
 - [x] `pkg/sentry/kernel/futex` (1427 lines): `Gvx.Sentry/Kernel/Futex/`
-- [ ] `pkg/sentry/platform/hvcommon` (2323 lines): partial, `Gvx.Platform/Hvcommon/ (encoders and decoders; PTAllocator and regions pending)`
+- [x] `pkg/sentry/platform/hvcommon` (2323 lines): `Gvx.Platform/Hvcommon/`
 - [ ] `pkg/sentry/socket/unix/transport` (4749 lines): partial, `Gvx.Sentry/Socket/Unix/Transport/ (host-backed endpoints pending hostfd)`
 - [ ] `pkg/sentry/state/stateio` (1916 lines)
 - [ ] `pkg/shim/v1/runsc` (2540 lines)
@@ -335,7 +335,7 @@ Ported: 175 of 425 packages, 308385 of 971148 non-test Go lines (31.75%).
 - [ ] `pkg/ring0` (2175 lines): partial, `Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)`
 - [ ] `pkg/sentry/control/controlapi` (788 lines): partial, `Gvx.Control/ (metrics.go, state.go, usage.go pending)`
 - [ ] `pkg/sentry/pgalloc` (18402 lines): partial, `Gvx.Sentry/Pgalloc/ (Linux memfd backing; save/restore and other hosts pending)`
-- [ ] `pkg/sentry/platform` (1269 lines)
+- [x] `pkg/sentry/platform` (1269 lines): `Gvx.Sentry/Platform/`
 - [ ] `pkg/sentry/state/stateipc` (2761 lines)
 - [ ] `pkg/shim/v1` (832 lines)
 - [ ] `pkg/sigframe` (108 lines)
