@@ -102,15 +102,23 @@ public sealed class WaiterContextTests
         Assert.Equal(Errno.ETIMEDOUT, nt.BlockWithTimeout(new Notification(), true, 20_000_000, out long left));
         Assert.Equal(0, left);
 
+        // Notify until the waiter wakes. A single notification can fire before
+        // the waiter registers when the machine is loaded, and waiter queues
+        // are edge-triggered, so it would be lost.
         var w = new QueueWaitable();
+        var woke = new ManualResetEventSlim();
         var t = new Thread(() =>
         {
-            Thread.Sleep(20);
-            w.Q.Notify(EventMask.EventIn);
+            do
+            {
+                w.Q.Notify(EventMask.EventIn);
+            }
+            while (!woke.Wait(20));
         });
         t.Start();
-        Assert.True(nt.BlockWithTimeoutOn(w, EventMask.EventIn, 5_000_000_000, out left));
-        Assert.True(left > 0 && left < 5_000_000_000);
+        Assert.True(nt.BlockWithTimeoutOn(w, EventMask.EventIn, 30_000_000_000, out left));
+        woke.Set();
+        Assert.True(left > 0 && left < 30_000_000_000);
         t.Join();
         Assert.True(w.Q.IsEmpty);
     }
