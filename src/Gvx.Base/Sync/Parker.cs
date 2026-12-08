@@ -15,9 +15,11 @@ namespace Gvx.Sync;
 /// <remarks>
 /// Go wakes a parked goroutine by putting it on a run queue, where a spinning
 /// M often picks it up without a system call. A parked thread needs a kernel
-/// wakeup, so Park spins for a short time before it blocks. The budget
-/// matches the systrap dispatcher's deep sleep timeout: a wake that arrives
-/// within it costs no kernel round trip and no scheduling latency.
+/// wakeup, so Park spins for a short time before it blocks. A wake that
+/// arrives within the budget costs no kernel round trip and no scheduling
+/// latency. The budget covers a guest pipe round trip (about 20 to 30 us
+/// under systrap); a 20 us budget expired just before most pipe wakeups, so
+/// each one paid a futex wake and a reschedule.
 /// </remarks>
 internal sealed class Parker
 {
@@ -35,7 +37,7 @@ internal sealed class Parker
     private const int Parked = -1;
 
     // The spin budget before blocking, in nanoseconds.
-    private const long SpinNs = 20_000;
+    private const long SpinNs = 50_000;
 
     // Checks of the permit between clock reads.
     private const int ChecksPerClockRead = 16;
