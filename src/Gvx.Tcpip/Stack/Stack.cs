@@ -225,10 +225,8 @@ public sealed partial class Stack
     public Error? TransportProtocolOption(TransportProtocolNumber transport, IGettableTransportProtocolOption option) =>
         TransportProtocols.TryGetValue(transport, out TransportProtocolState? p) ? p.Proto.Option(option) : ErrUnknownProtocol.Instance;
 
-    internal void InvalidateHostAddrs()
-    {
-        // The host address snapshot of hostaddr_xplat.go is a cache; lookups scan the NICs.
-    }
+    /// <summary>Marks the host address snapshot stale (invalidateHostAddrs).</summary>
+    internal void InvalidateHostAddrs() => Interlocked.Increment(ref _hostAddrGen);
 
     // ---- NICs ----
 
@@ -273,6 +271,7 @@ public sealed partial class Stack
                 }
             }
             _nics[id] = n;
+            InvalidateHostAddrs();
             if (n.IsLoopback())
             {
                 _loopbackNIC = n;
@@ -301,16 +300,33 @@ public sealed partial class Stack
         }
     }
 
-    public Error? EnableNIC(NICID id) => GetNIC(id) is { } n ? n.Enable() : ErrUnknownNICID.Instance;
+    /// <summary>Sets the NIC administratively up and enables it (EnableNIC).</summary>
+    public Error? EnableNIC(NICID id)
+    {
+        _mu.RLock();
+        try
+        {
+            // External networking cannot be paused yet, so paused is false.
+            return _nics.TryGetValue(id, out Nic? n) ? n.SetAdminState(up: true, paused: false) : ErrUnknownNICID.Instance;
+        }
+        finally
+        {
+            _mu.RUnlock();
+        }
+    }
 
+    /// <summary>Sets the NIC administratively down and disables it (DisableNIC).</summary>
     public Error? DisableNIC(NICID id)
     {
-        if (GetNIC(id) is not { } n)
+        _mu.RLock();
+        try
         {
-            return ErrUnknownNICID.Instance;
+            return _nics.TryGetValue(id, out Nic? n) ? n.SetAdminState(up: false, paused: false) : ErrUnknownNICID.Instance;
         }
-        n.Disable();
-        return null;
+        finally
+        {
+            _mu.RUnlock();
+        }
     }
 
     public bool CheckNIC(NICID id) => GetNIC(id) is { } n && n.Enabled();
@@ -327,6 +343,11 @@ public sealed partial class Stack
             if (!_nics.Remove(id, out n))
             {
                 return ErrUnknownNICID.Instance;
+            }
+            InvalidateHostAddrs();
+            if (n.Primary is not null && ((ICoordinatorNIC)n.Primary.Link).DelNIC(n) is { } delErr)
+            {
+                return delErr;
             }
             _routeMu.Lock();
             for (TcpipRoute? r = _routeTable.Front(); r is not null;)
@@ -867,59 +888,6 @@ public sealed partial class Stack
 
     private static bool IsV6Protocol(NetworkProtocolNumber proto) => proto == Header.Header.IPv6ProtocolNumber;
 
-    private static readonly uint[] DefaultTables4 = [Tcpip.RouteTableLocal, Tcpip.RouteTableMain, Tcpip.RouteTableDefault];
-    private static readonly uint[] DefaultTables6 = [Tcpip.RouteTableLocal, Tcpip.RouteTableMain];
-
-    /// <summary>
-    /// The routes of the default policy rules (local, main, then default for
-    /// IPv4) that may reach dst, in table order (fibRoutes with the default
-    /// rules). err is set when a reject route matches.
-    /// </summary>
-    private List<TcpipRoute> FibRoutesRLocked(Address dst, NetworkProtocolNumber proto, out Error? err)
-    {
-        err = null;
-        // One list per thread: callers finish with it before the next lookup.
-        List<TcpipRoute> routes = t_fibRoutes ??= [];
-        routes.Clear();
-        foreach (uint table in IsV6Protocol(proto) ? DefaultTables6 : DefaultTables4)
-        {
-            for (TcpipRoute? route = _routeTable.Front(); route is not null; route = route.Next())
-            {
-                if (route.RouteAttrs.TableID() != table || route.RouteAttrs.TOS != 0)
-                {
-                    continue;
-                }
-                if (dst.BitLen() != 0 && !route.Destination.Contains(dst))
-                {
-                    continue;
-                }
-                RouteType t = route.RouteAttrs.RouteType();
-                if (t == RouteType.RouteTypeThrow)
-                {
-                    if (dst.BitLen() == 0)
-                    {
-                        continue;
-                    }
-                    break;
-                }
-                if (t.IsReject())
-                {
-                    if (dst.BitLen() == 0)
-                    {
-                        continue;
-                    }
-                    err = RejectError(t);
-                    return routes;
-                }
-                routes.Add(route);
-            }
-        }
-        return routes;
-    }
-
-    [ThreadStatic]
-    private static List<TcpipRoute>? t_fibRoutes;
-
     private static Error RejectError(RouteType t) => t switch
     {
         RouteType.RouteTypeBlackhole => ErrRouteBlackhole.Instance,
@@ -932,7 +900,7 @@ public sealed partial class Stack
     public Error? FindRoute(NICID id, Address localAddr, Address remoteAddr, NetworkProtocolNumber netProto, bool multicastLoop, out Route? route) =>
         FindRouteFlow(default, id, localAddr, remoteAddr, netProto, multicastLoop, out route);
 
-    /// <summary>Finds a route with flow fields for policy rules (FindRouteFlow). Only the default rules exist so far.</summary>
+    /// <summary>Finds a route with flow fields for policy rules (FindRouteFlow).</summary>
     public Error? FindRouteFlow(RouteFlow flow, NICID id, Address localAddr, Address remoteAddr, NetworkProtocolNumber netProto, bool multicastLoop, out Route? route)
     {
         route = null;
@@ -968,14 +936,11 @@ public sealed partial class Stack
 
             bool onlyGlobalAddresses = !Header.Header.IsV6LinkLocalUnicastAddress(localAddr) && !isLinkLocal;
             TcpipRoute? chosenRoute = null;
-            Address dst = remoteAddr;
-            Error? lookupErr;
-            List<TcpipRoute> candidates;
+            var lookup = new RouteLookup(flow, id, localAddr, remoteAddr, netProto);
             _routeMu.RLock();
             try
             {
-                candidates = FibRoutesRLocked(dst, netProto, out lookupErr);
-                foreach (TcpipRoute r in candidates)
+                while (NextFibRoute(ref lookup, out TcpipRoute r))
                 {
                     if (!_nics.TryGetValue(r.NIC, out Nic? nic) || !nic.Enabled())
                     {
@@ -1037,14 +1002,14 @@ public sealed partial class Stack
                 }
             }
 
-            if (id != 0 && _nics.TryGetValue(id, out Nic? pinned) && WeakHostRouteRLocked(pinned, localAddr, remoteAddr, netProto, multicastLoop) is { } wr)
+            if (id != 0 && _nics.TryGetValue(id, out Nic? pinned) && WeakHostRouteRLocked(flow, pinned, localAddr, remoteAddr, netProto, multicastLoop) is { } wr)
             {
                 route = wr;
                 return null;
             }
-            if (lookupErr is not null)
+            if (lookup.Err is not null)
             {
-                return lookupErr;
+                return lookup.Err;
             }
             if (needRoute)
             {
@@ -1058,7 +1023,7 @@ public sealed partial class Stack
         }
     }
 
-    private Route? WeakHostRouteRLocked(Nic pinned, Address localAddr, Address remoteAddr, NetworkProtocolNumber netProto, bool multicastLoop)
+    private Route? WeakHostRouteRLocked(RouteFlow flow, Nic pinned, Address localAddr, Address remoteAddr, NetworkProtocolNumber netProto, bool multicastLoop)
     {
         if (localAddr.BitLen() == 0 || remoteAddr.BitLen() == 0)
         {
@@ -1074,7 +1039,8 @@ public sealed partial class Stack
         _routeMu.RLock();
         try
         {
-            foreach (TcpipRoute r in FibRoutesRLocked(remoteAddr, netProto, out _))
+            var lookup = new RouteLookup(flow, 0, localAddr, remoteAddr, netProto);
+            while (NextFibRoute(ref lookup, out TcpipRoute r))
             {
                 if (!_nics.TryGetValue(r.NIC, out Nic? nic) || !nic.Enabled())
                 {

@@ -305,7 +305,7 @@ public interface IAddressableEndpoint
 }
 
 /// <summary>A NIC as seen by its network endpoints (stack.NetworkInterface).</summary>
-public interface INetworkInterface
+public interface INetworkInterface : INetworkLinkEndpoint
 {
     NICID ID();
 
@@ -381,6 +381,14 @@ public interface IForwardingNetworkEndpoint
     bool Forwarding();
 
     bool SetForwarding(bool v);
+}
+
+/// <summary>A network endpoint that can forward multicast packets (stack.MulticastForwardingNetworkEndpoint).</summary>
+public interface IMulticastForwardingNetworkEndpoint : IForwardingNetworkEndpoint
+{
+    bool MulticastForwarding();
+
+    bool SetMulticastForwarding(bool v);
 }
 
 /// <summary>A network protocol (stack.NetworkProtocol).</summary>
@@ -511,10 +519,75 @@ public struct DADConfigurations
     }
 }
 
+/// <summary>The result of duplicate address detection (stack.DADResult).</summary>
+public abstract class DADResult
+{
+    private protected DADResult()
+    {
+    }
+}
+
+/// <summary>DAD found no duplicate (stack.DADSucceeded).</summary>
+public sealed class DADSucceeded : DADResult
+{
+    public static readonly DADSucceeded Instance = new();
+}
+
+/// <summary>DAD hit an error (stack.DADError).</summary>
+public sealed class DADError(Error err) : DADResult
+{
+    public readonly Error Err = err;
+}
+
+/// <summary>DAD was aborted (stack.DADAborted).</summary>
+public sealed class DADAborted : DADResult
+{
+    public static readonly DADAborted Instance = new();
+}
+
+/// <summary>DAD found a duplicate address (stack.DADDupAddrDetected).</summary>
+public sealed class DADDupAddrDetected(LinkAddress holderLinkAddress) : DADResult
+{
+    /// <summary>The link address of the node that holds the address.</summary>
+    public readonly LinkAddress HolderLinkAddress = holderLinkAddress;
+}
+
+/// <summary>Called when duplicate address detection completes (stack.DADCompletionHandler).</summary>
+public delegate void DADCompletionHandler(DADResult result);
+
+/// <summary>A network endpoint that detects duplicate addresses (stack.DuplicateAddressDetector).</summary>
+public interface IDuplicateAddressDetector
+{
+    /// <summary>Starts DAD for addr if not running; h runs when it completes.</summary>
+    DADCheckAddressDisposition CheckDuplicateAddress(Address addr, DADCompletionHandler h);
+
+    /// <summary>Sets the DAD configurations.</summary>
+    void SetDADConfigurations(DADConfigurations c);
+
+    /// <summary>The network protocol of the detector.</summary>
+    NetworkProtocolNumber DuplicateAddressProtocol();
+}
+
 /// <summary>The outcome of starting duplicate address detection (stack.DADCheckAddressDisposition).</summary>
 public enum DADCheckAddressDisposition : long
 {
     DADDisabled = 1,
     DADStarting,
     DADAlreadyRunning,
+}
+
+/// <summary>The key of a multicast route (stack.UnicastSourceAndMulticastDestination).</summary>
+public readonly record struct UnicastSourceAndMulticastDestination(Address Source, Address Destination);
+
+/// <summary>An interface a multicast route forwards to (stack.MulticastRouteOutgoingInterface).</summary>
+public readonly record struct MulticastRouteOutgoingInterface(NICID ID, byte MinTTL);
+
+/// <summary>A multicast route (stack.MulticastRoute).</summary>
+public struct MulticastRoute
+{
+    /// <summary>The interface packets must arrive on.</summary>
+    public NICID ExpectedInputInterface;
+
+    /// <summary>The interfaces packets go out of.</summary>
+    public MulticastRouteOutgoingInterface[] OutgoingInterfaces;
 }

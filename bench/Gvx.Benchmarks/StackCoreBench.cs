@@ -51,6 +51,8 @@ internal sealed class SplitMix(ulong s) : Gvx.MathRand.ISource
 public class StackCoreBench
 {
     private Stack _s = null!;
+
+    internal Stack S => _s;
     private ChanLink _link = null!;
     private CountEndpoint _target = null!;
     private byte[] _frame = [];
