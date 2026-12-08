@@ -156,6 +156,9 @@ public sealed class PTAllocatorGoldenTests
                 }
                 case "walker":
                     Pagetables.DisableLA57();
+                    // Another test may have widened the global layout on an LA57 host;
+                    // the oracle runs in a fresh process with 4-level paging.
+                    Pagetables.ResetLayout();
                     pool = new Pool(64);
                     a = HV.NewPTAllocator(pool);
                     pt = PageTables.New(a);
