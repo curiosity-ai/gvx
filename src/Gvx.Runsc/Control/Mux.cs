@@ -11,7 +11,7 @@ using System.Threading.Channels;
 using Gvx.Runsc;
 using IoStream = System.IO.Stream;
 
-namespace Gvx.Control;
+namespace Gvx.GvxControl;
 
 /// <summary>A request that arrived on a server connection.</summary>
 internal readonly record struct IncomingRequest(Stream Stream, RequestEnvelope Env, int[]? Fds);

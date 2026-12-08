@@ -9,7 +9,7 @@ using Gvx.Host;
 using Gvx.Interop;
 using Gvx.Runsc;
 
-namespace Gvx.Control;
+namespace Gvx.GvxControl;
 
 /// <summary>SCM_RIGHTS helpers (Go: SendFDs, RecvFDs, closeFD).</summary>
 public static class Scm

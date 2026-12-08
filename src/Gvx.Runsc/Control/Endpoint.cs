@@ -10,7 +10,7 @@ using System.Text;
 using Gvx.Interop;
 using Gvx.Runsc;
 
-namespace Gvx.Control;
+namespace Gvx.GvxControl;
 
 /// <summary>A bound control listener with its request token (Go: Endpoint).</summary>
 public sealed class Endpoint

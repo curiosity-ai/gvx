@@ -540,7 +540,7 @@ public sealed class StateipcGoldenTests
 
         public Errno Wait(List<Completion> cs, int minCompletions)
         {
-            Counters[Waits++ % Counters.Length] = GC.GetAllocatedBytesForCurrentThread();
+            Counters[Waits++ % Counters.Length] = Alloc.Now;
             cs.AddRange(_pending);
             _pending.Clear();
             return Errno.NOERRNO;

@@ -13,7 +13,7 @@ using Gvx.Runsc;
 using Gvx.Specs;
 using IoStream = System.IO.Stream;
 
-namespace Gvx.Control;
+namespace Gvx.GvxControl;
 
 /// <summary>Constants of the control protocol.</summary>
 public static partial class ControlProtocol

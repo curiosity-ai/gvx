@@ -7,10 +7,10 @@ using System.IO.Compression;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
-using Gvx.Control;
+using Gvx.GvxControl;
 using Gvx.Runsc;
 using Gvx.Specs;
-using CStream = Gvx.Control.Stream;
+using CStream = Gvx.GvxControl.Stream;
 
 namespace Gvx.Tests;
 
@@ -855,15 +855,15 @@ internal static class GvxControlDrive
         bool unix = !OperatingSystem.IsWindows();
 
         string s = "";
-        Exception? err = Try(() => s = Gvx.Control.Endpoint.NamedSocketPath("sb-1"));
+        Exception? err = Try(() => s = Gvx.GvxControl.Endpoint.NamedSocketPath("sb-1"));
         P($"named {s} {E(err)}");
-        P($"named-bad {E(Try(() => Gvx.Control.Endpoint.NamedSocketPath(" bad name ")))}");
-        P($"named-long {E(Try(() => Gvx.Control.Endpoint.NamedSocketPath(new string('n', 90))))}");
+        P($"named-bad {E(Try(() => Gvx.GvxControl.Endpoint.NamedSocketPath(" bad name ")))}");
+        P($"named-long {E(Try(() => Gvx.GvxControl.Endpoint.NamedSocketPath(new string('n', 90))))}");
 
         string addr = J("s1", "ctl.sock");
-        var opts = new Gvx.Control.Endpoint.ListenOptions();
-        Gvx.Control.Endpoint? ep = null;
-        err = Try(() => ep = Gvx.Control.Endpoint.Listen("unix://" + addr, opts));
+        var opts = new Gvx.GvxControl.Endpoint.ListenOptions();
+        Gvx.GvxControl.Endpoint? ep = null;
+        err = Try(() => ep = Gvx.GvxControl.Endpoint.Listen("unix://" + addr, opts));
         if (err is not null)
         {
             P($"listen {E(err)}");
@@ -875,13 +875,13 @@ internal static class GvxControlDrive
             P($"token-file {Perm(ep.TokenPath)} {TokenSddl(ep.TokenPath)}");
         }
         string tok = "";
-        err = Try(() => tok = Gvx.Control.Endpoint.ReadToken("unix", addr, ""));
+        err = Try(() => tok = Gvx.GvxControl.Endpoint.ReadToken("unix", addr, ""));
         P($"read-token match={GoBool(tok == ep.Token)} {E(err)}");
-        P($"listen-live {E(Try(() => Gvx.Control.Endpoint.Listen("unix://" + addr, opts)))}");
+        P($"listen-live {E(Try(() => Gvx.GvxControl.Endpoint.Listen("unix://" + addr, opts)))}");
         ep.Listener.Close();
         P($"after-close sock={Perm(addr)}");
-        Gvx.Control.Endpoint? ep2 = null;
-        err = Try(() => ep2 = Gvx.Control.Endpoint.Listen("unix:" + addr, opts));
+        Gvx.GvxControl.Endpoint? ep2 = null;
+        err = Try(() => ep2 = Gvx.GvxControl.Endpoint.Listen("unix:" + addr, opts));
         P($"listen-stale {E(err)}");
         if (err is null)
         {
@@ -892,13 +892,13 @@ internal static class GvxControlDrive
 
         string tf = J("tok", "t.token");
         string addr2 = J("s2", "c.sock");
-        Gvx.Control.Endpoint? ep3 = null;
-        err = Try(() => ep3 = Gvx.Control.Endpoint.Listen(addr2, new Gvx.Control.Endpoint.ListenOptions { TokenFile = " " + tf + " " }));
+        Gvx.GvxControl.Endpoint? ep3 = null;
+        err = Try(() => ep3 = Gvx.GvxControl.Endpoint.Listen(addr2, new Gvx.GvxControl.Endpoint.ListenOptions { TokenFile = " " + tf + " " }));
         if (err is null)
         {
             string data = File.ReadAllText(tf);
             P($"token-listen len={ep3!.Token.Length} content={GoBool(data == ep3.Token + "\n")} path={ep3.TokenPath} file={Perm(tf)} dir={Perm(J("tok"))}");
-            err = Try(() => tok = Gvx.Control.Endpoint.ReadToken("unix", addr2, tf));
+            err = Try(() => tok = Gvx.GvxControl.Endpoint.ReadToken("unix", addr2, tf));
             P($"token-read match={GoBool(tok == ep3.Token)} {E(err)}");
             ep3.Listener.Close();
             ep3.Cleanup();
@@ -909,77 +909,77 @@ internal static class GvxControlDrive
             P($"token-listen {E(err)}");
         }
 
-        Gvx.Control.Endpoint? ep4 = null;
-        err = Try(() => ep4 = Gvx.Control.Endpoint.Listen("127.0.0.1:0", opts));
+        Gvx.GvxControl.Endpoint? ep4 = null;
+        err = Try(() => ep4 = Gvx.GvxControl.Endpoint.Listen("127.0.0.1:0", opts));
         if (err is null)
         {
             GoNet.SplitHostPort(ep4!.Address, out _, out string port, out _);
             string Pn(string x) => x.Replace(port, "PORT", StringComparison.Ordinal);
             P($"tcp {ep4.Network} {Pn(ep4.Address)} token={ep4.Token.Length} path={Pn(ep4.TokenPath)}");
-            err = Try(() => tok = Gvx.Control.Endpoint.ReadToken("tcp", ep4.Address, ""));
+            err = Try(() => tok = Gvx.GvxControl.Endpoint.ReadToken("tcp", ep4.Address, ""));
             P($"tcp-read match={GoBool(tok == ep4.Token)} {E(err)}");
-            err = Try(() => tok = Gvx.Control.Endpoint.ReadToken("tcp", "localhost:" + port, ""));
+            err = Try(() => tok = Gvx.GvxControl.Endpoint.ReadToken("tcp", "localhost:" + port, ""));
             P($"tcp-read-localhost match={GoBool(tok == ep4.Token)} {E(err)}");
             ep4.Listener.Close();
             ep4.Cleanup();
-            err = Try(() => tok = Gvx.Control.Endpoint.ReadToken("tcp", ep4.Address, ""));
+            err = Try(() => tok = Gvx.GvxControl.Endpoint.ReadToken("tcp", ep4.Address, ""));
             P($"tcp-after-cleanup {GoText.Quote(tok)} {E(err)}");
         }
         else
         {
             P($"tcp {E(err)}");
         }
-        P($"tcp-any {E(Try(() => Gvx.Control.Endpoint.Listen("tcp://0.0.0.0:0", opts)))}");
+        P($"tcp-any {E(Try(() => Gvx.GvxControl.Endpoint.Listen("tcp://0.0.0.0:0", opts)))}");
 
         Directory.CreateDirectory(J("s3"));
         File.WriteAllText(J("s3", "file.sock"), "x");
-        P($"not-socket {E(Try(() => Gvx.Control.Endpoint.Listen(J("s3", "file.sock"), opts)))}");
-        P($"parent-file {E(Try(() => Gvx.Control.Endpoint.Listen(J("s3", "file.sock", "z.sock"), opts)))}");
-        P($"parent-under-file {E(Try(() => Gvx.Control.Endpoint.Listen(J("s3", "file.sock", "sub", "z.sock"), opts)))}");
+        P($"not-socket {E(Try(() => Gvx.GvxControl.Endpoint.Listen(J("s3", "file.sock"), opts)))}");
+        P($"parent-file {E(Try(() => Gvx.GvxControl.Endpoint.Listen(J("s3", "file.sock", "z.sock"), opts)))}");
+        P($"parent-under-file {E(Try(() => Gvx.GvxControl.Endpoint.Listen(J("s3", "file.sock", "sub", "z.sock"), opts)))}");
         if (unix && !OperatingSystem.IsWindows())
         {
             string ww = J("ww");
             Directory.CreateDirectory(ww);
             File.SetUnixFileMode(ww, (UnixFileMode)0x1FF);
-            P($"world-writable {E(Try(() => Gvx.Control.Endpoint.Listen(Path.Combine(ww, "x.sock"), opts)))}");
+            P($"world-writable {E(Try(() => Gvx.GvxControl.Endpoint.Listen(Path.Combine(ww, "x.sock"), opts)))}");
             Directory.CreateDirectory(J("run", "gvx"));
             File.SetUnixFileMode(J("run", "gvx"), (UnixFileMode)0x1ED);
-            string path = Gvx.Control.Endpoint.NamedSocketPath("m1");
-            P($"managed-unsafe {E(Try(() => Gvx.Control.Endpoint.Listen(path, opts)))}");
+            string path = Gvx.GvxControl.Endpoint.NamedSocketPath("m1");
+            P($"managed-unsafe {E(Try(() => Gvx.GvxControl.Endpoint.Listen(path, opts)))}");
             File.CreateSymbolicLink(J("link"), J("s1"));
-            P($"symlink {E(Try(() => Gvx.Control.Endpoint.Listen(J("link", "y.sock"), opts)))}");
+            P($"symlink {E(Try(() => Gvx.GvxControl.Endpoint.Listen(J("link", "y.sock"), opts)))}");
         }
 
-        P($"token-missing-explicit {E(Try(() => Gvx.Control.Endpoint.ReadToken("unix", J("none.sock"), J("missing.token"))))}");
-        err = Try(() => tok = Gvx.Control.Endpoint.ReadToken("unix", J("none.sock"), ""));
+        P($"token-missing-explicit {E(Try(() => Gvx.GvxControl.Endpoint.ReadToken("unix", J("none.sock"), J("missing.token"))))}");
+        err = Try(() => tok = Gvx.GvxControl.Endpoint.ReadToken("unix", J("none.sock"), ""));
         P($"token-missing-default {GoText.Quote(tok)} {E(err)}");
         File.WriteAllText(J("crlf.token"), "abc\r\n\r\n");
-        err = Try(() => tok = Gvx.Control.Endpoint.ReadToken("unix", "", J("crlf.token")));
+        err = Try(() => tok = Gvx.GvxControl.Endpoint.ReadToken("unix", "", J("crlf.token")));
         P($"token-crlf {GoText.Quote(tok)} {E(err)}");
         File.WriteAllText(J("long.token"), new string('t', 300));
-        err = Try(() => tok = Gvx.Control.Endpoint.ReadToken("unix", "", J("long.token")));
+        err = Try(() => tok = Gvx.GvxControl.Endpoint.ReadToken("unix", "", J("long.token")));
         P($"token-long {tok.Length} {E(err)}");
-        P($"token-dir {E(Try(() => Gvx.Control.Endpoint.ReadToken("unix", "", J("s1"))))}");
+        P($"token-dir {E(Try(() => Gvx.GvxControl.Endpoint.ReadToken("unix", "", J("s1"))))}");
 
         foreach ((string n, string a) in new[] { ("tcp", "[::1]:99"), ("tcp", "localhost:7"), ("tcp", "127.0.0.1:8"), ("tcp", "[::ffff:127.0.0.1]:9"), ("tcp", "bad"), ("tcp", "h:"), ("unix", "/a/b.sock") })
         {
             string path = "";
-            err = Try(() => path = Gvx.Control.Endpoint.DefaultTokenPath(n, a));
+            err = Try(() => path = Gvx.GvxControl.Endpoint.DefaultTokenPath(n, a));
             P($"default-token {n} {a} {path} {E(err)}");
         }
         Environment.SetEnvironmentVariable("XDG_CACHE_HOME", null);
         Environment.SetEnvironmentVariable("HOME", null);
         Environment.SetEnvironmentVariable("LocalAppData", null);
         string fp = "";
-        err = Try(() => fp = Gvx.Control.Endpoint.DefaultTokenPath("tcp", "127.0.0.1:5"));
+        err = Try(() => fp = Gvx.GvxControl.Endpoint.DefaultTokenPath("tcp", "127.0.0.1:5"));
         P($"default-token-fallback {fp} {E(err)}");
-        err = Try(() => s = Gvx.Control.Endpoint.NamedSocketPath("sb-2"));
+        err = Try(() => s = Gvx.GvxControl.Endpoint.NamedSocketPath("sb-2"));
         P($"named-nocache {s} {E(err)}");
         Environment.SetEnvironmentVariable("XDG_RUNTIME_DIR", string.Concat(Enumerable.Repeat("/r", 40)));
-        err = Try(() => s = Gvx.Control.Endpoint.NamedSocketPath("sb-3"));
+        err = Try(() => s = Gvx.GvxControl.Endpoint.NamedSocketPath("sb-3"));
         P($"named-longxdg {s} {E(err)}");
         Environment.SetEnvironmentVariable("XDG_RUNTIME_DIR", "  ");
-        err = Try(() => s = Gvx.Control.Endpoint.NamedSocketPath("sb-4"));
+        err = Try(() => s = Gvx.GvxControl.Endpoint.NamedSocketPath("sb-4"));
         P($"named-blankxdg {s} {E(err)}");
     }
 }

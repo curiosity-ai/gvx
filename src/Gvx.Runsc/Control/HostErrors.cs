@@ -11,7 +11,7 @@ using Gvx.Errors;
 using Gvx.Host;
 using Gvx.Runsc;
 
-namespace Gvx.Control;
+namespace Gvx.GvxControl;
 
 /// <summary>HostErrorToLinuxErrno.</summary>
 public static class HostErrors

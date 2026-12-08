@@ -9,7 +9,7 @@ using Gvx.Host;
 using Gvx.Interop;
 using Gvx.Runsc;
 
-namespace Gvx.Control;
+namespace Gvx.GvxControl;
 
 /// <summary>Go os helpers for the control endpoint code.</summary>
 internal static class HostOs
