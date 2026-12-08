@@ -40,7 +40,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 290 of 387 packages, 483579 of 928983 non-test Go lines (52.05%).
+Ported: 291 of 387 packages, 487174 of 928983 non-test Go lines (52.44%).
 
 ### Level 0
 
@@ -420,7 +420,7 @@ Ported: 290 of 387 packages, 483579 of 928983 non-test Go lines (52.05%).
 
 ### Level 19
 
-- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap); remaining: cgroup limit enforcement, kcov, keyrings, seccomp user-notify, vsyscall, seccheck points, save/restore`
+- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap); remaining: cgroup limit enforcement, kcov, keyrings, seccomp user-notify, vsyscall, save/restore`
 - [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), install sidecar download, bwrap parsing, Forwardcmd metric-metadata/statefile output/coverage`
 - [ ] `runsc/metricserver` (1581 lines)
 
@@ -497,7 +497,7 @@ Ported: 290 of 387 packages, 483579 of 928983 non-test Go lines (52.05%).
 ### Level 26
 
 - [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines)
-- [ ] `pkg/sentry/strace` (3595 lines)
+- [x] `pkg/sentry/strace` (3595 lines): `Gvx.Sentry/Strace/`
 - [ ] `runsc/specutils/seccomp` (455 lines)
 
 ### Level 27
@@ -510,7 +510,7 @@ Ported: 290 of 387 packages, 483579 of 928983 non-test Go lines (52.05%).
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
 - [ ] `pkg/rungvx` (12888 lines)
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, directfs, hostinet and plugin networks, NAT blob, OCI seccomp profiles, strace, fuse/tundev registration`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, directfs, hostinet and plugin networks, NAT blob, OCI seccomp profiles, fuse/tundev registration`
 
 ### Level 29
 

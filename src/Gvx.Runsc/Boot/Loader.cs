@@ -540,7 +540,10 @@ public sealed partial class Loader
         tk.SetClocks(new Gvx.Sentry.Time.CalibratedClocks(ShouldEnableClockMonotonicRaw(args.Spec, args.Conf)), parameters);
         args.StartupTimer.Reached("timekeeper configured");
 
-        Strace.EnableStrace(args.Conf);
+        if (StraceBoot.EnableStrace(args.Conf) is { } straceErr)
+        {
+            throw new InvalidOperationException($"enabling strace: {straceErr}");
+        }
 
         UserNamespace rootUserNs = UserNamespace.NewRootUserNamespace();
         Credentials? creds = null;

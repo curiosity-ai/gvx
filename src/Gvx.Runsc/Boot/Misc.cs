@@ -1,28 +1,14 @@
 // Ports of the small files of runsc/boot: strace.go, compat.go, seccheck.go,
 // and seccomp.go.
 //
-// pkg/sentry/strace and runsc/specutils/seccomp are not ported: strace
-// fails when enabled, the compatibility log only logs that it is off, and an
-// OCI seccomp profile fails when oci-seccomp is on.
+// strace.go lives in StraceBoot.cs. runsc/specutils/seccomp is not ported:
+// the compatibility log only logs that it is off, and an OCI seccomp profile
+// fails when oci-seccomp is on.
 
 using Gvx.Specs;
 using SeccheckPkg = Gvx.Sentry.Seccheck.Seccheck;
 
 namespace Gvx.Runsc.Boot;
-
-/// <summary>Go: strace.go.</summary>
-internal static class Strace
-{
-    /// <summary>Enables syscall tracing if configured (Go: enableStrace).</summary>
-    public static void EnableStrace(Config conf)
-    {
-        if (!conf.Strace)
-        {
-            return;
-        }
-        throw new InvalidOperationException("enabling strace: pkg/sentry/strace is not ported");
-    }
-}
 
 /// <summary>Go: compat.go.</summary>
 internal static class Compat
@@ -120,6 +106,7 @@ public static class BootRegistry
             Gvx.Sentry.Socket.Unix.Unix.Register();
             Gvx.Sentry.Socket.Netstack.Netstack.Register();
             Gvx.Sentry.Socket.Netlink.Netlink.Register();
+            Gvx.Sentry.Strace.Strace.Register();
             s_done = true;
         }
     }
