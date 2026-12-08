@@ -3,8 +3,8 @@
 // getMountNameAndOptions), and the rootfs, submount, /tmp, cgroup, shared,
 // and overlay mounts of each container.
 //
-// fuse, tundev, nvproxy, tpuproxy, RDMA devices, and filesystem checkpoints
-// are not ported; specs that need them fail with a clear error.
+// fuse, nvproxy, tpuproxy, RDMA devices, and filesystem checkpoints are not
+// ported; specs that need them fail with a clear error.
 
 using System.Globalization;
 using System.Text;
@@ -133,7 +133,7 @@ public sealed partial class Loader
     internal static Dictionary<string, long>? CgroupfsMemoryDefaults(ulong memoryLimit) =>
         memoryLimit == 0 ? null : new Dictionary<string, long>(StringComparer.Ordinal) { ["memory.limit_in_bytes"] = (long)memoryLimit };
 
-    // Go: registerFilesystems. fuse and tundev are not ported.
+    // Go: registerFilesystems. fuse is not ported.
     internal static void RegisterFilesystems(KernelT k, ContainerInfo info)
     {
         VirtualFilesystem vfsObj = k.VFS();
@@ -157,6 +157,10 @@ public sealed partial class Loader
         // Register devices.
         Gvx.Sentry.Devices.Memdev.Memdev.Register(vfsObj);
         Gvx.Sentry.Devices.Ttydev.Ttydev.Register(vfsObj);
+        if (Gvx.Sentry.Devices.Tundev.Tundev.IsNetTunSupported(k.RootNetworkNamespace()?.Stack()))
+        {
+            Gvx.Sentry.Devices.Tundev.Tundev.Register(vfsObj);
+        }
         if (SpecUtil.NVProxyEnabled(info.Spec, info.Conf))
         {
             throw new InvalidOperationException("registering nvproxy driver: nvproxy is not ported");

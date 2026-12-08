@@ -1,9 +1,8 @@
 // Ports of the small files of runsc/boot: strace.go, compat.go, seccheck.go,
 // and seccomp.go.
 //
-// strace.go lives in StraceBoot.cs. runsc/specutils/seccomp is not ported:
-// the compatibility log only logs that it is off, and an OCI seccomp profile
-// fails when oci-seccomp is on.
+// strace.go lives in StraceBoot.cs. The compatibility log only logs that it
+// is off.
 
 using Gvx.Specs;
 using SeccheckPkg = Gvx.Sentry.Seccheck.Seccheck;
@@ -60,11 +59,13 @@ internal static class BootSeccheck
 /// <summary>Go: seccomp.go.</summary>
 internal static class OciSeccomp
 {
-    /// <summary>
-    /// Builds the OCI seccomp filter of a spec, or null (Go:
-    /// buildOCISeccompFilter). Building a filter needs runsc/specutils/seccomp,
-    /// which is not ported.
-    /// </summary>
+    // Maps the hash of an OCI seccomp profile to its built filter. Containers
+    // in a pod usually share one profile, so the sandbox builds it once.
+    // SyscallFilter is immutable, so tasks can share it (Go: ociSeccompCache).
+    private static readonly Lock s_cacheMu = new();
+    private static readonly Dictionary<string, Gvx.Sentry.Kernel.SyscallFilter> s_cache = [];
+
+    /// <summary>Builds the OCI seccomp filter of a spec, or null (Go: buildOCISeccompFilter).</summary>
     public static Gvx.Sentry.Kernel.SyscallFilter? BuildOCISeccompFilter(Config conf, Spec spec)
     {
         if (!conf.OCISeccomp)
@@ -75,11 +76,37 @@ internal static class OciSeccomp
             }
             return null;
         }
-        if (spec.Linux?.Seccomp is null)
+        if (spec.Linux?.Seccomp is not { } profile)
         {
             return null;
         }
-        throw new InvalidOperationException("building seccomp filter: runsc/specutils/seccomp is not ported");
+        string key = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(SpecJson.Marshal(profile)));
+        Gvx.Sentry.Kernel.SyscallFilter filter;
+        bool ok;
+        lock (s_cacheMu)
+        {
+            ok = s_cache.TryGetValue(key, out filter);
+        }
+        if (!ok)
+        {
+            try
+            {
+                filter = Gvx.Runsc.Specutils.Seccomp.OciSeccomp.BuildFilter(profile);
+            }
+            catch (Gvx.Runsc.Specutils.Seccomp.OciSeccompException e)
+            {
+                throw new InvalidOperationException($"building seccomp filter: {e.Message}", e);
+            }
+            lock (s_cacheMu)
+            {
+                s_cache[key] = filter;
+            }
+        }
+        if (Log.IsLogging(LogLevel.Debug))
+        {
+            Log.Debugf($"Installing OCI seccomp filter\n{filter}");
+        }
+        return filter;
     }
 }
 

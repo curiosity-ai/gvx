@@ -1,10 +1,12 @@
 // Port of runsc/cmd/sentry/sentrycmd: the commands of the Sentry binary.
-// boot.go runs the sandbox through runsc/boot. The chroot setup, the
-// capability re-exec, rootless user namespaces, directfs, and nvproxy are
-// not ported and fail with a clear error. syscalls.go needs the Sentry
-// syscall tables, and nvproxy.go the nvproxy driver ABI table.
+// boot.go runs the sandbox through runsc/boot after the sandbox-side setup:
+// the chroot (Chroot.cs), the capability and credential re-exec, and the
+// rootless user namespace sync. nvproxy host settings and the metrics files
+// are not ported. syscalls.go needs the Sentry syscall tables, and
+// nvproxy.go the nvproxy driver ABI table.
 
 using Gvx.Errors;
+using Gvx.Runsc.Donation;
 using Gvx.Runsc.Boot;
 using Gvx.Runsc.Cmd.Sandboxsetup;
 using Gvx.Specs;
@@ -139,8 +141,109 @@ public sealed class Boot : InternalSubCommand
         f.Int64Var(_nvidiaMNCCManagementDevMinor, "nvidia-mncc-mgmt-minor", -1, "DeviceFileMinor in /proc/driver/nvidia/capabilities/mncc-mgmt on the host");
     }
 
-    /// <summary>Reports whether boot re-executes itself to change capabilities or credentials (Go: willReexec).</summary>
-    internal bool WillReexec() => Config.CgoEnabled || !_applyCaps.Value || _syncUsernsFD.Value >= 0;
+    /// <summary>
+    /// Reports whether boot re-executes itself to change capabilities or
+    /// credentials (Go: willReexec). Go re-executes when cgo is on, because
+    /// it cannot reach non-Go threads. .NET has the same problem with its
+    /// runtime threads, so the port always re-executes (see
+    /// docs/port/divergences.md).
+    /// </summary>
+    internal bool WillReexec() => HasUnreachableThreads || !_applyCaps.Value || _syncUsernsFD.Value >= 0;
+
+    // Go: config.CgoEnabled in willReexec. True: .NET threads cannot be reached.
+    private const bool HasUnreachableThreads = true;
+
+    /// <summary>The host calls of the sandbox setup; tests record them.</summary>
+    internal IBootHost Host { get; set; } = HostBootHost.Instance;
+
+    // Go: directfsSandboxCaps. The gofer's capabilities minus CAP_SYS_CHROOT,
+    // which directfs does not need.
+    private static readonly string[] s_directfsSandboxCaps = ["CAP_CHOWN", "CAP_DAC_OVERRIDE", "CAP_DAC_READ_SEARCH", "CAP_FOWNER", "CAP_FSETID"];
+
+    /// <summary>The capabilities the sandbox needs in directfs mode (Go: DirectfsSandboxLinuxCaps).</summary>
+    public static LinuxCapabilities DirectfsSandboxLinuxCaps() => new()
+    {
+        Bounding = [.. s_directfsSandboxCaps],
+        Effective = [.. s_directfsSandboxCaps],
+        Permitted = [.. s_directfsSandboxCaps],
+    };
+
+    // Go: hostnetSandboxLinuxCaps (a map; the port fixes an order).
+    private static readonly (int Cap, string Name)[] s_hostnetSandboxLinuxCaps =
+    [
+        (12, "CAP_NET_ADMIN"),
+        (10, "CAP_NET_BIND_SERVICE"),
+        (13, "CAP_NET_RAW"),
+    ];
+
+    /// <summary>
+    /// Fails unless the only open directory descriptors are selfFD and passed
+    /// ones (Go: validateOpenFDs).
+    /// </summary>
+    internal static void ValidateOpenFDs(IReadOnlyList<Gvx.Runsc.Boot.Sentryapi.FDMapping> passFDs, int procSelfFD)
+    {
+        var passHostFDs = new HashSet<long>();
+        foreach (var passFD in passFDs)
+        {
+            passHostFDs.Add(passFD.Host);
+        }
+        const string selfFDDir = "/proc/self/fd";
+        string[] names;
+        try
+        {
+            names = [.. Directory.EnumerateFileSystemEntries(selfFDDir).Select(Path.GetFileName).OfType<string>()];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            RunscUtil.Fatalf($"WalkDir({selfFDDir}) failed: open {selfFDDir}: {e.Message}");
+            return;
+        }
+        Array.Sort(names, StringComparer.Ordinal);
+        foreach (string name in names)
+        {
+            string path = selfFDDir + "/" + name;
+            if (GoOs.TryStat(path, out GoFileInfo fdInfo) is var err && err != Errno.NOERRNO)
+            {
+                if (err == Errno.ENOENT)
+                {
+                    // Descriptors closed since the listing, such as the one
+                    // that listed the directory.
+                    continue;
+                }
+                RunscUtil.Fatalf($"WalkDir({selfFDDir}) failed: os.Stat({path}) failed: stat {path}: {err.HostMessage()}");
+            }
+            if (!fdInfo.IsDir)
+            {
+                continue;
+            }
+            // A directory descriptor.
+            if (!int.TryParse(name, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int fdNo))
+            {
+                RunscUtil.Fatalf($"WalkDir({selfFDDir}) failed: strconv.Atoi({name}) failed: strconv.Atoi: parsing {GoText.Quote(name)}: invalid syntax");
+            }
+            if (fdNo == procSelfFD)
+            {
+                continue;
+            }
+            string dirLink;
+            try
+            {
+                dirLink = GoOs.Readlink(path);
+            }
+            catch (Exception e) when (e is IOException or RunscException)
+            {
+                RunscUtil.Fatalf($"WalkDir({selfFDDir}) failed: os.Readlink({path}) failed: {e.Message}");
+                return;
+            }
+            if (passHostFDs.Contains(fdNo))
+            {
+                // Passed descriptors may be directories; warn anyway.
+                Log.Warningf($"Sandbox has access to FD {fdNo}, which is a directory for {dirLink}");
+                continue;
+            }
+            RunscUtil.Fatalf($"WalkDir({selfFDDir}) failed: FD {fdNo} is a directory for {dirLink}");
+        }
+    }
 
     public override ExitStatus Execute(FlagSet f, params object?[] args)
     {
@@ -172,16 +275,20 @@ public sealed class Boot : InternalSubCommand
         // package init functions.
         BootRegistry.Register();
 
-        // Set traceback and product name, if not already set.
+        var argOverride = new Dictionary<string, string>();
+
+        // Do these before the chroot takes effect, while /proc and /sys are readable.
         if (_productName.Value.Length == 0)
         {
             try
             {
                 _productName.Value = File.ReadAllText("/sys/devices/virtual/dmi/id/product_name").Trim();
                 Log.Infof($"Setting product_name: {GoText.Quote(_productName.Value)}");
+                argOverride["product-name"] = _productName.Value;
             }
             catch (FileNotFoundException e)
             {
+                // Some hosts, including Firecracker VMs, do not expose DMI data.
                 Log.Infof($"Not setting product_name: {e.Message}");
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -196,6 +303,8 @@ public sealed class Boot : InternalSubCommand
                 try
                 {
                     _hostTHPShmemEnabled.Value = Gvx.Sentry.Hostmm.Hostmm.ReadTransparentHugepageEnum("shmem_enabled");
+                    Log.Infof($"Setting host-thp-shmem-enabled: {GoText.Quote(_hostTHPShmemEnabled.Value)}");
+                    argOverride["host-thp-shmem-enabled"] = _hostTHPShmemEnabled.Value;
                 }
                 catch (IOException e)
                 {
@@ -207,6 +316,8 @@ public sealed class Boot : InternalSubCommand
                 try
                 {
                     _hostTHPDefrag.Value = Gvx.Sentry.Hostmm.Hostmm.ReadTransparentHugepageEnum("defrag");
+                    Log.Infof($"Setting host-thp-defrag: {GoText.Quote(_hostTHPDefrag.Value)}");
+                    argOverride["host-thp-defrag"] = _hostTHPDefrag.Value;
                 }
                 catch (IOException e)
                 {
@@ -218,45 +329,189 @@ public sealed class Boot : InternalSubCommand
 
         if (_attached.Value)
         {
-            // Kill the sandbox if the parent dies.
-            if (Gvx.Interop.Posix.Prctl(Gvx.Abi.Linux.PR_SET_PDEATHSIG, (ulong)Gvx.Abi.Linux.SIGKILL, 0, 0, 0) is var r && r < 0)
+            // Kill this process when the parent terminates.
+            try
             {
-                RunscUtil.Fatalf($"error setting parent death signal: {Gvx.Host.HostErrno.FromResult((int)r).Message()}");
+                Host.SetPdeathsig();
+            }
+            catch (RunscException e)
+            {
+                RunscUtil.Fatalf($"error setting parent death signal: {e.Message}");
             }
         }
+
         if (_syncUsernsFD.Value >= 0)
         {
-            RunscUtil.Fatalf("boot: --sync-userns-fd (rootless user namespace setup) is not ported");
+            Host.SyncUsernsForRootless((int)_syncUsernsFD.Value, (uint)_uid.Value, (uint)_gid.Value);
+            argOverride["sync-userns-fd"] = "-1";
         }
 
+        // The spec descriptor stays open until a re-exec, which reads it again.
+        var specFile = new GoFile((int)_specFD.Value, "spec file", FileAccess.Read);
         Spec spec;
-        using (var specFile = new FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle((nint)_specFD.Value, ownsHandle: true), FileAccess.Read))
+        try
         {
             spec = SpecUtil.ReadSpecFromFile(_bundleDir.Value, specFile, "spec file", new SpecOpts { Conf = conf, NoRootContainer = _noRootContainer.Value });
         }
+        catch (Exception e) when (e is RunscException or IOException)
+        {
+            RunscUtil.Fatalf($"reading spec: {e.Message}");
+            throw;
+        }
         timer.Reached("spec read");
 
+        // After an exec, only the synchronization descriptor survives.
+        Action umountProc = () => Sandboxsetup.Sandboxsetup.UmountProc((int)_procMountSyncFD.Value);
         if (_setUpRoot.Value)
         {
-            RunscUtil.Fatalf("error setting up chroot: sentrycmd chroot setup is not ported");
-        }
-        SpecUtil.LogSpecDebug(spec, conf.OCISeccomp);
-        if (_applyCaps.Value)
-        {
-            RunscUtil.Fatalf("boot: --apply-caps is not ported; run boot with the capabilities it needs");
+            try
+            {
+                Chroot.SetUpChroot(Host, spec, conf, timer);
+            }
+            catch (Exception e) when (e is RunscException or IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                RunscUtil.Fatalf($"error setting up chroot: {e.Message}");
+            }
+            timer.Reached("chroot set up");
+            argOverride["setup-root"] = "false";
+
+            if (!conf.Rootless)
+            {
+                // A forked helper unmounts /proc, because this process drops
+                // the capabilities it would need.
+                if (_procUmounterFD.Value < 0)
+                {
+                    RunscUtil.Fatalf("--proc-umounter-fd is required to set up the root");
+                }
+                var umounter = new GoFile((int)_procUmounterFD.Value, "proc umounter");
+                (ExecCmd? cmd, GoFile w) = Host.ExecProcUmounter(umounter);
+                umounter.Dispose();
+                argOverride["proc-umounter-fd"] = "-1";
+                if (!WillReexec())
+                {
+                    // This process started the helper, so it waits for it.
+                    umountProc = () => Sandboxsetup.Sandboxsetup.UmountProcFile(w, () =>
+                    {
+                        try
+                        {
+                            cmd!.Wait();
+                            return null;
+                        }
+                        catch (ExecException e)
+                        {
+                            return e;
+                        }
+                    });
+                }
+                if (_procMountSyncFD.Value != -1)
+                {
+                    throw new InvalidOperationException("procMountSyncFD is set");
+                }
+                _procMountSyncFD.Value = w.Fd;
+                argOverride["proc-mount-sync-fd"] = w.Fd.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+                // Clear FD_CLOEXEC: the descriptor must survive a re-exec.
+                if (Host.ClearCloexec(w.Fd) is var cr && cr < 0)
+                {
+                    RunscUtil.Fatalf($"error clearing CLOEXEC: {Gvx.Host.HostErrno.FromResult(cr).HostMessage()}");
+                }
+
+                if (!_applyCaps.Value)
+                {
+                    // Drop the steps already done from the re-executed command.
+                    List<string> reexecArgs = Sandboxsetup.Sandboxsetup.PrepareArgs(Name(), f, argOverride);
+                    try
+                    {
+                        Host.CallSelfAsNobody(reexecArgs);
+                    }
+                    catch (Exception e) when (e is RunscException or IOException)
+                    {
+                        RunscUtil.Fatalf($"callSelfAsNobody([{string.Join(' ', reexecArgs)}]): {e.Message}");
+                    }
+                    GC.KeepAlive(specFile);
+                    throw new InvalidOperationException("unreachable");
+                }
+            }
         }
 
-        // Set the FD limit before starting the sandbox.
+        SpecUtil.LogSpecDebug(spec, conf.OCISeccomp);
+
+        if (_applyCaps.Value)
+        {
+            var caps = new LinuxCapabilities();
+            var gPlatform = Gvx.Sentry.Platform.Platformdesc.Platformdesc.Lookup(conf.Platform);
+            if (gPlatform.Requirements.RequiresCapSysPtrace)
+            {
+                // The ptrace platforms need CAP_SYS_PTRACE.
+                const string c = "CAP_SYS_PTRACE";
+                caps.Bounding = [c];
+                caps.Effective = [c];
+                caps.Permitted = [c];
+            }
+            if (conf.DirectFS)
+            {
+                caps = SpecUtil.MergeCapabilities(caps, DirectfsSandboxLinuxCaps());
+            }
+            if (conf.Network == NetworkType.Host)
+            {
+                var addCaps = new List<string>();
+                foreach ((int c, string strCap) in s_hostnetSandboxLinuxCaps)
+                {
+                    if (c == 13 /* CAP_NET_RAW */ && !conf.EnableRaw)
+                    {
+                        continue;
+                    }
+                    if (Host.PermittedCap(c))
+                    {
+                        addCaps.Add(strCap);
+                    }
+                }
+                if (addCaps.Count != 0)
+                {
+                    caps = SpecUtil.MergeCapabilities(caps, new LinuxCapabilities { Bounding = addCaps, Effective = addCaps, Permitted = addCaps });
+                }
+            }
+            if (WillReexec())
+            {
+                Log.Infof($"PERF: Re-execing to change capabilities. .NET runs threads that boot cannot reach, so boot re-executes as Go does with cgo.");
+                argOverride["apply-caps"] = "false";
+
+                // Drop the steps already done from the re-executed command.
+                List<string> reexecArgs = Sandboxsetup.Sandboxsetup.PrepareArgs(Name(), f, argOverride);
+                try
+                {
+                    Host.SetCapsAndCallSelf(reexecArgs, caps);
+                }
+                catch (Exception e) when (e is RunscException or IOException or InvalidOperationException)
+                {
+                    RunscUtil.Fatalf($"setCapsAndCallSelf([{string.Join(' ', reexecArgs)}], {GoSyntax.VPtr(caps)}): {e.Message}");
+                }
+                GC.KeepAlive(specFile);
+                throw new InvalidOperationException("unreachable");
+            }
+        }
+
+        if (_syncUsernsFD.Value >= 0)
+        {
+            // Rootless boot must have re-executed with the new credentials.
+            throw new InvalidOperationException("unreachable");
+        }
+
+        // Close the spec file so the sandbox cannot reach it.
+        specFile.Dispose();
+
+        // No re-exec follows, so rlimits may be lowered now. A limit below
+        // the number of open files succeeds; the next open then fails.
         if (conf.FDLimit > -1)
         {
-            int r = Gvx.Interop.Posix.Setrlimit(Gvx.Abi.Linux.RLIMIT_NOFILE, (ulong)conf.FDLimit, (ulong)conf.FDLimit);
+            int r = Host.SetrlimitNofile((ulong)conf.FDLimit, (ulong)conf.FDLimit);
             if (r == -(int)Errno.EPERM)
             {
                 Log.Warningf($"FD limit {conf.FDLimit} is higher than the current hard limit or system-wide maximum");
             }
             else if (r < 0)
             {
-                RunscUtil.Fatalf($"Failed to set RLIMIT_NOFILE: {Gvx.Host.HostErrno.FromResult((int)r).Message()}");
+                RunscUtil.Fatalf($"Failed to set RLIMIT_NOFILE: {Gvx.Host.HostErrno.FromResult(r).HostMessage()}");
             }
             timer.Reached("FD limit applied");
         }
@@ -269,10 +524,32 @@ public sealed class Boot : InternalSubCommand
             SpecUtil.ApplyResolvedMounts(spec, _goferMountConfs, resolved);
             timer.Reached("resolved mounts read");
         }
+
+        int procSelfFD = -1;
         if (conf.DirectFS)
         {
-            RunscUtil.Fatalf("boot: directfs is not ported");
+            // The sandbox runs with umask 0: the sentry has already applied
+            // the application's umask to the modes it sends.
+            Host.Umask(0);
+
+            // Open the bind of procfs' self/fd that the chroot set up, before
+            // /proc is unmounted.
+            string procSelfFDPath = Chroot.ProcSelfFDBindMount;
+            if (conf.TestOnlyAllowRunAsCurrentUserWithoutChroot)
+            {
+                procSelfFDPath = "/proc/self/fd";
+            }
+            try
+            {
+                procSelfFD = Host.Open(procSelfFDPath, Gvx.Abi.Linux.O_RDONLY | Gvx.Abi.Linux.O_DIRECTORY | Gvx.Abi.Linux.O_CLOEXEC);
+            }
+            catch (RunscException e)
+            {
+                RunscUtil.Fatalf($"opening {GoText.Quote(procSelfFDPath)}: {e.Message}");
+            }
+            timer.Reached("procfs self/fd opened");
         }
+
         // Enable nftables if the network is managed by the sandbox.
         if ((conf.Network == NetworkType.None || conf.Network == NetworkType.Sandbox) && conf.Nftables)
         {
@@ -293,7 +570,7 @@ public sealed class Boot : InternalSubCommand
             StdioFDs = [.. _stdioFDs.Select(v => (int)v)],
             PassFDs = [.. _passFDs],
             ExecFD = (int)_execFD.Value,
-            ProcSelfFD = -1,
+            ProcSelfFD = procSelfFD,
             GoferFilestoreFDs = [.. _goferFilestoreFDs.Select(v => (int)v)],
             GoferMountConfs = [.. _goferMountConfs],
             NumCPU = _cpuNum.Value,
@@ -322,7 +599,7 @@ public sealed class Boot : InternalSubCommand
         Loader l;
         try
         {
-            l = Loader.New(bootArgs);
+            l = Host.NewLoader(bootArgs);
         }
         catch (InvalidOperationException e)
         {
@@ -330,6 +607,33 @@ public sealed class Boot : InternalSubCommand
             throw;
         }
         timer.Reached("loader created");
+
+        // Exits skip finally blocks, so l must be destroyed explicitly from here.
+        l.PreSeccompCallback = selfFD =>
+        {
+            if (_procMountSyncFD.Value != -1)
+            {
+                // Check the open descriptors before /proc goes away.
+                ValidateOpenFDs(bootArgs.PassFDs, selfFD);
+                timer.Reached("open FDs validated");
+                // Unmount /proc right before the seccomp filters go in.
+                umountProc();
+            }
+            // Close the error log (--log): the sandbox must not hold it once
+            // untrusted code runs, as it can be a TTY.
+            if (RunscUtil.ErrorLogger is FileStream errorLog)
+            {
+                RunscUtil.ErrorLogger = null;
+                try
+                {
+                    errorLog.Dispose();
+                }
+                catch (IOException e)
+                {
+                    Log.Warningf($"Failed to close error log: {e.Message}");
+                }
+            }
+        };
 
         l.StartControlServer();
         // Wait for the start signal from runsc.
