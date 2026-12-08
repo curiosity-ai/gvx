@@ -69,7 +69,8 @@ func (s *hostState) close() {
 func (s *hostState) fd(name string) *fd.FD {
 	f, ok := s.fds[name]
 	if !ok {
-		panic("unknown slot " + name)
+		// An empty slot acts as a closed descriptor.
+		return fd.New(-1)
 	}
 	return f
 }

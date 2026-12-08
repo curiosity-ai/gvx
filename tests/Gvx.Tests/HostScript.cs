@@ -27,9 +27,10 @@ internal sealed class HostScript : IDisposable
 
     private static string NewDir() => Directory.CreateTempSubdirectory("gvx-test-host-").FullName;
 
-    public FD Fd(string name) => Fds[name];
+    // An empty slot acts as a closed descriptor, as in the oracle.
+    public FD Fd(string name) => Fds.TryGetValue(name, out FD? f) ? f : FD.New(-1);
 
-    public int Raw(string name) => (int)Fds[name].FD;
+    public int Raw(string name) => (int)Fd(name).FD;
 
     public void Put(string name, long fd) => Set(name, FD.New(fd));
 
