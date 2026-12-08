@@ -288,11 +288,13 @@ public static class Fdnotifier
                     }
                     return;
                 }
-                if (Notify(events, v))
-                {
-                    // Let threads woken by Notify run before the next wait.
-                    Thread.Yield();
-                }
+                // Go calls sync.Goyield here so woken goroutines run before the
+                // next wait. That yield stays inside the Go scheduler. The
+                // host-level twin, sched_yield, hands the CPU to other
+                // processes on a busy host and costs about 10 us per event,
+                // while woken threads run anyway once this thread blocks in
+                // epoll_pwait. So nothing yields here.
+                Notify(events, v);
             }
         }
 

@@ -152,13 +152,24 @@ public static unsafe partial class Posix
     // Raw variants for descriptors in non-blocking mode (Go: unix.RawSyscall).
     // They skip the GC transition, as RawSyscall skips entersyscall. A call
     // that blocks stalls the GC, so callers must pass non-blocking descriptors.
+    // On Linux they go through syscall(3), which skips the cancellation-point
+    // bookkeeping of glibc's read and write wrappers (about 25 ns per call).
+
+    private static readonly bool s_rawSys = OperatingSystem.IsLinux() &&
+        RuntimeInformation.ProcessArchitecture is Architecture.X64 or Architecture.Arm64;
+
+    private static readonly bool s_x64 = RuntimeInformation.ProcessArchitecture == Architecture.X64;
+    private static readonly long s_nrRead = s_x64 ? 0 : 63;
+    private static readonly long s_nrWrite = s_x64 ? 1 : 64;
+    private static readonly long s_nrReadv = s_x64 ? 19 : 65;
+    private static readonly long s_nrWritev = s_x64 ? 20 : 66;
 
     /// <summary>read(2) without a GC transition. fd must be non-blocking.</summary>
     public static long RawRead(int fd, Span<byte> b)
     {
         fixed (byte* p = b)
         {
-            return RetRaw(read_raw(fd, p, (nuint)b.Length));
+            return s_rawSys ? RetRaw(syscall_raw(s_nrRead, (ulong)fd, (ulong)p, (ulong)b.Length, 0, 0, 0)) : RetRaw(read_raw(fd, p, (nuint)b.Length));
         }
     }
 
@@ -167,7 +178,7 @@ public static unsafe partial class Posix
     {
         fixed (byte* p = b)
         {
-            return RetRaw(write_raw(fd, p, (nuint)b.Length));
+            return s_rawSys ? RetRaw(syscall_raw(s_nrWrite, (ulong)fd, (ulong)p, (ulong)b.Length, 0, 0, 0)) : RetRaw(write_raw(fd, p, (nuint)b.Length));
         }
     }
 
@@ -176,7 +187,7 @@ public static unsafe partial class Posix
     {
         fixed (Iovec* p = iov)
         {
-            return RetRaw(writev_raw(fd, p, iov.Length));
+            return s_rawSys ? RetRaw(syscall_raw(s_nrWritev, (ulong)fd, (ulong)p, (ulong)iov.Length, 0, 0, 0)) : RetRaw(writev_raw(fd, p, iov.Length));
         }
     }
 
@@ -185,7 +196,7 @@ public static unsafe partial class Posix
     {
         fixed (Iovec* p = iov)
         {
-            return RetRaw(readv_raw(fd, p, iov.Length));
+            return s_rawSys ? RetRaw(syscall_raw(s_nrReadv, (ulong)fd, (ulong)p, (ulong)iov.Length, 0, 0, 0)) : RetRaw(readv_raw(fd, p, iov.Length));
         }
     }
 
@@ -478,6 +489,49 @@ public static unsafe partial class Posix
     private static readonly long UtimensatNr = RuntimeInformation.ProcessArchitecture == Architecture.X64 ? 280 : 88;
     private static readonly long FstatatNr = RuntimeInformation.ProcessArchitecture == Architecture.X64 ? 262 : 79;
 
+    /// <summary>
+    /// syscall(2) with six arguments and a GC transition (Go: unix.Syscall6).
+    /// Returns the result or the negated errno.
+    /// </summary>
+    public static long Syscall6(long nr, ulong a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6) =>
+        Ret(syscall_u(nr, a1, a2, a3, a4, a5, a6));
+
+    /// <summary>
+    /// syscall(2) without a GC transition (Go: RawSyscall6). A call that
+    /// blocks stalls the GC, so use it only for calls that return promptly.
+    /// Returns the result or the negated errno.
+    /// </summary>
+    public static long RawSyscall6(long nr, ulong a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6) =>
+        RetRaw(syscall_raw(nr, a1, a2, a3, a4, a5, a6));
+
+    /// <summary>syscall(2) with a pointer as the fifth argument (prctl and friends).</summary>
+    public static long Syscall6(long nr, ulong a1, ulong a2, ulong a3, ulong a4, Span<byte> a5)
+    {
+        fixed (byte* p = a5)
+        {
+            return Ret(syscall_u(nr, a1, a2, a3, a4, (ulong)p, 0));
+        }
+    }
+
+    /// <summary>syscall(2) with pointers as the second and third arguments (rt_sigaction).</summary>
+    public static long RawSyscall6(long nr, ulong a1, ReadOnlySpan<byte> a2, Span<byte> a3, ulong a4)
+    {
+        fixed (byte* p2 = a2)
+        fixed (byte* p3 = a3)
+        {
+            return RetRaw(syscall_raw(nr, a1, (ulong)p2, (ulong)p3, a4, 0, 0));
+        }
+    }
+
+    /// <summary>syscall(2) with a pointer as the fourth argument (rt_tgsigqueueinfo).</summary>
+    public static long RawSyscall6(long nr, ulong a1, ulong a2, ulong a3, ReadOnlySpan<byte> a4)
+    {
+        fixed (byte* p4 = a4)
+        {
+            return RetRaw(syscall_raw(nr, a1, a2, a3, (ulong)p4, 0, 0));
+        }
+    }
+
     /// <summary>getpagesize(2).</summary>
     public static int Getpagesize() => getpagesize();
 
@@ -665,6 +719,13 @@ public static unsafe partial class Posix
 
     [LibraryImport(Libc, SetLastError = true)]
     private static partial long syscall(long nr, long a1, nint a2, nint a3, long a4, long a5, long a6);
+
+    [LibraryImport(Libc, EntryPoint = "syscall", SetLastError = true)]
+    private static partial long syscall_u(long nr, ulong a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
+
+    [LibraryImport(Libc, EntryPoint = "syscall")]
+    [SuppressGCTransition]
+    private static partial long syscall_raw(long nr, ulong a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
 
     [LibraryImport(Libc)]
     private static partial int getpagesize();
