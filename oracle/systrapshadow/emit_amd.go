@@ -26,6 +26,7 @@ func main() {
 	emitFile(filepath.Join(dir, "viewmap.txt"), emitViewMap)
 	emitFile(filepath.Join(dir, "islands.txt"), emitIslands)
 	emitFile(filepath.Join(dir, "small.txt"), emitSmall)
+	emitFile(filepath.Join(dir, "stubcode_amd64.txt"), emitStub)
 }
 
 func emitFile(path string, fn func(w *bufio.Writer)) {

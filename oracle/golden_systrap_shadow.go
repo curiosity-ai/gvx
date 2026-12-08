@@ -227,8 +227,18 @@ func systrapAmd64Spec() systrapShadowSpec {
 			"fault_access_xplat.go",
 			"sysmsg_budget_xplat.go",
 			"sysmsg_limit_xplat.go",
+			"stubcode_amd64_xplat.go",
+			"winsysmsg_xplat.go",
+			"winsysmsg_amd64_xplat.go",
 		},
-		emitters: []string{"emit_amd.go", "emit_small.go"},
+		drop: map[string]bool{
+			"winSysmsg.loadVector":  true,
+			"winSysmsg.loadXsave":   true,
+			"winSysmsg.storeVector": true,
+			"winSysmsg.storeXsave":  true,
+		},
+		emitters: []string{"emit_amd.go", "emit_small.go", "emit_stub.go"},
+		extra:    map[string]string{"zz_spin.go": "package main\n\nfunc winSpinPause() {}\n"},
 	}
 }
 
