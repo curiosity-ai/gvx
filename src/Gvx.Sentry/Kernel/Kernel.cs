@@ -109,6 +109,15 @@ public sealed class CreateProcessArgs
 
     /// <summary>The cgroup namespace; the root namespace if null (Go: CgroupNamespace).</summary>
     public CgroupNamespace? CgroupNamespace;
+
+    /// <summary>The optional controlling TTY of the process (Go: TTY).</summary>
+    public TTY? TTY;
+
+    /// <summary>Returns a copy whose fields share references with this one (Go: struct copy).</summary>
+    public CreateProcessArgs Clone() => (CreateProcessArgs)MemberwiseClone();
+
+    /// <summary>Returns a context for operations that create this process (Go: NewContext).</summary>
+    public IContext NewContext(Kernel k) => k.NewCreateProcessContext(this);
 }
 
 /// <summary>The sandbox kernel (Go: kernel.Kernel).</summary>
@@ -479,6 +488,14 @@ public sealed partial class Kernel : INamespaceInodeGetter
                             return nerr.Message();
                         }
                         releaseTg = false;
+                        if (args.TTY is not null)
+                        {
+                            var terr = tg.SetControllingTTY(ctx, args.TTY, false, true);
+                            if (terr != Errno.NOERRNO)
+                            {
+                                return $"setting controlling tty: {terr.Message()}";
+                            }
+                        }
                         tgid = Tasks.Root.IDOfThreadGroup(tg);
                         if (_globalInit is null && !Tasks.Root.NoInit)
                         {
@@ -1035,6 +1052,8 @@ public sealed partial class Kernel : INamespaceInodeGetter
             return null;
         }
     }
+
+    internal IContext NewCreateProcessContext(CreateProcessArgs args) => new CreateProcessContext(this, args);
 
     private sealed class CreateProcessContext(Kernel k, CreateProcessArgs args) : NoTask, IContext
     {
