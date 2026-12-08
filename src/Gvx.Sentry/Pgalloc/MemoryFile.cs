@@ -161,6 +161,8 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
     private readonly CountdownEvent _evictionWG = new(1);
     private readonly MemoryFileOpts _opts;
     private bool _destroyed;
+    // Test hook, protected by _mu: while set, the releaser leaves waste alone.
+    private bool _releaserHeld;
     private Action? _stopNotifyPressure;
     private long _file;
     private ChunkInfo[] _chunks = [];
@@ -275,6 +277,23 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
         {
             _destroyed = true;
             _releaseCond.Notify();
+        }
+    }
+
+    /// <summary>
+    /// Holds or resumes the releaser. Tests hold it between operations, so an
+    /// operation that frees pages and then allocates does not race with it.
+    /// The mm oracle holds Go's releaser the same way. Go has no such hook.
+    /// </summary>
+    internal void SetReleaserHeldForTest(bool held)
+    {
+        using (Locked())
+        {
+            _releaserHeld = held;
+            if (!held && _haveWaste)
+            {
+                _releaseCond.Notify();
+            }
         }
     }
 
@@ -1193,7 +1212,7 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
                     _stopNotifyPressure?.Invoke();
                     return;
                 }
-                if (_haveWaste)
+                if (_haveWaste && !_releaserHeld)
                 {
                     break;
                 }
@@ -1203,6 +1222,7 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
                 }
                 _mu.Unlock();
                 _releaseCond.Receive();
+                ReleaserBackOff();
                 _mu.Lock();
             }
             bool released = false;
@@ -1230,6 +1250,24 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
                 _haveWaste = false;
             }
         }
+    }
+
+    /// <summary>
+    /// Delays the releaser after a wakeup, as Go's scheduler does. Go readies
+    /// the releaser goroutine into the runnext slot of the signaling P, and
+    /// another P steals it only after usleep(3) (runtime.runqgrab). The
+    /// freeing goroutine keeps running meanwhile, so waste from several
+    /// frees is released in one pass. A host thread that ran at once would
+    /// take the lock and touch the waste sets after every free.
+    /// </summary>
+    private static void ReleaserBackOff()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            // Go skips the back-off where timers have low resolution.
+            return;
+        }
+        Posix.Usleep(3);
     }
 
     private void DecommitUnlocked(FileRange fr)
@@ -1458,7 +1496,7 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
     }
 
     /// <summary>Reports whether any MemoryFile has host write observers.</summary>
-    public static bool HostWritesObserved() => Interlocked.Read(ref s_hostWriteObservers) != 0;
+    public static bool HostWritesObserved() => Volatile.Read(ref s_hostWriteObservers) != 0;
 
     /// <summary>Calls fn for each range mapped writable through MapInternal. Returns a function that stops it.</summary>
     public Action ObserveHostWrites(Action<FileRange> fn)
