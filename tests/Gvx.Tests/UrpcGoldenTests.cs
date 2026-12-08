@@ -321,16 +321,29 @@ public class UrpcGoldenTests
             Assert.Equal(Errno.NOERRNO, UnetSocket.SocketPair(false, out UnetSocket? c, out UnetSocket? s));
             var srv = new Server();
             srv.Register(new UrpcSvc());
-            srv.StartHandling(s!);
+            var handler = new Thread(() => srv.Handle(s!));
+            handler.Start();
             WriteMessage(c!, Hex(f[1]), 0);
-            (byte[]? got, _) = ReadMessage(c!);
             string req = Text(f[1]);
             if (f[2] == "-")
             {
-                Assert.True(got is null, $"{req}: server should hang up");
+                // The server hangs up. As in the oracle, read only once it has
+                // closed its end: unread request bytes then reset the
+                // connection, and a fully consumed request gives EOF.
+                Assert.True(handler.Join(TimeSpan.FromSeconds(10)), $"{req}: server should hang up");
+                Errno err = c!.Read(new byte[64], out _);
+                Errno want = Text(f[3]) switch
+                {
+                    "EOF" => GoErr.EOF,
+                    "connection reset by peer" => Errno.ECONNRESET,
+                    var other => throw new InvalidOperationException("unexpected golden error " + other),
+                };
+                Assert.True(want == err, $"{req}: want {want}, got {err}");
             }
             else
             {
+                (byte[]? got, _) = ReadMessage(c!);
+                Assert.Equal("-", f[3]);
                 string want = Text(f[2]);
                 Assert.NotNull(got);
                 if (want.Contains("\"err\":\"json: cannot unmarshal", StringComparison.Ordinal))
@@ -345,7 +358,7 @@ public class UrpcGoldenTests
                 }
             }
             c!.Close();
-            srv.Stop(0);
+            Assert.True(handler.Join(TimeSpan.FromSeconds(10)));
         }
     }
 
