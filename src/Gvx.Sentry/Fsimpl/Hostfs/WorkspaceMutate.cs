@@ -60,9 +60,13 @@ public sealed partial class Workspace
     }
 
     /// <summary>createTargetLocked: the host leaf of a new entry at rel, or ErrExist.</summary>
-    private Errno CreateTargetLocked(string rel, out string leaf)
+    private Errno CreateTargetLocked(string rel, out string leaf) => CreateTargetLocked(rel, out _, out leaf);
+
+    /// <summary>createTargetLocked: the host path and leaf of a new entry at rel, or ErrExist.</summary>
+    private Errno CreateTargetLocked(string rel, out string hostRel, out string leaf)
     {
         leaf = "";
+        hostRel = "";
         if (VirtualAtLocked(rel).Rec is not null)
         {
             return ErrExist;
@@ -74,9 +78,50 @@ public sealed partial class Workspace
         }
         if (p.Found)
         {
+            if (!p.Clutter)
+            {
+                return ErrExist;
+            }
+            // Host clutter under the name gives way to the guest entry.
+            err = HostPath(rel, out hostRel);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            leaf = LeafOf(hostRel);
+            err = ParentPinLocked(rel, out DirPin? pin);
+            if (err != Errno.NOERRNO)
+            {
+                leaf = "";
+                return err;
+            }
+            try
+            {
+                err = Host.UnlinkAt(pin!.H, leaf);
+                if (err != Errno.NOERRNO && !IsGone(err))
+                {
+                    leaf = "";
+                    return err;
+                }
+                return Errno.NOERRNO;
+            }
+            finally
+            {
+                ReleasePin(pin!);
+            }
+        }
+        if (p.Collided && !Stateful)
+        {
             return ErrExist;
         }
+        (string parent, _) = SplitParent(rel);
+        err = HostPath(parent, out string hostDir);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
         leaf = p.Create;
+        hostRel = HostChild(hostDir, leaf);
         return Errno.NOERRNO;
     }
 
@@ -105,14 +150,19 @@ public sealed partial class Workspace
             return Host.Open(rel, flags & ~(HostRoot.O_CREAT | HostRoot.O_EXCL), 0, out fd, out _);
         }
         (string parent, string name) = SplitParent(rel);
-        Errno err = AcquirePin(parent, out DirPin? pin);
+        Errno err = HostLeaf(parent, name, out string leaf);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = AcquirePin(parent, out DirPin? pin);
         if (err != Errno.NOERRNO)
         {
             return err;
         }
         try
         {
-            return Host.OpenChildAt(pin!.H, name, flags & ~(HostRoot.O_CREAT | HostRoot.O_EXCL), 0, out fd, out _);
+            return Host.OpenChildAt(pin!.H, leaf, flags & ~(HostRoot.O_CREAT | HostRoot.O_EXCL), 0, out fd, out _);
         }
         finally
         {
@@ -250,8 +300,8 @@ public sealed partial class Workspace
         {
             return ErrIsDir;
         }
-        // plainNames holds on Linux: try the create before any lookup.
-        if (CreateFirstLocked(rel, perm, uid, gid, out fd, out e, out err))
+        // With plain names, try the create before any lookup.
+        if (PlainNames() && CreateFirstLocked(rel, perm, uid, gid, out fd, out e, out err))
         {
             return err;
         }
@@ -300,7 +350,11 @@ public sealed partial class Workspace
         {
             return false;
         }
-        (_, string leaf) = SplitParent(rel);
+        (string parent, string name) = SplitParent(rel);
+        if (HostLeaf(parent, name, out string leaf) != Errno.NOERRNO)
+        {
+            return false;
+        }
         if (ParentPinLocked(rel, out DirPin? pin) != Errno.NOERRNO)
         {
             return false;
@@ -310,7 +364,7 @@ public sealed partial class Workspace
             Errno oerr = OpenNewFileLocked(pin!, leaf, perm, out fd, out HostInfo info, out uint hostPerm);
             if (oerr != Errno.NOERRNO)
             {
-                if (IsExist(oerr))
+                if (IsExist(oerr) && !Clutter.Candidate(leaf))
                 {
                     err = ErrExist;
                     return true;
@@ -373,6 +427,9 @@ public sealed partial class Workspace
             attr = new POSIXAttr { Mode = Linux.S_IFREG | (perm & 0xFFF), UID = uid, GID = gid };
             PutRec(key, attr, rel);
         }
+        (string parent, string name) = SplitParent(rel);
+        SetAlt(parent, name, leaf);
+        AddDirNameLocked(parent, name, leaf);
         e = new Entry { Attr = attr, Info = info, Key = key };
         return Errno.NOERRNO;
     }
@@ -412,25 +469,35 @@ public sealed partial class Workspace
             {
                 if (PermModeValue == PermHost)
                 {
-                    return MkdirHostLocked(pin!, leaf, mode);
-                }
-                err = Host.MkdirAt(pin!.H, leaf);
-                if (err != Errno.NOERRNO)
-                {
-                    return err;
-                }
-                RecKey key = RecKey.OfPath(rel);
-                if (!PathKeys)
-                {
-                    err = Host.LstatAt(pin.H, leaf, out HostInfo info);
+                    err = MkdirHostLocked(pin!, leaf, mode);
                     if (err != Errno.NOERRNO)
                     {
-                        Host.RmdirAt(pin.H, leaf);
                         return err;
                     }
-                    key = KeyOf(rel, info);
                 }
-                PutRec(key, new POSIXAttr { Mode = Linux.S_IFDIR | (mode & 0xFFF), UID = uid, GID = gid }, rel);
+                else
+                {
+                    err = Host.MkdirAt(pin!.H, leaf);
+                    if (err != Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                    RecKey key = RecKey.OfPath(rel);
+                    if (!PathKeys)
+                    {
+                        err = Host.LstatAt(pin.H, leaf, out HostInfo info);
+                        if (err != Errno.NOERRNO)
+                        {
+                            Host.RmdirAt(pin.H, leaf);
+                            return err;
+                        }
+                        key = KeyOf(rel, info);
+                    }
+                    PutRec(key, new POSIXAttr { Mode = Linux.S_IFDIR | (mode & 0xFFF), UID = uid, GID = gid }, rel);
+                }
+                (string parent, string name) = SplitParent(rel);
+                SetAlt(parent, name, leaf);
+                AddDirNameLocked(parent, name, leaf);
                 return Errno.NOERRNO;
             }
             finally
@@ -478,7 +545,7 @@ public sealed partial class Workspace
                 }
                 if (cerr != Errno.NOERRNO)
                 {
-                    HostRoot.Ignore(HostRoot.CloseDir(child));
+                    HostRoot.Ignore(Host.CloseDir(child));
                     child = -1;
                     HostRoot.Ignore(Host.RmdirAt(pin.H, leaf));
                     return cerr;
@@ -490,7 +557,7 @@ public sealed partial class Workspace
         {
             if (child >= 0)
             {
-                HostRoot.Ignore(HostRoot.CloseDir(child));
+                HostRoot.Ignore(Host.CloseDir(child));
             }
         }
     }
@@ -553,7 +620,7 @@ public sealed partial class Workspace
                         return err;
                     }
                     err = Host.ChmodAt(child, ".", hostMode, -1);
-                    HostRoot.Ignore(HostRoot.CloseDir(child));
+                    HostRoot.Ignore(Host.CloseDir(child));
                     return err;
                 }
                 return Host.ChmodAt(dir, leaf, hostMode, openFD);
@@ -655,7 +722,11 @@ public sealed partial class Workspace
             {
                 continue;
             }
-            Errno err = Host.Lstat(k.Path!, out HostInfo info);
+            if (HostPath(k.Path!, out string hostRel) != Errno.NOERRNO)
+            {
+                continue;
+            }
+            Errno err = Host.Lstat(hostRel, out HostInfo info);
             if (err != Errno.NOERRNO)
             {
                 if (IsNotExist(err) || err == ErrNotDir || err == Errno.ENOTDIR)
@@ -774,7 +845,14 @@ public sealed partial class Workspace
         }
         try
         {
-            return Host.SymlinkAt(pin!.H, leaf, target);
+            err = Host.SymlinkAt(pin!.H, leaf, target);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            SetAlt(parent, name, leaf);
+            AddDirNameLocked(parent, name, leaf);
+            return Errno.NOERRNO;
         }
         finally
         {
@@ -834,6 +912,9 @@ public sealed partial class Workspace
                     }
                     PutRec(KeyOf(rel, info), new POSIXAttr { Mode = Linux.S_IFLNK | 0x1FF, UID = uid, GID = gid }, rel);
                 }
+                (string parent, string name) = SplitParent(rel);
+                SetAlt(parent, name, leaf);
+                AddDirNameLocked(parent, name, leaf);
                 return Errno.NOERRNO;
             }
             finally
@@ -990,7 +1071,15 @@ public sealed partial class Workspace
         {
             return false;
         }
-        return !IsInternalNameFold(comp);
+        if (IsInternalNameFold(comp))
+        {
+            return false;
+        }
+        if (Caps.UnicodeNormalized && !IsASCII(comp))
+        {
+            return false;
+        }
+        return Codec.LeafForm(comp, out string form0) == Errno.NOERRNO && form0 == comp;
     }
 
     private bool VerifyHostTargetChainLocked(ContainedTarget ct, Dictionary<string, string>? overrides, HashSet<string>? badDstLeaf)
@@ -1034,10 +1123,14 @@ public sealed partial class Workspace
                 continue;
             }
             (string physDir, string physComp) = SplitParent(physNext);
+            if (Stateful && AltLeaf(physDir, physComp, out string alt) && alt != physComp)
+            {
+                return false;
+            }
             Errno err = AcquireFreshPin(physDir, out DirPin? pin);
             if (err != Errno.NOERRNO)
             {
-                if (IsNotExist(err) || err == ErrNotDir)
+                if (IsGone(err) || err == ErrNotDir)
                 {
                     existsOnHost = false;
                     curDir = nextLogical;
@@ -1050,7 +1143,7 @@ public sealed partial class Workspace
             if (err != Errno.NOERRNO)
             {
                 ReleasePin(pin!);
-                if (IsNotExist(err))
+                if (IsGone(err))
                 {
                     existsOnHost = false;
                     curDir = nextLogical;
@@ -1062,7 +1155,7 @@ public sealed partial class Workspace
             if (!probe.Found)
             {
                 ReleasePin(pin!);
-                if (probe.Collided || !IsNotExist(probe.Err))
+                if (probe.Collided || !IsGone(probe.Err))
                 {
                     return false;
                 }
@@ -1247,7 +1340,7 @@ public sealed partial class Workspace
         {
             return dstErr;
         }
-        err = ResolveRenameHostPathsLocked(newRel, dstProbe, dstExists, out string dstPath, out string dstLeaf);
+        err = ResolveRenameHostPathsLocked(oldRel, newRel, src, dstProbe, dstExists, out _, out string dstPath, out string dstLeaf);
         if (err != Errno.NOERRNO)
         {
             return err;
@@ -1257,8 +1350,8 @@ public sealed partial class Workspace
         {
             return err;
         }
-        (string oldParent, _) = SplitParent(oldRel);
-        (string newParent, _) = SplitParent(newRel);
+        (string oldParent, string oldName) = SplitParent(oldRel);
+        (string newParent, string newName) = SplitParent(newRel);
         if (dstExists && !dst.Virtual)
         {
             err = Host.Unlink(dstPath);
@@ -1266,7 +1359,11 @@ public sealed partial class Workspace
             {
                 return err;
             }
+            RemoveDirNameLocked(newParent, newName, dstLeaf);
         }
+        DropAltTree(newRel);
+        MoveAltTree(oldRel, newRel);
+        DropAlt(oldParent, oldName);
         long now = WallNow();
         MoveRecordLocked(src, dst, dstExists, oldRel, newRel, now);
         TouchDirLocked(oldParent, now);
@@ -1345,7 +1442,7 @@ public sealed partial class Workspace
             {
                 return dstErr;
             }
-            err = ResolveRenameHostPathsLocked(newRel, dstProbe, dstExists, out string dstPath, out string dstLeaf);
+            err = ResolveRenameHostPathsLocked(oldRel, newRel, src, dstProbe, dstExists, out string srcPath, out string dstPath, out string dstLeaf);
             if (err != Errno.NOERRNO)
             {
                 return err;
@@ -1362,7 +1459,7 @@ public sealed partial class Workspace
                 {
                     return err;
                 }
-                MoveRecordLocked(src, dst, dstExists, oldRel, newRel, WallNow());
+                FinishNonDirHostRenameLocked(oldRel, newRel, srcLeaf, dstLeaf, src, dst, dstExists);
                 return Errno.NOERRNO;
             }
             HashSet<string>? badDstLeaf = dstLeaf != newName ? [newRel] : null;
@@ -1414,6 +1511,17 @@ public sealed partial class Workspace
                             demoted = RollbackDemotedLocked(demotedRecs);
                             return err;
                         }
+                        RemoveDirNameLocked(oldParent, oldName, srcLeaf);
+                        AddDirNameLocked(newParent, newName, dstLeaf);
+                        DropDirNamesLocked(oldRel);
+                        if (dstExists && dst.IsDir())
+                        {
+                            DropDirNamesLocked(newRel);
+                        }
+                        DropAltTree(newRel);
+                        MoveAltTree(oldRel, newRel);
+                        DropAlt(oldParent, oldName);
+                        SetAlt(newParent, newName, dstLeaf);
                         MoveRecordLocked(src, dst, dstExists, oldRel, newRel, WallNow());
                         if (demotedRecs is { Count: > 0 })
                         {
@@ -1472,7 +1580,7 @@ public sealed partial class Workspace
             Errno oerr = Host.OpenDirAt(cur, part, out int next, out _);
             if (curOwned)
             {
-                HostRoot.CloseDir(cur);
+                Host.CloseDir(cur);
             }
             if (oerr != Errno.NOERRNO)
             {
@@ -1491,7 +1599,13 @@ public sealed partial class Workspace
     private Errno ScanDirHostSymlinksLocked(string srcDir, string dstDir, Dictionary<string, string> overrides, HashSet<string>? badDstLeaf, out List<HostSymlinkCandidate>? cands)
     {
         cands = [];
-        var stack = new List<(string Raw, string Guest, bool Hidden)> { (srcDir, srcDir, false) };
+        Errno herr = HostPath(srcDir, out string srcHostRel);
+        if (herr != Errno.NOERRNO)
+        {
+            cands = null;
+            return herr;
+        }
+        var stack = new List<(string Raw, string Guest, bool Hidden)> { (srcHostRel, srcDir, false) };
         while (stack.Count > 0)
         {
             (string raw, string guestRel, bool hiddenSubtree) = stack[^1];
@@ -1511,7 +1625,7 @@ public sealed partial class Workspace
                 Errno oerr = OpenRawHostDirLocked(raw, out dirH, out owned);
                 if (oerr != Errno.NOERRNO)
                 {
-                    if (IsNotExist(oerr))
+                    if (IsGone(oerr))
                     {
                         continue;
                     }
@@ -1523,7 +1637,7 @@ public sealed partial class Workspace
                 {
                     if (owned)
                     {
-                        HostRoot.CloseDir(dirH);
+                        Host.CloseDir(dirH);
                     }
                     cands = null;
                     return ferr;
@@ -1537,7 +1651,7 @@ public sealed partial class Workspace
             }
             else if (owned)
             {
-                HostRoot.CloseDir(dirH);
+                Host.CloseDir(dirH);
             }
             if (err != Errno.NOERRNO)
             {
@@ -1562,8 +1676,8 @@ public sealed partial class Workspace
             {
                 continue;
             }
-            bool hiddenName = IsEphemeralName(e.Name);
-            string guest = e.Name;
+            bool hiddenName = HiddenByName(e.Name);
+            string guest = e.Kind is HostKind.Dir or HostKind.Symlink ? ListName(guestRel, e.Name) : e.Name;
             switch (e.Kind)
             {
                 case HostKind.Dir:
@@ -1578,7 +1692,7 @@ public sealed partial class Workspace
                     Errno lerr = Host.ReadlinkAt(dirH, e.Name, out string target);
                     if (lerr != Errno.NOERRNO)
                     {
-                        if (IsNotExist(lerr))
+                        if (IsGone(lerr))
                         {
                             continue;
                         }
@@ -1605,7 +1719,7 @@ public sealed partial class Workspace
                     Errno serr = Host.LstatAt(dirH, e.Name, out HostInfo info);
                     if (serr != Errno.NOERRNO)
                     {
-                        if (IsNotExist(serr))
+                        if (IsGone(serr))
                         {
                             continue;
                         }
@@ -1670,12 +1784,14 @@ public sealed partial class Workspace
             }
             Errno uerr = Host.UnlinkAt(pin!.H, r.Cand.Leaf);
             ReleasePin(pin);
-            if (uerr != Errno.NOERRNO && !IsNotExist(uerr))
+            if (uerr != Errno.NOERRNO && !IsGone(uerr))
             {
                 remaining = RollbackDemotedLocked(list);
                 return uerr;
             }
             r.HostUnlink = true;
+            RemoveDirNameLocked(r.Cand.ParentRel, r.Cand.GuestName, r.Cand.Leaf);
+            DropAlt(r.Cand.ParentRel, r.Cand.GuestName);
             if (r.Cand.OldKey != default && r.Cand.OldKey != r.VirtKey && (r.Cand.OldKey.IsPath || r.Cand.Info.Nlink <= 1))
             {
                 Meta.Del(r.Cand.OldKey);
@@ -1733,6 +1849,8 @@ public sealed partial class Workspace
                         restored = true;
                         newInfo = info;
                         newKey = KeyOf(r.Cand.SrcRel, info);
+                        SetAlt(r.Cand.ParentRel, r.Cand.GuestName, r.Cand.Leaf);
+                        AddDirNameLocked(r.Cand.ParentRel, r.Cand.GuestName, r.Cand.Leaf);
                         if (r.PrevHost is not null)
                         {
                             PutRec(newKey, r.PrevHost.Attr, r.Cand.SrcRel);
@@ -1777,7 +1895,7 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            MoveRecordLocked(src, dst, dstExists, oldRel, newRel, WallNow());
+            FinishNonDirHostRenameLocked(oldRel, newRel, srcLeaf, dstLeaf, src, dst, dstExists);
             return Errno.NOERRNO;
         }
         finally
@@ -1840,11 +1958,12 @@ public sealed partial class Workspace
                 if (dstExists && !dst.Virtual)
                 {
                     err = Host.UnlinkAt(newPin!.H, dstLeaf);
-                    if (err != Errno.NOERRNO && !IsNotExist(err))
+                    if (err != Errno.NOERRNO && !IsGone(err))
                     {
                         // Go restores the source link here; the port reports the error.
                         return err;
                     }
+                    RemoveDirNameLocked(newParent, newName, dstLeaf);
                 }
                 if (dstExists && dst.Key != newKey)
                 {
@@ -1859,7 +1978,9 @@ public sealed partial class Workspace
                     Meta.Del(src.Key);
                 }
                 DirTimes.Remove(src.Key);
-                _ = oldName;
+                RemoveDirNameLocked(oldParent, oldName, srcLeaf);
+                DropAlt(oldParent, oldName);
+                DropAlt(newParent, newName);
                 TouchDirLocked(oldParent, now);
                 if (!dstExists || dst.Virtual)
                 {
@@ -1879,16 +2000,76 @@ public sealed partial class Workspace
         }
     }
 
-    private Errno ResolveRenameHostPathsLocked(string newRel, HostProbe dstProbe, bool dstExists, out string dstPath, out string dstLeaf)
+    /// <summary>
+    /// resolveRenameHostPathsLocked: the host path of the source and the host
+    /// path and stored name of the destination. A rename that changes only the
+    /// case of a name keeps the source's stored name as its occupant.
+    /// </summary>
+    private Errno ResolveRenameHostPathsLocked(string oldRel, string newRel, in Entry src, in HostProbe dstProbe, bool dstExists, out string srcPath, out string dstPath, out string dstLeaf)
     {
+        srcPath = "";
+        dstPath = "";
+        (string oldParent, _) = SplitParent(oldRel);
         (string newParent, string newName) = SplitParent(newRel);
+        Errno err;
+        if (!src.Virtual)
+        {
+            err = HostPath(oldRel, out srcPath);
+            if (err != Errno.NOERRNO)
+            {
+                dstLeaf = "";
+                return err;
+            }
+        }
         dstLeaf = dstProbe.Create ?? "";
+        if (!dstExists && dstProbe.Collided)
+        {
+            string occupant = dstProbe.Occupant ?? "";
+            if (occupant.Length != 0 && !src.Virtual && EqualFoldHost(oldParent, newParent) && occupant == LeafOf(srcPath))
+            {
+                err = Codec.LeafForm(newName, out dstLeaf);
+                if (err != Errno.NOERRNO)
+                {
+                    dstLeaf = "";
+                    return err;
+                }
+            }
+            else if (occupant.Length == 0 && !EqualFoldHost(oldRel, newRel))
+            {
+                dstLeaf = "";
+                return ErrExist;
+            }
+        }
         if (dstExists || dstLeaf.Length == 0)
         {
-            dstLeaf = newName;
+            err = HostLeaf(newParent, newName, out dstLeaf);
+            if (err != Errno.NOERRNO)
+            {
+                dstLeaf = "";
+                return err;
+            }
         }
-        dstPath = JoinRelPath(newParent, dstLeaf);
+        err = HostPath(newParent, out string newHostDir);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        dstPath = HostChild(newHostDir, dstLeaf);
         return Errno.NOERRNO;
+    }
+
+    /// <summary>finishNonDirHostRenameLocked: the bookkeeping after a host rename of a non-directory.</summary>
+    private void FinishNonDirHostRenameLocked(string oldRel, string newRel, string srcLeaf, string dstLeaf, in Entry src, in Entry dst, bool dstExists)
+    {
+        (string oldParent, string oldName) = SplitParent(oldRel);
+        (string newParent, string newName) = SplitParent(newRel);
+        RemoveDirNameLocked(oldParent, oldName, srcLeaf);
+        AddDirNameLocked(newParent, newName, dstLeaf);
+        DropAltTree(newRel);
+        MoveAltTree(oldRel, newRel);
+        DropAlt(oldParent, oldName);
+        SetAlt(newParent, newName, dstLeaf);
+        MoveRecordLocked(src, dst, dstExists, oldRel, newRel, WallNow());
     }
 
     private Errno ValidateRenameDestinationLocked(string newRel, string dstPath, in Entry src, in Entry dst, bool dstExists, out bool noop)
@@ -2005,7 +2186,7 @@ public sealed partial class Workspace
                 return ErrNotPermitted;
             }
             (string oldParent, string oldName) = SplitParent(oldRel);
-            (string newParent, _) = SplitParent(newRel);
+            (string newParent, string newName) = SplitParent(newRel);
             err = oldParent == newParent ? AcquirePin(oldParent, out DirPin? oldPin) : AcquireFreshPin(oldParent, out oldPin);
             if (err != Errno.NOERRNO)
             {
@@ -2080,6 +2261,8 @@ public sealed partial class Workspace
                     {
                         PutRec(RecKey.OfPath(newRel), src.Attr, newRel);
                     }
+                    SetAlt(newParent, newName, leaf);
+                    AddDirNameLocked(newParent, newName, leaf);
                     return Errno.NOERRNO;
                 }
                 finally
@@ -2171,13 +2354,20 @@ public sealed partial class Workspace
         last = false;
         if (!e.Virtual)
         {
-            (_, string name) = SplitParent(rel);
-            Errno err = UnlinkHostLocked(rel, name, false);
+            (string parent, string name) = SplitParent(rel);
+            Errno err = HostLeaf(parent, name, out string leaf);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            err = UnlinkHostLocked(rel, leaf, false);
             if (err != Errno.NOERRNO)
             {
                 return err;
             }
             last = e.Info.Nlink <= 1;
+            RemoveDirNameLocked(parent, name, leaf);
+            DropAlt(parent, name);
             if (last || e.Key.IsPath)
             {
                 Meta.Del(e.Key);
@@ -2213,19 +2403,28 @@ public sealed partial class Workspace
             {
                 return ErrNotDir;
             }
-            err = PurgeEmptyDirLocked(rel, rel);
+            err = HostPath(rel, out string hostRel);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            err = PurgeEmptyDirLocked(rel, hostRel);
             if (err != Errno.NOERRNO)
             {
                 return err;
             }
             CloseSubtreeHandlesLocked(rel);
-            err = UnlinkHostLocked(rel, SplitParent(rel).Name, true);
+            err = UnlinkHostLocked(rel, LeafOf(hostRel), true);
             if (err != Errno.NOERRNO)
             {
                 return err;
             }
             Meta.Del(e.Key);
             DirTimes.Remove(e.Key);
+            (string parent, string name) = SplitParent(rel);
+            RemoveDirNameLocked(parent, name, LeafOf(hostRel));
+            DropDirNamesLocked(rel);
+            DropAltTree(rel);
             return Errno.NOERRNO;
         }
         finally
@@ -2298,6 +2497,12 @@ public sealed partial class Workspace
             }
             else
             {
+                (string parent, string name) = SplitParent(rel);
+                err = HostLeaf(parent, name, out string leaf);
+                if (err != Errno.NOERRNO)
+                {
+                    return err;
+                }
                 err = ParentPinLocked(rel, out DirPin? pin);
                 if (err != Errno.NOERRNO)
                 {
@@ -2305,7 +2510,7 @@ public sealed partial class Workspace
                 }
                 try
                 {
-                    err = Host.ChtimesAt(pin!.H, SplitParent(rel).Name, atime, mtime);
+                    err = Host.ChtimesAt(pin!.H, leaf, atime, mtime);
                 }
                 finally
                 {
@@ -2381,12 +2586,12 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            err = CreateTargetLocked(rel, out _);
+            err = CreateTargetLocked(rel, out string hostRel, out string leaf);
             if (err != Errno.NOERRNO)
             {
                 return err;
             }
-            err = Host.Open(rel, HostRoot.O_WRONLY | HostRoot.O_CREAT | HostRoot.O_EXCL, 0x180, out int fd, out HostInfo info);
+            err = Host.Open(hostRel, HostRoot.O_WRONLY | HostRoot.O_CREAT | HostRoot.O_EXCL, 0x180, out int fd, out HostInfo info);
             if (err != Errno.NOERRNO)
             {
                 return err;
@@ -2394,10 +2599,13 @@ public sealed partial class Workspace
             Errno cerr = HostRoot.FromResult(Interop.Posix.Close(fd));
             if (cerr != Errno.NOERRNO)
             {
-                Host.Unlink(rel);
+                Host.Unlink(hostRel);
                 return cerr;
             }
             PutRec(KeyOf(rel, info), new POSIXAttr { Mode = (mode & Linux.S_IFMT) | (mode & 0xFFF), UID = uid, GID = gid, Rdev = rdev }, rel);
+            (string parent, string name) = SplitParent(rel);
+            SetAlt(parent, name, leaf);
+            AddDirNameLocked(parent, name, leaf);
             return Errno.NOERRNO;
         }
         finally
@@ -2705,14 +2913,19 @@ public sealed partial class Workspace
             case HostKind.Regular:
             {
                 (string parent, string name) = SplitParent(t.Rel);
-                Errno err = AcquirePin(parent, out DirPin? pin);
+                Errno err = HostLeaf(parent, name, out string leaf);
+                if (err != Errno.NOERRNO)
+                {
+                    return err;
+                }
+                err = AcquirePin(parent, out DirPin? pin);
                 if (err != Errno.NOERRNO)
                 {
                     return err;
                 }
                 try
                 {
-                    err = Host.OpenChildAt(pin!.H, name, HostRoot.O_RDONLY, 0, out int fd, out _);
+                    err = Host.OpenChildAt(pin!.H, leaf, HostRoot.O_RDONLY, 0, out int fd, out _);
                     if (err != Errno.NOERRNO)
                     {
                         return err;

@@ -134,13 +134,27 @@ internal readonly struct NameCodec
     }
 
     public static bool ValidGuestName(string name) =>
-        name.Length != 0 && name != "." && name != ".." && name.IndexOfAny(['/', '\0']) < 0;
+        name.Length != 0 && name != "." && name != ".." && name.AsSpan().IndexOfAny('/', '\0') < 0;
+
+    /// <summary>utf8.ValidString over a workspace string, which holds one char per byte; no allocation for short names.</summary>
+    internal static bool ValidUtf8(string s)
+    {
+        if (Ascii.IsValid(s))
+        {
+            return true;
+        }
+        Span<byte> buf = s.Length <= 1024 ? stackalloc byte[s.Length] : new byte[s.Length];
+        for (int i = 0; i < s.Length; i++)
+        {
+            buf[i] = (byte)s[i];
+        }
+        return System.Text.Unicode.Utf8.IsValid(buf);
+    }
 
     /// <summary>needsPrefix: whether the level-0 encoding cannot be the guest name itself.</summary>
     public bool NeedsPrefix(string guest)
     {
-        byte[] g = B(guest);
-        if (guest.StartsWith(Workspace.CodecPrefix, StringComparison.Ordinal) || !System.Text.Unicode.Utf8.IsValid(g))
+        if (guest.StartsWith(Workspace.CodecPrefix, StringComparison.Ordinal) || !ValidUtf8(guest))
         {
             return true;
         }
@@ -148,14 +162,14 @@ internal readonly struct NameCodec
         {
             return false;
         }
-        foreach (byte b in g)
+        foreach (char b in guest)
         {
-            if (b < 0x20 || WinForbiddenBytes.Contains((char)b))
+            if (b < 0x20 || WinForbiddenBytes.Contains(b))
             {
                 return true;
             }
         }
-        byte last = g[^1];
+        char last = guest[^1];
         if (last == '.' || last == ' ')
         {
             return true;
@@ -219,13 +233,17 @@ internal readonly struct NameCodec
     public Errno CheckLength(string host)
     {
         int n = host.Length;
-        if (WinNames)
+        if (WinNames && !Ascii.IsValid(host))
         {
             n = 0;
-            byte[] h = B(host);
+            Span<byte> h = host.Length <= 1024 ? stackalloc byte[host.Length] : new byte[host.Length];
+            for (int i = 0; i < h.Length; i++)
+            {
+                h[i] = (byte)host[i];
+            }
             for (int i = 0; i < h.Length;)
             {
-                (int r, int size) = GoText.DecodeRune(h.AsSpan(i));
+                (int r, int size) = GoText.DecodeRune(h[i..]);
                 n += r >= 0x10000 ? 2 : 1;
                 i += size;
             }
@@ -385,23 +403,32 @@ internal readonly struct NameCodec
     public static bool IsReservedDeviceName(string name)
     {
         int dot = name.IndexOf('.');
-        string stem = (dot < 0 ? name : name[..dot]).TrimEnd(' ');
+        ReadOnlySpan<char> stem = (dot < 0 ? name.AsSpan() : name.AsSpan(0, dot)).TrimEnd(' ');
         if (stem.Length < 3 || stem.Length > 7)
         {
             return false;
         }
         foreach (string device in (ReadOnlySpan<string>)["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"])
         {
-            if (string.Equals(stem, device, StringComparison.OrdinalIgnoreCase))
+            if (stem.Equals(device, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }
         }
-        if (!string.Equals(stem[..3], "COM", StringComparison.OrdinalIgnoreCase) && !string.Equals(stem[..3], "LPT", StringComparison.OrdinalIgnoreCase))
+        if (!stem[..3].Equals("COM", StringComparison.OrdinalIgnoreCase) && !stem[..3].Equals("LPT", StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
-        byte[] tail = B(stem[3..]);
+        Span<byte> tail = stackalloc byte[4];
+        if (stem.Length - 3 > tail.Length)
+        {
+            return false;
+        }
+        tail = tail[..(stem.Length - 3)];
+        for (int i = 0; i < tail.Length; i++)
+        {
+            tail[i] = (byte)stem[3 + i];
+        }
         (int r, int size) = GoText.DecodeRune(tail);
         if (size == 0 || size != tail.Length)
         {

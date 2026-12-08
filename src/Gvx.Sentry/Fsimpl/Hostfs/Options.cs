@@ -50,6 +50,9 @@ internal sealed class WorkspaceOptions
     public string SymlinkMode = "";
     public string PermMode = "";
     public bool IgnoreMeta;
+
+    /// <summary>Replaces the host backend with a wrapper (Go: wrapHost). Tests use it to model another volume.</summary>
+    public Func<HostRoot, HostRoot>? WrapHost;
 }
 
 /// <summary>Host path helpers for the checks that run before the root is pinned.</summary>
