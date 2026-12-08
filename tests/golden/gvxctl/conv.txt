@@ -1,0 +1,249 @@
+== ping
+R ok {"version":2,"sandbox_id":"sb-1","state":"running","uptime_ns":12345,"capabilities":["system.ping"]}
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=24 "{\"method\":\"system.ping\"}"
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=03 f=01 ch=0 id=1 n=121 "{\"ok\":true,\"result\":{\"version\":2,\"sandbox_id\":\"sb-1\",\"state\":\"running\",\"uptime_ns\":12345,\"capabilities\":[\"system.ping\"]}}"
+== forbidden
+R err FORBIDDEN_BY_POLICY: method "debug.log_level" is disabled by sandbox policy code=FORBIDDEN_BY_POLICY
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=55 "{\"method\":\"debug.log_level\",\"params\":{\"level\":\"debug\"}}"
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=03 f=01 ch=0 id=1 n=120 "{\"ok\":false,\"error\":{\"code\":\"FORBIDDEN_BY_POLICY\",\"message\":\"method \\\"debug.log_level\\\" is disabled by sandbox policy\"}}"
+== unknown-method
+R err FORBIDDEN_BY_POLICY: method "bogus.method" is disabled by sandbox policy code=FORBIDDEN_BY_POLICY
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=25 "{\"method\":\"bogus.method\"}"
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=03 f=01 ch=0 id=1 n=117 "{\"ok\":false,\"error\":{\"code\":\"FORBIDDEN_BY_POLICY\",\"message\":\"method \\\"bogus.method\\\" is disabled by sandbox policy\"}}"
+== proto-error
+R err NOT_FOUND: no such sandbox code=NOT_FOUND
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=28 "{\"method\":\"sandbox.inspect\"}"
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=03 f=01 ch=0 id=1 n=69 "{\"ok\":false,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such sandbox\"}}"
+== plain-error
+R err INTERNAL: boom <&> code=INTERNAL
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=43 "{\"method\":\"fs.stat\",\"params\":{\"path\":\"/x\"}}"
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=03 f=01 ch=0 id=1 n=76 "{\"ok\":false,\"error\":{\"code\":\"INTERNAL\",\"message\":\"boom \\u003c\\u0026\\u003e\"}}"
+== exec
+R response ok {"pid":42}
+R write ok
+R close ok
+R stdout "ECHO HI:HELLO, WORLD" ok
+R event exec.signal {"signal":"SIGWINCH"}
+R event exec.exit {"exit_code":3}
+R events err EOF
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=68 "{\"method\":\"exec.start\",\"params\":{\"argv\":[\"echo\",\"hi\"],\"stdin\":true}}"
+C t=04 f=00 ch=1 id=1 n=12 68656c6c6f2c20776f726c64
+C t=04 f=01 ch=1 id=1 n=0 
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=03 f=00 ch=0 id=1 n=31 "{\"ok\":true,\"result\":{\"pid\":42}}"
+S t=04 f=00 ch=2 id=1 n=20 4543484f2048493a48454c4c4f2c20574f524c44
+S t=04 f=01 ch=2 id=1 n=0 
+S t=05 f=00 ch=0 id=1 n=51 "{\"type\":\"exec.signal\",\"data\":{\"signal\":\"SIGWINCH\"}}"
+S t=05 f=01 ch=0 id=1 n=43 "{\"type\":\"exec.exit\",\"data\":{\"exit_code\":3}}"
+== export
+R response ok {"stat":{"path":"/data","exists":true,"type":"file","size":2098152,"mode":420,"uid":0,"gid":0,"mtime_ns":0}}
+R data 2098152 1d3cf166b60af3cf ok
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=48 "{\"method\":\"fs.export\",\"params\":{\"path\":\"/data\"}}"
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=03 f=00 ch=0 id=1 n=129 "{\"ok\":true,\"result\":{\"stat\":{\"path\":\"/data\",\"exists\":true,\"type\":\"file\",\"size\":2098152,\"mode\":420,\"uid\":0,\"gid\":0,\"mtime_ns\":0}}}"
+S t=04 f=00 ch=0 id=1 n=262144 sha:737b0671b0d28d4c
+S t=04 f=00 ch=0 id=1 n=262144 sha:e764c4033d13a301
+S t=04 f=00 ch=0 id=1 n=262144 sha:ed5f7ddfd5414af3
+S t=04 f=00 ch=0 id=1 n=262144 sha:0a3b6459141d3a76
+S t=04 f=00 ch=0 id=1 n=262144 sha:ed4fab21a208410d
+S t=04 f=00 ch=0 id=1 n=262144 sha:1f5d8947ff5cac47
+S t=04 f=00 ch=0 id=1 n=262144 sha:234c84a6fbb9a12f
+S t=04 f=00 ch=0 id=1 n=262144 sha:7f403d47206569fd
+S t=04 f=00 ch=0 id=1 n=1000 sha:cf952088fce8b7e9
+S t=04 f=01 ch=0 id=1 n=0 
+== export-zstd
+R response ok
+R data 2098152 1d3cf166b60af3cf ok
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=61 "{\"method\":\"fs.export\",\"params\":{\"path\":\"/z\",\"compress\":true}}"
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+C t=06 f=00 ch=0 id=1 n=4 00040000
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=03 f=00 ch=0 id=1 n=126 "{\"ok\":true,\"result\":{\"stat\":{\"path\":\"/z\",\"exists\":true,\"type\":\"file\",\"size\":2098152,\"mode\":420,\"uid\":0,\"gid\":0,\"mtime_ns\":0}}}"
+S t=04 f=02 ch=0 id=1 n=262144 sha:737b0671b0d28d4c
+S t=04 f=02 ch=0 id=1 n=262144 sha:e764c4033d13a301
+S t=04 f=02 ch=0 id=1 n=262144 sha:ed5f7ddfd5414af3
+S t=04 f=02 ch=0 id=1 n=262144 sha:0a3b6459141d3a76
+S t=04 f=02 ch=0 id=1 n=262144 sha:ed4fab21a208410d
+S t=04 f=02 ch=0 id=1 n=262144 sha:1f5d8947ff5cac47
+S t=04 f=02 ch=0 id=1 n=262144 sha:234c84a6fbb9a12f
+S t=04 f=02 ch=0 id=1 n=262144 sha:7f403d47206569fd
+S t=04 f=02 ch=0 id=1 n=1000 sha:cf952088fce8b7e9
+S t=04 f=01 ch=0 id=1 n=0 
+== import-zstd
+R write ok
+R close ok
+R response ok {"bytes_written":300000,"files_written":1,"sha":"2380f0a60d94114b"}
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=67 "{\"method\":\"fs.import\",\"params\":{\"dest_path\":\"/in\",\"compress\":true}}"
+C t=04 f=02 ch=0 id=1 n=262144 sha:c5a1b3b7f0570fa0
+C t=04 f=02 ch=0 id=1 n=37856 sha:94060b742b288e11
+C t=04 f=01 ch=0 id=1 n=0 
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=06 f=00 ch=0 id=1 n=4 00040000
+S t=03 f=01 ch=0 id=1 n=88 "{\"ok\":true,\"result\":{\"bytes_written\":300000,\"files_written\":1,\"sha\":\"2380f0a60d94114b\"}}"
+== events
+R response ok
+R event sandbox.event {"timestamp":"2023-11-14T22:13:20.000000005Z","type":"port","action":"add","attributes":{"a":"\u003c1\u003e","b":"2"}}
+R event sandbox.note "plain"
+R event sandbox.end null
+R events err EOF
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=62 "{\"method\":\"sandbox.events\",\"params\":{\"filters\":[\"type=port\"]}}"
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=03 f=00 ch=0 id=1 n=11 "{\"ok\":true}"
+S t=05 f=00 ch=0 id=1 n=150 "{\"type\":\"sandbox.event\",\"data\":{\"timestamp\":\"2023-11-14T22:13:20.000000005Z\",\"type\":\"port\",\"action\":\"add\",\"attributes\":{\"a\":\"\\u003c1\\u003e\",\"b\":\"2\"}}}"
+S t=05 f=00 ch=0 id=1 n=38 "{\"type\":\"sandbox.note\",\"data\":\"plain\"}"
+S t=05 f=01 ch=0 id=1 n=22 "{\"type\":\"sandbox.end\"}"
+== resource
+R ok {"memory_bytes":1073741824,"net_tx_bps":1000000,"tuning":{"a":"\u003cb\u003e","z":"1"}}
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=125 "{\"method\":\"resource.update\",\"params\":{\"memory_bytes\":1073741824,\"net_tx_bps\":1000000,\"tuning\":{\"a\":\"\\u003cb\\u003e\",\"z\":\"1\"}}}"
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=03 f=01 ch=0 id=1 n=108 "{\"ok\":true,\"result\":{\"memory_bytes\":1073741824,\"net_tx_bps\":1000000,\"tuning\":{\"a\":\"\\u003cb\\u003e\",\"z\":\"1\"}}}"
+== conn-ping
+R ok
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=08 f=00 ch=0 id=0 n=8 0000000000000001
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=09 f=00 ch=0 id=0 n=8 0000000000000001
+== cancel
+R canceled
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=02 f=00 ch=0 id=1 n=22 "{\"method\":\"proc.list\"}"
+C t=07 f=00 ch=0 id=1 n=32 "{\"code\":\"BUSY\",\"message\":\"stop\"}"
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=03 f=01 ch=0 id=1 n=69 "{\"ok\":false,\"error\":{\"code\":\"INTERNAL\",\"message\":\"context canceled\"}}"
+== client-info
+R sandbox sb-1 network unix max 262144 qos true scm false caps 38 debug false
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+== raw legacy-ok
+W 7b22646972223a222f636b222c226c656176655f72756e6e696e67223a747275652c22746f6b656e223a22746f6b227d0a
+L "{\"ok\":true}\n"
+== raw legacy-fail
+W 7b22646972223a226661696c222c22746f6b656e223a22746f6b227d
+L "{\"ok\":false,\"error\":\"checkpoint failed: disk full\"}\n"
+== raw legacy-bad-token
+W 7b22646972223a222f636b222c22746f6b656e223a226e6f7065227d
+L "{\"ok\":false,\"error\":\"unauthorized\"}\n"
+== raw legacy-bad-json
+W 7b22646972223a352c22746f6b656e223a22746f6b227d
+L "{\"ok\":false,\"error\":\"decode request: json: cannot unmarshal number into Go struct field LegacyCheckpointRequest.dir of type string\"}\n"
+== raw legacy-truncated
+W 7b22646972223a222f636b222c
+L "{\"ok\":false,\"error\":\"decode request: unexpected EOF\"}\n"
+== raw hello-bad-version
+W 47565832
+W 01000000000000000000002a7b2276657273696f6e223a312c22746f6b656e223a22746f6b222c22636c69656e74223a22726177227d
+S t=01 f=00 ch=0 id=0 n=115 "{\"ok\":false,\"version\":2,\"error\":{\"code\":\"UNSUPPORTED\",\"message\":\"unsupported control protocol version 1 (want 2)\"}}"
+E EOF
+== raw hello-bad-token
+W 47565832
+W 01000000000000000000002c7b2276657273696f6e223a322c22746f6b656e223a2277726f6e67222c22636c69656e74223a22726177227d
+S t=01 f=00 ch=0 id=0 n=95 "{\"ok\":false,\"version\":2,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"unauthorized control token\"}}"
+E EOF
+== raw hello-bad-json
+W 47565832
+W 01000000000000000000000f7b2276657273696f6e223a2232227d
+S t=01 f=00 ch=0 id=0 n=94 "{\"ok\":false,\"version\":2,\"error\":{\"code\":\"INVALID_ARGUMENT\",\"message\":\"invalid hello payload\"}}"
+E EOF
+== raw hello-wrong-type
+W 47565832
+W 08000000000000000000002a7b2276657273696f6e223a322c22746f6b656e223a22746f6b222c22636c69656e74223a22726177227d
+E EOF
+== raw bad-preface
+W 47565839
+W 01000000000000000000002a7b2276657273696f6e223a322c22746f6b656e223a22746f6b222c22636c69656e74223a22726177227d
+E EOF
+== raw garbage
+W 78797a
+E EOF
+== raw request-bad-json
+W 47565832
+W 01000000000000000000002a7b2276657273696f6e223a322c22746f6b656e223a22746f6b222c22636c69656e74223a22726177227d
+W 0200000000000001000000017b
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+E EOF
+== raw unknown-frame
+W 47565832
+W 01000000000000000000002a7b2276657273696f6e223a322c22746f6b656e223a22746f6b222c22636c69656e74223a22726177227d
+W 0f0000000000000100000000
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+E EOF
+== raw bad-window
+W 47565832
+W 01000000000000000000002a7b2276657273696f6e223a322c22746f6b656e223a22746f6b222c22636c69656e74223a22726177227d
+W 06000000000000010000000400000000
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+E EOF
+== raw request-stream-zero
+W 47565832
+W 01000000000000000000002a7b2276657273696f6e223a322c22746f6b656e223a22746f6b222c22636c69656e74223a22726177227d
+W 0200000000000000000000187b226d6574686f64223a2273797374656d2e70696e67227d
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+E EOF
+== raw unexpected-fds
+W 47565832
+W 01000000000000000000002a7b2276657273696f6e223a322c22746f6b656e223a22746f6b222c22636c69656e74223a22726177227d
+W 0204000000000001000000187b226d6574686f64223a2273797374656d2e70696e67227d
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+E EOF
+== raw ping-and-request
+W 47565832
+W 01000000000000000000002a7b2276657273696f6e223a322c22746f6b656e223a22746f6b222c22636c69656e74223a22726177227d
+W 0800000000000000000000080102030405060708
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=09 f=00 ch=0 id=0 n=8 0102030405060708
+== goaway
+R ping ok
+R shutdown ok
+C preface GVX2
+C t=01 f=00 ch=0 id=0 n=93 "{\"version\":2,\"token\":\"tok\",\"client\":\"gvxctl-test\",\"features\":[\"zstd\",\"scm_rights\",\"net_qos\"]}"
+C t=08 f=00 ch=0 id=0 n=8 0000000000000001
+S t=01 f=00 ch=0 id=0 n=719 "{\"ok\":true,\"version\":2,\"sandbox_id\":\"sb-1\",\"max_frame_bytes\":262144,\"capabilities\":[\"checkpoint.local\",\"checkpoint.stream\",\"exec\",\"exec.tty\",\"fs.export\",\"fs.import\",\"kernel.log\",\"kernel.log_clear\",\"lifecycle.pause\",\"lifecycle.stop\",\"mount.bind\",\"mount.bind_attach\",\"mount.list\",\"mount.remount\",\"mount.remove\",\"mount.serve\",\"mount.tmpfs\",\"mount.volume_attach\",\"net.dial\",\"net.policy.read\",\"net.policy.write\",\"net.unix_forward\",\"port.any_bind\",\"port.dynamic_any\",\"port.dynamic_loopback\",\"port.list\",\"port.remove\",\"proc.list\",\"proc.signal\",\"resource.cpu\",\"resource.memory\",\"resource.network\",\"resource.pids\",\"resource.tuning\",\"sandbox.events\",\"sandbox.inspect\",\"sandbox.stats\",\"system.ping\"],\"features\":[\"zstd\",\"net_qos\"]}"
+S t=09 f=00 ch=0 id=0 n=8 0000000000000001
+S t=0a f=00 ch=0 id=0 n=54 "{\"code\":\"SANDBOX_EXITING\",\"message\":\"sandbox exiting\"}"
+== fds
+R scm true
+R response ok {"bytes_written":12,"files_written":1,"sha":"e13c8caa892dd427"}

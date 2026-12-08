@@ -69,6 +69,13 @@ public static class SpecJson
     public static string? DecodeStrict(ReadOnlySpan<byte> data, GoStruct target) =>
         Decode(data, target, disallowUnknown: true, decoder: true);
 
+    /// <summary>
+    /// json.NewDecoder(r).Decode(target) without DisallowUnknownFields.
+    /// Bytes after the first value are not read.
+    /// </summary>
+    public static string? DecodeStrictLoose(ReadOnlySpan<byte> data, GoStruct target) =>
+        Decode(data, target, disallowUnknown: false, decoder: true);
+
     /// <summary>json.Unmarshal into a map[string]*T. Returns Go's error text, or null.</summary>
     public static string? UnmarshalMap<[DynamicallyAccessedMembers(GoStruct.Members)] T>(ReadOnlySpan<byte> data, out Dictionary<string, T?>? m)
         where T : GoStruct
@@ -101,6 +108,21 @@ public static class SpecJson
         int pos = GoJsonSyntax.SkipSpace(data, 0);
         l = (List<T>?)d.Value(data, ref pos, new GoSlice(GoTypes.StructOf(typeof(T)), typeof(List<T>)), null);
         return d.Error;
+    }
+
+    /// <summary>json.Unmarshal into an interface{} value; err is Go's error text, or null.</summary>
+    internal static object? UnmarshalAny(ReadOnlySpan<byte> data, out string? err)
+    {
+        err = GoJsonSyntax.Validate(data);
+        if (err is not null)
+        {
+            return null;
+        }
+        var d = new Decoder("", "", disallowUnknown: false);
+        int pos = GoJsonSyntax.SkipSpace(data, 0);
+        object? v = d.Value(data, ref pos, GoAnyType.Instance, null);
+        err = d.Error;
+        return v;
     }
 
     private static string? Decode(ReadOnlySpan<byte> data, GoStruct target, bool disallowUnknown, bool decoder)
@@ -208,10 +230,104 @@ public static class SpecJson
                 w.Write("}"u8);
                 return;
             }
+            case GoKind.Bytes:
+                if (v is null)
+                {
+                    w.Write("null"u8);
+                    return;
+                }
+                w.Write("\""u8);
+                WriteAscii(w, Convert.ToBase64String((byte[])v));
+                w.Write("\""u8);
+                return;
+            case GoKind.Raw:
+                if (v is null)
+                {
+                    w.Write("null"u8);
+                    return;
+                }
+                if (!CompactRaw(w, (byte[])v))
+                {
+                    throw new InvalidOperationException("json: error calling MarshalJSON for type json.RawMessage");
+                }
+                return;
+            case GoKind.ByteArray:
+            {
+                byte[] a = (byte[]?)v ?? new byte[16];
+                w.Write("["u8);
+                for (int i = 0; i < a.Length; i++)
+                {
+                    if (i > 0)
+                    {
+                        w.Write(","u8);
+                    }
+                    WriteAscii(w, a[i].ToString(System.Globalization.CultureInfo.InvariantCulture));
+                }
+                w.Write("]"u8);
+                return;
+            }
+            case GoKind.Time:
+                w.Write("\""u8);
+                WriteAscii(w, ((Gvx.Time.GoTime)v!).FormatRfc3339Nano());
+                w.Write("\""u8);
+                return;
             default:
                 WriteAny(w, v);
                 return;
         }
+    }
+
+    /// <summary>
+    /// json.Compact with HTML escaping, as the encoder applies it to a
+    /// MarshalJSON result. Returns false when src is not one valid JSON value.
+    /// </summary>
+    internal static bool CompactRaw(IBufferWriter<byte> w, ReadOnlySpan<byte> src)
+    {
+        int start = GoJsonSyntax.SkipSpace(src, 0);
+        if (start == src.Length || GoJsonSyntax.Validate(src) is not null)
+        {
+            return false;
+        }
+        ReadOnlySpan<byte> hex = "0123456789abcdef"u8;
+        bool inString = false;
+        for (int i = 0; i < src.Length; i++)
+        {
+            byte c = src[i];
+            if (inString)
+            {
+                if (c == '\\')
+                {
+                    w.Write(src.Slice(i, 2));
+                    i++;
+                    continue;
+                }
+                if (c == '"')
+                {
+                    inString = false;
+                }
+            }
+            else if (c is (byte)' ' or (byte)'\t' or (byte)'\n' or (byte)'\r')
+            {
+                continue;
+            }
+            else if (c == '"')
+            {
+                inString = true;
+            }
+            if (c is (byte)'<' or (byte)'>' or (byte)'&')
+            {
+                w.Write([(byte)'\\', (byte)'u', (byte)'0', (byte)'0', hex[c >> 4], hex[c & 0xF]]);
+                continue;
+            }
+            if (c == 0xE2 && i + 2 < src.Length && src[i + 1] == 0x80 && (src[i + 2] & ~1) == 0xA8)
+            {
+                w.Write([(byte)'\\', (byte)'u', (byte)'2', (byte)'0', (byte)'2', hex[src[i + 2] & 0xF]]);
+                i += 2;
+                continue;
+            }
+            w.Write([c]);
+        }
+        return true;
     }
 
     private static void WriteFields(ArrayBufferWriter<byte> w, object v, GoStructType st, ref bool first)
@@ -246,6 +362,7 @@ public static class SpecJson
         GoKind.Int => GoScalar.ToInt(v!) == 0,
         GoKind.Uint => GoScalar.ToUint(v!) == 0,
         GoKind.Ptr or GoKind.Any => v is null,
+        GoKind.Bytes or GoKind.Raw => v is null || ((byte[])v).Length == 0,
         GoKind.Slice => v is null || ((IList)v).Count == 0,
         GoKind.Map => v is null || ((IDictionary)v).Count == 0,
         _ => false,
@@ -416,7 +533,9 @@ public static class SpecJson
 
         public string? Error { get; private set; }
 
-        private void Fail(string kind, GoType t)
+        private void Fail(string kind, GoType t) => Fail(kind, t, "");
+
+        private void Fail(string kind, GoType t, string suffix)
         {
             if (Error is not null)
             {
@@ -424,7 +543,7 @@ public static class SpecJson
             }
             if (_path.Count == 0)
             {
-                Error = $"json: cannot unmarshal {kind} into Go value of type {(t is GoStructType && rootType.Length > 0 ? rootType : t.Name)}";
+                Error = $"json: cannot unmarshal {kind} into Go value of type {(t is GoStructType && rootType.Length > 0 ? rootType : t.Name)}{suffix}";
                 return;
             }
             var sb = new StringBuilder();
@@ -434,7 +553,7 @@ public static class SpecJson
             }
             string last = _path[^1];
             string into = last.Length > 0 && last.AsSpan().TrimEnd("0123456789").IsEmpty ? "" : "Go struct field ";
-            Error = $"json: cannot unmarshal {kind} into {into}{rootName}{sb} of type {t.Name}";
+            Error = $"json: cannot unmarshal {kind} into {into}{rootName}{sb} of type {t.Name}{suffix}";
         }
 
         private static string Kind(ReadOnlySpan<byte> b, int pos, int end) => b[pos] switch
@@ -452,14 +571,21 @@ public static class SpecJson
             byte c = b[pos];
             if (c == 'n')
             {
+                if (t.Kind == GoKind.Raw)
+                {
+                    pos += 4;
+                    return "null"u8.ToArray();
+                }
                 pos += 4;
-                return t.Kind is GoKind.Ptr or GoKind.Slice or GoKind.Map or GoKind.Any ? null : cur;
+                return t.Kind is GoKind.Ptr or GoKind.Slice or GoKind.Map or GoKind.Any or GoKind.Bytes ? null : cur;
             }
             int end;
             switch (t)
             {
                 case GoPtr p:
                     return Value(b, ref pos, p.Elem, cur ?? GoTypes.Zero(p.Elem));
+                case GoLeaf leaf:
+                    return Leaf(b, ref pos, leaf, cur);
                 case GoScalar s:
                     end = GoJsonSyntax.SkipValue(b, pos);
                     object? r = Scalar(b, pos, end, s, cur);
@@ -655,6 +781,166 @@ public static class SpecJson
             Fail(Kind(b, pos, end), s);
             return cur;
         }
+
+        // []byte takes a base64 string or an array of numbers; RawMessage
+        // keeps the value's bytes; time.Time parses an RFC 3339 string.
+        private object? Leaf(ReadOnlySpan<byte> b, ref int pos, GoLeaf t, object? cur)
+        {
+            int start = pos;
+            int end = GoJsonSyntax.SkipValue(b, pos);
+            pos = end;
+            switch (t.Kind)
+            {
+                case GoKind.Raw:
+                    return b[start..end].ToArray();
+                case GoKind.ByteArray:
+                {
+                    if (b[start] != '[')
+                    {
+                        Fail(Kind(b, start, end), t);
+                        return cur;
+                    }
+                    // Go fills the array from the JSON array, zeroes the
+                    // rest, and ignores extra elements.
+                    int p = start;
+                    var u8 = new GoScalar(GoKind.Uint, "uint8", typeof(byte), 8);
+                    var sl = (List<byte>)Value(b, ref p, new GoSlice(u8, typeof(List<byte>)), null)!;
+                    byte[] arr = new byte[16];
+                    for (int i = 0; i < Math.Min(16, sl.Count); i++)
+                    {
+                        arr[i] = sl[i];
+                    }
+                    return arr;
+                }
+                case GoKind.Time:
+                {
+                    if (b[start] == '"' && Gvx.Time.GoTime.TryParseRfc3339(GoJsonSyntax.Unquote(b[start..end]), out Gvx.Time.GoTime tm))
+                    {
+                        return tm;
+                    }
+                    Error ??= $"parsing time {GoText.Quote(Encoding.UTF8.GetString(b[start..end]))} as \"\\\"2006-01-02T15:04:05Z07:00\\\"\": cannot parse";
+                    return cur;
+                }
+                default:
+                    if (b[start] == '"')
+                    {
+                        string s = GoJsonSyntax.Unquote(b[start..end]);
+                        if (TryBase64(s, out byte[]? data, out int bad))
+                        {
+                            return data;
+                        }
+                        Fail("string", t, ": illegal base64 data at input byte " + bad.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                        return cur;
+                    }
+                    if (b[start] == '[')
+                    {
+                        int p = start;
+                        var u8 = new GoScalar(GoKind.Uint, "uint8", typeof(byte), 8);
+                        var sl = (List<byte>)Value(b, ref p, new GoSlice(u8, typeof(List<byte>)), null)!;
+                        return sl.ToArray();
+                    }
+                    Fail(Kind(b, start, end), t);
+                    return cur;
+            }
+        }
+
+        // base64.StdEncoding.Decode (decodeQuantum): skips \r and \n and
+        // reports the offset of Go's CorruptInputError.
+        private static bool TryBase64(string str, out byte[]? data, out int bad)
+        {
+            byte[] src = Encoding.UTF8.GetBytes(str);
+            var dst = new List<byte>(src.Length);
+            data = null;
+            bad = 0;
+            int si = 0;
+            Span<int> dbuf = stackalloc int[4];
+            while (true)
+            {
+                dbuf.Clear();
+                int dlen = 4;
+                bool end = false;
+                for (int j = 0; j < 4; j++)
+                {
+                    if (src.Length == si)
+                    {
+                        if (j == 0)
+                        {
+                            data = [.. dst];
+                            return true;
+                        }
+                        bad = si - j;
+                        return false;
+                    }
+                    byte inb = src[si++];
+                    int v = Base64Value(inb);
+                    if (v >= 0)
+                    {
+                        dbuf[j] = v;
+                        continue;
+                    }
+                    if (inb is (byte)'\n' or (byte)'\r')
+                    {
+                        j--;
+                        continue;
+                    }
+                    if (inb != '=' || j < 2)
+                    {
+                        bad = si - 1;
+                        return false;
+                    }
+                    if (j == 2)
+                    {
+                        while (si < src.Length && src[si] is (byte)'\n' or (byte)'\r')
+                        {
+                            si++;
+                        }
+                        if (si == src.Length)
+                        {
+                            bad = src.Length;
+                            return false;
+                        }
+                        if (src[si] != '=')
+                        {
+                            bad = si - 1;
+                            return false;
+                        }
+                        si++;
+                    }
+                    while (si < src.Length && src[si] is (byte)'\n' or (byte)'\r')
+                    {
+                        si++;
+                    }
+                    if (si < src.Length)
+                    {
+                        bad = si;
+                        return false;
+                    }
+                    dlen = j;
+                    end = true;
+                    break;
+                }
+                int val = dbuf[0] << 18 | dbuf[1] << 12 | dbuf[2] << 6 | dbuf[3];
+                for (int k = 0; k < dlen - 1; k++)
+                {
+                    dst.Add((byte)(val >> (16 - 8 * k)));
+                }
+                if (end)
+                {
+                    data = [.. dst];
+                    return true;
+                }
+            }
+        }
+
+        private static int Base64Value(byte c) => c switch
+        {
+            >= (byte)'A' and <= (byte)'Z' => c - 'A',
+            >= (byte)'a' and <= (byte)'z' => c - 'a' + 26,
+            >= (byte)'0' and <= (byte)'9' => c - '0' + 52,
+            (byte)'+' => 62,
+            (byte)'/' => 63,
+            _ => -1,
+        };
 
         private object? AnyValue(ReadOnlySpan<byte> b, ref int pos)
         {

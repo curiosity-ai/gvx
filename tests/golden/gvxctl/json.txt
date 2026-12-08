@@ -1,0 +1,158 @@
+zero ProtoError {"code":"","message":""}
+full ProtoError {"code":"s2\u003c\u0026\u003e\u2028\u0001é","message":"s3\u003c\u0026\u003e\u2028\u0001é","errno":-12,"retryable":true}
+zero HelloRequest {"version":0}
+full HelloRequest {"version":-6,"token":"s3\u003c\u0026\u003e\u2028\u0001é","client":"s4\u003c\u0026\u003e\u2028\u0001é","features":["s6\u003c\u0026\u003e\u2028\u0001é","s7\u003c\u0026\u003e\u2028\u0001é"]}
+zero HelloResponse {"ok":false,"version":0}
+full HelloResponse {"ok":true,"version":-9,"sandbox_id":"s4\u003c\u0026\u003e\u2028\u0001é","max_frame_bytes":-15,"capabilities":["s7\u003c\u0026\u003e\u2028\u0001é","s8\u003c\u0026\u003e\u2028\u0001é"],"features":["s10\u003c\u0026\u003e\u2028\u0001é","s11\u003c\u0026\u003e\u2028\u0001é"],"error":{"code":"s14\u003c\u0026\u003e\u2028\u0001é","message":"s15\u003c\u0026\u003e\u2028\u0001é","errno":-48,"retryable":true}}
+zero RequestEnvelope {"method":""}
+full RequestEnvelope {"method":"s2\u003c\u0026\u003e\u2028\u0001é","params":{"k":[1,"\u003c3\u003e"]}}
+zero ResponseEnvelope {"ok":false}
+full ResponseEnvelope {"ok":true,"result":{"k":[1,"\u003c3\u003e"]},"error":{"code":"s6\u003c\u0026\u003e\u2028\u0001é","message":"s7\u003c\u0026\u003e\u2028\u0001é","errno":-24,"retryable":true}}
+zero EventEnvelope {"type":""}
+full EventEnvelope {"type":"s2\u003c\u0026\u003e\u2028\u0001é","data":{"k":[1,"\u003c3\u003e"]}}
+zero LegacyCheckpointRequest {}
+full LegacyCheckpointRequest {"dir":"s2\u003c\u0026\u003e\u2028\u0001é","leave_running":true,"token":"s4\u003c\u0026\u003e\u2028\u0001é"}
+zero LegacyCheckpointResponse {"ok":false}
+full LegacyCheckpointResponse {"ok":true,"error":"s3\u003c\u0026\u003e\u2028\u0001é"}
+zero PingResponse {"version":0,"sandbox_id":"","state":"","uptime_ns":0,"capabilities":null}
+full PingResponse {"version":-6,"sandbox_id":"s3\u003c\u0026\u003e\u2028\u0001é","state":"s4\u003c\u0026\u003e\u2028\u0001é","uptime_ns":-15,"capabilities":["s7\u003c\u0026\u003e\u2028\u0001é","s8\u003c\u0026\u003e\u2028\u0001é"]}
+zero PauseRequest {}
+full PauseRequest {"quiesce_net":true}
+zero StopRequest {}
+full StopRequest {"signal":"s2\u003c\u0026\u003e\u2028\u0001é","timeout_ms":-12}
+zero StopResponse {"signaled":""}
+full StopResponse {"signaled":"s2\u003c\u0026\u003e\u2028\u0001é","killed":true}
+zero CheckpointRequest {}
+full CheckpointRequest {"dir":"s2\u003c\u0026\u003e\u2028\u0001é","leave_running":true,"force":true}
+zero CheckpointStreamRequest {}
+full CheckpointStreamRequest {"leave_running":true,"force":true,"compress":true}
+zero CheckpointStreamResponse {"files":null}
+full CheckpointStreamResponse {"files":["s3\u003c\u0026\u003e\u2028\u0001é","s4\u003c\u0026\u003e\u2028\u0001é"]}
+zero ExecStartRequest {"argv":null}
+full ExecStartRequest {"argv":["s3\u003c\u0026\u003e\u2028\u0001é","s4\u003c\u0026\u003e\u2028\u0001é"],"env":["s6\u003c\u0026\u003e\u2028\u0001é","s7\u003c\u0026\u003e\u2028\u0001é"],"workdir":"s8\u003c\u0026\u003e\u2028\u0001é","user":"s9\u003c\u0026\u003e\u2028\u0001é","stdin":true,"tty":true,"rows":60,"cols":65,"detach":true,"privileged":true}
+zero ExecStartResponse {"pid":0}
+full ExecStartResponse {"pid":-6}
+zero ExecResizeEvent {"rows":0,"cols":0}
+full ExecResizeEvent {"rows":10,"cols":15}
+zero ExecSignalEvent {"signal":""}
+full ExecSignalEvent {"signal":"s2\u003c\u0026\u003e\u2028\u0001é"}
+zero ExecExitEvent {"exit_code":0}
+full ExecExitEvent {"exit_code":-6,"signal":-9}
+zero FSStatRequest {"path":""}
+full FSStatRequest {"path":"s2\u003c\u0026\u003e\u2028\u0001é","follow_link":true}
+zero FSStatResponse {"path":"","exists":false,"size":0,"mode":0,"uid":0,"gid":0,"mtime_ns":0}
+full FSStatResponse {"path":"s2\u003c\u0026\u003e\u2028\u0001é","exists":true,"type":"s4\u003c\u0026\u003e\u2028\u0001é","size":-15,"mode":30,"uid":35,"gid":40,"mtime_ns":-27,"link_target":"s10\u003c\u0026\u003e\u2028\u0001é"}
+zero FSExportRequest {"path":""}
+full FSExportRequest {"path":"s2\u003c\u0026\u003e\u2028\u0001é","follow_link":true,"compress":true,"upper_only":true}
+zero FSExportResponse {"stat":{"path":"","exists":false,"size":0,"mode":0,"uid":0,"gid":0,"mtime_ns":0}}
+full FSExportResponse {"stat":{"path":"s3\u003c\u0026\u003e\u2028\u0001é","exists":true,"type":"s5\u003c\u0026\u003e\u2028\u0001é","size":-18,"mode":35,"uid":40,"gid":45,"mtime_ns":-30,"link_target":"s11\u003c\u0026\u003e\u2028\u0001é"}}
+zero FSImportRequest {"dest_path":""}
+full FSImportRequest {"dest_path":"s2\u003c\u0026\u003e\u2028\u0001é","archive":true,"no_overwrite_dir":true,"user":"s5\u003c\u0026\u003e\u2028\u0001é","compress":true}
+zero FSImportResponse {"files_written":0,"bytes_written":0}
+full FSImportResponse {"files_written":-6,"bytes_written":-9}
+zero ResourceUpdateRequest {}
+full ResourceUpdateRequest {"memory_bytes":-9,"force_memory":true,"cpu_millis":-18,"cpu_quota_usec":-24,"cpu_period_usec":-30,"pids_limit":-36,"isolate_lan":true,"net_tx_bps":80,"net_rx_bps":90,"tuning":{"k1":"s21\u003c\u0026\u003e\u2028\u0001é","k2":"s20\u003c\u0026\u003e\u2028\u0001é"}}
+zero ResourceSnapshot {"memory_bytes":0,"cpu_millis":0,"cpu_quota_usec":0,"cpu_period_usec":0,"guest_cpus":0,"pids_limit":0,"isolate_lan":false,"net_tx_bps":0,"net_rx_bps":0}
+full ResourceSnapshot {"memory_bytes":-6,"cpu_millis":-9,"cpu_quota_usec":-12,"cpu_period_usec":-15,"guest_cpus":-18,"pids_limit":-21,"isolate_lan":true,"net_tx_bps":45,"net_rx_bps":50,"tuning":{"k1":"s13\u003c\u0026\u003e\u2028\u0001é","k2":"s12\u003c\u0026\u003e\u2028\u0001é"}}
+zero PortRuleInfo {"proto":"","source":""}
+full PortRuleInfo {"proto":"s2\u003c\u0026\u003e\u2028\u0001é","host_ip":"s3\u003c\u0026\u003e\u2028\u0001é","host_port":20,"host_socket":"s5\u003c\u0026\u003e\u2028\u0001é","guest_ip":"s6\u003c\u0026\u003e\u2028\u0001é","guest_port":35,"guest_socket":"s8\u003c\u0026\u003e\u2028\u0001é","source":"s9\u003c\u0026\u003e\u2028\u0001é"}
+zero PortListResponse {"ports":null}
+full PortListResponse {"ports":[{"proto":"s4\u003c\u0026\u003e\u2028\u0001é","host_ip":"s5\u003c\u0026\u003e\u2028\u0001é","host_port":30,"host_socket":"s7\u003c\u0026\u003e\u2028\u0001é","guest_ip":"s8\u003c\u0026\u003e\u2028\u0001é","guest_port":45,"guest_socket":"s10\u003c\u0026\u003e\u2028\u0001é","source":"s11\u003c\u0026\u003e\u2028\u0001é"},{"proto":"s13\u003c\u0026\u003e\u2028\u0001é","host_ip":"s14\u003c\u0026\u003e\u2028\u0001é","host_port":75,"host_socket":"s16\u003c\u0026\u003e\u2028\u0001é","guest_ip":"s17\u003c\u0026\u003e\u2028\u0001é","guest_port":90,"guest_socket":"s19\u003c\u0026\u003e\u2028\u0001é","source":"s20\u003c\u0026\u003e\u2028\u0001é"}]}
+zero PortAddRequest {"specs":null}
+full PortAddRequest {"specs":["s3\u003c\u0026\u003e\u2028\u0001é","s4\u003c\u0026\u003e\u2028\u0001é"],"replace":true}
+zero PortAddResponse {"ports":null}
+full PortAddResponse {"ports":[{"proto":"s4\u003c\u0026\u003e\u2028\u0001é","host_ip":"s5\u003c\u0026\u003e\u2028\u0001é","host_port":30,"host_socket":"s7\u003c\u0026\u003e\u2028\u0001é","guest_ip":"s8\u003c\u0026\u003e\u2028\u0001é","guest_port":45,"guest_socket":"s10\u003c\u0026\u003e\u2028\u0001é","source":"s11\u003c\u0026\u003e\u2028\u0001é"},{"proto":"s13\u003c\u0026\u003e\u2028\u0001é","host_ip":"s14\u003c\u0026\u003e\u2028\u0001é","host_port":75,"host_socket":"s16\u003c\u0026\u003e\u2028\u0001é","guest_ip":"s17\u003c\u0026\u003e\u2028\u0001é","guest_port":90,"guest_socket":"s19\u003c\u0026\u003e\u2028\u0001é","source":"s20\u003c\u0026\u003e\u2028\u0001é"}]}
+zero PortRemoveRequest {}
+full PortRemoveRequest {"specs":["s3\u003c\u0026\u003e\u2028\u0001é","s4\u003c\u0026\u003e\u2028\u0001é"],"all_dynamic":true,"force":true}
+zero PortRemoveResponse {"removed":null}
+full PortRemoveResponse {"removed":[{"proto":"s4\u003c\u0026\u003e\u2028\u0001é","host_ip":"s5\u003c\u0026\u003e\u2028\u0001é","host_port":30,"host_socket":"s7\u003c\u0026\u003e\u2028\u0001é","guest_ip":"s8\u003c\u0026\u003e\u2028\u0001é","guest_port":45,"guest_socket":"s10\u003c\u0026\u003e\u2028\u0001é","source":"s11\u003c\u0026\u003e\u2028\u0001é"},{"proto":"s13\u003c\u0026\u003e\u2028\u0001é","host_ip":"s14\u003c\u0026\u003e\u2028\u0001é","host_port":75,"host_socket":"s16\u003c\u0026\u003e\u2028\u0001é","guest_ip":"s17\u003c\u0026\u003e\u2028\u0001é","guest_port":90,"guest_socket":"s19\u003c\u0026\u003e\u2028\u0001é","source":"s20\u003c\u0026\u003e\u2028\u0001é"}]}
+zero NetDialRequest {"guest_port":0}
+full NetDialRequest {"proto":"s2\u003c\u0026\u003e\u2028\u0001é","guest_ip":"s3\u003c\u0026\u003e\u2028\u0001é","guest_port":20,"loopback_fallback":true}
+zero NetDialResponse {"remote_addr":""}
+full NetDialResponse {"remote_addr":"s2\u003c\u0026\u003e\u2028\u0001é"}
+zero NATPolicyState {"policy":null}
+full NATPolicyState {"policy":{"k":[1,"\u003c2\u003e"]}}
+zero UnixForwardRequest {"guest_path":""}
+full UnixForwardRequest {"guest_path":"s2\u003c\u0026\u003e\u2028\u0001é","uid":15,"gid":20,"mode":25,"replace":true}
+zero UnixForwardResponse {"guest_path":""}
+full UnixForwardResponse {"guest_path":"s2\u003c\u0026\u003e\u2028\u0001é"}
+zero UnixAcceptEvent {"conn_id":0}
+full UnixAcceptEvent {"conn_id":10}
+zero UnixRejectEvent {"conn_id":0}
+full UnixRejectEvent {"conn_id":10,"error":"s3\u003c\u0026\u003e\u2028\u0001é"}
+zero UnixAcceptRequest {"conn_id":0}
+full UnixAcceptRequest {"conn_id":10}
+zero MountInfo {"target":"","type":"","source":"","read_only":false,"mutable":false}
+full MountInfo {"target":"s2\u003c\u0026\u003e\u2028\u0001é","type":"s3\u003c\u0026\u003e\u2028\u0001é","source":"s4\u003c\u0026\u003e\u2028\u0001é","read_only":true,"mutable":true}
+zero MountListResponse {"mounts":null}
+full MountListResponse {"mounts":[{"target":"s4\u003c\u0026\u003e\u2028\u0001é","type":"s5\u003c\u0026\u003e\u2028\u0001é","source":"s6\u003c\u0026\u003e\u2028\u0001é","read_only":true,"mutable":true},{"target":"s10\u003c\u0026\u003e\u2028\u0001é","type":"s11\u003c\u0026\u003e\u2028\u0001é","source":"s12\u003c\u0026\u003e\u2028\u0001é","read_only":true,"mutable":true}]}
+zero MountAddRequest {"type":"","target":""}
+full MountAddRequest {"type":"s2\u003c\u0026\u003e\u2028\u0001é","source":"s3\u003c\u0026\u003e\u2028\u0001é","target":"s4\u003c\u0026\u003e\u2028\u0001é","read_only":true,"tmpfs_size_bytes":-18,"single_file_name":"s7\u003c\u0026\u003e\u2028\u0001é","sandbox_token":"s8\u003c\u0026\u003e\u2028\u0001é"}
+zero MountRemountRequest {"target":"","read_only":false}
+full MountRemountRequest {"target":"s2\u003c\u0026\u003e\u2028\u0001é","read_only":true}
+zero MountRemoveRequest {"target":""}
+full MountRemoveRequest {"target":"s2\u003c\u0026\u003e\u2028\u0001é","detach":true}
+zero MountServeRequest {"target":""}
+full MountServeRequest {"target":"s2\u003c\u0026\u003e\u2028\u0001é","read_only":true,"label":"s4\u003c\u0026\u003e\u2028\u0001é","single_file":true}
+zero MountServeResponse {"target":""}
+full MountServeResponse {"target":"s2\u003c\u0026\u003e\u2028\u0001é"}
+zero RPCFSRequest {"id":0,"op":"","path":""}
+full RPCFSRequest {"id":10,"op":"s3\u003c\u0026\u003e\u2028\u0001é","path":"s4\u003c\u0026\u003e\u2028\u0001é","new_path":"s5\u003c\u0026\u003e\u2028\u0001é","offset":-18,"length":-21,"size":-24,"mode":45,"flags":50,"data":"C/8AYQ==","target":"s12\u003c\u0026\u003e\u2028\u0001é","atime_ns":-39,"mtime_ns":-42,"set_atime":true,"set_mtime":true}
+zero RPCFSEntry {"ino":0,"mode":0,"size":0,"nlink":0,"uid":0,"gid":0,"atime_ns":0,"mtime_ns":0,"ctime_ns":0}
+full RPCFSEntry {"name":"s2\u003c\u0026\u003e\u2028\u0001é","ino":15,"mode":20,"size":-15,"nlink":30,"uid":35,"gid":40,"atime_ns":-27,"mtime_ns":-30,"ctime_ns":-33,"link_target":"s12\u003c\u0026\u003e\u2028\u0001é"}
+zero RPCFSResponse {"id":0}
+full RPCFSResponse {"id":10,"errno":-9,"error":"s4\u003c\u0026\u003e\u2028\u0001é","entry":{"name":"s7\u003c\u0026\u003e\u2028\u0001é","ino":40,"mode":45,"size":-30,"nlink":55,"uid":60,"gid":65,"atime_ns":-42,"mtime_ns":-45,"ctime_ns":-48,"link_target":"s17\u003c\u0026\u003e\u2028\u0001é"},"entries":[{"name":"s20\u003c\u0026\u003e\u2028\u0001é","ino":105,"mode":110,"size":-69,"nlink":120,"uid":125,"gid":130,"atime_ns":-81,"mtime_ns":-84,"ctime_ns":-87,"link_target":"s30\u003c\u0026\u003e\u2028\u0001é"},{"name":"s32\u003c\u0026\u003e\u2028\u0001é","ino":165,"mode":170,"size":-105,"nlink":180,"uid":185,"gid":190,"atime_ns":-117,"mtime_ns":-120,"ctime_ns":-123,"link_target":"s42\u003c\u0026\u003e\u2028\u0001é"}],"has_more":true,"next_offset":-132,"data":"Lf8AYQ==","eof":true,"written":-141}
+zero RPCFSNotifyEvent {"path":"","mask":0}
+full RPCFSNotifyEvent {"path":"s2\u003c\u0026\u003e\u2028\u0001é","name":"s3\u003c\u0026\u003e\u2028\u0001é","mask":20,"cookie":25}
+zero ProcessInfo {"pid":0,"ppid":0,"pgid":0,"sid":0,"uid":0,"gid":0,"state":"","threads":0,"cpu_ns":0,"rss_bytes":0,"comm":""}
+full ProcessInfo {"pid":-6,"ppid":-9,"pgid":-12,"sid":-15,"uid":30,"gid":35,"state":"s8\u003c\u0026\u003e\u2028\u0001é","threads":-27,"cpu_ns":-30,"rss_bytes":55,"comm":"s12\u003c\u0026\u003e\u2028\u0001é","cmdline":["s14\u003c\u0026\u003e\u2028\u0001é","s15\u003c\u0026\u003e\u2028\u0001é"]}
+zero ProcListResponse {"processes":null}
+full ProcListResponse {"processes":[{"pid":-12,"ppid":-15,"pgid":-18,"sid":-21,"uid":40,"gid":45,"state":"s10\u003c\u0026\u003e\u2028\u0001é","threads":-33,"cpu_ns":-36,"rss_bytes":65,"comm":"s14\u003c\u0026\u003e\u2028\u0001é","cmdline":["s16\u003c\u0026\u003e\u2028\u0001é","s17\u003c\u0026\u003e\u2028\u0001é"]},{"pid":-57,"ppid":-60,"pgid":-63,"sid":-66,"uid":115,"gid":120,"state":"s25\u003c\u0026\u003e\u2028\u0001é","threads":-78,"cpu_ns":-81,"rss_bytes":140,"comm":"s29\u003c\u0026\u003e\u2028\u0001é","cmdline":["s31\u003c\u0026\u003e\u2028\u0001é","s32\u003c\u0026\u003e\u2028\u0001é"]}]}
+zero ProcSignalRequest {"signal":""}
+full ProcSignalRequest {"signal":"s2\u003c\u0026\u003e\u2028\u0001é","pid":-9,"all":true}
+zero StatsRequest {}
+full StatsRequest {"stream":true,"interval_ms":-9}
+zero CPUStatsSample {"user_ns":0,"sys_ns":0}
+full CPUStatsSample {"user_ns":-6,"sys_ns":-9,"periods":20,"throttled":25,"throttled_ns":-18}
+zero MemoryStatsSample {"total_bytes":0,"anon_bytes":0,"file_bytes":0,"tmpfs_bytes":0,"limit_bytes":0}
+full MemoryStatsSample {"total_bytes":10,"anon_bytes":15,"file_bytes":20,"tmpfs_bytes":25,"limit_bytes":30}
+zero NetStatsSample {"interface":"","rx_bytes":0,"tx_bytes":0,"rx_packets":0,"tx_packets":0}
+full NetStatsSample {"interface":"s2\u003c\u0026\u003e\u2028\u0001é","rx_bytes":15,"tx_bytes":20,"rx_packets":25,"tx_packets":30}
+zero BlockStatsSample {"disk":"","read_ops":0,"write_ops":0,"read_sectors":0,"write_sectors":0}
+full BlockStatsSample {"disk":"s2\u003c\u0026\u003e\u2028\u0001é","read_ops":15,"write_ops":20,"read_sectors":25,"write_sectors":30}
+zero StatsSample {"timestamp":"0001-01-01T00:00:00Z","cpu":{"user_ns":0,"sys_ns":0},"memory":{"total_bytes":0,"anon_bytes":0,"file_bytes":0,"tmpfs_bytes":0,"limit_bytes":0},"pids":0,"pids_limit":0}
+full StatsSample {"timestamp":"2023-11-14T22:13:22.000002007Z","cpu":{"user_ns":-12,"sys_ns":-15,"periods":30,"throttled":35,"throttled_ns":-24},"memory":{"total_bytes":50,"anon_bytes":55,"file_bytes":60,"tmpfs_bytes":65,"limit_bytes":70},"network":[{"interface":"s17\u003c\u0026\u003e\u2028\u0001é","rx_bytes":90,"tx_bytes":95,"rx_packets":100,"tx_packets":105},{"interface":"s23\u003c\u0026\u003e\u2028\u0001é","rx_bytes":120,"tx_bytes":125,"rx_packets":130,"tx_packets":135}],"block_io":[{"disk":"s30\u003c\u0026\u003e\u2028\u0001é","read_ops":155,"write_ops":160,"read_sectors":165,"write_sectors":170},{"disk":"s36\u003c\u0026\u003e\u2028\u0001é","read_ops":185,"write_ops":190,"read_sectors":195,"write_sectors":200}],"pids":-123,"pids_limit":-126,"extensions":{"k1":{"k":[1,"\u003c45\u003e"]},"k2":{"k":[1,"\u003c44\u003e"]}}}
+zero KernelLogRequest {}
+full KernelLogRequest {"follow":true,"tail":-9,"max_level":-12,"clear":true}
+zero KernelLogRecord {"seq":0,"level":0,"usec":0,"text":""}
+full KernelLogRecord {"seq":10,"level":-9,"usec":-12,"text":"s5\u003c\u0026\u003e\u2028\u0001é"}
+zero KernelLogResponse {"records":null}
+full KernelLogResponse {"records":[{"seq":20,"level":-15,"usec":-18,"text":"s7\u003c\u0026\u003e\u2028\u0001é"},{"seq":45,"level":-30,"usec":-33,"text":"s12\u003c\u0026\u003e\u2028\u0001é"}]}
+zero EventsRequest {}
+full EventsRequest {"filters":["s3\u003c\u0026\u003e\u2028\u0001é","s4\u003c\u0026\u003e\u2028\u0001é"]}
+zero SandboxEvent {"timestamp":"0001-01-01T00:00:00Z","type":"","action":""}
+full SandboxEvent {"timestamp":"2023-11-14T22:13:22.000002007Z","type":"s3\u003c\u0026\u003e\u2028\u0001é","action":"s4\u003c\u0026\u003e\u2028\u0001é","attributes":{"k1":"s7\u003c\u0026\u003e\u2028\u0001é","k2":"s6\u003c\u0026\u003e\u2028\u0001é"}}
+zero DebugLogLevelRequest {"level":""}
+full DebugLogLevelRequest {"level":"s2\u003c\u0026\u003e\u2028\u0001é"}
+zero InspectResponse {"id":"","state":"","platform":"","architecture":"","syscall_isolation":"","lockdown_applied":false,"network_mode":"","resources":{"memory_bytes":0,"cpu_millis":0,"cpu_quota_usec":0,"cpu_period_usec":0,"guest_cpus":0,"pids_limit":0,"isolate_lan":false,"net_tx_bps":0,"net_rx_bps":0},"memory_used_bytes":0,"active_exec_sessions":0,"pid_count":0,"capabilities":null,"started_at":"0001-01-01T00:00:00Z","uptime_ns":0}
+full InspectResponse {"id":"s2\u003c\u0026\u003e\u2028\u0001é","name":"s3\u003c\u0026\u003e\u2028\u0001é","state":"s4\u003c\u0026\u003e\u2028\u0001é","platform":"s5\u003c\u0026\u003e\u2028\u0001é","architecture":"s6\u003c\u0026\u003e\u2028\u0001é","syscall_isolation":"s7\u003c\u0026\u003e\u2028\u0001é","lockdown_applied":true,"network_mode":"s9\u003c\u0026\u003e\u2028\u0001é","eth0_ip":"s10\u003c\u0026\u003e\u2028\u0001é","eth0_mtu":55,"resources":{"memory_bytes":-39,"cpu_millis":-42,"cpu_quota_usec":-45,"cpu_period_usec":-48,"guest_cpus":-51,"pids_limit":-54,"isolate_lan":true,"net_tx_bps":100,"net_rx_bps":105,"tuning":{"k1":"s24\u003c\u0026\u003e\u2028\u0001é","k2":"s23\u003c\u0026\u003e\u2028\u0001é"}},"memory_used_bytes":125,"ports":[{"proto":"s28\u003c\u0026\u003e\u2028\u0001é","host_ip":"s29\u003c\u0026\u003e\u2028\u0001é","host_port":150,"host_socket":"s31\u003c\u0026\u003e\u2028\u0001é","guest_ip":"s32\u003c\u0026\u003e\u2028\u0001é","guest_port":165,"guest_socket":"s34\u003c\u0026\u003e\u2028\u0001é","source":"s35\u003c\u0026\u003e\u2028\u0001é"},{"proto":"s37\u003c\u0026\u003e\u2028\u0001é","host_ip":"s38\u003c\u0026\u003e\u2028\u0001é","host_port":195,"host_socket":"s40\u003c\u0026\u003e\u2028\u0001é","guest_ip":"s41\u003c\u0026\u003e\u2028\u0001é","guest_port":210,"guest_socket":"s43\u003c\u0026\u003e\u2028\u0001é","source":"s44\u003c\u0026\u003e\u2028\u0001é"}],"dynamic_bind_addrs":["s46\u003c\u0026\u003e\u2028\u0001é","s47\u003c\u0026\u003e\u2028\u0001é"],"auto_publish_addr":"s48\u003c\u0026\u003e\u2028\u0001é","mounts":[{"target":"s51\u003c\u0026\u003e\u2028\u0001é","type":"s52\u003c\u0026\u003e\u2028\u0001é","source":"s53\u003c\u0026\u003e\u2028\u0001é","read_only":true,"mutable":true},{"target":"s57\u003c\u0026\u003e\u2028\u0001é","type":"s58\u003c\u0026\u003e\u2028\u0001é","source":"s59\u003c\u0026\u003e\u2028\u0001é","read_only":true,"mutable":true}],"active_exec_sessions":-186,"pid_count":-189,"capabilities":["s65\u003c\u0026\u003e\u2028\u0001é","s66\u003c\u0026\u003e\u2028\u0001é"],"extensions":{"k1":{"k":[1,"\u003c69\u003e"]},"k2":{"k":[1,"\u003c68\u003e"]}},"started_at":"2023-11-14T22:14:30.000070007Z","uptime_ns":-213}
+decode RequestEnvelope "{\"method\":\"x\",\"params\":  {\"a\" : 1 } }" ok {"method":"x","params":{"a":1}}
+decode RequestEnvelope "{\"method\":\"x\",\"params\":null}" ok {"method":"x","params":null}
+decode RequestEnvelope "{\"METHOD\":\"x\",\"Params\":[1,2]}" ok {"method":"x","params":[1,2]}
+decode RequestEnvelope "{\"method\":5}" err json: cannot unmarshal number into Go struct field RequestEnvelope.method of type string {"method":""}
+decode RequestEnvelope "{\"method\":\"x\"" err unexpected end of JSON input {"method":""}
+decode RequestEnvelope "[]" err json: cannot unmarshal array into Go value of type control.RequestEnvelope {"method":""}
+decode ResponseEnvelope "{\"ok\":true,\"result\":\"<b>\",\"error\":{\"code\":\"BUSY\",\"message\":\"m\",\"errno\":-3,\"retryable\":true}}" ok {"ok":true,"result":"\u003cb\u003e","error":{"code":"BUSY","message":"m","errno":-3,"retryable":true}}
+decode ResponseEnvelope "{\"ok\":\"yes\",\"error\":{\"code\":7}}" err json: cannot unmarshal string into Go struct field ResponseEnvelope.ok of type bool {"ok":false,"error":{"code":"","message":""}}
+decode HelloRequest "{\"version\":2.5}" err json: cannot unmarshal number 2.5 into Go struct field HelloRequest.version of type int {"version":0}
+decode HelloRequest "{\"version\":99999999999999999999}" err json: cannot unmarshal number 99999999999999999999 into Go struct field HelloRequest.version of type int {"version":0}
+decode ExecStartRequest "{\"argv\":[\"a\"],\"rows\":70000,\"cols\":-1,\"privileged\":false}" err json: cannot unmarshal number 70000 into Go struct field ExecStartRequest.rows of type uint16 {"argv":["a"],"privileged":false}
+decode RPCFSRequest "{\"id\":1,\"data\":\"aGVsbG8=\"}" ok {"id":1,"op":"","path":"","data":"aGVsbG8="}
+decode RPCFSRequest "{\"id\":1,\"data\":\"aGVsbG8\"}" err json: cannot unmarshal string into Go struct field RPCFSRequest.data of type []uint8: illegal base64 data at input byte 4 {"id":1,"op":"","path":""}
+decode RPCFSRequest "{\"id\":1,\"data\":\"a$==\"}" err json: cannot unmarshal string into Go struct field RPCFSRequest.data of type []uint8: illegal base64 data at input byte 1 {"id":1,"op":"","path":""}
+decode RPCFSRequest "{\"id\":1,\"data\":[1,2,300]}" err json: cannot unmarshal number 300 into RPCFSRequest.data.2 of type uint8 {"id":1,"op":"","path":"","data":"AQIA"}
+decode RPCFSRequest "{\"id\":1,\"data\":null}" ok {"id":1,"op":"","path":""}
+decode RPCFSRequest "{\"id\":1,\"data\":\"aGV\\nsbG8=\"}" ok {"id":1,"op":"","path":"","data":"aGVsbG8="}
+decode StatsSample "{\"timestamp\":\"2023-11-14T22:13:20.000000005Z\",\"pids\":3,\"extensions\":{\"x\":{\"y\" : 1}}}" ok {"timestamp":"2023-11-14T22:13:20.000000005Z","cpu":{"user_ns":0,"sys_ns":0},"memory":{"total_bytes":0,"anon_bytes":0,"file_bytes":0,"tmpfs_bytes":0,"limit_bytes":0},"pids":3,"pids_limit":0,"extensions":{"x":{"y":1}}}
+decode ResourceUpdateRequest "{\"memory_bytes\":null,\"tuning\":{\"a\":\"b\"},\"net_tx_bps\":-1}" err json: cannot unmarshal number -1 into Go struct field ResourceUpdateRequest.net_tx_bps of type uint64 {"net_tx_bps":0,"tuning":{"a":"b"}}
+decode LegacyCheckpointRequest "{\"dir\":5,\"token\":\"tok\"}" err json: cannot unmarshal number into Go struct field LegacyCheckpointRequest.dir of type string {"token":"tok"}

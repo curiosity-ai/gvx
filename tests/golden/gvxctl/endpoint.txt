@@ -1,0 +1,39 @@
+named $ROOT/run/gvx/sb-1.sock ok
+named-bad err invalid sandbox name "bad name" (want [a-zA-Z0-9][a-zA-Z0-9_.-]*)
+named-long err control socket path "$ROOT/run/gvx/nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn.sock" exceeds 100 bytes
+listen unix $ROOT/s1/ctl.sock token=false path= dir=0700 sock=0600
+read-token match=true ok
+listen-live err control socket "$ROOT/s1/ctl.sock" is already in use by a live sandbox
+after-close sock=0600
+listen-stale ok
+after-cleanup sock=missing token=missing
+token-listen len=64 content=true path=$ROOT/tok/t.token file=0600 dir=0700
+token-read match=true ok
+token-cleanup sock=missing token=missing
+tcp tcp 127.0.0.1:PORT token=64 path=$ROOT/cache/gvx/control/tcp-PORT.token
+tcp-read match=true ok
+tcp-read-localhost match=true ok
+tcp-after-cleanup "" ok
+tcp-any err control TCP socket must bind a loopback address, got "0.0.0.0:0"
+not-socket err control socket path "$ROOT/s3/file.sock" already exists and is not a socket
+parent-file err control socket directory "$ROOT/s3/file.sock" is not a directory
+parent-under-file err create control socket directory "$ROOT/s3/file.sock/sub": mkdir $ROOT/s3/file.sock: not a directory
+world-writable err control socket directory "$ROOT/ww" is group- or world-writable (0777)
+managed-unsafe err control socket directory "$ROOT/run/gvx" has unsafe permissions 0755 (want 0700)
+symlink err control socket directory "$ROOT/link" must not be a symlink
+token-missing-explicit err read control token "$ROOT/missing.token": open $ROOT/missing.token: no such file or directory
+token-missing-default "" ok
+token-crlf "abc" ok
+token-long 256 ok
+token-dir err read control token "$ROOT/s1": read $ROOT/s1: is a directory
+default-token tcp [::1]:99 $ROOT/cache/gvx/control/tcp6-99.token ok
+default-token tcp localhost:7 $ROOT/cache/gvx/control/tcp-7.token ok
+default-token tcp 127.0.0.1:8 $ROOT/cache/gvx/control/tcp-8.token ok
+default-token tcp [::ffff:127.0.0.1]:9 $ROOT/cache/gvx/control/tcp-9.token ok
+default-token tcp bad  err invalid TCP control address "bad"
+default-token tcp h:  err invalid TCP control address "h:"
+default-token unix /a/b.sock /a/b.sock.token ok
+default-token-fallback $ROOT/tmp/gvx-control-EUID/tcp-5.token ok
+named-nocache $ROOT/run/gvx/sb-2.sock ok
+named-longxdg /tmp/gvx-run-EUID/sb-3.sock ok
+named-blankxdg /tmp/gvx-run-EUID/sb-4.sock ok

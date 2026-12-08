@@ -13,6 +13,9 @@
 //   List<T>?                                        []T (null is nil)
 //   Dictionary<string, T>?                          map[string]T (null is nil)
 //   object?                                         interface{}
+//   byte[]?                                         []byte (base64 in JSON)
+//   byte[]? with [GoType("json.RawMessage")]        json.RawMessage
+//   GoTime                                          time.Time
 //
 // [GoType] names a scalar type whose Go name differs from the default (int,
 // uint, or a named string type). [Embedded] marks an embedded struct field.
@@ -86,6 +89,10 @@ internal enum GoKind : byte
     Map,
     Struct,
     Any,
+    Bytes,
+    Raw,
+    Time,
+    ByteArray,
 }
 
 /// <summary>A Go type as the codec sees it.</summary>
@@ -177,6 +184,17 @@ internal sealed class GoMap(GoType elem, Type clr) : GoType(GoKind.Map)
     public override string Name => "map[string]" + Elem.Name;
 
     public IDictionary New() => (IDictionary)GoTypes.NewCollection(clr);
+}
+
+/// <summary>[]byte, json.RawMessage, or time.Time: types with their own JSON form.</summary>
+internal sealed class GoLeaf(GoKind kind, string name) : GoType(kind)
+{
+    public static readonly GoLeaf Bytes = new(GoKind.Bytes, "[]uint8");
+    public static readonly GoLeaf Raw = new(GoKind.Raw, "json.RawMessage");
+    public static readonly GoLeaf Time = new(GoKind.Time, "time.Time");
+    public static readonly GoLeaf Array16 = new(GoKind.ByteArray, "[16]uint8");
+
+    public override string Name { get; } = name;
 }
 
 internal sealed class GoAnyType() : GoType(GoKind.Any)
@@ -281,6 +299,19 @@ internal static class GoTypes
         {
             return GoAnyType.Instance;
         }
+        if (t == typeof(byte[]))
+        {
+            return scalar switch
+            {
+                "json.RawMessage" => GoLeaf.Raw,
+                "[16]uint8" => GoLeaf.Array16,
+                _ => GoLeaf.Bytes,
+            };
+        }
+        if (t == typeof(Gvx.Time.GoTime))
+        {
+            return GoLeaf.Time;
+        }
         switch (Type.GetTypeCode(t))
         {
             case TypeCode.Int64: return new GoScalar(GoKind.Int, scalar ?? "int64", t, 64);
@@ -314,6 +345,7 @@ internal static class GoTypes
     {
         [typeof(List<string>)] = () => new List<string>(),
         [typeof(List<uint>)] = () => new List<uint>(),
+        [typeof(List<byte>)] = () => new List<byte>(),
         [typeof(List<Mount>)] = () => new List<Mount>(),
         [typeof(List<LinuxIDMapping>)] = () => new List<LinuxIDMapping>(),
         [typeof(List<Hook>)] = () => new List<Hook>(),
@@ -359,6 +391,8 @@ internal static class GoTypes
     public static object? Zero(GoType t) => t switch
     {
         GoScalar s => s.Zero,
+        GoLeaf { Kind: GoKind.Time } => default(Gvx.Time.GoTime),
+        GoLeaf { Kind: GoKind.ByteArray } => new byte[16],
         GoStructType st => st.New(),
         _ => null,
     };
@@ -382,6 +416,8 @@ internal static class GoTypes
         {
             case GoScalar:
                 return v;
+            case GoLeaf:
+                return v is byte[] b ? b.Clone() : v;
             case GoPtr p:
                 return v is null ? null : DeepCopy(v, p.Elem);
             case GoSlice sl:
@@ -438,6 +474,10 @@ internal static class GoTypes
         {
             case GoScalar:
                 return Equals(a ?? Zero(t), b ?? Zero(t));
+            case GoLeaf { Kind: GoKind.Time }:
+                return Equals(a ?? Zero(t), b ?? Zero(t));
+            case GoLeaf:
+                return a is null || b is null ? a is null && b is null : ((byte[])a).AsSpan().SequenceEqual((byte[])b);
             case GoPtr p:
                 if (a is null || b is null)
                 {
