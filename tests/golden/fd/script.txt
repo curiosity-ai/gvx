@@ -1,0 +1,118 @@
+pipe r w | 0
+write w 1 10 | 10 0
+read r 4 | 4 0 4565011f938155cd
+read r 64 | 6 0 e926c657a5922eb4
+write w 2 0 | 0 0
+read r 0 | 0 0 e3b0c44298fc1c14
+close w | 0
+read r 16 | 0 EOF e3b0c44298fc1c14
+close w | 9
+close r | 0
+read r 4 | 0 9 e3b0c44298fc1c14
+write r 1 4 | 0 9
+valid r | false
+reset | 0
+pipe r w | 0
+close r | 0
+write w 3 5 | 0 32
+pipe r w | 0
+readat r 4 0 | 0 29 e3b0c44298fc1c14
+writeat w 1 4 0 | 0 29
+reset | 0
+pipe r w nb | 0
+read r 8 | 0 11 e3b0c44298fc1c14
+write w 4 70000 | 65536 11
+read r 65536 | 65536 0 ff18783b2a75a69a
+read r 10 | 0 11 e3b0c44298fc1c14
+write w 5 100 | 100 0
+read r 100 | 100 0 e707eb55cce88909
+read r 1 | 0 11 e3b0c44298fc1c14
+reset | 0
+tmp f | 0
+write f 6 100 | 100 0
+readat f 10 0 | 10 0 89182db15a8d4532
+readat f 50 90 | 10 EOF 8b95f163b860b311
+readat f 10 100 | 0 EOF e3b0c44298fc1c14
+readat f 10 1000 | 0 EOF e3b0c44298fc1c14
+writeat f 7 20 200 | 20 0
+readat f 300 0 | 220 EOF 50e1db5e4d73ef06
+readat f 120 100 | 120 0 d7fe8bb1cc8e44ca
+writeat f 7 5 -1 | 0 22
+readat f 5 -1 | 0 22 e3b0c44298fc1c14
+read f 10 | 10 0 01d448afd9280654
+writeat f 8 0 5 | 0 0
+readat f 0 0 | 0 0 e3b0c44298fc1c14
+reset | 0
+tmp f | 0
+write f 9 32 | 32 0
+file f g | 0
+readat g 32 0 | 32 0 9679e07341bf3bc3
+release f | 0
+valid f | false
+read f 4 | 0 9 e3b0c44298fc1c14
+close f | 9
+file g h | 0
+close g | 0
+readat h 8 8 | 8 0 fc08963eff16f71a
+reset | 0
+mkfile a 10 40 | 0
+open f a 0 0 | 0
+read f 40 | 40 0 955473191119bb74
+open g missing 0 0 | 2
+open g a 0xc2 0o644 | 17
+open g new 0xc2 0o600 | 0
+write g 11 7 | 7 0
+dir d | 0
+openat h d a 0 0 | 0
+read h 8 | 8 0 7d1ada2c0ba9c5be
+openat h d nope 0 0 | 2
+openat h d new 0 0 | 0
+read h 100 | 7 0 515d1b61d975e21a
+close d | 0
+openat h d a 0 0 | 9
+openat h f x 0x40 0o644 | 20
+mkdir dir1 | 0
+open g dir1 0 0 | 0
+read g 10 | 0 21 e3b0c44298fc1c14
+open g dir1 2 0 | 21
+reset | 0
+spair a b stream | 0
+write a 13 50 | 50 0
+read b 20 | 20 0 524ea81b1bf2b912
+read b 100 | 30 0 47050aba909cd7c8
+shutdown a wr | 0
+read b 10 | 0 EOF e3b0c44298fc1c14
+spair a b dgram | 0
+write a 14 30 | 30 0
+write a 15 40 | 40 0
+read b 10 | 10 0 4617bf9026e48054
+read b 100 | 40 0 ac8315ddb7fb2a33
+spair a b seqpacket nb | 0
+read b 10 | 0 11 e3b0c44298fc1c14
+write a 16 0 | 0 0
+read b 10 | 0 11 e3b0c44298fc1c14
+close a | 0
+read b 10 | 0 EOF e3b0c44298fc1c14
+reset | 0
+mkfile img 17 64 | 0
+hh h img 0 0 | 0
+hhreadat h 16 8 | 16 0 a79e76e8efa5bd6d
+hhreadat h 16 60 | 4 0 26f4e1e788d4d1ec
+hhreadat h 16 64 | 0 0 e3b0c44298fc1c14
+hhwriteat h 18 4 0 | -1 9
+hh w img 2 0 | 0
+hhwriteat w 18 4 0 | 4 0
+hhreadat h 8 0 | 8 0 7d0accba2bfdd6be
+hhdup w x | 0
+hhclose w | 0
+hhclose w | 0
+hhreadat w 4 0 | 0 closed e3b0c44298fc1c14
+hhwriteat w 1 1 0 | 0 closed
+hhdup w y | closed
+hhrelease w | closed
+hhrawvalid w | closed
+hhreadat x 4 0 | 4 0 83ba29ab61e152aa
+hhrelease x | 0
+hhrawvalid x | closed
+hhrelease x | closed
+hh m missing 0 0 | 2
