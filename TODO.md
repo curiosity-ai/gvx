@@ -10,7 +10,7 @@ This file tracks the C# port of `.references/` (about 971,000 non-test Go lines 
 - [x] Differential test harness (`tests/Gvx.Tests`, `tests/golden`).
 - [x] Benchmark harness and Go comparison gate (`bench/`, `scripts/bench-compare.sh`).
 - [x] New C# CI workflow (`.github/workflows/dotnet.yml`): build, test, `gen.sh` cleanliness, benchmark smoke run on linux-x64, linux-arm64, win-x64, win-arm64, osx-arm64.
-- [ ] Code generator replacing `tools/gostateify` (`*_state_autogen.go`): a Roslyn source generator that emits checkpoint save and load code.
+- [x] Code generator replacing `tools/gostateify` (`*_state_autogen.go`): a Roslyn source generator that emits checkpoint save and load code.
 - [x] Replace `go_marshal` (`*_abi_autogen_unsafe.go`): `oracle/abigen.go` emits blittable structs; `Marshaller` generics replace per-type methods.
 - [ ] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist`, `segment` sets, `refs`.
 - [ ] Native AOT publishing for `rungvx` with trimming warnings as errors.
@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 66 of 425 packages, 126959 of 971148 non-test Go lines (13.07%).
+Ported: 69 of 425 packages, 131301 of 971148 non-test Go lines (13.52%).
 
 ### Level 0
 
@@ -160,7 +160,7 @@ Ported: 66 of 425 packages, 126959 of 971148 non-test Go lines (13.07%).
 - [x] `pkg/linewriter` (84 lines): `Gvx.Base/Linewriter/Writer.cs`
 - [x] `pkg/pool` (78 lines): `Gvx.Base/Pool.cs`
 - [x] `pkg/rand` (268 lines): `Gvx.Base/Rand/Rand.cs`
-- [ ] `pkg/state` (11220 lines)
+- [ ] `pkg/state` (11220 lines): partial, `Gvx.State/State/ plus the Gvx.State.Generators source generator; legacy wire engine only, graph engine pending`
 - [x] `pkg/sync/locking` (1221 lines): `not needed: debug-only lock-order checker, no-ops in normal builds`
 
 ### Level 3
@@ -173,7 +173,7 @@ Ported: 66 of 425 packages, 126959 of 971148 non-test Go lines (13.07%).
 - [ ] `pkg/sentry/checkpoint` (86 lines)
 - [ ] `pkg/sentry/socket/netlink/port` (160 lines)
 - [x] `pkg/sleep` (608 lines): `Gvx.Base/Sleep/`
-- [ ] `pkg/state/pretty` (341 lines)
+- [x] `pkg/state/pretty` (341 lines): `Gvx.State/Pretty/`
 - [x] `pkg/state/statefile` (363 lines): `Gvx.State/Statefile/`
 - [ ] `pkg/tcpip/link/stopfd` (114 lines)
 - [x] `pkg/waiter` (707 lines): `Gvx.Base/Waiter/Waiter.cs`
@@ -248,7 +248,7 @@ Ported: 66 of 425 packages, 126959 of 971148 non-test Go lines (13.07%).
 
 - [x] `pkg/oci` (8802 lines): `Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)`
 - [ ] `pkg/safecopy` (675 lines)
-- [ ] `pkg/seccomp` (3387 lines)
+- [x] `pkg/seccomp` (3387 lines): `Gvx.Sentry/Seccomp/ (SetFilterInChild not ported)`
 - [x] `pkg/tcpip/faketime` (456 lines): `Gvx.Tcpip/Faketime/`
 - [x] `pkg/tcpip/header` (8425 lines): `Gvx.Tcpip/Header/`
 - [x] `pkg/tcpip/internal/tcp` (86 lines): `Gvx.Tcpip/Internal/Tcp/`
@@ -261,7 +261,7 @@ Ported: 66 of 425 packages, 126959 of 971148 non-test Go lines (13.07%).
 
 - [ ] `pkg/eventfd` (225 lines)
 - [x] `pkg/safemem` (984 lines): `Gvx.Memory/Block.cs, BlockSeq.cs, IO.cs`
-- [ ] `pkg/seccomp/precompiledseccomp` (614 lines)
+- [x] `pkg/seccomp/precompiledseccomp` (614 lines): `Gvx.Sentry/Seccomp/`
 - [ ] `pkg/sentry/arch/fpu` (819 lines)
 - [ ] `pkg/shim/v1/utils` (1090 lines)
 - [x] `pkg/syserr` (784 lines): `Gvx.Base/Syserr/Syserr.cs`

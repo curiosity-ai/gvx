@@ -49,6 +49,9 @@ PORTED = {
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
     "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
     "pkg/log": "Gvx.Base/Log/",
+    "pkg/seccomp": "Gvx.Sentry/Seccomp/ (SetFilterInChild not ported)",
+    "pkg/seccomp/precompiledseccomp": "Gvx.Sentry/Seccomp/",
+    "pkg/state/pretty": "Gvx.State/Pretty/",
     "pkg/refs": "Gvx.Base/Refs/Refs.cs",
     "internal/weakmap": "Gvx.Base/Weakmap/WeakMap.cs",
     "pkg/tcpip/transport/tcpconntrack": "Gvx.Tcpip/Transport/Tcpconntrack/",
@@ -83,6 +86,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/state": "Gvx.State/State/ plus the Gvx.State.Generators source generator; legacy wire engine only, graph engine pending",
     "pkg/tcpip/stack": "Gvx.Tcpip/Stack/ (PacketBuffer, NIC, routes, Stack, demuxer); remaining: neighbor cache, policy rules, DAD, iptables, GRO",
 }
 
