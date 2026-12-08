@@ -3,8 +3,7 @@
 // forwarding, fragmentation, reassembly, multicast forwarding, source
 // address selection (RFC 6724), and the iptables hooks.
 //
-// Not ported: nftables (the stack has none), NAT input metering
-// (NATInput is always null), the iptables REJECT TCP reset, and the
+// Not ported: NAT input metering (NATInput is always null) and the
 // save/restore of DAD, NDP, and MLD timers.
 
 using System.Runtime.CompilerServices;
@@ -2381,8 +2380,7 @@ internal sealed partial class Protocol : IMulticastForwardingNetworkProtocol, IR
             RejectIPv6WithICMPType.RejectIPv6WithICMPAddrUnreachable => ReturnError(IcmpReason.HostUnreachable, pkt, inputHook),
             RejectIPv6WithICMPType.RejectIPv6WithICMPPortUnreachable => ReturnError(IcmpReason.PortUnreachable, pkt, inputHook),
             RejectIPv6WithICMPType.RejectIPv6WithICMPAdminProhibited => ReturnError(IcmpReason.AdministrativelyProhibited, pkt, inputHook),
-            // ip.RejectWithTCPReset is not ported.
-            RejectIPv6WithICMPType.RejectIPv6WithTCPReset => throw new NotSupportedException("RejectIPv6WithTCPReset is not ported"),
+            RejectIPv6WithICMPType.RejectIPv6WithTCPReset => Ip.RejectWithTCPReset(pkt, Ipv6.ProtocolNumber, Stack, hook),
             _ => throw new InvalidOperationException($"unhandled stack.RejectIPv6WithICMPType = {(long)rejectWith}"),
         };
     }

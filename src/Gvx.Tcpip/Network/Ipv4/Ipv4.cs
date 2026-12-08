@@ -2,8 +2,7 @@
 // local_delivery_xplat.go: the IPv4 network protocol (RFC 791), with
 // forwarding, fragmentation, reassembly, options, and multicast forwarding.
 //
-// Not ported: nftables (the stack has none), NAT input metering
-// (NATPacketInput is always null), and the iptables REJECT handler.
+// Not ported: NAT input metering (NATPacketInput is always null).
 
 using System.Runtime.CompilerServices;
 using Gvx.AtomicBitops;
@@ -1710,7 +1709,7 @@ internal sealed partial class Endpoint :
 }
 
 /// <summary>The IPv4 protocol of a stack (ipv4.protocol).</summary>
-internal sealed partial class Protocol : IMulticastForwardingNetworkProtocol, ITimeoutHandler
+internal sealed partial class Protocol : IMulticastForwardingNetworkProtocol, IRejectIPv4WithHandler, ITimeoutHandler
 {
     internal readonly StackT Stack;
     private readonly Lock _mu = new();
@@ -2090,5 +2089,22 @@ internal sealed partial class Protocol : IMulticastForwardingNetworkProtocol, IT
         {
             ReturnError(IcmpReason.ReassemblyTimeout, pkt, deliveredLocally: true);
         }
+    }
+
+    /// <summary>Sends the error that a REJECT target asks for (SendRejectionError).</summary>
+    public Error? SendRejectionError(PacketBuffer pkt, RejectIPv4WithICMPType rejectWith, Hook hook)
+    {
+        bool inputHook = hook == Hook.Input;
+        return rejectWith switch
+        {
+            RejectIPv4WithICMPType.RejectIPv4WithICMPNetUnreachable => ReturnError(IcmpReason.NetworkUnreachable, pkt, inputHook),
+            RejectIPv4WithICMPType.RejectIPv4WithICMPHostUnreachable => ReturnError(IcmpReason.HostUnreachable, pkt, inputHook),
+            RejectIPv4WithICMPType.RejectIPv4WithICMPPortUnreachable => ReturnError(IcmpReason.PortUnreachable, pkt, inputHook),
+            RejectIPv4WithICMPType.RejectIPv4WithICMPNetProhibited => ReturnError(IcmpReason.NetworkProhibited, pkt, inputHook),
+            RejectIPv4WithICMPType.RejectIPv4WithICMPHostProhibited => ReturnError(IcmpReason.HostProhibited, pkt, inputHook),
+            RejectIPv4WithICMPType.RejectIPv4WithICMPAdminProhibited => ReturnError(IcmpReason.AdministrativelyProhibited, pkt, inputHook),
+            RejectIPv4WithICMPType.RejectIPv4WithTCPReset => Ip.RejectWithTCPReset(pkt, Ipv4.ProtocolNumber, Stack, hook),
+            _ => throw new InvalidOperationException($"unhandled stack.RejectIPv4WithICMPType = {(long)rejectWith}"),
+        };
     }
 }
