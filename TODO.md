@@ -282,7 +282,7 @@ Ported: 66 of 425 packages, 126959 of 971148 non-test Go lines (13.07%).
 - [ ] `pkg/sentry/platform/ptrace/stubfilter` (199 lines)
 - [ ] `pkg/sentry/platform/systrap/stubfilter` (378 lines)
 - [ ] `pkg/shim/v1/proc` (2214 lines)
-- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (PacketBuffer, NUD state); remaining: NIC, neighbors, routes, Stack, iptables, GRO`
+- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (PacketBuffer, NIC, routes, Stack, demuxer); remaining: neighbor cache, policy rules, DAD, iptables, GRO`
 - [ ] `pkg/unet` (839 lines)
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [ ] `runsc/cli` (584 lines)

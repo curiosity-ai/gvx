@@ -83,7 +83,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
-    "pkg/tcpip/stack": "Gvx.Tcpip/Stack/ (PacketBuffer, NUD state); remaining: NIC, neighbors, routes, Stack, iptables, GRO",
+    "pkg/tcpip/stack": "Gvx.Tcpip/Stack/ (PacketBuffer, NIC, routes, Stack, demuxer); remaining: neighbor cache, policy rules, DAD, iptables, GRO",
 }
 
 
