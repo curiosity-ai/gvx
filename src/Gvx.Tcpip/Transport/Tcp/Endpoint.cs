@@ -1,8 +1,8 @@
 // Port of pkg/tcpip/transport/tcp/endpoint.go and save_restore_xplat.go
 // (FreezeSave, FinishRestore, purgeSegmentQueue).
 //
-// Not ported: stateify save and load (endpoint_state.go), PrepareSave, the
-// dangling endpoint registry of tcpip.AddDanglingEndpoint, and NATRelayOwner.
+// Not ported: stateify save and load (endpoint_state.go), PrepareSave, and
+// NATRelayOwner.
 
 
 using Gvx.Errors;
@@ -581,6 +581,7 @@ public sealed partial class Endpoint : DefaultSocketOptionsHandler, IEndpoint, I
         }
 
         ClosedFlag = true;
+        Tcpip.AddDanglingEndpoint(this);
 
         EventMask eventMask = EventMask.ReadableEvents | EventMask.WritableEvents;
         switch (EndpointState())
@@ -696,6 +697,7 @@ public sealed partial class Endpoint : DefaultSocketOptionsHandler, IEndpoint, I
             PurgeReadQueue();
         }
         Stack.CompleteTransportEndpointCleanup(this);
+        Tcpip.DeleteDanglingEndpoint(this);
     }
 
     internal static int WndFromSpace(int space) => space >> RcvAdvWndScale;
