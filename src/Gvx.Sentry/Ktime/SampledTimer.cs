@@ -221,6 +221,24 @@ public sealed partial class SampledTimer : ITimer, ITimerTickTarget
         }
     }
 
+    /// <summary>
+    /// Returns a timer loaded from a checkpoint (Go: the stateify load of
+    /// SampledTimer). As in Go, a paused timer has no kicker until Resume.
+    /// </summary>
+    internal SampledTimer(ISampledClock clock, IListener listener, ITimerScheduler scheduler, Setting setting, byte pauseState)
+    {
+        _clock = clock;
+        _listener = listener;
+        _scheduler = scheduler;
+        _setting = setting;
+        _pauseState = (PauseState)pauseState;
+        if (_pauseState == PauseState.Unpaused)
+        {
+            // Go's kicker would be nil here; the port needs one to rearm.
+            InitKicker();
+        }
+    }
+
     // Preconditions: _mu is held, or the caller has exclusive access.
     private void Init()
     {
@@ -228,6 +246,13 @@ public sealed partial class SampledTimer : ITimer, ITimerTickTarget
         {
             return;
         }
+        InitKicker();
+        // Go: time.NewTimer(0) fires once at once.
+        _kicker!.Reset(0);
+    }
+
+    private void InitKicker()
+    {
         _kicker = _scheduler.NewKicker(this);
         _entry = new Entry(new EventListener(_kicker), TimerTickEvents);
         Errno err = _clock.EventRegister(_entry);
@@ -235,8 +260,6 @@ public sealed partial class SampledTimer : ITimer, ITimerTickTarget
         {
             throw new InvalidOperationException(err.ToString());
         }
-        // Go: time.NewTimer(0) fires once at once.
-        _kicker.Reset(0);
     }
 
     /// <inheritdoc/>
@@ -247,7 +270,12 @@ public sealed partial class SampledTimer : ITimer, ITimerTickTarget
             _setting.Enabled = false;
             _pauseState = PauseState.Destroyed;
         }
-        _kicker!.Stop();
+        // A timer loaded paused has no kicker until Resume.
+        if (_kicker is null)
+        {
+            return;
+        }
+        _kicker.Stop();
         _clock.EventUnregister(_entry!);
         _kicker.Close();
     }

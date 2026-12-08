@@ -1,0 +1,31 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?* 1:?* 2:?*]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=2 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+> pidfd 1 3 0x80
+= 1 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?* 1:?* 2:?* 3:pidfd1*]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=2 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+> pidfdkill 1 2 19 0 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?* 1:?* 2:?* 3:pidfd1*]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=2 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+> pidfdkill 1 0 18 0 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?* 1:?* 2:?* 3:pidfd1*]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=2 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+> exit 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?* 1:?* 2:?* 3:pidfd1*]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> pidfdkill 1 1 15 0 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?* 1:?* 2:?* 3:pidfd1*]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0xf
+> wait 1 2 0x0
+= 1 2 status=0xf event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?* 1:?* 2:?* 3:pidfd1*]
+> pidfdkill 1 0 15 0 0
+= 1 -3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?* 1:?* 2:?* 3:pidfd1*]

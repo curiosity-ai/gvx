@@ -326,6 +326,16 @@ public partial struct WriteCount
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 execs;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/vfs.anonDentry.</summary>
+[Savable("pkg/sentry/vfs.anonDentry")]
+public sealed partial class AnonDentry
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.Dentry vfsd = new();
+    public global::Gvx.ByteString name;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.Watches watches;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/vfs.anonFilesystem.</summary>
 [Savable("pkg/sentry/vfs.anonFilesystem")]
 public sealed partial class AnonFilesystem

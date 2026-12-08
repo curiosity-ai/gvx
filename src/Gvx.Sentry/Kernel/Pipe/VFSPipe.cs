@@ -13,12 +13,12 @@ using AuthPkg = Gvx.Sentry.Kernel.Auth.Auth;
 namespace Gvx.Sentry.Kernel.Pipe;
 
 /// <summary>A pipe with its VFS file descriptions (Go pipe.VFSPipe).</summary>
-public sealed class VFSPipe : Gvx.Sentry.Fsimpl.Chunkcache.IFifoOpener
+public sealed partial class VFSPipe : Gvx.Sentry.Fsimpl.Chunkcache.IFifoOpener
 {
     private readonly Pipe _pipe;
 
     /// <summary>Returns a pipe with a buffer of at least sizeBytes (Go NewVFSPipe).</summary>
-    public VFSPipe(bool isNamed, long sizeBytes) => _pipe = new Pipe(isNamed, sizeBytes);
+    public VFSPipe(bool isNamed, long sizeBytes) => _pipe = new Pipe(isNamed, sizeBytes) { Owner = this };
 
     /// <summary>The pipe.</summary>
     public Pipe Pipe() => _pipe;
@@ -162,7 +162,7 @@ public sealed class VFSPipe : Gvx.Sentry.Fsimpl.Chunkcache.IFifoOpener
 }
 
 /// <summary>A file description of a pipe end (Go pipe.VFSPipeFD). It is also the IO splices use.</summary>
-public sealed class VFSPipeFD : FileDescriptionImpl, IIO
+public sealed partial class VFSPipeFD : FileDescriptionImpl, IIO
 {
     /// <summary>The VFS file description.</summary>
     public readonly FileDescription Vfsfd = new();

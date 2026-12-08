@@ -11,7 +11,7 @@ namespace Gvx.Tests;
 [Collection(KernelFixtureCollection.Name)]
 public sealed class KernelSaveGoldenTests
 {
-    public static readonly TheoryData<string> Scenarios = ["init", "procs"];
+    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "pidfd"];
 
     /// <summary>
     /// The state model holds every field Go saves: a Go checkpoint loads into
@@ -86,6 +86,93 @@ public sealed class KernelSaveGoldenTests
         string got = StateCanon.KernelText(new MemoryStream([.. w.ToArray(), .. LegacyTail(rest.ToArray())]), ProcessGlobals);
         AssertCanon(want, got);
         Assert.True(mfStart > 0);
+    }
+
+    /// <summary>
+    /// The C# kernel loads Go's checkpoint (Kernel.LoadFrom) and saves the
+    /// graph that Go's load-then-save of the same checkpoint gives.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Scenarios))]
+    public void LoadResaveMatchesGo(string name)
+    {
+        if (!KernelSaveScenario.Supported())
+        {
+            return;
+        }
+        byte[] golden = Golden.Bytes("kernelsave", name + ".state");
+        byte[] want = Golden.Bytes("kernelsave", name + ".reload.state");
+        KernelTestFixture f = KernelTestFixture.Restore(golden, null);
+        byte[] saved = KernelSaveScenario.Save(f, graphEngine: false);
+        AssertCanon(StateCanon.KernelText(new MemoryStream(want), ProcessGlobals), StateCanon.KernelText(new MemoryStream(saved), ProcessGlobals));
+    }
+
+    /// <summary>
+    /// The tasks of Go's checkpoint, restored into the C# kernel and
+    /// started, run the scenario's restore script as Go's restored tasks do
+    /// (restore.txt replays the operations and their dumps).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Scenarios))]
+    public void RestoredTasksMatchGo(string name)
+    {
+        if (!KernelSaveScenario.Supported())
+        {
+            return;
+        }
+        string[] golden = Golden.Lines("kernelsave", name + ".restore.txt");
+        KernelTestFixture orig = KernelSaveScenario.Build(name, out IDisposable scope);
+        using (scope)
+        {
+            KernelTestFixture f = KernelTestFixture.Restore(Golden.Bytes("kernelsave", name + ".state"), orig);
+            Assert.Null(f.K.Start());
+            f.Dump();
+            ReplayAfterDump(f, golden);
+        }
+    }
+
+    /// <summary>
+    /// A C# checkpoint of the scenario restores into the C# kernel, whose
+    /// tasks run the restore script as Go's do.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Scenarios))]
+    public void CSharpCheckpointRestores(string name)
+    {
+        if (!KernelSaveScenario.Supported())
+        {
+            return;
+        }
+        string[] golden = Golden.Lines("kernelsave", name + ".restore.txt");
+        KernelTestFixture orig = KernelSaveScenario.Build(name, out IDisposable scope);
+        using (scope)
+        {
+            byte[] state = KernelSaveScenario.Save(orig, graphEngine: true);
+            KernelTestFixture f = KernelTestFixture.Restore(state, orig);
+            Assert.Null(f.K.Start());
+            f.Dump();
+            ReplayAfterDump(f, golden);
+        }
+    }
+
+    // Checks the dump f printed, then replays the operations of golden.
+    private static void ReplayAfterDump(KernelTestFixture f, string[] golden)
+    {
+        int i = f.Out.Count;
+        Assert.Equal(golden[..i], f.Out);
+        while (i < golden.Length)
+        {
+            string line = golden[i];
+            Assert.StartsWith("> ", line);
+            int start = f.Out.Count;
+            f.Op(line[2..]);
+            for (int j = start; j < f.Out.Count; j++, i++)
+            {
+                Assert.True(i < golden.Length, $"extra output: {f.Out[j]}");
+                Assert.Equal(golden[i], f.Out[j]);
+            }
+        }
+        Assert.Equal(golden.Length, f.Out.Count);
     }
 
     // Rewrites the graph-engine private memory file list at the end of a

@@ -28,6 +28,8 @@ internal static class ModelDispatch
         return live switch
         {
             KernelPkg.Kernel k => k.ToModel(s),
+            KernelPkg.IntervalTimer it => it.ToModel(s),
+            Ktime.SampledTimer st => st.ToModel(s),
             KernelPkg.Auth.UserNamespace u => u.ToModel(s),
             KernelPkg.UserNamespaceAdapter a => a.UserNamespace().ToModel(s),
             KernelPkg.PIDNamespace p => p.ToModel(s),
@@ -37,10 +39,15 @@ internal static class ModelDispatch
             Inet.Namespace n => n.ToModel(s),
             Vfs.MountNamespace mn => mn.ToModel(s),
             Vfs.FileDescription fd => fd.ToModel(s),
+            KernelPkg.Pipe.VFSPipeFD fd => fd.ToModel(s),
+            KernelPkg.PidFD fd => fd.ToModel(s),
+            KernelPkg.Pipe.VFSPipe p => p.ToModel(s),
+            Fsimpl.Pipefs.PipefsInode i => i.ToModel(s),
             Vfs.AnonFilesystemType t => s.Add(t, new MV.AnonFilesystemType()),
             // Go holds these filesystem types by value.
             Fsimpl.Nsfs.NsfsFilesystemType or Fsimpl.Pipefs.PipefsFilesystemType or Fsimpl.Sockfs.SockfsFilesystemType => s.IfaceByValue(live),
             Vfs.AnonFilesystem a => a.ToModel(s),
+            Vfs.AnonDentry d => d.ToModel(s),
             Mm.MemoryManager mm => mm.ToModel(s),
             Mm.SpecialMappable sm => sm.ToModel(s),
             Blockdev.Registry r => r.ToModel(s),
@@ -129,6 +136,7 @@ internal static class ModelDispatch
     {
         Tmpfs.Dentry t => t.ToModel(s).vfsd,
         Kernfs.Dentry k => k.ToModel(s).vfsd,
+        Vfs.AnonDentry a => a.ToModel(s).vfsd,
         _ => throw new StateException($"dentry {impl.GetType().FullName} is not saved by the port"),
     };
 
@@ -136,6 +144,8 @@ internal static class ModelDispatch
     internal static MV.FileDescription FileDescriptionImplModel(this ModelSaver s, Vfs.FileDescriptionImpl impl) => impl switch
     {
         Tmpfs.RegularFileFD f => f.ToModel(s).fileDescription.vfsfd,
+        KernelPkg.Pipe.VFSPipeFD f => f.ToModel(s).vfsfd,
+        KernelPkg.PidFD f => f.ToModel(s).vfsFD,
         _ => throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

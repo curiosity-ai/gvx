@@ -33,6 +33,56 @@ public sealed class GoErrorException(GoError error) : Exception(error.Message)
     public GoError Error { get; } = error;
 }
 
+/// <summary>A connection the server reads requests from and writes replies to (Go: net.Conn).</summary>
+public interface IConnection
+{
+    /// <summary>Reads into p; returns 0 at end of file. Throws IOException or SocketException on failure.</summary>
+    int Read(Span<byte> p);
+
+    /// <summary>Writes all of p, or throws.</summary>
+    void Write(ReadOnlySpan<byte> p);
+
+    /// <summary>Closes the connection. It must interrupt a blocked Read and be safe to call twice.</summary>
+    void Close();
+}
+
+/// <summary>A source of connections (Go: net.Listener).</summary>
+public interface IListener
+{
+    /// <summary>Waits for a connection. Throws once the listener closes.</summary>
+    IConnection Accept();
+
+    /// <summary>Closes the listener and interrupts Accept.</summary>
+    void Close();
+}
+
+/// <summary>A connection over a stream socket.</summary>
+public sealed class SocketConnection(Socket socket) : IConnection
+{
+    /// <summary>The socket.</summary>
+    public Socket Socket { get; } = socket;
+
+    public int Read(Span<byte> p) => Socket.Receive(p);
+
+    public void Write(ReadOnlySpan<byte> p)
+    {
+        while (!p.IsEmpty)
+        {
+            p = p[Socket.Send(p)..];
+        }
+    }
+
+    public void Close() => Socket.Dispose();
+}
+
+/// <summary>A listener over a listening socket.</summary>
+public sealed class SocketListener(Socket socket) : IListener
+{
+    public IConnection Accept() => new SocketConnection(socket.Accept());
+
+    public void Close() => socket.Dispose();
+}
+
 /// <summary>A ttrpc server for unary methods (Go: ttrpc.Server).</summary>
 public sealed class Server : IDisposable
 {
@@ -42,10 +92,13 @@ public sealed class Server : IDisposable
     internal const byte MessageTypeResponse = 0x2;
     internal const byte MessageTypeData = 0x3;
 
+    /// <summary>The text of ttrpc.ErrServerClosed.</summary>
+    public const string ErrServerClosedText = "ttrpc: server closed";
+
     private readonly Lock _mu = new();
     private readonly Dictionary<string, IReadOnlyDictionary<string, Method>> _services = [];
-    private readonly HashSet<Socket> _listeners = [];
-    private readonly HashSet<Socket> _conns = [];
+    private readonly HashSet<IListener> _listeners = [];
+    private readonly HashSet<Conn> _conns = [];
     private readonly CancellationTokenSource _done = new();
 
     /// <summary>Registers a service (Go: RegisterService). Throws on duplicates, as Go panics.</summary>
@@ -65,14 +118,21 @@ public sealed class Server : IDisposable
     /// owns the listener and closes it. Throws ObjectDisposedException with
     /// "ttrpc: server closed" after Shutdown.
     /// </summary>
-    public void Serve(Socket listener)
+    public void Serve(Socket listener) => Serve(new SocketListener(listener));
+
+    /// <summary>
+    /// Accepts connections on listener until Shutdown or Close (Go: Serve).
+    /// Throws ObjectDisposedException with "ttrpc: server closed" once the
+    /// server is done, or rethrows the listener's Accept failure.
+    /// </summary>
+    public void Serve(IListener listener)
     {
         lock (_mu)
         {
             if (_done.IsCancellationRequested)
             {
-                listener.Dispose();
-                throw new ObjectDisposedException(null, "ttrpc: server closed");
+                listener.Close();
+                throw new ObjectDisposedException(null, ErrServerClosedText);
             }
             _listeners.Add(listener);
         }
@@ -80,25 +140,27 @@ public sealed class Server : IDisposable
         {
             while (true)
             {
-                Socket conn;
+                IConnection raw;
                 try
                 {
-                    conn = listener.Accept();
+                    raw = listener.Accept();
                 }
                 catch (Exception) when (_done.IsCancellationRequested)
                 {
-                    throw new ObjectDisposedException(null, "ttrpc: server closed");
+                    throw new ObjectDisposedException(null, ErrServerClosedText);
                 }
+                var c = new Conn(raw);
                 lock (_mu)
                 {
                     if (_done.IsCancellationRequested)
                     {
-                        conn.Dispose();
+                        // Go: addConnection fails with ErrServerClosed, and the connection closes.
+                        raw.Close();
                         continue;
                     }
-                    _conns.Add(conn);
+                    _conns.Add(c);
                 }
-                var t = new Thread(() => RunConn(conn)) { IsBackground = true, Name = "ttrpc-conn" };
+                var t = new Thread(() => RunConn(c)) { IsBackground = true, Name = "ttrpc-conn" };
                 t.Start();
             }
         }
@@ -108,76 +170,175 @@ public sealed class Server : IDisposable
             {
                 _listeners.Remove(listener);
             }
-            listener.Dispose();
+            listener.Close();
         }
     }
 
-    /// <summary>Stops accepting, closes listeners and connections (Go: Shutdown, without the idle wait).</summary>
-    public void Shutdown()
+    private void CloseListenersLocked()
     {
-        Socket[] ls, cs;
+        foreach (IListener l in _listeners)
+        {
+            l.Close();
+        }
+        _listeners.Clear();
+    }
+
+    /// <summary>Stops accepting and closes listeners and connections at once (Go: Close).</summary>
+    public void Shutdown() => Close();
+
+    /// <summary>Stops accepting and closes the listeners and every connection (Go: Close).</summary>
+    public void Close()
+    {
+        Conn[] cs;
         lock (_mu)
         {
             _done.Cancel();
-            ls = [.. _listeners];
+            CloseListenersLocked();
             cs = [.. _conns];
+            _conns.Clear();
         }
-        foreach (var l in ls)
+        foreach (Conn c in cs)
         {
-            l.Dispose();
+            c.Shut();
         }
-        foreach (var c in cs)
+    }
+
+    /// <summary>
+    /// Go: Shutdown(ctx). Closes the listeners, then closes each connection
+    /// once no request is in flight on it, checking every 200 ms. Returns
+    /// false if ct ends first.
+    /// </summary>
+    public bool Shutdown(CancellationToken ct)
+    {
+        lock (_mu)
         {
-            try
+            _done.Cancel();
+            CloseListenersLocked();
+        }
+        while (true)
+        {
+            int open;
+            lock (_mu)
             {
-                c.Shutdown(SocketShutdown.Both);
+                foreach (Conn c in _conns.ToArray())
+                {
+                    if (c.TryShutIdle())
+                    {
+                        _conns.Remove(c);
+                    }
+                }
+                open = _conns.Count;
             }
-            catch (SocketException)
+            if (open == 0)
             {
+                return true;
             }
-            catch (ObjectDisposedException)
+            if (ct.WaitHandle.WaitOne(200))
             {
+                return false;
             }
         }
     }
 
-    public void Dispose() => Shutdown();
+    public void Dispose() => Close();
 
-    private sealed class Conn(Socket socket)
+    private sealed class Conn(IConnection raw)
     {
-        public readonly Socket Socket = socket;
+        public readonly IConnection Raw = raw;
         public readonly Lock WriteMu = new();
         public readonly byte[] Header = new byte[MessageHeaderLength];
+        public readonly CancellationTokenSource Ctx = new();
+        public uint LastStreamID;
+        private readonly Lock _stateMu = new();
+        private int _active;
+        private int _closed;
 
         public void Send(uint streamID, byte type, byte flags, ReadOnlySpan<byte> p)
         {
             lock (WriteMu)
             {
+                // Go's channel writes the header and payload through one buffered flush.
+                if (p.Length <= 4096 - MessageHeaderLength)
+                {
+                    Span<byte> all = stackalloc byte[MessageHeaderLength + p.Length];
+                    WriteHeader(all, (uint)p.Length, streamID, type, flags);
+                    p.CopyTo(all[MessageHeaderLength..]);
+                    Raw.Write(all);
+                    return;
+                }
                 Span<byte> h = stackalloc byte[MessageHeaderLength];
-                BinaryPrimitives.WriteUInt32BigEndian(h, (uint)p.Length);
-                BinaryPrimitives.WriteUInt32BigEndian(h[4..], streamID);
-                h[8] = type;
-                h[9] = flags;
-                SendAll(h);
-                SendAll(p);
+                WriteHeader(h, (uint)p.Length, streamID, type, flags);
+                Raw.Write(h);
+                Raw.Write(p);
             }
         }
 
-        private void SendAll(ReadOnlySpan<byte> p)
+        private static void WriteHeader(Span<byte> h, uint length, uint streamID, byte type, byte flags)
         {
-            while (!p.IsEmpty)
+            BinaryPrimitives.WriteUInt32BigEndian(h, length);
+            BinaryPrimitives.WriteUInt32BigEndian(h[4..], streamID);
+            h[8] = type;
+            h[9] = flags;
+        }
+
+        public void Begin()
+        {
+            lock (_stateMu)
             {
-                p = p[Socket.Send(p)..];
+                _active++;
+            }
+        }
+
+        public void End()
+        {
+            lock (_stateMu)
+            {
+                _active--;
+            }
+        }
+
+        // Go: closeIdleConns closes the shutdown channel of an idle
+        // connection, and its run loop returns and closes the connection.
+        public bool TryShutIdle()
+        {
+            lock (_stateMu)
+            {
+                if (_active > 0)
+                {
+                    return false;
+                }
+            }
+            Shut();
+            return true;
+        }
+
+        // Go: serverConn.close; the run loop ends and closes the connection.
+        public void Shut() => ThreadPool.UnsafeQueueUserWorkItem(static c => c.Finish(), this, preferLocal: false);
+
+        // Go: the deferred cleanup of serverConn.run.
+        public void Finish()
+        {
+            if (Interlocked.Exchange(ref _closed, 1) != 0)
+            {
+                return;
+            }
+            Ctx.Cancel();
+            try
+            {
+                Raw.Close();
+            }
+            catch (Exception e) when (e is SocketException or ObjectDisposedException or IOException)
+            {
             }
         }
     }
 
-    private static bool ReadFull(Socket s, Span<byte> p)
+    private static bool ReadFull(IConnection s, Span<byte> p)
     {
         while (!p.IsEmpty)
         {
-            int n = s.Receive(p);
-            if (n == 0)
+            int n = s.Read(p);
+            if (n <= 0)
             {
                 return false;
             }
@@ -186,10 +347,17 @@ public sealed class Server : IDisposable
         return true;
     }
 
-    private void RunConn(Socket socket)
+    /// <summary>
+    /// Reads requests on c. A request with a handler hands the reading on to
+    /// a pool thread and runs the handler on this one, so the reply does not
+    /// wait for a thread wakeup and requests on one connection still run
+    /// concurrently, as Go runs each in its own goroutine.
+    /// </summary>
+    private void RunConn(Conn c)
     {
-        var c = new Conn(socket);
-        uint lastStreamID = 0;
+        IConnection socket = c.Raw;
+        ref uint lastStreamID = ref c.LastStreamID;
+        bool handedOff = false;
         try
         {
             while (true)
@@ -249,34 +417,42 @@ public sealed class Server : IDisposable
                     SendStatus(c, streamID, StatusCode.InvalidArgument, $"unmarshal request error: {e.Message}");
                     continue;
                 }
-                Handle(c, streamID, req);
+                if (Lookup(c, streamID, req) is not { } method)
+                {
+                    continue;
+                }
+                c.Begin();
+                handedOff = true;
+                ThreadPool.UnsafeQueueUserWorkItem(static s => s.Server.RunConn(s.Conn), (Server: this, Conn: c), preferLocal: false);
+                Invoke(c, streamID, req, method);
+                return;
             }
         }
-        catch (SocketException)
-        {
-        }
-        catch (ObjectDisposedException)
+        catch (Exception e) when (e is SocketException or ObjectDisposedException or IOException or RpcException)
         {
         }
         finally
         {
-            lock (_mu)
+            if (!handedOff)
             {
-                _conns.Remove(socket);
+                lock (_mu)
+                {
+                    _conns.Remove(c);
+                }
+                c.Finish();
             }
-            socket.Dispose();
         }
     }
 
-    private static bool Discard(Socket s, uint n)
+    private static bool Discard(IConnection s, uint n)
     {
         byte[] buf = ArrayPool<byte>.Shared.Rent(64 << 10);
         try
         {
             while (n > 0)
             {
-                int got = s.Receive(buf, 0, (int)Math.Min(n, (uint)buf.Length), SocketFlags.None);
-                if (got == 0)
+                int got = s.Read(buf.AsSpan(0, (int)Math.Min(n, (uint)buf.Length)));
+                if (got <= 0)
                 {
                     return false;
                 }
@@ -290,7 +466,8 @@ public sealed class Server : IDisposable
         }
     }
 
-    private void Handle(Conn c, uint streamID, Request req)
+    // Finds the handler, or replies Unimplemented and returns null.
+    private Method? Lookup(Conn c, uint streamID, Request req)
     {
         IReadOnlyDictionary<string, Method>? srv;
         lock (_mu)
@@ -300,14 +477,19 @@ public sealed class Server : IDisposable
         if (srv is null)
         {
             SendStatus(c, streamID, StatusCode.Unimplemented, $"service {req.Service}");
-            return;
+            return null;
         }
         if (!srv.TryGetValue(req.Method, out Method? method))
         {
             SendStatus(c, streamID, StatusCode.Unimplemented, $"method {req.Method}");
-            return;
+            return null;
         }
-        ThreadPool.UnsafeQueueUserWorkItem(_ =>
+        return method;
+    }
+
+    // Runs one request and writes its reply; c.Begin() came first.
+    private static void Invoke(Conn c, uint streamID, Request req, Method method)
+    {
         {
             byte[]? payload = null;
             StatusCode code = StatusCode.OK;
@@ -315,7 +497,7 @@ public sealed class Server : IDisposable
             CancellationTokenSource? timeout = null;
             try
             {
-                CancellationToken ct = _done.Token;
+                CancellationToken ct = c.Ctx.Token;
                 if (req.TimeoutNano != 0)
                 {
                     timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -346,13 +528,14 @@ public sealed class Server : IDisposable
             {
                 c.Send(streamID, MessageTypeResponse, 0, EncodeResponse((int)code, message, payload));
             }
-            catch (SocketException)
+            catch (Exception e) when (e is SocketException or ObjectDisposedException or IOException or RpcException)
             {
             }
-            catch (ObjectDisposedException)
+            finally
             {
+                c.End();
             }
-        }, null);
+        }
     }
 
     // path.Join(service, method) for the names ttrpc sees in practice.

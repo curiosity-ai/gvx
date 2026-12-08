@@ -89,6 +89,39 @@ public class HostfsAllocTests
     }
 
     [Fact]
+    public void CachedMissDoesNotAllocate()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "the hostfs port is Linux only (docs/port/divergences.md)");
+        HostfsTestState hs = Mount();
+        try
+        {
+            VtState st = hs.Vt;
+            byte[] path = "/h/sub/missing.txt"u8.ToArray();
+            VirtualDentry root = st.Roots[0];
+            Errno last = Errno.ENOENT;
+            long bytes = Alloc.Min(() =>
+            {
+                for (int i = 0; i < 100; i++)
+                {
+                    var pop = new PathOperation { Root = root, Start = root, Path = Fspath.Path.Parse(path), FollowFinalSymlink = true };
+                    Errno err = st.VfsObj.GetDentryAt(st.Ctx, st.Creds, ref pop, default, out _);
+                    if (err != Errno.ENOENT)
+                    {
+                        last = err;
+                        return;
+                    }
+                }
+            });
+            Assert.True(last == Errno.ENOENT, last.ToString());
+            Assert.True(bytes == 0, $"{bytes} bytes");
+        }
+        finally
+        {
+            hs.Close();
+        }
+    }
+
+    [Fact]
     public void CachedRead4KDoesNotAllocate()
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "the hostfs port is Linux only (docs/port/divergences.md)");

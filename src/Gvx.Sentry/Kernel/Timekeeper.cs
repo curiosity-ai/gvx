@@ -10,6 +10,7 @@ using Gvx.Sentry.Memmap;
 using Gvx.Sentry.Pgalloc;
 using Gvx.Sentry.Time;
 using Gvx.Waiter;
+using AtomicBool = Gvx.AtomicBitops.Bool;
 using AtomicInt32 = Gvx.AtomicBitops.Int32;
 using AtomicInt64 = Gvx.AtomicBitops.Int64;
 using KTime = Gvx.Sentry.Ktime.Time;
@@ -152,7 +153,8 @@ public sealed partial class Timekeeper
     private AtomicInt64 _monotonicLowerBound;
 
     private readonly Lock _mu = new();
-    private Thread? _updater;
+    // Set when the updater goroutine returns (Go: wg).
+    private ManualResetEventSlim? _updaterDone;
     private CancellationTokenSource? _stop;
     private AtomicInt32 _updaterState;
     private AtomicInt64 _refs;
@@ -160,6 +162,16 @@ public sealed partial class Timekeeper
     private readonly AutoResetEvent _timerReset = new(false);
     private long _timerDeadline = long.MaxValue;
     private VDSOParamPage? _params;
+
+    // Restore state (Go: restored, restoring, saveMonotonic, saveRealtime,
+    // saveBoottime). _restored is true in a Timekeeper loaded from a
+    // checkpoint; _restoring is true from SetClocks until Resume, while
+    // monotonic and boot time stay at their values at save time.
+    private bool _restored;
+    private AtomicBool _restoring;
+    private long _saveMonotonic;
+    private long _saveRealtime;
+    private long _saveBoottime;
 
     /// <summary>Returns a timekeeper; call SetClocks before use (Go: NewTimekeeper).</summary>
     public Timekeeper()
@@ -189,25 +201,47 @@ public sealed partial class Timekeeper
     /// <summary>Sets the clocks and starts the vDSO updater (Go: SetClocks).</summary>
     public void SetClocks(IClocks c, VDSOParamPage parameters)
     {
+        // Update the params, marking them "not ready", as calibration may
+        // restart on this new machine.
+        if (_restored)
+        {
+            var werr = parameters.Write(static () => default);
+            if (werr is not null)
+            {
+                throw new InvalidOperationException("unable to reset VDSO params: " + werr.Message);
+            }
+        }
         if (_clocks is not null)
         {
             throw new InvalidOperationException("SetClocks called on previously-initialized Timekeeper");
+        }
+        // In a restored sentry, monotonic and boot time stay at their values
+        // at save time until the kernel resumes; see Resume.
+        if (_restored)
+        {
+            _saveBoottime = _saveMonotonic + _boottimeOffset;
+            _monotonicLowerBound.Store(_saveMonotonic);
+            _restoring.Store(true);
         }
         _clocks = c;
         if (c.MonotonicRawEnabled())
         {
             _monotonicRawClock = new TimekeeperClock(this, ClockID.MonotonicRaw);
         }
-        if (_clocks.GetTime(ClockID.Monotonic, out long nowMonotonic) != Errno.NOERRNO)
+        if (!_restored)
         {
-            throw new InvalidOperationException("Unable to get current monotonic time");
+            // In a fresh sentry, monotonic time starts at zero.
+            if (_clocks.GetTime(ClockID.Monotonic, out long nowMonotonic) != Errno.NOERRNO)
+            {
+                throw new InvalidOperationException("Unable to get current monotonic time");
+            }
+            _monotonicOffset = -nowMonotonic;
+            if (_clocks.GetTime(ClockID.Realtime, out long nowRealtime) != Errno.NOERRNO)
+            {
+                throw new InvalidOperationException("Unable to get current realtime");
+            }
+            _bootTime = KTime.FromNanoseconds(nowRealtime);
         }
-        _monotonicOffset = -nowMonotonic;
-        if (_clocks.GetTime(ClockID.Realtime, out long nowRealtime) != Errno.NOERRNO)
-        {
-            throw new InvalidOperationException("Unable to get current realtime");
-        }
-        _bootTime = KTime.FromNanoseconds(nowRealtime);
         lock (_mu)
         {
             StartUpdater(parameters);
@@ -239,7 +273,7 @@ public sealed partial class Timekeeper
     private VdsoParams VdsoParamsLocked(UpdateResult res)
     {
         var p = default(VdsoParams);
-        if (res.MonotonicOk)
+        if (res.MonotonicOk && !_restoring.Load())
         {
             p.MonotonicReady = 1;
             p.MonotonicBaseCycles = res.Monotonic.BaseCycles;
@@ -300,8 +334,21 @@ public sealed partial class Timekeeper
                 _updaterState.Store(UpdaterActive);
             }
         }
-        _updater = new Thread(() => UpdaterLoop(stop.Token)) { IsBackground = true, Name = "timekeeper" };
-        _updater.Start();
+        // A pooled thread, as Go runs a goroutine: a restore starts an updater
+        // and a host thread start would dominate its cost.
+        var done = new ManualResetEventSlim();
+        _updaterDone = done;
+        GoroutineThreads.Go(() =>
+        {
+            try
+            {
+                UpdaterLoop(stop.Token);
+            }
+            finally
+            {
+                done.Set();
+            }
+        }, "timekeeper");
     }
 
     private void UpdaterLoop(CancellationToken stop)
@@ -402,9 +449,10 @@ public sealed partial class Timekeeper
             _updaterState.Store(UpdaterStopped);
         }
         _stop.Cancel();
-        _updater!.Join();
+        _updaterDone!.Wait();
+        _updaterDone.Dispose();
         _stop = null;
-        _updater = null;
+        _updaterDone = null;
         _params = null;
     }
 
@@ -426,7 +474,47 @@ public sealed partial class Timekeeper
         lock (_mu)
         {
             StartUpdater(parameters);
+            if (_restoring.Load())
+            {
+                EndRestore();
+            }
             StorePausableClock();
+        }
+    }
+
+    // Computes the offsets of monotonic and boot time from the clocks after
+    // restore, when the restored kernel resumes (Go: endRestore). Monotonic
+    // time continues from its value at save time; boot time counts the time
+    // the sandbox spent checkpointed, as CLOCK_BOOTTIME does across suspend.
+    private void EndRestore()
+    {
+        lock (_updateMu)
+        {
+            var err = _params!.Write(() =>
+            {
+                UpdateResult res = _clocks!.Update(_updaterState.Load() == UpdaterParked);
+                long nowMonotonic = res.Monotonic.BaseRef, nowRealtime = res.Realtime.BaseRef;
+                if (!res.MonotonicOk && _clocks.GetTime(ClockID.Monotonic, out nowMonotonic) != Errno.NOERRNO)
+                {
+                    throw new InvalidOperationException("Unable to get current monotonic time");
+                }
+                if (!res.RealtimeOk && _clocks.GetTime(ClockID.Realtime, out nowRealtime) != Errno.NOERRNO)
+                {
+                    throw new InvalidOperationException("Unable to get current realtime");
+                }
+                _monotonicOffset = _saveMonotonic - nowMonotonic;
+                long elapsed = nowRealtime - _saveRealtime;
+                if (elapsed > 0)
+                {
+                    _boottimeOffset += elapsed;
+                }
+                _restoring.Store(false);
+                return VdsoParamsLocked(res);
+            });
+            if (err is not null)
+            {
+                throw new InvalidOperationException("Unable to update VDSO parameter page: " + err.Message);
+            }
         }
     }
 
@@ -456,6 +544,11 @@ public sealed partial class Timekeeper
         if (boottime)
         {
             c = ClockID.Monotonic;
+        }
+        if (c == ClockID.Monotonic && _restoring.Load())
+        {
+            now = boottime ? _saveBoottime : _saveMonotonic;
+            return Errno.NOERRNO;
         }
         AddRef();
         try

@@ -20,7 +20,7 @@ namespace Gvx.Sentry.Kernel;
 public sealed partial class ThreadGroup
 {
     // threadGroupNode.
-    internal readonly PIDNamespace Pidns;
+    internal PIDNamespace Pidns;
     internal AtomicInt32 PidWithinNS;
 
     /// <summary>Notified of child and tracee events (Go: eventQueue).</summary>
@@ -59,11 +59,11 @@ public sealed partial class ThreadGroup
     // Serializes updates of the interval and RLIMIT_CPU timers between tasks,
     // and protects Timers and NextTimerID (Go: timerMu).
     internal readonly Lock TimerMu = new();
-    internal readonly SampledTimer ItimerRealTimer;
-    internal readonly SyntheticTimer ItimerVirtTimer;
-    internal readonly SyntheticTimer ItimerProfTimer;
-    internal readonly SyntheticTimer RlimitCPUSoftTimer;
-    internal readonly SyntheticTimer RlimitCPUHardTimer;
+    internal SampledTimer ItimerRealTimer = null!;
+    internal SyntheticTimer ItimerVirtTimer = null!;
+    internal SyntheticTimer ItimerProfTimer = null!;
+    internal SyntheticTimer RlimitCPUSoftTimer = null!;
+    internal SyntheticTimer RlimitCPUHardTimer = null!;
     internal readonly Dictionary<int, IntervalTimer> Timers = [];
     internal int NextTimerID;
     internal AtomicUint64 YieldCount;
@@ -71,7 +71,7 @@ public sealed partial class ThreadGroup
     internal readonly IO IOUsageField = new();
     internal ulong MaxRSS;
     internal ulong ChildMaxRSS;
-    private readonly LimitSet _limits;
+    private LimitSet _limits = null!;
     internal ProcessGroup? ProcessGroupField;
     internal bool ExecedField;
     internal AtomicInt32 OomScoreAdj;

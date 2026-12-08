@@ -38,7 +38,7 @@ internal sealed class AnonFilesystemType : IFilesystemType
     }
 }
 
-internal sealed class AnonDentry : IDentryImpl
+internal sealed partial class AnonDentry : IDentryImpl
 {
     public readonly Dentry Vfsd = new();
     public readonly string Name;

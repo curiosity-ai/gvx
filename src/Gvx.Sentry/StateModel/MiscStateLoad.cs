@@ -1,0 +1,381 @@
+// The load side of the stateify code of small Sentry packages: arch,
+// usage, ktime, limits, futex, ipc registries, inet, netlink port, loader,
+// mm's SpecialMappable, and blockdev. Each partial class makes its live
+// object from the state model.
+
+using Gvx.Sentry.StateModel;
+using Gvx.State;
+using AuthNS = Gvx.Sentry.Kernel.Auth.UserNamespace;
+using L = Gvx.Sentry.StateModel.ModelLoader;
+
+namespace Gvx.Sentry.Arch.Amd64
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Arch;
+
+    public sealed partial class Context64
+    {
+        internal static Context64? Load(ModelLoader l, M.Context64? m) => l.Obj(m, _ => new Context64(), (c, m) =>
+        {
+            c.FromModel(m.State);
+            // Go: State.afterLoad.
+            l.AfterLoad(c.AfterLoad);
+        });
+    }
+
+    public partial class State
+    {
+        internal void FromModel(M.State m)
+        {
+            StateModel.Abi.Linux.PtraceRegs r = m.Regs.PtraceRegs;
+            Regs = new Abi.Amd64.PtraceRegs
+            {
+                R15 = r.R15, R14 = r.R14, R13 = r.R13, R12 = r.R12, Rbp = r.Rbp, Rbx = r.Rbx, R11 = r.R11, R10 = r.R10,
+                R9 = r.R9, R8 = r.R8, Rax = r.Rax, Rcx = r.Rcx, Rdx = r.Rdx, Rsi = r.Rsi, Rdi = r.Rdi, Orig_rax = r.Orig_rax,
+                Rip = r.Rip, Cs = r.Cs, Eflags = r.Eflags, Rsp = r.Rsp, Ss = r.Ss, Fs_base = r.Fs_base, Gs_base = r.Gs_base,
+                Ds = r.Ds, Es = r.Es, Fs = r.Fs, Gs = r.Gs,
+            };
+            fpState = m.fpState.Array is null ? default : new Fpu.Amd64.State(m.fpState.Array, m.fpState.Length);
+        }
+    }
+}
+
+namespace Gvx.Sentry.Usage
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Usage;
+
+    public sealed partial class IO
+    {
+        /// <summary>Fills this IO, which its owner holds inline, from m.</summary>
+        internal void FromModel(ModelLoader l, M.IO? m)
+        {
+            if (m is null)
+            {
+                return;
+            }
+            l.Add(m, this);
+            CharsRead.Store(m.CharsRead.value);
+            CharsWritten.Store(m.CharsWritten.value);
+            ReadSyscalls.Store(m.ReadSyscalls.value);
+            WriteSyscalls.Store(m.WriteSyscalls.value);
+            BytesRead.Store(m.BytesRead.value);
+            BytesWritten.Store(m.BytesWritten.value);
+            BytesWriteCancelled.Store(m.BytesWriteCancelled.value);
+        }
+    }
+}
+
+namespace Gvx.Sentry.Ktime
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Ktime;
+
+    internal static class KtimeLoad
+    {
+        internal static Setting FromModel(this M.Setting v) =>
+            new() { Enabled = v.Enabled, Next = Time.FromNanoseconds(v.Next.ns), Period = v.Period };
+
+        /// <summary>The live clock an interface model holds.</summary>
+        internal static IClock ClockFromModel(ModelLoader l, object? m) => m switch
+        {
+            StateModel.Sentry.Kernel.TimekeeperClock tc => Kernel.Timekeeper.ClockFromModel(l, tc)!,
+            M.SyntheticClock sc => l.Inline<SyntheticClock>(sc),
+            _ => throw new StateException($"clock {m?.GetType().FullName} is not restored by the port"),
+        };
+    }
+
+    public sealed partial class SampledTimer
+    {
+        internal static SampledTimer? Load(ModelLoader l, M.SampledTimer? m) => l.Obj(m, m =>
+        {
+            var clock = (ISampledClock)KtimeLoad.ClockFromModel(l, m.clock);
+            var listener = (IListener)ModelLoad.Iface(l, m.listener)!;
+            return new SampledTimer(clock, listener, l.Kernel!.TimekeeperField!.TimerScheduler, m.setting.FromModel(), m.pauseState);
+        }, static (_, _) => { });
+    }
+
+    public sealed partial class SyntheticTimer
+    {
+        /// <summary>The live timer of m, a model its owner holds inline.</summary>
+        internal static SyntheticTimer Load(ModelLoader l, M.SyntheticTimer m)
+        {
+            if (l.TryGet(m, out SyntheticTimer t))
+            {
+                return t;
+            }
+            var clock = (SyntheticClock)KtimeLoad.ClockFromModel(l, m.clock);
+            t = l.Add(m, new SyntheticTimer(clock, (IListener)ModelLoad.Iface(l, m.listener)!));
+            if (m.setting.Enabled)
+            {
+                throw new StateException("armed synthetic timers are not restored by the port");
+            }
+            t.SettingValue = m.setting.FromModel();
+            return t;
+        }
+    }
+
+    public sealed partial class SyntheticClock
+    {
+        /// <summary>Fills this clock, which its owner holds inline, from m.</summary>
+        internal void FromModel(M.SyntheticClock m) => _now.RacyStore(m.now.value);
+    }
+}
+
+namespace Gvx.Sentry.Limits
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Limits;
+
+    public sealed partial class LimitSet
+    {
+        internal static LimitSet? Load(ModelLoader l, M.LimitSet? m) => l.Obj(m, _ => new LimitSet(), (ls, m) =>
+        {
+            if (m.data is null)
+            {
+                return;
+            }
+            foreach ((long t, M.Limit v) in m.data)
+            {
+                ls.SetUnchecked((LimitType)t, new Limit(v.Cur, v.Max));
+            }
+        });
+    }
+}
+
+namespace Gvx.Sentry.Kernel.Futex
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Kernel.Futex;
+
+    public sealed partial class Manager
+    {
+        internal static Manager? Load(ModelLoader l, M.Manager? m) =>
+            l.Obj(m, m => new Manager(m.sharedBucket is null ? new Bucket() : l.Obj(m.sharedBucket, _ => new Bucket(), static (_, _) => { })!), static (_, _) => { });
+    }
+}
+
+namespace Gvx.Sentry.Kernel.Ipc
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Kernel.Ipc;
+
+    public sealed partial class Registry
+    {
+        /// <summary>Fills this registry, which a registry of a mechanism owns, from m.</summary>
+        internal void FromModel(ModelLoader l, M.Registry? m)
+        {
+            if (m is null)
+            {
+                return;
+            }
+            l.Add(m, this);
+            if (m.objects is { Count: > 0 })
+            {
+                throw new StateException("System V IPC objects are not restored by the port");
+            }
+            _lastIDUsed = m.lastIDUsed;
+        }
+    }
+}
+
+namespace Gvx.Sentry.Kernel.Msgqueue
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Kernel.Msgqueue;
+
+    public sealed partial class Registry
+    {
+        internal static Registry? Load(ModelLoader l, M.Registry? m) =>
+            l.Obj(m, m => new Registry(AuthNS.Load(l, m.reg?.UserNS)!), (r, m) => r.Reg.FromModel(l, m.reg));
+    }
+}
+
+namespace Gvx.Sentry.Kernel.Semaphore
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Kernel.Semaphore;
+
+    public sealed partial class Registry
+    {
+        internal static Registry? Load(ModelLoader l, M.Registry? m) =>
+            l.Obj(m, m => new Registry(AuthNS.Load(l, m.reg?.UserNS)!), (r, m) =>
+            {
+                r.Reg.FromModel(l, m.reg);
+                if (m.indexes is not null)
+                {
+                    foreach ((int k, int v) in m.indexes)
+                    {
+                        r._indexes[k] = v;
+                    }
+                }
+            });
+    }
+}
+
+namespace Gvx.Sentry.Kernel.Shm
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Kernel.Shm;
+
+    public sealed partial class Registry
+    {
+        internal static Registry? Load(ModelLoader l, M.Registry? m) =>
+            l.Obj(m, m => new Registry(AuthNS.Load(l, m.userNS)!), (r, m) =>
+            {
+                r.Reg.FromModel(l, m.reg);
+                r._totalPages = m.totalPages;
+                r._rmidForced.Store(m.rmidForced.value);
+            });
+    }
+}
+
+namespace Gvx.Sentry.Kernel.Mq
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Kernel.Mq;
+
+    public sealed partial class Registry
+    {
+        internal static Registry? Load(ModelLoader l, M.Registry? m) =>
+            l.Obj(m, m => new Registry(AuthNS.Load(l, m.userNS)!, (IRegistryImpl)ModelLoad.Iface(l, m.impl)!), static (_, _) => { });
+    }
+}
+
+namespace Gvx.Sentry.Inet
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Inet;
+
+    public sealed partial class Namespace
+    {
+        private Namespace(ModelLoader l)
+        {
+            _userNS = null!;
+        }
+
+        internal static Namespace? Load(ModelLoader l, M.Namespace? m) => l.Obj(m, _ => new Namespace(l), (n, m) =>
+        {
+            n._inode = Fsimpl.Nsfs.Inode.Load(l, m.inode);
+            n._creator = (INetworkStackCreator?)ModelLoad.Iface(l, m.creator);
+            n._root = Load(l, m.root);
+            n._isRoot = m.isRoot;
+            n._userNS = AuthNS.Load(l, m.userNS)!;
+            n._abstractSockets.FromModel(m.abstractSockets);
+            n._netlinkMcastTable = McastTable.Load(l, m.netlinkMcastTable);
+            // Go: afterLoad.
+            l.AfterLoad(n.RestoreAfterLoad);
+        });
+    }
+
+    public sealed partial class AbstractSocketNamespace
+    {
+        internal void FromModel(M.AbstractSocketNamespace? m)
+        {
+            if (m?.endpoints is { Count: > 0 })
+            {
+                throw new StateException("abstract sockets are not restored by the port");
+            }
+            if (m?.endpoints is not null)
+            {
+                Init();
+            }
+        }
+    }
+
+    public sealed partial class McastTable
+    {
+        internal static McastTable? Load(ModelLoader l, M.McastTable? m) => l.Obj(m, _ => NewNetlinkMcastTable(), (t, m) =>
+        {
+            if (m.socks is null)
+            {
+                return;
+            }
+            foreach ((long group, Dictionary<object, GoEmpty>? set) in m.socks)
+            {
+                if (set is { Count: > 0 })
+                {
+                    throw new StateException("netlink multicast members are not restored by the port");
+                }
+                t._socks[(int)group] = [];
+            }
+        });
+    }
+}
+
+namespace Gvx.Sentry.Socket.Netlink.Port
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Socket.Netlink.Port;
+
+    public sealed partial class Manager
+    {
+        /// <summary>Fills this manager, which the kernel holds, from m.</summary>
+        internal void FromModel(M.Manager m)
+        {
+            _ports.Clear();
+            if (m.ports is null)
+            {
+                return;
+            }
+            foreach ((long proto, Dictionary<int, GoEmpty>? ports) in m.ports)
+            {
+                _ports[proto] = ports is null ? [] : [.. ports.Keys];
+            }
+        }
+    }
+}
+
+namespace Gvx.Sentry.Loader
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Loader;
+
+    public sealed partial class VDSO
+    {
+        internal static VDSO? Load(ModelLoader l, M.VDSO? m) => l.Obj(m, m => new VDSO(
+            Mm.SpecialMappable.Load(l, m.ParamPage)!,
+            Mm.SpecialMappable.Load(l, m.vdso)!,
+            (Abi.OS)m.os,
+            new Arch.Arch((int)m.arch),
+            Array.ConvertAll(m.phdrs.Span.ToArray(), p => new ProgHeader
+            {
+                Type = (uint)p.Type,
+                Flags = p.Flags,
+                Off = p.Off,
+                Vaddr = p.Vaddr,
+                Paddr = p.Paddr,
+                Filesz = p.Filesz,
+                Memsz = p.Memsz,
+                Align = p.Align,
+            }),
+            // Go computes the offset from the vDSO image of the binary.
+            Vdso.SigreturnOffsetOf(VdsoData.Binary)), static (_, _) => { });
+    }
+}
+
+namespace Gvx.Sentry.Mm
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Mm;
+
+    public sealed partial class SpecialMappable
+    {
+        private SpecialMappable(ModelLoader l, M.SpecialMappable m)
+        {
+            // Go: afterLoad.
+            _mf = Pgalloc.MemoryFile.FromContext(l.Ctx)!;
+            _fr = new Memmap.FileRange(m.fr.Start, m.fr.End);
+            _name = L.Str(m.name);
+            _refs.LoadRefs(this, m.SpecialMappableRefs.refCount.value);
+        }
+
+        internal static SpecialMappable? Load(ModelLoader l, M.SpecialMappable? m) => l.Obj(m, m => new SpecialMappable(l, m), static (_, _) => { });
+    }
+}
+
+namespace Gvx.Sentry.Blockdev
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Blockdev;
+
+    public sealed partial class Registry
+    {
+        internal static Registry? Load(ModelLoader l, M.Registry? m) => l.Obj(m, _ => new Registry(), (r, m) =>
+        {
+            if (m.vfs is not null)
+            {
+                r._vfs = new WeakReference<Vfs.VirtualFilesystem>(l.Inline<Vfs.VirtualFilesystem>(m.vfs));
+            }
+            if (m.devices.Length != 0)
+            {
+                throw new StateException("block devices are not restored by the port");
+            }
+        });
+    }
+}

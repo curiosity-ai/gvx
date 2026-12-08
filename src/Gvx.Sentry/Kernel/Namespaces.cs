@@ -31,7 +31,7 @@ public sealed partial class UTSNamespace : INamespace
     private bool _hostNameChanged;
     private string _domainName;
     private bool _domainNameChanged;
-    private readonly UserNamespace _userns;
+    private UserNamespace _userns = null!;
     private NsfsInode? _inode;
 
     /// <summary>Returns a namespace (Go: NewUTSNamespace).</summary>
@@ -156,10 +156,10 @@ public sealed partial class UTSNamespace : INamespace
 public sealed partial class IPCNamespace : INamespace
 {
     private NsfsInode? _inode;
-    private readonly UserNamespace _userNS;
-    private readonly MsgqueueRegistry _queues;
-    private readonly SemaphoreRegistry _semaphores;
-    private readonly ShmRegistry _shms;
+    private UserNamespace _userNS = null!;
+    private MsgqueueRegistry _queues = null!;
+    private SemaphoreRegistry _semaphores = null!;
+    private ShmRegistry _shms = null!;
     private MqRegistry? _posixQueues;
 
     /// <summary>Returns a namespace (Go: NewIPCNamespace).</summary>

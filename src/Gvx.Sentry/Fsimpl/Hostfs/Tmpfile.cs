@@ -36,8 +36,13 @@ public sealed partial class Workspace
     private static string NewTmpLeaf() =>
         $"{EphemeralTmpPrefix}{Environment.ProcessId:x}.{WallNow():x}.{Interlocked.Increment(ref s_tmpSeq):x}";
 
-    // tmpPaths: the guest path of the file's host name. Callers hold Mu.
-    private static string TmpPath(TmpFile t) => JoinRelPath(t.Parent!.Path(), t.Leaf);
+    // tmpPaths: the host path of the file's host name. Callers hold Mu.
+    private Errno TmpHostPath(TmpFile t, out string hostPath)
+    {
+        Errno err = HostPath(t.Parent!.Path(), out string hostDir);
+        hostPath = err == Errno.NOERRNO ? HostChild(hostDir, t.Leaf) : "";
+        return err;
+    }
 
     /// <summary>createTmp: an unnamed file in parentRel, with its handle, entry, and host name.</summary>
     internal Errno CreateTmp(string parentRel, uint perm, uint uid, uint gid, bool linkable, out HostHandle? h, out Entry e, out string leaf)
@@ -114,6 +119,11 @@ public sealed partial class Workspace
                 return err;
             }
         }
+        err = HostPath(parentRel, out _);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
         leaf = NewTmpLeaf();
         err = Host.OpenChildAt(pin.H, leaf, HostRoot.O_RDWR | HostRoot.O_CREAT | HostRoot.O_EXCL, 0x180, out int fd, out _);
         if (err != Errno.NOERRNO)
@@ -179,7 +189,12 @@ public sealed partial class Workspace
             {
                 return ErrNotExist;
             }
-            Errno err = Host.Open(TmpPath(t), flags & ~(HostRoot.O_CREAT | HostRoot.O_EXCL), 0, out int fd, out _);
+            Errno err = TmpHostPath(t, out string hostPath);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            err = Host.Open(hostPath, flags & ~(HostRoot.O_CREAT | HostRoot.O_EXCL), 0, out int fd, out _);
             if (err != Errno.NOERRNO)
             {
                 return err;
@@ -219,8 +234,12 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            string oldRel = TmpPath(t);
-            err = Host.Lstat(oldRel, out HostInfo info);
+            err = TmpHostPath(t, out string oldHost);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            err = Host.Lstat(oldHost, out HostInfo info);
             if (err != Errno.NOERRNO)
             {
                 return err;
@@ -278,6 +297,9 @@ public sealed partial class Workspace
                 ReleasePin(oldPin!);
             }
             PutRec(KeyOf(rel, info), attr, rel);
+            (string parent, string name) = SplitParent(rel);
+            SetAlt(parent, name, leaf);
+            AddDirNameLocked(parent, name, leaf);
             return Errno.NOERRNO;
         }
         finally
@@ -296,7 +318,10 @@ public sealed partial class Workspace
             {
                 return;
             }
-            HostRoot.Ignore(Host.Unlink(TmpPath(t)));
+            if (TmpHostPath(t, out string hostPath) == Errno.NOERRNO)
+            {
+                HostRoot.Ignore(Host.Unlink(hostPath));
+            }
         }
         finally
         {

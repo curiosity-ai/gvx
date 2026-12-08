@@ -15,7 +15,7 @@ This file tracks the C# port of `.references/` (about 929,000 in-scope non-test 
 - [ ] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist`, `segment` sets, `refs`.
 - [ ] Native AOT publishing for `rungvx` with trimming warnings as errors.
 - [x] Native AOT publishing for `runsc` and `gvisor_sentry` (`tools/Directory.Build.props`: non-PIE, no dehydration). `runsc --version` takes 3.5 ms, as Go does.
-- [ ] Source-generate the `Gvx.Specs` type model. Reading the spec costs 5 ms per process under Native AOT, against 0.7 ms in Go.
+- [x] Source-generate the `Gvx.Specs` type model (`SpecGenerator` in `Gvx.State.Generators`). Reading the spec cost 5 ms per process under Native AOT, against 0.7 ms in Go; the timeline step now takes 0.3 ms.
 
 ## 2. Phases
 
@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 296 of 387 packages, 495965 of 928983 non-test Go lines (53.39%).
+Ported: 298 of 387 packages, 498186 of 928983 non-test Go lines (53.63%).
 
 ### Level 0
 
@@ -105,7 +105,7 @@ Ported: 296 of 387 packages, 495965 of 928983 non-test Go lines (53.39%).
 
 ### Level 1
 
-- [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service); remaining: lifecycle, platform pinning, logs, named pipes`
+- [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service; Linux lifecycle, pinning, log, stop server, main); remaining: macOS socket bind and peer check, Windows platform, log, and named pipes`
 - [ ] `internal/testelf/cmd/mkelf` (47 lines)
 - [x] `pkg/errors` (43 lines): `Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)`
 - [x] `pkg/fdchannel` (199 lines): `Gvx.Host/Fdchannel/`
@@ -129,7 +129,7 @@ Ported: 296 of 387 packages, 495965 of 928983 non-test Go lines (53.39%).
 
 ### Level 2
 
-- [ ] `cmd/containerd-shim-gvx-v2` (7 lines)
+- [x] `cmd/containerd-shim-gvx-v2` (7 lines): `tools/Gvx.Gvxshim.Cli/`
 - [x] `internal/lockdownprobe` (75 lines): `Gvx.Host/Hostlockdown/Report.cs (report only)`
 - [x] `pkg/compressio` (1472 lines): `Gvx.State/Compressio/ (compressed bytes differ from Go; cross-decoding proven)`
 - [x] `pkg/errors/linuxerr` (500 lines): `Gvx.Base/Errors/LinuxErr.cs`
@@ -255,7 +255,7 @@ Ported: 296 of 387 packages, 495965 of 928983 non-test Go lines (53.39%).
 - [x] `pkg/sentry/platform/kvm/mmapfilter` (68 lines): `Gvx.Platform/Kvm/Mmapfilter.cs`
 - [x] `pkg/sentry/platform/ptrace/stubfilter` (199 lines): `Gvx.Platform/Ptrace/Stubfilter.cs`
 - [x] `pkg/sentry/platform/systrap/stubfilter` (378 lines): `Gvx.Platform/Systrap/Stubfilter/`
-- [ ] `pkg/shim/v1/proc` (2214 lines)
+- [x] `pkg/shim/v1/proc` (2214 lines): `Gvx.Shim/V1/Proc/ (containerd console, fifo, mount, errdefs subset in Gvx.Shim/Containerd/)`
 - [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/; remaining: save/restore, HasNICName and SetNICStackWithName (preserved NICs)`
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
@@ -308,7 +308,7 @@ Ported: 296 of 387 packages, 495965 of 928983 non-test Go lines (53.39%).
 - [x] `pkg/metric` (2776 lines): `Gvx.Metric/`
 - [ ] `pkg/ring0` (2175 lines): partial, `Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)`
 - [x] `pkg/sentry/control/controlapi` (788 lines): `Gvx.Control/Sentry/Control/Controlapi/`
-- [ ] `pkg/sentry/pgalloc` (18402 lines): partial, `Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings; SaveTo without async page files); remaining: LoadFrom, async page files`
+- [ ] `pkg/sentry/pgalloc` (18402 lines): partial, `Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings; SaveTo and LoadFrom without async page files); remaining: async page files`
 - [x] `pkg/sentry/platform` (1269 lines): `Gvx.Sentry/Platform/`
 - [x] `pkg/sentry/state/stateipc` (2761 lines): `Gvx.Control/Sentry/State/Stateipc/`
 - [ ] `pkg/shim/v1` (832 lines)
@@ -391,7 +391,7 @@ Ported: 296 of 387 packages, 495965 of 928983 non-test Go lines (53.39%).
 - [x] `pkg/sentry/fsimpl/overlay` (7705 lines): `Gvx.Sentry/Fsimpl/Overlay/ (tar, save/restore, Landlock slots not ported)`
 - [x] `pkg/sentry/fsimpl/pipefs` (337 lines): `Gvx.Sentry/Fsimpl/Pipefs/`
 - [x] `pkg/sentry/fsimpl/sockfs` (237 lines): `Gvx.Sentry/Fsimpl/Sockfs/`
-- [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (save of regular files and directories through the state model; tar, fscheckpoint, and restore deferred)`
+- [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (save and restore of regular files and directories through the state model; tar and fscheckpoint deferred)`
 - [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/`
 - [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/`
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
@@ -403,9 +403,9 @@ Ported: 296 of 387 packages, 495965 of 928983 non-test Go lines (53.39%).
 
 - [x] `pkg/sentry/fsimpl/dev` (267 lines): `Gvx.Sentry/Fsimpl/Dev/`
 - [ ] `pkg/sentry/fsimpl/ext4lite` (15207 lines)
-- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; codec ported); remaining: Windows and Darwin backends, codec wiring into lookups, RENAME_EXCHANGE/WHITEOUT, save/restore`
+- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; name codec wired into every host boundary); remaining: Windows and Darwin backends, RENAME_EXCHANGE/WHITEOUT, save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
-- [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save through the state model; restore and async page loading not ported)`
+- [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model; async page loading not ported)`
 - [ ] `runsc/container` (4099 lines): partial, `Gvx.Runsc/Container/; remaining: ID-mapped OpenMount`
 - [ ] `runsc/gofer/net` (1071 lines)
 
@@ -434,7 +434,7 @@ Ported: 296 of 387 packages, 495965 of 928983 non-test Go lines (53.39%).
 - [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines)
 - [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines)
 - [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
-- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save through the state model); remaining: memory.max and cpu.max enforcement (memory enforcer, CPU bandwidth), restore`
+- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model); remaining: memory.max and cpu.max enforcement (memory enforcer, CPU bandwidth)`
 - [ ] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): partial, `Gvx.Sentry/Fsimpl/Cgroupfs/; remaining: memory and cpu limit enforcement, save/restore`
 - [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [x] `pkg/sentry/fsimpl/fuse` (6024 lines): `Gvx.Sentry/Fsimpl/Fuse/`

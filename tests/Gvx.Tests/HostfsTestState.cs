@@ -515,9 +515,28 @@ internal sealed class HostfsTestState
             case "hostls":
                 return HostLs();
             case "hostcreate":
-                File.WriteAllBytes(Path.Combine(_base, "ws", f[1]), L1(f[2]));
-                File.SetUnixFileMode(Path.Combine(_base, "ws", f[1]), (UnixFileMode)0x1A4);
+            {
+                // Go runs os.WriteFile: one open with O_CREAT and one write.
+                // File.WriteAllBytes adds a preallocation and the replay a
+                // chmod, which widen the window in which a watcher scan sees
+                // the empty new file and later reports an IN_MODIFY that the
+                // Go run did not record. A new file is therefore written under
+                // a hidden internal name and renamed into place, so a scan
+                // sees it only complete. An existing file is rewritten in
+                // place, as Go does, so its identity stays.
+                string p = Path.Combine(_base, "ws", f[1]);
+                if (File.Exists(p))
+                {
+                    File.WriteAllBytes(p, L1(f[2]));
+                    File.SetUnixFileMode(p, (UnixFileMode)0x1A4);
+                    return "ok";
+                }
+                string tmp = Path.Combine(Path.GetDirectoryName(p)!, "~gvx~tmp.replay-create");
+                File.WriteAllBytes(tmp, L1(f[2]));
+                File.SetUnixFileMode(tmp, (UnixFileMode)0x1A4);
+                File.Move(tmp, p);
                 return "ok";
+            }
             case "hostread":
             {
                 string p = Path.Combine(_base, "ws", f[1]);

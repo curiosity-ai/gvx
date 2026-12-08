@@ -562,6 +562,13 @@ public readonly struct Program
         Fast = FastProgram.Build(Code);
     }
 
+    /// <summary>
+    /// Returns the program of instructions that a checkpoint saved (Go: the
+    /// stateify load of Program). They were valid when compiled, so they are
+    /// not checked again.
+    /// </summary>
+    public static Program FromSavedInstructions(Instruction[] insns) => new(insns);
+
     /// <summary>Returns the number of instructions.</summary>
     public int Length => Insns?.Length ?? 0;
 

@@ -583,36 +583,53 @@ internal static class Chroot
     }
 
     /// <summary>Returns the PT_INTERP path of an ELF64 little-endian file, or null.</summary>
-    private static string? ElfInterpreter(string path)
+    /// <remarks>
+    /// Reads only the header, the program headers, and the interpreter path:
+    /// the executable is tens of megabytes, and reading all of it cost about
+    /// 13 ms on every gofer and Sentry start.
+    /// </remarks>
+    internal static string? ElfInterpreter(string path)
     {
         try
         {
-            byte[] b = File.ReadAllBytes(path);
-            if (b.Length < 64 || b[0] != 0x7f || b[1] != (byte)'E' || b[4] != 2 || b[5] != 1)
+            using Microsoft.Win32.SafeHandles.SafeFileHandle h = File.OpenHandle(path);
+            long size = RandomAccess.GetLength(h);
+            Span<byte> hdr = stackalloc byte[64];
+            if (size < 64 || RandomAccess.Read(h, hdr, 0) != 64 || hdr[0] != 0x7f || hdr[1] != (byte)'E' || hdr[4] != 2 || hdr[5] != 1)
             {
                 return null;
             }
-            ulong phoff = BinaryPrimitives.ReadUInt64LittleEndian(b.AsSpan(32));
-            int phentsize = BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(54));
-            int phnum = BinaryPrimitives.ReadUInt16LittleEndian(b.AsSpan(56));
+            ulong phoff = BinaryPrimitives.ReadUInt64LittleEndian(hdr[32..]);
+            int phentsize = BinaryPrimitives.ReadUInt16LittleEndian(hdr[54..]);
+            int phnum = BinaryPrimitives.ReadUInt16LittleEndian(hdr[56..]);
+            Span<byte> ph = stackalloc byte[56];
             for (int i = 0; i < phnum; i++)
             {
                 long off = (long)phoff + (long)i * phentsize;
-                if (off + 56 > b.Length)
+                if (off + 56 > size)
                 {
                     return null;
                 }
-                if (BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan((int)off)) != 3 /* PT_INTERP */)
+                if (RandomAccess.Read(h, ph, off) != 56)
+                {
+                    return null;
+                }
+                if (BinaryPrimitives.ReadUInt32LittleEndian(ph) != 3 /* PT_INTERP */)
                 {
                     continue;
                 }
-                long o = (long)BinaryPrimitives.ReadUInt64LittleEndian(b.AsSpan((int)off + 8));
-                long n = (long)BinaryPrimitives.ReadUInt64LittleEndian(b.AsSpan((int)off + 32));
-                if (o < 0 || n <= 0 || o + n > b.Length)
+                long o = (long)BinaryPrimitives.ReadUInt64LittleEndian(ph[8..]);
+                long n = (long)BinaryPrimitives.ReadUInt64LittleEndian(ph[32..]);
+                if (o < 0 || n <= 0 || o + n > size)
                 {
                     return null;
                 }
-                return System.Text.Encoding.UTF8.GetString(b, (int)o, (int)n).TrimEnd('\0');
+                byte[] interp = new byte[n];
+                if (RandomAccess.Read(h, interp, o) != n)
+                {
+                    return null;
+                }
+                return System.Text.Encoding.UTF8.GetString(interp).TrimEnd('\0');
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

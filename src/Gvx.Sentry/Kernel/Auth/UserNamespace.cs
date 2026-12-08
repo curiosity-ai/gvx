@@ -47,8 +47,8 @@ public sealed partial class UserNamespace
     private const int MaxUserNamespaceDepth = 32;
     private const int DefaultMaxUserNamespaces = int.MaxValue;
 
-    private readonly UserNamespace? _parent;
-    private readonly KUID _owner;
+    private UserNamespace? _parent;
+    private KUID _owner;
 
     /// <summary>The keys owned by this namespace.</summary>
     public readonly KeySet Keys = new();
@@ -64,7 +64,7 @@ public sealed partial class UserNamespace
     private readonly SegmentSet<uint, uint, IdMapFunctions> _gidMapFromParent = new();
     private readonly SegmentSet<uint, uint, IdMapFunctions> _gidMapToParent = new();
 
-    private readonly bool _parentHadSetfcap;
+    private bool _parentHadSetfcap;
     private bool _setgroupsAllowed;
     private ITryRefCounter? _inode;
 

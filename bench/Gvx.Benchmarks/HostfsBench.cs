@@ -15,6 +15,7 @@ namespace Gvx.Benchmarks;
 public class HostfsBench
 {
     private static readonly byte[] s_path = "/h/sub/b.txt"u8.ToArray();
+    private static readonly byte[] s_missing = "/h/sub/missing.txt"u8.ToArray();
 
     private HostfsTestState _hs = null!;
     private VtState _st = null!;
@@ -53,6 +54,19 @@ public class HostfsBench
             throw new InvalidOperationException(err.ToString());
         }
         vd.DecRef(_st.Ctx);
+    }
+
+    // LookupMiss resolves a missing name: each lookup asks the host through
+    // locateIn, the boundary of the name codec.
+    [Benchmark(Description = "Hostfs/LookupMiss")]
+    public void LookupMiss()
+    {
+        VirtualDentry root = _st.Roots[0];
+        var pop = new PathOperation { Root = root, Start = root, Path = Fspath.Path.Parse(s_missing), FollowFinalSymlink = true };
+        if (_st.VfsObj.GetDentryAt(_st.Ctx, _st.Creds, ref pop, default, out _) == Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("found");
+        }
     }
 
     [Benchmark(Description = "Hostfs/Read4K")]

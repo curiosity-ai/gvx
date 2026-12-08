@@ -604,7 +604,7 @@ internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, Hostfs
         {
             return (name, true);
         }
-        return Ws.HostVisibleName(name) ? (name, false) : ("", true);
+        return Ws.HostVisibleName(dirRel, name, info, out string guest) ? (guest, false) : (guest, true);
     }
 
     /// <summary>rescan: reads the host and sends the events for the changes since the last scan.</summary>
@@ -978,6 +978,10 @@ internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, Hostfs
         {
             Ino.InvalidateMeta();
         }
+        if (output.Changed)
+        {
+            Ws.RefreshNameCache(DirPath());
+        }
         IContext ctx = Context.Background();
         foreach (HostEvent ev in output.Events)
         {
@@ -1219,17 +1223,16 @@ public sealed partial class Workspace
         }
     }
 
-    /// <summary>hostVisibleName: whether the guest sees a host name (Linux has no codec and no clutter).</summary>
-    internal bool HostVisibleName(string hostName)
+    /// <summary>refreshNameCache: drops the name snapshot of dir after a scan found a host change.</summary>
+    internal void RefreshNameCache(string dir)
     {
-        Mu.RLock();
-        try
+        if (!TracksDirNames())
         {
-            return !Closed && !IsEphemeralName(hostName);
+            return;
         }
-        finally
+        lock (_nameMu)
         {
-            Mu.RUnlock();
+            _nameCache.Remove(dir);
         }
     }
 
