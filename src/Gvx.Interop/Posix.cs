@@ -513,6 +513,24 @@ public static unsafe partial class Posix
         }
     }
 
+    /// <summary>syscall(2) with a pointer as the second argument (io_uring_setup).</summary>
+    public static long SyscallPtr2(long nr, ulong a1, Span<byte> a2, ulong a3)
+    {
+        fixed (byte* p = a2)
+        {
+            return Ret(syscall_u(nr, a1, (ulong)p, a3, 0, 0, 0));
+        }
+    }
+
+    /// <summary>syscall(2) with a pointer as the third argument (io_uring_register).</summary>
+    public static long SyscallPtr3(long nr, ulong a1, ulong a2, ReadOnlySpan<byte> a3, ulong a4)
+    {
+        fixed (byte* p = a3)
+        {
+            return Ret(syscall_u(nr, a1, a2, (ulong)p, a4, 0, 0));
+        }
+    }
+
     /// <summary>syscall(2) with pointers as the second and third arguments (rt_sigaction).</summary>
     public static long RawSyscall6(long nr, ulong a1, ReadOnlySpan<byte> a2, Span<byte> a3, ulong a4)
     {
