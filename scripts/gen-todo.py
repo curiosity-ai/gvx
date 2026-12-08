@@ -164,6 +164,7 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "pkg/sentry/fsimpl/kernfs": "Gvx.Sentry/Fsimpl/Kernfs/",
     "pkg/tcpip/link/sharedmem/pipe": "Gvx.Tcpip/Link/Sharedmem/Pipe/",
     "pkg/tcpip/link/sharedmem/queue": "Gvx.Tcpip/Link/Sharedmem/Queue/",
     "pkg/tcpip/link/sharedmem": "Gvx.Tcpip/Link/Sharedmem/",

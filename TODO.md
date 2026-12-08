@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 184 of 425 packages, 321174 of 971148 non-test Go lines (33.07%).
+Ported: 185 of 425 packages, 327500 of 971148 non-test Go lines (33.72%).
 
 ### Level 0
 
@@ -396,7 +396,7 @@ Ported: 184 of 425 packages, 321174 of 971148 non-test Go lines (33.07%).
 - [ ] `pkg/sentry/fsimpl/eventfd` (502 lines)
 - [ ] `pkg/sentry/fsimpl/fsconfigfd` (702 lines)
 - [ ] `pkg/sentry/fsimpl/fsutilx` (489 lines)
-- [ ] `pkg/sentry/fsimpl/kernfs` (6326 lines)
+- [x] `pkg/sentry/fsimpl/kernfs` (6326 lines): `Gvx.Sentry/Fsimpl/Kernfs/`
 - [ ] `pkg/sentry/fsimpl/mountfd` (125 lines)
 - [ ] `pkg/sentry/fsimpl/rpcfs` (2742 lines)
 - [ ] `pkg/sentry/fsimpl/timerfd` (213 lines)
