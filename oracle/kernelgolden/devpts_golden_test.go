@@ -984,6 +984,7 @@ var devptsSections = []struct {
 	script []string
 }{
 	{"pty.txt", (*devptsState).setupPty, devptsPtyScript},
+	{"devices.txt", (*devptsState).setupDevices, devptsDevicesScript},
 }
 
 func TestGoldenKernelDev(t *testing.T) {
