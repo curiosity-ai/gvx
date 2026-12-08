@@ -133,6 +133,125 @@ public sealed partial class Task
         }
     }
 
+    /// <summary>
+    /// The errno a syscall returns for a sink error (Go passes the error to
+    /// ExtractErrno, which panics on errors that carry no errno).
+    /// </summary>
+    internal static Errno SinkErrno(GoError err) =>
+        err is Eventchannel.ErrnoError ee ? ee.Errno : throw new InvalidOperationException($"Unknown syscall error: {err.Message}");
+
+    private readonly struct CloneVisitor(Task t, FieldSet fields, CloneInfo info) : ISinkVisitor
+    {
+        public GoError? Visit(ISink sink) => sink.Clone(t, fields, info);
+    }
+
+    // The seccheck part of Go's Task.Clone. Returns the error of the first
+    // sink that fails, as an errno.
+    private Errno SendCloneSeccheck(Task nt, ulong flags)
+    {
+        var (fields, info) = GetCloneSeccheckInfo(nt, flags);
+        var v = new CloneVisitor(this, fields, info);
+        var err = SeccheckPkg.Global.SentToSinks(ref v);
+        return err is null ? Errno.NOERRNO : SinkErrno(err);
+    }
+
+    // Go: getCloneSeccheckInfo.
+    private (FieldSet, CloneInfo) GetCloneSeccheckInfo(Task nt, ulong flags)
+    {
+        var fields = SeccheckPkg.Global.GetFieldSet(Point.Clone);
+        string cwd = "";
+        if (fields.Context.Contains(Field.CtxtCwd))
+        {
+            cwd = GetTaskCurrentWorkingDirectory(this);
+        }
+        K.Tasks!.Mu.RLock();
+        try
+        {
+            var root = nt.K.Tasks!.Root;
+            root.Tids.TryGetValue(nt, out var ntid);
+            root.Tgids.TryGetValue(nt.Tg, out var ntgid);
+            var info = new CloneInfo
+            {
+                CreatedThreadId = ntid.Value,
+                CreatedThreadGroupId = ntgid.Value,
+                CreatedThreadStartTimeNs = nt.StartTime().Nanoseconds(),
+                Flags = flags,
+            };
+            if (!fields.Context.Empty())
+            {
+                info.ContextData = new ContextData();
+                LoadSeccheckDataLocked(this, fields.Context, info.ContextData, cwd);
+            }
+            return (fields, info);
+        }
+        finally
+        {
+            K.Tasks!.Mu.RUnlock();
+        }
+    }
+
+    private readonly struct TaskExitVisitor(Task t, FieldSet fields, Seccheck.Points.Proto.TaskExit info) : ISinkVisitor
+    {
+        public GoError? Visit(ISink sink) => sink.TaskExit(t, fields, info);
+    }
+
+    // The seccheck part of Go's runExitMain.execute.
+    internal void SendTaskExitSeccheck()
+    {
+        int exitStatus;
+        lock (Tg.SignalHandlersField.Mu)
+        {
+            exitStatus = (int)Tg.ExitStatusField.Value;
+        }
+        var info = new Seccheck.Points.Proto.TaskExit { ExitStatus = exitStatus };
+        var fields = SeccheckPkg.Global.GetFieldSet(Point.TaskExit);
+        if (!fields.Context.Empty())
+        {
+            info.ContextData = new ContextData();
+            LoadSeccheckData(this, fields.Context, info.ContextData);
+        }
+        var v = new TaskExitVisitor(this, fields, info);
+        SeccheckPkg.Global.SentToSinks(ref v);
+    }
+
+    private readonly struct ExitNotifyParentVisitor(Task t, FieldSet fields, ExitNotifyParentInfo info) : ISinkVisitor
+    {
+        public GoError? Visit(ISink sink) => sink.ExitNotifyParent(t, fields, info);
+    }
+
+    // The seccheck part of Go's exitNotifyLocked. Preconditions: the task
+    // set lock is held for writing.
+    internal void SendExitNotifyParentSeccheckLocked()
+    {
+        var (fields, info) = GetExitNotifyParentSeccheckInfoLocked();
+        var v = new ExitNotifyParentVisitor(this, fields, info);
+        if (SeccheckPkg.Global.SentToSinks(ref v) is { } err)
+        {
+            Log.Infof($"Ignoring error from ExitNotifyParent point: {err.Message}");
+        }
+    }
+
+    // Go: getExitNotifyParentSeccheckInfo. Go calls it with the task set
+    // lock held and does not compute the working directory.
+    private (FieldSet, ExitNotifyParentInfo) GetExitNotifyParentSeccheckInfoLocked()
+    {
+        // The group exit status can change until the group is exiting.
+        int exitStatus;
+        lock (Tg.SignalHandlersField.Mu)
+        {
+            exitStatus = (int)Tg.ExitStatusField.Value;
+        }
+        var info = new ExitNotifyParentInfo { ExitStatus = exitStatus };
+        var fields = SeccheckPkg.Global.GetFieldSet(Point.ExitNotifyParent);
+        if (!fields.Context.Empty())
+        {
+            info.ContextData = new ContextData();
+            // cwd isn't used for exit notifications.
+            LoadSeccheckDataLocked(this, fields.Context, info.ContextData, "");
+        }
+        return (fields, info);
+    }
+
     // The seccheck enter part of Go's executeSyscall.
     private void SeccheckSyscallEnter(SyscallTable s, uint fe, ulong sysno, in SyscallArguments args)
     {

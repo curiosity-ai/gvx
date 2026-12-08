@@ -1,6 +1,5 @@
 // Port of pkg/sentry/syscalls/syscalls.go: constructors for syscall table
-// entries. Seccheck point callbacks are not ported, so the *Point variants
-// collapse into Supported and PartiallySupported.
+// entries, including the *Point variants that carry seccheck callbacks.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -31,6 +30,22 @@ public static class Syscalls
         Note = note,
         URLs = urls,
     };
+
+    /// <summary>A fully supported syscall with a seccheck point (Go: SupportedPoint).</summary>
+    public static Syscall SupportedPoint(string name, SyscallFn fn, SyscallToProto cb)
+    {
+        var sys = Supported(name, fn);
+        sys.PointCallback = cb;
+        return sys;
+    }
+
+    /// <summary>A partially supported syscall with a seccheck point (Go: PartiallySupportedPoint).</summary>
+    public static Syscall PartiallySupportedPoint(string name, SyscallFn fn, SyscallToProto cb, string note, string[]? urls)
+    {
+        var sys = PartiallySupported(name, fn, note, urls);
+        sys.PointCallback = cb;
+        return sys;
+    }
 
     /// <summary>A syscall that always fails with err (Go: Error).</summary>
     public static Syscall Error(string name, Errno err, string note, string[]? urls) => new()

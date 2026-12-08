@@ -1,0 +1,157 @@
+# syscalls
+> seccheck syscall/openat/enter:fd_path@time,thread_id,task_start_time,group_id,thread_group_start_time,container_id,credentials,cwd,process_name,parent_thread_group_id,is_exec_session syscall/openat/exit:fd_path syscall/read/enter:fd_path syscall/read/exit syscall/write/exit:fd_path syscall/close/enter:fd_path syscall/pipe2/exit syscall/socket/exit syscall/connect/enter syscall/bind/exit:fd_path syscall/listen/exit syscall/accept4/exit syscall/dup3/exit:fd_path syscall/fcntl/exit:fd_path syscall/chdir/exit syscall/fchdir/exit:fd_path syscall/setresuid/exit syscall/setuid/exit syscall/setsid/exit syscall/prlimit64/exit syscall/eventfd2/exit syscall/signalfd4/exit:fd_path syscall/timerfd_create/exit syscall/timerfd_settime/exit:fd_path syscall/timerfd_gettime/exit syscall/inotify_init1/exit syscall/inotify_add_watch/exit:fd_path syscall/inotify_rm_watch/exit syscall/socketpair/exit syscall/chroot/exit syscall/readv/exit:fd_path syscall/pwrite64/exit syscall/writev/exit syscall/execve/enter:envv syscall/ptrace/exit syscall/sysno/39/enter@time,thread_id,task_start_time,group_id,thread_group_start_time,container_id,credentials,cwd,process_name,parent_thread_group_id,is_exec_session syscall/sysno/39/exit
+> sys 1 39
+= 1 1
+P raw 0 0a2f0880808c92f599d3910d10011880808c92f599d3910d20012880808c92f599d3910d3a0042012f4a04696e697458012027
+P raw 0 120208012027
+> str 1 0x10000000 /init
+> sys 1 257 -100 0x10000000 0 0
+= 1 3
+P syscall 7 0a2f0880808c92f599d3910d10011880808c92f599d3910d20012880808c92f599d3910d3a0042012f4a04696e69745801188102209cffffffffffffffff0132052f696e6974
+P syscall 7 12020803188102209cffffffffffffffff0132052f696e6974
+> sys 1 0 3 0x10001000 16
+= 1 16
+P syscall 9 20032a052f696e69743010
+P syscall 9 1202081020033010
+> sys 1 1 99 0x10001000 4
+= 1 -9
+P syscall 34 12021009180120632a135b6572723a204644206e6f7420666f756e645d3004
+> sys 1 293 0x10004000 0x80000
+= 1 0
+P syscall 17 120018a5022080802028043005
+> sys 1 1 5 0x10000000 5
+= 1 5
+P syscall 34 12020805180120052a08706970653a5b315d3005
+> u64 1 0x10003000 0x10001000 4 0x10001100 2
+> sys 1 19 4 0x10003000 2
+= 1 5
+P syscall 9 12020805181320042a08706970653a5b315d3006
+> sys 1 20 5 0x10003000 2
+= 1 6
+P syscall 34 12020806181420053006
+> sys 1 18 99 0x10001000 4 8
+= 1 -9
+P syscall 34 1202100918122063300438014008
+> sys 1 41 1 0x801 0
+= 1 6
+P syscall 12 1202080618292001288110
+> poke 1 0x10007000 01002f736f636b00
+> sys 1 49 6 0x10007000 8
+= 1 0
+P syscall 24 1200183120062a0a736f636b65743a5b315d320801002f736f636b00
+> sys 1 50 6 5
+= 1 0
+P syscall 37 12001832200630053a0801002f736f636b0040014801
+> u32 1 0x10007100 110
+> sys 1 288 6 0x10007200 0x10007100 0x80000
+= 1 -11
+P syscall 25 1202100b18a0022006326e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000038808020
+> poke 1 0x10007300 02000050010203040000000000000000
+> sys 1 42 99 0x10007300 16
+= 1 -9
+P syscall 10 182a2063321002000050010203040000000000000000
+> sys 1 292 3 20 0x80000
+= 1 20
+P syscall 19 1202081418a4022003281432052f696e697438808020
+> sys 1 72 20 1 0
+= 1 1
+P syscall 18 12020801184820142a052f696e69743001
+> str 1 0x10000100 /
+> sys 1 80 0x10000100
+= 1 0
+P syscall 13 12001850209cffffffffffffffff0132012f
+> sys 1 81 0
+= 1 0
+P syscall 13 120018512a012f
+> sys 1 117 0 0 0
+= 1 0
+P syscall 15 12001875
+> sys 1 105 0
+= 1 0
+P syscall 14 12001869
+> sys 1 112
+= 1 -1
+P syscall 14 120210011870
+> u64 1 0x1000a000 64 128
+> sys 1 302 0 7 0x1000a000 0x1000a100
+= 1 0
+P syscall 16 120018ae022807320508401080013a050840108020
+> sys 1 290 5 0x80000
+= 1 7
+P syscall 22 1202080718a202200528808020
+> u64 1 0x10006000 0x10001
+> sys 1 289 -1 0x10006000 8 0
+= 1 8
+P syscall 20 1202080818a10220ffffffffffffffffff0130818004
+> sys 1 283 1 0
+= 1 9
+P syscall 26 12020809189b022001
+> u64 1 0x1000a200 0 0 0 0
+> sys 1 286 25 0 0x1000a200 0x1000a300
+= 1 -9
+P syscall 27 12021009189e0220192a135b6572723a204644206e6f7420666f756e645d3a040a00120042040a001200
+> sys 1 287 25 0x1000a300
+= 1 -9
+P syscall 28 12021009189f02201932040a001200
+> sys 1 294 0
+= 1 10
+P syscall 30 1202080a18a602
+> sys 1 254 27 0x10000100 0x100
+= 1 -9
+P syscall 31 1202100918fe01201b2a135b6572723a204644206e6f7420666f756e645d32012f388002
+> sys 1 255 27 1
+= 1 -9
+P syscall 32 1202100918ff01201b
+> sys 1 53 1 1 0 0x10004100
+= 1 0
+P syscall 33 1200183520012801380b400c
+> sys 1 161 0x10000100
+= 1 0
+P syscall 21 120018a10122012f
+> sys 1 101 2 999 0 0
+= 1 -3
+P syscall 38 120210031865200228e707
+> str 1 0x1000b000 /nonexist
+> u64 1 0x1000b100 0x1000b000 0x10000000 0
+> sys 1 59 0x1000b000 0x1000b100 0x1000b100
+= 1 -2
+P syscall 11 183b32092f6e6f6e65786973743a092f6e6f6e65786973743a052f696e697442092f6e6f6e657869737442052f696e6974
+> sys 1 3 3
+= 1 0
+P syscall 8 180320032a052f696e6974
+> seccheck off
+> sys 1 39
+= 1 1
+# process
+> seccheck sentry/clone@time,thread_id,task_start_time,group_id,thread_group_start_time,container_id,credentials,cwd,process_name,parent_thread_group_id,is_exec_session sentry/task_exit@time,thread_id,task_start_time,group_id,thread_group_start_time,container_id,credentials,cwd,process_name,parent_thread_group_id,is_exec_session sentry/exit_notify_parent@time,thread_id,process_name,group_id,parent_thread_group_id sentry/execve:binary_info,binary_sha256,binary_sha1,fd_info,pipe_proc_info@time,thread_id,task_start_time,group_id,thread_group_start_time,container_id,credentials,cwd,process_name,parent_thread_group_id,is_exec_session sentry/mmap@time,thread_id,task_start_time,group_id,thread_group_start_time,container_id,credentials,cwd,process_name,parent_thread_group_id,is_exec_session syscall/fork/exit syscall/mmap/enter:fd_path
+> sys 1 57
+= 1 2
+P clone 0 0a2f0880808c92f599d3910d10011880808c92f599d3910d20012880808c92f599d3910d3a0042012f4a04696e69745801180220022880808c92f599d3910d
+P syscall 29 120208021839
+> sys 2 39
+= 2 2
+> sys 2 60 3
+P task_exit 0 0a310880808c92f599d3910d10021880808c92f599d3910d20022880808c92f599d3910d3a0042012f4a04696e697450015801108006
+P exit_notify_parent 0 0a160880808c92f599d3910d100220024a04696e69745001108006
+> sys 1 61 2 0x10002000 0 0
+= 1 2
+> sys 1 9 0x20000000 4096 7 0x22 -1 0
+= 1 536870912
+P syscall 36 180920ffffffffffffffffff0130808080800238802040074822
+P mmap 0 0a2f0880808c92f599d3910d10011880808c92f599d3910d20012880808c92f599d3910d3a0042012f4a04696e69745801
+> str 1 0x10000000 /init
+> sys 1 257 -100 0x10000000 0 0
+= 1 3
+> sys 1 9 0x20100000 4096 5 2 3 0
+= 1 537919488
+P syscall 36 180920032a052f696e6974308080c0800238802040054802
+P mmap 0 0a2f0880808c92f599d3910d10011880808c92f599d3910d20012880808c92f599d3910d3a0042012f4a04696e6974580112052f696e6974180220ed830238014206088087b5c303
+> sys 1 9 0x20200000 4096 3 2 3 0
+= 1 538968064
+P syscall 36 180920032a052f696e697430808080810238802040034802
+> u64 1 0x1000b100 0x10000000 0x10000100 0
+> str 1 0x10000100 arg1
+> sys 1 59 0x10000000 0x1000b100 0x1000b100
+= 1 0
+P execve 0 0a2f0880808c92f599d3910d10011880808c92f599d3910d20012880808c92f599d3910d3a0042012f4a04696e6974580112052f696e69741a052f696e69741a046172673122052f696e697422046172673128ed8302422036bd072ab70ff32e989979e3e2c9ccd66037cd19aea290b2be7dabaf743aaf6d50025a06088087b5c303620908ff870110011a012f6a0908ff870110011a012f720908ff870110011a012f8201141a211fec01b4061cc97688e9b7f90df1bb90c77a8a01052f696e6974900178980101
+> seccheck off

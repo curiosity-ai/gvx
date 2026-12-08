@@ -35,7 +35,7 @@ internal static class TestSyscallRouter
             var router = new SyscallTable { OS = OS.Linux, Arch = Arch.AMD64, AuditNumber = Gvx.Abi.Linux.AUDIT_ARCH_X86_64, Missing = Missing };
             for (ulong n = 0; n <= MaxSyscallNum; n++)
             {
-                router.Table[n] = new Syscall { Name = "router", Fn = Route };
+                router.Table[n] = new Syscall { Name = "router", Fn = Route, PointCallback = RoutePoint };
             }
             SyscallTable.Register(router);
             s_registered = true;
@@ -52,6 +52,13 @@ internal static class TestSyscallRouter
         }
         ctrl = null;
         return table.Missing!(t, sysno, args, out rval);
+    }
+
+    // Seccheck point callbacks of the kernel's table.
+    private static Google.Protobuf.IMessage RoutePoint(KTask t, Gvx.Sentry.Seccheck.FieldSet fields, Gvx.Sentry.Seccheck.Points.Proto.ContextData? ctxData, in Gvx.Sentry.Kernel.SyscallInfo info, out Gvx.Sentry.Seccheck.Points.Proto.MessageType msgType)
+    {
+        var table = s_tables.TryGetValue(t.Kernel(), out var st) ? st : throw new InvalidOperationException("no syscall table for this kernel");
+        return table.LookupSyscallToProto(info.Sysno)!(t, fields, ctxData, info, out msgType);
     }
 
     private static Errno Missing(KTask t, ulong sysno, in SyscallArguments args, out ulong rval)
