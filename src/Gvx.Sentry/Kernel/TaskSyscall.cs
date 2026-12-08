@@ -1,0 +1,217 @@
+// Port of pkg/sentry/kernel/task_syscall.go and syscalls.go. strace,
+// seccheck points, seccomp filters, external hooks, vsyscall emulation, and
+// ptrace syscall stops are stage 2.
+
+using Gvx.Abi;
+using Gvx.Errors;
+using Gvx.Sentry.Arch;
+using OS = Gvx.Abi.OS;
+
+namespace Gvx.Sentry.Kernel;
+
+/// <summary>Restarts an interrupted syscall through restart_syscall(2) (Go: SyscallRestartBlock).</summary>
+public interface ISyscallRestartBlock
+{
+    Errno Restart(Task t, out ulong rval);
+}
+
+/// <summary>How a syscall continues (Go: SyscallControl).</summary>
+public sealed class SyscallControl(TaskRunState? next, bool ignoreReturn)
+{
+    internal readonly TaskRunState? Next = next;
+    internal readonly bool IgnoreReturn = ignoreReturn;
+
+    /// <summary>Exits the task (Go: CtrlDoExit).</summary>
+    public static readonly SyscallControl CtrlDoExit = new(RunExit.Instance, true);
+
+    // Resumes without touching the return register (Go: ctrlResume).
+    internal static readonly SyscallControl CtrlResume = new(null, true);
+}
+
+/// <summary>A syscall implementation (Go: SyscallFn).</summary>
+public delegate Errno SyscallFn(Task t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl);
+
+/// <summary>The handler of unknown syscalls (Go: MissingFn).</summary>
+public delegate Errno MissingFn(Task t, ulong sysno, in SyscallArguments args, out ulong rval);
+
+/// <summary>A syscall table entry (Go: Syscall).</summary>
+public sealed class Syscall
+{
+    public string Name = "";
+    public SyscallFn? Fn;
+}
+
+/// <summary>The syscalls of an OS and architecture (Go: SyscallTable).</summary>
+public sealed class SyscallTable
+{
+    // Go: sentry.MaxSyscallNum.
+    private const ulong MaxSyscallNum = 2000;
+
+    private static readonly List<SyscallTable> s_tables = [];
+    private static readonly Lock s_mu = new();
+
+    public OS OS;
+    public Arch.Arch Arch;
+    public uint AuditNumber;
+    public Dictionary<ulong, Syscall> Table = [];
+    public MissingFn? Missing;
+
+    private readonly SyscallFn?[] _lookup = new SyscallFn?[MaxSyscallNum + 1];
+
+    /// <summary>Looks up a registered table (Go: LookupSyscallTable).</summary>
+    public static SyscallTable? Lookup(OS os, Arch.Arch a)
+    {
+        lock (s_mu)
+        {
+            foreach (var s in s_tables)
+            {
+                if (s.OS == os && s.Arch == a)
+                {
+                    return s;
+                }
+            }
+            return null;
+        }
+    }
+
+    /// <summary>Registers a table (Go: RegisterSyscallTable).</summary>
+    public static void Register(SyscallTable s)
+    {
+        lock (s_mu)
+        {
+            foreach (var num in s.Table.Keys)
+            {
+                if (num > MaxSyscallNum)
+                {
+                    throw new InvalidOperationException($"SyscallTable contains too large syscall number {num}");
+                }
+            }
+            foreach (var t in s_tables)
+            {
+                if (t.OS == s.OS && t.Arch == s.Arch)
+                {
+                    throw new InvalidOperationException($"Duplicate SyscallTable registered for OS {s.OS} Arch {s.Arch}");
+                }
+            }
+            s_tables.Add(s);
+        }
+        s.Init();
+    }
+
+    /// <summary>Builds the lookup array (Go: Init).</summary>
+    public void Init()
+    {
+        foreach (var (num, sc) in Table)
+        {
+            _lookup[num] = sc.Fn;
+        }
+    }
+
+    /// <summary>The implementation of sysno, or null (Go: Lookup).</summary>
+    public SyscallFn? Lookup(ulong sysno) => sysno <= MaxSyscallNum ? _lookup[sysno] : null;
+
+    /// <summary>The name of sysno (Go: LookupName).</summary>
+    public string LookupName(ulong sysno) => Table.TryGetValue(sysno, out var sc) ? sc.Name : $"sys_{sysno}";
+}
+
+/// <summary>Returns to application code after a syscall (Go: runSyscallExit).</summary>
+internal sealed class RunSyscallExit : TaskRunState
+{
+    public static readonly RunSyscallExit Instance = new();
+
+    public override TaskRunState? Execute(Task t) => RunApp.Instance;
+}
+
+/// <summary>Reinvokes the current syscall (Go: runSyscallReinvoke).</summary>
+internal sealed class RunSyscallReinvoke : TaskRunState
+{
+    public static readonly RunSyscallReinvoke Instance = new();
+
+    public override TaskRunState? Execute(Task t)
+    {
+        if (t.Killed())
+        {
+            return RunInterrupt.Instance;
+        }
+        return t.DoSyscallInvoke(t.Arch().SyscallNo(), t.Arch().SyscallArgs());
+    }
+}
+
+public sealed partial class Task
+{
+    private Errno ExecuteSyscall(ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl)
+    {
+        var s = SyscallTable()!;
+        var fn = s.Lookup(sysno);
+        if (fn is not null)
+        {
+            return fn(this, sysno, args, out rval, out ctrl);
+        }
+        ctrl = null;
+        return s.Missing!(this, sysno, args, out rval);
+    }
+
+    internal TaskRunState DoSyscall()
+    {
+        Arch().SyscallSaveOrig();
+        ulong sysno = Arch().SyscallNo();
+        var args = Arch().SyscallArgs();
+        Arch().SetReturn(unchecked((ulong)-(long)Errno.ENOSYS));
+        return DoSyscallInvoke(sysno, args);
+    }
+
+    internal TaskRunState DoSyscallInvoke(ulong sysno, in SyscallArguments args)
+    {
+        var err = ExecuteSyscall(sysno, args, out ulong rval, out var ctrl);
+        if (ctrl is not null)
+        {
+            if (!ctrl.IgnoreReturn)
+            {
+                Arch().SetReturn(rval);
+            }
+            if (ctrl.Next is not null)
+            {
+                return ctrl.Next;
+            }
+        }
+        else if (err != Errno.NOERRNO)
+        {
+            Arch().SetReturn(unchecked((ulong)-(long)ExtractErrno(err)));
+            HaveSyscallReturn = true;
+        }
+        else
+        {
+            Arch().SetReturn(rval);
+        }
+        return RunSyscallExit.Instance.Execute(this)!;
+    }
+
+    internal TaskRunState DoSyscallError(Errno err)
+    {
+        Arch().SetReturn(unchecked((ulong)-(long)ExtractErrno(err)));
+        HaveSyscallReturn = true;
+        return RunSyscallExit.Instance;
+    }
+
+    /// <summary>The Linux errno of err (Go: ExtractErrno).</summary>
+    public static int ExtractErrno(Errno err)
+    {
+        if (err == Errno.NOERRNO)
+        {
+            return 0;
+        }
+        if (Memmap.Memmap.IsBusError(err))
+        {
+            return (int)Errno.EFAULT;
+        }
+        if (err == GoErr.BufferedIOFallback)
+        {
+            return (int)Errno.ENODEV;
+        }
+        if (err.IsSentinel())
+        {
+            throw new InvalidOperationException($"Unknown syscall error: {err}");
+        }
+        return (int)err;
+    }
+}

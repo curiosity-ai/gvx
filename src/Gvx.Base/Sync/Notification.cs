@@ -102,6 +102,52 @@ public sealed class Notification
         }
     }
 
+    /// <summary>
+    /// Waits until a, b, or c has a signal and consumes it (Go: select on
+    /// three channels, where a nil channel never fires). Returns 0, 1, or 2
+    /// for the channel, or -1 on timeout. Earlier channels win ties. A
+    /// negative timeoutNs waits forever.
+    /// </summary>
+    public static int ReceiveAny3(Notification? a, Notification? b, Notification? c, long timeoutNs)
+    {
+        using var wake = new ManualResetEventSlim(false);
+        a?.AddWaker(wake);
+        b?.AddWaker(wake);
+        c?.AddWaker(wake);
+        try
+        {
+            long deadline = timeoutNs < 0 ? long.MaxValue : Environment.TickCount64 + timeoutNs / 1_000_000;
+            while (true)
+            {
+                wake.Reset();
+                if (a is not null && a.TryReceive())
+                {
+                    return 0;
+                }
+                if (b is not null && b.TryReceive())
+                {
+                    return 1;
+                }
+                if (c is not null && c.TryReceive())
+                {
+                    return 2;
+                }
+                long left = deadline == long.MaxValue ? Timeout.Infinite : deadline - Environment.TickCount64;
+                if (deadline != long.MaxValue && left <= 0)
+                {
+                    return -1;
+                }
+                wake.Wait(left > int.MaxValue ? int.MaxValue : (int)left);
+            }
+        }
+        finally
+        {
+            a?.RemoveWaker(wake);
+            b?.RemoveWaker(wake);
+            c?.RemoveWaker(wake);
+        }
+    }
+
     private void AddWaker(ManualResetEventSlim w)
     {
         lock (_mu)
