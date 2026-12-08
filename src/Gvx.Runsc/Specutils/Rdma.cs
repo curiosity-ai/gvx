@@ -1,17 +1,9 @@
 // Port of runsc/specutils/rdma.go and runsc/specutils/seccomp.go.
 
 using Gvx.Specs;
+using UverbsSpec = Gvx.Rdma.UverbsSpec;
 
 namespace Gvx.Runsc.Specutils;
-
-/// <summary>
-/// A uverbs device of the spec (Go: rdma.UverbsSpec). pkg/rdma is not
-/// ported yet, so the type lives here until it is.
-/// </summary>
-/// <param name="Name">The device file name, such as "uverbs0".</param>
-/// <param name="Major">The char device major number from the spec.</param>
-/// <param name="Minor">The char device minor number from the spec.</param>
-public readonly record struct UverbsSpec(string Name, long Major, long Minor);
 
 public static partial class Specutils
 {

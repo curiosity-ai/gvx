@@ -66,13 +66,19 @@ internal sealed class PacketQueue
     /// <summary>The next packet; waits until one arrives, the queue closes, or ct cancels (ReadContext).</summary>
     internal PacketBuffer? ReadContext(CancellationToken ct)
     {
-        using CancellationTokenRegistration reg = ct.Register(() =>
+        // A queued packet needs no cancellation registration.
+        if (Read() is { } ready)
         {
-            lock (_cmu)
+            return ready;
+        }
+        using CancellationTokenRegistration reg = ct.Register(static s =>
+        {
+            object m = s!;
+            lock (m)
             {
-                Monitor.PulseAll(_cmu);
+                Monitor.PulseAll(m);
             }
-        });
+        }, _cmu);
         lock (_cmu)
         {
             _waitingReaders++;
