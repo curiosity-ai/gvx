@@ -13,7 +13,7 @@ public sealed class PgallocGoldenTests
 {
     private static ulong U(string s) => ulong.Parse(s, CultureInfo.InvariantCulture);
 
-    private static string Acct(MemoryLocked m)
+    internal static string Acct(MemoryLocked m)
     {
         var parts = new List<string>();
         for (uint cg = 0; cg < 3; cg++)
