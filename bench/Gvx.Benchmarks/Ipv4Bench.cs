@@ -107,12 +107,15 @@ internal sealed class IpNullLink(LinkAddress addr) : ILinkEndpoint
     }
 }
 
-/// <summary>A transport with a 4-byte port header (ip4Transport).</summary>
-internal sealed class IpBenchTransport : ITransportProtocol
+/// <summary>A transport with a 4-byte port header (ip4Transport, and ip6Transport with number 250).</summary>
+internal sealed class IpBenchTransport(TransportProtocolNumber number = IpBenchTransport.Proto) : ITransportProtocol
 {
     public const TransportProtocolNumber Proto = (TransportProtocolNumber)253;
 
-    public TransportProtocolNumber Number() => Proto;
+    /// <summary>The IPv6 test protocol; 253 is the IPv6 experiment extension header.</summary>
+    public const TransportProtocolNumber Proto6 = (TransportProtocolNumber)250;
+
+    public TransportProtocolNumber Number() => number;
 
     public Error? NewEndpoint(NetworkProtocolNumber netProto, Queue waitQueue, out IEndpoint? ep)
     {
