@@ -49,6 +49,7 @@ PORTED = {
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
     "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
     "pkg/log": "Gvx.Base/Log/",
+    "internal/xsys/unix": "replaced by targeted P/Invoke in Gvx.Interop.Posix (add calls as ports need them)",
     "runsc/config": "Gvx.Runsc/Config/",
     "pkg/sentry/fscheckpoint": "Gvx.Sentry/Fscheckpoint/",
     "pkg/sentry/fsmetric": "Gvx.Sentry/Fsmetric/",

@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 167 of 425 packages, 221851 of 971148 non-test Go lines (22.84%).
+Ported: 168 of 425 packages, 275829 of 971148 non-test Go lines (28.40%).
 
 ### Level 0
 
@@ -62,7 +62,7 @@ Ported: 167 of 425 packages, 221851 of 971148 non-test Go lines (22.84%).
 - [ ] `internal/testelf` (1022 lines)
 - [ ] `internal/testimage` (322 lines)
 - [x] `internal/weakmap` (184 lines): `Gvx.Base/Weakmap/WeakMap.cs`
-- [ ] `internal/xsys/unix` (53978 lines)
+- [x] `internal/xsys/unix` (53978 lines): `replaced by targeted P/Invoke in Gvx.Interop.Posix (add calls as ports need them)`
 - [x] `pkg/abi` (172 lines): `Gvx.Abi/Flag.cs, Gvx.Abi/OS.cs`
 - [x] `pkg/abi/linux/errno` (190 lines): `Gvx.Base/Errors/Errno.g.cs`
 - [x] `pkg/abi/sentry` (39 lines): `Gvx.Abi/Generated/Sentry (1 constant)`
