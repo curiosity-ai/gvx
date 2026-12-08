@@ -54,6 +54,7 @@
     <Compile Include="..\..\tests\Gvx.Tests\KernfsTestFs.cs" Link="KernfsTestFs.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\TmpfsTestState.cs" Link="TmpfsTestState.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\OverlayTestState.cs" Link="OverlayTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\GoferClientTestState.cs" Link="GoferClientTestState.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\ErofsfsTestState.cs" Link="ErofsfsTestState.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\Golden.cs" Link="Golden.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\SentryFsTestState.cs" Link="SentryFsTestState.cs" />

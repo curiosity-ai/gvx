@@ -1,0 +1,429 @@
+newgc 8589934592 => ok
+mkdir /m 0755 => ok
+gmount /m a trans=x => err=22
+gmount /m a dcache=abc => err=22
+gmount /m a dfltuid=-1 => err=22
+gmount /m a cache=bogus => err=22
+gmount /m a char_device_policy=bogus => err=22
+gmount /m a unknown=1 => err=22
+gmount /m a aname=rel => err=22
+gmount /m a aname=/nope => err=2
+gmount /m a disable_file_handle_sharing,overlayfs_stale_read => err=22
+gmount /m a directfs => err=22
+gmount /m a - => ok
+gmopts /m => ok trans=fd,rfdno=FD,wfdno=FD,aname=/,dfltuid=4294967294,dfltgid=4294967294,dcache=1000,cache=fscache
+gtree /m => ok /=2:1:40755:4:3:-
+gcache /m => ok len=0 lru=[] inodes=0
+tstat /m => ok ino=1 mode=40755 nlink=3 uid=0 gid=0 size=4 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999999000000000 m=-1699999986999999995 c=-1699999987000000000 b=-1700000000000000000 mask=7ff
+umount /m => ok
+gmount /m a cache=fscache_writethrough,dcache=7,dfltuid=5,dfltgid=6,force_page_cache,limit_host_fd_translation,disable_fifo_open,virtual_inode_numbers => ok
+gmopts /m => ok trans=fd,rfdno=FD,wfdno=FD,aname=/,dfltuid=5,dfltgid=6,dcache=7,cache=fscache_writethrough,disable_fifo_open,force_page_cache,limit_host_fd_translation
+tstat /m => ok ino=1 mode=40755 nlink=3 uid=0 gid=0 size=4 blocks=1 blksize=4096 dev=0:3 rdev=0:0 a=-1699999999000000000 m=-1699999986999999995 c=-1699999987000000000 b=-1700000000000000000 mask=7ff
+tstat /m/file => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:3 rdev=0:0 a=-1699999998000000000 m=-1699999997999999995 c=-1699999998000000000 b=-1700000000000000000 mask=7ff
+tstat /m/dir => ok ino=3 mode=40755 nlink=3 uid=1000 gid=1000 size=2 blocks=1 blksize=4096 dev=0:3 rdev=0:0 a=-1699999996000000000 m=-1699999990999999995 c=-1699999991000000000 b=-1700000000000000000 mask=7ff
+umount /m => ok
+gmount /m a cache=remote_revalidating,aname=/dir,disable_file_handle_sharing => ok
+gmopts /m => ok trans=fd,rfdno=FD,wfdno=FD,aname=/dir,dfltuid=4294967294,dfltgid=4294967294,dcache=1000,cache=remote_revalidating,disable_file_handle_sharing
+tstat /m => ok ino=3 mode=40755 nlink=3 uid=1000 gid=1000 size=2 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999996000000000 m=-1699999990999999995 c=-1699999991000000000 b=-1700000000000000000 mask=7ff
+tstat /m/f2 => ok ino=5 mode=100600 nlink=1 uid=1000 gid=1000 size=8 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999992000000000 m=-1699999991999999995 c=-1699999992000000000 b=-1700000000000000000 mask=7ff
+gtree /m => ok /=3:3:40755:2:3:- /f2=0:5:100600:8:1:c
+umount /m => ok
+newgc 8589934592 => ok
+mkdir /m 0755 => ok
+gmount /m a - => ok
+tstat /m/file => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999998000000000 m=-1699999997999999995 c=-1699999998000000000 b=-1700000000000000000 mask=7ff
+gtree /m => ok /=3:1:40755:4:3:- /file=0:2:100644:20:1:c
+gcache /m => ok len=1 lru=[file] inodes=1
+tstat /m/dir/sub => ok ino=4 mode=40700 nlink=2 uid=1000 gid=1000 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999994000000000 m=-1699999993999999995 c=-1699999994000000000 b=-1700000000000000000 mask=7ff
+gtree /m => ok /=4:1:40755:4:3:- /dir=1:3:40755:2:3:- /dir/sub=0:4:40700:0:2:c /file=0:2:100644:20:1:c
+gcache /m => ok len=2 lru=[sub,file] inodes=1
+tstat /m/dir/nope => err=2
+tstat /m/nope/x => err=2
+tstat /m/file/x => err=20
+gtree /m => ok /=4:1:40755:4:3:- /dir=1:3:40755:2:3:- /dir/nope=neg /dir/sub=0:4:40700:0:2:c /file=0:2:100644:20:1:c /nope=neg
+gcache /m => ok len=2 lru=[sub,file] inodes=1
+tstat /m/lnk => ok ino=4 mode=40700 nlink=2 uid=1000 gid=1000 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999994000000000 m=-1699999993999999995 c=-1699999994000000000 b=-1700000000000000000 mask=7ff
+tstat /m/lnk nofollow => ok ino=6 mode=120777 nlink=1 uid=1000 gid=1000 size=7 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=0 m=-1699999989999999995 c=-1699999990000000000 b=-1700000000000000000 mask=7ff
+readlink /m/lnk => ok dir/sub
+readlink /m/file => err=22
+gtree /m => ok /=5:1:40755:4:3:- /dir=1:3:40755:2:3:- /dir/nope=neg /dir/sub=0:4:40700:0:2:c /file=0:2:100644:20:1:c /lnk=0:6:120777:7:1:ct /nope=neg
+tstat /m/dir/../file => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999998000000000 m=-1699999997999999995 c=-1699999998000000000 b=-1700000000000000000 mask=7ff
+tstat /m/./dir/./sub/.. => ok ino=3 mode=40755 nlink=3 uid=1000 gid=1000 size=2 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999996000000000 m=-1699999990999999995 c=-1699999991000000000 b=-1700000000000000000 mask=7ff
+get /m/dir/sub search => ok mnt=3 anon path=/m/dir/sub
+access /m/file 4 => ok
+access /m/dir/sub 1 => ok
+as user => ok
+access /m/dir/sub 1 => ok
+tstat /m/dir/sub/x => err=2
+as root => ok
+tstatfs /m => ok type=1021997 bsize=4096 blocks=1000 bfree=600 bavail=500 files=107 ffree=100 namelen=255 frsize=4096
+tstatfs /m/dir => ok type=1021997 bsize=4096 blocks=1000 bfree=600 bavail=500 files=107 ffree=100 namelen=255 frsize=4096
+statfs /m => ok type=1021997 flags=0 namelen=255
+gcache /m => ok len=3 lru=[sub,lnk,file] inodes=2
+drain /m => ok
+gcache /m => ok len=0 lru=[] inodes=0
+gtree /m => ok /=2:1:40755:4:3:- /nope=neg
+tstat /m/dir/f2 => ok ino=5 mode=100600 nlink=1 uid=1000 gid=1000 size=8 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999992000000000 m=-1699999991999999995 c=-1699999992000000000 b=-1700000000000000000 mask=7ff
+gtree /m => ok /=3:1:40755:4:3:- /dir=1:3:40755:2:3:- /dir/f2=0:5:100600:8:1:c /nope=neg
+umount /m => ok
+newgc 8589934592 => ok
+mkdir /m 0755 => ok
+gmount /m a dcache=2 => ok
+tstat /m/file => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999998000000000 m=-1699999997999999995 c=-1699999998000000000 b=-1700000000000000000 mask=7ff
+gcache /m => ok len=1 lru=[file] inodes=1
+tstat /m/dir/sub => ok ino=4 mode=40700 nlink=2 uid=1000 gid=1000 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999994000000000 m=-1699999993999999995 c=-1699999994000000000 b=-1700000000000000000 mask=7ff
+gcache /m => ok len=2 lru=[sub,file] inodes=1
+tstat /m/dir/f2 => ok ino=5 mode=100600 nlink=1 uid=1000 gid=1000 size=8 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999992000000000 m=-1699999991999999995 c=-1699999992000000000 b=-1700000000000000000 mask=7ff
+gcache /m => ok len=2 lru=[f2,sub] inodes=1
+gtree /m => ok /=3:1:40755:4:3:- /dir=2:3:40755:2:3:- /dir/f2=0:5:100600:8:1:c /dir/sub=0:4:40700:0:2:c
+tstat /m/lnk => ok ino=4 mode=40700 nlink=2 uid=1000 gid=1000 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999994000000000 m=-1699999993999999995 c=-1699999994000000000 b=-1700000000000000000 mask=7ff
+gcache /m => ok len=2 lru=[lnk,f2] inodes=2
+gtree /m => ok /=4:1:40755:4:3:- /dir=1:3:40755:2:3:- /dir/f2=0:5:100600:8:1:c /lnk=0:6:120777:7:1:ct
+open f /m/dir/f2 rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m/dir/f2
+gcache /m => ok len=2 lru=[lnk,f2] inodes=2
+gtree /m => ok /=4:1:40755:4:3:- /dir=1:3:40755:2:3:- /dir/f2=1:5:100600:8:1:cr /lnk=0:6:120777:7:1:ct
+close f => ok
+gcache /m => ok len=2 lru=[f2,lnk] inodes=2
+gtree /m => ok /=4:1:40755:4:3:- /dir=1:3:40755:2:3:- /dir/f2=0:5:100600:8:1:cr /lnk=0:6:120777:7:1:ct
+drain /m => ok
+gcache /m => ok len=0 lru=[] inodes=0
+gtree /m => ok /=2:1:40755:4:3:-
+umount /m => ok
+newgc 8589934592 => ok
+mkdir /m 0755 => ok
+gmount /m a - => ok
+open f /m/file rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/m/file
+gtree /m => ok /=3:1:40755:4:3:- /file=1:2:100644:20:1:rw
+read f 5 => ok n=5 data=3031323334
+pread f 3 4 => ok n=4 data=33343536
+rsum f 0 100 => ok n=20 data=30x1,31x1,32x1,33x1,34x1,35x1,36x1,37x1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1
+fstat f => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=20 mnt=3 dev=0:4 attr=0/2000 mask=17ff
+tfstat f => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=0 m=-1699999997999999995 c=-1699999998000000000 b=-1700000000000000000 mask=7ff
+tick 1000 => ok
+write f XYZ => ok n=3
+tfstat f => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=0 m=1000 c=1000 b=-1700000000000000000 mask=7ff
+srv a cat file => ok len=20 data=30x1,31x1,32x1,33x1,34x1,35x1,36x1,37x1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1 mode=100644 uid=1000 gid=1000 nlink=1 m=2 c=2 a=2
+fsync f => sync=ok data=ok
+srv a cat file => ok len=20 data=30x1,31x1,32x1,33x1,34x1,58x1,59x1,5ax1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1 mode=100644 uid=1000 gid=1000 nlink=1 m=14 c=2 a=2
+pwbytes f 4096 10 q => ok n=10
+tfstat f => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=4106 blocks=9 blksize=4096 dev=0:4 rdev=0:0 a=0 m=1000 c=1000 b=-1700000000000000000 mask=7ff
+rsum f 0 5000 => ok n=4106 data=30x1,31x1,32x1,33x1,34x1,58x1,59x1,5ax1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1,00x4076,71x10
+srv a cat file => ok len=4106 data=30x1,31x1,32x1,33x1,34x1,58x1,59x1,5ax1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1,00x4076,71x10 mode=100644 uid=1000 gid=1000 nlink=1 m=15 c=2 a=2
+pwrite f 30 tail => ok n=4
+rsum f 0 5000 => ok n=4106 data=30x1,31x1,32x1,33x1,34x1,58x1,59x1,5ax1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1,00x10,74x1,61x1,69x1,6cx1,00x4062,71x10
+seek f 0 2 => ok off=4106
+seek f 0 3 => ok off=0
+seek f 9000 3 => err=6 off=0
+seek f 0 4 => ok off=4106
+seek f -1 0 => err=22 off=0
+seek f 0 7 => err=22 off=0
+rwflags f 10 => r=err=95 w=err=95 rneg=err=22 wneg=err=22
+pread f 9000 4 => EOF n=0 data=-
+tick 1000 => ok
+fallocate f 0 0 6000 => ok
+tfstat f => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=6000 blocks=12 blksize=4096 dev=0:4 rdev=0:0 a=1000 m=2000 c=2000 b=-1700000000000000000 mask=7ff
+fallocate f 0 0 100 => ok
+tfstat f => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=6000 blocks=12 blksize=4096 dev=0:4 rdev=0:0 a=1000 m=2000 c=2000 b=-1700000000000000000 mask=7ff
+srv a cat file => ok len=6000 data=30x1,31x1,32x1,33x1,34x1,58x1,59x1,5ax1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1,00x4076,71x10,00x1894 mode=100644 uid=1000 gid=1000 nlink=1 m=15 c=2 a=2
+gsync /m => ok
+srv a cat file => ok len=6000 data=30x1,31x1,32x1,33x1,34x1,58x1,59x1,5ax1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1,00x10,74x1,61x1,69x1,6cx1,00x4062,71x10,00x1894 mode=100644 uid=1000 gid=1000 nlink=1 m=16 c=2 a=2
+fclose f => ok
+gtree /m => ok /=3:1:40755:4:3:- /file=0:2:100644:6000:1:crw
+open g /m/file rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m/file
+rsum g 0 7000 => ok n=6000 data=30x1,31x1,32x1,33x1,34x1,58x1,59x1,5ax1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1,00x10,74x1,61x1,69x1,6cx1,00x4062,71x10,00x1894
+fstatx g 7ff => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=6000 blocks=12 blksize=4096 dev=0:4 rdev=0:0 a=2000 m=2000 c=2000 b=-1700000000000000000 mask=7ff
+close g => ok
+open h /m/file wronly|trunc 0 => ok created=false r=false w=true flags=1 mnt=3 anon path=/m/file
+tfstat h => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=2000 m=2000 c=2000 b=-1700000000000000000 mask=7ff
+srv a cat file => ok len=0 data=- mode=100644 uid=1000 gid=1000 nlink=1 m=17 c=2 a=2
+pwbytes h 0 5 z => ok n=5
+close h => ok
+srv a cat file => ok len=5 data=7ax5 mode=100644 uid=1000 gid=1000 nlink=1 m=18 c=2 a=2
+setstat /m/file size=3 => ok
+tstat /m/file => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=3 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=2000 m=2000 c=2000 b=-1700000000000000000 mask=7ff
+srv a cat file => ok len=3 data=7ax3 mode=100644 uid=1000 gid=1000 nlink=1 m=1700000000 c=20 a=2
+open a /m/file wronly|append 0 => ok created=false r=false w=true flags=401 mnt=3 anon path=/m/file
+write a APP => ok n=3
+pwrite a 0 B => ok n=1
+close a => ok
+srv a cat file => ok len=7 data=7ax3,41x1,50x2,42x1 mode=100644 uid=1000 gid=1000 nlink=1 m=22 c=20 a=2
+open o /m/file rdwr|direct 0 => ok created=false r=true w=true flags=4002 mnt=3 anon path=/m/file
+pwrite o 1 dd => ok n=2
+pread o 0 8 => ok n=7 data=7a646441505042
+close o => ok
+srv a cat file => ok len=7 data=7ax1,64x2,41x1,50x2,42x1 mode=100644 uid=1000 gid=1000 nlink=1 m=23 c=20 a=2
+open s /m/file rdwr|sync 0 => ok created=false r=true w=true flags=101002 mnt=3 anon path=/m/file
+pwrite s 0 SS => ok n=2
+close s => ok
+srv a cat file => ok len=7 data=53x2,64x1,41x1,50x2,42x1 mode=100644 uid=1000 gid=1000 nlink=1 m=24 c=20 a=2
+open x /m/file rdonly|exec 0 => err=13 follow=true
+close x => nofd
+open w /m/dir wronly 0 => err=21 follow=true
+open d /m/dir rdonly|creat 0 => err=21 follow=true
+open p /m/dir rdonly|direct 0 => err=22 follow=true
+open l /m/lnk rdonly|nofollow 0 => err=40 follow=false
+gtree /m => ok /=5:1:40755:4:3:- /dir=0:3:40755:2:3:c /file=0:2:100644:7:1:crw /lnk=0:6:120777:7:1:c
+umount /m => ok
+srv a cat file => ok len=7 data=53x2,64x1,41x1,50x2,42x1 mode=100644 uid=1000 gid=1000 nlink=1 m=24 c=20 a=2
+newgc 8589934592 => ok
+mkdir /w 0755 => ok
+gmount /w a cache=fscache_writethrough => ok
+open f /w/file rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/w/file
+rsum f 0 100 => ok n=20 data=30x1,31x1,32x1,33x1,34x1,35x1,36x1,37x1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1
+pwrite f 0 WT => ok n=2
+srv a cat file => ok len=20 data=57x1,54x1,32x1,33x1,34x1,35x1,36x1,37x1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1 mode=100644 uid=1000 gid=1000 nlink=1 m=14 c=2 a=2
+pwbytes f 4096 3 k => ok n=3
+srv a cat file => ok len=4099 data=57x1,54x1,32x1,33x1,34x1,35x1,36x1,37x1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1,00x4076,6bx3 mode=100644 uid=1000 gid=1000 nlink=1 m=15 c=2 a=2
+close f => ok
+umount /w => ok
+mkdir /s 0755 => ok
+gmount /s b cache=remote_revalidating => ok
+tstat /s/file => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999998000000000 m=-1699999997999999995 c=-1699999998000000000 b=-1700000000000000000 mask=7ff
+gtree /s => ok /=3:1:40755:4:3:- /file=0:2:100644:20:1:c
+srv b write file NEWDATA => ok
+tstat /s/file => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=7 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999998000000000 m=-1699999985999999995 c=-1699999998000000000 b=-1700000000000000000 mask=7ff
+srv b rm file => ok
+tstat /s/file => err=2
+gtree /s => ok /=2:1:40755:3:3:-
+srv b add file 0100600 abc => ok
+tstat /s/file => ok ino=8 mode=100600 nlink=1 uid=1000 gid=1000 size=3 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999984000000000 m=-1699999983999999995 c=-1699999984000000000 b=-1700000000000000000 mask=7ff
+gtree /s => ok /=3:1:40755:4:3:- /file=0:8:100600:3:1:c
+tstat /s/dir/sub => ok ino=4 mode=40700 nlink=2 uid=1000 gid=1000 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999994000000000 m=-1699999993999999995 c=-1699999994000000000 b=-1700000000000000000 mask=7ff
+srv b rm dir/sub => ok
+tstat /s/dir/sub => err=2
+tstat /s/dir/../dir/f2 => ok ino=5 mode=100600 nlink=1 uid=1000 gid=1000 size=8 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999992000000000 m=-1699999991999999995 c=-1699999992000000000 b=-1700000000000000000 mask=7ff
+gtree /s => ok /=4:1:40755:4:3:- /dir=1:3:40755:1:2:- /dir/f2=0:5:100600:8:1:c /file=0:8:100600:3:1:c
+open f /s/dir/f2 rdwr 0 => ok created=false r=true w=true flags=2 mnt=4 anon path=/s/dir/f2
+rsum f 0 100 => ok n=8 data=64x1,69x1,72x1,20x1,66x1,69x1,6cx1,65x1
+srv b write dir/f2 changed!! => ok
+rsum f 0 100 => ok n=9 data=63x1,68x1,61x1,6ex1,67x1,65x1,64x1,21x2
+tfstat f => ok ino=5 mode=100600 nlink=1 uid=1000 gid=1000 size=9 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999992000000000 m=-1699999980999999995 c=-1699999992000000000 b=-1700000000000000000 mask=7ff
+fstatx f 7ff => ok ino=5 mode=100600 nlink=1 uid=1000 gid=1000 size=9 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999992000000000 m=-1699999980999999995 c=-1699999992000000000 b=-1700000000000000000 mask=7ff
+pwrite f 0 C => ok n=1
+srv b cat dir/f2 => ok len=9 data=43x1,68x1,61x1,6ex1,67x1,65x1,64x1,21x2 mode=100600 uid=1000 gid=1000 nlink=1 m=20 c=8 a=8
+setstat /s/dir/f2 mode=0640 => ok
+srv b cat dir/f2 => ok len=9 data=43x1,68x1,61x1,6ex1,67x1,65x1,64x1,21x2 mode=100640 uid=1000 gid=1000 nlink=1 m=20 c=21 a=8
+tstat /s/dir/f2 => ok ino=5 mode=100640 nlink=1 uid=1000 gid=1000 size=9 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999992000000000 m=-1699999979999999995 c=-1699999979000000000 b=-1700000000000000000 mask=7ff
+close f => ok
+mkdir /s/nd 0700 => ok
+srv b ls . => ok dir,file,lnk,nd,null
+rename /s/nd /s/nd2 => ok
+srv b ls . => ok dir,file,lnk,nd2,null
+rename2 /s/nd2 /s/nd3 noreplace => err=22
+mmap m1 f ms 0x10000 0x1000 0 0 => nofd
+umount /s => ok
+newgc 8589934592 => ok
+mkdir /m 0755 => ok
+gmount /m a - => ok
+open d /m/dir rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/m/dir
+dirents d => ok .:4:3:1,..:4:1:2,f2:8:5:3,sub:4:4:4
+mkdir /m/dir/newd 0750 => ok
+tstat /m/dir/newd => ok ino=8 mode=40750 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999986000000000 m=-1699999985999999995 c=-1699999986000000000 b=-1700000000000000000 mask=7ff
+dirents d => ok 
+seek d 0 0 => ok off=0
+dirents d => ok .:4:3:1,..:4:1:2,f2:8:5:3,newd:4:8:4,sub:4:4:5
+seek d 1 1 => ok off=6
+dirents d => ok 
+seek d -5 1 => ok off=1
+seek d 0 2 => err=22 off=0
+close d => ok
+open r /m rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m
+dirents r => ok .:4:1:1,..:4:1:2,dir:4:3:3,file:8:2:4,lnk:10:6:5,null:2:7:6
+close r => ok
+mkdir /m/dir/newd 0750 => err=17
+mkdir /m/dir/./x 0750 => ok
+symlink target /m/dir/sl => ok
+readlink /m/dir/sl => ok target
+tstat /m/dir/sl nofollow => ok ino=10 mode=120777 nlink=1 uid=0 gid=0 size=6 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=0 m=-1699999981999999995 c=-1699999982000000000 b=-1700000000000000000 mask=7ff
+link /m/file /m/dir/hl => ok
+tstat /m/dir/hl => ok ino=2 mode=100644 nlink=2 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999998000000000 m=-1699999997999999995 c=-1699999998000000000 b=-1700000000000000000 mask=7ff
+tstat /m/file => ok ino=2 mode=100644 nlink=2 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999998000000000 m=-1699999997999999995 c=-1699999998000000000 b=-1700000000000000000 mask=7ff
+gtree /m => ok /=4:1:40755:4:3:r /dir=4:3:40755:2:5:r /dir/hl=0:2:100644:20:2:c /dir/newd=0:8:40750:0:2:c /dir/sl=0:10:120777:6:1:ct /dir/x=0:9:40750:0:2:c /file=0:2:100644:20:2:c
+link /m/dir /m/dir/hd => err=1
+unlink /m/dir/hl => ok
+tstat /m/file => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999998000000000 m=-1699999997999999995 c=-1699999998000000000 b=-1700000000000000000 mask=7ff
+rename /m/dir/f2 /m/dir/f3 => ok
+tstat /m/dir/f2 => err=2
+tstat /m/dir/f3 => ok ino=5 mode=100600 nlink=1 uid=1000 gid=1000 size=8 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999992000000000 m=-1699999991999999995 c=0 b=-1700000000000000000 mask=7ff
+rename /m/dir/f3 /m/file => ok
+tstat /m/file => ok ino=5 mode=100600 nlink=1 uid=1000 gid=1000 size=8 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999992000000000 m=-1699999991999999995 c=0 b=-1700000000000000000 mask=7ff
+rename2 /m/dir/sl /m/dir/newd exchange => ok
+tstat /m/dir/sl => ok ino=8 mode=40750 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999986000000000 m=-1699999985999999995 c=0 b=-1700000000000000000 mask=7ff
+tstat /m/dir/newd nofollow => ok ino=10 mode=120777 nlink=1 uid=0 gid=0 size=6 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=0 m=-1699999981999999995 c=0 b=-1700000000000000000 mask=7ff
+rename2 /m/dir/sl /m/dir/newd exchange => ok
+rename2 /m/dir/sl /m/lnk noreplace => err=17
+rename2 /m/dir/sl /m/lnk2 noreplace|exchange => ok
+rename /m/dir /m/dir/sub/x => err=22
+rename /m/dir/sub /m/sub2 => ok
+tstat /m/sub2 => ok ino=4 mode=40700 nlink=2 uid=1000 gid=1000 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999994000000000 m=-1699999993999999995 c=0 b=-1700000000000000000 mask=7ff
+rmdir /m/dir/newd => ok
+rmdir /m/dir => err=39
+rmdir /m/dir/. => err=22
+rmdir /m/dir/.. => err=39
+unlink /m/dir => err=21
+unlink /m/dir/. => err=21
+unlink /m/file/ => err=20
+unlink /m/nope => err=2
+rmdir /m/nope => err=2
+srv a ls . => ok dir,file,lnk,lnk2,null,sub2
+srv a ls dir => ok x
+gtree /m => ok /=7:1:40755:4:4:r /dir=1:3:40755:2:3:r /dir/f2=neg /dir/f3=neg /dir/hl=neg /dir/newd=neg /dir/sl=neg /dir/sub=neg /dir/x=0:9:40750:0:2:c /file=0:5:100600:8:1:c /lnk=0:6:120777:7:1:c /lnk2=0:10:120777:6:1:ct /sub2=0:4:40700:0:2:c
+gcache /m => ok len=5 lru=[sub2,lnk,file,lnk2,x] inodes=3
+umount /m => ok
+newgc 8589934592 => ok
+mkdir /m 0755 => ok
+gmount /m a - => ok
+mknod /m/fifo 010644 => ok
+tstat /m/fifo => ok ino=8 mode=10644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999986000000000 m=-1699999985999999995 c=-1699999986000000000 b=-1700000000000000000 mask=7ff
+open p /m/fifo rdonly|nonblock 0 => err=1 follow=true
+mknod /m/sock 0140755 => ok
+tstat /m/sock => ok ino=9 mode=140755 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999984000000000 m=-1699999983999999995 c=-1699999984000000000 b=-1700000000000000000 mask=7ff
+open q /m/sock rdonly 0 => err=1 follow=true
+gbep /m/sock => ok other connect=err=111
+gbep /m/file => err=111
+gbep /m/nope => err=2
+bindsock /m/bs ep1 => ok
+tstat /m/bs => ok ino=10 mode=140777 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999982000000000 m=-1699999981999999995 c=-1699999982000000000 b=-1700000000000000000 mask=7ff
+gbep /m/bs => ok other connect=err=111
+open n /m/null rdwr 0 => err=6 follow=true
+mknoddev /m/dev2 020644 1 3 => ok
+tstat /m/dev2 => ok ino=11 mode=20644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:4 rdev=1:3 a=-1699999980000000000 m=-1699999979999999995 c=-1699999980000000000 b=-1700000000000000000 mask=7ff
+open n /m/dev2 rdwr 0 => err=6 follow=true
+synthmp /m/panic => ok
+tstat /m/panic => ok ino=1 mode=40777 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:3 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+synthmp /m/panic/sub => ok
+tstat /m/panic/sub => ok ino=2 mode=40777 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:3 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+mkdir /m/panic/d 0755 => err=1
+mknod /m/panic/f 010644 => err=1
+open o /m/panic rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/m/panic
+dirents o => ok .:4:1:1,..:4:1:2,sub:4:2:3
+close o => ok
+tstatfs /m/panic/sub => ok type=1021997 bsize=4096 blocks=1000 bfree=600 bavail=500 files=111 ffree=100 namelen=255 frsize=4096
+xattr /m/panic => get=err=61 list=ok/0 set=err=1 rm=err=1 acl=ok/true bep=err=111
+gtree /m => ok /=9:1:40755:4:4:- /bs=0:10:140777:0:1:c /dev2=0:11:20644:0:1:c /fifo=0:8:10644:0:1:c /file=0:2:100644:20:1:c /nope=neg /null=0:7:20666:0:1:c /panic=2:1:40777:0:3:s /panic/sub=1:2:40777:0:2:s /sock=0:9:140755:0:1:c
+srv a ls . => ok bs,dev2,dir,fifo,file,lnk,null,sock
+rmdir /m/panic/sub => ok
+rmdir /m/panic => ok
+gtree /m => ok /=8:1:40755:4:3:- /bs=0:10:140777:0:1:c /dev2=0:11:20644:0:1:c /fifo=0:8:10644:0:1:c /file=0:2:100644:20:1:c /nope=neg /null=0:7:20666:0:1:c /panic=neg /sock=0:9:140755:0:1:c
+umount /m => ok
+gmount /m a char_device_policy=passthrough => ok
+open n /m/null rdwr 0 => ok created=false r=true w=true flags=2 mnt=4 anon path=/m/null
+umount /m => err=16
+gmount /m a disable_fifo_open => ok
+open p /m/fifo rdonly|nonblock 0 => err=1 follow=true
+umount /m => ok
+newgc 8589934592 => ok
+mkdir /m 0755 => ok
+gmount /m a - => ok
+listx /m/file 100 => ok user.a,user.b
+getx /m/file user.a 100 => ok 7661
+getx /m/file user.b 3 => err=34
+getx /m/file user.nope 100 => err=61
+getx /m/file user.nope 100 => err=61
+getx /m/file trusted.x 100 => err=95
+getx /m/file system.x 100 => err=95
+setx /m/file user.c hello 0 => ok
+listx /m/file 100 => ok user.a,user.b,user.c
+getx /m/file user.c 100 => ok 68656c6c6f
+setx /m/file user.c again 1 => err=17
+setx /m/file user.d x 2 => err=61
+setx /m/file security.x x 0 => err=95
+rmx /m/file user.a => ok
+rmx /m/file user.a => err=61
+listx /m/file 100 => ok user.b,user.c
+getx /m/file user.a 100 => err=61
+fxattr x user.e val => nofd
+open x /m/file rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m/file
+fxattr x user.e val => set=ok get=ok/76616c list=ok/user.b,user.c,user.e rm=ok list=ok/user.b,user.c
+close x => ok
+listx /m/file 3 => ok user.b,user.c
+as user => ok
+getx /m/dir/sub user.a 100 => err=61
+setx /m/file user.u v 0 => ok
+as root => ok
+umount /m => ok
+gmount /m b cache=remote_revalidating => ok
+listx /m/file 100 => ok user.a,user.b
+getx /m/file user.a 100 => ok 7661
+setx /m/file user.z zz 0 => ok
+getx /m/file user.z 100 => ok 7a7a
+umount /m => ok
+newgc 8589934592 => ok
+mkdir /m 0755 => ok
+gmount /m a - => ok
+tstat /m/file => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999998000000000 m=-1699999997999999995 c=-1699999998000000000 b=-1700000000000000000 mask=7ff
+chmod /m/file 04755 => ok
+tstat /m/file => ok ino=2 mode=104755 nlink=1 uid=1000 gid=1000 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999998000000000 m=-1699999997999999995 c=0 b=-1700000000000000000 mask=7ff
+chown /m/file 7 8 => ok
+tstat /m/file => ok ino=2 mode=104755 nlink=1 uid=7 gid=8 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=-1699999998000000000 m=-1699999997999999995 c=0 b=-1700000000000000000 mask=7ff
+srv a cat file => ok len=20 data=30x1,31x1,32x1,33x1,34x1,35x1,36x1,37x1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1 mode=104755 uid=7 gid=8 nlink=1 m=2 c=15 a=2
+tick 5000 => ok
+setstat /m/file atime=10 mtime=20 => ok
+tstat /m/file => ok ino=2 mode=104755 nlink=1 uid=7 gid=8 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=10 m=20 c=5000 b=-1700000000000000000 mask=7ff
+setstat /m/file mtime=now => ok
+tstat /m/file => ok ino=2 mode=104755 nlink=1 uid=7 gid=8 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=10 m=5000 c=5000 b=-1700000000000000000 mask=7ff
+setstat /m/file ctime=5 => err=1
+setstat /m/dir size=3 => err=21
+setstat /m/lnk size=3 nofollow => err=22
+open f /m/file rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/m/file
+fsetstat f mode=06777 => ok
+tfstat f => ok ino=2 mode=106777 nlink=1 uid=7 gid=8 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=10 m=5000 c=5000 b=-1700000000000000000 mask=7ff
+write f w => ok n=1
+tfstat f => ok ino=2 mode=100777 nlink=1 uid=7 gid=8 size=20 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=10 m=5000 c=5000 b=-1700000000000000000 mask=7ff
+srv a cat file => ok len=20 data=77x1,31x1,32x1,33x1,34x1,35x1,36x1,37x1,38x1,39x1,61x1,62x1,63x1,64x1,65x1,66x1,67x1,68x1,69x1,6ax1 mode=100777 uid=7 gid=8 nlink=1 m=19 c=20 a=1700000000
+close f => ok
+open n /m/new creat|rdwr|excl 0640 => ok created=true r=true w=true flags=2 mnt=3 anon path=/m/new
+tfstat n => ok ino=8 mode=100640 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:4 rdev=0:0 a=-1699999979000000000 m=-1699999978999999995 c=-1699999979000000000 b=-1700000000000000000 mask=7ff
+open n2 /m/new creat|excl|rdwr 0640 => err=17 follow=true
+open n3 /m/new creat|rdwr 0640 => ok created=false r=true w=true flags=2 mnt=3 anon path=/m/new
+write n hi => ok n=2
+close n => ok
+close n3 => ok
+srv a cat new => ok len=2 data=68x1,69x1 mode=100640 uid=0 gid=0 nlink=1 m=23 c=21 a=21
+gtree /m => ok /=6:1:40755:4:3:- /dir=0:3:40755:2:3:c /file=0:2:100777:20:1:crw /lnk=0:6:120777:7:1:c /new=0:8:100640:2:1:crw
+as user => ok
+open u /m/file rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m/file
+open u /m/dir/sub/x creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/m/dir/sub/x
+mkdir /m/dir/sub/y 0755 => ok
+as root => ok
+umount /m => err=16
+newgc 8589934592 => ok
+mkdir /m 0755 => ok
+gmount /m a - => ok
+open f /m/file rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/m/file
+pwbytes f 0 8192 m => ok n=8192
+mmap m1 f ms1 0x10000 0x2000 0 1 => ok sentryowned=false namemut=0 huge=false
+translate m1 0 0x1000 0 0x2000 => ok [0x0-0x2000@0x0:rwx]
+translate m1 0x1000 0x3000 0x1000 0x3000 => bus:EOF [0x1000-0x2000@0x1000:rwx]
+translate m1 0x3000 0x4000 0x3000 0x4000 => bus:EOF []
+log => ok []
+pwbytes f 0 10 n => ok n=10
+setstat /m/file size=100 => ok
+log => ok [inval:ms1:0x11000-0x12000:true]
+translate m1 0 0x1000 0 0x2000 => ok [0x0-0x1000@0x0:rwx]
+munmap m1 => ok
+mmap m2 f ms2 0x20000 0x1000 0 0 => ok sentryowned=false namemut=0 huge=false
+translate m2 0 0x1000 0 0x1000 => ok [0x0-0x1000@0x0:rwx]
+munmap m2 => ok
+close f => ok
+umount /m => ok
+gmount /m a cache=remote_revalidating => ok
+open f /m/file rdonly 0 => ok created=false r=true w=false flags=0 mnt=4 anon path=/m/file
+mmap m3 f ms3 0x10000 0x1000 0 0 => err=19
+close f => ok
+umount /m => ok
+gmount /m a cache=fscache_writethrough => ok
+open f /m/file rdwr 0 => ok created=false r=true w=true flags=2 mnt=5 anon path=/m/file
+mmap m4 f ms4 0x10000 0x1000 0 1 => err=19
+close f => ok
+umount /m => ok
+gmount /m a disable_file_handle_sharing => ok
+open f /m/file rdwr 0 => ok created=false r=true w=true flags=2 mnt=6 anon path=/m/file
+mmap m5 f ms5 0x10000 0x1000 0 0 => err=19
+pwrite f 0 abc => ok n=3
+pread f 0 5 => ok n=5 data=6162636e6e
+tfstat f => ok ino=2 mode=100644 nlink=1 uid=1000 gid=1000 size=100 blocks=1 blksize=4096 dev=0:4 rdev=0:0 a=0 m=0 c=0 b=-1700000000000000000 mask=7ff
+fsync f => sync=ok data=ok
+fready f => ok 145 epollable=false
+close f => ok
+umount /m => ok
