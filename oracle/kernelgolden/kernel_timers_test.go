@@ -155,6 +155,7 @@ func kernelExtraSyscalls(table map[uintptr]kernel.Syscall) {
 		return 0, nil, t.IntervalTimerDelete(linux.TimerID(a[0].Int()))
 	})
 	kernelSeccompSyscalls(table)
+	kernelIdentitySyscalls(table)
 	table[302] = sc("prlimit64", func(t *kernel.Task, _ uintptr, a arch.SyscallArguments) (uintptr, *kernel.SyscallControl, error) {
 		lim := limits.Limit{Cur: a[0].Uint64(), Max: a[1].Uint64()}
 		if _, err := t.ThreadGroup().Limits().Set(limits.CPU, lim, true); err != nil {
@@ -211,6 +212,9 @@ func (f *kernelFixture) dumpHeader() {
 func (f *kernelFixture) dumpExtra(t *kernel.Task) {
 	if f.seccomp && t.ExitState() == kernel.TaskExitNone {
 		fmt.Fprintf(f.w, " sc=%d nnp=%v", t.SeccompMode(), t.GetNoNewPrivs())
+	}
+	if f.identity && t.ExitState() == kernel.TaskExitNone {
+		f.dumpIdentity(t)
 	}
 	if f.cpu && t.ExitState() == kernel.TaskExitNone {
 		s := t.CPUStats()

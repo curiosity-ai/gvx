@@ -1,8 +1,8 @@
 // Port of pkg/sentry/kernel/task_run.go, task_block.go, task_stop.go,
 // task_work.go, and the goroutine state accounting of task_sched.go.
 //
-// rseq, seccomp, CPU bandwidth throttling, vsyscall emulation, and SIGSEGV
-// locking of user faults are stage 2; their hooks keep Go's call sites.
+// CPU bandwidth throttling, vsyscall emulation, and SIGSEGV locking of user
+// faults are not ported yet; their hooks keep Go's call sites.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -64,6 +64,12 @@ internal sealed class RunApp : TaskRunState
                 return RunInterrupt.Instance;
             }
         }
+        // Apply restartable sequences; on failure, re-enter the run loop for
+        // signal delivery.
+        if (!t.RseqApplyPreempted())
+        {
+            return Instance;
+        }
         t.AccountTaskGoroutineEnter(KernelTGS.TaskGoroutineRunningApp);
         var err = t.P.Switch(t, t.MemoryManager()!, t.Arch(), t.RseqCPU, out var info, out var at);
         t.AccountTaskGoroutineLeave(KernelTGS.TaskGoroutineRunningApp);
@@ -117,6 +123,9 @@ internal sealed class RunApp : TaskRunState
         }
         if (err == PlatformPkg.ErrContextCPUPreempted)
         {
+            // Interrupt rseq critical sections and update per-thread CPU
+            // values before the next Switch.
+            t.RseqPreempted = true;
             return Instance;
         }
         Log.Warningf($"Unexpected SwitchToApp error: {err.Message}");
@@ -566,8 +575,4 @@ public sealed partial class Task
         Thread.Yield();
     }
 
-    // rseq is stage 2; Go's rseqInterrupt does nothing without registrations.
-    internal void RseqInterrupt()
-    {
-    }
 }

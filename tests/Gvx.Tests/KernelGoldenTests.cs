@@ -416,7 +416,16 @@ internal sealed partial class KernelTestFixture
             if (t.ExitState() == TaskExitState.TaskExitNone)
             {
                 var regs = ((Amd64Context)t.Arch()).Regs;
-                sb.Append(" ip=").Append(X(regs.Rip));
+                // The alternate stack region's address is random; print
+                // addresses in it relative to its start.
+                if (_alt.Value != 0 && regs.Rip >= _alt.Value && regs.Rip < _alt.Value + 16 * PageSize)
+                {
+                    sb.Append(" ip=a+").Append(X(regs.Rip - _alt.Value));
+                }
+                else
+                {
+                    sb.Append(" ip=").Append(X(regs.Rip));
+                }
                 if (regs.Rip >= HandlerBase && regs.Rip < HandlerBase + 65 * 0x100)
                 {
                     var si = new byte[128];
@@ -472,7 +481,7 @@ internal sealed partial class KernelTestFixture
         });
         Add(56, "clone", (t, a) =>
         {
-            var args = new CloneArgs { Flags = a[0].Value & ~0xffUL, ExitSignal = a[0].Value & 0xff, Stack = a[1].Value };
+            var args = new CloneArgs { Flags = a[0].Value & ~0xffUL, ExitSignal = a[0].Value & 0xff, Stack = a[1].Value, Pidfd = a[2].Value };
             var err = t.Clone(args, out var ntid, out var ctrl);
             return ((ulong)(long)ntid.Value, ctrl, err);
         });

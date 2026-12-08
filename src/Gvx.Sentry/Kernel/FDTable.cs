@@ -609,6 +609,18 @@ public sealed class FSContext : IRefCounter, ICheckedObject
         cwd.DecRef(ctx);
     }
 
+    // Replaces f with newF as t's context and drops t's reference on f; true
+    // if f must be destroyed (Go: unshareFromTask). Holding f's mutex keeps
+    // CheckAndPreventSharingOutsideTG consistent. t.Mu is held.
+    internal bool UnshareFromTask(Task t, FSContext newF)
+    {
+        lock (_mu)
+        {
+            t.SetFSContext(newF);
+            return _refs.DecRef(this);
+        }
+    }
+
     /// <summary>Returns a copy (Go: Fork).</summary>
     public FSContext Fork()
     {

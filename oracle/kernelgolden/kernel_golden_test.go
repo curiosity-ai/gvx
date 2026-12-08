@@ -215,6 +215,11 @@ type kernelFixture struct {
 	cpu bool
 	// seccomp adds the seccomp mode and no_new_privs to dump.
 	seccomp bool
+	// identity adds credentials and namespaces to dump; nsIDs numbers
+	// namespaces, and pidfds counts pidfd names.
+	identity bool
+	nsIDs    map[any]int
+	pidfds   int
 }
 
 // kernelCur is the fixture whose operations the registered syscall table
@@ -376,7 +381,13 @@ func (f *kernelFixture) dump() {
 			uint64(t.SignalMask()), uint64(t.TaskPendingSignals()), uint64(tg.PendingSignals()), uint32(t.ExitStatus()))
 		if t.ExitState() == kernel.TaskExitNone {
 			regs := &t.Arch().StateData().Regs
-			fmt.Fprintf(f.w, " ip=%#x", regs.Rip)
+			// The alternate stack region's address is random; print
+			// addresses in it relative to its start.
+			if f.alt != 0 && hostarch.Addr(regs.Rip) >= f.alt && hostarch.Addr(regs.Rip) < f.alt+16*hostarch.PageSize {
+				fmt.Fprintf(f.w, " ip=a+%#x", regs.Rip-uint64(f.alt))
+			} else {
+				fmt.Fprintf(f.w, " ip=%#x", regs.Rip)
+			}
 			if regs.Rip >= kernelHandlerBase && regs.Rip < kernelHandlerBase+65*0x100 {
 				var si [128]byte
 				var uc [8]byte
@@ -425,6 +436,7 @@ func kernelSyscallTable() *kernel.SyscallTable {
 				Flags:      a[0].Uint64() &^ 0xff,
 				ExitSignal: a[0].Uint64() & 0xff,
 				Stack:      a[1].Uint64(),
+				Pidfd:      a[2].Uint64(),
 			}
 			ntid, ctrl, err := t.Clone(&args)
 			return uintptr(ntid), ctrl, err
@@ -984,6 +996,7 @@ func TestGoldenKernel(t *testing.T) {
 	}
 	kernelTimersGolden(t, filepath.Join(dir, "timers.txt"))
 	kernelSeccompGolden(t, filepath.Join(dir, "seccomp.txt"))
+	kernelIdentityGolden(t, filepath.Join(dir, "identity.txt"))
 }
 
 // kernelClocks is a fake sentrytime.Clocks whose readings come from lists.

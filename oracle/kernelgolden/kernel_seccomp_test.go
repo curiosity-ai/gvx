@@ -126,7 +126,7 @@ func (f *kernelFixture) seccompOp(fs []string, n func(int) uint64) bool {
 			fmt.Fprintf(f.w, "  | %s\n", line)
 		}
 	default:
-		return false
+		return f.identityOp(fs, n)
 	}
 	return true
 }

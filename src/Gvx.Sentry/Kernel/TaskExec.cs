@@ -1,5 +1,5 @@
 // Port of pkg/sentry/kernel/task_image.go and task_exec.go. Seccheck
-// execve points, rseq resets, pidfds, and ptrace exec events are stage 2.
+// execve points are not ported.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -257,7 +257,13 @@ internal sealed class RunExecveAfterSiblingExitStop(TaskImage image, Credentials
             t.Tg.TerminationSignalField = new Signal(Linux.SIGCHLD);
             t.Tg.ExecedField = true;
             t.UpdateRSSLocked();
+            // Restartable sequence state is discarded.
+            t.RseqPreempted = false;
             t.RseqCPU = -1;
+            t.RseqAddr = default;
+            t.RseqSignature = 0;
+            t.OldRSeqCPUAddr = default;
+            Volatile.Write(ref t.Tg.OldRSeqCritical, OldRSeqCriticalRegion.Empty);
             t.Tg.Pidns.Owner.Mu.Unlock();
 
             t.UnshareFdTable(t.FdTable!.CurrentMaxFDs());
@@ -345,6 +351,14 @@ public sealed partial class Task
         Tg.LeaderLocked = this;
         oldLeader.ExitParentNotified = true;
         oldLeader.ExitParentAcked = true;
+        NotifyPIDFDsOnDeathLocked();
+        // In taking the old leader's identity, t takes over its pidfds. The old
+        // pid struct cannot be ready yet, since t, a subthread, exists.
+        if (oldLeader.Pid is { } pid)
+        {
+            pid.T = this;
+            (Pid, oldLeader.Pid) = (pid, null);
+        }
         oldLeader.ExitNotifyLocked(false);
     }
 

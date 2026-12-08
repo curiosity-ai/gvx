@@ -358,6 +358,7 @@ internal sealed partial class KernelTestFixture
             t.SetNoNewPrivs();
             return (0, null, Errno.NOERRNO);
         });
+        AddIdentitySyscalls(add);
         add(302, "prlimit64", (t, a) =>
         {
             var err = t.ThreadGroup().Limits().Set(LimitType.CPU, new Limit(a[0].Value, a[1].Value), true, out _);
@@ -425,7 +426,7 @@ internal sealed partial class KernelTestFixture
                 }
                 break;
             default:
-                return false;
+                return IdentityOp(fs, n);
         }
         return true;
     }
@@ -444,6 +445,10 @@ internal sealed partial class KernelTestFixture
         {
             sb.Append(CultureInfo.InvariantCulture, $" sc={t.SeccompMode()} nnp={(t.GetNoNewPrivs() ? "true" : "false")}");
         }
+        if (Identity && t.ExitState() == TaskExitState.TaskExitNone)
+        {
+            DumpIdentity(t, sb);
+        }
         if (Cpu && t.ExitState() == TaskExitState.TaskExitNone)
         {
             var s = t.CPUStats();
@@ -457,10 +462,10 @@ internal sealed partial class KernelTestFixture
     }
 
     /// <summary>Replays a script golden of oracle/kernelgolden against a fresh kernel.</summary>
-    public static void Replay(string name, bool bubble, bool cpu, bool seccomp = false)
+    public static void Replay(string name, bool bubble, bool cpu, bool seccomp = false, bool identity = false)
     {
         string[] golden = Golden.Lines("kernel", name);
-        var f = new KernelTestFixture { Cpu = cpu, Seccomp = seccomp };
+        var f = new KernelTestFixture { Cpu = cpu, Seccomp = seccomp, Identity = identity };
         if (bubble)
         {
             f.Sched = new KernelFakeScheduler();
@@ -562,6 +567,15 @@ public sealed class KernelStage2GoldenTests
     }
 
     private static SyscallFilter SyscallFilterForTest() => KernelTestFixture.SeccompFilterForTest(2);
+
+    [Fact]
+    public void IdentityMatchesGo()
+    {
+        if (Supported())
+        {
+            KernelTestFixture.Replay("identity.txt", bubble: false, cpu: false, identity: true);
+        }
+    }
 
     [Fact]
     public void SeccompMatchesGo()

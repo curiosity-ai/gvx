@@ -1,5 +1,5 @@
-// Port of pkg/sentry/kernel/task_exit.go. pidfd notifications, seccheck
-// points, kcov, cgroups, and ptrace (tracers and tracees) are stage 2; with
+// Port of pkg/sentry/kernel/task_exit.go. Seccheck points, kcov, cgroups,
+// and ptrace (tracers and tracees) are not ported yet; with
 // no tracer, Go's ptrace branches reduce to the paths below.
 
 using Gvx.Abi;
@@ -374,6 +374,11 @@ public sealed partial class Task
         {
             return;
         }
+        if (this != Tg.LeaderLocked || Tg.TasksCount == 1)
+        {
+            // A subthread or an empty group leader.
+            NotifyPIDFDsLocked();
+        }
         if (!ExitTracerNotified)
         {
             ExitTracerNotified = true;
@@ -441,6 +446,7 @@ public sealed partial class Task
             Tg.IOUsageField.Accumulate(IoUsage);
             if (this != Tg.LeaderLocked)
             {
+                NotifyPIDFDsOnDeathLocked();
                 if (tc == 1)
                 {
                     Tg.LeaderLocked!.ExitNotifyLocked(false);
@@ -450,6 +456,7 @@ public sealed partial class Task
             {
                 Tg.PidWithinNS.Store(0);
                 Tg.ProcessGroupField!.DecRefWithParent(Tg.ParentPG());
+                NotifyPIDFDsOnDeathLocked();
             }
             ParentField?.ChildrenLocked.Remove(this);
             ExecOnDestroyActions();

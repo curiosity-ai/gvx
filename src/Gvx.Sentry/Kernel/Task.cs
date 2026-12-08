@@ -170,6 +170,12 @@ public sealed partial class Task : IFutexTarget, IContext
         _ipcns = cfg.IPCNamespace;
         _mountNamespace = cfg.MountNamespace;
         RseqCPU = -1;
+        RseqAddr = cfg.RSeqAddr;
+        if (cfg.MakePIDFD)
+        {
+            Pid = new PidStruct(this);
+        }
+        RseqSignature = cfg.RSeqSignature;
         _futexWaiter = Gvx.Sentry.Kernel.Futex.Waiter.NewWaiter();
         _containerID = cfg.ContainerID;
         UserCountersField = cfg.UserCounters;
