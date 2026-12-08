@@ -595,4 +595,162 @@ close f
 hcat t hfile
 umount /h
 `,
+	// Directfs over a host tree: the real gofer server donates a host FD to
+	// the mount point and the client makes host syscalls (directfs_inode.go).
+	// Sockets fall back to lisafs (gtree flag L) for connect, bind, and
+	// xattrs.
+	`newgc 8589934592
+mkdir /h 0755
+dmount /h t -
+gmopts /h
+gtree /h
+tstat /h
+tstat /h/hfile
+open f /h/hfile rdonly 0
+gtree /h
+rsum f 0 9000
+open g /h/hfile rdwr 0
+gtree /h
+pwrite g 4 XY
+rsum f 0 10
+hcat t hfile
+hwrite t hfile 0 Z
+rsum g 0 4
+pwbytes g 8190 4 e
+tfstat f
+hcat t hfile
+mmap m1 f ms1 0x10000 0x2000 0 0
+translate m1 0 0x1000 0 0x2000
+mmap m2 g ms2 0x20000 0x1000 0 1
+translate m2 0 0x1000 0 0x1000
+munmap m1
+munmap m2
+fallocate g 0 0 9000
+tfstat g
+fsync g
+seek g 0 2
+close f
+close g
+hcat t hfile
+tstat /h/hdir
+tstat /h/hdir/inner
+tstat /h/hdir/nope
+tstat /h/hfile/x
+open d /h/hdir rdonly|directory 0
+fstatx d 7ff
+sdirents d
+close d
+tstat /h/hlnk
+tstat /h/hlnk nofollow
+readlink /h/hlnk
+readlink /h/hfile
+tstat /h/hfifo
+open p /h/hfifo wronly|nonblock 0
+open r /h/hfifo rdonly|nonblock 0
+fready r
+hfifow t hfifo pipedata
+read r 4
+close p
+open p /h/hfifo wronly|nonblock 0
+write p xyz
+read r 20
+close p
+close r
+tstat /h/hsock
+gtree /h
+gbep /h/hsock
+getx /h/hsock user.k 10
+listx /h/hsock 100
+gtree /h
+mkdir /h/new 0700
+tstat /h/new
+open n /h/new/f creat|rdwr 0640
+write n created
+tfstat n
+close n
+open n /h/new/f creat|excl|rdwr 0640
+hcat t new/f
+rename /h/new/f /h/new/g
+hcat t new/g
+tstat /h/new/f
+rename /h/hfile /h/new/g noreplace
+symlink hfile /h/sl
+readlink /h/sl
+tstat /h/sl nofollow
+link /h/hfile /h/hl
+tstat /h/hl
+tstat /h/hfile
+link /h/sl /h/sl2
+readlink /h/sl2
+tstat /h/sl2 nofollow
+unlink /h/hl
+tstat /h/hfile
+setstat /h/new/g size=3 mode=0600
+hcat t new/g
+tstat /h/new/g
+setstat /h/new/g atime=5 mtime=7
+setstat /h/sl mode=0600 nofollow
+setstat /h/sl atime=5 nofollow
+setstat /h/hdir atime=5 mtime=6
+setstat /h/hsock mode=0700
+tstat /h/hsock
+setstat /h/new/g uid=7 gid=8
+tstat /h/new/g
+setx /h/new/g user.k v 0
+getx /h/new/g user.k 10
+getx /h/new/g user.k 0
+getx /h/new/g user.nope 10
+listx /h/new/g 100
+listx /h/new/g 0
+rmx /h/new/g user.k
+rmx /h/new/g user.k
+listx /h/new/g 100
+mknod /h/node 0100644
+tstat /h/node
+mknod /h/cdev 020644
+mknod /h/blk 060644
+hbind /h/bsock ep1
+tstat /h/bsock
+gtree /h
+hep ep1 listen 4
+gbep /h/bsock
+hbind /h/bsock2 ep2 fail
+tstat /h/bsock2
+hep ep1 close
+unlink /h/bsock
+unlink /h/node
+open d /h rdonly|directory 0
+sdirents d
+close d
+unlink /h/new
+rmdir /h/new
+unlink /h/new/g
+rmdir /h/new
+unlink /h/sl
+unlink /h/sl2
+gtree /h
+umount /h
+dmount /h t cache=remote_revalidating
+tstat /h/hdir/inner
+open f /h/hfile rdonly 0
+rsum f 0 4
+hwrite t hfile 0 Q
+rsum f 0 4
+close f
+hadd t hdir/inner2 abc
+hrm t hdir/inner
+tstat /h/hdir/inner
+tstat /h/hdir/inner2
+gtree /h
+umount /h
+dmount /h t aname=/hdir
+dmount /h t disable_file_handle_sharing
+open f /h/hfile rdwr 0
+pwrite f 0 S
+pread f 0 3
+gtree /h
+close f
+hcat t hfile
+umount /h
+`,
 }

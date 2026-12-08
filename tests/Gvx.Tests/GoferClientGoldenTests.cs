@@ -73,4 +73,23 @@ public sealed class GoferClientGoldenTests
         Assert.True(write == 0, $"write allocated {write} bytes");
         Assert.True(stat == 0, $"stat allocated {stat} bytes");
     }
+
+    [Fact]
+    public void DirectfsStatRevalidateDoesNotAllocate()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux() && Environment.SystemPageSize == 4096, "memfd-backed MemoryFile with 4 KiB pages");
+        using var bench = new GoferClientBenchState(GoferClientBenchState.DirectfsSetup, "/h/hfile", "/h");
+        for (int i = 0; i < 4; i++)
+        {
+            bench.Stat();
+        }
+        long stat = Alloc.Min(() =>
+        {
+            for (int i = 0; i < 1000; i++)
+            {
+                bench.Stat();
+            }
+        });
+        Assert.True(stat == 0, $"directfs stat allocated {stat} bytes");
+    }
 }

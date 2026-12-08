@@ -1608,6 +1608,7 @@ public sealed partial class Loader
             {
                 if (_procSelfFD > 0)
                 {
+                    Gvx.Sentry.Fsimpl.Gofer.Gofer.SetProcSelfFD(-1);
                     if (Gvx.Interop.Posix.Close(_procSelfFD) is var r && r < 0)
                     {
                         throw new InvalidOperationException($"closing procSelfFD: {Gvx.Host.HostErrno.FromResult(r).Message()}");

@@ -40,3 +40,25 @@ public class GoferClientBench
     [Benchmark(Description = "GoferClient/OpenClose")]
     public void OpenClose() => _st.OpenClose();
 }
+
+// Twins of BenchmarkGoferDirectfs in oracle/bench_goferclient_test.go. Both
+// sides mount the gofer client in directfs mode over a host tree with
+// remote revalidation, so a stat revalidates with statx(2) on the host and
+// an open reopens the control FD through /proc/self/fd.
+[Config(typeof(PortConfig))]
+public class GoferDirectfsBench
+{
+    private GoferClientBenchState _st = null!;
+
+    [GlobalSetup]
+    public void Setup() => _st = new GoferClientBenchState(GoferClientBenchState.DirectfsSetup, "/h/hfile", "/h");
+
+    [GlobalCleanup]
+    public void Cleanup() => _st.Dispose();
+
+    [Benchmark(Description = "GoferDirectfs/StatRevalidate")]
+    public void StatRevalidate() => _st.Stat();
+
+    [Benchmark(Description = "GoferDirectfs/OpenClose")]
+    public void OpenClose() => _st.OpenClose();
+}

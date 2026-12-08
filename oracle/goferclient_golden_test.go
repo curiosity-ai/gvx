@@ -192,6 +192,10 @@ func gcU64(v reflect.Value, name string) uint64 {
 	return gcField(v, name).Addr().Interface().(*atomicbitops.Uint64).Load()
 }
 
+func gcI32(v reflect.Value, name string) int32 {
+	return gcField(v, name).Addr().Interface().(*atomicbitops.Int32).Load()
+}
+
 func gcI64(v reflect.Value, name string) int64 {
 	return gcField(v, name).Addr().Interface().(*atomicbitops.Int64).Load()
 }
@@ -221,6 +225,19 @@ func gcDentry(d reflect.Value) string {
 	impl := gcField(in, "impl")
 	if impl.IsNil() {
 		flags += "s"
+	} else if impl.Elem().Type().String() == "*gofer.directfsInode" {
+		// Directfs inodes keep their handles in host FDs; L marks a lisafs
+		// control FD.
+		di := impl.Elem().Elem()
+		if gcI32(in, "readFD") >= 0 {
+			flags += "r"
+		}
+		if gcI32(in, "writeFD") >= 0 {
+			flags += "w"
+		}
+		if gcField(di, "controlFDLisa").Addr().Interface().(*lisafs.ClientFD).Ok() {
+			flags += "L"
+		}
 	} else {
 		li := impl.Elem().Elem()
 		if gcField(li, "readFDLisa").Addr().Interface().(*lisafs.ClientFD).Ok() {
@@ -408,10 +425,13 @@ func (gc *gcState) run1(line string) string {
 		// A failed mount may or may not own fd by now, so fd is left open.
 		_, err = st.vfs.MountAt(ctx, st.creds, "none", st.vtPop(f[1], true, nil), gofer.Name, opts)
 		return vtErr(err)
-	case "hmount":
+	case "hmount", "dmount":
 		// hmount <path> <tree> <opts|->: serves the host tree named tree
 		// (made on first use) with the real gofer server, and mounts the
-		// gofer client on it with virtual inode numbers.
+		// gofer client on it with virtual inode numbers. dmount mounts it in
+		// directfs mode: the server donates a host FD to the mount point and
+		// the client makes host syscalls on it.
+		directfs := f[0] == "dmount"
 		h := gc.hosts[f[2]]
 		if h == nil {
 			h = gcHostBuild()
@@ -435,6 +455,8 @@ func (gc *gcState) run1(line string) string {
 			RGID:     os.Getgid(),
 			EGID:     os.Getegid(),
 			Groups:   []int{0},
+
+			DonateMountPointFD: directfs,
 		})
 		conn, err := server.CreateConnection(serverSock, h.root, fsgofer.ConnectionOpts(false), impl)
 		if err != nil {
@@ -446,6 +468,10 @@ func (gc *gcState) run1(line string) string {
 			panic(err)
 		}
 		data := fmt.Sprintf("trans=fd,rfdno=%d,wfdno=%d,virtual_inode_numbers", fd, fd)
+		if directfs {
+			gofer.SetProcSelfFD(fsgofer.ProcSelfFD())
+			data += ",directfs"
+		}
 		if f[3] != "-" {
 			data += "," + vtPathArg(f[3])
 		}
@@ -473,6 +499,37 @@ func (gc *gcState) run1(line string) string {
 			return "error"
 		}
 		return "ok"
+	case "hrm":
+		// hrm <tree> <path>: removes the host file or empty directory.
+		if err := os.Remove(filepath.Join(gc.hosts[f[1]].root, f[2])); err != nil {
+			return "error"
+		}
+		return "ok"
+	case "hadd":
+		// hadd <tree> <path> <data>: creates the host file (0644).
+		p := filepath.Join(gc.hosts[f[1]].root, f[2])
+		if err := os.WriteFile(p, []byte(f[3]), 0o644); err != nil {
+			return "error"
+		}
+		if err := os.Chmod(p, 0o644); err != nil {
+			return "error"
+		}
+		return "ok"
+	case "sdirents":
+		// sdirents <fd>: the dirents of fd sorted by name, as name:type:ino.
+		// Host directories list entries in an order that depends on the
+		// host filesystem.
+		fd, ok := st.fds[f[1]]
+		if !ok {
+			return "nofd"
+		}
+		var ents []string
+		err := fd.IterDirents(ctx, vfs.IterDirentsCallbackFunc(func(d vfs.Dirent) error {
+			ents = append(ents, fmt.Sprintf("%s:%d:%d", d.Name, d.Type, d.Ino))
+			return nil
+		}))
+		sort.Strings(ents)
+		return fmt.Sprintf("%s %s", vtErr(err), strings.Join(ents, ","))
 	case "hfifow":
 		// hfifow <tree> <path> <data>: writes data to the host fifo, which
 		// must have a reader.

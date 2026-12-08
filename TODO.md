@@ -488,7 +488,7 @@ Ported: 293 of 387 packages, 487913 of 928983 non-test Go lines (52.52%).
 ### Level 25
 
 - [x] `pkg/sentry/fdimport` (259 lines): `Gvx.Sentry/Fdimport/`
-- [ ] `pkg/sentry/fsimpl/gofer` (12619 lines): partial, `Gvx.Sentry/Fsimpl/Gofer/ (lisafs mode); remaining: directfs, save/restore, Landlock slots`
+- [ ] `pkg/sentry/fsimpl/gofer` (12619 lines): partial, `Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes); remaining: save/restore, Landlock slots`
 - [ ] `pkg/sentry/socket/netlink/genetlink` (724 lines)
 - [ ] `pkg/sentry/socket/netlink/netfilter` (3336 lines): partial, `Gvx.Sentry/Socket/Netlink/Netfilter/; remaining: ipset netlink subsystem`
 - [ ] `pkg/sentry/socket/netlink/rdma` (322 lines)
@@ -512,7 +512,7 @@ Ported: 293 of 387 packages, 487913 of 928983 non-test Go lines (52.52%).
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
 - [ ] `pkg/rungvx` (12888 lines)
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, directfs, hostinet and plugin networks, NAT blob, fuse registration, compat log`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, hostinet and plugin networks, NAT blob, fuse registration, compat log`
 
 ### Level 29
 
