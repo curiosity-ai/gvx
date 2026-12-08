@@ -318,7 +318,7 @@ func protoGScalar(fd protoreflect.FieldDescriptor, r *rand.Rand) protoreflect.Va
 		case 1:
 			return protoreflect.ValueOfFloat32(float32(math.Inf(1 - 2*r.IntN(2))))
 		default:
-			return protoreflect.ValueOfFloat32(math.Float32frombits(r.Uint32() &^ (0xff << 23) | (uint32(100+r.IntN(56)) << 23)))
+			return protoreflect.ValueOfFloat32(math.Float32frombits(r.Uint32()&^(0xff<<23) | (uint32(100+r.IntN(56)) << 23)))
 		}
 	case protoreflect.DoubleKind:
 		switch r.IntN(5) {
@@ -327,7 +327,7 @@ func protoGScalar(fd protoreflect.FieldDescriptor, r *rand.Rand) protoreflect.Va
 		case 1:
 			return protoreflect.ValueOfFloat64(math.NaN())
 		default:
-			return protoreflect.ValueOfFloat64(math.Float64frombits(r.Uint64() &^ (0x7ff << 52) | (uint64(900+r.IntN(250)) << 52)))
+			return protoreflect.ValueOfFloat64(math.Float64frombits(r.Uint64()&^(0x7ff<<52) | (uint64(900+r.IntN(250)) << 52)))
 		}
 	case protoreflect.StringKind:
 		return protoreflect.ValueOfString(protoGString(r))
