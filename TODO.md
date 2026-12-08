@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 218 of 425 packages, 380558 of 971148 non-test Go lines (39.19%).
+Ported: 219 of 425 packages, 394487 of 971148 non-test Go lines (40.62%).
 
 ### Level 0
 
@@ -431,7 +431,7 @@ Ported: 218 of 425 packages, 380558 of 971148 non-test Go lines (39.19%).
 - [ ] `pkg/sentry/fsimpl/ext4lite` (15207 lines)
 - [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux, default options, in-memory metadata); remaining: .gvx_meta journal, Windows and Darwin, other mount options, host watcher, save/restore, O_TMPFILE`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
-- [ ] `pkg/sentry/mm` (13929 lines)
+- [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save/restore and async page loading not ported)`
 - [ ] `runsc/container` (4099 lines)
 - [ ] `runsc/gofer/net` (1071 lines)
 

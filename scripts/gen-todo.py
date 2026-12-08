@@ -164,6 +164,7 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "pkg/sentry/mm": "Gvx.Sentry/Mm/ (save/restore and async page loading not ported)",
     "pkg/sentry/socket/unix/transport": "Gvx.Sentry/Socket/Unix/Transport/",
     "pkg/sentry/fsimpl/tmpfs": "Gvx.Sentry/Fsimpl/Tmpfs/ (tar, fscheckpoint, and save/restore deferred)",
     "pkg/sentry/platform/ptrace": "Gvx.Platform/Ptrace/ (linux/amd64 engine; arm64 host pieces pending)",

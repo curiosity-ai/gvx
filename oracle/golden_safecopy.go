@@ -26,6 +26,9 @@ import (
 
 func init() { registerGolden("safecopy", goldenSafecopy) }
 
+// safecopyKeep makes the golden buffers escape to the heap.
+var safecopyKeep [][]uint64
+
 func safecopyErr(err error, base uintptr) string {
 	switch e := err.(type) {
 	case nil:
@@ -51,6 +54,9 @@ func goldenSafecopy(dir string) error {
 		// Words keep the buffers 8-byte aligned.
 		srcW := make([]uint64, size/8)
 		dstW := make([]uint64, size/8)
+		// Keep the buffers on the heap. On the stack they could move when the
+		// goroutine stack grows, which would shift the rebased error offsets.
+		safecopyKeep = append(safecopyKeep, srcW, dstW)
 		src := unsafe.Slice((*byte)(unsafe.Pointer(&srcW[0])), size)
 		dst := unsafe.Slice((*byte)(unsafe.Pointer(&dstW[0])), size)
 		for i := 0; i < 400; i++ {
