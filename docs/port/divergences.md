@@ -154,6 +154,10 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | Protobuf unknown fields | Keeps unknown fields as raw bytes in arrival order. | Google.Protobuf regroups unknown fields by number, then by wire type. Only ascending numbers with one wire type each round-trip byte for byte. | Library design. Golden vectors use that layout (`protoGUnknown`). | `ProtoWireGoldenTests.RoundTripMatchesGoBytes` |
 | `prototext` and `protojson` single-line output | Adds one extra space per separator when the binary hash is odd (`internal/detrand`). | `ProtoText` and `ProtoJson` emit the canonical form, which Go emits with detrand off. The oracle zeroes the seed through `go:linkname`. | Go output differs between builds; the canonical form is the only stable one. | `ProtoWireGoldenTests.TextMatchesGo` |
 | `prototext` of `google.protobuf.Any` | Expands the payload as `[type_url]:{...}` when the global registry knows the type. | Prints `type_url` and `value` fields. | C# has no global type registry. | None (no generated message embeds `Any`). |
+| `eventchannel.SocketEmitter` | Takes a host fd and writes through `unet.Socket`. | Takes an `IEventSocket`; `StreamEventSocket` adapts a `Stream`. | Host fds belong to the host layer; this assembly has no P/Invoke. | `EventchannelGoldenTests.SocketStreamMatchesGo` |
+| `eventchannel` multi-emitter order | Visits emitters in random map order. | Visits them in insertion order. | One of Go's outcomes. | `EventchannelGoldenTests.MultiEmitterDropsHungUpEmitters` |
+| `eventchannel` error text | Formats the emitter with `%v` (a Go struct dump) and quotes Go protobuf decode errors. | Uses the emitter's `ToString` and the Google.Protobuf exception message. | No Go struct printer; different decoder. | `EventchannelGoldenTests.MultiEmitterDropsHungUpEmitters` |
+| `eventchannel.ProcessAll` timestamp line | Prints `time.Now()` with the zone abbreviation and a monotonic reading since process start. | Prints `UTC` at offset zero and the numeric offset otherwise; the monotonic reading counts from first use. | .NET has no portable zone abbreviations. Clocks never match anyway. | `EventchannelGoldenTests.ProcessAllMatchesGo` (times masked) |
 
 ## Upstream Defects Reproduced on Purpose
 
@@ -169,3 +173,5 @@ Each entry names the Go behavior, the C# behavior, and the test that pins it. Ad
 | `cpuid.regsFromVendorID` (amd64) | Builds EDX from byte 10 twice and never reads byte 11. | Same. |
 | `cpuid.FeatureSet.ToStatic` (amd64) | Bounds the leaf 4 loop by CPUID leaf 1 ECX, a feature register. | Same; the loop still stops at the first null cache. |
 | `tcpconntrack` SYN-ACK window scale | Clamps `original.shiftCnt` when `reply.shiftCnt` exceeds 14. | Same (`StackDepsTests.Golden`). |
+| `eventchannel.ProcessAll` filters | Events named in the filter list are hidden, although the field is called `allowlist`. | Same (`EventchannelGoldenTests.ProcessAllMatchesGo`). |
+| `eventchannel.processOne` | Always reads ten length bytes, so a final frame shorter than that fails with `unexpected EOF`, and bytes past a short frame are dropped. | Same (`EventchannelGoldenTests.ProcessAllShortFrameIsUnexpectedEOF`). |
