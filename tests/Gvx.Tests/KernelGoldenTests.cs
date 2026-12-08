@@ -263,7 +263,7 @@ internal sealed class KernelTestFixture
 
     private static readonly Lock s_tableMu = new();
     private static KernelTestFixture? s_current;
-    private static bool s_registered;
+    private static SyscallTable? s_table;
 
     private sealed class Work(Action<KTask> fn) : ITaskWorker
     {
@@ -748,15 +748,6 @@ internal sealed class KernelTestFixture
 
     public void Init()
     {
-        lock (s_tableMu)
-        {
-            s_current = this;
-            if (!s_registered)
-            {
-                SyscallTable.Register(BuildTable());
-                s_registered = true;
-            }
-        }
         Gvx.Cpuid.Amd64.Cpuid.Initialize();
         MemutilPkg.CreateMemFD("kernel-golden", 0, out long memfd);
         if (MemoryFile.NewMemoryFile(memfd, new MemoryFileOpts { Accounting = MemoryLocked.NewMemoryLocked() }, out var mf) != Errno.NOERRNO)
@@ -764,6 +755,12 @@ internal sealed class KernelTestFixture
             throw new InvalidOperationException("NewMemoryFile failed");
         }
         K = new KernelT(Plat);
+        lock (s_tableMu)
+        {
+            s_current = this;
+            s_table ??= BuildTable();
+        }
+        TestSyscallRouter.Use(K, s_table);
         K.SetMemoryFile(mf!);
         if (Vdso.PrepareVDSO(mf!, out VDSO? vdso) != Errno.NOERRNO)
         {

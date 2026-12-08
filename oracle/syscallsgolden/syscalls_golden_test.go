@@ -410,6 +410,18 @@ func newSysFixture(t *testing.T, w *bufio.Writer) *sysFixture {
 		}); err != nil {
 			f.t.Fatalf("MMap: %v", err)
 		}
+		// Descriptors 0, 1, and 2 are read-only opens of the root.
+		root := t.FSContext().RootDirectory()
+		defer root.DecRef(t)
+		pop := &vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse("/")}
+		file, err := t.Kernel().VFS().OpenAt(t, t.Credentials(), pop, &vfs.OpenOptions{Flags: linux.O_RDONLY})
+		if err != nil {
+			f.t.Fatalf("OpenAt: %v", err)
+		}
+		defer file.DecRef(t)
+		if _, err := t.NewFDs(0, []*vfs.FileDescription{file, file, file}, kernel.FDFlags{}); err != nil {
+			f.t.Fatalf("NewFDs: %v", err)
+		}
 	})
 	return f
 }
@@ -551,11 +563,6 @@ type sysScript struct {
 	name  string
 	lines []string
 }
-
-// sysScripts lists the scenarios. Append new scenarios at the end so the
-// output of earlier ones stays byte-identical. Addresses are in the scratch
-// region at 0x10000000.
-var sysScripts = []sysScript{}
 
 func TestGoldenSyscalls(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_SYSCALLS")

@@ -362,7 +362,7 @@ internal sealed class FileData : Cache, ICacheBackend
 }
 
 /// <summary>A regular file description (Go: regularFD).</summary>
-internal sealed class RegularFD : FileDescriptionImpl
+internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
 {
     public readonly FileDescription Vfsfd = new();
     private readonly HostfsDentry _d;
