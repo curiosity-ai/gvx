@@ -1,8 +1,7 @@
 // Port of pkg/state/state.go: Save, Load, the stream header, and errors.
 //
-// Only the legacy wire engine is ported. Go's default graph engine writes a
-// different stream format (marked by graphObjectFlag in the header), which
-// Load rejects.
+// Both engines are ported: the graph engine (the default, as in Go) and
+// the legacy wire engine. Load detects the engine from the header.
 
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -54,20 +53,64 @@ public static class State
     internal static StateException Wrap(string context, Exception inner, bool replace = false) =>
         new(replace ? context : $"{context}: {inner.Message}", inner);
 
+    private static volatile bool s_useLegacyEngine;
+
     /// <summary>
-    /// Saves the graph rooted at root to w (state.Save with the legacy
-    /// engine). context is passed to generated code as Sink.Context.
+    /// Enables or disables the graph engine for Save (EnableGraphEngine).
+    /// Load detects the engine of a stream from its header.
+    /// </summary>
+    public static void EnableGraphEngine(bool enable) => s_useLegacyEngine = !enable;
+
+    /// <summary>Reports whether Save uses the graph engine (GraphEngineEnabled).</summary>
+    public static bool GraphEngineEnabled => !s_useLegacyEngine;
+
+    /// <summary>
+    /// Saves the graph rooted at root to w (state.Save). The graph engine
+    /// is used unless <see cref="EnableGraphEngine"/> turned it off.
+    /// context is passed to generated code as Sink.Context.
     /// </summary>
     public static void Save<T>(Stream w, T root, object? context = null) where T : class, IStateClass<T>
+    {
+        if (GraphEngineEnabled)
+        {
+            SaveGraph(w, root, context);
+        }
+        else
+        {
+            SaveLegacy(w, root, context);
+        }
+    }
+
+    /// <summary>Saves with the legacy wire engine.</summary>
+    public static void SaveLegacy<T>(Stream w, T root, object? context = null) where T : class, IStateClass<T>
     {
         ArgumentNullException.ThrowIfNull(root);
         var e = new Encoder(new Writer(w), context);
         Run(() => e.Save(root, ((ClassStateType<T>)T.StateType).ObjectCodec));
     }
 
+    /// <summary>Saves with the graph engine (saveGraph).</summary>
+    public static void SaveGraph<T>(Stream w, T root, object? context = null) where T : class, IStateClass<T>
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        GraphEncoder g = GraphEncoder.Rent(context);
+        var type = (ClassStateType<T>)T.StateType;
+        try
+        {
+            g.Save(root, type.ObjectCodec, type.GoType, g.Final);
+        }
+        catch (Exception ex) when (ex is not (StateException or InsufficientExecutionStackException or OutOfMemoryException))
+        {
+            throw new StateException(ex.Message, ex);
+        }
+        WriteGraphHeader(w, (ulong)g.Final.N);
+        w.Write(g.Final.Written);
+        g.Return();
+    }
+
     /// <summary>
-    /// Loads a graph saved by <see cref="Save{T}"/> or by Go's legacy engine
-    /// into root (state.Load). context is passed to AfterLoad methods.
+    /// Loads a graph saved by <see cref="Save{T}"/> or by Go into root
+    /// (state.Load). context is passed to AfterLoad methods.
     /// </summary>
     public static void Load<T>(Stream r, T root, object? context = null) where T : class, IStateClass<T>
     {
@@ -78,12 +121,72 @@ public static class State
         {
             Failf($"expected an object graph, got {hdr.Length} bytes of raw data");
         }
+        var type = (ClassStateType<T>)T.StateType;
         if (hdr.Graph)
         {
-            throw new NotSupportedException("graph-engine object streams are not supported; save with the legacy wire engine");
+            if (hdr.Length > MaxStreamLength)
+            {
+                throw new StateException($"invalid object graph length {hdr.Length}");
+            }
+            DecBuf input;
+            if (r is MemoryStream ms && ms.TryGetBuffer(out ArraySegment<byte> seg) && (ulong)(ms.Length - ms.Position) >= hdr.Length)
+            {
+                // Decode in place rather than copying the stream.
+                int start = seg.Offset + (int)ms.Position;
+                input = new DecBuf(seg.Array!, start, start + (int)hdr.Length);
+                ms.Position += (long)hdr.Length;
+            }
+            else
+            {
+                byte[] data = new byte[hdr.Length];
+                int n = 0;
+                while (n < data.Length)
+                {
+                    int got = r.Read(data, n, data.Length - n);
+                    if (got == 0)
+                    {
+                        throw new StateException(n == 0 ? "EOF" : "unexpected EOF");
+                    }
+                    n += got;
+                }
+                input = new DecBuf(data, 0, data.Length);
+            }
+            GraphDecoder g = GraphDecoder.Rent(input, context);
+            try
+            {
+                g.Load(root, type.GoType);
+            }
+            catch (Exception ex) when (ex is not (StateException or InsufficientExecutionStackException or OutOfMemoryException))
+            {
+                throw new StateException(ex.Message, ex);
+            }
+            g.Return();
+            return;
         }
         var d = new Decoder(wr, context);
-        Run(() => d.Load(root, ((ClassStateType<T>)T.StateType).ObjectCodec, hdr.Length));
+        Run(() => d.Load(root, type.ObjectCodec, hdr.Length));
+    }
+
+    /// <summary>The maximum length of an object graph (maxStreamLength).</summary>
+    private const ulong MaxStreamLength = 1UL << 40;
+
+    /// <summary>Writes the header of a graph-engine stream of length bytes (writeGraphHeader).</summary>
+    internal static void WriteGraphHeader(Stream w, ulong length)
+    {
+        if ((length & (ObjectFlag | GraphObjectFlag)) != 0)
+        {
+            Failf($"impossibly huge length: {length}");
+        }
+        ulong v = length | ObjectFlag | GraphObjectFlag;
+        Span<byte> b = stackalloc byte[10];
+        int n = 0;
+        while (v >= 0x80)
+        {
+            b[n++] = (byte)(v | 0x80);
+            v >>= 7;
+        }
+        b[n++] = (byte)v;
+        w.Write(b[..n]);
     }
 
     /// <summary>Converts non-state exceptions to StateException (safely).</summary>

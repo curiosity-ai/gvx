@@ -45,6 +45,9 @@ public abstract class Codec<T>
     {
     }
 
+    /// <summary>Whether values can refer to other objects, so walks must visit them.</summary>
+    internal virtual bool CanReach => false;
+
     /// <summary>A new element for arrays of T: inline structs are allocated.</summary>
     internal virtual T NewElement() => default!;
 
@@ -56,6 +59,26 @@ public abstract class Codec<T>
 
     private protected static void WrongKind(IObject encoded, string kind) =>
         State.Failf($"unknown object {WireText.Of(encoded)} for {GoFmt.Q(kind)}");
+
+    /// <summary>The Go type of values (reflect.Type of the field).</summary>
+    public abstract GoType GoType { get; }
+
+    /// <summary>encodeValue for the graph engine.</summary>
+    internal virtual void GraphEncode(GraphEncoder e, T value) =>
+        throw new NotSupportedException($"the graph engine cannot save {GoType}");
+
+    /// <summary>Encodes plain data as its memory representation (pod structs and arrays).</summary>
+    internal virtual void GraphEncodeRaw(GraphEncoder e, T value) => GraphEncode(e, value);
+
+    /// <summary>decodeValue for the graph engine.</summary>
+    internal virtual void GraphDecode(GraphDecoder d, ref T target) =>
+        throw new NotSupportedException($"the graph engine cannot load {GoType}");
+
+    /// <summary>Decodes plain data from its memory representation.</summary>
+    internal virtual void GraphDecodeRaw(GraphDecoder d, ref T target) => GraphDecode(d, ref target);
+
+    /// <summary>Prints a value for PrintGraph.</summary>
+    internal virtual void GraphPrint(GraphPrinter p, T value, int depth) => p.Write("(" + GoType + ")");
 }
 
 /// <summary>Codecs of the predeclared types.</summary>
@@ -72,6 +95,7 @@ public static class Codecs
     public static readonly Codec<ushort> Uint16 = new UintCodec<ushort>("uint16");
     public static readonly Codec<uint> Uint32 = new UintCodec<uint>("uint32");
     public static readonly Codec<ulong> Uint64 = new UintCodec<ulong>("uint64");
+    public static readonly Codec<ulong> Uintptr = new UintCodec<ulong>("uintptr");
     public static readonly Codec<float> Float32 = new Float32Codec();
     public static readonly Codec<double> Float64 = new Float64Codec();
     public static readonly Codec<Complex64> Complex64 = new Complex64Codec();
@@ -79,7 +103,7 @@ public static class Codecs
     public static readonly Codec<ByteString> String = new StringCodec();
     public static readonly Codec<GoInt> GoInt = new MappedCodec<GoInt, long>(Int, v => v.Value, v => new GoInt(v));
     public static readonly Codec<GoUint> GoUint = new MappedCodec<GoUint, ulong>(Uint, v => v.Value, v => new GoUint(v));
-    public static readonly Codec<GoUintptr> GoUintptr = new MappedCodec<GoUintptr, ulong>(new UintCodec<ulong>("uintptr"), v => v.Value, v => new GoUintptr(v));
+    public static readonly Codec<GoUintptr> GoUintptr = new MappedCodec<GoUintptr, ulong>(Uintptr, v => v.Value, v => new GoUintptr(v));
 }
 
 internal sealed class BoolCodec : Codec<bool>
@@ -125,6 +149,25 @@ internal sealed class BoolCodec : Codec<bool>
     internal override ITypeSpec FindType(Encoder e) => e.FindPrimitive("bool");
 
     internal override string GoKind => "bool";
+
+    public override GoType GoType => GoType.Bool;
+
+    internal override void GraphEncode(GraphEncoder e, bool value) => e.Out.Byte(value ? (byte)1 : (byte)0);
+
+    internal override void GraphDecode(GraphDecoder d, ref bool target)
+    {
+        byte v = d.In.Byte();
+        if (v > 1)
+        {
+            State.Failf($"invalid bool {v}");
+        }
+        if (v != 0 || !d.KeepZero)
+        {
+            target = v != 0;
+        }
+    }
+
+    internal override void GraphPrint(GraphPrinter p, bool value, int depth) => p.Write(value ? "true" : "false");
 }
 
 internal sealed class IntCodec<T>(string kind) : Codec<T> where T : struct, IBinaryInteger<T>, ISignedNumber<T>
@@ -157,6 +200,58 @@ internal sealed class IntCodec<T>(string kind) : Codec<T> where T : struct, IBin
     internal override ITypeSpec FindType(Encoder e) => e.FindPrimitive(kind);
 
     internal override string GoKind => kind;
+
+    private readonly GoType _goType = GoType.ByName(kind);
+    private static readonly int s_size = T.Zero.GetByteCount();
+
+    public override GoType GoType => _goType;
+
+    internal override void GraphEncode(GraphEncoder e, T value)
+    {
+        if (s_size == 1)
+        {
+            e.Out.Byte(byte.CreateTruncating(value));
+            return;
+        }
+        e.Out.Varint(long.CreateTruncating(value));
+    }
+
+    internal override void GraphEncodeRaw(GraphEncoder e, T value) => e.Out.Raw(ulong.CreateTruncating(value), s_size);
+
+    internal override void GraphDecode(GraphDecoder d, ref T target)
+    {
+        if (s_size == 1)
+        {
+            byte b = d.In.Byte();
+            if (b != 0 || !d.KeepZero)
+            {
+                target = T.CreateTruncating((sbyte)b);
+            }
+            return;
+        }
+        long v = d.In.Varint();
+        T t = T.CreateTruncating(v);
+        if (long.CreateTruncating(t) != v)
+        {
+            State.Failf($"signed integer {v} overflows {kind}");
+        }
+        if (v != 0 || !d.KeepZero)
+        {
+            target = t;
+        }
+    }
+
+    internal override void GraphDecodeRaw(GraphDecoder d, ref T target)
+    {
+        T v = T.CreateTruncating(d.In.Raw(s_size));
+        if (!T.IsZero(v) || !d.KeepZero)
+        {
+            target = v;
+        }
+    }
+
+    internal override void GraphPrint(GraphPrinter p, T value, int depth) =>
+        p.Write(long.CreateTruncating(value).ToString(System.Globalization.CultureInfo.InvariantCulture));
 }
 
 internal sealed class UintCodec<T>(string kind) : Codec<T> where T : struct, IBinaryInteger<T>, IUnsignedNumber<T>
@@ -189,6 +284,58 @@ internal sealed class UintCodec<T>(string kind) : Codec<T> where T : struct, IBi
     internal override ITypeSpec FindType(Encoder e) => e.FindPrimitive(kind);
 
     internal override string GoKind => kind;
+
+    private readonly GoType _goType = GoType.ByName(kind);
+    private static readonly int s_size = T.Zero.GetByteCount();
+
+    public override GoType GoType => _goType;
+
+    internal override void GraphEncode(GraphEncoder e, T value)
+    {
+        if (s_size == 1)
+        {
+            e.Out.Byte(byte.CreateTruncating(value));
+            return;
+        }
+        e.Out.Uvarint(ulong.CreateTruncating(value));
+    }
+
+    internal override void GraphEncodeRaw(GraphEncoder e, T value) => e.Out.Raw(ulong.CreateTruncating(value), s_size);
+
+    internal override void GraphDecode(GraphDecoder d, ref T target)
+    {
+        if (s_size == 1)
+        {
+            byte b = d.In.Byte();
+            if (b != 0 || !d.KeepZero)
+            {
+                target = T.CreateTruncating(b);
+            }
+            return;
+        }
+        ulong v = d.In.Uvarint();
+        T t = T.CreateTruncating(v);
+        if (ulong.CreateTruncating(t) != v)
+        {
+            State.Failf($"unsigned integer {v} overflows {kind}");
+        }
+        if (v != 0 || !d.KeepZero)
+        {
+            target = t;
+        }
+    }
+
+    internal override void GraphDecodeRaw(GraphDecoder d, ref T target)
+    {
+        T v = T.CreateTruncating(d.In.Raw(s_size));
+        if (!T.IsZero(v) || !d.KeepZero)
+        {
+            target = v;
+        }
+    }
+
+    internal override void GraphPrint(GraphPrinter p, T value, int depth) =>
+        p.Write(ulong.CreateTruncating(value).ToString(System.Globalization.CultureInfo.InvariantCulture) + "u");
 }
 
 internal sealed class Float32Codec : Codec<float>
@@ -218,6 +365,21 @@ internal sealed class Float32Codec : Codec<float>
     internal override ITypeSpec FindType(Encoder e) => e.FindPrimitive("float32");
 
     internal override string GoKind => "float32";
+
+    public override GoType GoType => GoType.Float32;
+
+    internal override void GraphEncode(GraphEncoder e, float value) => e.Out.Uint32(BitConverter.SingleToUInt32Bits(value));
+
+    internal override void GraphDecode(GraphDecoder d, ref float target)
+    {
+        uint v = d.In.Uint32();
+        if (v != 0 || !d.KeepZero)
+        {
+            target = BitConverter.UInt32BitsToSingle(v);
+        }
+    }
+
+    internal override void GraphPrint(GraphPrinter p, float value, int depth) => p.Write(GoFmt.Float(value));
 }
 
 internal sealed class Float64Codec : Codec<double>
@@ -247,6 +409,21 @@ internal sealed class Float64Codec : Codec<double>
     internal override ITypeSpec FindType(Encoder e) => e.FindPrimitive("float64");
 
     internal override string GoKind => "float64";
+
+    public override GoType GoType => GoType.Float64;
+
+    internal override void GraphEncode(GraphEncoder e, double value) => e.Out.Uint64(BitConverter.DoubleToUInt64Bits(value));
+
+    internal override void GraphDecode(GraphDecoder d, ref double target)
+    {
+        ulong v = d.In.Uint64();
+        if (v != 0 || !d.KeepZero)
+        {
+            target = BitConverter.UInt64BitsToDouble(v);
+        }
+    }
+
+    internal override void GraphPrint(GraphPrinter p, double value, int depth) => p.Write(GoFmt.Float(value));
 }
 
 internal sealed class Complex64Codec : Codec<Complex64>
@@ -274,6 +451,28 @@ internal sealed class Complex64Codec : Codec<Complex64>
     internal override ITypeSpec FindType(Encoder e) => e.FindPrimitive("complex64");
 
     internal override string GoKind => "complex64";
+
+    public override GoType GoType => GoType.Complex64;
+
+    internal override void GraphEncode(GraphEncoder e, Complex64 value)
+    {
+        e.Out.Uint32(BitConverter.SingleToUInt32Bits(value.Real));
+        e.Out.Uint32(BitConverter.SingleToUInt32Bits(value.Imag));
+    }
+
+    internal override void GraphDecode(GraphDecoder d, ref Complex64 target)
+    {
+        ReadOnlySpan<byte> b = d.In.Next(8);
+        ulong bits = System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(b);
+        if (!d.KeepZero || bits != 0)
+        {
+            target = new Complex64(
+                BitConverter.UInt32BitsToSingle(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b)),
+                BitConverter.UInt32BitsToSingle(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b[4..])));
+        }
+    }
+
+    internal override void GraphPrint(GraphPrinter p, Complex64 value, int depth) => p.Write(GoFmt.Complex(new Complex(value.Real, value.Imag)));
 }
 
 internal sealed class Complex128Codec : Codec<Complex>
@@ -302,6 +501,27 @@ internal sealed class Complex128Codec : Codec<Complex>
     internal override ITypeSpec FindType(Encoder e) => e.FindPrimitive("complex128");
 
     internal override string GoKind => "complex128";
+
+    public override GoType GoType => GoType.Complex128;
+
+    internal override void GraphEncode(GraphEncoder e, Complex value)
+    {
+        e.Out.Uint64(BitConverter.DoubleToUInt64Bits(value.Real));
+        e.Out.Uint64(BitConverter.DoubleToUInt64Bits(value.Imaginary));
+    }
+
+    internal override void GraphDecode(GraphDecoder d, ref Complex target)
+    {
+        ReadOnlySpan<byte> b = d.In.Next(16);
+        ulong re = System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(b);
+        ulong im = System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(b[8..]);
+        if (!d.KeepZero || (re | im) != 0)
+        {
+            target = new Complex(BitConverter.UInt64BitsToDouble(re), BitConverter.UInt64BitsToDouble(im));
+        }
+    }
+
+    internal override void GraphPrint(GraphPrinter p, Complex value, int depth) => p.Write(GoFmt.Complex(value));
 }
 
 internal sealed class StringCodec : Codec<ByteString>
@@ -328,11 +548,32 @@ internal sealed class StringCodec : Codec<ByteString>
     internal override ITypeSpec FindType(Encoder e) => e.FindPrimitive("string");
 
     internal override string GoKind => "string";
+
+    public override GoType GoType => GoType.String;
+
+    internal override void GraphEncode(GraphEncoder e, ByteString value) => e.Out.String(value.Span);
+
+    internal override void GraphDecode(GraphDecoder d, ref ByteString target)
+    {
+        int n = d.In.ByteLength();
+        if (n != 0)
+        {
+            target = new ByteString(d.In.Next(n));
+        }
+        else if (!d.KeepZero)
+        {
+            target = ByteString.Empty;
+        }
+    }
+
+    internal override void GraphPrint(GraphPrinter p, ByteString value, int depth) => p.Text(Statefile.GoQuote.Quote(value.Span));
 }
 
 /// <summary>A wrapper type that encodes as its underlying value (GoInt and friends).</summary>
 internal sealed class MappedCodec<T, TBase>(Codec<TBase> inner, Func<T, TBase> unwrap, Func<TBase, T> wrap) : Codec<T>
 {
+    internal override bool CanReach => inner.CanReach;
+
     internal override bool IsZero(T value) => inner.IsZero(unwrap(value));
 
     internal override IObject Encode(Encoder e, T value, bool asValue) => inner.Encode(e, unwrap(value), asValue);
@@ -347,11 +588,35 @@ internal sealed class MappedCodec<T, TBase>(Codec<TBase> inner, Func<T, TBase> u
     internal override ITypeSpec FindType(Encoder e) => inner.FindType(e);
 
     internal override string GoKind => inner.GoKind;
+
+    public override GoType GoType => inner.GoType;
+
+    internal override void GraphEncode(GraphEncoder e, T value) => inner.GraphEncode(e, unwrap(value));
+
+    internal override void GraphEncodeRaw(GraphEncoder e, T value) => inner.GraphEncodeRaw(e, unwrap(value));
+
+    internal override void GraphDecode(GraphDecoder d, ref T target)
+    {
+        TBase v = unwrap(target);
+        inner.GraphDecode(d, ref v);
+        target = wrap(v);
+    }
+
+    internal override void GraphDecodeRaw(GraphDecoder d, ref T target)
+    {
+        TBase v = unwrap(target);
+        inner.GraphDecodeRaw(d, ref v);
+        target = wrap(v);
+    }
+
+    internal override void GraphPrint(GraphPrinter p, T value, int depth) => inner.GraphPrint(p, unwrap(value), depth);
 }
 
 /// <summary>A field of savable class type: a Go pointer *T.</summary>
 public sealed class RefCodec<T> : Codec<T?> where T : class, IStateClass<T>
 {
+    internal override bool CanReach => true;
+
     public static readonly RefCodec<T> Instance = new();
 
     internal override bool IsZero(T? value) => value is null;
@@ -399,16 +664,67 @@ public sealed class RefCodec<T> : Codec<T?> where T : class, IStateClass<T>
     {
         if (value is not null)
         {
-            w.Reach(value, ((ClassStateType<T>)T.StateType).ObjectCodec);
+            w.Reach(value, _objCodec ??= Type.ObjectCodec);
         }
     }
 
     internal override string GoKind => "ptr";
+
+    private GoType? _goType;
+
+    private static ClassStateType<T> Type => (ClassStateType<T>)T.StateType;
+
+    public override GoType GoType => _goType ??= GoType.PointerTo(T.StateType.GoType);
+
+    private GoType? _elemTi;
+    private ObjectCodec? _objCodec;
+
+    internal override void GraphEncode(GraphEncoder e, T? value)
+    {
+        if (value is null)
+        {
+            e.Out.Byte(0);
+            return;
+        }
+        e.EncodePointer(value, _elemTi ??= T.StateType.GoType, _objCodec ??= Type.ObjectCodec);
+    }
+
+    internal override void GraphDecode(GraphDecoder d, ref T? target)
+    {
+        ulong v = d.In.Uvarint();
+        if (v == 0)
+        {
+            if (!d.KeepZero)
+            {
+                target = null;
+            }
+            return;
+        }
+        object o = d.PtrRef(_elemTi ??= T.StateType.GoType, GoType, v);
+        if (o is not T t)
+        {
+            State.Failf($"pointer {GoType} refers to a {o.GetType().Name}");
+            return;
+        }
+        target = t;
+    }
+
+    internal override void GraphPrint(GraphPrinter p, T? value, int depth)
+    {
+        if (value is null)
+        {
+            p.Write("nil");
+            return;
+        }
+        p.Write(p.Ref(value, T.StateType.GoType));
+    }
 }
 
 /// <summary>A field of savable class type held by value ([Inline]): a Go struct T.</summary>
 public sealed class InlineCodec<T> : Codec<T> where T : class, IStateClass<T>
 {
+    internal override bool CanReach => true;
+
     public static readonly InlineCodec<T> Instance = new();
 
     private static ClassStateType<T> Type => (ClassStateType<T>)T.StateType;
@@ -448,11 +764,43 @@ public sealed class InlineCodec<T> : Codec<T> where T : class, IStateClass<T>
     }
 
     internal override string GoKind => "struct";
+
+    private GoType? _ti;
+
+    public override GoType GoType => _ti ??= T.StateType.GoType;
+
+    internal override void GraphEncode(GraphEncoder e, T value)
+    {
+        value ??= Type.Create();
+        GoType ti = GoType;
+        if (e.TrySplice(value, ti))
+        {
+            return;
+        }
+        value.StateSave(new Sink(e, ti.Pod));
+    }
+
+    internal override void GraphDecode(GraphDecoder d, ref T target)
+    {
+        target ??= Type.Create();
+        GoType ti = GoType;
+        if (ti.Pod)
+        {
+            target.StateLoad(new Source(d, true));
+            return;
+        }
+        d.DecodeClass(ti, target);
+        d.LastRef = -1;
+    }
+
+    internal override void GraphPrint(GraphPrinter p, T value, int depth) => p.Struct(value, Type, depth);
 }
 
 /// <summary>A savable struct: a Go struct nothing points to.</summary>
 public sealed class StructCodec<T> : Codec<T> where T : struct, IStateStruct<T>
 {
+    internal override bool CanReach => true;
+
     public static readonly StructCodec<T> Instance = new();
 
     internal override ZeroKind ZeroKind => ZeroKind.Never;
@@ -481,12 +829,62 @@ public sealed class StructCodec<T> : Codec<T> where T : struct, IStateStruct<T>
     internal override void Walk(T value, Walker w) => T.StateWalk(ref value, w);
 
     internal override string GoKind => "struct";
+
+    public override GoType GoType => T.StateType.GoType;
+
+    internal override void GraphEncode(GraphEncoder e, T value) => T.StateSave(ref value, new Sink(e, T.StateType.GoType.Pod));
+
+    internal override void GraphDecode(GraphDecoder d, ref T target)
+    {
+        GoType ti = T.StateType.GoType;
+        if (ti.Pod)
+        {
+            T.StateLoad(ref target, new Source(d, true));
+            return;
+        }
+        d.DecodeStruct(ti, ref target);
+        d.LastRef = -1;
+    }
+
+    internal override void GraphPrint(GraphPrinter p, T value, int depth) => p.ValueStruct(value, (StructStateType<T>)T.StateType, depth);
 }
 
 /// <summary>An interface field (Go any or a named interface).</summary>
 public sealed class InterfaceCodec<T> : Codec<T>
 {
-    public static readonly InterfaceCodec<T> Instance = new();
+    internal override bool CanReach => true;
+
+    public static readonly InterfaceCodec<T> Instance = new(GoType.Any);
+
+    private readonly GoType _goType;
+
+    /// <summary>Creates the codec of an interface field of Go type goType (any or a named interface).</summary>
+    public InterfaceCodec(GoType goType) => _goType = goType;
+
+    public override GoType GoType => _goType;
+
+    internal override void GraphEncode(GraphEncoder e, T value) => e.EncodeInterface(value);
+
+    internal override void GraphDecode(GraphDecoder d, ref T target)
+    {
+        if (!d.DecodeInterface(out object? v))
+        {
+            return;
+        }
+        if (v is null)
+        {
+            target = default!;
+            return;
+        }
+        if (v is not T t)
+        {
+            State.Failf($"reflect.Set: value of type {StateRegistry.ByClrType(v.GetType())?.BoxedGoType} is not assignable to type {_goType}");
+            return;
+        }
+        target = t;
+    }
+
+    internal override void GraphPrint(GraphPrinter p, T value, int depth) => p.Interface(value, depth);
 
     internal override bool IsZero(T value) => value is null;
 
@@ -553,6 +951,8 @@ public sealed class InterfaceCodec<T> : Codec<T>
 /// <summary>A Go slice []T as a C# array whose length is the slice capacity.</summary>
 public sealed class SliceCodec<T>(Codec<T> elem) : Codec<T[]?>
 {
+    internal override bool CanReach => elem.CanReach;
+
     private readonly ArrayObjectCodec<T> _array = new(elem);
 
     internal override bool IsZero(T[]? value) => value is null;
@@ -605,18 +1005,38 @@ public sealed class SliceCodec<T>(Codec<T> elem) : Codec<T[]?>
 
     internal override void Walk(T[]? value, Walker w)
     {
-        if (value is not null)
+        if (value is not null && elem.CanReach)
         {
             w.Reach(value, _array);
         }
     }
 
     internal override string GoKind => "slice";
+
+    private GoType? _goType;
+
+    public override GoType GoType => _goType ??= GoType.SliceOf(elem.GoType);
+
+    internal override void GraphEncode(GraphEncoder e, T[]? value) => e.EncodeSlice(value, elem.GoType, _array);
+
+    internal override void GraphDecode(GraphDecoder d, ref T[]? target) => d.DecodeSlice(elem.GoType, ref target, _array);
+
+    internal override void GraphPrint(GraphPrinter p, T[]? value, int depth)
+    {
+        if (value is null)
+        {
+            p.Write("nil");
+            return;
+        }
+        p.Write($"{p.SliceRef(value, elem.GoType)}[:{value.Length}:{value.Length}]");
+    }
 }
 
 /// <summary>A Go array [N]T held by value ([GoArray(N)]).</summary>
 public sealed class FixedArrayCodec<T>(Codec<T> elem, int length) : Codec<T[]>
 {
+    internal override bool CanReach => elem.CanReach;
+
     internal override ZeroKind ZeroKind => elem.ZeroKind;
 
     internal override bool IsZero(T[] value)
@@ -680,7 +1100,7 @@ public sealed class FixedArrayCodec<T>(Codec<T> elem, int length) : Codec<T[]>
 
     internal override void Walk(T[] value, Walker w)
     {
-        if (value is null)
+        if (value is null || !elem.CanReach)
         {
             return;
         }
@@ -693,12 +1113,84 @@ public sealed class FixedArrayCodec<T>(Codec<T> elem, int length) : Codec<T[]>
     }
 
     internal override string GoKind => "array";
+
+    private GoType? _goType;
+
+    public override GoType GoType => _goType ??= GoType.ArrayOf((ulong)length, elem.GoType);
+
+    internal override void GraphEncode(GraphEncoder e, T[] value)
+    {
+        value ??= NewArray();
+        bool pod = elem.GoType.Pod;
+        for (int i = 0; i < value.Length; i++)
+        {
+            if (pod)
+            {
+                elem.GraphEncodeRaw(e, value[i]);
+            }
+            else
+            {
+                elem.GraphEncode(e, value[i]);
+            }
+        }
+    }
+
+    internal override void GraphEncodeRaw(GraphEncoder e, T[] value)
+    {
+        value ??= NewArray();
+        for (int i = 0; i < value.Length; i++)
+        {
+            elem.GraphEncodeRaw(e, value[i]);
+        }
+    }
+
+    internal override void GraphDecode(GraphDecoder d, ref T[] target)
+    {
+        if (target is null || target.Length != length)
+        {
+            target = NewArray();
+        }
+        if (elem.GoType.Pod)
+        {
+            for (int i = 0; i < target.Length; i++)
+            {
+                elem.GraphDecodeRaw(d, ref target[i]);
+            }
+            return;
+        }
+        for (int i = 0; i < target.Length; i++)
+        {
+            d.LastRef = -1;
+            elem.GraphDecode(d, ref target[i]);
+            if (d.LastRef >= 0)
+            {
+                d.Wait(d.Cur, d.LastRef);
+            }
+        }
+        d.LastRef = -1;
+    }
+
+    internal override void GraphDecodeRaw(GraphDecoder d, ref T[] target)
+    {
+        if (target is null || target.Length != length)
+        {
+            target = NewArray();
+        }
+        for (int i = 0; i < target.Length; i++)
+        {
+            elem.GraphDecodeRaw(d, ref target[i]);
+        }
+    }
+
+    internal override void GraphPrint(GraphPrinter p, T[] value, int depth) => p.Array(value ?? NewArray(), elem, depth);
 }
 
 /// <summary>A Go map as a Dictionary; entries save in enumeration order.</summary>
 public sealed class MapCodec<TKey, TValue>(Codec<TKey> key, Codec<TValue> value) : Codec<Dictionary<TKey, TValue>?>
     where TKey : notnull
 {
+    internal override bool CanReach => key.CanReach || value.CanReach;
+
     private readonly MapObjectCodec<TKey, TValue> _map = new(key, value);
 
     internal override bool IsZero(Dictionary<TKey, TValue>? v) => v is null;
@@ -740,13 +1232,43 @@ public sealed class MapCodec<TKey, TValue>(Codec<TKey> key, Codec<TValue> value)
 
     internal override void Walk(Dictionary<TKey, TValue>? v, Walker w)
     {
-        if (v is not null)
+        if (v is not null && CanReach)
         {
             w.Reach(v, _map);
         }
     }
 
     internal override string GoKind => "map";
+
+    private GoType? _goType;
+
+    public override GoType GoType => _goType ??= GoType.MapOf(key.GoType, value.GoType);
+
+    internal override void GraphEncode(GraphEncoder e, Dictionary<TKey, TValue>? v) => e.EncodeMapRef(v, GoType, _map);
+
+    internal override void GraphDecode(GraphDecoder d, ref Dictionary<TKey, TValue>? target)
+    {
+        ulong v = d.In.Uvarint();
+        if (v == 0)
+        {
+            if (!d.KeepZero)
+            {
+                target = null;
+            }
+            return;
+        }
+        target = (Dictionary<TKey, TValue>)d.MapRef(GoType, v, _map);
+    }
+
+    internal override void GraphPrint(GraphPrinter p, Dictionary<TKey, TValue>? v, int depth)
+    {
+        if (v is null)
+        {
+            p.Write("nil");
+            return;
+        }
+        p.Write(p.MapRef(v));
+    }
 }
 
 /// <summary>Encodes and decodes an object that has its own ID: a struct, an array, or a map.</summary>
@@ -778,6 +1300,30 @@ public abstract class ObjectCodec
 
     /// <summary>The Go reflect type string, for error text.</summary>
     internal abstract string GoTypeString(object obj);
+
+    /// <summary>The element type of backing arrays.</summary>
+    internal virtual GoType? ElemGoType => null;
+
+    /// <summary>Encodes a value object (graph engine).</summary>
+    internal virtual void EncodeValue(GraphEncoder e, object obj) => throw new NotSupportedException();
+
+    /// <summary>Encodes elements [start, start+count) of an array object.</summary>
+    internal virtual void EncodeElems(GraphEncoder e, object arr, ulong start, ulong count) => throw new NotSupportedException();
+
+    /// <summary>Encodes the entries of a map object and returns their number.</summary>
+    internal virtual int EncodeMap(GraphEncoder e, object m) => throw new NotSupportedException();
+
+    /// <summary>Decodes a value object.</summary>
+    internal virtual void DecodeValue(GraphDecoder d, object obj) => throw new NotSupportedException();
+
+    /// <summary>Decodes elements [start, start+count) of an array object.</summary>
+    internal virtual void DecodeElems(GraphDecoder d, object arr, ulong start, ulong count) => throw new NotSupportedException();
+
+    /// <summary>Decodes n map entries.</summary>
+    internal virtual void DecodeMap(GraphDecoder d, object m, int n) => throw new NotSupportedException();
+
+    /// <summary>Prints the object for PrintGraph.</summary>
+    internal virtual void Print(GraphPrinter p, object obj) => throw new NotSupportedException();
 }
 
 /// <summary>The object codec of a savable class.</summary>
@@ -816,11 +1362,73 @@ internal sealed class ClassObjectCodec<T>(ClassStateType<T> type) : ObjectCodec 
     internal override object ZeroKey => type;
 
     internal override string GoTypeString(object obj) => type.GoTypeString;
+
+    internal override void EncodeValue(GraphEncoder e, object obj) => InlineCodec<T>.Instance.GraphEncode(e, (T)obj);
+
+    internal override void DecodeValue(GraphDecoder d, object obj)
+    {
+        T t = (T)obj;
+        InlineCodec<T>.Instance.GraphDecode(d, ref t);
+    }
+
+    internal override void Print(GraphPrinter p, object obj) => p.Struct((T)obj, type, 0);
 }
 
 /// <summary>The object codec of a slice's backing array [cap]T.</summary>
-internal sealed class ArrayObjectCodec<T>(Codec<T> elem) : ObjectCodec
+internal sealed class ArrayObjectCodec<T> : ObjectCodec
 {
+    private readonly Codec<T> elem;
+
+    public ArrayObjectCodec(Codec<T> elem)
+    {
+        this.elem = elem;
+        ArrayCodecs.Add(this);
+    }
+
+    internal override GoType? ElemGoType => elem.GoType;
+
+    internal override void EncodeElems(GraphEncoder e, object obj, ulong start, ulong count)
+    {
+        var arr = (T[])obj;
+        bool pod = elem.GoType.Pod;
+        for (ulong i = start; i < start + count; i++)
+        {
+            if (pod)
+            {
+                elem.GraphEncodeRaw(e, arr[i]);
+            }
+            else
+            {
+                elem.GraphEncode(e, arr[i]);
+            }
+        }
+    }
+
+    internal override void DecodeElems(GraphDecoder d, object obj, ulong start, ulong count)
+    {
+        var arr = (T[])obj;
+        if (elem.GoType.Pod)
+        {
+            for (ulong i = start; i < start + count; i++)
+            {
+                elem.GraphDecodeRaw(d, ref arr[i]);
+            }
+            return;
+        }
+        for (ulong i = start; i < start + count; i++)
+        {
+            d.LastRef = -1;
+            elem.GraphDecode(d, ref arr[i]);
+            if (d.LastRef >= 0)
+            {
+                d.Wait(d.Cur, d.LastRef);
+            }
+        }
+        d.LastRef = -1;
+    }
+
+    internal override void Print(GraphPrinter p, object obj) => p.Array((T[])obj, elem, 0);
+
     internal override IObject Encode(Encoder e, object obj, bool mapAsValue)
     {
         var arr = (T[])obj;
@@ -967,7 +1575,7 @@ internal sealed class MapObjectCodec<TKey, TValue>(Codec<TKey> key, Codec<TValue
 
     internal override ITypeSpec FindType(Encoder e, object obj) => new TypeSpecMap { Key = key.FindType(e), Value = value.FindType(e) };
 
-    internal override object Create(ulong length) => new Dictionary<TKey, TValue>();
+    internal override object Create(ulong length) => new Dictionary<TKey, TValue>((int)Math.Min(length, 1UL << 16));
 
     internal override bool IsZeroSized(object obj) => false;
 
@@ -983,4 +1591,53 @@ internal sealed class MapObjectCodec<TKey, TValue>(Codec<TKey> key, Codec<TValue
     }
 
     internal override string GoTypeString(object obj) => $"map[{key.GoKind}]{value.GoKind}";
+
+    internal override int EncodeMap(GraphEncoder e, object obj)
+    {
+        var m = (Dictionary<TKey, TValue>)obj;
+        int count = 0;
+        foreach (KeyValuePair<TKey, TValue> kv in m)
+        {
+            key.GraphEncode(e, kv.Key);
+            value.GraphEncode(e, kv.Value);
+            count++;
+        }
+        return count;
+    }
+
+    internal override void DecodeMap(GraphDecoder d, object obj, int n)
+    {
+        var m = (Dictionary<TKey, TValue>)obj;
+        for (int i = 0; i < n; i++)
+        {
+            TKey k = key.NewElement();
+            TValue v = value.NewElement();
+            ulong deferred = d.Deferred;
+            d.LastRef = -1;
+            key.GraphDecode(d, ref k);
+            if (d.LastRef >= 0)
+            {
+                d.Wait(d.Cur, d.LastRef);
+            }
+            d.LastRef = -1;
+            value.GraphDecode(d, ref v);
+            if (d.LastRef >= 0)
+            {
+                d.Wait(d.Cur, d.LastRef);
+            }
+            if (!d.NoCallbacks && d.Deferred != deferred)
+            {
+                TKey kk = k;
+                TValue vv = v;
+                d.AddCallback(d.Cur, new DecodeCallback { Fn = () => m[kk] = vv, Waiter = -1 });
+            }
+            else
+            {
+                m[k] = v;
+            }
+        }
+        d.LastRef = -1;
+    }
+
+    internal override void Print(GraphPrinter p, object obj) => p.Map((Dictionary<TKey, TValue>)obj, key, value, 0);
 }

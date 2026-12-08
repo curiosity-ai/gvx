@@ -13,6 +13,7 @@ g0t1 = type statefixture.Root {
 	11: Maps2,
 	12: Iface,
 	13: W1,
+	14: X,
 }
 g0t2 = type statefixture.Node {
 	0: Meta,
@@ -74,6 +75,7 @@ g0r1 = struct[g0t1=statefixture.Root]{
 	Maps2: nil,
 	Iface: nil,
 	W1: nil,
+	X: nil,
 }
 g0r2 = struct[g0t2=statefixture.Node]{
 	Meta: struct[g0t3=statefixture.Meta]{

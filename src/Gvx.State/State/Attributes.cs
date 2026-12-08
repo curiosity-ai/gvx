@@ -133,3 +133,70 @@ public interface IValueLoader
     /// <summary>Calls the Load{Field} method of the field in slot.</summary>
     void StateLoadValue(object? context, int slot, object value);
 }
+
+/// <summary>
+/// The Go type of a field, when the C# type does not determine it: a Go
+/// type expression such as "int", "[]uintptr", or "map[uint]*kernel.Task".
+/// Only integer kinds are read from it; other parts follow the C# type. For
+/// a field of a Go type the port does not model (such as sync.Mutex), give
+/// the name with <see cref="PkgPath"/>, <see cref="Size"/>, <see cref="Align"/>,
+/// and <see cref="Kind"/>; such fields must not be saved.
+/// </summary>
+/// <remarks>
+/// Without it, long is int64, ulong is uint64, and the other C# types map
+/// to the Go type of the same width.
+/// </remarks>
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class GoTypeAttribute(string type) : Attribute
+{
+    /// <summary>The Go type expression.</summary>
+    public string Type { get; } = type;
+
+    /// <summary>The package path of an opaque named type.</summary>
+    public string PkgPath { get; set; } = "";
+
+    /// <summary>The size of an opaque named type, in bytes.</summary>
+    public int Size { get; set; } = -1;
+
+    /// <summary>The alignment of an opaque named type, in bytes.</summary>
+    public int Align { get; set; } = 1;
+
+    /// <summary>The kind of an opaque named type, such as "struct" or "uint32".</summary>
+    public string Kind { get; set; } = "struct";
+}
+
+/// <summary>The raw Go struct tag of a field, when it is not the one the other attributes imply.</summary>
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class GoTagAttribute(string tag) : Attribute
+{
+    /// <summary>The raw tag, such as <c>state:"manual" json:"x"</c>.</summary>
+    public string Tag { get; } = tag;
+}
+
+/// <summary>
+/// Names the Go interface type that a C# interface models, such as
+/// "kernel.TaskWorker", with its method count.
+/// </summary>
+[AttributeUsage(AttributeTargets.Interface)]
+public sealed class GoInterfaceAttribute(string name, int methods) : Attribute
+{
+    /// <summary>The Go type string.</summary>
+    public string Name { get; } = name;
+
+    /// <summary>The number of methods.</summary>
+    public int Methods { get; } = methods;
+}
+
+/// <summary>
+/// Maps the package part of Go type names ("statefixture" in
+/// "statefixture.Leaf") to its Go package path, which graph streams hash.
+/// </summary>
+[AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
+public sealed class GoPackageAttribute(string prefix, string path) : Attribute
+{
+    /// <summary>The package part of savable and interface names.</summary>
+    public string Prefix { get; } = prefix;
+
+    /// <summary>The Go package path.</summary>
+    public string Path { get; } = path;
+}

@@ -1,0 +1,48 @@
+g0r0 = statefixture.Root{
+	First: (*statefixture.Inner)(g0r1+168),
+	A: g0r1,
+	B: nil,
+	Nodes: nil,
+	Bytes: nil,
+	Leaves: nil,
+	Shared: nil,
+	Alias: nil,
+	Empty1: nil,
+	Empty2: nil,
+	Maps: nil,
+	Maps2: nil,
+	Iface: nil,
+	W1: nil,
+	X: nil,
+}
+g0r1 = statefixture.Node{
+	Meta: statefixture.Meta{
+		A: 0u,
+		B: "",
+	},
+	Name: "a",
+	Next: nil,
+	Leaf: nil,
+	Kids: nil,
+	Vals: nil,
+	Arr: [0u, 0u, 0u],
+	Pts: [statefixture.Meta{
+		A: 0u,
+		B: "",
+	}, statefixture.Meta{
+		A: 0u,
+		B: "",
+	}],
+	Inner: statefixture.Inner{
+		X: 7,
+		Self: (*statefixture.Inner)(g0r1+168),
+	},
+	InnerPtr: nil,
+	Any: interface(nil),
+	Shape: interface(nil),
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}

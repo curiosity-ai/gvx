@@ -160,6 +160,25 @@ type Root struct {
 	Maps2  map[string]int32
 	Iface  []any
 	W1     *Waiter
+	X      *Extra
+}
+
+// Extra holds what the graph engine saves in its own ways: pointers into
+// a slice found before the slice, interfaces of a non-empty interface type,
+// raw ("pod") structs, and Go ints.
+//
+// +stateify savable
+type Extra struct {
+	P      *Leaf
+	Arr    []Leaf
+	Shapes []Shape
+	ByName map[string]Shape
+	Grid   [2]Circle
+	Pods   []Circle
+	Ints   []int
+	U16    []uint16
+	Q      *Square
+	Sq     Square
 }
 
 // Waiter waits on another Waiter, so two of them form a dependency cycle.

@@ -50,10 +50,10 @@ public sealed class StatePrettyGoldenTests
     }
 
     [Fact]
-    public void GraphEngineRegionsAreRejected()
+    public void EmptyGraphRegionsFail()
     {
         var raw = new MemoryStream();
         Gvx.State.Wire.Wire.SaveUint(new Gvx.State.Wire.Writer(raw), (1UL << 63) | (1UL << 62));
-        Assert.Throws<NotSupportedException>(() => Print(raw.ToArray(), html: false));
+        Assert.Equal("state data truncated", Assert.Throws<StateException>(() => Print(raw.ToArray(), html: false)).Root);
     }
 }
