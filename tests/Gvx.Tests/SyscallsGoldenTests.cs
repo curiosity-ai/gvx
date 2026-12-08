@@ -607,6 +607,69 @@ public sealed class SyscallsGoldenTests
         }
     }
 
+    /// <summary>
+    /// A 4 KiB splice between pipes and a 4 KiB sendfile from tmpfs into a
+    /// pipe allocate nothing (BenchmarkSyscalls/SplicePipe4K and
+    /// SendfileTmpfsToPipe4K; Go allocates one object per call there).
+    /// </summary>
+    [Fact]
+    public void SpliceAndSendfileDoNotAllocate()
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        var f = new SyscallsTestFixture();
+        f.Init();
+        try
+        {
+            long splice = -1, sendfile = -1;
+            bool ok = true;
+            f.Run(1, t =>
+            {
+                const ulong scratch = SyscallsTestFixture.ScratchAddr;
+                ulong buf = scratch + 4 * 4096;
+                t.CopyOutBytes(new Addr(scratch), "/bench\0"u8, out _);
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Openat(t, 257, Args(unchecked((ulong)(long)Linux.AT_FDCWD), scratch, (ulong)(Linux.O_CREAT | Linux.O_RDWR), 0x1a4), out ulong fd, out _));
+                Assert.Equal(3UL, fd);
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Pipe2(t, 293, Args(scratch + 0x100, 0), out _, out _));
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Pipe2(t, 293, Args(scratch + 0x100, 0), out _, out _));
+                SyscallsLinux.Write(t, 1, Args(3, buf, 4096), out _, out _);
+                SyscallsLinux.Write(t, 1, Args(5, buf, 4096), out _, out _);
+                var there = Args(4, 0, 7, 0, 4096, 0);
+                var back = Args(6, 0, 5, 0, 4096, 0);
+                var lseek = Args(3, 0, (ulong)Linux.SEEK_SET);
+                var send = Args(7, 3, 0, 4096);
+                var drain = Args(6, buf, 4096);
+                splice = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        ok &= SyscallsLinux.Splice(t, 275, there, out ulong n, out _) == Errno.NOERRNO && n == 4096;
+                        ok &= SyscallsLinux.Splice(t, 275, back, out n, out _) == Errno.NOERRNO && n == 4096;
+                    }
+                });
+                SyscallsLinux.Read(t, 0, Args(4, buf, 4096), out _, out _);
+                sendfile = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        SyscallsLinux.Lseek(t, 8, lseek, out _, out _);
+                        ok &= SyscallsLinux.Sendfile(t, 40, send, out ulong n, out _) == Errno.NOERRNO && n == 4096;
+                        ok &= SyscallsLinux.Read(t, 0, drain, out n, out _) == Errno.NOERRNO && n == 4096;
+                    }
+                });
+            });
+            Assert.True(ok);
+            Assert.Equal(0, splice);
+            Assert.Equal(0, sendfile);
+        }
+        finally
+        {
+            f.Close();
+        }
+    }
+
     public static TheoryData<string> Scripts()
     {
         var data = new TheoryData<string>();
