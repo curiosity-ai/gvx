@@ -25,23 +25,26 @@ public sealed class ShimContext : IDisposable
     private readonly CancellationTokenSource _cts = new();
     private readonly CancellationTokenRegistration _parentReg;
     private RunscException? _err;
+    private Exception? _cause;
+    private readonly Exception? _deadlineCause;
 
-    private ShimContext(long deadline, ShimContext? parent)
+    private ShimContext(long deadline, ShimContext? parent, Exception? deadlineCause = null)
     {
+        _deadlineCause = deadlineCause;
         DeadlineTimestamp = deadline;
         if (parent is not null)
         {
             DeadlineTimestamp = Math.Min(deadline, parent.DeadlineTimestamp);
             if (parent.Err() is { } pe)
             {
-                End(pe);
+                End(pe, parent.Cause());
             }
             else if (parent != Background)
             {
                 _parentReg = parent.Token.UnsafeRegister(static (o, _) =>
                 {
                     var (c, p) = ((ShimContext, ShimContext))o!;
-                    c.End(p.Err() ?? Canceled);
+                    c.End(p.Err() ?? Canceled, p.Cause());
                 }, (this, parent));
             }
         }
@@ -50,11 +53,11 @@ public sealed class ShimContext : IDisposable
             TimeSpan left = Stopwatch.GetElapsedTime(Stopwatch.GetTimestamp(), DeadlineTimestamp);
             if (left <= TimeSpan.Zero)
             {
-                End(DeadlineExceeded);
+                End(DeadlineExceeded, _deadlineCause);
             }
             else
             {
-                var timer = new Timer(static o => ((ShimContext)o!).End(DeadlineExceeded), this, left, Timeout.InfiniteTimeSpan);
+                var timer = new Timer(static o => ((ShimContext)o!).End(DeadlineExceeded, ((ShimContext)o!)._deadlineCause), this, left, Timeout.InfiniteTimeSpan);
                 _cts.Token.UnsafeRegister(static t => ((Timer)t!).Dispose(), timer);
             }
         }
@@ -90,6 +93,10 @@ public sealed class ShimContext : IDisposable
     public static ShimContext WithTimeout(ShimContext parent, TimeSpan d) =>
         new(Stopwatch.GetTimestamp() + (long)(d.TotalSeconds * Stopwatch.Frequency), parent);
 
+    /// <summary>context.WithTimeoutCause(parent, d, cause): the deadline ends it with cause.</summary>
+    public static ShimContext WithTimeoutCause(ShimContext parent, TimeSpan d, Exception cause) =>
+        new(Stopwatch.GetTimestamp() + (long)(d.TotalSeconds * Stopwatch.Frequency), parent, cause);
+
     /// <summary>context.WithDeadline(parent, deadline) for a wall-clock deadline.</summary>
     public static ShimContext WithDeadline(ShimContext parent, DateTime deadline) => WithTimeout(parent, deadline - DateTime.UtcNow);
 
@@ -97,9 +104,9 @@ public sealed class ShimContext : IDisposable
     public static ShimContext WithCancel(ShimContext parent) => new(long.MaxValue, parent);
 
     /// <summary>Ends the context with Canceled (CancelFunc).</summary>
-    public void Cancel() => End(Canceled);
+    public void Cancel() => End(Canceled, null);
 
-    private void End(RunscException err)
+    private void End(RunscException err, Exception? cause)
     {
         lock (_cts)
         {
@@ -108,6 +115,7 @@ public sealed class ShimContext : IDisposable
                 return;
             }
             _err = err;
+            _cause = cause ?? err;
         }
         _cts.Cancel();
     }
@@ -118,6 +126,15 @@ public sealed class ShimContext : IDisposable
         lock (_cts)
         {
             return _err;
+        }
+    }
+
+    /// <summary>context.Cause: null while running, else the cause of the end (Err() unless one was given).</summary>
+    public Exception? Cause()
+    {
+        lock (_cts)
+        {
+            return _cause;
         }
     }
 
