@@ -305,7 +305,7 @@ public interface IAddressableEndpoint
 }
 
 /// <summary>A NIC as seen by its network endpoints (stack.NetworkInterface).</summary>
-public interface INetworkInterface
+public interface INetworkInterface : INetworkLinkEndpoint
 {
     NICID ID();
 
@@ -381,6 +381,14 @@ public interface IForwardingNetworkEndpoint
     bool Forwarding();
 
     bool SetForwarding(bool v);
+}
+
+/// <summary>A network endpoint that can forward multicast packets (stack.MulticastForwardingNetworkEndpoint).</summary>
+public interface IMulticastForwardingNetworkEndpoint : IForwardingNetworkEndpoint
+{
+    bool MulticastForwarding();
+
+    bool SetMulticastForwarding(bool v);
 }
 
 /// <summary>A network protocol (stack.NetworkProtocol).</summary>

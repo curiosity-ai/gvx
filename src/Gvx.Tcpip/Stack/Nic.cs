@@ -1,6 +1,6 @@
-// Port of pkg/tcpip/stack/nic.go and nic_stats.go.
+// Port of pkg/tcpip/stack/nic.go, nic_stats.go, and nic_mtu_xplat.go.
 //
-// Pending: duplicate address detection, multicast forwarding, and NAT
+// Pending: duplicate address detection and NAT
 // delivery (conntrack).
 
 using System.Runtime.CompilerServices;
@@ -28,6 +28,9 @@ public struct NICOptions
     /// <summary>The link kind, such as "veth".</summary>
     public string? Kind;
 
+    /// <summary>Client-supplied NIC metadata (NICContext).</summary>
+    public object? Context;
+
     public uint MinMTU;
     public uint MaxMTU;
     public bool Multicast;
@@ -41,7 +44,18 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
     internal readonly ILinkEndpoint Link;
     internal readonly Stack Stack;
     private readonly NICID _id;
-    private readonly string _name;
+    private string _name;
+    internal readonly string Kind;
+    internal readonly object? Context;
+    internal readonly uint MinMTU;
+    internal readonly uint MaxMTU;
+    internal readonly bool Multicast;
+
+    /// <summary>Whether the NIC is administratively down.</summary>
+    internal Bool AdminDown;
+
+    /// <summary>The coordinator NIC this NIC is enslaved to, or null.</summary>
+    internal Nic? Primary;
     internal readonly NICStats LocalStats;
     private readonly NICStats _globalStats;
     private RWMutex _enableDisableMu;
@@ -77,6 +91,12 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         Stack = stack;
         _id = id;
         _name = opts.Name ?? "";
+        Context = opts.Context;
+        Kind = opts.Kind ?? "";
+        MinMTU = opts.MinMTU;
+        MaxMTU = opts.MaxMTU;
+        Multicast = opts.Multicast;
+        AdminDown = new Bool(opts.Disabled);
         _qDisc = opts.QDisc ?? new DelegatingQueueingDiscipline(ep);
         _deliverLinkPackets = opts.DeliverLinkPackets;
         LocalStats = default(NICStats).FillIn();
@@ -125,6 +145,7 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
 
     private void DisableLocked()
     {
+        Stack.InvalidateHostAddrs();
         if (!Enabled())
         {
             return;
@@ -149,13 +170,25 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         _enableDisableMu.Lock();
         try
         {
-            if (!SetEnabled(true))
-            {
-                return null;
-            }
+            return EnableLocked();
+        }
+        finally
+        {
+            _enableDisableMu.Unlock();
+        }
+    }
+
+    private Error? EnableLocked()
+    {
+        if (!SetEnabled(true))
+        {
+            return null;
+        }
+        try
+        {
             foreach ((NetworkProtocolNumber netProto, INetworkEndpoint ep) in NetworkEndpoints)
             {
-                if (_disabledNetworkProtocols.Contains(netProto))
+                if (_disabledNetworkProtocols.Contains(netProto) || Ipv6Blocked(netProto))
                 {
                     continue;
                 }
@@ -165,6 +198,86 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
                 }
             }
             return null;
+        }
+        finally
+        {
+            Stack.InvalidateHostAddrs();
+        }
+    }
+
+    /// <summary>Sets the administrative state and enables or disables the NIC to match (setAdminState).</summary>
+    internal Error? SetAdminState(bool up, bool paused)
+    {
+        _enableDisableMu.Lock();
+        try
+        {
+            AdminDown.Store(!up);
+            if (!up)
+            {
+                DisableLocked();
+                return null;
+            }
+            return paused ? null : EnableLocked();
+        }
+        finally
+        {
+            _enableDisableMu.Unlock();
+        }
+    }
+
+    /// <summary>The NIC name can change (SetNICName).</summary>
+    internal void SetName(string name) => _name = name;
+
+    /// <summary>Reports whether the MTU stops proto: IPv6 needs 1280 bytes (nic_mtu_xplat.go ipv6Blocked).</summary>
+    internal bool Ipv6Blocked(NetworkProtocolNumber proto)
+    {
+        if (proto != Header.Header.IPv6ProtocolNumber || MinMTU == 0 || IsLoopback())
+        {
+            return false;
+        }
+        return Link.MTU() < Header.Header.IPv6MinimumMTU;
+    }
+
+    /// <summary>Starts or stops IPv6 after an MTU change from oldMTU (ipv6MTUChanged).</summary>
+    internal void Ipv6MTUChanged(uint oldMTU)
+    {
+        if (MinMTU == 0 || IsLoopback())
+        {
+            return;
+        }
+        bool wasBlocked = oldMTU < Header.Header.IPv6MinimumMTU;
+        bool isBlocked = Ipv6Blocked(Header.Header.IPv6ProtocolNumber);
+        if (wasBlocked == isBlocked)
+        {
+            return;
+        }
+        if (GetNetworkEndpoint(Header.Header.IPv6ProtocolNumber) is not { } ep)
+        {
+            return;
+        }
+        _enableDisableMu.Lock();
+        try
+        {
+            if (!isBlocked)
+            {
+                if (Enabled())
+                {
+                    _ = ep.Enable();
+                }
+                return;
+            }
+            if (ep is IAddressableEndpoint addressable)
+            {
+                foreach (AddressWithPrefix a in addressable.PermanentAddresses())
+                {
+                    if (Header.Header.IsV6UnicastAddress(a.Address))
+                    {
+                        _ = addressable.RemovePermanentAddress(a.Address);
+                    }
+                }
+            }
+            ep.Disable();
+            Stack.RemoveRoutes(r => r.NIC == _id && r.Destination.ID().Len() == Header.Header.IPv6AddressSize);
         }
         finally
         {
@@ -181,16 +294,23 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
             {
                 return ErrUnknownProtocol.Instance;
             }
+            if (_disabledNetworkProtocols.Contains(protocol) != enable)
+            {
+                return null;
+            }
             if (enable)
             {
-                _disabledNetworkProtocols.Remove(protocol);
+                _disabledNetworkProtocols.RemoveAll(p => p == protocol);
                 return Enabled() ? ep.Enable() : null;
             }
-            if (!_disabledNetworkProtocols.Contains(protocol))
-            {
-                _disabledNetworkProtocols.Add(protocol);
-            }
+            _disabledNetworkProtocols.Add(protocol);
             ep.Disable();
+            // The neighbor table, static entries included, may be stale when
+            // the protocol comes back.
+            if (LinkAddrResolvers.TryGetValue(protocol, out LinkResolver? linkRes))
+            {
+                linkRes.Neigh.Clear();
+            }
             return null;
         }
         finally
@@ -210,6 +330,36 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
     public bool Spoofing() => _spoofing.Load();
 
     public NICID ID() => _id;
+
+    // The embedded NetworkLinkEndpoint of Go.
+
+    public uint MTU() => Link.MTU();
+
+    public void SetMTU(uint mtu) => Link.SetMTU(mtu);
+
+    public ushort MaxHeaderLength() => Link.MaxHeaderLength();
+
+    public LinkAddress LinkAddress() => Link.LinkAddress();
+
+    public void SetLinkAddress(LinkAddress addr) => Link.SetLinkAddress(addr);
+
+    public LinkEndpointCapabilities Capabilities() => Link.Capabilities();
+
+    public void Attach(INetworkDispatcher? dispatcher) => Link.Attach(dispatcher);
+
+    public bool IsAttached() => Link.IsAttached();
+
+    public void Wait() => Link.Wait();
+
+    public ARPHardwareType ARPHardwareType() => Link.ARPHardwareType();
+
+    public void AddHeader(PacketBuffer pkt) => Link.AddHeader(pkt);
+
+    public bool ParseHeader(PacketBuffer pkt) => Link.ParseHeader(pkt);
+
+    public void Close() => Link.Close();
+
+    public void SetOnCloseAction(Action? action) => Link.SetOnCloseAction(action);
 
     public string Name() => _name;
 
@@ -299,6 +449,10 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
             if (GetNetworkEndpoint(protocolAddress.Protocol) is not { } ep)
             {
                 return ErrUnknownProtocol.Instance;
+            }
+            if (Ipv6Blocked(protocolAddress.Protocol))
+            {
+                return ErrInvalidOptionValue.Instance;
             }
             if (ep is not IAddressableEndpoint a)
             {
@@ -785,6 +939,36 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
             return ErrNotSupported.Instance;
         }
         prev = f.SetForwarding(enable);
+        return null;
+    }
+
+    internal Error? MulticastForwarding(NetworkProtocolNumber protocol, out bool forwarding)
+    {
+        forwarding = false;
+        if (GetNetworkEndpoint(protocol) is not { } ep)
+        {
+            return ErrUnknownProtocol.Instance;
+        }
+        if (ep is not IMulticastForwardingNetworkEndpoint f)
+        {
+            return ErrNotSupported.Instance;
+        }
+        forwarding = f.MulticastForwarding();
+        return null;
+    }
+
+    internal Error? SetMulticastForwarding(NetworkProtocolNumber protocol, bool enable, out bool prev)
+    {
+        prev = false;
+        if (GetNetworkEndpoint(protocol) is not { } ep)
+        {
+            return ErrUnknownProtocol.Instance;
+        }
+        if (ep is not IMulticastForwardingNetworkEndpoint f)
+        {
+            return ErrNotSupported.Instance;
+        }
+        prev = f.SetMulticastForwarding(enable);
         return null;
     }
 
