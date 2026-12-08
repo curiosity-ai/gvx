@@ -77,9 +77,9 @@ public sealed partial class Kernel
         {
             throw new StateException("dangling TCP endpoints are not restored by the port");
         }
-        if (m.sockets is { Count: > 0 })
+        foreach ((MVfs.FileDescription fd, M.SocketRecord? rec) in m.sockets ?? [])
         {
-            throw new StateException("sockets are not restored by the port");
+            _sockets[Vfs.FileDescription.Load(l, fd)!] = SocketRecord.Load(l, rec)!;
         }
         _nextSocketRecord = m.nextSocketRecord;
         _vfs.FromModel(l, m.vfs);

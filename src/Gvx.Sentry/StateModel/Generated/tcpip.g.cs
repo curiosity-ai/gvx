@@ -22,12 +22,6 @@ public partial struct Address
     }
 }
 
-/// <summary>The saved fields of Go pkg/tcpip.DefaultSocketOptionsHandler.</summary>
-[Savable("pkg/tcpip.DefaultSocketOptionsHandler")]
-public partial struct DefaultSocketOptionsHandler
-{
-}
-
 /// <summary>The saved fields of Go pkg/tcpip.FullAddress.</summary>
 [Savable("pkg/tcpip.FullAddress")]
 public partial struct FullAddress

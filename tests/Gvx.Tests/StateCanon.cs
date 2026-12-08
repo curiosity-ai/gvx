@@ -174,7 +174,15 @@ internal static class StateCanon
             }, id => labels.GetValueOrDefault(id, "?"), mask);
             r.Render(g.Objects[order[i]], "");
         }
-        foreach (ulong id in g.Objects.Keys.OrderBy(x => x))
+        // Objects that no ref reaches (the arrays behind slices, which print
+        // as their elements) number by their text, then by id: their ids
+        // follow the encoder's walk, which Go's map order steers.
+        foreach (ulong id in g.Objects.Keys.Where(x => !canon.ContainsKey(x)).OrderBy(x =>
+        {
+            var r = new Renderer(g, id => labels.GetValueOrDefault(id, "?"), id => labels.GetValueOrDefault(id, "?"), mask);
+            r.Render(g.Objects[x], "");
+            return r.Out.ToString();
+        }, StringComparer.Ordinal).ThenBy(x => x))
         {
             Reach(id);
         }

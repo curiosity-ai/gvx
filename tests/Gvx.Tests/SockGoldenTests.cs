@@ -37,8 +37,8 @@ internal sealed class SockTestFixture
     private static readonly System.Threading.Lock s_registerMu = new();
     private static bool s_registered;
 
-    public readonly KernelTestFixture K = new();
-    public readonly List<string> Out = [];
+    public readonly KernelTestFixture K;
+    public readonly List<string> Out;
     public ChannelEp Ch = null!;
     public TcpipStack S = null!;
     private Addr _scratch;
@@ -46,6 +46,24 @@ internal sealed class SockTestFixture
     // Set once /dev/net/tun is registered.
     private bool _tunRegistered;
     private readonly Dictionary<ushort, int> _ports = [];
+
+    public SockTestFixture()
+    {
+        K = new KernelTestFixture();
+        Out = [];
+    }
+
+    /// <summary>
+    /// Drives sockets of an initialized kernel fixture, printing to its
+    /// output, and maps the scratch buffer (Go: kernelSaveOp's sockFixture).
+    /// </summary>
+    public SockTestFixture(KernelTestFixture k)
+    {
+        RegisterProviders();
+        K = k;
+        Out = k.Out;
+        _scratch = k.MMap(1);
+    }
 
     public static void RegisterProviders()
     {

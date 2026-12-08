@@ -206,7 +206,7 @@ public sealed class SockError
 }
 
 /// <summary>SOL_SOCKET, SOL_IP, SOL_IPV6 and SOL_TCP option values (tcpip.SocketOptions).</summary>
-public sealed class SocketOptions
+public sealed partial class SocketOptions
 {
     private ISocketOptionsHandler _handler = null!;
     private IStackHandler _stackHandler = null!;

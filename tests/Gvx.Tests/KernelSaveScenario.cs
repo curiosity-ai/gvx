@@ -24,9 +24,47 @@ internal static class KernelSaveScenario
         ],
         "seccomp" => ["sigaction 1 31 h 0x0 0x0", "fork 1", "seccomp 2 0 1", "seccomp 2 0 11", "clone 2 0x50f00 1"],
         "pipes" => ["pipe 1", "dup 1 1 10", "cloexec 1 10 1", "fork 1", "close 2 0", "pipe 2"],
+        "sockets" =>
+        [
+            "sock pair 1 1 0", "sock send 0 0 616263", "sock send 0 0 646566", "sock recv 1 0 2", "sock send 1 0 7879",
+            "sock pair 1 5 0", "sock send 2 0 01020304", "sock send 2 0 05", "sock setopt 3 1 16 01000000", "sock shutdown 2 1",
+            "sock pair 1 2 0", "sock send 4 0 aabb", "sock setopt 5 1 7 00400000", "sock socket 1 2 0", "fork 1",
+        ],
         "pidfd" => ["fork 1", "clone 2 0x50f00 1", "pidfd 1 2 0", "pidfd 1 2 0", "pidfd 1 3 0x80"],
         _ => throw new ArgumentException(name),
     };
+
+    /// <summary>
+    /// The restore script of a scenario whose output lines do not name
+    /// their operation kind, or null to replay the golden lines.
+    /// </summary>
+    public static string[]? RestoreScript(string name) => name switch
+    {
+        "sockets" =>
+        [
+            "sock recv 1 0 16", "sock recv 1 0 16", "sock recv 0 0 16", "sock recv 3 0 16", "sock recv 3 0 16",
+            "sock recv 3 0 16", "sock send 3 0 01", "sock recv 2 0 16", "sock send 2 0 99", "sock getopt 3 1 16 4",
+            "sock recv 5 0 16", "sock getopt 5 1 7 4", "sock send 4 0 cc", "sock recv 5 0 16", "sock type 6",
+            "sock name 6", "sock send 0 0 0102", "close 2 1", "sock recv 1 0 16", "sock close 1", "sock ready 0",
+            "sock recv 0 0 16",
+        ],
+        _ => null,
+    };
+
+    /// <summary>
+    /// Runs one script line (Go: kernelSaveOp). "sock op" lines run a socket
+    /// operation on task 1; the first one maps the scratch buffer.
+    /// </summary>
+    public static void Op(KernelTestFixture f, ref SockTestFixture? sf, string line)
+    {
+        if (!line.StartsWith("sock ", StringComparison.Ordinal))
+        {
+            f.Op(line);
+            return;
+        }
+        sf ??= new SockTestFixture(f);
+        sf.Op(line[5..]);
+    }
 
     /// <summary>A random source of zeros (Go kernelZeroReader).</summary>
     private sealed class ZeroStream : Stream
@@ -70,9 +108,10 @@ internal static class KernelSaveScenario
         randomScope = Rand.UseLocalReader(new ZeroStream());
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
         f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet() });
+        SockTestFixture? sf = null;
         foreach (string line in Script(name))
         {
-            f.Op(line);
+            Op(f, ref sf, line);
         }
         f.Quiesce();
         return f;

@@ -28,7 +28,7 @@ public partial struct ControlMessages
 public partial struct BaseEndpoint
 {
     public global::Gvx.Sentry.StateModel.Waiter.Queue? WaitQueue;
-    public global::Gvx.Sentry.StateModel.Tcpip.DefaultSocketOptionsHandler DefaultSocketOptionsHandler;
+    public global::Gvx.State.GoEmpty DefaultSocketOptionsHandler;
     public object? receiver;
     public object? peer;
     public global::Gvx.ByteString path;

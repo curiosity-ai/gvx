@@ -201,6 +201,7 @@ pkg/sentry/mm.vma
 pkg/sentry/mm.vmaFlatSegment
 pkg/sentry/mm.vmaSet
 pkg/sentry/socket/netlink/port.Manager
+*pkg/sentry/socket/control.scmCredentials
 *pkg/sentry/socket/unix.Socket
 *pkg/sentry/socket/unix/transport.connectionedEndpoint
 *pkg/sentry/socket/unix/transport.connectionlessEndpoint
