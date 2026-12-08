@@ -229,6 +229,12 @@ public sealed class Queue
     /// <summary>Notifies every entry whose mask overlaps mask, in registration order.</summary>
     public void Notify(EventMask mask)
     {
+        // An empty queue has nothing to notify. Go takes the read lock even
+        // then; a register racing with this notify may be missed either way.
+        if (Volatile.Read(ref _head) is null)
+        {
+            return;
+        }
         Mu.EnterReadLock();
         try
         {
