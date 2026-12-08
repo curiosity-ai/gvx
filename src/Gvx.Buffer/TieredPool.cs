@@ -13,7 +13,7 @@ using System.Runtime.CompilerServices;
 namespace Gvx;
 
 /// <summary>A bounded two-tier object pool: thread-local stacks over a shared stack.</summary>
-internal sealed class TieredPool<T>
+public sealed class TieredPool<T>
     where T : class
 {
     /// <summary>Upper bound on pool instances per element type.</summary>

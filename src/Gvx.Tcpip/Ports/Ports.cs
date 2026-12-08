@@ -2,10 +2,11 @@
 //
 // Go nests maps of value types (FlagCounter) and writes copies back. The port
 // keeps the same nesting with Dictionary and updates counters in place.
-// sync.RWMutex becomes ReaderWriterLockSlim until pkg/sync lands.
+// sync.RWMutex is Gvx.Sync.RWMutex, a mutable struct field.
 
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Gvx.Sync;
 
 namespace Gvx.Tcpip.Ports;
 
@@ -208,9 +209,9 @@ public sealed class PortManager
 {
     private const ushort DefaultFirstEphemeral = 16000;
 
-    private readonly ReaderWriterLockSlim _mu = new();
+    private RWMutex _mu;
     private readonly Dictionary<PortDescriptor, Dictionary<Address, Dictionary<NICID, Dictionary<Destination, FlagCounter>>>> _allocatedPorts = [];
-    private readonly ReaderWriterLockSlim _ephemeralMu = new();
+    private RWMutex _ephemeralMu;
     private ushort _firstEphemeral = DefaultFirstEphemeral;
     private ushort _numEphemeral = ushort.MaxValue - DefaultFirstEphemeral + 1;
 
@@ -221,7 +222,7 @@ public sealed class PortManager
     public Error? PickEphemeralPort(Rand.RNG rng, PortTester testPort, out ushort port)
     {
         ushort first, count;
-        _ephemeralMu.EnterReadLock();
+        _ephemeralMu.RLock();
         try
         {
             first = _firstEphemeral;
@@ -229,7 +230,7 @@ public sealed class PortManager
         }
         finally
         {
-            _ephemeralMu.ExitReadLock();
+            _ephemeralMu.RUnlock();
         }
         return PickEphemeralPort(rng.Uint32(), first, count, testPort, out port);
     }
@@ -260,7 +261,7 @@ public sealed class PortManager
     /// </summary>
     public Error? ReservePort(Rand.RNG rng, Reservation res, PortTester? testPort, out ushort reservedPort)
     {
-        _mu.EnterWriteLock();
+        _mu.Lock();
         try
         {
             if (res.Port != 0)
@@ -316,7 +317,7 @@ public sealed class PortManager
         }
         finally
         {
-            _mu.ExitWriteLock();
+            _mu.Unlock();
         }
     }
 
@@ -358,7 +359,7 @@ public sealed class PortManager
     {
         BitFlags flagBits = res.Flags.Bits();
         Destination dst = res.Dst();
-        _mu.EnterWriteLock();
+        _mu.Lock();
         try
         {
             bool undo = false;
@@ -380,21 +381,21 @@ public sealed class PortManager
         }
         finally
         {
-            _mu.ExitWriteLock();
+            _mu.Unlock();
         }
     }
 
     /// <summary>Releases a reservation.</summary>
     public void ReleasePort(Reservation res)
     {
-        _mu.EnterWriteLock();
+        _mu.Lock();
         try
         {
             ReleasePortLocked(res);
         }
         finally
         {
-            _mu.ExitWriteLock();
+            _mu.Unlock();
         }
     }
 
@@ -442,14 +443,14 @@ public sealed class PortManager
     /// <summary>The first and last ephemeral ports.</summary>
     public (ushort First, ushort Last) PortRange()
     {
-        _ephemeralMu.EnterReadLock();
+        _ephemeralMu.RLock();
         try
         {
             return (_firstEphemeral, (ushort)(_firstEphemeral + _numEphemeral - 1));
         }
         finally
         {
-            _ephemeralMu.ExitReadLock();
+            _ephemeralMu.RUnlock();
         }
     }
 
@@ -460,7 +461,7 @@ public sealed class PortManager
         {
             return ErrInvalidPortRange.Instance;
         }
-        _ephemeralMu.EnterWriteLock();
+        _ephemeralMu.Lock();
         try
         {
             _firstEphemeral = start;
@@ -468,7 +469,7 @@ public sealed class PortManager
         }
         finally
         {
-            _ephemeralMu.ExitWriteLock();
+            _ephemeralMu.Unlock();
         }
         return null;
     }

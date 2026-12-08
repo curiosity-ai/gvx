@@ -6,6 +6,7 @@
 // as Go runs them on goroutines; Advance waits for them.
 
 using System.Text;
+using Gvx.Sync;
 using Gvx.Time;
 
 namespace Gvx.Tcpip.Faketime;
@@ -36,7 +37,7 @@ public sealed class NullClock : IClock
 public sealed class ManualClock : IClock
 {
     private readonly RunningTimers _runningTimers = new();
-    private readonly ReaderWriterLockSlim _mu = new();
+    private RWMutex _mu;
 
     // Guarded by _mu. Times are nanoseconds since the Unix epoch.
     private long _now;
@@ -52,14 +53,14 @@ public sealed class ManualClock : IClock
     /// <summary>The current time in nanoseconds since the Unix epoch, without truncation.</summary>
     public long NowNanoseconds()
     {
-        _mu.EnterReadLock();
+        _mu.RLock();
         try
         {
             return _now;
         }
         finally
         {
-            _mu.ExitReadLock();
+            _mu.RUnlock();
         }
     }
 
@@ -70,7 +71,7 @@ public sealed class ManualClock : IClock
     public ITimer AfterFunc(Duration d, Action f)
     {
         var mt = new ManualTimer(this, f);
-        _mu.EnterWriteLock();
+        _mu.Lock();
         try
         {
             lock (mt.Mu)
@@ -80,7 +81,7 @@ public sealed class ManualClock : IClock
         }
         finally
         {
-            _mu.ExitWriteLock();
+            _mu.Unlock();
         }
         return mt;
     }
@@ -147,7 +148,7 @@ public sealed class ManualClock : IClock
     {
         _runningTimers.Wait();
 
-        _mu.EnterWriteLock();
+        _mu.Lock();
         try
         {
             long until = _now + d.Nanoseconds();
@@ -174,7 +175,7 @@ public sealed class ManualClock : IClock
                     }
                 }
 
-                _mu.ExitWriteLock();
+                _mu.Unlock();
                 try
                 {
                     foreach (ManualTimer mt in timers)
@@ -185,20 +186,20 @@ public sealed class ManualClock : IClock
                 }
                 finally
                 {
-                    _mu.EnterWriteLock();
+                    _mu.Lock();
                 }
             }
             _now = until;
         }
         finally
         {
-            _mu.ExitWriteLock();
+            _mu.Unlock();
         }
     }
 
     private void ResetTimer(ManualTimer mt, Duration d)
     {
-        _mu.EnterWriteLock();
+        _mu.Lock();
         try
         {
             lock (mt.Mu)
@@ -212,13 +213,13 @@ public sealed class ManualClock : IClock
         }
         finally
         {
-            _mu.ExitWriteLock();
+            _mu.Unlock();
         }
     }
 
     private bool StopTimer(ManualTimer mt)
     {
-        _mu.EnterWriteLock();
+        _mu.Lock();
         try
         {
             lock (mt.Mu)
@@ -233,7 +234,7 @@ public sealed class ManualClock : IClock
         }
         finally
         {
-            _mu.ExitWriteLock();
+            _mu.Unlock();
         }
     }
 

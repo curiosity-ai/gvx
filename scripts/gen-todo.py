@@ -49,6 +49,14 @@ PORTED = {
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
     "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
     "pkg/log": "Gvx.Base/Log/",
+    "pkg/refs": "Gvx.Base/Refs/Refs.cs",
+    "internal/weakmap": "Gvx.Base/Weakmap/WeakMap.cs",
+    "pkg/tcpip/transport/tcpconntrack": "Gvx.Tcpip/Transport/Tcpconntrack/",
+    "pkg/bpf": "Gvx.Abi/Bpf/",
+    "pkg/sentry/unimpl": "Gvx.Sentry/Unimpl/",
+    "pkg/sentry/uniqueid": "Gvx.Sentry/UniqueId/",
+    "pkg/sentry/socket/netlink/nlmsg": "Gvx.Sentry/Socket/Netlink/Nlmsg/",
+    "pkg/sentry/state/checkpointfiles": "Gvx.Sentry/State/CheckpointFiles.cs",
     "pkg/state/wire": "Gvx.State/Wire/",
     "pkg/compressio": "Gvx.State/Compressio/ (compressed bytes differ from Go; cross-decoding proven)",
     "pkg/state/statefile": "Gvx.State/Statefile/",
@@ -75,6 +83,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/tcpip/stack": "Gvx.Tcpip/Stack/ (PacketBuffer, NUD state); remaining: NIC, neighbors, routes, Stack, iptables, GRO",
 }
 
 
