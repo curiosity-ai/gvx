@@ -1401,6 +1401,14 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
             bs = BlockSeq.Of(Block.FromSafePointer(c.Mapping + (nint)(fr.Start & ChunkMask), checked((int)fr.Length())));
             return Errno.NOERRNO;
         }
+        bs = MapInternalChunks(fr, n);
+        return Errno.NOERRNO;
+    }
+
+    // The multi-chunk path of MapInternalUnreported. Its closure lives here,
+    // so the single-chunk path does not allocate it on entry.
+    private BlockSeq MapInternalChunks(FileRange fr, ulong n)
+    {
         var blocks = new Block[n];
         int k = 0;
         ForEachChunk(fr, (in ChunkInfo c, FileRange cfr) =>
@@ -1408,8 +1416,7 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
             blocks[k++] = Block.FromSafePointer(c.Mapping + (nint)(cfr.Start & ChunkMask), checked((int)cfr.Length()));
             return true;
         });
-        bs = BlockSeq.FromSlice(blocks);
-        return Errno.NOERRNO;
+        return BlockSeq.FromSlice(blocks);
     }
 
     /// <summary>Reports whether any MemoryFile has host write observers.</summary>
@@ -1912,6 +1919,9 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
     public long FD() => _file;
 
     public bool IsDiskBacked() => _opts.DiskBackedFile;
+
+    /// <summary>Returns the resource ID from the options (Go: ResourceID).</summary>
+    public Checkpoint.ResourceID ResourceID() => _opts.ResourceID;
 
     public bool HugepagesEnabled() => _opts.ExpectHugepages;
 
