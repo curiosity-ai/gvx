@@ -51,6 +51,11 @@ public class FilePayload
     public void Close() => Urpc.CloseAll(Files);
 }
 
+/// <summary>An empty result or argument (Go: struct{}); it encodes as {}.</summary>
+public sealed class Empty
+{
+}
+
 /// <summary>Called when the server stops (Go: Stopper).</summary>
 public interface IStopper
 {
@@ -655,14 +660,15 @@ public sealed class Server
         Closed,
     }
 
-    private sealed class Registered(Type argType, Func<object> newArg, Func<ReadOnlySpan<byte>, object?> decodeArg, Func<object> newResult, Action<object, object> invoke, Action<GoJsonBuffer, object> encodeResult)
+    private sealed class Registered(Type argType, Func<object> newArg, Func<ReadOnlySpan<byte>, object?> decodeArg, Func<object?> newResult, Func<object, object?, object?> invoke, Action<GoJsonBuffer, object?> encodeResult)
     {
         public readonly Type ArgType = argType;
         public readonly Func<object> NewArg = newArg;
         public readonly Func<ReadOnlySpan<byte>, object?> DecodeArg = decodeArg;
-        public readonly Func<object> NewResult = newResult;
-        public readonly Action<object, object> Invoke = invoke;
-        public readonly Action<GoJsonBuffer, object> EncodeResult = encodeResult;
+        public readonly Func<object?> NewResult = newResult;
+        // Runs the method and returns the result to encode.
+        public readonly Func<object, object?, object?> Invoke = invoke;
+        public readonly Action<GoJsonBuffer, object?> EncodeResult = encodeResult;
     }
 
     private readonly Lock _mu = new();
@@ -699,8 +705,36 @@ public sealed class Server
                 () => new TArg(),
                 span => JsonSerializer.Deserialize(span, argInfo),
                 () => new TResult(),
-                (a, r) => fn((TArg)a, (TResult)r),
-                (dst, r) => Urpc.EncodeResult(dst, (TResult)r, resultInfo));
+                (a, r) =>
+                {
+                    fn((TArg)a, (TResult)r!);
+                    return r;
+                },
+                (dst, r) => Urpc.EncodeResult(dst, (TResult)r!, resultInfo));
+        }
+    }
+
+    /// <summary>
+    /// Registers one method as "name" whose result the function returns,
+    /// for results that are not objects (Go: *int, *[]*T, *struct{}).
+    /// zeroArg makes the Go zero value of the argument, used when the call
+    /// sends "arg":null.
+    /// </summary>
+    public void Register<TArg, TResult>(string name, Func<TArg, TResult> fn, JsonTypeInfo<TArg> argInfo, JsonTypeInfo<TResult> resultInfo, Func<TArg> zeroArg)
+    {
+        lock (_mu)
+        {
+            if (_methods.ContainsKey(name))
+            {
+                throw new InvalidOperationException($"method {name} is duplicated.");
+            }
+            _methods[name] = new Registered(
+                typeof(TArg),
+                () => zeroArg()!,
+                span => JsonSerializer.Deserialize(span, argInfo),
+                () => null,
+                (a, _) => fn((TArg)a),
+                (dst, r) => Urpc.EncodeResult(dst, (TResult)r!, resultInfo));
         }
     }
 
@@ -775,11 +809,12 @@ public sealed class Server
                         {
                             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(e.InnerException);
                         }
+                        return r;
                     },
                     (dst, r) =>
                     {
                         dst.Write("{\"success\":true,\"err\":\"\",\"result\":"u8);
-                        WriteUntyped(dst, r, resultInfo);
+                        WriteUntyped(dst, r!, resultInfo);
                         dst.Write("}"u8);
                     });
             }
@@ -877,10 +912,10 @@ public sealed class Server
                 {
                     afp.Files = newFs;
                 }
-                object res = rm.NewResult();
+                object? res = rm.NewResult();
                 try
                 {
-                    rm.Invoke(arg, res);
+                    res = rm.Invoke(arg, res);
                 }
                 catch (Exception e)
                 {

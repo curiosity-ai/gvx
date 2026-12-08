@@ -13,6 +13,7 @@
     <Project Path="src/Gvx.Sentry/Gvx.Sentry.csproj" />
     <Project Path="src/Gvx.Shim/Gvx.Shim.csproj" />
     <Project Path="src/Gvx.Urpc/Gvx.Urpc.csproj" />
+    <Project Path="src/Gvx.Control/Gvx.Control.csproj" />
     <Project Path="src/Gvx.Runsc/Gvx.Runsc.csproj" />
     <Project Path="src/Gvx.State/Gvx.State.csproj" />
     <Project Path="src/Gvx.State.Generators/Gvx.State.Generators.csproj" />
