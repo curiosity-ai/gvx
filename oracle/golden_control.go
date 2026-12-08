@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"golang.org/x/sys/unix"
 	"os"
 	"path/filepath"
 	"strings"
@@ -186,7 +187,14 @@ func controlNamedFile(name string) *os.File {
 	if err != nil {
 		panic(err)
 	}
-	return os.NewFile(f.Fd(), name)
+	// Dup the descriptor and close f: f's finalizer would otherwise close the
+	// shared number later, after another step reused it.
+	fd, err := unix.Dup(int(f.Fd()))
+	f.Close()
+	if err != nil {
+		panic(err)
+	}
+	return os.NewFile(uintptr(fd), name)
 }
 
 func mustJSON(v any) []byte {

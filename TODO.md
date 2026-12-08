@@ -294,7 +294,7 @@ Ported: 184 of 425 packages, 321174 of 971148 non-test Go lines (33.07%).
 - [x] `pkg/eventchannel` (419 lines): `Gvx.Metric/Eventchannel/`
 - [ ] `pkg/gvx/shm` (751 lines)
 - [x] `pkg/ipset` (3644 lines): `Gvx.Sentry/Ipset/`
-- [ ] `pkg/lisafs` (14013 lines): partial, `Gvx.Gofer/Lisafs/ (messages, communicators, client); server side pending`
+- [ ] `pkg/lisafs` (14013 lines): partial, `Gvx.Gofer/Lisafs/ (sample_message.go and stateify of refs and lists not ported)`
 - [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
 - [x] `pkg/sentry/kernel/futex` (1427 lines): `Gvx.Sentry/Kernel/Futex/`
 - [x] `pkg/sentry/platform/hvcommon` (2323 lines): `Gvx.Platform/Hvcommon/`
