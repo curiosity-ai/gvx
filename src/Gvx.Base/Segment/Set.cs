@@ -1002,6 +1002,87 @@ public class SegmentSet<TKey, TValue, TFunctions>
         }
     }
 
+    /// <summary>Struct visitor form of <see cref="VisitFullRange(Range{TKey}, Func{Iterator, bool})"/>.</summary>
+    public void VisitFullRange<TVisitor>(Range<TKey> r, ref TVisitor v)
+        where TVisitor : ISegmentVisitor<TKey, TValue, TFunctions>, allows ref struct
+    {
+        TKey pos = r.Start;
+        Iterator seg = FindSegment(r.Start);
+        while (true)
+        {
+            if (!seg.Ok)
+            {
+                ThrowMissingSegment(pos);
+            }
+            if (!v.Visit(seg))
+            {
+                return;
+            }
+            pos = seg.End;
+            if (r.End <= pos)
+            {
+                return;
+            }
+            seg = seg.NextNonEmpty().Seg;
+        }
+    }
+
+    /// <summary>Struct visitor form of <see cref="MutateRange(Range{TKey}, Func{Iterator, bool})"/>.</summary>
+    public void MutateRange<TVisitor>(Range<TKey> r, ref TVisitor v)
+        where TVisitor : ISegmentVisitor<TKey, TValue, TFunctions>, allows ref struct
+    {
+        Iterator seg = LowerBoundSegmentSplitBefore(r.Start);
+        while (seg.Ok && seg.Start < r.End)
+        {
+            seg = SplitAfter(seg, r.End);
+            bool cont = v.Visit(seg);
+            seg = MergePrev(seg);
+            if (!cont)
+            {
+                MergeNext(seg);
+                return;
+            }
+            seg = seg.NextSegment();
+        }
+        if (seg.Ok)
+        {
+            MergePrev(seg);
+        }
+    }
+
+    /// <summary>Struct visitor form of <see cref="MutateFullRange(Range{TKey}, Func{Iterator, bool})"/>.</summary>
+    public void MutateFullRange<TVisitor>(Range<TKey> r, ref TVisitor v)
+        where TVisitor : ISegmentVisitor<TKey, TValue, TFunctions>, allows ref struct
+    {
+        Iterator seg = FindSegment(r.Start);
+        if (!seg.Ok)
+        {
+            ThrowMissingSegment(r.Start);
+        }
+        seg = SplitBefore(seg, r.Start);
+        while (true)
+        {
+            seg = SplitAfter(seg, r.End);
+            bool cont = v.Visit(seg);
+            TKey end = seg.End;
+            seg = MergePrev(seg);
+            if (!cont || r.End <= end)
+            {
+                MergeNext(seg);
+                return;
+            }
+            seg = seg.NextSegment();
+            if (!seg.Ok || seg.Start != end)
+            {
+                ThrowMissingSegment(end);
+            }
+        }
+    }
+
+    [System.Diagnostics.CodeAnalysis.DoesNotReturn]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ThrowMissingSegment(TKey at) => throw Panic($"missing segment at {at}");
+
     /// <summary>Like VisitRange, but r must be fully covered by segments.</summary>
     public void VisitFullRange(Range<TKey> r, Func<Iterator, bool> f)
     {
