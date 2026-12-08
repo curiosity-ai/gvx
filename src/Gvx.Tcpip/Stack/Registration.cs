@@ -575,3 +575,19 @@ public enum DADCheckAddressDisposition : long
     DADStarting,
     DADAlreadyRunning,
 }
+
+/// <summary>The key of a multicast route (stack.UnicastSourceAndMulticastDestination).</summary>
+public readonly record struct UnicastSourceAndMulticastDestination(Address Source, Address Destination);
+
+/// <summary>An interface a multicast route forwards to (stack.MulticastRouteOutgoingInterface).</summary>
+public readonly record struct MulticastRouteOutgoingInterface(NICID ID, byte MinTTL);
+
+/// <summary>A multicast route (stack.MulticastRoute).</summary>
+public struct MulticastRoute
+{
+    /// <summary>The interface packets must arrive on.</summary>
+    public NICID ExpectedInputInterface;
+
+    /// <summary>The interfaces packets go out of.</summary>
+    public MulticastRouteOutgoingInterface[] OutgoingInterfaces;
+}
