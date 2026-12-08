@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Host I/O layer: pkg/hostos, pkg/fd, pkg/rawfile, pkg/memutil,
-       pkg/fdnotifier, pkg/fsutil, pkg/fdchannel, pkg/aio. System calls live in Gvx.Interop.
+       pkg/fdnotifier, pkg/fsutil, pkg/fdchannel, pkg/aio, pkg/hostlockdown,
+       internal/lockdownprobe. System calls live in Gvx.Interop.
        Gvx.Abi supplies the Linux AIO structs (iocb, io_event, aio_ring). -->
   <ItemGroup>
     <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
