@@ -1,0 +1,323 @@
+vector d235461990ace1206b494f85c5c864fcf92aa54eaba10f5aef96f371fe4644ab
+comm 4096 304 312 320 832 840
+consts 0x34d5d81d 0x30d00800 0xffffff0000000000 0xffffff0000010000 64 0xffffff0000000f00 0x1000000000000 0x4000 0x2 0xf0000000
+stub 8 0x912eacea 0x8cdecb080a4a 0xcf663d9f4e38 0xdc4b40af0d18 1 7/2/0x8cdecb080a4a -w- nil
+stub 9 0x98a5a2cd 0x4e88b689cd43 0xbe1e7d8ac06f 0x5f699188a781 6 "hvf: unexpected guest exception vector 9 (esr=0x98a5a2cd far=0x4e88b689cd43 elr=0xbe1e7d8ac06f)"
+stub 8 0xf0f801ea 0xf0bc76add3ca 0xc62175ced205 0x52600287819a 1 5/1/0xc62175ced205 --- nil
+stub 11 0x9121b1b7 0xd87f4c6c25da 0xce74df7a6af6 0x608650aa7640 6 "hvf: unexpected guest exception vector 11 (esr=0x9121b1b7 far=0xd87f4c6c25da elr=0xce74df7a6af6)"
+stub 8 0x1fd7b0f 0x62504b518e71 0x6aa8023ca789 0x4db4d2e38fe0 1 4/1/0x6aa8023ca789 --- nil
+stub 9 0x9930f200 0x7d3d65a2ccd8 0x390d55b639cc 0x27951b92b476 6 "hvf: unexpected guest exception vector 9 (esr=0x9930f200 far=0x7d3d65a2ccd8 elr=0x390d55b639cc)"
+stub 4 0x99cf98e0 0x471ba6f0ab02 0x97eec29918d9 0x83bb2a6da975 6 "hvf: unexpected guest exception vector 4 (esr=0x99cf98e0 far=0x471ba6f0ab02 elr=0x97eec29918d9)"
+stub 8 0xc1f383b8 0xa125cba47a1f 0x5ad0db4c983b 0x629fc9d43953 1 5/4/0x5ad0db4c983b --- nil
+stub 4 0x550a220 0x200cda2e666c 0x9998670e6db3 0x1b0ab126449e 6 "hvf: unexpected guest exception vector 4 (esr=0x550a220 far=0x200cda2e666c elr=0x9998670e6db3)"
+stub 8 0xc15e4c31 0xe4bd878fd8ac 0x5f3c52c32a42 0x488ac5a70d 1 5/4/0x5f3c52c32a42 --- nil
+stub 4 0xc992b784 0x33ab5cb8111 0xbe096b2e91a0 0xb182c02a8ed2 6 "hvf: unexpected guest exception vector 4 (esr=0xc992b784 far=0x33ab5cb8111 elr=0xbe096b2e91a0)"
+stub 11 0x61fc6529 0x7af48ca1f1e5 0x26265a8e31e0 0x5db8c56e8a1 6 "hvf: unexpected guest exception vector 11 (esr=0x61fc6529 far=0x7af48ca1f1e5 elr=0x26265a8e31e0)"
+stub 8 0x54658018 0xda7420843d26 0x6db550a57a59 0x7aecec6e01b 0 nil
+stub 8 0x81e695de 0x6b0b44b8f077 0x726329bc43ea 0x1e7f3f36573e 1 7/2/0x6b0b44b8f077 --x nil
+stub 8 0x52d999b 0xfde451c4487 0xd3b43d437931 0xafe99fdd7e9 3 nil
+stub 9 0x7ac817 0x2a56e9300b25 0xa13b8eb0b4a2 0x6c15d570242b 6 "hvf: unexpected guest exception vector 9 (esr=0x7ac817 far=0x2a56e9300b25 elr=0xa13b8eb0b4a2)"
+stub 8 0x89dbdbfa 0x975f93d77c40 0xfdcb80321a61 0x27a102f6d83e 1 7/1/0x975f93d77c40 --- nil
+stub 8 0xf01a9a5a 0x1fcf22953633 0xba20b18ea19d 0x76d5a3dbae15 1 5/1/0xba20b18ea19d --- nil
+stub 8 0x5445920d 0x27f74dbbe11c 0x1a90182f7b0e 0x3d2fca6166b4 0 nil
+stub 8 0x81f54174 0xc9cd7f62b8cc 0x9e071cce6271 0x4e19cd222060 1 7/2/0xc9cd7f62b8cc --x nil
+stub 8 0xc87112b0 0x107c17a60d50 0x7d2420d205eb 0x7703f9ba365a 1 5/2/0x7d2420d205eb --- nil
+stub 8 0x99990d10 0x9b6b79d352e7 0xf5b5b076a363 0x1e6b112ca6fc 1 7/1/0x1e6b112ca6fc --- nil
+stub 8 0xb052cfe3 0x31604b7b5605 0xd097c990e20f 0x24f2bb7171b9 1 8/7/0xd097c990e20f --- nil
+stub 8 0x60b8ed9d 0x9e0a2f814ebb 0x62238d28553e 0x3c1bf8a173ce 2 nil
+stub 8 0x990e9634 0xbb10462623a 0x96b3dacf8334 0x5e31f914ccbe 1 7/1/0x5e31f914ccbe --- nil
+stub 4 0xf04fb5fd 0x978540a37fb2 0x45ff98a790c9 0xc5f7e32b9834 6 "hvf: unexpected guest exception vector 4 (esr=0xf04fb5fd far=0x978540a37fb2 elr=0x45ff98a790c9)"
+stub 9 0x78fb30 0x9beb4fdfe58 0xec5341ce3d66 0x7ee0784922b0 6 "hvf: unexpected guest exception vector 9 (esr=0x78fb30 far=0x9beb4fdfe58 elr=0xec5341ce3d66)"
+stub 9 0x982a3d44 0x76d1d75965a7 0x7aaa85ed0784 0xcc772b8fcadc 6 "hvf: unexpected guest exception vector 9 (esr=0x982a3d44 far=0x76d1d75965a7 elr=0x7aaa85ed0784)"
+stub 11 0x543985ac 0x9319cb5214c 0x22bd1fa3d555 0x15278e8d8c93 6 "hvf: unexpected guest exception vector 11 (esr=0x543985ac far=0x9319cb5214c elr=0x22bd1fa3d555)"
+stub 9 0x5516e4d0 0x9bc89a775643 0x881a94294d1c 0x6fd0987ab0c0 6 "hvf: unexpected guest exception vector 9 (esr=0x5516e4d0 far=0x9bc89a775643 elr=0x881a94294d1c)"
+stub 4 0x99f4d368 0x2871a689846a 0x3c6e4c78b042 0x7686e0ffe490 6 "hvf: unexpected guest exception vector 4 (esr=0x99f4d368 far=0x2871a689846a elr=0x3c6e4c78b042)"
+stub 8 0xc05248c2 0xf7e0556ca6b7 0x85857c2bb9a1 0xfe823960af6c 1 5/4/0x85857c2bb9a1 --- nil
+stub 8 0xf1801a1c 0xd43deeae06c1 0x378a108ea751 0xc8b7dab64fd 1 5/1/0x378a108ea751 --- nil
+stub 4 0xd066e917 0x23778b241e6e 0x5f7ac34af55e 0x3b52fe6614d9 6 "hvf: unexpected guest exception vector 4 (esr=0xd066e917 far=0x23778b241e6e elr=0x5f7ac34af55e)"
+stub 8 0x9901dbf0 0x70d6a36b6996 0xff50f301566d 0xe3b74ce99081 1 7/1/0xe3b74ce99081 --- nil
+stub 8 0x900d6fce 0xedff7b1d0838 0xce31a6f2698a 0x9f24ef690c1e 1 11/2/0xedff7b1d0838 r-- nil
+stub 11 0x90b822a2 0x47ee7291f770 0x6c50916eb042 0x17767f57ef01 6 "hvf: unexpected guest exception vector 11 (esr=0x90b822a2 far=0x47ee7291f770 elr=0x6c50916eb042)"
+stub 8 0xf0ca9404 0xe3d2aebabba2 0x2cdea4fb420f 0x42a5088b1ace 1 5/1/0x2cdea4fb420f --- nil
+stub 8 0x984435bb 0x7568405d58b9 0xf54f778be280 0x5518c0d68a57 1 7/1/0x5518c0d68a57 --- nil
+stub 8 0x91ceb845 0x73cd262e215f 0x64c0b577805d 0xbaebfdda94c 1 11/1/0x73cd262e215f -w- nil
+stub 9 0xd1fbc0c9 0x2462b223a159 0x894dba8caa3f 0x5a124528f2f4 6 "hvf: unexpected guest exception vector 9 (esr=0xd1fbc0c9 far=0x2462b223a159 elr=0x894dba8caa3f)"
+stub 8 0x61aa0388 0x4e20f4ce239a 0x33c2f9f74c26 0x276cf3b4cf54 2 nil
+stub 8 0x54a36c6a 0xb4c67b85c692 0x36ebc6b1f0af 0x27fc600136a7 0 nil
+stub 8 0x58ab79ea 0x2e577004be0e 0x36c4baaf3526 0x49951f0f112d 1 4/1/0x36c4baaf3526 --- nil
+stub 8 0x995b7cb8 0xe8c3443e1e9d 0x29f11f6e5c33 0x900836ce7444 1 7/1/0x900836ce7444 --- nil
+stub 8 0x5c0c5fd 0x2df7c02a00d3 0x396ee8edba90 0x1220c1166498 3 nil
+stub 8 0x819d9331 0x51dd6d4eb4f0 0xb27176cf854c 0x96418c89225e 1 7/2/0x51dd6d4eb4f0 --x nil
+stub 8 0x6072a5eb 0x1f935536f150 0x3b67ce4043ed 0xf3d4fb1469cd 2 nil
+stub 4 0xc030de91 0x97ff9a5dca8d 0x50d6b3781017 0xb8e246a8d971 6 "hvf: unexpected guest exception vector 4 (esr=0xc030de91 far=0x97ff9a5dca8d elr=0x50d6b3781017)"
+stub 8 0x807121d0 0x78681acbd9f2 0x7d467a33afad 0x63eb6f5014bc 1 7/2/0x78681acbd9f2 --x nil
+stub 8 0xf1405068 0x7ee8bb1797c6 0xe90aeaa50b28 0xdc687d82ba93 1 5/1/0xe90aeaa50b28 --- nil
+stub 11 0xf197b94e 0x530cfd617b66 0xbd65cc45394f 0x73f636f771c1 6 "hvf: unexpected guest exception vector 11 (esr=0xf197b94e far=0x530cfd617b66 elr=0xbd65cc45394f)"
+stub 8 0x59f23004 0x57edc8b88da4 0xa6475e76f9ad 0x937f00c00883 1 4/1/0xa6475e76f9ad --- nil
+stub 11 0x90cbbd85 0x9164cbf4dbe8 0x8934f044e72e 0x146c78f51be4 6 "hvf: unexpected guest exception vector 11 (esr=0x90cbbd85 far=0x9164cbf4dbe8 elr=0x8934f044e72e)"
+stub 8 0x550fae3 0x75b9e699ff5f 0x32debdd38ea2 0xc74c36b4e621 3 nil
+stub 11 0xc080ab99 0x5e275f143a93 0xf247fa0070e0 0x12855841a909 6 "hvf: unexpected guest exception vector 11 (esr=0xc080ab99 far=0x5e275f143a93 elr=0xf247fa0070e0)"
+stub 11 0x59f7b6 0xb9c21cb9e513 0xb8d7a3f871f0 0xe49ff18751fe 6 "hvf: unexpected guest exception vector 11 (esr=0x59f7b6 far=0xb9c21cb9e513 elr=0xb8d7a3f871f0)"
+stub 11 0xb03421ba 0xeadcccfed439 0x7a362d19993a 0x9932158d9275 6 "hvf: unexpected guest exception vector 11 (esr=0xb03421ba far=0xeadcccfed439 elr=0x7a362d19993a)"
+stub 8 0x89d5155e 0x903fda2fe90e 0xc2eda7444638 0x990cb8ea5951 1 7/1/0x903fda2fe90e --- nil
+stub 11 0x4cefcf3 0xc89d99b8aef2 0xddd24074a4c8 0x4e62ec45b323 6 "hvf: unexpected guest exception vector 11 (esr=0x4cefcf3 far=0xc89d99b8aef2 elr=0xddd24074a4c8)"
+stub 8 0x9877239f 0xc0a9a3b74102 0xe48f0f20d7b3 0xf39231461373 1 7/1/0xf39231461373 --- nil
+stub 8 0xc9f533cc 0xf6fde8564ddf 0xb6abff1981b9 0x6a11b03add29 1 5/2/0xb6abff1981b9 --- nil
+stub 8 0x896ed735 0xb98bd44717bf 0xf95dc1ca1518 0x669043a1f02f 1 7/1/0xb98bd44717bf --- nil
+stub 4 0x60f34593 0x370562698f16 0x7a91473bd6d7 0x6a81307204c0 6 "hvf: unexpected guest exception vector 4 (esr=0x60f34593 far=0x370562698f16 elr=0x7a91473bd6d7)"
+stub 11 0xc1726c17 0x6cd55ffbb1f 0x2bc43d9fcf23 0x9cb6aaeed937 6 "hvf: unexpected guest exception vector 11 (esr=0xc1726c17 far=0x6cd55ffbb1f elr=0x2bc43d9fcf23)"
+stub 8 0xd015c178 0x7c6d405486da 0x92520b3c9ade 0xc8357a22438d 1 5/4/0x7c6d405486da --- nil
+stub 9 0xd0451ae4 0xafcc202e7a5c 0xbb16d13c1019 0x22d9711dbfe9 6 "hvf: unexpected guest exception vector 9 (esr=0xd0451ae4 far=0xafcc202e7a5c elr=0xbb16d13c1019)"
+stub 9 0x59232ae0 0xfa65b6731832 0xa4112a6ff881 0xfe968cb353ef 6 "hvf: unexpected guest exception vector 9 (esr=0x59232ae0 far=0xfa65b6731832 elr=0xa4112a6ff881)"
+stub 9 0x60ec4d02 0x7d55fd3e230f 0xf97bb7001ad1 0x68471e9ed4c6 6 "hvf: unexpected guest exception vector 9 (esr=0x60ec4d02 far=0x7d55fd3e230f elr=0xf97bb7001ad1)"
+stub 8 0x584b9957 0x8b8fd023eb13 0xfaa14f8d3a9e 0x542a49e3f5f4 1 4/1/0xfaa14f8d3a9e --- nil
+stub 4 0x903655ed 0x6ca90de11c22 0xf839c2126d10 0xac36711c4ef5 6 "hvf: unexpected guest exception vector 4 (esr=0x903655ed far=0x6ca90de11c22 elr=0xf839c2126d10)"
+stub 9 0xb19783b4 0xbba7d205d4e8 0x95371ed8c107 0x6fe3b982d091 6 "hvf: unexpected guest exception vector 9 (esr=0xb19783b4 far=0xbba7d205d4e8 elr=0x95371ed8c107)"
+stub 4 0xc8302d8e 0xcf77c02b7f61 0x8465e1bb3467 0x56424a35447c 6 "hvf: unexpected guest exception vector 4 (esr=0xc8302d8e far=0xcf77c02b7f61 elr=0x8465e1bb3467)"
+stub 8 0xb05cfb3d 0xada07e3ba4ce 0x624d7133237e 0x27d3f5dad6f3 1 8/7/0x624d7133237e --- nil
+stub 9 0x9882736e 0x9d6727d73214 0xabd6d8668c3f 0x65d128bc5f05 6 "hvf: unexpected guest exception vector 9 (esr=0x9882736e far=0x9d6727d73214 elr=0xabd6d8668c3f)"
+stub 4 0xd1273f6d 0xbc2b53ce8fa4 0xa15223ea31c4 0x544f913c643e 6 "hvf: unexpected guest exception vector 4 (esr=0xd1273f6d far=0xbc2b53ce8fa4 elr=0xa15223ea31c4)"
+stub 8 0xc8bfaab7 0x2f12095558d3 0xce19e91129b 0x6602e49d0053 1 5/2/0xce19e91129b --- nil
+stub 9 0x54717bdc 0x3955becfd862 0xd0f6de7cb74c 0xf1497e6ac474 6 "hvf: unexpected guest exception vector 9 (esr=0x54717bdc far=0x3955becfd862 elr=0xd0f6de7cb74c)"
+stub 8 0x81485b2a 0xf07ae5f9f0c0 0xaae2a27811de 0x9742420f58a4 1 7/2/0xf07ae5f9f0c0 --x nil
+stub 8 0x891e4f14 0x28d5dacdd6bc 0xa2acb87aebcf 0x4719bb447348 1 7/1/0x28d5dacdd6bc --- nil
+stub 8 0x88f4ab14 0x7f56a215fc4c 0xf1564dda2269 0x7703bdbde30d 1 7/1/0x7f56a215fc4c --- nil
+stub 11 0xc1a5768a 0xf8a8dec9851b 0xa47a6f2bb5b6 0xf14ab87dfcd6 6 "hvf: unexpected guest exception vector 11 (esr=0xc1a5768a far=0xf8a8dec9851b elr=0xa47a6f2bb5b6)"
+stub 8 0x91bc5fb5 0xa677f1dcc026 0x497f42cd201a 0x9c702d05c1cb 1 7/2/0xa677f1dcc026 r-- nil
+stub 9 0x3b0c11 0x29413336c901 0x1bf0473b36d5 0xf9b51a0a066d 6 "hvf: unexpected guest exception vector 9 (esr=0x3b0c11 far=0x29413336c901 elr=0x1bf0473b36d5)"
+stub 9 0x9fd71f 0xe577ebbfab89 0xa51609075b75 0x527135456006 6 "hvf: unexpected guest exception vector 9 (esr=0x9fd71f far=0xe577ebbfab89 elr=0xa51609075b75)"
+stub 8 0xc94ac33b 0x668ba1fbdc1 0x7ebf0f46791d 0x47b32d7fb1f4 1 5/2/0x7ebf0f46791d --- nil
+stub 8 0x591966e 0x7226f6e7ebac 0xf4acf8bcd07 0xe4491aae091d 3 nil
+stub 8 0x54024819 0x77af8add028e 0xc1b9e384075b 0x698f0d7b0d8e 0 nil
+stub 9 0x5a8f687 0x42ccdf72bff6 0x788b3cf36ee0 0x3e03ca23fd65 6 "hvf: unexpected guest exception vector 9 (esr=0x5a8f687 far=0x42ccdf72bff6 elr=0x788b3cf36ee0)"
+stub 9 0xc1db477d 0x3142b8ab148f 0x47dea0e74dd7 0x9a2cd1552b11 6 "hvf: unexpected guest exception vector 9 (esr=0xc1db477d far=0x3142b8ab148f elr=0x47dea0e74dd7)"
+stub 8 0x9844134b 0x3bad2477af04 0x51bbb40fad34 0xa6aecd3f1c2f 1 7/1/0xa6aecd3f1c2f --- nil
+stub 4 0x80a9f8f5 0x157e630018a 0x42ce16df5e92 0x8fec9b8f6b19 6 "hvf: unexpected guest exception vector 4 (esr=0x80a9f8f5 far=0x157e630018a elr=0x42ce16df5e92)"
+stub 8 0xc9a154e2 0xd6b1927d4be7 0xf7e60688716e 0xb6f2c5159a89 1 5/2/0xf7e60688716e --- nil
+stub 4 0x5452b1fe 0x8c441bce1b25 0xb17f5aa04043 0xa2389ad1061e 6 "hvf: unexpected guest exception vector 4 (esr=0x5452b1fe far=0x8c441bce1b25 elr=0xb17f5aa04043)"
+stub 8 0x995b4380 0x8110689a5a78 0x25645b3be8c 0x2ccdcc49c6a1 1 7/1/0x2ccdcc49c6a1 --- nil
+stub 4 0x6069001e 0x8487d7d2b2f0 0x8685d90f39e1 0x43358e75f711 6 "hvf: unexpected guest exception vector 4 (esr=0x6069001e far=0x8487d7d2b2f0 elr=0x8685d90f39e1)"
+stub 9 0xb11d28fd 0xd2ec46d17a5a 0xe9dbafbe9c6e 0xeb88dd516980 6 "hvf: unexpected guest exception vector 9 (esr=0xb11d28fd far=0xd2ec46d17a5a elr=0xe9dbafbe9c6e)"
+stub 4 0x999cbc07 0xe4af8fd8e215 0x61a04b410708 0x92af9485c142 6 "hvf: unexpected guest exception vector 4 (esr=0x999cbc07 far=0xe4af8fd8e215 elr=0x61a04b410708)"
+stub 8 0x91e9b808 0x5c3d4a0a69f2 0x7748fa428921 0x3d845aef0c2f 1 7/2/0x5c3d4a0a69f2 r-- nil
+stub 11 0xc170adb3 0xd95e69d55bd8 0xbc8d621dc0ed 0x1cc5d513e78a 6 "hvf: unexpected guest exception vector 11 (esr=0xc170adb3 far=0xd95e69d55bd8 elr=0xbc8d621dc0ed)"
+stub 8 0xc9055afc 0xd5bd9ec7de5 0xf2f2c5e2159d 0xcecc3fa83842 1 5/2/0xf2f2c5e2159d --- nil
+stub 8 0x99e76832 0xcb09823486d1 0xbbf93a5386e3 0xeec05abb4df4 1 7/1/0xeec05abb4df4 --- nil
+stub 8 0xd08121bf 0x47651d6bdedb 0x4cc0b73fdc09 0xd052e7c942af 1 5/4/0x47651d6bdedb --- nil
+stub 8 0xd14171be 0xd4120d4dc66a 0xd2658d305f78 0xf9bb6910c9a5 1 5/4/0xd4120d4dc66a --- nil
+stub 9 0x60febf12 0xc064fff9ad7b 0xb46a16b40581 0x898c838d6048 6 "hvf: unexpected guest exception vector 9 (esr=0x60febf12 far=0xc064fff9ad7b elr=0xb46a16b40581)"
+stub 11 0x61b0e9a2 0x76effa47776f 0x714efd0aee6 0x44bb4a09cce4 6 "hvf: unexpected guest exception vector 11 (esr=0x61b0e9a2 far=0x76effa47776f elr=0x714efd0aee6)"
+stub 8 0x55935e63 0x3d500991c56 0xcc7d56f91144 0xc03362cb00b6 0 nil
+stub 8 0xb075f414 0xf0031d057fe0 0x32cedd45d075 0xe0b45801bbb 1 8/7/0x32cedd45d075 --- nil
+stub 9 0xc8c0a4e6 0x7b3d2887b9dc 0x3b7947dd05d8 0x18b8c2a34634 6 "hvf: unexpected guest exception vector 9 (esr=0xc8c0a4e6 far=0x7b3d2887b9dc elr=0x3b7947dd05d8)"
+stub 8 0x59cb5979 0x4e58890cd2e6 0xb4d12bbdde5f 0x31d1922ef6ef 1 4/1/0xb4d12bbdde5f --- nil
+stub 9 0x587f77ac 0xb7fac4cf1e9f 0x649d7a324bd4 0x813b613e6129 6 "hvf: unexpected guest exception vector 9 (esr=0x587f77ac far=0xb7fac4cf1e9f elr=0x649d7a324bd4)"
+stub 4 0xb09560e1 0x91e53ca4cf42 0x2f4578fc439a 0xab5e72485e0e 6 "hvf: unexpected guest exception vector 4 (esr=0xb09560e1 far=0x91e53ca4cf42 elr=0x2f4578fc439a)"
+stub 4 0xb1f3319c 0x89389045dcef 0x825549fb9f6 0x341734c15ef9 6 "hvf: unexpected guest exception vector 4 (esr=0xb1f3319c far=0x89389045dcef elr=0x825549fb9f6)"
+stub 8 0x580e8b2f 0x9b4aa7a196d5 0xdf0af432a298 0x8d74ae147797 1 4/1/0xdf0af432a298 --- nil
+stub 11 0xc9e27c7e 0xd3ddb626764a 0xc89696e06ece 0x1a86e2b8859c 6 "hvf: unexpected guest exception vector 11 (esr=0xc9e27c7e far=0xd3ddb626764a elr=0xc89696e06ece)"
+stub 9 0xd17c8477 0x4b721f1793d 0x423c8b53f9ad 0xac6fc09e742d 6 "hvf: unexpected guest exception vector 9 (esr=0xd17c8477 far=0x4b721f1793d elr=0x423c8b53f9ad)"
+stub 9 0xd0aad 0xb499377bada5 0xe08aa22a858d 0x6d39a143e2b6 6 "hvf: unexpected guest exception vector 9 (esr=0xd0aad far=0xb499377bada5 elr=0xe08aa22a858d)"
+stub 8 0xf0743898 0x73ccfc3fac72 0xcfaff558d94a 0xd49be357f2d 1 5/1/0xcfaff558d94a --- nil
+stub 8 0x89debacf 0x5d863f145852 0xc46e23845b6 0x22d3fff83b0a 1 7/1/0x5d863f145852 --- nil
+stub 11 0x99d67856 0x33ff0422d02a 0xa333b331bb02 0x1c3a230df891 6 "hvf: unexpected guest exception vector 11 (esr=0x99d67856 far=0x33ff0422d02a elr=0xa333b331bb02)"
+hv 0xc81546a1 0x2e91ace8f85dbfa 0xc51bf0b1e 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc81546a1 va=0x2e91ace8f85dbfa ipa=0xc51bf0b1e)"
+hv 0x54fab84f 0xb0e35acfc9511444 0x7f0278775 6 "hvf: unexpected hypervisor exception class 0x15 (syndrome=0x54fab84f va=0xb0e35acfc9511444 ipa=0x7f0278775)"
+hv 0xd09e249e 0xe87915cff869cdc5 0x4d8a9f971 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd09e249e va=0xe87915cff869cdc5 ipa=0x4d8a9f971)"
+hv 0x91283cac 0xe0822954fb934d2a 0xc4187256c 6 "hvf: stage-2 abort during a stage-1 table walk (syndrome=0x91283cac va=0xe0822954fb934d2a ipa=0xc4187256c)"
+hv 0x55ef508b 0x73b3f1f3a5406c2a 0xb338baeb4 6 "hvf: unexpected hypervisor exception class 0x15 (syndrome=0x55ef508b va=0x73b3f1f3a5406c2a ipa=0xb338baeb4)"
+hv 0xd11447eb 0xd928b6882b2b06d7 0x54cd57b8 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd11447eb va=0xd928b6882b2b06d7 ipa=0x54cd57b8)"
+hv 0xd0433eef 0xe1f55073202f30e4 0xa94f836a5 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd0433eef va=0xe1f55073202f30e4 ipa=0xa94f836a5)"
+hv 0x12bd915 0x7ac75b743e989239 0x1f4574302 6 "hvf: unexpected hypervisor exception class 0x0 (syndrome=0x12bd915 va=0x7ac75b743e989239 ipa=0x1f4574302)"
+hv 0xe9777d 0xe6d6b9744a351a20 0x814787ee6 6 "hvf: unexpected hypervisor exception class 0x0 (syndrome=0xe9777d va=0xe6d6b9744a351a20 ipa=0x814787ee6)"
+hv 0xc8899c74 0xb014f937e1c0ec5 0x1a47cb44b 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc8899c74 va=0xb014f937e1c0ec5 ipa=0x1a47cb44b)"
+hv 0x61a84094 0x9989828aac68e692 0x4e8b7c568 2 nil
+hv 0xf13d587e 0xf4c0f31299bf3ec9 0x44281bc75 6 "hvf: unexpected hypervisor exception class 0x3c (syndrome=0xf13d587e va=0xf4c0f31299bf3ec9 ipa=0x44281bc75)"
+hv 0xf1c98a55 0xb1e52ed7d436bfb1 0xf612320d7 6 "hvf: unexpected hypervisor exception class 0x3c (syndrome=0xf1c98a55 va=0xb1e52ed7d436bfb1 ipa=0xf612320d7)"
+hv 0x91e4e4b9 0x11d82a73931ecc6e 0x8df8566f9 6 "hvf: stage-2 abort during a stage-1 table walk (syndrome=0x91e4e4b9 va=0x11d82a73931ecc6e ipa=0x8df8566f9)"
+hv 0xc8708e45 0x9bc3913aadc110a1 0x297be4762 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc8708e45 va=0x9bc3913aadc110a1 ipa=0x297be4762)"
+hv 0xc1b3aaa9 0x1218e31755969f7a 0xe3f76b85e 6 "hvf: unexpected hypervisor exception class 0x30 (syndrome=0xc1b3aaa9 va=0x1218e31755969f7a ipa=0xe3f76b85e)"
+hv 0xd039247c 0x7e88c4d18568a0df 0xd487d3eca 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd039247c va=0x7e88c4d18568a0df ipa=0xd487d3eca)"
+hv 0x61b61a71 0xb1285e20227e3e1f 0x3aa83e0c6 2 nil
+hv 0x5457f5f4 0xb59853c0b6980666 0x6f09b9d00 6 "hvf: unexpected hypervisor exception class 0x15 (syndrome=0x5457f5f4 va=0xb59853c0b6980666 ipa=0x6f09b9d00)"
+hv 0x9099beb1 0xc69b0c8f7c606f14 0x5f91fa517 6 "hvf: stage-2 abort during a stage-1 table walk (syndrome=0x9099beb1 va=0xc69b0c8f7c606f14 ipa=0x5f91fa517)"
+hv 0xc12c545a 0xf964853bb8e4842c 0x7bf05cc7e 6 "hvf: unexpected hypervisor exception class 0x30 (syndrome=0xc12c545a va=0xf964853bb8e4842c ipa=0x7bf05cc7e)"
+hv 0xc9a41b12 0x7224e62a965fbd1c 0x324e469ee 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc9a41b12 va=0x7224e62a965fbd1c ipa=0x324e469ee)"
+hv 0x90cd6134 0x675960ed86847026 0x3cf6ded58 1 7/3/0x5960ed86847026 r-- nil
+hv 0xf048bda0 0xcac0d03b3c9591d5 0x25b0cd8f2 6 "hvf: unexpected hypervisor exception class 0x3c (syndrome=0xf048bda0 va=0xcac0d03b3c9591d5 ipa=0x25b0cd8f2)"
+hv 0x881c569d 0x459b322bb6617d42 0xa3d7039f4 6 "hvf: unexpected hypervisor exception class 0x22 (syndrome=0x881c569d va=0x459b322bb6617d42 ipa=0xa3d7039f4)"
+hv 0xf1783693 0x25334bdfd16bfbee 0xc6fd3f90e 6 "hvf: unexpected hypervisor exception class 0x3c (syndrome=0xf1783693 va=0x25334bdfd16bfbee ipa=0xc6fd3f90e)"
+hv 0x58cfec31 0xb4422856928acd2c 0xee25f1c0e 6 "hvf: unexpected hypervisor exception class 0x16 (syndrome=0x58cfec31 va=0xb4422856928acd2c ipa=0xee25f1c0e)"
+hv 0x460fbd3 0x31779f76b195aea2 0x6a3d28c34 3 nil
+hv 0xf0184cb3 0x1008ebcf3cee8d4f 0x5f7a3bba5 6 "hvf: unexpected hypervisor exception class 0x3c (syndrome=0xf0184cb3 va=0x1008ebcf3cee8d4f ipa=0x5f7a3bba5)"
+hv 0x9e5036 0xa6eb78fadafc9d51 0x5924c611a 6 "hvf: unexpected hypervisor exception class 0x0 (syndrome=0x9e5036 va=0xa6eb78fadafc9d51 ipa=0x5924c611a)"
+hv 0x365402 0x777bbe1d4f73e5f5 0x8636de46b 6 "hvf: unexpected hypervisor exception class 0x0 (syndrome=0x365402 va=0x777bbe1d4f73e5f5 ipa=0x8636de46b)"
+hv 0xf0259b70 0xc1daf8ecffb03851 0x6ed801231 6 "hvf: unexpected hypervisor exception class 0x3c (syndrome=0xf0259b70 va=0xc1daf8ecffb03851 ipa=0x6ed801231)"
+hv 0x58961829 0xb0db4b9b716a8899 0xc07a68d05 6 "hvf: unexpected hypervisor exception class 0x16 (syndrome=0x58961829 va=0xb0db4b9b716a8899 ipa=0xc07a68d05)"
+hv 0x812e1cbc 0x7f35ec60dd1ff278 0x6eb96de29 6 "hvf: stage-2 abort during a stage-1 table walk (syndrome=0x812e1cbc va=0x7f35ec60dd1ff278 ipa=0x6eb96de29)"
+hv 0x98f6ba8f 0x2a4930c480fe98d6 0x1c30b8253 6 "hvf: unexpected hypervisor exception class 0x26 (syndrome=0x98f6ba8f va=0x2a4930c480fe98d6 ipa=0x1c30b8253)"
+hv 0xc92689b9 0xfffdb02843bc401d 0x86c329c89 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc92689b9 va=0xfffdb02843bc401d ipa=0x86c329c89)"
+hv 0x80abfd12 0x76211f4847c21460 0x11bcbbcd3 1 7/3/0x211f4847c21460 --x nil
+hv 0xb0f4c948 0xe680444717e5d8b9 0x6f74f9795 6 "hvf: unexpected hypervisor exception class 0x2c (syndrome=0xb0f4c948 va=0xe680444717e5d8b9 ipa=0x6f74f9795)"
+hv 0xc18b2d14 0x783cd502fba726d9 0xbd40f8d31 6 "hvf: unexpected hypervisor exception class 0x30 (syndrome=0xc18b2d14 va=0x783cd502fba726d9 ipa=0xbd40f8d31)"
+hv 0x5b448ee 0x4760b9c8046b7d65 0x319416fe6 3 nil
+hv 0x5883b309 0xb3e9065daa5cda3d 0x9222d0720 6 "hvf: unexpected hypervisor exception class 0x16 (syndrome=0x5883b309 va=0xb3e9065daa5cda3d ipa=0x9222d0720)"
+hv 0x81c64470 0x501ffdc293694484 0x7752babf 1 7/3/0x1ffdc293694484 --x nil
+hv 0xf021a958 0x63fa8c8ccbc6e09f 0xe0bcbc0f5 6 "hvf: unexpected hypervisor exception class 0x3c (syndrome=0xf021a958 va=0x63fa8c8ccbc6e09f ipa=0xe0bcbc0f5)"
+hv 0x5885fdd4 0xcf33681c3dc4a131 0x4fd641eb2 6 "hvf: unexpected hypervisor exception class 0x16 (syndrome=0x5885fdd4 va=0xcf33681c3dc4a131 ipa=0x4fd641eb2)"
+hv 0xc89c06ef 0xa5b2e6278771be3d 0xcddc9af83 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc89c06ef va=0xa5b2e6278771be3d ipa=0xcddc9af83)"
+hv 0x58876de9 0x1d85de05b14c2eec 0x5e32c0a73 6 "hvf: unexpected hypervisor exception class 0x16 (syndrome=0x58876de9 va=0x1d85de05b14c2eec ipa=0x5e32c0a73)"
+hv 0xc0c46150 0xd3085c0cc1fe0c00 0xc8b078225 6 "hvf: unexpected hypervisor exception class 0x30 (syndrome=0xc0c46150 va=0xd3085c0cc1fe0c00 ipa=0xc8b078225)"
+hv 0xb15d973b 0x9a21742d223d5ab0 0xf193d1a34 6 "hvf: unexpected hypervisor exception class 0x2c (syndrome=0xb15d973b va=0x9a21742d223d5ab0 ipa=0xf193d1a34)"
+hv 0xd17014d4 0x7bc624e6978c0911 0xffdd6012c 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd17014d4 va=0x7bc624e6978c0911 ipa=0xffdd6012c)"
+hv 0x4f39caf 0x5c27ad8a524014d3 0x8536e841a 3 nil
+hv 0x98f5e412 0x4857b5e432bccf67 0xe990f9b5f 6 "hvf: unexpected hypervisor exception class 0x26 (syndrome=0x98f5e412 va=0x4857b5e432bccf67 ipa=0xe990f9b5f)"
+hv 0x1e90566 0xf7c890bd9bc6829c 0x97f395baa 6 "hvf: unexpected hypervisor exception class 0x0 (syndrome=0x1e90566 va=0xf7c890bd9bc6829c ipa=0x97f395baa)"
+hv 0x80b2a8e7 0x11d4b725a92d1dfc 0xa4e2b3034 6 "hvf: stage-2 abort during a stage-1 table walk (syndrome=0x80b2a8e7 va=0x11d4b725a92d1dfc ipa=0xa4e2b3034)"
+hv 0x8061c564 0xe9af18a5ff85ceb3 0x5851642ca 1 7/3/0xffaf18a5ff85ceb3 --x nil
+hv 0x6043b6cd 0x44f787860501b870 0x793437d17 2 nil
+hv 0xd0d7b426 0xcb32bd191c106458 0x4b1df02d 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd0d7b426 va=0xcb32bd191c106458 ipa=0x4b1df02d)"
+hv 0x89b78a7c 0x72a9f347ed4d0dd4 0x4804ca59f 6 "hvf: unexpected hypervisor exception class 0x22 (syndrome=0x89b78a7c va=0x72a9f347ed4d0dd4 ipa=0x4804ca59f)"
+hv 0x80b5f7ab 0x71315fb978b8dc78 0x943dc1b82 6 "hvf: stage-2 abort during a stage-1 table walk (syndrome=0x80b5f7ab va=0x71315fb978b8dc78 ipa=0x943dc1b82)"
+hv 0x80c2030f 0xcb59b5a3882019ad 0x73cf9638e 1 11/2/0x59b5a3882019ad --x nil
+hv 0x80b99293 0xfba987701b364612 0x3cf8b44b8 6 "hvf: stage-2 abort during a stage-1 table walk (syndrome=0x80b99293 va=0xfba987701b364612 ipa=0x3cf8b44b8)"
+hv 0xc878b578 0xf76f0823b17d54db 0xc3da6754a 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc878b578 va=0xf76f0823b17d54db ipa=0xc3da6754a)"
+hv 0xc82df4d3 0xb4b5b4ce5363a97c 0x92d3f0b7f 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc82df4d3 va=0xb4b5b4ce5363a97c ipa=0x92d3f0b7f)"
+hv 0x80e0a90a 0xc89cf74037b49682 0xcae0a23f 1 7/3/0xff9cf74037b49682 --x nil
+hv 0x60a10ef5 0x57bf150b40969a87 0xc3781b204 2 nil
+hv 0xc9216573 0x3184a44b5ad097d8 0x4796d0798 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc9216573 va=0x3184a44b5ad097d8 ipa=0x4796d0798)"
+hv 0x1710fdd 0x18503b3dc4e166d6 0x349bba872 6 "hvf: unexpected hypervisor exception class 0x0 (syndrome=0x1710fdd va=0x18503b3dc4e166d6 ipa=0x349bba872)"
+hv 0xc9fed0a3 0xff32ada6b277683f 0x1c4530490 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc9fed0a3 va=0xff32ada6b277683f ipa=0x1c4530490)"
+hv 0xd13507ab 0xf7efd212a6313599 0xa124f06e9 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd13507ab va=0xf7efd212a6313599 ipa=0xa124f06e9)"
+hv 0x6117f012 0xa2e48c99b3b66faf 0xddc47b79 2 nil
+hv 0xc92a28fa 0x115b6816b5484782 0x99a0419f9 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc92a28fa va=0x115b6816b5484782 ipa=0x99a0419f9)"
+hv 0x99713e5c 0xb71ea24d44470421 0x2931a49b0 6 "hvf: unexpected hypervisor exception class 0x26 (syndrome=0x99713e5c va=0xb71ea24d44470421 ipa=0x2931a49b0)"
+hv 0x546c17ac 0x47d72d17459ce574 0xb96b2a68c 6 "hvf: unexpected hypervisor exception class 0x15 (syndrome=0x546c17ac va=0x47d72d17459ce574 ipa=0xb96b2a68c)"
+hv 0x88706a74 0x5fb4a80cc208e49e 0xc511bacc8 6 "hvf: unexpected hypervisor exception class 0x22 (syndrome=0x88706a74 va=0x5fb4a80cc208e49e ipa=0xc511bacc8)"
+hv 0x89916d14 0xa5f800c29a6a6f36 0x4bb341d1e 6 "hvf: unexpected hypervisor exception class 0x22 (syndrome=0x89916d14 va=0xa5f800c29a6a6f36 ipa=0x4bb341d1e)"
+hv 0x91b0ab15 0xc205b69a4866592 0xb621151b6 1 7/3/0x205b69a4866592 r-- nil
+hv 0x1a16350 0x3dbcee673d6ce4f9 0xf5d1c59aa 6 "hvf: unexpected hypervisor exception class 0x0 (syndrome=0x1a16350 va=0x3dbcee673d6ce4f9 ipa=0xf5d1c59aa)"
+hv 0x8875ac25 0x34eb4cbd5c195a41 0x506558406 6 "hvf: unexpected hypervisor exception class 0x22 (syndrome=0x8875ac25 va=0x34eb4cbd5c195a41 ipa=0x506558406)"
+hv 0x91148676 0x3e866c4a7675a502 0xf42d71d60 1 7/3/0xff866c4a7675a502 -w- nil
+hv 0x5b9c591 0xf786f5e29c153edf 0x2ed3b8f6a 3 nil
+hv 0x896b07d4 0x65908164669a4483 0xb85bc78df 6 "hvf: unexpected hypervisor exception class 0x22 (syndrome=0x896b07d4 va=0x65908164669a4483 ipa=0xb85bc78df)"
+hv 0x15a9375 0xaa3b64dbae8ae398 0x9a4e83ed9 6 "hvf: unexpected hypervisor exception class 0x0 (syndrome=0x15a9375 va=0xaa3b64dbae8ae398 ipa=0x9a4e83ed9)"
+hv 0xc1751c54 0x4cba5d61c0f0222e 0x3cb02b089 6 "hvf: unexpected hypervisor exception class 0x30 (syndrome=0xc1751c54 va=0x4cba5d61c0f0222e ipa=0x3cb02b089)"
+hv 0x54b5b20e 0x34d592a37fb9f626 0x503ece7f2 6 "hvf: unexpected hypervisor exception class 0x15 (syndrome=0x54b5b20e va=0x34d592a37fb9f626 ipa=0x503ece7f2)"
+hv 0x5447be65 0x5e0b1569d6e86ac0 0xf8aa89f71 6 "hvf: unexpected hypervisor exception class 0x15 (syndrome=0x5447be65 va=0x5e0b1569d6e86ac0 ipa=0xf8aa89f71)"
+hv 0xc80c5011 0x2f300f3ca83204f3 0x219d27390 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc80c5011 va=0x2f300f3ca83204f3 ipa=0x219d27390)"
+hv 0x8925772c 0x1844685fcd68a343 0xfd4ea68 6 "hvf: unexpected hypervisor exception class 0x22 (syndrome=0x8925772c va=0x1844685fcd68a343 ipa=0xfd4ea68)"
+hv 0xd0587473 0x998ad10475d4adc9 0x694119159 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd0587473 va=0x998ad10475d4adc9 ipa=0x694119159)"
+hv 0xd03396ef 0xfa74d88764fd5742 0x24c7e4fbb 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd03396ef va=0xfa74d88764fd5742 ipa=0x24c7e4fbb)"
+hv 0x191c387 0x651678d4233d405 0xcac0ad36b 6 "hvf: unexpected hypervisor exception class 0x0 (syndrome=0x191c387 va=0x651678d4233d405 ipa=0xcac0ad36b)"
+hv 0x17ba994 0xe9317998d1ef7563 0x6f85b7a75 6 "hvf: unexpected hypervisor exception class 0x0 (syndrome=0x17ba994 va=0xe9317998d1ef7563 ipa=0x6f85b7a75)"
+hv 0xf1654c4a 0xc455c9a741ba57ad 0x44158ac6c 6 "hvf: unexpected hypervisor exception class 0x3c (syndrome=0xf1654c4a va=0xc455c9a741ba57ad ipa=0x44158ac6c)"
+hv 0xb14cb7b6 0xc71888764d480a07 0xc5e4053d5 6 "hvf: unexpected hypervisor exception class 0x2c (syndrome=0xb14cb7b6 va=0xc71888764d480a07 ipa=0xc5e4053d5)"
+hv 0x99b96616 0x9d302aa38544c9c8 0x7e1617aa4 6 "hvf: unexpected hypervisor exception class 0x26 (syndrome=0x99b96616 va=0x9d302aa38544c9c8 ipa=0x7e1617aa4)"
+hv 0x9885e884 0x413a08edbb58c45c 0xeda6916e5 6 "hvf: unexpected hypervisor exception class 0x26 (syndrome=0x9885e884 va=0x413a08edbb58c45c ipa=0xeda6916e5)"
+hv 0xc9a7be33 0xf54afca0e499eb77 0x3de120a4a 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc9a7be33 va=0xf54afca0e499eb77 ipa=0x3de120a4a)"
+hv 0xf024d064 0x6733e011103f326a 0xc0d625599 6 "hvf: unexpected hypervisor exception class 0x3c (syndrome=0xf024d064 va=0x6733e011103f326a ipa=0xc0d625599)"
+hv 0x59e45f58 0x79b71f0f567b7564 0x3103d8f82 6 "hvf: unexpected hypervisor exception class 0x16 (syndrome=0x59e45f58 va=0x79b71f0f567b7564 ipa=0x3103d8f82)"
+hv 0xc80da306 0x38914d9edf715448 0xe7b6a198b 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc80da306 va=0x38914d9edf715448 ipa=0xe7b6a198b)"
+hv 0xc083978a 0x2a3eda6b001923b1 0xb57102821 6 "hvf: unexpected hypervisor exception class 0x30 (syndrome=0xc083978a va=0x2a3eda6b001923b1 ipa=0xb57102821)"
+hv 0xc88d12c8 0x3616cbdea110031a 0xce783271c 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc88d12c8 va=0x3616cbdea110031a ipa=0xce783271c)"
+hv 0x91aebcaf 0x44d7aa881820d9ac 0xc79acc43a 6 "hvf: stage-2 abort during a stage-1 table walk (syndrome=0x91aebcaf va=0x44d7aa881820d9ac ipa=0xc79acc43a)"
+hv 0x819bec82 0xdd0148cdcba9d6f6 0xe1be6c2a2 6 "hvf: stage-2 abort during a stage-1 table walk (syndrome=0x819bec82 va=0xdd0148cdcba9d6f6 ipa=0xe1be6c2a2)"
+hv 0x54bab5e9 0x4d0d17ad7b6fed8e 0xed5335adb 6 "hvf: unexpected hypervisor exception class 0x15 (syndrome=0x54bab5e9 va=0x4d0d17ad7b6fed8e ipa=0xed5335adb)"
+hv 0xc96da89d 0xae443ce4fa1354a0 0x1eb1a8c9d 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc96da89d va=0xae443ce4fa1354a0 ipa=0x1eb1a8c9d)"
+hv 0xc8eaeac5 0xacf8c92ef90e742 0x8a5959ee4 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc8eaeac5 va=0xacf8c92ef90e742 ipa=0x8a5959ee4)"
+hv 0xd16b732b 0x8792b9b4128633d3 0xdfc6aa195 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd16b732b va=0x8792b9b4128633d3 ipa=0xdfc6aa195)"
+hv 0xd14cc4aa 0x16b8294fe4abc487 0x1d848e110 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd14cc4aa va=0x16b8294fe4abc487 ipa=0x1d848e110)"
+hv 0x881947cc 0x652eef88f9129766 0x213a21f76 6 "hvf: unexpected hypervisor exception class 0x22 (syndrome=0x881947cc va=0x652eef88f9129766 ipa=0x213a21f76)"
+hv 0x91d9576e 0xc274cdceb8223211 0xc43944031 1 7/3/0x74cdceb8223211 r-- nil
+hv 0x916f554f 0x38fa21f8a30bac69 0x860fbc9e4 1 11/2/0xfffa21f8a30bac69 r-- nil
+hv 0x6134d437 0xe0170e5cfb4c2ed0 0x265018648 2 nil
+hv 0xc0acba5d 0x17915178f2328f3 0xa6948b45 6 "hvf: unexpected hypervisor exception class 0x30 (syndrome=0xc0acba5d va=0x17915178f2328f3 ipa=0xa6948b45)"
+hv 0xd1ef896e 0xa5bee84b3e6522d0 0xae811fc4c 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd1ef896e va=0xa5bee84b3e6522d0 ipa=0xae811fc4c)"
+hv 0x99728948 0x5ccb25c34b83111d 0x76119cbc7 6 "hvf: unexpected hypervisor exception class 0x26 (syndrome=0x99728948 va=0x5ccb25c34b83111d ipa=0x76119cbc7)"
+hv 0xc8ba272e 0xdac4de86e036c632 0xf0842ca9c 6 "hvf: unexpected hypervisor exception class 0x32 (syndrome=0xc8ba272e va=0xdac4de86e036c632 ipa=0xf0842ca9c)"
+hv 0x807a8992 0x3ee1f530f7f25ad6 0xe98e633e8 6 "hvf: stage-2 abort during a stage-1 table walk (syndrome=0x807a8992 va=0x3ee1f530f7f25ad6 ipa=0xe98e633e8)"
+hv 0x618f200f 0x3708273479310b7f 0x6c4b6598a 2 nil
+hv 0x910e6ec4 0x7cc9f0061c41bbf9 0x2e728af96 6 "hvf: stage-2 abort during a stage-1 table walk (syndrome=0x910e6ec4 va=0x7cc9f0061c41bbf9 ipa=0x2e728af96)"
+hv 0xd0d96083 0xed5287e0152daf6a 0x60b6a159d 6 "hvf: unexpected hypervisor exception class 0x34 (syndrome=0xd0d96083 va=0xed5287e0152daf6a ipa=0x60b6a159d)"
+hv 0x99e8fe5f 0x7f461273a7b78db0 0x7e17c5165 6 "hvf: unexpected hypervisor exception class 0x26 (syndrome=0x99e8fe5f va=0x7f461273a7b78db0 ipa=0x7e17c5165)"
+hverr 0x0 "unknown return code" nil 0x0 false
+hverr 0xfae94001 "HV_ERROR (a missing com.apple.security.hypervisor entitlement also reports this code)" "hvf: hv_vm_create failed: HV_ERROR (a missing com.apple.security.hypervisor entitlement also reports this code) (0xfae94001)" 0xfae94001 true
+hverr 0xfae94002 "HV_BUSY" "hvf: hv_vm_create failed: HV_BUSY (0xfae94002)" 0xfae94002 true
+hverr 0xfae94003 "HV_BAD_ARGUMENT" "hvf: hv_vm_create failed: HV_BAD_ARGUMENT (0xfae94003)" 0xfae94003 true
+hverr 0xfae94005 "HV_NO_RESOURCES" "hvf: hv_vm_create failed: HV_NO_RESOURCES (0xfae94005)" 0xfae94005 true
+hverr 0xfae94006 "HV_NO_DEVICE" "hvf: hv_vm_create failed: HV_NO_DEVICE (0xfae94006)" 0xfae94006 true
+hverr 0xfae94007 "HV_DENIED" "hvf: hv_vm_create failed: HV_DENIED (0xfae94007)" 0xfae94007 true
+hverr 0xfae94008 "HV_FAULT" "hvf: hv_vm_create failed: HV_FAULT (0xfae94008)" 0xfae94008 true
+hverr 0xfae9400f "HV_UNSUPPORTED" "hvf: hv_vm_create failed: HV_UNSUPPORTED (0xfae9400f)" 0xfae9400f true
+hverr 0xfae94004 "unknown return code" "hvf: hv_vm_create failed: unknown return code (0xfae94004)" 0xfae94004 true
+hverr 0x7 "unknown return code" "hvf: hv_vm_create failed: unknown return code (0x00000007)" 0x7 true
+ticks -1 0 0
+ticks 0 0 0
+ticks 1 0 0
+ticks 4000 0 0
+ticks 40000 0 0
+ticks 1000000 0 0
+ticks 3600000000000 0 0
+policy 0 1 0 0 0 0 0 0
+policy 0 2 0 0 0 0 0 0
+ticks -1 1 0
+ticks 0 1 0
+ticks 1 1 1
+ticks 4000 1 1
+ticks 40000 1 1
+ticks 1000000 1 1
+ticks 3600000000000 1 3600
+policy 1 1 0 0 0 0 1 1
+policy 1 2 1 1 1 1 1 1
+ticks -1 24000000 0
+ticks 0 24000000 0
+ticks 1 24000000 1
+ticks 4000 24000000 96
+ticks 40000 24000000 960
+ticks 1000000 24000000 24000
+ticks 3600000000000 24000000 86400000000
+policy 24000000 1 0 0 0 0 6000 24000
+policy 24000000 2 960 96 960 96 6000 24000
+ticks -1 1000000000 0
+ticks 0 1000000000 0
+ticks 1 1000000000 1
+ticks 4000 1000000000 4000
+ticks 40000 1000000000 40000
+ticks 1000000 1000000000 1000000
+ticks 3600000000000 1000000000 3600000000000
+policy 1000000000 1 0 0 0 0 250000 1000000
+policy 1000000000 2 40000 4000 40000 4000 250000 1000000
+ticks -1 9223372036854775808 0
+ticks 0 9223372036854775808 0
+ticks 1 9223372036854775808 9223372036
+ticks 4000 9223372036854775808 36893488147419
+ticks 40000 9223372036854775808 368934881474191
+ticks 1000000 9223372036854775808 9223372036854775
+ticks 3600000000000 9223372036854775808 18446744073709551615
+policy 9223372036854775808 1 0 0 0 0 2305843009213693 9223372036854775
+policy 9223372036854775808 2 368934881474191 36893488147419 368934881474191 36893488147419 2305843009213693 9223372036854775
+calib ok get,sample,sample | voff=0x3e8 off=0xffffffffff970118 sleep=0x68fb00 drift=1200 gen=1 ok=true reason="ok" check=0
+verify get,sample | voff=0x3e8 off=0xffffffffff970118 sleep=0x68fb00 drift=1200 gen=1 ok=true reason="ok" check=0
+verify get,set=0x3e8,get,sample | voff=0x3e8 off=0xffffffffff970118 sleep=0x68fb00 drift=1200 gen=1 ok=true reason="ok" check=0
+verify get,set=0x3e8 | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=2 ok=false reason="align worker vtimer offset failed" check=0
+verify get,set=0x3e8,get | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=2 ok=false reason="worker vtimer offset mismatch after alignment" check=0
+verify get,sample | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=2 ok=false reason="worker guest CNTVCT_EL0 diverged from calibrated epoch" check=0
+cycles 119018 true 119021 | voff=0x3e8 off=0xffffffffff970118 sleep=0x68fb00 drift=1200 gen=1 ok=true reason="ok" check=0
+drift | voff=0x3e8 off=0xffffffffff8f5ff9 sleep=0x709c1f drift=1200 gen=1 ok=true reason="ok" check=1
+drift | voff=0x3e8 off=0xffffffffff8f5ff9 sleep=0x709c1f drift=1200 gen=1 ok=true reason="ok" check=1
+cycles 0 false 506 | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=2 ok=false reason="mach_absolute_time fell below vtimer_offset" check=1
+disable | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=2 ok=false reason="mach_absolute_time fell below vtimer_offset" check=1 "mach_absolute_time fell below vtimer_offset"
+calib offerr get | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=0 ok=false reason="read vtimer offset failed" check=0
+calib s1 get,sample | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=0 ok=false reason="initial guest counter probe failed" check=0
+calib s2 get,sample,sample | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=0 ok=false reason="second guest counter probe failed" check=0
+calib mono get,sample,sample | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=0 ok=false reason="non-monotonic counter during calibration" check=0
+calib range get,sample,sample | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=0 ok=false reason="guest counter outside safe signed range" check=0
+calib delta get,sample,sample | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=0 ok=false reason="insufficient mach_absolute_time delta" check=0
+calib noise get,sample,sample | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=0 ok=false reason="hypervisor bracket noise exceeded calibration limit" check=0
+calib skew get,sample,sample | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=0 ok=false reason="guest counter rate skew exceeded tolerance" check=0
+calib formula get,sample,sample | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=0 ok=false reason="guest CNTVCT_EL0 disagreed with mach_absolute_time minus vtimer_offset" check=0
+calib hostma get,sample,sample | voff=0x0 off=0x0 sleep=0x0 drift=0 gen=0 ok=false reason="sample host counter vs mach_absolute_time failed" check=0
+nil 0 0 false false
+abs 12 12 7 7
+safe true false
