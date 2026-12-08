@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -45,6 +46,7 @@ public partial class RunscMiscGoldenTests
     [Fact]
     public void AutoplatformMatchesGo()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "runsc/autoplatform is Linux only in Go");
         foreach (JsonElement c in Cases("autoplatform", "autoplatform.txt", "hypervisorFlagSet"))
         {
             Assert.Equal(Str(c, "out"), B(Autoplatform.HypervisorFlagSet(Args(c)[0])));
@@ -85,22 +87,6 @@ public partial class RunscMiscGoldenTests
         {
             File.Delete(tmp);
         }
-        Assert.Equal(Str(Cases("autoplatform", "autoplatform.txt", "platformdesc.List").Single(), "out"), string.Join(' ', Platformdesc.List()));
-        foreach (JsonElement c in Cases("autoplatform", "autoplatform.txt", "platformdesc.Lookup"))
-        {
-            Desc d = default;
-            string err = "";
-            try
-            {
-                d = Platformdesc.Lookup(Args(c)[0]);
-            }
-            catch (KeyNotFoundException e)
-            {
-                err = e.Message;
-            }
-            Assert.Equal(Str(c, "out"), $"{GoText.Quote(d.Device ?? "")} {B(d.Requirements.RequiresCapSysPtrace)} {B(d.Requirements.FrequentHostThreadWakeups)}");
-            Assert.Equal(Str(c, "err"), err);
-        }
         foreach (JsonElement c in Cases("autoplatform", "autoplatform.txt", "usesNvidiaGPU"))
         {
             string[] a = Args(c);
@@ -117,12 +103,40 @@ public partial class RunscMiscGoldenTests
         Assert.Equal(Str(Cases("autoplatform", "autoplatform.txt", "Resolve").Single(), "out"), conf.Platform + " " + conf.PlatformDevicePath);
     }
 
+    [Fact]
+    public void PlatformdescMatchesGo()
+    {
+        // platformdesc_amd64.go adds slimvm; platformdesc_arm64.txt comes
+        // from the package without it.
+        string file = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "platformdesc_arm64.txt" : "autoplatform.txt";
+        Assert.Equal(Str(Cases("autoplatform", file, "platformdesc.List").Single(), "out"), string.Join(' ', Platformdesc.List()));
+        int n = 0;
+        foreach (JsonElement c in Cases("autoplatform", file, "platformdesc.Lookup"))
+        {
+            Desc d = default;
+            string err = "";
+            try
+            {
+                d = Platformdesc.Lookup(Args(c)[0]);
+            }
+            catch (KeyNotFoundException e)
+            {
+                err = e.Message;
+            }
+            Assert.Equal(Str(c, "out"), $"{GoText.Quote(d.Device ?? "")} {B(d.Requirements.RequiresCapSysPtrace)} {B(d.Requirements.FrequentHostThreadWakeups)}");
+            Assert.Equal(Str(c, "err"), err);
+            n++;
+        }
+        Assert.Equal(5, n);
+    }
+
     [GeneratedRegex("\"time\":\"[^\"]*\"")]
     private static partial Regex JsonTime();
 
     [Fact]
     public void UtilMatchesGo()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "runsc/cmd/util is Linux only in Go and reads PCI sysfs names");
         var allowed = new HashSet<ulong> { 0x5e, 0x63 };
         foreach (JsonElement c in Cases("runscutil", "util.txt", "IsPCIDeviceDirTPU"))
         {

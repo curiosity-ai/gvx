@@ -25,7 +25,18 @@ import (
 
 func init() {
 	registerGolden("autoplatform", func(dir string) error {
-		return runPackageShadow("runsc/autoplatform", "autoplatform", "autoplatformshadow", filepath.Join(dir, "autoplatform.txt"))
+		if err := runPackageShadow("runsc/autoplatform", "autoplatform", "autoplatformshadow", filepath.Join(dir, "autoplatform.txt")); err != nil {
+			return err
+		}
+		// platformdesc_amd64.go adds slimvm; without it the shadow lists
+		// the platforms of arm64 hosts.
+		return runOSShadow(osShadow{
+			src:     "pkg/sentry/platform/platformdesc",
+			pkg:     "platformdesc",
+			files:   []string{"platformdesc.go"},
+			drop:    []string{"Desc.OpenDevice"},
+			emitDir: "platformdescarm64shadow",
+		}, filepath.Join(dir, "platformdesc_arm64.txt"))
 	})
 	registerGolden("runscutil", goldenRunscUtil)
 	registerGolden("donation", goldenDonation)
