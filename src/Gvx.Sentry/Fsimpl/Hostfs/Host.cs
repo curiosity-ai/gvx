@@ -105,6 +105,12 @@ public static class HostfsErrors
 
     internal const Errno ErrFallbackVirtual = (Errno)(B + 20);
 
+    /// <summary>errNoIdentity: a directory without a trustworthy identity.</summary>
+    internal const Errno ErrNoIdentity = (Errno)(B + 21);
+
+    /// <summary>errNameMismatch: the host resolved a name with another case. It wraps fs.ErrNotExist.</summary>
+    internal const Errno ErrNameMismatch = (Errno)(B + 22);
+
     /// <summary>errors.Is(err, fs.ErrNotExist).</summary>
     internal static bool IsNotExist(Errno e) => e is Errno.ENOENT or ErrNotExist or ErrSymlinkEmpty;
 
@@ -247,7 +253,17 @@ internal sealed class HostRoot
 
     private int _dir;
 
-    public HostRoot(int dirFd) => _dir = dirFd;
+    /// <summary>
+    /// The host name of the bound file in single-file mode, or empty (Go:
+    /// singleHost). The guest path "." then names that file.
+    /// </summary>
+    public readonly string Single;
+
+    public HostRoot(int dirFd, string single)
+    {
+        _dir = dirFd;
+        Single = single;
+    }
 
     public int RootFD => _dir;
 
@@ -512,6 +528,31 @@ internal sealed class HostRoot
         info = default;
         Errno err = CheckChildName(name);
         return err != Errno.NOERRNO ? err : LstatatInfo(dir, CName(name), out info);
+    }
+
+    /// <summary>Opens the directory rel by a walk from the root that follows no link.</summary>
+    public Errno OpenDir(string rel, out int h)
+    {
+        h = -1;
+        if (rel == ".")
+        {
+            int fd = OpenatRetry(_dir, ".\0"u8, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC, 0, out Errno derr);
+            h = fd;
+            return derr;
+        }
+        Errno err = WalkParent(rel, out int parent, out string name, out List<int>? opened);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            return OpenDirAt(parent, name, out h, out _);
+        }
+        finally
+        {
+            Release(opened);
+        }
     }
 
     public Errno OpenDirAt(int dir, string name, out int h, out HostInfo info)

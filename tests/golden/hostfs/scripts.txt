@@ -334,3 +334,193 @@ read e 100 => ok n=8 data=65787465726e616c
 close e => ok
 hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f; big.bin file 600 size=200000 sha=ff41b7e9cc39; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; ext.txt file 644 size=8 sha=3c4623849a49; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; sub dir 755; sub/b.txt file 640 size=3 sha=62cb81b5904a; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/up link "../a.txt"; ~gvx~tmp.stale file 600 size=5 sha=a03f2386ae06
 end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hostmetals => meta=- lock=16 tmp=0
+chmod /h/a.txt 600 => ok
+chown /h/sub/b.txt 1000 1001 => ok
+symlink target/x /h/sub/vl => ok
+mkdir /h/nd 750 => ok
+xset /h/a.txt trusted.t secret => ok
+mknod /h/fifo 10644 => ok
+hsync => ok
+readmeta => 5 ["a.txt"{mode=100600 uid=0 gid=0 sym="" x=[trusted.t="secret"] a=0 m=0 c=new rdev=0} "fifo"{mode=10644 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "nd"{mode=40750 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "sub/b.txt"{mode=100640 uid=1000 gid=1001 sym="" x=[] a=0 m=0 c=new rdev=0} "sub/vl"{mode=120777 uid=0 gid=0 sym="target/x" x=[] a=new m=new c=new rdev=0}]
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+remount => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/sub/b.txt => ok mask=fff ino=i2 mode=100640 nlink=1 uid=1000 gid=1001 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+hstat /h/sub/vl nofollow => ok mask=fff ino=i3 mode=120777 nlink=1 uid=0 gid=0 size=8 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+readlink /h/sub/vl => ok target/x
+hstat /h/nd => ok mask=fff ino=i4 mode=40750 nlink=2 uid=0 gid=0 size=4096 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+xget /h/a.txt trusted.t => ok "secret"
+hstat /h/fifo => ok mask=fff ino=i5 mode=10644 nlink=1 uid=0 gid=0 size=0 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+unlink /h/sub/vl => ok
+rename /h/a.txt /h/sub/a2.txt => ok
+link /h/sub/a2.txt /h/hard => ok
+chmod /h/hard 604 => ok
+hsync => ok
+readmeta => 5 ["fifo"{mode=10644 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "hard"{mode=100604 uid=0 gid=0 sym="" x=[trusted.t="secret"] a=0 m=0 c=new rdev=0} "nd"{mode=40750 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "sub/a2.txt"{mode=100604 uid=0 gid=0 sym="" x=[trusted.t="secret"] a=0 m=0 c=new rdev=0} "sub/b.txt"{mode=100640 uid=1000 gid=1001 sym="" x=[] a=0 m=0 c=new rdev=0}]
+remount => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hstat /h/sub/a2.txt => ok mask=fff ino=i1 mode=100604 nlink=2 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/hard => ok mask=fff ino=i1 mode=100604 nlink=2 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/sub/vl nofollow => err=2
+rmdir /h/nd => ok
+hsync => ok
+readmeta => 4 ["fifo"{mode=10644 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "hard"{mode=100604 uid=0 gid=0 sym="" x=[trusted.t="secret"] a=0 m=0 c=new rdev=0} "sub/a2.txt"{mode=100604 uid=0 gid=0 sym="" x=[trusted.t="secret"] a=0 m=0 c=new rdev=0} "sub/b.txt"{mode=100640 uid=1000 gid=1001 sym="" x=[] a=0 m=0 c=new rdev=0}]
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+mkdir /p 755 => ok
+hostmount /h => ok
+hostmount /p => ok
+hstat /p/a.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+chmod /h/a.txt 600 => ok
+symlink a.txt /h/peer-link => ok
+hsync 0 => ok
+hstat /p/a.txt => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+readlink /p/peer-link => ok a.txt
+chown /p/sub/b.txt 7 8 => ok
+xset /p/sub trusted.k v => ok
+hsync 1 => ok
+hstat /h/sub/b.txt => ok mask=fff ino=i2 mode=100640 nlink=1 uid=7 gid=8 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+xget /h/sub trusted.k => ok "v"
+chmod /h/a.txt 640 => ok
+chmod /p/exec.sh 700 => ok
+hsync => ok,ok
+hstat /p/a.txt => ok mask=fff ino=i1 mode=100640 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/exec.sh => ok mask=fff ino=i3 mode=100700 nlink=1 uid=0 gid=0 size=10 rdev=0:0 mtime=113 ctime=new btime=new blksize=4096
+unlink /p/peer-link => ok
+hsync 1 => ok
+hstat /h/peer-link nofollow => err=2
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+readmeta => 4 ["a.txt"{mode=100640 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0} "exec.sh"{mode=100700 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0} "sub"{mode=40755 uid=0 gid=0 sym="" x=[trusted.k="v"] a=0 m=0 c=new rdev=0} "sub/b.txt"{mode=100640 uid=7 gid=8 sym="" x=[] a=0 m=0 c=new rdev=0}]
+end => ok
+newvfs => ok
+tree => ok
+hostwritestr .gvx_meta {"version":2,"entries":{"a.txt":{"mode":33216,"uid":5,"gid":6,"ctime":1000000003000000000},"sub/ln":{"mode":41471,"symlink":"b.txt","uid":3,"gid":4},"../esc":{"mode":33188},".gvx_meta":{"mode":33188},"sub/b.txt":{"Mode":33152,"xattrs":{"trusted.k":"dmFs"}},"gone.txt":{"mode":33188}}} => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100700 nlink=1 uid=5 gid=6 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/sub/ln nofollow => ok mask=fff ino=i2 mode=120777 nlink=1 uid=3 gid=4 size=5 rdev=0:0 mtime=odd0.0 ctime=odd0.0 btime=odd0.0 blksize=4096
+readlink /h/sub/ln => ok b.txt
+hstat /h/sub/b.txt => ok mask=fff ino=i3 mode=100600 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+xget /h/sub/b.txt trusted.k => ok "val"
+readmeta => 4 ["a.txt"{mode=100700 uid=5 gid=6 sym="" x=[] a=0 m=0 c=3 rdev=0} "gone.txt"{mode=100644 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "sub/b.txt"{mode=100600 uid=0 gid=0 sym="" x=[trusted.k="val"] a=0 m=0 c=0 rdev=0} "sub/ln"{mode=120777 uid=3 gid=4 sym="b.txt" x=[] a=0 m=0 c=0 rdev=0}]
+hostmetals => meta="{\"versio" lock=16 tmp=0
+chmod /h/empty 700 => ok
+hsync => ok
+readmeta => 4 ["a.txt"{mode=100700 uid=5 gid=6 sym="" x=[] a=0 m=0 c=3 rdev=0} "empty"{mode=40700 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0} "sub/b.txt"{mode=100600 uid=0 gid=0 sym="" x=[trusted.k="val"] a=0 m=0 c=0 rdev=0} "sub/ln"{mode=120777 uid=3 gid=4 sym="b.txt" x=[] a=0 m=0 c=0 rdev=0}]
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+chmod /h/a.txt 640 => ok
+hsync => ok
+remount => ok
+hostappend .gvx_meta garbage-tail => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100640 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+chmod /h/sub 711 => ok
+hsync => ok
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+readmeta => 2 ["a.txt"{mode=100640 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0} "sub"{mode=40711 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0}]
+remount => ok
+hostwritestr .gvx_meta GVXMETA9 => ok
+mkdir /h 755 => ok
+hostmount /h => error hostfs: .gvx_meta has unsupported version 57
+hostmountopt /h ro => error hostfs: .gvx_meta has unsupported version 57
+hostwritestr .gvx_meta xyz => ok
+hostmount /h => error hostfs: .gvx_meta has an unknown format
+hostwritestr .gvx_meta {"version":7,"entries":{}} => ok
+hostmount /h => error hostfs: .gvx_meta has unsupported version 7
+hostwritestr .gvx_meta GVXM => ok
+hostmount /h => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+readmeta => 0 []
+hostwritestr .gvx_meta => ok
+remount => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+end => ok
+newvfs => ok
+tree => ok
+basemkdir md => ok
+mkdir /h 755 => ok
+hostmountopt /h ignoremeta => error hostfs: IgnoreMeta requires ReadOnly
+hostmountopt /h perm=bogus => error hostfs: unsupported PermMode "bogus" (want "virtual" or "host")
+hostmountopt /h symlink=bogus => error hostfs: unsupported SymlinkMode "bogus" (want "virtual", "contained" or "host")
+hostmountopt /h perm=host,metadir=md => error hostfs: PermHost cannot be combined with MetaDir
+hostmountopt /h perm=host,symlink=virtual => error hostfs: PermHost cannot be combined with SymlinkVirtual
+hostmountopt /h ro,ignoremeta,metadir=md => error hostfs: IgnoreMeta cannot be combined with MetaDir
+hostmountopt /h metadir=missing => error hostfs: stat MetaDir "$B/missing": stat $B/missing: no such file or directory
+hostmountopt /h metadir=ws/sub => error hostfs: MetaDir "$B/ws/sub" must not lie inside workspace "$B/ws"
+hostmountopt /h metadir=. => error hostfs: MetaDir "$B" must not be an ancestor of workspace "$B/ws"
+hostmountopt /h metadir=ws/a.txt => error hostfs: MetaDir "$B/ws/a.txt" must be a directory
+hostmountopt /h path=missing => error hostfs: os.OpenRoot("$B/missing"): open $B/missing: no such file or directory
+hostmountopt /h metadir=ws => mode=virtual/virtual ro=false ignore=false single=false metadir=false ok
+chmod /h/a.txt 600 => ok
+hsync => ok
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+readmeta => 1 ["a.txt"{mode=100600 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0}]
+end => ok
+newvfs => ok
+tree => ok
+basemkdir md => ok
+mkdir /h 755 => ok
+hostmountopt /h metadir=md => mode=virtual/virtual ro=false ignore=false single=false metadir=true ok
+chmod /h/a.txt 600 => ok
+symlink sub /h/ml => ok
+hsync => ok
+readmetaat md => 2 ["a.txt"{mode=100600 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0} "ml"{mode=120777 uid=0 gid=0 sym="sub" x=[] a=new m=new c=new rdev=0}]
+basels md => meta="GVXMETA\x04" lock=16 tmp=0
+hostmetals => meta=- lock=- tmp=0
+hostwritestr .gvx_meta notmeta => ok
+hstat /h/.gvx_meta => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=7 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open d /h rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h
+hdents d => ok .:4:i2:1,..:4:i2:2,.gvx_meta:8:i1:3,a.txt:8:i3:4,big.bin:8:i4:5,empty:4:i5:6,exec.sh:8:i6:7,link-in:10:i7:8,ml:10:i8:9,sub:4:i9:10
+close d => ok
+remount => ok
+mkdir /h 755 => ok
+hostmountopt /h metadir=md => mode=virtual/virtual ro=false ignore=false single=false metadir=true ok
+hstat /h/a.txt => ok mask=fff ino=i3 mode=100600 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+readlink /h/ml => ok sub
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+chmod /h/a.txt 600 => ok
+symlink a.txt /h/vl => ok
+hsync => ok
+remount => ok
+mkdir /h 755 => ok
+hostmountopt /h ro,ignoremeta => mode=virtual/virtual ro=true ignore=true single=false metadir=false ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/vl nofollow => err=2
+hstat /h/.gvx_meta.lock => ok mask=fff ino=i2 mode=100600 nlink=1 uid=0 gid=0 size=16 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open d /h rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h
+hdents d => ok .:4:i3:1,..:4:i3:2,.gvx_meta:8:i4:3,.gvx_meta.lock:8:i2:4,a.txt:8:i1:5,big.bin:8:i5:6,empty:4:i6:7,exec.sh:8:i7:8,link-in:10:i8:9,sub:4:i9:10
+close d => ok
+mkdir /r 755 => ok
+hostmountopt /r ro => mode=virtual/virtual ro=true ignore=false single=false metadir=false ok
+hstat /r/a.txt => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /r/vl nofollow => ok mask=fff ino=i10 mode=120777 nlink=1 uid=0 gid=0 size=5 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open f /r/a.txt rdonly 0 => ok created=false r=true w=false flags=0 mnt=4 anon path=/r/a.txt
+read f 100 => ok n=12 data=68656c6c6f20776f726c640a
+hfstat f => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+seek f 0 2 => ok off=12
+pread f 0 5 => ok n=5 data=68656c6c6f
+close f => ok
+end => ok

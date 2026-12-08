@@ -93,10 +93,12 @@ internal sealed class Inode
     private bool _timesStale;
     private long _metaUntil;
     private ulong _metaSeq;
+    private long _metaEpoch;
 
     // Protected by Fs.Mu.
     private HashSet<string>? _negChildren;
     private long _negUntil;
+    private long _negEpoch;
     public bool CreateFirst;
 
     /// <summary>Serialises writes so that O_APPEND is atomic.</summary>
@@ -147,17 +149,19 @@ internal sealed class Inode
 
     public bool MetaFresh(long now)
     {
+        long epoch = Fs.Ws.MetaEpoch;
         lock (_attrMu)
         {
-            return _metaValid && !_timesStale && now < _metaUntil;
+            return _metaValid && !_timesStale && now < _metaUntil && _metaEpoch == epoch;
         }
     }
 
     public bool IdentityFresh(long now)
     {
+        long epoch = Fs.Ws.MetaEpoch;
         lock (_attrMu)
         {
-            return _metaValid && now < _metaUntil;
+            return _metaValid && now < _metaUntil && _metaEpoch == epoch;
         }
     }
 
@@ -196,6 +200,7 @@ internal sealed class Inode
         {
             return;
         }
+        long epoch = Fs.Ws.MetaEpoch;
         lock (_attrMu)
         {
             _cur = e;
@@ -204,16 +209,19 @@ internal sealed class Inode
                 _metaValid = true;
                 _timesStale = false;
                 _metaUntil = until;
+                _metaEpoch = epoch;
             }
         }
     }
 
     public void MarkValid(long until)
     {
+        long epoch = Fs.Ws.MetaEpoch;
         lock (_attrMu)
         {
             _metaValid = true;
             _metaUntil = until;
+            _metaEpoch = epoch;
         }
     }
 
@@ -223,7 +231,7 @@ internal sealed class Inode
         {
             return false;
         }
-        if (now >= _negUntil)
+        if (now >= _negUntil || _negEpoch != Fs.Ws.MetaEpoch)
         {
             _negChildren = null;
             return false;
@@ -232,14 +240,16 @@ internal sealed class Inode
     }
 
     public bool NegHitReadOnly(string name, long now) =>
-        _negChildren is { Count: > 0 } && now < _negUntil && _negChildren.Contains(name);
+        _negChildren is { Count: > 0 } && now < _negUntil && _negEpoch == Fs.Ws.MetaEpoch && _negChildren.Contains(name);
 
     public void NegAdd(string name, long now)
     {
-        if (_negChildren is null || _negChildren.Count == 0 || now >= _negUntil)
+        long epoch = Fs.Ws.MetaEpoch;
+        if (_negChildren is null || _negChildren.Count == 0 || now >= _negUntil || _negEpoch != epoch)
         {
             _negChildren = new HashSet<string>(StringComparer.Ordinal);
             _negUntil = now + Workspace.CacheTTL;
+            _negEpoch = epoch;
         }
         else if (_negChildren.Count >= MaxNegChildren)
         {
@@ -601,6 +611,7 @@ internal sealed class HostfsDentry : IDentryImpl
     /// <summary>refreshAs: revalidates the attributes from the host.</summary>
     public Errno Refresh(bool identityOnly = false)
     {
+        Fs.Ws.MaybeRefreshMeta(false);
         if (IsDead())
         {
             return Errno.NOERRNO;
@@ -767,6 +778,7 @@ internal sealed class HostfsDentry : IDentryImpl
 
     public Errno ListXattr(Credentials creds, ulong size, HostHandle? h, out List<string>? names)
     {
+        Fs.Ws.MaybeRefreshMeta(false);
         names = null;
         _ = Refresh();
         Errno err = Fs.Ws.XattrList(XattrTarget(h), out List<string> all);
@@ -775,6 +787,7 @@ internal sealed class HostfsDentry : IDentryImpl
 
     public Errno GetXattr(Credentials creds, in GetXattrOptions opts, HostHandle? h, out ByteString value)
     {
+        Fs.Ws.MaybeRefreshMeta(false);
         value = default;
         _ = Refresh();
         Entry e = Inode.Snapshot();
@@ -1386,6 +1399,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
 
     public Errno AccessAt(IContext ctx, ResolvingPath rp, Credentials creds, AccessTypes ats)
     {
+        Ws.MaybeRefreshMeta(false);
         Lock();
         try
         {
@@ -1413,6 +1427,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
 
     public Errno GetDentryAt(IContext ctx, ResolvingPath rp, GetDentryOptions opts, out VfsDentry? result)
     {
+        Ws.MaybeRefreshMeta(false);
         result = null;
         Lock();
         try
@@ -1467,6 +1482,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
 
     public Errno ReadlinkAt(IContext ctx, ResolvingPath rp, out ByteString target)
     {
+        Ws.MaybeRefreshMeta(false);
         ByteString t = default;
         Errno err = ResolveForRead(ctx, rp, d =>
         {
@@ -1638,6 +1654,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
 
     public Errno OpenAt(IContext ctx, ResolvingPath rp, OpenOptions opts, out FileDescription? fd)
     {
+        Ws.MaybeRefreshMeta(false);
         fd = null;
         const uint O_TMPFILE = 0x410000;
         if ((opts.Flags & O_TMPFILE) == O_TMPFILE)
@@ -2688,6 +2705,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
 
     public Errno SetStatAt(IContext ctx, ResolvingPath rp, SetStatOptions opts)
     {
+        Ws.MaybeRefreshMeta(false);
         HostfsDentry d;
         Lock();
         try
@@ -2726,6 +2744,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
 
     public Errno StatAt(IContext ctx, ResolvingPath rp, StatOptions opts, out Statx stat)
     {
+        Ws.MaybeRefreshMeta(false);
         stat = default;
         HostfsDentry d;
         Lock();
@@ -2788,6 +2807,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
 
     private Errno ResolveXattrDentry(IContext ctx, ResolvingPath rp, out HostfsDentry? d)
     {
+        Ws.MaybeRefreshMeta(false);
         Lock();
         try
         {

@@ -1,0 +1,42 @@
+op 0 010100b96000f6a1abfef9621da48302e807e8070000000a0005612e747874000002000005612e747874
+op 1 010207020000026c6e28ffc30200000001808080808040ffffffffffffffff7f087461726765742f78026c6e000000000000
+op 2 0103057375622f6239a4430000838080801000000000057375622f620309747275737465642e610300010206757365722e650006757365722e7a027a7a0000000000
+op 3 010403737562026cff19ffc3020000000000000201fe067375622f6cff000000000000
+op 4 020100b96000f6a1abfef962
+op 5 02040164016e
+frame d30000000b70cc14010100b96000f6a1abfef9621da48302e807e8070000000a0005612e747874000002000005612e747874010207020000026c6e28ffc30200000001808080808040ffffffffffffffff7f087461726765742f78026c6e0000000000000103057375622f6239a4430000838080801000000000057375622f620309747275737465642e610300010206757365722e650006757365722e7a027a7a0000000000010403737562026cff19ffc3020000000000000201fe067375622f6cff000000000000020100b96000f6a1abfef96202040164016e
+snapshot 209 4756584d45544104c1000000ebb3a257010100b96000f6a1abfef9621da48302e807e8070000000a0005612e747874000002000005612e747874010207020000026c6e28ffc30200000001808080808040ffffffffffffffff7f087461726765742f78026c6e0000000000000103057375622f6239a4430000838080801000000000057375622f620309747275737465642e610300010206757365722e650006757365722e7a027a7a0000000000010403737562026cff19ffc3020000000000000201fe067375622f6cff000000000000
+parse empty => legacy=false size=0 ops=0 torn=false recs=0 paths=false []
+parse header => legacy=false size=8 ops=0 torn=false recs=0 paths=false []
+parse prefix => legacy=false size=0 ops=0 torn=true recs=0 paths=false []
+parse prefix-full7 => legacy=false size=0 ops=0 torn=true recs=0 paths=false []
+parse bad-prefix => error hostfs: .gvx_meta has an unknown format
+parse unknown => error hostfs: .gvx_meta has an unknown format
+parse version9 => error hostfs: .gvx_meta has unsupported version 57
+parse puts => legacy=false size=116 ops=2 torn=false recs=2 paths=false [k=1 id=0/12345/0/1700000000123 path="" name="" mode=100644 uid=1000 gid=1000 rdev=0 a=0 m=0 c=5 sym="" hint="a.txt" x=[] parent=0/2/0/0 leaf="a.txt"; k=2 id=7/2/0/0 path="" name="ln" mode=120777 uid=0 gid=0 rdev=0 a=-1 m=1099511627776 c=-4611686018427387904 sym="target/x" hint="ln" x=[] parent=0/0/0/0 leaf=""]
+parse put-del => legacy=false size=128 ops=3 torn=false recs=1 paths=false [k=2 id=7/2/0/0 path="" name="ln" mode=120777 uid=0 gid=0 rdev=0 a=-1 m=1099511627776 c=-4611686018427387904 sym="target/x" hint="ln" x=[] parent=0/0/0/0 leaf=""]
+parse torn-len => legacy=false size=58 ops=1 torn=true recs=1 paths=false [k=1 id=0/12345/0/1700000000123 path="" name="" mode=100644 uid=1000 gid=1000 rdev=0 a=0 m=0 c=5 sym="" hint="a.txt" x=[] parent=0/2/0/0 leaf="a.txt"]
+parse torn-crc => legacy=false size=66 ops=1 torn=true recs=1 paths=false [k=2 id=7/2/0/0 path="" name="ln" mode=120777 uid=0 gid=0 rdev=0 a=-1 m=1099511627776 c=-4611686018427387904 sym="target/x" hint="ln" x=[] parent=0/0/0/0 leaf=""]
+parse esc-key => error hostfs: corrupt .gvx_meta record
+parse esc-name => error hostfs: corrupt .gvx_meta record
+parse esc-hint => error hostfs: corrupt .gvx_meta record
+parse unknown-kind => error hostfs: corrupt .gvx_meta record
+parse bad-op => error hostfs: corrupt .gvx_meta record
+parse extra-fields => legacy=false size=41 ops=1 torn=false recs=1 paths=false [k=3 id=0/0/0/0 path="e" name="" mode=100600 uid=0 gid=0 rdev=0 a=0 m=0 c=0 sym="" hint="e" x=[] parent=0/0/0/0 leaf=""]
+parse short-body => legacy=false size=33 ops=1 torn=false recs=1 paths=false [k=3 id=0/0/0/0 path="s" name="" mode=100644 uid=0 gid=0 rdev=0 a=0 m=0 c=0 sym="" hint="" x=[] parent=0/0/0/0 leaf=""]
+parse v3 => legacy=true size=90 ops=2 torn=false recs=0 paths=true [path "a.txt" mode=100644 uid=3 gid=0 sym="" x=1 rdev=0 c=0]
+parse v3-del => legacy=true size=45 ops=2 torn=false recs=0 paths=true []
+parse v3-badop => error hostfs: corrupt .gvx_meta record
+parse json-v1 => legacy=true size=0 ops=0 torn=false recs=0 paths=true [path "a" mode=100644 uid=1 gid=2 sym="" x=0 rdev=0 c=0; path "abs" mode=1 uid=0 gid=0 sym="" x=0 rdev=0 c=0; path "b/c" mode=644 uid=0 gid=0 sym="t" x=0 rdev=0 c=0]
+parse json-v2-x => legacy=true size=0 ops=0 torn=false recs=0 paths=true [path "d" mode=40755 uid=0 gid=0 sym="" x=2 rdev=7 c=0]
+parse json-null-entry => legacy=true size=0 ops=0 torn=false recs=0 paths=true [path "n" mode=0 uid=0 gid=0 sym="" x=0 rdev=0 c=0]
+parse json-v3num => error hostfs: .gvx_meta has unsupported version 3
+parse json-noversion => error hostfs: .gvx_meta has unsupported version 0
+reserved ".gvx_meta" => true
+reserved ".GVX_Meta" => true
+reserved ".gvx_meta.lock" => true
+reserved ".gvx_meta.tmp" => true
+reserved ".gvx_meta.tmp.abc" => true
+reserved ".gvx_meta.tmpx" => false
+reserved "sub/.gvx_meta" => false
+reserved ".gvx_metaX" => false

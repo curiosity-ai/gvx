@@ -365,6 +365,7 @@ public sealed partial class Workspace
     /// <summary>setAttrWithHandle: mode and owner live in the record.</summary>
     internal Errno SetAttr(string rel, uint? mode, uint? uid, uint? gid)
     {
+        MaybeRefreshMeta(false);
         Mu.Lock();
         try
         {
@@ -463,6 +464,7 @@ public sealed partial class Workspace
     /// <summary>symlink: SymlinkVirtual stores every guest link in the table.</summary>
     internal Errno Symlink(string target, string rel, uint uid, uint gid)
     {
+        MaybeRefreshMeta(false);
         Errno err = ValidateGuestSymlinkTarget(target);
         if (err != Errno.NOERRNO)
         {
@@ -485,10 +487,26 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            err = CreateTargetLocked(rel, out _);
+            err = CreateTargetLocked(rel, out string leaf);
             if (err != Errno.NOERRNO)
             {
                 return err;
+            }
+            if (PermModeValue == PermHost && SymlinkModeValue == SymlinkHost)
+            {
+                return HostSymlinkVerbatimLocked(target, rel, leaf);
+            }
+            if (CanMaterializeSymlinkLocked(rel, leaf, target))
+            {
+                err = MaterializeSymlinkLocked(target, rel, leaf, uid, gid);
+                if (err == Errno.NOERRNO || PermModeValue == PermHost || err != ErrFallbackVirtual)
+                {
+                    return err;
+                }
+            }
+            else if (PermModeValue == PermHost)
+            {
+                return ErrPathTraversal;
             }
             err = CheckMetaRoom(default);
             if (err != Errno.NOERRNO)
@@ -516,8 +534,102 @@ public sealed partial class Workspace
     internal static Errno ValidateGuestSymlinkTarget(string target) =>
         target.Length == 0 ? ErrSymlinkEmpty : target.Contains('\0') ? ErrSymlinkNUL : Errno.NOERRNO;
 
-    /// <summary>hostSymlinkVisible: SymlinkVirtual shows a host link whose target stays inside.</summary>
-    internal static bool HostSymlinkVisible(string rel, string target) => ValidateSymlinkTarget(rel, target) == Errno.NOERRNO;
+    /// <summary>hostSymlinkVisible: SymlinkHost shows every non-empty target; other modes show targets that stay inside.</summary>
+    internal bool HostSymlinkVisible(string rel, string target) =>
+        SymlinkModeValue == SymlinkHost ? target.Length != 0 : ValidateSymlinkTarget(rel, target) == Errno.NOERRNO;
+
+    /// <summary>isSymlinkFallbackError: a host refusal that a virtual link replaces.</summary>
+    private static bool IsSymlinkFallbackError(Errno err) =>
+        err == ErrHostUnsupported || err is Errno.ENAMETOOLONG or Errno.EILSEQ or Errno.EOPNOTSUPP;
+
+    /// <summary>canMaterializeSymlinkLocked: only SymlinkContained and SymlinkHost materialize, never on Windows.</summary>
+    private bool CanMaterializeSymlinkLocked(string rel, string leaf, string target) =>
+        (SymlinkModeValue == SymlinkContained || SymlinkModeValue == SymlinkHost) && !OperatingSystem.IsWindows() &&
+        HostSymlinkSafeAtLocked(rel, leaf, target, null, null);
+
+    /// <summary>hostSymlinkVerbatimLocked: PermHost with SymlinkHost writes the target unchanged.</summary>
+    private Errno HostSymlinkVerbatimLocked(string target, string rel, string leaf)
+    {
+        (string parent, string name) = SplitParent(rel);
+        if (leaf != name || TargetsHiddenPath(rel) || !ValidPlainComponent(parent, name))
+        {
+            return ErrPathTraversal;
+        }
+        Errno err = ParentFreshPinLocked(rel, out DirPin? pin);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            return Host.SymlinkAt(pin!.H, leaf, target);
+        }
+        finally
+        {
+            ReleasePin(pin!);
+        }
+    }
+
+    /// <summary>materializeSymlinkLocked: a contained host link under the metadata lock. Callers hold Mu for writing.</summary>
+    private Errno MaterializeSymlinkLocked(string target, string rel, string leaf, uint uid, uint gid)
+    {
+        if (uid != 0 || gid != 0)
+        {
+            Errno rerr = CheckMetaRoom(default);
+            if (rerr != Errno.NOERRNO)
+            {
+                return rerr;
+            }
+        }
+        return WithMetaExclusiveLocked(lf =>
+        {
+            Errno err = SyncMetaIfChangedLocked(lf);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            if (VirtualAtLocked(rel).Rec is not null)
+            {
+                return ErrExist;
+            }
+            if (!CanMaterializeSymlinkLocked(rel, leaf, target))
+            {
+                return PermModeValue == PermHost ? ErrPathTraversal : ErrFallbackVirtual;
+            }
+            err = ParentFreshPinLocked(rel, out DirPin? pin);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            try
+            {
+                err = Host.SymlinkAt(pin!.H, leaf, target);
+                if (err != Errno.NOERRNO)
+                {
+                    if (PermModeValue != PermHost && IsSymlinkFallbackError(err) && leaf.Length <= MaxFilenameLen)
+                    {
+                        return ErrFallbackVirtual;
+                    }
+                    return err;
+                }
+                if (PermModeValue != PermHost && (uid != 0 || gid != 0))
+                {
+                    Errno lerr = Host.LstatAt(pin.H, leaf, out HostInfo info);
+                    if (lerr != Errno.NOERRNO)
+                    {
+                        HostRoot.Ignore(Host.UnlinkAt(pin.H, leaf));
+                        return lerr;
+                    }
+                    PutRec(KeyOf(rel, info), new POSIXAttr { Mode = Linux.S_IFLNK | 0x1FF, UID = uid, GID = gid }, rel);
+                }
+                return Errno.NOERRNO;
+            }
+            finally
+            {
+                ReleasePin(pin!);
+            }
+        });
+    }
 
     /// <summary>validateSymlinkTarget (workspace_open.go).</summary>
     internal static Errno ValidateSymlinkTarget(string linkRel, string target)
@@ -617,7 +729,7 @@ public sealed partial class Workspace
         return lower.StartsWith(CodecPrefix, StringComparison.Ordinal) || lower.StartsWith(UnlinkedTmpPrefix, StringComparison.Ordinal);
     }
 
-    private static bool TargetsHiddenPath(string resolved)
+    private bool TargetsHiddenPath(string resolved)
     {
         if (resolved.Length == 0 || resolved == ".")
         {
@@ -626,7 +738,7 @@ public sealed partial class Workspace
         string[] comps = resolved.Split('/');
         for (int i = 0; i < comps.Length; i++)
         {
-            if ((i == 0 && IsReservedRootNameFold(comps[i])) || IsInternalNameFold(comps[i]))
+            if ((i == 0 && !_externalMeta && !_ignoreMeta && IsReservedRootNameFold(comps[i])) || IsInternalNameFold(comps[i]))
             {
                 return true;
             }
@@ -801,8 +913,22 @@ public sealed partial class Workspace
         return true;
     }
 
-    /// <summary>hostSymlinkKeptAtLocked (SymlinkVirtual).</summary>
+    /// <summary>
+    /// hostSymlinkKeptAtLocked: in SymlinkHost mode an absolute target (or
+    /// any target with PermHost) stays verbatim; other links must stay safe.
+    /// </summary>
     private bool HostSymlinkKeptAtLocked(string destRel, string destLeaf, string target, Dictionary<string, string>? overrides, HashSet<string>? badDstLeaf)
+    {
+        if (SymlinkModeValue == SymlinkHost && (PermModeValue == PermHost || target.StartsWith('/')))
+        {
+            (string p, string n) = SplitParent(destRel);
+            return destLeaf == n && !TargetsHiddenPath(destRel) && ValidPlainComponent(p, n);
+        }
+        return HostSymlinkSafeAtLocked(destRel, destLeaf, target, overrides, badDstLeaf);
+    }
+
+    /// <summary>hostSymlinkSafeAtLocked.</summary>
+    private bool HostSymlinkSafeAtLocked(string destRel, string destLeaf, string target, Dictionary<string, string>? overrides, HashSet<string>? badDstLeaf)
     {
         (string parentRel, string destName) = SplitParent(destRel);
         if (destLeaf != destName || !ValidPlainComponent(parentRel, destName))
@@ -828,6 +954,7 @@ public sealed partial class Workspace
 
     internal Errno Rename(string oldRel, string newRel, out List<DemotedSymlink>? demoted)
     {
+        MaybeRefreshMeta(false);
         demoted = null;
         Mu.Lock();
         try
@@ -856,16 +983,42 @@ public sealed partial class Workspace
         {
             return LookupLocked(oldRel, out _);
         }
-        if (Meta.HasNames())
+        List<DemotedSymlink>? moved = null;
+        err = WithMetaExclusiveLocked(lf =>
         {
-            (RecKey k, Rec? r) = VirtualAtLocked(oldRel);
-            if (r is not null)
+            Errno serr = SyncMetaIfChangedLocked(lf);
+            if (serr != Errno.NOERRNO)
             {
-                return RenameVirtualSrcLocked(oldRel, newRel, VirtualEntry(k, r));
+                return serr;
             }
-        }
-        return RenameHostEntryLocked(oldRel, newRel, extraMetaBytes, out demoted);
+            if (Meta.HasNames())
+            {
+                (RecKey k, Rec? r) = VirtualAtLocked(oldRel);
+                if (r is not null)
+                {
+                    Errno verr = RenameVirtualSrcLocked(oldRel, newRel, VirtualEntry(k, r));
+                    if (verr == Errno.NOERRNO)
+                    {
+                        FlushMetaLocked(lf);
+                    }
+                    return verr;
+                }
+            }
+            _flushAfterRename = false;
+            Errno herr = RenameHostEntryLocked(oldRel, newRel, extraMetaBytes, out moved);
+            if (herr == Errno.NOERRNO && (_flushAfterRename || moved is { Count: > 0 }))
+            {
+                FlushMetaLocked(lf);
+            }
+            return herr;
+        });
+        demoted = moved;
+        return err;
     }
+
+    // Set by MoveRecordLocked when a host rename replaced a virtual entry,
+    // which Go makes durable at once. Mu protects it.
+    private bool _flushAfterRename;
 
     private Errno RenameVirtualSrcLocked(string oldRel, string newRel, Entry src)
     {
@@ -1549,6 +1702,10 @@ public sealed partial class Workspace
 
     private void MoveRecordLocked(in Entry src, in Entry dst, bool dstExists, string oldRel, string newRel, long now)
     {
+        if (dstExists && dst.Virtual)
+        {
+            _flushAfterRename = true;
+        }
         if (dstExists)
         {
             if (dst.Key.IsPath || dst.Virtual || dst.IsDir() || dst.Info.Nlink <= 1)
@@ -1611,6 +1768,23 @@ public sealed partial class Workspace
             {
                 return ErrExist;
             }
+            return WithMetaExclusiveLocked(lf =>
+            {
+                Errno serr = SyncMetaIfChangedLocked(lf);
+                return serr != Errno.NOERRNO ? serr : LinkUnderMetaLockLocked(oldRel, newRel);
+            });
+        }
+        finally
+        {
+            Mu.Unlock();
+        }
+    }
+
+    // The body of link under the cross-sandbox metadata lock. Callers hold Mu for writing.
+    private Errno LinkUnderMetaLockLocked(string oldRel, string newRel)
+    {
+        {
+            Errno err;
             if (Meta.HasNames() && VirtualAtLocked(oldRel).Rec is not null)
             {
                 return ErrNotPermitted;
@@ -1706,15 +1880,12 @@ public sealed partial class Workspace
                 ReleasePin(oldPin!);
             }
         }
-        finally
-        {
-            Mu.Unlock();
-        }
     }
 
     /// <summary>unlinkLast: removes rel and reports whether it was the last link.</summary>
     internal Errno UnlinkLast(string rel, out bool last)
     {
+        MaybeRefreshMeta(false);
         last = false;
         Mu.Lock();
         try
@@ -1744,6 +1915,7 @@ public sealed partial class Workspace
     /// <summary>unlinkLastKnown: unlink with the entry the caller just looked up.</summary>
     internal Errno UnlinkLastKnown(string rel, Entry e, out bool last)
     {
+        MaybeRefreshMeta(false);
         last = false;
         Mu.Lock();
         try

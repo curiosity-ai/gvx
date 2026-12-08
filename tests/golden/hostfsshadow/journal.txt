@@ -1,0 +1,99 @@
+open => ok
+chmod a.txt 600 => ok
+chmod sub/c.txt 640 => ok
+symlink t1 sub/l1 => ok
+flush => ok ops=3 compact=false pending=0
+frames => v4 [3+0] torn=false
+chown a.txt 5 6 => ok
+flush => ok ops=4 compact=false pending=0
+frames => v4 [3+0 1+0] torn=false
+reopen => ok
+paths => [a.txt sub/c.txt sub/l1]
+chmod b.txt 604 => ok
+unlink sub/l1 => ok
+flush => ok ops=6 compact=false pending=0
+frames => v4 [3+0 1+0 1+1] torn=false
+close => ok
+open slack=2 => ok
+chmod a.txt 600 => ok
+flush => ok ops=1 compact=false pending=0
+chmod b.txt 600 => ok
+flush => ok ops=2 compact=false pending=0
+chmod sub/c.txt 600 => ok
+flush => ok ops=3 compact=false pending=0
+chmod sub/deep/d.txt 600 => ok
+flush => ok ops=4 compact=false pending=0
+frames => v4 [1+0 1+0 1+0 1+0] torn=false
+reopen slack=2 => ok
+paths => [a.txt b.txt sub/c.txt sub/deep/d.txt]
+close => ok
+open => ok
+chmod a.txt 600 => ok
+flush => ok ops=1 compact=false pending=0
+chmod b.txt 601 => ok
+fault 5 => ok
+flush => error ops=1 compact=true pending=1
+frames => v4 [1+0] torn=true
+paths => [a.txt b.txt]
+flush => ok ops=2 compact=false pending=0
+frames => v4 [2+0] torn=false
+reopen => ok
+paths => [a.txt b.txt]
+close => ok
+open => ok
+chmod a.txt 600 => ok
+chmod sub/deep/d.txt 600 => ok
+symlink t sub/deep/l => ok
+chmod sub 700 => ok
+flush => ok ops=4 compact=false pending=0
+hostrm a.txt => ok
+hostrmdir sub/deep => ok
+orphanpass => ok
+count => 1
+paths => [sub]
+orphanpass => ok
+count => 1
+paths => [sub]
+flush => ok ops=7 compact=false pending=0
+frames => v4 [4+0 0+3] torn=false
+close => ok
+open => ok
+chmod a.txt 600 => ok
+chmod b.txt 600 => ok
+mkdir n 700 => ok
+flush => ok ops=3 compact=false pending=0
+hostmv a.txt sub/moved.txt => ok
+hostrm b.txt => ok
+hostwrite b.txt => ok
+orphanpass => ok
+count => 3
+paths => [a.txt b.txt n]
+close => ok
+open pathkeys => ok
+chmod a.txt 600 => ok
+symlink x sub/pl => ok
+chmod sub/c.txt 611 => ok
+rename sub sub2 => ok
+paths => [a.txt sub2/c.txt sub2/pl]
+flush => ok ops=3 compact=false pending=0
+frames => v4 [3+0] torn=false
+hostrm sub2/c.txt => ok
+orphanpass => ok
+count => 2
+paths => [a.txt sub2/pl]
+reopen => ok
+paths => [a.txt sub2/pl]
+close => ok
+open => ok
+chmod a.txt 600 => ok
+flush => ok ops=1 compact=false pending=0
+reopen pathkeys => ok
+paths => [a.txt]
+count => 1
+chmod b.txt 602 => ok
+flush => ok ops=2 compact=false pending=0
+frames => v4 [2+0] torn=false
+reopen => ok
+paths => [a.txt b.txt]
+count => 2
+close => ok

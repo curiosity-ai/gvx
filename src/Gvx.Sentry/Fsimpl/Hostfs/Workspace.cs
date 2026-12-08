@@ -108,10 +108,32 @@ public sealed partial class Workspace
     // metaLimit: the default memory cap of the table (meta_limit.go).
     private const long DefaultMaxMetaBytes = 512L << 20;
 
-    // Lock order: filesystem.mu, then mu, then pinMu.
+    // Lock order: filesystem.mu, then mu, then flushMu, then .gvx_meta.lock,
+    // then pinMu. The metaTable lock is a leaf.
     internal RWMutex Mu;
     private readonly string _rootPath;
     internal readonly HostRoot Host;
+
+    /// <summary>The backend of the directory that holds .gvx_meta (Go: metaHost); Host unless MetaDir is external.</summary>
+    internal HostRoot MetaHost;
+    private string _metaDirPath = "";
+    private ulong _metaDev;
+    private bool _metaStableIDs;
+    private bool _externalMeta;
+    private readonly bool _ignoreMeta;
+
+    /// <summary>The host name of the bound file in single-file mode, or empty (Go: single).</summary>
+    private readonly string _single = "";
+    private readonly Func<long>? _clock;
+
+    /// <summary>The effective SymlinkMode (Go: symlinkMode).</summary>
+    internal string SymlinkModeValue = SymlinkVirtual;
+
+    /// <summary>The effective PermMode (Go: permMode).</summary>
+    internal string PermModeValue = PermVirtual;
+
+    /// <summary>The small-file cache of a read-only directory workspace (Go: roCache).</summary>
+    internal ROContentCache? RoCache;
     private readonly bool _readOnly;
     internal bool Closed;
     private bool _closing;
@@ -132,14 +154,28 @@ public sealed partial class Workspace
     /// <summary>Times of virtual symlink changes in directories without a record (Go: dirTimes).</summary>
     internal readonly Dictionary<RecKey, long> DirTimes = [];
 
-    private Workspace(string absPath, HostRoot host, bool readOnly, HostInfo rootInfo, WorkspaceCaps caps)
+    private Workspace(string absPath, HostRoot host, bool readOnly, HostInfo rootInfo, WorkspaceCaps caps, WorkspaceOptions opts, string single)
     {
         _rootPath = absPath;
         Host = host;
+        MetaHost = host;
         _readOnly = readOnly;
         Caps = caps;
         _rootDev = rootInfo.Fid.Dev;
-        PathKeys = !caps.StableIDs;
+        _metaDev = rootInfo.Fid.Dev;
+        _metaStableIDs = caps.StableIDs;
+        _ignoreMeta = opts.IgnoreMeta;
+        _single = single;
+        _coalesce = opts.Coalesce;
+        _clock = opts.Clock;
+        _journal.Slack = opts.JournalSlack;
+        _journal.TempName = NewMetaTempName();
+        if (opts.MaxMetaBytes > 0)
+        {
+            _maxMetaBytes = opts.MaxMetaBytes;
+        }
+        Orphans.DirsPerStep = opts.OrphanDirsPerStep;
+        PathKeys = opts.PathKeys || !caps.StableIDs || single.Length != 0;
         RootPin = new DirPin { H = host.RootFD, Root = true };
         if (PathKeys)
         {
@@ -153,75 +189,281 @@ public sealed partial class Workspace
     }
 
     /// <summary>
-    /// Opens hostPath, which must be a directory, before lockdown (Go:
-    /// OpenWorkspace). Single-file workspaces, metadata directories, and
-    /// host permission modes are not ported.
+    /// Opens hostPath before lockdown and loads its .gvx_meta table (Go:
+    /// OpenWorkspace). The errno is EIO when the open fails for a reason
+    /// that only a message describes; TryOpenWorkspace returns the message.
     /// </summary>
-    public static Errno OpenWorkspace(string hostPath, bool readOnly, out Workspace? ws)
-    {
-        ws = null;
-        string abs = Path.GetFullPath(hostPath);
-        int fd = Posix.Openat(-100 /* AT_FDCWD */, System.Text.Encoding.UTF8.GetBytes(abs + "\0"), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
-        if (fd < 0)
-        {
-            return (Errno)(-fd);
-        }
-        var host = new HostRoot(fd);
-        Errno err = host.Lstat(".", out HostInfo rootInfo);
-        if (err != Errno.NOERRNO)
-        {
-            host.Close();
-            return err;
-        }
-        if (rootInfo.Kind != HostKind.Dir)
-        {
-            host.Close();
-            return Errno.ENOTDIR;
-        }
-        WorkspaceCaps caps = PlatformCaps(host, readOnly);
-        ProbeFileIDs(host, rootInfo, readOnly, ref caps);
-        ws = new Workspace(abs, host, readOnly, rootInfo, caps);
-        if (!readOnly)
-        {
-            ws.SweepEphemeral();
-        }
-        return Errno.NOERRNO;
-    }
+    public static Errno OpenWorkspace(string hostPath, bool readOnly, out Workspace? ws) =>
+        TryOpenWorkspace(hostPath, new WorkspaceOpenOptions { ReadOnly = readOnly }, out ws) is null ? Errno.NOERRNO : Errno.EIO;
 
     /// <summary>
-    /// sweepEphemeral (orphans.go): removes stale internal host files. The
-    /// table starts empty without the journal, so only the root is swept.
+    /// Opens hostPath with explicit options (Go: OpenWorkspaceWithOptions). It
+    /// returns null on success and Go's error message otherwise.
     /// </summary>
-    private void SweepEphemeral()
+    public static string? TryOpenWorkspace(string hostPath, WorkspaceOpenOptions opts, out Workspace? ws) =>
+        OpenWorkspaceInternal(hostPath, opts.ReadOnly, new WorkspaceOptions
+        {
+            RestoreMode = opts.RestoreMode,
+            MetaDir = opts.MetaDir,
+            SymlinkMode = opts.SymlinkMode,
+            PermMode = opts.PermMode,
+            IgnoreMeta = opts.IgnoreMeta,
+        }, out ws);
+
+    /// <summary>openWorkspace: the open with the internal options that tests use.</summary>
+    internal static string? OpenWorkspaceInternal(string hostPath, bool readOnly, WorkspaceOptions opts, out Workspace? ws)
     {
-        if (Host.ReadDirAt(Host.RootFD, out List<HostDirEntry> entries) != Errno.NOERRNO)
+        ws = null;
+        string? err = ParsePermMode(opts.PermMode, out string permMode) ?? ParseSymlinkMode(opts.SymlinkMode, out _);
+        if (err is not null)
         {
-            return;
+            return err;
         }
-        foreach (HostDirEntry e in entries)
+        string hostOS = opts.HostOS.Length != 0 ? opts.HostOS : CurrentHostOS();
+        if (opts.SymlinkMode == SymlinkHost && hostOS != "linux")
         {
-            if (!IsEphemeralName(e.Name))
+            return $"hostfs: SymlinkMode \"{SymlinkHost}\" is supported on Linux hosts only";
+        }
+        if (permMode == PermHost)
+        {
+            if (hostOS == "windows")
             {
-                continue;
+                return "hostfs: PermHost is unsupported on Windows";
             }
-            if (Host.Lstat(e.Name, out HostInfo info) != Errno.NOERRNO || info.Kind != HostKind.Regular)
+            if (opts.MetaDir.Length != 0)
             {
-                continue;
+                return "hostfs: PermHost cannot be combined with MetaDir";
             }
-            Host.Unlink(e.Name);
+            if (opts.SymlinkMode == SymlinkVirtual)
+            {
+                return "hostfs: PermHost cannot be combined with SymlinkVirtual";
+            }
+            if (opts.SymlinkMode.Length == 0)
+            {
+                opts.SymlinkMode = SymlinkContained;
+            }
+            opts.IgnoreMeta = true;
+        }
+        else if (opts.IgnoreMeta)
+        {
+            if (!readOnly)
+            {
+                return "hostfs: IgnoreMeta requires ReadOnly";
+            }
+            if (opts.MetaDir.Length != 0)
+            {
+                return "hostfs: IgnoreMeta cannot be combined with MetaDir";
+            }
+        }
+        string absPath = Path.GetFullPath(hostPath);
+        string pinDir = absPath, single = "";
+        if (HostPaths.StatFollow(absPath, out uint mode) && (mode & Linux.S_IFMT) == Linux.S_IFREG)
+        {
+            if (opts.MetaDir.Length != 0)
+            {
+                return $"hostfs: MetaDir is unsupported for single-file mount {GoQuote(hostPath)}";
+            }
+            if (opts.PermMode.Length != 0)
+            {
+                return $"hostfs: PermMode is unsupported for single-file mount {GoQuote(hostPath)}";
+            }
+            if (opts.SymlinkMode.Length != 0)
+            {
+                return $"hostfs: SymlinkMode is unsupported for single-file mount {GoQuote(hostPath)}";
+            }
+            err = SplitSingleFile(absPath, out pinDir, out single);
+            if (err is not null)
+            {
+                return err;
+            }
+        }
+        if (opts.MetaDir.Length != 0)
+        {
+            err = ResolveExternalMetaDir(absPath, opts.MetaDir, out string realMeta);
+            if (err is not null)
+            {
+                return err;
+            }
+            opts.MetaDir = realMeta;
+            opts.MetaDirResolved = true;
+        }
+        int fd = Posix.Openat(-100 /* AT_FDCWD */, HostPaths.CPath(pinDir), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
+        if (fd < 0)
+        {
+            return $"hostfs: os.OpenRoot({GoQuote(pinDir)}): open {pinDir}: {GoErrText((Errno)(-fd))}";
+        }
+        return InitWorkspace(absPath, new HostRoot(fd, single), single, readOnly, opts, out ws);
+    }
+
+    private static string GoQuote(string s) => GoText.Quote(System.Text.Encoding.UTF8.GetBytes(s));
+
+    internal static string CurrentHostOS() =>
+        OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "darwin" : OperatingSystem.IsAndroid() ? "android" : "linux";
+
+    // initWorkspace.
+    private static string? InitWorkspace(string absPath, HostRoot host, string single, bool readOnly, WorkspaceOptions opts, out Workspace? ws)
+    {
+        ws = null;
+        bool committed = false;
+        Workspace? w = null;
+        HostRoot? metaBackend = null;
+        try
+        {
+            Errno serr = host.Lstat(".", out HostInfo rootInfo);
+            if (serr != Errno.NOERRNO)
+            {
+                return $"hostfs: stat workspace root {GoQuote(absPath)}: {GoErrText(serr)}";
+            }
+            string? err = ParsePermMode(opts.PermMode, out string permMode);
+            if (err is not null)
+            {
+                return err;
+            }
+            if (permMode == PermHost)
+            {
+                if (single.Length != 0)
+                {
+                    return $"hostfs: PermMode is unsupported for single-file mount {GoQuote(absPath)}";
+                }
+                if (opts.SymlinkMode.Length == 0)
+                {
+                    opts.SymlinkMode = SymlinkContained;
+                }
+                opts.IgnoreMeta = true;
+            }
+            WorkspaceCaps caps;
+            if (opts.Caps is { } c)
+            {
+                caps = c;
+            }
+            else
+            {
+                bool noWriteProbe = readOnly || single.Length != 0 || permMode == PermHost;
+                caps = PlatformCaps(host, noWriteProbe);
+                ProbeFileIDs(host, rootInfo, noWriteProbe, ref caps);
+            }
+            if (single.Length != 0)
+            {
+                caps.NativeXattr = false;
+            }
+            err = ParseSymlinkMode(opts.SymlinkMode, out string symlinkMode);
+            if (err is not null)
+            {
+                return err;
+            }
+            w = new Workspace(absPath, host, readOnly, rootInfo, caps, opts, single)
+            {
+                SymlinkModeValue = symlinkMode,
+                PermModeValue = permMode,
+            };
+            if (readOnly && single.Length == 0)
+            {
+                w.RoCache = new ROContentCache(ROContentCache.MaxTotalBytes);
+            }
+            if (opts.MetaDir.Length != 0)
+            {
+                string realMeta = opts.MetaDir;
+                if (!opts.MetaDirResolved)
+                {
+                    err = ResolveExternalMetaDir(absPath, opts.MetaDir, out realMeta);
+                    if (err is not null)
+                    {
+                        return err;
+                    }
+                }
+                if (realMeta.Length != 0)
+                {
+                    int mfd = Posix.Openat(-100, HostPaths.CPath(realMeta), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
+                    if (mfd < 0)
+                    {
+                        return $"hostfs: os.OpenRoot(MetaDir {GoQuote(realMeta)}): open {realMeta}: {GoErrText((Errno)(-mfd))}";
+                    }
+                    metaBackend = new HostRoot(mfd, "");
+                    Errno merr = metaBackend.Lstat(".", out HostInfo metaInfo);
+                    if (merr != Errno.NOERRNO)
+                    {
+                        return $"hostfs: stat MetaDir {GoQuote(realMeta)}: {GoErrText(merr)}";
+                    }
+                    bool sameDir = (metaInfo.FidOK && rootInfo.FidOK && metaInfo.Fid == rootInfo.Fid) ||
+                        (metaInfo.Id != default && metaInfo.Id == rootInfo.Id);
+                    if (sameDir)
+                    {
+                        metaBackend.Close();
+                        metaBackend = null;
+                    }
+                    else
+                    {
+                        var metaCaps = default(WorkspaceCaps);
+                        ProbeFileIDs(metaBackend, metaInfo, readOnly, ref metaCaps);
+                        w._externalMeta = true;
+                        w._metaDirPath = realMeta;
+                        w.MetaHost = metaBackend;
+                        w._metaDev = metaInfo.Fid.Dev;
+                        w._metaStableIDs = metaCaps.StableIDs;
+                    }
+                }
+            }
+            w.InitWatchLimit();
+            if (single.Length != 0 || w._ignoreMeta)
+            {
+                committed = true;
+                ws = w;
+                return null;
+            }
+            err = w.OpenMetaLock() ?? w.LoadMeta();
+            if (err is not null)
+            {
+                return err;
+            }
+            if (!readOnly && !opts.RestoreMode)
+            {
+                w.SweepEphemeral();
+            }
+            if (!readOnly && w._coalesce > 0)
+            {
+                w.StartFlusher();
+            }
+            if (!readOnly && !opts.NoOrphanGC)
+            {
+                w.StartOrphanGC();
+            }
+            committed = true;
+            ws = w;
+            return null;
+        }
+        finally
+        {
+            if (!committed)
+            {
+                w?.CloseMetaLock();
+                metaBackend?.Close();
+                host.Close();
+            }
         }
     }
 
     /// <summary>The absolute host path of the workspace.</summary>
     public string HostPath() => _rootPath;
 
+    /// <summary>The resolved external metadata directory, or empty (Go: MetaDir).</summary>
+    public string MetaDir() => _metaDirPath;
+
     /// <summary>Reports whether the workspace refuses mutations.</summary>
     public bool ReadOnly() => _readOnly;
+
+    /// <summary>Reports whether the workspace ignores .gvx_meta files (Go: IgnoreMeta).</summary>
+    public bool IgnoreMeta() => _ignoreMeta;
+
+    /// <summary>Reports that the workspace binds one file (Go: SingleFile).</summary>
+    public bool SingleFile() => _single.Length != 0;
 
     /// <summary>The probed volume capabilities.</summary>
     public WorkspaceCaps GetCaps() => Caps;
 
-    /// <summary>Closes every pinned handle and the root (Go: Close).</summary>
+    /// <summary>
+    /// Flushes pending metadata, closes every pinned handle and the root (Go:
+    /// Close). The errno is the first failure.
+    /// </summary>
     public Errno Close()
     {
         Mu.Lock();
@@ -232,19 +474,44 @@ public sealed partial class Workspace
         }
         _closing = true;
         Mu.Unlock();
+        WatchShutdown();
+        StopOrphanGC();
+        StopFlusher();
+        string? flushErr = FlushMeta();
+        _closingAtomic = true;
+        Errno journalErr, lockErr;
+        lock (_flushMu)
+        {
+            journalErr = CloseJournal();
+            lockErr = CloseMetaLock();
+        }
         Mu.Lock();
         Closed = true;
         Mu.Unlock();
         Errno pinErr = ClosePins();
         Errno hostErr = Host.Close();
-        return pinErr != Errno.NOERRNO ? pinErr : hostErr;
+        Errno metaErr = _externalMeta ? MetaHost.Close() : Errno.NOERRNO;
+        foreach (Errno e in (ReadOnlySpan<Errno>)[flushErr is null ? Errno.NOERRNO : Errno.EIO, journalErr, lockErr, pinErr, hostErr, metaErr])
+        {
+            if (e != Errno.NOERRNO)
+            {
+                return e;
+            }
+        }
+        return Errno.NOERRNO;
     }
 
-    /// <summary>Writes pending metadata (Go: Sync). The journal is not ported, so there is nothing to write.</summary>
-    public Errno Sync() => Errno.NOERRNO;
+    /// <summary>
+    /// Writes every pending metadata change to stable storage (Go: Sync). It
+    /// returns null or Go's error message.
+    /// </summary>
+    public string? SyncMessage() => FlushMeta();
+
+    /// <summary>Writes every pending metadata change to stable storage (Go: Sync).</summary>
+    public Errno Sync() => FlushMeta() is null ? Errno.NOERRNO : Errno.EIO;
 
     /// <summary>nowNano: monotonic nanoseconds for cache expiry.</summary>
-    internal long NowNano() => (long)Stopwatch.GetElapsedTime(_clockStart).TotalNanoseconds;
+    internal long NowNano() => _clock is { } c ? c() : (long)Stopwatch.GetElapsedTime(_clockStart).TotalNanoseconds;
 
     // platformCaps (caps_linux.go).
     private static WorkspaceCaps PlatformCaps(HostRoot host, bool readOnly)
@@ -424,7 +691,7 @@ public sealed partial class Workspace
     internal static string JoinRelPath(string parentRel, string comp) =>
         parentRel.Length == 0 || parentRel == "." ? comp : parentRel + "/" + comp;
 
-    private static bool IsMetaTempName(string rel)
+    internal static bool IsMetaTempName(string rel)
     {
         if (rel.Contains('/'))
         {
@@ -437,8 +704,14 @@ public sealed partial class Workspace
         return rel.Length >= MetaTempPrefix.Length && string.Equals(rel[..MetaTempPrefix.Length], MetaTempPrefix, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>isReservedPath: the hidden metadata files, ignoring case.</summary>
-    internal bool IsReservedPath(string rel) =>
+    /// <summary>
+    /// isReservedPath (the method): the metadata names are hidden only when
+    /// the metadata lives in the workspace root.
+    /// </summary>
+    internal bool IsReservedPath(string rel) => !_externalMeta && !_ignoreMeta && IsReservedName(rel);
+
+    /// <summary>isReservedPath (the function): the hidden metadata files, ignoring case.</summary>
+    internal static bool IsReservedName(string rel) =>
         string.Equals(rel, MetaFileName, StringComparison.OrdinalIgnoreCase) ||
         string.Equals(rel, MetaLockFileName, StringComparison.OrdinalIgnoreCase) ||
         IsMetaTempName(rel);
@@ -1240,6 +1513,7 @@ public sealed partial class Workspace
 
     internal Errno Lookup(string rel, out Entry e)
     {
+        MaybeRefreshMeta(true);
         Mu.RLock();
         try
         {
@@ -1254,6 +1528,7 @@ public sealed partial class Workspace
     /// <summary>lookupInStat: one name in a pinned directory. cached uses AT_STATX_DONT_SYNC in Go; the port stats normally.</summary>
     internal Errno LookupIn(string parentRel, string name, out Entry e)
     {
+        MaybeRefreshMeta(false);
         e = default;
         Mu.RLock();
         try
@@ -1317,6 +1592,7 @@ public sealed partial class Workspace
     /// <summary>listDir: the visible children of rel, host entries and virtual symlinks, sorted by name.</summary>
     internal Errno ListDir(string rel, out List<DirListing> listing)
     {
+        MaybeRefreshMeta(false);
         Mu.RLock();
         try
         {
