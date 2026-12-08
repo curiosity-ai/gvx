@@ -371,7 +371,7 @@ Ported: 172 of 425 packages, 282150 of 971148 non-test Go lines (29.05%).
 - [ ] `pkg/tcpip/link/wgtun` (242 lines)
 - [ ] `pkg/tcpip/link/xdp` (588 lines)
 - [x] `pkg/tcpip/transport/icmp` (1474 lines): `Gvx.Tcpip/Transport/Icmp/`
-- [ ] `pkg/tcpip/transport/tcp` (17342 lines)
+- [ ] `pkg/tcpip/transport/tcp` (17342 lines): partial, `Gvx.Tcpip/Transport/Tcp/ (sack.go, sack_scoreboard.go); remaining: everything else`
 - [x] `pkg/tcpip/transport/udp` (2020 lines): `Gvx.Tcpip/Transport/Udp/`
 - [ ] `runsc/checkpointgofer` (177 lines)
 - [ ] `runsc/profile` (288 lines)

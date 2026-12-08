@@ -189,6 +189,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/tcpip/transport/tcp": "Gvx.Tcpip/Transport/Tcp/ (sack.go, sack_scoreboard.go); remaining: everything else",
     "pkg/ring0": "Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)",
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/ (encoders and decoders; PTAllocator and regions pending)",
     "pkg/lisafs": "Gvx.Gofer/Lisafs/ (messages, communicators, client); server side pending",
