@@ -7,6 +7,8 @@
 // not ported.
 
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using Gvx.Interop;
 using PteSpace = Gvx.Ring0.Pagetables.PteAddressSpace<Gvx.Ring0.Pagetables.Arm64.PTEs>;
 
 namespace Gvx.Ring0.Pagetables.Arm64;
@@ -223,30 +225,71 @@ public struct PTE
 
 /// <summary>
 /// A page table page (Go: pagetables.PTEs, or ptes64K with the 64K
-/// granule). Its length follows the granule active when it was allocated.
+/// granule): a view of entries in page-aligned memory at a host address. Its
+/// length follows the granule active when it was allocated.
 /// </summary>
 public sealed class PTEs
 {
-    internal readonly PTE[] Entries;
+    private readonly nint _host;
+    private readonly int _count;
 
-    // The synthetic physical address that RuntimeAllocator assigned.
+    // Keeps the memory at _host alive and pinned, when the memory is managed.
+    private readonly object? _owner;
+
+    /// <summary>The physical address of the page.</summary>
     internal ulong Physical;
 
-    /// <summary>A zeroed page for the active granule (Go: newPTEs).</summary>
-    public PTEs()
-        : this(Pagetables.ActiveGranule)
+    /// <summary>A view of the page at host for granule g, with the given physical address.</summary>
+    public PTEs(nint host, ulong physical, Granule g, object? owner)
     {
+        _host = host;
+        Physical = physical;
+        _count = g == Granule.Granule64K ? Pagetables.EntriesPerPage64K : Pagetables.EntriesPerPage4K;
+        _owner = owner;
     }
 
-    /// <summary>A zeroed page for granule g.</summary>
-    public PTEs(Granule g) =>
-        Entries = new PTE[g == Granule.Granule64K ? Pagetables.EntriesPerPage64K : Pagetables.EntriesPerPage4K];
+    /// <summary>A zeroed page for the active granule in pinned memory (Go: newPTEs).</summary>
+    public static PTEs NewPinned() => NewPinned(Pagetables.ActiveGranule);
 
-    /// <summary>The entry at i.</summary>
-    public ref PTE this[int i] => ref Entries[i];
+    /// <summary>A zeroed page for granule g in pinned memory.</summary>
+    public static PTEs NewPinned(Granule g)
+    {
+        PinnedPageSlab slab = g == Granule.Granule64K ? PinnedPageSlab.Pages64K : PinnedPageSlab.Pages4K;
+        nint host = slab.Allocate(out object owner);
+        return new PTEs(host, 0, g, owner);
+    }
+
+    /// <summary>The host address of the entries.</summary>
+    public nint Host => _host;
+
+    /// <summary>The number of entries.</summary>
+    public int Count => _count;
+
+    /// <summary>The physical address of the page.</summary>
+    public ulong PhysicalAddress => Physical;
+
+    /// <summary>
+    /// The entry at i. Remarks: the check against the entry count bounds the
+    /// Unsafe.Add offset to the page at the host address.
+    /// </summary>
+    public ref PTE this[int i]
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            if ((uint)i >= (uint)_count)
+            {
+                Throw.Index();
+            }
+            // i is below the entry count of the page at _host, checked above.
+            return ref Unsafe.Add(ref HostMemory.Ref<PTE>(_host), (nint)(uint)i);
+        }
+    }
 
     /// <summary>All entries.</summary>
-    public Span<PTE> AsSpan() => Entries;
+    public Span<PTE> AsSpan() => MemoryMarshal.Cast<byte, PTE>(HostMemory.Span(_host, _count * 8));
+
+    internal object? Owner => _owner;
 }
 
 /// <summary>Allocates and maps page table pages (Go: pagetables.Allocator).</summary>
@@ -321,7 +364,7 @@ public sealed class RuntimeAllocator : IAllocator
             _pool.RemoveAt(n - 1);
             return p;
         }
-        var ptes = new PTEs();
+        PTEs ptes = PTEs.NewPinned();
         ptes.Physical = _space.Register(ptes);
         return ptes;
     }

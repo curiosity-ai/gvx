@@ -10,6 +10,7 @@ namespace Gvx.Tests;
 /// architectures). The tests share the packages' static layout state, so
 /// they live in one class and run one at a time.
 /// </summary>
+[Collection(Ring0Collection.Name)]
 public sealed class PagetablesGoldenTests
 {
     private static ulong H(string s) => ulong.Parse(s.AsSpan(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);

@@ -5,6 +5,8 @@
 // generic walker that the JIT specializes per visitor struct.
 
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using Gvx.Interop;
 using System.Runtime.Intrinsics.X86;
 using PteSpace = Gvx.Ring0.Pagetables.PteAddressSpace<Gvx.Ring0.Pagetables.Amd64.PTEs>;
 
@@ -193,26 +195,64 @@ public struct PTE
     public ulong Address() => Volatile.Read(ref V) & ~Pagetables.OptionMask;
 }
 
-/// <summary>512 entries, inline.</summary>
-[InlineArray(Pagetables.EntriesPerPage)]
-public struct PteArray
-{
-    private PTE _e0;
-}
-
-/// <summary>A page table page (Go: pagetables.PTEs).</summary>
+/// <summary>
+/// A page table page (Go: pagetables.PTEs): a view of 512 entries in
+/// page-aligned memory at a host address, with the physical address that the
+/// page tables use for it.
+/// </summary>
 public sealed class PTEs
 {
-    internal PteArray Entries;
+    private readonly nint _host;
 
-    // The synthetic physical address that RuntimeAllocator assigned.
+    // Keeps the memory at _host alive and pinned, when the memory is managed.
+    private readonly object? _owner;
+
+    /// <summary>The physical address of the page.</summary>
     internal ulong Physical;
 
-    /// <summary>The entry at i.</summary>
-    public ref PTE this[int i] => ref Entries[i];
+    /// <summary>A view of the page at host, with the given physical address.</summary>
+    public PTEs(nint host, ulong physical, object? owner)
+    {
+        _host = host;
+        Physical = physical;
+        _owner = owner;
+    }
+
+    /// <summary>A zeroed page in pinned memory, with physical address 0.</summary>
+    public static PTEs NewPinned()
+    {
+        nint host = PinnedPageSlab.Pages4K.Allocate(out object owner);
+        return new PTEs(host, 0, owner);
+    }
+
+    /// <summary>The host address of the entries.</summary>
+    public nint Host => _host;
+
+    /// <summary>The physical address of the page.</summary>
+    public ulong PhysicalAddress => Physical;
+
+    /// <summary>
+    /// The entry at i. Remarks: the check against the entry count bounds the
+    /// Unsafe.Add offset to the page at the host address.
+    /// </summary>
+    public ref PTE this[int i]
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            if ((uint)i >= Pagetables.EntriesPerPage)
+            {
+                Throw.Index();
+            }
+            // i is below the entry count of the page at _host, checked above.
+            return ref Unsafe.Add(ref HostMemory.Ref<PTE>(_host), (nint)(uint)i);
+        }
+    }
 
     /// <summary>All entries.</summary>
-    public Span<PTE> AsSpan() => Entries;
+    public Span<PTE> AsSpan() => MemoryMarshal.Cast<byte, PTE>(HostMemory.Span(_host, Pagetables.EntriesPerPage * 8));
+
+    internal object? Owner => _owner;
 }
 
 /// <summary>Allocates and maps page table pages (Go: pagetables.Allocator). May be called concurrently.</summary>
@@ -290,7 +330,7 @@ public sealed class RuntimeAllocator : IAllocator
             _pool.RemoveAt(n - 1);
             return p;
         }
-        var ptes = new PTEs();
+        PTEs ptes = PTEs.NewPinned();
         ptes.Physical = _space.Register(ptes);
         return ptes;
     }

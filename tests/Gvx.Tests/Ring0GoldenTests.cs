@@ -15,7 +15,7 @@ namespace Gvx.Tests;
 [CollectionDefinition(Name, DisableParallelization = true)]
 public sealed class Ring0Collection
 {
-    public const string Name = "ring0 globals";
+    public const string Name = "ring0 and page table globals";
 }
 
 [Collection(Ring0Collection.Name)]
