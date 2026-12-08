@@ -25,7 +25,14 @@ func goldenSentryControl(dir string) error {
 		return err
 	}
 	defer os.RemoveAll(tmp)
-	for _, src := range []string{"kernelgolden/kernel_golden_test.go", "controlgolden/control_golden_test.go"} {
+	// The kernel fixture spans kernel_golden_test.go and the kernel_*_test.go
+	// files it calls (stage 2 syscalls, bubble clocks, extra dumps).
+	srcs, err := filepath.Glob("kernelgolden/kernel_*_test.go")
+	if err != nil {
+		return err
+	}
+	srcs = append(srcs, "controlgolden/control_golden_test.go")
+	for _, src := range srcs {
 		b, err := os.ReadFile(src)
 		if err != nil {
 			return err

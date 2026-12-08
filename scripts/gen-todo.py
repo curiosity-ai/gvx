@@ -164,6 +164,8 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "runsc/boot/filter": "Gvx.Runsc/Boot/Filter/",
+    "runsc/boot/filter/config": "Gvx.Runsc/Boot/Filter/Config/",
     "pkg/sentry/fsimpl/signalfd": "Gvx.Sentry/Fsimpl/Signalfd/",
     "runsc/cmd/util": "Gvx.Runsc/Cmd/Util/",
     "runsc/cli": "Gvx.Runsc/Cli/",
@@ -303,6 +305,8 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/sentry/state": "Gvx.Control/Sentry/State/State.cs; remaining: kernel SaveTo (State.SaveKernel hook), SetSaveSuccess/SetSaveError, BeforeResume",
+    "pkg/sentry/control": "Gvx.Control/Sentry/Control/; remaining: Proc.Exec, StartContainer, Cgroups, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles",
     "runsc/cmd": "Gvx.Runsc/Cmd/; create, run, start, attached exec, checkpoint/restore, usage, profile, and trace sessions wait on container.New/Run/Start and sandbox RPCs; boot and gofer wait on runsc/boot and the gofer server",
     "runsc/cmd/sentry/sentrycmd": "Gvx.Runsc/Cmd/Sentry/Sentrycmd/; Boot flags only",
     "runsc/cmd/alias/bwrap": "Gvx.Runsc/Cmd/Alias/; command surface only",

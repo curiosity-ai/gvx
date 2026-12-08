@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 286 of 425 packages, 470433 of 971148 non-test Go lines (48.44%).
+Ported: 288 of 425 packages, 472335 of 971148 non-test Go lines (48.64%).
 
 ### Level 0
 
@@ -487,7 +487,7 @@ Ported: 286 of 425 packages, 470433 of 971148 non-test Go lines (48.44%).
 - [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
 - [ ] `pkg/sentry/socket/netstack/packetmmap` (885 lines)
 - [ ] `pkg/sentry/socket/plugin/stack` (1479 lines)
-- [ ] `pkg/sentry/state` (398 lines)
+- [ ] `pkg/sentry/state` (398 lines): partial, `Gvx.Control/Sentry/State/State.cs; remaining: kernel SaveTo (State.SaveKernel hook), SetSaveSuccess/SetSaveError, BeforeResume`
 - [ ] `runsc` (68 lines)
 
 ### Level 22
@@ -502,14 +502,14 @@ Ported: 286 of 425 packages, 470433 of 971148 non-test Go lines (48.44%).
 - [ ] `pkg/sentry/devices/tundev` (284 lines)
 - [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/`
 - [x] `pkg/sentry/socket/unix` (1334 lines): `Gvx.Sentry/Socket/Unix/`
-- [ ] `runsc/boot/filter/config` (1740 lines)
+- [x] `runsc/boot/filter/config` (1740 lines): `Gvx.Runsc/Boot/Filter/Config/`
 
 ### Level 24
 
 - [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/; remaining: host socket import (Host.SocketFileDescriptionFactory), save/restore wiring`
 - [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore`
 - [ ] `pkg/sentry/socket/netlink` (1947 lines): partial, `Gvx.Sentry/Socket/Netlink/; remaining: genetlink, netfilter families`
-- [ ] `runsc/boot/filter` (162 lines)
+- [x] `runsc/boot/filter` (162 lines): `Gvx.Runsc/Boot/Filter/`
 
 ### Level 25
 
@@ -531,7 +531,7 @@ Ported: 286 of 425 packages, 470433 of 971148 non-test Go lines (48.44%).
 ### Level 27
 
 - [ ] `pkg/gvx` (24901 lines)
-- [ ] `pkg/sentry/control` (3372 lines)
+- [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/; remaining: Proc.Exec, StartContainer, Cgroups, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles`
 
 ### Level 28
 
