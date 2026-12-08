@@ -1,0 +1,3 @@
+{"args":["--vfs2=false","--debug","--sidecar-usage-policy=strict"],"dump":["\u001b[1mWARNING\u001b[0m: --sidecar-usage-policy is deprecated. Expect it to be removed by 2027-01.\n--sidecar-usage-policy usage: DEPRECATED: this flag has no effect; sidecar binaries must always be installed in `gvisor-bin` (or `GVISOR_SIDECAR_BINARIES_DIR`).\n\n\u001b[1mWARNING\u001b[0m: --vfs2 is deprecated. Expect it to be removed by 2027-01.\n--vfs2 usage: DEPRECATED: this flag has no effect.\n\n"]}
+{"args":["--fsgofer-host-uds"],"dump":["\u001b[1mWARNING\u001b[0m: --fsgofer-host-uds is deprecated. Expect it to be removed by 2027-01.\n--fsgofer-host-uds usage: DEPRECATED: use host-uds=all\n\n"]}
+{"args":["--debug"],"dump":[""]}
