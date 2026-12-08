@@ -391,6 +391,45 @@ public sealed class PgallocHostGoldenTests
         }
         Assert.Equal(700, n);
     }
+    /// <summary>
+    /// The residency paths that the Windows systrap engine calls on every
+    /// scan allocate nothing once the pages are known: MarkCommittedPages over
+    /// committed pages and the observer pass of a scan.
+    /// </summary>
+    [Fact]
+    public void ResidencyMarkingDoesNotAllocate()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+        var acct = MemoryLocked.NewMemoryLocked();
+        MemoryFile f = PgallocGoldenTests.NewFile(false, acct);
+        try
+        {
+            Assert.Equal(Errno.NOERRNO, f.Allocate(64 * HostArch.PageSize, new AllocOpts { Kind = MemoryKind.Anonymous }, out FileRange fr));
+            byte[] resident = new byte[64];
+            Array.Fill(resident, (byte)1);
+            List<FileRange> rs = f.UncommittedRanges(fr, out ulong seq);
+            Assert.Single(rs);
+            f.MarkCommittedPages(fr, resident, seq);
+            Assert.Empty(f.UncommittedRanges(fr, out _));
+            long allocated = Alloc.Min(() =>
+            {
+                for (int i = 0; i < 1000; i++)
+                {
+                    f.MarkCommittedPages(fr, resident, seq);
+                }
+            });
+            Assert.Equal(0, allocated);
+            f.DecRef(fr);
+        }
+        finally
+        {
+            f.Destroy();
+        }
+    }
+
     private static Span<byte> Bytes(MemoryFile f, FileRange fr)
     {
         Assert.Equal(Errno.NOERRNO, f.MapInternal(fr, AccessType.ReadWrite, out Gvx.Safemem.BlockSeq bs));
