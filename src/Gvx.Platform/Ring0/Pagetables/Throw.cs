@@ -12,4 +12,9 @@ internal static class Throw
     [DoesNotReturn]
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void Panic(string message) => throw new InvalidOperationException(message);
+
+    /// <summary>Throws IndexOutOfRangeException, as a Go index panic.</summary>
+    [DoesNotReturn]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static void Index() => throw new IndexOutOfRangeException();
 }
