@@ -98,8 +98,8 @@ func kernelClock(t *kernel.Task, id int32) (ktime.Clock, error) {
 	return nil, linuxerr.EINVAL
 }
 
-// kernelExtraSyscalls adds the handlers of the stage 2 scripts.
-func kernelExtraSyscalls(table map[uintptr]kernel.Syscall) {
+// kernelStage2Syscalls adds the handlers of the stage 2 scripts.
+func kernelStage2Syscalls(table map[uintptr]kernel.Syscall) {
 	sc := func(name string, fn kernel.SyscallFn) kernel.Syscall { return kernel.Syscall{Name: name, Fn: fn} }
 	table[36] = sc("getitimer", func(t *kernel.Task, _ uintptr, a arch.SyscallArguments) (uintptr, *kernel.SyscallControl, error) {
 		v, err := t.Getitimer(a[0].Int())
@@ -258,7 +258,7 @@ func kernelScriptGolden(t *testing.T, path string, bubble, cpu bool, script []st
 		t.Fatal(err)
 	}
 	w := bufio.NewWriter(file)
-	f := newKernelFixture(t, w, bubble)
+	f := newKernelFixtureOpts(t, w, kernelFixtureOpts{bubble: bubble})
 	f.cpu = cpu
 	for _, setup := range setups {
 		setup(f)

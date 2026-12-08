@@ -255,7 +255,7 @@ internal sealed partial class KernelTestFixture
 
     private static void SetExtra(KTask t, string s)
     {
-        var f = s_current!;
+        var f = Of(t);
         lock (f._waitMu)
         {
             f._waits[f.K.TaskSet()!.Root.IDOfTask(t).Value] = s;
@@ -492,7 +492,7 @@ internal sealed partial class KernelTestFixture
     }
 }
 
-[Collection("KernelFixture")]
+[Collection(KernelFixtureCollection.Name)]
 public sealed class KernelStage2GoldenTests
 {
     private static bool Supported() =>

@@ -209,6 +209,7 @@ public sealed partial class ThreadGroup
         {
             it.DestroyTimer();
         }
+        ReleaseTTY(ctx);
         Pidns.DecRef(ctx);
     }
 

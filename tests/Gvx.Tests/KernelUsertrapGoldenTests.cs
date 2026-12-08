@@ -33,14 +33,14 @@ internal sealed partial class KernelTestFixture
         _alt.Value != 0 && a >= _alt.Value && a < _alt.Value + 16 * PageSize ? "a+" + X(a - _alt.Value) : X(a);
 
     // The C# twin of the oracle's kernelFmtRanges.
-    private static string FmtRanges(AddrRangeSeq ars)
+    private static string FmtRanges(KTask t, AddrRangeSeq ars)
     {
         var parts = new List<string>();
         long n = ars.NumBytes;
         for (; !ars.IsEmpty; ars = ars.Tail())
         {
             var ar = ars.Head();
-            parts.Add($"{s_current!.AltRel(ar.Start.Value)}:{X(ar.Length())}");
+            parts.Add($"{Of(t).AltRel(ar.Start.Value)}:{X(ar.Length())}");
         }
         return $"[{string.Join(' ', parts)}] n={X((ulong)n)}";
     }
@@ -58,7 +58,7 @@ internal sealed partial class KernelTestFixture
             {
                 return (0, null, err);
             }
-            SetExtra(t, FmtRanges(seq.Addrs));
+            SetExtra(t, FmtRanges(t, seq.Addrs));
             return (0, null, Errno.NOERRNO);
         });
         add(1018, "strin", (t, a) =>
@@ -70,9 +70,9 @@ internal sealed partial class KernelTestFixture
         add(1019, "vecin", (t, a) =>
         {
             var err = t.CopyInVector(new Addr(a[0].Value), Int(a, 1), Int(a, 2), out var v);
-            string parts = v is null ? "" : string.Join(' ', v.Select(e => GoText.Quote(e.Span)));
-            SetExtra(t, $"v=[{parts}] nil={Bool(v is null)}");
-            return ((ulong)(v?.Count ?? 0), null, err);
+            string parts = string.Join(' ', v.Select(e => GoText.Quote(e.Span)));
+            SetExtra(t, $"v=[{parts}] nil={Bool(v.Count == 0)}");
+            return ((ulong)v.Count, null, err);
         });
         add(1020, "iovout", (t, a) =>
         {
@@ -222,7 +222,7 @@ internal sealed partial class KernelTestFixture
     }
 }
 
-[Collection("KernelFixture")]
+[Collection(KernelFixtureCollection.Name)]
 public sealed class KernelUsertrapGoldenTests
 {
     [Fact]

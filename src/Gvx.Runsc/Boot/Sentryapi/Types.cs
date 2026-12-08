@@ -13,6 +13,7 @@ using UrpcFilePayload = Gvx.Urpc.FilePayload;
 namespace Gvx.Runsc.Boot.Sentryapi;
 
 /// <summary>Source-generated contracts for the sentryapi types, with Go's decoding rules.</summary>
+/// <remarks>The Empty and scalar contracts serve the urpc calls of runsc/sandbox.</remarks>
 [JsonSourceGenerationOptions(IncludeFields = true, PropertyNameCaseInsensitive = true)]
 [JsonSerializable(typeof(CreateArgs))]
 [JsonSerializable(typeof(StartArgs))]
@@ -33,6 +34,11 @@ namespace Gvx.Runsc.Boot.Sentryapi;
 [JsonSerializable(typeof(PodMountHints))]
 [JsonSerializable(typeof(MountHint))]
 [JsonSerializable(typeof(FDMapping))]
+[JsonSerializable(typeof(Gvx.Urpc.Empty))]
+[JsonSerializable(typeof(string))]
+[JsonSerializable(typeof(int))]
+[JsonSerializable(typeof(uint))]
+[JsonSerializable(typeof(long))]
 public sealed partial class SentryapiJson : JsonSerializerContext;
 
 /// <summary>Arguments to CreateSubcontainer (Go: CreateArgs).</summary>

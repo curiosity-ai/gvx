@@ -552,7 +552,7 @@ public sealed class FDTable : IRefCounter, ICheckedObject
 }
 
 /// <summary>The filesystem state of a task: root, cwd, umask (Go: FSContext).</summary>
-public sealed class FSContext : IRefCounter, ICheckedObject
+public sealed partial class FSContext : IRefCounter, ICheckedObject
 {
     private AtomicRefCount _refs;
     private readonly Lock _mu = new();

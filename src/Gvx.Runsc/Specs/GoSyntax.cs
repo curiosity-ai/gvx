@@ -171,6 +171,14 @@ public static class GoSyntax
         return sb.ToString();
     }
 
+    /// <summary>%+v of a struct value.</summary>
+    public static string PlusV(GoStruct v)
+    {
+        var sb = new StringBuilder();
+        AppendPlusV(sb, v, GoTypes.StructOf(v.GetType()), names: true);
+        return sb.ToString();
+    }
+
     /// <summary>%v of a struct value.</summary>
     public static string V(GoStruct v)
     {

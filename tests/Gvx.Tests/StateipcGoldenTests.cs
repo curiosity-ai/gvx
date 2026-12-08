@@ -381,6 +381,12 @@ public sealed class StateipcGoldenTests
         e = aw.Wait(cs, 0);
         Flush("wwait-reserve " + Completions(cs) + " " + Err(e, null));
         e = aw.Finalize();
+        // Finalize makes the server close its file after replying; wait for
+        // it, as the oracle does.
+        for (int t = 0; t < 10000 && !log.Peek().Any(l => l.StartsWith("wclose", StringComparison.Ordinal)); t++)
+        {
+            Thread.Sleep(1);
+        }
         Flush("finalize " + Err(e, null));
         e = aw.Close();
         Flush("wclose " + Err(e, null));

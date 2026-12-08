@@ -34,11 +34,23 @@ public delegate Errno SyscallFn(Task t, ulong sysno, in SyscallArguments args, o
 /// <summary>The handler of unknown syscalls (Go: MissingFn).</summary>
 public delegate Errno MissingFn(Task t, ulong sysno, in SyscallArguments args, out ulong rval);
 
-/// <summary>A syscall table entry (Go: Syscall).</summary>
+/// <summary>The level of support of a syscall (Go: SyscallSupportLevel).</summary>
+public enum SyscallSupportLevel
+{
+    SupportUndocumented = 0,
+    SupportUnimplemented = 1,
+    SupportPartial = 2,
+    SupportFull = 3,
+}
+
+/// <summary>A syscall table entry (Go: Syscall). Seccheck point callbacks are not ported.</summary>
 public sealed class Syscall
 {
     public string Name = "";
     public SyscallFn? Fn;
+    public SyscallSupportLevel SupportLevel;
+    public string Note = "";
+    public string[]? URLs;
 }
 
 /// <summary>The syscalls of an OS and architecture (Go: SyscallTable).</summary>
@@ -54,6 +66,9 @@ public sealed class SyscallTable
     public Arch.Arch Arch;
     public uint AuditNumber;
     public Dictionary<ulong, Syscall> Table = [];
+
+    /// <summary>Addresses whose execution emulates a syscall (vsyscall); not acted on yet.</summary>
+    public Dictionary<ulong, ulong> Emulate = [];
     public MissingFn? Missing;
 
     private readonly SyscallFn?[] _lookup = new SyscallFn?[MaxSyscallNum + 1];

@@ -98,7 +98,7 @@ internal sealed partial class KernelTestFixture
         add(1015, "oldrseq_cpu", (t, a) => (0, null, t.SetOldRSeqCPUAddr(new Addr(a[0].Value))));
         add(434, "pidfd_open", (t, a) =>
         {
-            var f = s_current!;
+            var f = Of(t);
             uint flags = (uint)a[1].Value;
             var err = t.PIDFDOpen(new ThreadID(Int(a, 0)), (flags & Linux.PIDFD_THREAD) != 0, (flags & Linux.PIDFD_NONBLOCK) != 0, out var file);
             if (err != Errno.NOERRNO)
@@ -162,7 +162,7 @@ internal sealed partial class KernelTestFixture
         add(272, "unshare", (t, a) => (0, null, t.Unshare(Int(a, 0))));
         add(1016, "pidfd_info", (t, a) =>
         {
-            var f = s_current!;
+            var f = Of(t);
             var file = t.GetFile(Int(a, 0));
             if (file is null)
             {

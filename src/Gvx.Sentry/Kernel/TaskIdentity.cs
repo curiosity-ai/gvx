@@ -1,11 +1,12 @@
-// Port of the setters of pkg/sentry/kernel/task_identity.go: the setuid and
-// setgid families, filesystem IDs, supplementary groups, capability sets,
-// the bounding and ambient sets, and securebits. The accessors live in
-// Task.cs.
+// Port of the credential setters of pkg/sentry/kernel/task_identity.go and
+// the scheduling setters of task_sched.go (SetCPUMask, IO priority, policy).
+// Landlock domains are not ported.
 
 using Gvx.Abi;
 using Gvx.Errors;
 using Gvx.Sentry.Kernel.Auth;
+using Gvx.Sentry.Kernel.Sched;
+using Gvx.Sentry.Mm;
 using AuthPkg = Gvx.Sentry.Kernel.Auth.Auth;
 using DumpabilityKind = Gvx.Sentry.Mm.Dumpability;
 
@@ -13,16 +14,20 @@ namespace Gvx.Sentry.Kernel;
 
 public sealed partial class Task
 {
-    // Capabilities that can be disabled externally (Go: weakCaps).
-    private static readonly CapabilitySet s_weakCaps = CapabilitySet.Of(new Capability(Linux.CAP_NET_RAW));
+    private static readonly Capability CapSetUID = new(Linux.CAP_SETUID);
+    private static readonly Capability CapSetGID = new(Linux.CAP_SETGID);
+    private static readonly Capability CapSetPCap = new(Linux.CAP_SETPCAP);
+    private static readonly CapabilitySet WeakCaps = CapabilitySet.Of(new Capability(Linux.CAP_NET_RAW));
 
-    /// <summary>The securebits that are privileged (Go: PrivilegedSecureBits).</summary>
+    /// <summary>The secure bits only CAP_SETPCAP may change (Go: PrivilegedSecureBits).</summary>
     public const ulong PrivilegedSecureBits = Linux.SECBIT_KEEP_CAPS | Linux.SECBIT_NO_SETUID_FIXUP;
 
-    /// <summary>Implements setuid(2) (Go: SetUID). Runs on the task goroutine.</summary>
+    private int _ioprio;
+    private uint _scheduler;
+
+    /// <summary>setuid(2) (Go: SetUID).</summary>
     public Errno SetUID(UID uid)
     {
-        // setuid considers -1 invalid.
         if (!uid.Ok())
         {
             return Errno.EINVAL;
@@ -33,8 +38,7 @@ public sealed partial class Task
         {
             return Errno.EINVAL;
         }
-        // With CAP_SETUID, the real and saved IDs are set too.
-        if (creds.HasSelfCapability(new Capability(Linux.CAP_SETUID)))
+        if (creds.HasSelfCapability(CapSetUID))
         {
             SetKUIDsUnchecked(kuid, kuid, kuid);
             return Errno.NOERRNO;
@@ -47,10 +51,9 @@ public sealed partial class Task
         return Errno.NOERRNO;
     }
 
-    /// <summary>Implements setreuid(2) (Go: SetREUID). Runs on the task goroutine.</summary>
+    /// <summary>setreuid(2) (Go: SetREUID).</summary>
     public Errno SetREUID(UID r, UID e)
     {
-        // -1 leaves an ID unchanged.
         var creds = Credentials();
         var newR = creds.RealKUID;
         if (r.Ok())
@@ -70,7 +73,7 @@ public sealed partial class Task
                 return Errno.EINVAL;
             }
         }
-        if (!creds.HasSelfCapability(new Capability(Linux.CAP_SETUID)))
+        if (!creds.HasSelfCapability(CapSetUID))
         {
             if (newE != creds.RealKUID && newE != creds.EffectiveKUID && newE != creds.SavedKUID)
             {
@@ -81,8 +84,6 @@ public sealed partial class Task
                 return Errno.EPERM;
             }
         }
-        // Setting the real ID, or the effective ID to a new value, sets the
-        // saved ID to the new effective ID.
         var newS = creds.SavedKUID;
         if (r.Ok() || (e.Ok() && newE != creds.EffectiveKUID))
         {
@@ -92,7 +93,7 @@ public sealed partial class Task
         return Errno.NOERRNO;
     }
 
-    /// <summary>Implements setresuid(2) (Go: SetRESUID). Runs on the task goroutine.</summary>
+    /// <summary>setresuid(2) (Go: SetRESUID).</summary>
     public Errno SetRESUID(UID r, UID e, UID s)
     {
         var creds = Credentials();
@@ -123,8 +124,6 @@ public sealed partial class Task
                 return err;
             }
         }
-        // As Linux >= 6.3, a call that changes nothing returns early and does
-        // not reset the filesystem UID.
         if ((!r.Ok() || newR == creds.RealKUID) &&
             (!e.Ok() || (newE == creds.EffectiveKUID && newE == creds.FilesystemKUID)) &&
             (!s.Ok() || newS == creds.SavedKUID))
@@ -135,8 +134,6 @@ public sealed partial class Task
         return Errno.NOERRNO;
     }
 
-    // Sets the real, effective, saved, and filesystem UIDs and applies the
-    // capability rules of capabilities(7) (Go: setKUIDsUnchecked).
     private void SetKUIDsUnchecked(KUID newR, KUID newE, KUID newS)
     {
         var oldCreds = Credentials();
@@ -149,8 +146,6 @@ public sealed partial class Task
         creds.FilesystemKUID = newE;
         if (!creds.NoSetUIDFixup)
         {
-            // Rule 1: when every ID leaves 0, clear the permitted and
-            // effective sets, unless keep-caps.
             if ((oldR == root || oldE == root || oldS == root) && newR != root && newE != root && newS != root)
             {
                 creds.AmbientCaps = default;
@@ -160,7 +155,6 @@ public sealed partial class Task
                     creds.EffectiveCaps = default;
                 }
             }
-            // Rules 2 and 3: the effective set follows the effective UID.
             if (oldE == root && newE != root)
             {
                 creds.EffectiveCaps = default;
@@ -173,7 +167,6 @@ public sealed partial class Task
         CommitIDChange(oldCreds, creds);
     }
 
-    // Installs creds after a UID or GID change (Go: commitIDChange).
     private void CommitIDChange(Credentials oldCreds, Credentials creds)
     {
         if (oldCreds.EffectiveKUID != creds.EffectiveKUID ||
@@ -181,15 +174,13 @@ public sealed partial class Task
             oldCreds.FilesystemKUID != creds.FilesystemKUID ||
             oldCreds.FilesystemKGID != creds.FilesystemKGID)
         {
-            // Dumpability resets to suid_dumpable's default (prctl(2)), and
-            // the parent death signal clears (kernel/cred.c:commit_creds()).
             MemoryManager()!.SetDumpability(DumpabilityKind.NotDumpable);
-            SetParentDeathSignal(default);
+            SetParentDeathSignal(new Signal(0));
         }
-        StoreCredentials(creds);
+        Volatile.Write(ref _creds, creds);
     }
 
-    /// <summary>Implements setfsuid(2); returns the previous filesystem UID (Go: SetFSUID).</summary>
+    /// <summary>setfsuid(2); returns the old filesystem UID (Go: SetFSUID).</summary>
     public UID SetFSUID(UID uid)
     {
         var oldCreds = Credentials();
@@ -200,13 +191,12 @@ public sealed partial class Task
             return oldFSUID;
         }
         if (kuid != oldCreds.RealKUID && kuid != oldCreds.EffectiveKUID && kuid != oldCreds.SavedKUID &&
-            !oldCreds.HasSelfCapability(new Capability(Linux.CAP_SETUID)))
+            !oldCreds.HasSelfCapability(CapSetUID))
         {
             return oldFSUID;
         }
         var creds = oldCreds.Fork();
         creds.FilesystemKUID = kuid;
-        // As Linux's cap_task_fix_setuid(LSM_SETID_FS).
         if (!creds.NoSetUIDFixup)
         {
             var root = creds.UserNamespace.MapToKUID(AuthPkg.RootUID);
@@ -223,7 +213,7 @@ public sealed partial class Task
         return oldFSUID;
     }
 
-    /// <summary>Implements setfsgid(2); returns the previous filesystem GID (Go: SetFSGID).</summary>
+    /// <summary>setfsgid(2); returns the old filesystem GID (Go: SetFSGID).</summary>
     public GID SetFSGID(GID gid)
     {
         var oldCreds = Credentials();
@@ -234,7 +224,7 @@ public sealed partial class Task
             return oldFSGID;
         }
         if (kgid != oldCreds.RealKGID && kgid != oldCreds.EffectiveKGID && kgid != oldCreds.SavedKGID &&
-            !oldCreds.HasSelfCapability(new Capability(Linux.CAP_SETGID)))
+            !oldCreds.HasSelfCapability(CapSetGID))
         {
             return oldFSGID;
         }
@@ -244,7 +234,7 @@ public sealed partial class Task
         return oldFSGID;
     }
 
-    /// <summary>Implements setgid(2) (Go: SetGID). Runs on the task goroutine.</summary>
+    /// <summary>setgid(2) (Go: SetGID).</summary>
     public Errno SetGID(GID gid)
     {
         if (!gid.Ok())
@@ -257,7 +247,7 @@ public sealed partial class Task
         {
             return Errno.EINVAL;
         }
-        if (creds.HasSelfCapability(new Capability(Linux.CAP_SETGID)))
+        if (creds.HasSelfCapability(CapSetGID))
         {
             SetKGIDsUnchecked(kgid, kgid, kgid);
             return Errno.NOERRNO;
@@ -270,7 +260,7 @@ public sealed partial class Task
         return Errno.NOERRNO;
     }
 
-    /// <summary>Implements setregid(2) (Go: SetREGID). Runs on the task goroutine.</summary>
+    /// <summary>setregid(2) (Go: SetREGID).</summary>
     public Errno SetREGID(GID r, GID e)
     {
         var creds = Credentials();
@@ -292,7 +282,7 @@ public sealed partial class Task
                 return Errno.EINVAL;
             }
         }
-        if (!creds.HasSelfCapability(new Capability(Linux.CAP_SETGID)))
+        if (!creds.HasSelfCapability(CapSetGID))
         {
             if (newE != creds.RealKGID && newE != creds.EffectiveKGID && newE != creds.SavedKGID)
             {
@@ -312,7 +302,7 @@ public sealed partial class Task
         return Errno.NOERRNO;
     }
 
-    /// <summary>Implements setresgid(2) (Go: SetRESGID). Runs on the task goroutine.</summary>
+    /// <summary>setresgid(2) (Go: SetRESGID).</summary>
     public Errno SetRESGID(GID r, GID e, GID s)
     {
         var creds = Credentials();
@@ -343,7 +333,6 @@ public sealed partial class Task
                 return err;
             }
         }
-        // See the matching no-op check in SetRESUID.
         if ((!r.Ok() || newR == creds.RealKGID) &&
             (!e.Ok() || (newE == creds.EffectiveKGID && newE == creds.FilesystemKGID)) &&
             (!s.Ok() || newS == creds.SavedKGID))
@@ -365,13 +354,13 @@ public sealed partial class Task
         CommitIDChange(oldCreds, creds);
     }
 
-    /// <summary>Sets the supplementary groups, in the task's user namespace (Go: SetExtraGIDs).</summary>
+    /// <summary>setgroups(2) (Go: SetExtraGIDs).</summary>
     public Errno SetExtraGIDs(ReadOnlySpan<GID> gids)
     {
         lock (Mu)
         {
             var creds = Credentials();
-            if (!creds.HasSelfCapability(new Capability(Linux.CAP_SETGID)))
+            if (!creds.HasSelfCapability(CapSetGID))
             {
                 return Errno.EPERM;
             }
@@ -387,35 +376,31 @@ public sealed partial class Task
             }
             creds = creds.Fork();
             creds.ExtraKGIDs = kgids;
-            StoreCredentials(creds);
+            Volatile.Write(ref _creds, creds);
             return Errno.NOERRNO;
         }
     }
 
-    /// <summary>Changes the permitted, inheritable, and effective sets (Go: SetCapabilitySets).</summary>
+    /// <summary>capset(2) (Go: SetCapabilitySets).</summary>
     public Errno SetCapabilitySets(CapabilitySet permitted, CapabilitySet inheritable, CapabilitySet effective)
     {
-        // The permitted set limits the effective set.
         if ((effective & ~permitted).Value != 0)
         {
             return Errno.EPERM;
         }
         var creds = Credentials();
-        // Weak capabilities that cannot be set are dropped silently.
-        var mask = (s_weakCaps & creds.BoundingCaps) | (AuthPkg.AllCapabilities & ~s_weakCaps);
+        var mask = (WeakCaps & creds.BoundingCaps) | (AuthPkg.AllCapabilities & ~WeakCaps);
         permitted &= mask;
         inheritable &= mask;
         effective &= mask;
-        if (!creds.HasSelfCapability(new Capability(Linux.CAP_SETPCAP)) && (inheritable & ~(creds.InheritableCaps | creds.PermittedCaps)).Value != 0)
+        if (!creds.HasSelfCapability(CapSetPCap) && (inheritable & ~(creds.InheritableCaps | creds.PermittedCaps)).Value != 0)
         {
             return Errno.EPERM;
         }
-        // A dropped permitted capability cannot come back.
         if ((permitted & ~creds.PermittedCaps).Value != 0)
         {
             return Errno.EPERM;
         }
-        // Only bounding capabilities may join the inheritable set.
         if ((inheritable & ~(creds.InheritableCaps | creds.BoundingCaps)).Value != 0)
         {
             return Errno.EPERM;
@@ -425,36 +410,36 @@ public sealed partial class Task
         creds.InheritableCaps = inheritable;
         creds.EffectiveCaps = effective;
         creds.AmbientCaps &= permitted & inheritable;
-        StoreCredentials(creds);
+        Volatile.Write(ref _creds, creds);
         return Errno.NOERRNO;
     }
 
-    /// <summary>Drops cp from the bounding set (Go: DropBoundingCapability).</summary>
+    /// <summary>PR_CAPBSET_DROP (Go: DropBoundingCapability).</summary>
     public Errno DropBoundingCapability(Capability cp)
     {
         var creds = Credentials();
-        if (!creds.HasSelfCapability(new Capability(Linux.CAP_SETPCAP)))
+        if (!creds.HasSelfCapability(CapSetPCap))
         {
             return Errno.EPERM;
         }
         creds = creds.Fork();
         creds.BoundingCaps &= ~CapabilitySet.Of(cp);
-        StoreCredentials(creds);
+        Volatile.Write(ref _creds, creds);
         return Errno.NOERRNO;
     }
 
-    /// <summary>Sets PR_SET_KEEPCAPS (Go: SetKeepCaps).</summary>
+    /// <summary>PR_SET_KEEPCAPS (Go: SetKeepCaps).</summary>
     public void SetKeepCaps(bool k)
     {
         lock (Mu)
         {
             var creds = Credentials().Fork();
             creds.KeepCaps = k;
-            StoreCredentials(creds);
+            Volatile.Write(ref _creds, creds);
         }
     }
 
-    /// <summary>Sets the securebits (Go: SetSecurebits).</summary>
+    /// <summary>PR_SET_SECUREBITS (Go: SetSecurebits).</summary>
     public Errno SetSecurebits(ulong arg2)
     {
         const ulong supported = Linux.SECBIT_KEEP_CAPS | Linux.SECBIT_NO_SETUID_FIXUP;
@@ -462,19 +447,18 @@ public sealed partial class Task
         {
             return Errno.EPERM;
         }
-        if (!HasSelfCapability(new Capability(Linux.CAP_SETPCAP)))
+        if (!HasSelfCapability(CapSetPCap))
         {
-            var c = Credentials();
+            var creds = Credentials();
             ulong oldSec = 0;
-            if (c.KeepCaps)
+            if (creds.KeepCaps)
             {
                 oldSec |= Linux.SECBIT_KEEP_CAPS;
             }
-            if (c.NoSetUIDFixup)
+            if (creds.NoSetUIDFixup)
             {
                 oldSec |= Linux.SECBIT_NO_SETUID_FIXUP;
             }
-            // Linux returns EPERM for an unchanged value from unprivileged callers.
             ulong changed = oldSec ^ arg2;
             if (changed == 0 || (changed & PrivilegedSecureBits) != 0)
             {
@@ -486,12 +470,12 @@ public sealed partial class Task
             var creds = Credentials().Fork();
             creds.KeepCaps = (arg2 & Linux.SECBIT_KEEP_CAPS) != 0;
             creds.NoSetUIDFixup = (arg2 & Linux.SECBIT_NO_SETUID_FIXUP) != 0;
-            StoreCredentials(creds);
+            Volatile.Write(ref _creds, creds);
         }
         return Errno.NOERRNO;
     }
 
-    /// <summary>Whether cp is in the ambient set (Go: AmbientCapability).</summary>
+    /// <summary>PR_CAP_AMBIENT_IS_SET (Go: AmbientCapability).</summary>
     public Errno AmbientCapability(Capability cp, out bool set)
     {
         set = false;
@@ -503,7 +487,7 @@ public sealed partial class Task
         return Errno.NOERRNO;
     }
 
-    /// <summary>Adds cp to the ambient set (Go: RaiseAmbientCapability).</summary>
+    /// <summary>PR_CAP_AMBIENT_RAISE (Go: RaiseAmbientCapability).</summary>
     public Errno RaiseAmbientCapability(Capability cp)
     {
         if (!cp.Ok())
@@ -512,19 +496,17 @@ public sealed partial class Task
         }
         var creds = Credentials();
         var cs = CapabilitySet.Of(cp);
-        // Only capabilities in both the permitted and inheritable sets may
-        // become ambient (capabilities(7)).
         if ((cs & creds.PermittedCaps).Value == 0 || (cs & creds.InheritableCaps).Value == 0)
         {
             return Errno.EPERM;
         }
         creds = creds.Fork();
         creds.AmbientCaps |= cs;
-        StoreCredentials(creds);
+        Volatile.Write(ref _creds, creds);
         return Errno.NOERRNO;
     }
 
-    /// <summary>Removes cp from the ambient set (Go: LowerAmbientCapability).</summary>
+    /// <summary>PR_CAP_AMBIENT_LOWER (Go: LowerAmbientCapability).</summary>
     public Errno LowerAmbientCapability(Capability cp)
     {
         if (!cp.Ok())
@@ -533,15 +515,78 @@ public sealed partial class Task
         }
         var creds = Credentials().Fork();
         creds.AmbientCaps &= ~CapabilitySet.Of(cp);
-        StoreCredentials(creds);
+        Volatile.Write(ref _creds, creds);
         return Errno.NOERRNO;
     }
 
-    /// <summary>Clears the ambient set (Go: ClearAmbientCapabilities).</summary>
+    /// <summary>PR_CAP_AMBIENT_CLEAR_ALL (Go: ClearAmbientCapabilities).</summary>
     public void ClearAmbientCapabilities()
     {
         var creds = Credentials().Fork();
         creds.AmbientCaps = default;
-        StoreCredentials(creds);
+        Volatile.Write(ref _creds, creds);
+    }
+
+    // task_sched.go.
+
+    /// <summary>Sets the allowed CPU mask (Go: SetCPUMask).</summary>
+    public Errno SetCPUMask(CPUSet mask)
+    {
+        if (mask.SizeBytes != CPUSet.Size(K.ApplicationCores()))
+        {
+            throw new InvalidOperationException($"Invalid CPUSet (expected {CPUSet.Size(K.ApplicationCores())} bytes)");
+        }
+        mask.ClearAbove(K.ApplicationCores());
+        if (mask.NumCPUs() == 0)
+        {
+            return Errno.EINVAL;
+        }
+        if (K.Platform.HasCPUNumbers())
+        {
+            return Errno.NOERRNO;
+        }
+        var rootTID = Tg.Pidns.Owner.Root.IDOfTask(this);
+        lock (Mu)
+        {
+            _allowedCPUMask = mask;
+            _cpu.Store(AssignCPU(mask, rootTID));
+        }
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>Sets the I/O priority (Go: SetIOPrio).</summary>
+    public void SetIOPrio(int ioprio)
+    {
+        lock (Mu)
+        {
+            _ioprio = ioprio;
+        }
+    }
+
+    /// <summary>The I/O priority (Go: GetIOPrio).</summary>
+    public int GetIOPrio()
+    {
+        lock (Mu)
+        {
+            return _ioprio;
+        }
+    }
+
+    /// <summary>Sets the scheduling policy (Go: SetScheduler).</summary>
+    public void SetScheduler(uint scheduler)
+    {
+        lock (Mu)
+        {
+            _scheduler = scheduler;
+        }
+    }
+
+    /// <summary>The scheduling policy (Go: GetScheduler).</summary>
+    public uint GetScheduler()
+    {
+        lock (Mu)
+        {
+            return _scheduler;
+        }
     }
 }

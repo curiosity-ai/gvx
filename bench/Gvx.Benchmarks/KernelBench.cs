@@ -47,7 +47,7 @@ public class KernelBench
     private static readonly SignalSet s_usr1 = Linux.SignalSetOf(new Signal(Linux.SIGUSR1));
 
     /// <summary>Builds a kernel with a created init task (Go: kernelBenchSetup).</summary>
-    internal static (KernelT K, KTask T) Setup()
+    internal static (KernelT K, KTask T) Setup(Func<UserNamespace, Gvx.Sentry.Inet.Namespace>? netns = null)
     {
         Gvx.Cpuid.Amd64.Cpuid.Initialize();
         if (SyscallTable.Lookup(OS.Linux, Sentry.Arch.Arch.AMD64) is null)
@@ -82,6 +82,7 @@ public class KernelBench
             RootUTSNamespace = new UTSNamespace("host", "domain", userNS),
             RootIPCNamespace = new IPCNamespace(userNS),
             RootPIDNamespace = PIDNamespace.NewRoot(userNS),
+            RootNetworkNamespace = netns?.Invoke(userNS),
             MaxFDLimit = KernelConsts.MaxFdLimit,
         }) is { } ierr)
         {

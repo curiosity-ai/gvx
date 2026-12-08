@@ -17,10 +17,10 @@ namespace Gvx.Sentry.Socket.Unix.Transport;
 public static class Transport
 {
     /// <summary>Creates an unconnected connection-oriented endpoint (Go NewConnectioned).</summary>
-    public static IEndpoint NewConnectioned(IContext ctx, SockType stype, IProvider uid) => new ConnectionedEndpoint(stype, uid);
+    public static IEndpoint NewConnectioned(IContext ctx, SockType stype, global::Gvx.Sentry.UniqueId.IProvider uid) => new ConnectionedEndpoint(stype, uid);
 
     /// <summary>Creates a connected pair of endpoints (Go NewPair).</summary>
-    public static (IEndpoint A, IEndpoint B) NewPair(IContext ctx, SockType stype, IProvider uid)
+    public static (IEndpoint A, IEndpoint B) NewPair(IContext ctx, SockType stype, global::Gvx.Sentry.UniqueId.IProvider uid)
     {
         var a = new ConnectionedEndpoint(stype, uid);
         var b = new ConnectionedEndpoint(stype, uid);
@@ -37,7 +37,7 @@ public static class Transport
     }
 
     /// <summary>Creates a connected endpoint over an external receiver and sender (Go NewExternal).</summary>
-    public static IEndpoint NewExternal(SockType stype, IProvider uid, Queue wq, IReceiver receiver, ISender peer) =>
+    public static IEndpoint NewExternal(SockType stype, global::Gvx.Sentry.UniqueId.IProvider uid, Queue wq, IReceiver receiver, ISender peer) =>
         new ConnectionedEndpoint(stype, uid, wq, receiver, peer);
 
     /// <summary>Creates an unbound connectionless endpoint (Go NewConnectionless).</summary>
@@ -48,7 +48,7 @@ public static class Transport
 public sealed class ConnectionedEndpoint : BaseEndpoint, IEndpoint, IBoundEndpoint, IConnectingEndpoint, IHostBoundEndpoint
 {
     private readonly ulong _id;
-    private readonly IProvider _idGenerator;
+    private readonly global::Gvx.Sentry.UniqueId.IProvider _idGenerator;
     private readonly SockType _stype;
     private ICredentialsControlMessage? _peerCreds;
     private AcceptQueue? _acceptedChan;
@@ -72,7 +72,7 @@ public sealed class ConnectionedEndpoint : BaseEndpoint, IEndpoint, IBoundEndpoi
         }
     }
 
-    internal ConnectionedEndpoint(SockType stype, IProvider uid)
+    internal ConnectionedEndpoint(SockType stype, global::Gvx.Sentry.UniqueId.IProvider uid)
         : base(new Queue())
     {
         _id = uid.UniqueID();
@@ -81,7 +81,7 @@ public sealed class ConnectionedEndpoint : BaseEndpoint, IEndpoint, IBoundEndpoi
         InitOptions(DefaultBufferSize);
     }
 
-    internal ConnectionedEndpoint(SockType stype, IProvider uid, Queue wq, IReceiver receiver, ISender peer)
+    internal ConnectionedEndpoint(SockType stype, global::Gvx.Sentry.UniqueId.IProvider uid, Queue wq, IReceiver receiver, ISender peer)
         : base(wq)
     {
         ReceiverField = receiver;

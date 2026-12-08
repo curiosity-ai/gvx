@@ -14,9 +14,9 @@ import (
 	"z.gfire.dev/gvx/pkg/tcpip"
 	"z.gfire.dev/gvx/pkg/tcpip/header"
 	"z.gfire.dev/gvx/pkg/tcpip/link/fdbased"
-	"z.gfire.dev/gvx/pkg/tcpip/stack"
 	"z.gfire.dev/gvx/pkg/tcpip/link/sharedmem/pipe"
 	"z.gfire.dev/gvx/pkg/tcpip/link/sharedmem/queue"
+	"z.gfire.dev/gvx/pkg/tcpip/stack"
 )
 
 // fdlBenchSink counts deliveries.

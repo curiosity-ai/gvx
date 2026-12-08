@@ -90,6 +90,14 @@ internal sealed class KernelTestCtx : PlatformContext
         Interrupt();
     }
 
+    public bool HasRet()
+    {
+        lock (_mu)
+        {
+            return _ret is not null;
+        }
+    }
+
     public bool TakeRet(out ulong r)
     {
         lock (_mu)
@@ -245,6 +253,31 @@ internal sealed class KernelTestPlatform : IPlatform
     public long NumCPUs() => NoCPUNumbers.NumCPUs();
 }
 
+/// <summary>
+/// Changes to the kernel that KernelTestFixture.Init builds (Go
+/// kernelFixtureOpts). The defaults give the kernel of tasks.txt.
+/// </summary>
+internal sealed class KernelTestOptions
+{
+    /// <summary>Replaces the host feature set.</summary>
+    public Gvx.Cpuid.Amd64.FeatureSet? FeatureSet;
+
+    /// <summary>Replaces the calibrated host clocks.</summary>
+    public IClocks? Clocks;
+
+    /// <summary>Returns the root network namespace.</summary>
+    public Func<UserNamespace, Gvx.Sentry.Inet.Namespace>? NetNS;
+
+    /// <summary>The arguments of init.</summary>
+    public string[]? Argv;
+
+    /// <summary>The environment of init.</summary>
+    public string[]? Envv;
+
+    /// <summary>Runs on the root of the mount namespace before init starts.</summary>
+    public Action<TaskContext, VirtualFilesystem, Credentials, VirtualDentry>? Setup;
+}
+
 /// <summary>The kernel under test and the driver of the Go golden (kernelFixture).</summary>
 internal sealed partial class KernelTestFixture
 {
@@ -254,7 +287,7 @@ internal sealed partial class KernelTestFixture
     public KernelT K = null!;
     public KernelTestPlatform Plat = new();
     public readonly List<string> Out = [];
-    private Credentials _creds = null!;
+    internal Credentials _creds = null!;
     private readonly Dictionary<FileDescription, string> _names = new(ReferenceEqualityComparer.Instance);
     private int _pipes;
     private Addr _alt;
@@ -262,8 +295,40 @@ internal sealed partial class KernelTestFixture
     private readonly Dictionary<int, string> _waits = [];
 
     private static readonly Lock s_tableMu = new();
-    private static KernelTestFixture? s_current;
-    private static bool s_registered;
+    private static SyscallTable? s_table;
+    // Fixtures by kernel, so tests that run in parallel find their own.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<KernelT, KernelTestFixture> s_fixtures = new();
+
+    /// <summary>The fixture whose kernel runs t.</summary>
+    internal static KernelTestFixture Of(KTask t) =>
+        s_fixtures.TryGetValue(t.Kernel(), out var f) ? f : throw new InvalidOperationException("no fixture");
+
+    /// <summary>
+    /// Extra handlers that sibling goldens install (Go kernelExtraSyscalls),
+    /// by system call number. The table routes ExtraSyscallNumbers to them.
+    /// </summary>
+    public readonly Dictionary<ulong, SyscallFn> Extra = [];
+
+    /// <summary>The numbers the shared table routes to Extra.</summary>
+    public static readonly ulong[] ExtraSyscallNumbers = [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009];
+
+    /// <summary>Names file in the fd lists of the dump.</summary>
+    public void SetName(FileDescription file, string name)
+    {
+        lock (_names)
+        {
+            _names[file] = name;
+        }
+    }
+
+    /// <summary>Records text printed after the next return line of tid.</summary>
+    public void SetResult(int tid, string text)
+    {
+        lock (_waitMu)
+        {
+            _waits[tid] = text;
+        }
+    }
 
     private sealed class Work(Action<KTask> fn) : ITaskWorker
     {
@@ -443,7 +508,11 @@ internal sealed partial class KernelTestFixture
                     var fds = new List<string>();
                     fdt.ForEach(sctx, (fd, file, flags) =>
                     {
-                        string s = $"{D(fd)}:{_names.GetValueOrDefault(file, "?")}";
+                        string s;
+                        lock (_names)
+                        {
+                            s = $"{D(fd)}:{_names.GetValueOrDefault(file, "?")}";
+                        }
                         if (flags.CloseOnExec)
                         {
                             s += "*";
@@ -470,7 +539,7 @@ internal sealed partial class KernelTestFixture
 
     private static SyscallTable BuildTable()
     {
-        KernelTestFixture F() => s_current!;
+        static KernelTestFixture F(KTask t) => s_fixtures.TryGetValue(t.Kernel(), out var f) ? f : throw new InvalidOperationException("no fixture");
         var table = new Dictionary<ulong, Sentry.Kernel.Syscall>();
         void Add(ulong nr, string name, Func<KTask, SyscallArguments, (ulong, SyscallControl?, Errno)> f) =>
             table[nr] = new Sentry.Kernel.Syscall { Name = name, Fn = Fn(f) };
@@ -550,7 +619,7 @@ internal sealed partial class KernelTestFixture
             {
                 return (0, null, err);
             }
-            var f = F();
+            var f = F(t);
             lock (f._waitMu)
             {
                 f._waits[f.K.TaskSet()!.Root.IDOfTask(t).Value] =
@@ -610,7 +679,7 @@ internal sealed partial class KernelTestFixture
         });
         Add(112, "setsid", (t, _) =>
         {
-            var err = t.ThreadGroup().CreateSession(out var sid);
+            var err = t.ThreadGroup().CreateSession(t, out var sid);
             return ((ulong)(long)sid.Value, null, err);
         });
         Add(109, "setpgid", (t, a) =>
@@ -643,7 +712,7 @@ internal sealed partial class KernelTestFixture
             var ss = new SignalStack { Flags = (uint)Linux.SS_DISABLE };
             if (a[0].Value != 0)
             {
-                ss = new SignalStack { Addr = F()._alt.Value, Size = 16 * PageSize };
+                ss = new SignalStack { Addr = F(t)._alt.Value, Size = 16 * PageSize };
             }
             return (0, null, t.SetSignalStack(ss) ? Errno.NOERRNO : Errno.EPERM);
         });
@@ -654,7 +723,7 @@ internal sealed partial class KernelTestFixture
         });
         Add(22, "pipe", (t, _) =>
         {
-            var f = F();
+            var f = F(t);
             var err = Pipefs.NewConnectedPipeFDs(t, f.K.PipeMount()!, 0, out var r, out var w);
             if (err != Errno.NOERRNO)
             {
@@ -663,8 +732,8 @@ internal sealed partial class KernelTestFixture
             try
             {
                 f._pipes++;
-                f._names[r!] = $"p{f._pipes}r";
-                f._names[w!] = $"p{f._pipes}w";
+                f.SetName(r!, $"p{f._pipes}r");
+                f.SetName(w!, $"p{f._pipes}w");
                 err = t.NewFDs(0, [r!, w!], default, out var fds);
                 return err != Errno.NOERRNO ? (0, null, err) : ((ulong)fds![0], null, Errno.NOERRNO);
             }
@@ -730,6 +799,30 @@ internal sealed partial class KernelTestFixture
             return (0, null, err);
         });
         AddStage2Syscalls(Add);
+        foreach (ulong nr in ExtraSyscallNumbers)
+        {
+            // A stage 2 handler at the same number serves fixtures without an
+            // Extra handler there.
+            SyscallFn? prev = table.TryGetValue(nr, out var p) ? p.Fn : null;
+            table[nr] = new Sentry.Kernel.Syscall
+            {
+                Name = "extra",
+                Fn = (KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) =>
+                {
+                    if (F(t).Extra.TryGetValue(sysno, out var fn))
+                    {
+                        return fn(t, sysno, in args, out rval, out ctrl);
+                    }
+                    if (prev is not null)
+                    {
+                        return prev(t, sysno, in args, out rval, out ctrl);
+                    }
+                    rval = 0;
+                    ctrl = null;
+                    return Errno.ENOSYS;
+                },
+            };
+        }
         return new SyscallTable
         {
             OS = OS.Linux,
@@ -773,17 +866,9 @@ internal sealed partial class KernelTestFixture
         return b;
     }
 
-    public void Init()
+    public void Init(KernelTestOptions? opts = null)
     {
-        lock (s_tableMu)
-        {
-            s_current = this;
-            if (!s_registered)
-            {
-                SyscallTable.Register(BuildTable());
-                s_registered = true;
-            }
-        }
+        opts ??= new KernelTestOptions();
         Gvx.Cpuid.Amd64.Cpuid.Initialize();
         MemutilPkg.CreateMemFD("kernel-golden", 0, out long memfd);
         if (MemoryFile.NewMemoryFile(memfd, new MemoryFileOpts { Accounting = MemoryLocked.NewMemoryLocked() }, out var mf) != Errno.NOERRNO)
@@ -791,6 +876,12 @@ internal sealed partial class KernelTestFixture
             throw new InvalidOperationException("NewMemoryFile failed");
         }
         K = new KernelT(Plat);
+        lock (s_tableMu)
+        {
+            s_table ??= BuildTable();
+        }
+        TestSyscallRouter.Use(K, s_table);
+        s_fixtures.Add(K, this);
         K.SetMemoryFile(mf!);
         if (Vdso.PrepareVDSO(mf!, out VDSO? vdso) != Errno.NOERRNO)
         {
@@ -806,12 +897,13 @@ internal sealed partial class KernelTestFixture
             throw new InvalidOperationException("Allocate failed");
         }
         var parameters = new VDSOParamPage(mf, paramsRange);
-        tk.SetClocks(Sched is null ? new CalibratedClocks(false) : new BubbleClocks(Sched), parameters);
+        tk.SetClocks(opts.Clocks ?? (Sched is null ? new CalibratedClocks(false) : new BubbleClocks(Sched)), parameters);
         var userNS = UserNamespace.NewRootUserNamespace();
         _creds = Credentials.NewRootCredentials(userNS);
         string? ierr = K.Init(new InitKernelArgs
         {
-            FeatureSetAmd64 = Gvx.Cpuid.Amd64.Cpuid.HostFeatureSet(),
+            FeatureSetAmd64 = opts.FeatureSet ?? Gvx.Cpuid.Amd64.Cpuid.HostFeatureSet(),
+            RootNetworkNamespace = opts.NetNS?.Invoke(userNS),
             Timekeeper = tk,
             RootUserNamespace = userNS,
             ApplicationCores = 4,
@@ -842,6 +934,7 @@ internal sealed partial class KernelTestFixture
         }
         initFD!.Write(sctx, IOSequence.OfBytes(Elf()), default, out _);
         initFD.DecRef(sctx);
+        opts.Setup?.Invoke(sctx, vfsObj, _creds, root);
         root.DecRef(sctx);
         var ls = Limits.NewLinuxLimitSet();
         ls.SetUnchecked(LimitType.AS, new Limit(Limits.Infinity, Limits.Infinity));
@@ -851,7 +944,8 @@ internal sealed partial class KernelTestFixture
         string? cerr = K.CreateProcess(new CreateProcessArgs
         {
             Filename = "/init",
-            Argv = ["/init"],
+            Argv = opts.Argv ?? ["/init"],
+            Envv = opts.Envv ?? [],
             WorkingDirectory = "/",
             Credentials = _creds,
             FDTable = fdTable,
@@ -998,7 +1092,17 @@ internal sealed partial class KernelTestFixture
     }
 }
 
-[Collection("KernelFixture")]
+/// <summary>
+/// Serializes the users of KernelTestFixture: its syscall table handlers
+/// reach the fixture through a static.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class KernelFixtureCollection
+{
+    public const string Name = "KernelFixture";
+}
+
+[Collection(KernelFixtureCollection.Name)]
 public sealed class KernelGoldenTests
 {
     private static bool Supported() =>

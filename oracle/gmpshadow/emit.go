@@ -21,8 +21,8 @@ import (
 	"os"
 	"sort"
 	"strings"
-	"z.gfire.dev/gvx/pkg/sync"
 	"time"
+	"z.gfire.dev/gvx/pkg/sync"
 
 	"z.gfire.dev/gvx/pkg/tcpip"
 	"z.gfire.dev/gvx/pkg/tcpip/faketime"

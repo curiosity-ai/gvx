@@ -62,7 +62,7 @@ internal sealed partial class KernelTestFixture
                 case Linux.PTRACE_GETREGSET or Linux.PTRACE_SETREGSET:
                     {
                         var b = Read(16);
-                        SetExtra(t, $"iov={s_current!.AltRel(BinaryPrimitives.ReadUInt64LittleEndian(b))},{X(BinaryPrimitives.ReadUInt64LittleEndian(b.AsSpan(8)))}");
+                        SetExtra(t, $"iov={Of(t).AltRel(BinaryPrimitives.ReadUInt64LittleEndian(b))},{X(BinaryPrimitives.ReadUInt64LittleEndian(b.AsSpan(8)))}");
                         break;
                     }
                 case Linux.PTRACE_GETSIGINFO:
@@ -102,7 +102,7 @@ internal sealed partial class KernelTestFixture
     }
 }
 
-[Collection("KernelFixture")]
+[Collection(KernelFixtureCollection.Name)]
 public sealed class KernelPtraceGoldenTests
 {
     [Fact]

@@ -175,7 +175,7 @@ public sealed class FlagSet
     public Action? Usage { get; set; }
 
     /// <summary>Where usage and errors go; standard error by default.</summary>
-    public TextWriter Output => _output ?? Console.Error;
+    public TextWriter Output => _output ?? GoProcess.Stderr;
 
     /// <summary>Sets the destination of usage and error messages.</summary>
     public void SetOutput(TextWriter? output) => _output = output;
@@ -283,6 +283,27 @@ public sealed class FlagSet
         return p;
     }
 
+    /// <summary>Defines an int flag stored in p (Go <c>IntVar</c>).</summary>
+    public void IntVar(IntValue p, string name, long value, string usage)
+    {
+        p.Value = value;
+        Var(p, name, usage);
+    }
+
+    /// <summary>Defines an int64 flag stored in p (Go <c>Int64Var</c>).</summary>
+    public void Int64Var(Int64Value p, string name, long value, string usage)
+    {
+        p.Value = value;
+        Var(p, name, usage);
+    }
+
+    /// <summary>Defines a duration flag stored in p (Go <c>DurationVar</c>); value is in nanoseconds.</summary>
+    public void DurationVar(DurationValue p, string name, long value, string usage)
+    {
+        p.Value = value;
+        Var(p, name, usage);
+    }
+
     public Int64Value Int64(string name, long value, string usage)
     {
         var p = new Int64Value { Value = value };
@@ -356,7 +377,7 @@ public sealed class FlagSet
                 case ErrorHandling.ContinueOnError:
                     return err;
                 case ErrorHandling.ExitOnError:
-                    Environment.Exit(err == Flag.ErrHelp ? 0 : 2);
+                    GoProcess.Exit(err == Flag.ErrHelp ? 0 : 2);
                     break;
                 case ErrorHandling.PanicOnError:
                     throw err;

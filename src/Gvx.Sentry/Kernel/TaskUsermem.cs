@@ -1,5 +1,6 @@
-// Port of pkg/sentry/kernel/task_usermem.go: copy contexts, strings,
-// iovecs, and I/O sequences in a task's address space.
+// Port of the rest of pkg/sentry/kernel/task_usermem.go (strings, vectors,
+// iovecs, and I/O sequences over task memory) and Task.IOUsage from
+// task_acct.go.
 
 using System.Buffers.Binary;
 using Gvx.Abi;
@@ -7,184 +8,67 @@ using Gvx.Errors;
 using Gvx.Marshalling;
 using Gvx.Sentry.Mm;
 using Gvx.Usermem;
+using IoUsage = Gvx.Sentry.Usage.IO;
 
 namespace Gvx.Sentry.Kernel;
 
-/// <summary>
-/// Copies to and from another task's address space with fixed options (Go:
-/// taskCopyContext).
-/// </summary>
-public sealed class TaskCopyContext : ICopyContext
+public sealed partial class Task
 {
-    private readonly IContext _ctx;
-    private readonly Task _t;
-    private readonly IOOpts _opts;
-
-    internal TaskCopyContext(IContext ctx, Task t, IOOpts opts)
-    {
-        _ctx = ctx;
-        _t = t;
-        _opts = opts;
-    }
-
-    /// <inheritdoc/>
-    public Span<byte> CopyScratchBuffer(int size) =>
-        _ctx is Task ctxTask ? ctxTask.CopyScratchBuffer(size) : new byte[size];
-
-    private Errno GetMemoryManager(out MemoryManager? tmm)
-    {
-        lock (_t.Mu)
-        {
-            tmm = _t.MemoryManager();
-            if (tmm is null)
-            {
-                return Errno.ESRCH;
-            }
-            if (!tmm.IncUsers())
-            {
-                tmm = null;
-                return Errno.EFAULT;
-            }
-            return Errno.NOERRNO;
-        }
-    }
-
-    /// <inheritdoc/>
-    public Errno CopyInBytes(Addr addr, Span<byte> dst, out int n)
-    {
-        n = 0;
-        var err = GetMemoryManager(out var tmm);
-        if (err != Errno.NOERRNO)
-        {
-            return err;
-        }
-        try
-        {
-            return tmm!.CopyIn(_ctx, addr, dst, _opts, out n);
-        }
-        finally
-        {
-            tmm!.DecUsers(_ctx);
-        }
-    }
-
-    /// <inheritdoc/>
-    public Errno CopyOutBytes(Addr addr, ReadOnlySpan<byte> src, out int n)
-    {
-        n = 0;
-        var err = GetMemoryManager(out var tmm);
-        if (err != Errno.NOERRNO)
-        {
-            return err;
-        }
-        try
-        {
-            return tmm!.CopyOut(_ctx, addr, src, _opts, out n);
-        }
-        finally
-        {
-            tmm!.DecUsers(_ctx);
-        }
-    }
-}
-
-/// <summary>
-/// Copies to and from a task's own address space with fixed options, on its
-/// task goroutine (Go: ownTaskCopyContext).
-/// </summary>
-public sealed class OwnTaskCopyContext : ICopyContext
-{
-    private readonly Task _t;
-    private readonly IOOpts _opts;
-
-    internal OwnTaskCopyContext(Task t, IOOpts opts)
-    {
-        _t = t;
-        _opts = opts;
-    }
-
-    /// <inheritdoc/>
-    public Span<byte> CopyScratchBuffer(int size) => _t.CopyScratchBuffer(size);
-
-    /// <inheritdoc/>
-    public Errno CopyInBytes(Addr addr, Span<byte> dst, out int n) =>
-        _t.MemoryManager()!.CopyIn(_t, addr, dst, _opts, out n);
-
-    /// <inheritdoc/>
-    public Errno CopyOutBytes(Addr addr, ReadOnlySpan<byte> src, out int n) =>
-        _t.MemoryManager()!.CopyOut(_t, addr, src, _opts, out n);
-}
-
-public sealed partial class Task : ICopyContext
-{
-    // The size of a struct iovec on 64-bit architectures.
     private const int IovecLength = 16;
-
-    /// <summary>A copy context over this task's address space with opts (Go: CopyContext).</summary>
-    public TaskCopyContext CopyContext(IContext ctx, IOOpts opts) => new(ctx, this, opts);
-
-    /// <summary>
-    /// A copy context over this task's address space with opts, for use on
-    /// the task goroutine only (Go: OwnCopyContext).
-    /// </summary>
-    public OwnTaskCopyContext OwnCopyContext(IOOpts opts) => new(this, opts);
 
     /// <summary>Notifies the address space that the application changed GS (Go: UserModifiedGS).</summary>
     public Exception? UserModifiedGS() => MemoryManager()!.UserModifiedGS(this);
 
+    /// <summary>The I/O usage of this task (Go: Task.IOUsage).</summary>
+    public IoUsage IOUsage() => IoUsage;
+
     /// <summary>
-    /// Copies in a NUL-terminated string of at most maxlen bytes (Go:
-    /// CopyInString). On the task goroutine.
+    /// Copies a NUL-terminated string of at most maxlen bytes from task memory
+    /// (Go: CopyInString).
     /// </summary>
     public Errno CopyInString(Addr addr, int maxlen, out ByteString s) =>
         UsermemFuncs.CopyStringIn(this, MemoryManager()!, addr, maxlen, default, out s);
 
     /// <summary>
-    /// Copies in a NULL-terminated vector of strings (Go: CopyInVector).
-    /// maxTotalSize bounds the lengths of all elements plus their count. On
-    /// error, v holds the elements read so far, except that ENOMEM clears it,
-    /// as in Go.
+    /// Copies a NULL-terminated vector of strings from task memory (Go:
+    /// CopyInVector). v holds the strings copied before an error.
     /// </summary>
-    public Errno CopyInVector(Addr addr, int maxElemSize, int maxTotalSize, out List<ByteString>? v)
+    public Errno CopyInVector(Addr addr, int maxElemSize, int maxTotalSize, out List<ByteString> v)
     {
-        v = null;
-        int width = (int)Arch().Width();
-        Span<byte> argAddr = stackalloc byte[8];
+        v = [];
+        ulong width = Arch().Width();
+        Span<byte> b = stackalloc byte[8];
         while (true)
         {
-            var err = CopyInBytes(addr, argAddr[..width], out _);
+            var err = CopyInBytes(addr, b[..(int)width], out _);
             if (err != Errno.NOERRNO)
             {
                 return err;
             }
-            ulong value = width == 8 ? BinaryPrimitives.ReadUInt64LittleEndian(argAddr) : BinaryPrimitives.ReadUInt32LittleEndian(argAddr);
-            if (value == 0)
+            ulong argAddr = width == 8 ? BinaryPrimitives.ReadUInt64LittleEndian(b) : BinaryPrimitives.ReadUInt32LittleEndian(b);
+            if (argAddr == 0)
             {
-                return Errno.NOERRNO;
+                break;
             }
-            // Each string counts its terminating NUL, so each needs at least
-            // one byte of space.
             if (maxTotalSize <= 0)
             {
-                v = null;
+                v = [];
                 return Errno.ENOMEM;
             }
             int thisMax = Math.Min(maxElemSize, maxTotalSize);
-            err = CopyInString(new Addr(value), thisMax, out var arg);
+            err = CopyInString(new Addr(argAddr), thisMax, out var arg);
             if (err != Errno.NOERRNO)
             {
                 return err;
             }
-            (v ??= []).Add(arg);
-            addr = new Addr(addr.Value + (ulong)width);
+            v.Add(arg);
+            addr += width;
             maxTotalSize -= arg.Length + 1;
         }
+        return Errno.NOERRNO;
     }
 
-    /// <summary>
-    /// Writes src as an array of struct iovecs at addr (Go: CopyOutIovecs).
-    /// On the task goroutine.
-    /// </summary>
+    /// <summary>Copies src out as an array of struct iovec (Go: CopyOutIovecs).</summary>
     public Errno CopyOutIovecs(Addr addr, AddrRangeSeq src)
     {
         if (Arch().Width() != 8)
@@ -196,7 +80,7 @@ public sealed partial class Task : ICopyContext
         {
             return Errno.EFAULT;
         }
-        var b = CopyScratchBuffer(IovecLength);
+        Span<byte> b = stackalloc byte[IovecLength];
         for (; !src.IsEmpty; src = src.Tail())
         {
             var ar = src.Head();
@@ -207,64 +91,40 @@ public sealed partial class Task : ICopyContext
             {
                 return err;
             }
-            addr = new Addr(addr.Value + IovecLength);
+            addr += IovecLength;
         }
         return Errno.NOERRNO;
     }
 
-    /// <summary>
-    /// Reads numIovecs struct iovecs at addr (Go: CopyInIovecs). On the task
-    /// goroutine.
-    /// </summary>
+    /// <summary>Copies in numIovecs struct iovecs (Go: CopyInIovecs).</summary>
     public Errno CopyInIovecs(Addr addr, int numIovecs, out AddrRangeSeq ars)
     {
         ars = default;
-        // A single iovec needs no array.
         if (numIovecs == 1)
         {
-            return CopyInIovec(this, addr, out ars);
+            if (Arch().Width() != 8)
+            {
+                return Errno.ENOSYS;
+            }
+            var err = MakeIovec(this, addr, out var ar);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            ars = AddrRangeSeq.Of(ar).TakeFirst(Linux.MAX_RW_COUNT);
+            return Errno.NOERRNO;
         }
-        var err = CopyInIovecs(this, addr, numIovecs, out var iovecs);
-        if (err != Errno.NOERRNO)
+        var e2 = CopyInIovecsAsSlice(addr, numIovecs, out var iovecs);
+        if (e2 != Errno.NOERRNO)
         {
-            return err;
+            return e2;
         }
-        if (iovecs is not null)
-        {
-            ars = AddrRangeSeq.FromSlice(iovecs);
-        }
+        ars = iovecs is null ? default : AddrRangeSeq.FromSlice(iovecs);
         return Errno.NOERRNO;
     }
 
-    /// <summary>
-    /// Reads numIovecs struct iovecs at addr into an array (Go:
-    /// CopyInIovecsAsSlice). The array is null when numIovecs is 0.
-    /// </summary>
-    public Errno CopyInIovecsAsSlice(Addr addr, int numIovecs, out AddrRange[]? iovecs) =>
-        CopyInIovecs(this, addr, numIovecs, out iovecs);
-
-    private Errno CopyInIovec(ICopyContext ctx, Addr addr, out AddrRangeSeq ars)
-    {
-        ars = default;
-        if (Arch().Width() != 8)
-        {
-            return Errno.ENOSYS;
-        }
-        var b = ctx.CopyScratchBuffer(IovecLength);
-        var err = MakeIovec(ctx, addr, b, out var ar);
-        if (err != Errno.NOERRNO)
-        {
-            return err;
-        }
-        ars = AddrRangeSeq.Of(ar).TakeFirst(Linux.MAX_RW_COUNT);
-        return Errno.NOERRNO;
-    }
-
-    // Reads numIovecs struct iovecs at addr, as Linux's
-    // rw_copy_check_uvector(): a length beyond an ssize_t is EINVAL; a range
-    // that wraps or leaves the application range is EFAULT; the total is
-    // silently truncated to MAX_RW_COUNT (Go: copyInIovecs).
-    private Errno CopyInIovecs(ICopyContext ctx, Addr addr, int numIovecs, out AddrRange[]? dst)
+    /// <summary>Copies in numIovecs struct iovecs as an array (Go: CopyInIovecsAsSlice).</summary>
+    public Errno CopyInIovecsAsSlice(Addr addr, int numIovecs, out AddrRange[]? dst)
     {
         dst = null;
         if (Arch().Width() != 8)
@@ -280,59 +140,62 @@ public sealed partial class Task : ICopyContext
         {
             return Errno.EFAULT;
         }
-        var result = new AddrRange[numIovecs];
-        var b = ctx.CopyScratchBuffer(IovecLength);
+        var res = new AddrRange[numIovecs];
         for (int i = 0; i < numIovecs; i++)
         {
-            var err = MakeIovec(ctx, addr, b, out result[i]);
+            var err = MakeIovec(this, addr, out res[i]);
             if (err != Errno.NOERRNO)
             {
                 dst = [];
                 return err;
             }
-            addr = new Addr(addr.Value + IovecLength);
+            addr += IovecLength;
         }
+        // Truncate to MAX_RW_COUNT.
         ulong total = 0;
-        for (int i = 0; i < result.Length; i++)
+        for (int i = 0; i < res.Length; i++)
         {
-            ulong dstlen = result[i].Length();
+            ulong dstlen = res[i].Length();
             ulong rem = (ulong)Linux.MAX_RW_COUNT - total;
             if (rem < dstlen)
             {
-                result[i] = new AddrRange(result[i].Start, new Addr(result[i].End.Value - (dstlen - rem)));
+                res[i] = new AddrRange(res[i].Start, res[i].End - (dstlen - rem));
                 dstlen = rem;
             }
             total += dstlen;
         }
-        dst = result;
+        dst = res;
         return Errno.NOERRNO;
     }
 
-    private Errno MakeIovec(ICopyContext ctx, Addr addr, Span<byte> b, out AddrRange ar)
+    private Errno MakeIovec(ICopyContext ctx, Addr addr, out AddrRange ar)
     {
         ar = default;
+        Span<byte> b = stackalloc byte[IovecLength];
         var err = ctx.CopyInBytes(addr, b, out _);
         if (err != Errno.NOERRNO)
         {
             return err;
         }
-        var bas = new Addr(BinaryPrimitives.ReadUInt64LittleEndian(b));
+        ulong baseAddr = BinaryPrimitives.ReadUInt64LittleEndian(b);
         ulong length = BinaryPrimitives.ReadUInt64LittleEndian(b[8..]);
         if (length > long.MaxValue)
         {
             return Errno.EINVAL;
         }
-        return MemoryManager()!.CheckIORange(bas, (long)length, out ar) ? Errno.NOERRNO : Errno.EFAULT;
+        if (!MemoryManager()!.CheckIORange(new Addr(baseAddr), (long)length, out ar))
+        {
+            return Errno.EFAULT;
+        }
+        return Errno.NOERRNO;
     }
 
     /// <summary>
-    /// An I/O sequence over [addr, addr+length) in this task's address space,
-    /// truncated to MAX_RW_COUNT; EFAULT if it leaves the application range
-    /// (Go: SingleIOSequence).
+    /// An I/O sequence over [addr, addr+length) of task memory, truncated to
+    /// MAX_RW_COUNT (Go: SingleIOSequence).
     /// </summary>
-    public Errno SingleIOSequence(Addr addr, long length, IOOpts opts, out IOSequence seq)
+    public Errno SingleIOSequence(Addr addr, long length, IOOpts opts, out IOSequence ioseq)
     {
-        seq = default;
         if (length > Linux.MAX_RW_COUNT)
         {
             length = Linux.MAX_RW_COUNT;
@@ -340,19 +203,17 @@ public sealed partial class Task : ICopyContext
         var mm = MemoryManager()!;
         if (!mm.CheckIORange(addr, length, out var ar))
         {
+            ioseq = default;
             return Errno.EFAULT;
         }
-        seq = new IOSequence(mm, AddrRangeSeq.Of(ar), opts);
+        ioseq = new IOSequence(mm, AddrRangeSeq.Of(ar), opts);
         return Errno.NOERRNO;
     }
 
-    /// <summary>
-    /// An I/O sequence over the iovcnt struct iovecs at addr; opts applies to
-    /// the sequence, not to reading the iovecs (Go: IovecsIOSequence).
-    /// </summary>
-    public Errno IovecsIOSequence(Addr addr, int iovcnt, IOOpts opts, out IOSequence seq)
+    /// <summary>An I/O sequence over iovcnt struct iovecs at addr (Go: IovecsIOSequence).</summary>
+    public Errno IovecsIOSequence(Addr addr, int iovcnt, IOOpts opts, out IOSequence ioseq)
     {
-        seq = default;
+        ioseq = default;
         if (iovcnt < 0 || iovcnt > Linux.UIO_MAXIOV)
         {
             return Errno.EINVAL;
@@ -362,7 +223,81 @@ public sealed partial class Task : ICopyContext
         {
             return err;
         }
-        seq = new IOSequence(MemoryManager()!, ars, opts);
+        ioseq = new IOSequence(MemoryManager()!, ars, opts);
         return Errno.NOERRNO;
+    }
+
+    /// <summary>A copy context over this task's memory with opts, for its own goroutine (Go: OwnCopyContext).</summary>
+    public ICopyContext OwnCopyContext(IOOpts opts) => new OwnTaskCopyContext(this, opts);
+
+    /// <summary>A copy context over this task's memory from ctx (Go: CopyContext).</summary>
+    public ICopyContext CopyContext(IContext ctx, IOOpts opts) => new TaskCopyContext(ctx, this, opts);
+
+    private sealed class OwnTaskCopyContext(Task t, IOOpts opts) : ICopyContext
+    {
+        public Span<byte> CopyScratchBuffer(int size) => t.CopyScratchBuffer(size);
+
+        public Errno CopyInBytes(Addr addr, Span<byte> dst, out int n) => t.MemoryManager()!.CopyIn(t, addr, dst, opts, out n);
+
+        public Errno CopyOutBytes(Addr addr, ReadOnlySpan<byte> src, out int n) => t.MemoryManager()!.CopyOut(t, addr, src, opts, out n);
+    }
+
+    private sealed class TaskCopyContext(IContext ctx, Task t, IOOpts opts) : ICopyContext
+    {
+        public Span<byte> CopyScratchBuffer(int size) => ctx is Task ct ? ct.CopyScratchBuffer(size) : new byte[size];
+
+        private Errno GetMemoryManager(out MemoryManager? mm)
+        {
+            lock (t.Mu)
+            {
+                mm = t.MemoryManager();
+                if (mm is null)
+                {
+                    return Errno.ESRCH;
+                }
+                if (!mm.IncUsers())
+                {
+                    mm = null;
+                    return Errno.EFAULT;
+                }
+                return Errno.NOERRNO;
+            }
+        }
+
+        public Errno CopyInBytes(Addr addr, Span<byte> dst, out int n)
+        {
+            n = 0;
+            var err = GetMemoryManager(out var mm);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            try
+            {
+                return mm!.CopyIn(ctx, addr, dst, opts, out n);
+            }
+            finally
+            {
+                mm!.DecUsers(ctx);
+            }
+        }
+
+        public Errno CopyOutBytes(Addr addr, ReadOnlySpan<byte> src, out int n)
+        {
+            n = 0;
+            var err = GetMemoryManager(out var mm);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            try
+            {
+                return mm!.CopyOut(ctx, addr, src, opts, out n);
+            }
+            finally
+            {
+                mm!.DecUsers(ctx);
+            }
+        }
     }
 }

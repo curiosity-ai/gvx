@@ -41,10 +41,32 @@ public sealed class TimingGoldenTests
         public void Arm(ManualResetEventSlim ev) => Volatile.Write(ref _armed, ev);
     }
 
+    /// <summary>
+    /// Captures the log lines of the test thread and of threads a scenario
+    /// starts (Allow). The emitter is process-wide, so threads left running
+    /// by other tests may log while it is installed.
+    /// </summary>
     private sealed class Capture(List<string> lines) : IEmitter
     {
+        private readonly HashSet<int> _threads = [Environment.CurrentManagedThreadId];
+
+        public void Allow()
+        {
+            lock (_threads)
+            {
+                _threads.Add(Environment.CurrentManagedThreadId);
+            }
+        }
+
         public void Emit(LogLevel level, DateTimeOffset timestamp, string message, string? file, int line)
         {
+            lock (_threads)
+            {
+                if (!_threads.Contains(Environment.CurrentManagedThreadId))
+                {
+                    return;
+                }
+            }
             string[] parts = message.Split('\n');
             string l = level switch { LogLevel.Warning => "W", LogLevel.Info => "I", _ => "D" };
             lock (lines)
@@ -251,6 +273,7 @@ public sealed class TimingGoldenTests
         using var rootEnded = new ManualResetEventSlim();
         var t = new Thread(() =>
         {
+            (Log.Current.Emitter as Capture)?.Allow();
             rootEnded.Wait();
             // Go's goroutine runs only once the main goroutine sleeps, after
             // it logs that the child is still running.

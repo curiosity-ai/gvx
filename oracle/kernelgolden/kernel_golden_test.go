@@ -43,6 +43,7 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/pipefs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/tmpfs"
+	"z.gfire.dev/gvx/pkg/sentry/inet"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
 	"z.gfire.dev/gvx/pkg/sentry/limits"
@@ -230,6 +231,10 @@ var (
 	kernelCur       *kernelFixture
 	kernelTableOnce sync.Once
 )
+
+// kernelExtraSyscalls, if set before newKernelFixture, adds handlers to the
+// syscall table. Sibling golden tests use it for their own system calls.
+var kernelExtraSyscalls func(f *kernelFixture, table map[uintptr]kernel.Syscall)
 
 type kernelWorkFunc func(*kernel.Task)
 
@@ -638,7 +643,10 @@ func kernelSyscallTable() *kernel.SyscallTable {
 			return 0, nil, err
 		}),
 	}
-	kernelExtraSyscalls(table)
+	kernelStage2Syscalls(table)
+	if kernelExtraSyscalls != nil {
+		kernelExtraSyscalls(kernelCur, table)
+	}
 	return &kernel.SyscallTable{
 		OS:          abi.Linux,
 		Arch:        arch.AMD64,
@@ -650,7 +658,28 @@ func kernelSyscallTable() *kernel.SyscallTable {
 	}
 }
 
-func newKernelFixture(t *testing.T, w *bufio.Writer, bubble bool) *kernelFixture {
+// kernelFixtureOpts changes the kernel that newKernelFixtureOpts builds. The
+// zero value gives the kernel of tasks.txt.
+type kernelFixtureOpts struct {
+	// featureSet replaces the host feature set.
+	featureSet *cpuid.FeatureSet
+	// clocks replaces the calibrated host clocks.
+	clocks sentrytime.Clocks
+	// netns is the root network namespace.
+	netns func(userNS *auth.UserNamespace) *inet.Namespace
+	// argv and envv replace the arguments and environment of init.
+	argv, envv []string
+	// setup runs on the root of the mount namespace before init starts.
+	setup func(ctx context.Context, vfsObj *vfs.VirtualFilesystem, creds *auth.Credentials, root vfs.VirtualDentry)
+	// bubble runs the fixture inside a synctest bubble with its fake clock.
+	bubble bool
+}
+
+func newKernelFixture(t *testing.T, w *bufio.Writer) *kernelFixture {
+	return newKernelFixtureOpts(t, w, kernelFixtureOpts{})
+}
+
+func newKernelFixtureOpts(t *testing.T, w *bufio.Writer, opts kernelFixtureOpts) *kernelFixture {
 	cpuid.Initialize()
 	f := &kernelFixture{
 		t:      t,
@@ -658,7 +687,7 @@ func newKernelFixture(t *testing.T, w *bufio.Writer, bubble bool) *kernelFixture
 		w:      w,
 		names:  make(map[*vfs.FileDescription]string),
 		waits:  make(map[kernel.ThreadID]string),
-		bubble: bubble,
+		bubble: opts.bubble,
 	}
 	kernelCur = f
 	kernelTableOnce.Do(func() { kernel.RegisterSyscallTable(kernelSyscallTable()) })
@@ -683,25 +712,39 @@ func newKernelFixture(t *testing.T, w *bufio.Writer, bubble bool) *kernelFixture
 		t.Fatalf("Allocate: %v", err)
 	}
 	params := kernel.NewVDSOParamPage(mf, paramsRange)
-	if bubble {
-		tk.SetClocks(&kernelBubbleClocks{start: time.Now()}, params)
-	} else {
-		tk.SetClocks(sentrytime.NewCalibratedClocks(false), params)
+	var clocks sentrytime.Clocks
+	switch {
+	case opts.clocks != nil:
+		clocks = opts.clocks
+	case opts.bubble:
+		clocks = &kernelBubbleClocks{start: time.Now()}
+	default:
+		clocks = sentrytime.NewCalibratedClocks(false)
 	}
+	tk.SetClocks(clocks, params)
 	userNS := auth.NewRootUserNamespace()
 	f.creds = auth.NewRootCredentials(userNS)
+	fs := cpuid.HostFeatureSet()
+	if opts.featureSet != nil {
+		fs = *opts.featureSet
+	}
+	var netns *inet.Namespace
+	if opts.netns != nil {
+		netns = opts.netns(userNS)
+	}
 	if err := k.Init(kernel.InitKernelArgs{
-		FeatureSet:        cpuid.HostFeatureSet(),
-		Timekeeper:        tk,
-		RootUserNamespace: userNS,
-		ApplicationCores:  4,
-		Vdso:              vdso,
-		VdsoParams:        params,
-		RootUTSNamespace:  kernel.NewUTSNamespace("host", "domain", userNS),
-		RootIPCNamespace:  kernel.NewIPCNamespace(userNS),
-		RootPIDNamespace:  kernel.NewRootPIDNamespace(userNS),
-		MaxFDLimit:        kernel.MaxFdLimit,
-		Cgroup2FSInit:     cgroup2fs.NewFilesystem,
+		FeatureSet:           fs,
+		RootNetworkNamespace: netns,
+		Timekeeper:           tk,
+		RootUserNamespace:    userNS,
+		ApplicationCores:     4,
+		Vdso:                 vdso,
+		VdsoParams:           params,
+		RootUTSNamespace:     kernel.NewUTSNamespace("host", "domain", userNS),
+		RootIPCNamespace:     kernel.NewIPCNamespace(userNS),
+		RootPIDNamespace:     kernel.NewRootPIDNamespace(userNS),
+		MaxFDLimit:           kernel.MaxFdLimit,
+		Cgroup2FSInit:        cgroup2fs.NewFilesystem,
 	}); err != nil {
 		t.Fatalf("Init: %v", err)
 	}
@@ -722,6 +765,9 @@ func newKernelFixture(t *testing.T, w *bufio.Writer, bubble bool) *kernelFixture
 		t.Fatalf("Write: %v", err)
 	}
 	initFD.DecRef(sctx)
+	if opts.setup != nil {
+		opts.setup(sctx, vfsObj, f.creds, root)
+	}
 	root.DecRef(sctx)
 	ls, err := limits.NewLinuxLimitSet()
 	if err != nil {
@@ -731,9 +777,14 @@ func newKernelFixture(t *testing.T, w *bufio.Writer, bubble bool) *kernelFixture
 	ls.SetUnchecked(limits.NumberOfFiles, limits.Limit{Cur: 64, Max: limits.Infinity})
 	ls.SetUnchecked(limits.ProcessCount, limits.Limit{Cur: limits.Infinity, Max: limits.Infinity})
 	fdTable := k.NewFDTable()
+	argv := []string{"/init"}
+	if opts.argv != nil {
+		argv = opts.argv
+	}
 	_, _, err = k.CreateProcess(kernel.CreateProcessArgs{
 		Filename:             "/init",
-		Argv:                 []string{"/init"},
+		Argv:                 argv,
+		Envv:                 opts.envv,
 		WorkingDirectory:     "/",
 		Credentials:          f.creds,
 		FDTable:              fdTable,
@@ -982,7 +1033,7 @@ func TestGoldenKernel(t *testing.T) {
 	}
 	w := bufio.NewWriter(file)
 	defer w.Flush()
-	f := newKernelFixture(t, w, false)
+	f := newKernelFixture(t, w)
 	f.dump()
 	for _, line := range kernelScript {
 		f.op(line)

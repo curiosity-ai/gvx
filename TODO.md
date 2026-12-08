@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
+Ported: 286 of 425 packages, 470433 of 971148 non-test Go lines (48.44%).
 
 ### Level 0
 
@@ -144,7 +144,7 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [x] `pkg/shim/v1/taskserver` (134 lines): `Gvx.Shim/`
 - [x] `pkg/state/wire` (839 lines): `Gvx.State/Wire/`
 - [x] `pkg/sync` (1823 lines): `Gvx.Base/Sync/`
-- [ ] `runsc/console` (109 lines)
+- [x] `runsc/console` (109 lines): `Gvx.Runsc/Console/`
 - [x] `runsc/coretagprime` (85 lines): `Gvx.Runsc/Coretagprime/`
 - [ ] `tools/checklocks/cmd/checklocks` (23 lines)
 - [ ] `tools/gostateify` (65 lines)
@@ -239,9 +239,9 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [x] `pkg/sighandling` (268 lines): `Gvx.Host/Sighandling/`
 - [x] `pkg/tcpip` (9312 lines): `Gvx.Tcpip/*.cs`
 - [x] `runsc/cgroup` (3178 lines): `Gvx.Runsc/Cgroup/ (systemd D-Bus calls not ported)`
-- [ ] `runsc/cmd/metricserver/metricservercmd` (66 lines)
-- [ ] `runsc/cmd/nvproxy` (155 lines)
-- [x] `runsc/cmd/util` (299 lines): `Gvx.Runsc/Cmd/Util/ (subcommands.Command not ported)`
+- [x] `runsc/cmd/metricserver/metricservercmd` (66 lines): `Gvx.Runsc/Cmd/Metricserver/`
+- [x] `runsc/cmd/nvproxy` (155 lines): `Gvx.Runsc/Cmd/Nvproxy/`
+- [x] `runsc/cmd/util` (299 lines): `Gvx.Runsc/Cmd/Util/`
 - [ ] `tools/androidprobe` (422 lines)
 
 ### Level 8
@@ -269,7 +269,7 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [x] `runsc/autoplatform` (242 lines): `Gvx.Runsc/Autoplatform/`
 - [x] `runsc/donation` (136 lines): `Gvx.Runsc/Donation/`
 - [x] `runsc/gofer/net/egressfilter` (149 lines): `Gvx.Runsc/`
-- [ ] `runsc/gvisorbinaries` (390 lines)
+- [x] `runsc/gvisorbinaries` (390 lines): `Gvx.Runsc/Gvisorbinaries/`
 - [ ] `sandboxexec/sandbox` (1470 lines)
 
 ### Level 10
@@ -285,8 +285,8 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/; remaining: save/restore, HasNICName and SetNICStackWithName (preserved NICs)`
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
-- [ ] `runsc/cli` (584 lines)
-- [ ] `runsc/cmd/alias/bwrap` (1227 lines)
+- [x] `runsc/cli` (584 lines): `Gvx.Runsc/Cli/`
+- [ ] `runsc/cmd/alias/bwrap` (1227 lines): partial, `Gvx.Runsc/Cmd/Alias/; command surface only`
 - [x] `runsc/gofer/filter` (401 lines): `Gvx.Runsc/Gofer/Filter/`
 
 ### Level 11
@@ -320,10 +320,10 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [x] `pkg/tcpip/transport/internal/noop` (218 lines): `Gvx.Tcpip/Transport/Internal/Noop/`
 - [x] `pkg/tcpip/transport/packet` (1480 lines): `Gvx.Tcpip/Transport/Packet/`
 - [x] `pkg/urpc` (749 lines): `Gvx.Urpc/`
-- [ ] `runsc/cmd/alias` (58 lines)
+- [x] `runsc/cmd/alias` (58 lines): `Gvx.Runsc/Cmd/Alias/`
 - [x] `runsc/gofer/fs/filter/config` (837 lines): `Gvx.Runsc/Gofer/Fs/Filter/Config.cs`
 - [ ] `runsc/gofer/net/filter/config` (605 lines)
-- [ ] `runsc/hostsettings` (374 lines)
+- [x] `runsc/hostsettings` (374 lines): `Gvx.Runsc/Hostsettings/`
 
 ### Level 12
 
@@ -374,7 +374,7 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [ ] `pkg/tcpip/transport/tcp` (17342 lines): partial, `Gvx.Tcpip/Transport/Tcp/; remaining: save and restore`
 - [x] `pkg/tcpip/transport/udp` (2020 lines): `Gvx.Tcpip/Transport/Udp/`
 - [ ] `runsc/checkpointgofer` (177 lines)
-- [ ] `runsc/profile` (288 lines)
+- [x] `runsc/profile` (288 lines): `Gvx.Runsc/Profile/ (no pprof data)`
 - [ ] `tools/xdp/cmd` (730 lines)
 
 ### Level 14
@@ -421,9 +421,9 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/`
 - [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/`
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
-- [ ] `runsc/cmd/sandboxsetup` (1770 lines)
-- [ ] `runsc/cmd/sentry/forwardcmd` (845 lines)
-- [ ] `runsc/sandbox` (5754 lines)
+- [x] `runsc/cmd/sandboxsetup` (1770 lines): `Gvx.Runsc/Cmd/Sandboxsetup/`
+- [x] `runsc/cmd/sentry/forwardcmd` (845 lines): `Gvx.Runsc/Cmd/Sentry/Forwardcmd/`
+- [ ] `runsc/sandbox` (5754 lines): partial, `Gvx.Runsc/Sandbox/ (state, control calls, sandbox process creation); remaining: gofer process, StartRoot, StartSubcontainer, devices, network, checkpoint and restore`
 
 ### Level 17
 
@@ -432,7 +432,7 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; codec ported); remaining: Windows and Darwin backends, codec wiring into lookups, RENAME_EXCHANGE/WHITEOUT, save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save/restore and async page loading not ported)`
-- [ ] `runsc/container` (4099 lines)
+- [ ] `runsc/container` (4099 lines): partial, `Gvx.Runsc/Container/ (state, load, list, pause, resume, wait, signal, destroy); remaining: New, Start, Run, createRoot, gofer process`
 - [ ] `runsc/gofer/net` (1071 lines)
 
 ### Level 18
@@ -440,41 +440,41 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [x] `pkg/sentry/fsimpl/devtmpfs` (147 lines): `Gvx.Sentry/Fsimpl/Devtmpfs/`
 - [x] `pkg/sentry/loader` (1905 lines): `Gvx.Sentry/Loader/ (save/restore not ported)`
 - [ ] `pkg/sentry/socket/plugin` (135 lines)
-- [ ] `runsc/client` (130 lines)
+- [x] `runsc/client` (130 lines): `Gvx.Runsc/Client/`
 - [ ] `runsc/cmd/netgofer` (31 lines)
-- [ ] `runsc/cmd/profile` (694 lines)
-- [ ] `runsc/cmd/trace` (557 lines)
+- [x] `runsc/cmd/profile` (694 lines): `Gvx.Runsc/Cmd/Profile/`
+- [x] `runsc/cmd/trace` (557 lines): `Gvx.Runsc/Cmd/Trace/`
 - [ ] `runsc/metricserver/containermetrics` (101 lines)
 
 ### Level 19
 
 - [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (stage 1: tasks, PID namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper); remaining: ptrace attach, timers, cgroups, seccomp, rseq, pidfd, TTY, keyrings, save/restore`
-- [ ] `runsc/cmd` (7729 lines)
+- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; create, run, start, attached exec, checkpoint/restore, usage, profile, and trace sessions wait on container.New/Run/Start and sandbox RPCs; boot and gofer wait on runsc/boot and the gofer server`
 - [ ] `runsc/metricserver` (1581 lines)
 
 ### Level 20
 
-- [ ] `pkg/sentry/devices/memdev` (957 lines)
+- [ ] `pkg/sentry/devices/memdev` (957 lines): partial, `Gvx.Sentry/Devices/Memdev/; remaining: /dev/kmsg (needs the kernel log)`
 - [ ] `pkg/sentry/devices/nvproxy` (8470 lines)
 - [ ] `pkg/sentry/devices/rdmaproxy` (1978 lines)
 - [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines)
 - [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines)
-- [ ] `pkg/sentry/devices/ttydev` (95 lines)
+- [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
 - [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines)
 - [ ] `pkg/sentry/fsimpl/cgroupfs` (4358 lines)
-- [ ] `pkg/sentry/fsimpl/devpts` (3641 lines)
+- [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [ ] `pkg/sentry/fsimpl/fuse` (6024 lines)
 - [ ] `pkg/sentry/fsimpl/iouringfs` (1042 lines)
-- [ ] `pkg/sentry/fsimpl/signalfd` (233 lines)
+- [x] `pkg/sentry/fsimpl/signalfd` (233 lines): `Gvx.Sentry/Fsimpl/Signalfd/`
 - [ ] `pkg/sentry/fsimpl/user` (564 lines)
-- [ ] `pkg/sentry/kernel/fasync` (501 lines)
+- [x] `pkg/sentry/kernel/fasync` (501 lines): `Gvx.Sentry/Kernel/Fasync/`
 - [ ] `pkg/sentry/kernel/memevent` (119 lines)
 - [x] `pkg/sentry/platform/systrap/usertrap` (1315 lines): `Gvx.Platform/Systrap/Usertrap.cs (State waits on kernel.Task)`
-- [ ] `pkg/sentry/socket` (743 lines)
+- [ ] `pkg/sentry/socket` (743 lines): partial, `Gvx.Sentry/Socket/; remaining: save/restore`
 - [ ] `pkg/sentry/socket/netfilter` (10680 lines)
-- [ ] `pkg/sentry/syscalls` (131 lines)
-- [ ] `pkg/sentry/watchdog` (496 lines)
-- [ ] `runsc/cli/maincli` (117 lines)
+- [x] `pkg/sentry/syscalls` (131 lines): `Gvx.Sentry/Syscalls/`
+- [x] `pkg/sentry/watchdog` (496 lines): `Gvx.Sentry/Watchdog/`
+- [x] `runsc/cli/maincli` (117 lines): `Gvx.Runsc/Cli/`
 - [ ] `runsc/cmd/metricserver` (74 lines)
 
 ### Level 21
@@ -484,7 +484,7 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [ ] `pkg/sentry/devices/rdmaproxy/genericproxy` (51 lines)
 - [ ] `pkg/sentry/devices/tpuproxy` (246 lines)
 - [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI`
-- [ ] `pkg/sentry/socket/control` (821 lines)
+- [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
 - [ ] `pkg/sentry/socket/netstack/packetmmap` (885 lines)
 - [ ] `pkg/sentry/socket/plugin/stack` (1479 lines)
 - [ ] `pkg/sentry/state` (398 lines)
@@ -495,32 +495,32 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 - [ ] `internal/systraptest` (145 lines)
 - [x] `pkg/sentry/platform/platforms` (99 lines): `Gvx.Platform/Platforms.cs (call Platforms.Register())`
 - [ ] `pkg/sentry/socket/hostinet` (2975 lines)
-- [ ] `pkg/sentry/socket/netstack` (10400 lines)
+- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/; remaining: packet mmap rings, metric registration, iptables sockopts (needs socket/netfilter), save/restore`
 
 ### Level 23
 
 - [ ] `pkg/sentry/devices/tundev` (284 lines)
-- [ ] `pkg/sentry/fsimpl/sys` (4691 lines)
-- [ ] `pkg/sentry/socket/unix` (1334 lines)
+- [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/`
+- [x] `pkg/sentry/socket/unix` (1334 lines): `Gvx.Sentry/Socket/Unix/`
 - [ ] `runsc/boot/filter/config` (1740 lines)
 
 ### Level 24
 
-- [ ] `pkg/sentry/fsimpl/host` (2371 lines)
-- [ ] `pkg/sentry/fsimpl/proc` (13497 lines)
-- [ ] `pkg/sentry/socket/netlink` (1947 lines)
+- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/; remaining: host socket import (Host.SocketFileDescriptionFactory), save/restore wiring`
+- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore`
+- [ ] `pkg/sentry/socket/netlink` (1947 lines): partial, `Gvx.Sentry/Socket/Netlink/; remaining: genetlink, netfilter families`
 - [ ] `runsc/boot/filter` (162 lines)
 
 ### Level 25
 
-- [ ] `pkg/sentry/fdimport` (259 lines)
+- [x] `pkg/sentry/fdimport` (259 lines): `Gvx.Sentry/Fdimport/`
 - [ ] `pkg/sentry/fsimpl/gofer` (12619 lines)
 - [ ] `pkg/sentry/socket/netlink/genetlink` (724 lines)
 - [ ] `pkg/sentry/socket/netlink/netfilter` (3336 lines)
 - [ ] `pkg/sentry/socket/netlink/rdma` (322 lines)
-- [ ] `pkg/sentry/socket/netlink/route` (2214 lines)
-- [ ] `pkg/sentry/socket/netlink/uevent` (101 lines)
-- [ ] `pkg/sentry/syscalls/linux` (18338 lines)
+- [x] `pkg/sentry/socket/netlink/route` (2214 lines): `Gvx.Sentry/Socket/Netlink/Route/`
+- [x] `pkg/sentry/socket/netlink/uevent` (101 lines): `Gvx.Sentry/Socket/Netlink/Uevent/`
+- [ ] `pkg/sentry/syscalls/linux` (18338 lines): partial, `Gvx.Sentry/Syscalls/Linux/; remaining: timers and itimers, seccomp, rseq, pidfd, setns/unshare, ptrace, io_uring, aio, keyctl, landlock, bpf`
 
 ### Level 26
 
@@ -543,11 +543,11 @@ Ported: 259 of 425 packages, 449733 of 971148 non-test Go lines (46.31%).
 ### Level 29
 
 - [ ] `cmd/rungvx` (26 lines)
-- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines)
+- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; Boot flags only`
 
 ### Level 30
 
-- [ ] `runsc/cli/sentrycli` (46 lines)
+- [x] `runsc/cli/sentrycli` (46 lines): `Gvx.Runsc/Cli/`
 
 ### Level 31
 

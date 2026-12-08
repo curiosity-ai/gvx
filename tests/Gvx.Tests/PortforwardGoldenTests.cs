@@ -28,17 +28,19 @@ public sealed class PortforwardGoldenTests
         public Errno Read(IContext ctx, byte[] buf, int offset, int count, CancelSignal cancel, CancellationToken token, out int n)
         {
             n = 0;
-            string r;
+            string? r;
             lock (_mu)
             {
-                if (!Reads.TryDequeue(out r!))
+                Reads.TryDequeue(out r);
+            }
+            if (r is null)
+            {
+                // Wait outside the lock: the other copy thread writes here.
+                if (name == "to")
                 {
-                    if (name == "to")
-                    {
-                        cancel.Wait(new Gvx.Sync.Notification(), token);
-                    }
-                    return GoErr.EOF;
+                    cancel.Wait(new Gvx.Sync.Notification(), token);
                 }
+                return GoErr.EOF;
             }
             if (r == "x")
             {
@@ -110,7 +112,7 @@ public sealed class PortforwardGoldenTests
             using var done = new ManualResetEventSlim();
             p.AddCleanup(done.Set);
             p.Start(Context.Background(), TestContext.Current.CancellationToken);
-            Assert.True(done.Wait(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+            Assert.True(done.Wait(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken), $"proxy did not finish: {line}");
             p.Close();
             Assert.Equal(f[3], to.Writes.Count == 0 ? "-" : string.Join(",", to.Writes));
             Assert.Equal(f[4], to.Data.Count == 0 ? "-" : Convert.ToHexStringLower([.. to.Data]));

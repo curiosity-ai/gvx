@@ -176,7 +176,7 @@ func controlserverTypes(path string) error {
 			{Metric: m2, HistogramValue: &prometheus.Histogram{
 				Total: *prometheus.NewInt(10), Min: *prometheus.NewInt(1), Max: *prometheus.NewFloat(1.5e22),
 				SumOfSquaredDeviations: *prometheus.NewFloat(2.5),
-				Buckets: []prometheus.Bucket{{UpperBound: *prometheus.NewInt(0), Samples: 0}, {UpperBound: *prometheus.NewFloat(1e-7), Samples: 3}},
+				Buckets:                []prometheus.Bucket{{UpperBound: *prometheus.NewInt(0), Samples: 0}, {UpperBound: *prometheus.NewFloat(1e-7), Samples: 3}},
 			}},
 		},
 	}
@@ -201,7 +201,7 @@ func controlserverTypes(path string) error {
 			ExecOpts:           controlapi.SaveRestoreExecOpts{Argv: "/bin/save --x", Timeout: controlapi.DefaultSaveRestoreExecTimeout, ContainerID: "c1"},
 			UseCheckpointGofer: true, CudaCheckpointPath: "/usr/bin/cuda-checkpoint", CudaCheckpointSequential: true,
 			SplitFSCheckpointPaths: []fscheckpoint.Bundle{{Prefix: "fs/", Paths: []checkpoint.ResourceID{{ContainerName: "c1", Path: "/data"}}}, {Prefix: ""}},
-			RunscVersion: "release-1", ValidateMetadata: true, GraphEngine: &gt,
+			RunscVersion:           "release-1", ValidateMetadata: true, GraphEngine: &gt,
 		}},
 		{"SaveOpts", &controlapi.SaveOpts{Key: []byte{}, Metadata: map[string]string{}, GraphEngine: &gf}},
 		{"MemoryUsageOpts", &controlapi.MemoryUsageOpts{Full: true}},
