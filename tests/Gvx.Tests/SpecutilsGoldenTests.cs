@@ -7,6 +7,7 @@ using Gvx.Sentry.Devices.Nvproxy.Nvconf;
 using Gvx.Sentry.Kernel.Auth;
 using Gvx.Specs;
 using SpecProcess = Gvx.Specs.Process;
+using UverbsSpec = Gvx.Rdma.UverbsSpec;
 
 namespace Gvx.Tests;
 
