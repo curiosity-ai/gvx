@@ -27,6 +27,18 @@ public sealed class RateLimiter
         _burst = burst;
     }
 
+    private RateLimiter(double limit, int burst)
+    {
+        // Go's rate.Inf is math.MaxFloat64, not +Inf.
+        _inf = limit == double.MaxValue;
+        _limit = limit;
+        _burst = burst;
+        _tokens = burst;
+    }
+
+    /// <summary>Allows limit events per second with the given burst (Go: rate.NewLimiter).</summary>
+    public static RateLimiter FromLimit(double limit, int burst) => new(limit, burst);
+
     /// <summary>Go: time.Duration.Seconds.</summary>
     private static double Seconds(long d)
     {
@@ -60,7 +72,7 @@ public sealed class RateLimiter
                 long last = t < _last ? t : _last;
                 elapsed = t - last;
             }
-            double tokens = _tokens + Seconds(elapsed) * _limit;
+            double tokens = _tokens + (_limit <= 0 ? 0 : Seconds(elapsed) * _limit);
             if (tokens > _burst)
             {
                 tokens = _burst;
@@ -69,7 +81,7 @@ public sealed class RateLimiter
             long wait = 0;
             if (tokens < 0)
             {
-                double d = -tokens / _limit * 1e9;
+                double d = _limit <= 0 ? double.PositiveInfinity : -tokens / _limit * 1e9;
                 wait = d > long.MaxValue ? long.MaxValue : (long)d;
             }
             bool ok = 1 <= _burst && wait <= 0;
