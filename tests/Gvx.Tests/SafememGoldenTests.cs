@@ -151,4 +151,30 @@ public sealed class SafememGoldenTests
         Assert.True(allocated == 0, $"allocated {allocated} bytes");
         Assert.True(total > 0);
     }
+
+    [Fact]
+    public void CopyBytesMatchesCopyTo()
+    {
+        var rnd = new Random(7);
+        byte[] src = new byte[20000];
+        rnd.NextBytes(src);
+        foreach (int len in new[] { 0, 1, 2047, 2048, 2049, 4095, 4096, 4097, 6000, 16383, 16384, 20000 })
+        {
+            byte[] want = new byte[len + 64];
+            byte[] got = new byte[len + 64];
+            rnd.NextBytes(want);
+            want.AsSpan().CopyTo(got);
+            src.AsSpan(0, len).CopyTo(want.AsSpan(32));
+            Block.CopyBytes(src.AsSpan(0, len), got.AsSpan(32));
+            Assert.Equal(want, got);
+        }
+
+        // Overlapping spans keep memmove semantics.
+        byte[] a = new byte[12000];
+        rnd.NextBytes(a);
+        byte[] b = (byte[])a.Clone();
+        a.AsSpan(0, 8000).CopyTo(a.AsSpan(100));
+        Block.CopyBytes(b.AsSpan(0, 8000), b.AsSpan(100));
+        Assert.Equal(a, b);
+    }
 }

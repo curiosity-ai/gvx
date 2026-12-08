@@ -128,6 +128,7 @@ public class MmBench
     private Addr _addr;
     private readonly byte[] _buf = new byte[4096];
     private MMapOpts _opts = null!;
+    private MMapOpts _popOpts = null!;
 
     /// <summary>
     /// Returns a memory manager with a 64-page private anonymous vma whose
@@ -181,6 +182,16 @@ public class MmBench
             MaxPerms = AccessType.AnyAccess,
             Private = true,
         };
+        // Populated read-write pages: mmap allocates from the MemoryFile and
+        // munmap frees the pages to the releaser.
+        _popOpts = new MMapOpts
+        {
+            Length = 16 * HostArch.PageSize,
+            Perms = AccessType.ReadWrite,
+            MaxPerms = AccessType.AnyAccess,
+            Private = true,
+            PlatformEffect = MMapPlatformEffect.PlatformEffectPopulate,
+        };
     }
 
     [GlobalCleanup]
@@ -226,6 +237,15 @@ public class MmBench
     public void MMapMUnmap()
     {
         if (_mm.MMap(_ctx, _opts, out Addr addr) != Errno.NOERRNO || _mm.MUnmap(_ctx, addr, _opts.Length) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("mmap");
+        }
+    }
+
+    [Benchmark(Description = "Mm/MMapPopulateMUnmap")]
+    public void MMapPopulateMUnmap()
+    {
+        if (_mm.MMap(_ctx, _popOpts, out Addr addr) != Errno.NOERRNO || _mm.MUnmap(_ctx, addr, _popOpts.Length) != Errno.NOERRNO)
         {
             throw new InvalidOperationException("mmap");
         }
