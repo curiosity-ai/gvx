@@ -5,6 +5,7 @@ package main
 // names. Each op moves 64 bytes through a pipe or socketpair and back out.
 
 import (
+	"runtime"
 	"syscall"
 	"testing"
 
@@ -54,21 +55,35 @@ func BenchmarkHost(b *testing.B) {
 			}
 		}
 	})
-	b.Run("FdnotifierWakeup", func(b *testing.B) {
-		// One byte in, one epoll wakeup through the notifier thread, one byte out.
-		r, w := hostBenchPipe(b, syscall.O_NONBLOCK)
-		var q waiter.Queue
-		e, ch := waiter.NewChannelEntry(waiter.EventIn)
-		q.EventRegister(&e)
-		if err := fdnotifier.AddFD(int32(r), &q); err != nil {
-			b.Fatal(err)
+	// One byte in, one epoll wakeup through the notifier, one byte out. In
+	// FdnotifierWakeup the waiting goroutine may run on any M; usually it
+	// resumes on the notifier's M without a host thread wakeup. In
+	// FdnotifierWakeupLockedThread it is locked to its own OS thread, so each
+	// op wakes that thread, as a blocked .NET thread must be woken.
+	for _, locked := range []bool{false, true} {
+		name := "FdnotifierWakeup"
+		if locked {
+			name = "FdnotifierWakeupLockedThread"
 		}
-		defer fdnotifier.RemoveFD(int32(r))
-		buf := make([]byte, 1)
-		for b.Loop() {
-			syscall.Write(w, buf)
-			<-ch
-			syscall.Read(r, buf)
-		}
-	})
+		b.Run(name, func(b *testing.B) {
+			if locked {
+				runtime.LockOSThread()
+				defer runtime.UnlockOSThread()
+			}
+			r, w := hostBenchPipe(b, syscall.O_NONBLOCK)
+			var q waiter.Queue
+			e, ch := waiter.NewChannelEntry(waiter.EventIn)
+			q.EventRegister(&e)
+			if err := fdnotifier.AddFD(int32(r), &q); err != nil {
+				b.Fatal(err)
+			}
+			defer fdnotifier.RemoveFD(int32(r))
+			buf := make([]byte, 1)
+			for b.Loop() {
+				syscall.Write(w, buf)
+				<-ch
+				syscall.Read(r, buf)
+			}
+		})
+	}
 }

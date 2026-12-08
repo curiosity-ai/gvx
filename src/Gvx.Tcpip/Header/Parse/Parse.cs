@@ -1,13 +1,12 @@
 // Port of pkg/tcpip/header/parse/parse.go: parses network and transport
-// headers into a packet buffer. Pending: IPv6, which waits for the ipv6
-// protocol.
+// headers into a packet buffer. IPv6 lives in ParseIPv6.cs.
 
 using Gvx.Tcpip.Stack;
 
 namespace Gvx.Tcpip.Header.Parse;
 
 /// <summary>Header parsing into packet buffers (package parse).</summary>
-public static class Parse
+public static partial class Parse
 {
     /// <summary>Consumes an ARP header into the network header.</summary>
     public static bool ARP(PacketBuffer pkt)

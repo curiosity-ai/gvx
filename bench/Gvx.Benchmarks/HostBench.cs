@@ -4,6 +4,8 @@
 using BenchmarkDotNet.Attributes;
 using Gvx.Errors;
 using Gvx.Fd;
+using System.Runtime.CompilerServices;
+using Gvx.Fdnotifier;
 using Gvx.Interop;
 using Gvx.Sync;
 using Gvx.Waiter;
@@ -29,6 +31,9 @@ public class HostBench
     private int _ew;
     private readonly byte[] _one = GC.AllocateArray<byte>(1, pinned: true);
     private Notification _ch = null!;
+    private int _ar;
+    private int _aw;
+    private readonly ReadinessWaiter _ready = new();
 
     [GlobalSetup]
     public void Setup()
@@ -40,6 +45,16 @@ public class HostBench
         var q = new Queue();
         q.EventRegister(Entry.NewChannelEntry(EventMask.EventIn, out _ch));
         if (Fdnotifier.Fdnotifier.AddFD(_er, q) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("AddFD");
+        }
+        if (Posix.Pipe2(OCloexec | 0x800, out _ar, out _aw) < 0)
+        {
+            throw new InvalidOperationException("pipe2");
+        }
+        var aq = new Queue();
+        aq.EventRegister(new Entry(_ready, EventMask.EventIn));
+        if (Fdnotifier.Fdnotifier.AddFD(_ar, aq) != Errno.NOERRNO)
         {
             throw new InvalidOperationException("AddFD");
         }
@@ -65,6 +80,9 @@ public class HostBench
         Fdnotifier.Fdnotifier.RemoveFD(_er);
         Posix.Close(_er);
         Posix.Close(_ew);
+        Fdnotifier.Fdnotifier.RemoveFD(_ar);
+        Posix.Close(_ar);
+        Posix.Close(_aw);
     }
 
     [Benchmark(Description = "Host/FdPipeWriteRead")]
@@ -87,22 +105,30 @@ public class HostBench
         return n;
     }
 
-    [Benchmark(Description = "Host/FdnotifierWakeup")]
-    public long FdnotifierWakeup()
+    private const int WakeOps = 1024;
+
+    // The goroutine twin: the waiter awaits a ReadinessWaiter, so the
+    // notifier thread runs the continuation inline, as Go resumes the
+    // waiting goroutine on the notifier's M. Each invocation runs WakeOps ops.
+    [Benchmark(Description = "Host/FdnotifierWakeup", OperationsPerInvoke = WakeOps)]
+    [AsyncMethodBuilder(typeof(PoolingAsyncValueTaskMethodBuilder))]
+    public async ValueTask FdnotifierWakeup()
+    {
+        for (int i = 0; i < WakeOps; i++)
+        {
+            Posix.Write(_aw, _one);
+            await _ready.WaitAsync();
+            Posix.Read(_ar, _one);
+        }
+    }
+
+    // The locked-thread twin: the waiter blocks its own thread, which the
+    // notifier thread must wake.
+    [Benchmark(Description = "Host/FdnotifierWakeupLockedThread")]
+    public long FdnotifierWakeupLockedThread()
     {
         Posix.Write(_ew, _one);
-        // Go parks the goroutine, and its M spins for work before it sleeps,
-        // so the wakeup rarely needs a futex. Spin the same way first.
-        var spin = default(SpinWait);
-        while (!_ch.TryReceive())
-        {
-            if (spin.Count >= 100)
-            {
-                _ch.Receive();
-                break;
-            }
-            spin.SpinOnce(sleep1Threshold: -1);
-        }
+        _ch.Receive();
         return Posix.Read(_er, _one);
     }
 }

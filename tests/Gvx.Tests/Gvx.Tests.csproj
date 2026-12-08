@@ -3,6 +3,10 @@
     <IsTestProject>true</IsTestProject>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
+    <!-- Allocation tests measure bytes allocated on the current thread. Tiered
+         recompilation can allocate during a measured loop on a loaded machine,
+         so tests JIT each method once at full optimization. -->
+    <TieredCompilation>false</TieredCompilation>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
@@ -22,6 +26,7 @@
     <ProjectReference Include="..\..\src\Gvx.Sentry\Gvx.Sentry.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Shim\Gvx.Shim.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Urpc\Gvx.Urpc.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Control\Gvx.Control.csproj" />
     <ProjectReference Include="..\..\src\Gvx.Runsc\Gvx.Runsc.csproj" />
     <ProjectReference Include="..\..\src\Gvx.State\Gvx.State.csproj" />
     <ProjectReference Include="..\..\src\Gvx.State.Generators\Gvx.State.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

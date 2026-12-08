@@ -100,12 +100,18 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         }
     }
 
+    private readonly bool _experimentIPOptionEnabled;
+
+    /// <summary>Reports whether the NIC supports the experiment IP option (GetExperimentIPOptionEnabled).</summary>
+    internal bool GetExperimentIPOptionEnabled() => _experimentIPOptionEnabled;
+
     internal Nic(Stack stack, NICID id, ILinkEndpoint ep, NICOptions opts)
     {
         Link = ep;
         Stack = stack;
         _id = id;
         _name = opts.Name ?? "";
+        _experimentIPOptionEnabled = opts.EnableExperimentIPOption;
         Context = opts.Context;
         Kind = opts.Kind ?? "";
         MinMTU = opts.MinMTU;
