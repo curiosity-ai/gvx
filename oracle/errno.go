@@ -105,6 +105,18 @@ func genErrnoCS(out string) error {
 		}
 		fmt.Fprintf(&b, "        %s,\n", strconv.Quote(msg))
 	}
-	b.WriteString("    ];\n}\n")
+	b.WriteString("    ];\n\n")
+	// Go's syscall.Errno.Error() text on Linux, for host errors that Go
+	// returns unwrapped (unix.Errno).
+	b.WriteString("    // Index = errno value; syscall.Errno(i).Error() on linux.\n")
+	b.WriteString("    private static readonly string[] s_hostMessages =\n    [\n")
+	for e := uint64(0); e <= maxErrno; e++ {
+		fmt.Fprintf(&b, "        %s,\n", strconv.Quote(syscall.Errno(e).Error()))
+	}
+	b.WriteString("    ];\n\n")
+	b.WriteString("    /// <summary>\n    /// Returns Go's syscall.Errno text for e on Linux (\"bad file descriptor\" for EBADF), or\n")
+	b.WriteString("    /// \"errno N\" for values outside the table, as Go prints them.\n    /// </summary>\n")
+	b.WriteString("    public static string HostMessage(this Errno e) =>\n        (uint)e < (uint)s_hostMessages.Length ? s_hostMessages[(uint)e] : \"errno \" + ((uint)e).ToString(System.Globalization.CultureInfo.InvariantCulture);\n")
+	b.WriteString("}\n")
 	return os.WriteFile(out, b.Bytes(), 0o644)
 }

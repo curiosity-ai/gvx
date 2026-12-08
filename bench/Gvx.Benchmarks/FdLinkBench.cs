@@ -2,7 +2,14 @@
 // fdbased dispatch and write paths over a socketpair.
 using System.Runtime.InteropServices;
 using BenchmarkDotNet.Attributes;
+using Gvx.Interop;
+using Gvx.Tcpip;
+using Gvx.Tcpip.Header;
+using Gvx.Tcpip.Link.Fdbased;
 using Gvx.Tcpip.Link.Sharedmem.Queue;
+using Gvx.Tcpip.Stack;
+using FdOptions = Gvx.Tcpip.Link.Fdbased.Options;
+using H = Gvx.Tcpip.Header.Header;
 using PipeRx = Gvx.Tcpip.Link.Sharedmem.Pipe.Rx;
 using PipeTx = Gvx.Tcpip.Link.Sharedmem.Pipe.Tx;
 using Q = Gvx.Tcpip.Link.Sharedmem.Queue.Queue;
@@ -44,6 +51,113 @@ public class FdLinkBench
         _peerRx.Init(Addr(_txb), _txb.Length);
         _peerTx.Init(Addr(_rxb), _rxb.Length);
     }
+
+    private const int DispatchOps = 4096;
+    private static readonly LinkAddress Mac0 = new([2, 0, 0, 0, 0, 1]);
+    private static readonly LinkAddress Mac1 = new([2, 0, 0, 0, 0, 2]);
+    private readonly byte[] _payload = new byte[64];
+    private readonly byte[] _readBuf = new byte[2048];
+    private byte[] _frame = [];
+    private ILinkEndpoint _ep = null!;
+    private int _epFd;
+    private int _peer;
+    private PacketBufferList _list;
+    private readonly FdlSink _sink = new();
+
+    private sealed class FdlSink : INetworkDispatcher
+    {
+        public long N;
+
+        public void DeliverNetworkPacket(NetworkProtocolNumber protocol, PacketBuffer pkt) => Interlocked.Increment(ref N);
+
+        public void DeliverLinkPacket(NetworkProtocolNumber protocol, PacketBuffer pkt)
+        {
+        }
+    }
+
+    private void SetupEndpoint(PacketDispatchMode mode)
+    {
+        if (Posix.Socketpair(1, 5, 0, out _epFd, out _peer) != 0)
+        {
+            throw new InvalidOperationException("socketpair");
+        }
+        _ep = Fdbased.New(new FdOptions
+        {
+            FDs = [_epFd],
+            MTU = 1500,
+            EthernetHeader = true,
+            Address = Mac0,
+            PacketDispatchMode = mode,
+            ProcessorsPerChannel = 1,
+        });
+        _frame = new byte[H.EthernetMinimumSize + 64];
+        new Ethernet(_frame).Encode(new EthernetFields { SrcAddr = Mac1, DstAddr = Mac0, Type = H.IPv4ProtocolNumber });
+    }
+
+    [GlobalSetup(Target = nameof(FdlFdbasedWrite))]
+    public void SetupWrite() => SetupEndpoint(PacketDispatchMode.RecvMMsg);
+
+    [GlobalSetup(Target = nameof(FdlFdbasedDispatchReadv))]
+    public void SetupReadv()
+    {
+        SetupEndpoint(PacketDispatchMode.Readv);
+        _ep.Attach(_sink);
+    }
+
+    [GlobalSetup(Target = nameof(FdlFdbasedDispatchRecvMMsg))]
+    public void SetupRecvMMsg()
+    {
+        SetupEndpoint(PacketDispatchMode.RecvMMsg);
+        _ep.Attach(_sink);
+    }
+
+    [GlobalCleanup(Targets = [nameof(FdlFdbasedWrite), nameof(FdlFdbasedDispatchReadv), nameof(FdlFdbasedDispatchRecvMMsg)])]
+    public void CleanupEndpoint()
+    {
+        _ep.Attach(null);
+        _ep.Close();
+        Posix.Close(_epFd);
+        Posix.Close(_peer);
+    }
+
+    [Benchmark]
+    public void FdlFdbasedWrite()
+    {
+        PacketBuffer p = PacketBuffer.NewPacketBuffer(new PacketBufferOptions { ReserveHeaderBytes = 32, Payload = Gvx.Buffer.MakeWithData(_payload) });
+        p.NetworkProtocolNumber = H.IPv4ProtocolNumber;
+        p.EgressRoute.LocalLinkAddress = Mac0;
+        p.EgressRoute.RemoteLinkAddress = Mac1;
+        _ep.AddHeader(p);
+        _list.PushBack(p);
+        _ep.WritePackets(_list, out _);
+        _list.Reset();
+        if (Posix.Read(_peer, _readBuf) < 0)
+        {
+            throw new InvalidOperationException("read");
+        }
+    }
+
+    private void Dispatch()
+    {
+        long target = Interlocked.Read(ref _sink.N) + DispatchOps;
+        for (int i = 0; i < DispatchOps; i++)
+        {
+            if (Posix.Write(_peer, _frame) < 0)
+            {
+                throw new InvalidOperationException("write");
+            }
+        }
+        while (Interlocked.Read(ref _sink.N) < target)
+        {
+            Thread.Yield();
+        }
+    }
+
+    [Benchmark(OperationsPerInvoke = DispatchOps)]
+    public void FdlFdbasedDispatchReadv() => Dispatch();
+
+    [Benchmark(OperationsPerInvoke = DispatchOps)]
+    public void FdlFdbasedDispatchRecvMMsg() => Dispatch();
 
     [Benchmark]
     public void FdlQueueTxRoundTrip()
