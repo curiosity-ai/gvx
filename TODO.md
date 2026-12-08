@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 229 of 425 packages, 404828 of 971148 non-test Go lines (41.69%).
+Ported: 234 of 425 packages, 409207 of 971148 non-test Go lines (42.14%).
 
 ### Level 0
 
@@ -59,7 +59,7 @@ Ported: 229 of 425 packages, 404828 of 971148 non-test Go lines (41.69%).
 - [ ] `internal/hvtest` (121 lines)
 - [ ] `internal/pjdfsreport` (284 lines)
 - [ ] `internal/testdns` (149 lines)
-- [ ] `internal/testelf` (1022 lines)
+- [x] `internal/testelf` (1022 lines): `none: fixtures come from oracle/testelfshadow`
 - [ ] `internal/testimage` (322 lines)
 - [x] `internal/weakmap` (184 lines): `Gvx.Base/Weakmap/WeakMap.cs`
 - [x] `internal/xsys/unix` (53978 lines): `replaced by targeted P/Invoke in Gvx.Interop.Posix (add calls as ports need them)`
@@ -330,7 +330,7 @@ Ported: 229 of 425 packages, 404828 of 971148 non-test Go lines (41.69%).
 - [x] `pkg/control/api` (41 lines): `Gvx.Control/`
 - [x] `pkg/control/client` (36 lines): `Gvx.Control/`
 - [ ] `pkg/control/server` (172 lines)
-- [ ] `pkg/devutil` (198 lines)
+- [x] `pkg/devutil` (198 lines): `Gvx.Gofer/Devutil/`
 - [x] `pkg/metric` (2776 lines): `Gvx.Metric/`
 - [ ] `pkg/ring0` (2175 lines): partial, `Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)`
 - [ ] `pkg/sentry/control/controlapi` (788 lines): partial, `Gvx.Control/ (metrics.go, state.go, usage.go pending)`
@@ -412,10 +412,10 @@ Ported: 229 of 425 packages, 404828 of 971148 non-test Go lines (41.69%).
 
 - [x] `pkg/sentry/fsimpl/chunkcache` (1000 lines): `Gvx.Sentry/Fsimpl/Chunkcache/`
 - [ ] `pkg/sentry/fsimpl/erofs` (3195 lines)
-- [ ] `pkg/sentry/fsimpl/mqfs` (917 lines)
+- [x] `pkg/sentry/fsimpl/mqfs` (917 lines): `Gvx.Sentry/Fsimpl/Mqfs/`
 - [x] `pkg/sentry/fsimpl/nsfs` (567 lines): `Gvx.Sentry/Fsimpl/Nsfs/`
 - [ ] `pkg/sentry/fsimpl/overlay` (7705 lines)
-- [ ] `pkg/sentry/fsimpl/pipefs` (337 lines)
+- [x] `pkg/sentry/fsimpl/pipefs` (337 lines): `Gvx.Sentry/Fsimpl/Pipefs/`
 - [x] `pkg/sentry/fsimpl/sockfs` (237 lines): `Gvx.Sentry/Fsimpl/Sockfs/`
 - [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (tar, fscheckpoint, and save/restore deferred)`
 - [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/`
@@ -438,7 +438,7 @@ Ported: 229 of 425 packages, 404828 of 971148 non-test Go lines (41.69%).
 ### Level 18
 
 - [ ] `pkg/sentry/fsimpl/devtmpfs` (147 lines)
-- [ ] `pkg/sentry/loader` (1905 lines)
+- [x] `pkg/sentry/loader` (1905 lines): `Gvx.Sentry/Loader/ (save/restore not ported)`
 - [ ] `pkg/sentry/socket/plugin` (135 lines)
 - [ ] `runsc/client` (130 lines)
 - [ ] `runsc/cmd/netgofer` (31 lines)
