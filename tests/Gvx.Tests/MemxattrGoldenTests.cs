@@ -14,7 +14,7 @@ namespace Gvx.Tests;
 
 public class MemxattrGoldenTests
 {
-    private static byte[][] Values()
+    internal static byte[][] Values()
     {
         byte[] v2 = new byte[Linux.XATTR_CAPS_SZ_2];
         BinaryPrimitives.WriteUInt32LittleEndian(v2, (uint)(Linux.VFS_CAP_REVISION_2 | Linux.VFS_CAP_FLAGS_EFFECTIVE));
