@@ -6,6 +6,7 @@ require (
 	github.com/containerd/ttrpc v1.2.7
 	github.com/klauspost/compress v1.20.5
 	github.com/opencontainers/runtime-spec v1.2.1
+	golang.org/x/arch v0.32.0
 	golang.org/x/sys v0.48.0
 	golang.org/x/time v0.15.0
 	golang.org/x/tools v0.51.0

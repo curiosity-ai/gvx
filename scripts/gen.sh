@@ -40,6 +40,7 @@ else
 fi
 go run . errno-cs "$root/src/Gvx.Base/Errors/Errno.g.cs"
 go run . cpuid-cs "$root/src/Gvx.Base/Cpuid/Generated"
+go run . x86asm-cs "$root/src/Gvx.Platform/X86asm/Generated"
 # Protobuf messages: the Go tree ships only .pb.go files, so the oracle dumps
 # their embedded descriptors and protoc (from the Grpc.Tools package) emits C#.
 dotnet="${DOTNET:-$(command -v dotnet || echo /root/.dotnet/dotnet)}"

@@ -40,6 +40,10 @@ public static class Sysno
     public static readonly long Setsid = s_x64 ? 112 : 157;
     public static readonly long Tgkill = s_x64 ? 234 : 131;
     public static readonly long Getcpu = s_x64 ? 309 : 168;
+    public static readonly long RtSigreturn = s_x64 ? 15 : 139;
+    public static readonly long Futex = s_x64 ? 202 : 98;
+    public static readonly long Sigaltstack = s_x64 ? 131 : 132;
+    public static readonly long ExitGroup = s_x64 ? 231 : 94;
 
     /// <summary>time(2); arm64 has none, so -1 there.</summary>
     public static readonly long Time = s_x64 ? 201 : -1;
@@ -96,6 +100,10 @@ public static class Sysno
         "SETSID" => Setsid,
         "TGKILL" => Tgkill,
         "GETCPU" => Getcpu,
+        "RT_SIGRETURN" => RtSigreturn,
+        "FUTEX" => Futex,
+        "SIGALTSTACK" => Sigaltstack,
+        "EXIT_GROUP" => ExitGroup,
         "TIME" => Time,
         "ARCH_PRCTL" => ArchPrctl,
         _ => -1,
