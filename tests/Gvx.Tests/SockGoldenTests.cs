@@ -42,6 +42,9 @@ internal sealed class SockTestFixture
     public ChannelEp Ch = null!;
     public TcpipStack S = null!;
     private Addr _scratch;
+
+    // Set once /dev/net/tun is registered.
+    private bool _tunRegistered;
     private readonly Dictionary<ushort, int> _ports = [];
 
     public static void RegisterProviders()
@@ -400,6 +403,10 @@ internal sealed class SockTestFixture
                 return "0";
             }
         }
+        if (fs[0] == "tun")
+        {
+            return TunOpen(t);
+        }
         var (f, s) = Sock(t, (int)n(1));
         if (f is null)
         {
@@ -407,12 +414,110 @@ internal sealed class SockTestFixture
         }
         try
         {
-            return s is null ? "-88" : SockOp(t, f, s, fs, n);
+            if (s is null)
+            {
+                return FileOp(t, f, fs, n) ?? "-88";
+            }
+            return SockOp(t, f, s, fs, n);
         }
         finally
         {
             f.DecRef(t);
         }
+    }
+
+    private static string Errnum(Errno e) => (-(long)KTask.ExtractErrno(e)).ToString(CultureInfo.InvariantCulture);
+
+    // Registers /dev/net/tun once and opens it, non-blocking, as the next descriptor.
+    private string TunOpen(KTask t)
+    {
+        var vfsObj = t.Kernel().VFS();
+        if (!_tunRegistered)
+        {
+            if (!Gvx.Sentry.Devices.Tundev.Tundev.IsNetTunSupported(t.NetworkContext()))
+            {
+                return "unsupported";
+            }
+            Gvx.Sentry.Devices.Tundev.Tundev.Register(vfsObj);
+            _tunRegistered = true;
+        }
+        var root = t.FSContext().RootDirectory();
+        try
+        {
+            var err = vfsObj.OpenDeviceSpecialFile(t, root.Mount, root.Dentry, DeviceKind.CharDevice, 10, 200,
+                new OpenOptions { Flags = Linux.O_RDWR | Linux.O_NONBLOCK }, out var file);
+            if (err != Errno.NOERRNO)
+            {
+                return Errnum(err);
+            }
+            try
+            {
+                if (t.NewFDFrom(0, file!, default, out int fd) != Errno.NOERRNO)
+                {
+                    throw new InvalidOperationException("NewFDFrom");
+                }
+                return fd.ToString(CultureInfo.InvariantCulture);
+            }
+            finally
+            {
+                file!.DecRef(t);
+            }
+        }
+        finally
+        {
+            root.DecRef(t);
+        }
+    }
+
+    // The operations that work on any file: ioctl, ready, fwrite, and fread.
+    private string? FileOp(KTask t, FileDescription file, string[] fs, Func<int, long> n)
+    {
+        switch (fs[0])
+        {
+            case "ready":
+                return "0x" + ((ulong)file.Readiness(EventMask.AllEvents)).ToString("x", CultureInfo.InvariantCulture);
+            case "ioctl":
+            {
+                var input = new byte[40];
+                if (fs.Length > 3)
+                {
+                    Encoding.ASCII.GetBytes(fs[3]).CopyTo(input, 0);
+                }
+                if (fs.Length > 4)
+                {
+                    Convert.FromHexString(fs[4]).CopyTo(input, 16);
+                }
+                t.CopyOutBytes(_scratch, input, out _);
+                var e = Ioctl(t, file, (ulong)n(2), out ulong r);
+                if (e != Errno.NOERRNO)
+                {
+                    return Errnum(e);
+                }
+                t.CopyInBytes(_scratch, input, out _);
+                return $"{(long)r} {Hex(input)}";
+            }
+            case "fwrite":
+            {
+                byte[] b = fs[2] == "-" ? [] : Convert.FromHexString(fs[2]);
+                t.CopyOutBytes(_scratch, b, out _);
+                Assert.Equal(Errno.NOERRNO, t.SingleIOSequence(_scratch, b.Length, default, out var src));
+                var err = file.Write(t, src, default, out long w);
+                return err != Errno.NOERRNO ? $"{w} {Errnum(err)}" : w.ToString(CultureInfo.InvariantCulture);
+            }
+            case "fread":
+            {
+                Assert.Equal(Errno.NOERRNO, t.SingleIOSequence(_scratch, n(2), default, out var dst));
+                var err = file.Read(t, dst, default, out long r);
+                if (err != Errno.NOERRNO)
+                {
+                    return $"{r} {Errnum(err)}";
+                }
+                var b = new byte[r];
+                t.CopyInBytes(_scratch, b, out _);
+                return $"{r} {Data(b)}";
+            }
+        }
+        return null;
     }
 
     private string SockOp(KTask t, FileDescription file, ISocket s, string[] fs, Func<int, long> n)

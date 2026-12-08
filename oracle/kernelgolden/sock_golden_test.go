@@ -23,6 +23,7 @@ import (
 	"z.gfire.dev/gvx/pkg/abi/linux"
 	"z.gfire.dev/gvx/pkg/hostarch"
 	"z.gfire.dev/gvx/pkg/sentry/arch"
+	"z.gfire.dev/gvx/pkg/sentry/devices/tundev"
 	"z.gfire.dev/gvx/pkg/sentry/inet"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
@@ -107,6 +108,8 @@ type sockFixture struct {
 	ch      *channel.Endpoint
 	scratch hostarch.Addr
 	ports   map[uint16]int
+	// tunRegistered is set once /dev/net/tun is registered.
+	tunRegistered bool
 }
 
 // port formats a port; ports the script never names print as e<n>, where
@@ -354,6 +357,10 @@ func (f *sockFixture) sockOp(line string) {
 			out = "0"
 			return
 		}
+		if fs[0] == "tun" {
+			out = f.tunOpen(t)
+			return
+		}
 		file, s := f.sock(t, int(n(1)))
 		if file == nil {
 			out = "-9"
@@ -361,6 +368,10 @@ func (f *sockFixture) sockOp(line string) {
 		}
 		defer file.DecRef(t)
 		if s == nil {
+			if r, ok := f.fileOp(t, file, fs, n); ok {
+				out = r
+				return
+			}
 			out = "-88"
 			return
 		}
@@ -552,6 +563,86 @@ func (f *sockFixture) sockOp(line string) {
 		}
 	})
 	fmt.Fprintf(f.w, "= %s\n", out)
+}
+
+// tunOpen registers /dev/net/tun (pkg/sentry/devices/tundev) once and
+// opens it, non-blocking, as the next descriptor.
+func (f *sockFixture) tunOpen(t *kernel.Task) string {
+	vfsObj := t.Kernel().VFS()
+	if !f.tunRegistered {
+		if !tundev.IsNetTunSupported(t.NetworkContext()) {
+			return "unsupported"
+		}
+		if err := tundev.Register(vfsObj); err != nil {
+			f.t.Fatalf("tundev.Register: %v", err)
+		}
+		f.tunRegistered = true
+	}
+	root := t.FSContext().RootDirectory()
+	defer root.DecRef(t)
+	file, err := vfsObj.OpenDeviceSpecialFile(t, root.Mount(), root.Dentry(), vfs.CharDevice, 10, 200, &vfs.OpenOptions{Flags: linux.O_RDWR | linux.O_NONBLOCK})
+	if err != nil {
+		return strconv.FormatInt(kernelErrno(err), 10)
+	}
+	defer file.DecRef(t)
+	fd, nerr := t.NewFDFrom(0, file, kernel.FDFlags{})
+	if nerr != nil {
+		f.t.Fatalf("NewFDFrom: %v", nerr)
+	}
+	return strconv.Itoa(int(fd))
+}
+
+// fileOp runs the operations that work on any file: ioctl, ready, fwrite
+// <fd> <hex>, and fread <fd> <n>.
+func (f *sockFixture) fileOp(t *kernel.Task, file *vfs.FileDescription, fs []string, n func(int) int64) (string, bool) {
+	switch fs[0] {
+	case "ready":
+		return fmt.Sprintf("%#x", uint64(file.Readiness(waiter.AllEvents))), true
+	case "ioctl":
+		var in [40]byte
+		if len(fs) > 3 {
+			copy(in[:], fs[3])
+		}
+		if len(fs) > 4 {
+			h, _ := hex.DecodeString(fs[4])
+			copy(in[16:], h)
+		}
+		t.CopyOutBytes(f.scratch, in[:])
+		r, err := f.ioctl(t, file, uint64(n(2)))
+		if err != nil {
+			return strconv.FormatInt(kernelErrno(err), 10), true
+		}
+		t.CopyInBytes(f.scratch, in[:])
+		return fmt.Sprintf("%d %s", r, hex.EncodeToString(in[:])), true
+	case "fwrite":
+		var b []byte
+		if fs[2] != "-" {
+			b, _ = hex.DecodeString(fs[2])
+		}
+		t.CopyOutBytes(f.scratch, b)
+		src, err := t.SingleIOSequence(f.scratch, len(b), usermem.IOOpts{})
+		if err != nil {
+			f.t.Fatalf("SingleIOSequence: %v", err)
+		}
+		w, err := file.Write(t, src, vfs.WriteOptions{})
+		if err != nil {
+			return fmt.Sprintf("%d %d", w, kernelErrno(err)), true
+		}
+		return strconv.FormatInt(w, 10), true
+	case "fread":
+		dst, err := t.SingleIOSequence(f.scratch, int(n(2)), usermem.IOOpts{})
+		if err != nil {
+			f.t.Fatalf("SingleIOSequence: %v", err)
+		}
+		r, err := file.Read(t, dst, vfs.ReadOptions{})
+		if err != nil {
+			return fmt.Sprintf("%d %d", r, kernelErrno(err)), true
+		}
+		b := make([]byte, r)
+		t.CopyInBytes(f.scratch, b)
+		return fmt.Sprintf("%d %s", r, sockData(b)), true
+	}
+	return "", false
 }
 
 // sockNonblock makes file non-blocking, so no operation sleeps.
@@ -1025,5 +1116,37 @@ var sockScript = []string{
 	"ioctl 0 0x891b eth0",       // SIOCGIFNETMASK
 	"ioctl 0 0x8921 lo",         // SIOCGIFMTU
 	"ioctl 0 0x8910 x 01000000", // SIOCGIFNAME
+	"close 0",
+
+	// /dev/net/tun (pkg/sentry/devices/tundev). 0x400454ca is TUNSETIFF,
+	// 0x800454d2 TUNGETIFF, 0x400454cb TUNSETPERSIST; flags 0x1001 are
+	// IFF_TUN|IFF_NO_PI, 0x0002 IFF_TAP, 0x8000 an unsupported bit.
+	"tun",
+	"ready 0",
+	"fread 0 64",
+	"fwrite 0 4500",
+	"ioctl 0 0x800454d2",
+	"ioctl 0 0x5401",
+	"ioctl 0 0x400454ca tun0 0110",
+	"ioctl 0 0x800454d2",
+	"ready 0",
+	"fread 0 64",
+	"fwrite 0 -",
+	"fwrite 0 450000140000000040010000c0a80001c0a80002",
+	"ioctl 0 0x400454ca tun1 0110",
+	"tun",
+	"ioctl 1 0x400454ca tun0 0110",
+	"ioctl 1 0x400454ca tap0 0200",
+	"ioctl 1 0x800454d2",
+	"ioctl 1 0x400454cb",
+	"tun",
+	"ioctl 2 0x400454ca tap1 0280",
+	"ioctl 2 0x800454d2",
+	"close 2",
+	"close 1",
+	"close 0",
+	"socket 2 2 0",
+	"ioctl 0 0x8933 tun0", // SIOCGIFINDEX
+	"ioctl 0 0x8933 tap0",
 	"close 0",
 }
