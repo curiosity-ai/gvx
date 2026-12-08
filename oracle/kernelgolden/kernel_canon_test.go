@@ -140,13 +140,17 @@ func (g *canonGraph) canon(sb *strings.Builder) {
 	for _, id := range ids {
 		reach(id)
 	}
+	final := func(x uint64) string {
+		if c, ok := canon[x]; ok {
+			return "o" + strconv.Itoa(c)
+		}
+		return fmt.Sprintf("?r%d", x)
+	}
 	for _, id := range order {
-		r := canonRenderer{g: g, name: func(x uint64) string {
-			if c, ok := canon[x]; ok {
-				return "o" + strconv.Itoa(c)
-			}
-			return fmt.Sprintf("?r%d", x)
-		}, sortName: label}
+		// Map entries whose text ties under the labels (for example the
+		// mappings of two identical forked address spaces) sort by their
+		// text under the final numbers, so Go's map order cannot show.
+		r := canonRenderer{g: g, name: final, sortName: label, tieName: final}
 		r.render(g.objects[id])
 		fmt.Fprintf(sb, "o%d = %s\n", canon[id], r.out.String())
 	}
@@ -156,6 +160,8 @@ type canonRenderer struct {
 	g        *canonGraph
 	name     func(uint64) string
 	sortName func(uint64) string
+	// tieName, when set, orders map entries that tie under sortName.
+	tieName func(uint64) string
 	out      strings.Builder
 }
 
@@ -227,6 +233,7 @@ func (r *canonRenderer) render(o wire.Object) {
 	case *wire.Map:
 		type entry struct {
 			key string
+			tie string
 			i   int
 		}
 		entries := make([]entry, len(x.Keys))
@@ -235,9 +242,21 @@ func (r *canonRenderer) render(o wire.Object) {
 			k.render(x.Keys[i])
 			k.out.WriteString(": ")
 			k.render(x.Values[i])
-			entries[i] = entry{k.out.String(), i}
+			entries[i] = entry{key: k.out.String(), i: i}
+			if r.tieName != nil {
+				t := canonRenderer{g: r.g, name: r.tieName, sortName: r.sortName, tieName: r.tieName}
+				t.render(x.Keys[i])
+				t.out.WriteString(": ")
+				t.render(x.Values[i])
+				entries[i].tie = t.out.String()
+			}
 		}
-		sort.SliceStable(entries, func(i, j int) bool { return entries[i].key < entries[j].key })
+		sort.SliceStable(entries, func(i, j int) bool {
+			if entries[i].key != entries[j].key {
+				return entries[i].key < entries[j].key
+			}
+			return entries[i].tie < entries[j].tie
+		})
 		r.out.WriteString("map{")
 		for n, e := range entries {
 			if n > 0 {

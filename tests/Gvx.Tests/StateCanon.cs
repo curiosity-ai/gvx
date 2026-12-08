@@ -180,15 +180,17 @@ internal static class StateCanon
         }
         foreach (ulong id in order)
         {
-            var r = new Renderer(g, x => canon.TryGetValue(x, out int c) ? "o" + c.ToString(CultureInfo.InvariantCulture) : $"?r{x}",
-                id => labels.GetValueOrDefault(id, "?"), mask);
+            // Map entries that tie under the labels sort by their text under
+            // the final numbers, so Go's map order cannot show.
+            Func<ulong, string> final = x => canon.TryGetValue(x, out int c) ? "o" + c.ToString(CultureInfo.InvariantCulture) : $"?r{x}";
+            var r = new Renderer(g, final, id => labels.GetValueOrDefault(id, "?"), mask, final);
             r.Render(g.Objects[id], "");
             sb.Append(CultureInfo.InvariantCulture, $"o{canon[id]} = ").Append(r.Out).Append('\n');
         }
     }
 
     /// <summary>Renders wire objects; refs print through name, and map entries sort by their text under sortName.</summary>
-    private sealed class Renderer(Graph g, Func<ulong, string> name, Func<ulong, string> sortName, Func<string, string, string, string?>? mask)
+    private sealed class Renderer(Graph g, Func<ulong, string> name, Func<ulong, string> sortName, Func<string, string, string, string?>? mask, Func<ulong, string>? tieName = null)
     {
         public readonly StringBuilder Out = new();
 
@@ -284,7 +286,7 @@ internal static class StateCanon
                         IObject? f = s.Field(i);
                         if (mask is not null)
                         {
-                            var probe = new Renderer(g, name, sortName, mask);
+                            var probe = new Renderer(g, name, sortName, mask, tieName);
                             probe.Render(f, "");
                             string? m = mask(tn, fn, probe.Out.ToString());
                             if (m is not null)
@@ -300,19 +302,37 @@ internal static class StateCanon
                 }
                 case Map m:
                 {
-                    var entries = new List<(string Key, int Index)>();
+                    var entries = new List<(string Key, string Tie, int Index)>();
                     for (int i = 0; i < m.Keys.Length; i++)
                     {
                         var k = new Renderer(g, sortName, sortName, mask);
                         k.Render(m.Keys[i], "");
                         k.Out.Append(": ");
                         k.Render(m.Values[i], "");
-                        entries.Add((k.Out.ToString(), i));
+                        string tie = "";
+                        if (tieName is not null)
+                        {
+                            var t = new Renderer(g, tieName, sortName, mask, tieName);
+                            t.Render(m.Keys[i], "");
+                            t.Out.Append(": ");
+                            t.Render(m.Values[i], "");
+                            tie = t.Out.ToString();
+                        }
+                        entries.Add((k.Out.ToString(), tie, i));
                     }
-                    entries.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+                    // Stable, as Go's sort.SliceStable.
+                    entries.Sort((a, b) =>
+                    {
+                        int c = string.CompareOrdinal(a.Key, b.Key);
+                        if (c == 0)
+                        {
+                            c = string.CompareOrdinal(a.Tie, b.Tie);
+                        }
+                        return c != 0 ? c : a.Index.CompareTo(b.Index);
+                    });
                     Out.Append("map{");
                     bool first = true;
-                    foreach ((_, int i) in entries)
+                    foreach ((_, _, int i) in entries)
                     {
                         if (!first)
                         {
