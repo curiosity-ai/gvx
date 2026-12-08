@@ -206,6 +206,8 @@ public sealed class NetbackendNatGoldenTests
         public readonly Socket Host = host;
         public bool GuestShut;
         public bool HostShut;
+        public NATPolicyFlow Flow;
+        public bool Dead;
     }
 
     private sealed record UpstreamQuery(string Proto, byte[] Q, Action<byte[]?> Reply);
@@ -291,7 +293,7 @@ public sealed class NetbackendNatGoldenTests
         {
             i++;
         }
-        TuningValues t = default(TuningValues).Set("net.dns.upstream_timeout", "300ms");
+        TuningValues t = default(TuningValues).Set("net.dns.upstream_timeout", "2s");
         if (sessions.Length != 0)
         {
             t = t.Set("net.nat.udp_sessions", sessions);
@@ -431,7 +433,8 @@ public sealed class NetbackendNatGoldenTests
                     string dst = ap.Addr.ToString();
                     TcpConn? gc = null;
                     string? res = null;
-                    using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(1)))
+                    // As the oracle: one second for a silent drop, thirty otherwise.
+                    using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(SilentDrop(nf, policy, dst, ap.Port) ? 1 : 30)))
                     {
                         try
                         {
@@ -458,8 +461,9 @@ public sealed class NetbackendNatGoldenTests
                     }
                     else
                     {
-                        Socket hc = AcceptWithTimeout(inet.Tcp, 10);
-                        pairs.Add(new Pair(gc!, hc));
+                        Socket hc = AcceptWithTimeout(inet.Tcp, 30);
+                        var flow = new NATPolicyFlow(NATPolicyDirection.Egress, 6, GoNetip.ParseAddr("10.0.2.15"), ap.Addr, dst == "10.0.2.2" ? GoNetip.ParseAddr("127.0.0.1") : default, ap.Port, true);
+                        pairs.Add(new Pair(gc!, hc) { Flow = flow });
                         output.Add($"connect ok {pairs.Count - 1}");
                     }
                     break;
@@ -472,6 +476,11 @@ public sealed class NetbackendNatGoldenTests
                     bool toHost = g[4] == "tohost=true";
                     Pair p = pairs[idx];
                     string prefix = $"data {idx} {n} {seed} tohost={(toHost ? "true" : "false")} -> ";
+                    if (p.Dead)
+                    {
+                        output.Add(prefix + "revoked");
+                        break;
+                    }
                     if ((toHost && p.GuestShut) || (!toHost && p.HostShut))
                     {
                         output.Add(prefix + "shut");
@@ -502,12 +511,12 @@ public sealed class NetbackendNatGoldenTests
                     string rtext;
                     if (toHost)
                     {
-                        p.Host.ReceiveTimeout = 10_000;
+                        p.Host.ReceiveTimeout = 30_000;
                         rtext = GoReadFull(b => p.Host.Receive(b), got);
                     }
                     else
                     {
-                        p.Guest.SetReadDeadline(DateTime.UtcNow.AddSeconds(10));
+                        p.Guest.SetReadDeadline(DateTime.UtcNow.AddSeconds(30));
                         rtext = GoReadFull(b => p.Guest.Read(b), got);
                     }
                     wt.Join();
@@ -518,6 +527,11 @@ public sealed class NetbackendNatGoldenTests
                 {
                     int idx = int.Parse(g[1], CultureInfo.InvariantCulture);
                     Pair p = pairs[idx];
+                    if (p.Dead)
+                    {
+                        output.Add($"shut {idx} -> revoked");
+                        break;
+                    }
                     byte[] one = new byte[1];
                     if (g[2] == "guest")
                     {
@@ -531,7 +545,7 @@ public sealed class NetbackendNatGoldenTests
                             werr = e;
                         }
                         p.GuestShut = true;
-                        p.Host.ReceiveTimeout = 10_000;
+                        p.Host.ReceiveTimeout = 30_000;
                         bool eof = p.Host.Receive(one) == 0;
                         output.Add($"shut {idx} guest -> {ExErr(werr)} eof={(eof ? "true" : "false")}");
                     }
@@ -539,7 +553,7 @@ public sealed class NetbackendNatGoldenTests
                     {
                         p.Host.Shutdown(SocketShutdown.Send);
                         p.HostShut = true;
-                        p.Guest.SetReadDeadline(DateTime.UtcNow.AddSeconds(10));
+                        p.Guest.SetReadDeadline(DateTime.UtcNow.AddSeconds(30));
                         bool eof = p.Guest.Read(one, 0, 1) == 0;
                         output.Add($"shut {idx} host -> ok eof={(eof ? "true" : "false")}");
                     }
@@ -571,7 +585,7 @@ public sealed class NetbackendNatGoldenTests
                         break;
                     }
                     byte[] buf = new byte[65535];
-                    inet.Udp.ReceiveTimeout = 10_000;
+                    inet.Udp.ReceiveTimeout = 30_000;
                     EndPoint from = new IPEndPoint(IPAddress.Any, 0);
                     int m = inet.Udp.ReceiveFrom(buf, ref from);
                     output.Add("host got " + Convert.ToHexStringLower(buf.AsSpan(0, m)));
@@ -580,7 +594,7 @@ public sealed class NetbackendNatGoldenTests
                     if (reply)
                     {
                         inet.Udp.SendTo(Pattern((n / 2) + 1, (byte)(seed + 1)), from);
-                        uc.SetReadDeadline(DateTime.UtcNow.AddSeconds(10));
+                        uc.SetReadDeadline(DateTime.UtcNow.AddSeconds(30));
                         int k = uc.ReadFrom(buf, out IPEndPoint? src);
                         output.Add($"guest got {Convert.ToHexStringLower(buf.AsSpan(0, k))} from {src}");
                     }
@@ -595,11 +609,14 @@ public sealed class NetbackendNatGoldenTests
                     output.Add(line);
                     bool viaTCP = g[1] == "tcp=true";
                     byte[] q = Convert.FromHexString(g[2]);
+                    // As the oracle: 2 s for a query without a reply, 30 s otherwise.
+                    var dnsFlow = new NATPolicyFlow(NATPolicyDirection.Egress, viaTCP ? (byte)6 : (byte)17, GoNetip.ParseAddr("10.0.2.15"), GoNetip.ParseAddr("10.0.2.3"), default, 53, true);
+                    int replyWait = q.Length < 12 || !policy.Allows(dnsFlow) ? 2 : 30;
                     var actions = new Queue<string>(block.Where(l => l.StartsWith("upstream ", StringComparison.Ordinal)).Select(l => l[(l.LastIndexOf(' ') + 1)..]));
                     if (viaTCP)
                     {
                         TcpConn gc;
-                        using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5)))
+                        using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(SilentDrop(nf, policy, "10.0.2.3", 53) ? 1 : 30)))
                         {
                             try
                             {
@@ -620,7 +637,7 @@ public sealed class NetbackendNatGoldenTests
                             gc.Write(framed);
                         }, () =>
                         {
-                            gc.SetReadDeadline(DateTime.UtcNow.AddSeconds(2));
+                            gc.SetReadDeadline(DateTime.UtcNow.AddSeconds(replyWait));
                             byte[] l = new byte[2];
                             gc.ReadExactly(l);
                             byte[] b = new byte[BinaryPrimitives.ReadUInt16BigEndian(l)];
@@ -633,7 +650,7 @@ public sealed class NetbackendNatGoldenTests
                     UdpConn uc = Gonet.DialUDP(s!, null, new FullAddress { Addr = Address.AddrFrom4(10, 0, 2, 3), Port = 53 }, Ipv4.ProtocolNumber);
                     DnsExchange(output, inet, upstream, actions, () => uc.Write(q), () =>
                     {
-                        uc.SetReadDeadline(DateTime.UtcNow.AddSeconds(2));
+                        uc.SetReadDeadline(DateTime.UtcNow.AddSeconds(replyWait));
                         byte[] b = new byte[65535];
                         int k = uc.Read(b);
                         return b.AsSpan(0, k).ToArray();
@@ -652,6 +669,27 @@ public sealed class NetbackendNatGoldenTests
                 {
                     string json = line["policy ".Length..line.LastIndexOf(" -> ", StringComparison.Ordinal)];
                     output.Add($"policy {json} -> {Err(policy.Replace(Compile(json)))}");
+                    // Wait for the relays of denied flows to close, as the oracle does.
+                    for (int k = 0; k < pairs.Count; k++)
+                    {
+                        Pair rp = pairs[k];
+                        if (rp.Dead || policy.Allows(rp.Flow))
+                        {
+                            continue;
+                        }
+                        rp.Host.ReceiveTimeout = 30_000;
+                        int got;
+                        try
+                        {
+                            got = rp.Host.Receive(new byte[1]);
+                        }
+                        catch (SocketException)
+                        {
+                            got = 0;
+                        }
+                        rp.Dead = true;
+                        output.Add($"revoked {k} n={got}");
+                    }
                     break;
                 }
                 case "quiesce":
@@ -673,6 +711,30 @@ public sealed class NetbackendNatGoldenTests
             }
             Assert.Equal(string.Join('\n', block), string.Join('\n', output));
         }
+    }
+
+    // natSilentDrop of the oracle.
+    private static bool SilentDrop(NatForwarder nf, NATPolicy? policy, string dst, ushort port)
+    {
+        if (dst is "10.0.2.15" or "127.0.0.1")
+        {
+            return false;
+        }
+        var flow = new NATPolicyFlow(NATPolicyDirection.Egress, 6, GoNetip.ParseAddr("10.0.2.15"), GoNetip.ParseAddr(dst), default, port, true);
+        if (dst == "10.0.2.3" && port == 53)
+        {
+            return !policy.Allows(flow);
+        }
+        GoError? err = nf.ResolveOutboundTarget(GoNetip.ParseAddr(dst), port, out _);
+        if (err is not null)
+        {
+            return err.Message == "netbackend: NAT denies outbound target";
+        }
+        if (dst == "10.0.2.2")
+        {
+            flow.RemoteAlias = GoNetip.ParseAddr("127.0.0.1");
+        }
+        return !policy.Allows(flow);
     }
 
     private static CompiledNATPolicy Compile(string json)

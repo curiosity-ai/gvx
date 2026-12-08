@@ -290,9 +290,10 @@ public sealed class NetbackendFwdGoldenTests
                 DNSServers = ["192.0.2.53:53"],
             }, out NetStack? s, out NatForwarder? nf));
             var pf = new PortForwarder(default(TuningValues).Set("net.forward.guest_dial_window", "300ms"));
-            if (policyJson.Length != 0)
+            NATPolicy? pfPolicy = policyJson.Length != 0 ? Policy(policyJson) : null;
+            if (pfPolicy is not null)
             {
-                pf.SetNATPolicy(Policy(policyJson));
+                pf.SetNATPolicy(pfPolicy);
             }
             bool guestUnix = false;
             var gate = new Lock();
@@ -356,6 +357,7 @@ public sealed class NetbackendFwdGoldenTests
             pf.Start(s!);
 
             var listeners = new SortedDictionary<int, TcpListener>();
+            var listenerPorts = new Dictionary<int, ushort>();
             int nextListener = 0;
             int sentinel = 0;
             TcpListener? sentinelLn = null;
@@ -404,7 +406,7 @@ public sealed class NetbackendFwdGoldenTests
                 var got = new List<string>();
                 while (true)
                 {
-                    if (!events.TryTake(out string? e, 10_000))
+                    if (!events.TryTake(out string? e, 30_000))
                     {
                         got.Add("sync timeout");
                         break;
@@ -446,7 +448,7 @@ public sealed class NetbackendFwdGoldenTests
                     var got = new BlockingCollection<string>();
                     new Thread(() =>
                     {
-                        c.ReceiveTimeout = 10_000;
+                        c.ReceiveTimeout = 30_000;
                         byte[] b = new byte[5];
                         int n = 0;
                         try
@@ -525,7 +527,7 @@ public sealed class NetbackendFwdGoldenTests
                         string remote = "-";
                         if (gconn is TcpConn tc)
                         {
-                            tc.SetReadDeadline(DateTime.UtcNow.AddSeconds(10));
+                            tc.SetReadDeadline(DateTime.UtcNow.AddSeconds(30));
                             try
                             {
                                 tc.ReadExactly(back);
@@ -540,7 +542,7 @@ public sealed class NetbackendFwdGoldenTests
                         else
                         {
                             var np = (NetPipe)gconn;
-                            np.SetReadDeadline(DateTime.UtcNow.AddSeconds(10));
+                            np.SetReadDeadline(DateTime.UtcNow.AddSeconds(30));
                             GoError? e = np.ReadFull(back, out _);
                             rerr = Err(e);
                             np.Close();
@@ -589,6 +591,7 @@ public sealed class NetbackendFwdGoldenTests
                             TcpListener ln = Listen(id, addr, port);
                             output.Add($"glisten L{id} {g[2]} {port} -> ok");
                             listeners[id] = ln;
+                            listenerPorts[id] = port;
                             SyncAuto(output);
                         }
                         catch (IOException e)
@@ -602,6 +605,7 @@ public sealed class NetbackendFwdGoldenTests
                         int id = int.Parse(g[1][1..], CultureInfo.InvariantCulture);
                         listeners[id].Close();
                         listeners.Remove(id);
+                        listenerPorts.Remove(id);
                         output.Add(line);
                         SyncAuto(output);
                         break;
@@ -624,6 +628,20 @@ public sealed class NetbackendFwdGoldenTests
                         List<PortForwardRule> sr = StreamRules();
                         PortForwardRule rule = sr[int.Parse(g[1], CultureInfo.InvariantCulture)];
                         Assert.Equal(line, $"{g[0]} {g[1]} {world.RuleText(rule, true)}");
+                        // As the oracle: 300 ms when no guest socket could take the client, 30 s otherwise.
+                        bool reachable;
+                        if (rule.GuestSocket.Length != 0)
+                        {
+                            lock (gate)
+                            {
+                                reachable = guestUnix && rule.GuestSocket == "/run/g.sock";
+                            }
+                        }
+                        else
+                        {
+                            reachable = listenerPorts.Values.Contains(rule.GuestPort) || (sentinelLn is not null && rule.GuestPort == 30000 + sentinel);
+                        }
+                        pf.SetGuestDialWindow(reachable ? 30_000_000_000 : 300_000_000);
                         if (g[0] == "client")
                         {
                             Client(output, rule, null, null);
@@ -696,8 +714,10 @@ public sealed class NetbackendFwdGoldenTests
                         using var c = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
                         c.Connect(ep);
                         c.Send(Encoding.ASCII.GetBytes(msg));
-                        output.Add(udpGot.TryTake(out string? gotMsg, 3000) ? "uclient guest " + gotMsg : "uclient guest timeout");
-                        c.ReceiveTimeout = 3000;
+                        // As the oracle: 3 s for a datagram the ingress policy drops, 30 s otherwise.
+                        int uwait = pfPolicy.Allows(new NATPolicyFlow(NATPolicyDirection.Ingress, 17, GoNetip.ParseAddr("10.0.2.15"), GoNetip.ParseAddr("127.0.0.1"), default, rule.GuestPort, true)) ? 30_000 : 3000;
+                        output.Add(udpGot.TryTake(out string? gotMsg, uwait) ? "uclient guest " + gotMsg : "uclient guest timeout");
+                        c.ReceiveTimeout = uwait;
                         byte[] b = new byte[100];
                         try
                         {

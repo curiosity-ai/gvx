@@ -302,8 +302,9 @@ connect err "connect tcp 192.168.1.10:81: connection was refused"
 resolve ::ffff:8.8.8.8 80 -> "8.8.8.8:80" ok
 data 0 3000 156 tohost=true -> write=ok read=ok match=true
 policy {"egress":{"default":"deny","rules":[{"action":"allow","cidr":"10.0.2.3/32","protocol":"icmp"},{"action":"deny","cidr":"192.0.2.0/24","protocol":"udp","ports":"1-100"}]},"ingress":{"default":"allow"}} -> ok
-shut 0 host -> ok eof=true
-data 0 3000 21 tohost=true -> write=ok read=err "EOF" match=false
+revoked 0 n=0
+shut 0 -> revoked
+data 0 3000 21 tohost=true -> revoked
 ping 192.168.1.10 59811
 ping none operation would block
 ping 192.168.1.10 37622

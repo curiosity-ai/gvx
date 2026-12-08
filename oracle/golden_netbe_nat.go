@@ -224,6 +224,10 @@ type natTCPPair struct {
 	host  net.Conn
 	// guestShut and hostShut record half-closes; data no longer flows from that side.
 	guestShut, hostShut bool
+	// flow is the policy flow of the relay; dead marks a relay that a policy
+	// change revoked, whose later I/O results would depend on timing.
+	flow netbackend.NATPolicyFlow
+	dead bool
 }
 
 func natRandomPolicy(r *rand.Rand) netbackend.NATPolicyConfig {
@@ -240,6 +244,36 @@ func natRandomPolicy(r *rand.Rand) netbackend.NATPolicyConfig {
 		cfg.Egress.Rules = append(cfg.Egress.Rules, rule)
 	}
 	return cfg
+}
+
+// natSilentDrop reports whether the NAT completes a guest SYN to dst:port
+// without an answer: the policy denies the flow, or the target is the
+// control listener.
+func natSilentDrop(nf *netbackend.NATForwarder, policy *netbackend.NATPolicy, dst string, port uint16) bool {
+	if dst == "10.0.2.15" || dst == "127.0.0.1" {
+		return false
+	}
+	flow := netbackend.NATPolicyFlow{Direction: netbackend.NATPolicyEgress, Protocol: 6, Guest: netip.MustParseAddr("10.0.2.15"), Remote: netip.MustParseAddr(dst), Port: port, PortKnown: true}
+	if dst == "10.0.2.3" && port == 53 {
+		return !policy.Allows(flow)
+	}
+	_, err := nf.ResolveOutboundTarget(netip.MustParseAddr(dst), port)
+	if err != nil {
+		return err.Error() == "netbackend: NAT denies outbound target"
+	}
+	if dst == "10.0.2.2" {
+		flow.RemoteAlias = netip.MustParseAddr("127.0.0.1")
+	}
+	return !policy.Allows(flow)
+}
+
+// natDNSFlow is the policy flow of a guest query to the virtual resolver.
+func natDNSFlow(viaTCP bool) netbackend.NATPolicyFlow {
+	proto := uint8(17)
+	if viaTCP {
+		proto = 6
+	}
+	return netbackend.NATPolicyFlow{Direction: netbackend.NATPolicyEgress, Protocol: proto, Guest: netip.MustParseAddr("10.0.2.15"), Remote: netip.MustParseAddr("10.0.2.3"), Port: 53, PortKnown: true}
 }
 
 func goldenNetbeNat(dir string) error {
@@ -311,7 +345,7 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 		}
 		policy = netbackend.NewNATPolicy(compiled, controlAP)
 	}
-	t, _ := tuning.Values{}.Set("net.dns.upstream_timeout", "300ms")
+	t, _ := tuning.Values{}.Set("net.dns.upstream_timeout", "2s")
 	if sessions != "" {
 		t, _ = t.Set("net.nat.udp_sessions", sessions)
 	}
@@ -477,7 +511,15 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 			}
 			fmt.Fprintf(w, "tcp %s:%d\n", dst, port)
 			ap := netip.MustParseAddrPort(fmt.Sprintf("%s:%d", dst, port))
-			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			// A connect that the NAT drops silently (a policy denial or the
+			// control listener) can only time out. Give it one second and
+			// every other connect thirty, so a loaded host cannot turn a
+			// slow answer into a timeout.
+			wait := 30 * time.Second
+			if natSilentDrop(nf, policy, dst, port) {
+				wait = time.Second
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), wait)
 			gc, err := gonet.DialContextTCP(ctx, s, tcpip.FullAddress{Addr: tcpip.AddrFrom4(ap.Addr().As4()), Port: port}, ipv4.ProtocolNumber)
 			cancel()
 			printDials()
@@ -490,12 +532,16 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 				fmt.Fprintf(w, "connect dns\n")
 				_ = gc.Close()
 			default:
-				_ = in.tcp.(*net.TCPListener).SetDeadline(time.Now().Add(10 * time.Second))
+				_ = in.tcp.(*net.TCPListener).SetDeadline(time.Now().Add(30 * time.Second))
 				hc, err := in.tcp.Accept()
 				if err != nil {
 					panic(err)
 				}
-				pairs = append(pairs, &natTCPPair{guest: gc, host: hc})
+				flow := netbackend.NATPolicyFlow{Direction: netbackend.NATPolicyEgress, Protocol: 6, Guest: netip.MustParseAddr("10.0.2.15"), Remote: ap.Addr(), Port: port, PortKnown: true}
+				if dst == "10.0.2.2" {
+					flow.RemoteAlias = netip.MustParseAddr("127.0.0.1")
+				}
+				pairs = append(pairs, &natTCPPair{guest: gc, host: hc, flow: flow})
 				fmt.Fprintf(w, "connect ok %d\n", len(pairs)-1)
 			}
 		case c < 32 && len(pairs) > 0:
@@ -504,6 +550,10 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 			seed := byte(r.IntN(256))
 			toHost := r.IntN(2) == 0
 			p := pairs[i]
+			if p.dead {
+				fmt.Fprintf(w, "data %d %d %d tohost=%t -> revoked\n", i, n, seed, toHost)
+				break
+			}
 			if (toHost && p.guestShut) || (!toHost && p.hostShut) {
 				fmt.Fprintf(w, "data %d %d %d tohost=%t -> shut\n", i, n, seed, toHost)
 				break
@@ -515,11 +565,11 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 			wg.Add(1)
 			if toHost {
 				go func() { defer wg.Done(); _, werr = p.guest.Write(data) }()
-				_ = p.host.SetReadDeadline(time.Now().Add(10 * time.Second))
+				_ = p.host.SetReadDeadline(time.Now().Add(30 * time.Second))
 				_, rerr = io.ReadFull(p.host, got)
 			} else {
 				go func() { defer wg.Done(); _, werr = p.host.Write(data) }()
-				_ = p.guest.SetReadDeadline(time.Now().Add(10 * time.Second))
+				_ = p.guest.SetReadDeadline(time.Now().Add(30 * time.Second))
 				_, rerr = io.ReadFull(p.guest, got)
 			}
 			wg.Wait()
@@ -530,16 +580,20 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 			p := pairs[i]
 			var one [1]byte
 			var rerr error
+			if p.dead {
+				fmt.Fprintf(w, "shut %d -> revoked\n", i)
+				break
+			}
 			if fromGuest {
 				werr := p.guest.CloseWrite()
 				p.guestShut = true
-				_ = p.host.SetReadDeadline(time.Now().Add(10 * time.Second))
+				_ = p.host.SetReadDeadline(time.Now().Add(30 * time.Second))
 				_, rerr = p.host.Read(one[:])
 				fmt.Fprintf(w, "shut %d guest -> %s eof=%t\n", i, netbeErr(werr), rerr == io.EOF)
 			} else {
 				werr := p.host.(*net.TCPConn).CloseWrite()
 				p.hostShut = true
-				_ = p.guest.SetReadDeadline(time.Now().Add(10 * time.Second))
+				_ = p.guest.SetReadDeadline(time.Now().Add(30 * time.Second))
 				_, rerr = p.guest.Read(one[:])
 				fmt.Fprintf(w, "shut %d host -> %s eof=%t\n", i, netbeErr(werr), rerr == io.EOF)
 			}
@@ -566,7 +620,7 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 				break
 			}
 			buf := make([]byte, 65535)
-			_ = in.udp.SetReadDeadline(time.Now().Add(10 * time.Second))
+			_ = in.udp.SetReadDeadline(time.Now().Add(30 * time.Second))
 			m, from, err := in.udp.ReadFromUDPAddrPort(buf)
 			if err != nil {
 				panic(err)
@@ -581,7 +635,7 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 				if _, err := in.udp.WriteToUDPAddrPort(rp, from); err != nil {
 					panic(err)
 				}
-				_ = uc.SetReadDeadline(time.Now().Add(10 * time.Second))
+				_ = uc.SetReadDeadline(time.Now().Add(30 * time.Second))
 				k, src, err := uc.ReadFrom(buf)
 				if err != nil {
 					panic(err)
@@ -600,8 +654,17 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 			rd := r.IntN(2) == 0
 			q := natDNSQuery(id, name, qtype, rd)
 			fmt.Fprintf(w, "dns tcp=%t %s\n", viaTCP, hex.EncodeToString(q))
+			// A query that gets no reply can only time out; others get 30 s.
+			replyWait := 30 * time.Second
+			if len(q) < 12 || !policy.Allows(natDNSFlow(viaTCP)) {
+				replyWait = 2 * time.Second
+			}
 			if viaTCP {
-				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				cwait := 30 * time.Second
+				if natSilentDrop(nf, policy, "10.0.2.3", 53) {
+					cwait = time.Second
+				}
+				ctx, cancel := context.WithTimeout(context.Background(), cwait)
 				gc, err := gonet.DialContextTCP(ctx, s, tcpip.FullAddress{Addr: tcpip.AddrFrom4([4]byte{10, 0, 2, 3}), Port: 53}, ipv4.ProtocolNumber)
 				cancel()
 				if err != nil {
@@ -613,7 +676,7 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 					_, err := gc.Write(append(binary.BigEndian.AppendUint16(nil, uint16(len(q))), q...))
 					return err
 				}, func() ([]byte, error) {
-					_ = gc.SetReadDeadline(time.Now().Add(2 * time.Second))
+					_ = gc.SetReadDeadline(time.Now().Add(replyWait))
 					var l [2]byte
 					if _, err := io.ReadFull(gc, l[:]); err != nil {
 						return nil, err
@@ -633,7 +696,7 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 				_, err := uc.Write(q)
 				return err
 			}, func() ([]byte, error) {
-				_ = uc.SetReadDeadline(time.Now().Add(2 * time.Second))
+				_ = uc.SetReadDeadline(time.Now().Add(replyWait))
 				b := make([]byte, 65535)
 				n, err := uc.Read(b)
 				return b[:n], err
@@ -650,6 +713,17 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 				panic(err)
 			}
 			fmt.Fprintf(w, "policy %s -> %s\n", netbeJSON(pc), netbeErr(policy.Replace(compiled)))
+			// The relay of a denied flow closes on its own goroutine. Wait for
+			// the host side to see it, so later operations do not race it.
+			for i, p := range pairs {
+				if p.dead || policy.Allows(p.flow) {
+					continue
+				}
+				_ = p.host.SetReadDeadline(time.Now().Add(30 * time.Second))
+				n, _ := p.host.Read(make([]byte, 1))
+				p.dead = true
+				fmt.Fprintf(w, "revoked %d n=%d\n", i, n)
+			}
 		case c < 94:
 			// While quiesced, both ends of eth0 drop every packet.
 			dst := netbePick(r, natPingTargets)

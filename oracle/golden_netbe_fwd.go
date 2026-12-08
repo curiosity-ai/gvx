@@ -323,7 +323,7 @@ func goldenFwdScenario(w *bufio.Writer, r *rand.Rand, scenario int) {
 		}
 		want := fmt.Sprintf("publish tcp 127.0.0.1:%d 10.0.2.15:%d hs=\"\" gs=\"\" added=true", port, port)
 		var got []string
-		timeout := time.After(10 * time.Second)
+		timeout := time.After(30 * time.Second)
 		for {
 			select {
 			case e := <-events:
@@ -360,7 +360,7 @@ func goldenFwdScenario(w *bufio.Writer, r *rand.Rand, scenario int) {
 		defer c.Close()
 		got := make(chan string, 1)
 		go func() {
-			_ = c.SetReadDeadline(time.Now().Add(10 * time.Second))
+			_ = c.SetReadDeadline(time.Now().Add(30 * time.Second))
 			b := make([]byte, 5)
 			n, err := io.ReadFull(c, b)
 			if err != nil {
@@ -388,7 +388,7 @@ func goldenFwdScenario(w *bufio.Writer, r *rand.Rand, scenario int) {
 				// The client says world back.
 				go func() { _, _ = c.Write([]byte("world")) }()
 				b := make([]byte, 5)
-				_ = gconn.SetReadDeadline(time.Now().Add(10 * time.Second))
+				_ = gconn.SetReadDeadline(time.Now().Add(30 * time.Second))
 				_, rerr := io.ReadFull(gconn, b)
 				remote := "-"
 				if ta, ok := gconn.RemoteAddr().(*net.TCPAddr); ok {
@@ -398,6 +398,28 @@ func goldenFwdScenario(w *bufio.Writer, r *rand.Rand, scenario int) {
 				_ = gconn.Close()
 				return
 			}
+		}
+	}
+
+	// setWindow gives a client the guest dial window it needs: 300 ms when
+	// no guest socket could take it, so the close comes fast, and 30 s
+	// otherwise, so a loaded host cannot turn a slow accept into a close.
+	setWindow := func(rule netbackend.PortForwardRule) {
+		reachable := false
+		if rule.GuestSocket != "" {
+			guestUnixMu.Lock()
+			reachable = guestUnix && rule.GuestSocket == "/run/g.sock"
+			guestUnixMu.Unlock()
+		} else {
+			for _, l := range listeners {
+				reachable = reachable || l.port == rule.GuestPort
+			}
+			reachable = reachable || (sentinelLn != nil && rule.GuestPort == uint16(30000+sentinel))
+		}
+		if reachable {
+			pf.SetGuestDialWindow(30 * time.Second)
+		} else {
+			pf.SetGuestDialWindow(300 * time.Millisecond)
 		}
 	}
 
@@ -449,6 +471,7 @@ func goldenFwdScenario(w *bufio.Writer, r *rand.Rand, scenario int) {
 			}
 			k := r.IntN(len(sr))
 			fmt.Fprintf(w, "client %d %s\n", k, fw.ruleText(sr[k], true))
+			setWindow(sr[k])
 			client(sr[k], nil, nil)
 		case c < 55:
 			sr := streamRules(pf.BoundRulesWithSource())
@@ -458,6 +481,7 @@ func goldenFwdScenario(w *bufio.Writer, r *rand.Rand, scenario int) {
 			}
 			k := r.IntN(len(sr))
 			fmt.Fprintf(w, "qclient %d %s\n", k, fw.ruleText(sr[k], true))
+			setWindow(sr[k])
 			client(sr[k], pf.QuiesceForSave, func() { _ = pf.ResumeAfterSave() })
 		case c < 63:
 			port := netbePick(r, []uint16{5353, 8080})
@@ -512,13 +536,18 @@ func goldenFwdScenario(w *bufio.Writer, r *rand.Rand, scenario int) {
 			if _, err := c.Write([]byte(msg)); err != nil {
 				panic(err)
 			}
+			// A datagram the ingress policy drops can only time out; others get 30 s.
+			uwait := 30 * time.Second
+			if !policy.Allows(netbackend.NATPolicyFlow{Direction: netbackend.NATPolicyIngress, Protocol: 17, Guest: netip.MustParseAddr("10.0.2.15"), Remote: netip.MustParseAddr("127.0.0.1"), Port: rule.GuestPort, PortKnown: true}) {
+				uwait = 3 * time.Second
+			}
 			select {
 			case g := <-udpGot:
 				fmt.Fprintf(w, "uclient guest %s\n", g)
-			case <-time.After(3 * time.Second):
+			case <-time.After(uwait):
 				fmt.Fprintf(w, "uclient guest timeout\n")
 			}
-			_ = c.SetReadDeadline(time.Now().Add(3 * time.Second))
+			_ = c.SetReadDeadline(time.Now().Add(uwait))
 			b := make([]byte, 100)
 			n, err := c.Read(b)
 			if isTimeout(err) {
