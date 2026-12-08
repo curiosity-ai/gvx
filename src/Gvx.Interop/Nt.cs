@@ -218,6 +218,14 @@ public static unsafe partial class Nt
         return err;
     }
 
+    /// <summary>VirtualAllocEx of size bytes at addr (0 for any) in proc; got is the base.</summary>
+    public static int VirtualAllocEx(nint proc, ulong addr, ulong size, uint type, uint prot, out ulong got)
+    {
+        nint r = VirtualAllocExNative(proc, (nint)addr, (nuint)size, type, prot);
+        got = (ulong)r;
+        return r == 0 ? Marshal.GetLastPInvokeError() : 0;
+    }
+
     /// <summary>VirtualFreeEx with the given free type (MEM_RELEASE with a placeholder flag).</summary>
     public static int VirtualFreeEx(nint proc, ulong addr, ulong size, uint type) =>
         Err(VirtualFreeExNative(proc, (nint)addr, (nuint)size, type) != 0);
@@ -913,6 +921,9 @@ public static unsafe partial class Nt
 
     [LibraryImport(Kernel32, EntryPoint = "ResetEvent", SetLastError = true)]
     private static partial int ResetEventNative(nint h);
+
+    [LibraryImport(Kernel32, EntryPoint = "VirtualAllocEx", SetLastError = true)]
+    private static partial nint VirtualAllocExNative(nint proc, nint addr, nuint size, uint type, uint prot);
 
     [LibraryImport(Kernel32, EntryPoint = "VirtualFreeEx", SetLastError = true)]
     private static partial int VirtualFreeExNative(nint proc, nint addr, nuint size, uint type);
