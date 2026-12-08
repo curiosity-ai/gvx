@@ -114,7 +114,8 @@ public sealed class StdClock : IClock
     public MonotonicTime NowMonotonic()
     {
         long elapsed = Stopwatch.GetTimestamp() - _baseTicks;
-        long ns = (long)((Int128)elapsed * 1_000_000_000 / Stopwatch.Frequency);
+        // Stopwatch counts nanoseconds on Linux; skip the 128-bit division there.
+        long ns = Stopwatch.Frequency == 1_000_000_000 ? elapsed : (long)((Int128)elapsed * 1_000_000_000 / Stopwatch.Frequency);
         if (ns < 0)
         {
             throw new InvalidOperationException($"got negative duration = {new Duration(ns)} since base time");
