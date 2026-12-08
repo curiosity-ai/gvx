@@ -1,0 +1,88 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> fork 1
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> fork 2
+= 2 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> clone 1 0x50f00 1
+= 1 4
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+> setsid 2
+= 2 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+> fork 1
+= 1 5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> exit 5 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x300
+processes [{"uid":0,"pid":1,"ppid":0,"pgid":1,"threads":[1,4],"c":0,"tty":"?","stime":"22:13","time":"*","cmd":"init"},{"uid":0,"pid":2,"ppid":1,"pgid":2,"threads":[2],"c":0,"tty":"?","stime":"22:13","time":"*","cmd":"init"},{"uid":0,"pid":3,"ppid":2,"pgid":1,"threads":[3],"c":0,"tty":"?","stime":"22:13","time":"*","cmd":"init"},{"uid":0,"pid":5,"ppid":1,"pgid":1,"threads":[5],"c":0,"tty":"?","stime":"22:13","time":"*","cmd":"init"}]
+processes-nope null
+ps false "UID       PID       PPID      PGID      C         TTY       STIME     TIME      CMD\n0         1         0         1         0         ?         22:13     *         init\n0         2         1         2         0         ?         22:13     *         init\n0         3         2         1         0         ?         22:13     *         init\n0         5         1         1         0         ?         22:13     *         init" -
+ps true "[\n  {\n    \"uid\": 0,\n    \"pid\": 1,\n    \"ppid\": 0,\n    \"pgid\": 1,\n    \"threads\": [\n      1,\n      4\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 2,\n    \"ppid\": 1,\n    \"pgid\": 2,\n    \"threads\": [\n      2\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 3,\n    \"ppid\": 2,\n    \"pgid\": 1,\n    \"threads\": [\n      3\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 5,\n    \"ppid\": 1,\n    \"pgid\": 1,\n    \"threads\": [\n      5\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  }\n]" -
+usage ""
+call Proc.Ps "[\n  {\n    \"uid\": 0,\n    \"pid\": 1,\n    \"ppid\": 0,\n    \"pgid\": 1,\n    \"threads\": [\n      1,\n      4\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 2,\n    \"ppid\": 1,\n    \"pgid\": 2,\n    \"threads\": [\n      2\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 3,\n    \"ppid\": 2,\n    \"pgid\": 1,\n    \"threads\": [\n      3\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 5,\n    \"ppid\": 1,\n    \"pgid\": 1,\n    \"threads\": [\n      5\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  }\n]" "-"
+call Proc.Ps "UID       PID       PPID      PGID      C         TTY       STIME     TIME      CMD\n0         1         0         1         0         ?         22:13     *         init\n0         2         1         2         0         ?         22:13     *         init\n0         3         2         1         0         ?         22:13     *         init\n0         5         1         1         0         ?         22:13     *         init" "-"
+call Proc.SignalProcess {} "no such process with PID 99"
+call Lifecycle.GetExitStatus 0 "container \"c\" doesn't exist, or has not been started"
+call Lifecycle.IsContainerRunning false "-"
+call Lifecycle.SignalContainer {} "container c not started"
+call Lifecycle.Reap {} "no event emitters configured"
+call Lifecycle.Shutdown {} "-"
+call Lifecycle.StartContainer 0 "mount namespace is nil for c"
+call Lifecycle.StartContainer 0 "FilePayload.Files and DonatedFDs must have same number of elements (0 != 1)"
+call Logging.Change 0 "-"
+call Logging.Change 0 "-"
+call Logging.Change 0 "-"
+call Usage.Reduce {} "-"
+call Usage.GetFileIoStats "{\"ReadWait\":{\"/\":0},\"ReadWait9P\":{\"/\":0}}" "-"
+fileio 0 0
+call Usage.UsageFD {} "unsupported version requested: 2"
+call Proc.Nope {} "unknown method"
+> signalprocess 3 19 -
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x300
+> pause -
+> resume -
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x300
+stime 1700000000000000123 1700000000000000123 22:13
+stime 1700000000000000123 1699989200000000123 19:13
+stime 1700000000000000123 1699827200000000123 Nov12
+stime 1700000000000000123 1665440000000000123 2022
+stime 1700000000000000123 1700172800000000123 Nov16
+stime 0 -1 1969
+stime 86399999999999 0 00:00
+stime 1704067199000000000 1672531200000000000 Jan01
+cpu 0 0 0 0 0
+cpu 1 1 10 10 0
+cpu 1 1 10 9 0
+cpu 5 5 0 100 10
+cpu 50 49 0 100 99
+cpu 100 100 0 100 99
+cpu 7 0 0 1000 0
+cpu 1000000000 2000000000 0 10000000000 30
+> killall 0
