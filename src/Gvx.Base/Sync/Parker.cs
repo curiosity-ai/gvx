@@ -2,6 +2,8 @@
 // (runtime_unsafe.go) and pkg/sleep reach through go:linkname. A thread parks
 // on its own Parker; a waker that obtained the Parker unparks it.
 
+using System.Diagnostics;
+
 namespace Gvx.Sync;
 
 /// <summary>
@@ -10,6 +12,13 @@ namespace Gvx.Sync;
 /// callback of gopark: a waker that takes the Parker out of a shared word
 /// may unpark it before the owner has parked.
 /// </summary>
+/// <remarks>
+/// Go wakes a parked goroutine by putting it on a run queue, where a spinning
+/// M often picks it up without a system call. A parked thread needs a kernel
+/// wakeup, so Park spins for a short time before it blocks. The budget
+/// matches the systrap dispatcher's deep sleep timeout: a wake that arrives
+/// within it costs no kernel round trip and no scheduling latency.
+/// </remarks>
 internal sealed class Parker
 {
     // Go stores preparingG (1) where a G pointer goes while a waiter prepares.
@@ -18,13 +27,22 @@ internal sealed class Parker
     [ThreadStatic]
     private static Parker? t_current;
 
+    [ThreadStatic]
+    private static Parker? t_notify;
+
     private const int Empty = 0;
     private const int Permit = 1;
     private const int Parked = -1;
 
-    // Spin iterations before blocking. A wake that arrives this soon costs no
-    // kernel round trip, which matters for vCPU and dispatcher ping-pong.
-    private const int SpinIterations = 20;
+    // The spin budget before blocking, in nanoseconds.
+    private const long SpinNs = 20_000;
+
+    // Checks of the permit between clock reads.
+    private const int ChecksPerClockRead = 16;
+
+    private static readonly long s_spinTicks = Math.Max(1, (long)((double)SpinNs * Stopwatch.Frequency / 1e9));
+
+    private static readonly bool s_canSpin = Environment.ProcessorCount > 1;
 
     private int _state;
 
@@ -32,42 +50,87 @@ internal sealed class Parker
     internal static Parker Current => t_current ??= new Parker();
 
     /// <summary>
+    /// The calling thread's Parker for Notification waits. It is separate
+    /// from Current because a late Unpark from a Notification the thread no
+    /// longer waits on leaves a stale permit, and only callers that recheck
+    /// their condition in a loop may see one.
+    /// </summary>
+    internal static Parker CurrentForNotification => t_notify ??= new Parker();
+
+    /// <summary>
     /// Blocks until Unpark is called, or returns at once if a permit is
     /// pending. Only the owning thread may call Park.
     /// </summary>
-    internal void Park()
+    internal void Park() => Park(Timeout.Infinite);
+
+    /// <summary>
+    /// Blocks until Unpark is called or timeoutMs passes (Timeout.Infinite
+    /// for no limit). Returns false on timeout.
+    /// </summary>
+    internal bool Park(int timeoutMs)
     {
         if (Interlocked.Exchange(ref _state, Empty) == Permit)
         {
-            return;
+            return true;
         }
-        SpinWait spin = default;
-        for (int i = 0; i < SpinIterations; i++)
+        if (timeoutMs != 0 && s_canSpin && Spin())
         {
-            if (Volatile.Read(ref _state) == Permit)
-            {
-                Volatile.Write(ref _state, Empty);
-                return;
-            }
-            spin.SpinOnce(sleep1Threshold: -1);
+            return true;
         }
-        ParkSlow();
+        return ParkSlow(timeoutMs);
     }
 
-    private void ParkSlow()
+    // Spins for up to the budget; true if a permit arrived and was consumed.
+    private bool Spin()
     {
+        long start = Stopwatch.GetTimestamp();
+        while (true)
+        {
+            for (int i = 0; i < ChecksPerClockRead; i++)
+            {
+                if (Volatile.Read(ref _state) == Permit)
+                {
+                    // Only Unpark writes besides the owner, and it only stores
+                    // Permit, so a concurrent second permit merges with this one.
+                    Volatile.Write(ref _state, Empty);
+                    return true;
+                }
+                Thread.SpinWait(1);
+            }
+            if (Stopwatch.GetTimestamp() - start > s_spinTicks)
+            {
+                return false;
+            }
+        }
+    }
+
+    private bool ParkSlow(int timeoutMs)
+    {
+        long deadline = timeoutMs < 0 ? long.MaxValue : Environment.TickCount64 + timeoutMs;
         lock (this)
         {
             if (Interlocked.CompareExchange(ref _state, Parked, Empty) == Permit)
             {
                 _state = Empty;
-                return;
+                return true;
             }
             while (Volatile.Read(ref _state) == Parked)
             {
-                Monitor.Wait(this);
+                if (deadline == long.MaxValue)
+                {
+                    Monitor.Wait(this);
+                    continue;
+                }
+                long left = deadline - Environment.TickCount64;
+                if (left <= 0)
+                {
+                    // Withdraw; a racing Unpark may have left a permit.
+                    return Interlocked.Exchange(ref _state, Empty) == Permit;
+                }
+                Monitor.Wait(this, left > int.MaxValue ? int.MaxValue : (int)left);
             }
             _state = Empty;
+            return true;
         }
     }
 
