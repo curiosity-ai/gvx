@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 272 of 425 packages, 462608 of 971148 non-test Go lines (47.64%).
+Ported: 276 of 425 packages, 467078 of 971148 non-test Go lines (48.10%).
 
 ### Level 0
 
@@ -470,7 +470,7 @@ Ported: 272 of 425 packages, 462608 of 971148 non-test Go lines (47.64%).
 - [x] `pkg/sentry/kernel/fasync` (501 lines): `Gvx.Sentry/Kernel/Fasync/`
 - [ ] `pkg/sentry/kernel/memevent` (119 lines)
 - [x] `pkg/sentry/platform/systrap/usertrap` (1315 lines): `Gvx.Platform/Systrap/Usertrap.cs (State waits on kernel.Task)`
-- [ ] `pkg/sentry/socket` (743 lines)
+- [ ] `pkg/sentry/socket` (743 lines): partial, `Gvx.Sentry/Socket/; remaining: save/restore`
 - [ ] `pkg/sentry/socket/netfilter` (10680 lines)
 - [x] `pkg/sentry/syscalls` (131 lines): `Gvx.Sentry/Syscalls/`
 - [x] `pkg/sentry/watchdog` (496 lines): `Gvx.Sentry/Watchdog/`
@@ -484,7 +484,7 @@ Ported: 272 of 425 packages, 462608 of 971148 non-test Go lines (47.64%).
 - [ ] `pkg/sentry/devices/rdmaproxy/genericproxy` (51 lines)
 - [ ] `pkg/sentry/devices/tpuproxy` (246 lines)
 - [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI`
-- [ ] `pkg/sentry/socket/control` (821 lines)
+- [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
 - [ ] `pkg/sentry/socket/netstack/packetmmap` (885 lines)
 - [ ] `pkg/sentry/socket/plugin/stack` (1479 lines)
 - [ ] `pkg/sentry/state` (398 lines)
@@ -495,20 +495,20 @@ Ported: 272 of 425 packages, 462608 of 971148 non-test Go lines (47.64%).
 - [ ] `internal/systraptest` (145 lines)
 - [x] `pkg/sentry/platform/platforms` (99 lines): `Gvx.Platform/Platforms.cs (call Platforms.Register())`
 - [ ] `pkg/sentry/socket/hostinet` (2975 lines)
-- [ ] `pkg/sentry/socket/netstack` (10400 lines)
+- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/; remaining: packet mmap rings, metric registration, iptables sockopts (needs socket/netfilter), save/restore`
 
 ### Level 23
 
 - [ ] `pkg/sentry/devices/tundev` (284 lines)
 - [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/`
-- [ ] `pkg/sentry/socket/unix` (1334 lines)
+- [x] `pkg/sentry/socket/unix` (1334 lines): `Gvx.Sentry/Socket/Unix/`
 - [ ] `runsc/boot/filter/config` (1740 lines)
 
 ### Level 24
 
 - [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/; remaining: host socket import (Host.SocketFileDescriptionFactory), save/restore wiring`
 - [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore`
-- [ ] `pkg/sentry/socket/netlink` (1947 lines)
+- [ ] `pkg/sentry/socket/netlink` (1947 lines): partial, `Gvx.Sentry/Socket/Netlink/; remaining: genetlink, netfilter families`
 - [ ] `runsc/boot/filter` (162 lines)
 
 ### Level 25
@@ -518,9 +518,9 @@ Ported: 272 of 425 packages, 462608 of 971148 non-test Go lines (47.64%).
 - [ ] `pkg/sentry/socket/netlink/genetlink` (724 lines)
 - [ ] `pkg/sentry/socket/netlink/netfilter` (3336 lines)
 - [ ] `pkg/sentry/socket/netlink/rdma` (322 lines)
-- [ ] `pkg/sentry/socket/netlink/route` (2214 lines)
-- [ ] `pkg/sentry/socket/netlink/uevent` (101 lines)
-- [ ] `pkg/sentry/syscalls/linux` (18338 lines): partial, `Gvx.Sentry/Syscalls/Linux/; remaining: socket syscalls, futex and robust lists, timers, signalfd, pidfd, ptrace, setns/unshare, seccomp, rseq, membarrier, mempolicy, keyctl, landlock, bpf, io_uring, aio, splice family, process_vm_*, new mount API, syslog`
+- [x] `pkg/sentry/socket/netlink/route` (2214 lines): `Gvx.Sentry/Socket/Netlink/Route/`
+- [x] `pkg/sentry/socket/netlink/uevent` (101 lines): `Gvx.Sentry/Socket/Netlink/Uevent/`
+- [ ] `pkg/sentry/syscalls/linux` (18338 lines): partial, `Gvx.Sentry/Syscalls/Linux/; remaining: futex and robust lists, timers, signalfd, pidfd, ptrace, setns/unshare, seccomp, rseq, membarrier, mempolicy, keyctl, landlock, bpf, io_uring, aio, splice family, process_vm_*, new mount API, syslog`
 
 ### Level 26
 
