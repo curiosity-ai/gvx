@@ -79,12 +79,12 @@ public sealed class ProcessProcfsDump
         if (Args is { Length: > 0 })
         {
             w.Key("args");
-            w.Array(Args, static (sb, a) => GoJsonText.Quote(sb, a.Span));
+            w.Array(Args, static (sb, a) => GoText.AppendJsonString(sb, a.Span));
         }
         if (Env is { Length: > 0 })
         {
             w.Key("env");
-            w.Array(Env, static (sb, a) => GoJsonText.Quote(sb, a.Span));
+            w.Array(Env, static (sb, a) => GoText.AppendJsonString(sb, a.Span));
         }
         w.Str("cwd", CWD, omitEmpty: true);
         if (FDs is { Length: > 0 })
@@ -241,7 +241,7 @@ public sealed class ProcessProcfsDump
                 Sb.Append(',');
             }
             _any = true;
-            GoJsonText.Quote(Sb, name);
+            GoText.AppendJsonString(Sb, name);
             Sb.Append(':');
         }
 
@@ -252,7 +252,7 @@ public sealed class ProcessProcfsDump
                 return;
             }
             Key(name);
-            GoJsonText.Quote(Sb, v.Span);
+            GoText.AppendJsonString(Sb, v.Span);
         }
 
         public void Num(string name, long v)

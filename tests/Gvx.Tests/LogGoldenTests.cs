@@ -8,8 +8,6 @@ namespace Gvx.Tests;
 [Collection(CpuidLogCollection.Name)]
 public sealed partial class LogGoldenTests
 {
-    private static string GoQuote(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
-
     private static string Err(Action a)
     {
         try
@@ -19,7 +17,7 @@ public sealed partial class LogGoldenTests
         }
         catch (FormatException e)
         {
-            return GoQuote(e.Message);
+            return GoText.Quote(e.Message);
         }
     }
 

@@ -72,6 +72,13 @@ public readonly struct GoTime : IEquatable<GoTime>
     /// <summary>The local time sec seconds and nsec nanoseconds after the Unix epoch (Go: time.Unix).</summary>
     public static GoTime FromUnix(long sec, long nsec)
     {
+        (sec, nsec) = NormalizeUnix(sec, nsec);
+        return new GoTime(sec + UnixToInternal, (int)nsec, false, 0, GoLocationKind.Local, 0);
+    }
+
+    /// <summary>Moves whole seconds out of nsec so that 0 &lt;= nsec &lt; 1e9, as time.Unix does.</summary>
+    public static (long Sec, long Nsec) NormalizeUnix(long sec, long nsec)
+    {
         if (nsec < 0 || nsec >= NsPerSec)
         {
             long n = nsec / NsPerSec;
@@ -83,7 +90,7 @@ public readonly struct GoTime : IEquatable<GoTime>
                 sec--;
             }
         }
-        return new GoTime(sec + UnixToInternal, (int)nsec, false, 0, GoLocationKind.Local, 0);
+        return (sec, nsec);
     }
 
     /// <summary>Like FromUnix, in UTC.</summary>
@@ -340,6 +347,79 @@ public readonly struct GoTime : IEquatable<GoTime>
             Append2(sb, zone / 60);
             sb.Append(':');
             Append2(sb, zone % 60);
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>The UTC instant t, without a monotonic reading.</summary>
+    public static GoTime FromDateTimeOffset(DateTimeOffset t)
+    {
+        long ticks = t.UtcTicks;
+        return new GoTime(ticks / TimeSpan.TicksPerSecond, (int)(ticks % TimeSpan.TicksPerSecond * 100), false, 0, GoLocationKind.Utc, 0);
+    }
+
+    /// <summary>
+    /// Go's Time.String: "2006-01-02 15:04:05.999999999 -0700 MST", plus
+    /// " m=+1.000000001" with a monotonic reading. The zone name is "UTC" at
+    /// offset zero; elsewhere the port has no abbreviations and prints the
+    /// numeric form Go uses for unnamed zones ("-07" or "-0730").
+    /// </summary>
+    public string GoString()
+    {
+        int offset = ZoneOffset();
+        long days = Math.DivRem(_sec + offset, 86400, out long sod);
+        if (sod < 0)
+        {
+            sod += 86400;
+            days--;
+        }
+        (long y, int m, int d) = CivilFromDays(days - 719162);
+        var sb = new StringBuilder(64);
+        if (y < 0)
+        {
+            sb.Append('-');
+            y = -y;
+        }
+        sb.Append(y.ToString(CultureInfo.InvariantCulture).PadLeft(4, '0')).Append('-');
+        Append2(sb, m);
+        sb.Append('-');
+        Append2(sb, d);
+        sb.Append(' ');
+        Append2(sb, sod / 3600);
+        sb.Append(':');
+        Append2(sb, sod % 3600 / 60);
+        sb.Append(':');
+        Append2(sb, sod % 60);
+        if (_nsec != 0)
+        {
+            sb.Append('.').Append(_nsec.ToString(CultureInfo.InvariantCulture).PadLeft(9, '0').TrimEnd('0'));
+        }
+        int zone = offset / 60;
+        char sign = zone < 0 ? '-' : '+';
+        zone = Math.Abs(zone);
+        sb.Append(' ').Append(sign);
+        Append2(sb, zone / 60);
+        Append2(sb, zone % 60);
+        if (offset == 0)
+        {
+            sb.Append(" UTC");
+        }
+        else
+        {
+            sb.Append(' ').Append(sign);
+            Append2(sb, zone / 60);
+            if (zone % 60 != 0)
+            {
+                Append2(sb, zone % 60);
+            }
+        }
+        if (_hasMono)
+        {
+            long mono = _mono;
+            sb.Append(" m=").Append(mono < 0 ? '-' : '+');
+            ulong am = mono < 0 ? (ulong)-mono : (ulong)mono;
+            sb.Append((am / 1_000_000_000).ToString(CultureInfo.InvariantCulture)).Append('.')
+                .Append((am % 1_000_000_000).ToString("D9", CultureInfo.InvariantCulture));
         }
         return sb.ToString();
     }

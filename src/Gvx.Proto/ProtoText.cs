@@ -14,6 +14,9 @@ using Google.Protobuf.Reflection;
 
 namespace Gvx.Proto;
 
+// Gvx.Base also declares Gvx.ByteString; this file means the protobuf one.
+using ByteString = Google.Protobuf.ByteString;
+
 /// <summary>Go prototext.Marshal (single line, no unknown fields).</summary>
 public static class ProtoText
 {
@@ -141,7 +144,7 @@ public static class ProtoText
         }
 
         private static string TextFloat(double v, int bits) =>
-            double.IsNaN(v) ? "nan" : double.IsPositiveInfinity(v) ? "inf" : double.IsNegativeInfinity(v) ? "-inf" : GoFloat.Format(v, 'g', bits);
+            double.IsNaN(v) ? "nan" : double.IsPositiveInfinity(v) ? "inf" : double.IsNegativeInfinity(v) ? "-inf" : GoText.FormatFloat(v, 'g', bits);
 
         /// <summary>Go: internal/encoding/text appendString with outputASCII false.</summary>
         private void AppendString(ReadOnlySpan<byte> s)
@@ -347,7 +350,7 @@ public static class ProtoJson
         {
             fmt = 'e';
         }
-        string s = GoFloat.Format(v, fmt, bits);
+        string s = GoText.FormatFloat(v, fmt, bits);
         int n = s.Length;
         if (fmt == 'e' && n >= 4 && s[n - 4] == 'e' && s[n - 3] == '-' && s[n - 2] == '0')
         {

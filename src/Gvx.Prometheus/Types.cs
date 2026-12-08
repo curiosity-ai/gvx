@@ -4,7 +4,6 @@
 
 using System.Globalization;
 using System.Text;
-using Gvx.Fmt;
 
 namespace Gvx.Prometheus;
 
@@ -124,7 +123,7 @@ public struct Number : IEquatable<Number>
 
     /// <summary>fmt %v of the struct value: {Float Int}.</summary>
     public readonly string GoValueString() =>
-        "{" + GoFormat.FormatFloat(Float) + " " + Int.ToString(CultureInfo.InvariantCulture) + "}";
+        "{" + GoText.FormatFloatV(Float) + " " + Int.ToString(CultureInfo.InvariantCulture) + "}";
 
     public readonly bool Equals(Number other) => Float == other.Float && Int == other.Int;
 

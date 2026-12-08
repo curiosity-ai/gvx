@@ -96,7 +96,7 @@ public static partial class Seccheck
     {
         if (!Sinks.TryAdd(sink.Name, sink))
         {
-            throw new InvalidOperationException($"Sink {Gvx.Fmt.GoFormat.Quote(sink.Name)} already registered");
+            throw new InvalidOperationException($"Sink {GoText.Quote(sink.Name)} already registered");
         }
     }
 
@@ -226,7 +226,7 @@ public static partial class Seccheck
     {
         if (points.ContainsKey(pt.Name))
         {
-            throw new InvalidOperationException($"Point {Gvx.Fmt.GoFormat.Quote(pt.Name)} already registered");
+            throw new InvalidOperationException($"Point {GoText.Quote(pt.Name)} already registered");
         }
         GoError? err = ValidateFields(pt.OptionalFields) ?? ValidateFields(pt.ContextFields);
         if (err is not null)
@@ -250,14 +250,14 @@ public static partial class Seccheck
             {
                 if (f.Name == fields[j].Name)
                 {
-                    return new GoError($"field {Gvx.Fmt.GoFormat.Quote(f.Name)} has repeated name with field {Gvx.Fmt.GoFormat.Quote(fields[j].Name)}");
+                    return new GoError($"field {GoText.Quote(f.Name)} has repeated name with field {GoText.Quote(fields[j].Name)}");
                 }
             }
             for (int j = 0; j < i; j++)
             {
                 if (f.ID == fields[j].ID)
                 {
-                    return new GoError($"field {Gvx.Fmt.GoFormat.Quote(f.Name)} has repeated ID ({(ulong)f.ID}) with field {Gvx.Fmt.GoFormat.Quote(fields[j].Name)}");
+                    return new GoError($"field {GoText.Quote(f.Name)} has repeated ID ({(ulong)f.ID}) with field {GoText.Quote(fields[j].Name)}");
                 }
             }
         }

@@ -341,7 +341,7 @@ public static class ProfilingMetrics
             headers.Add(MetricsMetaIndicator + name + "\t" + ProtoJson.Marshal(m.Metadata));
             if (FieldMapper.Create(m.Fields, out var fm) is { } ferr)
             {
-                return new GoError($"failed to create field mapper for metric {Field.GoQuote(name)}: {ferr.Message}", ferr);
+                return new GoError($"failed to create field mapper for metric {GoText.Quote(name)}: {ferr.Message}", ferr);
             }
             var value = m.Value;
             for (long key = 0; key < fm.NumKeys; key++)

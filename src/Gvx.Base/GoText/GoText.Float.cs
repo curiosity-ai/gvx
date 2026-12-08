@@ -1,19 +1,37 @@
-// Port of the shortest-representation paths of Go's strconv.AppendFloat
-// (strconv/ftoa.go) for the 'e', 'f', and 'g' formats with precision -1.
+// Go float formatting: strconv.FormatFloat with the shortest digits
+// (strconv/ftoa.go, 'e', 'f', and 'g'), fmt's %v (the same as 'g'), %v of a
+// complex number, and %.Nf.
 
 using System.Globalization;
+using System.Numerics;
 using System.Text;
 
-namespace Gvx.Proto;
+namespace Gvx;
 
-/// <summary>Go float formatting with the shortest round-trip digits.</summary>
-internal static class GoFloat
+public static partial class GoText
 {
+
+    /// <summary>Go <c>fmt</c> verb <c>%.{prec}f</c> of a float64.</summary>
+    public static string FormatFixed(double v, int prec)
+    {
+        if (double.IsNaN(v))
+        {
+            return "NaN";
+        }
+        if (double.IsInfinity(v))
+        {
+            return v > 0 ? "+Inf" : "-Inf";
+        }
+        // .NET formats the exact binary value and rounds half to even, as Go does.
+        return v.ToString("F" + prec.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+    }
+
+
     /// <summary>
     /// Go: strconv.FormatFloat(v, fmt, -1, bitSize) for fmt 'e', 'f', or 'g'.
     /// NaN and infinities print as Go does ("NaN", "+Inf", "-Inf").
     /// </summary>
-    public static string Format(double v, char fmt, int bitSize)
+    public static string FormatFloat(double v, char fmt, int bitSize)
     {
         if (double.IsNaN(v))
         {
@@ -24,7 +42,7 @@ internal static class GoFloat
             return v > 0 ? "+Inf" : "-Inf";
         }
         bool neg = double.IsNegative(v);
-        Digits(Math.Abs(v), bitSize, out string digs, out int dp);
+        FloatDigits(Math.Abs(v), bitSize, out string digs, out int dp);
         var sb = new StringBuilder(24);
         if (neg)
         {
@@ -60,7 +78,7 @@ internal static class GoFloat
     /// Shortest decimal digits of a non-negative finite value, with the
     /// decimal point after dp digits. Zero has no digits and dp 0, as in Go.
     /// </summary>
-    private static void Digits(double v, int bitSize, out string digs, out int dp)
+    private static void FloatDigits(double v, int bitSize, out string digs, out int dp)
     {
         if (v == 0)
         {
@@ -154,5 +172,19 @@ internal static class GoFloat
                 sb.Append(j < 0 || j >= digs.Length ? '0' : digs[j]);
             }
         }
+    }
+
+    /// <summary>fmt %v of a float64, or of a float32 when bitSize is 32: strconv.FormatFloat(v, 'g', -1, bitSize).</summary>
+    public static string FormatFloatV(double v, int bitSize = 64) => FormatFloat(v, 'g', bitSize);
+
+    /// <summary>fmt %v of a complex128 (or complex64 when bitSize is 32): (re+imi).</summary>
+    public static string FormatComplex(Complex c, int bitSize = 64)
+    {
+        string im = FormatFloatV(c.Imaginary, bitSize);
+        if (!im.StartsWith('-') && !im.StartsWith('+'))
+        {
+            im = "+" + im;
+        }
+        return "(" + FormatFloatV(c.Real, bitSize) + im + "i)";
     }
 }

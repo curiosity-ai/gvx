@@ -70,7 +70,7 @@ public static class HostCpu
         {
             str = str[(idx + 1)..];
         }
-        return ParseUint(str);
+        return GoText.ParseUint(str, 10);
     }
 
     private static ReadOnlySpan<byte> TrimSpace(ReadOnlySpan<byte> s)
@@ -94,35 +94,6 @@ public static class HostCpu
             s = s[..^n];
         }
         return s;
-    }
-
-    /// <summary>Go: strconv.ParseUint(s, 10, 64), with its error text.</summary>
-    private static ulong ParseUint(ReadOnlySpan<byte> s)
-    {
-        if (s.IsEmpty)
-        {
-            throw new FormatException($"strconv.ParseUint: parsing {GoText.Quote(s)}: invalid syntax");
-        }
-        ulong v = 0;
-        bool overflow = false;
-        foreach (byte c in s)
-        {
-            if (c < '0' || c > '9')
-            {
-                throw new FormatException($"strconv.ParseUint: parsing {GoText.Quote(s)}: invalid syntax");
-            }
-            ulong d = (ulong)(c - '0');
-            if (v > (ulong.MaxValue - d) / 10)
-            {
-                overflow = true;
-            }
-            v = v * 10 + d;
-        }
-        if (overflow)
-        {
-            throw new FormatException($"strconv.ParseUint: parsing {GoText.Quote(s)}: value out of range");
-        }
-        return v;
     }
 
 }

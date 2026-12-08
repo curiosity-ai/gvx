@@ -142,7 +142,7 @@ public static class Mitigate
         MatchCollection ms = BuildRegex(ProcessorKey).Matches(data);
         if (ms.Count < 1)
         {
-            throw new FormatException($"no cpus found for: {GoStrconv.Quote(data)}");
+            throw new FormatException($"no cpus found for: {GoText.Quote(data)}");
         }
         // CPU i lies between the starts of matches i and i+1.
         var set = new CPUSet();
@@ -166,7 +166,7 @@ public static class Mitigate
         Bugs = [.. ParseRegex(data, BugsKey).Split(' ')],
     };
 
-    private static long ParseIntegerResult(string data, string key) => GoStrconv.ParseInt(ParseRegex(data, key), 0);
+    private static long ParseIntegerResult(string data, string key) => GoText.ParseInt(ParseRegex(data, key), 0);
 
     /// <summary>
     /// Go's buildRegex: (?m)^key\s*:\s*(.*)$, with RE2's ASCII \s. The key is
@@ -181,7 +181,7 @@ public static class Mitigate
         Match m = BuildRegex(key).Match(data);
         if (!m.Success)
         {
-            throw new FormatException($"failed to match key {GoStrconv.Quote(key)}: {GoStrconv.Quote(data)}");
+            throw new FormatException($"failed to match key {GoText.Quote(key)}: {GoText.Quote(data)}");
         }
         return m.Groups[1].Value;
     }

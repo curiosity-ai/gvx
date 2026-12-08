@@ -207,9 +207,9 @@ internal sealed class Printer(bool html)
             case Uint x:
                 return (x.Value.ToString(CultureInfo.InvariantCulture), true);
             case Float32 x:
-                return (GoText.FormatFloat(x.Value, 32), true);
+                return (GoText.FormatFloatV(x.Value, 32), true);
             case Float64 x:
-                return (GoText.FormatFloat(x.Value), true);
+                return (GoText.FormatFloatV(x.Value), true);
             default:
                 return (Escape(encoded.GetType().Name), true);
         }
