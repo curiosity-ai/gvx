@@ -26,6 +26,7 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/pipefs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/tmpfs"
+	"z.gfire.dev/gvx/pkg/sentry/inet"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
 	"z.gfire.dev/gvx/pkg/sentry/limits"
@@ -110,6 +111,10 @@ func kernelBenchELF() []byte {
 }
 
 // kernelBenchSetup returns a kernel and its created init task.
+// kernelBenchNetNS, when set, builds the root network namespace of the next
+// kernelBenchSetup.
+var kernelBenchNetNS func(*auth.UserNamespace) *inet.Namespace
+
 func kernelBenchSetup(b *testing.B) (*kernel.Kernel, *kernel.Task) {
 	oldTarget := log.Log().Emitter
 	log.SetTarget(log.GoogleEmitter{Writer: &log.Writer{Next: io.Discard}})
@@ -141,18 +146,23 @@ func kernelBenchSetup(b *testing.B) (*kernel.Kernel, *kernel.Task) {
 	tk.SetClocks(sentrytime.NewCalibratedClocks(false), params)
 	userNS := auth.NewRootUserNamespace()
 	creds := auth.NewRootCredentials(userNS)
+	var netns *inet.Namespace
+	if kernelBenchNetNS != nil {
+		netns = kernelBenchNetNS(userNS)
+	}
 	if err := k.Init(kernel.InitKernelArgs{
-		FeatureSet:        cpuid.HostFeatureSet(),
-		Timekeeper:        tk,
-		RootUserNamespace: userNS,
-		ApplicationCores:  4,
-		Vdso:              vdso,
-		VdsoParams:        params,
-		RootUTSNamespace:  kernel.NewUTSNamespace("host", "domain", userNS),
-		RootIPCNamespace:  kernel.NewIPCNamespace(userNS),
-		RootPIDNamespace:  kernel.NewRootPIDNamespace(userNS),
-		MaxFDLimit:        kernel.MaxFdLimit,
-		Cgroup2FSInit:     cgroup2fs.NewFilesystem,
+		RootNetworkNamespace: netns,
+		FeatureSet:           cpuid.HostFeatureSet(),
+		Timekeeper:           tk,
+		RootUserNamespace:    userNS,
+		ApplicationCores:     4,
+		Vdso:                 vdso,
+		VdsoParams:           params,
+		RootUTSNamespace:     kernel.NewUTSNamespace("host", "domain", userNS),
+		RootIPCNamespace:     kernel.NewIPCNamespace(userNS),
+		RootPIDNamespace:     kernel.NewRootPIDNamespace(userNS),
+		MaxFDLimit:           kernel.MaxFdLimit,
+		Cgroup2FSInit:        cgroup2fs.NewFilesystem,
 	}); err != nil {
 		b.Fatal(err)
 	}

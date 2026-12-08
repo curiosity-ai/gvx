@@ -254,6 +254,9 @@ internal sealed class KernelTestFixture
     public KernelT K = null!;
     public KernelTestPlatform Plat = new();
     public readonly List<string> Out = [];
+
+    /// <summary>Builds the root network namespace when set.</summary>
+    public Func<UserNamespace, Gvx.Sentry.Inet.Namespace>? NetNS;
     private Credentials _creds = null!;
     private readonly Dictionary<FileDescription, string> _names = new(ReferenceEqualityComparer.Instance);
     private int _pipes;
@@ -789,6 +792,7 @@ internal sealed class KernelTestFixture
             RootUTSNamespace = new UTSNamespace("host", "domain", userNS),
             RootIPCNamespace = new IPCNamespace(userNS),
             RootPIDNamespace = PIDNamespace.NewRoot(userNS),
+            RootNetworkNamespace = NetNS?.Invoke(userNS),
             MaxFDLimit = KernelConsts.MaxFdLimit,
         });
         if (ierr is not null)

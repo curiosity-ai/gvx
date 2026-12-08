@@ -42,6 +42,7 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/pipefs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/tmpfs"
+	"z.gfire.dev/gvx/pkg/sentry/inet"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
 	"z.gfire.dev/gvx/pkg/sentry/limits"
@@ -208,6 +209,10 @@ type kernelFixture struct {
 	waitMu sync.Mutex
 	waits  map[kernel.ThreadID]string
 }
+
+// kernelNetNS, when set, builds the root network namespace of the next
+// fixture.
+var kernelNetNS func(*auth.UserNamespace) *inet.Namespace
 
 type kernelWorkFunc func(*kernel.Task)
 
@@ -639,18 +644,23 @@ func newKernelFixture(t *testing.T, w *bufio.Writer) *kernelFixture {
 	tk.SetClocks(sentrytime.NewCalibratedClocks(false), params)
 	userNS := auth.NewRootUserNamespace()
 	f.creds = auth.NewRootCredentials(userNS)
+	var netns *inet.Namespace
+	if kernelNetNS != nil {
+		netns = kernelNetNS(userNS)
+	}
 	if err := k.Init(kernel.InitKernelArgs{
-		FeatureSet:        cpuid.HostFeatureSet(),
-		Timekeeper:        tk,
-		RootUserNamespace: userNS,
-		ApplicationCores:  4,
-		Vdso:              vdso,
-		VdsoParams:        params,
-		RootUTSNamespace:  kernel.NewUTSNamespace("host", "domain", userNS),
-		RootIPCNamespace:  kernel.NewIPCNamespace(userNS),
-		RootPIDNamespace:  kernel.NewRootPIDNamespace(userNS),
-		MaxFDLimit:        kernel.MaxFdLimit,
-		Cgroup2FSInit:     cgroup2fs.NewFilesystem,
+		RootNetworkNamespace: netns,
+		FeatureSet:           cpuid.HostFeatureSet(),
+		Timekeeper:           tk,
+		RootUserNamespace:    userNS,
+		ApplicationCores:     4,
+		Vdso:                 vdso,
+		VdsoParams:           params,
+		RootUTSNamespace:     kernel.NewUTSNamespace("host", "domain", userNS),
+		RootIPCNamespace:     kernel.NewIPCNamespace(userNS),
+		RootPIDNamespace:     kernel.NewRootPIDNamespace(userNS),
+		MaxFDLimit:           kernel.MaxFdLimit,
+		Cgroup2FSInit:        cgroup2fs.NewFilesystem,
 	}); err != nil {
 		t.Fatalf("Init: %v", err)
 	}
