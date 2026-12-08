@@ -17,14 +17,6 @@ public static partial class Linux
 {
     // sys_membarrier.go.
 
-    // Go: Task.RSeqAvailable (kernel/rseq.go). The kernel port has no
-    // UseHostCores, so only platform CPU numbers count.
-    private static bool RSeqAvailable(KTask t)
-    {
-        var p = t.Kernel().Platform;
-        return p.HasCPUNumbers() && p.DetectsCPUPreemption();
-    }
-
     private static Errno PlatformErrno(Exception? e) => e switch
     {
         null => Errno.NOERRNO,
@@ -55,7 +47,7 @@ public static partial class Linux
                         supported |= MEMBARRIER_CMD_GLOBAL | MEMBARRIER_CMD_GLOBAL_EXPEDITED | MEMBARRIER_CMD_REGISTER_GLOBAL_EXPEDITED |
                             MEMBARRIER_CMD_PRIVATE_EXPEDITED | MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED;
                     }
-                    if (RSeqAvailable(t))
+                    if (t.RSeqAvailable())
                     {
                         supported |= MEMBARRIER_CMD_PRIVATE_EXPEDITED_RSEQ | MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED_RSEQ;
                     }
@@ -100,7 +92,7 @@ public static partial class Linux
                 {
                     return Errno.EINVAL;
                 }
-                if (!RSeqAvailable(t))
+                if (!t.RSeqAvailable())
                 {
                     return Errno.EINVAL;
                 }
@@ -123,7 +115,7 @@ public static partial class Linux
                 {
                     return Errno.EINVAL;
                 }
-                if (!RSeqAvailable(t))
+                if (!t.RSeqAvailable())
                 {
                     return Errno.EINVAL;
                 }

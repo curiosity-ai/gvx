@@ -330,6 +330,35 @@ public sealed partial class Task
     public Errno BlockWithDeadlineFrom(Notification? c, ISampledClock clock, Ktime.Time deadline) =>
         BlockWithDeadlineFromSampledClock(c, clock, deadline);
 
+    /// <summary>
+    /// Blocks until c is signalled or clock reaches deadline, for any clock,
+    /// such as a CPU clock (Go: BlockWithDeadlineFrom).
+    /// </summary>
+    public Errno BlockWithDeadlineFrom(Notification? c, IClock clock, Ktime.Time deadline)
+    {
+        if (clock is ISampledClock sc)
+        {
+            return BlockWithDeadlineFromSampledClock(c, sc, deadline);
+        }
+        var timer = clock.NewTimer(_blockingTimerListener);
+        try
+        {
+            timer.Set(new Setting { Enabled = true, Next = deadline }, null);
+            var err = BlockImpl(c, _blockingTimerChan);
+            // A timer that did not fire leaves the channel empty.
+            var (_, s) = timer.Set(default, null);
+            if (!s.Enabled)
+            {
+                _blockingTimerChan.TryReceive();
+            }
+            return err;
+        }
+        finally
+        {
+            timer.Destroy();
+        }
+    }
+
     private Errno BlockWithDeadlineFromSampledClock(Notification? c, ISampledClock clock, Ktime.Time deadline)
     {
         _blockingTimer.SetClock(clock, new Setting { Enabled = true, Next = deadline });
