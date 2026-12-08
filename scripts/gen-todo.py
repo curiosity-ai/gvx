@@ -49,6 +49,7 @@ PORTED = {
     "pkg/ilist": "Gvx.Base/Ilist/List.cs",
     "pkg/syserr": "Gvx.Base/Syserr/Syserr.cs",
     "pkg/log": "Gvx.Base/Log/",
+    "pkg/tcpip/transport/packet": "Gvx.Tcpip/Transport/Packet/",
     "pkg/tcpip/transport/udp": "Gvx.Tcpip/Transport/Udp/",
     "pkg/tcpip/transport/icmp": "Gvx.Tcpip/Transport/Icmp/",
     "pkg/tcpip/transport/raw": "Gvx.Tcpip/Transport/Raw/",
@@ -188,6 +189,8 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/ring0": "Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)",
+    "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/ (encoders and decoders; PTAllocator and regions pending)",
     "pkg/lisafs": "Gvx.Gofer/Lisafs/ (messages, communicators, client); server side pending",
     "pkg/sentry/pgalloc": "Gvx.Sentry/Pgalloc/ (Linux memfd backing; save/restore and other hosts pending)",
     "pkg/sentry/control/controlapi": "Gvx.Control/ (metrics.go, state.go, usage.go pending)",

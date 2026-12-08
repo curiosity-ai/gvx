@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 171 of 425 packages, 280670 of 971148 non-test Go lines (28.90%).
+Ported: 172 of 425 packages, 282150 of 971148 non-test Go lines (29.05%).
 
 ### Level 0
 
@@ -297,7 +297,7 @@ Ported: 171 of 425 packages, 280670 of 971148 non-test Go lines (28.90%).
 - [ ] `pkg/lisafs` (14013 lines): partial, `Gvx.Gofer/Lisafs/ (messages, communicators, client); server side pending`
 - [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
 - [x] `pkg/sentry/kernel/futex` (1427 lines): `Gvx.Sentry/Kernel/Futex/`
-- [ ] `pkg/sentry/platform/hvcommon` (2323 lines)
+- [ ] `pkg/sentry/platform/hvcommon` (2323 lines): partial, `Gvx.Platform/Hvcommon/ (encoders and decoders; PTAllocator and regions pending)`
 - [ ] `pkg/sentry/socket/unix/transport` (4749 lines)
 - [ ] `pkg/sentry/state/stateio` (1916 lines)
 - [ ] `pkg/shim/v1/runsc` (2540 lines)
@@ -318,7 +318,7 @@ Ported: 171 of 425 packages, 280670 of 971148 non-test Go lines (28.90%).
 - [x] `pkg/tcpip/stack/gro` (1023 lines): `Gvx.Tcpip/Stack/Gro/`
 - [x] `pkg/tcpip/transport/internal/network` (1363 lines): `Gvx.Tcpip/Transport/Internal/Network/`
 - [x] `pkg/tcpip/transport/internal/noop` (218 lines): `Gvx.Tcpip/Transport/Internal/Noop/`
-- [ ] `pkg/tcpip/transport/packet` (1480 lines)
+- [x] `pkg/tcpip/transport/packet` (1480 lines): `Gvx.Tcpip/Transport/Packet/`
 - [x] `pkg/urpc` (749 lines): `Gvx.Urpc/`
 - [ ] `runsc/cmd/alias` (58 lines)
 - [ ] `runsc/gofer/fs/filter/config` (837 lines)
@@ -332,7 +332,7 @@ Ported: 171 of 425 packages, 280670 of 971148 non-test Go lines (28.90%).
 - [ ] `pkg/control/server` (172 lines)
 - [ ] `pkg/devutil` (198 lines)
 - [x] `pkg/metric` (2776 lines): `Gvx.Metric/`
-- [ ] `pkg/ring0` (2175 lines)
+- [ ] `pkg/ring0` (2175 lines): partial, `Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)`
 - [ ] `pkg/sentry/control/controlapi` (788 lines): partial, `Gvx.Control/ (metrics.go, state.go, usage.go pending)`
 - [ ] `pkg/sentry/pgalloc` (18402 lines): partial, `Gvx.Sentry/Pgalloc/ (Linux memfd backing; save/restore and other hosts pending)`
 - [ ] `pkg/sentry/platform` (1269 lines)
