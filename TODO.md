@@ -538,12 +538,12 @@ Ported: 289 of 425 packages, 472899 of 971148 non-test Go lines (48.69%).
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
 - [ ] `pkg/rungvx` (12888 lines)
-- [ ] `runsc/boot` (10600 lines)
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, directfs, hostinet and plugin networks, NAT blob, OCI seccomp profiles, strace, fuse/tundev registration`
 
 ### Level 29
 
 - [ ] `cmd/rungvx` (26 lines)
-- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; Boot flags only`
+- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; boot runs the loader; remaining: --setup-root chroot, --apply-caps re-exec, rootless user namespaces`
 
 ### Level 30
 

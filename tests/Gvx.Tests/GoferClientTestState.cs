@@ -204,15 +204,20 @@ internal sealed partial class GoferClientState : IDisposable
         }
     }
 
-    // Binds and listens on a unix socket at path, keeping its file.
+    // Binds and listens on a unix socket at path, keeping its file. The
+    // socket is made outside System.Net.Sockets, whose Socket deletes its
+    // bound file when disposed or finalized.
     private static int HostListen(string path)
     {
-        var s = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.Unix, System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Unspecified);
-        s.Bind(new System.Net.Sockets.UnixDomainSocketEndPoint(path));
-        s.Listen(16);
-        // Keep the socket file: take the descriptor out of the Socket.
-        int fd = (int)Interop.Posix.Syscall6(Gvx.Host.Sysno.Dup, (ulong)s.Handle, 0, 0, 0, 0, 0);
-        s.SafeHandle.SetHandleAsInvalid();
+        if (Interop.UnixSocket.Socket(false, out int fd) is var e && e != 0)
+        {
+            throw new InvalidOperationException($"socket: {e}");
+        }
+        if ((e = Interop.UnixSocket.Bind(fd, path)) != 0 || (e = Interop.UnixSocket.Listen(fd, 16)) != 0)
+        {
+            Interop.UnixSocket.Close(fd);
+            throw new InvalidOperationException($"bind or listen {path}: {e}");
+        }
         return fd;
     }
 

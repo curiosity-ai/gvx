@@ -27,6 +27,25 @@ public sealed class RunscBootE2ETests
 
     private static bool Host => OperatingSystem.IsLinux() && RuntimeInformation.ProcessArchitecture == Architecture.X64 && Environment.SystemPageSize == 4096;
 
+    /// <summary>
+    /// Closes descriptors this child inherited from the test host in the
+    /// slots where the loader remaps stdio. runsc starts boot with only the
+    /// descriptors it passes; a busy test host leaks others through exec.
+    /// Inherited descriptors lack FD_CLOEXEC, which the runtime always sets.
+    /// </summary>
+    private static void CloseInheritedStdioSlots(int count)
+    {
+        const int startingStdioFD = 253; // boot.startingStdioFD
+        for (int fd = startingStdioFD; fd < startingStdioFD + count; fd++)
+        {
+            int flags = Gvx.Interop.Posix.Fcntl(fd, Gvx.Abi.Linux.F_GETFD, 0);
+            if (flags >= 0 && (flags & Gvx.Abi.Linux.FD_CLOEXEC) == 0)
+            {
+                Gvx.Interop.Posix.Close(fd);
+            }
+        }
+    }
+
     /// <summary>A static amd64 ELF that calls exit_group(code).</summary>
     internal static byte[] ExitElf(byte code)
     {
@@ -160,6 +179,7 @@ public sealed class RunscBootE2ETests
 
     private static void Run(string dir)
     {
+        CloseInheritedStdioSlots(3);
         // The platform probe creates and drops one engine; the loader creates its own.
         string platform = PickPlatform();
         Assert.SkipWhen(platform.Length == 0, "neither systrap nor ptrace works on this host");
