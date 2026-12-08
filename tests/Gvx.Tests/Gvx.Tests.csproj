@@ -3,6 +3,10 @@
     <IsTestProject>true</IsTestProject>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
+    <!-- Allocation tests measure bytes allocated on the current thread. Tiered
+         recompilation can allocate during a measured loop on a loaded machine,
+         so tests JIT each method once at full optimization. -->
+    <TieredCompilation>false</TieredCompilation>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />

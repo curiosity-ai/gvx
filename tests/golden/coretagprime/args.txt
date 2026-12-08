@@ -1,0 +1,15 @@
+ | false
+create | false
+--enable-core-tags | false
+create|--enable-core-tags | true
+--enable-core-tags=true|create|id | true
+-enable-core-tags|--bundle|x|create | true
+-enable-core-tags=true|create | true
+create|--enable-core-tags=false | false
+create|--enable-core-tags|false | true
+run|--enable-core-tags | false
+Create|--enable-core-tags | false
+create|--enable-core-tags=TRUE | false
+create|--enable-core-tags=1 | false
+create| --enable-core-tags | false
+start|create|--enable-core-tags|create | true
