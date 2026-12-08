@@ -164,6 +164,7 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "pkg/sentry/fsimpl/user": "Gvx.Sentry/Fsimpl/User/",
     "runsc/boot/filter": "Gvx.Runsc/Boot/Filter/",
     "runsc/boot/filter/config": "Gvx.Runsc/Boot/Filter/Config/",
     "pkg/sentry/fsimpl/signalfd": "Gvx.Sentry/Fsimpl/Signalfd/",
@@ -305,6 +306,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/sentry/fsimpl/gofer": "Gvx.Sentry/Fsimpl/Gofer/ (lisafs mode); remaining: directfs, save/restore, Landlock slots",
     "pkg/sentry/fsimpl/cgroupfs": "Gvx.Sentry/Fsimpl/Cgroupfs/; remaining: memory and cpu limit enforcement, save/restore",
     "pkg/sentry/fsimpl/cgroup2fs": "Gvx.Sentry/Fsimpl/Cgroup2fs/; remaining: memory.max and cpu.max enforcement (memory enforcer, CPU bandwidth), save/restore",
     "pkg/sentry/state": "Gvx.Control/Sentry/State/State.cs; remaining: kernel SaveTo (State.SaveKernel hook), SetSaveSuccess/SetSaveError, BeforeResume",

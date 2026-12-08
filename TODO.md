@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 288 of 425 packages, 472335 of 971148 non-test Go lines (48.64%).
+Ported: 289 of 425 packages, 472899 of 971148 non-test Go lines (48.69%).
 
 ### Level 0
 
@@ -466,7 +466,7 @@ Ported: 288 of 425 packages, 472335 of 971148 non-test Go lines (48.64%).
 - [ ] `pkg/sentry/fsimpl/fuse` (6024 lines)
 - [ ] `pkg/sentry/fsimpl/iouringfs` (1042 lines)
 - [x] `pkg/sentry/fsimpl/signalfd` (233 lines): `Gvx.Sentry/Fsimpl/Signalfd/`
-- [ ] `pkg/sentry/fsimpl/user` (564 lines)
+- [x] `pkg/sentry/fsimpl/user` (564 lines): `Gvx.Sentry/Fsimpl/User/`
 - [x] `pkg/sentry/kernel/fasync` (501 lines): `Gvx.Sentry/Kernel/Fasync/`
 - [ ] `pkg/sentry/kernel/memevent` (119 lines)
 - [x] `pkg/sentry/platform/systrap/usertrap` (1315 lines): `Gvx.Platform/Systrap/Usertrap.cs (State waits on kernel.Task)`
@@ -514,7 +514,7 @@ Ported: 288 of 425 packages, 472335 of 971148 non-test Go lines (48.64%).
 ### Level 25
 
 - [x] `pkg/sentry/fdimport` (259 lines): `Gvx.Sentry/Fdimport/`
-- [ ] `pkg/sentry/fsimpl/gofer` (12619 lines)
+- [ ] `pkg/sentry/fsimpl/gofer` (12619 lines): partial, `Gvx.Sentry/Fsimpl/Gofer/ (lisafs mode); remaining: directfs, save/restore, Landlock slots`
 - [ ] `pkg/sentry/socket/netlink/genetlink` (724 lines)
 - [ ] `pkg/sentry/socket/netlink/netfilter` (3336 lines)
 - [ ] `pkg/sentry/socket/netlink/rdma` (322 lines)
