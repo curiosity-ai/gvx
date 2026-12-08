@@ -10,6 +10,7 @@
     <Project Path="src/Gvx.Oci/Gvx.Oci.csproj" />
     <Project Path="src/Gvx.Proto/Gvx.Proto.csproj" />
     <Project Path="src/Gvx.Metric/Gvx.Metric.csproj" />
+    <Project Path="src/Gvx.Gofer/Gvx.Gofer.csproj" />
     <Project Path="src/Gvx.Sentry/Gvx.Sentry.csproj" />
     <Project Path="src/Gvx.Shim/Gvx.Shim.csproj" />
     <Project Path="src/Gvx.Urpc/Gvx.Urpc.csproj" />
