@@ -223,6 +223,8 @@ type kernelFixture struct {
 	pidfds   int
 	// ptrace adds each task's tracer to dump.
 	ptrace bool
+	// clocks are the Timekeeper's clocks, which a restored kernel reuses.
+	clocks sentrytime.Clocks
 }
 
 // kernelCur is the fixture whose operations the registered syscall table
@@ -722,6 +724,7 @@ func newKernelFixtureOpts(t *testing.T, w *bufio.Writer, opts kernelFixtureOpts)
 		clocks = sentrytime.NewCalibratedClocks(false)
 	}
 	tk.SetClocks(clocks, params)
+	f.clocks = clocks
 	userNS := auth.NewRootUserNamespace()
 	f.creds = auth.NewRootCredentials(userNS)
 	fs := cpuid.HostFeatureSet()

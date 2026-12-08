@@ -74,9 +74,9 @@ public sealed partial class Namespace : INamespace
     // _root is the owning root namespace of a non-root namespace.
     private Namespace? _root;
 
-    private readonly bool _isRoot;
+    private bool _isRoot;
 
-    private readonly UserNamespace _userNS;
+    private UserNamespace _userNS;
 
     // _abstractSockets tracks abstract sockets in use.
     private readonly AbstractSocketNamespace _abstractSockets = new();

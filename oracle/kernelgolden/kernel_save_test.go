@@ -11,6 +11,11 @@ package kernelgolden
 // SaveTo output: the feature set, the kernel, and the memory files.
 // tests/Gvx.Tests/KernelSaveGoldenTests.cs decodes the streams of the Go
 // and C# saves to a canonical form and compares them.
+//
+// Each scenario then restores <name>.state into a fresh kernel with
+// LoadFrom. <name>.reload.state is the SaveTo output of the restored
+// kernel before it starts; <name>.restore.txt is the task dump of the
+// restored kernel after it starts and runs the scenario's restore script.
 
 import (
 	"bufio"
@@ -23,8 +28,11 @@ import (
 	"testing"
 	"unsafe"
 
+	"z.gfire.dev/gvx/pkg/memutil"
 	"z.gfire.dev/gvx/pkg/rand"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
+	"z.gfire.dev/gvx/pkg/sentry/pgalloc"
+	"z.gfire.dev/gvx/pkg/sentry/usage"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
 )
 
@@ -44,8 +52,18 @@ func (kernelNopWriteCloser) Close() error { return nil }
 var kernelSaveScenarios = []struct {
 	name   string
 	script []string
+	// restore runs on the restored kernel.
+	restore []string
 }{
-	{"init", nil},
+	{"init", nil, []string{
+		"fork 1",
+		"sigaction 1 17 h 0x0 0x0",
+		"exit 2 5",
+		"sigreturn 1",
+		"wait 1 -1 0x0",
+		"clone 1 0x50f00 1",
+		"exit 3 0",
+	}},
 	// Processes, a thread, sessions, process groups, and signal state.
 	{"procs", []string{
 		"fork 1",
@@ -55,6 +73,14 @@ var kernelSaveScenarios = []struct {
 		"setpgid 1 3 0",
 		"sigaction 1 10 h 0x0 0x200",
 		"sigmask 1 0x200",
+	}, []string{
+		"kill 2 1 10",
+		"sigmask 1 0x0",
+		"fork 3",
+		"exit 5 3",
+		"wait 3 5 0x0",
+		"exitgroup 2 9",
+		"wait 1 2 0x0",
 	}},
 }
 
@@ -68,30 +94,87 @@ func TestGoldenKernelSave(t *testing.T) {
 	defer func() { rand.Reader = oldReader }()
 	for _, sc := range kernelSaveScenarios {
 		kernelBubble(t, func(t *testing.T) {
-			state := kernelSaveScenario(t, sc.script)
-			// Keep the committed stream when this run encodes the same
-			// graphs: only map order and object numbering differ.
-			old, err := os.ReadFile(filepath.Join("..", "..", "tests", "golden", "kernelsave", sc.name+".state"))
-			if err == nil && kernelSameGraph(old, state) {
-				state = old
+			f, state := kernelSaveScenario(t, sc.script)
+			state = kernelWriteState(t, dir, sc.name+".state", state)
+			// Restore the committed stream, which the C# tests load too.
+			r := kernelRestore(t, f, state)
+			kernelWriteState(t, dir, sc.name+".reload.state", kernelSave(t, r))
+			var out bytes.Buffer
+			r.w = bufio.NewWriter(&out)
+			if err := r.k.Start(); err != nil {
+				t.Fatalf("Start: %v", err)
 			}
-			if err := os.WriteFile(filepath.Join(dir, sc.name+".state"), state, 0o644); err != nil {
+			r.dump()
+			for _, line := range sc.restore {
+				r.op(line)
+			}
+			r.w.Flush()
+			if err := os.WriteFile(filepath.Join(dir, sc.name+".restore.txt"), out.Bytes(), 0o644); err != nil {
 				t.Fatal(err)
 			}
 		})
 	}
 }
 
-// kernelSaveScenario runs script on a fresh fixture kernel and returns its
-// SaveTo output.
-func kernelSaveScenario(t *testing.T, script []string) []byte {
+// kernelWriteState writes state to dir/name and returns what it wrote. It
+// keeps the committed stream when state encodes the same graphs: only map
+// order and object numbering differ.
+func kernelWriteState(t *testing.T, dir, name string, state []byte) []byte {
+	old, err := os.ReadFile(filepath.Join("..", "..", "tests", "golden", "kernelsave", name))
+	if err == nil && kernelSameGraph(old, state) {
+		state = old
+	}
+	if err := os.WriteFile(filepath.Join(dir, name), state, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return state
+}
+
+// kernelRestore loads state into a fresh kernel on f's platform and clocks,
+// as runsc's restore does (Kernel.LoadFrom into a Kernel holding only its
+// platform and main MemoryFile), and returns a fixture for it. The restored
+// kernel's tasks are not started.
+func kernelRestore(t *testing.T, f *kernelFixture, state []byte) *kernelFixture {
+	fd, err := memutil.CreateMemFD("kernel-golden-restore", 0)
+	if err != nil {
+		t.Fatalf("CreateMemFD: %v", err)
+	}
+	mf, err := pgalloc.NewMemoryFile(os.NewFile(uintptr(fd), "kernel-golden-restore"), pgalloc.MemoryFileOpts{Accounting: usage.NewMemoryLocked()})
+	if err != nil {
+		t.Fatalf("NewMemoryFile: %v", err)
+	}
+	k := &kernel.Kernel{Platform: f.plat}
+	k.SetMemoryFile(mf)
+	r := &kernelFixture{
+		t:      f.t,
+		k:      k,
+		plat:   f.plat,
+		w:      bufio.NewWriter(io.Discard),
+		creds:  f.creds,
+		names:  make(map[*vfs.FileDescription]string),
+		pipes:  f.pipes,
+		alt:    f.alt,
+		waits:  make(map[kernel.ThreadID]string),
+		bubble: f.bubble,
+		clocks: f.clocks,
+	}
+	kernelCur = r
+	if err := k.LoadFrom(k.SupervisorContext(), bytes.NewReader(state), nil, nil, nil, f.clocks, &vfs.CompleteRestoreOptions{}, nil); err != nil {
+		t.Fatalf("LoadFrom: %v", err)
+	}
+	return r
+}
+
+// kernelSaveScenario runs script on a fresh fixture kernel and returns the
+// fixture and its SaveTo output.
+func kernelSaveScenario(t *testing.T, script []string) (*kernelFixture, []byte) {
 	fs := procfsFeatureSet()
 	f := newKernelFixtureOpts(t, bufio.NewWriter(io.Discard), kernelFixtureOpts{bubble: true, featureSet: &fs})
 	for _, line := range script {
 		f.op(line)
 	}
 	f.quiesce()
-	return kernelSave(t, f)
+	return f, kernelSave(t, f)
 }
 
 // kernelSave pauses the fixture's kernel and saves it with the wire engine.

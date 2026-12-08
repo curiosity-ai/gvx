@@ -17,9 +17,9 @@ public sealed partial class MountNamespace : INamespace, IRefCounter
     public ITryRefCounter Refs = null!;
 
     /// <summary>The user namespace that owns this namespace.</summary>
-    public readonly UserNamespace Owner;
+    public UserNamespace Owner;
 
-    private readonly VirtualFilesystem _vfs;
+    private VirtualFilesystem _vfs;
 
     // RootMount is the namespace's root mount. Protected by mountMu.
     internal Mount? RootMount;

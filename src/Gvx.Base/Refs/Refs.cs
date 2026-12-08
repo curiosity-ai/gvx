@@ -343,6 +343,16 @@ public struct AtomicRefCount
         return false;
     }
 
+    /// <summary>
+    /// Sets the count that a checkpoint saved and registers owner if
+    /// references remain (the load of refCount, then afterLoad).
+    /// </summary>
+    public void LoadRefs(ICheckedObject owner, long refs)
+    {
+        _refCount.RacyStore(refs);
+        AfterLoad(owner);
+    }
+
     /// <summary>Re-registers owner after a restore if references remain (afterLoad).</summary>
     public void AfterLoad(ICheckedObject owner)
     {

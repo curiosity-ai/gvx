@@ -109,7 +109,7 @@ public sealed partial class TaskSet
     internal RWMutex Mu;
 
     /// <summary>The root PID namespace.</summary>
-    public readonly PIDNamespace Root;
+    public PIDNamespace Root = null!;
 
     // Sessions in creation order (Go: sessionList).
     internal readonly LinkedList<Session> Sessions = new();
@@ -158,9 +158,9 @@ public sealed partial class PIDNamespace : INamespace
     private static AtomicUint64 s_lastPIDNSID;
 
     internal TaskSet Owner = null!;
-    internal readonly PIDNamespace? Parent;
-    private readonly UserNamespace _userns;
-    private readonly ulong _id;
+    internal PIDNamespace? Parent;
+    private UserNamespace _userns = null!;
+    private ulong _id;
 
     // The last allocated TID (Go: last).
     internal ThreadID Last;
