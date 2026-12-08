@@ -70,9 +70,37 @@ internal sealed class RunApp : TaskRunState
         {
             return Instance;
         }
+        // Enable single-stepping for PTRACE_SINGLESTEP, and clear the flag
+        // afterward only if this code set it (Linux's TIF_FORCED_TF).
+        bool clearSinglestep = false;
+        if (t.HasTracer())
+        {
+            t.Tg.Pidns.Owner.Mu.RLock();
+            try
+            {
+                if (t.PtraceSinglestep)
+                {
+                    clearSinglestep = !t.Arch().SingleStep();
+                    t.Arch().SetSingleStep();
+                }
+            }
+            finally
+            {
+                t.Tg.Pidns.Owner.Mu.RUnlock();
+            }
+        }
         t.AccountTaskGoroutineEnter(KernelTGS.TaskGoroutineRunningApp);
         var err = t.P.Switch(t, t.MemoryManager()!, t.Arch(), t.RseqCPU, out var info, out var at);
         t.AccountTaskGoroutineLeave(KernelTGS.TaskGoroutineRunningApp);
+        if (clearSinglestep)
+        {
+            t.Arch().ClearSingleStep();
+        }
+        if (t.HasTracer() && t.P.PullFullState(t.MemoryManager()!.AddressSpace()!, t.Arch()) is { } pfe)
+        {
+            Log.Warningf($"Unable to pull a full state: {pfe.Message}");
+            err = pfe;
+        }
         if (err is null)
         {
             return t.DoSyscall();
@@ -552,6 +580,10 @@ public sealed partial class Task
                         if (Stop is GroupStop)
                         {
                             return "T (stopped)";
+                        }
+                        if (Stop is PtraceStop)
+                        {
+                            return "t (tracing stop)";
                         }
                     }
                     finally

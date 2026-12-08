@@ -359,6 +359,7 @@ internal sealed partial class KernelTestFixture
             return (0, null, Errno.NOERRNO);
         });
         AddIdentitySyscalls(add);
+        AddPtraceSyscalls(add);
         add(302, "prlimit64", (t, a) =>
         {
             var err = t.ThreadGroup().Limits().Set(LimitType.CPU, new Limit(a[0].Value, a[1].Value), true, out _);
@@ -449,6 +450,7 @@ internal sealed partial class KernelTestFixture
         {
             DumpIdentity(t, sb);
         }
+        DumpPtrace(t, sb);
         if (Cpu && t.ExitState() == TaskExitState.TaskExitNone)
         {
             var s = t.CPUStats();
@@ -462,10 +464,10 @@ internal sealed partial class KernelTestFixture
     }
 
     /// <summary>Replays a script golden of oracle/kernelgolden against a fresh kernel.</summary>
-    public static void Replay(string name, bool bubble, bool cpu, bool seccomp = false, bool identity = false)
+    public static void Replay(string name, bool bubble, bool cpu, bool seccomp = false, bool identity = false, bool ptrace = false)
     {
         string[] golden = Golden.Lines("kernel", name);
-        var f = new KernelTestFixture { Cpu = cpu, Seccomp = seccomp, Identity = identity };
+        var f = new KernelTestFixture { Cpu = cpu, Seccomp = seccomp, Identity = identity, Ptrace = ptrace };
         if (bubble)
         {
             f.Sched = new KernelFakeScheduler();

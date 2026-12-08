@@ -220,6 +220,8 @@ type kernelFixture struct {
 	identity bool
 	nsIDs    map[any]int
 	pidfds   int
+	// ptrace adds each task's tracer to dump.
+	ptrace bool
 }
 
 // kernelCur is the fixture whose operations the registered syscall table
@@ -997,6 +999,7 @@ func TestGoldenKernel(t *testing.T) {
 	kernelTimersGolden(t, filepath.Join(dir, "timers.txt"))
 	kernelSeccompGolden(t, filepath.Join(dir, "seccomp.txt"))
 	kernelIdentityGolden(t, filepath.Join(dir, "identity.txt"))
+	kernelPtraceGolden(t, filepath.Join(dir, "ptrace.txt"))
 }
 
 // kernelClocks is a fake sentrytime.Clocks whose readings come from lists.

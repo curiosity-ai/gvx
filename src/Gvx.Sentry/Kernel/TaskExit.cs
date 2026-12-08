@@ -14,7 +14,11 @@ internal sealed class RunExit : TaskRunState
 {
     public static readonly RunExit Instance = new();
 
-    public override TaskRunState? Execute(Task t) => RunExitMain.Instance;
+    public override TaskRunState? Execute(Task t)
+    {
+        t.PtraceExit();
+        return RunExitMain.Instance;
+    }
 }
 
 /// <summary>Releases task resources (Go: runExitMain).</summary>
@@ -76,6 +80,8 @@ internal sealed class RunExitMain : TaskRunState
         t.Tg.Pidns.Owner.Mu.Lock();
         try
         {
+            // Detach tracees, then reparent children.
+            t.ExitPtraceLocked();
             t.ExitChildrenLocked();
         }
         finally
@@ -382,7 +388,38 @@ public sealed partial class Task
         if (!ExitTracerNotified)
         {
             ExitTracerNotified = true;
-            ExitTracerAcked = true;
+            var tracer = Tracer();
+            if (tracer is null)
+            {
+                ExitTracerAcked = true;
+            }
+            else if (this != Tg.LeaderLocked || ParentField is null || tracer.Tg != ParentField.Tg)
+            {
+                // A non-leader does not set ExitParentNotified even if its
+                // tracer is in the parent's group, so that a detach reaps it
+                // at once. Tracer notification ignores SIG_IGN and SA_NOCLDWAIT.
+                lock (tracer.Tg.SignalHandlersField.Mu)
+                {
+                    tracer.SendSignalLocked(ExitNotificationSignal(new Signal(Linux.SIGCHLD), tracer), true);
+                }
+                // t will never ptrace-stop again.
+                tracer.Tg.EventQueue.Notify(KernelConsts.EventExit | KernelConsts.EventTraceeStop);
+            }
+            else
+            {
+                // A leader whose tracer is in its parent's group.
+                ExitParentNotified = true;
+                var sig = new Signal(Linux.SIGCHLD);
+                if (Tg.TasksCount == 1)
+                {
+                    sig = Tg.TerminationSignalField;
+                }
+                lock (ParentField.Tg.SignalHandlersField.Mu)
+                {
+                    ParentField.SendSignalLocked(ExitNotificationSignal(sig, ParentField), true);
+                }
+                ParentField.Tg.EventQueue.Notify(KernelConsts.EventExit | KernelConsts.EventChildGroupStop | KernelConsts.EventGroupContinue);
+            }
         }
         if (ExitTracerAcked && !ExitParentNotified)
         {
@@ -575,7 +612,7 @@ public sealed partial class Task
         }
     }
 
-    private static bool MatchesTask(WaitOptions o, Task t, PIDNamespace pidns)
+    private static bool MatchesTask(WaitOptions o, Task t, PIDNamespace pidns, bool tracee)
     {
         if (o.SpecificTID.Value != 0 && (!pidns.Tids.TryGetValue(t, out var tid) || o.SpecificTID != tid))
         {
@@ -589,6 +626,10 @@ public sealed partial class Task
         {
             return false;
         }
+        if (tracee)
+        {
+            return true;
+        }
         if (t == t.Tg.LeaderLocked && t.Tg.TerminationSignalField.Value == Linux.SIGCHLD)
         {
             return o.NonCloneTasks;
@@ -601,14 +642,14 @@ public sealed partial class Task
         anyWaitable = false;
         foreach (var child in parent.ChildrenLocked.Keys)
         {
-            if (!MatchesTask(opts, child, parent.Tg.Pidns))
+            if (!MatchesTask(opts, child, parent.Tg.Pidns, false))
             {
                 continue;
             }
             if ((opts.Events & KernelConsts.EventExit) != 0 && child == child.Tg.LeaderLocked && !child.ExitParentAcked)
             {
                 anyWaitable = true;
-                var wr = WaitCollectZombieLocked(child, opts);
+                var wr = WaitCollectZombieLocked(child, opts, false);
                 if (wr is not null)
                 {
                     return wr;
@@ -619,6 +660,11 @@ public sealed partial class Task
                 continue;
             }
             if (child.ExitStateLocked() >= TaskExitState.TaskExitInitiated)
+            {
+                continue;
+            }
+            var tracer = child.Tracer();
+            if (tracer is not null && tracer.Tg == parent.Tg)
             {
                 continue;
             }
@@ -640,12 +686,57 @@ public sealed partial class Task
                 }
             }
         }
+        foreach (var tracee in parent.PtraceTracees.Keys)
+        {
+            if (!MatchesTask(opts, tracee, parent.Tg.Pidns, true))
+            {
+                continue;
+            }
+            if ((opts.Events & KernelConsts.EventExit) != 0 && !tracee.ExitTracerAcked)
+            {
+                anyWaitable = true;
+                var wr = WaitCollectZombieLocked(tracee, opts, true);
+                if (wr is not null)
+                {
+                    return wr;
+                }
+            }
+            if ((opts.Events & (KernelConsts.EventTraceeStop | KernelConsts.EventGroupContinue)) == 0)
+            {
+                continue;
+            }
+            if (tracee.ExitStateLocked() >= TaskExitState.TaskExitInitiated)
+            {
+                continue;
+            }
+            anyWaitable = true;
+            if ((opts.Events & KernelConsts.EventTraceeStop) != 0)
+            {
+                var wr = WaitCollectTraceeStopLocked(tracee, opts);
+                if (wr is not null)
+                {
+                    return wr;
+                }
+            }
+            if ((opts.Events & KernelConsts.EventGroupContinue) != 0)
+            {
+                var wr = WaitCollectGroupContinueLocked(tracee, opts);
+                if (wr is not null)
+                {
+                    return wr;
+                }
+            }
+        }
         return null;
     }
 
-    private WaitResult? WaitCollectZombieLocked(Task target, WaitOptions opts)
+    private WaitResult? WaitCollectZombieLocked(Task target, WaitOptions opts, bool asPtracer)
     {
-        if (!target.ExitParentNotified)
+        if (asPtracer && !target.ExitTracerNotified)
+        {
+            return null;
+        }
+        if (!asPtracer && !target.ExitParentNotified)
         {
             return null;
         }
@@ -667,6 +758,14 @@ public sealed partial class Task
         if (!opts.ConsumeEvent)
         {
             return wr;
+        }
+        var tracer = target.Tracer();
+        if (tracer is not null && tracer.Tg == Tg && target.ExitTracerNotified)
+        {
+            target.ExitTracerAcked = true;
+            Volatile.Write(ref target.PtraceTracer, null);
+            target.PtracerCreds = null;
+            PtraceTracees.Remove(target);
         }
         if (target.ParentField is not null && target.ParentField.Tg == Tg && target.ExitParentNotified)
         {
@@ -711,6 +810,32 @@ public sealed partial class Task
                 UID = uid,
                 Event = KernelConsts.EventChildGroupStop,
                 Status = Linux.WaitStatusStopped((uint)sig.Value),
+            };
+        }
+    }
+
+    private WaitResult? WaitCollectTraceeStopLocked(Task target, WaitOptions opts)
+    {
+        lock (target.Tg.SignalHandlersField.Mu)
+        {
+            if (target.Stop is not PtraceStop || target.PtraceCode == 0)
+            {
+                return null;
+            }
+            Tg.Pidns.Tids.TryGetValue(target, out var pid);
+            var uid = target.Credentials().RealKUID.In(UserNamespace()).OrOverflow();
+            var code = target.PtraceCode;
+            if (opts.ConsumeEvent)
+            {
+                target.PtraceCode = 0;
+            }
+            return new WaitResult
+            {
+                Task = target,
+                TID = pid,
+                UID = uid,
+                Event = KernelConsts.EventTraceeStop,
+                Status = Linux.WaitStatusStopped((uint)code),
             };
         }
     }

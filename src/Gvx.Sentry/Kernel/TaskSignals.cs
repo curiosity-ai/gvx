@@ -484,6 +484,14 @@ public sealed partial class Task
                     }
                     t2.GroupStopPending = true;
                     t2.GroupStopAcknowledged = false;
+                    if (t2.PtraceSeized)
+                    {
+                        t2.TrapNotifyPending = true;
+                        if (t2.Stop is PtraceStop { Listen: true })
+                        {
+                            t2.EndInternalStopLocked();
+                        }
+                    }
                     t2.Interrupt();
                     Tg.GroupStopPendingCount++;
                 }
@@ -740,6 +748,10 @@ public static class ThreadGroupSignals
             if (t.PtraceSeized)
             {
                 t.TrapNotifyPending = true;
+                if (t.Stop is PtraceStop { Listen: true })
+                {
+                    t.EndInternalStopLocked();
+                }
             }
             else if (t.Stop is GroupStop)
             {
@@ -782,17 +794,41 @@ internal sealed class RunInterrupt : TaskRunState
             tg.Pidns.Owner.Mu.RLock();
             try
             {
-                var parent = tg.LeaderLocked!.ParentField;
-                if (parent is not null)
+                var leader = tg.LeaderLocked!;
+                var parent = leader.ParentField;
+                // If the parent and the leader's tracer are in the same thread
+                // group, deduplicate notifications, as Linux does.
+                bool notifyParent = parent is not null;
+                var tracer = leader.Tracer();
+                if (tracer is not null)
+                {
+                    if (notifyParent && tracer.Tg == parent!.Tg)
+                    {
+                        notifyParent = false;
+                    }
+                    if (intr)
+                    {
+                        tracer.SignalStop(leader, (int)Linux.CLD_STOPPED, (int)sig.Value);
+                        tracer.Tg.EventQueue.Notify(!notifyParent
+                            ? KernelConsts.EventGroupContinue | KernelConsts.EventTraceeStop | KernelConsts.EventChildGroupStop
+                            : KernelConsts.EventGroupContinue | KernelConsts.EventTraceeStop);
+                    }
+                    else
+                    {
+                        tracer.SignalStop(leader, (int)Linux.CLD_CONTINUED, (int)sig.Value);
+                        tracer.Tg.EventQueue.Notify(KernelConsts.EventGroupContinue);
+                    }
+                }
+                if (notifyParent)
                 {
                     if (intr)
                     {
-                        parent.SignalStop(tg.LeaderLocked, (int)Linux.CLD_STOPPED, (int)sig.Value);
+                        parent!.SignalStop(leader, (int)Linux.CLD_STOPPED, (int)sig.Value);
                         parent.Tg.EventQueue.Notify(KernelConsts.EventGroupContinue | KernelConsts.EventChildGroupStop);
                     }
                     else
                     {
-                        parent.SignalStop(tg.LeaderLocked, (int)Linux.CLD_CONTINUED, (int)sig.Value);
+                        parent!.SignalStop(leader, (int)Linux.CLD_CONTINUED, (int)sig.Value);
                         parent.Tg.EventQueue.Notify(KernelConsts.EventGroupContinue);
                     }
                 }
@@ -814,7 +850,8 @@ internal sealed class RunInterrupt : TaskRunState
             }
             t.TrapStopPending = false;
             t.TrapNotifyPending = false;
-            if (!t.KilledLocked())
+            var tracer = t.Tracer();
+            if (tracer is null && !t.KilledLocked())
             {
                 t.BeginInternalStopLocked(GroupStop.Instance);
             }
@@ -826,6 +863,10 @@ internal sealed class RunInterrupt : TaskRunState
                 if (parent is null)
                 {
                     notifyParent = false;
+                }
+                if (tracer is not null)
+                {
+                    notifyParent = t.PtraceGroupStopLocked(tracer, sig, notifyParent);
                 }
                 if (notifyParent)
                 {
@@ -859,6 +900,13 @@ internal sealed class RunInterrupt : TaskRunState
             {
                 tg.GroupStopDequeued = true;
             }
+            if (t.PtraceSignalLocked(info))
+            {
+                // The tracer can change or suppress the signal, so the action
+                // is dequeued after the signal-delivery-stop ends.
+                sh.Mu.Exit();
+                return RunInterruptAfterSignalDeliveryStop.Instance;
+            }
             var act = sh.DequeueAction(new Signal(info.Signo));
             sh.Mu.Exit();
             return t.DeliverSignal(ref info, act);
@@ -866,5 +914,59 @@ internal sealed class RunInterrupt : TaskRunState
         t.UnsetInterrupted();
         sh.Mu.Exit();
         return RunApp.Instance;
+    }
+}
+
+/// <summary>Delivers a signal after a signal-delivery-stop (Go: runInterruptAfterSignalDeliveryStop).</summary>
+internal sealed class RunInterruptAfterSignalDeliveryStop : TaskRunState
+{
+    public static readonly RunInterruptAfterSignalDeliveryStop Instance = new();
+
+    public override TaskRunState? Execute(Task t)
+    {
+        var tg = t.Tg;
+        tg.Pidns.Owner.Mu.Lock();
+        var sig = new Signal(t.PtraceCode);
+        if (!sig.IsValid())
+        {
+            t.PtraceSiginfo = null;
+            tg.Pidns.Owner.Mu.Unlock();
+            return RunInterrupt.Instance;
+        }
+        var info = t.PtraceSiginfo!.Value;
+        t.PtraceSiginfo = null;
+        if (sig.Value != info.Signo)
+        {
+            info.Signo = (int)sig.Value;
+            info.Errno = 0;
+            info.Code = (int)Linux.SI_USER;
+            // Linux uses t->parent for the tid and uid here: the tracer if it
+            // has not detached, or the real parent otherwise.
+            var parent = t.Tracer() ?? t.ParentField;
+            if (parent is null)
+            {
+                info.SetPID(0);
+                info.SetUID((int)Auth.Auth.OverflowUID.Value);
+            }
+            else
+            {
+                tg.Pidns.Tids.TryGetValue(parent, out var ptid);
+                info.SetPID(ptid.Value);
+                info.SetUID((int)parent.Credentials().RealKUID.In(t.UserNamespace()).OrOverflow().Value);
+            }
+        }
+        var sh = tg.SignalHandlersField;
+        sh.Mu.Enter();
+        tg.Pidns.Owner.Mu.Unlock();
+        // Requeue a masked signal.
+        if ((Linux.SignalSetOf(sig).Value & t.SignalMaskField.RacyLoad()) != 0)
+        {
+            t.SendSignalLocked(info, false);
+            sh.Mu.Exit();
+            return RunInterrupt.Instance;
+        }
+        var act = sh.DequeueAction(new Signal(info.Signo));
+        sh.Mu.Exit();
+        return t.DeliverSignal(ref info, act);
     }
 }

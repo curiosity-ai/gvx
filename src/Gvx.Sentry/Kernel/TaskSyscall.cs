@@ -119,7 +119,48 @@ internal sealed class RunSyscallExit : TaskRunState
 {
     public static readonly RunSyscallExit Instance = new();
 
-    public override TaskRunState? Execute(Task t) => RunApp.Instance;
+    public override TaskRunState? Execute(Task t)
+    {
+        t.PtraceSyscallExit();
+        return RunApp.Instance;
+    }
+}
+
+/// <summary>Continues a syscall after a syscall-enter-stop (Go: runSyscallAfterSyscallEnterStop).</summary>
+internal sealed class RunSyscallAfterSyscallEnterStop : TaskRunState
+{
+    public static readonly RunSyscallAfterSyscallEnterStop Instance = new();
+
+    public override TaskRunState? Execute(Task t)
+    {
+        t.SendPtraceCodeSignal();
+        if (t.Killed())
+        {
+            return RunInterrupt.Instance;
+        }
+        ulong sysno = t.Arch().SyscallNo();
+        if (sysno == ulong.MaxValue)
+        {
+            return RunSyscallExit.Instance;
+        }
+        return t.DoSyscallInvoke(sysno, t.Arch().SyscallArgs());
+    }
+}
+
+/// <summary>Finishes a PTRACE_SYSEMU stop (Go: runSyscallAfterSysemuStop).</summary>
+internal sealed class RunSyscallAfterSysemuStop : TaskRunState
+{
+    public static readonly RunSyscallAfterSysemuStop Instance = new();
+
+    public override TaskRunState? Execute(Task t)
+    {
+        t.SendPtraceCodeSignal();
+        if (t.Killed())
+        {
+            return RunInterrupt.Instance;
+        }
+        return RunSyscallExit.Instance.Execute(t);
+    }
 }
 
 /// <summary>Continues a syscall after PTRACE_EVENT_SECCOMP (Go: runSyscallAfterPtraceEventSeccomp).</summary>
@@ -162,6 +203,19 @@ internal sealed class RunSyscallReinvoke : TaskRunState
 
 public sealed partial class Task
 {
+    // Sends the signal the tracer injected at a syscall stop, if any.
+    internal void SendPtraceCodeSignal()
+    {
+        var sig = new Signal(PtraceCode);
+        if (sig.IsValid())
+        {
+            lock (Tg.SignalHandlersField.Mu)
+            {
+                SendForcedSignalLocked(Signals.SignalInfoPriv(sig), false);
+            }
+        }
+    }
+
     private Errno ExecuteSyscall(ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl)
     {
         var s = SyscallTable()!;

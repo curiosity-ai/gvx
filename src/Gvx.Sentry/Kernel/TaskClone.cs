@@ -338,10 +338,26 @@ public sealed partial class Task
                         BitConverter.TryWriteBytes(b, ntid.Value);
                         CopyOutBytes(new Addr(args.ParentTID), b, out _);
                     }
+                    var kind = PtraceCloneKind.Clone;
+                    if ((flags & Linux.CLONE_VFORK) != 0)
+                    {
+                        kind = PtraceCloneKind.Vfork;
+                    }
+                    else if (args.ExitSignal == (ulong)Linux.SIGCHLD)
+                    {
+                        kind = PtraceCloneKind.Fork;
+                    }
+                    if (PtraceClone(kind, nt, flags))
+                    {
+                        ctrl = (flags & Linux.CLONE_VFORK) != 0
+                            ? new SyscallControl(new RunSyscallAfterPtraceEventClone(nt, ntid), false)
+                            : new SyscallControl(RunSyscallAfterPtraceEventClone.NoVfork, false);
+                        return Errno.NOERRNO;
+                    }
                     if ((flags & Linux.CLONE_VFORK) != 0)
                     {
                         MaybeBeginVforkStop(nt);
-                        ctrl = new SyscallControl(RunSyscallExit.Instance, false);
+                        ctrl = new SyscallControl(new RunSyscallAfterVforkStop(ntid), false);
                     }
                     return Errno.NOERRNO;
                 }
@@ -501,5 +517,35 @@ public sealed partial class Task
             realRoot.DecRef(this);
             root.DecRef(this);
         }
+    }
+}
+
+/// <summary>Ends the PTRACE_EVENT stop of a clone (Go: runSyscallAfterPtraceEventClone).</summary>
+internal sealed class RunSyscallAfterPtraceEventClone(Task? vforkChild, ThreadID vforkChildTID) : TaskRunState
+{
+    public static readonly RunSyscallAfterPtraceEventClone NoVfork = new(null, default);
+
+    // The child's TID in the parent's PID namespace, kept since the child may
+    // exit and release its TID before the stop ends.
+    private readonly ThreadID _vforkChildTID = vforkChildTID;
+
+    public override TaskRunState? Execute(Task t)
+    {
+        if (vforkChild is not null)
+        {
+            t.MaybeBeginVforkStop(vforkChild);
+            return new RunSyscallAfterVforkStop(_vforkChildTID);
+        }
+        return RunSyscallExit.Instance;
+    }
+}
+
+/// <summary>Reports PTRACE_EVENT_VFORK_DONE after a vfork stop (Go: runSyscallAfterVforkStop).</summary>
+internal sealed class RunSyscallAfterVforkStop(ThreadID childTID) : TaskRunState
+{
+    public override TaskRunState? Execute(Task t)
+    {
+        t.PtraceVforkDone(childTID);
+        return RunSyscallExit.Instance;
     }
 }

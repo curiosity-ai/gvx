@@ -283,7 +283,7 @@ func (f *kernelFixture) identityOp(fs []string, n func(int) uint64) bool {
 	case "clonepidfd":
 		f.syscall(tid(), 56, n(2), 0, addr(3))
 	default:
-		return false
+		return f.ptraceOp(fs)
 	}
 	return true
 }

@@ -325,7 +325,7 @@ internal sealed partial class KernelTestFixture
                 Syscall(tid, 56, n(2), 0, A(3));
                 break;
             default:
-                return false;
+                return PtraceOp(fs);
         }
         return true;
     }

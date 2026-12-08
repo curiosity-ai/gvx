@@ -1,6 +1,6 @@
 // Port of the access checks of pkg/sentry/kernel/ptrace.go (CanTrace, YAMA
 // relational scope, exceptions). Attaching, ptrace stops, and ptrace
-// events are stage 2: PtraceTracer is never set yet.
+// events are in PtraceOps.cs.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -26,25 +26,6 @@ public sealed partial class Task
     public Task? Tracer() => Volatile.Read(ref PtraceTracer);
 
     internal bool HasTracer() => Tracer() is not null;
-
-    // Enters a PTRACE_EVENT_SECCOMP stop if the tracer asked for one (Go:
-    // ptraceSeccomp). Tasks have no tracer before ptrace attach is ported.
-    internal bool PtraceSeccomp(ushort data)
-    {
-        if (!HasTracer())
-        {
-            return false;
-        }
-        throw new NotImplementedException("PTRACE_EVENT_SECCOMP");
-    }
-
-    // Enters a syscall-enter-stop if the tracer asked for one (Go:
-    // ptraceSyscallEnter).
-    internal bool PtraceSyscallEnter(out TaskRunState? next)
-    {
-        next = null;
-        return false;
-    }
 
     /// <summary>Whether the task may trace target (Go: CanTrace).</summary>
     public bool CanTrace(Task target, bool attach)
@@ -191,7 +172,13 @@ public sealed partial class Task
         Tg.Pidns.Owner.Mu.Lock();
         try
         {
-            K.PtraceExceptions[Tg.LeaderLocked!] = tracer;
+            var tracee = Tg.LeaderLocked!;
+            tracee.PtraceYAMAExceptionAdded = true;
+            if (tracer is not null)
+            {
+                tracer.PtraceYAMAExceptionAdded = true;
+            }
+            K.PtraceExceptions[tracee] = tracer;
         }
         finally
         {
