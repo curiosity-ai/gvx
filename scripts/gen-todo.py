@@ -164,6 +164,7 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "pkg/sentry/fsimpl/sys": "Gvx.Sentry/Fsimpl/Sys/",
     "runsc/profile": "Gvx.Runsc/Profile/ (no pprof data)",
     "runsc/hostsettings": "Gvx.Runsc/Hostsettings/",
     "runsc/gvisorbinaries": "Gvx.Runsc/Gvisorbinaries/",
@@ -282,6 +283,7 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
+    "pkg/sentry/fsimpl/proc": "Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore",
     "runsc/container": "Gvx.Runsc/Container/ (state, load, list, pause, resume, wait, signal, destroy); remaining: New, Start, Run, createRoot, gofer process",
     "runsc/sandbox": "Gvx.Runsc/Sandbox/ (state, control calls, sandbox process creation); remaining: gofer process, StartRoot, StartSubcontainer, devices, network, checkpoint and restore",
     "pkg/sentry/kernel": "Gvx.Sentry/Kernel/ (stage 1: tasks, PID namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper); remaining: ptrace attach, timers, cgroups, seccomp, rseq, pidfd, TTY, keyrings, save/restore",

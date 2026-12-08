@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 265 of 425 packages, 452794 of 971148 non-test Go lines (46.62%).
+Ported: 266 of 425 packages, 457485 of 971148 non-test Go lines (47.11%).
 
 ### Level 0
 
@@ -500,14 +500,14 @@ Ported: 265 of 425 packages, 452794 of 971148 non-test Go lines (46.62%).
 ### Level 23
 
 - [ ] `pkg/sentry/devices/tundev` (284 lines)
-- [ ] `pkg/sentry/fsimpl/sys` (4691 lines)
+- [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/`
 - [ ] `pkg/sentry/socket/unix` (1334 lines)
 - [ ] `runsc/boot/filter/config` (1740 lines)
 
 ### Level 24
 
 - [ ] `pkg/sentry/fsimpl/host` (2371 lines)
-- [ ] `pkg/sentry/fsimpl/proc` (13497 lines)
+- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore`
 - [ ] `pkg/sentry/socket/netlink` (1947 lines)
 - [ ] `runsc/boot/filter` (162 lines)
 
