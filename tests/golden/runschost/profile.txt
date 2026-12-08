@@ -1,0 +1,12 @@
+{"op":"MakeOpts","out":"-1 -1 -1 -1 -1 [] 7s false"}
+{"op":"MakeOpts","args":["--profile-block-fd=3","--profile-cpu-fd=0","--trace-fd=9"],"out":"3 0 -1 -1 9 [0:3 1:0 4:9] 7s true"}
+{"op":"MakeOpts","args":["--profile-heap-fd=5","--profile-mutex-fd=-2"],"out":"-1 -1 5 -2 -1 [2:5] 7s true"}
+{"op":"MakeOpts","args":["--profile-cpu-fd=x"],"out":"-1 0 -1 -1 -1 [1:0] 7s false","err":"invalid value \"x\" for flag -profile-cpu-fd: parse error"}
+{"op":"SetFromFlags","out":"profile-block-fd=-1 file descriptor to write block profile to. -1 disables profiling.\nprofile-cpu-fd=-1 file descriptor to write CPU profile to. -1 disables profiling.\nprofile-heap-fd=-1 file descriptor to write heap profile to. -1 disables profiling.\nprofile-mutex-fd=-1 file descriptor to write mutex profile to. -1 disables profiling.\ntrace-fd=-1 file descriptor to write Go execution trace to. -1 disables tracing."}
+{"op":"DonateProfileFDs","args":["","","","","","false","cid0"],"out":"[] null"}
+{"op":"DonateProfileFDs","args":["","","","","","true","cid0"],"out":"[] null"}
+{"op":"DonateProfileFDs","args":["/b/","/c/cpu","","/m/%CID%/","/t/","false","cid1"],"out":"[\"--profile-block-fd=3\",\"--profile-cpu-fd=4\",\"--profile-mutex-fd=5\",\"--trace-fd=6\"] [\"$T/b/runsc-profile.block.pprof\",\"$T/c/cpu\",\"$T/m/cid1/runsc-profile.mutex.pprof\",\"$T/t/runsc-profile.trace\"]"}
+{"op":"DonateProfileFDs","args":["/b/","/c/cpu","","/m/%CID%/","/t/","true","cid1"],"out":"[\"--profile-block-fd=3\",\"--profile-cpu-fd=4\",\"--profile-mutex-fd=5\",\"--trace-fd=6\"] [\"$T/b/runsc-profile.block.pprof.gofer.cid1\",\"$T/c/cpu.gofer.cid1\",\"$T/m/cid1/runsc-profile.mutex.pprof.gofer\",\"$T/t/runsc-profile.trace.gofer.cid1\"]"}
+{"op":"DonateProfileFDs","args":["","/x/cpu.%CID%","/h/","","/t/trace","false","cid2"],"out":"[\"--profile-cpu-fd=3\",\"--profile-heap-fd=4\",\"--trace-fd=5\"] [\"$T/x/cpu.cid2\",\"$T/h/runsc-profile.heap.pprof\",\"$T/t/trace\"]"}
+{"op":"DonateProfileFDs","args":["","/x/cpu.%CID%","/h/","","/t/trace","true","cid2"],"out":"[\"--profile-cpu-fd=3\",\"--profile-heap-fd=4\",\"--trace-fd=5\"] [\"$T/x/cpu.cid2.gofer\",\"$T/h/runsc-profile.heap.pprof.gofer.cid2\",\"$T/t/trace.gofer.cid2\"]"}
+{"op":"DonateProfileFDs.error","out":"","err":"donating profile cpu file: error creating dir \"$T/file\": mkdir $T/file: not a directory"}

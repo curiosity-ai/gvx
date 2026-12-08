@@ -9,7 +9,7 @@ namespace Gvx.Runsc.Donation;
 /// The parts of an exec.Cmd that donation edits: the argument list and the
 /// extra files the child inherits as descriptors 3 and up.
 /// </summary>
-public sealed class ExecCmd
+public sealed partial class ExecCmd
 {
     /// <summary>The program path.</summary>
     public string Path { get; set; } = "";
@@ -56,6 +56,19 @@ public sealed class Agency
             return;
         }
         DonateAndClose(flag, Log.OpenFile(logPattern, mode, access, opts));
+    }
+
+    /// <summary>
+    /// Opens a log file with Go's open flags (log.OpenFile) and donates it.
+    /// An empty pattern does nothing. Throws with Go's error text.
+    /// </summary>
+    public void DonateLogFile(string flag, string logPattern, int flags, ILogFileOpts opts)
+    {
+        if (logPattern.Length == 0)
+        {
+            return;
+        }
+        DonateAndClose(flag, GoOs.OpenLogFile(logPattern, flags, opts));
     }
 
     /// <summary>Opens a debug log file with OpenDebugLogFile and donates it. An empty pattern does nothing.</summary>
