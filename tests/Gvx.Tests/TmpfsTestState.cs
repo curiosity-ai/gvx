@@ -146,7 +146,7 @@ internal sealed class TmpfsState : IDisposable
 
     private static long T(StatxTimestamp ts) => ts.ToNsecCapped() - 1_700_000_000_000_000_000;
 
-    private static string StatString(in Statx s) =>
+    internal static string StatString(in Statx s) =>
         Inv($"ino={s.Ino} mode={Convert.ToString(s.Mode, 8)} nlink={s.Nlink} uid={s.UID} gid={s.GID} size={s.Size} blocks={s.Blocks} blksize={s.Blksize} dev={s.DevMajor}:{s.DevMinor} rdev={s.RdevMajor}:{s.RdevMinor} a={T(s.Atime)} m={T(s.Mtime)} c={T(s.Ctime)} b={T(s.Btime)} mask={s.Mask:x}");
 
     private static string StatfsString(in Statfs s) =>
@@ -278,7 +278,7 @@ internal sealed class TmpfsState : IDisposable
         return res;
     }
 
-    private string Run1(string line)
+    internal string Run1(string line)
     {
         string[] f = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (f[0] == "newtf")

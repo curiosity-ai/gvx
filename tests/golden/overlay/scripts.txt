@@ -1,0 +1,972 @@
+newov 8589934592 => ok
+mkdir /lower 0755 => ok
+mkdir /lower2 0755 => ok
+mkdir /upper 0755 => ok
+mkdir /work 0755 => ok
+mkdir /vt 0755 => ok
+mkdir /m 0755 => ok
+tmount /lower '' => ok
+tmount /lower2 '' => ok
+tmount /upper '' => ok
+tmount /work '' => ok
+omount /m '' => err=22
+omount /m lowerdir=/lower => err=22
+omount /m lowerdir=/lower:/lower2 => ok
+mopts /m => ok type=overlay opts=""
+tstat /m => ok ino=1 mode=41777 nlink=1 uid=0 gid=0 size=40 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+stat /m => ok ino=1 mode=41777 nlink=1 uid=0 gid=0 size=40 mnt=10 dev=0:7 attr=2000/2000 mask=1fff
+tstatfs /m => ok type=794c7630 bsize=4096 blocks=1048576 bfree=1048576 bavail=1048576 files=1048576 ffree=1048575 namelen=255 frsize=4096
+statfs /m => ok type=794c7630 flags=1 namelen=255
+ostate /m => ok copiedup=false onlower=true
+oupper /m => ok none
+open f /m/x creat|rdwr 0644 => err=30 follow=true
+mkdir /m/d 0755 => err=30
+umount /m => ok
+omount /m lowerdir=/lower,upperdir=/upper,workdir=/work => ok
+tstat /work/work => ok ino=2 mode=40700 nlink=2 uid=0 gid=0 size=40 blocks=0 blksize=4096 dev=0:6 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+mopts /m => ok type=overlay opts=""
+tstat /m => ok ino=1 mode=41777 nlink=1 uid=0 gid=0 size=40 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstatfs /m => ok type=794c7630 bsize=4096 blocks=1048576 bfree=1048576 bavail=1048576 files=1048576 ffree=1048575 namelen=255 frsize=4096
+ostate /m => ok copiedup=true onlower=true
+oupper /m => ok fs=tmpfs root=true
+listx /upper 100 => ok -
+osync /m => ok
+umount /m => ok
+omount /m lowerdir=/lower,upperdir=/upper => ok
+umount /m => ok
+omount /m lowerdir=lower,upperdir=/upper => err=22
+omount /m lowerdir=/lower,upperdir=upper => err=22
+omount /m lowerdir=/lower,workdir=w,upperdir=/upper => err=22
+omount /m lowerdir=/nope,upperdir=/upper => err=2
+omount /m lowerdir=/lower,upperdir=/nope => err=2
+omount /m lowerdir=/lower,upperdir= => err=22
+omount /m lowerdir=/lower,upperdir=/upper,workdir= => err=22
+omount /m lowerdir=/lower,upperdir=/vt => err=22
+omount /m lowerdir=/lower::/lower2 => err=22
+omount /m lowerdir=,upperdir=/upper => err=22
+omount /m lowerdir=/lower,upperdir=/upper,bogus=1 => err=22
+omount /m lowerdir=/lower,upperdir=/upper,index=on => err=22
+omount /m lowerdir=/lower,upperdir=/upper,metacopy=yes => err=22
+omount /m lowerdir=/lower,upperdir=/upper,redirect_dir=on => err=22
+omount /m lowerdir=/lower,upperdir=/upper,xino=on => err=22
+omount /m lowerdir=/lower,upperdir=/upper,volatile=1 => err=22
+omount /m lowerdir=/lower,upperdir=/upper,index=off,metacopy=off,redirect_dir=nofollow,xino=auto,volatile => ok
+umount /m => ok
+omount /m lowerdir=/lower,upperdir=/upper,redirect_dir=off,xino=off => ok
+umount /m => ok
+omount /m lowerdir=/lower,upperdir=/upper,userxattr=1 => err=22
+omount /m lowerdir=/lower,upperdir=/upper,userxattr => ok
+mopts /m => ok type=overlay opts=""
+mkdir /m/ux 0755 => ok
+umount /m => ok
+omount /m upperdir=/upper => err=22
+omount /m lowerdir=/lower,upperdir=/upper ro => ok
+open f /m/y creat|rdwr 0644 => err=30 follow=true
+mkdir /m/y 0755 => err=30
+umount /m => ok
+oimount /m - /lower => err=22
+oimount /m - /lower,/lower2 => ok
+tstat /m => ok ino=1 mode=41777 nlink=1 uid=0 gid=0 size=40 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+umount /m => ok
+oimount /m /upper /lower scratch => ok
+tstat /m => ok ino=1 mode=41777 nlink=1 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+umount /m => ok
+oimount /m - /lower,/lower2 scratch => err=22
+oimount /m /upper /lower dirdev=8:3 => ok
+tstat /m => ok ino=1 mode=41777 nlink=1 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=8:3 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+mkdir /m/dd 0755 => ok
+tstat /m/dd => ok ino=2 mode=40755 nlink=1 uid=0 gid=0 size=40 blocks=0 blksize=4096 dev=8:3 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+open f /m/dd/f creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=48 anon path=/m/dd/f
+write f abc => ok n=3
+pread f 0 10 => ok n=3 data=616263
+pwrite f 1 xy => ok n=2
+read f 10 => EOF n=0 data=-
+close f => ok
+umount /m => ok
+mkdir /m2 0755 => ok
+mkdir /m3 0755 => ok
+omount /m lowerdir=/lower:/lower2 => ok
+omount /m2 lowerdir=/m,upperdir=/upper => ok
+tstat /m2 => ok ino=1 mode=41777 nlink=1 uid=0 gid=0 size=80 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+mopts /m2 => ok type=overlay opts=""
+omount /m3 lowerdir=/m2:/lower => err=22
+omount /m3 lowerdir=/lower,upperdir=/m => err=22
+umount /m2 => ok
+umount /m => ok
+mknoddev /lower2/wo 020000 0 0 => ok
+omount /m lowerdir=/lower2/wo:/lower => err=20
+oimount /m - /lower2/wo,/lower => err=22
+oimount /m /lower2/wo /lower => err=22
+newov 8589934592 => ok
+mkdir /lower 0755 => ok
+mkdir /lower2 0755 => ok
+mkdir /upper 0755 => ok
+mkdir /work 0755 => ok
+mkdir /vt 0755 => ok
+mkdir /m 0755 => ok
+tmount /lower '' => ok
+tmount /lower2 '' => ok
+tmount /upper '' => ok
+tmount /work '' => ok
+mkdir /lower2/d 0755 => ok
+open f /lower2/d/b creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=4 anon path=/lower2/d/b
+write f bottom => ok n=6
+close f => ok
+open f /lower2/shadow creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=4 anon path=/lower2/shadow
+write f lower2-shadow => ok n=13
+close f => ok
+mkdir /lower2/dironly 0700 => ok
+open f /lower2/d/hidden creat|rdwr 0600 => ok created=true r=true w=true flags=2 mnt=4 anon path=/lower2/d/hidden
+close f => ok
+mkdir /lower2/notdir 0755 => ok
+mkdir /lower2/opq 0755 => ok
+open f /lower2/opq/deep creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=4 anon path=/lower2/opq/deep
+close f => ok
+mkdir /lower/d 0755 => ok
+open f /lower/d/a creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/a
+write f middle => ok n=6
+close f => ok
+open f /lower/shadow creat|rdwr 0640 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/shadow
+write f lower-shadow => ok n=12
+close f => ok
+symlink d/a /lower/sl => ok
+symlink nowhere /lower/dangling => ok
+mknoddev /lower/d/hidden 020000 0 0 => ok
+mknoddev /lower/cdev 020644 1 3 => ok
+mknoddev /lower/bdev 060644 7 1 => ok
+mknod /lower/fifo 010644 => ok
+bindsock /lower/sock ep1 => ok
+setstat /lower/shadow uid=7 gid=8 => ok
+mkdir /lower/opq 0755 => ok
+setx /lower/opq trusted.overlay.opaque y 0 => ok
+open f /lower/opq/mid creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/opq/mid
+close f => ok
+link /lower/d/a /lower/hard => ok
+mkdir /upper/d 0755 => ok
+open f /upper/d/c creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=5 anon path=/upper/d/c
+write f upper => ok n=5
+close f => ok
+open f /upper/notdir creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=5 anon path=/upper/notdir
+close f => ok
+omount /m lowerdir=/lower:/lower2,upperdir=/upper,workdir=/work => ok
+tstat /m/d => ok ino=2 mode=40755 nlink=1 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/d/a => ok ino=3 mode=100644 nlink=2 uid=0 gid=0 size=6 blocks=1 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/d/b => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=6 blocks=1 blksize=4096 dev=0:9 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/d/c => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/d/hidden => err=2
+tstat /m/shadow => ok ino=4 mode=100640 nlink=1 uid=7 gid=8 size=12 blocks=1 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/sl => ok ino=3 mode=100644 nlink=2 uid=0 gid=0 size=6 blocks=1 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/sl nofollow => ok ino=5 mode=120777 nlink=1 uid=0 gid=0 size=3 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+readlink /m/sl => ok d/a
+readlink /m/d => err=22
+tstat /m/dangling => err=2
+tstat /m/dangling nofollow => ok ino=6 mode=120777 nlink=1 uid=0 gid=0 size=7 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/cdev => ok ino=8 mode=20644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=1:3 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/bdev => ok ino=9 mode=60644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=7:1 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/fifo => ok ino=10 mode=10644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/sock => ok ino=11 mode=140777 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+bep /m/sock => ok ep1
+bep /m/d/a => err=111
+tstat /m/opq => ok ino=3 mode=40755 nlink=1 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/opq/mid => ok ino=13 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/opq/deep => err=2
+tstat /m/notdir => ok ino=4 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/dironly => ok ino=4 mode=40700 nlink=1 uid=0 gid=0 size=40 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/hard => ok ino=3 mode=100644 nlink=2 uid=0 gid=0 size=6 blocks=1 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/nope => err=2
+tstat /m/d/a/x => err=20
+tstat /m/d/a/ => err=20
+tstat /m/nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn => err=36
+tstat /m/d/.. => ok ino=1 mode=41777 nlink=1 uid=0 gid=0 size=80 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/d/../d/./a => ok ino=3 mode=100644 nlink=2 uid=0 gid=0 size=6 blocks=1 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/.. => ok ino=1 mode=40755 nlink=8 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:2 rdev=0:0 a=-1700000000000000000 m=-1700000000000000000 c=-1700000000000000000 b=-1700000000000000000 mask=31f
+tstatx /m/d/a 7ff => ok ino=3 mode=100644 nlink=2 uid=0 gid=0 size=6 blocks=1 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstatx /m/d/a 0 => ok ino=3 mode=100644 nlink=0 uid=0 gid=0 size=0 blocks=0 blksize=0 dev=0:8 rdev=0:0 a=-1700000000000000000 m=-1700000000000000000 c=-1700000000000000000 b=-1700000000000000000 mask=11b
+tstatx /m/d 7ff => ok ino=2 mode=40755 nlink=1 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+ostate /m => ok copiedup=true onlower=true
+ostate /m/d => ok copiedup=true onlower=true
+ostate /m/d/a => ok copiedup=false onlower=true
+ostate /m/d/c => ok copiedup=true onlower=false
+ostate /m/sl => ok copiedup=false onlower=true
+open f /m/d rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=10 anon path=/m/d
+dirents f => ok .:4:2:1,..:4:1:2,c:8:3:3,a:8:3:4,b:8:3:5
+fstat f => ok ino=2 mode=40755 nlink=1 uid=0 gid=0 size=60 mnt=10 dev=0:7 attr=0/2000 mask=1fff
+tfstat f => ok ino=2 mode=40755 nlink=1 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+fstatx f 3 => ok ino=2 mode=40755 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=0 dev=0:7 rdev=0:0 a=-1700000000000000000 m=-1700000000000000000 c=-1700000000000000000 b=-1700000000000000000 mask=11b
+fsync f => sync=ok data=ok
+close f => ok
+open f /m rdonly 0 => ok created=false r=true w=false flags=0 mnt=10 anon path=/m
+dirents f => ok .:4:1:1,..:4:1:2,d:4:2:3,notdir:8:4:4,shadow:8:4:5,sl:10:5:6,dangling:10:6:7,bdev:6:9:8,fifo:1:10:9,sock:12:11:10,opq:4:12:11,hard:8:3:12,cdev:2:8:13,dironly:4:5:14
+close f => ok
+open f /m/d/a rdonly 0 => ok created=false r=true w=false flags=0 mnt=10 anon path=/m/d/a
+read f 100 => ok n=6 data=6d6964646c65
+seek f 0 0 => ok off=0
+read f 3 => ok n=3 data=6d6964
+fstat f => ok ino=3 mode=100644 nlink=2 uid=0 gid=0 size=6 mnt=10 dev=0:8 attr=0/2000 mask=1fff
+tfstat f => ok ino=3 mode=100644 nlink=2 uid=0 gid=0 size=6 blocks=1 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+fstatx f 7ff => ok ino=3 mode=100644 nlink=2 uid=0 gid=0 size=6 blocks=1 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+fstatx f 0 => ok ino=3 mode=100644 nlink=0 uid=0 gid=0 size=0 blocks=0 blksize=0 dev=0:8 rdev=0:0 a=-1700000000000000000 m=-1700000000000000000 c=-1700000000000000000 b=-1700000000000000000 mask=11b
+tfstatfs f => ok type=794c7630 bsize=4096 blocks=1048576 bfree=1048575 bavail=1048575 files=1048576 ffree=1048572 namelen=255 frsize=4096
+fready f => ok 145 epollable=false
+fsync f => sync=ok data=ok
+fdops f 0 => alloc=err=9 sync=ok syncdata=ok list=ok get=err=61 set=ok rm=ok ioctl=err=25 acl=ok/true syncfs=ok epollable=false locks=true dev=5 ino=5
+fdpath f => ok /m/d/a
+mappedname f => /m/d/a
+close f => ok
+open f /m/shadow rdonly 0 => ok created=false r=true w=false flags=0 mnt=10 anon path=/m/shadow
+read f 100 => ok n=12 data=6c6f7765722d736861646f77
+close f => ok
+open f /m/d/a rdonly|directory 0 => err=20 follow=true
+open f /m/d wronly 0 => err=21 follow=true
+open f /m/d rdonly|direct 0 => err=22 follow=true
+open f /m/d creat|rdonly 0 => err=21 follow=true
+open f /m/d/ creat|rdwr 0644 => err=21 follow=true
+open f /m/nope/x rdonly 0 => err=2 follow=true
+open f /m/d/a/ rdonly 0 => err=20 follow=true
+open f /m/fifo rdonly|nonblock 0 => ok created=false r=true w=false flags=800 mnt=8 anon path=/fifo
+close f => ok
+open f /m/cdev rdonly 0 => err=6 follow=true
+open f /m/sl rdonly 0 => ok created=false r=true w=false flags=0 mnt=10 anon path=/m/d/a
+read f 100 => ok n=6 data=6d6964646c65
+close f => ok
+open f /m/sl rdonly|nofollow 0 => err=40 follow=false
+open f /m/sl creat|excl|rdwr 0644 => err=17 follow=true
+open f /m/dangling creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=10 anon path=/m/nowhere
+tstat /lower/nowhere => err=2
+tstat /upper/nowhere => ok ino=6 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+close f => ok
+open f '' rdonly 0 => ok created=false r=true w=false flags=0 mnt=2 ino=1 path=/
+close f => ok
+access /m/d/a 4 => ok
+access /m/d/a 2 => ok
+access /m/cdev 2 => ok
+access /m/fifo 2 => err=13
+access /m/sock 2 => err=13
+access /m/fifo 4 => ok
+pathname /m/d/a => wd=/m/d/a/ok r=/m/d/a/ok cwd=/m/d/a/ok fs=/d/a/ok
+as user => ok
+tstat /m/dironly/x => err=13
+access /m/d/a 2 => err=13
+open f /m/d/a rdwr 0 => err=13 follow=true
+as root => ok
+statfs /m/d => ok type=794c7630 flags=0 namelen=255
+tstatfs /m/d/a => ok type=794c7630 bsize=4096 blocks=1048576 bfree=1048574 bavail=1048574 files=1048576 ffree=1048570 namelen=255 frsize=4096
+xattr /m/d/a => get=err=61 list=ok/0 set=ok rm=ok acl=ok/true bep=err=111
+numfiles => ok 0
+umount /m => ok
+numfiles => ok 0
+newov 8589934592 => ok
+mkdir /lower 0755 => ok
+mkdir /lower2 0755 => ok
+mkdir /upper 0755 => ok
+mkdir /work 0755 => ok
+mkdir /vt 0755 => ok
+mkdir /m 0755 => ok
+tmount /lower '' => ok
+tmount /lower2 '' => ok
+tmount /upper '' => ok
+tmount /work '' => ok
+mkdir /lower/d 0755 => ok
+open f /lower/d/a creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/a
+write f hello-lower => ok n=11
+close f => ok
+setx /lower/d/a user.k vv 0 => ok
+setx /lower/d/a trusted.overlay.redirect x 0 => ok
+setx /lower/d/a security.capability hex:0000000200000000000000000000000000000000 0 => ok
+setstat /lower/d/a atime=11 mtime=22 => ok
+open f /lower/d/b creat|rdwr 04755 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/b
+write f setuid => ok n=6
+close f => ok
+open f /lower/d/c creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/c
+close f => ok
+open f /lower/d/e creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/e
+close f => ok
+open f /lower/d/t creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/t
+write f truncate-me => ok n=11
+close f => ok
+mkdir /lower/d/sub 02775 => ok
+setstat /lower/d/sub gid=9 => ok
+open f /lower/d/sub/x creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/sub/x
+write f inner => ok n=5
+close f => ok
+symlink target /lower/sl => ok
+mknoddev /lower/cdev 020600 1 5 => ok
+mknod /lower/fifo 010644 => ok
+mkdir /lower/x 0755 => ok
+mkdir /lower/x/y 0755 => ok
+open f /lower/x/y/z creat|rdwr 0640 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/x/y/z
+write f deep => ok n=4
+close f => ok
+tick 1000 => ok
+omount /m lowerdir=/lower,upperdir=/upper => ok
+open f /m/d/a rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m/d/a
+tfstat f => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=11 blocks=1 blksize=4096 dev=0:8 rdev=0:0 a=11 m=22 c=0 b=0 mask=fff
+open g /m/d/a rdwr 0 => ok created=false r=true w=true flags=2 mnt=9 anon path=/m/d/a
+ostate /m/d/a => ok copiedup=true onlower=true
+ostate /m/d => ok copiedup=true onlower=true
+tstat /upper/d => ok ino=2 mode=40755 nlink=2 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=1000 c=1000 b=1000 mask=fff
+tstat /upper/d/a => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=11 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=11 m=22 c=1000 b=1000 mask=fff
+listx /upper/d/a 200 => ok security.capability,user.k
+getx /upper/d/a user.k 10 => ok 7676
+getx /upper/d/a trusted.overlay.redirect 10 => err=61
+listx /m/d/a 200 => ok security.capability,user.k
+read f 100 => ok n=11 data=68656c6c6f2d6c6f776572
+write g XYZ => ok n=3
+pread f 0 100 => ok n=11 data=58595a6c6f2d6c6f776572
+tfstat f => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=11 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=1000 m=1000 c=1000 b=1000 mask=fff
+tfstat g => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=11 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=1000 m=1000 c=1000 b=1000 mask=fff
+tstat /m/d/a => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=11 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=1000 m=1000 c=1000 b=1000 mask=fff
+tstat /lower/d/a => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=11 blocks=1 blksize=4096 dev=0:3 rdev=0:0 a=11 m=22 c=0 b=0 mask=fff
+fstatx g 7ff => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=11 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=1000 m=1000 c=1000 b=1000 mask=fff
+fsetstat g size=4 => ok
+pread f 0 100 => ok n=4 data=58595a6c
+fsetstat g mode=0600 => ok
+tstat /m/d/a => ok ino=3 mode=100600 nlink=1 uid=0 gid=0 size=4 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=1000 m=1000 c=1000 b=1000 mask=fff
+fallocate g 0 0 8192 => ok
+tstat /m/d/a => ok ino=3 mode=100600 nlink=1 uid=0 gid=0 size=8192 blocks=16 blksize=4096 dev=0:5 rdev=0:0 a=1000 m=1000 c=1000 b=1000 mask=fff
+fdops g 0 => alloc=ok sync=ok syncdata=ok list=ok get=err=61 set=ok rm=ok ioctl=err=25 acl=ok/true syncfs=ok epollable=false locks=true dev=5 ino=3
+fsync g => sync=ok data=ok
+fready g => ok 145 epollable=false
+fsetfl g 400 => ok flags=402
+fsetfl g 0 => ok flags=2
+close f => ok
+fclose g => ok
+setstat /m/d/c mode=0600 => ok
+ostate /m/d/c => ok copiedup=true onlower=true
+tstat /m/d/c => ok ino=4 mode=100600 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=1000 b=1000 mask=fff
+tstat /upper/d/c => ok ino=4 mode=100600 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=1000 b=1000 mask=fff
+setstat /m/d/e uid=0 gid=0 => ok
+ostate /m/d/e => ok copiedup=false onlower=true
+setstat /m/d/e uid=5 gid=6 => ok
+ostate /m/d/e => ok copiedup=true onlower=true
+tstat /m/d/e => ok ino=5 mode=100644 nlink=1 uid=5 gid=6 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=1000 b=1000 mask=fff
+setstat /m/d/e size=3 atime=100 mtime=200 => ok
+tstat /m/d/e => ok ino=5 mode=100644 nlink=1 uid=5 gid=6 size=3 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=100 m=200 c=1000 b=1000 mask=fff
+setstat /m/d/b uid=3 => ok
+tstat /m/d/b => ok ino=6 mode=100755 nlink=1 uid=3 gid=0 size=6 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=1000 b=1000 mask=fff
+tstat /upper/d/b => ok ino=6 mode=100755 nlink=1 uid=3 gid=0 size=6 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=1000 b=1000 mask=fff
+open f /m/d/b rdwr 0 => ok created=false r=true w=true flags=2 mnt=9 anon path=/m/d/b
+write f x => ok n=1
+tfstat f => ok ino=6 mode=100755 nlink=1 uid=3 gid=0 size=6 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=1000 c=1000 b=1000 mask=fff
+close f => ok
+open f /m/d/t rdwr|trunc 0 => ok created=false r=true w=true flags=2 mnt=9 anon path=/m/d/t
+tstat /upper/d/t => ok ino=7 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=1000 c=1000 b=1000 mask=fff
+read f 10 => EOF n=0 data=-
+close f => ok
+setstat /m/d/sub mode=0700 => ok
+tstat /m/d/sub => ok ino=3 mode=40700 nlink=1 uid=0 gid=9 size=40 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=1000 b=1000 mask=fff
+tstat /upper/d/sub => ok ino=8 mode=40700 nlink=2 uid=0 gid=9 size=40 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=1000 b=1000 mask=fff
+getx /upper/d/sub trusted.overlay.opaque 10 => err=61
+tstat /m/d/sub/x => ok ino=9 mode=100644 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+setstat /m/sl uid=4 nofollow => ok
+tstat /upper/sl nofollow => ok ino=9 mode=120777 nlink=1 uid=4 gid=0 size=6 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=1000 b=1000 mask=fff
+readlink /upper/sl => ok target
+setstat /m/cdev mode=0644 => ok
+tstat /upper/cdev => ok ino=10 mode=20644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=1:5 a=0 m=0 c=1000 b=1000 mask=fff
+setstat /m/fifo mode=0600 => err=1
+ostate /m/fifo => ok copiedup=false onlower=true
+open f /m/x/y/z wronly 0 => ok created=false r=false w=true flags=1 mnt=9 anon path=/m/x/y/z
+tstat /upper/x => ok ino=11 mode=40755 nlink=3 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=1000 c=1000 b=1000 mask=fff
+tstat /upper/x/y => ok ino=12 mode=40755 nlink=2 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=1000 c=1000 b=1000 mask=fff
+tstat /upper/x/y/z => ok ino=13 mode=100640 nlink=1 uid=0 gid=0 size=4 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=1000 b=1000 mask=fff
+close f => ok
+setx /m/d/e user.x v 0 => ok
+getx /m/d/e user.x 10 => ok 76
+getx /m/d/e user.x 0 => ok 76
+getx /m/d/e user.nope 10 => err=61
+listx /m/d/e 200 => ok user.x
+rmx /m/d/e user.x => ok
+listx /m/d/e 200 => ok -
+rmx /m/d/e user.x => err=61
+setx /m/d/e trusted.overlay.foo v 0 => err=95
+getx /m/d/e trusted.overlay.opaque 10 => err=95
+rmx /m/d/e trusted.overlay.opaque => err=95
+setx /m/d/sub/x trusted.t v 0 => ok
+listx /m/d/sub/x 200 => ok trusted.t
+as user => ok
+listx /m/d/sub/x 200 => err=13
+setx /m/d/sub/x user.u v 0 => err=13
+as root => ok
+acl /m/d/a access => ok nil
+acl /m/d default => ok nil
+acl /m/d/sub default => ok nil
+setx /m/d/sub system.posix_acl_default hex:02000000010007000000000004000500000000002000050000000000 0 => ok
+acl /m/d/sub default => ok PosixACL { UGOPerms: 0o755, Mask: nil, Users: [], Groups: [] }
+open f /m/d/sub/newfile creat|rdwr 0666 => ok created=true r=true w=true flags=2 mnt=9 anon path=/m/d/sub/newfile
+tstat /m/d/sub/newfile => ok ino=15 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=1000 m=1000 c=1000 b=1000 mask=fff
+acl /m/d/sub/newfile access => ok nil
+close f => ok
+rmx /m/d/sub system.posix_acl_default => ok
+acl /m/d/sub default => ok nil
+rmx /m/d/c system.posix_acl_access => ok
+setx /m/d/c system.posix_acl_access hex:0200000001000600ffffffff02000400e803000004000400ffffffff10000400ffffffff20000000ffffffff 0 => ok
+acl /m/d/c access => ok PosixACL { UGOPerms: 0o640, Mask: 0o4, Users: [{1000 4}], Groups: [] }
+tstat /m/d/c => ok ino=4 mode=100640 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=1000 b=1000 mask=fff
+open f /m/d/c rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m/d/c
+facl f => access=ok/PosixACL { UGOPerms: 0o640, Mask: 0o4, Users: [{1000 4}], Groups: [] } default=ok/nil
+fxattr f user.q w => set=ok get=ok/77 list=ok/system.posix_acl_access,user.q rm=ok list=ok/system.posix_acl_access
+facl2 f => ok nil=true mode=100640
+close f => ok
+open f /m/d/sub/x rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m/d/sub/x
+facl f => access=ok/nil default=ok/nil
+close f => ok
+open f /lower/d/sub/x rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/lower/d/sub/x
+close f => ok
+mem => ok tmpfs=0 anon=0 total=0 alloc=40960 pending=0
+umount /m => ok
+newov 8589934592 => ok
+mkdir /lower 0755 => ok
+mkdir /lower2 0755 => ok
+mkdir /upper 0755 => ok
+mkdir /work 0755 => ok
+mkdir /vt 0755 => ok
+mkdir /m 0755 => ok
+tmount /lower '' => ok
+tmount /lower2 '' => ok
+tmount /upper '' => ok
+tmount /work '' => ok
+mkdir /lower/d 0755 => ok
+open f /lower/d/a creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/a
+close f => ok
+open f /lower/d/b creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/b
+write f bee => ok n=3
+close f => ok
+mkdir /lower/e 0755 => ok
+open f /lower/e/x creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/e/x
+close f => ok
+mkdir /lower/e/sub 0755 => ok
+open f /lower/f creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/f
+close f => ok
+mkdir /lower/g 0755 => ok
+mkdir /lower/h 0755 => ok
+open f /lower/h/in creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/h/in
+close f => ok
+open f /lower/swap1 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/swap1
+write f one => ok n=3
+close f => ok
+mkdir /lower/swap2 0755 => ok
+open f /lower/swap2/s creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/swap2/s
+close f => ok
+mkdir /lower/sticky 01777 => ok
+setstat /lower/sticky uid=1000 => ok
+open f /lower/sticky/root creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/sticky/root
+close f => ok
+open f /upper/u creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=5 anon path=/upper/u
+close f => ok
+mkdir /upper/ud 0755 => ok
+open f /upper/ud/in creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=5 anon path=/upper/ud/in
+close f => ok
+mkdir /upper/ue 0755 => ok
+omount /m lowerdir=/lower,upperdir=/upper => ok
+unlink /m/f => ok
+tstat /upper/f => ok ino=6 mode=20000 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/f => err=2
+open f /m rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m
+dirents f => ok .:4:1:1,..:4:1:2,u:8:2:3,ud:4:3:4,ue:4:5:5,d:4:2:6,e:4:5:7,g:4:9:8,h:4:10:9,swap1:8:12:10,swap2:4:13:11,sticky:4:15:12
+close f => ok
+open f /m/f creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=9 anon path=/m/f
+tstat /upper/f => ok ino=7 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+ostate /m/f => ok copiedup=true onlower=false
+close f => ok
+unlink /m/u => ok
+tstat /upper/u => err=2
+rmdir /m/g => ok
+tstat /upper/g => ok ino=6 mode=20000 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/g => err=2
+mkdir /m/g 0700 => ok
+getx /upper/g trusted.overlay.opaque 10 => ok 79
+open f /m/g rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m/g
+dirents f => ok .:4:3:1,..:4:1:2
+close f => ok
+rmdir /m/e => err=39
+unlink /m/e/x => ok
+rmdir /m/e/sub => ok
+rmdir /m/e => ok
+tstat /upper/e => ok ino=6 mode=20000 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+mkdir /m/e 0755 => ok
+getx /upper/e trusted.overlay.opaque 10 => ok 79
+tstat /m/e/x => err=2
+rmdir /m/ue => ok
+tstat /upper/ue => err=2
+rmdir /m/ud => err=39
+unlink /m/ud/in => ok
+rmdir /m/ud => ok
+tstat /upper/ud => err=2
+mkdir /m/newdir 0755 => ok
+getx /upper/newdir trusted.overlay.opaque 10 => ok 79
+rename /m/d/a /m/d/a2 => ok
+tstat /upper/d/a => ok ino=6 mode=20000 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /upper/d/a2 => ok ino=13 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+open f /upper/d rdonly 0 => ok created=false r=true w=false flags=0 mnt=5 anon path=/upper/d
+dirents f => ok .:4:12:1,..:4:1:2,a2:8:13:3,a:2:6:4
+close f => ok
+rename /m/d /m/d2 => ok
+tstat /upper/d => ok ino=6 mode=20000 nlink=3 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /upper/d2 => ok ino=12 mode=40755 nlink=2 uid=0 gid=0 size=100 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+getx /upper/d2 trusted.overlay.opaque 10 => ok 79
+open f /m/d2 rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m/d2
+dirents f => ok .:4:9:1,..:4:1:2,a2:8:13:3,b:8:4:4
+close f => ok
+tstat /m/d2/b => ok ino=14 mode=100644 nlink=1 uid=0 gid=0 size=3 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /upper/d2/b => ok ino=14 mode=100644 nlink=1 uid=0 gid=0 size=3 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+rename /m/h /m/e => ok
+open f /m/e rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m/e
+dirents f => ok .:4:10:1,..:4:1:2,in:8:11:3
+close f => ok
+rename /m/newdir /m/g => ok
+rename /m/d2 /m/d2/x => err=22
+rename /m/d2 /m/f => err=20
+rename /m/f /m/d2 => err=21
+rename /m/f /m/e => err=21
+rename /m/f /m/f => ok
+rename /m/f /m/f2 noreplace => ok
+rename /m/f2 /m/d2/b noreplace => err=17
+rename2 /m/f2 /m/d2/b whiteout => err=22
+rename2 /m/f2 /m/d2/b noreplace exchange => err=22
+rename2 /m/f2 /m/nope exchange => err=2
+rename2 /m/swap1 /m/swap2 exchange => ok
+tstat /m/swap1 => ok ino=12 mode=40755 nlink=1 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/swap2 => ok ino=17 mode=100644 nlink=1 uid=0 gid=0 size=3 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/swap1/s => ok ino=19 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+open f /m/swap2 rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m/swap2
+read f 10 => ok n=3 data=6f6e65
+close f => ok
+tstat /upper/swap1 => ok ino=18 mode=40755 nlink=2 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+getx /upper/swap1 trusted.overlay.opaque 10 => ok 79
+rename2 /m/swap1 /m/swap1/s exchange => err=22
+rename /m/. /m/z => err=16
+rename /m/f2 /m/. => err=16
+rename /m/f2 /m/.. noreplace => err=17
+rename /m/f2 /m/nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn => err=36
+unlink /m/d2 => err=21
+unlink /m/. => err=21
+rmdir /m/f2 => err=20
+rmdir /m/. => err=22
+rmdir /m/.. => err=39
+rmdir /m/nope => err=2
+unlink /m/f2/ => err=20
+unlink /m/d2/ => err=21
+unlink /m/nope/ => err=2
+mknoddev /m/w 020000 0 0 => err=1
+mknoddev /m/c 020644 1 3 => ok
+tstat /m/c => ok ino=20 mode=20644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=1:3 a=0 m=0 c=0 b=0 mask=fff
+link /m/d2/b /m/blink => ok
+tstat /m/blink => ok ino=14 mode=100644 nlink=2 uid=0 gid=0 size=3 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /upper/blink => ok ino=14 mode=100644 nlink=2 uid=0 gid=0 size=3 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /upper/d2/b => ok ino=14 mode=100644 nlink=2 uid=0 gid=0 size=3 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+link /m/d2 /m/dl => err=1
+link /m/d2/b /m/f2 => err=17
+link /m/d2/b /vt/x => err=18
+symlink tgt /m/sl2 => ok
+readlink /m/sl2 => ok tgt
+symlink tgt /m/sl2 => err=17
+unlink /m/sl2 => ok
+symlink tgt2 /m/sl2 => ok
+readlink /m/sl2 => ok tgt2
+mkdir /m/d2 0755 => err=17
+mkdir /m/. 0755 => err=17
+mkdir /m/nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn 0755 => err=36
+mknod /m/fifo2 010644 => ok
+tstat /m/fifo2 => ok ino=23 mode=10644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+rename /m/fifo2 /m/f => ok
+tstat /upper/fifo2 => err=2
+as user => ok
+unlink /m/sticky/root => ok
+rename /m/sticky/root /m/sticky/r2 => err=2
+as root => ok
+open f /m rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m
+dirents f => ok .:4:1:1,..:4:1:2,d2:4:12:3,e:4:15:4,g:4:11:5,f2:8:7:6,swap2:8:17:7,swap1:4:18:8,blink:8:14:9,sl2:10:22:10,f:1:23:11,sticky:4:24:12,c:2:20:13
+close f => ok
+open f /upper rdonly 0 => ok created=false r=true w=false flags=0 mnt=5 anon path=/upper
+dirents f => ok .:4:1:1,..:4:1:2,d2:4:12:3,d:2:6:4,e:4:15:5,h:2:6:6,g:4:11:7,f2:8:7:8,swap2:8:17:9,swap1:4:18:10,c:2:20:11,blink:8:14:12,sl2:10:22:13,f:1:23:14,sticky:4:24:15
+close f => ok
+umount /m => ok
+newov 8589934592 => ok
+mkdir /lower 0755 => ok
+mkdir /lower2 0755 => ok
+mkdir /upper 0755 => ok
+mkdir /work 0755 => ok
+mkdir /vt 0755 => ok
+mkdir /m 0755 => ok
+tmount /lower '' => ok
+tmount /lower2 '' => ok
+tmount /upper '' => ok
+tmount /work '' => ok
+mkdir /lower2/d 0755 => ok
+open f /lower2/d/z1 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=4 anon path=/lower2/d/z1
+close f => ok
+open f /lower2/d/z2 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=4 anon path=/lower2/d/z2
+close f => ok
+open f /lower2/d/dup creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=4 anon path=/lower2/d/dup
+close f => ok
+mknoddev /lower2/d/realdev 020644 4 4 => ok
+mkdir /lower/d 0755 => ok
+open f /lower/d/y1 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/y1
+close f => ok
+mkdir /lower/d/dup 0755 => ok
+mknoddev /lower/d/z2 020000 0 0 => ok
+mkdir /upper/d 0755 => ok
+open f /upper/d/x1 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=5 anon path=/upper/d/x1
+close f => ok
+symlink dup /upper/d/dup => ok
+mkdir /upper/e 0755 => ok
+open f /upper/e/only creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=5 anon path=/upper/e/only
+close f => ok
+omount /m lowerdir=/lower:/lower2,upperdir=/upper => ok
+open f /m/d rdonly 0 => ok created=false r=true w=false flags=0 mnt=10 anon path=/m/d
+dirents f 3 => err=22 .:4:2:1,..:4:1:2,x1:8:3:3
+dirents f => ok x1:8:3:3,dup:10:4:4,y1:8:3:5,z1:8:3:6,realdev:2:6:7
+dirents f => ok 
+seek f 0 0 => ok off=0
+dirents f => ok .:4:2:1,..:4:1:2,x1:8:3:3,dup:10:4:4,y1:8:3:5,z1:8:3:6,realdev:2:6:7
+seek f 2 0 => ok off=2
+dirents f => ok x1:8:3:3,dup:10:4:4,y1:8:3:5,z1:8:3:6,realdev:2:6:7
+seek f 1 0 => ok off=1
+seek f 1 1 => ok off=2
+dirents f 1 => err=22 x1:8:3:3
+seek f -5 0 => err=22 off=0
+seek f -100 1 => err=22 off=0
+seek f 0 2 => err=22 off=0
+seek f 0 1 => ok off=2
+open g /m/d/new creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=10 anon path=/m/d/new
+close g => ok
+dirents f => ok x1:8:3:3,dup:10:4:4,y1:8:3:5,z1:8:3:6,realdev:2:6:7
+seek f 0 0 => ok off=0
+dirents f => ok .:4:2:1,..:4:1:2,x1:8:3:3,dup:10:4:4,new:8:7:5,y1:8:3:6,z1:8:3:7,realdev:2:6:8
+seek f 0 1 => ok off=8
+dirents f => ok 
+open h /m/d rdonly 0 => ok created=false r=true w=false flags=0 mnt=10 anon path=/m/d
+dirents h => ok .:4:2:1,..:4:1:2,x1:8:3:3,dup:10:4:4,new:8:7:5,y1:8:3:6,z1:8:3:7,realdev:2:6:8
+unlink /m/d/y1 => ok
+dirents h => ok 
+seek h 0 0 => ok off=0
+dirents h => ok .:4:2:1,..:4:1:2,x1:8:3:3,dup:10:4:4,new:8:7:5,z1:8:3:6,realdev:2:6:7
+close h => ok
+fdops f 0 => alloc=err=9 sync=ok syncdata=ok list=ok get=err=61 set=ok rm=ok ioctl=err=25 acl=ok/true syncfs=ok epollable=false locks=true dev=7 ino=2
+fsync f => sync=ok data=ok
+fstat f => ok ino=2 mode=40755 nlink=1 uid=0 gid=0 size=120 mnt=10 dev=0:7 attr=0/2000 mask=1fff
+fstatx f 7ff => ok ino=2 mode=40755 nlink=1 uid=0 gid=0 size=120 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tfstatfs f => ok type=794c7630 bsize=4096 blocks=1048576 bfree=1048576 bavail=1048576 files=1048576 ffree=1048568 namelen=255 frsize=4096
+read f 10 => err=21 n=0 data=-
+pread f 0 10 => err=21 n=0 data=-
+write f x => err=9 n=0
+fallocate f 0 0 10 => err=9
+fsetstat f mode=0700 => ok
+tstat /m/d => ok ino=2 mode=40700 nlink=1 uid=0 gid=0 size=120 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+fsetstat f uid=0 => ok
+fxattr f user.dirx 1 => set=ok get=ok/31 list=ok/user.dirx rm=ok list=ok/-
+close f => ok
+open f /m/e rdonly 0 => ok created=false r=true w=false flags=0 mnt=10 anon path=/m/e
+dirents f => ok .:4:3:1,..:4:1:2,only:8:6:3
+close f => ok
+open f /m rdonly 0 => ok created=false r=true w=false flags=0 mnt=10 anon path=/m
+dirents f => ok .:4:1:1,..:4:1:2,d:4:2:3,e:4:5:4
+close f => ok
+rmdir /m/d => err=39
+umount /m => ok
+newov 8589934592 => ok
+mkdir /lower 0755 => ok
+mkdir /lower2 0755 => ok
+mkdir /upper 0755 => ok
+mkdir /work 0755 => ok
+mkdir /vt 0755 => ok
+mkdir /m 0755 => ok
+tmount /lower '' => ok
+tmount /lower2 '' => ok
+tmount /upper '' => ok
+tmount /work '' => ok
+open f /lower/mf creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/mf
+wbytes f 8192 a => ok n=8192
+close f => ok
+open f /lower/mf2 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/mf2
+wbytes f 4096 c => ok n=4096
+close f => ok
+omount /m lowerdir=/lower,upperdir=/upper => ok
+open f /m/mf rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m/mf
+mmap m1 f ms1 0x10000 0x2000 0x0 0 => ok sentryowned=true namemut=0 huge=false
+mmap m2 f ms2 0x40000 0x1000 0x1000 1 => ok sentryowned=false namemut=0 huge=false
+translate m1 0x0 0x1000 0x0 0x2000 => ok [0x0-0x2000@0x0:rwx]
+translate m2 0x1000 0x2000 0x1000 0x2000 => ok [0x1000-0x2000@0x1000:rwx]
+ostate /m/mf => ok copiedup=false onlower=true
+open g /m/mf rdwr 0 => ok created=false r=true w=true flags=2 mnt=9 anon path=/m/mf
+ostate /m/mf => ok copiedup=true onlower=true
+log => ok [inval:ms1:0x10000-0x11000:false inval:ms1:0x11000-0x12000:false inval:ms2:0x40000-0x41000:false]
+translate m1 0x0 0x1000 0x0 0x2000 => ok [0x0-0x2000@0x3000:rwx]
+translate m2 0x1000 0x2000 0x1000 0x2000 => ok [0x1000-0x2000@0x4000:rwx]
+pwbytes g 0 10 b => ok n=10
+rsum f 0 20 => ok n=20 data=62x10,61x10
+rsum g 8180 20 => ok n=12 data=61x12
+munmap m1 => ok
+munmap m2 => ok
+log => ok []
+mem => ok tmpfs=0 anon=0 total=0 alloc=20480 pending=0
+mmap m3 g ms3 0x80000 0x1000 0x0 1 => ok sentryowned=false namemut=0 huge=false
+translate m3 0x0 0x1000 0x0 0x1000 => ok [0x0-0x1000@0x3000:rwx]
+munmap m3 => ok
+open h /m/mf2 rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m/mf2
+mmap m4 h ms4 0x90000 0x1000 0x0 0 => ok sentryowned=true namemut=0 huge=false
+open k /m/mf2 rdwr|trunc 0 => ok created=false r=true w=true flags=2 mnt=9 anon path=/m/mf2
+log => ok [inval:ms4:0x90000-0x91000:true]
+tstat /m/mf2 => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+translate m4 0x0 0x1000 0x0 0x1000 => bus:EOF []
+munmap m4 => ok
+log => ok []
+close h => ok
+close k => ok
+open d /m rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m
+mmap m5 d ms5 0xa0000 0x1000 0x0 0 => err=19
+close d => ok
+open s /lower/mf rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/lower/mf
+close s => ok
+mknod /m/fifo 010644 => ok
+close f => ok
+close g => ok
+mem => ok tmpfs=0 anon=0 total=0 alloc=20480 pending=0
+umount /m => ok
+mem => ok tmpfs=0 anon=0 total=0 alloc=20480 pending=0
+newov 8589934592 => ok
+mkdir /lower 0755 => ok
+mkdir /lower2 0755 => ok
+mkdir /upper 0755 => ok
+mkdir /work 0755 => ok
+mkdir /vt 0755 => ok
+mkdir /m 0755 => ok
+tmount /lower '' => ok
+tmount /lower2 '' => ok
+tmount /upper '' => ok
+tmount /work '' => ok
+open f /lower/a creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/a
+write f root-owned => ok n=10
+close f => ok
+open f /lower/s creat|rdwr 06755 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/s
+write f setid => ok n=5
+close f => ok
+setx /lower/s security.capability hex:0000000200000000000000000000000000000000 0 => ok
+open f /lower/b creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/b
+close f => ok
+mkdir /lower/sgid 02775 => ok
+setstat /lower/sgid gid=50 => ok
+mkdir /lower/sticky 01777 => ok
+open f /lower/sticky/rootfile creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/sticky/rootfile
+close f => ok
+mknod /lower/fifo 010666 => ok
+oimount /m /upper /lower scratch => ok
+as user => ok
+open f /m/a wronly 0 => ok created=false r=false w=true flags=1 mnt=7 anon path=/m/a
+tstat /upper/a => ok ino=2 mode=100644 nlink=1 uid=0 gid=0 size=10 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+write f X => ok n=1
+close f => ok
+open f /m/a rdwr|trunc 0 => ok created=false r=true w=true flags=2 mnt=7 anon path=/m/a
+tstat /m/a => ok ino=2 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+close f => ok
+setstat /m/a size=1 => ok
+setstat /m/a atime=now mtime=now => ok
+setstat /m/a atime=5 => err=1
+setstat /m/a mode=0777 => err=1
+setstat /m/a uid=1000 => err=1
+setx /m/a user.k v 0 => ok
+getx /m/a user.k 10 => ok 76
+setx /m/a trusted.k v 0 => err=13
+rmx /m/a user.k => ok
+open f /m/s wronly 0 => ok created=false r=false w=true flags=1 mnt=7 anon path=/m/s
+tstat /m/s => ok ino=3 mode=100755 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+listx /upper/s 200 => ok -
+close f => ok
+access /m/b 2 => ok
+access /m/fifo 2 => err=13
+mkdir /m/newdir 0755 => ok
+tstat /m/newdir => ok ino=2 mode=40755 nlink=1 uid=1000 gid=1000 size=40 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+open f /m/newfile creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=7 anon path=/m/newfile
+tstat /m/newfile => ok ino=5 mode=100644 nlink=1 uid=1000 gid=1000 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+close f => ok
+open f /m/sgid/f creat|rdwr 02755 => ok created=true r=true w=true flags=2 mnt=7 anon path=/m/sgid/f
+tstat /m/sgid/f => ok ino=7 mode=102755 nlink=1 uid=1000 gid=1000 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+close f => ok
+mkdir /m/sgid/dd 0755 => ok
+tstat /m/sgid/dd => ok ino=4 mode=40755 nlink=1 uid=1000 gid=1000 size=40 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+mknod /m/sgid/fifo 012755 => ok
+tstat /m/sgid/fifo => ok ino=9 mode=12755 nlink=1 uid=1000 gid=1000 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+unlink /m/sticky/rootfile => ok
+link /m/b /m/b2 => ok
+link /m/s /m/s2 => ok
+link /m/fifo /m/fifo2 => err=1
+as root => ok
+tstat /m/b2 => ok ino=12 mode=100644 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+umount /m => ok
+oimount /m /upper /lower => ok
+as user => ok
+open f /m/b wronly 0 => err=13 follow=true
+setstat /m/b size=0 => ok
+setx /m/b user.k v 0 => err=13
+unlink /m/sticky/rootfile => err=2
+mkdir /m/sticky/mine 0755 => ok
+tstat /m/sticky/mine => ok ino=3 mode=40755 nlink=1 uid=1000 gid=1000 size=40 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+as root => ok
+umount /m => ok
+newov 8589934592 => ok
+mkdir /lower 0755 => ok
+mkdir /lower2 0755 => ok
+mkdir /upper 0755 => ok
+mkdir /work 0755 => ok
+mkdir /vt 0755 => ok
+mkdir /m 0755 => ok
+tmount /lower '' => ok
+tmount /lower2 '' => ok
+tmount /upper '' => ok
+tmount /work '' => ok
+mkdir /lower/d 0755 => ok
+open f /lower/d/f1 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/f1
+close f => ok
+open f /lower/d/f2 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/f2
+close f => ok
+open f /lower/d/f3 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/f3
+close f => ok
+open f /lower/d/f4 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/f4
+close f => ok
+open f /lower/d/f5 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/f5
+close f => ok
+open f /lower/d/f6 creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/d/f6
+close f => ok
+omount /m lowerdir=/lower,upperdir=/upper => ok
+olimit /m 4 => ok
+ocache /m => ok len=0
+tstat /m/d/f1 => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+ocache /m => ok len=1
+tstat /m/d/f2 => ok ino=4 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/d/f3 => ok ino=5 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/d/f4 => ok ino=6 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/d/f5 => ok ino=7 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/d/f6 => ok ino=8 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+ocache /m => ok len=4
+tstat /m/d/f1 => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+ocache /m => ok len=4
+olimit /m 0 => ok
+tstat /m/d/f2 => ok ino=4 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/d/f3 => ok ino=5 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+ocache /m => ok len=6
+odrain /m => ok
+ocache /m => ok len=0
+tstat /m/d/f1 => ok ino=3 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:8 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+ocache /m => ok len=1
+inotify in => ok mnt=1 anon path=anon_inode:[inotifyfd:1]
+iwatch in /m/d fff => ok wd=1
+iwatch in /m/d/f1 fff => ok wd=2
+open f /m/d/f1 rdwr 0 => ok created=false r=true w=true flags=2 mnt=9 anon path=/m/d/f1
+write f data => ok n=4
+close f => ok
+iread in 4096 => ok n=144 data=010000002000000000000000100000006631000000000000000000000000000002000000200000000000000000000000010000000200000000000000100000006631000000000000000000000000000002000000020000000000000000000000010000000800000000000000100000006631000000000000000000000000000002000000080000000000000000000000
+setstat /m/d/f1 mode=0600 => ok
+setx /m/d/f2 user.a b 0 => ok
+open f /m/d/new creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=9 anon path=/m/d/new
+close f => ok
+mkdir /m/d/sub 0755 => ok
+rename /m/d/f3 /m/d/f3b => ok
+unlink /m/d/f1 => ok
+rmdir /m/d/sub => ok
+link /m/d/f2 /m/d/f2b => ok
+iread in 4096 => ok n=416 data=0100000004000000000000001000000066310000000000000000000000000000020000000400000000000000000000000100000004000000000000001000000066320000000000000000000000000000010000000001000000000000100000006e657700000000000000000000000000010000002000000000000000100000006e657700000000000000000000000000010000000800000000000000100000006e657700000000000000000000000000010000000001004000000000100000007375620000000000000000000000000001000000400000000200000010000000663300000000000000000000000000000100000080000000020000001000000066336200000000000000000000000000020000000400000000000000000000000100000000020000000000001000000066310000000000000000000000000000020000000004000000000000000000000200000000800000000000000000000001000000000200400000000010000000737562000000000000000000000000000100000000010000000000001000000066326200000000000000000000000000
+inotify in2 => ok mnt=1 anon path=anon_inode:[inotifyfd:2]
+iwatch in2 /m/d/f4 fff => ok wd=1
+iwatch in2 /m/d/f5 fff => ok wd=2
+unlink /m/d/f4 => ok
+rename2 /m/d/f5 /m/d/f6 exchange => ok
+iread in2 4096 => ok n=64 data=01000000040000000000000000000000010000000004000000000000000000000100000000800000000000000000000002000000000800000000000000000000
+close in2 => ok
+close in => ok
+ocache /m => ok len=5
+syncall => ok
+numfiles => ok 0
+umount /m => ok
+omount /m lowerdir=/lower:/lower2 => ok
+open f /m/d/f2 rdwr 0 => err=30 follow=true
+open f /m/d/f2 rdonly 0 => ok created=false r=true w=false flags=0 mnt=12 anon path=/m/d/f2
+read f 10 => EOF n=0 data=-
+close f => ok
+setstat /m/d/f2 mode=0600 => err=30
+setx /m/d/f2 user.a b 0 => err=30
+mkdir /m/nd 0755 => err=30
+unlink /m/d/f2 => err=30
+rmdir /m/d => err=30
+rename /m/d /m/d3 => err=30
+link /m/d/f2 /m/zz => err=30
+symlink x /m/zz => err=30
+access /m/d/f2 2 => ok
+osync /m => ok
+umount /m => ok
+owhiteout /upper/wo => ok
+tstat /upper/wo => ok ino=8 mode=20000 nlink=5 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+owhiteout /upper/wo => err=17
+newov 8589934592 => ok
+mkdir /lower 0755 => ok
+mkdir /lower2 0755 => ok
+mkdir /upper 0755 => ok
+mkdir /work 0755 => ok
+mkdir /vt 0755 => ok
+mkdir /m 0755 => ok
+tmount /lower '' => ok
+tmount /lower2 '' => ok
+tmount /upper '' => ok
+tmount /work '' => ok
+mkdir /lower/a 0755 => ok
+mkdir /lower/a/b 0755 => ok
+mkdir /lower/a/b/c 0755 => ok
+open f /lower/a/b/c/deep creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/a/b/c/deep
+write f deep => ok n=4
+close f => ok
+symlink ../x /lower/a/b/link => ok
+mkdir /lower/p 0755 => ok
+open f /lower/p/pf creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/p/pf
+close f => ok
+mkdir /lower/q 0755 => ok
+open f /lower/q/qf creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/q/qf
+close f => ok
+mkdir /lower/r 0755 => ok
+open f /lower/r/gone creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/r/gone
+close f => ok
+mkdir /lower/s 0755 => ok
+mkdir /lower/sticky 01777 => ok
+open f /lower/sticky/rootfile creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/lower/sticky/rootfile
+close f => ok
+mkdir /upper/u 0755 => ok
+omount /m lowerdir=/lower,upperdir=/upper => ok
+rename /m/a /m/u/a2 => ok
+tstat /upper/u/a2/b/c/deep => ok ino=6 mode=100644 nlink=1 uid=0 gid=0 size=4 blocks=1 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+getx /upper/u/a2 trusted.overlay.opaque 10 => err=61
+getx /upper/u/a2/b trusted.overlay.opaque 10 => err=61
+readlink /m/u/a2/b/link => ok ../x
+tstat /upper/a => ok ino=8 mode=20000 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+open f /m/u/a2/b rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m/u/a2/b
+dirents f => ok .:4:4:1,..:4:3:2,c:4:4:3,link:10:6:4
+close f => ok
+rename2 /m/p /m/q exchange => ok
+tstat /m/p/qf => ok ino=12 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+tstat /m/q/pf => ok ino=10 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=4096 dev=0:5 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+getx /upper/p trusted.overlay.opaque 10 => ok 79
+getx /upper/q trusted.overlay.opaque 10 => ok 79
+unlink /m/r/gone => ok
+rename /m/s /m/r => ok
+open f /upper/r rdonly 0 => ok created=false r=true w=false flags=0 mnt=5 anon path=/upper/r
+dirents f => ok .:4:14:1,..:4:1:2
+close f => ok
+getx /upper/r trusted.overlay.opaque 10 => ok 79
+rmdir /m/u => err=39
+rmdir /m/u/a2/b/c => err=39
+unlink /m/u/a2/b/c/deep => ok
+rmdir /m/u/a2/b/c => ok
+open f /m/u/a2/b rdonly 0 => ok created=false r=true w=false flags=0 mnt=9 anon path=/m/u/a2/b
+dirents f => ok .:4:4:1,..:4:3:2,link:10:7:3
+close f => ok
+mkdir /m/newdir 0755 => ok
+rename /m/newdir /m/u => err=39
+tstat /m/u => ok ino=2 mode=40755 nlink=1 uid=0 gid=0 size=60 blocks=0 blksize=4096 dev=0:7 rdev=0:0 a=0 m=0 c=0 b=0 mask=fff
+open f /upper rdonly 0 => ok created=false r=true w=false flags=0 mnt=5 anon path=/upper
+dirents f => ok .:4:1:1,..:4:1:2,u:4:2:3,a:2:8:4,q:4:9:5,p:4:11:6,r:4:14:7,s:2:8:8,newdir:4:15:9
+close f => ok
+as user => ok
+unlink /m/sticky/rootfile => err=1
+rename /m/sticky/rootfile /m/sticky/mine => err=1
+mkdir /m/sticky/mine 0755 => ok
+rename /m/sticky/mine /m/sticky/mine2 => ok
+rmdir /m/sticky/mine2 => ok
+as root => ok
+umount /m => ok
