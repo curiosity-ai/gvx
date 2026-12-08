@@ -23,6 +23,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	gerrors "z.gfire.dev/gvx/pkg/errors"
 	"z.gfire.dev/gvx/pkg/errors/linuxerr"
@@ -317,6 +318,23 @@ count
 close`,
 }
 
+func init() {
+	journalScripts = append(journalScripts, `open clock
+lookup sub/deep/d.txt
+pins
+advance 4
+sweep
+pins
+advance 2
+sweep
+pins
+lookup sub/c.txt
+pins
+lookup missing/x
+pins
+close`)
+}
+
 var shadowTree = []string{"a.txt", "b.txt", "sub/", "sub/c.txt", "sub/deep/", "sub/deep/d.txt"}
 
 type shadowState struct {
@@ -325,6 +343,7 @@ type shadowState struct {
 	fault  int
 	opts   workspaceOptions
 	result string
+	now    int64
 }
 
 func errText(err error) string {
@@ -346,6 +365,8 @@ func (s *shadowState) parseOpts(f []string) workspaceOptions {
 			opts.journalSlack, _ = strconv.Atoi(v)
 		case "pathkeys":
 			opts.pathKeys = true
+		case "clock":
+			opts.clock = func() int64 { return s.now }
 		}
 	}
 	opts.appendFault = func(frame []byte) (int, error) {
@@ -436,6 +457,20 @@ func (s *shadowState) run(line string) string {
 		return fmt.Sprintf("%s ops=%d compact=%t pending=%d", res, s.w.journal.ops, s.w.journal.compact, s.w.meta.pending())
 	case "frames":
 		return framesString(filepath.Join(ws, MetaFileName))
+	case "advance":
+		sec, _ := strconv.Atoi(f[1])
+		s.now += int64(sec) * int64(time.Second)
+		return "ok"
+	case "sweep":
+		s.w.sweepPins()
+		return "ok"
+	case "pins":
+		s.w.pinMu.Lock()
+		defer s.w.pinMu.Unlock()
+		return strconv.Itoa(len(s.w.pins))
+	case "lookup":
+		_, _, err := s.w.Stat(f[1])
+		return errText(err)
 	case "orphanpass":
 		s.w.orphanPass()
 		return "ok"

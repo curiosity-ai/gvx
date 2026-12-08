@@ -252,6 +252,7 @@ public class HostfsShadowTests
         private string _base = "";
         private Workspace? _w;
         private int _fault;
+        private long _now;
         private static readonly string[] s_tree = ["a.txt", "b.txt", "sub/", "sub/c.txt", "sub/deep/", "sub/deep/d.txt"];
 
         private static string ErrText(Errno err) =>
@@ -272,6 +273,10 @@ public class HostfsShadowTests
                 else if (kv[0] == "pathkeys")
                 {
                     opts.PathKeys = true;
+                }
+                else if (kv[0] == "clock")
+                {
+                    opts.Clock = () => _now;
                 }
             }
             _w?.Close();
@@ -400,6 +405,16 @@ public class HostfsShadowTests
                 }
                 case "frames":
                     return Frames(Path.Combine(Ws, Workspace.MetaFileName));
+                case "advance":
+                    _now += long.Parse(f[1], CultureInfo.InvariantCulture) * 1_000_000_000L;
+                    return "ok";
+                case "sweep":
+                    w.SweepPins();
+                    return "ok";
+                case "pins":
+                    return w.PinCount().ToString(CultureInfo.InvariantCulture);
+                case "lookup":
+                    return ErrText(w.Lookup(f[1], out _));
                 case "orphanpass":
                     w.OrphanPass();
                     return "ok";

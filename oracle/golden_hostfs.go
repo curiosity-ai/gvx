@@ -14,6 +14,7 @@ package main
 import (
 	"bufio"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 	"os"
@@ -21,6 +22,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"golang.org/x/sys/unix"
 	"z.gfire.dev/gvx/pkg/abi/linux"
@@ -31,6 +33,7 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/memmap"
 	"z.gfire.dev/gvx/pkg/sentry/socket/unix/transport"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
+	"z.gfire.dev/gvx/pkg/usermem"
 )
 
 func init() { registerGolden("hostfs", goldenHostfs) }
@@ -46,6 +49,8 @@ type hostfsState struct {
 	eps   map[string]transport.Endpoint
 	maps  map[string]*hostfsMapping
 	inval []string
+	// cookies numbers the cookies of host moves.
+	cookies map[uint32]int
 }
 
 type hostfsMapping struct {
@@ -188,6 +193,37 @@ func (hs *hostfsState) statPString(s linux.Statx) string {
 	}
 	return fmt.Sprintf("mask=%x ino=%s mode=%o nlink=%d uid=%s gid=%s size=%d mtime=%s",
 		s.Mask, hs.ino(s.Ino), s.Mode, s.Nlink, id(s.UID, os.Geteuid()), id(s.GID, os.Getegid()), s.Size, hostfsTime(s.Mtime))
+}
+
+// events prints inotify events. Cookies of host moves print in the order of
+// first appearance, as h1, h2, and so on.
+func (hs *hostfsState) events(b []byte) string {
+	var out []string
+	for len(b) >= 16 {
+		wd := int32(binary.LittleEndian.Uint32(b))
+		mask := binary.LittleEndian.Uint32(b[4:])
+		cookie := binary.LittleEndian.Uint32(b[8:])
+		nl := binary.LittleEndian.Uint32(b[12:])
+		name := strings.TrimRight(string(b[16:16+nl]), "\x00")
+		b = b[16+nl:]
+		c := strconv.FormatUint(uint64(cookie), 10)
+		if cookie >= 1<<31 {
+			if hs.cookies == nil {
+				hs.cookies = map[uint32]int{}
+			}
+			id, ok := hs.cookies[cookie]
+			if !ok {
+				id = len(hs.cookies) + 1
+				hs.cookies[cookie] = id
+			}
+			c = fmt.Sprintf("h%d", id)
+		}
+		out = append(out, fmt.Sprintf("wd=%d mask=%x cookie=%s name=%q", wd, mask, c, name))
+	}
+	if len(out) == 0 {
+		return "-"
+	}
+	return strings.Join(out, "; ")
 }
 
 func hostfsHash(b []byte) string {
@@ -404,6 +440,30 @@ func (hs *hostfsState) run(line string) (res string) {
 			return vtErr(err)
 		}
 		return "ok " + hs.statPString(stat)
+	case "linkfd":
+		vd := hs.fd(f[1]).VirtualDentry()
+		return vtErr(st.vfs.LinkAt(ctx, st.creds, &vfs.PathOperation{Root: vd, Start: vd}, st.vtPop(f[2], false, nil)))
+	case "hosttmps":
+		n := 0
+		filepath.Walk(filepath.Join(hs.base, "ws"), func(p string, fi os.FileInfo, err error) error {
+			if err == nil && strings.HasPrefix(fi.Name(), "~gvx~tmp.") && fi.Name() != "~gvx~tmp.stale" {
+				n++
+			}
+			return nil
+		})
+		return strconv.Itoa(n)
+	case "hostmv":
+		return vtErr(os.Rename(filepath.Join(hs.base, "ws", f[1]), filepath.Join(hs.base, "ws", f[2])))
+	case "hevents":
+		// The poll backend scans every 200 ms. Three intervals let every
+		// pending scan run before the queue is read.
+		time.Sleep(700 * time.Millisecond)
+		buf := make([]byte, 4096)
+		n, err := hs.fd(f[1]).Read(ctx, usermem.BytesIOSequence(buf), vfs.ReadOptions{})
+		if err != nil {
+			return vtErr(err)
+		}
+		return hs.events(buf[:n])
 	case "hfstat":
 		stat, err := hs.fd(f[1]).Stat(ctx, vfs.StatOptions{Mask: linux.STATX_BASIC_STATS | linux.STATX_BTIME})
 		if err != nil {
@@ -1328,6 +1388,81 @@ rename /h/link-abs /h/sub/la
 readlink /h/sub/la
 symlink x /h/.gvx_meta
 hostls
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmount /h
+hosttmps
+cd /h
+open t sub tmpfile|directory|rdwr 640
+write t tmpdata
+hfstat t
+hosttmps
+open d /h/sub rdonly|directory 0
+hdents d
+close d
+linkfd t /h/sub/linked
+hstat /h/sub/linked
+hosttmps
+pread t 0 7
+close t
+hostread sub/linked
+open u . tmpfile|directory|rdwr|excl 600
+write u x
+hfstat u
+linkfd u /h/nolink
+hosttmps
+close u
+open v . tmpfile|directory|wronly 644
+hosttmps
+close v
+hosttmps
+open w . tmpfile|directory|rdonly 644
+open x a.txt tmpfile|directory|rdwr 644
+as user
+open y sub/deep tmpfile|directory|rdwr 644
+as root
+cd /
+hsync
+readmeta
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmount /h
+inotify i nonblock
+iwatch i /h/sub fff
+iwatch i /h/a.txt fff
+hevents i
+hostcreate sub/new.txt hello
+hevents i
+hostcreate a.txt changed
+hevents i
+hostmv sub/new.txt sub/moved.txt
+hevents i
+hostmv sub/moved.txt empty.txt
+hevents i
+hostrm sub/b.txt
+hevents i
+open f /h/sub/g.txt rdwr|creat 644
+write f abc
+close f
+hevents i
+mkdir /h/sub/dd 755
+rename /h/sub/g.txt /h/sub/g2.txt
+unlink /h/sub/g2.txt
+hevents i
+chmod /h/a.txt 600
+open w /h/a.txt wronly|append 0
+write w more
+close w
+hevents i
+hostrm a.txt
+hevents i
+irm i 1
+hostcreate sub/z.txt z
+hevents i
 end`,
 }
 

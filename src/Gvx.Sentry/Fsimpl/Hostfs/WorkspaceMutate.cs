@@ -203,6 +203,7 @@ public sealed partial class Workspace
     /// <summary>createHandle: creates the regular file rel, open for reading and writing.</summary>
     internal Errno CreateHandle(string rel, uint perm, uint uid, uint gid, out HostHandle? h, out Entry e)
     {
+        WatchNoteRel(rel);
         h = null;
         Mu.Lock();
         try
@@ -224,6 +225,7 @@ public sealed partial class Workspace
     /// <summary>createFile: creates rel and returns the open host file.</summary>
     internal Errno CreateFile(string rel, uint perm, uint uid, uint gid, out int fd, out Entry e)
     {
+        WatchNoteRel(rel);
         Mu.Lock();
         try
         {
@@ -378,6 +380,7 @@ public sealed partial class Workspace
     /// <summary>mkdir: the host directory is 0700, and the record holds the guest mode.</summary>
     internal Errno Mkdir(string rel, uint mode, uint uid, uint gid)
     {
+        WatchNoteRel(rel);
         Mu.Lock();
         try
         {
@@ -672,6 +675,7 @@ public sealed partial class Workspace
     /// <summary>symlink: SymlinkVirtual stores every guest link in the table.</summary>
     internal Errno Symlink(string target, string rel, uint uid, uint gid)
     {
+        WatchNoteRel(rel);
         MaybeRefreshMeta(false);
         Errno err = ValidateGuestSymlinkTarget(target);
         if (err != Errno.NOERRNO)
@@ -1162,6 +1166,8 @@ public sealed partial class Workspace
 
     internal Errno Rename(string oldRel, string newRel, out List<DemotedSymlink>? demoted)
     {
+        WatchNoteRel(oldRel);
+        WatchNoteRel(newRel);
         MaybeRefreshMeta(false);
         demoted = null;
         Mu.Lock();
@@ -1960,6 +1966,7 @@ public sealed partial class Workspace
     /// <summary>link: hard links of regular host files only.</summary>
     internal Errno Link(string oldRel, string newRel)
     {
+        WatchNoteRel(newRel);
         Mu.Lock();
         try
         {
@@ -2093,6 +2100,7 @@ public sealed partial class Workspace
     /// <summary>unlinkLast: removes rel and reports whether it was the last link.</summary>
     internal Errno UnlinkLast(string rel, out bool last)
     {
+        WatchNoteRel(rel);
         MaybeRefreshMeta(false);
         last = false;
         Mu.Lock();
@@ -2123,6 +2131,7 @@ public sealed partial class Workspace
     /// <summary>unlinkLastKnown: unlink with the entry the caller just looked up.</summary>
     internal Errno UnlinkLastKnown(string rel, Entry e, out bool last)
     {
+        WatchNoteRel(rel);
         MaybeRefreshMeta(false);
         last = false;
         Mu.Lock();
@@ -2182,6 +2191,7 @@ public sealed partial class Workspace
 
     internal Errno Rmdir(string rel)
     {
+        WatchNoteRel(rel);
         Mu.Lock();
         try
         {
@@ -2345,6 +2355,7 @@ public sealed partial class Workspace
     /// <summary>mknod: an empty placeholder file with a record of the special type.</summary>
     internal Errno Mknod(string rel, uint mode, uint uid, uint gid, ulong rdev)
     {
+        WatchNoteRel(rel);
         Mu.Lock();
         try
         {

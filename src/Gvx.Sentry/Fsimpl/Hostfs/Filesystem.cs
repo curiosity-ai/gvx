@@ -131,6 +131,77 @@ internal sealed class Inode
 
     public bool Unlinked => _unlinked;
 
+    /// <summary>The host state of an O_TMPFILE file, or null (Go: tmp). Fs.Mu protects it.</summary>
+    public TmpFile? Tmp;
+
+    /// <summary>tmpNamed: the file still has its hidden host name.</summary>
+    public volatile bool TmpNamed;
+
+    /// <summary>The host state of the last guest mutation, for the host watcher (Go: guest).</summary>
+    public readonly GuestState Guest = new();
+
+    /// <summary>guestBegin: a guest mutation of the host file starts.</summary>
+    public void GuestBegin()
+    {
+        Interlocked.Increment(ref Guest.Inflight);
+        Interlocked.Increment(ref Guest.Gen);
+    }
+
+    /// <summary>guestEnd: a guest mutation ends; ok records info as its result.</summary>
+    public void GuestEnd(in HostInfo info, bool ok)
+    {
+        if (ok)
+        {
+            Guest.Record(info);
+        }
+        Interlocked.Increment(ref Guest.Gen);
+        Interlocked.Decrement(ref Guest.Inflight);
+    }
+
+    /// <summary>guestEndFile: ends a mutation through the host descriptor fd; reads the state only while a watch exists.</summary>
+    public void GuestEndFd(int fd)
+    {
+        if (Volatile.Read(ref Fs.Ws.Watch.Active) == 0)
+        {
+            GuestEnd(default, false);
+            return;
+        }
+        Errno err = HostRoot.FstatInfo(fd, out HostInfo info);
+        GuestEnd(info, err == Errno.NOERRNO);
+    }
+
+    /// <summary>guestEndPath: ends a mutation of the file that the guest path rel names.</summary>
+    public void GuestEndPath(string rel)
+    {
+        if (Volatile.Read(ref Fs.Ws.Watch.Active) == 0)
+        {
+            GuestEnd(default, false);
+            return;
+        }
+        Errno err = Fs.Ws.LookupPath(rel, out Entry e);
+        GuestEnd(e.Info, err == Errno.NOERRNO);
+    }
+
+    /// <summary>Marks the inode as one that has no name in the namespace.</summary>
+    public void SetUnlinked(bool unlinked) => _unlinked = unlinked;
+
+    /// <summary>releaseTmp: removes the host name of a temporary file when the inode dies. Callers hold Fs.Mu.</summary>
+    private void ReleaseTmp()
+    {
+        TmpFile? t = Tmp;
+        if (t is null)
+        {
+            return;
+        }
+        Tmp = null;
+        TmpNamed = false;
+        if (t.Named)
+        {
+            Fs.Ws.RemoveTmp(t);
+            t.Parent!.DecRefLocked();
+        }
+    }
+
     public Entry Snapshot()
     {
         lock (_attrMu)
@@ -460,7 +531,9 @@ internal sealed class Inode
             Errno truncErr;
             lock (Wmu)
             {
+                GuestBegin();
                 truncErr = HostRoot.Ftruncate(h!.FD, size);
+                GuestEndFd(h.FD);
             }
             if (truncErr != Errno.NOERRNO)
             {
@@ -476,7 +549,12 @@ internal sealed class Inode
         }
     }
 
-    public void Destroy() => Data.Release();
+    public void Destroy()
+    {
+        Fs.Ws.WatchForget(this);
+        ReleaseTmp();
+        Data.Release();
+    }
 }
 
 /// <summary>A name in the dentry tree (Go: dentry).</summary>
@@ -593,15 +671,25 @@ internal sealed class HostfsDentry : IDentryImpl
         Inode.Watches.Notify(ctx, default, events, cookie, et, false);
     }
 
-    public Watches? Watches() => Inode.Watches;
-
-    public void OnZeroWatches(IContext ctx)
+    public Watches? Watches()
     {
+        Errno err = Fs.Ws.WatchDentry(this);
+        if (err != Errno.NOERRNO)
+        {
+            Fs.Ws.LogWatchRefusal(this, err);
+        }
+        return Inode.Watches;
     }
+
+    public void OnZeroWatches(IContext ctx) => Fs.Ws.UnwatchDentry(this);
 
     /// <summary>openHost: opens the host file for this name.</summary>
     public Errno OpenHost(int flags, out HostHandle? h)
     {
+        if (Inode.Unlinked && TmpOf() is { } t)
+        {
+            return Fs.Ws.OpenTmp(t, flags, out h);
+        }
         if (Fs.Ws.SingleFile())
         {
             // The root is the bound file. Its name resolves again, so a file
@@ -616,6 +704,20 @@ internal sealed class HostfsDentry : IDentryImpl
         }
         Inode.InvalidateMeta();
         return Fs.Ws.OpenHandle(rel, flags, out h);
+    }
+
+    /// <summary>tmpOf: the temporary file state of the inode, or null.</summary>
+    public TmpFile? TmpOf()
+    {
+        Fs.Lock();
+        try
+        {
+            return Inode.Tmp;
+        }
+        finally
+        {
+            Fs.Mu.Unlock();
+        }
     }
 
     /// <summary>refreshAs: revalidates the attributes from the host.</summary>
@@ -742,7 +844,24 @@ internal sealed class HostfsDentry : IDentryImpl
     {
         if (!IsDead())
         {
-            Errno err = Fs.Ws.SetAttr(Path(), mode, uid, gid);
+            string rel = Path();
+            bool hostMut = Fs.Ws.PermModeValue == Workspace.PermHost;
+            if (hostMut && !Inode.IsDir())
+            {
+                Inode.GuestBegin();
+            }
+            Errno err = Fs.Ws.SetAttr(rel, mode, uid, gid);
+            if (hostMut)
+            {
+                if (Inode.IsDir())
+                {
+                    Fs.Ws.WatchNoteInode(Inode);
+                }
+                else
+                {
+                    Inode.GuestEndPath(rel);
+                }
+            }
             if (err != Errno.NOERRNO)
             {
                 return TranslateHostError(err);
@@ -774,7 +893,9 @@ internal sealed class HostfsDentry : IDentryImpl
         {
             return Errno.ENOENT;
         }
+        Inode.GuestBegin();
         Errno err = Fs.Ws.Chtimes(Path(), at, mt);
+        Inode.GuestEndPath(Path());
         return err != Errno.NOERRNO ? TranslateHostError(err) : Errno.NOERRNO;
     }
 
@@ -868,16 +989,38 @@ internal sealed class HostfsDentry : IDentryImpl
     {
         XattrTarget t = XattrTarget(h);
         Errno err;
-        if (Fs.Ws.NativeXattrForPublic(Inode, name) && Inode.IsDir())
+        bool native = Fs.Ws.NativeXattrForPublic(Inode, name);
+        if (native && Inode.IsDir())
         {
             Fs.Mu.Lock();
             try
             {
                 err = change(Fs.Ws, t);
+                if (err == Errno.NOERRNO)
+                {
+                    Fs.Ws.WatchNoteInode(Inode);
+                    if (t.Rel.Length != 0 && t.Rel != ".")
+                    {
+                        Fs.Ws.WatchNoteRel(t.Rel);
+                    }
+                }
             }
             finally
             {
                 Fs.Mu.Unlock();
+            }
+        }
+        else if (native)
+        {
+            Inode.GuestBegin();
+            err = change(Fs.Ws, t);
+            if (h is not null)
+            {
+                Inode.GuestEndFd(h.FD);
+            }
+            else
+            {
+                Inode.GuestEndPath(t.Rel);
             }
         }
         else
@@ -966,6 +1109,9 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
 
     public HostfsDentry Root = null!;
     private readonly Dictionary<HostID, Inode> _inodes = [];
+
+    /// <summary>The live inode of a host identity, or null. Callers hold Mu.</summary>
+    public Inode? InodeByID(HostID id) => _inodes.GetValueOrDefault(id);
     private readonly HashSet<Inode> _liveInodes = [];
     private List<IRefCounter>? _pending;
     private int _dentryCount;
@@ -1666,11 +1812,9 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
     {
         Ws.MaybeRefreshMeta(false);
         fd = null;
-        const uint O_TMPFILE = 0x410000;
-        if ((opts.Flags & O_TMPFILE) == O_TMPFILE)
+        if ((opts.Flags & Linux.O_TMPFILE) != 0)
         {
-            // tmpfile.go is not ported.
-            return Errno.EOPNOTSUPP;
+            return OpenTmpfile(ctx, rp, opts, out fd);
         }
         if ((opts.Flags & Linux.O_CREAT) == 0)
         {
@@ -1695,6 +1839,134 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
             }
         }
         return OpenCreateAt(ctx, rp, opts, out fd);
+    }
+
+    // --- O_TMPFILE (tmpfile.go, the VFS half) ---
+
+    // newTmpDentryLocked: a dentry without a parent for an unnamed file. It counts as dead until a link names it.
+    private HostfsDentry NewTmpDentryLocked(in Entry e, TmpFile t)
+    {
+        Inode ino = InodeForLocked(e, ".", true);
+        ino.Tmp = t;
+        ino.TmpNamed = t.Named;
+        ino.SetUnlinked(true);
+        t.Parent?.AddRef();
+        HostfsDentry d = NewDentryLocked(null, "", JoinRel(".", "O_TMPFILE"), ino);
+        d.Dead = true;
+        return d;
+    }
+
+    private static string JoinRel(string parent, string comp) => Workspace.JoinRelPath(parent, comp);
+
+    // openTmpfile: OpenAt with O_TMPFILE; the path names the directory of the new file.
+    private Errno OpenTmpfile(IContext ctx, ResolvingPath rp, OpenOptions opts, out FileDescription? fd)
+    {
+        fd = null;
+        if ((opts.Flags & Linux.O_ACCMODE) == Linux.O_RDONLY)
+        {
+            return Errno.EINVAL;
+        }
+        Lock();
+        bool unlocked = false;
+        HostfsDentry? d = null;
+        try
+        {
+            Errno err = ResolveLocked(ctx, rp, out HostfsDentry? parent);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            if (!parent!.Inode.IsDir())
+            {
+                return Errno.ENOTDIR;
+            }
+            Credentials creds = rp.Credentials();
+            err = parent.Inode.CheckPermissions(creds, AccessTypes.MayWrite | AccessTypes.MayExec);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            if (parent.Dead)
+            {
+                return Errno.ENOENT;
+            }
+            Mount mnt = rp.Mount();
+            err = mnt.CheckBeginWrite();
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            try
+            {
+                (KUID uid, KGID gid, _) = NewOwner(parent.Inode, creds);
+                bool linkable = (opts.Flags & Linux.O_EXCL) == 0;
+                err = Ws.CreateTmp(parent.RelPath, (uint)opts.Mode.Value & 0xFFF, uid.Value, gid.Value, linkable, out HostHandle? h, out Entry e, out string leaf);
+                if (err != Errno.NOERRNO)
+                {
+                    return TranslateHostError(err);
+                }
+                parent.Inode.NoteChildrenChanged();
+                var t = new TmpFile { Leaf = leaf, Linkable = linkable, Parent = leaf.Length != 0 ? parent : null };
+                d = NewTmpDentryLocked(e, t);
+                Unlock(ctx);
+                unlocked = true;
+                var o = opts;
+                o.Flags &= ~(uint)(Linux.O_TMPFILE | Linux.O_DIRECTORY | Linux.O_EXCL);
+                return d.Open(ctx, rp, o, h, out fd);
+            }
+            finally
+            {
+                mnt.EndWrite();
+            }
+        }
+        finally
+        {
+            if (!unlocked)
+            {
+                Unlock(ctx);
+            }
+            d?.DecRef(ctx);
+        }
+    }
+
+    // linkTmpLocked: gives the unnamed file of src the name parent/name. Callers hold Mu.
+    private Errno LinkTmpLocked(Credentials creds, HostfsDentry src, HostfsDentry parent, string name, string rel)
+    {
+        Inode ino = src.Inode;
+        TmpFile? t = ino.Tmp;
+        if (t is null || !t.Linkable || !t.Named)
+        {
+            return Errno.ENOENT;
+        }
+        Entry e = ino.Snapshot();
+        Errno err = VfsPkg.MayLink(creds, new FileMode((ushort)e.Attr.Mode), null, new KUID(e.Attr.UID), new KGID(e.Attr.GID));
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = Ws.LinkTmp(t, rel, e.Attr);
+        if (err != Errno.NOERRNO)
+        {
+            return TranslateHostError(err);
+        }
+        ino.Tmp = null;
+        ino.TmpNamed = false;
+        uint curPerm = ino.Snapshot().Attr.Mode & 0xFFF;
+        if (Ws.PermModeValue == Workspace.PermHost && curPerm != (e.Attr.Mode & 0xFFF))
+        {
+            HostRoot.Ignore(Ws.SetAttr(rel, curPerm, null, null));
+        }
+        t.Parent!.DecRefLocked();
+        ino.SetUnlinked(false);
+        ino.InvalidateMeta();
+        src.Parent = parent;
+        src.Name = name;
+        src.RelPath = rel;
+        src.Dead = false;
+        (parent.Children ??= new Dictionary<string, HostfsDentry>(StringComparer.Ordinal))[name] = src;
+        parent.AddRef();
+        src.AddRef();
+        return Errno.NOERRNO;
     }
 
     private Errno OpenCreateAt(IContext ctx, ResolvingPath rp, OpenOptions opts, out FileDescription? fd)
@@ -2077,8 +2349,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
         var src = (HostfsDentry)vd.Dentry.Impl();
         if (src.Dead)
         {
-            // linkTmpLocked: tmpfile.go is not ported; Linux returns ENOENT for nlink 0.
-            return Errno.ENOENT;
+            return LinkTmpLocked(rp.Credentials(), src, parent, name, rel);
         }
         if (src.Inode.IsDir())
         {
@@ -2095,6 +2366,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
         {
             return TranslateHostError(err);
         }
+        Ws.WatchNoteInode(src.Inode);
         src.Inode.InvalidateMeta();
         src.Inode.Watches.Notify(ctx, default, Linux.IN_ATTRIB, 0, EventType.InodeEvent, false);
         return Errno.NOERRNO;
@@ -2387,6 +2659,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
                 return TranslateHostError(err);
             }
             long now = Ws.NowNano();
+            Ws.WatchNoteInode(renamed.Inode);
             renamed.Inode.InvalidateMeta();
             oldParent.Inode.InvalidateMeta();
             newParent.Inode.InvalidateMeta();
@@ -2661,6 +2934,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
                         return TranslateHostError(err);
                     }
                     RetireSpecialLocked(child.Inode, links);
+                    Ws.WatchNoteInode(child.Inode);
                     if (last)
                     {
                         child.Inode.NoteUnlinked();

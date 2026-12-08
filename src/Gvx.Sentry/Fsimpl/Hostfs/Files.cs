@@ -183,7 +183,25 @@ internal sealed class FileData : Cache, ICacheBackend
             return Errno.NOERRNO;
         }
         Errno first = Errno.NOERRNO;
-        foreach ((ulong idx, Chunk ch) in Chunks)
+        bool began = false;
+        try
+        {
+            first = FlushChunksLocked(start, end, ref began);
+        }
+        finally
+        {
+            if (began)
+            {
+                _ino.GuestEndFd(_mh.FD);
+            }
+        }
+        return first;
+    }
+
+    private Errno FlushChunksLocked(ulong start, ulong end, ref bool began)
+    {
+        Errno first = Errno.NOERRNO;
+        foreach ((ulong idx, Chunk ch) in Chunks!)
         {
             ulong b = idx << ChunkcachePkg.ChunkShift;
             if (!ch.Dirty || b >= end || b + ChunkcachePkg.ChunkSize <= start)
@@ -196,7 +214,12 @@ internal sealed class FileData : Cache, ICacheBackend
                 continue;
             }
             ulong n = Math.Min((ulong)_size - b, ChunkcachePkg.ChunkSize);
-            Errno err = _mh.WriteAt(ch.Span[..(int)n], (long)b, out _);
+            if (!began)
+            {
+                began = true;
+                _ino.GuestBegin();
+            }
+            Errno err = _mh!.WriteAt(ch.Span[..(int)n], (long)b, out _);
             if (err != Errno.NOERRNO)
             {
                 if (first == Errno.NOERRNO)
@@ -209,6 +232,55 @@ internal sealed class FileData : Cache, ICacheBackend
             ch.Dirty = WritableMaps > 0;
         }
         return first;
+    }
+
+    /// <summary>
+    /// invalidateCleanChunks: drops the cached state that a change by a host
+    /// process made stale; a dirty chunk that straddles the new size is cut.
+    /// </summary>
+    public void InvalidateCleanChunks()
+    {
+        if (!Active.Load())
+        {
+            return;
+        }
+        lock (MapsMu)
+        {
+            var dropped = new List<Chunk>();
+            lock (DataMu)
+            {
+                if (_mh is null)
+                {
+                    return;
+                }
+                if (_mh.Fstat(out HostInfo info) == Errno.NOERRNO)
+                {
+                    _size = info.Size;
+                }
+                if (Chunks is not null)
+                {
+                    foreach ((ulong idx, Chunk ch) in Chunks.ToList())
+                    {
+                        long b = (long)idx << ChunkcachePkg.ChunkShift;
+                        if (!ch.Dirty)
+                        {
+                            dropped.Add(ch);
+                            Chunks.Remove(idx);
+                        }
+                        else if (b < _size && b + ChunkcachePkg.ChunkSize > _size)
+                        {
+                            ch.Span[(int)(_size - b)..].Clear();
+                            ch.NoteWrite((int)(_size - b), ChunkcachePkg.ChunkSize);
+                        }
+                    }
+                }
+            }
+            Mappings.InvalidateAll(default);
+            foreach (Chunk ch in dropped)
+            {
+                ch.Release();
+            }
+        }
     }
 
     /// <summary>writeThrough: copies a guest write into loaded chunks.</summary>
@@ -668,6 +740,24 @@ internal sealed class RegularFD : FileDescriptionImpl
         Inode ino = _d.Inode;
         lock (ino.Wmu)
         {
+            // The host watcher must not mistake this write for a host write.
+            ino.GuestBegin();
+            try
+            {
+                return DoPWriteLocked(ctx, src, offset, opts, ino, out written, out finalOff);
+            }
+            finally
+            {
+                ino.GuestEndFd(_h!.FD);
+            }
+        }
+    }
+
+    private Errno DoPWriteLocked(IContext ctx, IOSequence src, long offset, WriteOptions opts, Inode ino, out long written, out long finalOff)
+    {
+        written = 0;
+        finalOff = offset;
+        {
             if ((Vfsfd.StatusFlags() & Linux.O_APPEND) != 0)
             {
                 Errno serr = _h!.Fstat(out HostInfo info);
@@ -888,7 +978,9 @@ internal sealed class RegularFD : FileDescriptionImpl
                         return TranslateHostError(err);
                     }
                 }
+                ino.GuestBegin();
                 err = AllocateFile(_h!, _d.Fs.Ws.Caps.NativeFallocate, mode, (long)offset, (long)length);
+                ino.GuestEndFd(_h!.FD);
                 if (err != Errno.NOERRNO)
                 {
                     return TranslateHostError(err);

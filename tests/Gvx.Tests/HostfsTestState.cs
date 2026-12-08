@@ -309,6 +309,41 @@ internal sealed class HostfsTestState
         return bus ? "bus:" + s : s;
     }
 
+    private readonly Dictionary<uint, int> _cookies = [];
+
+    // events: inotify events; cookies of host moves print as h1, h2, and so on.
+    private string Events(ReadOnlySpan<byte> b)
+    {
+        var output = new List<string>();
+        while (b.Length >= 16)
+        {
+            int wd = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(b);
+            uint mask = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b[4..]);
+            uint cookie = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b[8..]);
+            int nl = (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b[12..]);
+            ReadOnlySpan<byte> name = b.Slice(16, nl);
+            int z = name.IndexOf((byte)0);
+            if (z >= 0)
+            {
+                name = name[..z];
+            }
+            string q = Quote(name);
+            b = b[(16 + nl)..];
+            string c = cookie.ToString(CultureInfo.InvariantCulture);
+            if (cookie >= 1u << 31)
+            {
+                if (!_cookies.TryGetValue(cookie, out int id))
+                {
+                    id = _cookies.Count + 1;
+                    _cookies[cookie] = id;
+                }
+                c = "h" + id.ToString(CultureInfo.InvariantCulture);
+            }
+            output.Add(string.Create(CultureInfo.InvariantCulture, $"wd={wd} mask={mask:x} cookie={c} name={q}"));
+        }
+        return output.Count == 0 ? "-" : string.Join("; ", output);
+    }
+
     private static string B(bool b) => b ? "true" : "false";
 
     private static string OwnId(uint v, uint own) => v == own ? "me" : v.ToString(CultureInfo.InvariantCulture);
@@ -437,6 +472,28 @@ internal sealed class HostfsTestState
                 PathOperation pop = Pop(f[1], !f.AsSpan(2).Contains("nofollow"));
                 Errno err = _vt.VfsObj.StatAt(ctx, creds, ref pop, new StatOptions { Mask = Linux.STATX_BASIC_STATS | Linux.STATX_BTIME }, out Statx stat);
                 return err != Errno.NOERRNO ? Err(err) : "ok " + StatString(stat);
+            }
+            case "linkfd":
+            {
+                VirtualDentry vd = Fd(f[1]).VirtualDentry();
+                var oldPop = new PathOperation { Root = vd, Start = vd };
+                PathOperation newPop = Pop(f[2], false);
+                return Err(_vt.VfsObj.LinkAt(ctx, creds, ref oldPop, ref newPop));
+            }
+            case "hosttmps":
+                return Directory.EnumerateFileSystemEntries(Path.Combine(_base, "ws"), "*", SearchOption.AllDirectories)
+                    .Count(e => Path.GetFileName(e) is { } n && n.StartsWith("~gvx~tmp.", StringComparison.Ordinal) && n != "~gvx~tmp.stale")
+                    .ToString(CultureInfo.InvariantCulture);
+            case "hostmv":
+                File.Move(Path.Combine(_base, "ws", f[1]), Path.Combine(_base, "ws", f[2]));
+                return "ok";
+            case "hevents":
+            {
+                // The poll backend scans every 200 ms; three intervals let every pending scan run.
+                Thread.Sleep(700);
+                byte[] buf = new byte[4096];
+                Errno err = Fd(f[1]).Read(ctx, IOSequence.OfBytes(buf), default, out long n);
+                return err != Errno.NOERRNO ? Err(err) : Events(buf.AsSpan(0, (int)n));
             }
             case "hstatp":
             {

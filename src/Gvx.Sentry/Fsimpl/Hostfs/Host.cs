@@ -530,6 +530,13 @@ internal sealed class HostRoot
         return err != Errno.NOERRNO ? err : LstatatInfo(dir, CName(name), out info);
     }
 
+    /// <summary>openAnonAt (tmpfile_linux.go): a native unnamed file in dir.</summary>
+    public Errno OpenAnonAt(int dir, out int fd)
+    {
+        fd = OpenatRetry(dir, ".\0"u8, 0x400000 | O_DIRECTORY | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0x180, out Errno err);
+        return err;
+    }
+
     /// <summary>Opens the directory rel by a walk from the root that follows no link.</summary>
     public Errno OpenDir(string rel, out int h)
     {

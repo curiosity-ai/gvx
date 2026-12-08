@@ -1,7 +1,7 @@
 // Host file system calls for pkg/sentry/fsimpl/hostfs (inode_unix.go,
 // inode_linux.go, xattr_linux.go, durability.go): statx, linkat,
 // symlinkat, readlinkat, flistxattr, fremovexattr, fchmod, fchmodat2,
-// fchownat, and fsync. Linux only.
+// fchownat, fsync, and flock (meta_lock_unix.go). Linux only.
 //
 // Why unsafe: the calls take pointers to spans pinned by `fixed` for the
 // length of the call. Paths and names must be NUL-terminated.
@@ -108,25 +108,7 @@ public static unsafe partial class Posix
     public static int Fsync(int fd) => (int)Ret(syscall_u(s_nrFsync, (ulong)fd, 0, 0, 0, 0, 0));
 
     private static readonly long s_nrFlock = IsX64 ? 73 : 32;
-    private static readonly long s_nrInotifyInit1 = IsX64 ? 294 : 26;
-    private static readonly long s_nrInotifyAddWatch = IsX64 ? 254 : 27;
-    private static readonly long s_nrInotifyRmWatch = IsX64 ? 255 : 28;
 
     /// <summary>flock(2). Returns 0 or the negated errno.</summary>
     public static int Flock(int fd, int op) => (int)Ret(syscall_u(s_nrFlock, (ulong)fd, (ulong)op, 0, 0, 0, 0));
-
-    /// <summary>inotify_init1(2). Returns the descriptor or the negated errno.</summary>
-    public static int InotifyInit1(int flags) => (int)Ret(syscall_u(s_nrInotifyInit1, (ulong)flags, 0, 0, 0, 0, 0));
-
-    /// <summary>inotify_add_watch(2) on a NUL-terminated path. Returns the watch descriptor or the negated errno.</summary>
-    public static int InotifyAddWatch(int fd, ReadOnlySpan<byte> path, uint mask)
-    {
-        fixed (byte* p = path)
-        {
-            return (int)Ret(syscall_u(s_nrInotifyAddWatch, (ulong)fd, (ulong)p, mask, 0, 0, 0));
-        }
-    }
-
-    /// <summary>inotify_rm_watch(2). Returns 0 or the negated errno.</summary>
-    public static int InotifyRmWatch(int fd, int wd) => (int)Ret(syscall_u(s_nrInotifyRmWatch, (ulong)fd, (ulong)(uint)wd, 0, 0, 0, 0));
 }

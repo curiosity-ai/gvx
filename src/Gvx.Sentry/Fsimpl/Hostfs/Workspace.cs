@@ -813,6 +813,7 @@ public sealed partial class Workspace
         p = new DirPin { H = h, Id = info.Id, Key = PinKey(info), Refs = 1, LastUse = now, CheckedAt = now, Rel = rel };
         _pins[rel] = p;
         PushPinFrontLocked(p);
+        ArmSweepLocked();
         pin = p;
         return Errno.NOERRNO;
     }
@@ -1024,11 +1025,64 @@ public sealed partial class Workspace
         }
     }
 
+    // pinIdleTime: an idle pin closes after five seconds, so a host process
+    // without POSIX delete semantics can remove its directory.
+    private const long PinIdleTime = 5_000_000_000;
+    private bool _sweepArmed;
+    private Timer? _sweepTimer;
+
+    // armSweepLocked: schedules one SweepPins call when none is pending. Callers hold pinMu.
+    private void ArmSweepLocked()
+    {
+        if (_sweepArmed || _pinsClosed)
+        {
+            return;
+        }
+        _sweepArmed = true;
+        _sweepTimer ??= new Timer(static s => ((Workspace)s!).SweepPins(), this, Timeout.Infinite, Timeout.Infinite);
+        _sweepTimer.Change(PinIdleTime / 1_000_000, Timeout.Infinite);
+    }
+
+    /// <summary>sweepPins: closes the pins that nobody used for pinIdleTime, and re-arms while pins remain.</summary>
+    internal void SweepPins()
+    {
+        lock (_pinMu)
+        {
+            _sweepArmed = false;
+            if (_pinsClosed)
+            {
+                return;
+            }
+            long now = NowNano();
+            foreach ((string k, DirPin p) in _pins.ToArray())
+            {
+                if (p.Refs == 0 && now - p.LastUse >= PinIdleTime)
+                {
+                    RetirePinLocked(k, p);
+                }
+            }
+            if (_pins.Count > 0)
+            {
+                ArmSweepLocked();
+            }
+        }
+    }
+
+    /// <summary>The number of pinned directories, for tests.</summary>
+    internal int PinCount()
+    {
+        lock (_pinMu)
+        {
+            return _pins.Count;
+        }
+    }
+
     private Errno ClosePins()
     {
         lock (_pinMu)
         {
             _pinsClosed = true;
+            _sweepTimer?.Dispose();
             Errno first = Errno.NOERRNO;
             foreach ((string k, DirPin p) in _pins.ToArray())
             {
@@ -1313,6 +1367,10 @@ public sealed partial class Workspace
 
     internal void PutRec(RecKey k, POSIXAttr attr, string hint)
     {
+        if (_ignoreMeta)
+        {
+            return;
+        }
         var r = new Rec { Attr = attr, Hint = hint };
         if (k.Kind == RecKind.Inode)
         {
@@ -1322,10 +1380,10 @@ public sealed partial class Workspace
     }
 
     internal Errno CheckMetaRoom(RecKey k) =>
-        Meta.MemBytes() < _maxMetaBytes || (k != default && Meta.Has(k)) ? Errno.NOERRNO : ErrMetaFull;
+        _ignoreMeta || Meta.MemBytes() < _maxMetaBytes || (k != default && Meta.Has(k)) ? Errno.NOERRNO : ErrMetaFull;
 
     internal Errno CheckMetaRoomBytes(long extra) =>
-        extra <= 0 || Meta.MemBytes() + extra <= _maxMetaBytes ? Errno.NOERRNO : ErrMetaFull;
+        _ignoreMeta || extra <= 0 || Meta.MemBytes() + extra <= _maxMetaBytes ? Errno.NOERRNO : ErrMetaFull;
 
     private FileKey PinKey(in HostInfo info) => PathKeys || !HasIdentity(info) ? default : StoredID(info.Fid);
 
