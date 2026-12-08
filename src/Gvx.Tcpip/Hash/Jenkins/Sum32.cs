@@ -20,6 +20,9 @@ public struct Sum32
 
     private uint _state;
 
+    /// <summary>Creates a hash whose state starts at seed (Go: jenkins.Sum32(seed)).</summary>
+    public Sum32(uint seed) => _state = seed;
+
     /// <summary>Resets the hash to its initial state.</summary>
     public void Reset() => _state = 0;
 
