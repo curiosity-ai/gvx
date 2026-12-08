@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 216 of 425 packages, 368912 of 971148 non-test Go lines (37.99%).
+Ported: 217 of 425 packages, 375809 of 971148 non-test Go lines (38.70%).
 
 ### Level 0
 
@@ -417,7 +417,7 @@ Ported: 216 of 425 packages, 368912 of 971148 non-test Go lines (37.99%).
 - [ ] `pkg/sentry/fsimpl/overlay` (7705 lines)
 - [ ] `pkg/sentry/fsimpl/pipefs` (337 lines)
 - [x] `pkg/sentry/fsimpl/sockfs` (237 lines): `Gvx.Sentry/Fsimpl/Sockfs/`
-- [ ] `pkg/sentry/fsimpl/tmpfs` (6897 lines)
+- [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (tar, fscheckpoint, and save/restore deferred)`
 - [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/`
 - [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/`
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
