@@ -844,7 +844,7 @@ public sealed partial class Task : IFutexTarget, IContext
     {
         _blockingTimerChan = new Notification();
         _blockingTimerListener = new Ktime.ChannelNotifier(_blockingTimerChan);
-        _blockingTimer = new SampledTimer(K.MonotonicClock(), _blockingTimerListener);
+        _blockingTimer = new SampledTimer(K.MonotonicClock(), _blockingTimerListener, K.TimekeeperField!.TimerScheduler);
     }
 
     internal void DestroyBlockingTimer() => _blockingTimer.Destroy();

@@ -247,6 +247,28 @@ func BenchmarkKernel(b *testing.B) {
 			}
 		}
 	})
+	b.Run("TimerArmDisarm", func(b *testing.B) {
+		id, err := t.IntervalTimerCreate(k.MonotonicClock(), &linux.Sigevent{Notify: linux.SIGEV_NONE})
+		if err != nil {
+			b.Fatal(err)
+		}
+		arm := linux.Itimerspec{Value: linux.Timespec{Sec: 1}}
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			for j := 0; j < 1024; j++ {
+				if _, err := t.IntervalTimerSettime(id, arm, false); err != nil {
+					b.Fatal(err)
+				}
+				if _, err := t.IntervalTimerSettime(id, linux.Itimerspec{}, false); err != nil {
+					b.Fatal(err)
+				}
+			}
+		}
+		b.StopTimer()
+		if err := t.IntervalTimerDelete(id); err != nil {
+			b.Fatal(err)
+		}
+	})
 	b.Run("TaskWithID", func(b *testing.B) {
 		root := k.RootPIDNamespace()
 		b.ReportAllocs()

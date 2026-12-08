@@ -28,6 +28,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"z.gfire.dev/gvx/pkg/abi"
@@ -207,7 +208,19 @@ type kernelFixture struct {
 	// Wait results of the last wait4 of each task, by root TID.
 	waitMu sync.Mutex
 	waits  map[kernel.ThreadID]string
+	// bubble is true when the fixture runs inside a synctest bubble: quiesce
+	// is synctest.Wait, and the Timekeeper reads the bubble's fake clock.
+	bubble bool
+	// cpu adds CPU clock readings to dump.
+	cpu bool
 }
+
+// kernelCur is the fixture whose operations the registered syscall table
+// serves. The table is process-wide, so it is registered once.
+var (
+	kernelCur       *kernelFixture
+	kernelTableOnce sync.Once
+)
 
 type kernelWorkFunc func(*kernel.Task)
 
@@ -216,6 +229,7 @@ func (f kernelWorkFunc) TaskWork(t *kernel.Task) { f(t) }
 func (f *kernelFixture) task(tid int) *kernel.Task {
 	t := f.k.TaskSet().Root.TaskWithID(kernel.ThreadID(tid))
 	if t == nil {
+		f.w.Flush()
 		f.t.Fatalf("no task %d", tid)
 	}
 	return t
@@ -230,6 +244,10 @@ func (f *kernelFixture) run(tid int, fn func(*kernel.Task)) {
 		close(done)
 	}))
 	f.plat.ctx(t).Interrupt()
+	if f.bubble {
+		<-done
+		return
+	}
 	select {
 	case <-done:
 	case <-time.After(20 * time.Second):
@@ -270,6 +288,10 @@ func (f *kernelFixture) mmap(tid int) hostarch.Addr {
 // quiesce waits until every task is idle in Switch, stopped, blocked, or
 // gone, three polls in a row.
 func (f *kernelFixture) quiesce() {
+	if f.bubble {
+		synctest.Wait()
+		return
+	}
 	deadline := time.Now().Add(20 * time.Second)
 	stable := 0
 	for stable < 3 {
@@ -333,6 +355,7 @@ func (f *kernelFixture) dump() {
 		}
 	}
 	sctx := f.k.SupervisorContext()
+	f.dumpHeader()
 	for _, t := range ts {
 		tid := root.IDOfTask(t)
 		tg := t.ThreadGroup()
@@ -376,6 +399,7 @@ func (f *kernelFixture) dump() {
 				fmt.Fprintf(f.w, " fds=[%s]", strings.Join(fds, " "))
 			}
 		}
+		f.dumpExtra(t)
 		fmt.Fprintln(f.w)
 	}
 }
@@ -387,7 +411,7 @@ func kernelErrno(err error) int64 {
 	return -int64(kernel.ExtractErrno(err, -1))
 }
 
-func (f *kernelFixture) syscallTable() *kernel.SyscallTable {
+func kernelSyscallTable() *kernel.SyscallTable {
 	sc := func(name string, fn kernel.SyscallFn) kernel.Syscall { return kernel.Syscall{Name: name, Fn: fn} }
 	table := map[uintptr]kernel.Syscall{
 		15: sc("rt_sigreturn", func(t *kernel.Task, _ uintptr, _ arch.SyscallArguments) (uintptr, *kernel.SyscallControl, error) {
@@ -415,6 +439,7 @@ func (f *kernelFixture) syscallTable() *kernel.SyscallTable {
 			return 0, t.Execve([]string{"/init"}, nil, 0, "/init", nil, false), nil
 		}),
 		61: sc("wait4", func(t *kernel.Task, _ uintptr, a arch.SyscallArguments) (uintptr, *kernel.SyscallControl, error) {
+			f := kernelCur
 			pid, options := int(a[0].Int()), int(a[1].Int())
 			wopts := kernel.WaitOptions{Events: kernel.EventExit | kernel.EventTraceeStop, ConsumeEvent: true}
 			switch {
@@ -525,6 +550,7 @@ func (f *kernelFixture) syscallTable() *kernel.SyscallTable {
 			return 0, nil, tg.JoinProcessGroup(t.PIDNamespace(), pgid)
 		}),
 		131: sc("sigaltstack", func(t *kernel.Task, _ uintptr, a arch.SyscallArguments) (uintptr, *kernel.SyscallControl, error) {
+			f := kernelCur
 			ss := linux.SignalStack{Flags: linux.SS_DISABLE}
 			if a[0].Uint64() != 0 {
 				ss = linux.SignalStack{Addr: uint64(f.alt), Size: 16 * hostarch.PageSize}
@@ -539,6 +565,7 @@ func (f *kernelFixture) syscallTable() *kernel.SyscallTable {
 			return 0, nil, nil
 		}),
 		22: sc("pipe", func(t *kernel.Task, _ uintptr, _ arch.SyscallArguments) (uintptr, *kernel.SyscallControl, error) {
+			f := kernelCur
 			r, w, err := pipefs.NewConnectedPipeFDs(t, f.k.PipeMount(), 0)
 			if err != nil {
 				return 0, nil, err
@@ -595,6 +622,7 @@ func (f *kernelFixture) syscallTable() *kernel.SyscallTable {
 			return 0, nil, err
 		}),
 	}
+	kernelExtraSyscalls(table)
 	return &kernel.SyscallTable{
 		OS:    abi.Linux,
 		Arch:  arch.AMD64,
@@ -605,16 +633,18 @@ func (f *kernelFixture) syscallTable() *kernel.SyscallTable {
 	}
 }
 
-func newKernelFixture(t *testing.T, w *bufio.Writer) *kernelFixture {
+func newKernelFixture(t *testing.T, w *bufio.Writer, bubble bool) *kernelFixture {
 	cpuid.Initialize()
 	f := &kernelFixture{
-		t:     t,
-		plat:  &kernelPlatform{contexts: make(map[*kernel.Task]*kernelCtx)},
-		w:     w,
-		names: make(map[*vfs.FileDescription]string),
-		waits: make(map[kernel.ThreadID]string),
+		t:      t,
+		plat:   &kernelPlatform{contexts: make(map[*kernel.Task]*kernelCtx)},
+		w:      w,
+		names:  make(map[*vfs.FileDescription]string),
+		waits:  make(map[kernel.ThreadID]string),
+		bubble: bubble,
 	}
-	kernel.RegisterSyscallTable(f.syscallTable())
+	kernelCur = f
+	kernelTableOnce.Do(func() { kernel.RegisterSyscallTable(kernelSyscallTable()) })
 	fd, err := memutil.CreateMemFD("kernel-golden", 0)
 	if err != nil {
 		t.Fatalf("CreateMemFD: %v", err)
@@ -636,7 +666,11 @@ func newKernelFixture(t *testing.T, w *bufio.Writer) *kernelFixture {
 		t.Fatalf("Allocate: %v", err)
 	}
 	params := kernel.NewVDSOParamPage(mf, paramsRange)
-	tk.SetClocks(sentrytime.NewCalibratedClocks(false), params)
+	if bubble {
+		tk.SetClocks(&kernelBubbleClocks{start: time.Now()}, params)
+	} else {
+		tk.SetClocks(sentrytime.NewCalibratedClocks(false), params)
+	}
 	userNS := auth.NewRootUserNamespace()
 	f.creds = auth.NewRootCredentials(userNS)
 	if err := k.Init(kernel.InitKernelArgs{
@@ -785,7 +819,9 @@ func (f *kernelFixture) op(line string) {
 		f.k.Kill(linux.WaitStatusExit(int32(n(1))))
 		f.k.WaitExited()
 	default:
-		f.t.Fatalf("unknown op %q", line)
+		if !f.extraOp(fs, n) {
+			f.t.Fatalf("unknown op %q", line)
+		}
 	}
 	f.dump()
 }
@@ -929,7 +965,7 @@ func TestGoldenKernel(t *testing.T) {
 	}
 	w := bufio.NewWriter(file)
 	defer w.Flush()
-	f := newKernelFixture(t, w)
+	f := newKernelFixture(t, w, false)
 	f.dump()
 	for _, line := range kernelScript {
 		f.op(line)
@@ -943,6 +979,7 @@ func TestGoldenKernel(t *testing.T) {
 	if err := kernelTimekeeperGolden(filepath.Join(dir, "timekeeper.txt")); err != nil {
 		t.Fatal(err)
 	}
+	kernelTimersGolden(t, filepath.Join(dir, "timers.txt"))
 }
 
 // kernelClocks is a fake sentrytime.Clocks whose readings come from lists.

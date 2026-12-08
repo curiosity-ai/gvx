@@ -1,11 +1,10 @@
 // Port of pkg/sentry/kernel/kernel.go (initialization, process creation,
 // start, kill, pause, and external signals), context.go, signal.go
-// (sendExternalSignal), thread_group.go (NewThreadGroup), and the CPU clock
-// ticker of task_sched.go.
+// (sendExternalSignal), thread_group.go (NewThreadGroup), the CPU clock
+// ticker of task_sched.go, and pauseTimeLocked and resumeTimeLocked.
 //
-// Stage 2 holds save and restore, cgroups (v1 and v2), sockets records,
-// syslog, the netlink port manager, dev gofers, TTYs, and the vDSO time
-// pausing of interval timers and timerfds.
+// Save and restore, cgroups (v1 and v2), sockets records, syslog, the
+// netlink port manager, dev gofers, and TTYs are not ported yet.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -43,6 +42,7 @@ using TmpfsFilesystemOpts = Gvx.Sentry.Fsimpl.Tmpfs.FilesystemOpts;
 using TmpfsFilesystemType = Gvx.Sentry.Fsimpl.Tmpfs.FilesystemType;
 using UniqueIdContextID = Gvx.Sentry.UniqueId.ContextID;
 using UnimplContextID = Gvx.Sentry.Unimpl.ContextID;
+using TimerFileDescription = Gvx.Sentry.Fsimpl.Timerfd.TimerFileDescription;
 using VDSO = Gvx.Sentry.Loader.VDSO;
 
 namespace Gvx.Sentry.Kernel;
@@ -129,11 +129,21 @@ public sealed partial class Kernel : INamespaceInodeGetter
     private AtomicInt64 _runningTasks;
     internal AtomicInt64 BlockedTasks;
     private bool _cpuClockTickerRunning;
-    private readonly Notification _cpuClockTickerWake = new();
     internal AtomicInt64 CpuClock;
     private AtomicInt64 _userCPUClock;
     private AtomicInt64 _userSysCPUClock;
-    private long _cpuClockTickDeadline;
+
+    // The CPU clock ticker is event driven: _cpuClockTickKicker plays Go's
+    // cpuClockTickTimer, and each wakeup runs one iteration of Go's ticker
+    // loop. A wakeup while the ticker is stopped leaves a value in Go's timer
+    // channel; _cpuClockTickFired and _cpuClockTickFiredAt record it, under
+    // _runningTasksMu. _cpuClockTickMu serializes iterations.
+    private ITimerKicker? _cpuClockTickKicker;
+    private bool _cpuClockTickFired;
+    private long _cpuClockTickFiredAt;
+    private readonly Lock _cpuClockTickMu = new();
+    private readonly List<Task> _tickAllTasks = [];
+    private Task?[] _tickIncTasks = [];
 
     private AtomicUint64 _uniqueID;
     private AtomicUint32 _nextInotifyCookie;
@@ -280,7 +290,7 @@ public sealed partial class Kernel : INamespaceInodeGetter
     public ThreadGroup NewThreadGroup(PIDNamespace pidns, SignalHandlers sh, Signal terminationSignal, LimitSet limits)
     {
         pidns.IncRef();
-        return new ThreadGroup(pidns, sh, terminationSignal, limits);
+        return new ThreadGroup(this, pidns, sh, terminationSignal, limits);
     }
 
     /// <summary>The counters of a user (Go: GetUserCounters).</summary>
@@ -487,13 +497,16 @@ public sealed partial class Kernel : INamespaceInodeGetter
                 return "kernel already started";
             }
             _started = true;
-            Volatile.Write(ref _cpuClockTickDeadline, Environment.TickCount64 + Linux.ClockTick / 1_000_000);
+            _tickIncTasks = new Task?[Math.Max(_applicationCores, 1)];
+            _cpuClockTickKicker = TimekeeperField!.TimerScheduler.NewKicker(new CpuClockTickTarget(this));
+            _cpuClockTickKicker.Reset(Linux.ClockTick);
             lock (_runningTasksMu)
             {
                 _cpuClockTickerRunning = true;
             }
-            new Thread(RunCPUClockTicker) { IsBackground = true, Name = "cpu clock ticker" }.Start();
-            TimekeeperField!.Resume(_vdsoParams!);
+            // If the kernel was restored, timers were paused when it was
+            // saved; otherwise this does nothing.
+            ResumeTimeLocked(SupervisorContext());
             var ts = Tasks!.Root.TasksList();
             foreach (var t in ts)
             {
@@ -529,6 +542,20 @@ public sealed partial class Kernel : INamespaceInodeGetter
                 }
                 if (!_cpuClockTickerRunning)
                 {
+                    if (_cpuClockTickFired)
+                    {
+                        // Consume the wakeup and rearm the timer for what
+                        // remains of the current tick, so that periodic
+                        // workloads see the same tick phase as without the
+                        // ticker sleeping.
+                        _cpuClockTickFired = false;
+                        long missedNS = MonotonicNanoseconds() - _cpuClockTickFiredAt;
+                        long thisTickNS = missedNS % Linux.ClockTick;
+                        _cpuClockTickKicker!.Reset(Linux.ClockTick - thisTickNS);
+                        // Account the resumption to this tick, not to the end
+                        // of the previous one.
+                        CpuClock.Add(1);
+                    }
                     _cpuClockTickerRunning = true;
                     Monitor.PulseAll(_runningTasksMu);
                 }
@@ -555,13 +582,33 @@ public sealed partial class Kernel : INamespaceInodeGetter
     /// <summary>The number of running tasks.</summary>
     public long RunningTasks() => _runningTasks.Load();
 
-    private void RunCPUClockTicker()
+    private long MonotonicNanoseconds() => TimekeeperField!.MonotonicClock.Now().Nanoseconds();
+
+    private sealed class CpuClockTickTarget(Kernel k) : ITimerTickTarget
     {
-        var allTasks = new List<Task>();
-        var incTasks = new Task?[Math.Max(_applicationCores, 1)];
-        long concurrencyCount = Platform.ConcurrencyCount();
-        while (true)
+        public void Tick() => k.CpuClockTick();
+    }
+
+    // One iteration of Go's runCPUClockTicker loop, run when the tick timer
+    // fires.
+    private void CpuClockTick()
+    {
+        lock (_cpuClockTickMu)
         {
+            lock (_runningTasksMu)
+            {
+                if (!_cpuClockTickerRunning)
+                {
+                    // Nobody receives from the timer channel; the value waits
+                    // for IncRunningTasks.
+                    _cpuClockTickFired = true;
+                    _cpuClockTickFiredAt = MonotonicNanoseconds();
+                    return;
+                }
+            }
+            _cpuClockTickKicker!.Reset(Linux.ClockTick);
+            CpuClockTickLocked();
+            // Stop CPU clocks while nothing is running.
             if (_runningTasks.Load() == 0)
             {
                 lock (_runningTasksMu)
@@ -570,82 +617,161 @@ public sealed partial class Kernel : INamespaceInodeGetter
                     {
                         _cpuClockTickerRunning = false;
                         Monitor.PulseAll(_runningTasksMu);
-                        while (!_cpuClockTickerRunning)
-                        {
-                            Monitor.Wait(_runningTasksMu);
-                        }
                     }
                 }
             }
-            long left = Volatile.Read(ref _cpuClockTickDeadline) - Environment.TickCount64;
-            if (left > 0)
+        }
+    }
+
+    private void CpuClockTickLocked()
+    {
+        var allTasks = _tickAllTasks;
+        var incTasks = _tickIncTasks;
+        long concurrencyCount = Platform.ConcurrencyCount();
+        // Advance the kernel CPU clock.
+        CpuClock.Add(Linux.ClockTick);
+        // Account a full tick to up to applicationCores running tasks, chosen
+        // with reservoir sampling.
+        allTasks.Clear();
+        allTasks.AddRange(Tasks!.Root.TasksList());
+        int runningTasks = 0;
+        int runningAppTasks = 0;
+        foreach (var t in allTasks)
+        {
+            var state = t.TaskGoroutineState();
+            if (state == TaskGoroutineState.TaskGoroutineRunningApp)
             {
-                Thread.Sleep((int)left);
+                runningAppTasks++;
             }
-            Volatile.Write(ref _cpuClockTickDeadline, Environment.TickCount64 + Linux.ClockTick / 1_000_000);
-            CpuClock.Add(Linux.ClockTick);
-            allTasks.Clear();
-            allTasks.AddRange(Tasks!.Root.TasksList());
-            int runningTasks = 0;
-            int runningAppTasks = 0;
-            foreach (var t in allTasks)
+            else if (state != TaskGoroutineState.TaskGoroutineRunningSys)
             {
-                var state = t.TaskGoroutineState();
-                if (state == TaskGoroutineState.TaskGoroutineRunningApp)
-                {
-                    runningAppTasks++;
-                }
-                else if (state != TaskGoroutineState.TaskGoroutineRunningSys)
-                {
-                    continue;
-                }
-                if (runningTasks < incTasks.Length)
-                {
-                    incTasks[runningTasks++] = t;
-                    continue;
-                }
-                runningTasks++;
-                int i = Random.Shared.Next(runningTasks);
-                if (i < incTasks.Length)
-                {
-                    incTasks[i] = t;
-                }
+                continue;
             }
-            bool preempt = runningAppTasks > concurrencyCount;
-            int numIncTasks = Math.Min(runningTasks, incTasks.Length);
-            long userTickInc = 0, userSysTickInc = 0;
-            for (int i = 0; i < numIncTasks; i++)
+            if (runningTasks < incTasks.Length)
             {
-                var t = incTasks[i]!;
-                switch (t.TaskGoroutineState())
+                incTasks[runningTasks++] = t;
+                continue;
+            }
+            runningTasks++;
+            int i = Random.Shared.Next(runningTasks);
+            if (i < incTasks.Length)
+            {
+                incTasks[i] = t;
+            }
+        }
+        bool preempt = runningAppTasks > concurrencyCount;
+        int numIncTasks = Math.Min(runningTasks, incTasks.Length);
+        // Shuffle, so that every task of a group is equally likely to be the
+        // group's last CPU clock task when a group CPU timer fires.
+        Random.Shared.Shuffle(incTasks.AsSpan(0, numIncTasks));
+        long userTickInc = 0, userSysTickInc = 0;
+        for (int i = 0; i < numIncTasks; i++)
+        {
+            var t = incTasks[i]!;
+            switch (t.TaskGoroutineState())
+            {
+                case TaskGoroutineState.TaskGoroutineRunningApp:
+                    t.AppCPUClock.Add(Linux.ClockTick);
+                    Volatile.Write(ref t.Tg.AppCPUClockLast, t);
+                    t.Tg.AppCPUClock.Add(Linux.ClockTick);
+                    userTickInc++;
+                    if (preempt)
+                    {
+                        t.P.Preempt();
+                    }
+                    goto case TaskGoroutineState.TaskGoroutineRunningSys;
+                case TaskGoroutineState.TaskGoroutineRunningSys:
+                    t.AppSysCPUClock.Add(Linux.ClockTick);
+                    Volatile.Write(ref t.Tg.AppSysCPUClockLast, t);
+                    t.Tg.AppSysCPUClock.Add(Linux.ClockTick);
+                    userSysTickInc++;
+                    break;
+            }
+        }
+        if (userTickInc != 0)
+        {
+            _userCPUClock.Add(userTickInc * Linux.ClockTick);
+        }
+        if (userSysTickInc != 0)
+        {
+            _userSysCPUClock.Add(userSysTickInc * Linux.ClockTick);
+        }
+        allTasks.Clear();
+        Array.Clear(incTasks, 0, numIncTasks);
+    }
+
+    /// <summary>
+    /// Pauses all timers and Timekeeper updates (Go: pauseTimeLocked).
+    /// Precondition: every task goroutine is stopped.
+    /// </summary>
+    internal void PauseTimeLocked(IContext ctx)
+    {
+        // With every task goroutine stopped, the CPU clock ticker stops at
+        // its next iteration; Go wakes it for that iteration.
+        lock (_runningTasksMu)
+        {
+            while (_cpuClockTickerRunning)
+            {
+                if (_runningTasks.Load() == 0)
                 {
-                    case TaskGoroutineState.TaskGoroutineRunningApp:
-                        t.AppCPUClock.Add(Linux.ClockTick);
-                        t.Tg.AppCPUClockLast = t;
-                        t.Tg.AppCPUClock.Add(Linux.ClockTick);
-                        userTickInc++;
-                        if (preempt)
-                        {
-                            t.P.Preempt();
-                        }
-                        goto case TaskGoroutineState.TaskGoroutineRunningSys;
-                    case TaskGoroutineState.TaskGoroutineRunningSys:
-                        t.AppSysCPUClock.Add(Linux.ClockTick);
-                        t.Tg.AppSysCPUClockLast = t;
-                        t.Tg.AppSysCPUClock.Add(Linux.ClockTick);
-                        userSysTickInc++;
-                        break;
+                    _cpuClockTickerRunning = false;
+                    Monitor.PulseAll(_runningTasksMu);
+                    break;
                 }
-                incTasks[i] = null;
+                Monitor.Wait(_runningTasksMu);
             }
-            if (userTickInc != 0)
+        }
+        // Nothing else touches the task and descriptor tables now. ThreadGroup
+        // timers send signals, which take the TaskSet mutex, so it is not held.
+        foreach (var t in Tasks!.Root.Tids.Keys.ToArray())
+        {
+            if (t == t.Tg.LeaderLocked)
             {
-                _userCPUClock.Add(userTickInc * Linux.ClockTick);
+                t.Tg.ItimerRealTimer.Pause();
+                foreach (var it in t.Tg.Timers.Values)
+                {
+                    it.PauseTimer();
+                }
             }
-            if (userSysTickInc != 0)
+            // Shared tables are visited repeatedly; Pause is idempotent.
+            t.FdTable?.ForEach(ctx, (_, fd, _) =>
             {
-                _userSysCPUClock.Add(userSysTickInc * Linux.ClockTick);
+                if (fd.Impl() is TimerFileDescription tfd)
+                {
+                    tfd.PauseTimer();
+                }
+                return true;
+            });
+        }
+        TimekeeperField!.Pause();
+    }
+
+    /// <summary>
+    /// Resumes all timers and Timekeeper updates paused by PauseTimeLocked
+    /// (Go: resumeTimeLocked). Precondition: every task goroutine is stopped.
+    /// </summary>
+    internal void ResumeTimeLocked(IContext ctx)
+    {
+        // The CPU clock ticker resumes as task goroutines resume.
+        TimekeeperField!.Resume(_vdsoParams!);
+        foreach (var t in Tasks!.Root.Tids.Keys.ToArray())
+        {
+            if (t == t.Tg.LeaderLocked)
+            {
+                t.Tg.ItimerRealTimer.Resume();
+                foreach (var it in t.Tg.Timers.Values)
+                {
+                    it.ResumeTimer();
+                }
             }
+            t.FdTable?.ForEach(ctx, (_, fd, _) =>
+            {
+                if (fd.Impl() is TimerFileDescription tfd)
+                {
+                    tfd.ResumeTimer();
+                }
+                return true;
+            });
         }
     }
 

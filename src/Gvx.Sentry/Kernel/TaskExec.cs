@@ -1,6 +1,5 @@
 // Port of pkg/sentry/kernel/task_image.go and task_exec.go. Seccheck
-// execve points, interval timers, rseq resets, pidfds, and ptrace exec
-// events are stage 2.
+// execve points, rseq resets, pidfds, and ptrace exec events are stage 2.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -237,7 +236,20 @@ internal sealed class RunExecveAfterSiblingExitStop(TaskImage image, Credentials
                 return RunInterrupt.Instance;
             }
             t.PromoteLocked();
+            // "POSIX timers are not preserved (timer_create(2))." - execve(2).
+            // Timers are destroyed without holding any mutexes, to avoid
+            // circular lock ordering.
             var oldSignalHandlers = t.Tg.SignalHandlersField;
+            oldSignalHandlers.Mu.Enter();
+            IntervalTimer[] its = [.. t.Tg.Timers.Values];
+            t.Tg.Timers.Clear();
+            oldSignalHandlers.Mu.Exit();
+            t.Tg.Pidns.Owner.Mu.Unlock();
+            foreach (var it in its)
+            {
+                it.DestroyTimer();
+            }
+            t.Tg.Pidns.Owner.Mu.Lock();
             oldSignalHandlers.Mu.Enter();
             t.Tg.SetSignalHandlersLocked(oldSignalHandlers.CopyForExecLocked());
             oldSignalHandlers.Mu.Exit();

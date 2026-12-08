@@ -171,6 +171,13 @@ public sealed class Timekeeper
 
     internal bool HasClocks => _clocks is not null;
 
+    /// <summary>
+    /// Schedules the wakeups of timers on the Timekeeper's clocks and of the
+    /// kernel's CPU clock ticker. Tests install a deterministic scheduler, the
+    /// counterpart of Go's synctest bubble. Set it before Kernel.Init.
+    /// </summary>
+    public ITimerScheduler TimerScheduler { get; set; } = ThreadPoolTimerScheduler.Instance;
+
     internal ISampledClock RealtimeClock => _realtimeClock;
 
     internal ISampledClock MonotonicClock => _monotonicClock;
@@ -498,7 +505,7 @@ public sealed class Timekeeper
             return KTime.FromNanoseconds(now);
         }
 
-        public ITimer NewTimer(IListener listener) => new SampledTimer(this, listener);
+        public ITimer NewTimer(IListener listener) => new SampledTimer(this, listener, tk.TimerScheduler);
 
         public long WallTimeUntil(KTime t, KTime now) => t.Sub(now);
 

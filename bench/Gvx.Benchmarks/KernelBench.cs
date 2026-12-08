@@ -41,6 +41,7 @@ public class KernelBench
     private FileDescription _r = null!;
     private TaskContext _sctx = null!;
     private PIDNamespace _root = null!;
+    private TimerID _timer;
     private static readonly SignalSet s_usr1 = Linux.SignalSetOf(new Signal(Linux.SIGUSR1));
 
     /// <summary>Builds a kernel with a created init task (Go: kernelBenchSetup).</summary>
@@ -164,6 +165,10 @@ public class KernelBench
         }
         _t.SetSignalMask(s_usr1);
         _root = _k.RootPIDNamespace();
+        if (_t.IntervalTimerCreate(_k.MonotonicClock(), new Sigevent { Notify = Linux.SIGEV_NONE }, out _timer) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("timer_create");
+        }
     }
 
     [Benchmark(Description = "Kernel/SignalSendDequeue")]
@@ -198,6 +203,20 @@ public class KernelBench
                 throw new InvalidOperationException("set");
             }
             old?.DecRef(_sctx);
+        }
+    }
+
+    [Benchmark(Description = "Kernel/TimerArmDisarm")]
+    public void TimerArmDisarm()
+    {
+        var arm = new Itimerspec { Value = new Timespec { Sec = 1 } };
+        for (int j = 0; j < 1024; j++)
+        {
+            if (_t.IntervalTimerSettime(_timer, arm, false, out _) != Errno.NOERRNO ||
+                _t.IntervalTimerSettime(_timer, default, false, out _) != Errno.NOERRNO)
+            {
+                throw new InvalidOperationException("settime");
+            }
         }
     }
 

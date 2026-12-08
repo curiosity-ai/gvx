@@ -246,7 +246,7 @@ internal sealed class KernelTestPlatform : IPlatform
 }
 
 /// <summary>The kernel under test and the driver of the Go golden (kernelFixture).</summary>
-internal sealed class KernelTestFixture
+internal sealed partial class KernelTestFixture
 {
     private const ulong HandlerBase = 0x10000;
     private const ulong PageSize = 4096;
@@ -334,7 +334,13 @@ internal sealed class KernelTestFixture
                 {
                     case TaskGoroutineState.TaskGoroutineNonexistent:
                     case TaskGoroutineState.TaskGoroutineStopped:
+                        break;
                     case TaskGoroutineState.TaskGoroutineBlockedInterruptible:
+                        // An interrupted task is about to wake.
+                        if (t.Interrupted())
+                        {
+                            ok = false;
+                        }
                         break;
                     case TaskGoroutineState.TaskGoroutineRunningApp:
                         if (Plat.Ctx(t) is not { } c || !c.Idle())
@@ -351,13 +357,15 @@ internal sealed class KernelTestFixture
         }
     }
 
-    private static string X(ulong v) => v == 0 ? "0x0" : "0x" + v.ToString("x", CultureInfo.InvariantCulture);
+    internal static string X(ulong v) => v == 0 ? "0x0" : "0x" + v.ToString("x", CultureInfo.InvariantCulture);
 
-    private static string D(long v) => v.ToString(CultureInfo.InvariantCulture);
+    internal static string D(long v) => v.ToString(CultureInfo.InvariantCulture);
 
     public void Dump()
     {
         Quiesce();
+        // Timers due now fire before a synctest.Wait returns.
+        Sched?.Sleep(0, Quiesce);
         var root = K.TaskSet()!.Root;
         var ts = root.TasksList();
         ts.Sort((a, b) => root.IDOfTask(a).Value.CompareTo(root.IDOfTask(b).Value));
@@ -379,6 +387,7 @@ internal sealed class KernelTestFixture
             }
         }
         var sctx = K.SupervisorContext();
+        DumpHeader();
         foreach (var t in ts)
         {
             var tid = root.IDOfTask(t);
@@ -430,11 +439,12 @@ internal sealed class KernelTestFixture
                     sb.Append(" fds=[").Append(string.Join(' ', fds)).Append(']');
                 }
             }
+            DumpExtra(t, sb);
             Out.Add(sb.ToString());
         }
     }
 
-    private static int Int(in SyscallArguments a, int i) => (int)a[i].Value;
+    internal static int Int(in SyscallArguments a, int i) => (int)a[i].Value;
 
     private static SyscallFn Fn(Func<KTask, SyscallArguments, (ulong, SyscallControl?, Errno)> f) =>
         (KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) =>
@@ -704,6 +714,7 @@ internal sealed class KernelTestFixture
             var err = t.ThreadGroup().Limits().Set(LimitType.NumberOfFiles, new Limit(a[0].Value, Limits.Infinity), true, out _);
             return (0, null, err);
         });
+        AddStage2Syscalls(Add);
         return new SyscallTable
         {
             OS = OS.Linux,
@@ -770,12 +781,16 @@ internal sealed class KernelTestFixture
             throw new InvalidOperationException("PrepareVDSO failed");
         }
         var tk = new Timekeeper();
+        if (Sched is not null)
+        {
+            tk.TimerScheduler = Sched;
+        }
         if (mf!.Allocate(PageSize, new AllocOpts { Kind = MemoryKind.System }, out var paramsRange) != Errno.NOERRNO)
         {
             throw new InvalidOperationException("Allocate failed");
         }
         var parameters = new VDSOParamPage(mf, paramsRange);
-        tk.SetClocks(new CalibratedClocks(false), parameters);
+        tk.SetClocks(Sched is null ? new CalibratedClocks(false) : new BubbleClocks(Sched), parameters);
         var userNS = UserNamespace.NewRootUserNamespace();
         _creds = Credentials.NewRootCredentials(userNS);
         string? ierr = K.Init(new InitKernelArgs
@@ -957,12 +972,17 @@ internal sealed class KernelTestFixture
                 K.WaitExited();
                 break;
             default:
-                throw new InvalidOperationException($"unknown op {line}");
+                if (!ExtraOp(fs, N))
+                {
+                    throw new InvalidOperationException($"unknown op {line}");
+                }
+                break;
         }
         Dump();
     }
 }
 
+[Collection("KernelFixture")]
 public sealed class KernelGoldenTests
 {
     private static bool Supported() =>

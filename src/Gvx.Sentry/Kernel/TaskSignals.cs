@@ -246,6 +246,9 @@ public sealed partial class Task
     /// <summary>Sends a group-directed signal from sender (Go: SendGroupSignalFrom).</summary>
     public Errno SendGroupSignalFrom(Task? sender, in SignalInfo info) => SendSignalImpl(info, true, Tg.SignalForcedFrom(sender));
 
+    // Go: sendSignal(info, group, forced).
+    internal Errno SendSignalForced(in SignalInfo info, bool group) => SendSignalImpl(info, group, true);
+
     private Errno SendSignalImpl(in SignalInfo info, bool group, bool forced)
     {
         var sh = Tg.SignalLock();
