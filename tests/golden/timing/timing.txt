@@ -1,0 +1,762 @@
+scenario basic
+log I 1
+> Timer for basic: Starting.
+log D 1
+> Timer for basic: Timeline basic reached midpoint a at 00:00:00.001500000 (unix nanos: 946684800001500000)
+log D 1
+> Timer for basic: Timeline basic forked into child timeline basic/child at 00:00:00.001500000 (unix nanos: 946684800001500000)
+log D 1
+> Timer for basic: Timeline basic/child reached midpoint c1 at 00:00:00.002200000 (unix nanos: 946684800002200000)
+log D 1
+> Timer for basic: Timeline basic/child ended at 00:00:00.002500007 (unix nanos: 946684800002500007)
+log D 1
+> Timer for basic: Timeline basic ended at 00:00:00.004500007 (unix nanos: 946684800004500007)
+log I 1
+> Timer for basic: Ended.
+log I 8
+> ---- basic timing information ----
+> [00:00:00.000000]	                     	╭─ basic         
+> [00:00:00.001500]	+1 500µs ▉▉▉▉▉▉▉▉▉   	├─ a: 1 500µs    	╭─ child
+> [00:00:00.002200]	  +700µs ▉▉▉▉▏       	│ ... 700µs ...  	├─ c1: 700µs
+> [00:00:00.002500]	  +300µs ▉█          	│ ... 1 000µs ...	╰─ END 300µs, total 1 000µs
+> [00:00:00.004500]	+2 000µs ▉▉▉▉▉▉▉▉▉▉▉▉	╰─ END 3 000µs, total 4 500µs
+> ---- End of basic timing information ----
+> 
+log D 1
+> Timer for basic: time 946684800000000000 00:00:00.000000000 start basic
+log D 1
+> Timer for basic: time 946684800001500000 00:00:00.001500000 mid basic = a
+log D 1
+> Timer for basic: time 946684800001500000 00:00:00.001500000 mid basic = forked
+log D 1
+> Timer for basic: time 946684800001500000 00:00:00.001500000 start basic/child
+log D 1
+> Timer for basic: time 946684800002200000 00:00:00.002200000 mid basic/child = c1
+log D 1
+> Timer for basic: time 946684800002500007 00:00:00.002500007 end basic/child
+log D 1
+> Timer for basic: time 946684800004500007 00:00:00.004500007 end basic
+json {"name":"basic","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"a","when":"2000-01-01T00:00:00.0015Z"},{"name":"forked","when":"2000-01-01T00:00:00.0015Z"}],"end":"2000-01-01T00:00:00.004500007Z","children":[{"name":"child","start":"2000-01-01T00:00:00.0015Z","midpoints":[{"name":"c1","when":"2000-01-01T00:00:00.0022Z"}],"end":"2000-01-01T00:00:00.002500007Z"}]}
+scenario seconds
+log I 1
+> Timer for seconds é-ünï: Starting.
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï forked 3-way into child timelines [k0 k1 k2] at 00:00:00.250000000 (unix nanos: 946684800250000000)
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï/k0 reached midpoint k0a at 00:00:00.373456789 (unix nanos: 946684800373456789)
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï/k1 reached midpoint early at 23:59:59.999000000 (unix nanos: 946684799999000000)
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï/k1 reached midpoint leased at 00:00:00.373456789 (unix nanos: 946684800373456789)
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï/k1 forked into child timeline seconds é-ünï/k1/grand at 00:00:00.373456789 (unix nanos: 946684800373456789)
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï/k1/grand ended at 00:00:00.706456789 (unix nanos: 946684800706456789)
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï/k0 ended at 00:00:00.706456789 (unix nanos: 946684800706456789)
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï/k1 ended at 00:00:01.806456789 (unix nanos: 946684801806456789)
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï/k2 reached midpoint k2a at 00:00:01.806456789 (unix nanos: 946684801806456789)
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï/k2 ended at 00:00:01.816456789 (unix nanos: 946684801816456789)
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï/k2 ended twice. This is possibly unintended.
+nil 2 true true
+log D 1
+> Timer for seconds é-ünï: Timeline seconds é-ünï ended at 00:00:01.816456789 (unix nanos: 946684801816456789)
+log I 1
+> Timer for seconds é-ünï: Ended.
+log I 10
+> ---- seconds é-ünï timing information ----
+> [23:59:59.999000]	                    	                           	├─ early: -0.251s          
+> [00:00:00.000000]	+0.001s             	╭─ seconds é-ünï           
+> [00:00:00.250000]	+0.250s ▉▉▊         	├─ forked: 0.250s          	╭─ k0                      	╭─ k1                      	                           	╭─ k2
+> [00:00:00.373456]	+0.123s ▉▍          	│ ... 0.123s ...           	├─ k0a: 0.123s             	├─ leased: 0.123s          	╭─ grand                   	│ ... 0.123s ...
+> [00:00:00.706456]	+0.333s ▉▉▉▋        	│ ... 0.456s ...           	╰─ END 0.333s, total 0.456s	│ ... 0.333s ...           	╰─ END 0.333s, total 0.333s	│ ... 0.456s ...
+> [00:00:01.806456]	+1.100s ▉▉▉▉▉▉▉▉▉▉▉▉	│ ... 1.556s ...           	                           	╰─ END 1.433s, total 1.556s	                           	├─ k2a: 1.556s
+> [00:00:01.816456]	+0.010s             	╰─ END 1.566s, total 1.816s	                           	                           	                           	╰─ END 0.010s, total 1.566s
+> ---- End of seconds é-ünï timing information ----
+> 
+log D 1
+> Timer for seconds é-ünï: time 946684799999000000 23:59:59.999000000 mid seconds é-ünï/k1 = early
+log D 1
+> Timer for seconds é-ünï: time 946684800000000000 00:00:00.000000000 start seconds é-ünï
+log D 1
+> Timer for seconds é-ünï: time 946684800250000000 00:00:00.250000000 start seconds é-ünï/k1
+log D 1
+> Timer for seconds é-ünï: time 946684800250000000 00:00:00.250000000 mid seconds é-ünï = forked
+log D 1
+> Timer for seconds é-ünï: time 946684800250000000 00:00:00.250000000 start seconds é-ünï/k2
+log D 1
+> Timer for seconds é-ünï: time 946684800250000000 00:00:00.250000000 start seconds é-ünï/k0
+log D 1
+> Timer for seconds é-ünï: time 946684800373456789 00:00:00.373456789 mid seconds é-ünï/k1 = leased
+log D 1
+> Timer for seconds é-ünï: time 946684800373456789 00:00:00.373456789 mid seconds é-ünï/k0 = k0a
+log D 1
+> Timer for seconds é-ünï: time 946684800373456789 00:00:00.373456789 mid seconds é-ünï/k1 = forked
+log D 1
+> Timer for seconds é-ünï: time 946684800373456789 00:00:00.373456789 start seconds é-ünï/k1/grand
+log D 1
+> Timer for seconds é-ünï: time 946684800706456789 00:00:00.706456789 end seconds é-ünï/k0
+log D 1
+> Timer for seconds é-ünï: time 946684800706456789 00:00:00.706456789 end seconds é-ünï/k1/grand
+log D 1
+> Timer for seconds é-ünï: time 946684801806456789 00:00:01.806456789 end seconds é-ünï/k1
+log D 1
+> Timer for seconds é-ünï: time 946684801806456789 00:00:01.806456789 mid seconds é-ünï/k2 = k2a
+log D 1
+> Timer for seconds é-ünï: time 946684801816456789 00:00:01.816456789 end seconds é-ünï
+log D 1
+> Timer for seconds é-ünï: time 946684801816456789 00:00:01.816456789 end seconds é-ünï/k2
+json {"name":"seconds é-ünï","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"forked","when":"2000-01-01T00:00:00.25Z"}],"end":"2000-01-01T00:00:01.816456789Z","children":[{"name":"k0","start":"2000-01-01T00:00:00.25Z","midpoints":[{"name":"k0a","when":"2000-01-01T00:00:00.373456789Z"}],"end":"2000-01-01T00:00:00.706456789Z"},{"name":"k1","start":"2000-01-01T00:00:00.25Z","midpoints":[{"name":"early","when":"1999-12-31T23:59:59.999Z"},{"name":"leased","when":"2000-01-01T00:00:00.373456789Z"},{"name":"forked","when":"2000-01-01T00:00:00.373456789Z"}],"end":"2000-01-01T00:00:01.806456789Z","children":[{"name":"grand","start":"2000-01-01T00:00:00.373456789Z","end":"2000-01-01T00:00:00.706456789Z"}]},{"name":"k2","start":"2000-01-01T00:00:00.25Z","midpoints":[{"name":"k2a","when":"2000-01-01T00:00:01.806456789Z"}],"end":"2000-01-01T00:00:01.816456789Z"}]}
+scenario minutes
+log I 1
+> Timer for minutes: Starting.
+log D 1
+> Timer for minutes: Timeline minutes forked into child timeline minutes/slow at 00:02:03.456000000 (unix nanos: 946684923456000000)
+log D 1
+> Timer for minutes: Timeline minutes/slow reached midpoint halfway at 00:03:05.455000000 (unix nanos: 946684985455000000)
+log D 1
+> Timer for minutes: Timeline minutes/slow ended at 05:03:05.455000000 (unix nanos: 946702985455000000)
+log D 1
+> Timer for minutes: Timeline minutes ended at 05:03:05.455000001 (unix nanos: 946702985455000001)
+log I 1
+> Timer for minutes: Ended.
+log I 8
+> ---- minutes timing information ----
+> [00:00:00.000000]	                    	╭─ minutes      
+> [00:02:03.456000]	  +2m3s             	├─ forked: 2m3s 	╭─ slow
+> [00:03:05.455000]	  +1m1s             	│ ... 1m1s ...  	├─ halfway: 1m1s
+> [05:03:05.455000]	+5h0m0s ▉▉▉▉▉▉▉▉▉▉▉▉	│ ... 5h1m1s ...	╰─ END 5h0m0s, total 5h1m1s
+> [05:03:05.455000]	    +0s             	╰─ END 5h1m1s, total 5h3m5s
+> ---- End of minutes timing information ----
+> 
+log D 1
+> Timer for minutes: time 946684800000000000 00:00:00.000000000 start minutes
+log D 1
+> Timer for minutes: time 946684923456000000 00:02:03.456000000 mid minutes = forked
+log D 1
+> Timer for minutes: time 946684923456000000 00:02:03.456000000 start minutes/slow
+log D 1
+> Timer for minutes: time 946684985455000000 00:03:05.455000000 mid minutes/slow = halfway
+log D 1
+> Timer for minutes: time 946702985455000000 05:03:05.455000000 end minutes/slow
+log D 1
+> Timer for minutes: time 946702985455000001 05:03:05.455000001 end minutes
+json {"name":"minutes","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"forked","when":"2000-01-01T00:02:03.456Z"}],"end":"2000-01-01T05:03:05.455000001Z","children":[{"name":"slow","start":"2000-01-01T00:02:03.456Z","midpoints":[{"name":"halfway","when":"2000-01-01T00:03:05.455Z"}],"end":"2000-01-01T05:03:05.455Z"}]}
+scenario orphan
+log D 1
+> Orphaned timeline orph started at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Orphaned timeline orph reached midpoint o1 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Orphaned timeline orph ended without having been adopted. This is possibly unintended.
+panic timing.Timeline.Fork called on Timeline that has no parent; must call Timer.Adopt first
+panic timing.Timeline.MultiFork called on Timeline that has no parent; must call Timer.Adopt first
+log I 1
+> Timer for adopter: Starting.
+log D 1
+> Timer for adopter: Timeline adopter/orph adopted.
+panic timing.Timeline.Adopt called on Timeline that already has a parent
+log D 1
+> Timer for adopter: Timeline adopter/orph reached midpoint o2 at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for adopter: Timeline adopter/orph forked into child timeline adopter/orph/of at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for adopter: Timeline adopter/orph ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for adopter: Timeline adopter/orph ended twice. This is possibly unintended.
+log D 1
+> Timer for adopter: Timeline adopter/orph/of ended at 00:00:00.006000000 (unix nanos: 946684800006000000)
+log D 1
+> Timer for adopter: Timeline adopter ended at 00:00:00.006000000 (unix nanos: 946684800006000000)
+log I 1
+> Timer for adopter: Ended.
+log I 8
+> ---- adopter timing information ----
+> [00:00:00.000000]	                     	├─ new orphan: -2000µs       	╭─ orph       
+> [00:00:00.001000]	+1 000µs ▉▉▉▉        	                             	├─ o1: 1 000µs
+> [00:00:00.002000]	+1 000µs ▉▉▉▉        	╭─ adopter                   	│ ... 1 000µs ...
+> [00:00:00.005000]	+3 000µs ▉▉▉▉▉▉▉▉▉▉▉▉	│ ... 3 000µs ...            	├─ o2: 4 000µs	╭─ of
+> [00:00:00.006000]	+1 000µs ▉▉▉▉        	╰─ END 4 000µs, total 4 000µs	              	╰─ END 1 000µs, total 1 000µs
+> ---- End of adopter timing information ----
+> 
+log D 1
+> Timer for adopter: time 946684800000000000 00:00:00.000000000 mid adopter = new orphan
+log D 1
+> Timer for adopter: time 946684800000000000 00:00:00.000000000 start adopter/orph
+log D 1
+> Timer for adopter: time 946684800001000000 00:00:00.001000000 mid adopter/orph = o1
+log D 1
+> Timer for adopter: time 946684800002000000 00:00:00.002000000 start adopter
+log D 1
+> Timer for adopter: time 946684800005000000 00:00:00.005000000 mid adopter/orph = o2
+log D 1
+> Timer for adopter: time 946684800005000000 00:00:00.005000000 mid adopter/orph = forked
+log D 1
+> Timer for adopter: time 946684800005000000 00:00:00.005000000 end adopter/orph
+log D 1
+> Timer for adopter: time 946684800005000000 00:00:00.005000000 start adopter/orph/of
+log D 1
+> Timer for adopter: time 946684800006000000 00:00:00.006000000 end adopter
+log D 1
+> Timer for adopter: time 946684800006000000 00:00:00.006000000 end adopter/orph/of
+json {"name":"adopter","start":"2000-01-01T00:00:00.002Z","midpoints":[{"name":"new orphan","when":"2000-01-01T00:00:00Z"}],"end":"2000-01-01T00:00:00.006Z","children":[{"name":"orph","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"o1","when":"2000-01-01T00:00:00.001Z"},{"name":"o2","when":"2000-01-01T00:00:00.005Z"},{"name":"forked","when":"2000-01-01T00:00:00.005Z"}],"end":"2000-01-01T00:00:00.005Z","children":[{"name":"of","start":"2000-01-01T00:00:00.005Z","end":"2000-01-01T00:00:00.006Z"}]}]}
+scenario invalid
+log I 1
+> Timer for inv: Starting.
+log D 1
+> Timer for inv: Timeline inv forked into child timeline inv/c at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log W 1
+> Timer for inv: Timeline inv/c was already invalid (bad <thing>), but tried to invalidate again (again)
+log W 1
+> Timer for inv: Timeline inv/c was already invalid (bad <thing>), but tried to invalidate again (lease)
+log D 1
+> Timer for inv: Timeline inv/c ended at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for inv: Timeline inv forked into child timeline inv/g at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for inv: Timeline inv/g ended at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for inv: Timeline inv/c ended twice. This is possibly unintended.
+panic timing.Lease.Transfer called on invalid Lease
+log D 1
+> Timer for inv: Timeline inv ended at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log I 1
+> Timer for inv: Ended.
+log W 2
+> Timer for inv: Timeline was invalidated, so not displaying timing data: [bad <thing> second
+> line]
+json {"name":"inv","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"forked","when":"2000-01-01T00:00:00Z"},{"name":"forked","when":"2000-01-01T00:00:00.001Z"}],"end":"2000-01-01T00:00:00.001Z","children":[{"name":"c","start":"2000-01-01T00:00:00Z","end":"2000-01-01T00:00:00.001Z","invalidReason":"bad \u003cthing\u003e"},{"name":"g","start":"2000-01-01T00:00:00.001Z","end":"2000-01-01T00:00:00.001Z","invalidReason":"second\nline"}]}
+scenario ties
+log I 1
+> Timer for ties: Starting.
+log D 1
+> Timer for ties: Timeline ties forked 24-way into child timelines [t00 t01 t02 t03 t04 t05 t06 t07 t08 t09 t10 t11 t12 t13 t14 t15 t16 t17 t18 t19 t20 t21 t22 t23] at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t00 reached midpoint m0 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t00 reached midpoint m1 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t00 reached midpoint m2 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t01 reached midpoint m0 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t01 reached midpoint m1 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t01 reached midpoint m2 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t02 reached midpoint m0 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t02 reached midpoint m1 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t02 reached midpoint m2 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t03 reached midpoint m0 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t03 reached midpoint m1 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t03 reached midpoint m2 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t04 reached midpoint m0 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t04 reached midpoint m1 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t04 reached midpoint m2 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t05 reached midpoint m0 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t05 reached midpoint m1 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t05 reached midpoint m2 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t06 reached midpoint m0 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t06 reached midpoint m1 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t06 reached midpoint m2 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t07 reached midpoint m0 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t07 reached midpoint m1 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t07 reached midpoint m2 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t08 reached midpoint m0 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t08 reached midpoint m1 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t08 reached midpoint m2 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t09 reached midpoint m0 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t09 reached midpoint m1 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t09 reached midpoint m2 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t10 reached midpoint m0 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t10 reached midpoint m1 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t10 reached midpoint m2 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t11 reached midpoint m0 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t11 reached midpoint m1 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t11 reached midpoint m2 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t12 reached midpoint m0 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t12 reached midpoint m1 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t12 reached midpoint m2 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t13 reached midpoint m0 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t13 reached midpoint m1 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t13 reached midpoint m2 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t14 reached midpoint m0 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t14 reached midpoint m1 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t14 reached midpoint m2 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t15 reached midpoint m0 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t15 reached midpoint m1 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t15 reached midpoint m2 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t16 reached midpoint m0 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t16 reached midpoint m1 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t16 reached midpoint m2 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t17 reached midpoint m0 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t17 reached midpoint m1 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t17 reached midpoint m2 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t18 reached midpoint m0 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t18 reached midpoint m1 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t18 reached midpoint m2 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t19 reached midpoint m0 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t19 reached midpoint m1 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t19 reached midpoint m2 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t20 reached midpoint m0 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t20 reached midpoint m1 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t20 reached midpoint m2 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t21 reached midpoint m0 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t21 reached midpoint m1 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t21 reached midpoint m2 at 00:00:00.003000000 (unix nanos: 946684800003000000)
+log D 1
+> Timer for ties: Timeline ties/t22 reached midpoint m0 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t22 reached midpoint m1 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t22 reached midpoint m2 at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties/t23 reached midpoint m0 at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log D 1
+> Timer for ties: Timeline ties/t23 reached midpoint m1 at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t23 reached midpoint m2 at 00:00:00.002000000 (unix nanos: 946684800002000000)
+log D 1
+> Timer for ties: Timeline ties/t00 ended at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t03 ended at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t06 ended at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t09 ended at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t12 ended at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t15 ended at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t18 ended at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t21 ended at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties reached midpoint mid at 00:00:00.004000000 (unix nanos: 946684800004000000)
+log D 1
+> Timer for ties: Timeline ties/t01 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t02 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t04 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t05 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t07 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t08 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t10 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t11 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t13 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t14 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t16 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t17 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t19 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t20 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t22 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties/t23 ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log D 1
+> Timer for ties: Timeline ties reached midpoint same at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for ties: Timeline ties ended at 00:00:00.005000000 (unix nanos: 946684800005000000)
+log I 1
+> Timer for ties: Ended.
+log I 9
+> ---- ties timing information ----
+> [00:00:00.000000]	                     	├─ same: 0µs                 	╭─ t00                       	╭─ t01                       	╭─ t02                       	╭─ t03                       	╭─ t04                       	╭─ t05                       	╭─ t06                       	├─ m2: 0µs                   	╭─ t08                       	╭─ t09                       	╭─ t10                       	╭─ t11                       	╭─ t12           	╭─ t13                       	╭─ t14                       	├─ m0: 0µs                   	├─ m1: 0µs                   	╭─ t17                       	╭─ t18           	╭─ t19                       	├─ m0: 0µs                   	├─ m1: 0µs                   	├─ m2: 0µs                   	╭─ t23
+> [00:00:00.001000]	+1 000µs ▉▉▉▉▉▉▉▉▉▉▉▉	│ ... 1 000µs ...            	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...            	├─ m0: 1 000µs               	├─ m1: 1 000µs               	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...            	├─ m0: 1 000µs               	├─ m1: 1 000µs               	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...	├─ m0: 1 000µs               	├─ m1: 1 000µs               	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...            	├─ m0: 1 000µs   	├─ m1: 1 000µs               	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...            	├─ m0: 1 000µs
+> [00:00:00.002000]	+1 000µs ▉▉▉▉▉▉▉▉▉▉▉▉	│ ... 2 000µs ...            	│ ... 1 000µs ...            	├─ m0: 2 000µs               	├─ m1: 2 000µs               	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...            	├─ m0: 2 000µs               	├─ m1: 2 000µs               	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...            	├─ m0: 2 000µs               	├─ m1: 2 000µs   	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...            	├─ m0: 2 000µs               	├─ m1: 2 000µs               	├─ m2: 1 000µs   	│ ... 1 000µs ...            	│ ... 1 000µs ...            	├─ m0: 2 000µs               	├─ m1: 2 000µs               	├─ m2: 1 000µs
+> [00:00:00.003000]	+1 000µs ▉▉▉▉▉▉▉▉▉▉▉▉	│ ... 3 000µs ...            	├─ m1: 2 000µs               	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...            	├─ m0: 2 000µs               	├─ m1: 2 000µs               	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...            	├─ m0: 2 000µs               	├─ m1: 2 000µs               	├─ m2: 1 000µs               	│ ... 1 000µs ...	│ ... 1 000µs ...            	├─ m0: 2 000µs               	├─ m1: 2 000µs               	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...	├─ m0: 2 000µs               	├─ m1: 2 000µs               	├─ m2: 1 000µs               	│ ... 1 000µs ...            	│ ... 1 000µs ...
+> [00:00:00.004000]	+1 000µs ▉▉▉▉▉▉▉▉▉▉▉▉	├─ mid: 4 000µs              	╰─ END 1 000µs, total 4 000µs	│ ... 1 000µs ...            	├─ m0: 2 000µs               	╰─ END 2 000µs, total 4 000µs	├─ m2: 1 000µs               	│ ... 1 000µs ...            	╰─ END 1 000µs, total 4 000µs	├─ m0: 2 000µs               	├─ m1: 2 000µs               	╰─ END 1 000µs, total 4 000µs	│ ... 1 000µs ...            	│ ... 1 000µs ...            	├─ m0: 2 000µs   	├─ m1: 2 000µs               	├─ m2: 1 000µs               	╰─ END 1 000µs, total 4 000µs	│ ... 1 000µs ...            	├─ m0: 2 000µs               	├─ m1: 2 000µs   	├─ m2: 1 000µs               	│ ... 1 000µs ...            	╰─ END 1 000µs, total 4 000µs	├─ m0: 2 000µs               	├─ m1: 2 000µs
+> [00:00:00.005000]	+1 000µs ▉▉▉▉▉▉▉▉▉▉▉▉	╰─ END 1 000µs, total 5 000µs	                             	╰─ END 2 000µs, total 5 000µs	╰─ END 1 000µs, total 5 000µs	                             	╰─ END 1 000µs, total 5 000µs	╰─ END 2 000µs, total 5 000µs	                             	╰─ END 1 000µs, total 5 000µs	╰─ END 1 000µs, total 5 000µs	                             	╰─ END 2 000µs, total 5 000µs	╰─ END 2 000µs, total 5 000µs	                 	╰─ END 1 000µs, total 5 000µs	╰─ END 1 000µs, total 5 000µs	                             	╰─ END 2 000µs, total 5 000µs	╰─ END 1 000µs, total 5 000µs	                 	╰─ END 1 000µs, total 5 000µs	╰─ END 2 000µs, total 5 000µs	                             	╰─ END 1 000µs, total 5 000µs	╰─ END 1 000µs, total 5 000µs
+> ---- End of ties timing information ----
+> 
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t16 = m1
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t08
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t10
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties = same
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t23
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t00
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t00 = m0
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t22 = m2
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t11
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t22
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t01
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t21 = m1
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t01 = m1
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t21
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t02
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t20 = m0
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t20
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t02 = m2
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t09
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t03
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t11 = m1
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t19
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t17
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t18
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t04
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties = forked
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t17 = m2
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t12
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t10 = m0
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t05
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t05 = m0
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t16
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t12 = m2
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t13
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t06
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t15 = m0
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t06 = m1
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t15
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 mid ties/t07 = m2
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t07
+log D 1
+> Timer for ties: time 946684800000000000 00:00:00.000000000 start ties/t14
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t20 = m2
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t10 = m2
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t15 = m2
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t04 = m1
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t08 = m0
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t13 = m0
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t19 = m1
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t03 = m0
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t14 = m1
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t18 = m0
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t09 = m1
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t00 = m2
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t05 = m2
+log D 1
+> Timer for ties: time 946684800001000000 00:00:00.001000000 mid ties/t23 = m0
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t11 = m0
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t07 = m1
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t23 = m2
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t16 = m0
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t22 = m1
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t06 = m0
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t17 = m1
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t03 = m2
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t01 = m0
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t08 = m2
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t21 = m0
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t12 = m1
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t18 = m2
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t13 = m2
+log D 1
+> Timer for ties: time 946684800002000000 00:00:00.002000000 mid ties/t02 = m1
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t05 = m1
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t19 = m0
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t20 = m1
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t01 = m2
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t11 = m2
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t14 = m0
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t04 = m0
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t21 = m2
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t10 = m1
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t06 = m2
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t09 = m0
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t15 = m1
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t16 = m2
+log D 1
+> Timer for ties: time 946684800003000000 00:00:00.003000000 mid ties/t00 = m1
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t04 = m2
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t07 = m0
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 end ties/t09
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t23 = m1
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties = mid
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t09 = m2
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t17 = m0
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t14 = m2
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 end ties/t06
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t22 = m0
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 end ties/t03
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t08 = m1
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t18 = m1
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 end ties/t00
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 end ties/t18
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t03 = m1
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t13 = m1
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 end ties/t21
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t19 = m2
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 end ties/t15
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t12 = m0
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 mid ties/t02 = m0
+log D 1
+> Timer for ties: time 946684800004000000 00:00:00.004000000 end ties/t12
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t19
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t20
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t01
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t07
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t11
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t08
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t02
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t13
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t17
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t14
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t10
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t22
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t16
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t05
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t04
+log D 1
+> Timer for ties: time 946684800005000000 00:00:00.005000000 end ties/t23
+json {"name":"ties","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"forked","when":"2000-01-01T00:00:00Z"},{"name":"mid","when":"2000-01-01T00:00:00.004Z"},{"name":"same","when":"2000-01-01T00:00:00Z"}],"end":"2000-01-01T00:00:00.005Z","children":[{"name":"t00","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00Z"},{"name":"m1","when":"2000-01-01T00:00:00.003Z"},{"name":"m2","when":"2000-01-01T00:00:00.001Z"}],"end":"2000-01-01T00:00:00.004Z"},{"name":"t01","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.002Z"},{"name":"m1","when":"2000-01-01T00:00:00Z"},{"name":"m2","when":"2000-01-01T00:00:00.003Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t02","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.004Z"},{"name":"m1","when":"2000-01-01T00:00:00.002Z"},{"name":"m2","when":"2000-01-01T00:00:00Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t03","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.001Z"},{"name":"m1","when":"2000-01-01T00:00:00.004Z"},{"name":"m2","when":"2000-01-01T00:00:00.002Z"}],"end":"2000-01-01T00:00:00.004Z"},{"name":"t04","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.003Z"},{"name":"m1","when":"2000-01-01T00:00:00.001Z"},{"name":"m2","when":"2000-01-01T00:00:00.004Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t05","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00Z"},{"name":"m1","when":"2000-01-01T00:00:00.003Z"},{"name":"m2","when":"2000-01-01T00:00:00.001Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t06","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.002Z"},{"name":"m1","when":"2000-01-01T00:00:00Z"},{"name":"m2","when":"2000-01-01T00:00:00.003Z"}],"end":"2000-01-01T00:00:00.004Z"},{"name":"t07","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.004Z"},{"name":"m1","when":"2000-01-01T00:00:00.002Z"},{"name":"m2","when":"2000-01-01T00:00:00Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t08","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.001Z"},{"name":"m1","when":"2000-01-01T00:00:00.004Z"},{"name":"m2","when":"2000-01-01T00:00:00.002Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t09","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.003Z"},{"name":"m1","when":"2000-01-01T00:00:00.001Z"},{"name":"m2","when":"2000-01-01T00:00:00.004Z"}],"end":"2000-01-01T00:00:00.004Z"},{"name":"t10","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00Z"},{"name":"m1","when":"2000-01-01T00:00:00.003Z"},{"name":"m2","when":"2000-01-01T00:00:00.001Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t11","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.002Z"},{"name":"m1","when":"2000-01-01T00:00:00Z"},{"name":"m2","when":"2000-01-01T00:00:00.003Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t12","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.004Z"},{"name":"m1","when":"2000-01-01T00:00:00.002Z"},{"name":"m2","when":"2000-01-01T00:00:00Z"}],"end":"2000-01-01T00:00:00.004Z"},{"name":"t13","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.001Z"},{"name":"m1","when":"2000-01-01T00:00:00.004Z"},{"name":"m2","when":"2000-01-01T00:00:00.002Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t14","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.003Z"},{"name":"m1","when":"2000-01-01T00:00:00.001Z"},{"name":"m2","when":"2000-01-01T00:00:00.004Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t15","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00Z"},{"name":"m1","when":"2000-01-01T00:00:00.003Z"},{"name":"m2","when":"2000-01-01T00:00:00.001Z"}],"end":"2000-01-01T00:00:00.004Z"},{"name":"t16","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.002Z"},{"name":"m1","when":"2000-01-01T00:00:00Z"},{"name":"m2","when":"2000-01-01T00:00:00.003Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t17","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.004Z"},{"name":"m1","when":"2000-01-01T00:00:00.002Z"},{"name":"m2","when":"2000-01-01T00:00:00Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t18","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.001Z"},{"name":"m1","when":"2000-01-01T00:00:00.004Z"},{"name":"m2","when":"2000-01-01T00:00:00.002Z"}],"end":"2000-01-01T00:00:00.004Z"},{"name":"t19","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.003Z"},{"name":"m1","when":"2000-01-01T00:00:00.001Z"},{"name":"m2","when":"2000-01-01T00:00:00.004Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t20","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00Z"},{"name":"m1","when":"2000-01-01T00:00:00.003Z"},{"name":"m2","when":"2000-01-01T00:00:00.001Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t21","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.002Z"},{"name":"m1","when":"2000-01-01T00:00:00Z"},{"name":"m2","when":"2000-01-01T00:00:00.003Z"}],"end":"2000-01-01T00:00:00.004Z"},{"name":"t22","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.004Z"},{"name":"m1","when":"2000-01-01T00:00:00.002Z"},{"name":"m2","when":"2000-01-01T00:00:00Z"}],"end":"2000-01-01T00:00:00.005Z"},{"name":"t23","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"m0","when":"2000-01-01T00:00:00.001Z"},{"name":"m1","when":"2000-01-01T00:00:00.004Z"},{"name":"m2","when":"2000-01-01T00:00:00.002Z"}],"end":"2000-01-01T00:00:00.005Z"}]}
+scenario waiting
+log I 1
+> Timer for waiting: Starting.
+log D 1
+> Timer for waiting: Timeline waiting forked into child timeline waiting/late at 00:00:00.000000000 (unix nanos: 946684800000000000)
+log D 1
+> Timer for waiting: Timeline waiting ended at 00:00:00.001000000 (unix nanos: 946684800001000000)
+log I 1
+> Timer for waiting: Root timeline ended, but 1 child timelines are still running...
+log D 1
+> Timer for waiting: Timeline waiting/late ended at 00:00:00.006000000 (unix nanos: 946684800006000000)
+log I 1
+> Timer for waiting: All child timelines have ended.
+log I 6
+> ---- waiting timing information ----
+> [00:00:00.000000]	                     	╭─ waiting                   	╭─ late
+> [00:00:00.001000]	+1 000µs ▉▉▍         	╰─ END 1 000µs, total 1 000µs	│ ... 1 000µs ...
+> [00:00:00.006000]	+5 000µs ▉▉▉▉▉▉▉▉▉▉▉▉	                             	╰─ END 6 000µs, total 6 000µs
+> ---- End of waiting timing information ----
+> 
+log D 1
+> Timer for waiting: time 946684800000000000 00:00:00.000000000 start waiting
+log D 1
+> Timer for waiting: time 946684800000000000 00:00:00.000000000 mid waiting = forked
+log D 1
+> Timer for waiting: time 946684800000000000 00:00:00.000000000 start waiting/late
+log D 1
+> Timer for waiting: time 946684800001000000 00:00:00.001000000 end waiting
+log D 1
+> Timer for waiting: time 946684800006000000 00:00:00.006000000 end waiting/late
+json {"name":"waiting","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"forked","when":"2000-01-01T00:00:00Z"}],"end":"2000-01-01T00:00:00.001Z","children":[{"name":"late","start":"2000-01-01T00:00:00Z","end":"2000-01-01T00:00:00.006Z"}]}
+scenario export
+log I 1
+> Timer for exp <&>   é  "q": Starting.
+log D 1
+> Timer for exp <&>   é  "q": Timeline exp <&>   é  "q" reached midpoint r1 at 00:00:00.000000001 (unix nanos: 946684800000000001)
+log D 1
+> Timer for exp <&>   é  "q": Timeline exp <&>   é  "q" forked into child timeline exp <&>   é  "q"/c	1 at 00:00:00.000000001 (unix nanos: 946684800000000001)
+log D 1
+> Timer for exp <&>   é  "q": Timeline exp <&>   é  "q"/c	1 ended at 00:00:01.000000000 (unix nanos: 946684801000000000)
+log D 1
+> Timer for exp <&>   é  "q": Timeline exp <&>   é  "q" ended at 00:00:01.000000000 (unix nanos: 946684801000000000)
+log I 1
+> Timer for exp <&>   é  "q": Ended.
+json {"name":"exp \u003c\u0026\u003e \u2028 é \u0001 \"q\"","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"r1","when":"2000-01-01T00:00:00.000000001Z"},{"name":"forked","when":"2000-01-01T00:00:00.000000001Z"}],"end":"2000-01-01T00:00:01Z","children":[{"name":"c\t1","start":"2000-01-01T00:00:00.000000001Z","end":"2000-01-01T00:00:01Z"}]}
+json {"name":"exp \u003c\u0026\u003e \u2028 é \u0001 \"q\"","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"r1","when":"2000-01-01T00:00:00.000000001Z"},{"name":"forked","when":"2000-01-01T00:00:00.000000001Z"}],"end":"2000-01-01T00:00:01Z","children":[{"name":"c\t1","start":"2000-01-01T00:00:00.000000001Z","end":"2000-01-01T00:00:01Z"}]}
+reached 2000-01-01T00:00:00.000000001Z
+reached-err timeline "exp <&> \u2028 é \x01 \"q\"" did not reach midpoint "nope \"x\""
+json {"name":"n","start":"2001-02-03T04:05:06.5+05:30","midpoints":[{"name":"m","when":"2001-02-03T04:05:06.000000001-01:00"}],"end":"2001-02-03T04:05:06Z"}
+scenario info-level
+log I 1
+> Timer for basic: Starting.
+log I 1
+> Timer for basic: Ended.
+log I 8
+> ---- basic timing information ----
+> [00:00:00.000000]	                     	╭─ basic         
+> [00:00:00.001500]	+1 500µs ▉▉▉▉▉▉▉▉▉   	├─ a: 1 500µs    	╭─ child
+> [00:00:00.002200]	  +700µs ▉▉▉▉▏       	│ ... 700µs ...  	├─ c1: 700µs
+> [00:00:00.002500]	  +300µs ▉█          	│ ... 1 000µs ...	╰─ END 300µs, total 1 000µs
+> [00:00:00.004500]	+2 000µs ▉▉▉▉▉▉▉▉▉▉▉▉	╰─ END 3 000µs, total 4 500µs
+> ---- End of basic timing information ----
+> 
+json {"name":"basic","start":"2000-01-01T00:00:00Z","midpoints":[{"name":"a","when":"2000-01-01T00:00:00.0015Z"},{"name":"forked","when":"2000-01-01T00:00:00.0015Z"}],"end":"2000-01-01T00:00:00.004500007Z","children":[{"name":"child","start":"2000-01-01T00:00:00.0015Z","midpoints":[{"name":"c1","when":"2000-01-01T00:00:00.0022Z"}],"end":"2000-01-01T00:00:00.002500007Z"}]}
