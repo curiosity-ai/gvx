@@ -1,0 +1,26 @@
+fdpair x y | 0
+ep a x | 0
+ep b y | 0
+pipe r w | 0
+sendfd a w | 0
+recvfd b w2 | 0
+write w2 1 5 | 5 0
+read r 10 | 5 0 9e6da320efd287c5
+recvfdnb b z | 11
+sendfd a r | 0
+sendfd a r | 0
+recvfdnb b r2 | 0
+recvfd b r3 | 0
+write w 2 3 | 3 0
+read r2 2 | 2 0 42cf92d66156bb4e
+read r3 2 | 1 0 83891d7fe85c33e5
+sendfd a gone | 9
+spair p q seqpacket | 0
+write p 3 4 | 4 0
+ep c q | 0
+recvfdnb c z | error: received control message has incorrect length: got 0, wanted 20
+write p 4 0 | 0 0
+epshutdown a | 0
+recvfd b z | error: received control message has incorrect length: got 0, wanted 20
+sendfd a w | 32
+epdestroy b | 0

@@ -34,5 +34,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\tests\Gvx.Tests\StackTestNet.cs" Link="StackTestNet.cs" />
+    <ProjectReference Include="..\..\src\Gvx.Host\Gvx.Host.csproj" />
   </ItemGroup>
 </Project>
