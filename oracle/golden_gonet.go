@@ -26,5 +26,5 @@ func goldenGonet(dir string) error {
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_GONET="+abs, "GOMAXPROCS=1")
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
-	return cmd.Run()
+	return runNested(cmd)
 }
