@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -36,6 +37,9 @@ type systrapShadowSpec struct {
 	emitters []string
 	// extra holds additional files by name, such as stubs of dropped code.
 	extra map[string]string
+	// replace maps text of the copies to its replacement, such as a type
+	// that exists only for another architecture.
+	replace map[string]string
 }
 
 // systrapSourceDir is the systrap package of the reference tree.
@@ -44,12 +48,23 @@ func systrapSourceDir() string {
 }
 
 // systrapShadowFile returns the copy of one source file as package main.
-func systrapShadowFile(path string, drop map[string]bool) ([]byte, error) {
+func systrapShadowFile(path string, drop map[string]bool, replace map[string]string) ([]byte, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
 	s := "\n" + buildLine.ReplaceAllString(string(b), "")
+	// The oracle module cannot import the internal packages of the tree;
+	// the x/sys package has the same API.
+	s = strings.ReplaceAll(s, `"z.gfire.dev/gvx/internal/xsys/unix"`, `"golang.org/x/sys/unix"`)
+	keys := make([]string, 0, len(replace))
+	for k := range replace {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		s = strings.ReplaceAll(s, k, replace[k])
+	}
 	for _, pkg := range []string{"systrap", "sysmsg", "usertrap", "stubfilter"} {
 		s = strings.Replace(s, "\npackage "+pkg+"\n", "\npackage main\n", 1)
 	}
@@ -128,7 +143,7 @@ func systrapShadowRun(spec systrapShadowSpec, out string) error {
 	}
 	defer os.RemoveAll(tmp)
 	for _, name := range spec.files {
-		b, err := systrapShadowFile(filepath.Join(systrapSourceDir(), name), spec.drop)
+		b, err := systrapShadowFile(filepath.Join(systrapSourceDir(), name), spec.drop, spec.replace)
 		if err != nil {
 			return err
 		}
@@ -183,7 +198,44 @@ func systrapShadow(dir string) error {
 	if err := systrapShadowRun(systrapAmd64Spec(), dir); err != nil {
 		return err
 	}
-	return systrapShadowRun(systrapArm64Spec(), dir)
+	if err := systrapShadowRun(systrapArm64Spec(), dir); err != nil {
+		return err
+	}
+	if err := systrapShadowRun(systrapStoreSpec(), dir); err != nil {
+		return err
+	}
+	return systrapShadowRun(systrapUnmapSpec(), dir)
+}
+
+// systrapStoreSpec is the shadow of the arm64 store emulator. It replaces
+// the arm64 register type with a stand-in that has the same fields.
+func systrapStoreSpec() systrapShadowSpec {
+	return systrapShadowSpec{
+		name:     "store",
+		files:    []string{"substore_xplat_arm64.go"},
+		drop:     map[string]bool{"emulateGuestStore": true, "dcZvaBlockSize": true},
+		replace:  map[string]string{"*arch.Registers": "*storeFakeRegs"},
+		extra:    map[string]string{"zz_regs.go": "package main\n\ntype storeFakeRegs struct {\n\tRegs [31]uint64\n\tSp   uint64\n}\n\nvar dcZvaBlockSize = 64\n"},
+		emitters: []string{"emit_store.go"},
+	}
+}
+
+// systrapUnmapSpec is the shadow of the range logic of unmap_regions_xplat.go.
+func systrapUnmapSpec() systrapShadowSpec {
+	return systrapShadowSpec{
+		name:  "unmap",
+		files: []string{"unmap_regions_xplat.go"},
+		drop: map[string]bool{
+			"sealedHoles":             true,
+			"subprocess.unmapRange":   true,
+			"subprocess.unmapSegment": true,
+			"isForkStubSealedSweep":   true,
+		},
+		extra: map[string]string{
+			"zz_stub.go": "package main\n\nimport \"errors\"\n\ntype mapsRegion struct {\n\tstart, end uintptr\n}\n\nvar errDeadSubprocess = errors.New(\"dead\")\n",
+		},
+		emitters: []string{"emit_unmap.go"},
+	}
 }
 
 // systrapArm64Spec is the shadow of the arm64 cross-platform files. It
@@ -250,7 +302,7 @@ var systrapBenchFiles = []string{"x86decode_xplat.go", "patcher_amd64_xplat.go",
 // constraints into dir as package systrapbench.
 func genSystrapBenchGo(dir string) error {
 	for _, name := range systrapBenchFiles {
-		b, err := systrapShadowFile(filepath.Join(systrapSourceDir(), name), nil)
+		b, err := systrapShadowFile(filepath.Join(systrapSourceDir(), name), nil, nil)
 		if err != nil {
 			return err
 		}
