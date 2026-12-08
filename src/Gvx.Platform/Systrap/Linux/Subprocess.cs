@@ -34,29 +34,85 @@ namespace Gvx.Sentry.Platform.Systrap;
 /// Runs every ptrace operation on one dedicated thread (Go: ptraceWorker).
 /// Before Linux 6.17, Landlock rejects PTRACE_ATTACH between sibling threads,
 /// and the parent death signal of the stubs follows the thread that forked
-/// them, so the thread never exits.
+/// them, so the thread lives as long as the stubs it forked.
 /// </summary>
 internal sealed class PtraceWorker
 {
-    private static readonly Lazy<PtraceWorker> s_current = new(() => new PtraceWorker());
+    private static readonly Lock s_mu = new();
+    private static PtraceWorker? s_active;
 
     private readonly BlockingCollection<Action> _work = [];
+    private readonly Thread _thread;
 
-    private PtraceWorker()
+    private PtraceWorker(Func<Exception?>? initFn)
     {
-        var th = new Thread(Loop) { IsBackground = true, Name = "systrap-ptrace" };
-        th.Start();
+        Exception? initErr = null;
+        using var ready = new ManualResetEventSlim();
+        _thread = new Thread(() =>
+        {
+            if (initFn is not null)
+            {
+                initErr = initFn();
+            }
+            ready.Set();
+            if (initErr is not null)
+            {
+                return;
+            }
+            foreach (Action a in _work.GetConsumingEnumerable())
+            {
+                a();
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "systrap-ptrace",
+        };
+        _thread.Start();
+        ready.Wait();
+        if (initErr is not null)
+        {
+            _thread.Join();
+            throw new InvalidOperationException(initErr.Message, initErr);
+        }
     }
 
-    /// <summary>The worker (Go: currentPtraceWorker).</summary>
-    public static PtraceWorker Current => s_current.Value;
-
-    private void Loop()
+    /// <summary>The active worker, started on first use (Go: currentPtraceWorker).</summary>
+    public static PtraceWorker Current
     {
-        foreach (Action a in _work.GetConsumingEnumerable())
+        get
         {
-            a();
+            PtraceWorker? w = Volatile.Read(ref s_active);
+            if (w is not null)
+            {
+                return w;
+            }
+            lock (s_mu)
+            {
+                return s_active ??= new PtraceWorker(null);
+            }
         }
+    }
+
+    /// <summary>Starts a worker whose thread runs initFn first (Go: startPtraceWorker).</summary>
+    public static PtraceWorker Start(Func<Exception?>? initFn) => new(initFn);
+
+    /// <summary>Makes w the active worker and returns the previous one.</summary>
+    public static PtraceWorker? Swap(PtraceWorker? w)
+    {
+        lock (s_mu)
+        {
+            PtraceWorker? old = s_active;
+            s_active = w;
+            return old;
+        }
+    }
+
+    /// <summary>Stops the worker after the queued work (Go: close).</summary>
+    public void Close()
+    {
+        _work.CompleteAdding();
+        _thread.Join();
     }
 
     /// <summary>Runs fn on the worker and waits for it (Go: runOnPtraceThread). fn must not reenter.</summary>
@@ -643,6 +699,10 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
         }
     }
 
+    // The siginfo of Alive, per thread, at a fixed address.
+    [ThreadStatic]
+    private static byte[]? t_siginfo;
+
     /// <summary>
     /// Whether the stub process is alive; reaps it when it died (Go: alive).
     /// waitid with WNOWAIT tells an exit from a ptrace stop.
@@ -653,7 +713,7 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
         {
             return false;
         }
-        byte[] si = GC.AllocateArray<byte>(128, pinned: true);
+        byte[] si = t_siginfo ??= GC.AllocateArray<byte>(128, pinned: true);
         long r = Posix.Syscall6(Nr.Waitid, LinuxAbi.P_PID, (ulong)SyscallThread!.Thread.Tid, (ulong)Marshal.UnsafeAddrOfPinnedArrayElement(si, 0),
             LinuxAbi.WEXITED | LinuxAbi.WNOHANG | LinuxAbi.WNOWAIT, 0, 0);
         SignalInfo info = MemoryMarshal.Read<SignalInfo>(si);

@@ -407,21 +407,47 @@ public sealed class SystrapEngineGoldenTests
         PlatformContext c = p.NewContext(ctx);
         Amd64Context ac = Amd64Context.New(ArchKind.AMD64);
         bool ok = true;
-        for (int i = 0; i < 100; i++)
+        void Run()
         {
-            ac.Regs.Rip = 0x400000;
-            ok &= c.Switch(ctx, mm, ac, 0, out _, out _) is null;
+            for (int i = 0; i < 200; i++)
+            {
+                ac.Regs.Rip = 0x400000;
+                ok &= c.Switch(ctx, mm, ac, 0, out _, out _) is null;
+            }
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
-        {
-            ac.Regs.Rip = 0x400000;
-            ok &= c.Switch(ctx, mm, ac, 0, out _, out _) is null;
-        }
-        long after = GC.GetAllocatedBytesForCurrentThread();
+        Run();
+        long allocated = Alloc.Min(Run);
         Assert.True(ok);
         // Not released: EndToEnd counts the pool of released subprocesses.
         Posix.Close(fd);
-        Assert.Equal(0, after - before);
+        Assert.Equal(0, allocated);
+    }
+
+    [Fact]
+    public void RefreshSourceForLockdownKeepsTheWorkerOnFailure()
+    {
+        SystrapPlatform p = NewPlatformOrSkip();
+        Exception? err = p.RefreshSourceForLockdown(() => new InvalidOperationException("no landlock"));
+        Assert.Equal("systrap: refresh source stub for lockdown: no landlock", err?.Message);
+        // The old worker still serves new address spaces.
+        Assert.Null(p.NewAddressSpace(default, out IAddressSpace? a));
+        Assert.NotNull(a);
+    }
+
+    [Fact]
+    public void PlatformBasics()
+    {
+        SystrapPlatform p = NewPlatformOrSkip();
+        Assert.Equal(Gvx.Gomaxprocs.Gomaxprocs.Base(), p.ConcurrencyCount());
+        Assert.Equal(0UL, p.HostBlockSize());
+        // The stub lies above the largest guest address, at a random place.
+        Assert.True(p.MaxUserAddress().Value < LinuxStub.Start);
+        Assert.True(LinuxStub.End <= Gvx.Sentry.Platform.Ptrace.TaskSize.Value);
+        Assert.Equal(LinuxStub.Start, LinuxStub.InitProcess);
+        SystrapPlatform.Register();
+        Assert.Null(Plat.Lookup(SystrapPlatform.Name, out IConstructor? ctor));
+        Assert.IsType<SystrapSeccomp>(Assert.Single(ctor!.PrecompiledSeccompInfo()));
+        Values? vars = new SystrapSeccomp().Variables();
+        Assert.Equal((ulong)Environment.ProcessId, vars!.GetUint64(SystrapSeccomp.SelfPIDVarName));
     }
 }

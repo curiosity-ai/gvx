@@ -536,7 +536,9 @@ internal static class Dispatcher
                 firstTimeout = true;
             }
 
-            Thread.Yield();
+            // Go yields the goroutine (sync.Goyield), which costs no system
+            // call; a spin hint is the cheap equivalent for a thread.
+            Thread.SpinWait(1);
         }
     }
 

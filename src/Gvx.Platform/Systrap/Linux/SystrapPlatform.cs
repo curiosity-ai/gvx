@@ -341,6 +341,46 @@ public sealed class SystrapPlatform : IPlatform, IHostBlockPlatform
         return null;
     }
 
+    /// <summary>
+    /// Starts a ptrace worker that runs initWorker first, such as a Landlock
+    /// setup, and forks a new source stub on it before seccomp blocks clone
+    /// (Go: RefreshSourceForLockdown). Idle stubs of the old source are destroyed.
+    /// </summary>
+    public Exception? RefreshSourceForLockdown(Func<Exception?>? initWorker = null)
+    {
+        for (Subprocess? sp = SubprocessPool.FetchAvailable(); sp is not null; sp = SubprocessPool.FetchAvailable())
+        {
+            sp.DestroyIdle();
+        }
+        if (SubprocessPool.Source is null)
+        {
+            return null;
+        }
+        PtraceWorker newWorker;
+        try
+        {
+            newWorker = PtraceWorker.Start(initWorker);
+        }
+        catch (InvalidOperationException e)
+        {
+            return new InvalidOperationException($"systrap: refresh source stub for lockdown: {e.Message}", e);
+        }
+        PtraceWorker? oldWorker = PtraceWorker.Swap(newWorker);
+        Errno err = Subprocess.New(createSource: true, SubprocessPool.Source.MemoryFile, seccompNotify: false, DisableSyscallPatching, out Subprocess? newSource);
+        if (err != Errno.NOERRNO)
+        {
+            PtraceWorker.Swap(oldWorker);
+            newWorker.Close();
+            return new InvalidOperationException($"systrap: refresh source stub for lockdown: {SystrapErr.Text(err)}");
+        }
+        newSource!.DecRef(null);
+        Subprocess oldSource = SubprocessPool.Source;
+        SubprocessPool.Source = newSource;
+        oldSource.DestroyIdle();
+        oldWorker?.Close();
+        return null;
+    }
+
     /// <summary>Whether the host supports seccomp listeners (Go: initSeccompNotify).</summary>
     private static void InitSeccompNotify()
     {
