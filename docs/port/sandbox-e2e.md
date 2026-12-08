@@ -1,6 +1,6 @@
 # Whole-System Sandbox Harness
 
-The package goldens check each layer of the boot path alone. This harness checks the integrated system: the Go runsc and the C# runsc run the same container workloads, and the C# output must match the Go output.
+The package goldens check each layer of the boot path alone. This harness checks the integrated system: the Go runsc and the C# runsc run the same container workloads, and the C# output must match the Go output. The C# runsc passes every case.
 
 ## Parts
 

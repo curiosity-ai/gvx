@@ -34,11 +34,11 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 Agreed with the owner: Linux first, then macOS and Windows. Android is out of scope.
 
-1. **Linux boot.** Finish the `boot` command gaps (chroot setup, `--apply-caps`, rootless, OCI seccomp profiles, tundev) and strace, then run a container end to end with the C# `runsc`.
+1. **Linux boot.** Finish the `boot` command gaps (chroot setup, `--apply-caps`, rootless, OCI seccomp profiles, tundev) and strace, then run a container end to end with the C# `runsc`. Done: the C# `runsc` matches Go on all 31 `sandbox-e2e` cases (ptrace and systrap, directfs on and off).
 2. **Whole-system validation.** Run the `internal/acceptprog` guest programs and real workloads under the Go and the C# `runsc` on the same bundles and compare their output. Cover ptrace and systrap.
 3. **Whole-system performance.** Compare container start time, syscall, file, pipe, and network benchmarks between the two runtimes. Close the package-level gaps (netbackend link, stateipc wake, aio hand-off, misaligned copies, systrap Switch). Run the full `bench-compare.sh` gate on a quiet machine.
 4. **macOS and Windows** (`pkg/gvx`, `pkg/rungvx`, `internal/gvxshim`, `pkg/shim/v1/runsc`, the hostfs, ext4lite, and pgalloc host backends, booting through WHPX and HVF), in parallel with **checkpoint and restore** (kernel `SaveTo`/`LoadFrom`, file system, socket, and cgroup state).
-5. **Remaining features** as needed: io_uring, aio, keyctl, landlock, bpf, cgroup limit enforcement, directfs, kvm, slimvm, GPU and TPU proxies, WireGuard netlink.
+5. **Remaining features** as needed: io_uring, aio, keyctl, landlock, bpf, cgroup limit enforcement, kvm, slimvm, GPU and TPU proxies, WireGuard netlink.
 
 ## 4. Package Checklist
 
