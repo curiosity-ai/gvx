@@ -209,13 +209,33 @@ func archAlignedFP(n int, seed uint64) fpu.State {
 }
 
 // archFPOut is "reset" when s equals a reset state of the same length.
+//
+// Reset runs XRSTOR and XSAVE on the host, and XSAVE writes XSTATE_BV from
+// the XINUSE bits of the moment. They are usually 0, but a context switch
+// between the two instructions can leave some set, so two resets need not
+// agree on bytes 512 to 519. The comparison ignores them, and the C# side
+// models them as 0 (docs/port/divergences.md).
 func archFPOut(s fpu.State) string {
 	c := archAlignedFP(len(s), 0)
 	c.Reset()
+	if len(s) >= 520 {
+		copy(c[512:520], s[512:520])
+	}
 	if bytes.Equal(c, s) {
 		return "reset"
 	}
 	return hex.EncodeToString(s)
+}
+
+// archResetTail models the XSTATE_BV that a reset leaves when SignalRestore
+// resets the state and then copies a smaller frame over its start (mutation
+// 4). Bytes 512 on came from the reset, and sanitizing keeps the header
+// beyond XSTATE_BV zero, so XSTATE_BV is the only byte range whose value
+// depends on the host XINUSE bits. It is set to the modeled 0.
+func archResetTail(s fpu.State, copied int) {
+	if copied <= 512 && len(s) >= 520 {
+		clear(s[512:520])
+	}
 }
 
 func archRegsHex(r *linux.PtraceRegs) string {
@@ -575,6 +595,9 @@ func archAmd64Signals(w *bufio.Writer, r *rand.Rand, newCtx func(linux.PtraceReg
 		}
 		fmt.Fprintf(w, " restore %d %d %d %s %s\n", mut, st.Bottom, c.Regs.Eflags, hex.EncodeToString(*c.FloatingPointData()), archMemOut(mem))
 		set, stack, err := c.SignalRestore(st, true, fs)
+		if mut == 4 && err == nil {
+			archResetTail(*c.FloatingPointData(), 512)
+		}
 		fmt.Fprintf(w, " restored %s %d %d %d %d %d %s %s\n", archErr(err), set, stack.Addr, stack.Flags, stack.Size, st.Bottom,
 			archRegsHex(&c.Regs.PtraceRegs), archFPOut(*c.FloatingPointData()))
 	}
