@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 69 of 425 packages, 131301 of 971148 non-test Go lines (13.52%).
+Ported: 72 of 425 packages, 136497 of 971148 non-test Go lines (14.06%).
 
 ### Level 0
 
@@ -193,7 +193,7 @@ Ported: 69 of 425 packages, 131301 of 971148 non-test Go lines (13.52%).
 - [ ] `pkg/sentry/usage` (880 lines)
 - [ ] `pkg/syncevent` (652 lines)
 - [ ] `pkg/tcpip/link/sharedmem/pipe` (502 lines)
-- [ ] `pkg/timing` (990 lines)
+- [x] `pkg/timing` (990 lines): `Gvx.Sentry/Timing/`
 - [ ] `pkg/xdp` (1099 lines)
 - [ ] `webhook/pkg/injector` (266 lines)
 
@@ -208,7 +208,7 @@ Ported: 69 of 425 packages, 131301 of 971148 non-test Go lines (13.52%).
 - [x] `pkg/sentry/unimpl` (48 lines): `Gvx.Sentry/Unimpl/`
 - [x] `pkg/sentry/uniqueid` (63 lines): `Gvx.Sentry/UniqueId/`
 - [ ] `pkg/tcpip/link/sharedmem/queue` (390 lines)
-- [ ] `runsc/starttime` (136 lines)
+- [x] `runsc/starttime` (136 lines): `Gvx.Sentry/Starttime/`
 - [ ] `webhook/pkg/cli` (122 lines)
 
 ### Level 6
@@ -233,7 +233,7 @@ Ported: 69 of 425 packages, 131301 of 971148 non-test Go lines (13.52%).
 - [ ] `pkg/rdma` (713 lines)
 - [ ] `pkg/sentry/fsimpl/lock` (3038 lines)
 - [ ] `pkg/sentry/kernel/auth` (5219 lines)
-- [ ] `pkg/sentry/ktime` (4070 lines)
+- [x] `pkg/sentry/ktime` (4070 lines): `Gvx.Sentry/Ktime/`
 - [ ] `pkg/sentry/limits` (466 lines)
 - [x] `pkg/sentry/socket/netlink/nlmsg` (546 lines): `Gvx.Sentry/Socket/Netlink/Nlmsg/`
 - [ ] `pkg/sighandling` (268 lines)
