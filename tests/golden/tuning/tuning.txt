@@ -1,0 +1,281 @@
+table "| Key | Type | Default | Range | Unit | Description |\n| :--- | :--- | ---: | :--- | :--- | :--- |\n| `net.nat.mtu` | int | 1500 | 68 to 65535 | bytes | MTU of eth0 in the nat network mode at the start of the guest. |\n| `net.nat.udp_sessions` | int | 512 | 1 to 1048576 | sessions | Number of guest UDP flows that the NAT relays at once; a new flow ends the oldest one. |\n| `net.udp.idle_timeout` | duration | 30s | 10ms to 24h | time | Time without a datagram in either direction after which the NAT or a published UDP port ends a session. |\n| `net.nat.dial_timeout` | duration | 10s | 100ms to 10m | time | Time that the NAT waits for a host TCP connection before it refuses the guest connection. |\n| `net.nat.syn_backlog` | int | 1024 | 1 to 1048576 | connections | Number of guest TCP connection requests that the NAT holds while it dials the host. |\n| `net.dns.timeout` | duration | 4s | 100ms to 1m | time | Time that the DNS relay at 10.0.2.3 waits for a guest query, a host lookup, and a reply. |\n| `net.dns.upstream_timeout` | duration | 2s | 100ms to 1m | time | Time that one exchange of the DNS relay with one host DNS server may take. |\n| `net.forward.udp_sessions` | int | 1024 | 1 to 1048576 | sessions | Number of host client sessions that one published UDP port relays at once. |\n| `net.forward.guest_dial_window` | duration | 3s | 10ms to 10m | time | Time that a published TCP port waits for the guest to listen before it closes the host client. |\n| `net.forward.guest_dial_interval` | duration | 15ms | 1ms to 10s | time | Pause between two attempts of a published TCP port to reach the guest listener. |\n| `net.forward.max_port_range` | int | 1024 | 1 to 65535 | ports | Largest number of ports in one range of a publish specification, such as 30000-32767. |\n| `net.forward.max_dynamic_ports` | int | 64 | 1 to 256 | ports | Largest number of host loopback ports that auto-publish opens at once. |\n| `net.forward.dynamic_poll_interval` | duration | 200ms | 20ms to 10s | time | Pause between two scans of guest listeners and iptables NAT rules when auto-publish is on. |\n| `net.wg.queue_length` | int | 512 | 1 to 1048576 | packets | Number of packets that the eth0 queue holds in the wg network mode. |\n| `net.wg.resolve_timeout` | duration | 10s | 100ms to 10m | time | Time that the sandbox waits to resolve the host name of the WireGuard peer endpoint. |\n| `net.link.queue_length` | int | 512 | 16 to 65536 | packets | Number of packets that the eth0 queue holds in the link network mode. |\n| `memory.guard.poll_interval` | duration | 5ms | 1ms to 10s | time | Time between two readings of the guest memory use when the sandbox has a memory limit. |\n| `memory.guard.host_poll_interval` | duration | 500ms | 1ms to 10s | time | Time between two readings of the guest memory use when the limit is the RAM of the host. |\n| `memory.cgroup.poll_interval` | duration | 5ms | 1ms to 10s | time | Shortest time between two checks of memory.max while a cgroup uses half of its limit. |\n| `memory.cgroup.idle_poll_interval` | duration | 25ms | 1ms to 10s | time | Time between two checks of memory.max while every limited cgroup uses less than half of its limit. |\n| `memory.cgroup.scan_ratio` | int | 4 | 1 to 1000 | ratio | The checks of memory.max use at most one over this number of a CPU. |\n| `kernel.log_buf_len` | size | 128KiB | 4KiB to 2GiB | bytes | Size of the guest kernel log ring that /dev/kmsg and dmesg read, rounded up to a power of two. |\n| `oci.max_json_bytes` | size | 8MiB | 64KiB to 1GiB | bytes | Largest index, manifest, or config body that a pull accepts. |\n| `oci.max_blob_bytes` | size | 32GiB | 1MiB to 1TiB | bytes | Largest compressed layer that a pull accepts. |\n| `oci.max_layer_bytes` | size | 64GiB | 1MiB to 1TiB | bytes | Largest decompressed tar stream of one layer. |\n| `oci.max_image_bytes` | size | 128GiB | 1MiB to 1TiB | bytes | Largest sum of the decompressed layers of one image. |\n| `oci.max_entry_bytes` | size | 32GiB | 1KiB to 1TiB | bytes | Largest regular file in a layer. |\n| `oci.max_entries` | int | 2000000 | 1 to 1099511627776 | entries | Largest number of tar entries in one layer. |\n| `oci.max_archive_entries` | int | 1000000 | 1 to 1099511627776 | entries | Largest number of members in an image archive. |\n| `oci.max_zstd_window_bytes` | size | 128MiB | 1MiB to 16GiB | bytes | Largest zstd window that a layer may ask for; the decoder allocates this much memory. |\n| `oci.registry_idle_timeout` | duration | 1m | 1s to 24h | time | Time that a registry request may go without data before the pull fails. |\n| `fs.image_volume.max_count` | int | 64 | 1 to 1024 | volumes | Largest number of Config.Volumes paths from an OCI image auto-mounted as tmpfs at boot. |\n| `fs.image_volume.max_copy_bytes` | size | 512MiB | 1KiB to 64GiB | bytes | Largest total byte size copied from image layers into auto-mounted OCI volumes at boot (capped at half of --memory when smaller). |\n| `fs.image_volume.max_copy_entries` | int | 100000 | 1 to 10000000 | entries | Largest total entry count copied from image layers into auto-mounted OCI volumes at boot. |\n| `control.max_connections` | int | 64 | 1 to 1024 | connections | Largest number of concurrent client connections accepted on the control socket. |\n| `control.max_exec_sessions` | int | 32 | 1 to 512 | sessions | Largest number of concurrent exec sessions running in one sandbox. |\n| `control.handshake_timeout` | duration | 10s | 100ms to 5m | time | Time allowed for a control client to complete the initial handshake. |\n| `control.max_frame_bytes` | size | 256KiB | 16KiB to 4MiB | bytes | Largest payload frame accepted on the control socket. |\n"
+entry net.nat.mtu 1 1500 68 65535 "bytes" false "1500" "68 to 65535" "int" false
+entry net.nat.udp_sessions 1 512 1 1048576 "sessions" false "512" "1 to 1048576" "int" false
+entry net.udp.idle_timeout 2 30000000000 10000000 86400000000000 "time" true "30s" "10ms to 24h" "duration" true
+entry net.nat.dial_timeout 2 10000000000 100000000 600000000000 "time" true "10s" "100ms to 10m" "duration" true
+entry net.nat.syn_backlog 1 1024 1 1048576 "connections" false "1024" "1 to 1048576" "int" false
+entry net.dns.timeout 2 4000000000 100000000 60000000000 "time" true "4s" "100ms to 1m" "duration" true
+entry net.dns.upstream_timeout 2 2000000000 100000000 60000000000 "time" true "2s" "100ms to 1m" "duration" true
+entry net.forward.udp_sessions 1 1024 1 1048576 "sessions" false "1024" "1 to 1048576" "int" false
+entry net.forward.guest_dial_window 2 3000000000 10000000 600000000000 "time" true "3s" "10ms to 10m" "duration" true
+entry net.forward.guest_dial_interval 2 15000000 1000000 10000000000 "time" false "15ms" "1ms to 10s" "duration" false
+entry net.forward.max_port_range 1 1024 1 65535 "ports" false "1024" "1 to 65535" "int" false
+entry net.forward.max_dynamic_ports 1 64 1 256 "ports" false "64" "1 to 256" "int" false
+entry net.forward.dynamic_poll_interval 2 200000000 20000000 10000000000 "time" true "200ms" "20ms to 10s" "duration" true
+entry net.wg.queue_length 1 512 1 1048576 "packets" false "512" "1 to 1048576" "int" false
+entry net.wg.resolve_timeout 2 10000000000 100000000 600000000000 "time" false "10s" "100ms to 10m" "duration" false
+entry net.link.queue_length 1 512 16 65536 "packets" false "512" "16 to 65536" "int" false
+entry memory.guard.poll_interval 2 5000000 1000000 10000000000 "time" true "5ms" "1ms to 10s" "duration" true
+entry memory.guard.host_poll_interval 2 500000000 1000000 10000000000 "time" true "500ms" "1ms to 10s" "duration" true
+entry memory.cgroup.poll_interval 2 5000000 1000000 10000000000 "time" false "5ms" "1ms to 10s" "duration" false
+entry memory.cgroup.idle_poll_interval 2 25000000 1000000 10000000000 "time" false "25ms" "1ms to 10s" "duration" false
+entry memory.cgroup.scan_ratio 1 4 1 1000 "ratio" false "4" "1 to 1000" "int" false
+entry kernel.log_buf_len 3 131072 4096 2147483648 "bytes" false "128KiB" "4KiB to 2GiB" "size" false
+entry oci.max_json_bytes 3 8388608 65536 1073741824 "bytes" false "8MiB" "64KiB to 1GiB" "size" false
+entry oci.max_blob_bytes 3 34359738368 1048576 1099511627776 "bytes" false "32GiB" "1MiB to 1TiB" "size" false
+entry oci.max_layer_bytes 3 68719476736 1048576 1099511627776 "bytes" false "64GiB" "1MiB to 1TiB" "size" false
+entry oci.max_image_bytes 3 137438953472 1048576 1099511627776 "bytes" false "128GiB" "1MiB to 1TiB" "size" false
+entry oci.max_entry_bytes 3 34359738368 1024 1099511627776 "bytes" false "32GiB" "1KiB to 1TiB" "size" false
+entry oci.max_entries 1 2000000 1 1099511627776 "entries" false "2000000" "1 to 1099511627776" "int" false
+entry oci.max_archive_entries 1 1000000 1 1099511627776 "entries" false "1000000" "1 to 1099511627776" "int" false
+entry oci.max_zstd_window_bytes 3 134217728 1048576 17179869184 "bytes" false "128MiB" "1MiB to 16GiB" "size" false
+entry oci.registry_idle_timeout 2 60000000000 1000000000 86400000000000 "time" false "1m" "1s to 24h" "duration" false
+entry fs.image_volume.max_count 1 64 1 1024 "volumes" false "64" "1 to 1024" "int" false
+entry fs.image_volume.max_copy_bytes 3 536870912 1024 68719476736 "bytes" false "512MiB" "1KiB to 64GiB" "size" false
+entry fs.image_volume.max_copy_entries 1 100000 1 10000000 "entries" false "100000" "1 to 10000000" "int" false
+entry control.max_connections 1 64 1 1024 "connections" false "64" "1 to 1024" "int" false
+entry control.max_exec_sessions 1 32 1 512 "sessions" false "32" "1 to 512" "int" false
+entry control.handshake_timeout 2 10000000000 100000000 300000000000 "time" false "10s" "100ms to 5m" "duration" false
+entry control.max_frame_bytes 3 262144 16384 4194304 "bytes" false "256KiB" "16KiB to 4MiB" "size" false
+kind "invalid" "invalid"
+set net.nat.mtu "" "tuning: net.nat.mtu: \"\" is not an integer" 1500
+set net.nat.mtu "0" "tuning: net.nat.mtu: 0 is outside the range 68 to 65535" 1500
+set net.nat.mtu "1" "tuning: net.nat.mtu: 1 is outside the range 68 to 65535" 1500
+set net.nat.mtu " 42 " "tuning: net.nat.mtu: 42 is outside the range 68 to 65535" 1500
+set net.nat.mtu "-1" "tuning: net.nat.mtu: -1 is outside the range 68 to 65535" 1500
+set net.nat.mtu "68" "<nil>" 68
+set net.nat.mtu "65535" "<nil>" 65535
+set net.nat.mtu "65536" "tuning: net.nat.mtu: 65536 is outside the range 68 to 65535" 1500
+set net.nat.mtu "1500" "<nil>" 1500
+set net.nat.mtu "9223372036854775807" "tuning: net.nat.mtu: 9223372036854775807 is outside the range 68 to 65535" 1500
+set net.nat.mtu "9223372036854775808" "tuning: net.nat.mtu: \"9223372036854775808\" is too large" 1500
+set net.nat.mtu "1e3" "tuning: net.nat.mtu: \"1e3\" is not an integer" 1500
+set net.nat.mtu "0x10" "tuning: net.nat.mtu: \"0x10\" is not an integer" 1500
+set net.nat.mtu "250ms" "tuning: net.nat.mtu: \"250ms\" is not an integer" 1500
+set net.nat.mtu "30s" "tuning: net.nat.mtu: \"30s\" is not an integer" 1500
+set net.nat.mtu "1.5h" "tuning: net.nat.mtu: \"1.5h\" is not an integer" 1500
+set net.nat.mtu "10ms" "tuning: net.nat.mtu: \"10ms\" is not an integer" 1500
+set net.nat.mtu "9ms" "tuning: net.nat.mtu: \"9ms\" is not an integer" 1500
+set net.nat.mtu "25h" "tuning: net.nat.mtu: \"25h\" is not an integer" 1500
+set net.nat.mtu "1m0s" "tuning: net.nat.mtu: \"1m0s\" is not an integer" 1500
+set net.nat.mtu "-1s" "tuning: net.nat.mtu: \"-1s\" is not an integer" 1500
+set net.nat.mtu "1x" "tuning: net.nat.mtu: \"1x\" is not an integer" 1500
+set net.nat.mtu "1.s" "tuning: net.nat.mtu: \"1.s\" is not an integer" 1500
+set net.nat.mtu ".5s" "tuning: net.nat.mtu: \".5s\" is not an integer" 1500
+set net.nat.mtu "300" "<nil>" 300
+set net.nat.mtu "1h0m" "tuning: net.nat.mtu: \"1h0m\" is not an integer" 1500
+set net.nat.mtu "64MiB" "tuning: net.nat.mtu: \"64MiB\" is not an integer" 1500
+set net.nat.mtu "64mib" "tuning: net.nat.mtu: \"64mib\" is not an integer" 1500
+set net.nat.mtu "4096" "<nil>" 4096
+set net.nat.mtu "4k" "tuning: net.nat.mtu: \"4k\" is not an integer" 1500
+set net.nat.mtu "1KB" "tuning: net.nat.mtu: \"1KB\" is not an integer" 1500
+set net.nat.mtu "2g" "tuning: net.nat.mtu: \"2g\" is not an integer" 1500
+set net.nat.mtu "1t" "tuning: net.nat.mtu: \"1t\" is not an integer" 1500
+set net.nat.mtu "1TiB" "tuning: net.nat.mtu: \"1TiB\" is not an integer" 1500
+set net.nat.mtu "2TiB" "tuning: net.nat.mtu: \"2TiB\" is not an integer" 1500
+set net.nat.mtu "3q" "tuning: net.nat.mtu: \"3q\" is not an integer" 1500
+set net.nat.mtu "-5" "tuning: net.nat.mtu: -5 is outside the range 68 to 65535" 1500
+set net.nat.mtu "8m" "tuning: net.nat.mtu: \"8m\" is not an integer" 1500
+set net.nat.mtu "9223372036854775807k" "tuning: net.nat.mtu: \"9223372036854775807k\" is not an integer" 1500
+set net.nat.mtu "99999999999999999999" "tuning: net.nat.mtu: \"99999999999999999999\" is too large" 1500
+set net.nat.mtu "1\u00a0" "tuning: net.nat.mtu: 1 is outside the range 68 to 65535" 1500
+set net.nat.mtu "\u3000128kib" "tuning: net.nat.mtu: \"128kib\" is not an integer" 1500
+set net.nat.mtu "K" "tuning: net.nat.mtu: \"K\" is not an integer" 1500
+set net.udp.idle_timeout "" "tuning: net.udp.idle_timeout: \"\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "0" "tuning: net.udp.idle_timeout: 0s is outside the range 10ms to 24h" 30000000000
+set net.udp.idle_timeout "1" "tuning: net.udp.idle_timeout: \"1\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout " 42 " "tuning: net.udp.idle_timeout: \"42\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "-1" "tuning: net.udp.idle_timeout: \"-1\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "68" "tuning: net.udp.idle_timeout: \"68\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "65535" "tuning: net.udp.idle_timeout: \"65535\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "65536" "tuning: net.udp.idle_timeout: \"65536\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "1500" "tuning: net.udp.idle_timeout: \"1500\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "9223372036854775807" "tuning: net.udp.idle_timeout: \"9223372036854775807\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "9223372036854775808" "tuning: net.udp.idle_timeout: \"9223372036854775808\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "1e3" "tuning: net.udp.idle_timeout: \"1e3\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "0x10" "tuning: net.udp.idle_timeout: \"0x10\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "250ms" "<nil>" 250000000
+set net.udp.idle_timeout "30s" "<nil>" 30000000000
+set net.udp.idle_timeout "1.5h" "<nil>" 5400000000000
+set net.udp.idle_timeout "10ms" "<nil>" 10000000
+set net.udp.idle_timeout "9ms" "tuning: net.udp.idle_timeout: 9ms is outside the range 10ms to 24h" 30000000000
+set net.udp.idle_timeout "25h" "tuning: net.udp.idle_timeout: 25h is outside the range 10ms to 24h" 30000000000
+set net.udp.idle_timeout "1m0s" "<nil>" 60000000000
+set net.udp.idle_timeout "-1s" "tuning: net.udp.idle_timeout: -1s is outside the range 10ms to 24h" 30000000000
+set net.udp.idle_timeout "1x" "tuning: net.udp.idle_timeout: \"1x\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "1.s" "<nil>" 1000000000
+set net.udp.idle_timeout ".5s" "<nil>" 500000000
+set net.udp.idle_timeout "300" "tuning: net.udp.idle_timeout: \"300\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "1h0m" "<nil>" 3600000000000
+set net.udp.idle_timeout "64MiB" "tuning: net.udp.idle_timeout: \"64MiB\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "64mib" "tuning: net.udp.idle_timeout: \"64mib\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "4096" "tuning: net.udp.idle_timeout: \"4096\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "4k" "tuning: net.udp.idle_timeout: \"4k\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "1KB" "tuning: net.udp.idle_timeout: \"1KB\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "2g" "tuning: net.udp.idle_timeout: \"2g\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "1t" "tuning: net.udp.idle_timeout: \"1t\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "1TiB" "tuning: net.udp.idle_timeout: \"1TiB\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "2TiB" "tuning: net.udp.idle_timeout: \"2TiB\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "3q" "tuning: net.udp.idle_timeout: \"3q\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "-5" "tuning: net.udp.idle_timeout: \"-5\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "8m" "<nil>" 480000000000
+set net.udp.idle_timeout "9223372036854775807k" "tuning: net.udp.idle_timeout: \"9223372036854775807k\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "99999999999999999999" "tuning: net.udp.idle_timeout: \"99999999999999999999\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "1\u00a0" "tuning: net.udp.idle_timeout: \"1\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "\u3000128kib" "tuning: net.udp.idle_timeout: \"128kib\" is not a duration such as 250ms or 30s" 30000000000
+set net.udp.idle_timeout "K" "tuning: net.udp.idle_timeout: \"K\" is not a duration such as 250ms or 30s" 30000000000
+set kernel.log_buf_len "" "tuning: kernel.log_buf_len: \"\" is not a size such as 4096 or 64MiB" 131072
+set kernel.log_buf_len "0" "tuning: kernel.log_buf_len: 0 is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len "1" "tuning: kernel.log_buf_len: 1 is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len " 42 " "tuning: kernel.log_buf_len: 42 is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len "-1" "tuning: kernel.log_buf_len: \"-1\" has an unknown unit \"-1\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "68" "tuning: kernel.log_buf_len: 68 is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len "65535" "<nil>" 65535
+set kernel.log_buf_len "65536" "<nil>" 65536
+set kernel.log_buf_len "1500" "tuning: kernel.log_buf_len: 1500 is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len "9223372036854775807" "tuning: kernel.log_buf_len: 9223372036854775807 is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len "9223372036854775808" "tuning: kernel.log_buf_len: \"9223372036854775808\" is too large" 131072
+set kernel.log_buf_len "1e3" "tuning: kernel.log_buf_len: \"1e3\" has an unknown unit \"e3\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "0x10" "tuning: kernel.log_buf_len: \"0x10\" has an unknown unit \"x10\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "250ms" "tuning: kernel.log_buf_len: \"250ms\" has an unknown unit \"ms\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "30s" "tuning: kernel.log_buf_len: \"30s\" has an unknown unit \"s\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "1.5h" "tuning: kernel.log_buf_len: \"1.5h\" has an unknown unit \".5h\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "10ms" "tuning: kernel.log_buf_len: \"10ms\" has an unknown unit \"ms\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "9ms" "tuning: kernel.log_buf_len: \"9ms\" has an unknown unit \"ms\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "25h" "tuning: kernel.log_buf_len: \"25h\" has an unknown unit \"h\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "1m0s" "tuning: kernel.log_buf_len: \"1m0s\" has an unknown unit \"m0s\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "-1s" "tuning: kernel.log_buf_len: \"-1s\" has an unknown unit \"-1s\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "1x" "tuning: kernel.log_buf_len: \"1x\" has an unknown unit \"x\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "1.s" "tuning: kernel.log_buf_len: \"1.s\" has an unknown unit \".s\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len ".5s" "tuning: kernel.log_buf_len: \".5s\" has an unknown unit \".5s\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "300" "tuning: kernel.log_buf_len: 300 is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len "1h0m" "tuning: kernel.log_buf_len: \"1h0m\" has an unknown unit \"h0m\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "64MiB" "<nil>" 67108864
+set kernel.log_buf_len "64mib" "<nil>" 67108864
+set kernel.log_buf_len "4096" "<nil>" 4096
+set kernel.log_buf_len "4k" "<nil>" 4096
+set kernel.log_buf_len "1KB" "tuning: kernel.log_buf_len: 1KiB is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len "2g" "<nil>" 2147483648
+set kernel.log_buf_len "1t" "tuning: kernel.log_buf_len: 1TiB is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len "1TiB" "tuning: kernel.log_buf_len: 1TiB is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len "2TiB" "tuning: kernel.log_buf_len: 2TiB is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len "3q" "tuning: kernel.log_buf_len: \"3q\" has an unknown unit \"q\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "-5" "tuning: kernel.log_buf_len: \"-5\" has an unknown unit \"-5\": use b, k, m, g, or t" 131072
+set kernel.log_buf_len "8m" "<nil>" 8388608
+set kernel.log_buf_len "9223372036854775807k" "tuning: kernel.log_buf_len: \"9223372036854775807k\" is too large" 131072
+set kernel.log_buf_len "99999999999999999999" "tuning: kernel.log_buf_len: \"99999999999999999999\" is too large" 131072
+set kernel.log_buf_len "1\u00a0" "tuning: kernel.log_buf_len: 1 is outside the range 4KiB to 2GiB" 131072
+set kernel.log_buf_len "\u3000128kib" "<nil>" 131072
+set kernel.log_buf_len "K" "tuning: kernel.log_buf_len: \"K\" is not a size such as 4096 or 64MiB" 131072
+set oci.max_entries "" "tuning: oci.max_entries: \"\" is not an integer" 2000000
+set oci.max_entries "0" "tuning: oci.max_entries: 0 is outside the range 1 to 1099511627776" 2000000
+set oci.max_entries "1" "<nil>" 1
+set oci.max_entries " 42 " "<nil>" 42
+set oci.max_entries "-1" "tuning: oci.max_entries: -1 is outside the range 1 to 1099511627776" 2000000
+set oci.max_entries "68" "<nil>" 68
+set oci.max_entries "65535" "<nil>" 65535
+set oci.max_entries "65536" "<nil>" 65536
+set oci.max_entries "1500" "<nil>" 1500
+set oci.max_entries "9223372036854775807" "tuning: oci.max_entries: 9223372036854775807 is outside the range 1 to 1099511627776" 2000000
+set oci.max_entries "9223372036854775808" "tuning: oci.max_entries: \"9223372036854775808\" is too large" 2000000
+set oci.max_entries "1e3" "tuning: oci.max_entries: \"1e3\" is not an integer" 2000000
+set oci.max_entries "0x10" "tuning: oci.max_entries: \"0x10\" is not an integer" 2000000
+set oci.max_entries "250ms" "tuning: oci.max_entries: \"250ms\" is not an integer" 2000000
+set oci.max_entries "30s" "tuning: oci.max_entries: \"30s\" is not an integer" 2000000
+set oci.max_entries "1.5h" "tuning: oci.max_entries: \"1.5h\" is not an integer" 2000000
+set oci.max_entries "10ms" "tuning: oci.max_entries: \"10ms\" is not an integer" 2000000
+set oci.max_entries "9ms" "tuning: oci.max_entries: \"9ms\" is not an integer" 2000000
+set oci.max_entries "25h" "tuning: oci.max_entries: \"25h\" is not an integer" 2000000
+set oci.max_entries "1m0s" "tuning: oci.max_entries: \"1m0s\" is not an integer" 2000000
+set oci.max_entries "-1s" "tuning: oci.max_entries: \"-1s\" is not an integer" 2000000
+set oci.max_entries "1x" "tuning: oci.max_entries: \"1x\" is not an integer" 2000000
+set oci.max_entries "1.s" "tuning: oci.max_entries: \"1.s\" is not an integer" 2000000
+set oci.max_entries ".5s" "tuning: oci.max_entries: \".5s\" is not an integer" 2000000
+set oci.max_entries "300" "<nil>" 300
+set oci.max_entries "1h0m" "tuning: oci.max_entries: \"1h0m\" is not an integer" 2000000
+set oci.max_entries "64MiB" "tuning: oci.max_entries: \"64MiB\" is not an integer" 2000000
+set oci.max_entries "64mib" "tuning: oci.max_entries: \"64mib\" is not an integer" 2000000
+set oci.max_entries "4096" "<nil>" 4096
+set oci.max_entries "4k" "tuning: oci.max_entries: \"4k\" is not an integer" 2000000
+set oci.max_entries "1KB" "tuning: oci.max_entries: \"1KB\" is not an integer" 2000000
+set oci.max_entries "2g" "tuning: oci.max_entries: \"2g\" is not an integer" 2000000
+set oci.max_entries "1t" "tuning: oci.max_entries: \"1t\" is not an integer" 2000000
+set oci.max_entries "1TiB" "tuning: oci.max_entries: \"1TiB\" is not an integer" 2000000
+set oci.max_entries "2TiB" "tuning: oci.max_entries: \"2TiB\" is not an integer" 2000000
+set oci.max_entries "3q" "tuning: oci.max_entries: \"3q\" is not an integer" 2000000
+set oci.max_entries "-5" "tuning: oci.max_entries: -5 is outside the range 1 to 1099511627776" 2000000
+set oci.max_entries "8m" "tuning: oci.max_entries: \"8m\" is not an integer" 2000000
+set oci.max_entries "9223372036854775807k" "tuning: oci.max_entries: \"9223372036854775807k\" is not an integer" 2000000
+set oci.max_entries "99999999999999999999" "tuning: oci.max_entries: \"99999999999999999999\" is too large" 2000000
+set oci.max_entries "1\u00a0" "<nil>" 1
+set oci.max_entries "\u3000128kib" "tuning: oci.max_entries: \"128kib\" is not an integer" 2000000
+set oci.max_entries "K" "tuning: oci.max_entries: \"K\" is not an integer" 2000000
+set nope "" "tuning: unknown key \"nope\"" 0
+set nope "0" "tuning: unknown key \"nope\"" 0
+set nope "1" "tuning: unknown key \"nope\"" 0
+set nope " 42 " "tuning: unknown key \"nope\"" 0
+set nope "-1" "tuning: unknown key \"nope\"" 0
+set nope "68" "tuning: unknown key \"nope\"" 0
+set nope "65535" "tuning: unknown key \"nope\"" 0
+set nope "65536" "tuning: unknown key \"nope\"" 0
+set nope "1500" "tuning: unknown key \"nope\"" 0
+set nope "9223372036854775807" "tuning: unknown key \"nope\"" 0
+set nope "9223372036854775808" "tuning: unknown key \"nope\"" 0
+set nope "1e3" "tuning: unknown key \"nope\"" 0
+set nope "0x10" "tuning: unknown key \"nope\"" 0
+set nope "250ms" "tuning: unknown key \"nope\"" 0
+set nope "30s" "tuning: unknown key \"nope\"" 0
+set nope "1.5h" "tuning: unknown key \"nope\"" 0
+set nope "10ms" "tuning: unknown key \"nope\"" 0
+set nope "9ms" "tuning: unknown key \"nope\"" 0
+set nope "25h" "tuning: unknown key \"nope\"" 0
+set nope "1m0s" "tuning: unknown key \"nope\"" 0
+set nope "-1s" "tuning: unknown key \"nope\"" 0
+set nope "1x" "tuning: unknown key \"nope\"" 0
+set nope "1.s" "tuning: unknown key \"nope\"" 0
+set nope ".5s" "tuning: unknown key \"nope\"" 0
+set nope "300" "tuning: unknown key \"nope\"" 0
+set nope "1h0m" "tuning: unknown key \"nope\"" 0
+set nope "64MiB" "tuning: unknown key \"nope\"" 0
+set nope "64mib" "tuning: unknown key \"nope\"" 0
+set nope "4096" "tuning: unknown key \"nope\"" 0
+set nope "4k" "tuning: unknown key \"nope\"" 0
+set nope "1KB" "tuning: unknown key \"nope\"" 0
+set nope "2g" "tuning: unknown key \"nope\"" 0
+set nope "1t" "tuning: unknown key \"nope\"" 0
+set nope "1TiB" "tuning: unknown key \"nope\"" 0
+set nope "2TiB" "tuning: unknown key \"nope\"" 0
+set nope "3q" "tuning: unknown key \"nope\"" 0
+set nope "-5" "tuning: unknown key \"nope\"" 0
+set nope "8m" "tuning: unknown key \"nope\"" 0
+set nope "9223372036854775807k" "tuning: unknown key \"nope\"" 0
+set nope "99999999999999999999" "tuning: unknown key \"nope\"" 0
+set nope "1\u00a0" "tuning: unknown key \"nope\"" 0
+set nope "\u3000128kib" "tuning: unknown key \"nope\"" 0
+set nope "K" "tuning: unknown key \"nope\"" 0
+with mtu "<nil>" 9000
+with mtu1 "tuning: net.nat.mtu: 1 is outside the range 68 to 65535" 9000 9000
+with dns "tuning: net.dns.timeout: 2h is outside the range 100ms to 1m" 4000000000
+with dns30 "<nil>" 30000000000
+with frame "tuning: control.max_frame_bytes: 3 is outside the range 16KiB to 4MiB" 262144
+prefix true false false
+lookup false true false
+parse "<nil>" ""
+parse "<nil>" "net.nat.mtu=9000 net.dns.timeout=1000000000"
+parse "tuning: kernel.log_buf_len: \"1x\" has an unknown unit \"x\": use b, k, m, g, or t\ntuning: net.nat.mtu: 1 is outside the range 68 to 65535\ntuning: unknown key \"nope\"" "net.dns.timeout=2000000000"
+json "{}" "<nil>" ""
+json "null" "<nil>" ""
+json " {\"net.nat.mtu\": 9000, \"net.dns.timeout\": \"250ms\"} " "<nil>" "net.nat.mtu=9000 net.dns.timeout=250000000"
+json "{\"net.nat.mtu\": \"9000\", \"net.nat.mtu\": 1400}" "<nil>" "net.nat.mtu=1400"
+json "{\"net.nat.mtu\": 1e3}" "tuning: net.nat.mtu: \"1e3\" is not an integer" ""
+json "{\"net.nat.mtu\": true, \"oci.max_entries\": [1], \"net.dns.timeout\": null}" "tuning: net.dns.timeout: want a string or a number\ntuning: net.nat.mtu: want a string or a number\ntuning: oci.max_entries: want a string or a number" ""
+json "{\"kernel.log_buf_len\": \"64MiB\", \"x\": 1}" "tuning: unknown key \"x\"" "kernel.log_buf_len=67108864"
+json "{\"a\":1} {}" "tuning: unexpected data after the JSON object" ""
+json "{\"a\":1} x" "tuning: unexpected data after the JSON object" ""
+json "{\"a\":1}\n\t " "tuning: unknown key \"a\"" ""
+json "[1]" "tuning: want a JSON object of key and value pairs: json: cannot unmarshal array into Go value of type map[string]interface {}" ""
+json "\"s\"" "tuning: want a JSON object of key and value pairs: json: cannot unmarshal string into Go value of type map[string]interface {}" ""
+json "{" "tuning: want a JSON object of key and value pairs: unexpected EOF" ""
+json "" "tuning: want a JSON object of key and value pairs: EOF" ""
+json "{\"a\" 1}" "tuning: want a JSON object of key and value pairs: invalid character '1' after object key" ""
+format "-3" "1h30m 1h 0s 1h1m" "3298534883329" "5GiB"
