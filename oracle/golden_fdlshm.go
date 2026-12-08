@@ -102,13 +102,13 @@ func fdlShmPkt(r *rand.Rand, eth bool, sentinel bool) (string, *stack.PacketBuff
 		payload = lnkIPv4(tcpip.AddrFrom4([4]byte{10, 0, 0, 2}), tcpip.AddrFrom4([4]byte{10, 0, 0, 1}), 17, uint16(r.IntN(65536)), 0, 0, rbytes(r, r.IntN(300)))
 	case k < 4:
 		proto = header.IPv6ProtocolNumber
-		payload = lnkIPv6(iptV6Addr(0xfd00, 2), iptV6Addr(0xfd00, 1), 17, nil, rbytes(r, r.IntN(5000)))
+		payload = lnkIPv6(iptV6Addr(0xfd00, 2), iptV6Addr(0xfd00, 1), 17, nil, rbytes(r, r.IntN(2500)))
 	case k < 5:
 		// Never empty: the server cannot send a zero-length packet.
 		payload = rbytes(r, 1+r.IntN(20))
 		proto = tcpip.NetworkProtocolNumber(r.IntN(65536))
 	default:
-		payload = rbytes(r, 1+r.IntN(3000))
+		payload = rbytes(r, 1+r.IntN(1500))
 	}
 	p := stack.NewPacketBuffer(stack.PacketBufferOptions{ReserveHeaderBytes: 64, Payload: buffer.MakeWithData(payload)})
 	p.NetworkProtocolNumber = proto

@@ -37,8 +37,9 @@ func goldenFdlink(dir string) error {
 	oldTarget := log.Log().Emitter
 	log.SetTarget(&lnkLogCapture{})
 	defer log.SetTarget(oldTarget)
-	for i, s := range fdlSteps {
-		r := rand.New(rand.NewPCG(uint64(1700+i), 77))
+	for _, s := range fdlSteps {
+		// Seed from the file name, so adding a scenario file keeps the others.
+		r := rand.New(rand.NewPCG(fdlFnv([]byte(s.file)), 77))
 		if err := createText(filepath.Join(dir, s.file), func(w *bufio.Writer) { s.fn(w, r) }); err != nil {
 			return err
 		}

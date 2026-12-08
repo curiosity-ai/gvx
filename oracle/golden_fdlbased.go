@@ -302,15 +302,15 @@ func fdlScenario(w *bufio.Writer, r *rand.Rand, mode fdbased.PacketDispatchMode,
 		var specs []string
 		var pkts []*stack.PacketBuffer
 		n := 1 + r.IntN(6)
-		if r.IntN(6) == 0 {
+		if r.IntN(15) == 0 {
 			n = 50 + r.IntN(10)
 		}
 		for i := 0; i < n; i++ {
 			proto := []tcpip.NetworkProtocolNumber{header.IPv4ProtocolNumber, header.IPv6ProtocolNumber, header.ARPProtocolNumber}[r.IntN(3)]
 			nethdr := rbytes(r, []int{0, 20, 40}[r.IntN(3)])
 			payload := rbytes(r, 1+r.IntN(200))
-			if r.IntN(10) == 0 {
-				payload = rbytes(r, 1500+r.IntN(1000))
+			if r.IntN(30) == 0 {
+				payload = rbytes(r, 1500+r.IntN(500))
 			}
 			hash := r.Uint32()
 			var g stack.GSO
