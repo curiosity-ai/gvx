@@ -1,0 +1,1350 @@
+v 78c900 78c9 - - - - - - - -
+r 78c900 7 false -
+x 78c900 7 false - 78c900
+v 20b07ab33fe1b9 20b07ab33fe1b9 - - - - - - - -
+r 20b07ab33fe1b9 1 true 20
+x 20b07ab33fe1b9 1 true 20 b07ab33fe1b9
+v 30 30 48 - - - 48 - - -
+r 30 5 false -
+x 30 5 false - 30
+v - - - - - - - - - -
+r - 3 false -
+x - 3 false - -
+v 88bd 88bd - 48520 - - - -17016 - -
+r 88bd 2 true 88bd
+x 88bd 2 true 88bd -
+v 96ea09 96ea09 - - - - - - - -
+r 96ea09 0 true -
+x 96ea09 0 true - 96ea09
+v 286ae3117531f795 286ae3117531f795 - - - 10806160209779845672 - - - -7640583863929705944
+r 286ae3117531f795 7 true 286ae3117531f7
+x 286ae3117531f795 7 true 286ae3117531f7 95
+v 9c1eaf86519a7100 9c1eaf86519a71 - - - 31976347310956188 - - - 31976347310956188
+r 9c1eaf86519a7100 5 true 9c1eaf8651
+x 9c1eaf86519a7100 5 true 9c1eaf8651 9a7100
+v 961187f5ab6c 961187f5ab6c - - - - - - - -
+r 961187f5ab6c 1 true 96
+x 961187f5ab6c 1 true 96 1187f5ab6c
+v ba ba 186 - - - -70 - - -
+r ba 4 false -
+x ba 4 false - ba
+v 0c71ad973f7b4d200f 0c71ad973f7b4d200f - - - - - - - -
+r 0c71ad973f7b4d200f 3 true 0c71ad
+x 0c71ad973f7b4d200f 3 true 0c71ad 973f7b4d200f
+v - - - - - - - - - -
+r - 4 false -
+x - 4 false - -
+v 513be5f3826d 513be5f3826d - - - - - - - -
+r 513be5f3826d 2 true 513b
+x 513be5f3826d 2 true 513b e5f3826d
+v 40744a5c63 40744a5c63 - - - - - - - -
+r 40744a5c63 8 false -
+x 40744a5c63 8 false - 40744a5c63
+v 00 - 0 - - - 0 - - -
+r 00 9 false -
+x 00 9 false - 00
+v 92d9 92d9 - 55698 - - - -9838 - -
+r 92d9 6 false -
+x 92d9 6 false - 92d9
+v 28b6b497d70824 28b6b497d70824 - - - - - - - -
+r 28b6b497d70824 8 false -
+x 28b6b497d70824 8 false - 28b6b497d70824
+v e6 e6 230 - - - -26 - - -
+r e6 2 false -
+x e6 2 false - e6
+v - - - - - - - - - -
+r - 7 false -
+x - 7 false - -
+v - - - - - - - - - -
+r - 1 false -
+x - 1 false - -
+v 2b2115eab6a594aa 2b2115eab6a594aa - - - 12291631488030810411 - - - -6155112585678741205
+r 2b2115eab6a594aa -1 false -
+x 2b2115eab6a594aa -1 false - 2b2115eab6a594aa
+v 716c330b5f875000 716c330b5f8750 - - - 22666840416414833 - - - 22666840416414833
+r 716c330b5f875000 0 true -
+x 716c330b5f875000 0 true - 716c330b5f875000
+v c8b5 c8b5 - 46536 - - - -19000 - -
+r c8b5 -1 false -
+x c8b5 -1 false - c8b5
+v 62036dfd837c65 62036dfd837c65 - - - - - - - -
+r 62036dfd837c65 9 false -
+x 62036dfd837c65 9 false - 62036dfd837c65
+v f9a884003356f42df2 f9a884003356f42df2 - - - - - - - -
+r f9a884003356f42df2 3 true f9a884
+x f9a884003356f42df2 3 true f9a884 003356f42df2
+v 011da05a60c88276 011da05a60c88276 - - - 8539608159610739969 - - - 8539608159610739969
+r 011da05a60c88276 2 true 011d
+x 011da05a60c88276 2 true 011d a05a60c88276
+v 93aa70 93aa70 - - - - - - - -
+r 93aa70 1 true 93
+x 93aa70 1 true 93 aa70
+v 3d85c4bdf07e 3d85c4bdf07e - - - - - - - -
+r 3d85c4bdf07e 7 false -
+x 3d85c4bdf07e 7 false - 3d85c4bdf07e
+v 306700 3067 - - - - - - - -
+r 306700 4 false -
+x 306700 4 false - 306700
+v 811b32608fa9 811b32608fa9 - - - - - - - -
+r 811b32608fa9 5 true 811b32608f
+x 811b32608fa9 5 true 811b32608f a9
+v a947a0f0c0b87d21 a947a0f0c0b87d21 - - - 2413288114150721449 - - - 2413288114150721449
+r a947a0f0c0b87d21 1 true a9
+x a947a0f0c0b87d21 1 true a9 47a0f0c0b87d21
+v a42917a40e6fffa2 a42917a40e6fffa2 - - - 11745228461878749604 - - - -6701515611830802012
+r a42917a40e6fffa2 8 true a42917a40e6fffa2
+x a42917a40e6fffa2 8 true a42917a40e6fffa2 -
+v b5 b5 181 - - - -75 - - -
+r b5 9 false -
+x b5 9 false - b5
+v 6d14144db47c02124f 6d14144db47c02124f - - - - - - - -
+r 6d14144db47c02124f 6 true 6d14144db47c
+x 6d14144db47c02124f 6 true 6d14144db47c 02124f
+v 7c9c7fdc 7c9c7fdc - - 3699350652 - - - -595616644 -
+r 7c9c7fdc 10 false -
+x 7c9c7fdc 10 false - 7c9c7fdc
+v 3700 37 - 55 - - - 55 - -
+r 3700 3 false -
+x 3700 3 false - 3700
+v 8df9d9b186fa72 8df9d9b186fa72 - - - - - - - -
+r 8df9d9b186fa72 5 true 8df9d9b186
+x 8df9d9b186fa72 5 true 8df9d9b186 fa72
+v dc83f2 dc83f2 - - - - - - - -
+r dc83f2 1 true dc
+x dc83f2 1 true dc 83f2
+v 81cd959be6d3 81cd959be6d3 - - - - - - - -
+r 81cd959be6d3 6 true 81cd959be6d3
+x 81cd959be6d3 6 true 81cd959be6d3 -
+v a5 a5 165 - - - -91 - - -
+r a5 9 false -
+x a5 9 false - a5
+v 0ff515f28231b23297 0ff515f28231b23297 - - - - - - - -
+r 0ff515f28231b23297 7 true 0ff515f28231b2
+x 0ff515f28231b23297 7 true 0ff515f28231b2 3297
+v 282788daecba51 282788daecba51 - - - - - - - -
+r 282788daecba51 10 false -
+x 282788daecba51 10 false - 282788daecba51
+v 08db140db9a300 08db140db9a3 - - - - - - - -
+r 08db140db9a300 2 true 08db
+x 08db140db9a300 2 true 08db 140db9a300
+v - - - - - - - - - -
+r - 9 false -
+x - 9 false - -
+v d949035397 d949035397 - - - - - - - -
+r d949035397 8 false -
+x d949035397 8 false - d949035397
+v 300403eb 300403eb - - 3942843440 - - - -352123856 -
+r 300403eb 4 true 300403eb
+x 300403eb 4 true 300403eb -
+v - - - - - - - - - -
+r - 1 false -
+x - 1 false - -
+v 096d6628cc850b94 096d6628cc850b94 - - - 10667767254254775561 - - - -7778976819454776055
+r 096d6628cc850b94 3 true 096d66
+x 096d6628cc850b94 3 true 096d66 28cc850b94
+v 3e87e52657 3e87e52657 - - - - - - - -
+r 3e87e52657 2 true 3e87
+x 3e87e52657 2 true 3e87 e52657
+v 88762d642f00 88762d642f - - - - - - - -
+r 88762d642f00 10 false -
+x 88762d642f00 10 false - 88762d642f00
+v 62b9588605804d8d 62b9588605804d8d - - - 10181935093771712866 - - - -8264808979937838750
+r 62b9588605804d8d 3 true 62b958
+x 62b9588605804d8d 3 true 62b958 8605804d8d
+v - - - - - - - - - -
+r - 9 false -
+x - 9 false - -
+v aa27a277 aa27a277 - - 2007115690 - - - 2007115690 -
+r aa27a277 8 false -
+x aa27a277 8 false - aa27a277
+v 9f6c 9f6c - 27807 - - - 27807 - -
+r 9f6c 10 false -
+x 9f6c 10 false - 9f6c
+v 61717ac88422f526 61717ac88422f526 - - - 2807187896429867361 - - - 2807187896429867361
+r 61717ac88422f526 6 true 61717ac88422
+x 61717ac88422f526 6 true 61717ac88422 f526
+v a78af7c242067c a78af7c242067c - - - - - - - -
+r a78af7c242067c 10 false -
+x a78af7c242067c 10 false - a78af7c242067c
+v 16432b7843d600 16432b7843d6 - - - - - - - -
+r 16432b7843d600 1 true 16
+x 16432b7843d600 1 true 16 432b7843d600
+v 1eedbd9b 1eedbd9b - - 2612915486 - - - -1682051810 -
+r 1eedbd9b 2 true 1eed
+x 1eedbd9b 2 true 1eed bd9b
+v 8599ba 8599ba - - - - - - - -
+r 8599ba 6 false -
+x 8599ba 6 false - 8599ba
+v 29 29 41 - - - 41 - - -
+r 29 1 true 29
+x 29 1 true 29 -
+v 7525 7525 - 9589 - - - 9589 - -
+r 7525 8 false -
+x 7525 8 false - 7525
+v 06d2b3fb59f0 06d2b3fb59f0 - - - - - - - -
+r 06d2b3fb59f0 8 false -
+x 06d2b3fb59f0 8 false - 06d2b3fb59f0
+v 431eae2c 431eae2c - - 749608515 - - - 749608515 -
+r 431eae2c 9 false -
+x 431eae2c 9 false - 431eae2c
+v - - - - - - - - - -
+r - 5 false -
+x - 5 false - -
+v 31f04018896c68 31f04018896c68 - - - - - - - -
+r 31f04018896c68 9 false -
+x 31f04018896c68 9 false - 31f04018896c68
+v d84fa0b27b93ee6473 d84fa0b27b93ee6473 - - - - - - - -
+r d84fa0b27b93ee6473 8 true d84fa0b27b93ee64
+x d84fa0b27b93ee6473 8 true d84fa0b27b93ee64 73
+v 8b 8b 139 - - - -117 - - -
+r 8b -1 false -
+x 8b -1 false - 8b
+v 726cc81aaf2ef8d8 726cc81aaf2ef8d8 - - - 15634297436020173938 - - - -2812446637689377678
+r 726cc81aaf2ef8d8 6 true 726cc81aaf2e
+x 726cc81aaf2ef8d8 6 true 726cc81aaf2e f8d8
+v b4e35adafeda6fcc97 b4e35adafeda6fcc97 - - - - - - - -
+r b4e35adafeda6fcc97 -1 false -
+x b4e35adafeda6fcc97 -1 false - b4e35adafeda6fcc97
+v 0a531534 0a531534 - - 873812746 - - - 873812746 -
+r 0a531534 9 false -
+x 0a531534 9 false - 0a531534
+v - - - - - - - - - -
+r - 7 false -
+x - 7 false - -
+v d7 d7 215 - - - -41 - - -
+r d7 0 true -
+x d7 0 true - d7
+v b3d5cbd2 b3d5cbd2 - - 3536573875 - - - -758393421 -
+r b3d5cbd2 10 false -
+x b3d5cbd2 10 false - b3d5cbd2
+v fcaa08205c09ab fcaa08205c09ab - - - - - - - -
+r fcaa08205c09ab -1 false -
+x fcaa08205c09ab -1 false - fcaa08205c09ab
+v - - - - - - - - - -
+r - 0 true -
+x - 0 true - -
+v b5 b5 181 - - - -75 - - -
+r b5 7 false -
+x b5 7 false - b5
+v 7e39f1 7e39f1 - - - - - - - -
+r 7e39f1 0 true -
+x 7e39f1 0 true - 7e39f1
+v b503fd4b2a8b3d6b00 b503fd4b2a8b3d6b - - - - - - - -
+r b503fd4b2a8b3d6b00 -1 false -
+x b503fd4b2a8b3d6b00 -1 false - b503fd4b2a8b3d6b00
+v 43f511fac4 43f511fac4 - - - - - - - -
+r 43f511fac4 5 true 43f511fac4
+x 43f511fac4 5 true 43f511fac4 -
+v bd1dbcd86979e628 bd1dbcd86979e628 - - - 2947176501675302333 - - - 2947176501675302333
+r bd1dbcd86979e628 -1 false -
+x bd1dbcd86979e628 -1 false - bd1dbcd86979e628
+v - - - - - - - - - -
+r - 3 false -
+x - 3 false - -
+v - - - - - - - - - -
+r - 3 false -
+x - 3 false - -
+v 8d59 8d59 - 22925 - - - 22925 - -
+r 8d59 6 false -
+x 8d59 6 false - 8d59
+v f756b476f82dc6ad f756b476f82dc6ad - - - 12521746359116912375 - - - -5924997714592639241
+r f756b476f82dc6ad 9 false -
+x f756b476f82dc6ad 9 false - f756b476f82dc6ad
+v 6b27419b279d00 6b27419b279d - - - - - - - -
+r 6b27419b279d00 1 true 6b
+x 6b27419b279d00 1 true 6b 27419b279d00
+v 5a9ab86a2e99be 5a9ab86a2e99be - - - - - - - -
+r 5a9ab86a2e99be 5 true 5a9ab86a2e
+x 5a9ab86a2e99be 5 true 5a9ab86a2e 99be
+v 02ba 02ba - 47618 - - - -17918 - -
+r 02ba 7 false -
+x 02ba 7 false - 02ba
+v b8672e b8672e - - - - - - - -
+r b8672e 3 true b8672e
+x b8672e 3 true b8672e -
+v 163238db9ccd 163238db9ccd - - - - - - - -
+r 163238db9ccd 10 false -
+x 163238db9ccd 10 false - 163238db9ccd
+v c5bc577994bc c5bc577994bc - - - - - - - -
+r c5bc577994bc 2 true c5bc
+x c5bc577994bc 2 true c5bc 577994bc
+v 61a7bd0c7fa0 61a7bd0c7fa0 - - - - - - - -
+r 61a7bd0c7fa0 4 true 61a7bd0c
+x 61a7bd0c7fa0 4 true 61a7bd0c 7fa0
+v 11b92b00 11b92b - - 2865425 - - - 2865425 -
+r 11b92b00 3 true 11b92b
+x 11b92b00 3 true 11b92b 00
+v 774affaafb 774affaafb - - - - - - - -
+r 774affaafb 9 false -
+x 774affaafb 9 false - 774affaafb
+v fc749a0c2092d870 fc749a0c2092d870 - - - 8131409793565488380 - - - 8131409793565488380
+r fc749a0c2092d870 7 true fc749a0c2092d8
+x fc749a0c2092d870 7 true fc749a0c2092d8 70
+v 91 91 145 - - - -111 - - -
+r 91 6 false -
+x 91 6 false - 91
+v 261aa905eaa88f 261aa905eaa88f - - - - - - - -
+r 261aa905eaa88f -1 false -
+x 261aa905eaa88f -1 false - 261aa905eaa88f
+v - - - - - - - - - -
+r - 4 false -
+x - 4 false - -
+v 5042a9 5042a9 - - - - - - - -
+r 5042a9 10 false -
+x 5042a9 10 false - 5042a9
+v 6f13eb00 6f13eb - - 15405935 - - - 15405935 -
+r 6f13eb00 4 true 6f13eb00
+x 6f13eb00 4 true 6f13eb00 -
+v db db 219 - - - -37 - - -
+r db 10 false -
+x db 10 false - db
+v 3775fe45 3775fe45 - - 1174304055 - - - 1174304055 -
+r 3775fe45 9 false -
+x 3775fe45 9 false - 3775fe45
+v 11af 11af - 44817 - - - -20719 - -
+r 11af 5 false -
+x 11af 5 false - 11af
+v d0 d0 208 - - - -48 - - -
+r d0 3 false -
+x d0 3 false - d0
+v 61f7f0af093ec7d4ce 61f7f0af093ec7d4ce - - - - - - - -
+r 61f7f0af093ec7d4ce 6 true 61f7f0af093e
+x 61f7f0af093ec7d4ce 6 true 61f7f0af093e c7d4ce
+v 123bc23b89b9b9e38c 123bc23b89b9b9e38c - - - - - - - -
+r 123bc23b89b9b9e38c 6 true 123bc23b89b9
+x 123bc23b89b9b9e38c 6 true 123bc23b89b9 b9e38c
+v ef0700 ef07 - - - - - - - -
+r ef0700 -1 false -
+x ef0700 -1 false - ef0700
+v fb59 fb59 - 23035 - - - 23035 - -
+r fb59 2 true fb59
+x fb59 2 true fb59 -
+v 9a5115efef76236899 9a5115efef76236899 - - - - - - - -
+r 9a5115efef76236899 9 true 9a5115efef76236899
+x 9a5115efef76236899 9 true 9a5115efef76236899 -
+v 803c 803c - 15488 - - - 15488 - -
+r 803c 1 true 80
+x 803c 1 true 80 3c
+v 2338987c516a42 2338987c516a42 - - - - - - - -
+r 2338987c516a42 3 true 233898
+x 2338987c516a42 3 true 233898 7c516a42
+v - - - - - - - - - -
+r - -1 false -
+x - -1 false - -
+v f9b7fb1be91b f9b7fb1be91b - - - - - - - -
+r f9b7fb1be91b 1 true f9
+x f9b7fb1be91b 1 true f9 b7fb1be91b
+v 76d6c74d00 76d6c74d - - - - - - - -
+r 76d6c74d00 9 false -
+x 76d6c74d00 9 false - 76d6c74d00
+v 53a4 53a4 - 42067 - - - -23469 - -
+r 53a4 2 true 53a4
+x 53a4 2 true 53a4 -
+v 06d1c5 06d1c5 - - - - - - - -
+r 06d1c5 1 true 06
+x 06d1c5 1 true 06 d1c5
+v d7d8214a4669 d7d8214a4669 - - - - - - - -
+r d7d8214a4669 -1 false -
+x d7d8214a4669 -1 false - d7d8214a4669
+v cfae97b52b6819 cfae97b52b6819 - - - - - - - -
+r cfae97b52b6819 7 true cfae97b52b6819
+x cfae97b52b6819 7 true cfae97b52b6819 -
+v 9cd6 9cd6 - 54940 - - - -10596 - -
+r 9cd6 7 false -
+x 9cd6 7 false - 9cd6
+v 017af2ecefa3 017af2ecefa3 - - - - - - - -
+r 017af2ecefa3 4 true 017af2ec
+x 017af2ecefa3 4 true 017af2ec efa3
+v 2900 29 - 41 - - - 41 - -
+r 2900 8 false -
+x 2900 8 false - 2900
+v 0de037 0de037 - - - - - - - -
+r 0de037 4 false -
+x 0de037 4 false - 0de037
+v d94165c614bfe509f6 d94165c614bfe509f6 - - - - - - - -
+r d94165c614bfe509f6 3 true d94165
+x d94165c614bfe509f6 3 true d94165 c614bfe509f6
+v - - - - - - - - - -
+r - 10 false -
+x - 10 false - -
+v a1f8d1 a1f8d1 - - - - - - - -
+r a1f8d1 7 false -
+x a1f8d1 7 false - a1f8d1
+v 82016290b5902ba3 82016290b5902ba3 - - - 11757650361666634114 - - - -6689093712042917502
+r 82016290b5902ba3 7 true 82016290b5902b
+x 82016290b5902ba3 7 true 82016290b5902b a3
+v 168d 168d - 36118 - - - -29418 - -
+r 168d 4 false -
+x 168d 4 false - 168d
+v d24831e23dc5140600 d24831e23dc51406 - - - - - - - -
+r d24831e23dc5140600 9 true d24831e23dc5140600
+x d24831e23dc5140600 9 true d24831e23dc5140600 -
+v aba1a75877705aa7 aba1a75877705aa7 - - - 12059074610128724395 - - - -6387669463580827221
+r aba1a75877705aa7 6 true aba1a7587770
+x aba1a75877705aa7 6 true aba1a7587770 5aa7
+v 9c6d20c2659d68 9c6d20c2659d68 - - - - - - - -
+r 9c6d20c2659d68 -1 false -
+x 9c6d20c2659d68 -1 false - 9c6d20c2659d68
+v - - - - - - - - - -
+r - 1 false -
+x - 1 false - -
+v 460aa9671a0e 460aa9671a0e - - - - - - - -
+r 460aa9671a0e 4 true 460aa967
+x 460aa9671a0e 4 true 460aa967 1a0e
+v 5b0360de 5b0360de - - 3730834267 - - - -564133029 -
+r 5b0360de 4 true 5b0360de
+x 5b0360de 4 true 5b0360de -
+v ffeb ffeb - 60415 - - - -5121 - -
+r ffeb 8 false -
+x ffeb 8 false - ffeb
+v e60b0c1f4500 e60b0c1f45 - - - - - - - -
+r e60b0c1f4500 4 true e60b0c1f
+x e60b0c1f4500 4 true e60b0c1f 4500
+v 5afe34d63e 5afe34d63e - - - - - - - -
+r 5afe34d63e 5 true 5afe34d63e
+x 5afe34d63e 5 true 5afe34d63e -
+v 1d41 1d41 - 16669 - - - 16669 - -
+r 1d41 4 false -
+x 1d41 4 false - 1d41
+v 83b41a58a2a61b63 83b41a58a2a61b63 - - - 7141484850319111299 - - - 7141484850319111299
+r 83b41a58a2a61b63 9 false -
+x 83b41a58a2a61b63 9 false - 83b41a58a2a61b63
+v 870c5680 870c5680 - - 2153122951 - - - -2141844345 -
+r 870c5680 2 true 870c
+x 870c5680 2 true 870c 5680
+v 4483 4483 - 33604 - - - -31932 - -
+r 4483 0 true -
+x 4483 0 true - 4483
+v 346d8295ab 346d8295ab - - - - - - - -
+r 346d8295ab 6 false -
+x 346d8295ab 6 false - 346d8295ab
+v f30846edf120162700 f30846edf1201627 - - - - - - - -
+r f30846edf120162700 9 true f30846edf120162700
+x f30846edf120162700 9 true f30846edf120162700 -
+v e06fc0ee49458aeb e06fc0ee49458aeb - - - 16972454329539653600 - - - -1474289744169898016
+r e06fc0ee49458aeb 7 true e06fc0ee49458a
+x e06fc0ee49458aeb 7 true e06fc0ee49458a eb
+v b99f61bb3e b99f61bb3e - - - - - - - -
+r b99f61bb3e 5 true b99f61bb3e
+x b99f61bb3e 5 true b99f61bb3e -
+v 12a9e3 12a9e3 - - - - - - - -
+r 12a9e3 2 true 12a9
+x 12a9e3 2 true 12a9 e3
+v d42f2e13 d42f2e13 - - 321794004 - - - 321794004 -
+r d42f2e13 1 true d4
+x d42f2e13 1 true d4 2f2e13
+v 37cfff 37cfff - - - - - - - -
+r 37cfff 2 true 37cf
+x 37cfff 2 true 37cf ff
+v 43e59065261fa2e1ce 43e59065261fa2e1ce - - - - - - - -
+r 43e59065261fa2e1ce 1 true 43
+x 43e59065261fa2e1ce 1 true 43 e59065261fa2e1ce
+v 00 - 0 - - - 0 - - -
+r 00 5 false -
+x 00 5 false - 00
+v 51 51 81 - - - 81 - - -
+r 51 0 true -
+x 51 0 true - 51
+v d7 d7 215 - - - -41 - - -
+r d7 5 false -
+x d7 5 false - d7
+v e42ee389ae24 e42ee389ae24 - - - - - - - -
+r e42ee389ae24 6 true e42ee389ae24
+x e42ee389ae24 6 true e42ee389ae24 -
+v b42d35 b42d35 - - - - - - - -
+r b42d35 8 false -
+x b42d35 8 false - b42d35
+v 69bf03046da67e85 69bf03046da67e85 - - - 9619308841258958697 - - - -8827435232450592919
+r 69bf03046da67e85 4 true 69bf0304
+x 69bf03046da67e85 4 true 69bf0304 6da67e85
+v - - - - - - - - - -
+r - 2 false -
+x - 2 false - -
+v 9ab289449f2300 9ab289449f23 - - - - - - - -
+r 9ab289449f2300 5 true 9ab289449f
+x 9ab289449f2300 5 true 9ab289449f 2300
+v fc546606791f4f fc546606791f4f - - - - - - - -
+r fc546606791f4f -1 false -
+x fc546606791f4f -1 false - fc546606791f4f
+v 1cdcca68d3370f73 1cdcca68d3370f73 - - - 8290906820148124700 - - - 8290906820148124700
+r 1cdcca68d3370f73 5 true 1cdcca68d3
+x 1cdcca68d3370f73 5 true 1cdcca68d3 370f73
+v e4475e620f16264e e4475e620f16264e - - - 5631212639404050404 - - - 5631212639404050404
+r e4475e620f16264e 4 true e4475e62
+x e4475e620f16264e 4 true e4475e62 0f16264e
+v 2322dadd 2322dadd - - 3722060323 - - - -572906973 -
+r 2322dadd 9 false -
+x 2322dadd 9 false - 2322dadd
+v 5f310e 5f310e - - - - - - - -
+r 5f310e 9 false -
+x 5f310e 9 false - 5f310e
+v 445d 445d - 23876 - - - 23876 - -
+r 445d 0 true -
+x 445d 0 true - 445d
+v 00 - 0 - - - 0 - - -
+r 00 5 false -
+x 00 5 false - 00
+v - - - - - - - - - -
+r - 5 false -
+x - 5 false - -
+v 252a36 252a36 - - - - - - - -
+r 252a36 5 false -
+x 252a36 5 false - 252a36
+v 6574aaa1 6574aaa1 - - 2712302693 - - - -1582664603 -
+r 6574aaa1 0 true -
+x 6574aaa1 0 true - 6574aaa1
+v 67f46e4be8 67f46e4be8 - - - - - - - -
+r 67f46e4be8 4 true 67f46e4b
+x 67f46e4be8 4 true 67f46e4b e8
+v 6f54a8ab66 6f54a8ab66 - - - - - - - -
+r 6f54a8ab66 2 true 6f54
+x 6f54a8ab66 2 true 6f54 a8ab66
+v c3f5307b2ddef1 c3f5307b2ddef1 - - - - - - - -
+r c3f5307b2ddef1 6 true c3f5307b2dde
+x c3f5307b2ddef1 6 true c3f5307b2dde f1
+v 4000 40 - 64 - - - 64 - -
+r 4000 4 false -
+x 4000 4 false - 4000
+v fc fc 252 - - - -4 - - -
+r fc 7 false -
+x fc 7 false - fc
+v c4c8f14da6bec4af c4c8f14da6bec4af - - - 12665457673554217156 - - - -5781286400155334460
+r c4c8f14da6bec4af 10 false -
+x c4c8f14da6bec4af 10 false - c4c8f14da6bec4af
+v 5e07d2 5e07d2 - - - - - - - -
+r 5e07d2 6 false -
+x 5e07d2 6 false - 5e07d2
+v 409e6292 409e6292 - - 2455936576 - - - -1839030720 -
+r 409e6292 4 true 409e6292
+x 409e6292 4 true 409e6292 -
+v a7 a7 167 - - - -89 - - -
+r a7 7 false -
+x a7 7 false - a7
+v cbdc cbdc - 56523 - - - -9013 - -
+r cbdc 6 false -
+x cbdc 6 false - cbdc
+v e6e500 e6e5 - - - - - - - -
+r e6e500 -1 false -
+x e6e500 -1 false - e6e500
+v bfc2c98ecb6aaa55 bfc2c98ecb6aaa55 - - - 6172863661771178687 - - - 6172863661771178687
+r bfc2c98ecb6aaa55 1 true bf
+x bfc2c98ecb6aaa55 1 true bf c2c98ecb6aaa55
+v 948ecf4895 948ecf4895 - - - - - - - -
+r 948ecf4895 9 false -
+x 948ecf4895 9 false - 948ecf4895
+v - - - - - - - - - -
+r - 4 false -
+x - 4 false - -
+v 23693b5000d5b9d4f1 23693b5000d5b9d4f1 - - - - - - - -
+r 23693b5000d5b9d4f1 8 true 23693b5000d5b9d4
+x 23693b5000d5b9d4f1 8 true 23693b5000d5b9d4 f1
+v 73bfa0b5fa607003b6 73bfa0b5fa607003b6 - - - - - - - -
+r 73bfa0b5fa607003b6 7 true 73bfa0b5fa6070
+x 73bfa0b5fa607003b6 7 true 73bfa0b5fa6070 03b6
+v fcbc8653a2 fcbc8653a2 - - - - - - - -
+r fcbc8653a2 1 true fc
+x fcbc8653a2 1 true fc bc8653a2
+v 12ac00 12ac - - - - - - - -
+r 12ac00 9 false -
+x 12ac00 9 false - 12ac00
+v f5 f5 245 - - - -11 - - -
+r f5 4 false -
+x f5 4 false - f5
+v 4b19960ac7c316 4b19960ac7c316 - - - - - - - -
+r 4b19960ac7c316 1 true 4b
+x 4b19960ac7c316 1 true 4b 19960ac7c316
+v 8b 8b 139 - - - -117 - - -
+r 8b 0 true -
+x 8b 0 true - 8b
+v 48da19a49c 48da19a49c - - - - - - - -
+r 48da19a49c -1 false -
+x 48da19a49c -1 false - 48da19a49c
+v 7cf6e8a67dbcfd9b 7cf6e8a67dbcfd9b - - - 11240347492843845244 - - - -7206396580865706372
+r 7cf6e8a67dbcfd9b 8 true 7cf6e8a67dbcfd9b
+x 7cf6e8a67dbcfd9b 8 true 7cf6e8a67dbcfd9b -
+v 3c3ef534 3c3ef534 - - 888487484 - - - 888487484 -
+r 3c3ef534 10 false -
+x 3c3ef534 10 false - 3c3ef534
+v b0f715a58f2c00 b0f715a58f2c - - - - - - - -
+r b0f715a58f2c00 4 true b0f715a5
+x b0f715a58f2c00 4 true b0f715a5 8f2c00
+v - - - - - - - - - -
+r - 8 false -
+x - 8 false - -
+v 29d26bc1377e 29d26bc1377e - - - - - - - -
+r 29d26bc1377e 4 true 29d26bc1
+x 29d26bc1377e 4 true 29d26bc1 377e
+v 72c9 72c9 - 51570 - - - -13966 - -
+r 72c9 6 false -
+x 72c9 6 false - 72c9
+v f4d996a5e7c6 f4d996a5e7c6 - - - - - - - -
+r f4d996a5e7c6 7 false -
+x f4d996a5e7c6 7 false - f4d996a5e7c6
+v 09a534890578 09a534890578 - - - - - - - -
+r 09a534890578 2 true 09a5
+x 09a534890578 2 true 09a5 34890578
+v faf753b8 faf753b8 - - 3092510714 - - - -1202456582 -
+r faf753b8 7 false -
+x faf753b8 7 false - faf753b8
+v 9b95e0d21400 9b95e0d214 - - - - - - - -
+r 9b95e0d21400 5 true 9b95e0d214
+x 9b95e0d21400 5 true 9b95e0d214 00
+v 67 67 103 - - - 103 - - -
+r 67 7 false -
+x 67 7 false - 67
+v 0f3ed1093a5c21 0f3ed1093a5c21 - - - - - - - -
+r 0f3ed1093a5c21 6 true 0f3ed1093a5c
+x 0f3ed1093a5c21 6 true 0f3ed1093a5c 21
+v - - - - - - - - - -
+r - 4 false -
+x - 4 false - -
+v c008f64fec02 c008f64fec02 - - - - - - - -
+r c008f64fec02 4 true c008f64f
+x c008f64fec02 4 true c008f64f ec02
+v e696446b46f274bd4f e696446b46f274bd4f - - - - - - - -
+r e696446b46f274bd4f 4 true e696446b
+x e696446b46f274bd4f 4 true e696446b 46f274bd4f
+v 916fc0b978e1c8bb99 916fc0b978e1c8bb99 - - - - - - - -
+r 916fc0b978e1c8bb99 10 false -
+x 916fc0b978e1c8bb99 10 false - 916fc0b978e1c8bb99
+v - - - - - - - - - -
+r - 3 false -
+x - 3 false - -
+v 11c4e2707036 11c4e2707036 - - - - - - - -
+r 11c4e2707036 4 true 11c4e270
+x 11c4e2707036 4 true 11c4e270 7036
+v 0ec6 0ec6 - 50702 - - - -14834 - -
+r 0ec6 3 false -
+x 0ec6 3 false - 0ec6
+v 90 90 144 - - - -112 - - -
+r 90 5 false -
+x 90 5 false - 90
+v d36ddc82a7 d36ddc82a7 - - - - - - - -
+r d36ddc82a7 10 false -
+x d36ddc82a7 10 false - d36ddc82a7
+v c2d33be62c33a6fd98 c2d33be62c33a6fd98 - - - - - - - -
+r c2d33be62c33a6fd98 10 false -
+x c2d33be62c33a6fd98 10 false - c2d33be62c33a6fd98
+v - - - - - - - - - -
+r - 5 false -
+x - 5 false - -
+v 1c73746c454900 1c73746c4549 - - - - - - - -
+r 1c73746c454900 2 true 1c73
+x 1c73746c454900 2 true 1c73 746c454900
+v 97 97 151 - - - -105 - - -
+r 97 0 true -
+x 97 0 true - 97
+v acaec9e442 acaec9e442 - - - - - - - -
+r acaec9e442 1 true ac
+x acaec9e442 1 true ac aec9e442
+v 075562d11f59 075562d11f59 - - - - - - - -
+r 075562d11f59 9 false -
+x 075562d11f59 9 false - 075562d11f59
+v d53d6fed4962f7 d53d6fed4962f7 - - - - - - - -
+r d53d6fed4962f7 1 true d5
+x d53d6fed4962f7 1 true d5 3d6fed4962f7
+v - - - - - - - - - -
+r - -1 false -
+x - -1 false - -
+v eded654f eded654f - - 1332080109 - - - 1332080109 -
+r eded654f -1 false -
+x eded654f -1 false - eded654f
+v 00 - 0 - - - 0 - - -
+r 00 3 false -
+x 00 3 false - 00
+v 063525b2 063525b2 - - 2988782854 - - - -1306184442 -
+r 063525b2 6 false -
+x 063525b2 6 false - 063525b2
+v c4d789a40ce2 c4d789a40ce2 - - - - - - - -
+r c4d789a40ce2 5 true c4d789a40c
+x c4d789a40ce2 5 true c4d789a40c e2
+v aaef034eb7a1583bff aaef034eb7a1583bff - - - - - - - -
+r aaef034eb7a1583bff 6 true aaef034eb7a1
+x aaef034eb7a1583bff 6 true aaef034eb7a1 583bff
+v 1b8e4339 1b8e4339 - - 960728603 - - - 960728603 -
+r 1b8e4339 -1 false -
+x 1b8e4339 -1 false - 1b8e4339
+v a14d a14d - 19873 - - - 19873 - -
+r a14d 5 false -
+x a14d 5 false - a14d
+v 7fa85517722c9323 7fa85517722c9323 - - - 2563441481433327743 - - - 2563441481433327743
+r 7fa85517722c9323 -1 false -
+x 7fa85517722c9323 -1 false - 7fa85517722c9323
+v 1f455d00 1f455d - - 6112543 - - - 6112543 -
+r 1f455d00 0 true -
+x 1f455d00 0 true - 1f455d00
+v 01f28066cf 01f28066cf - - - - - - - -
+r 01f28066cf 6 false -
+x 01f28066cf 6 false - 01f28066cf
+v 0490 0490 - 36868 - - - -28668 - -
+r 0490 2 true 0490
+x 0490 2 true 0490 -
+v 186f44 186f44 - - - - - - - -
+r 186f44 8 false -
+x 186f44 8 false - 186f44
+v 7268cc 7268cc - - - - - - - -
+r 7268cc 5 false -
+x 7268cc 5 false - 7268cc
+v 158f8953d00f8b6136 158f8953d00f8b6136 - - - - - - - -
+r 158f8953d00f8b6136 1 true 15
+x 158f8953d00f8b6136 1 true 15 8f8953d00f8b6136
+v - - - - - - - - - -
+r - 8 false -
+x - 8 false - -
+v 24098f9d1800 24098f9d18 - - - - - - - -
+r 24098f9d1800 6 true 24098f9d1800
+x 24098f9d1800 6 true 24098f9d1800 -
+v d33b36547131 d33b36547131 - - - - - - - -
+r d33b36547131 10 false -
+x d33b36547131 10 false - d33b36547131
+v 32ef10b3689fb5 32ef10b3689fb5 - - - - - - - -
+r 32ef10b3689fb5 2 true 32ef
+x 32ef10b3689fb5 2 true 32ef 10b3689fb5
+v 6382756c271ade 6382756c271ade - - - - - - - -
+r 6382756c271ade 3 true 638275
+x 6382756c271ade 3 true 638275 6c271ade
+v 9b 9b 155 - - - -101 - - -
+r 9b 6 false -
+x 9b 6 false - 9b
+v f9 f9 249 - - - -7 - - -
+r f9 5 false -
+x f9 5 false - f9
+v ee7f72a47ae3a0f7cc ee7f72a47ae3a0f7cc - - - - - - - -
+r ee7f72a47ae3a0f7cc 2 true ee7f
+x ee7f72a47ae3a0f7cc 2 true ee7f 72a47ae3a0f7cc
+v - - - - - - - - - -
+r - 6 false -
+x - 6 false - -
+v 099e4b3121 099e4b3121 - - - - - - - -
+r 099e4b3121 1 true 09
+x 099e4b3121 1 true 09 9e4b3121
+v 09 09 9 - - - 9 - - -
+r 09 5 false -
+x 09 5 false - 09
+v cab3 cab3 - 46026 - - - -19510 - -
+r cab3 10 false -
+x cab3 10 false - cab3
+v 0ebbe0f7 0ebbe0f7 - - 4158700302 - - - -136266994 -
+r 0ebbe0f7 0 true -
+x 0ebbe0f7 0 true - 0ebbe0f7
+v 275853e8 275853e8 - - 3897776167 - - - -397191129 -
+r 275853e8 4 true 275853e8
+x 275853e8 4 true 275853e8 -
+v 58bc 58bc - 48216 - - - -17320 - -
+r 58bc 1 true 58
+x 58bc 1 true 58 bc
+v 460ea3dcec00 460ea3dcec - - - - - - - -
+r 460ea3dcec00 5 true 460ea3dcec
+x 460ea3dcec00 5 true 460ea3dcec 00
+v b4b3cd1d b4b3cd1d - - 500020148 - - - 500020148 -
+r b4b3cd1d 3 true b4b3cd
+x b4b3cd1d 3 true b4b3cd 1d
+v 896c8afc 896c8afc - - 4236930185 - - - -58037111 -
+r 896c8afc 7 false -
+x 896c8afc 7 false - 896c8afc
+v 1f892cb2b32d4eb197 1f892cb2b32d4eb197 - - - - - - - -
+r 1f892cb2b32d4eb197 3 true 1f892c
+x 1f892cb2b32d4eb197 3 true 1f892c b2b32d4eb197
+v a267fb16dc06 a267fb16dc06 - - - - - - - -
+r a267fb16dc06 4 true a267fb16
+x a267fb16dc06 4 true a267fb16 dc06
+v - - - - - - - - - -
+r - 4 false -
+x - 4 false - -
+v c7 c7 199 - - - -57 - - -
+r c7 9 false -
+x c7 9 false - c7
+v 8717ea1a073f00 8717ea1a073f - - - - - - - -
+r 8717ea1a073f00 4 true 8717ea1a
+x 8717ea1a073f00 4 true 8717ea1a 073f00
+v 3fa6d7bb 3fa6d7bb - - 3151472191 - - - -1143495105 -
+r 3fa6d7bb 3 true 3fa6d7
+x 3fa6d7bb 3 true 3fa6d7 bb
+v 37742856ee 37742856ee - - - - - - - -
+r 37742856ee 1 true 37
+x 37742856ee 1 true 37 742856ee
+v 7f6f218623924aa872 7f6f218623924aa872 - - - - - - - -
+r 7f6f218623924aa872 8 true 7f6f218623924aa8
+x 7f6f218623924aa872 8 true 7f6f218623924aa8 72
+v d80a33edacfd d80a33edacfd - - - - - - - -
+r d80a33edacfd 6 true d80a33edacfd
+x d80a33edacfd 6 true d80a33edacfd -
+v d3768d37bdb0779fdc d3768d37bdb0779fdc - - - - - - - -
+r d3768d37bdb0779fdc 7 true d3768d37bdb077
+x d3768d37bdb0779fdc 7 true d3768d37bdb077 9fdc
+v - - - - - - - - - -
+r - 4 false -
+x - 4 false - -
+v d64da600 d64da6 - - 10898902 - - - 10898902 -
+r d64da600 -1 false -
+x d64da600 -1 false - d64da600
+v 1ac36c34 1ac36c34 - - 879543066 - - - 879543066 -
+r 1ac36c34 2 true 1ac3
+x 1ac36c34 2 true 1ac3 6c34
+v ba990b81 ba990b81 - - 2165021114 - - - -2129946182 -
+r ba990b81 10 false -
+x ba990b81 10 false - ba990b81
+v efa703c9 efa703c9 - - 3372460015 - - - -922507281 -
+r efa703c9 -1 false -
+x efa703c9 -1 false - efa703c9
+v d547207c d547207c - - 2082490325 - - - 2082490325 -
+r d547207c 9 false -
+x d547207c 9 false - d547207c
+v 254b73b707a8e46a 254b73b707a8e46a - - - 7702466013806414629 - - - 7702466013806414629
+r 254b73b707a8e46a 5 true 254b73b707
+x 254b73b707a8e46a 5 true 254b73b707 a8e46a
+v e9403525 e9403525 - - 624247017 - - - 624247017 -
+r e9403525 0 true -
+x e9403525 0 true - e9403525
+v 364333f413593c00 364333f413593c - - - 16986440838890294 - - - 16986440838890294
+r 364333f413593c00 0 true -
+x 364333f413593c00 0 true - 364333f413593c00
+v 1068 1068 - 26640 - - - 26640 - -
+r 1068 4 false -
+x 1068 4 false - 1068
+v db8ceef21e1c db8ceef21e1c - - - - - - - -
+r db8ceef21e1c 3 true db8cee
+x db8ceef21e1c 3 true db8cee f21e1c
+v fe75aa54a3b9 fe75aa54a3b9 - - - - - - - -
+r fe75aa54a3b9 1 true fe
+x fe75aa54a3b9 1 true fe 75aa54a3b9
+v b44d b44d - 19892 - - - 19892 - -
+r b44d 9 false -
+x b44d 9 false - b44d
+v 2dd4de0efed32be0cb 2dd4de0efed32be0cb - - - - - - - -
+r 2dd4de0efed32be0cb 1 true 2d
+x 2dd4de0efed32be0cb 1 true 2d d4de0efed32be0cb
+v 59096ae6b623800c 59096ae6b623800c - - - 900759193930828121 - - - 900759193930828121
+r 59096ae6b623800c 1 true 59
+x 59096ae6b623800c 1 true 59 096ae6b623800c
+v 6200 62 - 98 - - - 98 - -
+r 6200 2 true 6200
+x 6200 2 true 6200 -
+v 4b5decd9 4b5decd9 - - 3656146251 - - - -638821045 -
+r 4b5decd9 9 false -
+x 4b5decd9 9 false - 4b5decd9
+v 99529afe40737fab 99529afe40737fab - - - 12357722625514558105 - - - -6089021448194993511
+r 99529afe40737fab 9 false -
+x 99529afe40737fab 9 false - 99529afe40737fab
+v 8e1ca7bc2c5e2bd8 8e1ca7bc2c5e2bd8 - - - 15576647282427632782 - - - -2870096791281918834
+r 8e1ca7bc2c5e2bd8 5 true 8e1ca7bc2c
+x 8e1ca7bc2c5e2bd8 5 true 8e1ca7bc2c 5e2bd8
+v c66e2619209c c66e2619209c - - - - - - - -
+r c66e2619209c 5 true c66e261920
+x c66e2619209c 5 true c66e261920 9c
+v 694d06752c7be86dab 694d06752c7be86dab - - - - - - - -
+r 694d06752c7be86dab -1 false -
+x 694d06752c7be86dab -1 false - 694d06752c7be86dab
+v - - - - - - - - - -
+r - 9 false -
+x - 9 false - -
+v beaab700 beaab7 - - 12036798 - - - 12036798 -
+r beaab700 0 true -
+x beaab700 0 true - beaab700
+v aa89e06f0b8d6269 aa89e06f0b8d6269 - - - 7593787001961220522 - - - 7593787001961220522
+r aa89e06f0b8d6269 -1 false -
+x aa89e06f0b8d6269 -1 false - aa89e06f0b8d6269
+v f5a0d693be9493 f5a0d693be9493 - - - - - - - -
+r f5a0d693be9493 0 true -
+x f5a0d693be9493 0 true - f5a0d693be9493
+v c3d4b27f6bde4cb2 c3d4b27f6bde4cb2 - - - 12847888390266475715 - - - -5598855683443075901
+r c3d4b27f6bde4cb2 9 false -
+x c3d4b27f6bde4cb2 9 false - c3d4b27f6bde4cb2
+v 125293662fbeb716 125293662fbeb716 - - - 1636986100366135826 - - - 1636986100366135826
+r 125293662fbeb716 9 false -
+x 125293662fbeb716 9 false - 125293662fbeb716
+v 169d 169d - 40214 - - - -25322 - -
+r 169d 9 false -
+x 169d 9 false - 169d
+v d55b19 d55b19 - - - - - - - -
+r d55b19 9 false -
+x d55b19 9 false - d55b19
+v 8d11e8397cdfe43b00 8d11e8397cdfe43b - - - - - - - -
+r 8d11e8397cdfe43b00 7 true 8d11e8397cdfe4
+x 8d11e8397cdfe43b00 7 true 8d11e8397cdfe4 3b00
+v 589f5006be62c9 589f5006be62c9 - - - - - - - -
+r 589f5006be62c9 3 true 589f50
+x 589f5006be62c9 3 true 589f50 06be62c9
+v d5c9084a8e1cdc d5c9084a8e1cdc - - - - - - - -
+r d5c9084a8e1cdc 6 true d5c9084a8e1c
+x d5c9084a8e1cdc 6 true d5c9084a8e1c dc
+v 45 45 69 - - - 69 - - -
+r 45 -1 false -
+x 45 -1 false - 45
+v 88 88 136 - - - -120 - - -
+r 88 9 false -
+x 88 9 false - 88
+v - - - - - - - - - -
+r - 9 false -
+x - 9 false - -
+v b887820ec11c b887820ec11c - - - - - - - -
+r b887820ec11c 6 true b887820ec11c
+x b887820ec11c 6 true b887820ec11c -
+v 12fa34cc00 12fa34cc - - - - - - - -
+r 12fa34cc00 0 true -
+x 12fa34cc00 0 true - 12fa34cc00
+v b01358cde3 b01358cde3 - - - - - - - -
+r b01358cde3 8 false -
+x b01358cde3 8 false - b01358cde3
+v - - - - - - - - - -
+r - 2 false -
+x - 2 false - -
+v 1fadc9 1fadc9 - - - - - - - -
+r 1fadc9 2 true 1fad
+x 1fadc9 2 true 1fad c9
+v 91367dfcfc87748609 91367dfcfc87748609 - - - - - - - -
+r 91367dfcfc87748609 -1 false -
+x 91367dfcfc87748609 -1 false - 91367dfcfc87748609
+v b7b191 b7b191 - - - - - - - -
+r b7b191 2 true b7b1
+x b7b191 2 true b7b1 91
+v 60a76b741ab2881807 60a76b741ab2881807 - - - - - - - -
+r 60a76b741ab2881807 -1 false -
+x 60a76b741ab2881807 -1 false - 60a76b741ab2881807
+v 304d00 304d - - - - - - - -
+r 304d00 7 false -
+x 304d00 7 false - 304d00
+v 6d2b25824f 6d2b25824f - - - - - - - -
+r 6d2b25824f 1 true 6d
+x 6d2b25824f 1 true 6d 2b25824f
+v e3c9beb348545db6 e3c9beb348545db6 - - - 13140751958966979043 - - - -5305992114742572573
+r e3c9beb348545db6 1 true e3
+x e3c9beb348545db6 1 true e3 c9beb348545db6
+v 0d 0d 13 - - - 13 - - -
+r 0d -1 false -
+x 0d -1 false - 0d
+v dced9e9c5cc19961ca dced9e9c5cc19961ca - - - - - - - -
+r dced9e9c5cc19961ca 0 true -
+x dced9e9c5cc19961ca 0 true - dced9e9c5cc19961ca
+v a222ea7c71d0e566 a222ea7c71d0e566 - - - 7414561547380990626 - - - 7414561547380990626
+r a222ea7c71d0e566 5 true a222ea7c71
+x a222ea7c71d0e566 5 true a222ea7c71 d0e566
+v efbcac7311 efbcac7311 - - - - - - - -
+r efbcac7311 0 true -
+x efbcac7311 0 true - efbcac7311
+v 2400 24 - 36 - - - 36 - -
+r 2400 -1 false -
+x 2400 -1 false - 2400
+v 5c951a 5c951a - - - - - - - -
+r 5c951a -1 false -
+x 5c951a -1 false - 5c951a
+v 3cb1d861 3cb1d861 - - 1641591100 - - - 1641591100 -
+r 3cb1d861 6 false -
+x 3cb1d861 6 false - 3cb1d861
+v 5cffe54f 5cffe54f - - 1340473180 - - - 1340473180 -
+r 5cffe54f 6 false -
+x 5cffe54f 6 false - 5cffe54f
+v 48be46cc3b3b9f24 48be46cc3b3b9f24 - - - 2638893034678697544 - - - 2638893034678697544
+r 48be46cc3b3b9f24 7 true 48be46cc3b3b9f
+x 48be46cc3b3b9f24 7 true 48be46cc3b3b9f 24
+v f38e68841ecd f38e68841ecd - - - - - - - -
+r f38e68841ecd 3 true f38e68
+x f38e68841ecd 3 true f38e68 841ecd
+v - - - - - - - - - -
+r - 5 false -
+x - 5 false - -
+v 150a779500 150a7795 - - - - - - - -
+r 150a779500 0 true -
+x 150a779500 0 true - 150a779500
+v 8c51a793cb62ce81f1 8c51a793cb62ce81f1 - - - - - - - -
+r 8c51a793cb62ce81f1 0 true -
+x 8c51a793cb62ce81f1 0 true - 8c51a793cb62ce81f1
+v 2a391462e12a17ae69 2a391462e12a17ae69 - - - - - - - -
+r 2a391462e12a17ae69 5 true 2a391462e1
+x 2a391462e12a17ae69 5 true 2a391462e1 2a17ae69
+v 1114b50d7ec86241 1114b50d7ec86241 - - - 4711548603904365585 - - - 4711548603904365585
+r 1114b50d7ec86241 9 false -
+x 1114b50d7ec86241 9 false - 1114b50d7ec86241
+v - - - - - - - - - -
+r - 2 false -
+x - 2 false - -
+v fd0ae11e4359b5 fd0ae11e4359b5 - - - - - - - -
+r fd0ae11e4359b5 7 true fd0ae11e4359b5
+x fd0ae11e4359b5 7 true fd0ae11e4359b5 -
+v 38cc13af122486f5 38cc13af122486f5 - - - 17691867848836893752 - - - -754876224872657864
+r 38cc13af122486f5 4 true 38cc13af
+x 38cc13af122486f5 4 true 38cc13af 122486f5
+v 9dc9b41643ba23b300 9dc9b41643ba23b3 - - - - - - - -
+r 9dc9b41643ba23b300 1 true 9d
+x 9dc9b41643ba23b300 1 true 9d c9b41643ba23b300
+v 60fadf00fb7799d7 60fadf00fb7799d7 - - - 15535580309526411872 - - - -2911163764183139744
+r 60fadf00fb7799d7 1 true 60
+x 60fadf00fb7799d7 1 true 60 fadf00fb7799d7
+v e5 e5 229 - - - -27 - - -
+r e5 4 false -
+x e5 4 false - e5
+v 18d9fa 18d9fa - - - - - - - -
+r 18d9fa 6 false -
+x 18d9fa 6 false - 18d9fa
+v 18fab12594 18fab12594 - - - - - - - -
+r 18fab12594 2 true 18fa
+x 18fab12594 2 true 18fa b12594
+v - - - - - - - - - -
+r - 10 false -
+x - 10 false - -
+v f3 f3 243 - - - -13 - - -
+r f3 5 false -
+x f3 5 false - f3
+v 59f1c6b9c5a800 59f1c6b9c5a8 - - - - - - - -
+r 59f1c6b9c5a800 2 true 59f1
+x 59f1c6b9c5a800 2 true 59f1 c6b9c5a800
+v db5952a6 db5952a6 - - 2790414811 - - - -1504552485 -
+r db5952a6 2 true db59
+x db5952a6 2 true db59 52a6
+v 8a6893ec 8a6893ec - - 3969083530 - - - -325883766 -
+r 8a6893ec 4 true 8a6893ec
+x 8a6893ec 4 true 8a6893ec -
+v ea3218 ea3218 - - - - - - - -
+r ea3218 2 true ea32
+x ea3218 2 true ea32 18
+v 54534d1ee4 54534d1ee4 - - - - - - - -
+r 54534d1ee4 9 false -
+x 54534d1ee4 9 false - 54534d1ee4
+v c1 c1 193 - - - -63 - - -
+r c1 5 false -
+x c1 5 false - c1
+v ade87120f3 ade87120f3 - - - - - - - -
+r ade87120f3 6 false -
+x ade87120f3 6 false - ade87120f3
+v cabc72d41f2700 cabc72d41f27 - - - - - - - -
+r cabc72d41f2700 4 true cabc72d4
+x cabc72d41f2700 4 true cabc72d4 1f2700
+v - - - - - - - - - -
+r - 6 false -
+x - 6 false - -
+v 8054a1f4eefd 8054a1f4eefd - - - - - - - -
+r 8054a1f4eefd 7 false -
+x 8054a1f4eefd 7 false - 8054a1f4eefd
+v 769b04fed86907 769b04fed86907 - - - - - - - -
+r 769b04fed86907 5 true 769b04fed8
+x 769b04fed86907 5 true 769b04fed8 6907
+v 54 54 84 - - - 84 - - -
+r 54 0 true -
+x 54 0 true - 54
+v - - - - - - - - - -
+r - -1 false -
+x - -1 false - -
+v 27641a9b 27641a9b - - 2602198055 - - - -1692769241 -
+r 27641a9b -1 false -
+x 27641a9b -1 false - 27641a9b
+v - - - - - - - - - -
+r - 1 false -
+x - 1 false - -
+v 6271765e38d48264 6271765e38d48264 - - - 7242584489333256546 - - - 7242584489333256546
+r 6271765e38d48264 8 true 6271765e38d48264
+x 6271765e38d48264 8 true 6271765e38d48264 -
+v 633425a15b0586 633425a15b0586 - - - - - - - -
+r 633425a15b0586 4 true 633425a1
+x 633425a15b0586 4 true 633425a1 5b0586
+v 440358c360 440358c360 - - - - - - - -
+r 440358c360 8 false -
+x 440358c360 8 false - 440358c360
+v c7 c7 199 - - - -57 - - -
+r c7 3 false -
+x c7 3 false - c7
+v - - - - - - - - - -
+r - 9 false -
+x - 9 false - -
+v 2d 2d 45 - - - 45 - - -
+r 2d 9 false -
+x 2d 9 false - 2d
+v 1caa85cf5c00 1caa85cf5c - - - - - - - -
+r 1caa85cf5c00 -1 false -
+x 1caa85cf5c00 -1 false - 1caa85cf5c00
+v 6bbd761cd1 6bbd761cd1 - - - - - - - -
+r 6bbd761cd1 7 false -
+x 6bbd761cd1 7 false - 6bbd761cd1
+v 801403587b6081a547 801403587b6081a547 - - - - - - - -
+r 801403587b6081a547 8 true 801403587b6081a5
+x 801403587b6081a547 8 true 801403587b6081a5 47
+v a32171 a32171 - - - - - - - -
+r a32171 -1 false -
+x a32171 -1 false - a32171
+v - - - - - - - - - -
+r - 1 false -
+x - 1 false - -
+v - - - - - - - - - -
+r - 7 false -
+x - 7 false - -
+v f6 f6 246 - - - -10 - - -
+r f6 5 false -
+x f6 5 false - f6
+v 00 - 0 - - - 0 - - -
+r 00 10 false -
+x 00 10 false - 00
+v b9d9341054c4bb b9d9341054c4bb - - - - - - - -
+r b9d9341054c4bb 1 true b9
+x b9d9341054c4bb 1 true b9 d9341054c4bb
+v bc1200c091 bc1200c091 - - - - - - - -
+r bc1200c091 2 true bc12
+x bc1200c091 2 true bc12 00c091
+v - - - - - - - - - -
+r - 8 false -
+x - 8 false - -
+v bac7fa1179f5 bac7fa1179f5 - - - - - - - -
+r bac7fa1179f5 7 false -
+x bac7fa1179f5 7 false - bac7fa1179f5
+v 56 56 86 - - - 86 - - -
+r 56 3 false -
+x 56 3 false - 56
+v dd967a3b297b9f9eb1 dd967a3b297b9f9eb1 - - - - - - - -
+r dd967a3b297b9f9eb1 7 true dd967a3b297b9f
+x dd967a3b297b9f9eb1 7 true dd967a3b297b9f 9eb1
+v 2b9b699a06fe00 2b9b699a06fe - - - - - - - -
+r 2b9b699a06fe00 10 false -
+x 2b9b699a06fe00 10 false - 2b9b699a06fe00
+v - - - - - - - - - -
+r - 7 false -
+x - 7 false - -
+v e050 e050 - 20704 - - - 20704 - -
+r e050 9 false -
+x e050 9 false - e050
+v 4b 4b 75 - - - 75 - - -
+r 4b -1 false -
+x 4b -1 false - 4b
+v 861a1751d0 861a1751d0 - - - - - - - -
+r 861a1751d0 10 false -
+x 861a1751d0 10 false - 861a1751d0
+v 16d97b 16d97b - - - - - - - -
+r 16d97b 6 false -
+x 16d97b 6 false - 16d97b
+v 1049c4475a732ebd 1049c4475a732ebd - - - 13631959953685367056 - - - -4814784120024184560
+r 1049c4475a732ebd 9 false -
+x 1049c4475a732ebd 9 false - 1049c4475a732ebd
+v - - - - - - - - - -
+r - 6 false -
+x - 6 false - -
+v 95c29f8000a7a4b5 95c29f8000a7a4b5 - - - 13088770037645296277 - - - -5357974036064255339
+r 95c29f8000a7a4b5 2 true 95c2
+x 95c29f8000a7a4b5 2 true 95c2 9f8000a7a4b5
+v cc8a7d185c cc8a7d185c - - - - - - - -
+r cc8a7d185c 10 false -
+x cc8a7d185c 10 false - cc8a7d185c
+v 5cc045a4f40fbbf1f0 5cc045a4f40fbbf1f0 - - - - - - - -
+r 5cc045a4f40fbbf1f0 2 true 5cc0
+x 5cc045a4f40fbbf1f0 2 true 5cc0 45a4f40fbbf1f0
+v a5a754aea8 a5a754aea8 - - - - - - - -
+r a5a754aea8 9 false -
+x a5a754aea8 9 false - a5a754aea8
+v d6 d6 214 - - - -42 - - -
+r d6 -1 false -
+x d6 -1 false - d6
+v f161cc4e0885 f161cc4e0885 - - - - - - - -
+r f161cc4e0885 0 true -
+x f161cc4e0885 0 true - f161cc4e0885
+v 5f1500 5f15 - - - - - - - -
+r 5f1500 5 false -
+x 5f1500 5 false - 5f1500
+v 3049ed6b 3049ed6b - - 1810712880 - - - 1810712880 -
+r 3049ed6b 3 true 3049ed
+x 3049ed6b 3 true 3049ed 6b
+v 71aa 71aa - 43633 - - - -21903 - -
+r 71aa -1 false -
+x 71aa -1 false - 71aa
+v 4f9647dd 4f9647dd - - 3712456271 - - - -582511025 -
+r 4f9647dd 0 true -
+x 4f9647dd 0 true - 4f9647dd
+v - - - - - - - - - -
+r - 3 false -
+x - 3 false - -
+v e36bd1c5af e36bd1c5af - - - - - - - -
+r e36bd1c5af 6 false -
+x e36bd1c5af 6 false - e36bd1c5af
+v 11a75e9913 11a75e9913 - - - - - - - -
+r 11a75e9913 4 true 11a75e99
+x 11a75e9913 4 true 11a75e99 13
+v 00 - 0 - - - 0 - - -
+r 00 10 false -
+x 00 10 false - 00
+v 49294f 49294f - - - - - - - -
+r 49294f 3 true 49294f
+x 49294f 3 true 49294f -
+v 4450 4450 - 20548 - - - 20548 - -
+r 4450 0 true -
+x 4450 0 true - 4450
+v a3779605adf7 a3779605adf7 - - - - - - - -
+r a3779605adf7 0 true -
+x a3779605adf7 0 true - a3779605adf7
+v - - - - - - - - - -
+r - 9 false -
+x - 9 false - -
+v - - - - - - - - - -
+r - 0 true -
+x - 0 true - -
+v 595c 595c - 23641 - - - 23641 - -
+r 595c 0 true -
+x 595c 0 true - 595c
+v 2374205afb5700 2374205afb57 - - - - - - - -
+r 2374205afb5700 0 true -
+x 2374205afb5700 0 true - 2374205afb5700
+v 96a72c9653 96a72c9653 - - - - - - - -
+r 96a72c9653 6 false -
+x 96a72c9653 6 false - 96a72c9653
+v ddc91ee11fda ddc91ee11fda - - - - - - - -
+r ddc91ee11fda 2 true ddc9
+x ddc91ee11fda 2 true ddc9 1ee11fda
+v 548421122fc347b5 548421122fc347b5 - - - 13062623851146478676 - - - -5384120222563072940
+r 548421122fc347b5 9 false -
+x 548421122fc347b5 9 false - 548421122fc347b5
+v 313bdd721f7a0e3c 313bdd721f7a0e3c - - - 4327530567439301425 - - - 4327530567439301425
+r 313bdd721f7a0e3c 6 true 313bdd721f7a
+x 313bdd721f7a0e3c 6 true 313bdd721f7a 0e3c
+v 8684acf994d10cae6c 8684acf994d10cae6c - - - - - - - -
+r 8684acf994d10cae6c 0 true -
+x 8684acf994d10cae6c 0 true - 8684acf994d10cae6c
+v de08fcd204 de08fcd204 - - - - - - - -
+r de08fcd204 10 false -
+x de08fcd204 10 false - de08fcd204
+v db00 db - 219 - - - 219 - -
+r db00 10 false -
+x db00 10 false - db00
+h d8087bc24d27ccadc6291fdf8296c5003390b4 true 3262843096 10061 44492 3743361478 12949122
+h 601ae94cd4a508b9b555686c3ab5 false 0 0 0 0 0
+h 96a4019afdcfb0110687a13640679843a4 true 2583798934 53245 4528 916555526 1134061376
+h c1a071a1c52ea6e73a651fbe29 false 0 0 0 0 0
+h 15a5b1094b6dcb564d600c635217e9caa1 true 162637077 27979 22219 1661755469 3404273490
+h 28705a12dbee3c16052d89bb7009 false 0 0 0 0 0
+h 5dd59d0de85e5803717312a79082d529321f true 228447581 24296 856 2803004273 701858448
+h e000fd4d3d05a1d765dd4c27c76be1c271b8ed true 1308426464 1341 55201 659348837 3269553095
+h d0b518c8fb71d0590b71b9a9f3b324 false 0 0 0 0 0
+h eee4b515aa53f58e2dd0b08d4ad9b648b2296f true 364242158 21418 36597 2377175085 1219942730
+h b78ced085979f3c839072f9e007cef1b77a2 true 149785783 31065 51443 2653882169 468679680
+h 6a8cb99b0768fdc6134980dff6ccd7b141d403 true 2612628586 26631 50941 3749726483 2983709942
+h 906aecb4c326726d68414038 false 0 0 0 0 0
+h 89712ca10ef87fb23b997f3eb8 false 0 0 0 0 0
+h 9d71fe62e4848e839f02e48d415838 false 0 0 0 0 0
+h d8dde6d843037bc3a589c0b9235f75 false 0 0 0 0 0
+h 0495052a12c2a968a1188525d6f22ab2914420 true 705008900 49682 26793 629479585 2989159126
+h 0f7e5a393e4ef0cbd1862ada80 false 0 0 0 0 0
+h 34bb0d8ad192349cdb917b3b761c55 false 0 0 0 0 0
+h 61babfb20a20d4674febd32fb2a761 false 0 0 0 0 0
+h 6d476d9b11070b58728d84e24cbb22fbeac7f1 true 2607630189 1809 22539 3800337778 4213357388
+h eafe0dcb02abe88b897e3630 false 0 0 0 0 0
+h c332cf982f9751f7acf9f397bf208a3ae7 true 2563715779 38703 63313 2549348780 982130879
+h d2e1a320fc79826ca28fc926ad76 false 0 0 0 0 0
+h ee2105febbbc513b7f093122 false 0 0 0 0 0
+h 2d2babe4792751f946964b2a0d15d1223d3b true 3836422957 10105 63825 709596742 584127757
+h 165086f62444ff4a0d71f2578c false 0 0 0 0 0
+h d61da9ba107791aaed7677f9 false 0 0 0 0 0
+h 2b8e5930d70796dbd57066a79f111860f93a50 true 811175467 2007 56214 2808508629 1612190111
+h 6bf14a6b7d00b505089f276e false 0 0 0 0 0
+h 4480ff210a27f3db41f48a19 false 0 0 0 0 0
+h 9789f6b882a30b987819f242354800 false 0 0 0 0 0
+h 403464cd44fbd7b4b6529c3a7fd13a2a29 true 3445896256 64324 46295 983323318 708497791
+h c9de477c5eae6413346ca18fe06afdd4cbe2d1 true 2085084873 44638 4964 2409720884 3573377760
+h c2ba1180e3ba2067134d8ecbaf86229271f9 true 2148645570 47843 26400 3415100691 2451736239
+h a6e8267c77a973fa814bfbb97ae3 false 0 0 0 0 0
+h b56012d6bd6002652be2b1571a false 0 0 0 0 0
+h 1ff533abf062d6c3c3bd8496bd935bd7 true 2872309023 25328 50134 2525281731 3613103037
+h e99df00058f9361a7bda044e false 0 0 0 0 0
+h 6818f6b38bd4ee2bb496daffdb80 false 0 0 0 0 0
+h 1165f555ea9b345c831efde8b7c0c4 false 0 0 0 0 0
+h 8e58ee48941743ca8df0853dbf3e false 0 0 0 0 0
+h d7d9bfd899ed382009fd3e4ebbf6 false 0 0 0 0 0
+h 65dfc06a3c45dc1759ce7d87e97e8eea true 1791024997 17724 6108 2273168985 3935207145
+h 78eadf2ab56e7ee252c46e7cda22cb1849b813 true 719317624 28341 57982 2087634002 415965914
+h edb6d351120321ff00667c364a48 false 0 0 0 0 0
+h 29244521dbfacd02a5085d32cdcb9c false 0 0 0 0 0
+h d73db1e0d1e3337179ca2b7a false 0 0 0 0 0
+h 1b0b36ea3c10b40b3bf8dd79b8 false 0 0 0 0 0
+h 84bfc94dc72b32b5099cdc4ff6 false 0 0 0 0 0
+o 15240757353594370855 10043 658238056 2827110923771871955 10043 658238056 2827110923771871955
+o 8037388051503075423 24400 1599131475 6868217390778911343 24400 1599131475 6868217390778911343
+o 2753646007398329355 2924 191637068 823074941722834470 2924 191637068 823074941722834470
+o 11588618711757480305 29153 1910620087 8206050790105404320 29153 1910620087 8206050790105404320
+o 13837341274302702124 11490 753051994 3234333688885676224 11490 753051994 3234333688885676224
+o 10251039210373618702 3740 245164920 1052975317167195022 3740 245164920 1052975317167195022
+o 2091979197418377774 11794 772972811 3319892948223723549 11794 772972811 3319892948223723549
+o 15040152512109175845 9572 627373835 2694550103797774800 9572 627373835 2694550103797774800
+o 396323965516019227 7030 460754684 1978926301591273477 7030 460754684 1978926301591273477
+o 17333855137286093753 47483 3111847070 13365281397552025328 47483 3111847070 13365281397552025328
+o 7191845392428766715 64277 4212473799 18092437203162615395 64277 4212473799 18092437203162615395
+o 15720587968902643319 30654 2008987754 8628536703503510234 30654 2008987754 8628536703503510234
+o 15879956698531181037 60721 3979446608 17091593039617482972 60721 3979446608 17091593039617482972
+o 15343427077438139328 49259 3228290891 13865403801551105748 49259 3228290891 13865403801551105748
+o 2012631141493635129 14840 972594460 4177261399519391259 14840 972594460 4177261399519391259
+o 17919355817477567684 50292 3295974616 14156103184910102264 50292 3295974616 14156103184910102264
+o 9092264063535192774 50842 3331985455 14310768564237577854 50842 3331985455 14310768564237577854
+o 16719158218792167201 8679 568830062 2443106516784449256 8679 568830062 2443106516784449256
+o 8002943311820764949 5431 355969642 1528877973076840559 5431 355969642 1528877973076840559
+o 10284587533353129240 6293 412478490 1771581628598041230 6293 412478490 1771581628598041230
+o 1951925084458125706 35337 2315865543 9946566771360208411 35337 2315865543 9946566771360208411
+o 17031991211623136578 16957 1111318402 4773076195334512108 16957 1111318402 4773076195334512108
+o 7604798060276801393 29151 1910464571 8205382854954944873 29151 1910464571 8205382854954944873
+o 6038878198193615669 13683 896741077 3851473601805405779 13683 896741077 3851473601805405779
+o 2703713186253926534 34416 2255500393 9687300427565270309 34416 2255500393 9687300427565270309
+o 8996402356795102823 26454 1733706317 7446211933585594748 26454 1733706317 7446211933585594748
+o 11592371903477939887 44926 2944271811 12645551142326034592 44926 2944271811 12645551142326034592
+o 11219445863131075422 24147 1582540736 6796960708148507547 24147 1582540736 6796960708148507547
+o 10003607057525381665 8474 555377680 2385328975195132810 8474 555377680 2385328975195132810
+o 8991491250445007096 63672 4172860991 17922301489904207996 63672 4172860991 17922301489904207996
+o 4509527023456090322 54008 3539476338 15201935120686552382 54008 3539476338 15201935120686552382
+o 17763383586401142581 13767 902263268 3875191229536240886 13767 902263268 3875191229536240886
+o 4950096582383674375 1956 128244332 550805214476022340 1956 128244332 550805214476022340
+o 14838197026026842950 18027 1181455931 5074314587807804365 18027 1181455931 5074314587807804365
+o 14962278213178412072 10444 684462311 2939743244355937487 10444 684462311 2939743244355937487
+o 4623444057671695422 15996 1048340952 4502590107651746112 15996 1048340952 4502590107651746112
+o 8407022113731657880 38976 2554385651 10971002832714378100 38976 2554385651 10971002832714378100
+o 14959320696776216131 17358 1137606260 4885981686353795791 17358 1137606260 4885981686353795791
+o 13831916651376522600 26805 1756699624 7544967437881898175 26805 1756699624 7544967437881898175
+o 1045036032028820899 41925 2747633658 11800996705648148494 41925 2747633658 11800996705648148494
+o 374540136945427809 24869 1629864488 7000214674040041989 24869 1629864488 7000214674040041989
+o 12260588953813370118 1733 113582001 487830982684845738 1733 113582001 487830982684845738
+o 7069660999819915380 29936 1961931264 8426430616844311650 29936 1961931264 8426430616844311650
+o 13823806167291915659 35821 2347583917 10082796150127515839 35821 2347583917 10082796150127515839
+o 7330823841555181838 3697 242343050 1040855476064074853 3697 242343050 1040855476064074853
+o 18208060799056686764 44078 2888727944 12406992050061750524 44078 2888727944 12406992050061750524
+o 5573451738848520508 15465 1013569978 4353249911272134733 15465 1013569978 4353249911272134733
+o 1796470404904579760 45298 2968704685 12750489534904987160 45298 2968704685 12750489534904987160
+o 13661040239081287087 45037 2951594456 12677001662657959357 45037 2951594456 12677001662657959357
+o 5012122124040688416 8275 542331446 2329295826387635781 8275 542331446 2329295826387635781
+o 10256709189904461675 27503 1802485108 7741614593241667470 27503 1802485108 7741614593241667470
+o 4487988568331271499 19261 1262315027 5421601761763346494 19261 1262315027 5421601761763346494
+o 8195467122368208868 58463 3831440933 16455913507769400433 58463 3831440933 16455913507769400433
+o 13068146459314893690 31283 2050178684 8805450402886671285 31283 2050178684 8805450402886671285
+o 17189363074154403820 60567 3969331342 17048148303644101870 60567 3969331342 17048148303644101870
+o 17984501857864367455 24509 1606245212 6898770655564109305 24509 1606245212 6898770655564109305
+o 18067019169190100425 51645 3384655633 14536985252879055610 51645 3384655633 14536985252879055610
+o 6216621715952544478 57002 3735704698 16044729507636069718 57002 3735704698 16044729507636069718
+o 17694651527050443033 6457 423176774 1817530408246939893 6457 423176774 1817530408246939893
+o 14174437790190611559 26412 1730948895 7434368895386432964 26412 1730948895 7434368895386432964
+o 7700679795716972915 29665 1944173672 8350162341019508330 29665 1944173672 8350162341019508330
+o 1963493896483061979 56128 3678438842 15798774527996673819 56128 3678438842 15798774527996673819
+o 15987812814208327402 59998 3932050214 16888027075563217117 59998 3932050214 16888027075563217117
+o 3817891194313568710 50929 3337692716 14335281062821755700 50929 3337692716 14335281062821755700
+o 12084725455635350147 33538 2197963831 9440182775267308967 33538 2197963831 9440182775267308967
+o 17908699533208873886 40555 2657820242 11415251019504519416 40555 2657820242 11415251019504519416
+o 16987810193099771840 49359 3234822279 13893455898251346155 49359 3234822279 13893455898251346155
+o 4020186183643377575 42799 2804940734 12047128719892073015 42799 2804940734 12047128719892073015
+o 17605465741569792363 27545 1805226863 7753390341938303988 27545 1805226863 7753390341938303988
+o 8893913573283435507 62355 4086535646 17551536954674736507 62355 4086535646 17551536954674736507
+o 10831978028499268146 13042 854755435 3671146642102964886 13042 854755435 3671146642102964886
+o 8436360600901602861 11598 760141773 3264784056515629941 11598 760141773 3264784056515629941
+o 1541689282826598543 36856 2415453960 10374295764203365653 36856 2415453960 10374295764203365653
+o 7939876161328998612 54376 3563625260 15305653948193124462 54376 3563625260 15305653948193124462
+o 7856234898455373083 7077 463828250 1992127164794013293 7077 463828250 1992127164794013293
+o 18096525907435036951 6049 396448237 1702732214330336251 6049 396448237 1702732214330336251
+o 11813281462242995153 53611 3513496452 15090352359814263203 53611 3513496452 15090352359814263203
+o 700955095759716202 27391 1795113246 7709952688251386377 27391 1795113246 7709952688251386377
+o 8258537219804486012 31961 2094647686 8996443311639600242 31961 2094647686 8996443311639600242
+o 1154602546050721640 26727 1751588342 7523014648803099920 26727 1751588342 7523014648803099920
+o 12671711370382402630 18148 1189407631 5108466878283963055 18148 1189407631 5108466878283963055
+o 14495782048542182575 44876 2941048736 12631708141228927945 44876 2941048736 12631708141228927945
+o 11345909316449153595 15154 993181692 4265682887883650205 15154 993181692 4265682887883650205
+o 6493039238068000363 27478 1800845073 7734570697085164378 27478 1800845073 7734570697085164378
+o 4317209608425959868 48369 3169919467 13614700442856450363 48369 3169919467 13614700442856450363
+o 5149846780717752281 55775 3655294636 15699370920423356231 55775 3655294636 15699370920423356231
+o 314861820669921778 61961 4060699998 17440573690958667268 61961 4060699998 17440573690958667268
+o 13560674236571237309 48571 3183189729 13671695784598385084 48571 3183189729 13671695784598385084
+o 2435743814516279709 40201 2634619164 11315603147205954849 40201 2634619164 11315603147205954849
+o 17346448774251921967 12226 801295159 3441536503454874352 12226 801295159 3441536503454874352
+o 18279128976252695739 47988 3144947705 13507447544707460349 47988 3144947705 13507447544707460349
+o 2166358289128873623 38878 2547957719 10943395076347465758 38878 2547957719 10943395076347465758
+o 2060473705791427554 57875 3792943910 16290570052959574044 57875 3792943910 16290570052959574044
+o 13929061246597888042 10872 712515722 3060231725620088257 10872 712515722 3060231725620088257
+o 16215614376729461364 29762 1950526867 8377449105285122529 29762 1950526867 8377449105285122529
+o 10461498043102290310 34401 2254540533 9683177856921054865 34401 2254540533 9683177856921054865
+o 7194065922818520633 14646 959862604 4122578496448157283 14646 959862604 4122578496448157283
+o 4468042623495480059 64418 4221747430 18132267144219263294 64418 4221747430 18132267144219263294
+o 4143684178917350960 12382 811517561 3485441388086198585 12382 811517561 3485441388086198585
+o 4318768331966626225 45497 2981696390 12806288485582958395 45497 2981696390 12806288485582958395
