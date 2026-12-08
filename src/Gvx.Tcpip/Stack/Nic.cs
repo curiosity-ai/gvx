@@ -1,7 +1,6 @@
 // Port of pkg/tcpip/stack/nic.go, nic_stats.go, and nic_mtu_xplat.go.
 //
-// Pending: duplicate address detection and NAT
-// delivery (conntrack).
+// Pending: NAT delivery (conntrack).
 
 using System.Runtime.CompilerServices;
 using Gvx.AtomicBitops;
@@ -70,6 +69,7 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
     private readonly bool _deliverLinkPackets;
     internal readonly Dictionary<NetworkProtocolNumber, LinkResolver> LinkAddrResolvers = [];
     internal readonly PacketsPendingLinkResolution LinkResQueue;
+    private readonly Dictionary<NetworkProtocolNumber, IDuplicateAddressDetector> _duplicateAddressDetectors = [];
 
     private sealed class DelegatingQueueingDiscipline(ILinkWriter w) : IQueueingDiscipline
     {
@@ -112,6 +112,10 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
                 var l = new LinkResolver(r);
                 l.Neigh = new NeighborCache(this, r);
                 LinkAddrResolvers[r.LinkAddressProtocol()] = l;
+            }
+            if (netEP is IDuplicateAddressDetector d)
+            {
+                _duplicateAddressDetectors[d.DuplicateAddressProtocol()] = d;
             }
         }
         Link.Attach(this);
@@ -939,6 +943,18 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
             return ErrNotSupported.Instance;
         }
         prev = f.SetForwarding(enable);
+        return null;
+    }
+
+    /// <summary>Starts duplicate address detection for addr (checkDuplicateAddress).</summary>
+    internal Error? CheckDuplicateAddress(NetworkProtocolNumber protocol, Address addr, DADCompletionHandler h, out DADCheckAddressDisposition disposition)
+    {
+        if (!_duplicateAddressDetectors.TryGetValue(protocol, out IDuplicateAddressDetector? d))
+        {
+            disposition = 0;
+            return ErrNotSupported.Instance;
+        }
+        disposition = d.CheckDuplicateAddress(addr, h);
         return null;
     }
 

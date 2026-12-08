@@ -39,10 +39,18 @@ const (
 // tnProtocol numbers itself tnProto unless num is set; the neighbor scenarios
 // use 0x0800 so the stack keeps an IPv4 neighbor table for GC.
 type tnProtocol struct {
-	num tcpip.NetworkProtocolNumber
-	eps []*tnEndpoint
-	lg  *nudLog
+	num   tcpip.NetworkProtocolNumber
+	eps   []*tnEndpoint
+	lg    *nudLog
+	noRes bool
 }
+
+// tnPlainEndpoint hides the link address resolver of tnEndpoint: the method
+// with another signature takes LinkAddressRequest out of its method set, so a
+// real resolver such as ARP serves the protocol.
+type tnPlainEndpoint struct{ *tnEndpoint }
+
+func (*tnPlainEndpoint) LinkAddressRequest() {}
 
 func (p *tnProtocol) Number() tcpip.NetworkProtocolNumber {
 	if p.num != 0 {
@@ -56,6 +64,9 @@ func (*tnProtocol) ParseAddresses(b []byte) (src, dst tcpip.Address) {
 func (p *tnProtocol) NewEndpoint(nic stack.NetworkInterface, d stack.TransportDispatcher) stack.NetworkEndpoint {
 	e := &tnEndpoint{nic: nic, disp: d, num: p.Number(), lg: p.lg}
 	e.AddressableEndpointState.Init(e, stack.AddressableEndpointStateOptions{HiddenWhileDisabled: false})
+	if p.noRes {
+		return &tnPlainEndpoint{e}
+	}
 	p.eps = append(p.eps, e)
 	return e
 }

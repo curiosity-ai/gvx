@@ -406,6 +406,13 @@ public sealed partial class Stack
         }
     }
 
+    /// <summary>Starts duplicate address detection for addr on a NIC (CheckDuplicateAddress).</summary>
+    public Error? CheckDuplicateAddress(NICID nicID, NetworkProtocolNumber protocol, Address addr, DADCompletionHandler h, out DADCheckAddressDisposition disposition)
+    {
+        disposition = 0;
+        return GetNIC(nicID) is { } nic ? nic.CheckDuplicateAddress(protocol, addr, h, out disposition) : ErrUnknownNICID.Instance;
+    }
+
     /// <summary>The multicast forwarding of a protocol on a NIC (NICMulticastForwarding).</summary>
     public Error? NICMulticastForwarding(NICID id, NetworkProtocolNumber protocol, out bool forwarding)
     {

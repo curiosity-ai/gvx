@@ -22,7 +22,7 @@ internal static class TestNet
 }
 
 /// <summary>The tnProtocol of the oracle.</summary>
-internal sealed class TnProtocol(NetworkProtocolNumber num = TestNet.TnProto, Action<string>? log = null) : INetworkProtocol
+internal sealed class TnProtocol(NetworkProtocolNumber num = TestNet.TnProto, Action<string>? log = null, bool noRes = false) : INetworkProtocol
 {
     public readonly List<TnEndpoint> Eps = [];
 
@@ -32,6 +32,10 @@ internal sealed class TnProtocol(NetworkProtocolNumber num = TestNet.TnProto, Ac
 
     public INetworkEndpoint NewEndpoint(INetworkInterface nic, ITransportDispatcher dispatcher)
     {
+        if (noRes)
+        {
+            return new TnEndpointCore(nic, dispatcher, num, log);
+        }
         var e = new TnEndpoint(nic, dispatcher, num, log);
         Eps.Add(e);
         return e;
@@ -63,18 +67,10 @@ internal sealed class TnProtocol(NetworkProtocolNumber num = TestNet.TnProto, Ac
     }
 }
 
-/// <summary>The tnEndpoint of the oracle: Go embeds AddressableEndpointState; this delegates to it.</summary>
-internal sealed class TnEndpoint : INetworkEndpoint, IAddressableEndpoint, ILinkAddressResolver
+/// <summary>The tnEndpoint of the oracle with link address resolution.</summary>
+internal sealed class TnEndpoint(INetworkInterface nic, ITransportDispatcher disp, NetworkProtocolNumber num = TestNet.TnProto, Action<string>? log = null)
+    : TnEndpointCore(nic, disp, num, log), ILinkAddressResolver
 {
-    private readonly AddressableEndpointState _addrs = new();
-    private readonly INetworkInterface _nic;
-    private readonly ITransportDispatcher _disp;
-    private bool _enabled;
-    private readonly NetworkProtocolNumber _num;
-    private readonly Action<string>? _log;
-
-    public INetworkInterface Nic => _nic;
-
     public Error? LinkAddressRequest(Address targetAddr, Address localAddr, LinkAddress remoteLinkAddr)
     {
         _log?.Invoke($"req:{targetAddr}:{localAddr}:{remoteLinkAddr}");
@@ -93,8 +89,24 @@ internal sealed class TnEndpoint : INetworkEndpoint, IAddressableEndpoint, ILink
     }
 
     public NetworkProtocolNumber LinkAddressProtocol() => _num;
+}
 
-    public TnEndpoint(INetworkInterface nic, ITransportDispatcher disp, NetworkProtocolNumber num = TestNet.TnProto, Action<string>? log = null)
+/// <summary>
+/// The tnEndpoint of the oracle without the resolver (tnPlainEndpoint). Go
+/// embeds AddressableEndpointState; this delegates to it.
+/// </summary>
+internal class TnEndpointCore : INetworkEndpoint, IAddressableEndpoint
+{
+    private readonly AddressableEndpointState _addrs = new();
+    private readonly INetworkInterface _nic;
+    private readonly ITransportDispatcher _disp;
+    private bool _enabled;
+    protected readonly NetworkProtocolNumber _num;
+    protected readonly Action<string>? _log;
+
+    public INetworkInterface Nic => _nic;
+
+    public TnEndpointCore(INetworkInterface nic, ITransportDispatcher disp, NetworkProtocolNumber num = TestNet.TnProto, Action<string>? log = null)
     {
         _num = num;
         _log = log;
