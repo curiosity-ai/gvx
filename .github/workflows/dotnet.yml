@@ -51,6 +51,13 @@ jobs:
         with:
           go-version-file: oracle/go.mod
           cache-dependency-path: oracle/go.sum
+      - name: Install .NET SDK
+        # gen.sh restores Grpc.Tools for protoc.
+        run: |
+          curl -sSL https://dot.net/v1/dotnet-install.sh -o "$RUNNER_TEMP/dotnet-install.sh"
+          bash "$RUNNER_TEMP/dotnet-install.sh" --jsonfile global.json --install-dir "$HOME/.dotnet"
+          echo "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"
+          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
       - name: Vet
         working-directory: oracle
         run: go vet ./...

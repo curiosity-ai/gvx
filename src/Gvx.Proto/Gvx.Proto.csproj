@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Protobuf messages generated from the descriptors the Go tree embeds.
+       scripts/gen.sh writes Generated/ with protoc from Grpc.Tools. -->
+  <PropertyGroup>
+    <!-- protoc output has no XML docs on every member. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Tools" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

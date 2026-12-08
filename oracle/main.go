@@ -33,6 +33,8 @@ func main() {
 		err = genABICS(os.Args[2], os.Args[3])
 	case "cpuid-cs":
 		err = genCpuidCS(os.Args[2])
+	case "proto-descriptors":
+		err = genProtoDescriptors(os.Args[2])
 	default:
 		err = fmt.Errorf("unknown mode %q", os.Args[1])
 	}

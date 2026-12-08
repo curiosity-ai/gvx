@@ -16,4 +16,20 @@ rm -rf "$root/tests/golden"
 mv "$tmp/golden" "$root/tests/golden"
 go run . errno-cs "$root/src/Gvx.Base/Errors/Errno.g.cs"
 go run . cpuid-cs "$root/src/Gvx.Base/Cpuid/Generated"
+# Protobuf messages: the Go tree ships only .pb.go files, so the oracle dumps
+# their embedded descriptors and protoc (from the Grpc.Tools package) emits C#.
+dotnet="${DOTNET:-$(command -v dotnet || echo /root/.dotnet/dotnet)}"
+"$dotnet" restore "$root/src/Gvx.Proto/Gvx.Proto.csproj" >/dev/null
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) rid=linux_x64 ;; Linux-aarch64) rid=linux_arm64 ;;
+  Darwin-*) rid=macosx_x64 ;; *) rid=windows_x64 ;;
+esac
+protoc="${NUGET_PACKAGES:-$HOME/.nuget/packages}/grpc.tools/2.86.0/tools/$rid/protoc"
+chmod +x "$protoc" 2>/dev/null || true
+go run . proto-descriptors "$tmp/protos.pb"
+protos="$(cd "$root/.references" && grep -h '^// source:' $(find pkg sandboxexec -path '*_go_proto/*.pb.go') | sed 's|// source: ||' | sort -u)"
+rm -rf "$root/src/Gvx.Proto/Generated" && mkdir -p "$root/src/Gvx.Proto/Generated"
+"$protoc" --descriptor_set_in="$tmp/protos.pb" --csharp_out="$root/src/Gvx.Proto/Generated" \
+    --csharp_opt=file_extension=.g.cs,base_namespace=Gvx $protos
+python3 "$root/scripts/proto-fixup.py" $(find "$root/src/Gvx.Proto/Generated" -name '*.g.cs')
 echo "gen: ok"

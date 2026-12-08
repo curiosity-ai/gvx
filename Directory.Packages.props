@@ -2,5 +2,7 @@
   <ItemGroup>
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
+    <PackageVersion Include="Google.Protobuf" Version="3.36.2" />
+    <PackageVersion Include="Grpc.Tools" Version="2.86.0" />
   </ItemGroup>
 </Project>
