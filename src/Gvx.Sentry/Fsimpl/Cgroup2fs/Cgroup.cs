@@ -38,7 +38,7 @@ using VfsFns = Gvx.Sentry.Vfs.Vfs;
 namespace Gvx.Sentry.Fsimpl.Cgroup2fs;
 
 /// <summary>A cgroup2 directory inode (Go: cgroup).</summary>
-public sealed class CgroupNode : Kernfs.OrderedChildrenInode, ICgroup2, Kernfs.IInodeWithXattrs
+public sealed partial class CgroupNode : Kernfs.OrderedChildrenInode, ICgroup2, Kernfs.IInodeWithXattrs
 {
     /// <summary>The value of cgroup.max.descendants and cgroup.max.depth for no limit.</summary>
     internal const long LimitMax = -1;

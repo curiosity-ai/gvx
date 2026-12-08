@@ -7,7 +7,7 @@ namespace Gvx.Sentry.Socket.Netlink.Port;
 /// is reserved for the kernel. A free hint goes to the caller; otherwise the
 /// ID comes from the negative range below -4096, as in Linux.
 /// </summary>
-public sealed class Manager
+public sealed partial class Manager
 {
     /// <summary>The most ports a protocol may hold.</summary>
     internal const int MaxPorts = 10000;

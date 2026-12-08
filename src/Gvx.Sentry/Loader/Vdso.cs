@@ -17,7 +17,7 @@ namespace Gvx.Sentry.Loader;
 /// The vDSO (Go loader.VDSO). To support several architectures or
 /// operating systems, it would need one vDSO for each.
 /// </summary>
-public sealed class VDSO
+public sealed partial class VDSO
 {
     /// <summary>The vDSO parameter page, which the kernel updates for timekeeping.</summary>
     public SpecialMappable ParamPage { get; }

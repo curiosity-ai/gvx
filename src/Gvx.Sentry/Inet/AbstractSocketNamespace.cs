@@ -10,7 +10,7 @@ using SysErr = Gvx.Syserr.Error;
 namespace Gvx.Sentry.Inet;
 
 /// <summary>Implements Linux abstract sockets (Go AbstractSocketNamespace).</summary>
-public sealed class AbstractSocketNamespace
+public sealed partial class AbstractSocketNamespace
 {
     private readonly record struct AbstractEndpoint(IBoundEndpoint Ep, ITryRefCounter Socket, ByteString Name);
 

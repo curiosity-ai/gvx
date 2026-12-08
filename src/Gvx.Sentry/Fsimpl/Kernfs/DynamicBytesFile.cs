@@ -22,7 +22,7 @@ public interface IDataSourceProvider
 /// IWritableDynamicBytesSource, writes go to it. Must be initialized with
 /// Init before first use.
 /// </summary>
-public class DynamicBytesFile : Inode
+public partial class DynamicBytesFile : Inode
 {
     private readonly FileLocks _locks = new();
 

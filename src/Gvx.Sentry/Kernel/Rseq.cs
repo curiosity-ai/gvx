@@ -11,7 +11,7 @@ using Gvx.Usermem;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>An old rseq critical region (Go: OldRSeqCriticalRegion).</summary>
-public sealed record class OldRSeqCriticalRegion
+public sealed partial record class OldRSeqCriticalRegion
 {
     /// <summary>
     /// When a task of the group is preempted, or enters a signal handler,

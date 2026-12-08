@@ -17,7 +17,7 @@ using Lock = System.Threading.Lock;
 namespace Gvx.Sentry.Kernel;
 
 /// <summary>A file descriptor table (Go: FDTable).</summary>
-public sealed class FDTable : IRefCounter, ICheckedObject
+public sealed partial class FDTable : IRefCounter, ICheckedObject
 {
     private const int FdsPerBucketShift = 9;
     private const int FdsPerBucket = 1 << FdsPerBucketShift;

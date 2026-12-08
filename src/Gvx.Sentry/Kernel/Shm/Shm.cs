@@ -28,7 +28,7 @@ public enum ContextID
 }
 
 /// <summary>The shared memory segments of one IPC namespace (Go shm.Registry).</summary>
-public sealed class Registry
+public sealed partial class Registry
 {
     private static readonly object s_devIDKey = ContextID.CtxDeviceID;
 

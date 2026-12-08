@@ -142,7 +142,7 @@ public sealed class PossessedKeys
 }
 
 /// <summary>A set of keys (Go: auth.KeySet).</summary>
-public sealed class KeySet
+public sealed partial class KeySet
 {
     private RWMutex _mu;
     private Dictionary<KeySerial, Key>? _keys;

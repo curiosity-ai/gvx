@@ -21,7 +21,7 @@ using static Gvx.Sentry.Fsutil.FileRangeIteratorExtensions;
 namespace Gvx.Sentry.Fsimpl.Tmpfs;
 
 /// <summary>A regular tmpfs file (Go tmpfs.regularFile).</summary>
-internal sealed class RegularFile : Inode, IMappable
+internal sealed partial class RegularFile : Inode, IMappable
 {
     // The memory accounting category of the file's pages.
     public MemoryKind MemoryUsageKind;
@@ -703,7 +703,7 @@ internal sealed class RegularFileReadWriter : IReader, IWriter
 }
 
 /// <summary>A regular file description (Go tmpfs.regularFileFD).</summary>
-internal sealed class RegularFileFD(Dentry d, FileLocks locks) : TmpfsFD(d, locks)
+internal sealed partial class RegularFileFD(Dentry d, FileLocks locks) : TmpfsFD(d, locks)
 {
     // Off is the file offset; OffMu serializes operations that change it.
     private long _off;

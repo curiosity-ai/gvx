@@ -196,7 +196,7 @@ public sealed class StateGenerator : IIncrementalGenerator
                     : "");
 
             fields.Add(new FieldModel(
-                f.Name,
+                SyntaxFacts.GetKeywordKind(f.Name) != SyntaxKind.None ? "@" + f.Name : f.Name,
                 goField,
                 saved.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
                 f.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
@@ -243,7 +243,7 @@ public sealed class StateGenerator : IIncrementalGenerator
             or SpecialType.System_Int64 or SpecialType.System_Byte or SpecialType.System_UInt16 or SpecialType.System_UInt32
             or SpecialType.System_UInt64 or SpecialType.System_Single or SpecialType.System_Double => false,
         _ => t.ToDisplayString() is not ("Gvx.ByteString" or "System.Numerics.Complex" or "Gvx.State.Wire.Complex64"
-            or "Gvx.State.GoInt" or "Gvx.State.GoUint" or "Gvx.State.GoUintptr"),
+            or "Gvx.State.GoInt" or "Gvx.State.GoUint" or "Gvx.State.GoUintptr" or "Gvx.State.GoEmpty"),
     };
 
     private const string C = "global::Gvx.State.";
@@ -502,7 +502,7 @@ public sealed class StateGenerator : IIncrementalGenerator
 
     private static string Upper(string name)
     {
-        name = name.TrimStart('_');
+        name = name.TrimStart('@').TrimStart('_');
         return name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name.Substring(1);
     }
 

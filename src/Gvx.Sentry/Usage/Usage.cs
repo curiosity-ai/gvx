@@ -41,7 +41,7 @@ public struct CPUStats
 }
 
 /// <summary>I/O counters (Go: usage.IO). A class: Go uses it by pointer and its fields are atomics.</summary>
-public sealed class IO
+public sealed partial class IO
 {
     public AtomicUint64 CharsRead;
     public AtomicUint64 CharsWritten;

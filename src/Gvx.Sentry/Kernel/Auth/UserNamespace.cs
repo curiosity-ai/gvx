@@ -42,7 +42,7 @@ public readonly struct IdMapFunctions : ISetFunctions<uint, uint>
 public readonly record struct IDMapEntry(uint FirstID, uint FirstParentID, uint Length);
 
 /// <summary>A Linux user namespace (Go: auth.UserNamespace).</summary>
-public sealed class UserNamespace
+public sealed partial class UserNamespace
 {
     private const int MaxUserNamespaceDepth = 32;
     private const int DefaultMaxUserNamespaces = int.MaxValue;

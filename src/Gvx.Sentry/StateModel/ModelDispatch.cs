@@ -1,0 +1,141 @@
+// The models of live objects that Go holds in interfaces, and of vfs
+// objects whose model is a field of their implementation's model.
+
+using Gvx.State;
+using Cg2 = Gvx.Sentry.Fsimpl.Cgroup2fs;
+using KernelPkg = Gvx.Sentry.Kernel;
+using Kernfs = Gvx.Sentry.Fsimpl.Kernfs;
+using MK = Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs;
+using MV = Gvx.Sentry.StateModel.Sentry.Vfs;
+using Tmpfs = Gvx.Sentry.Fsimpl.Tmpfs;
+
+namespace Gvx.Sentry.StateModel;
+
+/// <summary>Interface dispatch of <see cref="ModelSaver"/>.</summary>
+internal static class ModelDispatch
+{
+    /// <summary>The model of a live object that a Go interface holds by pointer.</summary>
+    internal static object? Iface(this ModelSaver s, object? live)
+    {
+        if (live is null)
+        {
+            return null;
+        }
+        if (s.TryGet(live, out object model))
+        {
+            return model;
+        }
+        return live switch
+        {
+            KernelPkg.Kernel k => k.ToModel(s),
+            KernelPkg.Auth.UserNamespace u => u.ToModel(s),
+            KernelPkg.UserNamespaceAdapter a => a.UserNamespace().ToModel(s),
+            KernelPkg.PIDNamespace p => p.ToModel(s),
+            KernelPkg.UTSNamespace u => u.ToModel(s),
+            KernelPkg.IPCNamespace i => i.ToModel(s),
+            KernelPkg.CgroupNamespace c => c.ToModel(s),
+            Inet.Namespace n => n.ToModel(s),
+            Vfs.MountNamespace mn => mn.ToModel(s),
+            Vfs.FileDescription fd => fd.ToModel(s),
+            Vfs.AnonFilesystemType t => s.Add(t, new MV.AnonFilesystemType()),
+            // Go holds these filesystem types by value.
+            Fsimpl.Nsfs.NsfsFilesystemType or Fsimpl.Pipefs.PipefsFilesystemType or Fsimpl.Sockfs.SockfsFilesystemType => s.IfaceByValue(live),
+            Vfs.AnonFilesystem a => a.ToModel(s),
+            Mm.MemoryManager mm => mm.ToModel(s),
+            Mm.SpecialMappable sm => sm.ToModel(s),
+            Blockdev.Registry r => r.ToModel(s),
+            Fsimpl.Nsfs.Inode i => i.ToModel(s),
+            Fsimpl.Nsfs.NsfsFilesystem f => f.ToModel(s),
+            Fsimpl.Mqfs.MqFilesystem f => f.ToModel(s),
+            Fsimpl.Mqfs.FilesystemType t => t.ToModel(s),
+            Fsimpl.Mqfs.RegistryImpl r => r.ToModel(s),
+            Fsimpl.Mqfs.RootInode i => i.ToModel(s),
+            Fsimpl.Pipefs.PipefsFilesystem f => f.ToModel(s),
+            Fsimpl.Sockfs.SockfsFilesystem f => f.ToModel(s),
+            Kernfs.Dentry d => d.ToModel(s),
+            Tmpfs.FilesystemType t => t.ToModel(s),
+            Tmpfs.Filesystem f => f.ToModel(s),
+            Tmpfs.Dentry d => d.ToModel(s),
+            Tmpfs.RegularFile f => f.ToModel(s),
+            Tmpfs.Directory d => d.ToModel(s),
+            Tmpfs.RegularFileFD fd => fd.ToModel(s),
+            Cg2.FilesystemType t => t.ToModel(s),
+            Cg2.Cgroup2Filesystem f => f.ToModel(s),
+            Cg2.CgroupNode c => c.ToModel(s),
+            Cg2.CgroupInterfaceFile f => f.ToModel(s),
+            Cg2.CgroupSourceReadOnly x => x.ToModel(s),
+            Cg2.CgroupSourceWritable x => x.ToModel(s),
+            Cg2.CgroupProcs x => x.ToModel(s),
+            Cg2.CgroupControllers x => x.ToModel(s),
+            Cg2.CgroupSubtreeControl x => x.ToModel(s),
+            Cg2.CgroupStat x => x.ToModel(s),
+            Cg2.CgroupMaxDescendants x => x.ToModel(s),
+            Cg2.CgroupMaxDepth x => x.ToModel(s),
+            Cg2.Pids x => x.ToModel(s),
+            Cg2.CpuCtrl x => x.ToModel(s),
+            Cg2.MemoryCtrl x => x.ToModel(s),
+            Cg2.CpusetCtrl x => x.ToModel(s),
+            Cg2.IoCtrl x => x.ToModel(s),
+            Cg2.CpusetCpusEffective x => x.ToModel(s),
+            Cg2.CpusetMemsEffective x => x.ToModel(s),
+            _ => KernelPkg.Timekeeper.ClockModel(live, s)
+                ?? Cg2.CpuCtrl.SourceModel(s, live)
+                ?? Cg2.MemoryCtrl.SourceModel(s, live)
+                ?? Cg2.IoCtrl.SourceModel(s, live)
+                ?? throw new StateException($"{live.GetType().FullName} is not saved by the port"),
+        };
+    }
+
+    /// <summary>The model of a live object that a Go interface holds by value.</summary>
+    internal static object? IfaceByValue(this ModelSaver s, object? live)
+    {
+        object? m = live switch
+        {
+            Fsimpl.Nsfs.NsfsFilesystemType => new StateModel.Sentry.Fsimpl.Nsfs.FilesystemType(),
+            Fsimpl.Pipefs.PipefsFilesystemType => new StateModel.Sentry.Fsimpl.Pipefs.FilesystemType(),
+            Fsimpl.Sockfs.SockfsFilesystemType => new StateModel.Sentry.Fsimpl.Sockfs.FilesystemType(),
+            Tmpfs.FilesystemType => new StateModel.Sentry.Fsimpl.Tmpfs.FilesystemType(),
+            Cg2.FilesystemType => new StateModel.Sentry.Fsimpl.Cgroup2fs.FilesystemType(),
+            Fsimpl.Mqfs.FilesystemType => new StateModel.Sentry.Fsimpl.Mqfs.FilesystemType(),
+            null => null,
+            _ => throw new StateException($"{live.GetType().FullName} held by value is not saved by the port"),
+        };
+        // Structs box as values; classes need the by-value marker.
+        return m is null || m.GetType().IsValueType ? m : new GoValue(m);
+    }
+
+    /// <summary>The model of a vfs.Filesystem: the vfsfs field of its implementation's model.</summary>
+    internal static MV.Filesystem FilesystemImplModel(this ModelSaver s, Vfs.IFilesystemImpl impl) => impl switch
+    {
+        Tmpfs.Filesystem t => t.ToModel(s).vfsfs,
+        Vfs.AnonFilesystem a => a.ToModel(s).vfsfs,
+        Kernfs.Filesystem k => s.KernfsFilesystemModel(k).vfsfs,
+        _ => throw new StateException($"filesystem {impl.GetType().FullName} is not saved by the port"),
+    };
+
+    /// <summary>The model of a kernfs.Filesystem: a field of the derived filesystem's model.</summary>
+    internal static MK.Filesystem KernfsFilesystemModel(this ModelSaver s, Kernfs.Filesystem fs) => fs switch
+    {
+        Fsimpl.Nsfs.NsfsFilesystem n => n.ToModel(s).Filesystem_,
+        Fsimpl.Mqfs.MqFilesystem q => q.ToModel(s).Filesystem_,
+        Fsimpl.Pipefs.PipefsFilesystem p => p.ToModel(s).Filesystem_,
+        Fsimpl.Sockfs.SockfsFilesystem o => o.ToModel(s).Filesystem_,
+        Cg2.Cgroup2Filesystem c => c.ToModel(s).Filesystem_,
+        _ => throw new StateException($"kernfs filesystem {fs.GetType().FullName} is not saved by the port"),
+    };
+
+    /// <summary>The model of a vfs.Dentry: the vfsd field of its implementation's model.</summary>
+    internal static MV.Dentry DentryImplModel(this ModelSaver s, Vfs.IDentryImpl impl) => impl switch
+    {
+        Tmpfs.Dentry t => t.ToModel(s).vfsd,
+        Kernfs.Dentry k => k.ToModel(s).vfsd,
+        _ => throw new StateException($"dentry {impl.GetType().FullName} is not saved by the port"),
+    };
+
+    /// <summary>The model of a vfs.FileDescription: the vfsfd field of its implementation's model.</summary>
+    internal static MV.FileDescription FileDescriptionImplModel(this ModelSaver s, Vfs.FileDescriptionImpl impl) => impl switch
+    {
+        Tmpfs.RegularFileFD f => f.ToModel(s).fileDescription.vfsfd,
+        _ => throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
+    };
+}
