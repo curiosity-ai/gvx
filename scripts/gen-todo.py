@@ -127,6 +127,7 @@ PORTED = {
     "pkg/shim/v1/runsccmd": "Gvx.Shim/V1/Runsccmd/ (go-runc subset in Gvx.Shim/GoRunc/)",
     "pkg/shim/v1/utils": "Gvx.Shim/V1/Utils/",
     "pkg/shim/v1/proc": "Gvx.Shim/V1/Proc/ (containerd console, fifo, mount, errdefs subset in Gvx.Shim/Containerd/)",
+    "pkg/shim/v1/runsc": "Gvx.Shim/V1/Runsc/ (containerd reaper, cgroups, mount, shutdown subset in Gvx.Shim/Containerd/)",
     "cmd/containerd-shim-gvx-v2": "tools/Gvx.Gvxshim.Cli/",
     "pkg/unet": "Gvx.Urpc/Unet/",
     "pkg/urpc": "Gvx.Urpc/",

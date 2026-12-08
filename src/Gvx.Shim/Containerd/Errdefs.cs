@@ -97,9 +97,9 @@ public static class Errdefs
 public static class Errgrpc
 {
     /// <summary>
-    /// Converts an error with an errdefs kind into a gRPC status error; other
-    /// errors pass through (Go: ToGRPC). Context errors map to Canceled and
-    /// DeadlineExceeded.
+    /// Converts an error into a gRPC status error by its errdefs kind (Go:
+    /// ToGRPC). Context errors map to Canceled and DeadlineExceeded, errors
+    /// without a kind to Unknown, and status errors pass through.
     /// </summary>
     public static Exception ToGRPC(Exception err)
     {
@@ -123,7 +123,7 @@ public static class Errgrpc
             ErrKind.DataLoss => StatusCode.DataLoss,
             ErrKind.Unauthenticated => StatusCode.Unauthenticated,
             ErrKind.Unknown => StatusCode.Unknown,
-            _ => ContextCode(err),
+            _ => ContextCode(err) ?? StatusCode.Unknown,
         };
         return code is { } c ? new RpcException(new Status(c, err.Message)) : err;
     }

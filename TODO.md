@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 298 of 387 packages, 498186 of 928983 non-test Go lines (53.63%).
+Ported: 299 of 387 packages, 500726 of 928983 non-test Go lines (53.90%).
 
 ### Level 0
 
@@ -274,7 +274,7 @@ Ported: 298 of 387 packages, 498186 of 928983 non-test Go lines (53.63%).
 - [x] `pkg/sentry/platform/hvcommon` (2323 lines): `Gvx.Platform/Hvcommon/`
 - [x] `pkg/sentry/socket/unix/transport` (4749 lines): `Gvx.Sentry/Socket/Unix/Transport/`
 - [x] `pkg/sentry/state/stateio` (1916 lines): `Gvx.Sentry/State/Stateio/`
-- [ ] `pkg/shim/v1/runsc` (2540 lines)
+- [x] `pkg/shim/v1/runsc` (2540 lines): `Gvx.Shim/V1/Runsc/ (containerd reaper, cgroups, mount, shutdown subset in Gvx.Shim/Containerd/)`
 - [x] `pkg/tcpip/header/parse` (256 lines): `Gvx.Tcpip/Header/Parse/`
 - [x] `pkg/tcpip/link/channel` (741 lines): `Gvx.Tcpip/Link/Channel/`
 - [x] `pkg/tcpip/link/loopback` (300 lines): `Gvx.Tcpip/Link/Loopback/`

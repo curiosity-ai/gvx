@@ -31,6 +31,7 @@ public sealed class ShimContext : IDisposable
     private ShimContext(long deadline, ShimContext? parent, Exception? deadlineCause = null)
     {
         _deadlineCause = deadlineCause;
+        Namespace = parent?.Namespace;
         DeadlineTimestamp = deadline;
         if (parent is not null)
         {
@@ -99,6 +100,16 @@ public sealed class ShimContext : IDisposable
 
     /// <summary>context.WithDeadline(parent, deadline) for a wall-clock deadline.</summary>
     public static ShimContext WithDeadline(ShimContext parent, DateTime deadline) => WithTimeout(parent, deadline - DateTime.UtcNow);
+
+    /// <summary>The containerd namespace the context carries (Go: namespaces.WithNamespace), or null.</summary>
+    public string? Namespace { get; private set; }
+
+    /// <summary>Go: namespaces.WithNamespace(parent, ns): a child that carries ns.</summary>
+    public static ShimContext WithNamespace(ShimContext parent, string ns)
+    {
+        var c = new ShimContext(long.MaxValue, parent) { Namespace = ns };
+        return c;
+    }
 
     /// <summary>context.WithCancel(parent).</summary>
     public static ShimContext WithCancel(ShimContext parent) => new(long.MaxValue, parent);
