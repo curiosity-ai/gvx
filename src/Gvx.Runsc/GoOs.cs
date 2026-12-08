@@ -173,6 +173,31 @@ public static class GoOs
         }
     }
 
+    /// <summary>io.ReadAll of fd; a failure throws a PathError with op "read".</summary>
+    public static byte[] ReadAll(int fd, string path)
+    {
+        var w = new ArrayBufferWriter<byte>(512);
+        while (true)
+        {
+            Span<byte> buf = w.GetSpan(4096);
+            long n = Posix.Read(fd, buf);
+            if (n < 0)
+            {
+                Errno e = Err(n);
+                if (e == Errno.EINTR)
+                {
+                    continue;
+                }
+                throw new GoPathError("read", path, e);
+            }
+            if (n == 0)
+            {
+                return w.WrittenSpan.ToArray();
+            }
+            w.Advance((int)n);
+        }
+    }
+
     /// <summary>Writes all of data to fd; a failure throws a PathError with op "write".</summary>
     public static void WriteAll(int fd, string path, ReadOnlySpan<byte> data)
     {

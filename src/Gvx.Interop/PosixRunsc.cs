@@ -1,7 +1,7 @@
 // System calls for runsc's host setup (runsc/cmd/sandboxsetup,
 // runsc/container, runsc/sandbox): pivot_root, mount_setattr, move_mount,
 // faccessat, chdir, capset, prctl, setuid, setgid, getuid, geteuid, getgid,
-// and kill. Linux only.
+// kill, and renameat. Linux only.
 //
 // Why unsafe: the calls take pointers to spans pinned by `fixed` for the
 // length of the call. Paths must be NUL-terminated.
@@ -25,6 +25,7 @@ public static unsafe partial class Posix
     private static readonly long s_nrGeteuid = IsX64 ? 107 : 175;
     private static readonly long s_nrGetgid = IsX64 ? 104 : 176;
     private static readonly long s_nrKill = IsX64 ? 62 : 129;
+    private static readonly long s_nrRenameat = IsX64 ? 264 : 38;
 
     /// <summary>pivot_root(2). Returns 0 or the negated errno.</summary>
     public static int PivotRoot(ReadOnlySpan<byte> newRoot, ReadOnlySpan<byte> putOld)
@@ -106,6 +107,17 @@ public static unsafe partial class Posix
 
     /// <summary>getgid(2).</summary>
     public static uint Getgid() => (uint)syscall_u(s_nrGetgid, 0, 0, 0, 0, 0, 0);
+
+    /// <summary>renameat(2) relative to the working directory. Returns 0 or the negated errno.</summary>
+    public static int Rename(ReadOnlySpan<byte> oldPath, ReadOnlySpan<byte> newPath)
+    {
+        fixed (byte* o = oldPath)
+        fixed (byte* n = newPath)
+        {
+            ulong cwd = unchecked((ulong)-100L);
+            return (int)Ret(syscall_u(s_nrRenameat, cwd, (ulong)o, cwd, (ulong)n, 0, 0));
+        }
+    }
 
     /// <summary>kill(2). Returns 0 or the negated errno.</summary>
     public static int Kill(int pid, int sig) => (int)Ret(syscall_u(s_nrKill, (ulong)(long)pid, (ulong)(long)sig, 0, 0, 0, 0));
