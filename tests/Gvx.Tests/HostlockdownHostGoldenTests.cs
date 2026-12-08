@@ -1,9 +1,9 @@
 // Replays the host goldens of pkg/hostlockdown that only a Windows or macOS
 // host can produce: oracle/lockdownhost/hostemit_win.go and hostemit_mac.go
-// run the real Go package there and write windows.jsonl and darwin.jsonl
-// into $GVX_HOST_GOLDEN/hostlockdown. The tests skip when that directory is
-// not set. The Windows path rules (GoPathWindows) are pure and replay on any
-// host that has the file.
+// run the real Go package there, through the "hostlockdown" step of
+// oracle/hostgolden, into $GVX_HOST_GOLDEN/hostlockdown.txt. The tests skip
+// on other hosts and when that directory is not set. The Windows path
+// rules (GoPathWindows) also replay on every host from tests/golden.
 
 using System.Text.Json;
 using Gvx.Hostlockdown;
@@ -16,23 +16,26 @@ public sealed class HostlockdownHostGoldenTests
 {
     private static List<JsonElement>? Load(string file)
     {
-        string? dir = Environment.GetEnvironmentVariable("GVX_HOST_GOLDEN");
-        if (string.IsNullOrEmpty(dir))
+        // oracle/hostgolden's "hostlockdown" step runs the emitter of the host
+        // it runs on, so only that host's file exists.
+        string os = file switch
+        {
+            "windows.jsonl" => "windows",
+            "darwin.jsonl" => "darwin",
+            _ => throw new ArgumentException(file),
+        };
+        string? dir = Environment.GetEnvironmentVariable(HostGolden.Variable);
+        if (string.IsNullOrEmpty(dir) || HostGolden.GoOS != os)
         {
             return null;
         }
-        string path = Path.Combine(dir, "hostlockdown", file);
-        if (!File.Exists(path))
-        {
-            return null;
-        }
-        return File.ReadAllLines(path).Where(l => l.Length > 0).Select(l => JsonDocument.Parse(l).RootElement).ToList();
+        return HostGolden.Lines("hostlockdown").Where(l => l.Length > 0).Select(l => JsonDocument.Parse(l).RootElement).ToList();
     }
 
     private static List<JsonElement> Require(string file)
     {
         List<JsonElement>? records = Load(file);
-        Assert.SkipWhen(records is null, $"GVX_HOST_GOLDEN does not hold hostlockdown/{file}; a Go host-golden run on that OS writes it");
+        Assert.SkipWhen(records is null, $"needs GVX_HOST_GOLDEN from an oracle/hostgolden run on the OS of {file}");
         return records!;
     }
 

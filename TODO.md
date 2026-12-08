@@ -30,7 +30,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 ## 3. Package Checklist
 
-Ported: 227 of 425 packages, 399984 of 971148 non-test Go lines (41.19%).
+Ported: 229 of 425 packages, 404828 of 971148 non-test Go lines (41.69%).
 
 ### Level 0
 
@@ -131,7 +131,7 @@ Ported: 227 of 425 packages, 399984 of 971148 non-test Go lines (41.19%).
 - [x] `pkg/fdchannel` (199 lines): `Gvx.Host/Fdchannel/`
 - [x] `pkg/fspath` (299 lines): `Gvx.Base/Fspath/`
 - [ ] `pkg/gvx/control` (4128 lines)
-- [ ] `pkg/hostlockdown` (4769 lines)
+- [x] `pkg/hostlockdown` (4769 lines): `Gvx.Host/Hostlockdown/ (Linux, Windows, macOS)`
 - [x] `pkg/hostos` (140 lines): `Gvx.Host/Hostos/`
 - [x] `pkg/hostsyscall` (49 lines): `Gvx.Host/Hostsyscall/`
 - [x] `pkg/memutil` (839 lines): `Gvx.Host/Memutil/`
@@ -154,7 +154,7 @@ Ported: 227 of 425 packages, 399984 of 971148 non-test Go lines (41.19%).
 ### Level 2
 
 - [ ] `cmd/containerd-shim-gvx-v2` (7 lines)
-- [ ] `internal/lockdownprobe` (75 lines)
+- [x] `internal/lockdownprobe` (75 lines): `Gvx.Host/Hostlockdown/Report.cs (report only)`
 - [x] `pkg/compressio` (1472 lines): `Gvx.State/Compressio/ (compressed bytes differ from Go; cross-decoding proven)`
 - [x] `pkg/errors/linuxerr` (500 lines): `Gvx.Base/Errors/LinuxErr.cs`
 - [x] `pkg/linewriter` (84 lines): `Gvx.Base/Linewriter/Writer.cs`

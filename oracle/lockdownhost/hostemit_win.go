@@ -1,16 +1,14 @@
 //go:build ignore
 
 // This file is not part of the oracle build. It is the Windows host-golden
-// emitter of pkg/hostlockdown. A host-golden runner copies the non-test
-// sources of .references/pkg/hostlockdown, with their build constraints
-// kept and the package renamed to main, into a temporary module under
-// z.gfire.dev/gvx, adds this file with its first line removed, and runs it
-// on Windows with the output file as its argument:
-//
-//	go run . $GVX_HOST_GOLDEN/hostlockdown/windows.jsonl
-//
-// tests/Gvx.Tests/HostlockdownHostGoldenTests.cs replays the output. Paths
-// under the fixture directory are written with the prefix $TMP.
+// emitter of pkg/hostlockdown. The "hostlockdown" step of oracle/hostgolden
+// (hostgolden/lockdown.go) copies the non-test sources of
+// .references/pkg/hostlockdown, with their build constraints kept and the
+// package renamed to main, into a temporary module under z.gfire.dev/gvx,
+// adds this file without its build line, and runs it on Windows with the
+// output file as its argument. tests/Gvx.Tests/HostlockdownHostGoldenTests.cs
+// replays the output. Paths under the fixture directory are written with
+// the prefix $TMP.
 
 package main
 

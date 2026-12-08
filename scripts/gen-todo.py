@@ -164,6 +164,8 @@ PORTED = {
     "pkg/sentry/platform/hvcommon": "Gvx.Platform/Hvcommon/",
     "pkg/sentry/platform": "Gvx.Sentry/Platform/",
     "pkg/pinring": "Gvx.Host/Pinring/",
+    "pkg/hostlockdown": "Gvx.Host/Hostlockdown/ (Linux, Windows, macOS)",
+    "internal/lockdownprobe": "Gvx.Host/Hostlockdown/Report.cs (report only)",
     "pkg/xdp": "Gvx.Host/Xdp/ (BPF loader is tools/xdp/cmd)",
     "pkg/rdma": "Gvx.Host/Rdma/",
     "pkg/tcpip/link/xdp": "Gvx.Tcpip/Link/Xdp/",
