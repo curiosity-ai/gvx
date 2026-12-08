@@ -64,6 +64,21 @@ public abstract class StateType
     /// <summary>The object codec of instances, for classes.</summary>
     internal virtual ObjectCodec? RootCodec => null;
 
+    /// <summary>The Go type (reflect.Type of the struct or predeclared type).</summary>
+    public abstract GoType GoType { get; }
+
+    /// <summary>The Go type of values held in interfaces: *T for classes.</summary>
+    internal virtual GoType BoxedGoType => GoType;
+
+    /// <summary>Encodes a boxed value held in an interface (graph engine encodeDynamic).</summary>
+    internal abstract void GraphEncodeBoxed(GraphEncoder e, object value);
+
+    /// <summary>Decodes a value held in an interface whose dynamic type is dyn.</summary>
+    internal abstract object? GraphDecodeBoxed(GraphDecoder d, GoType dyn);
+
+    /// <summary>Prints a value held in an interface.</summary>
+    internal abstract void GraphPrintBoxed(GraphPrinter p, object value, int depth);
+
     /// <summary>The object codec of arrays of inline instances, for classes.</summary>
     internal virtual ObjectCodec? InlineArrayCodec => null;
 }
@@ -95,13 +110,52 @@ public sealed class ClassStateType<T> : StateType<T> where T : class, IStateClas
     /// fields at all.
     /// </summary>
     public ClassStateType(string name, string[] fields, Func<T> create, Func<T, string, object?>? child, Action<T, Walker>? walk, bool zeroSized)
+        : this(name, fields, create, child, walk, zeroSized, "", false, null, null)
+    {
+    }
+
+    /// <summary>
+    /// Creates the metadata with the Go layout: goPackage is the Go package
+    /// path, noHooks is true for types without BeforeSave and AfterLoad
+    /// (RegisterNoHooks), goFields returns the Go struct fields in order,
+    /// and print prints the Go fields for PrintGraph.
+    /// </summary>
+    public ClassStateType(string name, string[] fields, Func<T> create, Func<T, string, object?>? child, Action<T, Walker>? walk, bool zeroSized,
+        string goPackage, bool noHooks, Func<GoField[]>? goFields, Action<T, GraphPrinter, int>? print)
         : base(name, fields)
     {
         _create = create;
         _child = child;
         _walk = walk;
         ZeroSized = zeroSized;
+        _print = print;
+        GoType = GoType.ForState(this, goPackage, goFields ?? (() => []), noHooks);
     }
+
+    private readonly Action<T, GraphPrinter, int>? _print;
+
+    public override GoType GoType { get; }
+
+    internal override GoType BoxedGoType => GoType.PointerTo(GoType);
+
+    internal void PrintFields(T value, GraphPrinter p, int depth) => _print?.Invoke(value, p, depth);
+
+    internal override void GraphEncodeBoxed(GraphEncoder e, object value) => e.EncodePointer(value, GoType, ObjectCodec);
+
+    internal override object? GraphDecodeBoxed(GraphDecoder d, GoType dyn)
+    {
+        if (dyn.Kind == GoKind.Pointer)
+        {
+            ulong v = d.In.Uvarint();
+            return v == 0 ? null : d.PtrRef(GoType, dyn, v);
+        }
+        // Go held the struct by value; the port has only references.
+        T copy = Create();
+        InlineCodec<T>.Instance.GraphDecode(d, ref copy);
+        return copy;
+    }
+
+    internal override void GraphPrintBoxed(GraphPrinter p, object value, int depth) => p.Write(p.Ref(value, GoType));
 
     /// <summary>The Go struct occupies no memory, so all heap instances share one address.</summary>
     public bool ZeroSized { get; }
@@ -157,9 +211,37 @@ public sealed class ClassStateType<T> : StateType<T> where T : class, IStateClas
 public sealed class StructStateType<T> : StateType<T> where T : struct, IStateStruct<T>
 {
     public StructStateType(string name, string[] fields)
-        : base(name, fields)
+        : this(name, fields, "", false, null, null)
     {
     }
+
+    /// <summary>Creates the metadata with the Go layout; see <see cref="ClassStateType{T}"/>.</summary>
+    public StructStateType(string name, string[] fields, string goPackage, bool noHooks, Func<GoField[]>? goFields, PrintStruct? print)
+        : base(name, fields)
+    {
+        _print = print;
+        GoType = GoType.ForState(this, goPackage, goFields ?? (() => []), noHooks);
+    }
+
+    /// <summary>Prints the Go fields of a struct value for PrintGraph.</summary>
+    public delegate void PrintStruct(ref T value, GraphPrinter p, int depth);
+
+    private readonly PrintStruct? _print;
+
+    public override GoType GoType { get; }
+
+    internal void PrintFields(ref T value, GraphPrinter p, int depth) => _print?.Invoke(ref value, p, depth);
+
+    internal override void GraphEncodeBoxed(GraphEncoder e, object value) => StructCodec<T>.Instance.GraphEncode(e, (T)value);
+
+    internal override object? GraphDecodeBoxed(GraphDecoder d, GoType dyn)
+    {
+        T value = default;
+        StructCodec<T>.Instance.GraphDecode(d, ref value);
+        return value;
+    }
+
+    internal override void GraphPrintBoxed(GraphPrinter p, object value, int depth) => StructCodec<T>.Instance.GraphPrint(p, (T)value, depth);
 
     internal override IObject EncodeBoxed(Encoder e, object value) => StructCodec<T>.Instance.Encode(e, (T)value, true);
 
@@ -182,6 +264,19 @@ public sealed class StructStateType<T> : StateType<T> where T : struct, IStateSt
 /// <summary>A predeclared Go type (primitiveTypeDatabase) or the interface type.</summary>
 internal sealed class PrimitiveStateType<T>(string name, Codec<T> codec) : StateType<T>(name, [])
 {
+    public override GoType GoType => codec.GoType;
+
+    internal override void GraphEncodeBoxed(GraphEncoder e, object value) => codec.GraphEncode(e, (T)value);
+
+    internal override object? GraphDecodeBoxed(GraphDecoder d, GoType dyn)
+    {
+        T value = default!;
+        codec.GraphDecode(d, ref value);
+        return value;
+    }
+
+    internal override void GraphPrintBoxed(GraphPrinter p, object value, int depth) => codec.GraphPrint(p, (T)value, depth);
+
     internal override IObject EncodeBoxed(Encoder e, object value) => codec.Encode(e, (T)value, true);
 
     internal override ITypeSpec FindBoxedType(Encoder e) => e.FindType(this);
@@ -263,6 +358,47 @@ public static class StateRegistry
             throw new InvalidOperationException($"conflicting globalTypeDatabase entries for {type.ClrType}: name conflict");
         }
         s_byClr[type.ClrType] = type;
+        Volatile.Write(ref s_fingerprint, 0);
+    }
+
+    private static ulong s_fingerprint;
+
+    /// <summary>
+    /// The hash of the Go schemas of all registered types (schemaFingerprint).
+    /// Graph streams load only where it matches the saving binary's.
+    /// </summary>
+    internal static ulong Fingerprint
+    {
+        get
+        {
+            ulong f = Volatile.Read(ref s_fingerprint);
+            if (f != 0)
+            {
+                return f;
+            }
+            foreach (StateType t in s_byName.Values)
+            {
+                f += GoType.SchemaHash(t);
+            }
+            f += GoType.TimeSchemaHash();
+            f |= 1;
+            Volatile.Write(ref s_fingerprint, f);
+            return f;
+        }
+    }
+
+    /// <summary>The type of values held in interfaces with dynamic Go type dyn.</summary>
+    internal static StateType? ByGoType(GoType dyn)
+    {
+        if (dyn.State is { } st)
+        {
+            return st;
+        }
+        if (dyn.Kind == GoKind.Pointer && dyn.Elem!.State is { RootCodec: not null } pst)
+        {
+            return pst;
+        }
+        return dyn.IsBuiltin && s_primitives.TryGetValue(dyn.Name, out StateType? p) ? p : null;
     }
 
     /// <summary>Looks a type up by Go name: registered, predeclared, or the interface type.</summary>

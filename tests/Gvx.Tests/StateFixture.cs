@@ -5,6 +5,8 @@ using System.Numerics;
 using System.Text;
 using Gvx.State;
 
+[assembly: GoPackage("statefixture", "gvx.oracle/statefixture")]
+
 namespace Gvx.Tests.StateFixture;
 
 /// <summary>Appends afterLoad calls to the log passed as the load context.</summary>
@@ -16,16 +18,19 @@ internal static class Hooks
 [Savable("statefixture.Leaf")]
 public sealed partial class Leaf
 {
+    [GoType("int")]
     public long Int;
     public sbyte I8;
     public short I16;
     public int I32;
     public long I64;
+    [GoType("uint")]
     public ulong U;
     public byte U8;
     public ushort U16;
     public uint U32;
     public ulong U64;
+    [GoType("uintptr")]
     public ulong Uptr;
     public float F32;
     public double F64;
@@ -35,6 +40,7 @@ public sealed partial class Leaf
     [NoSave]
     public bool Ready;
     [ZeroValue]
+    [GoType("int")]
     public long ZeroInt;
 
     public void AfterLoad(object? context)
@@ -63,6 +69,7 @@ public sealed partial class Empty
 {
 }
 
+[GoInterface("statefixture.Shape", 1)]
 public interface IShape
 {
     long Area();
@@ -105,6 +112,7 @@ public sealed partial class Node
     public Dictionary<ByteString, int>? M;
     public Dictionary<ulong, Leaf?>? MP;
     [NoSave]
+    [GoType("int")]
     public long Hidden;
     [Wait]
     public Leaf? WaitLeaf;
@@ -157,6 +165,26 @@ public sealed partial class Root
     public Dictionary<ByteString, int>? Maps2;
     public object?[]? Iface;
     public WaitNode? W1;
+    public Extra? X;
+}
+
+[Savable("statefixture.Extra")]
+public sealed partial class Extra
+{
+    public Leaf? P;
+    [InlineElements]
+    public Leaf[]? Arr;
+    public IShape?[]? Shapes;
+    public Dictionary<ByteString, IShape?>? ByName;
+    [GoArray(2)]
+    public Circle[] Grid = new Circle[2];
+    public Circle[]? Pods;
+    [GoType("[]int")]
+    public long[]? Ints;
+    public ushort[]? U16;
+    public Square? Q;
+    [Inline]
+    public Square Sq = new();
 }
 
 [Savable("statefixture.Waiter")]
