@@ -36,6 +36,8 @@ func main() {
 		err = genABICS(os.Args[2], os.Args[3])
 	case "cpuid-cs":
 		err = genCpuidCS(os.Args[2])
+	case "systrap-bench-go":
+		err = genSystrapBenchGo(os.Args[2])
 	case "x86asm-cs":
 		err = genX86asmCS(os.Args[2])
 	case "proto-descriptors":

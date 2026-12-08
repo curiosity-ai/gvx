@@ -13,6 +13,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"golang.org/x/arch/x86/x86asm"
@@ -21,6 +22,7 @@ import (
 func main() {
 	dir := os.Args[1]
 	emitFile(filepath.Join(dir, "x86decode.txt"), emitDecode)
+	emitFile(filepath.Join(dir, "patcher_amd64.txt"), emitPatcher)
 }
 
 func emitFile(path string, fn func(w *bufio.Writer)) {
@@ -198,4 +200,217 @@ func emitDecode(w *bufio.Writer) {
 		fmt.Fprintf(w, "c %s\n", fmtInst(inst, err))
 	}
 	fmt.Fprintf(w, "mode %v\n", fmtInst(x86asm.Decode([]byte{0x90}, 8)))
+}
+
+func fmtSites(sites []amd64Site) string {
+	var sb strings.Builder
+	sb.WriteString("s")
+	for _, s := range sites {
+		fmt.Fprintf(&sb, ",%d:%d:%d:%d:%d", s.Offset, s.Len, s.Kind, s.Reg, b2i(s.Wide))
+	}
+	return sb.String()
+}
+
+func fmtHidden(hs []amd64HiddenExit) string {
+	var sb strings.Builder
+	sb.WriteString("h")
+	for _, h := range hs {
+		fmt.Fprintf(&sb, ",%d:%d:%d:%d:%d", h.ExitOffset, h.ExitKind, b2i(h.HasOuter), h.OuterOffset, h.OuterLen)
+	}
+	return sb.String()
+}
+
+// fmtDiff lists the bytes of b that differ from orig.
+func fmtDiff(orig, b []byte) string {
+	var sb strings.Builder
+	sb.WriteString("w")
+	for i := range b {
+		if b[i] != orig[i] {
+			fmt.Fprintf(&sb, ",%d:%x", i, b[i])
+		}
+	}
+	return sb.String()
+}
+
+func cloneB(b []byte) []byte { return append([]byte{}, b...) }
+
+// patchCase runs the whole patch pipeline on one page and writes the results.
+func patchCase(w *bufio.Writer, before, page, after []byte) {
+	for _, gs := range []bool{false, true} {
+		sites := scanAMD64GS(before, page, after, gs)
+		fmt.Fprintf(w, "scan %d %s\n", b2i(gs), fmtSites(sites))
+		if !gs {
+			continue
+		}
+		patched := cloneB(page)
+		spill, err := patchAMD64(patched, sites)
+		if err != nil {
+			fmt.Fprintf(w, "patch err %s\n", err)
+			continue
+		}
+		fmt.Fprintf(w, "patch %d %s\n", spill, fmtDiff(page, patched))
+		fmt.Fprintf(w, "remain %d %d\n", b2i(hasRemainingKernelExit(before, patched, after)), b2i(hasRemainingKernelExit(before, page, after)))
+		hidden := scanAMD64HiddenExits(before, page, after, patched)
+		fmt.Fprintf(w, "hidden %s\n", fmtHidden(hidden))
+		fmt.Fprintf(w, "hiddennil %s\n", fmtHidden(scanAMD64HiddenExits(before, page, after, nil)))
+		p2 := cloneB(patched)
+		added, prev := applyAMD64HiddenExits(p2, page, hidden)
+		fmt.Fprintf(w, "apply %s t%v %s\n", fmtSites(added), prev, fmtDiff(patched, p2))
+	}
+}
+
+func biasedFill(r *rand.Rand, n int) []byte {
+	b := make([]byte, n)
+	for i := range b {
+		b[i] = byte(r.Uint32())
+	}
+	pats := [][]byte{{0x0f, 0x05}, {0xf3, 0x48}, {0x0f, 0xae}, {0x65}, {0x64}, {0xcd, 0x2e}, {0x0f, 0x34},
+		{0x48, 0xb8}, {0xc5, 0xf8, 0x77}, {0x90}, {0x65, 0x48, 0x8b, 0x04, 0x25}, {0xf3, 0x48, 0x0f, 0xae, 0xc0}}
+	for i := 0; i < n; i++ {
+		if r.IntN(12) == 0 {
+			p := pats[r.IntN(len(pats))]
+			copy(b[i:], p)
+		}
+	}
+	return b
+}
+
+func emitPatcher(w *bufio.Writer) {
+	r := rand.New(rand.NewPCG(3, 4))
+	nops := func(n int) []byte {
+		b := make([]byte, n)
+		for i := range b {
+			b[i] = 0x90
+		}
+		return b
+	}
+	cat := func(parts ...[]byte) []byte {
+		var b []byte
+		for _, p := range parts {
+			b = append(b, p...)
+		}
+		return b
+	}
+	fixed := [][3][]byte{
+		{nil, cat(nops(5), []byte{0x0f, 0x05}, nops(3)), nil},
+		{nil, []byte{0xc5, 0xf8, 0x77, 0x0f, 0x05, 0xc3}, nil},
+		{nil, cat(nops(64), []byte{0x48, 0xb8, 0x0f, 0x05, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90}, []byte{0xc3}), nil},
+		{nil, cat(nops(64), []byte{0xb0, 0x0f, 0x05, 0x11, 0x22, 0x33, 0x44, 0xc3}), nil},
+		{nil, cat(nops(64), []byte{0x48, 0xb8, 0x0f, 0x05, 0x11, 0x22, 0x0f, 0x05, 0x33, 0x44}, []byte{0xb9, 0xcd, 0x2e, 0x0f, 0x34}, []byte{0xc3}), nil},
+		{nops(64), cat(nops(4094), []byte{0x48, 0xb8}), []byte{0x0f, 0x05, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0xc3, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90}},
+		{cat(nops(62), []byte{0x48, 0xb8}), cat([]byte{0x0f, 0x05, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0xc3}, nops(40)), nil},
+		{nil, []byte{0x66, 0x0f, 0x05, 0xc3}, nil},
+		{nil, []byte{0xf3, 0x48, 0x0f, 0xae, 0xc0, 0xc3}, nil},
+		{nil, []byte{0xf3, 0x0f, 0xae, 0xc8, 0xf3, 0x0f, 0xae, 0xd0, 0xf3, 0x49, 0x0f, 0xae, 0xdf, 0xc3}, nil},
+		{nil, []byte{0x65, 0x48, 0x8b, 0x04, 0x25, 0x28, 0, 0, 0, 0x65, 0x8b, 0x07, 0x65, 0x48, 0x8d, 0x07, 0xc3}, nil},
+		{[]byte{0x0f}, []byte{0x05, 0x90}, nil},
+		{nil, []byte{0x90, 0x0f}, []byte{0x05}},
+		{nil, []byte{0xcd, 0x2e, 0x0f, 0x34, 0xc3}, nil},
+	}
+	for _, c := range fixed {
+		fmt.Fprintf(w, "case %x %x %x\n", c[0], c[1], c[2])
+		patchCase(w, c[0], c[1], c[2])
+	}
+	for i := 0; i < 150; i++ {
+		var before, after []byte
+		if i%4 != 0 {
+			before = biasedFill(r, r.IntN(65))
+		}
+		if i%5 != 0 {
+			after = biasedFill(r, r.IntN(16))
+		}
+		page := biasedFill(r, 1+r.IntN(400))
+		fmt.Fprintf(w, "case %x %x %x\n", before, page, after)
+		patchCase(w, before, page, after)
+	}
+	// Real code in chunks.
+	code := codeCorpus()
+	for off := 0; off < len(code); off += 512 {
+		end := min(off+512, len(code))
+		before := code[max(0, off-64):off]
+		after := code[end:min(end+15, len(code))]
+		fmt.Fprintf(w, "corpus %d %d %d %d\n", max(0, off-64), off, end, min(end+15, len(code)))
+		patchCase(w, before, code[off:end], after)
+	}
+	// Patch errors.
+	good := func() []byte { return []byte{0x90, 0x0f, 0x05, 0x90} }
+	errCases := []struct {
+		page  []byte
+		sites []amd64Site
+	}{
+		{good(), []amd64Site{{Offset: 4, Len: 2, Kind: amd64SiteSyscall}}},
+		{good(), []amd64Site{{Offset: -2, Len: 2, Kind: amd64SiteSyscall}}},
+		{good(), []amd64Site{{Offset: 1, Len: 3, Kind: amd64SiteSyscall}}},
+		{good(), []amd64Site{{Offset: 0, Len: 2, Kind: amd64SiteSyscall}}},
+		{[]byte{0x90}, []amd64Site{{Offset: -1, Len: 2, Kind: amd64SiteSyscall}}},
+		{good(), []amd64Site{{Offset: 0, Len: 3, Kind: amd64SiteRDFSBASE}}},
+		{good(), []amd64Site{{Offset: 0, Len: 2}}},
+		{good(), []amd64Site{{Offset: 0, Len: 1, Kind: amd64SiteGSMem}}},
+		{good(), []amd64Site{{Offset: 0, Len: 1, Kind: amd64SiteGuardedInsn}}},
+		{good(), []amd64Site{{Offset: 0, Len: 2, Kind: amd64SiteInt2E}}},
+		{good(), []amd64Site{{Offset: 1, Len: 2, Kind: amd64SiteSyscall}, {Offset: 3, Len: 4, Kind: amd64SiteRDFSBASE}}},
+		{good(), []amd64Site{{Offset: 0, Len: 2, Kind: amd64SiteGuardedInsn}, {Offset: 3, Len: 2, Kind: amd64SiteGSMem}}},
+	}
+	for _, c := range errCases {
+		p := cloneB(c.page)
+		spill, err := patchAMD64(p, c.sites)
+		fmt.Fprintf(w, "perr %x %s %d %v %s\n", c.page, fmtSites(c.sites), spill, err, fmtDiff(c.page, p))
+	}
+	// Island placement.
+	for i := 0; i < 400; i++ {
+		site := r.Uint64() >> uint(r.IntN(40))
+		var base uint64
+		switch r.IntN(3) {
+		case 0:
+			base = site + uint64(r.Int64N(1<<31))
+		case 1:
+			base = site - uint64(r.Int64N(1<<31))
+		default:
+			base = r.Uint64() >> uint(r.IntN(40))
+		}
+		fmt.Fprintf(w, "island %x %x %d %d\n", site, base, b2i(amd64IslandBaseSafe(site, base)), b2i(amd64IslandBaseSafeForPage(site, base)))
+	}
+	for i := 0; i < 300; i++ {
+		lo := r.Int64N(1<<33) - 1<<32
+		hi := lo + r.Int64N(1<<(1+r.IntN(30)))
+		if r.IntN(10) == 0 {
+			hi = lo - 1
+		}
+		fmt.Fprintf(w, "rel32 %d %d %d\n", lo, hi, b2i(rel32UpperHalfPoisoned(lo, hi)))
+	}
+	for i := 0; i < 200; i++ {
+		start := r.Uint64() >> uint(r.IntN(50))
+		size := uint64(4 << r.IntN(2))
+		hw := start
+		switch r.IntN(3) {
+		case 0:
+			hw = (start | 0xfff) + 1
+		case 1:
+			start = start | 0xffc
+			hw = (start | 0xfff) + 1
+		}
+		fmt.Fprintf(w, "gsfault %x %x %d %x\n", hw, start, size, gsFaultAddr(hw, start, size))
+	}
+	for i := 0; i < 30; i++ {
+		start := r.IntN(4000)
+		n := 1 + r.IntN(5)
+		insn := make([]uint8, n)
+		for j := 1; j < n; j++ {
+			insn[j] = insn[j-1] + uint8(1+r.IntN(7))
+		}
+		s := amd64Site{Offset: start + int(insn[n-1]) + 1 + r.IntN(4), Len: 2, Kind: amd64SiteSyscall, Reg: uint8(r.IntN(16)), Wide: r.IntN(2) == 0}
+		slot := r.Uint64() >> 20
+		m := preWindowSites(start, slot, insn, s)
+		keys := make([]int, 0, len(m))
+		for k := range m {
+			keys = append(keys, int(k))
+		}
+		sort.Ints(keys)
+		fmt.Fprintf(w, "prewin %d %x %x %s", start, slot, insn, fmtSites([]amd64Site{s}))
+		for _, k := range keys {
+			si := m[uint16(k)]
+			fmt.Fprintf(w, " %d:%d:%d:%d:%d:%d:%d:%d:%x:%x", k, si.kind, si.reg, si.scratch, b2i(si.wide), b2i(si.store), si.length, si.disp, si.tail, si.entry)
+		}
+		fmt.Fprintf(w, " %d\n", siteInfo{wide: s.Wide}.gsAccessSize())
+	}
 }
