@@ -221,6 +221,8 @@ PORTED = {
     "runsc/gofer/fs/filter": "Gvx.Runsc/Gofer/Fs/Filter/",
     "runsc/gofer/fs/filter/config": "Gvx.Runsc/Gofer/Fs/Filter/Config.cs",
     "runsc/gofer/filter": "Gvx.Runsc/Gofer/Filter/",
+    "runsc/gofer/net/filter": "Gvx.Runsc/Gofer/Net/Filter/",
+    "runsc/gofer/net/filter/config": "Gvx.Runsc/Gofer/Net/Filter/Config/",
     "pkg/gvx/control": "Gvx.Runsc/Control/ (Linux, macOS, Windows)",
     "pkg/sentry/fsimpl/overlay": "Gvx.Sentry/Fsimpl/Overlay/ (tar, save/restore, Landlock slots not ported)",
     "pkg/sentry/state/stateio": "Gvx.Sentry/State/Stateio/",

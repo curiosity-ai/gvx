@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 298 of 387 packages, 498186 of 928983 non-test Go lines (53.63%).
+Ported: 300 of 387 packages, 498886 of 928983 non-test Go lines (53.70%).
 
 ### Level 0
 
@@ -296,7 +296,7 @@ Ported: 298 of 387 packages, 498186 of 928983 non-test Go lines (53.63%).
 - [x] `pkg/urpc` (749 lines): `Gvx.Urpc/`
 - [x] `runsc/cmd/alias` (58 lines): `Gvx.Runsc/Cmd/Alias/`
 - [x] `runsc/gofer/fs/filter/config` (837 lines): `Gvx.Runsc/Gofer/Fs/Filter/Config.cs`
-- [ ] `runsc/gofer/net/filter/config` (605 lines)
+- [x] `runsc/gofer/net/filter/config` (605 lines): `Gvx.Runsc/Gofer/Net/Filter/Config/`
 - [x] `runsc/hostsettings` (374 lines): `Gvx.Runsc/Hostsettings/`
 
 ### Level 12
@@ -327,7 +327,7 @@ Ported: 298 of 387 packages, 498186 of 928983 non-test Go lines (53.63%).
 - [x] `runsc/gofer/fs` (1580 lines): `Gvx.Runsc/Gofer/Fs/`
 - [x] `runsc/gofer/fs/extension` (124 lines): `Gvx.Runsc/Gofer/Fs/Extension/`
 - [x] `runsc/gofer/fs/filter` (103 lines): `Gvx.Runsc/Gofer/Fs/Filter/`
-- [ ] `runsc/gofer/net/filter` (95 lines)
+- [x] `runsc/gofer/net/filter` (95 lines): `Gvx.Runsc/Gofer/Net/Filter/`
 
 ### Level 13
 
