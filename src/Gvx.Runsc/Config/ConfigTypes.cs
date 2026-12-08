@@ -504,6 +504,9 @@ public readonly record struct SandboxCPUPolicy
 /// <summary>Whether and how XDP is used (Go XDP).</summary>
 public readonly record struct XDP(XDPMode Mode, string IfaceName)
 {
+    /// <summary>The interface name; "" in the zero value, as in Go.</summary>
+    public string IfaceName { get => field ?? ""; init => field = value; } = IfaceName;
+
     /// <summary>Go String.</summary>
     public string String() => Mode switch
     {
