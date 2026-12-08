@@ -286,6 +286,23 @@ internal sealed partial class GoferClientState : IDisposable
         {
             flags += "s";
         }
+        else if (i is DirectfsInode di)
+        {
+            // Directfs inodes keep their handles in host FDs; L marks a
+            // lisafs control FD.
+            if (i.ReadFD >= 0)
+            {
+                flags += "r";
+            }
+            if (i.WriteFD >= 0)
+            {
+                flags += "w";
+            }
+            if (di.ControlFDLisa.Ok())
+            {
+                flags += "L";
+            }
+        }
         else if (i is LisafsInode li)
         {
             if (li.ReadFDLisa.Ok())
@@ -501,7 +518,9 @@ internal sealed partial class GoferClientState : IDisposable
                     return Err(st.VfsObj.MountAt(ctx, st.Creds, "none", ref pop, GoferPkg.Name, opts, out _));
                 }
             case "hmount":
+            case "dmount":
                 {
+                    bool directfs = f[0] == "dmount";
                     if (!_hosts.TryGetValue(f[2], out HostTree? h))
                     {
                         h = HostBuild();
@@ -525,6 +544,7 @@ internal sealed partial class GoferClientState : IDisposable
                         RGID = Interop.Posix.Getgid(),
                         EGID = Interop.Posix.Getegid(),
                         Groups = [0],
+                        DonateMountPointFD = directfs,
                     };
                     if (server.CreateConnection(serverSock!, h.Root, Runsc.Gofer.Fs.Fs.ConnectionOpts(false), Runsc.Gofer.Fs.Fs.NewConnectionImpl(config), out Connection? conn) != Errno.NOERRNO)
                     {
@@ -536,6 +556,11 @@ internal sealed partial class GoferClientState : IDisposable
                         throw new InvalidOperationException("Release failed");
                     }
                     string data = Inv($"trans=fd,rfdno={sfd},wfdno={sfd},virtual_inode_numbers");
+                    if (directfs)
+                    {
+                        GoferPkg.SetProcSelfFD(Runsc.Gofer.Fs.Fs.ProcSelfFD());
+                        data += ",directfs";
+                    }
                     if (f[3] != "-")
                     {
                         data += "," + VtState.PathArg(f[3]);
@@ -572,6 +597,49 @@ internal sealed partial class GoferClientState : IDisposable
                         return "error";
                     }
                     return "ok";
+                }
+            case "hrm":
+                {
+                    // hrm <tree> <path>: removes the host file or empty directory.
+                    byte[] p = Encoding.UTF8.GetBytes(Path.Combine(_hosts[f[1]].Root, f[2]) + "\0");
+                    int r = Interop.Posix.Unlinkat(AbiLinux.AT_FDCWD, p, 0);
+                    if (r < 0 && -r == (int)Errno.EISDIR)
+                    {
+                        r = Interop.Posix.Unlinkat(AbiLinux.AT_FDCWD, p, AbiLinux.AT_REMOVEDIR);
+                    }
+                    return r < 0 ? "error" : "ok";
+                }
+            case "hadd":
+                {
+                    // hadd <tree> <path> <data>: creates the host file (0644).
+                    string p = Path.Combine(_hosts[f[1]].Root, f[2]);
+                    try
+                    {
+                        File.WriteAllBytes(p, Encoding.UTF8.GetBytes(f[3]));
+                        Chmod(p, 0x1a4 /* 0644 */);
+                    }
+                    catch (IOException)
+                    {
+                        return "error";
+                    }
+                    return "ok";
+                }
+            case "sdirents":
+                {
+                    // sdirents <fd>: the dirents of fd sorted by name, as
+                    // name:type:ino.
+                    if (!st._fds.TryGetValue(f[1], out FileDescription? dfd))
+                    {
+                        return "nofd";
+                    }
+                    var ents = new List<string>();
+                    err = dfd.IterDirents(ctx, new IterDirentsCallbackFunc(d =>
+                    {
+                        ents.Add(Inv($"{d.Name}:{d.Type}:{d.Ino}"));
+                        return Errno.NOERRNO;
+                    }));
+                    ents.Sort(string.CompareOrdinal);
+                    return $"{Err(err)} {string.Join(',', ents)}";
                 }
             case "hfifow":
                 {
@@ -756,13 +824,33 @@ internal sealed class GoferClientBenchState : IDisposable
         "open f /m/dir/bench rdwr 0", "rsum f 0 8192",
     ];
 
+    /// <summary>
+    /// The directfs setup (Go goferDirectfsBenchState): a host tree mounted in
+    /// directfs mode with remote revalidation, so every lookup stats the
+    /// host file.
+    /// </summary>
+    internal static readonly string[] DirectfsSetup =
+    [
+        "newgc 8589934592", "mkdir /h 0755", "dmount /h t cache=remote_revalidating",
+        "open f /h/hfile rdwr 0", "rsum f 0 8192",
+    ];
+
     private readonly GoferClientState _gc = new();
     private readonly FileDescription _fd;
-    private readonly byte[] _path = "/m/dir/bench"u8.ToArray();
+    private readonly byte[] _path;
+    private readonly string _mount;
 
     public GoferClientBenchState()
+        : this(Setup, "/m/dir/bench", "/m")
     {
-        foreach (string line in Setup)
+    }
+
+    /// <summary>Runs setup, which opens file "f" at path in the mount at mount.</summary>
+    public GoferClientBenchState(string[] setup, string path, string mount)
+    {
+        _path = Encoding.UTF8.GetBytes(path);
+        _mount = mount;
+        foreach (string line in setup)
         {
             string res = _gc.Run(line);
             if (!res.StartsWith("ok", StringComparison.Ordinal))
@@ -776,7 +864,7 @@ internal sealed class GoferClientBenchState : IDisposable
     public void Dispose()
     {
         _gc.Run("close f");
-        _gc.Run("umount /m");
+        _gc.Run("umount " + _mount);
         _gc.Dispose();
     }
 

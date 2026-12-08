@@ -562,3 +562,156 @@ munmap m5 => ok
 close f => ok
 hcat t hfile => ok len=9000 data=53x1,68x3,58x1,59x1,68x8184,65x4,00x806
 umount /h => ok
+newgc 8589934592 => ok
+mkdir /h 0755 => ok
+dmount /h t - => ok
+gmopts /h => ok trans=fd,rfdno=FD,wfdno=FD,aname=/,dfltuid=4294967294,dfltgid=4294967294,dcache=1000,cache=fscache,directfs
+gtree /h => ok /=2:1:40755:S:N:L
+tstat /h => ok ino=1 mode=40755 nlink=N uid=0 gid=0 size=S blocks=K blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+tstat /h/hfile => ok ino=2 mode=100644 nlink=1 uid=0 gid=0 size=8192 blocks=16 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+open f /h/hfile rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/h/hfile
+gtree /h => ok /=3:1:40755:S:N:L /hfile=1:2:100644:8192:1:cr
+rsum f 0 9000 => ok n=8192 data=68x8192
+open g /h/hfile rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/h/hfile
+gtree /h => ok /=3:1:40755:S:N:L /hfile=2:2:100644:8192:1:crw
+pwrite g 4 XY => ok n=2
+rsum f 0 10 => ok n=10 data=68x4,58x1,59x1,68x4
+hcat t hfile => ok len=8192 data=68x4,58x1,59x1,68x8186
+hwrite t hfile 0 Z => ok
+rsum g 0 4 => ok n=4 data=5ax1,68x3
+pwbytes g 8190 4 e => ok n=4
+tfstat f => ok ino=2 mode=100644 nlink=1 uid=0 gid=0 size=8194 blocks=17 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+hcat t hfile => ok len=8194 data=5ax1,68x3,58x1,59x1,68x8184,65x4
+mmap m1 f ms1 0x10000 0x2000 0 0 => ok sentryowned=false namemut=0 huge=false
+translate m1 0 0x1000 0 0x2000 => ok [0x0-0x2000@0x0:rwx]
+mmap m2 g ms2 0x20000 0x1000 0 1 => ok sentryowned=false namemut=0 huge=false
+translate m2 0 0x1000 0 0x1000 => ok [0x0-0x1000@0x0:rwx]
+munmap m1 => ok
+munmap m2 => ok
+fallocate g 0 0 9000 => ok
+tfstat g => ok ino=2 mode=100644 nlink=1 uid=0 gid=0 size=9000 blocks=18 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+fsync g => sync=ok data=ok
+seek g 0 2 => ok off=9000
+close f => ok
+close g => ok
+hcat t hfile => ok len=9000 data=5ax1,68x3,58x1,59x1,68x8184,65x4,00x806
+tstat /h/hdir => ok ino=3 mode=40755 nlink=N uid=0 gid=0 size=S blocks=K blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+tstat /h/hdir/inner => ok ino=4 mode=100600 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+tstat /h/hdir/nope => err=2
+tstat /h/hfile/x => err=20
+open d /h/hdir rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h/hdir
+fstatx d 7ff => ok ino=3 mode=40755 nlink=N uid=0 gid=0 size=S blocks=K blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+sdirents d => ok ..:4:1,.:4:3,inner:8:4
+close d => ok
+tstat /h/hlnk => ok ino=2 mode=100644 nlink=1 uid=0 gid=0 size=9000 blocks=18 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+tstat /h/hlnk nofollow => ok ino=5 mode=120777 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+readlink /h/hlnk => ok hfile
+readlink /h/hfile => err=22
+tstat /h/hfifo => ok ino=6 mode=10644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+open p /h/hfifo wronly|nonblock 0 => ok created=false r=false w=true flags=801 mnt=3 anon path=/h/hfifo
+open r /h/hfifo rdonly|nonblock 0 => ok created=false r=true w=false flags=800 mnt=3 anon path=/h/hfifo
+fready r => ok 0 epollable=true
+hfifow t hfifo pipedata => ok n=8
+read r 4 => ok n=4 data=70697065
+close p => ok
+open p /h/hfifo wronly|nonblock 0 => ok created=false r=false w=true flags=801 mnt=3 anon path=/h/hfifo
+write p xyz => ok n=3
+read r 20 => ok n=7 data=6461746178797a
+close p => ok
+close r => ok
+tstat /h/hsock => ok ino=7 mode=140755 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+gtree /h => ok /=7:1:40755:S:N:L /hdir=1:3:40755:S:N:r /hdir/inner=0:4:100600:5:1:c /hdir/nope=neg /hfifo=0:6:10644:0:1:c /hfile=0:2:100644:9000:1:crw /hlnk=0:5:120777:5:1:ct /hsock=0:7:140755:0:1:c
+gbep /h/hsock => ok other connect=err=111
+getx /h/hsock user.k 10 => err=61
+listx /h/hsock 100 => ok -
+gtree /h => ok /=7:1:40755:S:N:L /hdir=1:3:40755:S:N:r /hdir/inner=0:4:100600:5:1:c /hdir/nope=neg /hfifo=0:6:10644:0:1:c /hfile=0:2:100644:9000:1:crw /hlnk=0:5:120777:5:1:ct /hsock=0:7:140755:0:1:cL
+mkdir /h/new 0700 => ok
+tstat /h/new => ok ino=8 mode=40700 nlink=N uid=0 gid=0 size=S blocks=K blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+open n /h/new/f creat|rdwr 0640 => ok created=true r=true w=true flags=2 mnt=3 anon path=/h/new/f
+write n created => ok n=7
+tfstat n => ok ino=9 mode=100640 nlink=1 uid=0 gid=0 size=7 blocks=1 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+close n => ok
+open n /h/new/f creat|excl|rdwr 0640 => err=17 follow=true
+hcat t new/f => ok len=7 data=63x1,72x1,65x1,61x1,74x1,65x1,64x1
+rename /h/new/f /h/new/g => ok
+hcat t new/g => ok len=7 data=63x1,72x1,65x1,61x1,74x1,65x1,64x1
+tstat /h/new/f => err=2
+rename /h/hfile /h/new/g noreplace => err=17
+symlink hfile /h/sl => ok
+readlink /h/sl => ok hfile
+tstat /h/sl nofollow => ok ino=10 mode=120777 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+link /h/hfile /h/hl => ok
+tstat /h/hl => ok ino=2 mode=100644 nlink=2 uid=0 gid=0 size=9000 blocks=18 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+tstat /h/hfile => ok ino=2 mode=100644 nlink=2 uid=0 gid=0 size=9000 blocks=18 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+link /h/sl /h/sl2 => ok
+readlink /h/sl2 => ok hfile
+tstat /h/sl2 nofollow => ok ino=10 mode=120777 nlink=2 uid=0 gid=0 size=5 blocks=1 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+unlink /h/hl => ok
+tstat /h/hfile => ok ino=2 mode=100644 nlink=1 uid=0 gid=0 size=9000 blocks=18 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+setstat /h/new/g size=3 mode=0600 => ok
+hcat t new/g => ok len=3 data=63x1,72x1,65x1
+tstat /h/new/g => ok ino=9 mode=100600 nlink=1 uid=0 gid=0 size=3 blocks=1 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+setstat /h/new/g atime=5 mtime=7 => ok
+setstat /h/sl mode=0600 nofollow => err=95
+setstat /h/sl atime=5 nofollow => ok
+setstat /h/hdir atime=5 mtime=6 => ok
+setstat /h/hsock mode=0700 => ok
+tstat /h/hsock => ok ino=7 mode=140700 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+setstat /h/new/g uid=7 gid=8 => ok
+tstat /h/new/g => ok ino=9 mode=100600 nlink=1 uid=7 gid=8 size=3 blocks=1 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+setx /h/new/g user.k v 0 => ok
+getx /h/new/g user.k 10 => ok 76
+getx /h/new/g user.k 0 => ok 76
+getx /h/new/g user.nope 10 => err=61
+listx /h/new/g 100 => ok user.k
+listx /h/new/g 0 => ok user.k
+rmx /h/new/g user.k => ok
+rmx /h/new/g user.k => err=61
+listx /h/new/g 100 => ok -
+mknod /h/node 0100644 => ok
+tstat /h/node => ok ino=11 mode=100644 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+mknod /h/cdev 020644 => ok
+mknod /h/blk 060644 => err=1
+hbind /h/bsock ep1 => ok bound=true
+tstat /h/bsock => ok ino=13 mode=140755 nlink=1 uid=0 gid=0 size=0 blocks=0 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+gtree /h => ok /=13:1:40755:S:N:L /blk=neg /bsock=1:13:140755:0:1:e /cdev=0:12:20644:0:1:c /hdir=1:3:40755:S:N:r /hdir/inner=0:4:100600:5:1:c /hdir/nope=neg /hfifo=0:6:10644:0:1:c /hfile=0:2:100644:9000:1:crw /hl=neg /hlnk=0:5:120777:5:1:ct /hsock=0:7:140700:0:1:cL /new=1:8:40700:S:N:- /new/f=neg /new/g=0:9:100600:3:1:crw /node=0:11:100644:0:1:c /sl=0:10:120777:5:2:ct /sl2=0:10:120777:5:2:ct
+hep ep1 listen 4 => ok
+gbep /h/bsock => ok host:ep1 connect=err=111
+hbind /h/bsock2 ep2 fail => err=98 bound=false
+tstat /h/bsock2 => err=2
+hep ep1 close => ok
+unlink /h/bsock => ok
+unlink /h/node => ok
+open d /h rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h
+sdirents d => ok ..:4:1,.:4:1,cdev:2:12,hdir:4:3,hfifo:1:6,hfile:8:2,hlnk:10:5,hsock:12:7,new:4:8,sl2:10:10,sl:10:10
+close d => ok
+unlink /h/new => err=21
+rmdir /h/new => err=39
+unlink /h/new/g => ok
+rmdir /h/new => ok
+unlink /h/sl => ok
+unlink /h/sl2 => ok
+gtree /h => ok /=8:1:40755:S:N:rL /blk=neg /bsock=neg /bsock2=neg /cdev=0:12:20644:0:1:c /hdir=1:3:40755:S:N:r /hdir/inner=0:4:100600:5:1:c /hdir/nope=neg /hfifo=0:6:10644:0:1:c /hfile=0:2:100644:9000:1:crw /hl=neg /hlnk=0:5:120777:5:1:ct /hsock=0:7:140700:0:1:cL /new=neg /node=neg /sl=neg /sl2=neg
+umount /h => ok
+dmount /h t cache=remote_revalidating => ok
+tstat /h/hdir/inner => ok ino=3 mode=100600 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+open f /h/hfile rdonly 0 => ok created=false r=true w=false flags=0 mnt=4 anon path=/h/hfile
+rsum f 0 4 => ok n=4 data=5ax1,68x3
+hwrite t hfile 0 Q => ok
+rsum f 0 4 => ok n=4 data=51x1,68x3
+close f => ok
+hadd t hdir/inner2 abc => ok
+hrm t hdir/inner => ok
+tstat /h/hdir/inner => err=2
+tstat /h/hdir/inner2 => ok ino=5 mode=100644 nlink=1 uid=0 gid=0 size=3 blocks=1 blksize=B dev=0:3 rdev=0:0 a=T m=T c=T b=T mask=fff
+gtree /h => ok /=4:1:40755:S:N:L /hdir=1:2:40755:S:N:- /hdir/inner2=0:5:100644:3:1:c /hfile=0:4:100644:9000:1:cr
+umount /h => ok
+dmount /h t aname=/hdir => err=22
+dmount /h t disable_file_handle_sharing => ok
+open f /h/hfile rdwr 0 => ok created=false r=true w=true flags=2 mnt=5 anon path=/h/hfile
+pwrite f 0 S => ok n=1
+pread f 0 3 => ok n=3 data=536868
+gtree /h => ok /=3:1:40755:S:N:L /hfile=1:2:100644:9000:1:-
+close f => ok
+hcat t hfile => ok len=9000 data=53x1,68x3,58x1,59x1,68x8184,65x4,00x806
+umount /h => ok

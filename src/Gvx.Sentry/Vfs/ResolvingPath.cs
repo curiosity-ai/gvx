@@ -189,10 +189,10 @@ public sealed class ResolvingPath
         c._mountSeq = _mountSeq;
         c._renameState = _renameState;
         // Both copies keep iterators into the current arena, so neither may
-        // write to it again: the original moves to a fresh arena.
+        // write to it again: the original marks it full, so its next append
+        // moves to a fresh arena. The copy writes to its own arena.
         c._arenaUsed = 0;
-        _arena = new byte[_arena.Length];
-        _arenaUsed = 0;
+        _arenaUsed = _arena.Length;
         if ((c._flags & FlagHaveStartRef) != 0)
         {
             c._start.IncRef();

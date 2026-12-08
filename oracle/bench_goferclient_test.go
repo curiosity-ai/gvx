@@ -18,19 +18,33 @@ import (
 )
 
 func goferClientBenchState(b *testing.B) (*gcState, *vfs.FileDescription) {
-	gc := &gcState{tf: &tmpfsState{}}
-	for _, cmd := range []string{
+	return goferBenchSetup(b, "/m", []string{
 		"newgc 8589934592", "mkdir /m 0755", "gmount /m a -",
 		"open w /m/dir/bench creat|rdwr 0644", "pwbytes w 0 8192 a", "close w",
 		"open f /m/dir/bench rdwr 0", "rsum f 0 8192",
-	} {
+	})
+}
+
+// goferDirectfsBenchState mounts a host tree in directfs mode with remote
+// revalidation, so every lookup stats the host file.
+func goferDirectfsBenchState(b *testing.B) (*gcState, *vfs.FileDescription) {
+	return goferBenchSetup(b, "/h", []string{
+		"newgc 8589934592", "mkdir /h 0755", "dmount /h t cache=remote_revalidating",
+		"open f /h/hfile rdwr 0", "rsum f 0 8192",
+	})
+}
+
+func goferBenchSetup(b *testing.B, mount string, setup []string) (*gcState, *vfs.FileDescription) {
+	gc := &gcState{tf: &tmpfsState{}, hosts: map[string]*gcHostTree{}}
+	for _, cmd := range setup {
 		if r := gc.run(cmd); !strings.HasPrefix(r, "ok") {
 			b.Fatal(cmd, r)
 		}
 	}
 	b.Cleanup(func() {
 		gc.run("close f")
-		gc.run("umount /m")
+		gc.run("umount " + mount)
+		gc.cleanupHosts()
 		gc.tf.mf.Destroy()
 	})
 	return gc, gc.tf.vt.fds["f"]
@@ -78,6 +92,40 @@ func BenchmarkGoferClient(b *testing.B) {
 		b.ReportAllocs()
 		for b.Loop() {
 			pop.Path = fspath.Parse("/m/dir/bench")
+			fd, err := st.vfs.OpenAt(st.ctx, st.creds, pop, &vfs.OpenOptions{Flags: linux.O_RDONLY})
+			if err != nil {
+				b.Fatal(err)
+			}
+			fd.DecRef(st.ctx)
+		}
+	})
+}
+
+// BenchmarkGoferDirectfs measures directfs hot paths. With remote
+// revalidation, a stat of a cached dentry revalidates it with statx(2) on
+// the host; an open reopens the control FD through /proc/self/fd.
+func BenchmarkGoferDirectfs(b *testing.B) {
+	b.Run("StatRevalidate", func(b *testing.B) {
+		gc, _ := goferDirectfsBenchState(b)
+		st := gc.tf.vt
+		root := st.roots[0]
+		pop := &vfs.PathOperation{Root: root, Start: root, FollowFinalSymlink: true}
+		b.ReportAllocs()
+		for b.Loop() {
+			pop.Path = fspath.Parse("/h/hfile")
+			if _, err := st.vfs.StatAt(st.ctx, st.creds, pop, &vfs.StatOptions{Mask: linux.STATX_BASIC_STATS}); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+	b.Run("OpenClose", func(b *testing.B) {
+		gc, _ := goferDirectfsBenchState(b)
+		st := gc.tf.vt
+		root := st.roots[0]
+		pop := &vfs.PathOperation{Root: root, Start: root, FollowFinalSymlink: true}
+		b.ReportAllocs()
+		for b.Loop() {
+			pop.Path = fspath.Parse("/h/hfile")
 			fd, err := st.vfs.OpenAt(st.ctx, st.creds, pop, &vfs.OpenOptions{Flags: linux.O_RDONLY})
 			if err != nil {
 				b.Fatal(err)

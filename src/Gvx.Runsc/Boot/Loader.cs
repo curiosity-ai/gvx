@@ -487,7 +487,7 @@ public sealed partial class Loader
             {
                 throw new InvalidOperationException("directfs requires ProcSelfFD");
             }
-            throw new InvalidOperationException("directfs needs the gofer filesystem (pkg/sentry/fsimpl/gofer), which is not ported");
+            Gvx.Sentry.Fsimpl.Gofer.Gofer.SetProcSelfFD(args.ProcSelfFD);
         }
         l._procSelfFD = args.ProcSelfFD;
         foreach (FDMapping customFD in args.PassFDs)
