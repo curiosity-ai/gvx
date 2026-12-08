@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"unsafe"
 
@@ -113,9 +114,14 @@ func goldenLock(dir string) error {
 					f := l.TestRegion(ctx, uid, t, r)
 					// A read-lock conflict names one of several readers, chosen
 					// in map order; list every reader of that segment.
+					// Go picks the reader in map order, so record the lowest
+					// acceptable PID to keep the file stable.
 					alt := ""
 					if f.Type == linux.F_RDLCK {
 						alt = " alt " + lockReaderPIDs(&l, uint64(f.Start), uid)
+						first, _, _ := strings.Cut(alt[len(" alt "):], ",")
+						pid, _ := strconv.Atoi(first)
+						f.PID = int32(pid)
 					}
 					fmt.Fprintf(w, "test %d %d %d %d => %d %d %d %d%s | %s\n", uid, t, a, b, f.Type, f.PID, f.Start, f.Len, alt, lockDump(&l))
 				}
