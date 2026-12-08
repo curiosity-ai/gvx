@@ -9,6 +9,9 @@ package main
 //     read from the symbol table of a binary that links the real package.
 //   - e2e.txt runs real guest code through a copy of the engine, renamed to
 //     package main, with oracle/systrapengshadow/emit_e2e.go.
+//   - e2e_subblocks.txt runs the same guest code with the sub-block layer
+//     forced on (GVX_SYSTRAP_SUBBLOCKS=1).
+//   - filters.txt holds the platform syscall filters.
 
 import (
 	"bufio"
@@ -50,7 +53,12 @@ func goldenSystrapEng(dir string) error {
 	if err := systrapEngCopyPackage(oracleDir, refs, tmp); err != nil {
 		return err
 	}
-	return systrapEngRun(tmp, "./engmain", abs)
+	if err := systrapEngRun(tmp, nil, "./engmain", abs); err != nil {
+		return err
+	}
+	// The same scenario through the sub-block layer, which a 4 KB host runs
+	// only when forced.
+	return systrapEngRun(tmp, []string{"GVX_SYSTRAP_SUBBLOCKS=1"}, "./engmain", abs)
 }
 
 // systrapEngModuleFiles writes go.mod and go.sum of the nested module.
@@ -112,12 +120,12 @@ func systrapEngCopyPackage(oracleDir, refs, tmp string) error {
 }
 
 // systrapEngRun runs a package of the nested module with go run.
-func systrapEngRun(tmp, pkg string, args ...string) error {
+func systrapEngRun(tmp string, env []string, pkg string, args ...string) error {
 	cmd := exec.Command("go", append([]string{"run", pkg}, args...)...)
 	// Bound the wait for output pipes a stray grandchild may hold open.
 	cmd.WaitDelay = time.Minute
 	cmd.Dir = tmp
-	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod")
+	cmd.Env = append(append(os.Environ(), "GOFLAGS=-mod=mod"), env...)
 	var stderr bytes.Buffer
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = &stderr

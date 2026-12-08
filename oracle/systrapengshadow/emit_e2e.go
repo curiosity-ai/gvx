@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"time"
 
@@ -22,6 +23,7 @@ import (
 	pkgcontext "z.gfire.dev/gvx/pkg/context"
 	"z.gfire.dev/gvx/pkg/cpuid"
 	"z.gfire.dev/gvx/pkg/hostarch"
+	"z.gfire.dev/gvx/pkg/safemem"
 	"z.gfire.dev/gvx/pkg/seccomp"
 	"z.gfire.dev/gvx/pkg/seccomp/precompiledseccomp"
 	"z.gfire.dev/gvx/pkg/sentry/arch"
@@ -46,22 +48,45 @@ func systrapengRegs(r *arch.Registers) string {
 	return sb.String()
 }
 
-// systrapengFile is a memmap.File over a memfd; the engine only calls DataFD.
+// systrapengFile is a memmap.File over a memfd. The engine calls DataFD, and
+// the sub-block layer also MapInternal.
 type systrapengFile struct {
 	memmap.File
-	fd int
+	fd   int
+	maps map[uint64][]byte
 }
 
 func (f *systrapengFile) DataFD(fr memmap.FileRange) (int, error) { return f.fd, nil }
+
+func (f *systrapengFile) MapInternal(fr memmap.FileRange, at hostarch.AccessType) (safemem.BlockSeq, error) {
+	b, ok := f.maps[fr.Start]
+	if !ok {
+		var err error
+		b, err = unix.Mmap(f.fd, int64(fr.Start), int(hostarch.PageSize), unix.PROT_READ|unix.PROT_WRITE, unix.MAP_SHARED)
+		if err != nil {
+			return safemem.BlockSeq{}, err
+		}
+		f.maps[fr.Start] = b
+	}
+	return safemem.BlockSeqOf(safemem.BlockFromSafeSlice(b[:fr.Length()])), nil
+}
 
 // systrapengMM is the memory manager of the scenario. CopyIn fails, so faults
 // are never CPUID instructions.
 type systrapengMM struct {
 	platform.MemoryManager
-	as platform.AddressSpace
+	as        platform.AddressSpace
+	populated []uint64
 }
 
 func (m *systrapengMM) AddressSpace() platform.AddressSpace { return m.as }
+
+// PopulateSubBlock implements platform.SubBlockPopulator. The scenario maps
+// all of its memory up front, so the call only records the address.
+func (m *systrapengMM) PopulateSubBlock(ctx pkgcontext.Context, addr hostarch.Addr) bool {
+	m.populated = append(m.populated, uint64(addr))
+	return false
+}
 
 func (m *systrapengMM) CopyIn(ctx pkgcontext.Context, addr hostarch.Addr, dst []byte, opts usermem.IOOpts) (int, error) {
 	return 0, unix.EFAULT
@@ -156,7 +181,7 @@ func systrapengE2E(w *bufio.Writer) error {
 		return err
 	}
 	fmt.Fprintf(w, "code %x %x %x\n", systrapengCodeAddr, systrapengStackAddr, code)
-	f := &systrapengFile{fd: fd}
+	f := &systrapengFile{fd: fd, maps: make(map[uint64][]byte)}
 	ctx := systrapengCtx{pkgcontext.Background()}
 	mapAll := func(as platform.AddressSpace) error {
 		if err := as.MapFile(systrapengCodeAddr, f, memmap.FileRange{Start: 0, End: hostarch.PageSize}, hostarch.ReadExecute, false); err != nil {
@@ -308,6 +333,15 @@ func systrapengE2E(w *bufio.Writer) error {
 	// Moving the context released its slot in as2.
 	as2.Release()
 	fmt.Fprintf(w, "pool moved %d\n", systrapengPoolLen())
+	if subBlocksForced {
+		// The populate calls of the sub-block layer, in address order.
+		slices.Sort(mm.populated)
+		var addrs []string
+		for _, a := range slices.Compact(slices.Clone(mm.populated)) {
+			addrs = append(addrs, fmt.Sprintf("%x", a))
+		}
+		fmt.Fprintf(w, "populate %d %s\n", len(mm.populated), strings.Join(addrs, ","))
+	}
 	return nil
 }
 
@@ -342,8 +376,28 @@ func systrapengFilters(w *bufio.Writer) error {
 	return nil
 }
 
+func systrapengWrite(path string, fn func(*bufio.Writer) error) {
+	f, err := os.Create(path)
+	if err != nil {
+		panic(err)
+	}
+	w := bufio.NewWriter(f)
+	if err := fn(w); err != nil {
+		panic(err)
+	}
+	if err := w.Flush(); err != nil {
+		panic(err)
+	}
+	f.Close()
+}
+
 func main() {
 	dir := os.Args[1]
+	if subBlocksForced {
+		// The sub-block layer runs on this 4 KB host when forced.
+		systrapengWrite(filepath.Join(dir, "e2e_subblocks.txt"), systrapengE2E)
+		return
+	}
 	ff, err := os.Create(filepath.Join(dir, "filters.txt"))
 	if err != nil {
 		panic(err)
