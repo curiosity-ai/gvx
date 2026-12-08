@@ -31,6 +31,7 @@ func goldenStack(dir string) error {
 		{"packet.txt", goldenStackPacket},
 		{"nud.txt", goldenStackNUD},
 		{"core.txt", goldenStackCore},
+		{"neigh.txt", goldenStackNeigh},
 	}
 	for i, s := range steps {
 		r := rand.New(rand.NewPCG(uint64(400+i), 17))

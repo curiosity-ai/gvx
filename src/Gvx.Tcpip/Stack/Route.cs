@@ -1,8 +1,6 @@
 // Port of pkg/tcpip/stack/route.go.
 //
-// Pending with the neighbor cache: link resolution (linkRes, the cached
-// neighbor entry, ConfirmReachable). Until then routes never require
-// resolution; ResolvedFields returns the known fields at once.
+// GSO capability queries wait for a GSO link endpoint contract.
 
 using Gvx.Sync;
 
@@ -18,6 +16,8 @@ public sealed class Route
     private IAssignableAddressEndpoint? _localAddressEndpoint;
     private readonly uint _mtu;
     internal bool WeakHost;
+    private LinkResolver? _linkRes;
+    private NeighborCacheEntry? _neighborEntry;
 
     private Route(RouteInfo info, Nic localAddressNIC, Nic outgoingNIC, IAssignableAddressEndpoint localAddressEndpoint, uint mtu)
     {
@@ -104,9 +104,33 @@ public sealed class Route
         {
             return r;
         }
+        if ((outgoingNIC.Link.Capabilities() & LinkEndpointCapabilities.CapabilityResolutionRequired) != 0
+            && outgoingNIC.LinkAddrResolvers.TryGetValue(r.NetProto(), out LinkResolver? linkRes))
+        {
+            r._linkRes = linkRes;
+        }
         if (gateway.BitLen() > 0)
         {
             r._info.NextHop = gateway;
+            return r;
+        }
+        if (r._linkRes is null)
+        {
+            return r;
+        }
+        if (r._linkRes.Resolver.ResolveStaticAddress(r.RemoteAddress(), out LinkAddress linkAddr))
+        {
+            r.ResolveWith(linkAddr);
+            return r;
+        }
+        if (localAddressEndpoint.Subnet().IsBroadcast(remoteAddr))
+        {
+            r.ResolveWith(Header.Header.EthernetBroadcastAddress);
+            return r;
+        }
+        if (r.RemoteAddress() == r.LocalAddress())
+        {
+            r.ResolveWith(r.LocalLinkAddress());
         }
         return r;
     }
@@ -169,8 +193,21 @@ public sealed class Route
 
     private bool Local() => Loop() == PacketLooping.PacketLoop || _outgoingNIC.IsLoopback();
 
-    /// <summary>Reports whether the route needs link resolution. Always false until the neighbor cache lands.</summary>
-    public bool IsResolutionRequired() => false;
+    /// <summary>Reports whether the route still needs link resolution.</summary>
+    public bool IsResolutionRequired()
+    {
+        _mu.RLock();
+        try
+        {
+            return IsResolutionRequiredRLocked();
+        }
+        finally
+        {
+            _mu.RUnlock();
+        }
+    }
+
+    private bool IsResolutionRequiredRLocked() => _info.RemoteLinkAddress.Length == 0 && _linkRes is not null && IsValidForOutgoingRLocked() && !Local();
 
     internal bool IsValidForOutgoing()
     {
@@ -264,6 +301,81 @@ public sealed class Route
     /// <summary>Reports whether the route sends to a broadcast address.</summary>
     public bool IsOutboundBroadcast() => IsV4Broadcast(RemoteAddress());
 
-    /// <summary>The fields after link resolution (resolvedFields). Never blocks until the neighbor cache lands.</summary>
-    internal RouteInfo ResolvedFields() => Fields();
+    /// <summary>
+    /// Resolves the route's fields (ResolvedFields). Returns null when they are
+    /// known now; ErrWouldBlock while resolution runs, after which afterResolve
+    /// gets the result.
+    /// </summary>
+    public Error? ResolvedFields(Action<ResolvedFieldsResult>? afterResolve) => ResolvedFieldsInternal(afterResolve, out _, out _);
+
+    internal Error? ResolvedFieldsInternal(Action<ResolvedFieldsResult>? afterResolve, out RouteInfo fields, out ResolutionToken? done)
+    {
+        done = null;
+        bool resolutionRequired;
+        _mu.RLock();
+        try
+        {
+            fields = _info;
+            resolutionRequired = IsResolutionRequiredRLocked();
+        }
+        finally
+        {
+            _mu.RUnlock();
+        }
+        if (!resolutionRequired)
+        {
+            afterResolve?.Invoke(new ResolvedFieldsResult(fields, null));
+            return null;
+        }
+        Address linkAddressResolutionRequestLocalAddr = _localAddressNIC == _outgoingNIC ? LocalAddress() : default;
+        NeighborCacheEntry? nEntry = GetCachedNeighborEntry();
+        if (nEntry is not null && nEntry.GetRemoteLinkAddress(out LinkAddress cached))
+        {
+            fields.RemoteLinkAddress = cached;
+            afterResolve?.Invoke(new ResolvedFieldsResult(fields, null));
+            return null;
+        }
+        RouteInfo afterResolveFields = fields;
+        Error? err = _linkRes!.Neigh.Entry(NextHopOrRemote(), linkAddressResolutionRequestLocalAddr, lrr =>
+        {
+            if (afterResolve is not null)
+            {
+                RouteInfo f = afterResolveFields;
+                if (lrr.Err is null)
+                {
+                    f.RemoteLinkAddress = lrr.LinkAddress;
+                }
+                afterResolve(new ResolvedFieldsResult(f, lrr.Err));
+            }
+        }, out NeighborCacheEntry? entry, out done);
+        if (err is null)
+        {
+            entry!.GetRemoteLinkAddress(out LinkAddress resolved);
+            fields.RemoteLinkAddress = resolved;
+        }
+        SetCachedNeighborEntry(entry);
+        return err;
+    }
+
+    private NeighborCacheEntry? GetCachedNeighborEntry()
+    {
+        _mu.RLock();
+        NeighborCacheEntry? e = _neighborEntry;
+        _mu.RUnlock();
+        return e;
+    }
+
+    private void SetCachedNeighborEntry(NeighborCacheEntry? entry)
+    {
+        _mu.Lock();
+        _neighborEntry = entry;
+        _mu.Unlock();
+    }
+
+    /// <summary>Tells the neighbor cache that the next hop is reachable (ConfirmReachable).</summary>
+    public void ConfirmReachable() => GetCachedNeighborEntry()?.HandleUpperLevelConfirmation();
 }
+
+/// <summary>The result of <see cref="Route.ResolvedFields"/> (stack.ResolvedFieldsResult).</summary>
+public readonly record struct ResolvedFieldsResult(RouteInfo RouteInfo, Error? Err);
+

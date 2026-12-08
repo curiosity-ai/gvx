@@ -1,9 +1,7 @@
 // Port of pkg/tcpip/stack/nic.go and nic_stats.go.
 //
-// Pending with the neighbor cache: linkAddrResolvers, the link resolution
-// queue (pending_packets.go), and NUD configuration per NIC. Pending with the
-// network protocols: duplicate address detection and multicast forwarding.
-// Pending with conntrack: NAT delivery.
+// Pending: duplicate address detection, multicast forwarding, and NAT
+// delivery (conntrack).
 
 using System.Runtime.CompilerServices;
 using Gvx.AtomicBitops;
@@ -56,6 +54,8 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
     private readonly Dictionary<NetworkProtocolNumber, List<IPacketEndpoint>> _packetEPs = [];
     private readonly IQueueingDiscipline _qDisc;
     private readonly bool _deliverLinkPackets;
+    internal readonly Dictionary<NetworkProtocolNumber, LinkResolver> LinkAddrResolvers = [];
+    internal readonly PacketsPendingLinkResolution LinkResQueue;
 
     private sealed class DelegatingQueueingDiscipline(ILinkWriter w) : IQueueingDiscipline
     {
@@ -81,9 +81,18 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         _deliverLinkPackets = opts.DeliverLinkPackets;
         LocalStats = default(NICStats).FillIn();
         _globalStats = stack.StatsValue.NICs;
+        LinkResQueue = new PacketsPendingLinkResolution(this);
+        bool resolutionRequired = (ep.Capabilities() & LinkEndpointCapabilities.CapabilityResolutionRequired) != 0;
         foreach (INetworkProtocol netProto in stack.NetworkProtocolsInOrder)
         {
-            NetworkEndpoints[netProto.Number()] = netProto.NewEndpoint(this, this);
+            INetworkEndpoint netEP = netProto.NewEndpoint(this, this);
+            NetworkEndpoints[netProto.Number()] = netEP;
+            if (resolutionRequired && netEP is ILinkAddressResolver r)
+            {
+                var l = new LinkResolver(r);
+                l.Neigh = new NeighborCache(this, r);
+                LinkAddrResolvers[r.LinkAddressProtocol()] = l;
+            }
         }
         Link.Attach(this);
     }
@@ -123,6 +132,11 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         foreach (INetworkEndpoint ep in NetworkEndpoints.Values)
         {
             ep.Disable();
+            Error? err = ClearNeighbors(ep.NetworkProtocolNumber());
+            if (err is not null and not ErrNotSupported)
+            {
+                throw new InvalidOperationException($"n.clearNeighbors({(uint)ep.NetworkProtocolNumber()}): {err}");
+            }
         }
         if (!SetEnabled(false))
         {
@@ -199,11 +213,20 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
 
     public string Name() => _name;
 
-    /// <summary>Writes a packet on a route (WritePacket). Link resolution is pending with the neighbor cache.</summary>
+    /// <summary>Writes a packet on a route, queueing it while the next hop is resolved (WritePacket).</summary>
     public Error? WritePacket(Route r, PacketBuffer pkt)
     {
-        pkt.EgressRoute = r.ResolvedFields();
-        return WritePacketInner(pkt);
+        Error? err = r.ResolvedFieldsInternal(null, out RouteInfo routeInfo, out _);
+        switch (err)
+        {
+            case null:
+                pkt.EgressRoute = routeInfo;
+                return WritePacketInner(pkt);
+            case ErrWouldBlock:
+                return LinkResQueue.Enqueue(r, pkt);
+            default:
+                return err;
+        }
     }
 
     public Error? WritePacketToRemote(LinkAddress remoteLinkAddr, PacketBuffer pkt)
@@ -217,7 +240,7 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         return WritePacketInner(pkt);
     }
 
-    private Error? WritePacketInner(PacketBuffer pkt)
+    internal Error? WritePacketInner(PacketBuffer pkt)
     {
         Link.AddHeader(pkt);
         return WriteRawPacket(pkt);
@@ -619,9 +642,121 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
 
     internal bool IsValidForOutgoing(IAssignableAddressEndpoint ep) => Enabled() && ep.IsAssigned(Spoofing());
 
-    public Error? HandleNeighborProbe(NetworkProtocolNumber protocol, Address addr, LinkAddress linkAddr) => ErrNotSupported.Instance;
+    public Error? HandleNeighborProbe(NetworkProtocolNumber protocol, Address addr, LinkAddress linkAddr)
+    {
+        if (!LinkAddrResolvers.TryGetValue(protocol, out LinkResolver? l))
+        {
+            return ErrNotSupported.Instance;
+        }
+        l.Neigh.HandleProbe(addr, linkAddr);
+        return null;
+    }
 
-    public Error? HandleNeighborConfirmation(NetworkProtocolNumber protocol, Address addr, LinkAddress linkAddr, ReachabilityConfirmationFlags flags) => ErrNotSupported.Instance;
+    public Error? HandleNeighborConfirmation(NetworkProtocolNumber protocol, Address addr, LinkAddress linkAddr, ReachabilityConfirmationFlags flags)
+    {
+        if (!LinkAddrResolvers.TryGetValue(protocol, out LinkResolver? l))
+        {
+            return ErrNotSupported.Instance;
+        }
+        l.Neigh.HandleConfirmation(addr, linkAddr, flags);
+        return null;
+    }
+
+    internal void IncNeighborUnreachableEntryLookups() => Inc(LocalStats.Neighbor.UnreachableEntryLookups, _globalStats.Neighbor.UnreachableEntryLookups);
+
+    internal void IncNeighborDroppedConfirmationForNoninitiatedNeighbor() =>
+        Inc(LocalStats.Neighbor.DroppedConfirmationForNoninitiatedNeighbor, _globalStats.Neighbor.DroppedConfirmationForNoninitiatedNeighbor);
+
+    internal void IncNeighborDroppedInvalidLinkAddressConfirmations() =>
+        Inc(LocalStats.Neighbor.DroppedInvalidLinkAddressConfirmations, _globalStats.Neighbor.DroppedInvalidLinkAddressConfirmations);
+
+    internal Error? GetLinkAddress(Address addr, Address localAddr, NetworkProtocolNumber protocol, Action<LinkResolutionResult> onResolve)
+    {
+        if (!LinkAddrResolvers.TryGetValue(protocol, out LinkResolver? linkRes))
+        {
+            return ErrNotSupported.Instance;
+        }
+        if (linkRes.Resolver.ResolveStaticAddress(addr, out LinkAddress linkAddr))
+        {
+            onResolve(new LinkResolutionResult(linkAddr, null));
+            return null;
+        }
+        return linkRes.Neigh.Entry(addr, localAddr, onResolve, out _, out _);
+    }
+
+    internal Error? Neighbors(NetworkProtocolNumber protocol, out List<NeighborEntry>? entries)
+    {
+        entries = null;
+        if (!LinkAddrResolvers.TryGetValue(protocol, out LinkResolver? l))
+        {
+            return ErrNotSupported.Instance;
+        }
+        entries = l.Neigh.Entries();
+        return null;
+    }
+
+    internal Error? NeighborLookup(NetworkProtocolNumber protocol, Address addr, out NeighborEntry entry, out bool found)
+    {
+        entry = default;
+        found = false;
+        if (!LinkAddrResolvers.TryGetValue(protocol, out LinkResolver? l))
+        {
+            return ErrNotSupported.Instance;
+        }
+        found = l.Neigh.Lookup(addr, out entry);
+        return null;
+    }
+
+    internal Error? AddStaticNeighbor(Address addr, NetworkProtocolNumber protocol, LinkAddress linkAddress)
+    {
+        if (!LinkAddrResolvers.TryGetValue(protocol, out LinkResolver? l))
+        {
+            return ErrNotSupported.Instance;
+        }
+        l.Neigh.AddStaticEntry(addr, linkAddress);
+        return null;
+    }
+
+    internal Error? RemoveNeighbor(NetworkProtocolNumber protocol, Address addr)
+    {
+        if (!LinkAddrResolvers.TryGetValue(protocol, out LinkResolver? l))
+        {
+            return ErrNotSupported.Instance;
+        }
+        return l.Neigh.RemoveEntry(addr) ? null : ErrBadAddress.Instance;
+    }
+
+    internal Error? ClearNeighbors(NetworkProtocolNumber protocol)
+    {
+        if (!LinkAddrResolvers.TryGetValue(protocol, out LinkResolver? l))
+        {
+            return ErrNotSupported.Instance;
+        }
+        l.Neigh.Clear();
+        return null;
+    }
+
+    internal Error? NudConfigs(NetworkProtocolNumber protocol, out NUDConfigurations c)
+    {
+        c = default;
+        if (!LinkAddrResolvers.TryGetValue(protocol, out LinkResolver? l))
+        {
+            return ErrNotSupported.Instance;
+        }
+        c = l.Neigh.Config();
+        return null;
+    }
+
+    internal Error? SetNudConfigs(NetworkProtocolNumber protocol, NUDConfigurations c)
+    {
+        if (!LinkAddrResolvers.TryGetValue(protocol, out LinkResolver? l))
+        {
+            return ErrNotSupported.Instance;
+        }
+        c.ResetInvalidFields();
+        l.Neigh.SetConfig(c);
+        return null;
+    }
 
     public bool CheckLocalAddress(NetworkProtocolNumber protocol, Address addr)
     {
@@ -684,6 +819,11 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         {
             _enableDisableMu.Unlock();
         }
+        foreach ((NetworkProtocolNumber protocol, LinkResolver l) in LinkAddrResolvers)
+        {
+            Stack.NeighborTables.Of(protocol)?.Unregister(l.Neigh);
+        }
+        LinkResQueue.Cancel();
         _qDisc.Close();
         Link.Attach(null);
         if (closeLinkEndpoint)

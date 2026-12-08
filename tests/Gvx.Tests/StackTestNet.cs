@@ -22,13 +22,20 @@ internal static class TestNet
 }
 
 /// <summary>The tnProtocol of the oracle.</summary>
-internal sealed class TnProtocol : INetworkProtocol
+internal sealed class TnProtocol(NetworkProtocolNumber num = TestNet.TnProto, Action<string>? log = null) : INetworkProtocol
 {
-    public NetworkProtocolNumber Number() => TestNet.TnProto;
+    public readonly List<TnEndpoint> Eps = [];
+
+    public NetworkProtocolNumber Number() => num;
 
     public (Address Src, Address Dst) ParseAddresses(ReadOnlySpan<byte> b) => (Address.AddrFrom4Slice(b[4..8]), Address.AddrFrom4Slice(b[0..4]));
 
-    public INetworkEndpoint NewEndpoint(INetworkInterface nic, ITransportDispatcher dispatcher) => new TnEndpoint(nic, dispatcher);
+    public INetworkEndpoint NewEndpoint(INetworkInterface nic, ITransportDispatcher dispatcher)
+    {
+        var e = new TnEndpoint(nic, dispatcher, num, log);
+        Eps.Add(e);
+        return e;
+    }
 
     public Error? SetOption(ISettableNetworkProtocolOption option) => ErrUnknownProtocolOption.Instance;
 
@@ -57,15 +64,40 @@ internal sealed class TnProtocol : INetworkProtocol
 }
 
 /// <summary>The tnEndpoint of the oracle: Go embeds AddressableEndpointState; this delegates to it.</summary>
-internal sealed class TnEndpoint : INetworkEndpoint, IAddressableEndpoint
+internal sealed class TnEndpoint : INetworkEndpoint, IAddressableEndpoint, ILinkAddressResolver
 {
     private readonly AddressableEndpointState _addrs = new();
     private readonly INetworkInterface _nic;
     private readonly ITransportDispatcher _disp;
     private bool _enabled;
+    private readonly NetworkProtocolNumber _num;
+    private readonly Action<string>? _log;
 
-    public TnEndpoint(INetworkInterface nic, ITransportDispatcher disp)
+    public INetworkInterface Nic => _nic;
+
+    public Error? LinkAddressRequest(Address targetAddr, Address localAddr, LinkAddress remoteLinkAddr)
     {
+        _log?.Invoke($"req:{targetAddr}:{localAddr}:{remoteLinkAddr}");
+        return null;
+    }
+
+    public bool ResolveStaticAddress(Address addr, out LinkAddress linkAddr)
+    {
+        if (addr == Address.AddrFrom4(255, 255, 255, 255))
+        {
+            linkAddr = new LinkAddress([0xff, 0xff, 0xff, 0xff, 0xff, 0xff]);
+            return true;
+        }
+        linkAddr = default;
+        return false;
+    }
+
+    public NetworkProtocolNumber LinkAddressProtocol() => _num;
+
+    public TnEndpoint(INetworkInterface nic, ITransportDispatcher disp, NetworkProtocolNumber num = TestNet.TnProto, Action<string>? log = null)
+    {
+        _num = num;
+        _log = log;
         _nic = nic;
         _disp = disp;
         _addrs.Init(this, default);
@@ -96,7 +128,7 @@ internal sealed class TnEndpoint : INetworkEndpoint, IAddressableEndpoint
         r.LocalAddress().AsSlice().CopyTo(h[4..8]);
         h[8] = (byte)parameters.Protocol;
         h[9] = parameters.TTL;
-        pkt.NetworkProtocolNumber = TestNet.TnProto;
+        pkt.NetworkProtocolNumber = _num;
         if ((r.Loop() & PacketLooping.PacketLoop) != 0)
         {
             PacketBuffer inbound = pkt.CloneToInbound();
@@ -126,7 +158,7 @@ internal sealed class TnEndpoint : INetworkEndpoint, IAddressableEndpoint
             return;
         }
         ep.DecRef();
-        pkt.NetworkProtocolNumber = TestNet.TnProto;
+        pkt.NetworkProtocolNumber = _num;
         if (!pkt.TransportHeader().Consume(TestNet.TtHdrLen, out _))
         {
             return;
@@ -136,7 +168,7 @@ internal sealed class TnEndpoint : INetworkEndpoint, IAddressableEndpoint
 
     public void Close() => _addrs.Cleanup();
 
-    public NetworkProtocolNumber NetworkProtocolNumber() => TestNet.TnProto;
+    public NetworkProtocolNumber NetworkProtocolNumber() => _num;
 
     public INetworkEndpointStats Stats() => null!;
 

@@ -100,6 +100,10 @@ public sealed partial class Stack
         _secureRNG = new Rand.RNG(secure);
         ISource randSrc = opts.RandSource ?? new SystemSource((long)new Rand.RNG(secure).Uint64());
         _insecureRNG = new GoRand(randSrc);
+
+        // Go's DefaultTables draws the conntrack seed from the insecure RNG
+        // here. Until iptables is ported, draw it anyway so later values match.
+        _ = _insecureRNG.Uint32();
         NUDConfigurations nud = opts.NUDConfigs;
         nud.ResetInvalidFields();
         _nudConfigs = nud;
