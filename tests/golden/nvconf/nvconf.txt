@@ -1,0 +1,417 @@
+const 1023 957 61 17
+caps 0 "" ""
+caps 7 "compute,display,graphics" "--compute --display --graphics"
+caps 14 "display,graphics,ngx" "--display --graphics --ngx"
+caps 21 "compute,graphics,utility" "--compute --graphics --utility"
+caps 28 "graphics,ngx,utility" "--graphics --ngx --utility"
+caps 35 "compute,display,video" "--compute --display --video"
+caps 42 "display,ngx,video" "--display --ngx --video"
+caps 49 "compute,utility,video" "--compute --utility --video"
+caps 56 "ngx,utility,video" "--ngx --utility --video"
+caps 63 "compute,display,graphics,ngx,utility,video" "--compute --display --graphics --ngx --utility --video"
+caps 70 "display,graphics,compat32" "--display --graphics --compat32"
+caps 77 "compute,graphics,ngx,compat32" "--compute --graphics --ngx --compat32"
+caps 84 "graphics,utility,compat32" "--graphics --utility --compat32"
+caps 91 "compute,display,ngx,utility,compat32" "--compute --display --ngx --utility --compat32"
+caps 98 "display,video,compat32" "--display --video --compat32"
+caps 105 "compute,ngx,video,compat32" "--compute --ngx --video --compat32"
+caps 112 "utility,video,compat32" "--utility --video --compat32"
+caps 119 "compute,display,graphics,utility,video,compat32" "--compute --display --graphics --utility --video --compat32"
+caps 126 "display,graphics,ngx,utility,video,compat32" "--display --graphics --ngx --utility --video --compat32"
+caps 133 "compute,graphics,fabric-imex-mgmt" "--compute --graphics"
+caps 140 "graphics,ngx,fabric-imex-mgmt" "--graphics --ngx"
+caps 147 "compute,display,utility,fabric-imex-mgmt" "--compute --display --utility"
+caps 154 "display,ngx,utility,fabric-imex-mgmt" "--display --ngx --utility"
+caps 161 "compute,video,fabric-imex-mgmt" "--compute --video"
+caps 168 "ngx,video,fabric-imex-mgmt" "--ngx --video"
+caps 175 "compute,display,graphics,ngx,video,fabric-imex-mgmt" "--compute --display --graphics --ngx --video"
+caps 182 "display,graphics,utility,video,fabric-imex-mgmt" "--display --graphics --utility --video"
+caps 189 "compute,graphics,ngx,utility,video,fabric-imex-mgmt" "--compute --graphics --ngx --utility --video"
+caps 196 "graphics,compat32,fabric-imex-mgmt" "--graphics --compat32"
+caps 203 "compute,display,ngx,compat32,fabric-imex-mgmt" "--compute --display --ngx --compat32"
+caps 210 "display,utility,compat32,fabric-imex-mgmt" "--display --utility --compat32"
+caps 217 "compute,ngx,utility,compat32,fabric-imex-mgmt" "--compute --ngx --utility --compat32"
+caps 224 "video,compat32,fabric-imex-mgmt" "--video --compat32"
+caps 231 "compute,display,graphics,video,compat32,fabric-imex-mgmt" "--compute --display --graphics --video --compat32"
+caps 238 "display,graphics,ngx,video,compat32,fabric-imex-mgmt" "--display --graphics --ngx --video --compat32"
+caps 245 "compute,graphics,utility,video,compat32,fabric-imex-mgmt" "--compute --graphics --utility --video --compat32"
+caps 252 "graphics,ngx,utility,video,compat32,fabric-imex-mgmt" "--graphics --ngx --utility --video --compat32"
+caps 259 "compute,display,profiling" "--compute --display"
+caps 266 "display,ngx,profiling" "--display --ngx"
+caps 273 "compute,utility,profiling" "--compute --utility"
+caps 280 "ngx,utility,profiling" "--ngx --utility"
+caps 287 "compute,display,graphics,ngx,utility,profiling" "--compute --display --graphics --ngx --utility"
+caps 294 "display,graphics,video,profiling" "--display --graphics --video"
+caps 301 "compute,graphics,ngx,video,profiling" "--compute --graphics --ngx --video"
+caps 308 "graphics,utility,video,profiling" "--graphics --utility --video"
+caps 315 "compute,display,ngx,utility,video,profiling" "--compute --display --ngx --utility --video"
+caps 322 "display,compat32,profiling" "--display --compat32"
+caps 329 "compute,ngx,compat32,profiling" "--compute --ngx --compat32"
+caps 336 "utility,compat32,profiling" "--utility --compat32"
+caps 343 "compute,display,graphics,utility,compat32,profiling" "--compute --display --graphics --utility --compat32"
+caps 350 "display,graphics,ngx,utility,compat32,profiling" "--display --graphics --ngx --utility --compat32"
+caps 357 "compute,graphics,video,compat32,profiling" "--compute --graphics --video --compat32"
+caps 364 "graphics,ngx,video,compat32,profiling" "--graphics --ngx --video --compat32"
+caps 371 "compute,display,utility,video,compat32,profiling" "--compute --display --utility --video --compat32"
+caps 378 "display,ngx,utility,video,compat32,profiling" "--display --ngx --utility --video --compat32"
+caps 385 "compute,fabric-imex-mgmt,profiling" "--compute"
+caps 392 "ngx,fabric-imex-mgmt,profiling" "--ngx"
+caps 399 "compute,display,graphics,ngx,fabric-imex-mgmt,profiling" "--compute --display --graphics --ngx"
+caps 406 "display,graphics,utility,fabric-imex-mgmt,profiling" "--display --graphics --utility"
+caps 413 "compute,graphics,ngx,utility,fabric-imex-mgmt,profiling" "--compute --graphics --ngx --utility"
+caps 420 "graphics,video,fabric-imex-mgmt,profiling" "--graphics --video"
+caps 427 "compute,display,ngx,video,fabric-imex-mgmt,profiling" "--compute --display --ngx --video"
+caps 434 "display,utility,video,fabric-imex-mgmt,profiling" "--display --utility --video"
+caps 441 "compute,ngx,utility,video,fabric-imex-mgmt,profiling" "--compute --ngx --utility --video"
+caps 448 "compat32,fabric-imex-mgmt,profiling" "--compat32"
+caps 455 "compute,display,graphics,compat32,fabric-imex-mgmt,profiling" "--compute --display --graphics --compat32"
+caps 462 "display,graphics,ngx,compat32,fabric-imex-mgmt,profiling" "--display --graphics --ngx --compat32"
+caps 469 "compute,graphics,utility,compat32,fabric-imex-mgmt,profiling" "--compute --graphics --utility --compat32"
+caps 476 "graphics,ngx,utility,compat32,fabric-imex-mgmt,profiling" "--graphics --ngx --utility --compat32"
+caps 483 "compute,display,video,compat32,fabric-imex-mgmt,profiling" "--compute --display --video --compat32"
+caps 490 "display,ngx,video,compat32,fabric-imex-mgmt,profiling" "--display --ngx --video --compat32"
+caps 497 "compute,utility,video,compat32,fabric-imex-mgmt,profiling" "--compute --utility --video --compat32"
+caps 504 "ngx,utility,video,compat32,fabric-imex-mgmt,profiling" "--ngx --utility --video --compat32"
+caps 511 "compute,display,graphics,ngx,utility,video,compat32,fabric-imex-mgmt,profiling" "--compute --display --graphics --ngx --utility --video --compat32"
+caps 518 "display,graphics,rdma" "--display --graphics"
+caps 525 "compute,graphics,ngx,rdma" "--compute --graphics --ngx"
+caps 532 "graphics,utility,rdma" "--graphics --utility"
+caps 539 "compute,display,ngx,utility,rdma" "--compute --display --ngx --utility"
+caps 546 "display,video,rdma" "--display --video"
+caps 553 "compute,ngx,video,rdma" "--compute --ngx --video"
+caps 560 "utility,video,rdma" "--utility --video"
+caps 567 "compute,display,graphics,utility,video,rdma" "--compute --display --graphics --utility --video"
+caps 574 "display,graphics,ngx,utility,video,rdma" "--display --graphics --ngx --utility --video"
+caps 581 "compute,graphics,compat32,rdma" "--compute --graphics --compat32"
+caps 588 "graphics,ngx,compat32,rdma" "--graphics --ngx --compat32"
+caps 595 "compute,display,utility,compat32,rdma" "--compute --display --utility --compat32"
+caps 602 "display,ngx,utility,compat32,rdma" "--display --ngx --utility --compat32"
+caps 609 "compute,video,compat32,rdma" "--compute --video --compat32"
+caps 616 "ngx,video,compat32,rdma" "--ngx --video --compat32"
+caps 623 "compute,display,graphics,ngx,video,compat32,rdma" "--compute --display --graphics --ngx --video --compat32"
+caps 630 "display,graphics,utility,video,compat32,rdma" "--display --graphics --utility --video --compat32"
+caps 637 "compute,graphics,ngx,utility,video,compat32,rdma" "--compute --graphics --ngx --utility --video --compat32"
+caps 644 "graphics,fabric-imex-mgmt,rdma" "--graphics"
+caps 651 "compute,display,ngx,fabric-imex-mgmt,rdma" "--compute --display --ngx"
+caps 658 "display,utility,fabric-imex-mgmt,rdma" "--display --utility"
+caps 665 "compute,ngx,utility,fabric-imex-mgmt,rdma" "--compute --ngx --utility"
+caps 672 "video,fabric-imex-mgmt,rdma" "--video"
+caps 679 "compute,display,graphics,video,fabric-imex-mgmt,rdma" "--compute --display --graphics --video"
+caps 686 "display,graphics,ngx,video,fabric-imex-mgmt,rdma" "--display --graphics --ngx --video"
+caps 693 "compute,graphics,utility,video,fabric-imex-mgmt,rdma" "--compute --graphics --utility --video"
+caps 700 "graphics,ngx,utility,video,fabric-imex-mgmt,rdma" "--graphics --ngx --utility --video"
+caps 707 "compute,display,compat32,fabric-imex-mgmt,rdma" "--compute --display --compat32"
+caps 714 "display,ngx,compat32,fabric-imex-mgmt,rdma" "--display --ngx --compat32"
+caps 721 "compute,utility,compat32,fabric-imex-mgmt,rdma" "--compute --utility --compat32"
+caps 728 "ngx,utility,compat32,fabric-imex-mgmt,rdma" "--ngx --utility --compat32"
+caps 735 "compute,display,graphics,ngx,utility,compat32,fabric-imex-mgmt,rdma" "--compute --display --graphics --ngx --utility --compat32"
+caps 742 "display,graphics,video,compat32,fabric-imex-mgmt,rdma" "--display --graphics --video --compat32"
+caps 749 "compute,graphics,ngx,video,compat32,fabric-imex-mgmt,rdma" "--compute --graphics --ngx --video --compat32"
+caps 756 "graphics,utility,video,compat32,fabric-imex-mgmt,rdma" "--graphics --utility --video --compat32"
+caps 763 "compute,display,ngx,utility,video,compat32,fabric-imex-mgmt,rdma" "--compute --display --ngx --utility --video --compat32"
+caps 770 "display,profiling,rdma" "--display"
+caps 777 "compute,ngx,profiling,rdma" "--compute --ngx"
+caps 784 "utility,profiling,rdma" "--utility"
+caps 791 "compute,display,graphics,utility,profiling,rdma" "--compute --display --graphics --utility"
+caps 798 "display,graphics,ngx,utility,profiling,rdma" "--display --graphics --ngx --utility"
+caps 805 "compute,graphics,video,profiling,rdma" "--compute --graphics --video"
+caps 812 "graphics,ngx,video,profiling,rdma" "--graphics --ngx --video"
+caps 819 "compute,display,utility,video,profiling,rdma" "--compute --display --utility --video"
+caps 826 "display,ngx,utility,video,profiling,rdma" "--display --ngx --utility --video"
+caps 833 "compute,compat32,profiling,rdma" "--compute --compat32"
+caps 840 "ngx,compat32,profiling,rdma" "--ngx --compat32"
+caps 847 "compute,display,graphics,ngx,compat32,profiling,rdma" "--compute --display --graphics --ngx --compat32"
+caps 854 "display,graphics,utility,compat32,profiling,rdma" "--display --graphics --utility --compat32"
+caps 861 "compute,graphics,ngx,utility,compat32,profiling,rdma" "--compute --graphics --ngx --utility --compat32"
+caps 868 "graphics,video,compat32,profiling,rdma" "--graphics --video --compat32"
+caps 875 "compute,display,ngx,video,compat32,profiling,rdma" "--compute --display --ngx --video --compat32"
+caps 882 "display,utility,video,compat32,profiling,rdma" "--display --utility --video --compat32"
+caps 889 "compute,ngx,utility,video,compat32,profiling,rdma" "--compute --ngx --utility --video --compat32"
+caps 896 "fabric-imex-mgmt,profiling,rdma" ""
+caps 903 "compute,display,graphics,fabric-imex-mgmt,profiling,rdma" "--compute --display --graphics"
+caps 910 "display,graphics,ngx,fabric-imex-mgmt,profiling,rdma" "--display --graphics --ngx"
+caps 917 "compute,graphics,utility,fabric-imex-mgmt,profiling,rdma" "--compute --graphics --utility"
+caps 924 "graphics,ngx,utility,fabric-imex-mgmt,profiling,rdma" "--graphics --ngx --utility"
+caps 931 "compute,display,video,fabric-imex-mgmt,profiling,rdma" "--compute --display --video"
+caps 938 "display,ngx,video,fabric-imex-mgmt,profiling,rdma" "--display --ngx --video"
+caps 945 "compute,utility,video,fabric-imex-mgmt,profiling,rdma" "--compute --utility --video"
+caps 952 "ngx,utility,video,fabric-imex-mgmt,profiling,rdma" "--ngx --utility --video"
+caps 959 "compute,display,graphics,ngx,utility,video,fabric-imex-mgmt,profiling,rdma" "--compute --display --graphics --ngx --utility --video"
+caps 966 "display,graphics,compat32,fabric-imex-mgmt,profiling,rdma" "--display --graphics --compat32"
+caps 973 "compute,graphics,ngx,compat32,fabric-imex-mgmt,profiling,rdma" "--compute --graphics --ngx --compat32"
+caps 980 "graphics,utility,compat32,fabric-imex-mgmt,profiling,rdma" "--graphics --utility --compat32"
+caps 987 "compute,display,ngx,utility,compat32,fabric-imex-mgmt,profiling,rdma" "--compute --display --ngx --utility --compat32"
+caps 994 "display,video,compat32,fabric-imex-mgmt,profiling,rdma" "--display --video --compat32"
+caps 1001 "compute,ngx,video,compat32,fabric-imex-mgmt,profiling,rdma" "--compute --ngx --video --compat32"
+caps 1008 "utility,video,compat32,fabric-imex-mgmt,profiling,rdma" "--utility --video --compat32"
+caps 1015 "compute,display,graphics,utility,video,compat32,fabric-imex-mgmt,profiling,rdma" "--compute --display --graphics --utility --video --compat32"
+caps 1022 "display,graphics,ngx,utility,video,compat32,fabric-imex-mgmt,profiling,rdma" "--display --graphics --ngx --utility --video --compat32"
+caps 1029 "compute,graphics" "--compute --graphics"
+caps 1036 "graphics,ngx" "--graphics --ngx"
+caps 1043 "compute,display,utility" "--compute --display --utility"
+caps 1050 "display,ngx,utility" "--display --ngx --utility"
+caps 1057 "compute,video" "--compute --video"
+caps 1064 "ngx,video" "--ngx --video"
+caps 1071 "compute,display,graphics,ngx,video" "--compute --display --graphics --ngx --video"
+caps 1078 "display,graphics,utility,video" "--display --graphics --utility --video"
+caps 1085 "compute,graphics,ngx,utility,video" "--compute --graphics --ngx --utility --video"
+caps 1092 "graphics,compat32" "--graphics --compat32"
+caps 1099 "compute,display,ngx,compat32" "--compute --display --ngx --compat32"
+caps 1106 "display,utility,compat32" "--display --utility --compat32"
+caps 1113 "compute,ngx,utility,compat32" "--compute --ngx --utility --compat32"
+caps 1120 "video,compat32" "--video --compat32"
+caps 1127 "compute,display,graphics,video,compat32" "--compute --display --graphics --video --compat32"
+caps 1134 "display,graphics,ngx,video,compat32" "--display --graphics --ngx --video --compat32"
+caps 1141 "compute,graphics,utility,video,compat32" "--compute --graphics --utility --video --compat32"
+caps 1148 "graphics,ngx,utility,video,compat32" "--graphics --ngx --utility --video --compat32"
+caps 1155 "compute,display,fabric-imex-mgmt" "--compute --display"
+caps 1162 "display,ngx,fabric-imex-mgmt" "--display --ngx"
+caps 1169 "compute,utility,fabric-imex-mgmt" "--compute --utility"
+caps 1176 "ngx,utility,fabric-imex-mgmt" "--ngx --utility"
+caps 1183 "compute,display,graphics,ngx,utility,fabric-imex-mgmt" "--compute --display --graphics --ngx --utility"
+caps 1190 "display,graphics,video,fabric-imex-mgmt" "--display --graphics --video"
+caps 1197 "compute,graphics,ngx,video,fabric-imex-mgmt" "--compute --graphics --ngx --video"
+caps 1204 "graphics,utility,video,fabric-imex-mgmt" "--graphics --utility --video"
+caps 1211 "compute,display,ngx,utility,video,fabric-imex-mgmt" "--compute --display --ngx --utility --video"
+caps 1218 "display,compat32,fabric-imex-mgmt" "--display --compat32"
+caps 1225 "compute,ngx,compat32,fabric-imex-mgmt" "--compute --ngx --compat32"
+caps 1232 "utility,compat32,fabric-imex-mgmt" "--utility --compat32"
+caps 1239 "compute,display,graphics,utility,compat32,fabric-imex-mgmt" "--compute --display --graphics --utility --compat32"
+caps 1246 "display,graphics,ngx,utility,compat32,fabric-imex-mgmt" "--display --graphics --ngx --utility --compat32"
+caps 1253 "compute,graphics,video,compat32,fabric-imex-mgmt" "--compute --graphics --video --compat32"
+caps 1260 "graphics,ngx,video,compat32,fabric-imex-mgmt" "--graphics --ngx --video --compat32"
+caps 1267 "compute,display,utility,video,compat32,fabric-imex-mgmt" "--compute --display --utility --video --compat32"
+caps 1274 "display,ngx,utility,video,compat32,fabric-imex-mgmt" "--display --ngx --utility --video --compat32"
+caps 1281 "compute,profiling" "--compute"
+caps 1288 "ngx,profiling" "--ngx"
+caps 1295 "compute,display,graphics,ngx,profiling" "--compute --display --graphics --ngx"
+caps 1302 "display,graphics,utility,profiling" "--display --graphics --utility"
+caps 1309 "compute,graphics,ngx,utility,profiling" "--compute --graphics --ngx --utility"
+caps 1316 "graphics,video,profiling" "--graphics --video"
+caps 1323 "compute,display,ngx,video,profiling" "--compute --display --ngx --video"
+caps 1330 "display,utility,video,profiling" "--display --utility --video"
+caps 1337 "compute,ngx,utility,video,profiling" "--compute --ngx --utility --video"
+caps 1344 "compat32,profiling" "--compat32"
+caps 1351 "compute,display,graphics,compat32,profiling" "--compute --display --graphics --compat32"
+caps 1358 "display,graphics,ngx,compat32,profiling" "--display --graphics --ngx --compat32"
+caps 1365 "compute,graphics,utility,compat32,profiling" "--compute --graphics --utility --compat32"
+caps 1372 "graphics,ngx,utility,compat32,profiling" "--graphics --ngx --utility --compat32"
+caps 1379 "compute,display,video,compat32,profiling" "--compute --display --video --compat32"
+caps 1386 "display,ngx,video,compat32,profiling" "--display --ngx --video --compat32"
+caps 1393 "compute,utility,video,compat32,profiling" "--compute --utility --video --compat32"
+caps 1400 "ngx,utility,video,compat32,profiling" "--ngx --utility --video --compat32"
+caps 1407 "compute,display,graphics,ngx,utility,video,compat32,profiling" "--compute --display --graphics --ngx --utility --video --compat32"
+caps 1414 "display,graphics,fabric-imex-mgmt,profiling" "--display --graphics"
+caps 1421 "compute,graphics,ngx,fabric-imex-mgmt,profiling" "--compute --graphics --ngx"
+caps 1428 "graphics,utility,fabric-imex-mgmt,profiling" "--graphics --utility"
+caps 1435 "compute,display,ngx,utility,fabric-imex-mgmt,profiling" "--compute --display --ngx --utility"
+caps 1442 "display,video,fabric-imex-mgmt,profiling" "--display --video"
+caps 1449 "compute,ngx,video,fabric-imex-mgmt,profiling" "--compute --ngx --video"
+caps 1456 "utility,video,fabric-imex-mgmt,profiling" "--utility --video"
+caps 1463 "compute,display,graphics,utility,video,fabric-imex-mgmt,profiling" "--compute --display --graphics --utility --video"
+caps 1470 "display,graphics,ngx,utility,video,fabric-imex-mgmt,profiling" "--display --graphics --ngx --utility --video"
+caps 1477 "compute,graphics,compat32,fabric-imex-mgmt,profiling" "--compute --graphics --compat32"
+caps 1484 "graphics,ngx,compat32,fabric-imex-mgmt,profiling" "--graphics --ngx --compat32"
+caps 1491 "compute,display,utility,compat32,fabric-imex-mgmt,profiling" "--compute --display --utility --compat32"
+caps 1498 "display,ngx,utility,compat32,fabric-imex-mgmt,profiling" "--display --ngx --utility --compat32"
+caps 1505 "compute,video,compat32,fabric-imex-mgmt,profiling" "--compute --video --compat32"
+caps 1512 "ngx,video,compat32,fabric-imex-mgmt,profiling" "--ngx --video --compat32"
+caps 1519 "compute,display,graphics,ngx,video,compat32,fabric-imex-mgmt,profiling" "--compute --display --graphics --ngx --video --compat32"
+caps 1526 "display,graphics,utility,video,compat32,fabric-imex-mgmt,profiling" "--display --graphics --utility --video --compat32"
+caps 1533 "compute,graphics,ngx,utility,video,compat32,fabric-imex-mgmt,profiling" "--compute --graphics --ngx --utility --video --compat32"
+caps 1540 "graphics,rdma" "--graphics"
+caps 1547 "compute,display,ngx,rdma" "--compute --display --ngx"
+caps 1554 "display,utility,rdma" "--display --utility"
+caps 1561 "compute,ngx,utility,rdma" "--compute --ngx --utility"
+caps 1568 "video,rdma" "--video"
+caps 1575 "compute,display,graphics,video,rdma" "--compute --display --graphics --video"
+caps 1582 "display,graphics,ngx,video,rdma" "--display --graphics --ngx --video"
+caps 1589 "compute,graphics,utility,video,rdma" "--compute --graphics --utility --video"
+caps 1596 "graphics,ngx,utility,video,rdma" "--graphics --ngx --utility --video"
+caps 1603 "compute,display,compat32,rdma" "--compute --display --compat32"
+caps 1610 "display,ngx,compat32,rdma" "--display --ngx --compat32"
+caps 1617 "compute,utility,compat32,rdma" "--compute --utility --compat32"
+caps 1624 "ngx,utility,compat32,rdma" "--ngx --utility --compat32"
+caps 1631 "compute,display,graphics,ngx,utility,compat32,rdma" "--compute --display --graphics --ngx --utility --compat32"
+caps 1638 "display,graphics,video,compat32,rdma" "--display --graphics --video --compat32"
+caps 1645 "compute,graphics,ngx,video,compat32,rdma" "--compute --graphics --ngx --video --compat32"
+caps 1652 "graphics,utility,video,compat32,rdma" "--graphics --utility --video --compat32"
+caps 1659 "compute,display,ngx,utility,video,compat32,rdma" "--compute --display --ngx --utility --video --compat32"
+caps 1666 "display,fabric-imex-mgmt,rdma" "--display"
+caps 1673 "compute,ngx,fabric-imex-mgmt,rdma" "--compute --ngx"
+caps 1680 "utility,fabric-imex-mgmt,rdma" "--utility"
+caps 1687 "compute,display,graphics,utility,fabric-imex-mgmt,rdma" "--compute --display --graphics --utility"
+caps 1694 "display,graphics,ngx,utility,fabric-imex-mgmt,rdma" "--display --graphics --ngx --utility"
+caps 1701 "compute,graphics,video,fabric-imex-mgmt,rdma" "--compute --graphics --video"
+caps 1708 "graphics,ngx,video,fabric-imex-mgmt,rdma" "--graphics --ngx --video"
+caps 1715 "compute,display,utility,video,fabric-imex-mgmt,rdma" "--compute --display --utility --video"
+caps 1722 "display,ngx,utility,video,fabric-imex-mgmt,rdma" "--display --ngx --utility --video"
+caps 1729 "compute,compat32,fabric-imex-mgmt,rdma" "--compute --compat32"
+caps 1736 "ngx,compat32,fabric-imex-mgmt,rdma" "--ngx --compat32"
+caps 1743 "compute,display,graphics,ngx,compat32,fabric-imex-mgmt,rdma" "--compute --display --graphics --ngx --compat32"
+caps 1750 "display,graphics,utility,compat32,fabric-imex-mgmt,rdma" "--display --graphics --utility --compat32"
+caps 1757 "compute,graphics,ngx,utility,compat32,fabric-imex-mgmt,rdma" "--compute --graphics --ngx --utility --compat32"
+caps 1764 "graphics,video,compat32,fabric-imex-mgmt,rdma" "--graphics --video --compat32"
+caps 1771 "compute,display,ngx,video,compat32,fabric-imex-mgmt,rdma" "--compute --display --ngx --video --compat32"
+caps 1778 "display,utility,video,compat32,fabric-imex-mgmt,rdma" "--display --utility --video --compat32"
+caps 1785 "compute,ngx,utility,video,compat32,fabric-imex-mgmt,rdma" "--compute --ngx --utility --video --compat32"
+caps 1792 "profiling,rdma" ""
+caps 1799 "compute,display,graphics,profiling,rdma" "--compute --display --graphics"
+caps 1806 "display,graphics,ngx,profiling,rdma" "--display --graphics --ngx"
+caps 1813 "compute,graphics,utility,profiling,rdma" "--compute --graphics --utility"
+caps 1820 "graphics,ngx,utility,profiling,rdma" "--graphics --ngx --utility"
+caps 1827 "compute,display,video,profiling,rdma" "--compute --display --video"
+caps 1834 "display,ngx,video,profiling,rdma" "--display --ngx --video"
+caps 1841 "compute,utility,video,profiling,rdma" "--compute --utility --video"
+caps 1848 "ngx,utility,video,profiling,rdma" "--ngx --utility --video"
+caps 1855 "compute,display,graphics,ngx,utility,video,profiling,rdma" "--compute --display --graphics --ngx --utility --video"
+caps 1862 "display,graphics,compat32,profiling,rdma" "--display --graphics --compat32"
+caps 1869 "compute,graphics,ngx,compat32,profiling,rdma" "--compute --graphics --ngx --compat32"
+caps 1876 "graphics,utility,compat32,profiling,rdma" "--graphics --utility --compat32"
+caps 1883 "compute,display,ngx,utility,compat32,profiling,rdma" "--compute --display --ngx --utility --compat32"
+caps 1890 "display,video,compat32,profiling,rdma" "--display --video --compat32"
+caps 1897 "compute,ngx,video,compat32,profiling,rdma" "--compute --ngx --video --compat32"
+caps 1904 "utility,video,compat32,profiling,rdma" "--utility --video --compat32"
+caps 1911 "compute,display,graphics,utility,video,compat32,profiling,rdma" "--compute --display --graphics --utility --video --compat32"
+caps 1918 "display,graphics,ngx,utility,video,compat32,profiling,rdma" "--display --graphics --ngx --utility --video --compat32"
+caps 1925 "compute,graphics,fabric-imex-mgmt,profiling,rdma" "--compute --graphics"
+caps 1932 "graphics,ngx,fabric-imex-mgmt,profiling,rdma" "--graphics --ngx"
+caps 1939 "compute,display,utility,fabric-imex-mgmt,profiling,rdma" "--compute --display --utility"
+caps 1946 "display,ngx,utility,fabric-imex-mgmt,profiling,rdma" "--display --ngx --utility"
+caps 1953 "compute,video,fabric-imex-mgmt,profiling,rdma" "--compute --video"
+caps 1960 "ngx,video,fabric-imex-mgmt,profiling,rdma" "--ngx --video"
+caps 1967 "compute,display,graphics,ngx,video,fabric-imex-mgmt,profiling,rdma" "--compute --display --graphics --ngx --video"
+caps 1974 "display,graphics,utility,video,fabric-imex-mgmt,profiling,rdma" "--display --graphics --utility --video"
+caps 1981 "compute,graphics,ngx,utility,video,fabric-imex-mgmt,profiling,rdma" "--compute --graphics --ngx --utility --video"
+caps 1988 "graphics,compat32,fabric-imex-mgmt,profiling,rdma" "--graphics --compat32"
+caps 1995 "compute,display,ngx,compat32,fabric-imex-mgmt,profiling,rdma" "--compute --display --ngx --compat32"
+caps 2002 "display,utility,compat32,fabric-imex-mgmt,profiling,rdma" "--display --utility --compat32"
+caps 2009 "compute,ngx,utility,compat32,fabric-imex-mgmt,profiling,rdma" "--compute --ngx --utility --compat32"
+caps 2016 "video,compat32,fabric-imex-mgmt,profiling,rdma" "--video --compat32"
+caps 2023 "compute,display,graphics,video,compat32,fabric-imex-mgmt,profiling,rdma" "--compute --display --graphics --video --compat32"
+caps 2030 "display,graphics,ngx,video,compat32,fabric-imex-mgmt,profiling,rdma" "--display --graphics --ngx --video --compat32"
+caps 2037 "compute,graphics,utility,video,compat32,fabric-imex-mgmt,profiling,rdma" "--compute --graphics --utility --video --compat32"
+caps 2044 "graphics,ngx,utility,video,compat32,fabric-imex-mgmt,profiling,rdma" "--graphics --ngx --utility --video --compat32"
+caps 0 "" true
+parse "" 0 false "<nil>"
+parse "all" 0 true "<nil>"
+parse "compute" 1 false "<nil>"
+parse " compute , utility " 17 false "<nil>"
+parse "compute,,video,all" 33 true "<nil>"
+parse "rdma,profiling,fabric-imex-mgmt" 896 false "<nil>"
+parse "compat32,display,graphics,ngx" 78 false "<nil>"
+parse "bogus" 0 false "invalid capability: \"bogus\""
+parse "compute,Compute" 0 false "invalid capability: \"Compute\""
+parse "\tall\n" 0 true "<nil>"
+parse "compute,\u00a0video\u3000" 33 false "<nil>"
+popular 17
+popular 21
+popular 49
+popular 61
+popular 317
+version "535.104.05" "535.104.05" "<nil>"
+version "550.54" "550.54.00" "<nil>"
+version "1.2.3.4" "00.00.00" "invalid format of version string \"1.2.3.4\""
+version "1" "00.00.00" "invalid format of version string \"1\""
+version "" "00.00.00" "invalid format of version string \"\""
+version "a.b" "00.00.00" "invalid format for major version \"a.b\": strconv.Atoi: parsing \"a\": invalid syntax"
+version "550.x" "00.00.00" "invalid format for minor version \"550.x\": strconv.Atoi: parsing \"x\": invalid syntax"
+version "550.54.y" "00.00.00" "invalid format for patch version \"550.54.y\": strconv.Atoi: parsing \"y\": invalid syntax"
+version "+5.-3" "05.-3.00" "<nil>"
+version "-1.2.3" "-1.02.03" "<nil>"
+version "99999999999999999999.1" "00.00.00" "invalid format for major version \"99999999999999999999.1\": strconv.Atoi: parsing \"99999999999999999999\": value out of range"
+version "9223372036854775807.0.0" "9223372036854775807.00.00" "<nil>"
+version "-9223372036854775808.0" "-9223372036854775808.00.00" "<nil>"
+version "1.9223372036854775808" "00.00.00" "invalid format for minor version \"1.9223372036854775808\": strconv.Atoi: parsing \"9223372036854775808\": value out of range"
+version "99999999999999999999x.1" "00.00.00" "invalid format for major version \"99999999999999999999x.1\": strconv.Atoi: parsing \"99999999999999999999x\": value out of range"
+version "0x10.1" "00.00.00" "invalid format for major version \"0x10.1\": strconv.Atoi: parsing \"0x10\": invalid syntax"
+version "5..1" "00.00.00" "invalid format for minor version \"5..1\": strconv.Atoi: parsing \"\": invalid syntax"
+version " 5.1" "00.00.00" "invalid format for major version \" 5.1\": strconv.Atoi: parsing \" 5\": invalid syntax"
+version "1_0.1" "00.00.00" "invalid format for major version \"1_0.1\": strconv.Atoi: parsing \"1_0\": invalid syntax"
+cmp 0 0 true true
+cmp 0 1 false false
+cmp 0 2 false true
+cmp 0 3 false true
+cmp 0 4 false false
+cmp 0 5 false true
+cmp 0 6 true true
+cmp 0 7 false false
+cmp 0 8 false false
+cmp 1 0 false true
+cmp 1 1 true true
+cmp 1 2 false true
+cmp 1 3 false true
+cmp 1 4 false false
+cmp 1 5 false true
+cmp 1 6 false true
+cmp 1 7 false true
+cmp 1 8 false true
+cmp 2 0 false false
+cmp 2 1 false false
+cmp 2 2 true true
+cmp 2 3 false true
+cmp 2 4 false false
+cmp 2 5 false true
+cmp 2 6 false false
+cmp 2 7 false false
+cmp 2 8 false false
+cmp 3 0 false false
+cmp 3 1 false false
+cmp 3 2 false false
+cmp 3 3 true true
+cmp 3 4 false false
+cmp 3 5 false true
+cmp 3 6 false false
+cmp 3 7 false false
+cmp 3 8 false false
+cmp 4 0 false true
+cmp 4 1 false true
+cmp 4 2 false true
+cmp 4 3 false true
+cmp 4 4 true true
+cmp 4 5 false true
+cmp 4 6 false true
+cmp 4 7 false true
+cmp 4 8 false true
+cmp 5 0 false false
+cmp 5 1 false false
+cmp 5 2 false false
+cmp 5 3 false false
+cmp 5 4 false false
+cmp 5 5 true true
+cmp 5 6 false false
+cmp 5 7 false false
+cmp 5 8 false false
+cmp 6 0 true true
+cmp 6 1 false false
+cmp 6 2 false true
+cmp 6 3 false true
+cmp 6 4 false false
+cmp 6 5 false true
+cmp 6 6 true true
+cmp 6 7 false false
+cmp 6 8 false false
+cmp 7 0 false true
+cmp 7 1 false false
+cmp 7 2 false true
+cmp 7 3 false true
+cmp 7 4 false false
+cmp 7 5 false true
+cmp 7 6 false true
+cmp 7 7 true true
+cmp 7 8 false false
+cmp 8 0 false true
+cmp 8 1 false false
+cmp 8 2 false true
+cmp 8 3 false true
+cmp 8 4 false false
+cmp 8 5 false true
+cmp 8 6 false true
+cmp 8 7 false true
+cmp 8 8 true true
+imex "" 0
+imex "ImexChannelCount: 2048\n" 2048
+imex "Foo: 1\nImexChannelCount: 0" 0
+imex "ImexChannelCount: 99999999999" 0
+imex "ImexChannelCount:5" 0
+imex "ImexChannelCount: 7 ImexChannelCount: 9" 7
