@@ -9,7 +9,9 @@ import (
 	"testing"
 
 	"z.gfire.dev/gvx/pkg/fd"
+	"z.gfire.dev/gvx/pkg/fdnotifier"
 	"z.gfire.dev/gvx/pkg/rawfile"
+	"z.gfire.dev/gvx/pkg/waiter"
 )
 
 const hostBenchLen = 64
@@ -50,6 +52,23 @@ func BenchmarkHost(b *testing.B) {
 			if _, e := rawfile.BlockingRead(r, buf); e != 0 {
 				b.Fatal(e)
 			}
+		}
+	})
+	b.Run("FdnotifierWakeup", func(b *testing.B) {
+		// One byte in, one epoll wakeup through the notifier thread, one byte out.
+		r, w := hostBenchPipe(b, syscall.O_NONBLOCK)
+		var q waiter.Queue
+		e, ch := waiter.NewChannelEntry(waiter.EventIn)
+		q.EventRegister(&e)
+		if err := fdnotifier.AddFD(int32(r), &q); err != nil {
+			b.Fatal(err)
+		}
+		defer fdnotifier.RemoveFD(int32(r))
+		buf := make([]byte, 1)
+		for b.Loop() {
+			syscall.Write(w, buf)
+			<-ch
+			syscall.Read(r, buf)
 		}
 	})
 }
