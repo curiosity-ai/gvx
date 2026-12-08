@@ -31,5 +31,12 @@ protos="$(cd "$root/.references" && grep -h '^// source:' $(find pkg sandboxexec
 rm -rf "$root/src/Gvx.Proto/Generated" && mkdir -p "$root/src/Gvx.Proto/Generated"
 "$protoc" --descriptor_set_in="$tmp/protos.pb" --csharp_out="$root/src/Gvx.Proto/Generated" \
     --csharp_opt=file_extension=.g.cs,base_namespace=Gvx $protos
+# gRPC service stubs for the files that declare services (those with a
+# _grpc.pb.go twin), from the grpc_csharp_plugin that ships next to protoc.
+grpcprotos="$(cd "$root/.references" && grep -h '^// source:' $(find pkg sandboxexec -path '*_go_proto/*_grpc.pb.go') | sed 's|// source: ||' | sort -u)"
+grpcplugin="$(dirname "$protoc")/grpc_csharp_plugin"
+chmod +x "$grpcplugin" 2>/dev/null || true
+"$protoc" --descriptor_set_in="$tmp/protos.pb" --plugin=protoc-gen-grpc="$grpcplugin" \
+    --grpc_out="$root/src/Gvx.Proto/Generated" --grpc_opt=file_suffix=Grpc.g.cs,base_namespace=Gvx $grpcprotos
 python3 "$root/scripts/proto-fixup.py" $(find "$root/src/Gvx.Proto/Generated" -name '*.g.cs')
 echo "gen: ok"
