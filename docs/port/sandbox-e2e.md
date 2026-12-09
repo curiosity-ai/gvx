@@ -17,9 +17,9 @@ The package goldens check each layer of the boot path alone. This harness checks
 | Path | Contents |
 | :--- | :--- |
 | `rootfs/` | The acceptprog probes (static, `-trimpath`), `cstatic` (gcc `-static -no-pie`), `sandboxprobe`, and `data/` files that `sandboxprobe` reads. Each case hard-links it into a fresh bundle. |
-| `go/runsc`, `go/gvisor-bin/` | The Go runsc, `gvisor_sentry`, and the C sidecars. |
+| `go/runsc`, `go/gvisor-bin/` | The Go runsc, `gvisor_sentry`, `runsc-netgofer`, and the C sidecars. |
 | `sidecars/` | The C sidecars (`gvisor-sentry-prewarmer`, `runsc-fd-parking`, `gvisor-proc-umounter`). The tree has no build rule for them; they build freestanding with `cc -O2 -static -nostdlib -fno-stack-protector -fno-builtin`. |
-| `cs/runsc`, `cs/gvisor-bin/` | The C# runsc and Sentry, published self-contained, plus the C sidecars. |
+| `cs/runsc`, `cs/gvisor-bin/` | The C# runsc, Sentry, and `runsc-netgofer` (`tools/Gvx.Netgofer.Cli`), published self-contained, plus the C sidecars. |
 
 The C# executables must be self-contained. The Sentry starts with an empty environment (only `TMPDIR`), so a framework-dependent app host cannot find the .NET runtime.
 
@@ -35,6 +35,10 @@ Cases marked `hostRoot` run real distribution programs. Their bundle holds only 
 
 The `lisafs-` variants pass `--directfs=false`. Each case lists the host programs it needs in `requires`; the C# test skips a case whose programs are missing, and the golden step keeps the committed data on a host without gcc, python3, or sha256sum.
 
+## Netgofer Cases
+
+`netgofer-proxy`, `netgofer-proxy-ptrace`, and `netgofer-proxy-lisafs` run with `--network=sandbox --netgofer=proxy-loopback`. The harness makes their network namespace with `unshare --net=FILE sandboxprobe proxy-netns`, which adds loopback, an `eth0` (one end of a veth pair) with 10.0.2.15/24 and a default route, and serves TCP and UDP echo on 127.0.0.2 until the case ends. Inside the sandbox, `sandboxprobe proxy-client` reaches those servers through `runsc-netgofer`, then dials a closed port and a link-local address, which the netgofer refuses.
+
 ## Safety
 
 `runsc gofer` pivots the root of its mount namespace. The golden step and the C# test start every `runsc run` through `unshare -m --propagation private`, and `scripts/sandbox-e2e.sh` re-execs itself in a private mount namespace too. Never run `runsc` by hand in the session's own mount namespace.
@@ -46,7 +50,7 @@ The Go runsc runs every case on a Linux amd64 host where the harness runs as roo
 * Platforms `systrap` and `ptrace` both work. Yama is absent (`/proc/sys/kernel/yama` does not exist), so ptrace needs no change.
 * Cgroups are v1 with a v2 `unified` mount; runsc creates its cgroups under them. `--ignore-cgroups` is not needed.
 * Namespaces: runsc creates user, PID, mount, IPC, UTS, and network namespaces as root. No sysctl gates them.
-* runsc looks for its sidecars in `gvisor-bin/` next to its executable (or in `GVISOR_SIDECAR_BINARIES_DIR`). `gvisor_sentry`, `gvisor-sentry-prewarmer`, and `gvisor-proc-umounter` are required. Without `runsc-fd-parking` runsc only logs a warning; the netgofer and metric server are not used here.
+* runsc looks for its sidecars in `gvisor-bin/` next to its executable (or in `GVISOR_SIDECAR_BINARIES_DIR`). `gvisor_sentry`, `gvisor-sentry-prewarmer`, and `gvisor-proc-umounter` are required. Without `runsc-fd-parking` runsc only logs a warning; the metric server is not used here. The `netgofer-proxy*` cases start `runsc-netgofer`.
 * With `--directfs=false` the Sentry runs as `nobody` in a new user namespace. Every directory above the kit and the bundle must then be searchable by others. Use a kit under `/tmp`, not under a mode 0700 directory.
 * `--network=sandbox` copies the interfaces of the container's network namespace. A fresh namespace has no interface that is up, so the sandbox gets no loopback (case `netstack-empty-netns`). The other netstack cases bind a namespace made with `unshare --net=FILE sandboxprobe lo-up`.
 * runsc binds a network namespace file into its `--root` directory (`null-netns`). Unmount it before removing the directory.

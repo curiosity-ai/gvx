@@ -77,6 +77,10 @@ public static class DotnetFilters
             [IsX64 ? 293UL : 59UL /* pipe2 */] = new PerArg(new AnyValue(), new EqualTo((ulong)AbiLinux.O_CLOEXEC)),
             [IsX64 ? 99UL : 179UL /* sysinfo */] = new MatchAll(),
             [IsX64 ? 98UL : 165UL /* getrusage */] = new MatchAll(),
+            // GoFile is a FileStream, which writes a seekable log file with
+            // pwrite64 where Go's os.File uses write(2). The Sentry and gofer
+            // rules allow it already; the netgofer's do not.
+            [(ulong)Sysno.Pwrite64] = new MatchAll(),
         };
         if (IsX64)
         {

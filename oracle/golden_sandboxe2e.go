@@ -64,12 +64,16 @@ type e2eCase struct {
 	// HostRoot cases run on the host's root file system, read-only
 	// (e2eHostSpec): the bundle holds only config.json. Requires names the
 	// host programs they need; the C# test skips the case without them.
-	HostRoot bool      `json:"hostRoot,omitempty"`
-	Requires []string  `json:"requires,omitempty"`
-	Rules    []e2eRule `json:"rules,omitempty"`
-	Exit     int       `json:"exit"`
-	Stdout   string    `json:"stdout"`
-	Stderr   string    `json:"stderr"`
+	HostRoot bool `json:"hostRoot,omitempty"`
+	// ProxyNetns asks for the network namespace of the netgofer cases: the
+	// harness runs `sandboxprobe proxy-netns` in it for the whole case and
+	// puts its path for $NETNS in Spec.
+	ProxyNetns bool      `json:"proxyNetns,omitempty"`
+	Requires   []string  `json:"requires,omitempty"`
+	Rules      []e2eRule `json:"rules,omitempty"`
+	Exit       int       `json:"exit"`
+	Stdout     string    `json:"stdout"`
+	Stderr     string    `json:"stderr"`
 }
 
 // e2eHexRule hides addresses: hex numbers of eight digits or more.
@@ -152,7 +156,23 @@ func e2eCases() []e2eCase {
 	add("nonroot-gostatic", "systrap", "none", nonroot, "/gostatic")
 	add("nonroot-sandboxprobe", "systrap", "none", nonroot, "/sandboxprobe", "all")
 	add("nonroot-ptrace-gostatic", "ptrace", "none", nonroot, "/gostatic")
-	return append(cs, e2eHostCases()...)
+	cs = append(cs, e2eHostCases()...)
+	// The netgofer: the sandbox's primary link is a UDS to runsc-netgofer,
+	// which relays TCP and UDP flows over host sockets in the container's
+	// network namespace. proxy-loopback lets it reach 127.0.0.2 there.
+	for _, v := range []struct {
+		name, platform string
+		flags          []string
+	}{
+		{"netgofer-proxy", "systrap", []string{"--netgofer=proxy-loopback"}},
+		{"netgofer-proxy-ptrace", "ptrace", []string{"--netgofer=proxy-loopback"}},
+		{"netgofer-proxy-lisafs", "systrap", []string{"--netgofer=proxy-loopback", "--directfs=false"}},
+	} {
+		c := add(v.name, v.platform, "sandbox", v.flags, "/sandboxprobe", "proxy-client")
+		c.ProxyNetns = true
+		c.Spec = strings.Replace(c.Spec, `{"type":"network"}`, `{"type":"network","path":"$NETNS"}`, 1)
+	}
+	return cs
 }
 
 // e2eHostSpec is a bundle whose root is the host's root file system,
@@ -261,8 +281,7 @@ try:
 except urllib.error.HTTPError as e:
     print("missing:", e.code)
 EOF
-kill $srv
-wait $srv
+{ kill $srv; wait $srv; } 2>/dev/null
 echo "server exit $?"
 `
 
@@ -475,6 +494,10 @@ func buildSandboxE2EKit(kit string) error {
 			return err
 		}
 	}
+	// The netgofer sidecar (runsc/cmd/netgofer).
+	if err := goBuild(modDir, filepath.Join(sideDir, "runsc-netgofer"), "z.gfire.dev/gvx/runsc/cmd/netgofer"); err != nil {
+		return err
+	}
 	if err := goBuild(oracleDir, filepath.Join(rootfs, "sandboxprobe"), "./sandboxprobe"); err != nil {
 		return err
 	}
@@ -622,6 +645,18 @@ func e2eRun(c *e2eCase, runsc, kit, tmp string) error {
 		}
 		spec = strings.ReplaceAll(spec, "$NETNS", netns)
 	}
+	if c.ProxyNetns {
+		netns := filepath.Join(caseDir, "netns")
+		if err := os.WriteFile(netns, nil, 0o644); err != nil {
+			return err
+		}
+		stop, err := e2eStartProxyNetns(netns, filepath.Join(kit, "rootfs", "sandboxprobe"))
+		if err != nil {
+			return err
+		}
+		defer stop()
+		spec = strings.ReplaceAll(spec, "$NETNS", netns)
+	}
 	if err := os.WriteFile(filepath.Join(bundle, "config.json"), []byte(spec), 0o644); err != nil {
 		return err
 	}
@@ -667,6 +702,37 @@ func e2eRun(c *e2eCase, runsc, kit, tmp string) error {
 	}
 	c.Stderr, err = norm(stderr.String())
 	return err
+}
+
+// e2eStartProxyNetns makes the network namespace of a netgofer case at
+// netns with `sandboxprobe proxy-netns`, which serves echo on 127.0.0.2
+// until its stdin closes. stop ends the servers.
+func e2eStartProxyNetns(netns, probe string) (stop func(), err error) {
+	cmd := exec.Command("unshare", "--net="+netns, probe, "proxy-netns")
+	cmd.WaitDelay = time.Minute
+	in, err := cmd.StdinPipe()
+	if err != nil {
+		return nil, err
+	}
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		return nil, err
+	}
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	line, _ := bufio.NewReader(out).ReadString('\n')
+	if line != "ready\n" {
+		in.Close()
+		cmd.Wait()
+		return nil, fmt.Errorf("proxy-netns: %q %s", line, stderr.String())
+	}
+	return func() {
+		in.Close()
+		cmd.Wait()
+	}, nil
 }
 
 // e2eApplyRules applies rules in order.

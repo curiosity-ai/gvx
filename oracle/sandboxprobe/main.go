@@ -17,6 +17,10 @@
 //	sandboxprobe child MODE     internal: the child of the exec checks
 //	sandboxprobe lo-up          on the host: bring up the loopback interface of
 //	                            the current network namespace, for the harness
+//	sandboxprobe proxy-netns    on the host: a network namespace and echo
+//	                            servers for the netgofer cases (proxy.go)
+//	sandboxprobe proxy-client   in the sandbox: the netgofer client checks
+//	sandboxprobe stat PATH...   print the owner and mode of each path
 package main
 
 import (
@@ -75,6 +79,21 @@ func main() {
 			fmt.Fprintln(os.Stderr, "lo-up:", err)
 			os.Exit(1)
 		}
+		return
+	}
+	if len(args) == 1 && args[0] == "proxy-netns" {
+		if err := proxyNetns(); err != nil {
+			fmt.Fprintln(os.Stderr, "proxy-netns:", err)
+			os.Exit(1)
+		}
+		return
+	}
+	if len(args) >= 1 && args[0] == "stat" {
+		statPaths(args[1:])
+		return
+	}
+	if len(args) == 1 && args[0] == "proxy-client" {
+		proxyClient()
 		return
 	}
 	if len(args) >= 2 && args[0] == "exit" {
