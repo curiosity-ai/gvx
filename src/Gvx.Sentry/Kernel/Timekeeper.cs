@@ -161,11 +161,17 @@ public sealed partial class Timekeeper
     private readonly Lock _updateMu = new();
     private readonly AutoResetEvent _timerReset = new(false);
     private long _timerDeadline = long.MaxValue;
+    // The deadline the updater thread waits for; ResetTimer wakes it only
+    // for an earlier one.
+    private long _waitDeadline = long.MaxValue;
     private VDSOParamPage? _params;
     // The updater's timer on a test scheduler (TimerScheduler), which runs
     // the updater's steps instead of a thread on host time, as Go's
     // updater goroutine waits on a bubble's fake timer.
     private ITimerKicker? _kicker;
+    // True while Pause keeps the updater thread waiting, so that Resume
+    // need not start another one. Protected by _updateMu.
+    private bool _paused;
 
     // Restore state (Go: restored, restoring, saveMonotonic, saveRealtime,
     // saveBoottime). _restored is true in a Timekeeper loaded from a
@@ -313,8 +319,14 @@ public sealed partial class Timekeeper
             k.Reset(ns);
             return;
         }
-        Volatile.Write(ref _timerDeadline, Environment.TickCount64 + ns / 1_000_000);
-        _timerReset.Set();
+        long deadline = Environment.TickCount64 + ns / 1_000_000;
+        Interlocked.Exchange(ref _timerDeadline, deadline);
+        // The thread publishes its wait deadline before it rereads ours, so
+        // one of the two sees the other's write.
+        if (deadline < Interlocked.Read(ref _waitDeadline))
+        {
+            _timerReset.Set();
+        }
     }
 
     private void StopTimer()
@@ -338,6 +350,23 @@ public sealed partial class Timekeeper
     {
         if (_stop is not null)
         {
+            lock (_updateMu)
+            {
+                if (!_paused)
+                {
+                    return;
+                }
+                // Wake the thread that Pause kept (Go starts a new goroutine).
+                _paused = false;
+                _params = parameters;
+                _updaterState.Store(UpdaterParked);
+                if (_refs.Load() != 0)
+                {
+                    ResetTimer(TimeMath.ApproxUpdateInterval);
+                    Update(true);
+                    _updaterState.Store(UpdaterActive);
+                }
+            }
             return;
         }
         var stop = new CancellationTokenSource();
@@ -392,10 +421,15 @@ public sealed partial class Timekeeper
                     return;
                 }
                 long deadline = Volatile.Read(ref _timerDeadline);
+                Interlocked.Exchange(ref _waitDeadline, deadline);
+                if (Interlocked.Read(ref _timerDeadline) != deadline)
+                {
+                    continue;
+                }
                 long left = deadline == long.MaxValue ? Timeout.Infinite : deadline - Environment.TickCount64;
                 if (deadline != long.MaxValue && left <= 0)
                 {
-                    Volatile.Write(ref _timerDeadline, long.MaxValue);
+                    Interlocked.CompareExchange(ref _timerDeadline, long.MaxValue, deadline);
                     break;
                 }
                 WaitHandle.WaitAny([_timerReset, stop.WaitHandle], left > int.MaxValue ? int.MaxValue : (int)left);
@@ -415,7 +449,8 @@ public sealed partial class Timekeeper
             switch (_updaterState.Load())
             {
                 case UpdaterStopped:
-                    return false;
+                    // A paused updater keeps its thread for Resume.
+                    return _paused;
                 case UpdaterActive:
                     _updaterState.Store(UpdaterIdle);
                     if (_refs.Load() != 0)
@@ -477,7 +512,7 @@ public sealed partial class Timekeeper
         }
     }
 
-    private void StopUpdater()
+    private void StopUpdater(bool keepThread = false)
     {
         if (_stop is null)
         {
@@ -486,6 +521,15 @@ public sealed partial class Timekeeper
         lock (_updateMu)
         {
             _updaterState.Store(UpdaterStopped);
+            if (keepThread && _kicker is null)
+            {
+                // The thread sees UpdaterStopped under _updateMu and makes no
+                // update until Resume, so it need not exit. Its timer stays
+                // armed: a firing while paused does nothing.
+                _paused = true;
+                return;
+            }
+            _paused = false;
         }
         _stop.Cancel();
         _kicker?.Close();
@@ -506,8 +550,17 @@ public sealed partial class Timekeeper
         }
     }
 
-    /// <summary>Pauses vDSO updates (Go: Pause).</summary>
-    public void Pause() => Destroy();
+    /// <summary>
+    /// Pauses vDSO updates (Go: Pause). The updater's thread waits for
+    /// Resume instead of exiting, as a checkpoint pauses and resumes it.
+    /// </summary>
+    public void Pause()
+    {
+        lock (_mu)
+        {
+            StopUpdater(keepThread: true);
+        }
+    }
 
     /// <summary>Resumes vDSO updates (Go: Resume).</summary>
     public void Resume(VDSOParamPage parameters)

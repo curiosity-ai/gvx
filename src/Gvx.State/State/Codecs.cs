@@ -1421,6 +1421,12 @@ internal sealed class ArrayObjectCodec<T> : ObjectCodec
 
     internal override void EncodeElems(GraphEncoder e, object obj, ulong start, ulong count)
     {
+        if (elem is UintCodec<byte>)
+        {
+            // A byte's raw form is the byte itself: copy the run at once.
+            e.Out.Bytes(((byte[])obj).AsSpan((int)start, (int)count));
+            return;
+        }
         var arr = (T[])obj;
         bool pod = elem.GoType.Pod;
         for (ulong i = start; i < start + count; i++)

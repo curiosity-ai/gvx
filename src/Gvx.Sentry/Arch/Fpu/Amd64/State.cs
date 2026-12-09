@@ -68,6 +68,9 @@ public readonly struct State
     /// <summary>The whole buffer, up to the Go slice capacity.</summary>
     public Span<byte> CapacityBytes => _buf;
 
+    /// <summary>The buffer itself, for a checkpoint model that the save drops before the task runs again.</summary>
+    internal byte[]? Buffer => _buf;
+
     /// <summary>Returns a state over the first len bytes of the same buffer (Go <c>s[:len]</c>).</summary>
     public State WithLength(int len) => new(_buf!, len);
 

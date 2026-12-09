@@ -21,9 +21,9 @@ public sealed partial class Kernel
         {
             VFS().PrepareSave();
             PauseTimeLocked(ctx);
+            var saver = new ModelSaver(ctx);
             try
             {
-                var saver = new ModelSaver(ctx);
                 // Go saves the feature set first, so a restore can check it
                 // before it loads the rest.
                 StateModel.Cpuid.FeatureSet fs = FeatureSetModel();
@@ -51,6 +51,7 @@ public sealed partial class Kernel
             }
             finally
             {
+                saver.Release();
                 ResumeTimeLocked(ctx);
             }
         }
