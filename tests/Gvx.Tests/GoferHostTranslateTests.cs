@@ -1,11 +1,13 @@
 // Pins the gofer client's translations of host-FD mappings to the end of the
-// file (src/Gvx.Sentry/Fsimpl/Gofer/RegularFile.cs, Dentry.Translate), a
+// file on hosts where safecopy cannot recover from SIGBUS
+// (src/Gvx.Sentry/Fsimpl/Gofer/RegularFile.cs, TranslateHostFDToEOF), a
 // divergence from pkg/sentry/fsimpl/gofer/regular_file.go. Go translates the
 // whole optional range and lets safecopy stop a copy-on-write copy at the
-// first page past the end of the file, which raises SIGBUS. The port cannot
-// recover from that fault, so before the fix the C# Sentry died with SIGBUS
-// when musl's loader zeroed the tail of a library's data segment (the alpine
-// case of scripts/container-e2e.sh, `apk --version`).
+// first page past the end of the file, which raises SIGBUS. Without fault
+// recovery the C# Sentry died with SIGBUS when musl's loader zeroed the tail
+// of a library's data segment (the alpine case of scripts/container-e2e.sh,
+// `apk --version`). Where Gvx.Interop.SafecopyHost is installed the port
+// translates as Go does, which the last goferclient golden script pins.
 
 namespace Gvx.Tests;
 
@@ -15,6 +17,7 @@ public sealed class GoferHostTranslateTests
     public void HostFDTranslationsStopAtTheEndOfTheFile()
     {
         Assert.SkipUnless(OperatingSystem.IsLinux() && Environment.SystemPageSize == 4096, "memfd-backed MemoryFile with 4 KiB pages");
+        Assert.SkipWhen(Gvx.Interop.SafecopyHost.Enabled, "safecopy recovers from SIGBUS here; GoferClientGoldenTests pins Go's translations");
         using var gc = new GoferClientState();
         // A directfs mount gives the client a host FD to map; the file holds
         // 8197 bytes, so its last page is 0x2000-0x3000.

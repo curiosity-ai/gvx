@@ -324,6 +324,12 @@ public sealed partial class MemoryManager
         }, out FileRange fr);
         if (err != Errno.NOERRNO)
         {
+            if (err == GoErr.SafecopyBus)
+            {
+                // Compare Linux's mm/memory.c:copy_present_page() =>
+                // copy_mc_user_highpage().
+                err = Errno.EHWPOISON;
+            }
             if (fr.Length() != 0)
             {
                 _mf.DecRef(fr);

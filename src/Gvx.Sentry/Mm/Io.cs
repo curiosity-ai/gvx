@@ -198,10 +198,14 @@ public sealed partial class MemoryManager
                 {
                     break;
                 }
-                Span<byte> d = b.ToSpan();
-                int c = Math.Min(d.Length, s.Length - done);
-                Block.CopyBytes(s.Slice(done, c), d);
-                done += c;
+                int c = Math.Min(b.Len, s.Length - done);
+                Errno err = Block.CopyFromSpan(b, s.Slice(done, c), out int w);
+                done += w;
+                if (err != Errno.NOERRNO)
+                {
+                    n = (ulong)done;
+                    return err;
+                }
             }
             n = (ulong)done;
             return Errno.NOERRNO;
@@ -222,10 +226,14 @@ public sealed partial class MemoryManager
                 {
                     break;
                 }
-                Span<byte> s = b.ToSpan();
-                int c = Math.Min(s.Length, d.Length - done);
-                Block.CopyBytes(s[..c], d.Slice(done, c));
-                done += c;
+                int c = Math.Min(b.Len, d.Length - done);
+                Errno err = Block.CopyToSpan(d.Slice(done, c), b, out int r);
+                done += r;
+                if (err != Errno.NOERRNO)
+                {
+                    n = (ulong)done;
+                    return err;
+                }
             }
             n = (ulong)done;
             return Errno.NOERRNO;

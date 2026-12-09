@@ -1,4 +1,7 @@
 // Port of pkg/safemem/block_unsafe.go and the pkg/safecopy entry points it uses.
+// Copies that need safecopy go through Gvx.Interop.SafecopyHost where it is
+// installed (linux/amd64), so a fault returns GoErr.SafecopySegv or
+// GoErr.SafecopyBus instead of crashing the process.
 
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -11,7 +14,7 @@ namespace Gvx.Safemem;
 /// <summary>
 /// A contiguous span of memory: either part of a managed array or a range of
 /// host addresses. NeedSafecopy marks memory that another party may change or
-/// unmap, which Go copies with fault recovery (see Gvx.Interop.HostMemory).
+/// unmap, which Go copies with fault recovery (see Gvx.Interop.SafecopyHost).
 /// </summary>
 /// <remarks>
 /// Go blocks always hold a raw pointer. A managed array can move, so the
@@ -140,14 +143,64 @@ public readonly struct Block
     /// <summary>Copies min(dst.Len, src.Len) bytes. n is the count copied.</summary>
     public static Errno Copy(Block dst, Block src, out int n)
     {
-        // Go copies with safecopy when either side needs it. Without fault
-        // recovery both paths are a memmove.
         Span<byte> d = dst.ToSpan();
         ReadOnlySpan<byte> s = src.ToSpan();
         n = Math.Min(d.Length, s.Length);
+        if ((dst._needSafecopy || src._needSafecopy) && SafecopyHost.Enabled)
+        {
+            // Go copies with safecopy when either side needs it. The span
+            // form of copyN gives the same count and fault as CopyIn and
+            // CopyOut when only one side can fault.
+            if (n == 0)
+            {
+                return Errno.NOERRNO;
+            }
+            n = (int)SafecopyHost.Copy(d[..n], s[..n], out SafecopyResult f);
+            return f.Signal == 0 ? Errno.NOERRNO : FaultErrno(f.Signal);
+        }
+        // Without fault recovery both paths are a memmove.
         CopyBytes(s[..n], d);
         return Errno.NOERRNO;
     }
+
+    /// <summary>
+    /// Copies src to the start of dst, which holds at least src.Length bytes
+    /// (Go: safemem.Copy from a safe slice). n is the count copied.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Errno CopyFromSpan(Block dst, ReadOnlySpan<byte> src, out int n)
+    {
+        Span<byte> d = dst.ToSpan()[..src.Length];
+        if (dst._needSafecopy && SafecopyHost.Enabled && src.Length != 0)
+        {
+            n = (int)SafecopyHost.Copy(d, src, out SafecopyResult f);
+            return f.Signal == 0 ? Errno.NOERRNO : FaultErrno(f.Signal);
+        }
+        CopyBytes(src, d);
+        n = src.Length;
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>
+    /// Copies dst.Length bytes from the start of src into dst (Go:
+    /// safemem.Copy into a safe slice). n is the count copied.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Errno CopyToSpan(Span<byte> dst, Block src, out int n)
+    {
+        ReadOnlySpan<byte> s = src.ToSpan()[..dst.Length];
+        if (src._needSafecopy && SafecopyHost.Enabled && dst.Length != 0)
+        {
+            n = (int)SafecopyHost.Copy(dst, s, out SafecopyResult f);
+            return f.Signal == 0 ? Errno.NOERRNO : FaultErrno(f.Signal);
+        }
+        CopyBytes(s, dst);
+        n = dst.Length;
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>The Errno form of a safecopy fault (Go: SegvError or BusError).</summary>
+    public static Errno FaultErrno(ulong signal) => signal == 7 ? GoErr.SafecopyBus : GoErr.SafecopySegv;
 
     // Span.CopyTo calls the native memmove above 2 KiB on x64 and arm64,
     // through a GC transition that costs more than a managed copy of a few
@@ -188,6 +241,11 @@ public readonly struct Block
     /// <summary>Zeroes dst. n is the count zeroed.</summary>
     public static Errno Zero(Block dst, out int n)
     {
+        if (dst._needSafecopy && SafecopyHost.Enabled && dst._length != 0)
+        {
+            n = (int)SafecopyHost.ZeroOut(dst.ToSpan(), out SafecopyResult f);
+            return f.Signal == 0 ? Errno.NOERRNO : FaultErrno(f.Signal);
+        }
         dst.ToSpan().Clear();
         n = dst._length;
         return Errno.NOERRNO;
@@ -205,6 +263,12 @@ public readonly struct Block
             old = 0;
             return Errno.EFAULT;
         }
+        if (b._array is null && SafecopyHost.Enabled)
+        {
+            SafecopyResult r = SafecopyHost.SwapUint32(b._start, value);
+            old = r.Signal == 0 ? (uint)r.Value : 0;
+            return r.Signal == 0 ? Errno.NOERRNO : FaultErrno(r.Signal);
+        }
         old = Interlocked.Exchange(ref b.RefAt<uint>(), value);
         return Errno.NOERRNO;
     }
@@ -220,6 +284,12 @@ public readonly struct Block
         {
             old = 0;
             return Errno.EFAULT;
+        }
+        if (b._array is null && SafecopyHost.Enabled)
+        {
+            SafecopyResult r = SafecopyHost.SwapUint64(b._start, value);
+            old = r.Signal == 0 ? r.Value : 0;
+            return r.Signal == 0 ? Errno.NOERRNO : FaultErrno(r.Signal);
         }
         old = Interlocked.Exchange(ref b.RefAt<ulong>(), value);
         return Errno.NOERRNO;
@@ -237,6 +307,12 @@ public readonly struct Block
             prev = 0;
             return Errno.EFAULT;
         }
+        if (b._array is null && SafecopyHost.Enabled)
+        {
+            SafecopyResult r = SafecopyHost.CompareAndSwapUint32(b._start, old, value);
+            prev = r.Signal == 0 ? (uint)r.Value : 0;
+            return r.Signal == 0 ? Errno.NOERRNO : FaultErrno(r.Signal);
+        }
         prev = Interlocked.CompareExchange(ref b.RefAt<uint>(), value, old);
         return Errno.NOERRNO;
     }
@@ -252,6 +328,12 @@ public readonly struct Block
         {
             value = 0;
             return Errno.EFAULT;
+        }
+        if (b._array is null && SafecopyHost.Enabled)
+        {
+            SafecopyResult r = SafecopyHost.LoadUint32(b._start);
+            value = r.Signal == 0 ? (uint)r.Value : 0;
+            return r.Signal == 0 ? Errno.NOERRNO : FaultErrno(r.Signal);
         }
         value = Volatile.Read(ref b.RefAt<uint>());
         return Errno.NOERRNO;
