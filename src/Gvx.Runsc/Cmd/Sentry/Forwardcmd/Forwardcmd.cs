@@ -7,6 +7,9 @@ using Gvx.Errors;
 using Gvx.Runsc.Cmd.Util;
 using Gvx.Runsc.Subcommands;
 using OciSpec = Gvx.Specs.Spec;
+using PrettyPkg = Gvx.State.Pretty.Pretty;
+using StateException = Gvx.State.StateException;
+using VerifiableStream = Gvx.Compressio.VerifiableStream;
 using RunscUtil = Gvx.Runsc.Cmd.Util.Util;
 using SentryapiPkg = Gvx.Runsc.Boot.Sentryapi.Sentryapi;
 using StatefilePkg = Gvx.State.Statefile.Statefile;
@@ -101,12 +104,90 @@ public class Statefile : ISubCommand
             }
             return ExitStatus.ExitSuccess;
         }
-        throw CmdFuncs.Unported("statefile --output (runsc/cmd/sentry/forwardcmd/statefile.go: writeOutputFile)");
+        Errno se = StatefileOutput.Stat(f.Arg(0), out StatefileStat inStat);
+        if (se != Errno.NOERRNO)
+        {
+            return RunscUtil.Errorf($"error statting input: {se.HostMessage()}");
+        }
+        string? err = StatefileOutput.Write(_output.Value, inStat, outFile =>
+        {
+            string text;
+            string? failure = null;
+            try
+            {
+                text = WriteTo(input);
+            }
+            catch (StatefileOutputException e)
+            {
+                (text, failure) = (e.Partial, e.Message);
+            }
+            try
+            {
+                outFile.Write(Encoding.UTF8.GetBytes(text));
+            }
+            catch (IOException e)
+            {
+                return $"error writing output: {e.Message}";
+            }
+            return failure;
+        });
+        return err is null ? ExitStatus.ExitSuccess : RunscUtil.Errorf(err);
     }
 
     private sealed class StatefileOutputException(string message, string partial) : Exception(message)
     {
         public string Partial { get; } = partial;
+    }
+
+    // Prints the whole state file (Go: writeTo without -list and -get).
+    private string PrintState(byte[] input, byte[]? key)
+    {
+        using var ms = new MemoryStream(input);
+        VerifiableStream rc;
+        try
+        {
+            rc = StatefilePkg.NewReader(ms, key, out _);
+        }
+        catch (Exception e) when (e is IOException or RunscException or InvalidDataException or StateException)
+        {
+            throw new StatefileOutputException($"error parsing statefile: {e.Message}", "");
+        }
+        var sw = new StringWriter { NewLine = "\n" };
+        using (rc)
+        {
+            if (_html.Value)
+            {
+                sw.Write("<html><body>\n");
+            }
+            try
+            {
+                if (_html.Value)
+                {
+                    PrettyPkg.PrintHtml(sw, rc);
+                }
+                else
+                {
+                    PrettyPkg.PrintText(sw, rc);
+                }
+            }
+            catch (Exception e) when (e is IOException or InvalidDataException or StateException)
+            {
+                throw new StatefileOutputException($"error printing state: {e.Message}", sw.ToString());
+            }
+            try
+            {
+                rc.Verify();
+            }
+            catch (Exception e) when (e is IOException or InvalidDataException or StateException)
+            {
+                throw new StatefileOutputException($"error verifying statefile: {e.Message}", sw.ToString());
+            }
+            if (_html.Value)
+            {
+                sw.Write("</body></html>\n");
+            }
+        }
+        return sw.ToString();
     }
 
     // Writes the metadata listing or one value (Go: writeTo for -list and -get).
@@ -115,7 +196,7 @@ public class Statefile : ISubCommand
         byte[]? key = _key.Value.Length != 0 ? Encoding.UTF8.GetBytes(_key.Value) : null;
         if (!_list.Value && _get.Value.Length == 0)
         {
-            throw CmdFuncs.Unported("statefile pretty printing (pkg/state/pretty)");
+            return PrintState(input, key);
         }
         Dictionary<string, string> metadata;
         try

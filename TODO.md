@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 311 of 387 packages, 509695 of 928983 non-test Go lines (54.87%).
+Ported: 314 of 387 packages, 511451 of 928983 non-test Go lines (55.05%).
 
 ### Level 0
 
@@ -244,7 +244,7 @@ Ported: 311 of 387 packages, 509695 of 928983 non-test Go lines (54.87%).
 - [x] `runsc/donation` (136 lines): `Gvx.Runsc/Donation/`
 - [x] `runsc/gofer/net/egressfilter` (149 lines): `Gvx.Runsc/`
 - [x] `runsc/gvisorbinaries` (390 lines): `Gvx.Runsc/Gvisorbinaries/`
-- [ ] `sandboxexec/sandbox` (1470 lines)
+- [ ] `sandboxexec/sandbox` (1470 lines): partial, `Gvx.Runsc/Cmd/Alias/Bwrap.cs (Mount and MountType only); remaining: the sandbox API`
 
 ### Level 10
 
@@ -260,7 +260,7 @@ Ported: 311 of 387 packages, 509695 of 928983 non-test Go lines (54.87%).
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [x] `runsc/cli` (584 lines): `Gvx.Runsc/Cli/`
-- [ ] `runsc/cmd/alias/bwrap` (1227 lines): partial, `Gvx.Runsc/Cmd/Alias/; command surface only`
+- [ ] `runsc/cmd/alias/bwrap` (1227 lines): partial, `Gvx.Runsc/Cmd/Alias/ (parser, sandbox preparation); remaining: the launch through sandboxexec/sandbox`
 - [x] `runsc/gofer/filter` (401 lines): `Gvx.Runsc/Gofer/Filter/`
 
 ### Level 11
@@ -418,13 +418,13 @@ Ported: 311 of 387 packages, 509695 of 928983 non-test Go lines (54.87%).
 - [x] `runsc/cmd/netgofer` (31 lines): `tools/Gvx.Netgofer.Cli/, Gvx.Runsc/Cli/Cli.cs (Netgofercli)`
 - [x] `runsc/cmd/profile` (694 lines): `Gvx.Runsc/Cmd/Profile/`
 - [x] `runsc/cmd/trace` (557 lines): `Gvx.Runsc/Cmd/Trace/`
-- [ ] `runsc/metricserver/containermetrics` (101 lines)
+- [x] `runsc/metricserver/containermetrics` (101 lines): `Gvx.Runsc/Metricserver/Containermetrics/`
 
 ### Level 19
 
 - [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/); remaining: cgroup limit enforcement, kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, named pipes, and TTYs`
-- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), install sidecar download, bwrap parsing, Forwardcmd metric-metadata/statefile output/coverage`
-- [ ] `runsc/metricserver` (1581 lines)
+- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), bwrap launch, Forwardcmd metric-metadata and coverage symbolization`
+- [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
 ### Level 20
 
@@ -449,7 +449,7 @@ Ported: 311 of 387 packages, 509695 of 928983 non-test Go lines (54.87%).
 - [x] `pkg/sentry/syscalls` (131 lines): `Gvx.Sentry/Syscalls/`
 - [x] `pkg/sentry/watchdog` (496 lines): `Gvx.Sentry/Watchdog/`
 - [x] `runsc/cli/maincli` (117 lines): `Gvx.Runsc/Cli/`
-- [ ] `runsc/cmd/metricserver` (74 lines)
+- [x] `runsc/cmd/metricserver` (74 lines): `Gvx.Runsc/Cmd/Metricserver/, tools/Gvx.MetricServer.Cli`
 
 ### Level 21
 

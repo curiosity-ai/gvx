@@ -1,0 +1,33 @@
+file a 0 0
+file b 1000 1000
+file c 2000 3000
+file d/ 1001 1001
+file d/e 0 1
+case shift-1000 {"Mount":{"destination":"","source":"$TMP","options":["bind","idmap"],"uidMappings":[{"containerID":0,"hostID":1000,"size":2}],"gidMappings":[{"containerID":0,"hostID":1000,"size":2}]},"Flags":0}
+stat a 1000 1000
+stat b 65534 65534
+stat c 65534 65534
+stat d/ 65534 65534
+stat d/e 1000 1001
+case to-root {"Mount":{"destination":"","source":"$TMP","options":["bind","idmap"],"uidMappings":[{"containerID":1000,"hostID":0,"size":1}],"gidMappings":[{"containerID":1000,"hostID":0,"size":2}]},"Flags":0}
+stat a 65534 65534
+stat b 0 0
+stat c 65534 65534
+stat d/ 65534 1
+stat d/e 65534 65534
+case recursive {"Mount":{"destination":"","source":"$TMP","options":["rbind","ridmap"],"uidMappings":[{"containerID":0,"hostID":2000,"size":1}],"gidMappings":[{"containerID":5,"hostID":3000,"size":1}]},"Flags":20480}
+stat a 2000 65534
+stat b 65534 65534
+stat c 65534 65534
+stat d/ 65534 65534
+stat d/e 2000 65534
+case two-ranges {"Mount":{"destination":"","source":"$TMP","options":["bind","idmap"],"uidMappings":[{"containerID":0,"hostID":1000,"size":1},{"containerID":10,"hostID":0,"size":1}],"gidMappings":[{"containerID":0,"hostID":0,"size":4000}]},"Flags":0}
+stat a 1000 0
+stat b 65534 1000
+stat c 65534 3000
+stat d/ 65534 1001
+stat d/e 1000 1
+case missing-source {"Mount":{"destination":"","source":"$TMP/nosuch","uidMappings":[{"containerID":0,"hostID":1000,"size":1}],"gidMappings":[{"containerID":0,"hostID":1000,"size":1}]},"Flags":0}
+err open_tree("$TMP/nosuch") failed: no such file or directory
+case file-source {"Mount":{"destination":"","source":"$TMP/a","uidMappings":[{"containerID":0,"hostID":1000,"size":1}],"gidMappings":[{"containerID":0,"hostID":1000,"size":1}]},"Flags":0}
+stat a 1000 1000
