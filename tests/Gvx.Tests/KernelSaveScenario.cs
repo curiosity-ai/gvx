@@ -194,6 +194,10 @@ internal static class KernelSaveScenario
             "fs mount cgroup2", "fs mkdir 0 c1 0o755", "fs open 0 c1 0x10000", "fs open 0 c1/cgroup.events 0", "sock fread 1 5",
             "fs open 0 c1/cgroup.type 0", "fs open 0 c1/cgroup.freeze 0", "fs open 0 c1/cgroup.max.depth 0",
         ],
+        "procsysconf" =>
+        [
+            "fs mount proc", "fs open 0 sys/net/ipv4/conf/lo 0x10000", "fs open 0 sys/net/ipv4/conf/lo/route_localnet 0x2", "sock fwrite 1 31",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -361,6 +365,7 @@ internal static class KernelSaveScenario
             "sock fread 1 64", "sock fread 2 64", "sock fread 3 64", "sock fread 4 64", "fs getdents 0", "fs stat 0 cgroup.kill",
             "fs mkdirat 0 c2 0o755", "fs openat 0 c2/cgroup.events 0", "sock fread 5 64",
         ],
+        "procsysconf" => ["fs openat 0 route_localnet 0", "sock fread 2 16"],
         _ => null,
     };
 

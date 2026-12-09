@@ -286,9 +286,13 @@ public static class TcpipLoad
         }
         if (m.extState is { } ext)
         {
-            if (ext.values is { Count: > 0 })
+            if (ext.values is { } values)
             {
-                throw new StateException("stack extension values are not restored by the port");
+                st._extValues = [];
+                foreach ((ByteString key, object? val) in values)
+                {
+                    st._extValues[ModelLoader.Str(key)] = ExtValue(l, ModelLoader.Str(key), val);
+                }
             }
             if (ext.hasBridgeNetfilter)
             {
@@ -348,6 +352,35 @@ public static class TcpipLoad
             DADConfigs = Dad(o.DADConfigs),
             AllowExternalLoopbackTraffic = o.AllowExternalLoopbackTraffic,
         };
+    }
+
+    // The live stack extension value of a model (see TcpipSave.ExtValue).
+    private static object ExtValue(ModelLoader l, string key, object? m)
+    {
+        switch (m)
+        {
+            case M4.MartianLoopbackState mm:
+            {
+                if (l.TryGet(mm, out Gvx.Tcpip.Network.Ipv4.Endpoint.MartianLoopbackState live))
+                {
+                    return live;
+                }
+                live = l.Add(mm, new Gvx.Tcpip.Network.Ipv4.Endpoint.MartianLoopbackState());
+                if (mm.enabled is not null)
+                {
+                    foreach ((int id, bool on) in mm.enabled)
+                    {
+                        live.Enabled[(NICID)id] = on;
+                    }
+                }
+                return live;
+            }
+            case MT.TCPKeepaliveDefaultsOption km:
+                return l.TryGet(km, out TCPKeepaliveDefaultsOption ka) ? ka
+                    : l.Add(km, new TCPKeepaliveDefaultsOption { Idle = new Duration(km.Idle), Interval = new Duration(km.Interval), Count = km.Count });
+            default:
+                throw new StateException($"stack extension value {GoText.Quote(key)} ({m?.GetType().FullName ?? "nil"}) is not restored by the port");
+        }
     }
 
     private static void LoadNeighborTable(Gvx.Tcpip.Stack.NeighborTable t, in MS.NeighborTable m)

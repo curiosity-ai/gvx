@@ -569,3 +569,5 @@ pkg/sentry/kernel/ipc.Object
 *pkg/sentry/fsimpl/rpcfs.dentry
 *pkg/sentry/fsimpl/rpcfs.regularFD
 *pkg/sentry/fsimpl/rpcfs.dirFD
+*pkg/tcpip/network/ipv4.martianLoopbackState
+*pkg/tcpip.TCPKeepaliveDefaultsOption

@@ -1191,11 +1191,22 @@ var kernelSaveScenarios = []struct {
 		"fs openat 0 c2/cgroup.events 0",
 		"sock fread 5 64",
 	}},
+	// A per-link sysctl that lives in the netstack's extension state:
+	// conf/lo/route_localnet (ipv4 martian_xplat.go).
+	{"procsysconf", []string{
+		"fs mount proc",
+		"fs open 0 sys/net/ipv4/conf/lo 0x10000",
+		"fs open 0 sys/net/ipv4/conf/lo/route_localnet 0x2",
+		"sock fwrite 1 31",
+	}, []string{
+		"fs openat 0 route_localnet 0",
+		"sock fread 2 16",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
 // netstack (kernelLoNetNS); the others have none.
-var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true}
+var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true, "procsysconf": true}
 
 func TestGoldenKernelSave(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")

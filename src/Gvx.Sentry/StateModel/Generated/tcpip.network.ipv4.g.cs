@@ -123,6 +123,13 @@ public sealed partial class IgmpState
     public global::Gvx.Sentry.StateModel.Tcpip.Job? igmpV1Job;
 }
 
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv4.martianLoopbackState.</summary>
+[Savable("pkg/tcpip/network/ipv4.martianLoopbackState")]
+public sealed partial class MartianLoopbackState
+{
+    public global::System.Collections.Generic.Dictionary<int, bool>? enabled;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip/network/ipv4.multiCounterICMPv4PacketStats.</summary>
 [Savable("pkg/tcpip/network/ipv4.multiCounterICMPv4PacketStats")]
 public partial struct MultiCounterICMPv4PacketStats
