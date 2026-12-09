@@ -48,6 +48,9 @@ func main() {
 		volumeDir    = flag.String("volume-dir", "", "directory of named volumes (Config.VolumeDir)")
 		resetVolDir  = flag.Bool("reset-volume-dir", false, "remove -volume-dir before booting")
 		rootVolume   = flag.String("root-volume", "", "persistent root volume (Config.RootVolume)")
+		ckptDir      = flag.String("checkpoint-dir", "", "pre-opened checkpoint directory (Config.CheckpointDir)")
+		restoreDir   = flag.String("restore", "", "restore the checkpoint bundle in this directory instead of booting (gvx.Restore)")
+		delayMS      = flag.Int("delay", 0, "milliseconds to wait before booting")
 		layers       listFlag
 		mounts       listFlag
 		volumes      listFlag
@@ -89,6 +92,7 @@ func main() {
 		DisableHostLockdown: !*lockdown,
 		VolumeDir:           *volumeDir,
 		RootVolume:          *rootVolume,
+		CheckpointDir:       *ckptDir,
 	}
 	if *stdin {
 		cfg.Stdin = os.Stdin
@@ -176,8 +180,14 @@ func main() {
 	}
 
 	ctx := context.Background()
-	sb, err := gvx.New(ctx, cfg)
-	if err != nil {
+	time.Sleep(time.Duration(*delayMS) * time.Millisecond)
+	var sb *gvx.Sandbox
+	var err error
+	if *restoreDir != "" {
+		if sb, err = gvx.Restore(ctx, cfg, gvx.RestoreOptions{Dir: *restoreDir}); err != nil {
+			fail("restore", err)
+		}
+	} else if sb, err = gvx.New(ctx, cfg); err != nil {
 		fail("new", err)
 	}
 	var ctlOut chan string

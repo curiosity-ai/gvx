@@ -23,3 +23,18 @@
 {"args":["mount","ls","-S","$KIT/state/ctl.sock","--format","{{.Target}} {{.Type}}"],"exit":0,"stdout":"/ overlay\n","stderr":""}
 {"args":["stop","-S","$KIT/state/ctl.sock","-t","1s"],"exit":0,"stdout":"","stderr":""}
 {"args":["@wait"],"exit":143,"stdout":"","stderr":"rungvx: platform=systrap\n"}
+{"args":["@bg","run","--control-socket","$KIT/state/ck.sock","--checkpoint-dir","$KIT/state/ckpt","--bin","$KIT/sandboxprobe","--","ckp"],"exit":0,"stdout":"","stderr":""}
+{"args":["@sleep","2000"],"exit":0,"stdout":"","stderr":""}
+{"args":["checkpoint","-S","$KIT/state/ck.sock","-checkpoint-dir","$KIT/state/other"],"exit":1,"stdout":"","stderr":"rungvx checkpoint: INVALID_ARGUMENT: checkpoint directory \"$KIT/state/other\" does not match pre-opened -checkpoint-dir \"$KIT/state/ckpt\"\n"}
+{"args":["checkpoint","-S","$KIT/state/ck.sock"],"exit":0,"stdout":"","stderr":""}
+{"args":["@wait"],"exit":0,"stdout":"before\n","stderr":"rungvx: platform=systrap\n"}
+{"args":["@sleep","1500"],"exit":0,"stdout":"","stderr":""}
+{"args":["restore","-checkpoint-dir","$KIT/state/ckpt","--bin","$KIT/sandboxprobe"],"exit":0,"stdout":"restored\nheap true\nfd \"tmpfs-\" \"before-checkpoint\" \u003cnil\u003e\ntmpfs \"tmpfs-before-checkpoint\" \u003cnil\u003e\n","stderr":"rungvx: platform=systrap\n"}
+{"args":["restore","-checkpoint-dir","$KIT/state/ckpt","-image","e2e:latest","-cache-dir","$KIT/state/cache","-pull","never"],"exit":1,"stdout":"","stderr":"rungvx restore: gvx: invalid checkpoint manifest: OCI layer digests mismatch: bundle has [daf02d2edf9a9016ff08dbfe5b726f2249ef5fe0f75ea53074dfb10bf0a42bde], config resolved [0a321c8976056c7c19dfbaef641529777f5da57ae2cf4395af2d05594b4e4903]\n"}
+{"args":["restore","-checkpoint-dir","$KIT/state/missing","--bin","$KIT/sandboxprobe"],"exit":1,"stdout":"","stderr":"rungvx restore: gvx: invalid checkpoint manifest: read \"$KIT/state/missing/manifest.json\": open $KIT/state/missing: no such file or directory\n"}
+{"args":["@registry","127.0.0.1:5999"],"exit":0,"stdout":"","stderr":""}
+{"args":["load","-q","-i","$KIT/image.tar","-cache-dir","$KIT/state/pcache","-keep-blobs"],"exit":0,"stdout":"","stderr":""}
+{"args":["push","-cache-dir","$KIT/state/pcache","--registry-url","http://127.0.0.1:5999","e2e:latest","127.0.0.1:5999/e2e:v1"],"exit":0,"stdout":"The push refers to repository [127.0.0.1:5999/e2e]\n0a321c897605: Pushed\ne3c51e2c1e90: Pushed\nv1: digest: sha256:3b8e96b209be6fd9ba25730b26e2308b8c932530bfda3cdc2486e68e7d252be3\n","stderr":""}
+{"args":["push","-cache-dir","$KIT/state/pcache","--registry-url","http://127.0.0.1:5999","e2e:latest","127.0.0.1:5999/copy:v2"],"exit":0,"stdout":"The push refers to repository [127.0.0.1:5999/copy]\n0a321c897605: Pushed\ne3c51e2c1e90: Pushed\nv2: digest: sha256:3b8e96b209be6fd9ba25730b26e2308b8c932530bfda3cdc2486e68e7d252be3\n","stderr":""}
+{"args":["push","-q","-cache-dir","$KIT/state/pcache","--registry-url","http://127.0.0.1:5999","e2e:latest","127.0.0.1:5999/e2e:v1"],"exit":0,"stdout":"sha256:3b8e96b209be6fd9ba25730b26e2308b8c932530bfda3cdc2486e68e7d252be3\n","stderr":""}
+{"args":["push","-cache-dir","$KIT/state/cache","--registry-url","http://127.0.0.1:5999","e2e:latest","127.0.0.1:5999/nokeep:v1"],"exit":1,"stdout":"The push refers to repository [127.0.0.1:5999/nokeep]\n","stderr":"rungvx push: oci: cannot push e2e: original layer blobs are not kept in the cache (pull or load with -keep-blobs): oci: the image has no registry source for its original layers: it came from an archive\n"}

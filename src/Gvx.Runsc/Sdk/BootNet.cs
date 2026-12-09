@@ -249,10 +249,17 @@ public sealed partial class Sandbox
 }
 
 /// <summary>Creates the loopback stack of a network namespace that the guest unshares (Go: guestNetnsCreator).</summary>
-internal sealed class GuestNetnsCreator(KernelT? k, StackOptions opts) : Gvx.Sentry.Inet.INetworkStackCreator
+internal sealed partial class GuestNetnsCreator(KernelT? k, StackOptions opts) : Gvx.Sentry.Inet.INetworkStackCreator
 {
     private readonly bool _rawSockets = opts.RawSockets;
     private readonly bool _packetSocketWrite = opts.PacketSocketWrite;
+
+    // The saved fields (Go: k, rawSockets, packetSocketWrite).
+    internal KernelT? Kernel => k;
+
+    internal bool RawSockets => _rawSockets;
+
+    internal bool PacketSocketWrite => _packetSocketWrite;
 
     private StackOptions Options()
     {

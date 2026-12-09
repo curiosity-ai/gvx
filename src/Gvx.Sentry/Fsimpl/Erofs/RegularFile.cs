@@ -113,7 +113,7 @@ internal sealed class RegularFileReader : IReader
 }
 
 /// <summary>A regular file description (Go regularFileFD).</summary>
-internal sealed class RegularFileFD(Dentry d) : ErofsFD(d)
+internal sealed partial class RegularFileFD(Dentry? d) : ErofsFD(d)
 {
     // _offMu protects _off and _reader.
     private readonly HostLock _offMu = new();

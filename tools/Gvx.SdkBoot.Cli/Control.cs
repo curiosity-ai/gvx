@@ -102,6 +102,9 @@ internal sealed partial class CtlScript(NetConn conn, List<string> calls)
     {
         switch (method)
         {
+            case "sleep":
+                Thread.Sleep(int.Parse(Encoding.UTF8.GetString(@params ?? []).Trim(), CultureInfo.InvariantCulture));
+                return;
             case "events.wait":
                 {
                     int n = int.Parse(Encoding.UTF8.GetString(@params ?? []).Trim(), CultureInfo.InvariantCulture);

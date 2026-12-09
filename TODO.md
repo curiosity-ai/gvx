@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
+Ported: 336 of 382 packages, 587998 of 914722 non-test Go lines (64.28%).
 
 ### Level 0
 
@@ -219,7 +219,7 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 
 ### Level 8
 
-- [x] `pkg/oci` (8802 lines): `Gvx.Oci/ (compile path, references, registry client, credentials, layer cache, image store, prune; archive save, load, and push pending)`
+- [x] `pkg/oci` (8802 lines): `Gvx.Oci/ (compile path, references, registry client, credentials, layer cache, image store, prune, archive save and load, push)`
 - [x] `pkg/safecopy` (675 lines): `Gvx.Memory/Safecopy/ (fault recovery not portable)`
 - [x] `pkg/seccomp` (3387 lines): `Gvx.Sentry/Seccomp/ (SetFilterInChild not ported)`
 - [x] `pkg/tcpip/faketime` (456 lines): `Gvx.Tcpip/Faketime/`
@@ -381,7 +381,7 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 ### Level 16
 
 - [x] `pkg/sentry/fsimpl/chunkcache` (1000 lines): `Gvx.Sentry/Fsimpl/Chunkcache/`
-- [x] `pkg/sentry/fsimpl/erofs` (3195 lines): `Gvx.Sentry/Fsimpl/Erofs/ (checkpoint pending)`
+- [x] `pkg/sentry/fsimpl/erofs` (3195 lines): `Gvx.Sentry/Fsimpl/Erofs/ (save and restore through the state model)`
 - [x] `pkg/sentry/fsimpl/mqfs` (917 lines): `Gvx.Sentry/Fsimpl/Mqfs/`
 - [x] `pkg/sentry/fsimpl/nsfs` (567 lines): `Gvx.Sentry/Fsimpl/Nsfs/`
 - [x] `pkg/sentry/fsimpl/overlay` (7705 lines): `Gvx.Sentry/Fsimpl/Overlay/ (tar, save and restore through the state model, Landlock slots not ported)`
@@ -499,14 +499,14 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 
 ### Level 27
 
-- [ ] `pkg/gvx` (24901 lines): partial, `Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files, the Windows and macOS terminal, the Windows volume directory junction, the macOS and Windows volume store stat, the macOS ephemeral staging file, the extension SPI and runner with helper processes on Linux, macOS, and Windows, rpcfs mounts through mount.serve with the stream rpcfs client, hostfs bind attachment by directory descriptor); remaining: checkpoint and restore (with the checkpoint control methods and the local rpcfs client of ServeMounts), the macOS Seatbelt file extensions of bind attachment, WireGuard mode`
+- [ ] `pkg/gvx` (24901 lines): partial, `Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files, the Windows and macOS terminal, the Windows volume directory junction, the macOS and Windows volume store stat, the macOS ephemeral staging file, the extension SPI and runner with helper processes on Linux, macOS, and Windows, rpcfs mounts through mount.serve with the stream rpcfs client, hostfs bind attachment by directory descriptor); Checkpoint and CheckpointStream with the checkpoint control methods, Restore of bundles that the port saved (no TTYs, hostfs, or rpcfs); remaining: ServeMounts with the local rpcfs client, the macOS Seatbelt file extensions of bind attachment, WireGuard mode`
 - [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/ (StateControl: Save, ConvertToStateSaveOpts, PostResume, PostRestore, the save/restore exec hooks); remaining: cuda-checkpoint (needs nvproxy), the TPU checkpoint hooks of tpu_control.go, split filesystem checkpoints, external networking toggles (Profile writes no profile data)`
 
 ### Level 28
 
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
-- [ ] `pkg/rungvx` (12888 lines): partial, `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine); remaining: push (OCI push is not ported), and running restore (gvx.Restore is not ported)`
+- [x] `pkg/rungvx` (12888 lines): `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine), restore, push`
 - [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints, host networking, and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy and tpuproxy checkpoints, the sysfs RDMA tree, plugin networks, NAT blob, compat log`
 
 ### Level 29

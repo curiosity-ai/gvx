@@ -787,6 +787,10 @@ public sealed partial class Sandbox
     // Go: collectKernelExitStatus.
     private (int, Exception?) CollectKernelExitStatus(CancellationToken ct, KernelT k, ThreadGroup tg, bool memoryExceeded)
     {
+        if (Volatile.Read(ref _checkpointStopped) != 0)
+        {
+            return (0, null);
+        }
         if (ct.IsCancellationRequested)
         {
             return (1, new OperationCanceledException(ct));

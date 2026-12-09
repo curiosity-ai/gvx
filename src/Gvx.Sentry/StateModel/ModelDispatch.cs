@@ -106,6 +106,8 @@ internal static class ModelDispatch
             Tmpfs.NamedPipe f => f.ToModel(s),
             Fsimpl.Devtmpfs.FilesystemType t => t.ToModel(s),
             Fsimpl.Dev.FilesystemType => s.IfaceByValue(live),
+            // An EROFS filesystem holds a pointer to its type.
+            Fsimpl.Erofs.FilesystemType t => s.FsTypePointer(t),
             Tmpfs.RegularFileFD fd => fd.ToModel(s),
             Tmpfs.DirectoryFD fd => fd.ToModel(s),
             Cg2.FilesystemType t => t.ToModel(s),
@@ -141,6 +143,7 @@ internal static class ModelDispatch
                 ?? Fsimpl.Proc.ProcModels.Model(s, live)
                 ?? Fsimpl.Host.HostModels.Model(s, live)
                 ?? Fsimpl.Ext4lite.Ext4Models.Model(s, live)
+                ?? Fsimpl.Erofs.ErofsModels.Model(s, live)
                 ?? Fsimpl.Gofer.GoferModels.Model(s, live)
                 ?? Fsimpl.Overlay.OverlayModels.Model(s, live)
                 ?? StateModelHooks.ExternalModel?.Invoke(s, live)
@@ -175,6 +178,12 @@ internal static class ModelDispatch
             Fsimpl.Dev.FilesystemType => new StateModel.Sentry.Fsimpl.Dev.FilesystemType(),
             Fsimpl.Host.FilesystemType => new StateModel.Sentry.Fsimpl.Host.FilesystemType(),
             Fsimpl.Ext4lite.FilesystemType => new StateModel.Sentry.Fsimpl.Ext4lite.FilesystemType(),
+            Fsimpl.Erofs.FilesystemType => new StateModel.Sentry.Fsimpl.Erofs.FilesystemType(),
+            Fsimpl.Overlay.FilesystemType => new StateModel.Sentry.Fsimpl.Overlay.FilesystemType(),
+            Fsimpl.Proc.FilesystemType => new StateModel.Sentry.Fsimpl.Proc.FilesystemType(),
+            Fsimpl.Sys.FilesystemType => new StateModel.Sentry.Fsimpl.Sys.FilesystemType(),
+            Fsimpl.Sys.BPFFilesystemType => new StateModel.Sentry.Fsimpl.Sys.BPFFilesystemType(),
+            Fsimpl.Hostfs.FilesystemType => new StateModel.Sentry.Fsimpl.Hostfs.FilesystemType(),
             Devices.Memdev.NullDevice => new StateModel.Sentry.Devices.Memdev.NullDevice(),
             Devices.Memdev.ZeroDevice => new StateModel.Sentry.Devices.Memdev.ZeroDevice(),
             Devices.Memdev.FullDevice => new StateModel.Sentry.Devices.Memdev.FullDevice(),
@@ -197,6 +206,7 @@ internal static class ModelDispatch
         Vfs.AnonFilesystem a => a.ToModel(s).vfsfs,
         Kernfs.Filesystem k => s.KernfsFilesystemModel(k).vfsfs,
         Fsimpl.Ext4lite.Ext4Filesystem e => e.ToModel(s).vfsfs,
+        Fsimpl.Erofs.Filesystem e => e.ToModel(s).vfsfs,
         Fsimpl.Gofer.Filesystem g => g.ToModel(s).vfsfs,
         Fsimpl.Overlay.Filesystem o => o.ToModel(s).vfsfs,
         _ => throw new StateException($"filesystem {impl.GetType().FullName} is not saved by the port"),
@@ -225,6 +235,7 @@ internal static class ModelDispatch
         Kernfs.Dentry k => k.ToModel(s).vfsd,
         Vfs.AnonDentry a => a.ToModel(s).vfsd,
         Fsimpl.Ext4lite.Ext4Dentry e => e.ToModel(s).vfsd,
+        Fsimpl.Erofs.Dentry e => e.ToModel(s).vfsd,
         Fsimpl.Gofer.Dentry g => g.ToModel(s).vfsd,
         Fsimpl.Overlay.Dentry o => o.ToModel(s).vfsd,
         _ => throw new StateException($"dentry {impl.GetType().FullName} is not saved by the port"),
@@ -247,6 +258,8 @@ internal static class ModelDispatch
         Fsimpl.Host.HostFileDescription f => f.ToModel(s).vfsfd,
         Fsimpl.Ext4lite.RegularFD f => f.ToModel(s).fileDescription.vfsfd,
         Fsimpl.Ext4lite.DirFD f => f.ToModel(s).fileDescription.vfsfd,
+        Fsimpl.Erofs.RegularFileFD f => f.ToModel(s).fileDescription.vfsfd,
+        Fsimpl.Erofs.DirectoryFD f => f.ToModel(s).fileDescription.vfsfd,
         Fsimpl.Gofer.RegularFileFD f => f.ToModel(s).fileDescription.vfsfd,
         Fsimpl.Gofer.DirectoryFD f => f.ToModel(s).fileDescription.vfsfd,
         Fsimpl.Gofer.SpecialFileFD f => f.ToModel(s).fileDescription.vfsfd,
@@ -255,6 +268,7 @@ internal static class ModelDispatch
         Vfs.OPathFD o => o.ToModel(s).vfsfd,
         Fsimpl.Eventfd.EventFileDescription e => e.ToModel(s).vfsfd,
         _ => Fsimpl.Overlay.OverlayModels.FileDescriptionModel(s, impl)
+            ?? StateModelHooks.ExternalFileDescription?.Invoke(s, impl)
             ?? throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }
