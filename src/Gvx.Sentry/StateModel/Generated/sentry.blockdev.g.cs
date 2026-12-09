@@ -23,6 +23,14 @@ public sealed partial class Device
     public uint sectorsHandler;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/blockdev.FirstTouch.</summary>
+[Savable("pkg/sentry/blockdev.FirstTouch")]
+public sealed partial class FirstTouch
+{
+    public ulong size;
+    public global::Gvx.State.GoSlice<ulong> words;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/blockdev.Registry.</summary>
 [Savable("pkg/sentry/blockdev.Registry")]
 public sealed partial class Registry

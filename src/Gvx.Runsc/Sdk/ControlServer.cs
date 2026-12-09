@@ -3,8 +3,8 @@
 // handler shares. The event hub lives in Sandbox.cs; guestRoot and
 // withGuestVFS live in UnixForward.cs.
 //
-// The checkpoint methods answer UNSUPPORTED because checkpoints are not
-// ported (docs/port/divergences.md). mount.serve lives in ControlRpcfs.cs.
+// The checkpoint methods are in Checkpoint.cs. mount.serve lives in
+// ControlRpcfs.cs.
 
 using Gvx.GvxControl;
 using Gvx.Runsc;
@@ -33,12 +33,14 @@ public sealed partial class Sandbox : IHandler
         bool locked;
         bool hasNATPolicy;
         bool hasPortForwarder;
+        bool hasCkptDir;
         Config cfg;
         lock (_mu)
         {
             locked = _lockdown.Applied;
             hasNATPolicy = _natPolicy is not null;
             hasPortForwarder = _portForwarder is not null;
+            hasCkptDir = _ckptFiles is not null;
             cfg = _cfg;
         }
         var avail = new List<string>
@@ -71,8 +73,10 @@ public sealed partial class Sandbox : IHandler
             Cap.KernelLogClear,
             Cap.Debug,
         };
-        // Go adds checkpoint.local when CheckpointDir opened the checkpoint
-        // files; New rejects CheckpointDir in the port.
+        if (hasCkptDir)
+        {
+            avail.Add(Cap.CheckpointLocal);
+        }
         if (hasNATPolicy)
         {
             avail.Add(Cap.NATPolicyRead);
@@ -184,15 +188,13 @@ public sealed partial class Sandbox : IHandler
     }
 
     /// <summary>Serves a legacy v1 checkpoint request (Go: HandleLegacyCheckpoint).</summary>
-    public void HandleLegacyCheckpoint(CancellationToken ctx, LegacyCheckpointRequest req) =>
-        throw ValidateCheckpointDir(req.Dir);
-
-    // Go: validateCheckpointDir. New rejects CheckpointDir in the port, so
-    // the sandbox never has a pre-opened checkpoint directory.
-    private static ProtoException ValidateCheckpointDir(string reqDir)
+    public void HandleLegacyCheckpoint(CancellationToken ctx, LegacyCheckpointRequest req)
     {
-        _ = reqDir;
-        return ControlErrors.New(ErrorCode.InvalidArgument, "sandbox was started without -checkpoint-dir");
+        if (CheckCheckpointDir(req.Dir) is { } err)
+        {
+            throw err;
+        }
+        Checkpoint(ctx, new CheckpointOptions { LeaveRunning = req.LeaveRunning });
     }
 
     /// <summary>Dispatches one v2 RPC stream (Go: HandleStream).</summary>
@@ -228,10 +230,10 @@ public sealed partial class Sandbox : IHandler
                 HandleStop(ctx, stream, p);
                 break;
             case Method.Checkpoint:
-                HandleCheckpoint(stream, p);
+                HandleCheckpoint(ctx, stream, p);
                 break;
             case Method.CheckpointStream:
-                HandleCheckpointStream(p);
+                HandleCheckpointStream(ctx, stream, p);
                 break;
             case Method.ExecStart:
                 HandleExecStart(ctx, stream, p);
@@ -447,24 +449,63 @@ public sealed partial class Sandbox : IHandler
         return ControlErrors.New(ErrorCode.Internal, msg);
     }
 
-    // Go: handleCheckpoint. The guards run as in Go; the checkpoint itself
-    // is not ported.
-    private void HandleCheckpoint(GvxStream stream, byte[]? raw)
+    // Go: handleCheckpoint.
+    private void HandleCheckpoint(CancellationToken ctx, GvxStream stream, byte[]? raw)
     {
-        _ = stream;
         CheckpointRequest req = DecodeParams<CheckpointRequest>(raw);
-        if (_hasEphemeralVolume)
+        try
         {
-            throw MapControlErr(GvxErrors.ErrCheckpointEphemeralVolume);
+            CheckEphemeralCheckpointGuard();
+            CheckExtensionCheckpointGuard();
         }
-        throw ValidateCheckpointDir(req.Dir);
+        catch (GvxException e)
+        {
+            throw MapControlErr(e);
+        }
+        if (CheckCheckpointDir(req.Dir) is { } derr)
+        {
+            throw derr;
+        }
+        try
+        {
+            Checkpoint(ctx, new CheckpointOptions { LeaveRunning = req.LeaveRunning, Force = req.Force });
+        }
+        catch (GvxException e)
+        {
+            throw MapControlErr(e);
+        }
+        stream.Reply(new Dictionary<string, object?> { ["ok"] = true });
     }
 
     // Go: handleCheckpointStream.
-    private static void HandleCheckpointStream(byte[]? raw)
+    private void HandleCheckpointStream(CancellationToken ctx, GvxStream stream, byte[]? raw)
     {
-        _ = DecodeParams<CheckpointStreamRequest>(raw);
-        throw ControlErrors.New(ErrorCode.Unsupported, "gvx: checkpoints are not ported to C#");
+        CheckpointStreamRequest req = DecodeParams<CheckpointStreamRequest>(raw);
+        try
+        {
+            CheckpointCore(ctx, new CheckpointOptions { LeaveRunning = req.LeaveRunning, Force = req.Force }, (m, s, pm, p) =>
+            {
+                stream.SendResponse(new CheckpointStreamResponse
+                {
+                    Files = [GvxSdk.CheckpointManifestFileName, GvxSdk.CheckpointStateFileName, GvxSdk.CheckpointPagesMetaFileName, GvxSdk.CheckpointPagesFileName],
+                });
+                System.IO.Stream w = stream.ChannelWriter(ctx, Channel.Generic, req.Compress);
+                try
+                {
+                    GvxSdk.WriteCheckpointTar(w, m, s, pm, p);
+                }
+                catch
+                {
+                    w.Dispose();
+                    throw;
+                }
+                w.Dispose();
+            });
+        }
+        catch (GvxException e)
+        {
+            throw MapControlErr(e);
+        }
     }
 }
 

@@ -8,6 +8,12 @@ using Gvx.State;
 
 namespace Gvx.Sentry.StateModel.Sentry.Fsimpl.Sys;
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.BPFFilesystemType.</summary>
+[Savable("pkg/sentry/fsimpl/sys.BPFFilesystemType")]
+public partial struct BPFFilesystemType
+{
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.FilesystemType.</summary>
 [Savable("pkg/sentry/fsimpl/sys.FilesystemType")]
 public sealed partial class FilesystemType

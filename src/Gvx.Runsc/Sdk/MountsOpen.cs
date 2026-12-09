@@ -46,7 +46,7 @@ internal readonly record struct CappedVolumeBinding(string GuestPath, Ext4Volume
 internal readonly record struct WorkspaceKey(string Path, bool File, bool ReadOnly, bool IgnoreMeta, string PermMode, string SymlinkMode);
 
 /// <summary>Moves the chunks of mapped files into the kernel memory file (Go: memoryFileChunks).</summary>
-internal sealed class MemoryFileChunks(MemoryFile mf) : IChunkMemory
+internal sealed partial class MemoryFileChunks(MemoryFile mf) : IChunkMemory
 {
     public MemoryFile MemoryFile { get; } = mf;
 
@@ -410,6 +410,10 @@ public sealed partial class Sandbox
             else if (m.Kind == MountKind.Overlay)
             {
                 sm.BackingReadOnly = m.ReadOnly;
+                if (_restoreBackingRO is not null && _restoreBackingRO.TryGetValue(m.GuestPath, out bool overlayRO))
+                {
+                    sm.BackingReadOnly = overlayRO;
+                }
                 if (!m.IsOverlayHostLower)
                 {
                     OpenOverlayVolumeLower(sm, m, OpenRW, OpenRO);
@@ -468,6 +472,10 @@ public sealed partial class Sandbox
             {
                 if (m.Ephemeral)
                 {
+                    if (_openForRestore)
+                    {
+                        throw Invalid($"{GvxErrors.ErrInvalidConfig.Message}: ephemeral ext4lite volume at {GoText.Quote(m.GuestPath)} cannot be restored");
+                    }
                     _hasEphemeralVolume = true;
                     Ext4Volume vol = OpenEphemeralVolume(m);
                     _volumes.Add(vol);
@@ -477,6 +485,10 @@ public sealed partial class Sandbox
                 else
                 {
                     bool backingRO = m.ReadOnly;
+                    if (_openForRestore && _restoreBackingRO is not null && _restoreBackingRO.TryGetValue(m.GuestPath, out bool savedRO))
+                    {
+                        backingRO = savedRO;
+                    }
                     sm.BackingReadOnly = backingRO;
                     Mount openMount = m with { ReadOnly = backingRO };
                     if (backingRO)
@@ -605,7 +617,11 @@ public sealed partial class Sandbox
     /// Opens the image file of an ext4lite volume and creates it when it does
     /// not exist; a read-only mount never creates it (Go: openVolumeImage).
     /// </summary>
-    private static Ext4Volume OpenVolumeImage(Mount m, string image)
+    private Ext4Volume OpenVolumeImage(Mount m, string image) => OpenVolumeImageWithMode(m, image, _openForRestore);
+
+    // Go: openVolumeImageWithMode. A restore never creates the image and
+    // defers the orphan cleanup of a writable volume to CompleteRestore.
+    private static Ext4Volume OpenVolumeImageWithMode(Mount m, string image, bool forRestore)
     {
         if (VolumeFileStat.Try(image, true, out VolumeFileStat st) == Errno.NOERRNO && !st.IsRegular)
         {
@@ -616,6 +632,10 @@ public sealed partial class Sandbox
         if (m.ReadOnly)
         {
             flags = LinuxAbi.O_RDONLY;
+        }
+        else if (forRestore)
+        {
+            flags = LinuxAbi.O_RDWR;
         }
         else if (m.ImagePath.Length == 0)
         {
@@ -641,6 +661,7 @@ public sealed partial class Sandbox
         {
             ReadOnly = m.ReadOnly,
             MaxBytes = m.SizeBytes,
+            DeferOrphanCleanup = forRestore && !m.ReadOnly,
         }, out Ext4Volume? vol);
         if (err is null)
         {

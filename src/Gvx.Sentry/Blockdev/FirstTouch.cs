@@ -23,6 +23,25 @@ public sealed class FirstTouch
         _words = words;
     }
 
+    /// <summary>The checkpoint model of the set (Go: the stateify fields of FirstTouch).</summary>
+    internal StateModel.Sentry.Blockdev.FirstTouch ToModel(StateModel.ModelSaver s)
+    {
+        if (s.TryGet(this, out StateModel.Sentry.Blockdev.FirstTouch m))
+        {
+            return m;
+        }
+        ulong[] words = new ulong[_words.Length];
+        for (int i = 0; i < words.Length; i++)
+        {
+            words[i] = Volatile.Read(ref _words[i]);
+        }
+        return s.Add(this, new StateModel.Sentry.Blockdev.FirstTouch { size = _size, words = new Gvx.State.GoSlice<ulong>(words, words.Length) });
+    }
+
+    /// <summary>The set a checkpoint saved, or null.</summary>
+    internal static FirstTouch? Load(StateModel.Sentry.Blockdev.FirstTouch? m) =>
+        m is null ? null : new FirstTouch(m.size, m.words.Span.ToArray());
+
     /// <summary>Returns an empty set for an image of size bytes.</summary>
     public static FirstTouch NewFirstTouch(ulong size)
     {

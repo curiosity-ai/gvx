@@ -7,9 +7,9 @@
 // JSON strings, so the client converts at the boundary (Go's encoding/json
 // replaces invalid UTF-8 with U+FFFD the same way).
 //
-// Not ported: the save quiescers and detachRPCMountsForStop, which only
-// checkpoints use, and the restore reconnection of a detached mount
-// (rpcfs_local.go), since checkpoints are not ported.
+// The checkpoint quiescers and detachRPCMountsForStop are in Checkpoint.cs.
+// Not ported: the restore reconnection of a detached mount (rpcfs_local.go),
+// since rpcfs mounts are not saved yet.
 
 using System.Text;
 using Gvx.Errors;

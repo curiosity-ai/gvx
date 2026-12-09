@@ -183,7 +183,7 @@ internal static class DentryLookup
 }
 
 /// <summary>A directory file description (Go directoryFD), with the directory defaults.</summary>
-internal sealed class DirectoryFD(Dentry d) : ErofsFD(d)
+internal sealed partial class DirectoryFD(Dentry? d) : ErofsFD(d)
 {
     // Mu protects _off.
     private readonly HostLock _mu = new();

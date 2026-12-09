@@ -30,6 +30,8 @@ var hostEchos = new List<string>();
 var publishUnix = new List<string>();
 var hostDials = new List<string>();
 string controlSock = "";
+string restoreDir = "";
+int delayMS = 0;
 Gvx.GvxControl.NetConn? ctlConn = null;
 var ctlCalls = new List<string>();
 
@@ -116,6 +118,9 @@ while (i < args.Length)
         case "publish-unix": publishUnix.Add(value); break;
         case "host-dial": hostDials.Add(value); break;
         case "root-volume": cfg.RootVolume = value; break;
+        case "checkpoint-dir": cfg.CheckpointDir = value; break;
+        case "restore": restoreDir = value; break;
+        case "delay": delayMS = int.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
         case "control": controlSock = value; break;
         case "ctl": ctlCalls.Add(value); break;
         case "ext": (cfg.Extensions ??= []).Add(ExtRecorder.Parse(value)); break;
@@ -222,14 +227,17 @@ if (controlSock.Length != 0)
     }
 }
 
+Thread.Sleep(delayMS);
 Sandbox sb;
 try
 {
-    sb = Sandbox.New(CancellationToken.None, cfg);
+    sb = restoreDir.Length != 0
+        ? Sandbox.Restore(CancellationToken.None, cfg, new RestoreOptions { Dir = restoreDir })
+        : Sandbox.New(CancellationToken.None, cfg);
 }
 catch (Exception e) when (e is GvxException or IOException or InvalidOperationException)
 {
-    Fail("new", e.Message);
+    Fail(restoreDir.Length != 0 ? "restore" : "new", e.Message);
     return 125;
 }
 Task<string>? ctlOut = null;
