@@ -1,0 +1,131 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:? 8:? 9:? 10:? 11:? 12:? 13:? 14:? 15:? 16:? 17:? 18:? 19:?]
+> fread 18 64
+= 1 0a
+> fread 19 64
+= 64 #64/4a68b08e
+> fwrite 9 313530
+= 3
+> fwrite 17 383a3020726270733d6d6178
+= 12
+> fwrite 2 6d6178
+= 3
+> fs openat 0 c1 0x10000
+= 20
+> fs getdents 20
+= .:4:1 ..:4:2 cgroup.procs:8:3 cgroup.controllers:8:4 cgroup.subtree_control:8:5 cgroup.max.descendants:8:6 cgroup.max.depth:8:7 cgroup.stat:8:8 cgroup.type:8:9 cgroup.kill:8:10 cgroup.freeze:8:11 cgroup.events:8:12 cpu.stat:8:13 cpu.max:8:14 cpu.weight:8:15 cpu.max.burst:8:16 cpu.idle:8:17 memory.events:8:18 memory.current:8:19 memory.stat:8:20 memory.max:8:21 memory.high:8:22 memory.oom.group:8:23 memory.min:8:24 memory.low:8:25 memory.swap.max:8:26 memory.swap.high:8:27 memory.swap.current:8:28 memory.swap.peak:8:29 memory.swap.events:8:30 memory.events.local:8:31 pids.events:8:32 pids.events.local:8:33 pids.current:8:34 pids.max:8:35 pids.peak:8:36 cpuset.cpus:8:37 cpuset.mems:8:38 cpuset.cpus.effective:8:39 cpuset.mems.effective:8:40 io.stat:8:41 io.weight:8:42 io.max:8:43
+> fs openat 0 c1/memory.max 0
+= 21
+> fread 21 128
+= 4 6d61780a
+> fs openat 0 c1/memory.high 0
+= 22
+> fread 22 128
+= 10 3533363837303931320a
+> fs openat 0 c1/memory.oom.group 0
+= 23
+> fread 23 128
+= 2 310a
+> fs openat 0 c1/memory.min 0
+= 24
+> fread 24 128
+= 5 343039360a
+> fs openat 0 c1/memory.low 0
+= 25
+> fread 25 128
+= 5 383139320a
+> fs openat 0 c1/memory.swap.max 0
+= 26
+> fread 26 128
+= 2 300a
+> fs openat 0 c1/memory.swap.high 0
+= 27
+> fread 27 128
+= 6 36353533360a
+> fs openat 0 c1/memory.swap.current 0
+= 28
+> fread 28 128
+= 2 300a
+> fs openat 0 c1/memory.swap.peak 0
+= 29
+> fread 29 128
+= 2 300a
+> fs openat 0 c1/memory.swap.events 0
+= 30
+> fread 30 128
+= 20 6869676820300a6d617820300a6661696c20300a
+> fs openat 0 c1/memory.events 0
+= 31
+> fread 31 128
+= 70 #70/b0a09fdf
+> fs openat 0 c1/memory.events.local 0
+= 32
+> fread 32 128
+= 70 #70/b0a09fdf
+> fs openat 0 c1/memory.current 0
+= 33
+> fread 33 128
+= 2 300a
+> fs openat 0 c1/pids.max 0
+= 34
+> fread 34 128
+= 4 3135300a
+> fs openat 0 c1/pids.current 0
+= 35
+> fread 35 128
+= 2 300a
+> fs openat 0 c1/pids.peak 0
+= 36
+> fread 36 128
+= 2 300a
+> fs openat 0 c1/pids.events.local 0
+= 37
+> fread 37 128
+= 6 6d617820300a
+> fs openat 0 c1/cpu.max 0
+= 38
+> fread 38 128
+= 13 3530303030203130303030300a
+> fs openat 0 c1/cpu.weight 0
+= 39
+> fread 39 128
+= 4 3230300a
+> fs openat 0 c1/cpu.max.burst 0
+= 40
+> fread 40 128
+= 5 313030300a
+> fs openat 0 c1/cpu.idle 0
+= 41
+> fread 41 128
+= 2 310a
+> fs openat 0 c1/cpuset.cpus 0
+= 42
+> fread 42 128
+= 2 300a
+> fs openat 0 c1/cpuset.mems 0
+= 43
+> fread 43 128
+= 2 300a
+> fs openat 0 c1/cpuset.cpus.effective 0
+= 44
+> fread 44 128
+= 2 300a
+> fs openat 0 c1/cpuset.mems.effective 0
+= 45
+> fread 45 128
+= 2 300a
+> fs openat 0 c1/io.weight 0
+= 46
+> fread 46 128
+= 12 64656661756c74203330300a
+> fs openat 0 c1/io.max 0
+= 47
+> fread 47 128
+= 42 383a3020726270733d6d617820776270733d6d61782072696f70733d6d61782077696f70733d3130300a
+> fs openat 0 c1/cgroup.controllers 0
+= 48
+> fread 48 128
+= 26 637075206d656d6f727920706964732063707573657420696f0a
+> fs openat 0 cgroup.subtree_control 0
+= 49
+> fread 49 128
+= 26 637075206d656d6f727920706964732063707573657420696f0a

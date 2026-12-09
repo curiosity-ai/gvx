@@ -734,6 +734,27 @@ public sealed partial class ItimerVirtListener
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.ThreadGroup? tg;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/kernel.kernelExtState.</summary>
+[Savable("pkg/sentry/kernel.kernelExtState")]
+public sealed partial class KernelExtState
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Kernel? kernel;
+    public bool hasReportedMemory;
+    public ulong reportedMemory;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.KernelLogEntry? logEntry;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.CPUBandwidth? sandboxCPU;
+    public global::System.Collections.Generic.Dictionary<global::Gvx.ByteString, object?>? values;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel.kernelLogEntry.</summary>
+[Savable("pkg/sentry/kernel.kernelLogEntry")]
+public sealed partial class KernelLogEntry
+{
+    [GoType("int")]
+    public long bufLen;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.KernelLog? log;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/kernel.pendingSignals.</summary>
 [Savable("pkg/sentry/kernel.pendingSignals")]
 public partial struct PendingSignals

@@ -141,10 +141,7 @@ public sealed partial class Kernel
             }
         }
         SetContainerEnvsForLoad(envs);
-        if (m.additionalCheckpointState is { Count: > 0 })
-        {
-            throw new StateException("additional checkpoint state is not restored by the port");
-        }
+        AdditionalCheckpointStateFromModel(l, m.additionalCheckpointState);
         SetCheckpointGenForLoad(new CheckpointGeneration(m.checkpointGen.Count, m.checkpointGen.Restore));
         if (m.SaveRestoreExecConfig is { } sre)
         {

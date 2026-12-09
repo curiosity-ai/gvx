@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 337 of 382 packages, 590973 of 914722 non-test Go lines (64.61%).
+Ported: 338 of 382 packages, 599981 of 914722 non-test Go lines (65.59%).
 
 ### Level 0
 
@@ -430,7 +430,7 @@ Ported: 337 of 382 packages, 590973 of 914722 non-test Go lines (64.61%).
 - [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines): partial, `Gvx.Sentry/Devices/Tpuproxy/Accel/ (gasket device files, buffer pinning, interrupts, mmap); remaining: checkpoint and restore of open files`
 - [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines): partial, `Gvx.Sentry/Devices/Tpuproxy/Vfio/ (container, TPU group, and PCI device files, DMA pinning, mmap, device remapping types); remaining: checkpoint and restore of open files`
 - [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
-- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model, child cgroups with their base control files, event files, and open control files included; memory.max enforcer and cpu.max budgets); remaining: the control file sources of the cpu, cpuset, io, memory, and pids controllers, the kernel log, reported memory, and task CPU meters of the saved root state, and pausing the enforcer before a save`
+- [x] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): `Gvx.Sentry/Fsimpl/Cgroup2fs/ (memory.max enforcer and cpu.max budgets; save and restore through the state model, with child cgroups, controller control files, event files, open control files, and the root state of memory.stat)`
 - [x] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): `Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them; save and restore through the state model)`
 - [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [x] `pkg/sentry/fsimpl/fuse` (6024 lines): `Gvx.Sentry/Fsimpl/Fuse/`

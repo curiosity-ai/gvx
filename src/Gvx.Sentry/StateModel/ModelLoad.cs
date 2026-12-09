@@ -149,6 +149,8 @@ internal static class ModelLoad
                 ?? Cg2.CpuCtrl.SourceFromModel(l, m)
                 ?? Cg2.MemoryCtrl.SourceFromModel(l, m)
                 ?? Cg2.IoCtrl.SourceFromModel(l, m)
+                ?? Cg2.Pids.SourceFromModel(l, m)
+                ?? Cg2.CpusetCtrl.SourceFromModel(l, m)
                 ?? Fsimpl.Sys.SysModels.Live(l, m)
                 ?? Fsimpl.Proc.ProcModels.Live(l, m)
                 ?? Fsimpl.Host.HostModels.Live(l, m)

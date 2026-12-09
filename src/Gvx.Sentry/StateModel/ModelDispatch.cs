@@ -149,6 +149,8 @@ internal static class ModelDispatch
                 ?? Cg2.CpuCtrl.SourceModel(s, live)
                 ?? Cg2.MemoryCtrl.SourceModel(s, live)
                 ?? Cg2.IoCtrl.SourceModel(s, live)
+                ?? Cg2.Pids.SourceModel(s, live)
+                ?? Cg2.CpusetCtrl.SourceModel(s, live)
                 ?? Fsimpl.Sys.SysModels.Model(s, live)
                 ?? Fsimpl.Proc.ProcModels.Model(s, live)
                 ?? Fsimpl.Host.HostModels.Model(s, live)

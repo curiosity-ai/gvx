@@ -182,6 +182,7 @@ public sealed partial class Kernel
     /// </summary>
     public void SetSandboxCPULimit(long quotaNS, long periodNS)
     {
+        EnsureExtState();
         CPUBandwidth bw;
         lock (_sandboxCPUMu)
         {

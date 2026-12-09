@@ -194,6 +194,27 @@ internal static class KernelSaveScenario
             "fs mount cgroup2", "fs mkdir 0 c1 0o755", "fs open 0 c1 0x10000", "fs open 0 c1/cgroup.events 0", "sock fread 1 5",
             "fs open 0 c1/cgroup.type 0", "fs open 0 c1/cgroup.freeze 0", "fs open 0 c1/cgroup.max.depth 0",
         ],
+        "cgroup2ctl" =>
+        [
+            "fs mount cgroup2", "fs open 0 . 0x10000", "fs open 0 cgroup.subtree_control 0x1",
+            "sock fwrite 1 2b637075202b637075736574202b696f202b6d656d6f7279202b70696473", "fs mkdir 0 c1 0o755",
+            "fs open 0 c1/memory.max 0x1", "sock fwrite 2 31303733373431383234", "fs open 0 c1/memory.high 0x1",
+            "sock fwrite 3 353336383730393132", "fs open 0 c1/memory.oom.group 0x1", "sock fwrite 4 31",
+            "fs open 0 c1/memory.min 0x1", "sock fwrite 5 34303936", "fs open 0 c1/memory.low 0x1", "sock fwrite 6 38313932",
+            "fs open 0 c1/memory.swap.max 0x1", "sock fwrite 7 30", "fs open 0 c1/memory.swap.high 0x1",
+            "sock fwrite 8 3635353336", "fs open 0 c1/pids.max 0x1", "sock fwrite 9 3530", "fs open 0 c1/cpu.max 0x1",
+            "sock fwrite 10 353030303020313030303030", "fs open 0 c1/cpu.weight 0x1", "sock fwrite 11 323030",
+            "fs open 0 c1/cpu.max.burst 0x1", "sock fwrite 12 31303030", "fs open 0 c1/cpu.idle 0x1", "sock fwrite 13 31",
+            "fs open 0 c1/cpuset.cpus 0x1", "sock fwrite 14 30", "fs open 0 c1/cpuset.mems 0x1", "sock fwrite 15 30",
+            "fs open 0 c1/io.weight 0x1", "sock fwrite 16 64656661756c7420333030", "fs open 0 c1/io.max 0x1",
+            "sock fwrite 17 383a3020726270733d313034383537362077696f70733d313030", "fs open 0 c1/pids.events 0",
+            "fs open 0 c1/memory.events.local 0", "sock fread 18 5",
+        ],
+        "cgroup2klog" =>
+        [
+            "fs mount cgroup2", "klog emit 6 68656c6c6f206b65726e656c", "klog emit 3 6c696e652074776f0a6c696e65207468726565",
+            "klog mem 0x40000000",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -361,6 +382,30 @@ internal static class KernelSaveScenario
             "sock fread 1 64", "sock fread 2 64", "sock fread 3 64", "sock fread 4 64", "fs getdents 0", "fs stat 0 cgroup.kill",
             "fs mkdirat 0 c2 0o755", "fs openat 0 c2/cgroup.events 0", "sock fread 5 64",
         ],
+        "cgroup2ctl" =>
+        [
+            "sock fread 18 64", "sock fread 19 64", "sock fwrite 9 313530", "sock fwrite 17 383a3020726270733d6d6178",
+            "sock fwrite 2 6d6178", "fs openat 0 c1 0x10000", "fs getdents 20", "fs openat 0 c1/memory.max 0",
+            "sock fread 21 128", "fs openat 0 c1/memory.high 0", "sock fread 22 128", "fs openat 0 c1/memory.oom.group 0",
+            "sock fread 23 128", "fs openat 0 c1/memory.min 0", "sock fread 24 128", "fs openat 0 c1/memory.low 0",
+            "sock fread 25 128", "fs openat 0 c1/memory.swap.max 0", "sock fread 26 128", "fs openat 0 c1/memory.swap.high 0",
+            "sock fread 27 128", "fs openat 0 c1/memory.swap.current 0", "sock fread 28 128",
+            "fs openat 0 c1/memory.swap.peak 0", "sock fread 29 128", "fs openat 0 c1/memory.swap.events 0", "sock fread 30 128",
+            "fs openat 0 c1/memory.events 0", "sock fread 31 128", "fs openat 0 c1/memory.events.local 0", "sock fread 32 128",
+            "fs openat 0 c1/memory.current 0", "sock fread 33 128", "fs openat 0 c1/pids.max 0", "sock fread 34 128",
+            "fs openat 0 c1/pids.current 0", "sock fread 35 128", "fs openat 0 c1/pids.peak 0", "sock fread 36 128",
+            "fs openat 0 c1/pids.events.local 0", "sock fread 37 128", "fs openat 0 c1/cpu.max 0", "sock fread 38 128",
+            "fs openat 0 c1/cpu.weight 0", "sock fread 39 128", "fs openat 0 c1/cpu.max.burst 0", "sock fread 40 128",
+            "fs openat 0 c1/cpu.idle 0", "sock fread 41 128", "fs openat 0 c1/cpuset.cpus 0", "sock fread 42 128",
+            "fs openat 0 c1/cpuset.mems 0", "sock fread 43 128", "fs openat 0 c1/cpuset.cpus.effective 0", "sock fread 44 128",
+            "fs openat 0 c1/cpuset.mems.effective 0", "sock fread 45 128", "fs openat 0 c1/io.weight 0", "sock fread 46 128",
+            "fs openat 0 c1/io.max 0", "sock fread 47 128", "fs openat 0 c1/cgroup.controllers 0", "sock fread 48 128",
+            "fs openat 0 cgroup.subtree_control 0", "sock fread 49 128",
+        ],
+        "cgroup2klog" =>
+        [
+            "klog dump", "klog emit 4 616674657220726573746f7265", "klog dump",
+        ],
         _ => null,
     };
 
@@ -383,6 +428,11 @@ internal static class KernelSaveScenario
         if (line == "pty open")
         {
             PtyOpen(f);
+            return;
+        }
+        if (line.StartsWith("klog ", StringComparison.Ordinal))
+        {
+            KlogOp(f, line[5..]);
             return;
         }
         if (line.StartsWith("fs ", StringComparison.Ordinal))
@@ -558,6 +608,47 @@ internal static class KernelSaveScenario
     /// Runs one key operation on a task (Go kernelKeyOp): "join tid desc"
     /// ("-" for an anonymous keyring) or "lookup tid id".
     /// </summary>
+    // Go: kernelKlogOp. "emit <level> <hex>" appends a kernel record, "mem
+    // <n>" sets the reported memory, and "dump" prints the ring and the
+    // reported memory.
+    private static void KlogOp(KernelTestFixture f, string line)
+    {
+        f.Out.Add("> klog " + line);
+        string[] fs = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        string output;
+        switch (fs[0])
+        {
+            case "emit":
+                Gvx.Sentry.Kernel.KernelLog log = f.K.KernelLog();
+                log.Emit(Gvx.Sentry.Kernel.KernelLogConsts.LogFacilityKern, int.Parse(fs[1], inv), Convert.FromHexString(fs[2]));
+                output = log.NextSeq().ToString(inv);
+                break;
+            case "mem":
+                f.K.SetReportedMemory(Convert.ToUInt64(fs[1], 16));
+                output = "0";
+                break;
+            case "dump":
+                bool ok = f.K.ReportedMemory(out ulong mem);
+                output = $"mem={mem}/{(ok ? "true" : "false")} buflen={f.K.KernelLogBufLen()}";
+                if (f.K.LookupKernelLog() is { } l)
+                {
+                    output += $" first={l.FirstSeq()} next={l.NextSeq()} clear={l.ClearSeq()}";
+                    for (ulong seq = l.FirstSeq(); seq < l.NextSeq(); seq++)
+                    {
+                        if (l.Lookup(seq, out Gvx.Sentry.Kernel.KernelLogRecord r))
+                        {
+                            output += $" {r.Seq}:{r.Facility}:{r.Level}:{r.Time}:{Convert.ToHexStringLower(r.Text)}";
+                        }
+                    }
+                }
+                break;
+            default:
+                throw new InvalidOperationException($"unknown klog op {line}");
+        }
+        f.Out.Add("= " + output);
+    }
+
     private static void KeyOp(KernelTestFixture f, string line)
     {
         f.Out.Add("> key " + line);

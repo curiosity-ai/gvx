@@ -21,11 +21,13 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/binary"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -1191,6 +1193,129 @@ var kernelSaveScenarios = []struct {
 		"fs openat 0 c2/cgroup.events 0",
 		"sock fread 5 64",
 	}},
+	// A cgroup2 child cgroup with every controller enabled: the control
+	// files of the cpu, cpuset, io, memory, and pids controllers, written
+	// before the save and read after the restore.
+	{"cgroup2ctl", []string{
+		"fs mount cgroup2",
+		"fs open 0 . 0x10000",
+		"fs open 0 cgroup.subtree_control 0x1",
+		"sock fwrite 1 2b637075202b637075736574202b696f202b6d656d6f7279202b70696473",
+		"fs mkdir 0 c1 0o755",
+		"fs open 0 c1/memory.max 0x1",
+		"sock fwrite 2 31303733373431383234",
+		"fs open 0 c1/memory.high 0x1",
+		"sock fwrite 3 353336383730393132",
+		"fs open 0 c1/memory.oom.group 0x1",
+		"sock fwrite 4 31",
+		"fs open 0 c1/memory.min 0x1",
+		"sock fwrite 5 34303936",
+		"fs open 0 c1/memory.low 0x1",
+		"sock fwrite 6 38313932",
+		"fs open 0 c1/memory.swap.max 0x1",
+		"sock fwrite 7 30",
+		"fs open 0 c1/memory.swap.high 0x1",
+		"sock fwrite 8 3635353336",
+		"fs open 0 c1/pids.max 0x1",
+		"sock fwrite 9 3530",
+		"fs open 0 c1/cpu.max 0x1",
+		"sock fwrite 10 353030303020313030303030",
+		"fs open 0 c1/cpu.weight 0x1",
+		"sock fwrite 11 323030",
+		"fs open 0 c1/cpu.max.burst 0x1",
+		"sock fwrite 12 31303030",
+		"fs open 0 c1/cpu.idle 0x1",
+		"sock fwrite 13 31",
+		"fs open 0 c1/cpuset.cpus 0x1",
+		"sock fwrite 14 30",
+		"fs open 0 c1/cpuset.mems 0x1",
+		"sock fwrite 15 30",
+		"fs open 0 c1/io.weight 0x1",
+		"sock fwrite 16 64656661756c7420333030",
+		"fs open 0 c1/io.max 0x1",
+		"sock fwrite 17 383a3020726270733d313034383537362077696f70733d313030",
+		"fs open 0 c1/pids.events 0",
+		"fs open 0 c1/memory.events.local 0",
+		"sock fread 18 5",
+	}, []string{
+		"sock fread 18 64",
+		"sock fread 19 64",
+		"sock fwrite 9 313530",
+		"sock fwrite 17 383a3020726270733d6d6178",
+		"sock fwrite 2 6d6178",
+		"fs openat 0 c1 0x10000",
+		"fs getdents 20",
+		"fs openat 0 c1/memory.max 0",
+		"sock fread 21 128",
+		"fs openat 0 c1/memory.high 0",
+		"sock fread 22 128",
+		"fs openat 0 c1/memory.oom.group 0",
+		"sock fread 23 128",
+		"fs openat 0 c1/memory.min 0",
+		"sock fread 24 128",
+		"fs openat 0 c1/memory.low 0",
+		"sock fread 25 128",
+		"fs openat 0 c1/memory.swap.max 0",
+		"sock fread 26 128",
+		"fs openat 0 c1/memory.swap.high 0",
+		"sock fread 27 128",
+		"fs openat 0 c1/memory.swap.current 0",
+		"sock fread 28 128",
+		"fs openat 0 c1/memory.swap.peak 0",
+		"sock fread 29 128",
+		"fs openat 0 c1/memory.swap.events 0",
+		"sock fread 30 128",
+		"fs openat 0 c1/memory.events 0",
+		"sock fread 31 128",
+		"fs openat 0 c1/memory.events.local 0",
+		"sock fread 32 128",
+		"fs openat 0 c1/memory.current 0",
+		"sock fread 33 128",
+		"fs openat 0 c1/pids.max 0",
+		"sock fread 34 128",
+		"fs openat 0 c1/pids.current 0",
+		"sock fread 35 128",
+		"fs openat 0 c1/pids.peak 0",
+		"sock fread 36 128",
+		"fs openat 0 c1/pids.events.local 0",
+		"sock fread 37 128",
+		"fs openat 0 c1/cpu.max 0",
+		"sock fread 38 128",
+		"fs openat 0 c1/cpu.weight 0",
+		"sock fread 39 128",
+		"fs openat 0 c1/cpu.max.burst 0",
+		"sock fread 40 128",
+		"fs openat 0 c1/cpu.idle 0",
+		"sock fread 41 128",
+		"fs openat 0 c1/cpuset.cpus 0",
+		"sock fread 42 128",
+		"fs openat 0 c1/cpuset.mems 0",
+		"sock fread 43 128",
+		"fs openat 0 c1/cpuset.cpus.effective 0",
+		"sock fread 44 128",
+		"fs openat 0 c1/cpuset.mems.effective 0",
+		"sock fread 45 128",
+		"fs openat 0 c1/io.weight 0",
+		"sock fread 46 128",
+		"fs openat 0 c1/io.max 0",
+		"sock fread 47 128",
+		"fs openat 0 c1/cgroup.controllers 0",
+		"sock fread 48 128",
+		"fs openat 0 cgroup.subtree_control 0",
+		"sock fread 49 128",
+	}},
+	// The kernel log ring and the reported memory, which cgroup2fs saves
+	// in the root state of its memory.stat source.
+	{"cgroup2klog", []string{
+		"fs mount cgroup2",
+		"klog emit 6 68656c6c6f206b65726e656c",
+		"klog emit 3 6c696e652074776f0a6c696e65207468726565",
+		"klog mem 0x40000000",
+	}, []string{
+		"klog dump",
+		"klog emit 4 616674657220726573746f7265",
+		"klog dump",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
@@ -1212,7 +1337,13 @@ func TestGoldenKernelSave(t *testing.T) {
 	oldLocal := time.Local
 	time.Local = time.UTC
 	defer func() { time.Local = oldLocal }()
+	// GVX_KERNELSAVE_ONLY names scenarios to run (comma-separated) during
+	// development; gen.sh runs them all.
+	only := os.Getenv("GVX_KERNELSAVE_ONLY")
 	for _, sc := range kernelSaveScenarios {
+		if only != "" && !slices.Contains(strings.Split(only, ","), sc.name) {
+			continue
+		}
 		// IPv4 ICMP errors need a nonzero header ID (ipv4 getID), which a
 		// random source of zeros never gives.
 		kernelLoSecureRNG = nil
@@ -1398,6 +1529,10 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 		kernelPtyOpen(f)
 		return
 	}
+	if rest, ok := strings.CutPrefix(line, "klog "); ok {
+		kernelKlogOp(f, rest)
+		return
+	}
 	if rest, ok := strings.CutPrefix(line, "fs "); ok {
 		kernelFsOp(f, rest)
 		return
@@ -1441,6 +1576,41 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 		(*sf).scratch = f.mmap(1)
 	}
 	(*sf).sockOp(rest)
+}
+
+// kernelKlogOp runs one kernel log or reported memory operation: "emit
+// <level> <hex>" appends a kernel record, "mem <n>" sets the reported memory,
+// and "dump" prints the ring and the reported memory.
+func kernelKlogOp(f *kernelFixture, line string) {
+	fmt.Fprintf(f.w, "> klog %s\n", line)
+	fs := strings.Fields(line)
+	var out string
+	switch fs[0] {
+	case "emit":
+		level, _ := strconv.Atoi(fs[1])
+		text, _ := hex.DecodeString(fs[2])
+		l := f.k.KernelLog()
+		l.Printk(level, string(text))
+		out = strconv.FormatUint(l.NextSeq(), 10)
+	case "mem":
+		n, _ := strconv.ParseUint(fs[1], 0, 64)
+		f.k.SetReportedMemory(n)
+		out = "0"
+	case "dump":
+		mem, ok := f.k.ReportedMemory()
+		out = fmt.Sprintf("mem=%d/%t buflen=%d", mem, ok, f.k.KernelLogBufLen())
+		if l := f.k.LookupKernelLog(); l != nil {
+			out += fmt.Sprintf(" first=%d next=%d clear=%d", l.FirstSeq(), l.NextSeq(), l.ClearSeq())
+			for seq := l.FirstSeq(); seq < l.NextSeq(); seq++ {
+				if r, ok := l.Lookup(seq); ok {
+					out += fmt.Sprintf(" %d:%d:%d:%d:%s", r.Seq, r.Facility, r.Level, int64(r.Time), hex.EncodeToString([]byte(r.Text)))
+				}
+			}
+		}
+	default:
+		f.t.Fatalf("unknown klog op %q", line)
+	}
+	fmt.Fprintf(f.w, "= %s\n", out)
 }
 
 // kernelPts holds the devpts mount of each fixture, and kernelPtys the
