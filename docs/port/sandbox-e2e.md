@@ -84,3 +84,16 @@ GVX_GOLDEN_ONLY=sandboxe2e scripts/gen.sh  # regenerate the goldens
 ## Normalization
 
 Each case lists its rules in `cases.jsonl`; both sides apply them in order. Paths of the bundle, the root directory, the kit, and the case directory become `$BUNDLE`, `$ROOT`, `$KIT`, and `$CASE`. Hex numbers of eight digits or more become `0xADDR`. `regprobe` reports the vector register size of the host CPU, which becomes `N`. `codewrite` timing lines (`INFO code-`) are dropped. The `compatprobe` JSON report becomes one line per probe (name, verdict, digest), the benchmark names, and the overall verdict; its fingerprint and timings are dropped. `microbench` is timed, not compared. The host-rootfs cases hide what follows the host's installed packages: the `PRETTY_NAME` of `/etc/os-release`, the number of entries in `/usr/bin`, the python3 version, and the sha256 of gcc. The count and the hash are each also computed a second way inside the sandbox, and the case prints whether the two agree. The pids and the kernel release are the sandbox's own and are kept.
+
+## pkg/gvx Sandboxes
+
+`scripts/gvx-boot-e2e.sh` compares sandboxes that the embedding API boots in-process: `oracle/gvxbootdriver` calls `gvx.New`, `Run`, and `Close` of `pkg/gvx`, and `tools/Gvx.SdkBoot.Cli` (Native AOT, `gvxbootdriver`) calls `Gvx.Sdk.Sandbox` with the same flags. The golden step `gvxboot` (`oracle/golden_gvxboot.go`) runs each case of the Go driver twice and writes `tests/golden/gvxboot/cases.jsonl`; `GvxBootE2ETests` runs the C# driver on the same kit and compares stdout, stderr, and the exit status. The cases cover a single static binary, an OCI layer tar, PATH lookup, a missing executable, a guest user and working directory, a read-only host mount, a tmpfs mount, a read-only root, stdin, exit statuses and signals, NAT with loopback sockets, and the host lockdown.
+
+Every driver runs under `unshare -m --propagation private`, and the script itself re-execs in a private mount namespace. The drivers need `HOME` for the layer cache; the harness sets it to `KIT/home`.
+
+```bash
+scripts/gvx-boot-e2e.sh                 # build the kit in /tmp/gvx-boot-e2e and run GvxBootE2ETests
+GVX_BOOT_E2E_RUNTIME=go scripts/gvx-boot-e2e.sh   # check the harness with the Go driver
+scripts/gvx-boot-e2e.sh bench           # boot-to-exit time and the bytes each driver allocates
+GVX_GOLDEN_ONLY=gvxboot scripts/gen.sh  # regenerate the goldens
+```

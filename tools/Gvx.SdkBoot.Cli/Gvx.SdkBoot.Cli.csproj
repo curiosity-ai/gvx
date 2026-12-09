@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The C# twin of oracle/gvxbootdriver: boots one sandbox through Gvx.Sdk for scripts/gvx-boot-e2e.sh. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>gvxbootdriver</AssemblyName>
+    <RootNamespace>Gvx.SdkBoot</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Runsc\Gvx.Runsc.csproj" />
+  </ItemGroup>
+
+</Project>
