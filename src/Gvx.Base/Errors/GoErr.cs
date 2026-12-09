@@ -33,11 +33,24 @@ public static class GoErr
     /// <summary>memmap.BufferedIOFallbackErr.</summary>
     public const Errno BufferedIOFallback = (Errno)(Base + 7);
 
+    /// <summary>
+    /// safecopy.SegvError: a safecopy routine faulted with SIGSEGV. Syscalls
+    /// report EFAULT, as Go's linuxerr unwrapper does.
+    /// </summary>
+    public const Errno SafecopySegv = (Errno)(Base + 8);
+
+    /// <summary>safecopy.BusError: a safecopy routine faulted with SIGBUS. Syscalls report EFAULT.</summary>
+    public const Errno SafecopyBus = (Errno)(Base + 9);
+
+    /// <summary>Reports whether e is a safecopy fault (SafecopySegv or SafecopyBus).</summary>
+    public static bool IsSafecopyFault(this Errno e) => e is SafecopySegv or SafecopyBus;
+
     private static readonly string[] s_messages =
     [
         "", "EOF", "unexpected EOF", "short write", "write beyond end of BlockSeq", "write beyond end of IOSequence",
         "reached limit",
         "memmap.File.MapInternal() is unsupported, fall back to buffered R/W for internally-mapped I/O",
+        "SIGSEGV", "SIGBUS",
     ];
 
     /// <summary>Reports whether e is a Go sentinel rather than a Linux errno.</summary>

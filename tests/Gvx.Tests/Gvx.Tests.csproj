@@ -46,6 +46,8 @@
     <ProjectReference Include="..\..\tools\Gvx.MetricServer.Cli\Gvx.MetricServer.Cli.csproj" ReferenceOutputAssembly="false" />
     <!-- ShimV1GoldenTests runs the runsc shim executable. -->
     <ProjectReference Include="..\..\tools\Gvx.ShimRunsc.Cli\Gvx.ShimRunsc.Cli.csproj" ReferenceOutputAssembly="false" />
+    <!-- SafecopyProbeTests runs the safecopy probe executable. -->
+    <ProjectReference Include="..\..\tools\Gvx.SafecopyProbe.Cli\Gvx.SafecopyProbe.Cli.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

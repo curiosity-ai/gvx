@@ -2,12 +2,12 @@
 // and the error unwrapper that both builds register with linuxerr.
 //
 // Go's Linux build replaces the SIGSEGV and SIGBUS handlers so that its
-// assembly copy loops can return the faulting address. .NET cannot resume
-// managed code after a fault, so every host follows Go's non-Linux build:
-// the copies run directly and a fault crashes the process. Callers that can
-// face unmapped or truncated memory must use host system calls, which return
-// EFAULT instead (see pkg/sentry/hostfd). FindEndAddress (runtime.FuncForPC)
-// and CheckXstate (XRSTOR) have no managed equivalent and are not ported.
+// assembly copy loops can return the faulting address. On linux/amd64 the
+// port does the same through Gvx.Interop.SafecopyHost (machine code routines
+// and handler; docs/port/safecopy.md). Other hosts follow Go's non-Linux
+// build: the copies run directly and a fault crashes the process.
+// FindEndAddress (runtime.FuncForPC) and CheckXstate (XRSTOR) have no
+// managed equivalent and are not ported.
 
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -54,10 +54,17 @@ public static class Safecopy
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static GoError? CopyIn(Span<byte> dst, nint src, out int n)
     {
-        if (dst.Length != 0)
+        if (dst.Length == 0)
         {
-            HostMemory.Span(src, dst.Length).CopyTo(dst);
+            n = 0;
+            return null;
         }
+        if (SafecopyHost.Enabled)
+        {
+            n = (int)SafecopyHost.CopyIn(dst, src, out SafecopyResult f);
+            return f.Signal == 0 ? null : FromFault(f.Value, f.Signal);
+        }
+        HostMemory.Span(src, dst.Length).CopyTo(dst);
         n = dst.Length;
         return null;
     }
@@ -66,10 +73,17 @@ public static class Safecopy
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static GoError? CopyOut(nint dst, ReadOnlySpan<byte> src, out int n)
     {
-        if (src.Length != 0)
+        if (src.Length == 0)
         {
-            src.CopyTo(HostMemory.Span(dst, src.Length));
+            n = 0;
+            return null;
         }
+        if (SafecopyHost.Enabled)
+        {
+            n = (int)SafecopyHost.CopyOut(dst, src, out SafecopyResult f);
+            return f.Signal == 0 ? null : FromFault(f.Value, f.Signal);
+        }
+        src.CopyTo(HostMemory.Span(dst, src.Length));
         n = src.Length;
         return null;
     }
@@ -80,6 +94,16 @@ public static class Safecopy
     /// </summary>
     public static GoError? Copy(nint dst, nint src, ulong toCopy, out ulong n)
     {
+        if (toCopy == 0)
+        {
+            n = 0;
+            return null;
+        }
+        if (SafecopyHost.Enabled)
+        {
+            n = SafecopyHost.Copy(dst, src, toCopy, out SafecopyResult f);
+            return f.Signal == 0 ? null : FromFault(f.Value, f.Signal);
+        }
         for (ulong done = 0; done < toCopy;)
         {
             int c = (int)Math.Min(toCopy - done, Chunk);
@@ -93,6 +117,16 @@ public static class Safecopy
     /// <summary>Writes toZero zero bytes at dst. n is the count written.</summary>
     public static GoError? ZeroOut(nint dst, ulong toZero, out ulong n)
     {
+        if (toZero == 0)
+        {
+            n = 0;
+            return null;
+        }
+        if (SafecopyHost.Enabled)
+        {
+            n = SafecopyHost.ZeroOut(dst, toZero, out SafecopyResult f);
+            return f.Signal == 0 ? null : FromFault(f.Value, f.Signal);
+        }
         for (ulong done = 0; done < toZero;)
         {
             int c = (int)Math.Min(toZero - done, Chunk);
@@ -111,6 +145,12 @@ public static class Safecopy
             old = 0;
             return Misaligned(ptr, 4);
         }
+        if (SafecopyHost.Enabled)
+        {
+            SafecopyResult r = SafecopyHost.SwapUint32(ptr, value);
+            old = (uint)r.Value;
+            return r.Signal == 0 ? null : FromFaultAt(ptr, ref old, r.Signal);
+        }
         old = Interlocked.Exchange(ref HostMemory.Ref<uint>(ptr), value);
         return null;
     }
@@ -122,6 +162,12 @@ public static class Safecopy
         {
             old = 0;
             return Misaligned(ptr, 8);
+        }
+        if (SafecopyHost.Enabled)
+        {
+            SafecopyResult r = SafecopyHost.SwapUint64(ptr, value);
+            old = r.Value;
+            return r.Signal == 0 ? null : FromFaultAt(ptr, ref old, r.Signal);
         }
         old = Interlocked.Exchange(ref HostMemory.Ref<ulong>(ptr), value);
         return null;
@@ -135,6 +181,12 @@ public static class Safecopy
             prev = 0;
             return Misaligned(ptr, 4);
         }
+        if (SafecopyHost.Enabled)
+        {
+            SafecopyResult r = SafecopyHost.CompareAndSwapUint32(ptr, old, value);
+            prev = (uint)r.Value;
+            return r.Signal == 0 ? null : FromFaultAt(ptr, ref prev, r.Signal);
+        }
         prev = Interlocked.CompareExchange(ref HostMemory.Ref<uint>(ptr), value, old);
         return null;
     }
@@ -146,6 +198,12 @@ public static class Safecopy
         {
             value = 0;
             return Misaligned(ptr, 4);
+        }
+        if (SafecopyHost.Enabled)
+        {
+            SafecopyResult r = SafecopyHost.LoadUint32(ptr);
+            value = (uint)r.Value;
+            return r.Signal == 0 ? null : FromFaultAt(ptr, ref value, r.Signal);
         }
         value = Volatile.Read(ref HostMemory.Ref<uint>(ptr));
         return null;
@@ -165,6 +223,25 @@ public static class Safecopy
         errno = Errno.NOERRNO;
         return false;
     }
+
+    /// <summary>Go: errorFromFaultSignal.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static GoError FromFault(ulong addr, ulong sig) => sig switch
+    {
+        SigSegv => new SegvError(addr),
+        SigBus => new BusError(addr),
+        _ => throw new InvalidOperationException($"safecopy got unexpected signal {sig} at address {Hex(addr)}"),
+    };
+
+    // An atomic that faults reports ptr as the address and leaves no value.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static GoError FromFaultAt<T>(nint ptr, ref T value, ulong sig) where T : struct
+    {
+        value = default;
+        return FromFault((ulong)ptr, sig);
+    }
+
+    internal const ulong SigBus = 7, SigSegv = 11;
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static AlignmentError Misaligned(nint ptr, ulong alignment) => new((ulong)ptr, alignment);

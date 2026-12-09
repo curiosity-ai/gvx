@@ -1,8 +1,8 @@
 // Host-pointer primitives for pkg/safemem and pkg/safecopy.
 //
-// Go's safecopy recovers from SIGSEGV and SIGBUS only on Linux hosts; its
-// non-Linux build (safecopy_xplat.go) copies directly. .NET cannot resume
-// after a fault in managed code, so every host follows the non-Linux build.
+// These views fault like any managed access. Copies that must survive a
+// truncated or unmapped host page go through SafecopyHost, which recovers
+// from SIGSEGV and SIGBUS on linux/amd64 (docs/port/safecopy.md).
 
 using System.Runtime.CompilerServices;
 
