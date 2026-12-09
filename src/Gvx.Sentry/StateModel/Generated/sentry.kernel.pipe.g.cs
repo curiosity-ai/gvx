@@ -15,10 +15,14 @@ public sealed partial class Pipe
     [Inline]
     public global::Gvx.Sentry.StateModel.Waiter.Queue queue = new();
     public bool isNamed;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 readers;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 totalReaders;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 writers;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 writerGeneration;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 readers = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 totalReaders = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 writers = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 writerGeneration = new();
     public global::Gvx.State.GoSlice<byte> buf;
     public long off;
     public long size;

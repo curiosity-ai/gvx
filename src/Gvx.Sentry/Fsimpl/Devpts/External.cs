@@ -19,7 +19,7 @@ namespace Gvx.Sentry.Fsimpl.Devpts;
 /// operations. The node holds no reference on the terminal: its owner calls
 /// Remove when the terminal goes away, and OpenTTY must fail after that.
 /// </summary>
-public sealed class ExternalReplica : KInode
+public sealed partial class ExternalReplica : KInode, Host.ITTYNode
 {
     private readonly RootInode _root;
     private readonly uint _n;

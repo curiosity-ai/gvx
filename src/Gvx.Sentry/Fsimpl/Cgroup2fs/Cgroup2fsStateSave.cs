@@ -116,7 +116,99 @@ public sealed partial class CgroupNode
 
 public sealed partial class EventFile
 {
-    internal M.EventFile ToModel(ModelSaver s) => throw new StateException("cgroup event files are not saved by the port");
+    internal M.EventFile ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.EventFile m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.EventFile());
+        DynamicBytesFileModel(s, m.DynamicBytesFile);
+        m.c = _c.ToModel(s);
+        m.notifyQueue = Kernel.KernelModelExtensions.ToModel(NotifyQueue, s);
+        m.eventSeq = S.U64(EventSeq.Load());
+        return m;
+    }
+}
+
+internal sealed partial class EventFD
+{
+    internal new M.EventFD ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.EventFD m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.EventFD());
+        FillDynamicBytesFDModel(s, m.DynamicBytesFD);
+        m.ep = SavedEp.ToModel(s);
+        m.lastEventSeq = S.U64(_lastEventSeq.Load());
+        m.data = s.Iface(SavedData);
+        return m;
+    }
+}
+
+internal sealed partial class InterfaceFD
+{
+    internal new M.InterfaceFD ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.InterfaceFD m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.InterfaceFD());
+        FillDynamicBytesFDModel(s, m.DynamicBytesFD);
+        m.ns = Ns?.ToModel(s);
+        return m;
+    }
+}
+
+internal sealed partial class CgroupType
+{
+    internal M.CgroupType ToModel(ModelSaver s) =>
+        s.TryGet(this, out M.CgroupType m) ? m : Fill(s.Add(this, new M.CgroupType()), s);
+
+    private M.CgroupType Fill(M.CgroupType m, ModelSaver s)
+    {
+        m.c = SavedC.ToModel(s);
+        return m;
+    }
+}
+
+internal sealed partial class CgroupKill
+{
+    internal M.CgroupKill ToModel(ModelSaver s) =>
+        s.TryGet(this, out M.CgroupKill m) ? m : Fill(s.Add(this, new M.CgroupKill()), s);
+
+    private M.CgroupKill Fill(M.CgroupKill m, ModelSaver s)
+    {
+        m.c = SavedC.ToModel(s);
+        return m;
+    }
+}
+
+internal sealed partial class CgroupFreeze
+{
+    internal M.CgroupFreeze ToModel(ModelSaver s) =>
+        s.TryGet(this, out M.CgroupFreeze m) ? m : Fill(s.Add(this, new M.CgroupFreeze()), s);
+
+    private M.CgroupFreeze Fill(M.CgroupFreeze m, ModelSaver s)
+    {
+        m.c = SavedC.ToModel(s);
+        return m;
+    }
+}
+
+internal sealed partial class CgroupEvents
+{
+    internal M.CgroupEvents ToModel(ModelSaver s) =>
+        s.TryGet(this, out M.CgroupEvents m) ? m : Fill(s.Add(this, new M.CgroupEvents()), s);
+
+    private M.CgroupEvents Fill(M.CgroupEvents m, ModelSaver s)
+    {
+        m.c = SavedC.ToModel(s);
+        return m;
+    }
 }
 
 internal sealed partial class CgroupInterfaceFile
@@ -324,10 +416,6 @@ internal sealed partial class MemoryCtrl
 
     private M.OomState OomModel(ModelSaver s)
     {
-        if (EventsFile is not null || LocalEventsFile is not null)
-        {
-            throw new StateException("cgroup event files are not saved by the port");
-        }
         Dictionary<StateModel.Sentry.Kernel.ThreadGroup, GoEmpty>? pending = null;
         if (OomPending is not null)
         {
@@ -340,6 +428,8 @@ internal sealed partial class MemoryCtrl
         return new M.OomState
         {
             pending = pending,
+            eventsFile = EventsFile?.ToModel(s),
+            localEventsFile = LocalEventsFile?.ToModel(s),
             gate = new M.OomGate { disarmed = Gate.Disarmed, overChecks = Gate.OverChecks },
             hitMax = S.U64(_hitMax.Load()),
             oom = S.U64(_oom.Load()),

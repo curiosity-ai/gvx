@@ -52,6 +52,30 @@ public sealed class View
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static View New(int cap) => Rent(Chunk.New(cap), 0, 0);
 
+    /// <summary>
+    /// The saved fields of the view and its chunk (Go stateify of View and
+    /// chunk): the read and write offsets, the chunk's whole memory, and its
+    /// reference count.
+    /// </summary>
+    public void StateFields(out int read, out int write, out ReadOnlySpan<byte> chunkData, out long chunkRefs)
+    {
+        read = _read;
+        write = _write;
+        chunkData = _chunk.Data;
+        chunkRefs = _chunk.ReadRefs();
+    }
+
+    /// <summary>
+    /// Creates a view from its saved fields; its chunk holds a copy of
+    /// chunkData and one reference.
+    /// </summary>
+    public static View FromState(int read, int write, ReadOnlySpan<byte> chunkData)
+    {
+        Chunk c = Chunk.New(chunkData.Length);
+        chunkData.CopyTo(c.Data);
+        return Rent(c, read, write);
+    }
+
     /// <summary>Creates a zeroed view of exactly size bytes (NewViewSize).</summary>
     public static View NewSize(int size)
     {

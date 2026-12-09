@@ -8,6 +8,20 @@ using Gvx.State;
 
 namespace Gvx.Sentry.StateModel.Sentry.Kernel.Ipc;
 
+/// <summary>The saved fields of Go pkg/sentry/kernel/ipc.Object.</summary>
+[Savable("pkg/sentry/kernel/ipc.Object")]
+public sealed partial class Object
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.UserNamespace? UserNS;
+    public int ID;
+    public int Key;
+    public uint CreatorUID;
+    public uint CreatorGID;
+    public uint OwnerUID;
+    public uint OwnerGID;
+    public ushort Mode;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/kernel/ipc.Registry.</summary>
 [Savable("pkg/sentry/kernel/ipc.Registry")]
 public sealed partial class Registry

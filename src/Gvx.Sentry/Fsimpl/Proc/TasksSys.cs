@@ -249,9 +249,9 @@ internal static class SysDirs
                     ["file-max"] = Static(fs, ctx, root, 0x124, $"{long.MaxValue}\n"),
                     ["file-nr"] = fs.NewInode(ctx, root, 0x124, new FileNrData(k.VFS())),
                     ["mount-max"] = fs.NewInode(ctx, root, 0x1A4, new AtomicInt32File(
-                        () => Volatile.Read(ref k.VFS().MountMax), v => Volatile.Write(ref k.VFS().MountMax, v), 1, int.MaxValue)),
+                        () => Volatile.Read(ref k.VFS().MountMax), v => Volatile.Write(ref k.VFS().MountMax, v), 1, int.MaxValue, k.VFS())),
                     ["nr_open"] = fs.NewInode(ctx, root, 0x1A4, new AtomicInt32File(
-                        () => k.MaxFDLimit.Load(), v => k.MaxFDLimit.Store(v), 8, KernelConsts.MaxFdLimit)),
+                        () => k.MaxFDLimit.Load(), v => k.MaxFDLimit.Store(v), 8, KernelConsts.MaxFdLimit, k)),
                     ["pipe-max-size"] = Static(fs, ctx, root, 0x1A4, $"{PipePkg.MaximumPipeSize}\n"),
                 };
             case "vm":
@@ -360,7 +360,7 @@ internal static class SysDirs
                 var val = new StrongBoxInt32();
                 return new Dictionary<string, KInode>
                 {
-                    ["forwarding"] = fs.NewInode(ctx, root, 0x1A4, new AtomicInt32File(val.Load, val.Store, 0, 1)),
+                    ["forwarding"] = fs.NewInode(ctx, root, 0x1A4, new AtomicInt32File(val.Load, val.Store, 0, 1, val)),
                 };
             }
         }
@@ -534,6 +534,8 @@ internal static class SysctlWrite
 /// <summary>/proc/sys/net/ipv6/conf/all/keep_addr_on_down (Go ipv6KeepAddrOnDown).</summary>
 internal sealed class Ipv6KeepAddrOnDown(IStack stack) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -563,6 +565,8 @@ internal sealed class Ipv6KeepAddrOnDown(IStack stack) : DynamicInode, IWritable
 /// <summary>/proc/sys/net/ipv4/tcp_sack (Go tcpSackData).</summary>
 internal sealed class TcpSackData(IStack stack) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -594,6 +598,8 @@ internal sealed class TcpSackData(IStack stack) : DynamicInode, IWritableDynamic
 /// <summary>/proc/sys/net/ipv4/tcp_recovery (Go tcpRecoveryData).</summary>
 internal sealed class TcpRecoveryData(IStack stack) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -629,6 +635,9 @@ internal sealed class TcpRecoveryData(IStack stack) : DynamicInode, IWritableDyn
 /// <summary>/proc/sys/net/ipv4/tcp_rmem and tcp_wmem (Go tcpMemData).</summary>
 internal sealed class TcpMemData(IStack stack, bool write) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+    internal bool SavedWrite => write;
+
     // Serializes reads and read-modify-write updates through this source.
     private readonly System.Threading.Lock _mu = new();
 
@@ -699,6 +708,10 @@ internal sealed class TcpMemData(IStack stack, bool write) : DynamicInode, IWrit
 /// </summary>
 internal sealed class IpForwarding(IStack stack, NetworkProtocolNumber protocol) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+    internal NetworkProtocolNumber SavedProtocol => protocol;
+    internal bool SavedEnabled { get => _enabled; set => _enabled = value; }
+
     private readonly System.Threading.Lock _mu = new();
     private bool _enabled;
 
@@ -746,6 +759,8 @@ internal sealed class IpForwarding(IStack stack, NetworkProtocolNumber protocol)
 /// </summary>
 internal sealed class RouteLocalnetData(IStack stack) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -780,6 +795,8 @@ internal sealed class RouteLocalnetData(IStack stack) : DynamicInode, IWritableD
 /// <summary>/proc/sys/net/ipv4/ip_local_port_range (Go portRange).</summary>
 internal sealed class PortRange(IStack stack) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -822,8 +839,14 @@ internal sealed class PortRange(IStack stack) : DynamicInode, IWritableDynamicBy
 }
 
 /// <summary>A sysctl backed by an int32 (Go atomicInt32File).</summary>
-internal sealed class AtomicInt32File(Func<int> load, Action<int> store, int min, int max) : DynamicInode, IWritableDynamicBytesSource
+internal sealed class AtomicInt32File(Func<int> load, Action<int> store, int min, int max, object target) : DynamicInode, IWritableDynamicBytesSource
 {
+    // The int32 the file reads: a Kernel (MaxFDLimit), a VirtualFilesystem (MountMax), or its own box.
+    internal object SavedTarget => target;
+    internal int SavedMin => min;
+    internal int SavedMax => max;
+    internal int SavedValue => load();
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -858,6 +881,8 @@ internal sealed class AtomicInt32File(Func<int> load, Action<int> store, int min
 /// </summary>
 internal sealed class FileNrData(VirtualFilesystem vfs) : DynamicInode
 {
+    internal VirtualFilesystem SavedVfs => vfs;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {

@@ -8,6 +8,14 @@ using Gvx.State;
 
 namespace Gvx.Sentry.StateModel.Sentry.Fsimpl.Host;
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/host.TTYFileDescription.</summary>
+[Savable("pkg/sentry/fsimpl/host.TTYFileDescription")]
+public sealed partial class TTYFileDescription
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Host.FileDescription fileDescription = new();
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/host.fileDescription.</summary>
 [Savable("pkg/sentry/fsimpl/host.fileDescription")]
 public sealed partial class FileDescription
@@ -65,7 +73,8 @@ public sealed partial class Inode
     public global::Gvx.Sentry.StateModel.Waiter.Queue queue = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Host.VirtualOwner virtualOwner;
     public global::Gvx.Sentry.StateModel.Sentry.Memmap.MappingSet mappings;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.MmapCachedFile mmapFile;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.MmapCachedFile mmapFile = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 haveBuf;
     public global::Gvx.State.GoSlice<byte> buf;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.TTY? tty;

@@ -21,7 +21,7 @@ public enum ContextID
 /// The fields every SysV IPC object shares (Go ipc.Object). Key and ID are
 /// Go's ipc.Key and ipc.ID, both int32.
 /// </summary>
-public sealed class Object
+public sealed partial class Object
 {
     /// <summary>The user namespace that owns the IPC namespace of the object. Immutable.</summary>
     public UserNamespace UserNS;

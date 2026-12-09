@@ -121,6 +121,7 @@ public sealed partial class CgroupNode
         _nrFreezeCredits.Store(m.nrFreezeCredits.value);
         _nrChildrenWithCredits.Store(m.nrChildrenWithCredits.value);
         _xattrs.FromModel(m.xattrs);
+        EventsFile = EventFile.Load(l, m.eventsFile);
         if (m.bpf is not null)
         {
             throw new StateException("cgroup BPF programs are not restored by the port");
@@ -128,10 +129,82 @@ public sealed partial class CgroupNode
     }
 }
 
+public sealed partial class EventFile
+{
+    internal static EventFile? Load(ModelLoader l, M.EventFile? m) => l.Obj(m, m =>
+    {
+        var f = new EventFile(CgroupNode.Load(l, m.c)!);
+        f.AddDynamicBytesFileModel(l, m.DynamicBytesFile);
+        return f;
+    }, (f, m) =>
+    {
+        f.DynamicBytesFileFromModel(l, m.DynamicBytesFile);
+        Vfs.VfsObjectModels.LoadQueue(l, m.notifyQueue, f.NotifyQueue);
+        f.EventSeq.Store(m.eventSeq.value);
+    });
+}
+
+internal sealed partial class EventFD
+{
+    internal static EventFD? Load(ModelLoader l, M.EventFD? m) => l.Obj(m, m =>
+    {
+        var fd = new EventFD(EventFile.Load(l, m.ep)!, (Vfs.IDynamicBytesSource)ModelLoad.Iface(l, m.data)!);
+        fd.AddDynamicBytesFDModel(l, m.DynamicBytesFD);
+        return fd;
+    }, (fd, m) =>
+    {
+        fd.FillDynamicBytesFDFromModel(l, m.DynamicBytesFD);
+        fd._lastEventSeq.Store(m.lastEventSeq.value);
+    });
+}
+
+internal sealed partial class InterfaceFD
+{
+    internal static InterfaceFD? Load(ModelLoader l, M.InterfaceFD? m) => l.Obj(m, m =>
+    {
+        var fd = new InterfaceFD();
+        fd.AddDynamicBytesFDModel(l, m.DynamicBytesFD);
+        return fd;
+    }, (fd, m) =>
+    {
+        fd.FillDynamicBytesFDFromModel(l, m.DynamicBytesFD);
+        fd.Ns = Kernel.CgroupNamespace.Load(l, m.ns);
+    });
+}
+
+internal sealed partial class CgroupType
+{
+    internal static CgroupType? Load(ModelLoader l, M.CgroupType? m) =>
+        l.Obj(m, m => new CgroupType(CgroupNode.Load(l, m.c)!), static (_, _) => { });
+}
+
+internal sealed partial class CgroupKill
+{
+    internal static CgroupKill? Load(ModelLoader l, M.CgroupKill? m) =>
+        l.Obj(m, m => new CgroupKill(CgroupNode.Load(l, m.c)!), static (_, _) => { });
+}
+
+internal sealed partial class CgroupFreeze
+{
+    internal static CgroupFreeze? Load(ModelLoader l, M.CgroupFreeze? m) =>
+        l.Obj(m, m => new CgroupFreeze(CgroupNode.Load(l, m.c)!), static (_, _) => { });
+}
+
+internal sealed partial class CgroupEvents
+{
+    internal static CgroupEvents? Load(ModelLoader l, M.CgroupEvents? m) =>
+        l.Obj(m, m => new CgroupEvents(CgroupNode.Load(l, m.c)!), static (_, _) => { });
+}
+
 internal sealed partial class CgroupInterfaceFile
 {
     internal static CgroupInterfaceFile? Load(ModelLoader l, M.CgroupInterfaceFile? m) =>
-        l.Obj(m, m => new CgroupInterfaceFile(CgroupNode.Load(l, m.c)!), (f, m) => f.DynamicBytesFileFromModel(l, m.DynamicBytesFile));
+        l.Obj(m, m =>
+        {
+            var f = new CgroupInterfaceFile(CgroupNode.Load(l, m.c)!);
+            f.AddDynamicBytesFileModel(l, m.DynamicBytesFile);
+            return f;
+        }, (f, m) => f.DynamicBytesFileFromModel(l, m.DynamicBytesFile));
 }
 
 internal sealed partial class CgroupSourceReadOnly
@@ -197,10 +270,8 @@ internal sealed partial class Pids
         Interlocked.Exchange(ref p.Peak, m.peak);
         p._localMaxHits.Store(m.localMaxHits.value);
         p._hierMaxHits.Store(m.hierMaxHits.value);
-        if (m.eventsFile is not null || m.eventsLocalFile is not null)
-        {
-            throw new StateException("cgroup event files are not restored by the port");
-        }
+        p._eventsFile = EventFile.Load(l, m.eventsFile);
+        p._eventsLocalFile = EventFile.Load(l, m.eventsLocalFile);
     });
 }
 
@@ -267,6 +338,8 @@ internal sealed partial class MemoryCtrl
                     s.SavedM.OomPending[Kernel.ThreadGroup.Load(l, tgm)!] = true;
                 }
             }
+            s.SavedM.EventsFile = EventFile.Load(l, oom.eventsFile);
+            s.SavedM.LocalEventsFile = EventFile.Load(l, oom.localEventsFile);
             l.AfterLoad(() => s.SavedM.OomFromModel(oom));
             if (m.root?.taskCPUMeters is { } meters)
             {

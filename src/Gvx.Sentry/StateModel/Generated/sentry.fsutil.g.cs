@@ -73,11 +73,12 @@ public partial struct FrameRefSet
 
 /// <summary>The saved fields of Go pkg/sentry/fsutil.MmapCachedFile.</summary>
 [Savable("pkg/sentry/fsutil.MmapCachedFile")]
-public partial struct MmapCachedFile
+public sealed partial class MmapCachedFile
 {
     public global::Gvx.State.GoEmpty DefaultMemoryType;
     public global::Gvx.State.GoEmpty NoBufferedIOFallback;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 fd;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 fd = new();
     public bool mappableReleased;
     public global::System.Collections.Generic.Dictionary<ulong, long>? refs;
     public global::Gvx.Sentry.StateModel.Sentry.Fsutil.FrameRefSet memAcct;

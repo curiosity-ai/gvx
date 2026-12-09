@@ -1,0 +1,28 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x200 es=0x0 ip=0x400000 fds=[0:? 1:? 2:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:?]
+> vfs wait 2 4
+= 0x1:7
+> fread 0 128
+= 128 #128/c7053edf
+> fread 0 128
+= 0 -11
+> ready 1
+= 0x0
+> kill 1 1 10
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x200 es=0x0 ip=0x400000 fds=[0:? 1:? 2:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:?]
+> vfs wait 2 4
+= 0x1:7
+> fread 0 128
+= 128 #128/c7053edf
+> close 1 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:? 2:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:?]
+> kill 1 1 10
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x200 es=0x0 ip=0x400000 fds=[1:? 2:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:?]
+> fread 1 128
+= 0 -11

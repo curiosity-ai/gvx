@@ -17,6 +17,12 @@ public sealed partial class Entry
     public ulong mask;
 }
 
+/// <summary>The saved fields of Go pkg/waiter.NoopListener.</summary>
+[Savable("pkg/waiter.NoopListener")]
+public partial struct NoopListener
+{
+}
+
 /// <summary>The saved fields of Go pkg/waiter.Queue.</summary>
 [Savable("pkg/waiter.Queue")]
 public sealed partial class Queue

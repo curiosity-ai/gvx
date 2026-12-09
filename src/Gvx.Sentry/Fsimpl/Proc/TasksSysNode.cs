@@ -746,7 +746,7 @@ internal static class SysNode
             foreach (SysctlSpec spec in specs)
             {
                 ValueStore? nv = spec.Scope == SysctlScope.Node ? NodeStore(k) : null;
-                files[spec.Name] = fs.NewInode(ctx, root, 0x1A4, new SysctlFile(spec.Id, nv));
+                Put(files, spec.Name, fs.NewInode(ctx, root, 0x1A4, new SysctlFile(spec.Id, nv)));
             }
         }
         AddConntrackFiles(ctx, fs, root, stack, path, files);
@@ -755,27 +755,45 @@ internal static class SysNode
             case "kernel":
                 foreach ((string name, KInode inode) in KmsgSysctlFiles(ctx, fs, root))
                 {
-                    files[name] = inode;
+                    Put(files, name, inode);
                 }
                 break;
             case "net/ipv4":
-                files["ip_forward"] = fs.NewInode(ctx, root, 0x1A4, new NsForwarding(stack, SysNet.IPv4, false));
+                Put(files, "ip_forward", fs.NewInode(ctx, root, 0x1A4, new NsForwarding(stack, SysNet.IPv4, false)));
                 break;
             case "net/ipv4/conf/all":
-                files["forwarding"] = fs.NewInode(ctx, root, 0x1A4, new NsForwarding(stack, SysNet.IPv4, false));
-                files["rp_filter"] = fs.NewInode(ctx, root, 0x1A4, new NsRPFilter(stack, false));
+                Put(files, "forwarding", fs.NewInode(ctx, root, 0x1A4, new NsForwarding(stack, SysNet.IPv4, false)));
+                Put(files, "rp_filter", fs.NewInode(ctx, root, 0x1A4, new NsRPFilter(stack, false)));
                 break;
             case "net/ipv4/conf/default":
-                files["forwarding"] = fs.NewInode(ctx, root, 0x1A4, new NsForwarding(stack, SysNet.IPv4, true));
-                files["rp_filter"] = fs.NewInode(ctx, root, 0x1A4, new NsRPFilter(stack, true));
+                Put(files, "forwarding", fs.NewInode(ctx, root, 0x1A4, new NsForwarding(stack, SysNet.IPv4, true)));
+                Put(files, "rp_filter", fs.NewInode(ctx, root, 0x1A4, new NsRPFilter(stack, true)));
                 break;
             case "net/ipv6/conf/all":
-                files["forwarding"] = fs.NewInode(ctx, root, 0x1A4, new NsForwarding(stack, SysNet.IPv6, false));
+                Put(files, "forwarding", fs.NewInode(ctx, root, 0x1A4, new NsForwarding(stack, SysNet.IPv6, false)));
                 break;
             case "net/ipv6/conf/default":
-                files["forwarding"] = fs.NewInode(ctx, root, 0x1A4, new NsForwarding(stack, SysNet.IPv6, true));
+                Put(files, "forwarding", fs.NewInode(ctx, root, 0x1A4, new NsForwarding(stack, SysNet.IPv6, true)));
                 break;
         }
+    }
+
+    // Adds or replaces the file name. A replaced file goes last: the
+    // directory orders its files by inode number, and the new inode has the
+    // highest one.
+    private static void Put(Dictionary<string, KInode> files, string name, KInode inode)
+    {
+        if (files.Remove(name))
+        {
+            // A removed entry's slot takes the next add: rebuild to keep order.
+            KeyValuePair<string, KInode>[] rest = [.. files];
+            files.Clear();
+            foreach ((string k, KInode v) in rest)
+            {
+                files[k] = v;
+            }
+        }
+        files[name] = inode;
     }
 
     // Go filesystem.addConntrackFiles.
@@ -784,12 +802,12 @@ internal static class SysNode
         switch (path)
         {
             case "net":
-                files["nf_conntrack_max"] = fs.NewInode(ctx, root, 0x1A4, new ConntrackMaxFile(stack));
+                Put(files, "nf_conntrack_max", fs.NewInode(ctx, root, 0x1A4, new ConntrackMaxFile(stack)));
                 break;
             case "net/netfilter":
-                files["nf_conntrack_max"] = fs.NewInode(ctx, root, 0x1A4, new ConntrackMaxFile(stack));
-                files["nf_conntrack_count"] = fs.NewInode(ctx, root, 0x124, new ConntrackCountFile(stack, false));
-                files["nf_conntrack_buckets"] = fs.NewInode(ctx, root, 0x124, new ConntrackCountFile(stack, true));
+                Put(files, "nf_conntrack_max", fs.NewInode(ctx, root, 0x1A4, new ConntrackMaxFile(stack)));
+                Put(files, "nf_conntrack_count", fs.NewInode(ctx, root, 0x124, new ConntrackCountFile(stack, false)));
+                Put(files, "nf_conntrack_buckets", fs.NewInode(ctx, root, 0x124, new ConntrackCountFile(stack, true)));
                 break;
         }
     }
@@ -885,6 +903,10 @@ internal sealed partial class SysctlFile(int id, ValueStore? nodeValues) : Dynam
 /// <summary>conf/{all,default}/forwarding of a namespace (Go nsForwarding).</summary>
 internal sealed class NsForwarding(IStack? stack, NetworkProtocolNumber protocol, bool isDefault) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack? SavedStack => stack;
+    internal NetworkProtocolNumber SavedProtocol => protocol;
+    internal bool SavedIsDefault => isDefault;
+
     private Errno Switches(IContext ctx, out IForwardingStack? s)
     {
         s = SysNode.SysctlStack(ctx, stack) as IForwardingStack;

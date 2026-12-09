@@ -91,8 +91,10 @@ internal static class TaskNet
 }
 
 /// <summary>/proc/net/if_inet6 (Go ifinet6).</summary>
-internal sealed class IfInet6(IStack stack) : DynamicInode
+internal sealed class IfInet6(IStack stack) : DynamicInode, Vfs.IGoLineWrites
 {
+    internal IStack SavedStack => stack;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -139,8 +141,10 @@ internal sealed class IfInet6(IStack stack) : DynamicInode
 }
 
 /// <summary>/proc/net/dev (Go netDevData).</summary>
-internal sealed class NetDevData(IStack stack) : DynamicInode
+internal sealed class NetDevData(IStack stack) : DynamicInode, Vfs.IGoLineWrites
 {
+    internal IStack SavedStack => stack;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -175,8 +179,10 @@ internal sealed class NetDevData(IStack stack) : DynamicInode
 }
 
 /// <summary>/proc/net/snmp (Go netSnmpData).</summary>
-internal sealed class NetSnmpData(IStack stack) : DynamicInode
+internal sealed class NetSnmpData(IStack stack) : DynamicInode, Vfs.IGoLineWrites
 {
+    internal IStack SavedStack => stack;
+
     private static readonly (string Prefix, string Header)[] s_snmp =
     [
         ("Ip", "Forwarding DefaultTTL InReceives InHdrErrors InAddrErrors ForwDatagrams InUnknownProtos InDiscards InDelivers OutRequests OutDiscards OutNoRoutes ReasmTimeout ReasmReqds ReasmOKs ReasmFails FragOKs FragFails FragCreates"),
@@ -275,8 +281,10 @@ internal sealed class NetSnmpData(IStack stack) : DynamicInode
 }
 
 /// <summary>/proc/net/route (Go netRouteData). See Linux's net/ipv4/fib_trie.c:fib_route_seq_show.</summary>
-internal sealed class NetRouteData(IStack stack) : DynamicInode
+internal sealed class NetRouteData(IStack stack) : DynamicInode, Vfs.IGoLineWrites
 {
+    internal IStack SavedStack => stack;
+
     private static void Padded127(ArrayBufferWriter<byte> buf, string l)
     {
         ProcText.WritePadded(buf, System.Text.Encoding.UTF8.GetBytes(l), 127, left: true);

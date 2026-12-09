@@ -952,8 +952,41 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
         }
     }
 
+    // The host network configuration that a restore reads before its
+    // seccomp filters go in, for ConfigureNetwork to hand to the restored
+    // host stack (Go: hostinetPortRange, hostinetNetDevFile, and
+    // hostinetNetSNMPFile).
+    internal (ushort Start, ushort End)? HostinetPortRange;
+    internal Microsoft.Win32.SafeHandles.SafeFileHandle? HostinetNetDevFile;
+    internal Microsoft.Win32.SafeHandles.SafeFileHandle? HostinetNetSNMPFile;
+
+    // Go: os.Open of a host file whose failure a restore only logs.
+    internal static Microsoft.Win32.SafeHandles.SafeFileHandle? OpenHostProcFile(string path)
+    {
+        try
+        {
+            return File.OpenHandle(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Warningf($"Failed to open {path} during restore: {e.Message}");
+            return null;
+        }
+    }
+
     internal void ConfigureNetwork(Gvx.Sentry.Inet.IStack s)
     {
+        if (s is Gvx.Sentry.Socket.Hostinet.Stack h)
+        {
+            if (HostinetPortRange is { } ports)
+            {
+                h.SetHostConfig(HostinetNetDevFile, HostinetNetSNMPFile, ports);
+                HostinetNetDevFile = null;
+                HostinetNetSNMPFile = null;
+                HostinetPortRange = null;
+            }
+            return;
+        }
         if (s is NetstackStack eps0)
         {
             // A stack restored from a checkpoint has the setting it was saved with.

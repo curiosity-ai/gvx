@@ -65,7 +65,8 @@ public sealed partial class Dentry
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 isMappable;
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
-    public global::Gvx.Sentry.StateModel.Sentry.Vfs.WriteCount writeCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.WriteCount writeCount = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Watches watches;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Overlay.LayerDevNoAndIno dirInoHash;
     public bool landlockLinked;

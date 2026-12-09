@@ -413,6 +413,8 @@ public sealed partial class Task
 
     private void Fill(ModelLoader l, M.Task m)
     {
+        // The signal queue links the entries of signalfds.
+        Vfs.VfsObjectModels.LoadQueue(l, m.signalQueue, SignalQueue);
         Tg = ThreadGroupT.Load(l, m.taskNode.tg)!;
         ParentField = Load(l, m.taskNode.parent);
         if (m.taskNode.children is not null)
