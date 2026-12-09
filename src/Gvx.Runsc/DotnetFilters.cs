@@ -6,12 +6,14 @@
 // MAP_STACK mapping), reads each new thread's affinity with
 // sched_getaffinity(tid), names threads with prctl(PR_SET_NAME), waits on
 // condition variables with FUTEX_WAIT_BITSET, sleeps with clock_nanosleep,
-// stats descriptors with newfstatat, flushes write buffers with
+// stats descriptors with fstat and newfstatat, flushes write buffers with
 // membarrier(MEMBARRIER_CMD_PRIVATE_EXPEDITED), reads memory load with
 // sysinfo, getrusage, and getrlimit, decommits memory with PROT_NONE
 // fixed mappings, grows the glibc heap with brk, and makes wakeup pipes with
 // pipe2 and polls them. The GC's opens of cgroup and /proc files fail with
-// EACCES instead of killing the process.
+// EACCES instead of killing the process where openat is restricted. Where a
+// filter allows openat (the gofer), the GC reads /proc/meminfo with getline,
+// and glibc's stdio sizes its buffer with fstat(2) on the stream.
 // glibc leaves the unused futex argument registers unset, so only the
 // operation is checked. The calls were found by running the sandbox e2e
 // cases with the filters in SECCOMP_RET_LOG mode. See
@@ -51,8 +53,13 @@ public static class DotnetFilters
             [(ulong)Sysno.SchedGetaffinity] = new MatchAll(),
             [(ulong)Sysno.Prctl] = new PerArg(new EqualTo((ulong)AbiLinux.PR_SET_NAME)),
             [(ulong)Sysno.Futex] = futex,
-            // glibc's fstat(fd) is newfstatat(fd, "", buf, AT_EMPTY_PATH);
-            // Go calls fstat(2) directly. The path pointer is not checked.
+            // glibc 2.39 on a 64-bit kernel ABI makes fstat(fd) the fstat(2)
+            // call itself, and stdio calls it to size a stream's buffer: the
+            // GC reads /proc/meminfo with getline on whichever thread starts
+            // a collection. Without this rule the gofer dies with SIGSYS.
+            [(ulong)Sysno.Fstat] = new PerArg(new NonNegativeFD()),
+            // Older glibc makes fstat(fd) newfstatat(fd, "", buf,
+            // AT_EMPTY_PATH). The path pointer is not checked.
             [(ulong)Sysno.Newfstatat] = new PerArg(new NonNegativeFD(), new AnyValue(), new AnyValue(), new EqualTo((ulong)AbiLinux.AT_EMPTY_PATH)),
             // glibc thread stacks, and the GC's decommit of a range.
             [(ulong)Sysno.Mmap] = new Or(
@@ -108,4 +115,24 @@ public static class DotnetFilters
 
     /// <summary>The rule set of <see cref="ErrnoRules"/> with its action.</summary>
     public static RuleSet ErrnoRuleSet() => new() { Rules = ErrnoRules(), Action = ErrnoAction };
+
+    /// <summary>
+    /// The program that the gofer and the Sentry install when no precompiled
+    /// one matches: the deny rules, then Go's allow rules merged with
+    /// <see cref="Rules"/>, then <see cref="ErrnoRuleSet"/>. Merges into rules.
+    /// </summary>
+    public static Gvx.Seccomp.Program Program(SyscallRules rules, SyscallRules denyRules, ProgramOptions options)
+    {
+        rules.Merge(Rules());
+        return new Gvx.Seccomp.Program
+        {
+            RuleSets =
+            [
+                new RuleSet { Rules = denyRules },
+                new RuleSet { Rules = rules, Action = SeccompAction.Allow },
+                ErrnoRuleSet(),
+            ],
+            Options = options,
+        };
+    }
 }
