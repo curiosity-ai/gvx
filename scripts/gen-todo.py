@@ -331,7 +331,7 @@ PORTED = {
     "pkg/sentry/kernel/sched": "Gvx.Sentry/Kernel/Sched.cs",
     "pkg/sentry/kernel/version": "Gvx.Sentry/Kernel/Version.cs",
     "pkg/sentry/platform/interrupt": "Gvx.Sentry/Platform/Interrupt.cs",
-    "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
+    "pkg/oci": "Gvx.Oci/ (compile path, references, registry client, credentials, layer cache, image store, prune; archive save, load, and push pending)",
     "pkg/sentry/devices/memdev": "Gvx.Sentry/Devices/Memdev/ (with /dev/kmsg)",
     "pkg/sentry/fsimpl/iouringfs": "Gvx.Sentry/Fsimpl/Iouringfs/",
     "pkg/sentry/kernel/memevent": "Gvx.Sentry/Kernel/Memevent/",

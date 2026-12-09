@@ -1,0 +1,1 @@
+{"architecture":"arm64","config":{"Cmd":["/bin/true"],"Env":["A=2"],"Labels":{"env":"A=2"},"WorkingDir":"/w"},"created":"2024-05-02T00:00:00.5Z","os":"linux","rootfs":{"diff_ids":["sha256:e11a5f47b9e5709ab91ebc5df3d8b33d56d34842c9c1f77767e8a5763a95d551","sha256:3657fbc2637fb7e13ebfd43228724b1b9021f2ef24adeff817e46684be3e7442"],"type":"layers"}}
