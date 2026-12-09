@@ -141,6 +141,9 @@ internal sealed class SyscallsTestFixture
     /// </summary>
     public int ExpectedReturns = -1;
 
+    // The last syscall return printed for each task (Go: lastRet).
+    private readonly Dictionary<int, long> _lastRet = [];
+
     private void Returns()
     {
         Quiesce();
@@ -168,6 +171,7 @@ internal sealed class SyscallsTestFixture
             if (Plat.Ctx(t)!.TakeRet(out ulong r))
             {
                 Out.Add(string.Create(CultureInfo.InvariantCulture, $"= {root.IDOfTask(t).Value} {(long)r}"));
+                _lastRet[root.IDOfTask(t).Value] = (long)r;
             }
         }
     }
@@ -176,6 +180,7 @@ internal sealed class SyscallsTestFixture
     {
         // The socket providers register in init in Go (runsc imports them).
         SockTestFixture.RegisterProviders();
+        GenetlinkTestFamily.Register();
         Gvx.Cpuid.Amd64.Cpuid.Initialize();
         MemutilPkg.CreateMemFD("syscalls-golden", 0, out long memfd);
         if (MemoryFile.NewMemoryFile(memfd, new MemoryFileOpts { Accounting = MemoryLocked.NewMemoryLocked() }, out var mf) != Errno.NOERRNO)
@@ -430,6 +435,14 @@ internal sealed class SyscallsTestFixture
             case "peek":
                 {
                     var b = new byte[N(fs[3])];
+                    Out.Add(Task(tid).MemoryManager()!.CopyIn(K.SupervisorContext(), new Addr(N(fs[2])), b, default, out _) != Errno.NOERRNO
+                        ? "fault" : Convert.ToHexStringLower(b));
+                }
+                break;
+            case "peekret":
+                {
+                    // Peek as many bytes as the task's last return.
+                    var b = new byte[Math.Max(0, _lastRet.GetValueOrDefault(tid))];
                     Out.Add(Task(tid).MemoryManager()!.CopyIn(K.SupervisorContext(), new Addr(N(fs[2])), b, default, out _) != Errno.NOERRNO
                         ? "fault" : Convert.ToHexStringLower(b));
                 }

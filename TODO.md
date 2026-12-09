@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 297 of 387 packages, 495972 of 928983 non-test Go lines (53.39%).
+Ported: 298 of 387 packages, 496696 of 928983 non-test Go lines (53.47%).
 
 ### Level 0
 
@@ -482,14 +482,14 @@ Ported: 297 of 387 packages, 495972 of 928983 non-test Go lines (53.39%).
 
 - [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/; remaining: save/restore wiring`
 - [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore`
-- [ ] `pkg/sentry/socket/netlink` (1947 lines): partial, `Gvx.Sentry/Socket/Netlink/; remaining: genetlink, netfilter families`
+- [ ] `pkg/sentry/socket/netlink` (1947 lines): partial, `Gvx.Sentry/Socket/Netlink/; remaining: the ipset netfilter subsystem`
 - [x] `runsc/boot/filter` (162 lines): `Gvx.Runsc/Boot/Filter/`
 
 ### Level 25
 
 - [x] `pkg/sentry/fdimport` (259 lines): `Gvx.Sentry/Fdimport/`
 - [ ] `pkg/sentry/fsimpl/gofer` (12619 lines): partial, `Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes); remaining: save/restore, Landlock slots`
-- [ ] `pkg/sentry/socket/netlink/genetlink` (724 lines)
+- [x] `pkg/sentry/socket/netlink/genetlink` (724 lines): `Gvx.Sentry/Socket/Netlink/Genetlink/`
 - [ ] `pkg/sentry/socket/netlink/netfilter` (3336 lines): partial, `Gvx.Sentry/Socket/Netlink/Netfilter/; remaining: ipset netlink subsystem`
 - [ ] `pkg/sentry/socket/netlink/rdma` (322 lines)
 - [x] `pkg/sentry/socket/netlink/route` (2214 lines): `Gvx.Sentry/Socket/Netlink/Route/`

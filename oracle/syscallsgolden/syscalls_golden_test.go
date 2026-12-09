@@ -208,6 +208,8 @@ type sysFixture struct {
 	// (strace_golden_test.go): quiesce is synctest.Wait, and the
 	// Timekeeper reads the bubble's fake clock.
 	bubble bool
+	// lastRet holds the last syscall return printed for each task.
+	lastRet map[int]int64
 }
 
 type sysWorkFunc func(*kernel.Task)
@@ -305,6 +307,10 @@ func (f *sysFixture) returns() {
 		select {
 		case r := <-c.ret:
 			fmt.Fprintf(f.w, "= %d %d\n", root.IDOfTask(t), int64(r))
+			if f.lastRet == nil {
+				f.lastRet = make(map[int]int64)
+			}
+			f.lastRet[int(root.IDOfTask(t))] = int64(r)
 		default:
 		}
 	}
@@ -500,6 +506,7 @@ func (f *sysFixture) copyOut(tid int, addr uint64, b []byte) {
 //	u64 <tid> <addr> <values...>    write little-endian 64-bit values
 //	u32 <tid> <addr> <values...>    write little-endian 32-bit values
 //	peek <tid> <addr> <len>         print bytes in hex, or "fault"
+//	peekret <tid> <addr>            peek as many bytes as tid's last return
 //	cstr <tid> <addr> <max>         print the NUL-terminated string at addr
 //	stat <tid> <addr>               print struct stat without its times
 //	statx <tid> <addr>              print struct statx without its times
@@ -562,6 +569,18 @@ func (f *sysFixture) exec(line string) {
 		f.copyOut(tid(), n(2), b)
 	case "peek":
 		b := make([]byte, n(3))
+		if _, err := f.mm(tid()).CopyIn(f.k.SupervisorContext(), hostarch.Addr(n(2)), b, usermem.IOOpts{}); err != nil {
+			fmt.Fprintln(f.w, "fault")
+		} else {
+			fmt.Fprintf(f.w, "%x\n", b)
+		}
+	case "peekret":
+		// peekret TID ADDR: peek as many bytes as the last return of TID.
+		cnt := f.lastRet[tid()]
+		if cnt < 0 {
+			cnt = 0
+		}
+		b := make([]byte, cnt)
 		if _, err := f.mm(tid()).CopyIn(f.k.SupervisorContext(), hostarch.Addr(n(2)), b, usermem.IOOpts{}); err != nil {
 			fmt.Fprintln(f.w, "fault")
 		} else {
