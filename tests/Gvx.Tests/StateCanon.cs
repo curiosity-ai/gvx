@@ -43,10 +43,23 @@ internal static class StateCanon
         var sb = new StringBuilder();
         var wr = new Reader(r);
         int streams = 0;
+        // The private MemoryFiles whose metadata follows the private
+        // MemoryFile metadata stream (stream 3) in order.
+        int privateMFs = 0;
         while (r.Position < r.Length)
         {
-            if (streams == 2)
+            if (streams == 2 || (streams > 3 && privateMFs > 0))
             {
+                if (streams > 3)
+                {
+                    // Each private MemoryFile's data follows its metadata
+                    // until the next one's; only the last may have data.
+                    if (privateMFs > 1)
+                    {
+                        throw new InvalidOperationException("more than one private MemoryFile has no canonical form here");
+                    }
+                    privateMFs--;
+                }
                 // MemoryFile.SaveTo: the metadata length and protobuf.
                 byte[] len = new byte[8];
                 r.ReadExactly(len);
@@ -75,7 +88,13 @@ internal static class StateCanon
                 throw new InvalidOperationException("graph-engine streams have no canonical form here");
             }
             sb.Append(CultureInfo.InvariantCulture, $"stream {streams}\n");
-            Canon(ReadGraph(wr, hdr), sb, mask);
+            Graph graph = ReadGraph(wr, hdr);
+            Canon(graph, sb, mask);
+            if (streams == 3 && graph.Objects.TryGetValue(1, out IObject? root) && root is Struct ms && ms.Fields() > 0 && ms.Field(0) is Slice owners)
+            {
+                // privateMemoryFileMetadata.owners.
+                privateMFs = (int)owners.Length;
+            }
             streams++;
         }
         return sb.ToString();

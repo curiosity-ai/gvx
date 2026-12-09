@@ -160,7 +160,15 @@ public sealed partial class SocketRecord
 
 public sealed partial class CgroupMount
 {
-    internal M.CgroupMount ToModel(ModelSaver s) => throw new StateException("cgroup v1 mounts are not saved by the port");
+    internal M.CgroupMount ToModel(ModelSaver s) =>
+        s.TryGet(this, out M.CgroupMount m) ? m : s.Add(this, new M.CgroupMount { Fs = Fs.ToModel(s), Root = Root.ToModel(s), Mount = Mount.ToModel(s) });
+
+    internal static CgroupMount? Load(ModelLoader l, M.CgroupMount? m) => l.Obj(m, _ => new CgroupMount(), (c, m) =>
+    {
+        c.Fs = Vfs.Filesystem.Load(l, m.Fs)!;
+        c.Root = Vfs.Dentry.Load(l, m.Root)!;
+        c.Mount = Vfs.Mount.Load(l, m.Mount)!;
+    });
 }
 
 internal sealed partial class TaskSeccomp

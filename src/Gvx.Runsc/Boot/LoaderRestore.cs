@@ -289,11 +289,8 @@ internal sealed class Restorer
             ctx = Gvx.Context.WithValue(ctx, Gvx.Sentry.Vfs.Vfs.CtxRestoreFilesystemFDMap, (IReadOnlyDictionary<ResourceID, int>)fdmap);
             // Go also stores the kernel as the dev gofer client provider;
             // the port's kernel holds opaque dev gofer handles.
-            if (mfmap.Count != 0)
-            {
-                throw new NotSupportedException("restoring overlay filestores (private memory files) is not ported");
-            }
-            AsyncMFLoader?.KickoffPrivate(ctx);
+            ctx = Gvx.Sentry.Pgalloc.MemoryFile.WithMemoryFileMap(ctx, mfmap);
+            AsyncMFLoader?.KickoffPrivate(ctx, mfmap);
 
             // Load the state.
             Timer?.Reached("loading kernel");
@@ -1082,7 +1079,8 @@ public sealed partial class Loader
         fdmap[rootKey] = c.GoferFDs.Remove();
         if (c.GoferMountConfs[0].IsFilestorePresent())
         {
-            throw new NotSupportedException("restoring a rootfs overlay filestore (a private memory file) is not ported");
+            // Go also loads a filesystem checkpoint here; the port has none.
+            mfmap[rootKey] = CreatePrivateMemoryFile(c.GoferFilestoreFDs.RemoveAsFD(), rootKey);
         }
         // PrepareMounts takes the remaining descriptors for submounts.
         List<MountInfo> mounts = PrepareMounts(c, c.Conf);
@@ -1108,7 +1106,9 @@ public sealed partial class Loader
             }
             if (submount.FilestoreFD is not null)
             {
-                throw new NotSupportedException($"restoring the overlay filestore of mount {GoText.Quote(submount.Mount.Destination)} (a private memory file) is not ported");
+                HostFD filestore = submount.FilestoreFD;
+                submount.FilestoreFD = null;
+                mfmap[key] = CreatePrivateMemoryFile(filestore, key);
             }
         }
     }

@@ -183,7 +183,7 @@ public struct FilesystemOptions
 }
 
 /// <summary>The overlay filesystem type (Go overlay.FilesystemType).</summary>
-public sealed class FilesystemType : IFilesystemType
+public sealed partial class FilesystemType : IFilesystemType
 {
     /// <inheritdoc/>
     public string Name() => Overlay.Name;

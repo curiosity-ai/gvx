@@ -551,6 +551,12 @@ internal static partial class ProcModels
         HostnameData f => Dyn<M.HostnameData>(s, f, m => m.DynamicBytesFile),
         DomainnameData f => Dyn<M.DomainnameData>(s, f, m => m.DynamicBytesFile),
         StaticFile f => Dyn<M.StaticFile>(s, f, m => m.DynamicBytesFile, m => m.StaticData = new Sentry.StateModel.Sentry.Vfs.StaticData { Data = f.SavedData }),
+        ConntrackMaxFile f => Dyn<M.ConntrackMaxFile>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
+        ConntrackCountFile f => Dyn<M.ConntrackCountFile>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.stack = s.Iface(f.SavedStack);
+            m.buckets = f.SavedBuckets;
+        }),
         SysctlFile f => Dyn<M.SysctlFile>(s, f, m => m.DynamicBytesFile, m =>
         {
             m.id = f.SavedId;
@@ -643,6 +649,8 @@ internal static partial class ProcModels
         M.HostnameData d => LoadDyn(l, d, _ => new HostnameData(), m => m.DynamicBytesFile),
         M.DomainnameData d => LoadDyn(l, d, _ => new DomainnameData(), m => m.DynamicBytesFile),
         M.StaticFile d => LoadDyn(l, d, m => new StaticFile(m.StaticData.Data), m => m.DynamicBytesFile),
+        M.ConntrackMaxFile d => LoadDyn(l, d, m => new ConntrackMaxFile((Inet.IStack?)ModelLoad.Iface(l, m.stack)), m => m.DynamicBytesFile),
+        M.ConntrackCountFile d => LoadDyn(l, d, m => new ConntrackCountFile((Inet.IStack?)ModelLoad.Iface(l, m.stack), m.buckets), m => m.DynamicBytesFile),
         M.SysctlFile d => LoadDyn(l, d, m => new SysctlFile((int)m.id, ValueStore.Load(l, m.nodeValues)), m => m.DynamicBytesFile),
         M.KmsgSysctl d => LoadDyn(l, d, m => new KmsgSysctl((KmsgSysctlKind)m.kind), m => m.DynamicBytesFile),
         M.CmdlineData d => LoadDyn(l, d, m => new CmdlineData(KTask.Load(l, m.task)!), m => m.DynamicBytesFile),

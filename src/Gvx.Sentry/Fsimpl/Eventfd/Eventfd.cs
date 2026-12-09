@@ -76,7 +76,7 @@ public static class Eventfd
 /// (Go EventFileDescription). Eventfds are usually internal to the Sentry,
 /// but some may be converted into a host-backed eventfd.
 /// </summary>
-public sealed class EventFileDescription : FileDescriptionImpl
+public sealed partial class EventFileDescription : FileDescriptionImpl
 {
     /// <summary>The file description.</summary>
     public readonly FileDescription Vfsfd = new();

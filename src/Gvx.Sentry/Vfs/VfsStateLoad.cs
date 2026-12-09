@@ -193,6 +193,7 @@ internal sealed partial class RegisteredFilesystemType
             AllowUserMount = m.opts.AllowUserMount,
             AllowUserList = m.opts.AllowUserList,
             RequiresDevice = m.opts.RequiresDevice,
+            GoByPointer = m.fsType is not (null or GoValue) && !m.fsType.GetType().IsValueType,
         }), static (_, _) => { });
 }
 

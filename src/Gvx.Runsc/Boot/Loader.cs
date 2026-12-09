@@ -557,7 +557,7 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
         InetNamespace netns;
         try
         {
-            netns = NewRootNetworkNamespace(args.Conf, rootUserNs, l.K.UniqueID);
+            netns = NewRootNetworkNamespace(args.Conf, rootUserNs, l.K);
         }
         catch (InvalidOperationException e)
         {

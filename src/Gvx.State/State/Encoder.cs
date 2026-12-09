@@ -127,6 +127,9 @@ public sealed class Walker
         return path.ToArray();
     }
 
+    /// <summary>Notes an array held by value at the current path ([GoArray]), which slices may refer into.</summary>
+    internal void InlineArray(object array) => _owners[array] = (_current, CurrentPath());
+
     /// <summary>Notes an object stored inline at the current path, and walks it now.</summary>
     internal void Inline(object obj, ObjectCodec codec)
     {

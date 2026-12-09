@@ -89,7 +89,7 @@ public sealed partial class Kernel
         }
     }
 
-    // Go: loadMemoryFiles, with no private memory files.
+    // Go: loadMemoryFiles, without split filesystem checkpoints.
     private void LoadMemoryFiles(IContext ctx, Stream r)
     {
         var opts = new Pgalloc.LoadOpts();
@@ -101,18 +101,43 @@ public sealed partial class Kernel
         {
             throw new StateException($"failed to load main MemoryFile: {e.Message}");
         }
-        LoadPrivateMemoryFiles(r);
+        try
+        {
+            LoadPrivateMemoryFiles(ctx, r, Pgalloc.MemoryFile.MemoryFileMapFromContext(ctx), opts);
+        }
+        catch (StateException e)
+        {
+            throw new StateException($"failed to load private MemoryFiles: {e.Message}");
+        }
     }
 
-    // Go: loadPrivateMemoryFiles. The port configures no private memory
-    // files, so the checkpoint must name none.
-    internal static void LoadPrivateMemoryFiles(Stream r)
+    // Go: loadPrivateMemoryFiles, without split filesystem checkpoints:
+    // reads the owners, then loads each private MemoryFile of mfmap in
+    // their order. The same opts carry the pages file offset across loads.
+    internal static void LoadPrivateMemoryFiles(IContext ctx, Stream r, Dictionary<Checkpoint.ResourceID, Pgalloc.MemoryFile>? mfmap, Pgalloc.LoadOpts opts)
     {
         var meta = new StateModel.Sentry.Kernel.PrivateMemoryFileMetadata();
         StateT.Load(r, meta);
-        if (meta.owners.Length != 0)
+        int configured = mfmap?.Count ?? 0;
+        if (configured != meta.owners.Length)
         {
-            throw new StateException("failed to load private MemoryFiles: private memory files are not restored by the port");
+            throw new StateException($"inconsistent private memory files on restore: {meta.owners.Length} saved, {configured} configured");
+        }
+        foreach (StateModel.Sentry.Checkpoint.ResourceID owner in meta.owners.Span)
+        {
+            var id = new Checkpoint.ResourceID(ModelLoader.Str(owner.ContainerName), ModelLoader.Str(owner.Path));
+            if (!mfmap!.TryGetValue(id, out Pgalloc.MemoryFile? mf))
+            {
+                throw new StateException($"saved private memory file for {GoText.Quote(id.ToString())} was not configured on restore");
+            }
+            try
+            {
+                mf.LoadFrom(ctx, r, opts);
+            }
+            catch (StateException e)
+            {
+                throw new StateException($"failed to load MemoryFile fsID {GoText.Quote(id.ToString())}: {e.Message}");
+            }
         }
     }
 }
@@ -165,18 +190,18 @@ public sealed class AsyncMFLoader
         }
     }
 
-    /// <summary>Loads the private MemoryFiles, of which the port has none (Go: KickoffPrivate).</summary>
-    public void KickoffPrivate(IContext ctx)
+    /// <summary>Loads the private MemoryFiles of mfmap (Go: KickoffPrivate).</summary>
+    public void KickoffPrivate(IContext ctx, Dictionary<Checkpoint.ResourceID, Pgalloc.MemoryFile>? mfmap)
     {
         if (_kickedOff || _mainMetadataErr is not null)
         {
             return;
         }
         _kickedOff = true;
-        Log.Infof($"Loading metadata for 0 private MemoryFiles");
+        Log.Infof($"Loading metadata for {mfmap?.Count ?? 0} private MemoryFiles");
         try
         {
-            Kernel.LoadPrivateMemoryFiles(_pagesMetadata);
+            Kernel.LoadPrivateMemoryFiles(ctx, _pagesMetadata, mfmap, _opts);
             Log.Infof($"All MemoryFile metadata has been loaded");
         }
         catch (Exception e) when (e is StateException or IOException)
