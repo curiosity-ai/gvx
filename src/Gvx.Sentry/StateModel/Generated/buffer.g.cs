@@ -23,13 +23,15 @@ public sealed partial class View
 [Savable("pkg/buffer.chunk")]
 public sealed partial class Chunk
 {
-    public global::Gvx.Sentry.StateModel.Buffer.ChunkRefs chunkRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Buffer.ChunkRefs chunkRefs = new();
     public global::Gvx.State.GoSlice<byte> data;
 }
 
 /// <summary>The saved fields of Go pkg/buffer.chunkRefs.</summary>
 [Savable("pkg/buffer.chunkRefs")]
-public partial struct ChunkRefs
+public sealed partial class ChunkRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }

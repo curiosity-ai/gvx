@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
+Ported: 322 of 385 packages, 532016 of 926773 non-test Go lines (57.41%).
 
 ### Level 0
 
@@ -434,7 +434,7 @@ Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 - [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines)
 - [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
 - [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model; memory.max enforcer and cpu.max budgets); remaining: the kernel log, reported memory, and task CPU meters of the saved root state, and pausing the enforcer before a save`
-- [ ] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): partial, `Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them); remaining: save/restore`
+- [x] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): `Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them; save and restore through the state model)`
 - [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [x] `pkg/sentry/fsimpl/fuse` (6024 lines): `Gvx.Sentry/Fsimpl/Fuse/`
 - [x] `pkg/sentry/fsimpl/iouringfs` (1042 lines): `Gvx.Sentry/Fsimpl/Iouringfs/`

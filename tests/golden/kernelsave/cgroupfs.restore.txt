@@ -1,0 +1,60 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> fread 5 16
+= 1 0a
+> fs getdents 1
+= 
+> fs stat 1 cpu.shares
+= mode=0100644 nlink=1 uid=0 gid=0 ino=27 size=0 rdev=0:0 dev=0:10
+> fs stat 0 c1
+= mode=040755 nlink=2 uid=0 gid=0 ino=45 size=0 rdev=0:0 dev=0:10
+> fs openat 1 cpu.shares 0
+= 8
+> fread 8 16
+= 4 3531320a
+> fs openat 1 devices.list 0
+= 9
+> fread 9 64
+= 9 61202a3a2a2072776d
+> fs openat 1 pids.current 0
+= 10
+> fread 10 16
+= 2 310a
+> fs openat 1 pids.max 0
+= 11
+> fread 11 16
+= 3 31300a
+> fs openat 0 job.id 0
+= 12
+> fread 12 16
+= 2 370a
+> fs openat 1 job.id 0
+= 13
+> fread 13 16
+= 2 300a
+> fs openat 1 cpuset.cpus 0
+= 14
+> fread 14 16
+= 4 302d330a
+> fs mkdirat 0 c2 0o700
+= 0
+> fs stat 0 c2
+= mode=040700 nlink=2 uid=0 gid=0 ino=68 size=0 rdev=0:0 dev=0:10
+> fs stat 0 c2/tasks
+= mode=0100644 nlink=1 uid=0 gid=0 ino=47 size=0 rdev=0:0 dev=0:10
+> fs openat 1 cgroup.procs 0
+= 15
+> fread 15 16
+= 2 320a
+> exit 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:? 8:? 9:? 10:? 11:? 12:? 13:? 14:? 15:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 2 0x0
+= 1 2 status=0x0 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:? 8:? 9:? 10:? 11:? 12:? 13:? 14:? 15:?]
+> fs openat 1 pids.current 0
+= 16
+> fread 16 16
+= 2 300a
+> fs stat 1 tasks
+= mode=0100644 nlink=1 uid=0 gid=0 ino=24 size=0 rdev=0:0 dev=0:10

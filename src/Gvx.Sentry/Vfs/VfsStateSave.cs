@@ -94,7 +94,7 @@ internal sealed partial class RegisteredFilesystemType
         }
         m = s.Add(this, new M.RegisteredFilesystemType());
         // Go registers devpts, procfs, devtmpfs, and sysfs by pointer and the other types by value.
-        m.fsType = FsType is Fsimpl.Devpts.FilesystemType or Fsimpl.Proc.FilesystemType or Fsimpl.Devtmpfs.FilesystemType or Fsimpl.Sys.FilesystemType ? s.Iface(FsType) : s.IfaceByValue(FsType);
+        m.fsType = FsType is Fsimpl.Devpts.FilesystemType or Fsimpl.Proc.FilesystemType or Fsimpl.Devtmpfs.FilesystemType or Fsimpl.Sys.FilesystemType or Fsimpl.Cgroupfs.FilesystemType ? s.Iface(FsType) : s.IfaceByValue(FsType);
         m.opts = new M.RegisterFilesystemTypeOptions { AllowUserMount = Opts.AllowUserMount, AllowUserList = Opts.AllowUserList, RequiresDevice = Opts.RequiresDevice };
         return m;
     }

@@ -12,13 +12,15 @@ namespace Gvx.Sentry.StateModel.Sentry.Fsimpl.Nsfs;
 [Savable("pkg/sentry/fsimpl/nsfs.Inode")]
 public sealed partial class Inode
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAnonymous InodeAnonymous;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotDirectory InodeNotDirectory;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotSymlink InodeNotSymlink;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeWatches InodeWatches;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeFSOwned InodeFSOwned;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Nsfs.InodeRefs inodeRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Nsfs.InodeRefs inodeRefs = new();
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
     public object? @namespace;
@@ -43,7 +45,8 @@ public partial struct FilesystemType
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/nsfs.inodeRefs.</summary>
 [Savable("pkg/sentry/fsimpl/nsfs.inodeRefs")]
-public partial struct InodeRefs
+public sealed partial class InodeRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }

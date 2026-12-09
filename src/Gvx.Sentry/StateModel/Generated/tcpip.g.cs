@@ -61,7 +61,7 @@ public sealed partial class SockError
 
 /// <summary>The saved fields of Go pkg/tcpip.SocketOptions.</summary>
 [Savable("pkg/tcpip.SocketOptions")]
-public partial struct SocketOptions
+public sealed partial class SocketOptions
 {
     public object? handler;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 broadcastEnabled;
@@ -87,8 +87,10 @@ public partial struct SocketOptions
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 ipv6RecvErrEnabled;
     public global::Gvx.Sentry.StateModel.Tcpip.SockErrorList errQueue;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 bindToDevice;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 sendBufferSize;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 receiveBufferSize;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 sendBufferSize = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 receiveBufferSize = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 rcvlowat;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 experimentOptionValue;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 mark;

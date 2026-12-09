@@ -124,6 +124,7 @@ internal static class ModelDispatch
                 ?? Fsimpl.Sys.SysModels.Model(s, live)
                 ?? Fsimpl.Proc.ProcModels.Model(s, live)
                 ?? Fsimpl.Host.HostModels.Model(s, live)
+                ?? Fsimpl.Cgroupfs.CgroupfsModels.Model(s, live)
                 ?? throw new StateException($"{live.GetType().FullName} is not saved by the port"),
         };
     }
@@ -169,6 +170,7 @@ internal static class ModelDispatch
         Fsimpl.Sys.SysFilesystem f => f.ToModel(s).Filesystem_,
         Fsimpl.Proc.ProcFilesystem f => f.ToModel(s).Filesystem_,
         Fsimpl.Host.HostFilesystem f => f.ToModel(s).Filesystem_,
+        Fsimpl.Cgroupfs.CgroupfsFilesystem f => f.ToModel(s).Filesystem_,
         _ => throw new StateException($"kernfs filesystem {fs.GetType().FullName} is not saved by the port"),
     };
 
