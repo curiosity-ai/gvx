@@ -1,7 +1,7 @@
 // Port of the parts of pkg/sentry/socket/netstack/netstack.go that Unix
 // sockets share: GetSockOptSocket, SetSockOptSocket, ConvertShutdown,
-// clampBufSize, and the bad socket option metrics. Also the Metrics stats
-// (registering them as custom metrics is not ported).
+// clampBufSize, and the bad socket option metrics. Also the Metrics stats,
+// whose custom metric table is Generated/NetstackMetrics.g.cs.
 
 using System.Buffers.Binary;
 using Gvx.Abi;
@@ -19,10 +19,46 @@ namespace Gvx.Sentry.Socket.Netstack;
 public static class NetstackMetrics
 {
     /// <summary>
-    /// The stack stats that runsc passes to new stacks. Go registers each
-    /// counter as a custom metric; the port does not register them yet.
+    /// The stack stats that runsc passes to new stacks. Register makes each
+    /// counter of the netstack.Metrics table a custom metric, as Go does in
+    /// init.
     /// </summary>
-    public static readonly TcpipStats Metrics = new TcpipStats().FillIn();
+    public static readonly TcpipStats Metrics = NewMetrics();
+
+    private static int s_statsRegistered;
+
+    // The counters of the table, then FillIn for the stats Go leaves nil.
+    internal static TcpipStats NewMetrics()
+    {
+        var m = default(TcpipStats);
+        var v = default(CreateVisitor);
+        NetstackMetricsTable.Visit(ref m, ref v);
+        return m.FillIn();
+    }
+
+    /// <summary>Registers the counters of stats as custom metrics in set (Go: mustCreateMetric and mustCreateGauge).</summary>
+    internal static void RegisterStats(MetricSet set, TcpipStats stats)
+    {
+        var v = new RegisterVisitor(set);
+        NetstackMetricsTable.Visit(ref stats, ref v);
+    }
+
+    private struct CreateVisitor : INetstackMetricVisitor
+    {
+        public readonly void Visit(ref StatCounter c, string name, string description, bool cumulative) => c = new StatCounter();
+    }
+
+    private readonly struct RegisterVisitor(MetricSet set) : INetstackMetricVisitor
+    {
+        public void Visit(ref StatCounter c, string name, string description, bool cumulative)
+        {
+            StatCounter cm = c;
+            if (set.RegisterCustomUint64Metric(name, new Uint64Metadata { Cumulative = cumulative, Description = description }, _ => cm.Value()) is { } err)
+            {
+                throw new InvalidOperationException($"Unable to register metric {GoText.Quote(name)}: {err.Message}");
+            }
+        }
+    }
 
     private const int MaxSocketOptionNameValue = 100;
 
@@ -64,8 +100,21 @@ public static class NetstackMetrics
 
     private static readonly Lazy<SocketMetrics> s_socketMetrics = new(() => new SocketMetrics(MetricSet.Default));
 
-    /// <summary>Registers the socket option metrics in the default set.</summary>
-    public static void Register() => _ = s_socketMetrics.Value;
+    /// <summary>Registers the socket option metrics in set, for tests.</summary>
+    internal static void RegisterSocketMetrics(MetricSet set) => _ = new SocketMetrics(set);
+
+    /// <summary>
+    /// Registers the stats counters and the socket option metrics in the
+    /// default set, as Go does in init. Idempotent.
+    /// </summary>
+    public static void Register()
+    {
+        if (Interlocked.Exchange(ref s_statsRegistered, 1) == 0)
+        {
+            RegisterStats(MetricSet.Default, Metrics);
+        }
+        _ = s_socketMetrics.Value;
+    }
 
     /// <summary>Counts a set of an unimplemented or unknown socket option (Go: incrementBadSetSocketOptionMetric).</summary>
     internal static void IncrementBadSetSocketOption(KTask t, string level, long name)

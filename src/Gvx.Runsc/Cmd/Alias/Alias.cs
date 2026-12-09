@@ -1,8 +1,9 @@
-// Port of runsc/cmd/alias/aliases.go and the command surface of
-// runsc/cmd/alias/bwrap/cli.go. The bubblewrap argument parser and its
-// sandbox launch (bwrap.go, which needs sandboxexec/sandbox) are not ported.
+// Port of runsc/cmd/alias/aliases.go and the command of
+// runsc/cmd/alias/bwrap/cli.go. The parser and the sandbox preparation are
+// in Bwrap.cs; the sandbox launch (sandboxexec/sandbox) is not ported.
 
 using Gvx.Runsc.Cmd.Util;
+using RunscUtil = Gvx.Runsc.Cmd.Util.Util;
 using Gvx.Runsc.Subcommands;
 using OciSpec = Gvx.Specs.Spec;
 
@@ -118,12 +119,31 @@ namespace Bwrap
         public ExitStatus Execute(FlagSet f, params object?[] args)
         {
             string[] bwrapArgs = CmdFuncs.CommandLineArgs.Length > 0 ? CmdFuncs.CommandLineArgs[1..] : [];
-            if (bwrapArgs.Length > 0 && bwrapArgs[0] == "--version")
+            BwrapConfig cfg;
+            try
+            {
+                cfg = BwrapConfig.Parse(bwrapArgs, [.. GoOs.Environ()], Environment.CurrentDirectory);
+            }
+            catch (BwrapException e)
+            {
+                return RunscUtil.Errorf($"bwrap: {e.Message}");
+            }
+            if (cfg.PrintVersion)
             {
                 GoProcess.Stdout.Write($"bubblewrap {BubblewrapVersion} (runsc {Version.Version.Get()})\n");
                 return ExitStatus.ExitSuccess;
             }
-            throw CmdFuncs.Unported("bwrap argument parsing and sandbox launch (runsc/cmd/alias/bwrap, sandboxexec/sandbox)");
+            cfg.RunscConfig = (Config)args[0]!;
+            // Go: do. The checks and host directories come first.
+            try
+            {
+                cfg.PrepareSandbox();
+            }
+            catch (BwrapException e)
+            {
+                return RunscUtil.Errorf(e.Message);
+            }
+            throw CmdFuncs.Unported("bwrap sandbox launch (sandboxexec/sandbox: New and Exec)");
         }
     }
 }

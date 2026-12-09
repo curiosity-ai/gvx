@@ -1,0 +1,318 @@
+metric	/netstack/arp/disabled_packets_received	netstack_arp_disabled_packets_received	true	false	TYPE_UINT64	UNITS_NONE	Number of ARP packets received from the link layer when the ARP layer is disabled.	0
+metric	/netstack/arp/malformed_packets_received	netstack_arp_malformed_packets_received	true	false	TYPE_UINT64	UNITS_NONE	Number of ARP packets which failed ARP header validation checks.	0
+metric	/netstack/arp/outgoing_replies_dropped	netstack_arp_outgoing_replies_dropped	true	false	TYPE_UINT64	UNITS_NONE	Number of ARP replies which failed to write to a link-layer endpoint.	0
+metric	/netstack/arp/outgoing_replies_sent	netstack_arp_outgoing_replies_sent	true	false	TYPE_UINT64	UNITS_NONE	Number of ARP replies sent.	0
+metric	/netstack/arp/outgoing_requests_dropped	netstack_arp_outgoing_requests_dropped	true	false	TYPE_UINT64	UNITS_NONE	Number of ARP requests which failed to write to a link-layer endpoint.	0
+metric	/netstack/arp/outgoing_requests_iface_has_no_addr	netstack_arp_outgoing_requests_iface_has_no_addr	true	false	TYPE_UINT64	UNITS_NONE	Number of failed attempts to send an ARP request with an interface that has no network address.	0
+metric	/netstack/arp/outgoing_requests_invalid_local_addr	netstack_arp_outgoing_requests_invalid_local_addr	true	false	TYPE_UINT64	UNITS_NONE	Number of failed attempts to send an ARP request with a provided local address that is invalid.	0
+metric	/netstack/arp/outgoing_requests_sent	netstack_arp_outgoing_requests_sent	true	false	TYPE_UINT64	UNITS_NONE	Number of ARP requests sent.	0
+metric	/netstack/arp/packets_received	netstack_arp_packets_received	true	false	TYPE_UINT64	UNITS_NONE	Number of ARP packets received from the link layer.	0
+metric	/netstack/arp/replies_received	netstack_arp_replies_received	true	false	TYPE_UINT64	UNITS_NONE	Number of ARP replies received.	0
+metric	/netstack/arp/requests_received	netstack_arp_requests_received	true	false	TYPE_UINT64	UNITS_NONE	Number of ARP requests received.	0
+metric	/netstack/arp/requests_received_unknown_addr	netstack_arp_requests_received_unknown_addr	true	false	TYPE_UINT64	UNITS_NONE	Number of ARP requests received with an unknown target address.	0
+metric	/netstack/dropped_packets	netstack_dropped_packets	true	false	TYPE_UINT64	UNITS_NONE	Number of packets dropped at the transport layer.	0
+metric	/netstack/icmp/v4/packets_received/dst_unreachable	netstack_icmp_v4_packets_received_dst_unreachable	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 destination unreachable packets received.	0
+metric	/netstack/icmp/v4/packets_received/echo_reply	netstack_icmp_v4_packets_received_echo_reply	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 echo reply packets received.	0
+metric	/netstack/icmp/v4/packets_received/echo_request	netstack_icmp_v4_packets_received_echo_request	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 echo request packets received.	0
+metric	/netstack/icmp/v4/packets_received/info_reply	netstack_icmp_v4_packets_received_info_reply	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 information reply packets received.	0
+metric	/netstack/icmp/v4/packets_received/info_request	netstack_icmp_v4_packets_received_info_request	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 information request packets received.	0
+metric	/netstack/icmp/v4/packets_received/invalid	netstack_icmp_v4_packets_received_invalid	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 packets received that the transport layer could not parse.	0
+metric	/netstack/icmp/v4/packets_received/param_problem	netstack_icmp_v4_packets_received_param_problem	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 parameter problem packets received.	0
+metric	/netstack/icmp/v4/packets_received/redirect	netstack_icmp_v4_packets_received_redirect	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 redirect packets received.	0
+metric	/netstack/icmp/v4/packets_received/src_quench	netstack_icmp_v4_packets_received_src_quench	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 source quench packets received.	0
+metric	/netstack/icmp/v4/packets_received/time_exceeded	netstack_icmp_v4_packets_received_time_exceeded	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 time exceeded packets received.	0
+metric	/netstack/icmp/v4/packets_received/timestamp	netstack_icmp_v4_packets_received_timestamp	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 timestamp packets received.	0
+metric	/netstack/icmp/v4/packets_received/timestamp_reply	netstack_icmp_v4_packets_received_timestamp_reply	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 timestamp reply packets received.	0
+metric	/netstack/icmp/v4/packets_sent/dropped	netstack_icmp_v4_packets_sent_dropped	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 packets dropped due to link layer errors.	0
+metric	/netstack/icmp/v4/packets_sent/dst_unreachable	netstack_icmp_v4_packets_sent_dst_unreachable	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 destination unreachable packets sent.	0
+metric	/netstack/icmp/v4/packets_sent/echo_reply	netstack_icmp_v4_packets_sent_echo_reply	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 echo reply packets sent.	0
+metric	/netstack/icmp/v4/packets_sent/echo_request	netstack_icmp_v4_packets_sent_echo_request	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 echo request packets sent.	0
+metric	/netstack/icmp/v4/packets_sent/info_reply	netstack_icmp_v4_packets_sent_info_reply	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 information reply packets sent.	0
+metric	/netstack/icmp/v4/packets_sent/info_request	netstack_icmp_v4_packets_sent_info_request	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 information request packets sent.	0
+metric	/netstack/icmp/v4/packets_sent/param_problem	netstack_icmp_v4_packets_sent_param_problem	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 parameter problem packets sent.	0
+metric	/netstack/icmp/v4/packets_sent/rate_limited	netstack_icmp_v4_packets_sent_rate_limited	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 packets dropped due to rate limit being exceeded.	0
+metric	/netstack/icmp/v4/packets_sent/redirect	netstack_icmp_v4_packets_sent_redirect	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 redirect packets sent.	0
+metric	/netstack/icmp/v4/packets_sent/src_quench	netstack_icmp_v4_packets_sent_src_quench	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 source quench packets sent.	0
+metric	/netstack/icmp/v4/packets_sent/time_exceeded	netstack_icmp_v4_packets_sent_time_exceeded	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 time exceeded packets sent.	0
+metric	/netstack/icmp/v4/packets_sent/timestamp	netstack_icmp_v4_packets_sent_timestamp	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 timestamp packets sent.	0
+metric	/netstack/icmp/v4/packets_sent/timestamp_reply	netstack_icmp_v4_packets_sent_timestamp_reply	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv4 timestamp reply packets sent.	0
+metric	/netstack/icmp/v6/packets_received/dst_unreachable	netstack_icmp_v6_packets_received_dst_unreachable	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 destination unreachable packets received.	0
+metric	/netstack/icmp/v6/packets_received/echo_reply	netstack_icmp_v6_packets_received_echo_reply	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 echo reply packets received.	0
+metric	/netstack/icmp/v6/packets_received/echo_request	netstack_icmp_v6_packets_received_echo_request	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 echo request packets received.	0
+metric	/netstack/icmp/v6/packets_received/invalid	netstack_icmp_v6_packets_received_invalid	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 packets received that the transport layer could not parse.	0
+metric	/netstack/icmp/v6/packets_received/multicast_listener_done	netstack_icmp_v6_packets_received_multicast_listener_done	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 multicast listener done packets sent.	0
+metric	/netstack/icmp/v6/packets_received/multicast_listener_query	netstack_icmp_v6_packets_received_multicast_listener_query	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 multicast listener query packets received.	0
+metric	/netstack/icmp/v6/packets_received/multicast_listener_report	netstack_icmp_v6_packets_received_multicast_listener_report	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 multicast listener report packets sent.	0
+metric	/netstack/icmp/v6/packets_received/neighbor_advert	netstack_icmp_v6_packets_received_neighbor_advert	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 neighbor advert packets received.	0
+metric	/netstack/icmp/v6/packets_received/neighbor_solicit	netstack_icmp_v6_packets_received_neighbor_solicit	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 neighbor solicit packets received.	0
+metric	/netstack/icmp/v6/packets_received/packet_too_big	netstack_icmp_v6_packets_received_packet_too_big	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 packet too big packets received.	0
+metric	/netstack/icmp/v6/packets_received/param_problem	netstack_icmp_v6_packets_received_param_problem	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 parameter problem packets received.	0
+metric	/netstack/icmp/v6/packets_received/redirect_msg	netstack_icmp_v6_packets_received_redirect_msg	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 redirect message packets received.	0
+metric	/netstack/icmp/v6/packets_received/router_advert	netstack_icmp_v6_packets_received_router_advert	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 router advert packets received.	0
+metric	/netstack/icmp/v6/packets_received/router_only_packets_dropped_by_host	netstack_icmp_v6_packets_received_router_only_packets_dropped_by_host	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 packets dropped due to being router-specific packets.	0
+metric	/netstack/icmp/v6/packets_received/router_solicit	netstack_icmp_v6_packets_received_router_solicit	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 router solicit packets received.	0
+metric	/netstack/icmp/v6/packets_received/time_exceeded	netstack_icmp_v6_packets_received_time_exceeded	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 time exceeded packets received.	0
+metric	/netstack/icmp/v6/packets_received/unrecognized	netstack_icmp_v6_packets_received_unrecognized	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 packets received that the transport layer does not know how to parse.	0
+metric	/netstack/icmp/v6/packets_sent/dropped	netstack_icmp_v6_packets_sent_dropped	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 packets dropped due to link layer errors.	0
+metric	/netstack/icmp/v6/packets_sent/dst_unreachable	netstack_icmp_v6_packets_sent_dst_unreachable	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 destination unreachable packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/echo_reply	netstack_icmp_v6_packets_sent_echo_reply	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 echo reply packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/echo_request	netstack_icmp_v6_packets_sent_echo_request	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 echo request packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/multicast_listener_done	netstack_icmp_v6_packets_sent_multicast_listener_done	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 multicast listener done packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/multicast_listener_query	netstack_icmp_v6_packets_sent_multicast_listener_query	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 multicast listener query packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/multicast_listener_report	netstack_icmp_v6_packets_sent_multicast_listener_report	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 multicast listener report packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/neighbor_advert	netstack_icmp_v6_packets_sent_neighbor_advert	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 neighbor advert packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/neighbor_solicit	netstack_icmp_v6_packets_sent_neighbor_solicit	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 neighbor solicit packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/packet_too_big	netstack_icmp_v6_packets_sent_packet_too_big	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 packet too big packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/param_problem	netstack_icmp_v6_packets_sent_param_problem	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 parameter problem packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/rate_limited	netstack_icmp_v6_packets_sent_rate_limited	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 packets dropped due to rate limit being exceeded.	0
+metric	/netstack/icmp/v6/packets_sent/redirect_msg	netstack_icmp_v6_packets_sent_redirect_msg	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 redirect message packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/router_advert	netstack_icmp_v6_packets_sent_router_advert	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 router advert packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/router_solicit	netstack_icmp_v6_packets_sent_router_solicit	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 router solicit packets sent.	0
+metric	/netstack/icmp/v6/packets_sent/time_exceeded	netstack_icmp_v6_packets_sent_time_exceeded	true	false	TYPE_UINT64	UNITS_NONE	Number of ICMPv6 time exceeded packets sent.	0
+metric	/netstack/igmp/packets_received/checksum_errors	netstack_igmp_packets_received_checksum_errors	true	false	TYPE_UINT64	UNITS_NONE	Number of received IGMP packets with bad checksums.	0
+metric	/netstack/igmp/packets_received/invalid	netstack_igmp_packets_received_invalid	true	false	TYPE_UINT64	UNITS_NONE	Number of IGMP packets received that could not be parsed.	0
+metric	/netstack/igmp/packets_received/leave_group	netstack_igmp_packets_received_leave_group	true	false	TYPE_UINT64	UNITS_NONE	Number of IGMP Leave Group messages received.	0
+metric	/netstack/igmp/packets_received/membership_query	netstack_igmp_packets_received_membership_query	true	false	TYPE_UINT64	UNITS_NONE	Number of IGMP Membership Query messages received.	0
+metric	/netstack/igmp/packets_received/unrecognized	netstack_igmp_packets_received_unrecognized	true	false	TYPE_UINT64	UNITS_NONE	Number of unrecognized IGMP packets received.	0
+metric	/netstack/igmp/packets_received/v1_membership_report	netstack_igmp_packets_received_v1_membership_report	true	false	TYPE_UINT64	UNITS_NONE	Number of IGMPv1 Membership Report messages received.	0
+metric	/netstack/igmp/packets_received/v2_membership_report	netstack_igmp_packets_received_v2_membership_report	true	false	TYPE_UINT64	UNITS_NONE	Number of IGMPv2 Membership Report messages received.	0
+metric	/netstack/igmp/packets_sent/dropped	netstack_igmp_packets_sent_dropped	true	false	TYPE_UINT64	UNITS_NONE	Number of IGMP packets dropped due to link layer errors.	0
+metric	/netstack/igmp/packets_sent/leave_group	netstack_igmp_packets_sent_leave_group	true	false	TYPE_UINT64	UNITS_NONE	Number of IGMP Leave Group messages sent.	0
+metric	/netstack/igmp/packets_sent/membership_query	netstack_igmp_packets_sent_membership_query	true	false	TYPE_UINT64	UNITS_NONE	Number of IGMP Membership Query messages sent.	0
+metric	/netstack/igmp/packets_sent/v1_membership_report	netstack_igmp_packets_sent_v1_membership_report	true	false	TYPE_UINT64	UNITS_NONE	Number of IGMPv1 Membership Report messages sent.	0
+metric	/netstack/igmp/packets_sent/v2_membership_report	netstack_igmp_packets_sent_v2_membership_report	true	false	TYPE_UINT64	UNITS_NONE	Number of IGMPv2 Membership Report messages sent.	0
+metric	/netstack/ip/disabled_packets_received	netstack_ip_disabled_packets_received	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets received from the link layer when the IP layer is disabled.	0
+metric	/netstack/ip/forwarding/errors	netstack_ip_forwarding_errors	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets which couldn't be forwarded.	0
+metric	/netstack/ip/forwarding/exhausted_ttl	netstack_ip_forwarding_exhausted_ttl	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets received which could not be forwarded due to an exhausted TTL.	0
+metric	/netstack/ip/forwarding/extension_header_problem	netstack_ip_forwarding_extension_header_problem	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets received which could not be forwarded due to a problem processing their IPv6 extension headers.	0
+metric	/netstack/ip/forwarding/host_unreachable	netstack_ip_forwarding_host_unreachable	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets received which could not be forwarded due to unresolvable next hop.	0
+metric	/netstack/ip/forwarding/link_local_destination_address	netstack_ip_forwarding_link_local_destination_address	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets received which could not be forwarded due to a link-local destination address.	0
+metric	/netstack/ip/forwarding/link_local_source_address	netstack_ip_forwarding_link_local_source_address	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets received which could not be forwarded due to a link-local source address.	0
+metric	/netstack/ip/forwarding/packet_too_big	netstack_ip_forwarding_packet_too_big	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets received which could not be forwarded because they could not fit within the outgoing MTU.	0
+metric	/netstack/ip/forwarding/unrouteable	netstack_ip_forwarding_unrouteable	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets received which couldn't be routed and thus were not forwarded.	0
+metric	/netstack/ip/invalid_addresses_received	netstack_ip_invalid_addresses_received	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets received with an unknown or invalid destination address.	0
+metric	/netstack/ip/invalid_source_addresses_received	netstack_ip_invalid_source_addresses_received	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets received with an unknown or invalid source address.	0
+metric	/netstack/ip/iptables/input_dropped	netstack_ip_iptables_input_dropped	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets dropped in the Input chain.	0
+metric	/netstack/ip/iptables/output_dropped	netstack_ip_iptables_output_dropped	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets dropped in the Output chain.	0
+metric	/netstack/ip/iptables/prerouting_dropped	netstack_ip_iptables_prerouting_dropped	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets dropped in the Prerouting chain.	0
+metric	/netstack/ip/malformed_fragments_received	netstack_ip_malformed_fragments_received	true	false	TYPE_UINT64	UNITS_NONE	Number of IP fragments which failed IP fragment validation checks.	0
+metric	/netstack/ip/malformed_packets_received	netstack_ip_malformed_packets_received	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets which failed IP header validation checks.	0
+metric	/netstack/ip/options/record_route_received	netstack_ip_options_record_route_received	true	false	TYPE_UINT64	UNITS_NONE	Number of record route options found in received IP packets.	0
+metric	/netstack/ip/options/router_alert_received	netstack_ip_options_router_alert_received	true	false	TYPE_UINT64	UNITS_NONE	Number of router alert options found in received IP packets.	0
+metric	/netstack/ip/options/timestamp_received	netstack_ip_options_timestamp_received	true	false	TYPE_UINT64	UNITS_NONE	Number of timestamp options found in received IP packets.	0
+metric	/netstack/ip/options/unknown_received	netstack_ip_options_unknown_received	true	false	TYPE_UINT64	UNITS_NONE	Number of unknown options found in received IP packets.	0
+metric	/netstack/ip/outgoing_packet_errors	netstack_ip_outgoing_packet_errors	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets which failed to write to a link-layer endpoint.	0
+metric	/netstack/ip/packets_delivered	netstack_ip_packets_delivered	true	false	TYPE_UINT64	UNITS_NONE	Number of incoming IP packets that are successfully delivered to the transport layer via HandlePacket.	0
+metric	/netstack/ip/packets_received	netstack_ip_packets_received	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets received from the link layer in nic.DeliverNetworkPacket.	0
+metric	/netstack/ip/packets_sent	netstack_ip_packets_sent	true	false	TYPE_UINT64	UNITS_NONE	Number of IP packets sent via WritePacket.	0
+metric	/netstack/nic/disabled_rx/bytes	netstack_nic_disabled_rx_bytes	true	false	TYPE_UINT64	UNITS_NONE	Number of bytes received on disabled NICs.	0
+metric	/netstack/nic/disabled_rx/packets	netstack_nic_disabled_rx_packets	true	false	TYPE_UINT64	UNITS_NONE	Number of packets received on disabled NICs.	0
+metric	/netstack/nic/malformed_l4_received_packets	netstack_nic_malformed_l4_received_packets	true	false	TYPE_UINT64	UNITS_NONE	Number of packets received that failed L4 header parsing.	0
+metric	/netstack/nic/neighbor/dropped_confirmation_for_noninitiated_neighbor	netstack_nic_neighbor_dropped_confirmation_for_noninitiated_neighbor	true	false	TYPE_UINT64	UNITS_NONE	Number of advertisements received that don't match an entry in the neighbor cache.	0
+metric	/netstack/nic/neighbor/dropped_invalid_link_address_confirmations	netstack_nic_neighbor_dropped_invalid_link_address_confirmations	true	false	TYPE_UINT64	UNITS_NONE	Number of advertisements dropped because they have empty source link-layer addresses	0
+metric	/netstack/nic/neighbor/unreachable_entry_loopups	netstack_nic_neighbor_unreachable_entry_loopups	true	false	TYPE_UINT64	UNITS_NONE	Number of lookups performed on a neighbor entry in Unreachable state.	0
+metric	/netstack/nic/rx/bytes	netstack_nic_rx_bytes	true	false	TYPE_UINT64	UNITS_NONE	Number of bytes received.	0
+metric	/netstack/nic/rx/packets	netstack_nic_rx_packets	true	false	TYPE_UINT64	UNITS_NONE	Number of packets received.	0
+metric	/netstack/nic/tx/bytes	netstack_nic_tx_bytes	true	false	TYPE_UINT64	UNITS_NONE	Number of bytes transmitted.	0
+metric	/netstack/nic/tx/packets	netstack_nic_tx_packets	true	false	TYPE_UINT64	UNITS_NONE	Number of packets transmitted.	0
+metric	/netstack/nic/tx_packets_dropped_no_buffer_space	netstack_nic_tx_packets_dropped_no_buffer_space	true	false	TYPE_UINT64	UNITS_NONE	Number of TX packets dropped as a result of no buffer space errors.	0
+metric	/netstack/socket/unimplemented_set_socket_option	netstack_socket_unimplemented_set_socket_option	true	true	TYPE_UINT64	UNITS_NONE	Number of times SetSocketOption was called with an unimplemented option.	2
+metric	/netstack/socket/unknown_set_socket_option	netstack_socket_unknown_set_socket_option	true	true	TYPE_UINT64	UNITS_NONE	Number of times SetSocketOption was called with an unknown option.	1
+metric	/netstack/tcp/active_connection_openings	netstack_tcp_active_connection_openings	true	false	TYPE_UINT64	UNITS_NONE	Number of connections opened successfully via Connect.	0
+metric	/netstack/tcp/checksum_errors	netstack_tcp_checksum_errors	true	false	TYPE_UINT64	UNITS_NONE	Number of segments dropped due to bad checksums.	0
+metric	/netstack/tcp/current_established	netstack_tcp_current_established	false	false	TYPE_UINT64	UNITS_NONE	Number of connections in ESTABLISHED state now.	0
+metric	/netstack/tcp/current_open	netstack_tcp_current_open	false	false	TYPE_UINT64	UNITS_NONE	Number of connections that are in connected state.	0
+metric	/netstack/tcp/delayed_acks	netstack_tcp_delayed_acks	true	false	TYPE_UINT64	UNITS_NONE	Number of ACKs sent by the delayed ACK timer.	0
+metric	/netstack/tcp/established_closed	netstack_tcp_established_closed	true	false	TYPE_UINT64	UNITS_NONE	Number of times established TCP connections made a transition to CLOSED state.	0
+metric	/netstack/tcp/established_resets	netstack_tcp_established_resets	true	false	TYPE_UINT64	UNITS_NONE	Number of times TCP connections have made a direct transition to the CLOSED state from either the ESTABLISHED state or the CLOSE-WAIT state	0
+metric	/netstack/tcp/established_timedout	netstack_tcp_established_timedout	true	false	TYPE_UINT64	UNITS_NONE	Number of times  an established connection was reset because of keep-alive time out.	0
+metric	/netstack/tcp/failed_connection_attempts	netstack_tcp_failed_connection_attempts	true	false	TYPE_UINT64	UNITS_NONE	Number of calls to Connect or Listen (active and passive openings, respectively) that end in an error.	0
+metric	/netstack/tcp/failed_port_reservations	netstack_tcp_failed_port_reservations	true	false	TYPE_UINT64	UNITS_NONE	Number of time TCP failed to reserve a port.	0
+metric	/netstack/tcp/fast_recovery	netstack_tcp_fast_recovery	true	false	TYPE_UINT64	UNITS_NONE	Number of times fast recovery was used to recover from packet loss.	0
+metric	/netstack/tcp/fast_retransmit	netstack_tcp_fast_retransmit	true	false	TYPE_UINT64	UNITS_NONE	Number of TCP segments which were fast retransmitted.	0
+metric	/netstack/tcp/forward_max_in_flight_drop	netstack_tcp_forward_max_in_flight_drop	true	false	TYPE_UINT64	UNITS_NONE	Number of connection requests dropped due to exceeding in-flight limit.	0
+metric	/netstack/tcp/invalid_segments_received	netstack_tcp_invalid_segments_received	true	false	TYPE_UINT64	UNITS_NONE	Number of TCP segments received that the transport layer could not parse.	0
+metric	/netstack/tcp/listen_overflow_ack_drop	netstack_tcp_listen_overflow_ack_drop	true	false	TYPE_UINT64	UNITS_NONE	Number of times the listen queue overflowed and the final ACK in the handshake was dropped.	0
+metric	/netstack/tcp/listen_overflow_invalid_syn_cookie_rcvd	netstack_tcp_listen_overflow_invalid_syn_cookie_rcvd	true	false	TYPE_UINT64	UNITS_NONE	Number of times an invalid SYN cookie was received.	0
+metric	/netstack/tcp/listen_overflow_syn_cookie_rcvd	netstack_tcp_listen_overflow_syn_cookie_rcvd	true	false	TYPE_UINT64	UNITS_NONE	Number of times a SYN cookie was received.	0
+metric	/netstack/tcp/listen_overflow_syn_cookie_sent	netstack_tcp_listen_overflow_syn_cookie_sent	true	false	TYPE_UINT64	UNITS_NONE	Number of times a SYN cookie was sent.	0
+metric	/netstack/tcp/listen_overflow_syn_drop	netstack_tcp_listen_overflow_syn_drop	true	false	TYPE_UINT64	UNITS_NONE	Number of times the listen queue overflowed and a SYN was dropped.	0
+metric	/netstack/tcp/passive_connection_openings	netstack_tcp_passive_connection_openings	true	false	TYPE_UINT64	UNITS_NONE	Number of connections opened successfully via Listen.	0
+metric	/netstack/tcp/resets_received	netstack_tcp_resets_received	true	false	TYPE_UINT64	UNITS_NONE	Number of TCP resets received.	0
+metric	/netstack/tcp/resets_sent	netstack_tcp_resets_sent	true	false	TYPE_UINT64	UNITS_NONE	Number of TCP resets sent.	0
+metric	/netstack/tcp/retransmits	netstack_tcp_retransmits	true	false	TYPE_UINT64	UNITS_NONE	Number of TCP segments retransmitted.	0
+metric	/netstack/tcp/sack_recovery	netstack_tcp_sack_recovery	true	false	TYPE_UINT64	UNITS_NONE	Number of times SACK recovery was used to recover from packet loss.	0
+metric	/netstack/tcp/segment_send_errors	netstack_tcp_segment_send_errors	true	false	TYPE_UINT64	UNITS_NONE	Number of TCP segments failed to be sent.	0
+metric	/netstack/tcp/segments_acked_with_dsack	netstack_tcp_segments_acked_with_dsack	true	false	TYPE_UINT64	UNITS_NONE	Number of segments for which DSACK was received.	0
+metric	/netstack/tcp/segments_sent	netstack_tcp_segments_sent	true	false	TYPE_UINT64	UNITS_NONE	Number of TCP segments sent.	0
+metric	/netstack/tcp/slow_start_retransmits	netstack_tcp_slow_start_retransmits	true	false	TYPE_UINT64	UNITS_NONE	Number of segments retransmitted in slow start mode.	0
+metric	/netstack/tcp/spurious_recovery	netstack_tcp_spurious_recovery	true	false	TYPE_UINT64	UNITS_NONE	Number of times the connection entered loss recovery spuriously.	0
+metric	/netstack/tcp/spurious_rto_recovery	netstack_tcp_spurious_rto_recovery	true	false	TYPE_UINT64	UNITS_NONE	Number of times the connection entered RTO spuriously.	0
+metric	/netstack/tcp/timeouts	netstack_tcp_timeouts	true	false	TYPE_UINT64	UNITS_NONE	Number of times RTO expired.	0
+metric	/netstack/tcp/tlp_recovery	netstack_tcp_tlp_recovery	true	false	TYPE_UINT64	UNITS_NONE	Number of times tail loss probe triggers recovery from tail loss.	0
+metric	/netstack/tcp/valid_segments_received	netstack_tcp_valid_segments_received	true	false	TYPE_UINT64	UNITS_NONE	Number of TCP segments received that the transport layer successfully parsed.	0
+metric	/netstack/udp/checksum_errors	netstack_udp_checksum_errors	true	false	TYPE_UINT64	UNITS_NONE	Number of UDP datagrams dropped due to bad checksums.	0
+metric	/netstack/udp/malformed_packets_received	netstack_udp_malformed_packets_received	true	false	TYPE_UINT64	UNITS_NONE	Number of incoming UDP datagrams dropped due to the UDP header being in a malformed state.	0
+metric	/netstack/udp/packet_send_errors	netstack_udp_packet_send_errors	true	false	TYPE_UINT64	UNITS_NONE	Number of UDP datagrams failed to be sent.	0
+metric	/netstack/udp/packets_received	netstack_udp_packets_received	true	false	TYPE_UINT64	UNITS_NONE	Number of UDP datagrams received via HandlePacket.	0
+metric	/netstack/udp/packets_sent	netstack_udp_packets_sent	true	false	TYPE_UINT64	UNITS_NONE	Number of UDP datagrams sent.	0
+metric	/netstack/udp/receive_buffer_errors	netstack_udp_receive_buffer_errors	true	false	TYPE_UINT64	UNITS_NONE	Number of incoming UDP datagrams dropped due to the receiving buffer being in an invalid state.	0
+metric	/netstack/udp/unknown_port_errors	netstack_udp_unknown_port_errors	true	false	TYPE_UINT64	UNITS_NONE	Number of incoming UDP datagrams dropped because they did not have a known destination port.	0
+counter	DroppedPackets	/netstack/dropped_packets	1
+counter	NICs.MalformedL4RcvdPackets	/netstack/nic/malformed_l4_received_packets	2
+counter	NICs.Tx.Packets	/netstack/nic/tx/packets	3
+counter	NICs.Tx.Bytes	/netstack/nic/tx/bytes	4
+counter	NICs.TxPacketsDroppedNoBufferSpace	/netstack/nic/tx_packets_dropped_no_buffer_space	5
+counter	NICs.Rx.Packets	/netstack/nic/rx/packets	6
+counter	NICs.Rx.Bytes	/netstack/nic/rx/bytes	7
+counter	NICs.DisabledRx.Packets	/netstack/nic/disabled_rx/packets	8
+counter	NICs.DisabledRx.Bytes	/netstack/nic/disabled_rx/bytes	9
+counter	NICs.Neighbor.UnreachableEntryLookups	/netstack/nic/neighbor/unreachable_entry_loopups	10
+counter	NICs.Neighbor.DroppedConfirmationForNoninitiatedNeighbor	/netstack/nic/neighbor/dropped_confirmation_for_noninitiated_neighbor	11
+counter	NICs.Neighbor.DroppedInvalidLinkAddressConfirmations	/netstack/nic/neighbor/dropped_invalid_link_address_confirmations	12
+counter	ICMP.V4.PacketsSent.ICMPv4PacketStats.EchoRequest	/netstack/icmp/v4/packets_sent/echo_request	13
+counter	ICMP.V4.PacketsSent.ICMPv4PacketStats.EchoReply	/netstack/icmp/v4/packets_sent/echo_reply	14
+counter	ICMP.V4.PacketsSent.ICMPv4PacketStats.DstUnreachable	/netstack/icmp/v4/packets_sent/dst_unreachable	15
+counter	ICMP.V4.PacketsSent.ICMPv4PacketStats.SrcQuench	/netstack/icmp/v4/packets_sent/src_quench	16
+counter	ICMP.V4.PacketsSent.ICMPv4PacketStats.Redirect	/netstack/icmp/v4/packets_sent/redirect	17
+counter	ICMP.V4.PacketsSent.ICMPv4PacketStats.TimeExceeded	/netstack/icmp/v4/packets_sent/time_exceeded	18
+counter	ICMP.V4.PacketsSent.ICMPv4PacketStats.ParamProblem	/netstack/icmp/v4/packets_sent/param_problem	19
+counter	ICMP.V4.PacketsSent.ICMPv4PacketStats.Timestamp	/netstack/icmp/v4/packets_sent/timestamp	20
+counter	ICMP.V4.PacketsSent.ICMPv4PacketStats.TimestampReply	/netstack/icmp/v4/packets_sent/timestamp_reply	21
+counter	ICMP.V4.PacketsSent.ICMPv4PacketStats.InfoRequest	/netstack/icmp/v4/packets_sent/info_request	22
+counter	ICMP.V4.PacketsSent.ICMPv4PacketStats.InfoReply	/netstack/icmp/v4/packets_sent/info_reply	23
+counter	ICMP.V4.PacketsSent.Dropped	/netstack/icmp/v4/packets_sent/dropped	24
+counter	ICMP.V4.PacketsSent.RateLimited	/netstack/icmp/v4/packets_sent/rate_limited	25
+counter	ICMP.V4.PacketsReceived.ICMPv4PacketStats.EchoRequest	/netstack/icmp/v4/packets_received/echo_request	26
+counter	ICMP.V4.PacketsReceived.ICMPv4PacketStats.EchoReply	/netstack/icmp/v4/packets_received/echo_reply	27
+counter	ICMP.V4.PacketsReceived.ICMPv4PacketStats.DstUnreachable	/netstack/icmp/v4/packets_received/dst_unreachable	28
+counter	ICMP.V4.PacketsReceived.ICMPv4PacketStats.SrcQuench	/netstack/icmp/v4/packets_received/src_quench	29
+counter	ICMP.V4.PacketsReceived.ICMPv4PacketStats.Redirect	/netstack/icmp/v4/packets_received/redirect	30
+counter	ICMP.V4.PacketsReceived.ICMPv4PacketStats.TimeExceeded	/netstack/icmp/v4/packets_received/time_exceeded	31
+counter	ICMP.V4.PacketsReceived.ICMPv4PacketStats.ParamProblem	/netstack/icmp/v4/packets_received/param_problem	32
+counter	ICMP.V4.PacketsReceived.ICMPv4PacketStats.Timestamp	/netstack/icmp/v4/packets_received/timestamp	33
+counter	ICMP.V4.PacketsReceived.ICMPv4PacketStats.TimestampReply	/netstack/icmp/v4/packets_received/timestamp_reply	34
+counter	ICMP.V4.PacketsReceived.ICMPv4PacketStats.InfoRequest	/netstack/icmp/v4/packets_received/info_request	35
+counter	ICMP.V4.PacketsReceived.ICMPv4PacketStats.InfoReply	/netstack/icmp/v4/packets_received/info_reply	36
+counter	ICMP.V4.PacketsReceived.Invalid	/netstack/icmp/v4/packets_received/invalid	37
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.EchoRequest	/netstack/icmp/v6/packets_sent/echo_request	38
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.EchoReply	/netstack/icmp/v6/packets_sent/echo_reply	39
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.DstUnreachable	/netstack/icmp/v6/packets_sent/dst_unreachable	40
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.PacketTooBig	/netstack/icmp/v6/packets_sent/packet_too_big	41
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.TimeExceeded	/netstack/icmp/v6/packets_sent/time_exceeded	42
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.ParamProblem	/netstack/icmp/v6/packets_sent/param_problem	43
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.RouterSolicit	/netstack/icmp/v6/packets_sent/router_solicit	44
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.RouterAdvert	/netstack/icmp/v6/packets_sent/router_advert	45
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.NeighborSolicit	/netstack/icmp/v6/packets_sent/neighbor_solicit	46
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.NeighborAdvert	/netstack/icmp/v6/packets_sent/neighbor_advert	47
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.RedirectMsg	/netstack/icmp/v6/packets_sent/redirect_msg	48
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.MulticastListenerQuery	/netstack/icmp/v6/packets_sent/multicast_listener_query	49
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.MulticastListenerReport	/netstack/icmp/v6/packets_sent/multicast_listener_report	50
+counter	ICMP.V6.PacketsSent.ICMPv6PacketStats.MulticastListenerDone	/netstack/icmp/v6/packets_sent/multicast_listener_done	51
+counter	ICMP.V6.PacketsSent.Dropped	/netstack/icmp/v6/packets_sent/dropped	52
+counter	ICMP.V6.PacketsSent.RateLimited	/netstack/icmp/v6/packets_sent/rate_limited	53
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.EchoRequest	/netstack/icmp/v6/packets_received/echo_request	54
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.EchoReply	/netstack/icmp/v6/packets_received/echo_reply	55
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.DstUnreachable	/netstack/icmp/v6/packets_received/dst_unreachable	56
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.PacketTooBig	/netstack/icmp/v6/packets_received/packet_too_big	57
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.TimeExceeded	/netstack/icmp/v6/packets_received/time_exceeded	58
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.ParamProblem	/netstack/icmp/v6/packets_received/param_problem	59
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.RouterSolicit	/netstack/icmp/v6/packets_received/router_solicit	60
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.RouterAdvert	/netstack/icmp/v6/packets_received/router_advert	61
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.NeighborSolicit	/netstack/icmp/v6/packets_received/neighbor_solicit	62
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.NeighborAdvert	/netstack/icmp/v6/packets_received/neighbor_advert	63
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.RedirectMsg	/netstack/icmp/v6/packets_received/redirect_msg	64
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.MulticastListenerQuery	/netstack/icmp/v6/packets_received/multicast_listener_query	65
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.MulticastListenerReport	/netstack/icmp/v6/packets_received/multicast_listener_report	66
+counter	ICMP.V6.PacketsReceived.ICMPv6PacketStats.MulticastListenerDone	/netstack/icmp/v6/packets_received/multicast_listener_done	67
+counter	ICMP.V6.PacketsReceived.Unrecognized	/netstack/icmp/v6/packets_received/unrecognized	68
+counter	ICMP.V6.PacketsReceived.Invalid	/netstack/icmp/v6/packets_received/invalid	69
+counter	ICMP.V6.PacketsReceived.RouterOnlyPacketsDroppedByHost	/netstack/icmp/v6/packets_received/router_only_packets_dropped_by_host	70
+counter	IGMP.PacketsSent.IGMPPacketStats.MembershipQuery	/netstack/igmp/packets_sent/membership_query	71
+counter	IGMP.PacketsSent.IGMPPacketStats.V1MembershipReport	/netstack/igmp/packets_sent/v1_membership_report	72
+counter	IGMP.PacketsSent.IGMPPacketStats.V2MembershipReport	/netstack/igmp/packets_sent/v2_membership_report	73
+counter	IGMP.PacketsSent.IGMPPacketStats.LeaveGroup	/netstack/igmp/packets_sent/leave_group	74
+counter	IGMP.PacketsSent.Dropped	/netstack/igmp/packets_sent/dropped	75
+counter	IGMP.PacketsReceived.IGMPPacketStats.MembershipQuery	/netstack/igmp/packets_received/membership_query	76
+counter	IGMP.PacketsReceived.IGMPPacketStats.V1MembershipReport	/netstack/igmp/packets_received/v1_membership_report	77
+counter	IGMP.PacketsReceived.IGMPPacketStats.V2MembershipReport	/netstack/igmp/packets_received/v2_membership_report	78
+counter	IGMP.PacketsReceived.IGMPPacketStats.LeaveGroup	/netstack/igmp/packets_received/leave_group	79
+counter	IGMP.PacketsReceived.Invalid	/netstack/igmp/packets_received/invalid	80
+counter	IGMP.PacketsReceived.ChecksumErrors	/netstack/igmp/packets_received/checksum_errors	81
+counter	IGMP.PacketsReceived.Unrecognized	/netstack/igmp/packets_received/unrecognized	82
+counter	IP.PacketsReceived	/netstack/ip/packets_received	83
+counter	IP.DisabledPacketsReceived	/netstack/ip/disabled_packets_received	84
+counter	IP.InvalidDestinationAddressesReceived	/netstack/ip/invalid_addresses_received	85
+counter	IP.InvalidSourceAddressesReceived	/netstack/ip/invalid_source_addresses_received	86
+counter	IP.PacketsDelivered	/netstack/ip/packets_delivered	87
+counter	IP.PacketsSent	/netstack/ip/packets_sent	88
+counter	IP.OutgoingPacketErrors	/netstack/ip/outgoing_packet_errors	89
+counter	IP.MalformedPacketsReceived	/netstack/ip/malformed_packets_received	90
+counter	IP.MalformedFragmentsReceived	/netstack/ip/malformed_fragments_received	91
+counter	IP.IPTablesPreroutingDropped	/netstack/ip/iptables/prerouting_dropped	92
+counter	IP.IPTablesInputDropped	/netstack/ip/iptables/input_dropped	93
+counter	IP.IPTablesOutputDropped	/netstack/ip/iptables/output_dropped	94
+counter	IP.OptionTimestampReceived	/netstack/ip/options/timestamp_received	95
+counter	IP.OptionRecordRouteReceived	/netstack/ip/options/record_route_received	96
+counter	IP.OptionRouterAlertReceived	/netstack/ip/options/router_alert_received	97
+counter	IP.OptionUnknownReceived	/netstack/ip/options/unknown_received	98
+counter	IP.Forwarding.Unrouteable	/netstack/ip/forwarding/unrouteable	99
+counter	IP.Forwarding.ExhaustedTTL	/netstack/ip/forwarding/exhausted_ttl	100
+counter	IP.Forwarding.LinkLocalSource	/netstack/ip/forwarding/link_local_source_address	101
+counter	IP.Forwarding.LinkLocalDestination	/netstack/ip/forwarding/link_local_destination_address	102
+counter	IP.Forwarding.PacketTooBig	/netstack/ip/forwarding/packet_too_big	103
+counter	IP.Forwarding.HostUnreachable	/netstack/ip/forwarding/host_unreachable	104
+counter	IP.Forwarding.ExtensionHeaderProblem	/netstack/ip/forwarding/extension_header_problem	105
+counter	IP.Forwarding.Errors	/netstack/ip/forwarding/errors	106
+counter	ARP.PacketsReceived	/netstack/arp/packets_received	107
+counter	ARP.DisabledPacketsReceived	/netstack/arp/disabled_packets_received	108
+counter	ARP.MalformedPacketsReceived	/netstack/arp/malformed_packets_received	109
+counter	ARP.RequestsReceived	/netstack/arp/requests_received	110
+counter	ARP.RequestsReceivedUnknownTargetAddress	/netstack/arp/requests_received_unknown_addr	111
+counter	ARP.OutgoingRequestInterfaceHasNoLocalAddressErrors	/netstack/arp/outgoing_requests_iface_has_no_addr	112
+counter	ARP.OutgoingRequestBadLocalAddressErrors	/netstack/arp/outgoing_requests_invalid_local_addr	113
+counter	ARP.OutgoingRequestsDropped	/netstack/arp/outgoing_requests_dropped	114
+counter	ARP.OutgoingRequestsSent	/netstack/arp/outgoing_requests_sent	115
+counter	ARP.RepliesReceived	/netstack/arp/replies_received	116
+counter	ARP.OutgoingRepliesDropped	/netstack/arp/outgoing_replies_dropped	117
+counter	ARP.OutgoingRepliesSent	/netstack/arp/outgoing_replies_sent	118
+counter	TCP.ActiveConnectionOpenings	/netstack/tcp/active_connection_openings	119
+counter	TCP.PassiveConnectionOpenings	/netstack/tcp/passive_connection_openings	120
+counter	TCP.CurrentEstablished	/netstack/tcp/current_established	121
+counter	TCP.CurrentConnected	/netstack/tcp/current_open	122
+counter	TCP.EstablishedResets	/netstack/tcp/established_resets	123
+counter	TCP.EstablishedClosed	/netstack/tcp/established_closed	124
+counter	TCP.EstablishedTimedout	/netstack/tcp/established_timedout	125
+counter	TCP.ListenOverflowSynDrop	/netstack/tcp/listen_overflow_syn_drop	126
+counter	TCP.ListenOverflowAckDrop	/netstack/tcp/listen_overflow_ack_drop	127
+counter	TCP.ListenOverflowSynCookieSent	/netstack/tcp/listen_overflow_syn_cookie_sent	128
+counter	TCP.ListenOverflowSynCookieRcvd	/netstack/tcp/listen_overflow_syn_cookie_rcvd	129
+counter	TCP.ListenOverflowInvalidSynCookieRcvd	/netstack/tcp/listen_overflow_invalid_syn_cookie_rcvd	130
+counter	TCP.FailedConnectionAttempts	/netstack/tcp/failed_connection_attempts	131
+counter	TCP.ValidSegmentsReceived	/netstack/tcp/valid_segments_received	132
+counter	TCP.InvalidSegmentsReceived	/netstack/tcp/invalid_segments_received	133
+counter	TCP.SegmentsSent	/netstack/tcp/segments_sent	134
+counter	TCP.SegmentSendErrors	/netstack/tcp/segment_send_errors	135
+counter	TCP.ResetsSent	/netstack/tcp/resets_sent	136
+counter	TCP.ResetsReceived	/netstack/tcp/resets_received	137
+counter	TCP.Retransmits	/netstack/tcp/retransmits	138
+counter	TCP.FastRecovery	/netstack/tcp/fast_recovery	139
+counter	TCP.SACKRecovery	/netstack/tcp/sack_recovery	140
+counter	TCP.TLPRecovery	/netstack/tcp/tlp_recovery	141
+counter	TCP.SlowStartRetransmits	/netstack/tcp/slow_start_retransmits	142
+counter	TCP.FastRetransmit	/netstack/tcp/fast_retransmit	143
+counter	TCP.Timeouts	/netstack/tcp/timeouts	144
+counter	TCP.ChecksumErrors	/netstack/tcp/checksum_errors	145
+counter	TCP.FailedPortReservations	/netstack/tcp/failed_port_reservations	146
+counter	TCP.SegmentsAckedWithDSACK	/netstack/tcp/segments_acked_with_dsack	147
+counter	TCP.SpuriousRecovery	/netstack/tcp/spurious_recovery	148
+counter	TCP.SpuriousRTORecovery	/netstack/tcp/spurious_rto_recovery	149
+counter	TCP.DelayedACKs	/netstack/tcp/delayed_acks	150
+counter	TCP.ForwardMaxInFlightDrop	/netstack/tcp/forward_max_in_flight_drop	151
+counter	UDP.PacketsReceived	/netstack/udp/packets_received	152
+counter	UDP.UnknownPortErrors	/netstack/udp/unknown_port_errors	153
+counter	UDP.ReceiveBufferErrors	/netstack/udp/receive_buffer_errors	154
+counter	UDP.MalformedPacketsReceived	/netstack/udp/malformed_packets_received	155
+counter	UDP.PacketsSent	/netstack/udp/packets_sent	156
+counter	UDP.PacketSendErrors	/netstack/udp/packet_send_errors	157
+counter	UDP.ChecksumErrors	/netstack/udp/checksum_errors	158

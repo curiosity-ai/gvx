@@ -38,6 +38,7 @@ public sealed class SandboxE2ETests
         string[] Flags,
         string Spec,
         bool Netns,
+        bool HostNetns,
         bool HostRoot,
         bool ProxyNetns,
         string[] Requires,
@@ -65,6 +66,7 @@ public sealed class SandboxE2ETests
                 flags,
                 Str(e, "spec")!,
                 e.TryGetProperty("netns", out JsonElement n) && n.GetBoolean(),
+                e.TryGetProperty("hostNetns", out JsonElement hn) && hn.GetBoolean(),
                 e.TryGetProperty("hostRoot", out JsonElement h) && h.GetBoolean(),
                 e.TryGetProperty("proxyNetns", out JsonElement pn) && pn.GetBoolean(),
                 requires,
@@ -181,9 +183,10 @@ public sealed class SandboxE2ETests
                 Run("cp", ["-a", "--link", Path.Combine(kit, "rootfs"), Path.Combine(bundle, "rootfs")], TimeSpan.FromMinutes(1));
             }
             string spec = c.Spec.Replace("$BUNDLE", bundle, StringComparison.Ordinal);
-            if (c.Netns)
+            string netns = "";
+            if (c.Netns || c.HostNetns)
             {
-                string netns = Path.Combine(caseDir, "netns");
+                netns = Path.Combine(caseDir, "netns");
                 File.WriteAllBytes(netns, []);
                 (int rc, string o, string e) = Run("unshare", ["--net=" + netns, Path.Combine(kit, "rootfs", "sandboxprobe"), "lo-up"], TimeSpan.FromMinutes(1));
                 Assert.True(rc == 0, $"making a network namespace: {o}{e}");
@@ -193,7 +196,7 @@ public sealed class SandboxE2ETests
             {
                 // The netgofer cases: `sandboxprobe proxy-netns` makes the
                 // namespace and serves echo on 127.0.0.2 until stdin closes.
-                string netns = Path.Combine(caseDir, "netns");
+                netns = Path.Combine(caseDir, "netns");
                 File.WriteAllBytes(netns, []);
                 var psi = new ProcessStartInfo("unshare")
                 {
@@ -222,7 +225,12 @@ public sealed class SandboxE2ETests
             args.AddRange(["run", "--bundle=" + bundle, "e2e-" + c.Name]);
             // runsc gofer pivots the root of its mount namespace: run runsc in
             // a fresh private mount namespace, never in this process's.
-            (int exit, string stdout, string stderr) = Run("unshare", ["-m", "--propagation", "private", "--", runsc, .. args], TimeSpan.FromMinutes(5), bundle);
+            // --network=host shares runsc's network namespace, so those cases
+            // also enter the one with loopback up.
+            List<string> unshare = ["-m", "--propagation", "private", "--", runsc, .. args];
+            (int exit, string stdout, string stderr) = c.HostNetns
+                ? Run("nsenter", ["--net=" + netns, "unshare", .. unshare], TimeSpan.FromMinutes(5), bundle)
+                : Run("unshare", unshare, TimeSpan.FromMinutes(5), bundle);
 
             string Norm(string s)
             {

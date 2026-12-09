@@ -1,0 +1,233 @@
+case new
+write out ok
+ok
+ls in file 0644 0 "input\n"
+ls out file 0644 0 "new-data\n"
+end
+case new-fail
+write out fail
+err boom
+ls in file 0644 0 "input\n"
+end
+case existing
+file out 0640 old
+write out ok
+ok
+ls in file 0644 0 "input\n"
+ls out file 0640 0 "new-data\n"
+end
+case existing-fail
+file out 0640 old
+write out fail
+err boom
+ls in file 0644 0 "input\n"
+ls out file 0640 0 "old"
+end
+case readonly
+file out 0444 old
+write out ok
+ok
+ls in file 0644 0 "input\n"
+ls out file 0444 0 "new-data\n"
+end
+case same
+write in ok
+err error: input and output refer to the same file: $D/in
+ls in file 0644 0 "input\n"
+end
+case same-link
+link in l
+write l ok
+err error: input and output refer to the same file: $D/l
+ls in file 0644 0 "input\n"
+ls l link 0777 0 "in"
+end
+case same-abs-link
+link $D/in l
+write l ok
+err error: input and output refer to the same file: $D/l
+ls in file 0644 0 "input\n"
+ls l link 0777 0 "$D/in"
+end
+case link-new
+dir sub 0755
+link sub/target l
+write l ok
+ok
+ls in file 0644 0 "input\n"
+ls l link 0777 0 "sub/target"
+ls sub dir 0755 0 -
+ls sub/target file 0644 0 "new-data\n"
+end
+case link-abs-existing
+file t 0600 old
+link $D/t l
+write l ok
+ok
+ls in file 0644 0 "input\n"
+ls l link 0777 0 "$D/t"
+ls t file 0600 0 "new-data\n"
+end
+case link-chain
+link l2 l1
+link t l2
+write l1 ok
+ok
+ls in file 0644 0 "input\n"
+ls l1 link 0777 0 "l2"
+ls l2 link 0777 0 "t"
+ls t file 0644 0 "new-data\n"
+end
+case link-dotdot
+dir sub 0755
+link ../t sub/l
+write sub/l ok
+ok
+ls in file 0644 0 "input\n"
+ls sub dir 0755 0 -
+ls sub/l link 0777 0 "../t"
+ls t file 0644 0 "new-data\n"
+end
+case loop
+link b a
+link a b
+write a ok
+err error resolving output: too many levels of symbolic links
+ls a link 0777 0 "b"
+ls b link 0777 0 "a"
+ls in file 0644 0 "input\n"
+end
+case link-dir
+dir d 0755
+link d l
+write l ok
+err error opening output: is a directory
+ls d dir 0755 0 -
+ls in file 0644 0 "input\n"
+ls l link 0777 0 "d"
+end
+case link-missing-parent
+link nope/t l
+write l ok
+err error resolving output: no such file or directory
+ls in file 0644 0 "input\n"
+ls l link 0777 0 "nope/t"
+end
+case dir
+dir d 0755
+write d ok
+err error opening output: is a directory
+ls d dir 0755 0 -
+ls in file 0644 0 "input\n"
+end
+case trailing
+dir d 0755
+write d/ ok
+err error opening output: is a directory
+ls d dir 0755 0 -
+ls in file 0644 0 "input\n"
+end
+case trailing-missing
+write nope/ ok
+err error opening output: no such file or directory
+ls in file 0644 0 "input\n"
+end
+case dot
+write . ok
+err error opening output: is a directory
+ls in file 0644 0 "input\n"
+end
+case dotdot
+dir sub 0755
+write sub/.. ok
+err error opening output: is a directory
+ls in file 0644 0 "input\n"
+ls sub dir 0755 0 -
+end
+case missing-parent
+write nope/out ok
+err error resolving output: no such file or directory
+ls in file 0644 0 "input\n"
+end
+case parent-is-file
+file f 0644 x
+write f/out ok
+err error resolving output: not a directory
+ls f file 0644 0 "x"
+ls in file 0644 0 "input\n"
+end
+case parent-via-link
+dir sub 0755
+link sub s
+write s/out ok
+ok
+ls in file 0644 0 "input\n"
+ls s link 0777 0 "sub"
+ls sub dir 0755 0 -
+ls sub/out file 0644 0 "new-data\n"
+end
+case devnull
+write /dev/null ok
+ok
+ls in file 0644 0 "input\n"
+end
+case devnull-fail
+write /dev/null fail
+err boom
+ls in file 0644 0 "input\n"
+end
+case devnull-link
+link /dev/null l
+write l ok
+ok
+ls in file 0644 0 "input\n"
+ls l link 0777 0 "/dev/null"
+end
+case sticky-foreign
+dir st 01777
+file st/f 0644 old
+chown st/f 1000
+write st/f ok
+err error opening output: permission denied
+ls in file 0644 0 "input\n"
+ls st dir 1777 0 -
+ls st/f file 0644 1000 "old"
+end
+case sticky-dirowner
+dir st 01777
+chown st 1000
+file st/f 0644 old
+chown st/f 1000
+write st/f ok
+ok
+ls in file 0644 0 "input\n"
+ls st dir 1777 1000 -
+ls st/f file 0644 0 "new-data\n"
+end
+case sticky-own
+dir st 01777
+file st/f 0644 old
+write st/f ok
+ok
+ls in file 0644 0 "input\n"
+ls st dir 1777 0 -
+ls st/f file 0644 0 "new-data\n"
+end
+case sticky-link
+dir st 01777
+link ../t st/l
+chown st/l 1000
+write st/l ok
+err error resolving output: permission denied
+ls in file 0644 0 "input\n"
+ls st dir 1777 0 -
+ls st/l link 0777 1000 "../t"
+end
+case sticky-new
+dir st 01777
+write st/new ok
+ok
+ls in file 0644 0 "input\n"
+ls st dir 1777 0 -
+ls st/new file 0644 0 "new-data\n"
+end

@@ -243,7 +243,7 @@ public static class Hostfd
 
     // Pins arrays other than the first behind array-backed blocks.
     // Consecutive blocks usually share one array, so one handle serves a run.
-    private struct Pins
+    internal struct Pins
     {
         private byte[]? _last;
         private nint _lastBase;

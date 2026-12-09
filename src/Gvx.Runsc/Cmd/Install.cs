@@ -215,7 +215,19 @@ public sealed partial class Install : ISubCommand
             string rel = Config.IsReleaseVersion(Version.Version.Get()) ? "true" : "false";
             throw new RunscException($"sidecar binaries [{string.Join(' ', missing)}] missing (expected under {GoText.Quote(dir)}); not downloading them (--download-sidecars={_downloadSidecars.Value.String()}, release build: {rel})");
         }
-        throw CmdFuncs.Unported("sidecar download (runsc/cmd/install_sidecars.go: curl, SHA-512 check, and bzip2 tar extraction)");
+        string url = _sidecarURL.Value;
+        if (url.Length == 0)
+        {
+            try
+            {
+                url = InstallSidecarsFuncs.ReleaseTarballURL(Version.Version.Get(), InstallSidecarsFuncs.GoArch);
+            }
+            catch (RunscException e)
+            {
+                throw new RunscException($"missing sidecar binaries [{string.Join(' ', missing)}] (expected under {GoText.Quote(dir)}): {e.Message}", e);
+            }
+        }
+        InstallSidecarsFuncs.Download(url, dir);
     }
 
     [System.Text.RegularExpressions.GeneratedRegex("^native.cgroupdriver=")]

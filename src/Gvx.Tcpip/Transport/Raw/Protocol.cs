@@ -1,8 +1,5 @@
 // Port of pkg/tcpip/transport/raw/protocol.go and the exported NewEndpoint of
 // endpoint.go.
-//
-// EndpointFactory.NewPacketEndpoint returns ErrNotSupported until
-// pkg/tcpip/transport/packet is ported.
 
 using Gvx.Tcpip.Stack;
 using Gvx.Waiter;
@@ -25,11 +22,11 @@ public sealed class EndpointFactory : IRawFactory
     public Error? NewUnassociatedEndpoint(StackT stack, NetworkProtocolNumber netProto, TransportProtocolNumber transProto, Queue waiterQueue, out IEndpoint? ep) =>
         Endpoint.NewEndpoint(stack, netProto, transProto, waiterQueue, associated: false, out ep);
 
-    /// <summary>Creates a packet socket (NewPacketEndpoint). Pending the port of transport/packet.</summary>
+    /// <summary>Creates a packet socket endpoint (NewPacketEndpoint).</summary>
     public Error? NewPacketEndpoint(StackT stack, bool cooked, NetworkProtocolNumber netProto, Queue waiterQueue, out IEndpoint? ep)
     {
-        ep = null;
-        return ErrNotSupported.Instance;
+        ep = Gvx.Tcpip.Transport.Packet.Packet.NewEndpoint(stack, cooked, netProto, waiterQueue);
+        return null;
     }
 }
 

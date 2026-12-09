@@ -109,6 +109,9 @@ func hostfsShadowRun(emitDir, out string) error {
 			return err
 		}
 	}
+	if err := hostfsWindowsShadow(src, tmp, hostfsShadowModule); err != nil {
+		return err
+	}
 	emits, err := os.ReadDir(filepath.Join(oracleDir, emitDir))
 	if err != nil {
 		return err

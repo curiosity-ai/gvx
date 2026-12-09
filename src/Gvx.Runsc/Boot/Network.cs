@@ -3,7 +3,8 @@
 // arguments, as the Network control handler.
 //
 // The NAT blob needs the netfilter socket package, which is not ported, so
-// it fails. The plugin stack is not ported either.
+// it fails. No plugin stack is ported (pkg/sentry/socket/plugin/stack needs
+// cgo), so PluginStack stays null unless a test registers one.
 
 using System.Globalization;
 using Gvx.Runsc.Boot.Sentryapi;
@@ -32,6 +33,9 @@ public sealed class Network
     /// <summary>The kernel, for the NAT table owner.</summary>
     public KernelT? Kernel { get; init; }
 
+    /// <summary>The plugin network stack, if the root namespace has one.</summary>
+    public Gvx.Sentry.Socket.Plugin.IPluginStack? PluginStack { get; init; }
+
     // Go: toTcpipRoute.
     private static TcpipRoute ToTcpipRoute(SentryRoute r, NICID id)
     {
@@ -49,9 +53,26 @@ public sealed class Network
         };
     }
 
-    /// <summary>Initializes the plugin network stack (Go: InitPluginStack). The plugin stack is not ported.</summary>
-    public void InitPluginStack(InitPluginStackArgs args) =>
-        throw new InvalidOperationException("plugin stack is not registered");
+    /// <summary>Initializes the plugin network stack with dups of the payload fds (Go: InitPluginStack).</summary>
+    public void InitPluginStack(InitPluginStackArgs args)
+    {
+        if (PluginStack is null)
+        {
+            throw new InvalidOperationException("plugin stack is not registered");
+        }
+        var files = args.Files ?? [];
+        var fds = new long[files.Length];
+        for (int i = 0; i < files.Length; i++)
+        {
+            int newFD = Gvx.Interop.Posix.Dup((int)files[i].DangerousGetHandle());
+            if (newFD < 0)
+            {
+                throw new InvalidOperationException("failed to dup FD");
+            }
+            fds[i] = newFD;
+        }
+        PluginStack.Init(new Gvx.Sentry.Socket.Plugin.InitStackArgs { InitStr = args.InitStr, FDs = fds });
+    }
 
     /// <summary>
     /// Creates links and routes in the network stack (Go:

@@ -38,6 +38,7 @@ func main() {
 	write(filepath.Join(dir, "journal.txt"), emitJournal)
 	write(filepath.Join(dir, "names.txt"), emitNames)
 	write(filepath.Join(dir, "volume.txt"), emitVolume)
+	write(filepath.Join(dir, "windows.txt"), emitWin)
 }
 
 func write(path string, fn func(w *bufio.Writer)) {
