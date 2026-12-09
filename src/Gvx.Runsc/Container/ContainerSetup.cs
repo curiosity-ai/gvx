@@ -691,7 +691,7 @@ public sealed partial class Container
         t.Start();
     }
 
-    private sealed class GoferToHostRPC(long goferPID)
+    internal sealed class GoferToHostRPC(long goferPID)
     {
         private readonly Lock _mu = new();
         private readonly long _goferPID = goferPID;
@@ -761,14 +761,103 @@ public sealed partial class Container
             }
         }
 
+        /// <summary>
+        /// Returns a descriptor of the user namespace of a helper process
+        /// started in a new user namespace with the given mappings (Go:
+        /// createIDMappedUserNS). The helper stops at exec under ptrace and
+        /// is killed once the descriptor is open. It is forked from the
+        /// calling thread, which lives as long as the process, as Go's is.
+        /// </summary>
+        internal static int CreateIDMappedUserNS(List<LinuxIDMapping>? uidMappings, List<LinuxIDMapping>? gidMappings)
+        {
+            static List<IdMap> Maps(List<LinuxIDMapping>? ms) => ms?.Select(x => new IdMap(x.ContainerID, x.HostID, x.Size)).ToList() ?? [];
+            var fa = new ForkExecArgs
+            {
+                Path = "/proc/self/exe",
+                Argv = ["runsc[getUsernsFD]"],
+                Env = [.. GoOs.Environ()],
+                Cloneflags = 0x10000000 /* CLONE_NEWUSER */,
+                UidMappings = Maps(uidMappings),
+                GidMappings = Maps(gidMappings),
+                Ptrace = true,
+                Pdeathsig = 9 /* SIGKILL */,
+            };
+            int pid = ForkExec.Start(fa);
+            if (pid < 0)
+            {
+                throw new RunscException($"failed to start helper process for userns unshare: fork/exec /proc/self/exe: {Gvx.Host.HostErrno.FromResult(pid).HostMessage()}");
+            }
+            try
+            {
+                string path = $"/proc/{pid}/ns/user";
+                int fd = Posix.Open(GoOs.CString(path), LinuxAbi.O_RDONLY | LinuxAbi.O_CLOEXEC, 0);
+                if (fd < 0)
+                {
+                    throw new RunscException($"failed to open user namespace descriptor for child PID {pid}: open {path}: {Gvx.Host.HostErrno.FromResult(fd).HostMessage()}");
+                }
+                // The helper is an unreaped child, so its PID cannot be reused
+                // before this check: the descriptor names its namespace.
+                int kr = Posix.Kill(pid, 0);
+                if (kr < 0)
+                {
+                    Posix.Close(fd);
+                    throw new RunscException($"failed to verify userns helper process validity: {Gvx.Host.HostErrno.FromResult(kr).HostMessage()}");
+                }
+                return fd;
+            }
+            finally
+            {
+                Posix.Kill(pid, 9 /* SIGKILL */);
+                while (Posix.Wait4(pid, out _, 0x40000000 /* __WALL */) == -(long)Errno.EINTR)
+                {
+                }
+            }
+        }
+
+        // Go: openIDMappedMount. Clones the mount tree of the source and
+        // makes it ID-mapped through the helper's user namespace.
+        internal static Microsoft.Win32.SafeHandles.SafeFileHandle OpenIDMappedMount(OpenMountArgs req)
+        {
+            Mount m = req.Mount!;
+            int usernsFD = CreateIDMappedUserNS(m.UIDMappings, m.GIDMappings);
+            try
+            {
+                ulong openTreeFlags = 1 /* OPEN_TREE_CLONE */ | (ulong)LinuxAbi.O_CLOEXEC /* OPEN_TREE_CLOEXEC */;
+                if ((req.Flags & 0x4000 /* MS_REC */) != 0)
+                {
+                    openTreeFlags |= 0x8000 /* AT_RECURSIVE */;
+                }
+                long r = Posix.SyscallPtr2(428 /* open_tree */, unchecked((ulong)(long)LinuxAbi.AT_FDCWD), GoOs.CString(m.Source), openTreeFlags);
+                if (r < 0)
+                {
+                    throw new RunscException($"open_tree({GoText.Quote(m.Source)}) failed: {Gvx.Host.HostErrno.FromResult(r).HostMessage()}");
+                }
+                int fd = (int)r;
+                uint setattrFlags = (uint)LinuxAbi.AT_EMPTY_PATH;
+                if (m.Options?.Contains("ridmap") == true)
+                {
+                    setattrFlags |= 0x8000 /* AT_RECURSIVE */;
+                }
+                int sr = Posix.MountSetattr(fd, "\0"u8, setattrFlags, 0x100000 /* MOUNT_ATTR_IDMAP */, 0, 0, (ulong)usernsFD);
+                if (sr < 0)
+                {
+                    Posix.Close(fd);
+                    throw new RunscException($"mount_setattr({GoText.Quote(m.Source)}) failed: {Gvx.Host.HostErrno.FromResult(sr).HostMessage()}");
+                }
+                return new Microsoft.Win32.SafeHandles.SafeFileHandle(fd, ownsHandle: true);
+            }
+            finally
+            {
+                Posix.Close(usernsFD);
+            }
+        }
+
         private static Microsoft.Win32.SafeHandles.SafeFileHandle HandleRequest(OpenMountArgs args)
         {
             Mount m = args.Mount ?? throw new RunscException("missing mount");
             if (SU.IsIDMappedMount(m))
             {
-                // Go creates a helper process in a new user namespace with the
-                // mapping and uses it with mount_setattr(MOUNT_ATTR_IDMAP).
-                throw new RunscException($"open_tree({GoText.Quote(m.Source)}) failed: ID-mapped mounts are not supported by this port yet");
+                return OpenIDMappedMount(args);
             }
             int fd = Posix.Open(GoOs.CString(m.Source), LinuxAbi.O_PATH | LinuxAbi.O_CLOEXEC, 0);
             if (fd < 0)

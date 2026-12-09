@@ -65,6 +65,9 @@ public sealed class ForkExecArgs
     /// <summary>A descriptor of the target cgroup directory.</summary>
     public int CgroupFD { get; set; }
 
+    /// <summary>Whether the child calls PTRACE_TRACEME before execve (Go: SysProcAttr.Ptrace).</summary>
+    public bool Ptrace { get; set; }
+
     /// <summary>User ID mappings written to /proc/pid/uid_map, or null.</summary>
     public IReadOnlyList<IdMap>? UidMappings { get; set; }
 
@@ -131,7 +134,8 @@ public static unsafe partial class ForkExec
         // System call numbers, so the child reads no managed statics.
         public long NrRtSigaction, NrRtSigprocmask, NrPrctl, NrClose, NrRead, NrWrite, NrSetsid;
         public long NrSetgroups, NrSetgid, NrSetuid, NrCapget, NrCapset, NrChdir, NrGetppid, NrGetpid;
-        public long NrKill, NrDup3, NrFcntl, NrIoctl, NrExecve, NrExitGroup, NrSetpgid;
+        public long NrKill, NrDup3, NrFcntl, NrIoctl, NrExecve, NrExitGroup, NrSetpgid, NrPtrace;
+        public int Ptrace;
     }
 
     private const long NrClone3 = 435;
@@ -256,6 +260,7 @@ public static unsafe partial class ForkExec
             c->Setctty = a.Setctty ? 1 : 0;
             c->Ctty = a.Ctty;
             c->Pdeathsig = a.Pdeathsig;
+            c->Ptrace = a.Ptrace ? 1 : 0;
             c->HasCred = a.HasCredential ? 1 : 0;
             c->Uid = a.Uid;
             c->Gid = a.Gid;
@@ -478,6 +483,7 @@ public static unsafe partial class ForkExec
         c->NrExecve = x ? 59 : 221;
         c->NrExitGroup = x ? 231 : 94;
         c->NrSetpgid = x ? 109 : 154;
+        c->NrPtrace = x ? 101 : 117;
     }
 
     // Sys returns the result or the negated errno.
@@ -713,6 +719,16 @@ public static unsafe partial class ForkExec
         if (a->Setctty != 0)
         {
             r = Sys(a->NrIoctl, (ulong)a->Ctty, 0x540E /* TIOCSCTTY */, 1);
+            if (r < 0)
+            {
+                goto childerror;
+            }
+        }
+
+        // Trace right before exec, as Go does, so the parent sees the exec stop.
+        if (a->Ptrace != 0)
+        {
+            r = Sys(a->NrPtrace, 0 /* PTRACE_TRACEME */, 0, 0);
             if (r < 0)
             {
                 goto childerror;
