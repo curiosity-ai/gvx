@@ -1,6 +1,7 @@
 // Port of pkg/sentry/vfs/epoll.go, epoll_interest_list.go, and the epoll
 // lock wrappers (epoll_mutex.go, epoll_instance_mutex.go).
 
+using System.Buffers;
 using Gvx.Abi;
 using Gvx.Errors;
 using Gvx.Ilist;
@@ -8,6 +9,55 @@ using Gvx.Sentry.Kernel.Auth;
 using Gvx.Waiter;
 
 namespace Gvx.Sentry.Vfs;
+
+/// <summary>
+/// Event storage for EpollInstance.ReadEvents: a caller span (usually on
+/// the stack) that grows into an array rented from the shared pool, as Go's
+/// append grows the slice. Dispose returns the array.
+/// </summary>
+public ref struct EpollEventBuffer
+{
+    /// <summary>The current storage.</summary>
+    public Span<EpollEvent> Span;
+
+    private EpollEvent[]? _rented;
+    private readonly bool _grow;
+
+    public EpollEventBuffer(Span<EpollEvent> initial, bool grow = true)
+    {
+        Span = initial;
+        _grow = grow;
+    }
+
+    /// <summary>Makes room for more than n events, keeping the first n.</summary>
+    internal void Grow(int n, int maxEvents)
+    {
+        if (!_grow)
+        {
+            throw new IndexOutOfRangeException();
+        }
+        int size = (int)Math.Min(maxEvents, Math.Max(2L * n, 64L));
+        var next = ArrayPool<EpollEvent>.Shared.Rent(size);
+        Span[..n].CopyTo(next);
+        if (_rented is not null)
+        {
+            ArrayPool<EpollEvent>.Shared.Return(_rented);
+        }
+        _rented = next;
+        Span = next;
+    }
+
+    /// <summary>Returns a rented array to the pool.</summary>
+    public void Dispose()
+    {
+        if (_rented is not null)
+        {
+            ArrayPool<EpollEvent>.Shared.Return(_rented);
+            _rented = null;
+            Span = default;
+        }
+    }
+}
 
 /// <summary>Links epoll interests into ready lists.</summary>
 internal struct EpollInterestLinker : ILinker<EpollInterest>
@@ -354,9 +404,21 @@ public sealed partial class EpollInstance : FileDescriptionImpl
 
     /// <summary>
     /// Writes up to maxEvents ready events into events (Go ReadEvents, which
-    /// appends to a slice). Returns the number written. Allocates nothing.
+    /// appends to a slice). Returns the number written. Allocates nothing;
+    /// events must hold every ready event up to maxEvents.
     /// </summary>
     public int ReadEvents(Span<EpollEvent> events, int maxEvents)
+    {
+        var buf = new EpollEventBuffer(events, grow: false);
+        return ReadEvents(ref buf, maxEvents);
+    }
+
+    /// <summary>
+    /// Writes up to maxEvents ready events into buf, growing it from the
+    /// array pool when its span fills, as Go's append grows the slice.
+    /// Returns the number written; the events are buf.Span[..n].
+    /// </summary>
+    public int ReadEvents(ref EpollEventBuffer buf, int maxEvents)
     {
         lock (InterestMu)
         {
@@ -398,7 +460,11 @@ public sealed partial class EpollInstance : FileDescriptionImpl
                     {
                         requeue.PushBack(epi);
                     }
-                    events[i] = new EpollEvent { Events = ievents.ToLinux(), Data0 = epi.UserData0, Data1 = epi.UserData1 };
+                    if (i == buf.Span.Length)
+                    {
+                        buf.Grow(i, maxEvents);
+                    }
+                    buf.Span[i] = new EpollEvent { Events = ievents.ToLinux(), Data0 = epi.UserData0, Data1 = epi.UserData1 };
                     i++;
                     if (i == maxEvents)
                     {
