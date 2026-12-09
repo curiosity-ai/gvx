@@ -20,6 +20,7 @@ package kernelgolden
 //	fs pmount <path>                          mount a tmpfs on a private MemoryFile; print its index
 
 import (
+	"encoding/hex"
 	"fmt"
 	"os"
 	"reflect"
@@ -32,6 +33,7 @@ import (
 	"z.gfire.dev/gvx/pkg/atomicbitops"
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/memutil"
+	"z.gfire.dev/gvx/pkg/sentry/blockdev"
 	"z.gfire.dev/gvx/pkg/sentry/checkpoint"
 	"z.gfire.dev/gvx/pkg/sentry/devices/memdev"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
@@ -79,6 +81,9 @@ func kernelRegisterFS(f *kernelFixture, name string) {
 		vfsObj.MustRegisterFilesystemType(name, ext4lite.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	case cgroupfs.Name:
 		vfsObj.MustRegisterFilesystemType(name, &cgroupfs.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
+	case sys.BPFName:
+		// By value, as pkg/gvx's boot code registers it.
+		vfsObj.MustRegisterFilesystemType(name, sys.BPFFilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	case cgroup2fs.Name:
 		vfsObj.MustRegisterFilesystemType(name, &cgroup2fs.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	case tmpfs.Name:
@@ -294,6 +299,23 @@ func kernelFsOp(f *kernelFixture, line string) {
 			}
 			out = fmt.Sprintf("mode=%#o nlink=%d uid=%d gid=%d ino=%d size=%d rdev=%d:%d dev=%d:%d",
 				st.Mode, st.Nlink, st.UID, st.GID, st.Ino, st.Size, st.RdevMajor, st.RdevMinor, st.DevMajor, st.DevMinor)
+		case "setxattr":
+			// "setxattr <fd> <path> <name> <hex>" sets an extended attribute.
+			pop, done := at(1)
+			defer done()
+			v, _ := hex.DecodeString(fs[4])
+			err := vfsObj.SetXattrAt(t, creds, pop, &vfs.SetXattrOptions{Name: fs[3], Value: string(v)})
+			out = strconv.FormatInt(kernelErrno(err), 10)
+		case "getxattr":
+			// "getxattr <fd> <path> <name>" prints an extended attribute.
+			pop, done := at(1)
+			defer done()
+			v, err := vfsObj.GetXattrAt(t, creds, pop, &vfs.GetXattrOptions{Name: fs[3], Size: 4096})
+			if err != nil {
+				out = strconv.FormatInt(kernelErrno(err), 10)
+				return
+			}
+			out = hex.EncodeToString([]byte(v))
 		case "readlink":
 			pop, done := at(1)
 			defer done()
@@ -303,6 +325,41 @@ func kernelFsOp(f *kernelFixture, line string) {
 				return
 			}
 			out = strconv.Quote(target)
+		case "disk":
+			// "disk <sectors> <ro>" adds a disk to the kernel's block device
+			// registry and prints its name.
+			d, err := blockdev.Of(vfsObj).Add(blockdev.Options{SectorsCount: uint64(n(1)), ReadOnly: n(2) != 0})
+			if err != nil {
+				f.t.Fatalf("blockdev Add: %v", err)
+			}
+			out = d.Name
+		case "renumber":
+			// "renumber <mount> <dir> <a,b,...>" gives the named children of
+			// dir their inode numbers in the listed order. Go creates them
+			// while it walks a map, so their numbers come in random order;
+			// the port creates them in the listed order.
+			sd := mountRoot(1).Dentry().Impl().(*kernfs.Dentry)
+			d, err := sd.WalkDentryTree(t, vfsObj, fspath.Parse("/"+fs[2]))
+			if err != nil {
+				f.t.Fatalf("WalkDentryTree(%q): %v", fs[2], err)
+			}
+			defer d.DecRef(t)
+			oc := kernelField(reflect.ValueOf(d.Inode()).Elem(), "OrderedChildren")
+			byName := map[string]*atomicbitops.Uint64{}
+			for sl := kernelField(kernelField(oc, "order"), "head"); !sl.IsNil(); sl = kernelField(kernelField(sl.Elem(), "slotEntry"), "next") {
+				attrs := kernelField(reflect.ValueOf(kernelField(sl.Elem(), "inode").Interface()).Elem(), "InodeAttrs")
+				byName[kernelField(sl.Elem(), "name").String()] = kernelField(attrs, "ino").Addr().Interface().(*atomicbitops.Uint64)
+			}
+			names := strings.Split(fs[3], ",")
+			var inos []uint64
+			for _, name := range names {
+				inos = append(inos, byName[name].Load())
+			}
+			sort.Slice(inos, func(i, j int) bool { return inos[i] < inos[j] })
+			for i, name := range names {
+				byName[name].Store(inos[i])
+			}
+			out = "0"
 		case "getdents":
 			file := t.GetFile(int32(n(1)))
 			if file == nil {

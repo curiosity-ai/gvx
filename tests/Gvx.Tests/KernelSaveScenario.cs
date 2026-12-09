@@ -194,6 +194,58 @@ internal static class KernelSaveScenario
             "fs mount cgroup2", "fs mkdir 0 c1 0o755", "fs open 0 c1 0x10000", "fs open 0 c1/cgroup.events 0", "sock fread 1 5",
             "fs open 0 c1/cgroup.type 0", "fs open 0 c1/cgroup.freeze 0", "fs open 0 c1/cgroup.max.depth 0",
         ],
+        "cgroup2ctl" =>
+        [
+            "fs mount cgroup2", "fs open 0 . 0x10000", "fs open 0 cgroup.subtree_control 0x1",
+            "sock fwrite 1 2b637075202b637075736574202b696f202b6d656d6f7279202b70696473", "fs mkdir 0 c1 0o755",
+            "fs open 0 c1/memory.max 0x1", "sock fwrite 2 31303733373431383234", "fs open 0 c1/memory.high 0x1",
+            "sock fwrite 3 353336383730393132", "fs open 0 c1/memory.oom.group 0x1", "sock fwrite 4 31",
+            "fs open 0 c1/memory.min 0x1", "sock fwrite 5 34303936", "fs open 0 c1/memory.low 0x1", "sock fwrite 6 38313932",
+            "fs open 0 c1/memory.swap.max 0x1", "sock fwrite 7 30", "fs open 0 c1/memory.swap.high 0x1",
+            "sock fwrite 8 3635353336", "fs open 0 c1/pids.max 0x1", "sock fwrite 9 3530", "fs open 0 c1/cpu.max 0x1",
+            "sock fwrite 10 353030303020313030303030", "fs open 0 c1/cpu.weight 0x1", "sock fwrite 11 323030",
+            "fs open 0 c1/cpu.max.burst 0x1", "sock fwrite 12 31303030", "fs open 0 c1/cpu.idle 0x1", "sock fwrite 13 31",
+            "fs open 0 c1/cpuset.cpus 0x1", "sock fwrite 14 30", "fs open 0 c1/cpuset.mems 0x1", "sock fwrite 15 30",
+            "fs open 0 c1/io.weight 0x1", "sock fwrite 16 64656661756c7420333030", "fs open 0 c1/io.max 0x1",
+            "sock fwrite 17 383a3020726270733d313034383537362077696f70733d313030", "fs open 0 c1/pids.events 0",
+            "fs open 0 c1/memory.events.local 0", "sock fread 18 5",
+        ],
+        "cgroup2klog" =>
+        [
+            "fs mount cgroup2", "klog emit 6 68656c6c6f206b65726e656c", "klog emit 3 6c696e652074776f0a6c696e65207468726565",
+            "klog mem 0x40000000",
+        ],
+        "sysvsem" =>
+        [
+            "ipc semget 4321 3 0x3b6", "ipc semset 1 0 5", "ipc semop 1 1 2", "ipc semget 0 2 0x1b6", "ipc msgget 777 0x3b6",
+            "ipc msgsnd 1 1 68656c6c6f", "ipc msgsnd 1 2 776f726c64", "ipc msgget 0 0x1b6", "ipc msgsnd 2 5 78",
+            "ipc msgrcv 2 0 16", "ipc msgsnd 2 6 7a7a",
+        ],
+        "procconf" =>
+        [
+            "fs mount proc", "fs open 0 sys/net/ipv4/conf 0x10000", "fs open 0 sys/net/ipv4/conf/lo/route_localnet 0x2",
+            "fs open 0 sys/net/ipv4/conf/lo/rp_filter 0x2",
+            "fs open 0 sys/net/ipv4/conf/lo/forwarding 0x2",
+            "fs open 0 sys/net/ipv4/conf/lo/accept_local 0x2", "fs open 0 sys/net/ipv4/neigh 0x10000",
+            "fs open 0 sys/net/ipv6/conf/lo 0x10000", "fs open 0 sys/net/bridge 0x10000",
+            "fs renumber 0 sys/net/bridge bridge-nf-call-arptables,bridge-nf-filter-pppoe-tagged,bridge-nf-filter-vlan-tagged,bridge-nf-pass-vlan-input-dev",
+            "fs open 0 sys/net/bridge/bridge-nf-call-arptables 0x2", "sock fwrite 8 30", "fs open 0 sys/net/ipv4/conf/default/rp_filter 0",
+        ],
+        "sysdev" =>
+        [
+            "fs disk 2048 1", "fs mount sysfs", "fs open 0 class/net/lo 0x10000", "fs open 0 class/net/lo/mtu 0",
+            "sock fread 1 2", "fs open 0 block/vda 0x10000", "fs open 0 block/vda/size 0", "fs open 0 block/vda/ro 0",
+            "fs mount bpf", "fs mkdir 1 maps 0o700", "fs open 1 maps 0x10000",
+        ],
+        "acl" =>
+        [
+            "fs mount tmpfs", "fs open 0 . 0x10000", "fs mkdirat 0 d 0o755", "fs mknodat 0 d/f 0o100644 0 0",
+            "fs setxattr 0 d/f system.posix_acl_access 0200000001000600ffffffff02000400e803000002000200e903000004000400ffffffff10000600ffffffff20000400ffffffff",
+            "fs setxattr 0 d system.posix_acl_default 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff",
+            "fs mknodat 0 d/g 0o100640 0 0", "fs mount tmpfs", "fs mount tmpfs", "fs mknod 2 lf 0o100644 0 0", "fs overlay 1 2",
+            "fs open 3 . 0x10000",
+            "fs setxattr 1 lf system.posix_acl_access 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff",
+        ],
         "procsysconf" =>
         [
             "fs mount proc", "fs open 0 sys/net/ipv4/conf/lo 0x10000", "fs open 0 sys/net/ipv4/conf/lo/route_localnet 0x2", "sock fwrite 1 31",
@@ -365,6 +417,58 @@ internal static class KernelSaveScenario
             "sock fread 1 64", "sock fread 2 64", "sock fread 3 64", "sock fread 4 64", "fs getdents 0", "fs stat 0 cgroup.kill",
             "fs mkdirat 0 c2 0o755", "fs openat 0 c2/cgroup.events 0", "sock fread 5 64",
         ],
+        "cgroup2ctl" =>
+        [
+            "sock fread 18 64", "sock fread 19 64", "sock fwrite 9 313530", "sock fwrite 17 383a3020726270733d6d6178",
+            "sock fwrite 2 6d6178", "fs openat 0 c1 0x10000", "fs getdents 20", "fs openat 0 c1/memory.max 0",
+            "sock fread 21 128", "fs openat 0 c1/memory.high 0", "sock fread 22 128", "fs openat 0 c1/memory.oom.group 0",
+            "sock fread 23 128", "fs openat 0 c1/memory.min 0", "sock fread 24 128", "fs openat 0 c1/memory.low 0",
+            "sock fread 25 128", "fs openat 0 c1/memory.swap.max 0", "sock fread 26 128", "fs openat 0 c1/memory.swap.high 0",
+            "sock fread 27 128", "fs openat 0 c1/memory.swap.current 0", "sock fread 28 128",
+            "fs openat 0 c1/memory.swap.peak 0", "sock fread 29 128", "fs openat 0 c1/memory.swap.events 0", "sock fread 30 128",
+            "fs openat 0 c1/memory.events 0", "sock fread 31 128", "fs openat 0 c1/memory.events.local 0", "sock fread 32 128",
+            "fs openat 0 c1/memory.current 0", "sock fread 33 128", "fs openat 0 c1/pids.max 0", "sock fread 34 128",
+            "fs openat 0 c1/pids.current 0", "sock fread 35 128", "fs openat 0 c1/pids.peak 0", "sock fread 36 128",
+            "fs openat 0 c1/pids.events.local 0", "sock fread 37 128", "fs openat 0 c1/cpu.max 0", "sock fread 38 128",
+            "fs openat 0 c1/cpu.weight 0", "sock fread 39 128", "fs openat 0 c1/cpu.max.burst 0", "sock fread 40 128",
+            "fs openat 0 c1/cpu.idle 0", "sock fread 41 128", "fs openat 0 c1/cpuset.cpus 0", "sock fread 42 128",
+            "fs openat 0 c1/cpuset.mems 0", "sock fread 43 128", "fs openat 0 c1/cpuset.cpus.effective 0", "sock fread 44 128",
+            "fs openat 0 c1/cpuset.mems.effective 0", "sock fread 45 128", "fs openat 0 c1/io.weight 0", "sock fread 46 128",
+            "fs openat 0 c1/io.max 0", "sock fread 47 128", "fs openat 0 c1/cgroup.controllers 0", "sock fread 48 128",
+            "fs openat 0 cgroup.subtree_control 0", "sock fread 49 128",
+        ],
+        "cgroup2klog" =>
+        [
+            "klog dump", "klog emit 4 616674657220726573746f7265", "klog dump",
+        ],
+        "sysvsem" =>
+        [
+            "ipc semget1 1 0", "ipc semget1 1 1", "ipc semget1 1 2", "ipc semop 1 0 -5", "ipc semop 1 0 -1", "ipc semget1 1 0",
+            "ipc semget 4321 0 0", "ipc semget 4321 3 0x7b6", "ipc msgstat 1", "ipc msgrcv 1 2 16", "ipc msgrcv 1 0 16",
+            "ipc msgrcv 1 0 16", "ipc msgstat 1", "ipc msgget 777 0", "ipc msgsnd 1 9 7a", "ipc msgstat 1", "ipc msgstat 2",
+            "ipc msgrcv 2 0 16",
+        ],
+        "procconf" =>
+        [
+            "fs getdents 0", "fs openat 0 lo/route_localnet 0", "sock fread 10 16", "fs openat 0 lo/rp_filter 0",
+            "sock fread 11 16", "fs openat 0 lo/forwarding 0", "sock fread 12 16", "fs openat 0 lo/accept_local 0",
+            "sock fread 13 16", "fs openat 0 lo/arp_ignore 0", "sock fread 14 16", "fs getdents 5", "fs openat 5 lo 0x10000",
+            "fs getdents 15", "fs getdents 6", "fs getdents 7", "fs openat 7 bridge-nf-call-arptables 0", "sock fread 16 16",
+            "fs openat 0 lo/rp_filter 0", "sock fread 17 16", "sock fread 9 16",
+        ],
+        "sysdev" =>
+        [
+            "sock fread 1 16", "fs getdents 0", "fs openat 0 operstate 0", "sock fread 6 16",
+            "fs openat 0 statistics/rx_bytes 0", "sock fread 7 16", "fs openat 0 ifindex 0", "sock fread 8 16",
+            "sock fread 3 32", "sock fread 4 8", "fs getdents 2", "fs openat 2 queue/scheduler 0", "sock fread 9 16", "fs getdents 5", "fs mkdirat 5 sub 0o755", "fs stat 5 sub",
+            "fs getdents 5",
+        ],
+        "acl" =>
+        [
+            "fs getxattr 0 d/f system.posix_acl_access", "fs getxattr 0 d system.posix_acl_default",
+            "fs getxattr 0 d/g system.posix_acl_access", "fs stat 0 d/g", "fs mknodat 0 d/h 0o100600 0 0",
+            "fs getxattr 0 d/h system.posix_acl_access", "fs getxattr 1 lf system.posix_acl_access", "fs stat 1 lf",
+        ],
         "procsysconf" => ["fs openat 0 route_localnet 0", "sock fread 2 16"],
         _ => null,
     };
@@ -388,6 +492,11 @@ internal static class KernelSaveScenario
         if (line == "pty open")
         {
             PtyOpen(f);
+            return;
+        }
+        if (line.StartsWith("klog ", StringComparison.Ordinal))
+        {
+            KlogOp(f, line[5..]);
             return;
         }
         if (line.StartsWith("fs ", StringComparison.Ordinal))
@@ -563,6 +672,47 @@ internal static class KernelSaveScenario
     /// Runs one key operation on a task (Go kernelKeyOp): "join tid desc"
     /// ("-" for an anonymous keyring) or "lookup tid id".
     /// </summary>
+    // Go: kernelKlogOp. "emit <level> <hex>" appends a kernel record, "mem
+    // <n>" sets the reported memory, and "dump" prints the ring and the
+    // reported memory.
+    private static void KlogOp(KernelTestFixture f, string line)
+    {
+        f.Out.Add("> klog " + line);
+        string[] fs = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        string output;
+        switch (fs[0])
+        {
+            case "emit":
+                Gvx.Sentry.Kernel.KernelLog log = f.K.KernelLog();
+                log.Emit(Gvx.Sentry.Kernel.KernelLogConsts.LogFacilityKern, int.Parse(fs[1], inv), Convert.FromHexString(fs[2]));
+                output = log.NextSeq().ToString(inv);
+                break;
+            case "mem":
+                f.K.SetReportedMemory(Convert.ToUInt64(fs[1], 16));
+                output = "0";
+                break;
+            case "dump":
+                bool ok = f.K.ReportedMemory(out ulong mem);
+                output = $"mem={mem}/{(ok ? "true" : "false")} buflen={f.K.KernelLogBufLen()}";
+                if (f.K.LookupKernelLog() is { } l)
+                {
+                    output += $" first={l.FirstSeq()} next={l.NextSeq()} clear={l.ClearSeq()}";
+                    for (ulong seq = l.FirstSeq(); seq < l.NextSeq(); seq++)
+                    {
+                        if (l.Lookup(seq, out Gvx.Sentry.Kernel.KernelLogRecord r))
+                        {
+                            output += $" {r.Seq}:{r.Facility}:{r.Level}:{r.Time}:{Convert.ToHexStringLower(r.Text)}";
+                        }
+                    }
+                }
+                break;
+            default:
+                throw new InvalidOperationException($"unknown klog op {line}");
+        }
+        f.Out.Add("= " + output);
+    }
+
     private static void KeyOp(KernelTestFixture f, string line)
     {
         f.Out.Add("> key " + line);

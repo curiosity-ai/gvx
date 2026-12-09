@@ -25,6 +25,10 @@ internal partial class SysFilesystem : Vfs.IFilesystemImplPrepareSave
 
     internal M.Filesystem ToModel(ModelSaver s)
     {
+        if (this is BPFFilesystem b)
+        {
+            return b.ToBpfModel(s).filesystem;
+        }
         if (GetType() != typeof(SysFilesystem))
         {
             throw new StateException($"{GetType().FullName} is not saved by the port");
@@ -34,11 +38,17 @@ internal partial class SysFilesystem : Vfs.IFilesystemImplPrepareSave
             return m;
         }
         m = s.Add(this, new M.Filesystem());
+        FillSysModel(s, m);
+        m.root = Root?.DirModel(s);
+        return m;
+    }
+
+    /// <summary>Fills the fields of m but the root.</summary>
+    internal void FillSysModel(ModelSaver s, M.Filesystem m)
+    {
         FillKernfsModel(s, m.Filesystem_);
         m.devMinor = DevMinor;
         m.productName = S.S(ProductName);
-        m.root = Root?.DirModel(s);
-        return m;
     }
 
     internal static SysFilesystem? Load(ModelLoader l, M.Filesystem? m) => l.Obj(m, m =>
@@ -356,12 +366,20 @@ internal static class SysModels
     internal static object? Model(ModelSaver s, object live) => live switch
     {
         FilesystemType t => t.ToModel(s),
+        BPFFilesystem f => f.ToBpfModel(s),
         SysFilesystem f => f.ToModel(s),
         LazyDir d => d.ToModel(s),
         CgroupDir d => d.ToModel(s),
         BPFMountDir d => d.ToModel(s),
         BlockListDir d => d.ToModel(s),
         NetClassDir d => d.ToModel(s),
+        NetLinkDir d => d.ToModel(s),
+        DiskDir d => d.ToModel(s),
+        BPFDir d => d.ToModel(s),
+        BPFFilesystemType t => t.ToModel(s),
+        NetLinkFile f => f.ToModel(s),
+        DiskFile f => f.ToModel(s),
+        ErrorFile f => f.ToModel(s),
         SysDir d => d.DirModel(s),
         CpuFile f => f.ToModel(s),
         SysStaticFile f => f.ToModel(s),
@@ -381,6 +399,14 @@ internal static class SysModels
         M.BpfMountDir d => BPFMountDir.Load(l, d),
         M.BlockListDir d => BlockListDir.Load(l, d),
         M.NetClassDir d => NetClassDir.Load(l, d),
+        M.NetLinkDir d => NetLinkDir.Load(l, d),
+        M.DiskDir d => DiskDir.Load(l, d),
+        M.BpfDir d => BPFDir.Load(l, d),
+        M.BpfFilesystem f => BPFFilesystem.Load(l, f),
+        M.BPFFilesystemType => l.Obj((M.BPFFilesystemType)m, _ => new BPFFilesystemType(), static (_, _) => { }),
+        M.NetLinkFile f => NetLinkFile.Load(l, f),
+        M.DiskFile f => DiskFile.Load(l, f),
+        M.ErrorFile f => ErrorFile.Load(l, f),
         M.Dir d => SysDir.LoadDir(l, d),
         M.CpuFile f => CpuFile.Load(l, f),
         M.StaticFile f => SysStaticFile.Load(l, f),

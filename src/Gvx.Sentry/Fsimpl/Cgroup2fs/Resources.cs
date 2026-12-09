@@ -375,8 +375,10 @@ internal sealed partial class CpuCtrl : IController
     }
 
     // cpu.max.
-    private sealed class CpuMax(CpuCtrl cc) : IWritableDynamicBytesSource
+    private sealed partial class CpuMax(CpuCtrl cc) : IWritableDynamicBytesSource
     {
+        internal CpuCtrl SavedCc => cc;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             long quota = cc._maxUSec.Load();
@@ -430,8 +432,10 @@ internal sealed partial class CpuCtrl : IController
     }
 
     // cpu.weight.
-    private sealed class CpuWeight(CpuCtrl cc) : IWritableDynamicBytesSource
+    private sealed partial class CpuWeight(CpuCtrl cc) : IWritableDynamicBytesSource
     {
+        internal CpuCtrl SavedCc => cc;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             W(buf, $"{cc._weight.Load()}\n");
@@ -461,8 +465,10 @@ internal sealed partial class CpuCtrl : IController
     }
 
     // cpu.max.burst.
-    private sealed class CpuMaxBurst(CpuCtrl cc) : IWritableDynamicBytesSource
+    private sealed partial class CpuMaxBurst(CpuCtrl cc) : IWritableDynamicBytesSource
     {
+        internal CpuCtrl SavedCc => cc;
+
         private AtomicInt64 _burstUSec;
 
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
@@ -511,7 +517,7 @@ internal sealed partial class CpuCtrl : IController
     }
 
     // cpu.idle.
-    private sealed class CpuIdle : IWritableDynamicBytesSource
+    private sealed partial class CpuIdle : IWritableDynamicBytesSource
     {
         private AtomicBool _idle;
 
@@ -602,13 +608,13 @@ internal sealed partial class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint 
 
     internal InterfaceFile[] XplatInterfaceFiles() =>
     [
-        new("memory.min", new LimitValue(0), 0x1A4),
-        new("memory.low", new LimitValue(0), 0x1A4),
-        new("memory.swap.max", new LimitValue(long.MaxValue), 0x1A4),
-        new("memory.swap.high", new LimitValue(long.MaxValue), 0x1A4),
-        new("memory.swap.current", new Fixed("0\n"), 0x124),
-        new("memory.swap.peak", new Fixed("0\n"), 0x124),
-        new("memory.swap.events", new Fixed("high 0\nmax 0\nfail 0\n"), 0x124) { IsEvent = true },
+        new("memory.min", new LimitValue(0, LimitValue.Kind.Min), 0x1A4),
+        new("memory.low", new LimitValue(0, LimitValue.Kind.Low), 0x1A4),
+        new("memory.swap.max", new LimitValue(long.MaxValue, LimitValue.Kind.SwapMax), 0x1A4),
+        new("memory.swap.high", new LimitValue(long.MaxValue, LimitValue.Kind.SwapHigh), 0x1A4),
+        new("memory.swap.current", new Fixed("0\n", Fixed.Kind.SwapCurrent), 0x124),
+        new("memory.swap.peak", new Fixed("0\n", Fixed.Kind.SwapPeak), 0x124),
+        new("memory.swap.events", new Fixed("high 0\nmax 0\nfail 0\n", Fixed.Kind.SwapEvents), 0x124) { IsEvent = true },
         new("memory.events.local", new MemoryEvents(this, true), 0x124) { IsEvent = true, OnEventCreated = f => LocalEventsFile = f },
     ];
 
@@ -779,8 +785,12 @@ internal sealed partial class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint 
     }
 
     // memory.events and memory.events.local.
-    private sealed class MemoryEvents(MemoryCtrl m, bool local) : IDynamicBytesSource
+    private sealed partial class MemoryEvents(MemoryCtrl m, bool local) : IDynamicBytesSource
     {
+        internal MemoryCtrl SavedM => m;
+
+        internal bool SavedLocal => local;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             ulong max = local ? m._localHitMax.Load() : m._hitMax.Load();
@@ -793,8 +803,10 @@ internal sealed partial class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint 
     }
 
     // memory.current.
-    private sealed class MemoryCurrent(MemoryCtrl m) : IDynamicBytesSource
+    private sealed partial class MemoryCurrent(MemoryCtrl m) : IDynamicBytesSource
     {
+        internal MemoryCtrl SavedM => m;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             W(buf, $"{GetUsage(KernelT.KernelFromContext(ctx)!, m.SubtreeIDs())}\n");
@@ -846,8 +858,12 @@ internal sealed partial class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint 
 
     // memory.max and memory.high. A finite memory.max is recorded, but the
     // enforcer is not ported.
-    private sealed class MemoryLimit(MemoryCtrl m, MemoryLimit.Kind kind) : IWritableDynamicBytesSource
+    private sealed partial class MemoryLimit(MemoryCtrl m, MemoryLimit.Kind kind) : IWritableDynamicBytesSource
     {
+        internal MemoryCtrl SavedM => m;
+
+        internal Kind SavedKind => kind;
+
         public enum Kind
         {
             Max,
@@ -876,8 +892,10 @@ internal sealed partial class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint 
     }
 
     // memory.oom.group.
-    private sealed class MemoryOOMGroup(MemoryCtrl m) : IWritableDynamicBytesSource
+    private sealed partial class MemoryOOMGroup(MemoryCtrl m) : IWritableDynamicBytesSource
     {
+        internal MemoryCtrl SavedM => m;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             W(buf, m._oomGroup.Load() ? "1\n" : "0\n");
@@ -906,9 +924,20 @@ internal sealed partial class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint 
         }
     }
 
-    // memory.min, memory.low, memory.swap.max, and memory.swap.high.
-    private sealed class LimitValue(long initial) : IWritableDynamicBytesSource
+    // memory.min, memory.low, memory.swap.max, and memory.swap.high; kind
+    // names the Go type (memoryMin, memoryLow, memorySwapMax, memorySwapHigh).
+    private sealed partial class LimitValue(long initial, LimitValue.Kind kind) : IWritableDynamicBytesSource
     {
+        public enum Kind
+        {
+            Min,
+            Low,
+            SwapMax,
+            SwapHigh,
+        }
+
+        internal Kind SavedKind => kind;
+
         private AtomicInt64 _bytes = new(initial);
 
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
@@ -921,9 +950,19 @@ internal sealed partial class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint 
             WriteMemoryLimit(ctx, src, ref _bytes, out n);
     }
 
-    // Files with fixed contents.
-    private sealed class Fixed(string text) : IDynamicBytesSource
+    // Files with fixed contents; kind names the Go type (memorySwapCurrent,
+    // memorySwapPeak, memorySwapEvents).
+    private sealed partial class Fixed(string text, Fixed.Kind kind) : IDynamicBytesSource
     {
+        public enum Kind
+        {
+            SwapCurrent,
+            SwapPeak,
+            SwapEvents,
+        }
+
+        internal Kind SavedKind => kind;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             W(buf, text);
@@ -1005,8 +1044,12 @@ internal sealed partial class CpusetCtrl(CgroupNode c, CpusetCtrl? parent) : ICo
     }
 
     // cpuset.cpus and cpuset.mems.
-    private sealed class CpusetList(CpusetCtrl cs, bool cpus) : IWritableDynamicBytesSource
+    private sealed partial class CpusetList(CpusetCtrl cs, bool cpus) : IWritableDynamicBytesSource
     {
+        internal CpusetCtrl SavedCs => cs;
+
+        internal bool SavedCpus => cpus;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             lock (cs.Mu)
@@ -1303,8 +1346,10 @@ internal sealed partial class IoCtrl(CgroupNode c, IoCtrl? parent) : IController
     }
 
     // io.weight.
-    private sealed class IoWeight(IoCtrl io) : IWritableDynamicBytesSource
+    private sealed partial class IoWeight(IoCtrl io) : IWritableDynamicBytesSource
     {
+        internal IoCtrl SavedIo => io;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             ulong defW;
@@ -1379,8 +1424,10 @@ internal sealed partial class IoCtrl(CgroupNode c, IoCtrl? parent) : IController
     }
 
     // io.max.
-    private sealed class IoMax(IoCtrl io) : IWritableDynamicBytesSource
+    private sealed partial class IoMax(IoCtrl io) : IWritableDynamicBytesSource
     {
+        internal IoCtrl SavedIo => io;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             List<KeyValuePair<ulong, MaxRule>> rows;

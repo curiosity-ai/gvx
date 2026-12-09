@@ -21,11 +21,13 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/binary"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -1191,6 +1193,263 @@ var kernelSaveScenarios = []struct {
 		"fs openat 0 c2/cgroup.events 0",
 		"sock fread 5 64",
 	}},
+	// A cgroup2 child cgroup with every controller enabled: the control
+	// files of the cpu, cpuset, io, memory, and pids controllers, written
+	// before the save and read after the restore.
+	{"cgroup2ctl", []string{
+		"fs mount cgroup2",
+		"fs open 0 . 0x10000",
+		"fs open 0 cgroup.subtree_control 0x1",
+		"sock fwrite 1 2b637075202b637075736574202b696f202b6d656d6f7279202b70696473",
+		"fs mkdir 0 c1 0o755",
+		"fs open 0 c1/memory.max 0x1",
+		"sock fwrite 2 31303733373431383234",
+		"fs open 0 c1/memory.high 0x1",
+		"sock fwrite 3 353336383730393132",
+		"fs open 0 c1/memory.oom.group 0x1",
+		"sock fwrite 4 31",
+		"fs open 0 c1/memory.min 0x1",
+		"sock fwrite 5 34303936",
+		"fs open 0 c1/memory.low 0x1",
+		"sock fwrite 6 38313932",
+		"fs open 0 c1/memory.swap.max 0x1",
+		"sock fwrite 7 30",
+		"fs open 0 c1/memory.swap.high 0x1",
+		"sock fwrite 8 3635353336",
+		"fs open 0 c1/pids.max 0x1",
+		"sock fwrite 9 3530",
+		"fs open 0 c1/cpu.max 0x1",
+		"sock fwrite 10 353030303020313030303030",
+		"fs open 0 c1/cpu.weight 0x1",
+		"sock fwrite 11 323030",
+		"fs open 0 c1/cpu.max.burst 0x1",
+		"sock fwrite 12 31303030",
+		"fs open 0 c1/cpu.idle 0x1",
+		"sock fwrite 13 31",
+		"fs open 0 c1/cpuset.cpus 0x1",
+		"sock fwrite 14 30",
+		"fs open 0 c1/cpuset.mems 0x1",
+		"sock fwrite 15 30",
+		"fs open 0 c1/io.weight 0x1",
+		"sock fwrite 16 64656661756c7420333030",
+		"fs open 0 c1/io.max 0x1",
+		"sock fwrite 17 383a3020726270733d313034383537362077696f70733d313030",
+		"fs open 0 c1/pids.events 0",
+		"fs open 0 c1/memory.events.local 0",
+		"sock fread 18 5",
+	}, []string{
+		"sock fread 18 64",
+		"sock fread 19 64",
+		"sock fwrite 9 313530",
+		"sock fwrite 17 383a3020726270733d6d6178",
+		"sock fwrite 2 6d6178",
+		"fs openat 0 c1 0x10000",
+		"fs getdents 20",
+		"fs openat 0 c1/memory.max 0",
+		"sock fread 21 128",
+		"fs openat 0 c1/memory.high 0",
+		"sock fread 22 128",
+		"fs openat 0 c1/memory.oom.group 0",
+		"sock fread 23 128",
+		"fs openat 0 c1/memory.min 0",
+		"sock fread 24 128",
+		"fs openat 0 c1/memory.low 0",
+		"sock fread 25 128",
+		"fs openat 0 c1/memory.swap.max 0",
+		"sock fread 26 128",
+		"fs openat 0 c1/memory.swap.high 0",
+		"sock fread 27 128",
+		"fs openat 0 c1/memory.swap.current 0",
+		"sock fread 28 128",
+		"fs openat 0 c1/memory.swap.peak 0",
+		"sock fread 29 128",
+		"fs openat 0 c1/memory.swap.events 0",
+		"sock fread 30 128",
+		"fs openat 0 c1/memory.events 0",
+		"sock fread 31 128",
+		"fs openat 0 c1/memory.events.local 0",
+		"sock fread 32 128",
+		"fs openat 0 c1/memory.current 0",
+		"sock fread 33 128",
+		"fs openat 0 c1/pids.max 0",
+		"sock fread 34 128",
+		"fs openat 0 c1/pids.current 0",
+		"sock fread 35 128",
+		"fs openat 0 c1/pids.peak 0",
+		"sock fread 36 128",
+		"fs openat 0 c1/pids.events.local 0",
+		"sock fread 37 128",
+		"fs openat 0 c1/cpu.max 0",
+		"sock fread 38 128",
+		"fs openat 0 c1/cpu.weight 0",
+		"sock fread 39 128",
+		"fs openat 0 c1/cpu.max.burst 0",
+		"sock fread 40 128",
+		"fs openat 0 c1/cpu.idle 0",
+		"sock fread 41 128",
+		"fs openat 0 c1/cpuset.cpus 0",
+		"sock fread 42 128",
+		"fs openat 0 c1/cpuset.mems 0",
+		"sock fread 43 128",
+		"fs openat 0 c1/cpuset.cpus.effective 0",
+		"sock fread 44 128",
+		"fs openat 0 c1/cpuset.mems.effective 0",
+		"sock fread 45 128",
+		"fs openat 0 c1/io.weight 0",
+		"sock fread 46 128",
+		"fs openat 0 c1/io.max 0",
+		"sock fread 47 128",
+		"fs openat 0 c1/cgroup.controllers 0",
+		"sock fread 48 128",
+		"fs openat 0 cgroup.subtree_control 0",
+		"sock fread 49 128",
+	}},
+	// The kernel log ring and the reported memory, which cgroup2fs saves
+	// in the root state of its memory.stat source.
+	{"cgroup2klog", []string{
+		"fs mount cgroup2",
+		"klog emit 6 68656c6c6f206b65726e656c",
+		"klog emit 3 6c696e652074776f0a6c696e65207468726565",
+		"klog mem 0x40000000",
+	}, []string{
+		"klog dump",
+		"klog emit 4 616674657220726573746f7265",
+		"klog dump",
+	}},
+	// SysV semaphore sets and message queues: values and PIDs, queued
+	// messages, and the counters, before and after the restore.
+	{"sysvsem", []string{
+		"ipc semget 4321 3 0x3b6",
+		"ipc semset 1 0 5",
+		"ipc semop 1 1 2",
+		"ipc semget 0 2 0x1b6",
+		"ipc msgget 777 0x3b6",
+		"ipc msgsnd 1 1 68656c6c6f",
+		"ipc msgsnd 1 2 776f726c64",
+		"ipc msgget 0 0x1b6",
+		"ipc msgsnd 2 5 78",
+		"ipc msgrcv 2 0 16",
+		"ipc msgsnd 2 6 7a7a",
+	}, []string{
+		"ipc semget1 1 0",
+		"ipc semget1 1 1",
+		"ipc semget1 1 2",
+		"ipc semop 1 0 -5",
+		"ipc semop 1 0 -1",
+		"ipc semget1 1 0",
+		"ipc semget 4321 0 0",
+		"ipc semget 4321 3 0x7b6",
+		"ipc msgstat 1",
+		"ipc msgrcv 1 2 16",
+		"ipc msgrcv 1 0 16",
+		"ipc msgrcv 1 0 16",
+		"ipc msgstat 1",
+		"ipc msgget 777 0",
+		"ipc msgsnd 1 9 7a",
+		"ipc msgstat 1",
+		"ipc msgstat 2",
+		"ipc msgrcv 2 0 16",
+	}},
+	// The per-link sysctls of /proc/sys/net: the IPv4 conf and neigh files of
+	// lo, its IPv6 conf directory, and the bridge netfilter switches. The
+	// values that the stack stores are not written: the port does not save
+	// stack extension values yet.
+	{"procconf", []string{
+		"fs mount proc",
+		"fs open 0 sys/net/ipv4/conf 0x10000",
+		"fs open 0 sys/net/ipv4/conf/lo/route_localnet 0x2",
+		"fs open 0 sys/net/ipv4/conf/lo/rp_filter 0x2",
+		"fs open 0 sys/net/ipv4/conf/lo/forwarding 0x2",
+		"fs open 0 sys/net/ipv4/conf/lo/accept_local 0x2",
+		"fs open 0 sys/net/ipv4/neigh 0x10000",
+		"fs open 0 sys/net/ipv6/conf/lo 0x10000",
+		"fs open 0 sys/net/bridge 0x10000",
+		"fs renumber 0 sys/net/bridge bridge-nf-call-arptables,bridge-nf-filter-pppoe-tagged,bridge-nf-filter-vlan-tagged,bridge-nf-pass-vlan-input-dev",
+		"fs open 0 sys/net/bridge/bridge-nf-call-arptables 0x2",
+		"sock fwrite 8 30",
+		"fs open 0 sys/net/ipv4/conf/default/rp_filter 0",
+	}, []string{
+		"fs getdents 0",
+		"fs openat 0 lo/route_localnet 0",
+		"sock fread 10 16",
+		"fs openat 0 lo/rp_filter 0",
+		"sock fread 11 16",
+		"fs openat 0 lo/forwarding 0",
+		"sock fread 12 16",
+		"fs openat 0 lo/accept_local 0",
+		"sock fread 13 16",
+		"fs openat 0 lo/arp_ignore 0",
+		"sock fread 14 16",
+		"fs getdents 5",
+		"fs openat 5 lo 0x10000",
+		"fs getdents 15",
+		"fs getdents 6",
+		"fs getdents 7",
+		"fs openat 7 bridge-nf-call-arptables 0",
+		"sock fread 16 16",
+		"fs openat 0 lo/rp_filter 0",
+		"sock fread 17 16",
+		"sock fread 9 16",
+	}},
+	// sysfs link and disk directories (a disk in the block device registry)
+	// and a bpffs mount with directories made before and after the restore.
+	{"sysdev", []string{
+		"fs disk 2048 1",
+		"fs mount sysfs",
+		"fs open 0 class/net/lo 0x10000",
+		"fs open 0 class/net/lo/mtu 0",
+		"sock fread 1 2",
+		"fs open 0 block/vda 0x10000",
+		"fs open 0 block/vda/size 0",
+		"fs open 0 block/vda/ro 0",
+		"fs mount bpf",
+		"fs mkdir 1 maps 0o700",
+		"fs open 1 maps 0x10000",
+	}, []string{
+		"sock fread 1 16",
+		"fs getdents 0",
+		"fs openat 0 operstate 0",
+		"sock fread 6 16",
+		"fs openat 0 statistics/rx_bytes 0",
+		"sock fread 7 16",
+		"fs openat 0 ifindex 0",
+		"sock fread 8 16",
+		"sock fread 3 32",
+		"sock fread 4 8",
+		"fs getdents 2",
+		"fs openat 2 queue/scheduler 0",
+		"sock fread 9 16",
+		"fs getdents 5",
+		"fs mkdirat 5 sub 0o755",
+		"fs stat 5 sub",
+		"fs getdents 5",
+	}},
+	// POSIX ACLs of tmpfs inodes (an access ACL, a default ACL, and files
+	// that inherit it) and of an overlay dentry.
+	{"acl", []string{
+		"fs mount tmpfs",
+		"fs open 0 . 0x10000",
+		"fs mkdirat 0 d 0o755",
+		"fs mknodat 0 d/f 0o100644 0 0",
+		"fs setxattr 0 d/f system.posix_acl_access 0200000001000600ffffffff02000400e803000002000200e903000004000400ffffffff10000600ffffffff20000400ffffffff",
+		"fs setxattr 0 d system.posix_acl_default 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff",
+		"fs mknodat 0 d/g 0o100640 0 0",
+		"fs mount tmpfs",
+		"fs mount tmpfs",
+		"fs mknod 2 lf 0o100644 0 0",
+		"fs overlay 1 2",
+		"fs open 3 . 0x10000",
+		"fs setxattr 1 lf system.posix_acl_access 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff",
+	}, []string{
+		"fs getxattr 0 d/f system.posix_acl_access",
+		"fs getxattr 0 d system.posix_acl_default",
+		"fs getxattr 0 d/g system.posix_acl_access",
+		"fs stat 0 d/g",
+		"fs mknodat 0 d/h 0o100600 0 0",
+		"fs getxattr 0 d/h system.posix_acl_access",
+		"fs getxattr 1 lf system.posix_acl_access",
+		"fs stat 1 lf",
+	}},
 	// A per-link sysctl that lives in the netstack's extension state:
 	// conf/lo/route_localnet (ipv4 martian_xplat.go).
 	{"procsysconf", []string{
@@ -1206,7 +1465,7 @@ var kernelSaveScenarios = []struct {
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
 // netstack (kernelLoNetNS); the others have none.
-var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true, "procsysconf": true}
+var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true, "procconf": true, "sysdev": true, "procsysconf": true}
 
 func TestGoldenKernelSave(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")
@@ -1223,7 +1482,13 @@ func TestGoldenKernelSave(t *testing.T) {
 	oldLocal := time.Local
 	time.Local = time.UTC
 	defer func() { time.Local = oldLocal }()
+	// GVX_KERNELSAVE_ONLY names scenarios to run (comma-separated) during
+	// development; gen.sh runs them all.
+	only := os.Getenv("GVX_KERNELSAVE_ONLY")
 	for _, sc := range kernelSaveScenarios {
+		if only != "" && !slices.Contains(strings.Split(only, ","), sc.name) {
+			continue
+		}
 		// IPv4 ICMP errors need a nonzero header ID (ipv4 getID), which a
 		// random source of zeros never gives.
 		kernelLoSecureRNG = nil
@@ -1409,6 +1674,10 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 		kernelPtyOpen(f)
 		return
 	}
+	if rest, ok := strings.CutPrefix(line, "klog "); ok {
+		kernelKlogOp(f, rest)
+		return
+	}
 	if rest, ok := strings.CutPrefix(line, "fs "); ok {
 		kernelFsOp(f, rest)
 		return
@@ -1452,6 +1721,41 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 		(*sf).scratch = f.mmap(1)
 	}
 	(*sf).sockOp(rest)
+}
+
+// kernelKlogOp runs one kernel log or reported memory operation: "emit
+// <level> <hex>" appends a kernel record, "mem <n>" sets the reported memory,
+// and "dump" prints the ring and the reported memory.
+func kernelKlogOp(f *kernelFixture, line string) {
+	fmt.Fprintf(f.w, "> klog %s\n", line)
+	fs := strings.Fields(line)
+	var out string
+	switch fs[0] {
+	case "emit":
+		level, _ := strconv.Atoi(fs[1])
+		text, _ := hex.DecodeString(fs[2])
+		l := f.k.KernelLog()
+		l.Printk(level, string(text))
+		out = strconv.FormatUint(l.NextSeq(), 10)
+	case "mem":
+		n, _ := strconv.ParseUint(fs[1], 0, 64)
+		f.k.SetReportedMemory(n)
+		out = "0"
+	case "dump":
+		mem, ok := f.k.ReportedMemory()
+		out = fmt.Sprintf("mem=%d/%t buflen=%d", mem, ok, f.k.KernelLogBufLen())
+		if l := f.k.LookupKernelLog(); l != nil {
+			out += fmt.Sprintf(" first=%d next=%d clear=%d", l.FirstSeq(), l.NextSeq(), l.ClearSeq())
+			for seq := l.FirstSeq(); seq < l.NextSeq(); seq++ {
+				if r, ok := l.Lookup(seq); ok {
+					out += fmt.Sprintf(" %d:%d:%d:%d:%s", r.Seq, r.Facility, r.Level, int64(r.Time), hex.EncodeToString([]byte(r.Text)))
+				}
+			}
+		}
+	default:
+		f.t.Fatalf("unknown klog op %q", line)
+	}
+	fmt.Fprintf(f.w, "= %s\n", out)
 }
 
 // kernelPts holds the devpts mount of each fixture, and kernelPtys the

@@ -1,0 +1,17 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:?]
+> fs getxattr 0 d/f system.posix_acl_access
+= 0200000001000600ffffffff02000400e803000002000200e903000004000400ffffffff10000600ffffffff20000400ffffffff
+> fs getxattr 0 d system.posix_acl_default
+= 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff
+> fs getxattr 0 d/g system.posix_acl_access
+= 0200000001000600ffffffff02000400e803000004000400ffffffff10000400ffffffff20000000ffffffff
+> fs stat 0 d/g
+= mode=0100640 nlink=1 uid=0 gid=0 ino=4 size=0 rdev=0:0 dev=0:10
+> fs mknodat 0 d/h 0o100600 0 0
+= 0
+> fs getxattr 0 d/h system.posix_acl_access
+= 0200000001000600ffffffff02000400e803000004000400ffffffff10000000ffffffff20000000ffffffff
+> fs getxattr 1 lf system.posix_acl_access
+= 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff
+> fs stat 1 lf
+= mode=0100664 nlink=1 uid=0 gid=0 ino=2 size=0 rdev=0:0 dev=0:11

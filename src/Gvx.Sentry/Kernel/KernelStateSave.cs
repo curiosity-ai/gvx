@@ -111,6 +111,7 @@ public sealed partial class Kernel
             // port never stores.
             throw new StateException("additional checkpoint state is not saved by the port");
         }
+        m.additionalCheckpointState = AdditionalCheckpointStateModel(s, m);
         CheckpointGeneration gen = CheckpointGen();
         m.checkpointGen = new M.CheckpointGeneration { Count = gen.Count, Restore = gen.Restore };
         if (SaveRestoreExecConfig is { } sre)

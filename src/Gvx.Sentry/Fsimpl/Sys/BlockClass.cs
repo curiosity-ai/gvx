@@ -91,7 +91,7 @@ internal sealed partial class BlockListDir : SysDir
 }
 
 /// <summary>The directory of one disk (Go diskDir).</summary>
-internal sealed class DiskDir : SysDir
+internal sealed partial class DiskDir : SysDir
 {
     private string _diskName = "";
     private uint _major;
@@ -152,7 +152,7 @@ internal enum DiskFileKind
 }
 
 /// <summary>A file of a disk directory (Go diskFile).</summary>
-internal sealed class DiskFile : DynamicBytesFile, IDynamicBytesSource
+internal sealed partial class DiskFile : DynamicBytesFile, IDynamicBytesSource
 {
     private DiskFileKind _kind;
     private string _diskName = "";
@@ -221,7 +221,7 @@ internal sealed partial class BPFMountDir : SysDir, IEmptyDirInode
 }
 
 /// <summary>The bpf filesystem type (Go BPFFilesystemType).</summary>
-public sealed class BPFFilesystemType : IFilesystemType
+public sealed partial class BPFFilesystemType : IFilesystemType
 {
     /// <summary>The name of the bpf filesystem.</summary>
     public const string BPFName = "bpf";
@@ -259,7 +259,7 @@ public sealed class BPFFilesystemType : IFilesystemType
 }
 
 /// <summary>A bpf filesystem (Go bpfFilesystem).</summary>
-internal sealed class BPFFilesystem(uint devMinor) : SysFilesystem(devMinor)
+internal sealed partial class BPFFilesystem(uint devMinor) : SysFilesystem(devMinor)
 {
     /// <inheritdoc/>
     public override string MountOptions() => "";
@@ -276,8 +276,10 @@ internal sealed class BPFFilesystem(uint devMinor) : SysFilesystem(devMinor)
 }
 
 /// <summary>A writable bpffs directory (Go bpfDir). Only directories can be created.</summary>
-internal sealed class BPFDir(BPFFilesystem fs) : SysDir
+internal sealed partial class BPFDir(BPFFilesystem fs) : SysDir
 {
+    internal BPFFilesystem SavedFs => fs;
+
     /// <inheritdoc/>
     public override bool Keep() => true;
 

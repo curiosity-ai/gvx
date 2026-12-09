@@ -389,17 +389,28 @@ public sealed class Waiter : Receiver, IReceiverCallback
     }
 
     // gopark with waiterCommit: sleep unless NotifyPending took the word.
-    private void Sleep()
+    private void Sleep(bool spin = true)
     {
         Parker self = Parker.Current;
         if (Interlocked.CompareExchange(ref _g, self, Parker.Preparing) == Parker.Preparing)
         {
-            self.Park();
+            if (spin)
+            {
+                self.Park();
+            }
+            else
+            {
+                self.ParkNoSpin();
+            }
         }
     }
 
-    /// <summary>Blocks until an event is pending, then clears and returns all pending events.</summary>
-    public Set WaitAndAckAll()
+    /// <summary>
+    /// Blocks until an event is pending, then clears and returns all pending
+    /// events. With spin false the thread blocks at once, as a parked
+    /// goroutine does, instead of spinning first.
+    /// </summary>
+    public Set WaitAndAckAll(bool spin = true)
     {
         if (Pending() != 0)
         {
@@ -421,7 +432,7 @@ public sealed class Waiter : Receiver, IReceiverCallback
                     return p;
                 }
             }
-            Sleep();
+            Sleep(spin);
             Set q = PendingAndAckAll();
             if (q != 0)
             {

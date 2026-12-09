@@ -98,6 +98,89 @@ internal static class KernelSaveIpc
                     output = err == Errno.NOERRNO ? Convert.ToHexStringLower(b) : ErrnoText(err);
                     break;
                 }
+                case "semget":
+                {
+                    int flag = (int)N(3);
+                    int key = (int)N(1);
+                    Errno err = t.IPCNamespace()!.SemaphoreRegistry().FindOrCreate(t, key, (int)N(2), new Abi.FileMode((ushort)(flag & 0x1FF)),
+                        key == Abi.Linux.IPC_PRIVATE, (flag & Abi.Linux.IPC_CREAT) != 0, (flag & Abi.Linux.IPC_EXCL) != 0, out Gvx.Sentry.Kernel.Semaphore.Set? set);
+                    output = err != Errno.NOERRNO ? ErrnoText(err) : set!.ID().ToString(CultureInfo.InvariantCulture);
+                    break;
+                }
+                case "semop":
+                {
+                    Gvx.Sentry.Kernel.Semaphore.Set set = t.IPCNamespace()!.SemaphoreRegistry().FindByID((int)N(1))!;
+                    Abi.Sembuf[] ops = [new Abi.Sembuf { SemNum = (ushort)N(2), SemOp = (short)N(3), SemFlg = (short)Abi.Linux.IPC_NOWAIT }];
+                    Errno err = set.ExecuteOps(t, ops, t.Credentials(), t.ThreadGroup().ID().Value, out _, out _);
+                    output = err == Errno.NOERRNO ? "0" : ErrnoText(err);
+                    break;
+                }
+                case "semset":
+                {
+                    Gvx.Sentry.Kernel.Semaphore.Set set = t.IPCNamespace()!.SemaphoreRegistry().FindByID((int)N(1))!;
+                    Errno err = set.SetVal(t, (int)N(2), (short)N(3), t.Credentials(), t.ThreadGroup().ID().Value);
+                    output = err == Errno.NOERRNO ? "0" : ErrnoText(err);
+                    break;
+                }
+                case "semget1":
+                {
+                    Gvx.Sentry.Kernel.Semaphore.Set set = t.IPCNamespace()!.SemaphoreRegistry().FindByID((int)N(1))!;
+                    Errno err = set.GetVal((int)N(2), t.Credentials(), out short v);
+                    if (err == Errno.NOERRNO)
+                    {
+                        err = set.GetPID((int)N(2), t.Credentials(), out int pid);
+                        if (err == Errno.NOERRNO)
+                        {
+                            output = string.Create(CultureInfo.InvariantCulture, $"{v} {pid}");
+                            break;
+                        }
+                    }
+                    output = ErrnoText(err);
+                    break;
+                }
+                case "msgget":
+                {
+                    int flag = (int)N(2);
+                    int key = (int)N(1);
+                    Errno err = t.IPCNamespace()!.MsgqueueRegistry().FindOrCreate(t, key, new Abi.FileMode((ushort)(flag & 0x1FF)),
+                        key == Abi.Linux.IPC_PRIVATE, (flag & Abi.Linux.IPC_CREAT) != 0, (flag & Abi.Linux.IPC_EXCL) != 0, out Gvx.Sentry.Kernel.Msgqueue.Queue? q);
+                    output = err != Errno.NOERRNO ? ErrnoText(err) : q!.ID().ToString(CultureInfo.InvariantCulture);
+                    break;
+                }
+                case "msgsnd":
+                {
+                    Errno err = t.IPCNamespace()!.MsgqueueRegistry().FindByID((int)N(1), out Gvx.Sentry.Kernel.Msgqueue.Queue? q);
+                    if (err == Errno.NOERRNO)
+                    {
+                        err = q!.Send(t, new Gvx.Sentry.Kernel.Msgqueue.Message(N(2), Convert.FromHexString(fs[3])), false, t.ThreadGroup().ID().Value);
+                    }
+                    output = err == Errno.NOERRNO ? "0" : ErrnoText(err);
+                    break;
+                }
+                case "msgrcv":
+                {
+                    Errno err = t.IPCNamespace()!.MsgqueueRegistry().FindByID((int)N(1), out Gvx.Sentry.Kernel.Msgqueue.Queue? q);
+                    Gvx.Sentry.Kernel.Msgqueue.Message? m = null;
+                    if (err == Errno.NOERRNO)
+                    {
+                        err = q!.Receive(t, N(2), (ulong)N(3), Abi.Linux.IPC_NOWAIT, t.ThreadGroup().ID().Value, out m);
+                    }
+                    output = err == Errno.NOERRNO ? string.Create(CultureInfo.InvariantCulture, $"{m!.Type} {Convert.ToHexStringLower(m.Text)}") : ErrnoText(err);
+                    break;
+                }
+                case "msgstat":
+                {
+                    Errno err = t.IPCNamespace()!.MsgqueueRegistry().FindByID((int)N(1), out Gvx.Sentry.Kernel.Msgqueue.Queue? q);
+                    Abi.MsqidDS ds = default;
+                    if (err == Errno.NOERRNO)
+                    {
+                        err = q!.Stat(t, out ds);
+                    }
+                    output = err == Errno.NOERRNO
+                        ? string.Create(CultureInfo.InvariantCulture, $"qnum={ds.MsgQnum} cbytes={ds.MsgCbytes} qbytes={ds.MsgQbytes} lspid={ds.MsgLspid} lrpid={ds.MsgLrpid}")
+                        : ErrnoText(err);
+                    break;
+                }
                 default:
                     throw new InvalidOperationException($"unknown ipc op {line}");
             }

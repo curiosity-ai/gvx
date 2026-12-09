@@ -245,8 +245,12 @@ internal sealed partial class Pids(CgroupNode c, Pids? parent) : IController
     internal ulong MaxHits(bool local) => local ? _localMaxHits.Load() : _hierMaxHits.Load();
 
     // pids.events and pids.events.local.
-    private sealed class PidsEvents(Pids p, bool local) : IDynamicBytesSource
+    private sealed partial class PidsEvents(Pids p, bool local) : IDynamicBytesSource
     {
+        internal Pids SavedP => p;
+
+        internal bool SavedLocal => local;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             W(buf, $"max {p.MaxHits(local)}\n");
@@ -255,8 +259,12 @@ internal sealed partial class Pids(CgroupNode c, Pids? parent) : IController
     }
 
     // pids.current and pids.peak.
-    private sealed class PidsValue(Pids p, PidsValue.Kind kind) : IDynamicBytesSource
+    private sealed partial class PidsValue(Pids p, PidsValue.Kind kind) : IDynamicBytesSource
     {
+        internal Pids SavedP => p;
+
+        internal Kind SavedKind => kind;
+
         public enum Kind
         {
             Current,
@@ -276,8 +284,10 @@ internal sealed partial class Pids(CgroupNode c, Pids? parent) : IController
     }
 
     // pids.max.
-    private sealed class PidsMax(Pids p) : IWritableDynamicBytesSource
+    private sealed partial class PidsMax(Pids p) : IWritableDynamicBytesSource
     {
+        internal Pids SavedP => p;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             long max;

@@ -1,0 +1,37 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> ipc semget1 1 0
+= 5 1
+> ipc semget1 1 1
+= 2 1
+> ipc semget1 1 2
+= 0 0
+> ipc semop 1 0 -5
+= 0
+> ipc semop 1 0 -1
+= -11
+> ipc semget1 1 0
+= 0 1
+> ipc semget 4321 0 0
+= 1
+> ipc semget 4321 3 0x7b6
+= -17
+> ipc msgstat 1
+= qnum=2 cbytes=10 qbytes=16384 lspid=1 lrpid=0
+> ipc msgrcv 1 2 16
+= 2 776f726c64
+> ipc msgrcv 1 0 16
+= 1 68656c6c6f
+> ipc msgrcv 1 0 16
+= -42
+> ipc msgstat 1
+= qnum=0 cbytes=0 qbytes=16384 lspid=1 lrpid=1
+> ipc msgget 777 0
+= 1
+> ipc msgsnd 1 9 7a
+= 0
+> ipc msgstat 1
+= qnum=1 cbytes=1 qbytes=16384 lspid=1 lrpid=1
+> ipc msgstat 2
+= qnum=1 cbytes=2 qbytes=16384 lspid=1 lrpid=1
+> ipc msgrcv 2 0 16
+= 6 7a7a

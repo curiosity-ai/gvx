@@ -160,7 +160,7 @@ internal sealed partial class NetClassDir : SysDir
 }
 
 /// <summary>A /sys/class/net/[link] directory (Go netLinkDir).</summary>
-internal sealed class NetLinkDir : SysDir
+internal sealed partial class NetLinkDir : SysDir
 {
     private string _link = "";
 
@@ -205,7 +205,7 @@ internal enum NetLinkFileKind
 }
 
 /// <summary>A file of a /sys/class/net/[link] directory (Go netLinkFile).</summary>
-internal sealed class NetLinkFile : DynamicBytesFile, IDynamicBytesSource
+internal sealed partial class NetLinkFile : DynamicBytesFile, IDynamicBytesSource
 {
     private string _link = "";
     private NetLinkFileKind _kind;
