@@ -936,6 +936,9 @@ internal sealed class NsForwarding(IStack? stack, NetworkProtocolNumber protocol
 /// <summary>nf_conntrack_max (Go conntrackMaxFile).</summary>
 internal sealed class ConntrackMaxFile(IStack? stack) : DynamicInode, IWritableDynamicBytesSource
 {
+    // The stack, for the state model.
+    internal IStack? SavedStack => stack;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -990,6 +993,11 @@ internal sealed class ConntrackMaxFile(IStack? stack) : DynamicInode, IWritableD
 /// <summary>nf_conntrack_count and nf_conntrack_buckets (Go conntrackCountFile).</summary>
 internal sealed class ConntrackCountFile(IStack? stack, bool buckets) : DynamicInode
 {
+    // The stack and the buckets flag, for the state model.
+    internal IStack? SavedStack => stack;
+
+    internal bool SavedBuckets => buckets;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {

@@ -275,8 +275,9 @@ public sealed partial class Loader : ISaver
         }
         saveOpts.Metadata[ContainerSpecsKey] = Gvx.Runsc.Specutils.Specutils.ConvertSpecsToString(specs);
         saveOpts.StartTime = Gvx.Runsc.Starttime.Starttime.Get();
-        // Go: setNvproxyDeviceRemapMetadata and setTPUDeviceRemapMetadata
-        // write nothing without nvproxy and tpuproxy, which are not ported.
+        // Go: setNvproxyDeviceRemapMetadata and setTPUDeviceRemapMetadata.
+        // Kernels with open nvproxy or tpuproxy files cannot be saved (their
+        // state is not in the C# state model), so both write nothing.
         try
         {
             StateControl.Save(K, _watchdog, saveOpts, execOpts);

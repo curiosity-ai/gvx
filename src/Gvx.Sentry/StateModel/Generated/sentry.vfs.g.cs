@@ -203,6 +203,12 @@ public partial struct LandlockFileSlot
 {
 }
 
+/// <summary>The saved fields of Go pkg/sentry/vfs.LandlockKeyMap.</summary>
+[Savable("pkg/sentry/vfs.LandlockKeyMap")]
+public partial struct LandlockKeyMap
+{
+}
+
 /// <summary>The saved fields of Go pkg/sentry/vfs.LockFD.</summary>
 [Savable("pkg/sentry/vfs.LockFD")]
 public partial struct LockFD

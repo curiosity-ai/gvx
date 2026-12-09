@@ -1,0 +1,57 @@
+== no-mode
+res exit 128
+err [-allow-checkpoint-reads|-allow-checkpoint-writes|-allow-fscheckpoint-reads|-allow-fscheckpoint-writes] -sock-fd=<socket fd> -gcs-opts-fd=<options fd>
+err   -allow-checkpoint-reads
+err     	enable reading checkpoint files
+err   -allow-checkpoint-writes
+err     	enable writing checkpoint files
+err   -allow-fscheckpoint-reads
+err     	enable reading filesystem checkpoint files
+err   -allow-fscheckpoint-writes
+err     	enable writing filesystem checkpoint files
+err   -gcs-opts-fd int
+err     	FD for a file containing GCSOptions in JSON (default -1)
+err   -sock-fd int
+err     	FD for a Unix domain socket that is connected to the sentry (default -1)
+== no-sock
+res exit 128
+err [-allow-checkpoint-reads|-allow-checkpoint-writes|-allow-fscheckpoint-reads|-allow-fscheckpoint-writes] -sock-fd=<socket fd> -gcs-opts-fd=<options fd>
+err   -allow-checkpoint-reads
+err     	enable reading checkpoint files
+err   -allow-checkpoint-writes
+err     	enable writing checkpoint files
+err   -allow-fscheckpoint-reads
+err     	enable reading filesystem checkpoint files
+err   -allow-fscheckpoint-writes
+err     	enable writing filesystem checkpoint files
+err   -gcs-opts-fd int
+err     	FD for a file containing GCSOptions in JSON (default -1)
+err   -sock-fd int
+err     	FD for a Unix domain socket that is connected to the sentry (default -1)
+== no-opts
+res exit 128
+err [-allow-checkpoint-reads|-allow-checkpoint-writes|-allow-fscheckpoint-reads|-allow-fscheckpoint-writes] -sock-fd=<socket fd> -gcs-opts-fd=<options fd>
+err   -allow-checkpoint-reads
+err     	enable reading checkpoint files
+err   -allow-checkpoint-writes
+err     	enable writing checkpoint files
+err   -allow-fscheckpoint-reads
+err     	enable reading filesystem checkpoint files
+err   -allow-fscheckpoint-writes
+err     	enable writing filesystem checkpoint files
+err   -gcs-opts-fd int
+err     	FD for a file containing GCSOptions in JSON (default -1)
+err   -sock-fd int
+err     	FD for a Unix domain socket that is connected to the sentry (default -1)
+== bad-json
+res exit 128
+err Failed to decode options: unexpected EOF
+== bad-type
+res exit 128
+err Failed to decode options: json: cannot unmarshal number into Go struct field GCSOptions.bucket of type string
+== no-bucket
+res exit 128
+err bucket must be specified
+== bad-pcu
+res exit 128
+err unknown parallel_composite_upload value "maybe"

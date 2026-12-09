@@ -322,8 +322,10 @@ func buildGvxBootKit(kit string) error {
 			return err
 		}
 	}
+	// -buildvcs=false keeps the probe bytes, and so the image digests in the
+	// goldens, independent of the commit and of uncommitted changes.
 	goBuild := func(out, pkg string) error {
-		cmd := exec.Command("go", "build", "-trimpath", "-o", out, pkg)
+		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", out, pkg)
 		cmd.WaitDelay = time.Minute
 		cmd.Dir = oracleDir
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOOS=linux", "GOARCH=amd64")

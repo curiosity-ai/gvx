@@ -776,3 +776,1544 @@ norm "ALL" ALL
 norm "bogus" err bwrap: unknown cap: bogus
 norm "cap_" err bwrap: unknown cap: cap_
 norm "" err bwrap: unknown cap: 
+euid 0
+spec ["true"]
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "A=1",
+       "B=two=2",
+       "HOME=/home/u",
+       "PATH=/usr/bin:/bin"
+     ],
+     "cwd": "/",
+     "capabilities": {
+       "bounding": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "effective": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "inheritable": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "permitted": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "ambient": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ]
+     }
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "mounts": [
+     {
+       "destination": "/",
+       "type": "tmpfs"
+     },
+     {
+       "destination": "/proc",
+       "type": "proc"
+     },
+     {
+       "destination": "/sys",
+       "type": "sysfs"
+     },
+     {
+       "destination": "/dev",
+       "type": "devtmpfs"
+     },
+     {
+       "destination": "/dev/pts",
+       "type": "devpts"
+     },
+     {
+       "destination": "/sys/fs/cgroup",
+       "type": "cgroupfs"
+     },
+     {
+       "destination": "/tmp",
+       "type": "tmpfs"
+     }
+   ],
+   "linux": {}
+ }
+spec ["--bind","$TMP/host","/","--ro-bind","$TMP/ro","/ro","--tmpfs","/t","--perms","0700","--tmpfs","/p","--proc","/proc","--dev","/dev","--chdir","/ro","--setenv","X","1","--unsetenv","A","--hostname","hh","--unshare-net","--cap-drop","ALL","--cap-add","CAP_KILL","sh"]
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "B=two=2",
+       "HOME=/home/u",
+       "PATH=/usr/bin:/bin",
+       "X=1"
+     ],
+     "cwd": "/",
+     "capabilities": {
+       "bounding": [
+         "CAP_KILL"
+       ],
+       "effective": [
+         "CAP_KILL"
+       ],
+       "inheritable": [
+         "CAP_KILL"
+       ],
+       "permitted": [
+         "CAP_KILL"
+       ],
+       "ambient": [
+         "CAP_KILL"
+       ]
+     }
+   },
+   "root": {
+     "path": "$TMP/host"
+   },
+   "hostname": "hh",
+   "mounts": [
+     {
+       "destination": "/proc",
+       "type": "proc"
+     },
+     {
+       "destination": "/sys",
+       "type": "sysfs"
+     },
+     {
+       "destination": "/dev",
+       "type": "devtmpfs"
+     },
+     {
+       "destination": "/dev/pts",
+       "type": "devpts"
+     },
+     {
+       "destination": "/sys/fs/cgroup",
+       "type": "cgroupfs"
+     },
+     {
+       "destination": "/tmp",
+       "type": "tmpfs"
+     },
+     {
+       "destination": "/",
+       "type": "bind",
+       "source": "$TMP/host"
+     },
+     {
+       "destination": "/ro",
+       "type": "bind",
+       "source": "$TMP/ro",
+       "options": [
+         "ro"
+       ]
+     },
+     {
+       "destination": "/t",
+       "type": "tmpfs"
+     },
+     {
+       "destination": "/p",
+       "type": "tmpfs",
+       "options": [
+         "mode=0700"
+       ]
+     },
+     {
+       "destination": "/proc",
+       "type": "proc"
+     }
+   ],
+   "linux": {}
+ }
+spec ["--ro-bind","/","/","--unshare-all","--die-with-parent","--new-session","--as-pid-1","true"]
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "A=1",
+       "B=two=2",
+       "HOME=/home/u",
+       "PATH=/usr/bin:/bin"
+     ],
+     "cwd": "$TMP/cwd/sub",
+     "capabilities": {
+       "bounding": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "effective": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "inheritable": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "permitted": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "ambient": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ]
+     }
+   },
+   "root": {
+     "path": "/",
+     "readonly": true
+   },
+   "mounts": [
+     {
+       "destination": "/proc",
+       "type": "proc"
+     },
+     {
+       "destination": "/sys",
+       "type": "sysfs"
+     },
+     {
+       "destination": "/dev",
+       "type": "devtmpfs"
+     },
+     {
+       "destination": "/dev/pts",
+       "type": "devpts"
+     },
+     {
+       "destination": "/sys/fs/cgroup",
+       "type": "cgroupfs"
+     },
+     {
+       "destination": "/tmp",
+       "type": "tmpfs"
+     },
+     {
+       "destination": "/",
+       "type": "bind",
+       "source": "/",
+       "options": [
+         "rbind",
+         "rprivate",
+         "nosuid",
+         "nodev",
+         "ro"
+       ]
+     }
+   ],
+   "linux": {
+     "uidMappings": [
+       {
+         "containerID": 0,
+         "hostID": 0,
+         "size": 1
+       }
+     ],
+     "gidMappings": [
+       {
+         "containerID": 0,
+         "hostID": 0,
+         "size": 1
+       }
+     ],
+     "namespaces": [
+       {
+         "type": "user"
+       }
+     ]
+   }
+ }
+spec ["--unshare-user","--uid","5","--gid","6","--bind","$TMP/cwd","/c","true"]
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 5,
+       "gid": 6
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "A=1",
+       "B=two=2",
+       "HOME=/home/u",
+       "PATH=/usr/bin:/bin"
+     ],
+     "cwd": "/c/sub",
+     "capabilities": {
+       "bounding": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "effective": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "inheritable": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "permitted": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "ambient": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ]
+     }
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "mounts": [
+     {
+       "destination": "/",
+       "type": "tmpfs"
+     },
+     {
+       "destination": "/proc",
+       "type": "proc"
+     },
+     {
+       "destination": "/sys",
+       "type": "sysfs"
+     },
+     {
+       "destination": "/dev",
+       "type": "devtmpfs"
+     },
+     {
+       "destination": "/dev/pts",
+       "type": "devpts"
+     },
+     {
+       "destination": "/sys/fs/cgroup",
+       "type": "cgroupfs"
+     },
+     {
+       "destination": "/tmp",
+       "type": "tmpfs"
+     },
+     {
+       "destination": "/c",
+       "type": "bind",
+       "source": "$TMP/cwd"
+     }
+   ],
+   "linux": {
+     "uidMappings": [
+       {
+         "containerID": 5,
+         "hostID": 0,
+         "size": 1
+       },
+       {
+         "containerID": 0,
+         "hostID": 0,
+         "size": 1
+       }
+     ],
+     "gidMappings": [
+       {
+         "containerID": 6,
+         "hostID": 0,
+         "size": 1
+       },
+       {
+         "containerID": 0,
+         "hostID": 0,
+         "size": 1
+       }
+     ],
+     "namespaces": [
+       {
+         "type": "user"
+       }
+     ]
+   }
+ }
+spec ["--unshare-user","true"]
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "A=1",
+       "B=two=2",
+       "HOME=/home/u",
+       "PATH=/usr/bin:/bin"
+     ],
+     "cwd": "/",
+     "capabilities": {
+       "bounding": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "effective": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "inheritable": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "permitted": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "ambient": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ]
+     }
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "mounts": [
+     {
+       "destination": "/",
+       "type": "tmpfs"
+     },
+     {
+       "destination": "/proc",
+       "type": "proc"
+     },
+     {
+       "destination": "/sys",
+       "type": "sysfs"
+     },
+     {
+       "destination": "/dev",
+       "type": "devtmpfs"
+     },
+     {
+       "destination": "/dev/pts",
+       "type": "devpts"
+     },
+     {
+       "destination": "/sys/fs/cgroup",
+       "type": "cgroupfs"
+     },
+     {
+       "destination": "/tmp",
+       "type": "tmpfs"
+     }
+   ],
+   "linux": {
+     "uidMappings": [
+       {
+         "containerID": 0,
+         "hostID": 0,
+         "size": 1
+       }
+     ],
+     "gidMappings": [
+       {
+         "containerID": 0,
+         "hostID": 0,
+         "size": 1
+       }
+     ],
+     "namespaces": [
+       {
+         "type": "user"
+       }
+     ]
+   }
+ }
+spec ["--clearenv","--argv0","x","/bin/sh"]
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "PWD=/"
+     ],
+     "cwd": "/",
+     "capabilities": {
+       "bounding": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "effective": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "inheritable": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "permitted": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ],
+       "ambient": [
+         "CAP_AUDIT_CONTROL",
+         "CAP_AUDIT_READ",
+         "CAP_AUDIT_WRITE",
+         "CAP_BLOCK_SUSPEND",
+         "CAP_BPF",
+         "CAP_CHECKPOINT_RESTORE",
+         "CAP_CHOWN",
+         "CAP_DAC_OVERRIDE",
+         "CAP_DAC_READ_SEARCH",
+         "CAP_FOWNER",
+         "CAP_FSETID",
+         "CAP_IPC_LOCK",
+         "CAP_IPC_OWNER",
+         "CAP_KILL",
+         "CAP_LEASE",
+         "CAP_LINUX_IMMUTABLE",
+         "CAP_MAC_ADMIN",
+         "CAP_MAC_OVERRIDE",
+         "CAP_MKNOD",
+         "CAP_NET_ADMIN",
+         "CAP_NET_BIND_SERVICE",
+         "CAP_NET_BROADCAST",
+         "CAP_NET_RAW",
+         "CAP_PERFMON",
+         "CAP_SETFCAP",
+         "CAP_SETGID",
+         "CAP_SETPCAP",
+         "CAP_SETUID",
+         "CAP_SYSLOG",
+         "CAP_SYS_ADMIN",
+         "CAP_SYS_BOOT",
+         "CAP_SYS_CHROOT",
+         "CAP_SYS_MODULE",
+         "CAP_SYS_NICE",
+         "CAP_SYS_PACCT",
+         "CAP_SYS_PTRACE",
+         "CAP_SYS_RAWIO",
+         "CAP_SYS_RESOURCE",
+         "CAP_SYS_TIME",
+         "CAP_SYS_TTY_CONFIG",
+         "CAP_WAKE_ALARM"
+       ]
+     }
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "mounts": [
+     {
+       "destination": "/",
+       "type": "tmpfs"
+     },
+     {
+       "destination": "/proc",
+       "type": "proc"
+     },
+     {
+       "destination": "/sys",
+       "type": "sysfs"
+     },
+     {
+       "destination": "/dev",
+       "type": "devtmpfs"
+     },
+     {
+       "destination": "/dev/pts",
+       "type": "devpts"
+     },
+     {
+       "destination": "/sys/fs/cgroup",
+       "type": "cgroupfs"
+     },
+     {
+       "destination": "/tmp",
+       "type": "tmpfs"
+     }
+   ],
+   "linux": {}
+ }
+spec ["--uid","1","true"]
+err bwrap: Specifying --uid requires --unshare-user

@@ -290,7 +290,7 @@ func buildRungvxKit(kit string) error {
 	if err != nil {
 		return err
 	}
-	cmd := exec.Command("go", "build", "-trimpath", "-o", filepath.Join(kit, "go", "rungvx"), "z.gfire.dev/gvx/cmd/rungvx")
+	cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", filepath.Join(kit, "go", "rungvx"), "z.gfire.dev/gvx/cmd/rungvx")
 	cmd.WaitDelay = time.Minute
 	cmd.Dir = oracleDir
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOOS=linux", "GOARCH=amd64")

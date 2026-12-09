@@ -142,6 +142,7 @@ public static class BootRegistry
             // calls metric.Initialize; none may be created after it.
             Gvx.Sentry.Fsmetric.Register();
             Gvx.Sentry.Kernel.Memevent.MemoryEvents.Register();
+            SandboxNetstackCreator.RegisterStateModel();
             s_done = true;
         }
     }

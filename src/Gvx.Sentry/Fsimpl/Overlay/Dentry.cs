@@ -109,6 +109,10 @@ internal sealed partial class Dentry : IDentryImpl, IWriteCounter, IMappable, IC
     public Statx LowerStat;
     public bool HasLowerStat;
 
+    // Whether the topmost layer file had other hard links when the dentry
+    // was looked up (Go landlockLinked). Immutable; saved for Go's layout.
+    public bool LandlockLinked;
+
     public Dentry(Filesystem fs)
     {
         Fs = fs;

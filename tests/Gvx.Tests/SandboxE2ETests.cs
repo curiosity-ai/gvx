@@ -31,7 +31,8 @@ public sealed class SandboxE2ETests
 
     internal sealed record Rule(string? Regexp, string? Repl, string? DropPrefix, bool Compat);
 
-    private sealed record Step(string[] Args, int Exit, string Stdout, string Stderr);
+    // Runtime "go" runs the step with the kit's Go runsc (a cross restore).
+    private sealed record Step(string[] Args, int Exit, string Stdout, string Stderr, string? Runtime);
 
     private sealed record Case(
         string Name,
@@ -53,7 +54,9 @@ public sealed class SandboxE2ETests
 
     private static IEnumerable<Case> Cases()
     {
-        foreach (string line in Golden.Lines("sandboxe2e", "cases.jsonl"))
+        // bwrape2e holds the cases of runsc's bubblewrap personality
+        // (oracle/golden_bwrape2e.go).
+        foreach (string line in Golden.Lines("sandboxe2e", "cases.jsonl").Concat(Golden.Lines("bwrape2e", "cases.jsonl")))
         {
             using JsonDocument doc = JsonDocument.Parse(line);
             JsonElement e = doc.RootElement;
@@ -77,7 +80,7 @@ public sealed class SandboxE2ETests
                 rules,
                 Str(e, "spec2"),
                 e.TryGetProperty("steps", out JsonElement st)
-                    ? [.. st.EnumerateArray().Select(x => new Step([.. x.GetProperty("args").EnumerateArray().Select(a => a.GetString()!)], x.GetProperty("exit").GetInt32(), Str(x, "stdout")!, Str(x, "stderr")!))]
+                    ? [.. st.EnumerateArray().Select(x => new Step([.. x.GetProperty("args").EnumerateArray().Select(a => a.GetString()!)], x.GetProperty("exit").GetInt32(), Str(x, "stdout")!, Str(x, "stderr")!, Str(x, "runtime")))]
                     : [],
                 e.GetProperty("exit").GetInt32(),
                 Str(e, "stdout")!,
@@ -163,8 +166,6 @@ public sealed class SandboxE2ETests
     /// </summary>
     internal static readonly Dictionary<string, string> Pending = new(StringComparer.Ordinal)
     {
-        ["checkpoint-restore"] = "the checkpoint of the rootfs needs overlay and gofer save and restore (StateException: Gvx.Sentry.Fsimpl.Overlay.Dentry is not saved by the port)",
-        ["checkpoint-restore-tcp"] = "the checkpoint of the rootfs needs overlay and gofer save and restore (StateException: Gvx.Sentry.Fsimpl.Overlay.Dentry is not saved by the port)",
     };
 
     [Theory]
@@ -178,6 +179,9 @@ public sealed class SandboxE2ETests
         string runtime = Environment.GetEnvironmentVariable("GVX_SANDBOX_E2E_RUNTIME") is { Length: > 0 } rt ? rt : "cs";
         string runsc = Path.Combine(kit, runtime, "runsc");
         Assert.True(File.Exists(runsc), $"{runsc} is missing; rerun scripts/sandbox-e2e.sh");
+        // GVX_SANDBOX_E2E_CASES, a comma-separated list, runs only those cases.
+        string[] only = (Environment.GetEnvironmentVariable("GVX_SANDBOX_E2E_CASES") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
+        Assert.SkipWhen(only.Length > 0 && !only.Contains(name), "not in GVX_SANDBOX_E2E_CASES");
         Case c = Cases().Single(x => x.Name == name);
         // Host-rootfs cases run the host's own programs.
         string[] missing = [.. c.Requires.Where(p => !OnPath(p))];
@@ -308,12 +312,18 @@ public sealed class SandboxE2ETests
                 continue;
             }
             List<string> args = ["--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network, .. c.Flags];
+            if (Environment.GetEnvironmentVariable("GVX_SANDBOX_E2E_DEBUG") is { Length: > 0 })
+            {
+                string logDir = Path.Combine(kit, "logs", c.Name, $"step{i}");
+                Directory.CreateDirectory(logDir);
+                args.AddRange(["--debug", "--debug-log=" + logDir + "/"]);
+            }
             args.AddRange(c.Steps[i].Args.Select(a => a.Replace("$NAME", name, StringComparison.Ordinal)
                 .Replace("$BUNDLE2", bundle2, StringComparison.Ordinal).Replace("$BUNDLE", bundle, StringComparison.Ordinal)));
             // sh redirects all three streams before it execs unshare, so
             // a sandbox that keeps them holds files, not this test's pipes.
             (int exit, string o, string e) = Run("sh", ["-c", "o=$1; e=$2; shift 2; exec \"$@\" <\"/dev/null\" >\"$o\" 2>\"$e\"", "sh", outFile, errFile,
-                "unshare", "-m", "--propagation", "private", "--", runsc, .. args], TimeSpan.FromMinutes(5), bundle);
+                "unshare", "-m", "--propagation", "private", "--", c.Steps[i].Runtime == "go" ? Path.Combine(kit, "go", "runsc") : runsc, .. args], TimeSpan.FromMinutes(5), bundle);
             Assert.True(o.Length == 0 && e.Length == 0, $"sh: {o}{e}");
             got[i] = (exit, "", "");
         }

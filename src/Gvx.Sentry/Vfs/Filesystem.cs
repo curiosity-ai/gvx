@@ -148,6 +148,12 @@ public interface IMountRootPathProvider
     string MountRootPath(IContext ctx, VirtualDentry vd);
 }
 
+/// <summary>File descriptions that wrap a host dma-buf FD (Go DMABufProvider).</summary>
+public interface IDMABufProvider
+{
+    int DMABufHostFD();
+}
+
 /// <summary>File descriptions backed by host files (Go HostFDProvider).</summary>
 public interface IHostFDProvider
 {
@@ -179,6 +185,13 @@ public struct RegisterFilesystemTypeOptions
     public bool AllowUserMount;
     public bool AllowUserList;
     public bool RequiresDevice;
+
+    /// <summary>
+    /// Whether Go registers the type by pointer (&amp;T{}) rather than by value,
+    /// which the saved registry records; null takes the port's default for
+    /// the type. Only the state model reads it.
+    /// </summary>
+    public bool? GoByPointer;
 }
 
 internal sealed partial class RegisteredFilesystemType(IFilesystemType fsType, RegisterFilesystemTypeOptions opts)

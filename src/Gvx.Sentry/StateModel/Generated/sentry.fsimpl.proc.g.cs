@@ -87,6 +87,25 @@ public sealed partial class CommInode
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? task;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.conntrackCountFile.</summary>
+[Savable("pkg/sentry/fsimpl/proc.conntrackCountFile")]
+public sealed partial class ConntrackCountFile
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public object? stack;
+    public bool buckets;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.conntrackMaxFile.</summary>
+[Savable("pkg/sentry/fsimpl/proc.conntrackMaxFile")]
+public sealed partial class ConntrackMaxFile
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public object? stack;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.coredumpFilterData.</summary>
 [Savable("pkg/sentry/fsimpl/proc.coredumpFilterData")]
 public sealed partial class CoredumpFilterData
