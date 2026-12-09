@@ -44,6 +44,27 @@ internal static class DarwinLayout
     public const int RLIMIT_NOFILE = 8;
     public const int F_FULLFSYNC = 51;
     public const int ENOTSUP = 45;
+    public const int O_EVTONLY = 0x8000;
+    public const int F_SETFD = 2;
+    public const int FD_CLOEXEC = 1;
+
+    // kqueue (watcher_darwin.go).
+    public const short EVFILT_VNODE = -4;
+    public const short EVFILT_USER = -10;
+    public const ushort EV_ADD = 0x1;
+    public const ushort EV_ENABLE = 0x4;
+    public const ushort EV_CLEAR = 0x20;
+    public const uint NOTE_DELETE = 0x1;
+    public const uint NOTE_WRITE = 0x2;
+    public const uint NOTE_EXTEND = 0x4;
+    public const uint NOTE_ATTRIB = 0x8;
+    public const uint NOTE_LINK = 0x10;
+    public const uint NOTE_RENAME = 0x20;
+    public const uint NOTE_REVOKE = 0x40;
+    public const uint NOTE_TRIGGER = 0x1000000;
+
+    /// <summary>sizeof(Kevent_t).</summary>
+    public const int KeventBytes = 32;
 
     /// <summary>_PC_CASE_SENSITIVE of XNU (Go: pcCaseSensitive).</summary>
     public const int PcCaseSensitive = 11;

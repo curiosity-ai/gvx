@@ -3,7 +3,8 @@
 // the host watcher, which turns changes that a host process makes into
 // inotify events for the guest.
 //
-// Linux uses the poll backend: one thread scans every watched object at a
+// Linux uses the poll backend (macOS the kqueue backend of WatcherDarwin.cs,
+// Windows that of WatcherWindows.cs): one thread scans every watched object at a
 // fixed interval through the pinned descriptors. A scan reads the state of
 // the object and, for a directory, its entries; a diff against the last scan
 // gives the events. Guest mutations record the names and states they produce,
@@ -93,7 +94,7 @@ internal struct WatchChange
 /// <summary>The diffs of watcher_diff.go.</summary>
 internal static class WatchDiff
 {
-    private static bool Visible(Dictionary<string, NameStat> s, string name, out NameStat st)
+    internal static bool Visible(Dictionary<string, NameStat> s, string name, out NameStat st)
     {
         if (!s.TryGetValue(name, out st) || st.Hidden)
         {
@@ -330,12 +331,15 @@ internal static class ProcessWatches
             // watchlimit_windows.go.
             return 32768;
         }
-        return HostSys.NofileSoft(out ulong cur) ? LimitFromNofile(cur, WatchFDReserve) : MinWatchedDentries;
+        // watchBackendDescriptors: the kqueue backend of macOS holds up to
+        // KqueueMaxRegistrations descriptors besides the pinned handles.
+        int reserved = WatchFDReserve + (OperatingSystem.IsMacOS() ? KqBackend.WatchBackendDescriptors : 0);
+        return HostSys.NofileSoft(out ulong cur) ? LimitFromNofile(cur, reserved) : MinWatchedDentries;
     }
 }
 
 /// <summary>The host watch of one inode (Go: watchEntry).</summary>
-internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, HostfsDentry d, bool isDir, ulong seq)
+internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, HostfsDentry d, bool isDir, ulong seq) : IKqWatched
 {
     private const int MaxScanAttempts = 4;
     private const int ScanRetryDelayMs = 20;
@@ -370,6 +374,58 @@ internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, Hostfs
     private Timer? _retry;
 
     private string DirPath() => D.Path();
+
+    bool IKqWatched.IsDir => IsDir;
+
+    bool IKqWatched.IsDead => Dead;
+
+    ulong IKqWatched.Seq => Seq;
+
+    int IKqWatched.PinHandle => _pin?.H ?? -1;
+
+    HostID IKqWatched.SelfId => Ino.Identity().Id;
+
+    object? IKqWatched.KqData
+    {
+        get => BackendData;
+        set => BackendData = value;
+    }
+
+    // The file part of kqBackend.openSelf: the watched regular file, opened for reading.
+    Errno IKqWatched.OpenSelfFile(out int fd)
+    {
+        fd = -1;
+        (string parent, string name, bool ok) = SelfNames();
+        if (!ok)
+        {
+            return ErrInvalid;
+        }
+        Errno err = Ws.LookupIn(parent, name, out Entry ent);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        Ws.Mu.RLock();
+        try
+        {
+            return Ws.OpenRegularWithAttrLocked(Workspace.JoinRelPath(parent, name), ent, HostRoot.O_RDONLY, out fd);
+        }
+        finally
+        {
+            Ws.Mu.RUnlock();
+        }
+    }
+
+    void IKqWatched.ScheduleRetry() => ScheduleRetry();
+
+    // backendOrNil: the backend of the watcher, or null after its shutdown.
+    private IWatchBackend? BackendOrNil()
+    {
+        lock (Hw.Mu)
+        {
+            return Hw.Backend;
+        }
+    }
 
     private (string Parent, string Name, bool Ok) SelfNames()
     {
@@ -425,6 +481,7 @@ internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, Hostfs
         }
         _snap = res.Snap;
         _self = res.Self;
+        be.Synced(this, res.Snap);
         return Errno.NOERRNO;
     }
 
@@ -814,6 +871,12 @@ internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, Hostfs
         {
             fs.Unlock(Context.Background());
         }
+        // The backend follows the new names before the guest hears of them, so
+        // that a guest that reacts to a creation finds the new file watched.
+        if (!output.Gone && IsDir)
+        {
+            BackendOrNil()?.Synced(this, _snap);
+        }
         Apply(output);
         return true;
     }
@@ -1051,6 +1114,12 @@ internal interface IWatchBackend
     /// <summary>Stops the delivery for e and releases its backend resources.</summary>
     void Remove(WatchEntry e);
 
+    /// <summary>
+    /// Runs after a committed scan of a directory, so the backend can follow
+    /// the names of the directory. The caller holds e.ScanMu.
+    /// </summary>
+    void Synced(WatchEntry e, Dictionary<string, NameStat> snap);
+
     /// <summary>Stops every thread of the backend, waits for them, and releases every resource.</summary>
     void Close();
 
@@ -1078,6 +1147,11 @@ internal sealed class PollBackend(HostWatcher hw) : IWatchBackend
     private readonly List<Thread> _threads = [];
 
     public bool HoldsPins => true;
+
+    /// <summary>noSync: the poll backend does not follow names.</summary>
+    public void Synced(WatchEntry e, Dictionary<string, NameStat> snap)
+    {
+    }
 
     public bool Idle
     {
@@ -1502,8 +1576,7 @@ public sealed partial class Workspace
 
     /// <summary>
     /// newWatchBackend: the ReadDirectoryChangesW backend on Windows, the
-    /// revalidator elsewhere (watcher_other.go; the macOS kqueue backend is
-    /// not ported, so macOS polls too).
+    /// kqueue backend on macOS, and the revalidator elsewhere (watcher_other.go).
     /// </summary>
     private static Errno NewWatchBackend(HostWatcher hw, out IWatchBackend? be)
     {
@@ -1511,6 +1584,12 @@ public sealed partial class Workspace
         {
             Errno err = WinWatchBackend.New(hw, out WinWatchBackend? win);
             be = win;
+            return err;
+        }
+        if (OperatingSystem.IsMacOS())
+        {
+            Errno err = KqBackend.New(hw, DarwinKqHost.Instance, out KqBackend? kq);
+            be = kq;
             return err;
         }
         be = new PollBackend(hw);
