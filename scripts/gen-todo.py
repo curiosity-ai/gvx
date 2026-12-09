@@ -190,6 +190,8 @@ PORTED = {
     "pkg/sentry/socket/unix": "Gvx.Sentry/Socket/Unix/",
     "pkg/sentry/socket/netlink/genetlink": "Gvx.Sentry/Socket/Netlink/Genetlink/",
     "pkg/sentry/socket/netlink/rdma": "Gvx.Sentry/Socket/Netlink/Rdma/",
+    "pkg/sentry/socket/netlink/netfilter": "Gvx.Sentry/Socket/Netlink/Netfilter/",
+    "pkg/sentry/socket/netlink": "Gvx.Sentry/Socket/Netlink/",
     "pkg/sentry/socket/netlink/route": "Gvx.Sentry/Socket/Netlink/Route/",
     "pkg/sentry/socket/netlink/uevent": "Gvx.Sentry/Socket/Netlink/Uevent/",
     "pkg/sentry/fsimpl/devpts": "Gvx.Sentry/Fsimpl/Devpts/",
@@ -317,7 +319,6 @@ PORTED = {
     "pkg/oci": "Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)",
 }
 PARTIAL = {
-    "pkg/sentry/socket/netlink/netfilter": "Gvx.Sentry/Socket/Netlink/Netfilter/; remaining: ipset netlink subsystem",
     "pkg/sentry/socket/hostinet": "Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore",
     "runsc/boot": "Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log",
     "pkg/sentry/fsimpl/gofer": "Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes); remaining: save/restore, Landlock slots",
@@ -330,7 +331,6 @@ PARTIAL = {
     "runsc/cmd/alias/bwrap": "Gvx.Runsc/Cmd/Alias/; command surface only",
     "pkg/sentry/socket": "Gvx.Sentry/Socket/; remaining: save/restore",
     "pkg/sentry/socket/netstack": "Gvx.Sentry/Socket/Netstack/; remaining: packet mmap rings, metric registration, save/restore",
-    "pkg/sentry/socket/netlink": "Gvx.Sentry/Socket/Netlink/; remaining: the ipset netfilter subsystem",
     "pkg/sentry/devices/memdev": "Gvx.Sentry/Devices/Memdev/; remaining: /dev/kmsg (needs the kernel log)",
     "pkg/sentry/fsimpl/host": "Gvx.Sentry/Fsimpl/Host/; remaining: save/restore wiring",
     "pkg/sentry/syscalls/linux": "Gvx.Sentry/Syscalls/Linux/; remaining: io_uring, aio, keyctl, landlock, bpf",

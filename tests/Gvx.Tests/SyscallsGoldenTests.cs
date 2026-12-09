@@ -873,7 +873,7 @@ public sealed class SyscallsGoldenTests
         {
             end++;
         }
-        var f = new SyscallsTestFixture();
+        var f = new SyscallsTestFixture { NetStack = ScriptStack(name) };
         f.Init();
         try
         {
@@ -914,6 +914,17 @@ public sealed class SyscallsGoldenTests
             }
         }
     }
+
+    // The network stack of a script (Go: sysScriptStacks).
+    private static Gvx.Sentry.Inet.IStack? ScriptStack(string name) => name switch
+    {
+        "ipset" => Gvx.Sentry.Socket.Netstack.Stack.NewStack(Gvx.Tcpip.Stack.Stack.New(new Gvx.Tcpip.Stack.Options
+        {
+            NetworkProtocols = [Gvx.Tcpip.Network.Ipv4.Ipv4.NewProtocol, Gvx.Tcpip.Network.Ipv6.Ipv6.NewProtocol],
+            TransportProtocols = [Gvx.Tcpip.Transport.Tcp.Tcp.NewProtocol, Gvx.Tcpip.Transport.Udp.Udp.NewProtocol],
+        }), 1),
+        _ => null,
+    };
 
     private static string LastOp(string[] golden, int i)
     {

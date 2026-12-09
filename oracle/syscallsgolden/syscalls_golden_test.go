@@ -648,11 +648,15 @@ func TestGoldenSyscalls(t *testing.T) {
 	if err := writeFile(filepath.Join(dir, "scripts.txt"), func(w *bufio.Writer) error {
 		for _, s := range sysScripts {
 			fmt.Fprintf(w, "# %s\n", s.name)
+			if mk, ok := sysScriptStacks[s.name]; ok {
+				sysNetStack = mk()
+			}
 			f := newSysFixture(t, w)
 			for _, line := range s.lines {
 				f.op(line)
 			}
 			f.close()
+			sysNetStack = nil
 		}
 		return nil
 	}); err != nil {

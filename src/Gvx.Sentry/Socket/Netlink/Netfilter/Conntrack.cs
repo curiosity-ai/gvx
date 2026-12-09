@@ -61,8 +61,7 @@ public sealed partial class Protocol
                 err = ProcessExpect(msg, ms);
                 return true;
             case Linux.NFNL_SUBSYS_IPSET:
-                Log.Debugf($"Netfilter netlink: the ipset subsystem is not ported");
-                err = SyserrNetstack.ErrNotSupported;
+                err = ProcessIPSet(ctx, s, msg, ms);
                 return true;
             case Linux.NFNL_SUBSYS_NFTABLES:
             case Linux.NFNL_SUBSYS_NFT_COMPAT:
