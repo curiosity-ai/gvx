@@ -502,10 +502,7 @@ public sealed partial class Task
         _cgroup2 = KernelLoadExtensions.Cgroup2FromModel(l, m.cgroup2);
         _memCgID.Store(m.memCgID.value);
         UserCountersField = UserCounters.Load(l, m.userCounters)!;
-        if (m.sessionKeyring is not null)
-        {
-            throw new StateException("session keyrings are not restored by the port");
-        }
+        _sessionKeyring = Auth.Key.Load(l, m.sessionKeyring);
         _personality.Store(m.personality.value);
         Origin = (TaskOrigin)m.Origin;
         if (m.onDestroyAction is { Count: > 0 })

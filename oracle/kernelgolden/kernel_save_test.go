@@ -20,11 +20,14 @@ package kernelgolden
 import (
 	"bufio"
 	"bytes"
+	"encoding/binary"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"unsafe"
@@ -32,6 +35,7 @@ import (
 	"z.gfire.dev/gvx/pkg/memutil"
 	"z.gfire.dev/gvx/pkg/rand"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
+	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
 	"z.gfire.dev/gvx/pkg/sentry/pgalloc"
 	"z.gfire.dev/gvx/pkg/sentry/usage"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
@@ -313,6 +317,22 @@ var kernelSaveScenarios = []struct {
 		"sock getopt 1 1 4 4",
 		"sock recv 1 0 16",
 	}},
+	// Session keyrings: an anonymous one shared with a forked child, and a
+	// named one.
+	{"keys", []string{
+		"key join 1 -",
+		"fork 1",
+		"key join 2 work",
+		"key lookup 2 -3",
+	}, []string{
+		"key lookup 1 -3",
+		"key lookup 2 -3",
+		"key join 1 work",
+		"key lookup 1 -3",
+		"key join 2 -",
+		"key lookup 2 -3",
+		"key lookup 1 256",
+	}},
 }
 
 func TestGoldenKernelSave(t *testing.T) {
@@ -400,6 +420,7 @@ func kernelRestore(t *testing.T, f *kernelFixture, state []byte) *kernelFixture 
 // kernelSaveScenario runs script on a fresh fixture kernel and returns the
 // fixture and its SaveTo output.
 func kernelSaveScenario(t *testing.T, script []string) (*kernelFixture, []byte) {
+	kernelKeyNext = 0x100
 	fs := procfsFeatureSet()
 	f := newKernelFixtureOpts(t, bufio.NewWriter(io.Discard), kernelFixtureOpts{bubble: true, featureSet: &fs})
 	var sf *sockFixture
@@ -414,6 +435,10 @@ func kernelSaveScenario(t *testing.T, script []string) (*kernelFixture, []byte) 
 // operation of sock_golden_test.go on task 1; the first one maps the
 // fixture's scratch buffer.
 func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
+	if rest, ok := strings.CutPrefix(line, "key "); ok {
+		kernelKeyOp(f, rest)
+		return
+	}
 	rest, ok := strings.CutPrefix(line, "sock ")
 	if !ok {
 		f.op(line)
@@ -424,6 +449,58 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 		(*sf).scratch = f.mmap(1)
 	}
 	(*sf).sockOp(rest)
+}
+
+// kernelKeyNext is the next key ID that kernelKeyReader returns. Each
+// scenario starts it at 0x100.
+var kernelKeyNext uint32
+
+// kernelKeyReader returns kernelKeyNext as a little-endian int32 for each
+// 4 bytes read, then increments it, so key IDs do not depend on the run.
+type kernelKeyReader struct{}
+
+func (kernelKeyReader) Read(p []byte) (int, error) {
+	for i := 0; i+4 <= len(p); i += 4 {
+		binary.LittleEndian.PutUint32(p[i:], kernelKeyNext)
+		kernelKeyNext++
+	}
+	return len(p), nil
+}
+
+// kernelKeyOp runs one key operation on a task and prints the key:
+// "join <tid> <desc>" joins a session keyring ("-" for an anonymous one)
+// and "lookup <tid> <id>" looks a key up (-3 is the session keyring).
+func kernelKeyOp(f *kernelFixture, line string) {
+	fmt.Fprintf(f.w, "> key %s\n", line)
+	fs := strings.Fields(line)
+	tid, _ := strconv.Atoi(fs[1])
+	var out string
+	f.run(tid, func(t *kernel.Task) {
+		old := rand.Reader
+		rand.Reader = kernelKeyReader{}
+		defer func() { rand.Reader = old }()
+		var key *auth.Key
+		var err error
+		switch fs[0] {
+		case "join":
+			var desc *string
+			if fs[2] != "-" {
+				desc = &fs[2]
+			}
+			key, err = t.JoinSessionKeyring(desc)
+		case "lookup":
+			id, _ := strconv.Atoi(fs[2])
+			key, err = t.LookupKey(auth.KeySerial(id))
+		default:
+			f.t.Fatalf("unknown key op %q", line)
+		}
+		if err != nil {
+			out = strconv.FormatInt(kernelErrno(err), 10)
+			return
+		}
+		out = fmt.Sprintf("%d %#x %q %d %d", key.ID, uint64(key.Permissions()), key.Description, key.KUID(), key.KGID())
+	})
+	fmt.Fprintf(f.w, "= %s\n", out)
 }
 
 // kernelSave pauses the fixture's kernel and saves it with the wire engine.

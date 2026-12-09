@@ -49,6 +49,7 @@ internal static class KernelSaveScenario
             "sock socket 1 2 0", "sock bind 6 un:",
         ],
         "soerror" => ["sock socket 1 1 0", "sock bind 0 un:/s2", "sock listen 0 1", "sock socket 1 1 0", "sock connect 1 un:/s2", "sock close 0"],
+        "keys" => ["key join 1 -", "fork 1", "key join 2 work", "key lookup 2 -3"],
         _ => throw new ArgumentException(name),
     };
 
@@ -80,6 +81,11 @@ internal static class KernelSaveScenario
             "sock close 2", "sock bind 8 un:@abs", "sock send 6 0 6f un:@abs", "sock recv 8 0 16",
         ],
         "soerror" => ["sock ready 1", "sock getopt 1 1 4 4", "sock getopt 1 1 4 4", "sock recv 1 0 16"],
+        "keys" =>
+        [
+            "key lookup 1 -3", "key lookup 2 -3", "key join 1 work", "key lookup 1 -3", "key join 2 -", "key lookup 2 -3",
+            "key lookup 1 256",
+        ],
         _ => null,
     };
 
@@ -89,6 +95,11 @@ internal static class KernelSaveScenario
     /// </summary>
     public static void Op(KernelTestFixture f, ref SockTestFixture? sf, string line)
     {
+        if (line.StartsWith("key ", StringComparison.Ordinal))
+        {
+            KeyOp(f, line[4..]);
+            return;
+        }
         if (!line.StartsWith("sock ", StringComparison.Ordinal))
         {
             f.Op(line);
@@ -96,6 +107,79 @@ internal static class KernelSaveScenario
         }
         sf ??= new SockTestFixture(f);
         sf.Op(line[5..]);
+    }
+
+    // The next key ID of KeyReader (Go kernelKeyNext); Build starts it at 0x100.
+    private static uint s_keyNext;
+
+    /// <summary>
+    /// Returns s_keyNext as a little-endian int32 for each 4 bytes read,
+    /// then increments it (Go kernelKeyReader).
+    /// </summary>
+    private sealed class KeyReader : Stream
+    {
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => 0; set => throw new NotSupportedException(); }
+
+        public override void Flush()
+        {
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+        public override int Read(Span<byte> buffer)
+        {
+            for (int i = 0; i + 4 <= buffer.Length; i += 4)
+            {
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(buffer[i..], s_keyNext++);
+            }
+            return buffer.Length;
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    /// <summary>
+    /// Runs one key operation on a task (Go kernelKeyOp): "join tid desc"
+    /// ("-" for an anonymous keyring) or "lookup tid id".
+    /// </summary>
+    private static void KeyOp(KernelTestFixture f, string line)
+    {
+        f.Out.Add("> key " + line);
+        string[] fs = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string output = "";
+        f.Run(int.Parse(fs[1], System.Globalization.CultureInfo.InvariantCulture), t =>
+        {
+            using IDisposable scope = Rand.UseLocalReader(new KeyReader());
+            Gvx.Sentry.Kernel.Auth.Key? key;
+            Errors.Errno err;
+            switch (fs[0])
+            {
+                case "join":
+                    err = t.JoinSessionKeyring(fs[2] == "-" ? null : System.Text.Encoding.UTF8.GetBytes(fs[2]), out key);
+                    break;
+                case "lookup":
+                    err = t.LookupKey(new Gvx.Sentry.Kernel.Auth.KeySerial(int.Parse(fs[2], System.Globalization.CultureInfo.InvariantCulture)), out key);
+                    break;
+                default:
+                    throw new InvalidOperationException($"unknown key op {line}");
+            }
+            output = err != Errors.Errno.NOERRNO
+                ? (-(long)Gvx.Sentry.Kernel.Task.ExtractErrno(err)).ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : $"{key!.ID.Value} 0x{key.Permissions().Value:x} {GoText.Quote(key.Description)} {key.KUID.Value} {key.KGID.Value}";
+        });
+        f.Out.Add("= " + output);
     }
 
     /// <summary>A random source of zeros (Go kernelZeroReader).</summary>
@@ -138,6 +222,7 @@ internal static class KernelSaveScenario
     public static KernelTestFixture Build(string name, out IDisposable randomScope)
     {
         randomScope = Rand.UseLocalReader(new ZeroStream());
+        s_keyNext = 0x100;
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
         f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet() });
         SockTestFixture? sf = null;

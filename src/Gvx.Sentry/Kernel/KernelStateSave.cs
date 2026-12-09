@@ -428,6 +428,7 @@ public sealed partial class Task
         m.cgroup2 = _cgroup2?.ToModel(s);
         m.memCgID = S.U32(_memCgID.Load());
         m.userCounters = UserCountersField?.ToModel(s);
+        m.sessionKeyring = _sessionKeyring?.ToModel(s);
         m.personality = S.U32(_personality.Load());
         m.Origin = (long)Origin;
         m.onDestroyAction = OnDestroyActionModel(s);
