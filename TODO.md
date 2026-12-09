@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
+Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
 
 ### Level 0
 
@@ -334,7 +334,7 @@ Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 - [x] `pkg/sentry/fsutil` (13302 lines): `Gvx.Sentry/Fsutil/`
 - [x] `pkg/sentry/platform/hvf` (5037 lines): `Gvx.Platform/Hvf/ (real-hypervisor runs only on macOS; no self-sign and re-exec)`
 - [x] `pkg/sentry/platform/ptrace` (2670 lines): `Gvx.Platform/Ptrace/ (linux/amd64 engine; arm64 host pieces pending)`
-- [ ] `pkg/sentry/platform/slimvm` (3125 lines)
+- [x] `pkg/sentry/platform/slimvm` (3125 lines): `Gvx.Platform/Slimvm/ (amd64 host side over ISlimvmHost; guest entry not ported)`
 - [x] `pkg/sentry/platform/systrap/sysmsg` (788 lines): `Gvx.Platform/Systrap/Sysmsg/`
 - [x] `pkg/sentry/platform/whpx` (6328 lines): `Gvx.Platform/Whpx/ (real-hypervisor runs only on WHPX hosts)`
 - [x] `pkg/sentry/seccheck` (1782 lines): `Gvx.Sentry/Seccheck/`

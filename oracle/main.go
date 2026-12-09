@@ -41,6 +41,8 @@ func main() {
 		err = genCpuidCS(os.Args[2])
 	case "kvm-bench-go":
 		err = genKvmBenchGo(os.Args[2])
+	case "slimvm-bench-go":
+		err = genShadowBenchGo(slimvmShadow(), os.Args[2], "slimvmbench", "slimvm-bench-go")
 	case "systrap-bench-go":
 		err = genSystrapBenchGo(os.Args[2])
 	case "x86asm-cs":
