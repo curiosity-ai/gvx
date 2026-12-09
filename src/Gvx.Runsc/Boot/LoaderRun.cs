@@ -343,6 +343,8 @@ public sealed partial class Loader
                     DevGoferFD = devGoferFD,
                     GoferFilestoreFDs = goferFilestoreFDs,
                     GoferMountConfs = goferMountConfs,
+                    NvidiaHostSettings = Root.NvidiaHostSettings,
+                    NvproxyDevInfo = Root.NvproxyDevInfo,
                     RootfsUpperTarFD = rootfsUpperTarFD,
                 };
                 try

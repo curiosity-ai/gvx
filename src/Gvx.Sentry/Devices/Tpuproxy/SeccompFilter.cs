@@ -1,5 +1,4 @@
-// Port of pkg/sentry/devices/tpuproxy/seccomp_filter.go. The rest of the
-// TPU device proxy is not ported yet.
+// Port of pkg/sentry/devices/tpuproxy/seccomp_filter.go.
 
 using Gvx.Abi;
 using Gvx.Seccomp;
@@ -10,7 +9,7 @@ using Sysno = Gvx.Host.Sysno;
 namespace Gvx.Sentry.Devices.Tpuproxy;
 
 /// <summary>Package-level declarations of pkg/sentry/devices/tpuproxy.</summary>
-public static class Tpuproxy
+public static partial class Tpuproxy
 {
     // x/sys/unix values for the host architecture.
     private const ulong O_CREAT = 0x40;

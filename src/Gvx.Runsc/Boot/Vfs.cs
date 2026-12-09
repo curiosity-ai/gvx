@@ -3,7 +3,7 @@
 // getMountNameAndOptions), and the rootfs, submount, /tmp, cgroup, shared,
 // and overlay mounts of each container.
 //
-// nvproxy, tpuproxy, RDMA devices, and filesystem checkpoints are not
+// The sysfs RDMA tree and filesystem checkpoints are not
 // ported; specs that need them fail with a clear error.
 
 using System.Globalization;
@@ -135,7 +135,7 @@ public sealed partial class Loader
         memoryLimit == 0 ? null : new Dictionary<string, long>(StringComparer.Ordinal) { ["memory.limit_in_bytes"] = (long)memoryLimit };
 
     // Go: registerFilesystems.
-    internal static void RegisterFilesystems(KernelT k, ContainerInfo info)
+    internal static void RegisterFilesystems(KernelT k, ContainerInfo info, Gvx.Rdma.Snapshot? rdmaSnapshot = null)
     {
         VirtualFilesystem vfsObj = k.VFS();
         // Go registers every type by pointer here.
@@ -172,9 +172,108 @@ public sealed partial class Loader
         {
             throw new InvalidOperationException($"registering fusedev: {e.Message}", e);
         }
-        if (SpecUtil.NVProxyEnabled(info.Spec, info.Conf))
+        NvproxyRegisterDevices(info, vfsObj, k.NvidiaDriverVersion);
+        RdmaproxyRegisterDevices(info, vfsObj, rdmaSnapshot);
+    }
+
+    // Go: nvproxyRegisterDevices.
+    /// <summary>
+    /// Registers a proxied uverbs device for each /dev/infiniband/uverbs*
+    /// device of the spec, choosing the vendor plug-in from the PCI driver
+    /// name in the host sysfs snapshot (Go: rdmaproxyRegisterDevices).
+    /// </summary>
+    internal static void RdmaproxyRegisterDevices(ContainerInfo info, VirtualFilesystem vfsObj, Gvx.Rdma.Snapshot? snapshot)
+    {
+        if (snapshot is null || !SpecUtil.RDMAEnabled(info.Spec, info.Conf))
         {
-            throw new InvalidOperationException("registering nvproxy driver: nvproxy is not ported");
+            return;
+        }
+        // Host uverbs minor to PCI driver name, from the leaf PCI node's uevent.
+        var leafUevent = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var node in snapshot.PCINodes ?? [])
+        {
+            leafUevent[node.Path] = node.Attrs?.GetValueOrDefault("uevent") ?? "";
+        }
+        var driverByMinor = new Dictionary<uint, string>();
+        foreach (var dev in snapshot.Devices ?? [])
+        {
+            string devStr = dev.Dev.Trim();
+            int sep = devStr.IndexOf(':');
+            if (sep < 0)
+            {
+                continue;
+            }
+            if (!GoText.TryParseUint(devStr[(sep + 1)..], 10, 32, out ulong minor64, out _))
+            {
+                continue;
+            }
+            foreach (string line in leafUevent.GetValueOrDefault(dev.LeafPCI, "").Split('\n'))
+            {
+                if (line.StartsWith("DRIVER=", StringComparison.Ordinal))
+                {
+                    driverByMinor[(uint)minor64] = line["DRIVER=".Length..];
+                    break;
+                }
+            }
+        }
+        foreach (LinuxDevice devSpec in info.Spec.Linux?.Devices ?? [])
+        {
+            if (!devSpec.Path.StartsWith("/dev/infiniband/uverbs", StringComparison.Ordinal))
+            {
+                continue;
+            }
+            // Host uverbs devices carry the fixed uverbs major; a host with
+            // over 32 RDMA devices assigns dynamic majors, which are not
+            // supported.
+            if ((uint)devSpec.Major != Gvx.Abi.Ib.Ib.IB_UVERBS_MAJOR)
+            {
+                throw new InvalidOperationException($"rdma: uverbs device {devSpec.Path} has char-device major {devSpec.Major}, want {Gvx.Abi.Ib.Ib.IB_UVERBS_MAJOR}: devices with a dynamically-allocated major are not supported");
+            }
+            uint minor = (uint)devSpec.Minor;
+            string devName = GoPath.Base(devSpec.Path);
+            string driverName = driverByMinor.GetValueOrDefault(minor, "");
+            try
+            {
+                Gvx.Sentry.Devices.Rdmaproxy.Rdmaproxy.Register(vfsObj, devName, minor, driverName, snapshot.VerbsABIVersion);
+            }
+            catch (InvalidOperationException e)
+            {
+                Log.Warningf($"rdma: register {devSpec.Path}: {e.Message}");
+                continue;
+            }
+            Log.Infof($"rdma: registered {devSpec.Path} minor={minor} driver={GoText.Quote(driverName)}");
+        }
+    }
+
+    private static void NvproxyRegisterDevices(ContainerInfo info, VirtualFilesystem vfsObj, Gvx.Sentry.Devices.Nvproxy.Nvconf.DriverVersion version)
+    {
+        if (!SpecUtil.NVProxyEnabled(info.Spec, info.Conf))
+        {
+            return;
+        }
+        Gvx.Sentry.Devices.Nvproxy.Nvconf.DriverCaps driverCaps;
+        try
+        {
+            driverCaps = SpecUtil.NVProxyDriverCapsAllowed(info.Conf);
+        }
+        catch (RunscException e)
+        {
+            throw new InvalidOperationException($"NVIDIA driver capabilities: {e.Message}", e);
+        }
+        try
+        {
+            info.NvproxyDevInfo = Gvx.Sentry.Devices.Nvproxy.Nvproxy.Register(vfsObj, new Gvx.Sentry.Devices.Nvproxy.Options
+            {
+                DriverVersion = version,
+                DriverCaps = driverCaps,
+                AllowUnsupportedDriver = info.Conf.NVProxyAllowUnsupportedDriver,
+                HostSettings = info.NvidiaHostSettings ?? new(),
+                UseDevGofer = true,
+            });
+        }
+        catch (InvalidOperationException e)
+        {
+            throw new InvalidOperationException($"registering nvproxy driver: {e.Message}", e);
         }
     }
 
@@ -1817,21 +1916,100 @@ public sealed partial class Loader
         }
     }
 
-    // Go: createDeviceFiles. TPU, VFIO, and NVIDIA devices are not ported.
+    // Go: createDeviceFiles.
     private static void CreateDeviceFiles(IContext ctx, Credentials creds, ContainerInfo info, VirtualFilesystem vfsObj, VirtualDentry root)
     {
-        foreach (LinuxDevice dev in info.Spec.Linux?.Devices ?? [])
+        if (info.Spec.Linux is { } linux)
         {
-            CreateDeviceFile(ctx, creds, vfsObj, root, dev);
+            // Register the vfio control device early if TPUv5 is enabled, so
+            // that later TPU devices can find the tpuproxy object.
+            if ((linux.Devices ?? []).Any(dev => Gvx.Sentry.Devices.Tpuproxy.Tpuproxy.TPUv5DeviceRegex.IsMatch(dev.Path)))
+            {
+                RegisterVfio(vfsObj);
+            }
+            foreach (LinuxDevice dev in linux.Devices ?? [])
+            {
+                CreateDeviceFile(ctx, creds, vfsObj, root, dev, info.NvproxyDevInfo);
+            }
         }
         if (SpecUtil.GPUFunctionalityRequestedViaHook(info.Spec, info.Conf))
         {
-            throw new InvalidOperationException("container requests GPU functionality via the NVIDIA hook, but nvproxy is not enabled in the sandbox");
+            if (info.NvproxyDevInfo is not { } nv)
+            {
+                throw new InvalidOperationException("container requests GPU functionality via the NVIDIA hook, but nvproxy is not enabled in the sandbox");
+            }
+            // With nvidia-container-runtime-hook, devices are not injected
+            // into spec.Linux.Devices, so create them here. No flag enables
+            // fabric-imex-mgmt, so no nvidia-caps file is created.
+            var nvidiaDevs = new List<LinuxDevice>
+            {
+                new() { Path = "/dev/nvidiactl", Type = "c", Major = Gvx.Abi.Nvgpu.Nvgpu.NV_MAJOR_DEVICE_NUMBER, Minor = Gvx.Abi.Nvgpu.Nvgpu.NV_MINOR_DEVICE_NUMBER_CONTROL_DEVICE },
+                new() { Path = "/dev/nvidia-uvm", Type = "c", Major = nv.UVMDevMajor, Minor = Gvx.Abi.Nvgpu.Nvgpu.NVIDIA_UVM_PRIMARY_MINOR_NUMBER },
+            };
+            if (nv.HaveUVMTools)
+            {
+                nvidiaDevs.Add(new() { Path = "/dev/nvidia-uvm-tools", Type = "c", Major = nv.UVMDevMajor, Minor = Gvx.Abi.Nvgpu.Nvgpu.NVIDIA_UVM_TOOLS_MINOR_NUMBER });
+            }
+            var devClient = Gvx.Devutil.Devutil.GoferClientFromContext(ctx) ?? throw new InvalidOperationException("dev gofer client not found in context");
+            foreach (uint minor in NvidiaRegularDeviceMinorsFromGofer(ctx, devClient))
+            {
+                nvidiaDevs.Add(new() { Path = $"/dev/nvidia{minor}", Type = "c", Major = Gvx.Abi.Nvgpu.Nvgpu.NV_MAJOR_DEVICE_NUMBER, Minor = minor });
+            }
+            foreach (LinuxDevice d in nvidiaDevs)
+            {
+                CreateDeviceFile(ctx, creds, vfsObj, root, d, nv);
+            }
         }
     }
 
+    // Go: vfio.Register with useDevGofer, wrapped as createDeviceFile does.
+    private static void RegisterVfio(VirtualFilesystem vfsObj)
+    {
+        try
+        {
+            Gvx.Sentry.Devices.Tpuproxy.Vfio.Vfio.Register(vfsObj, true);
+        }
+        catch (InvalidOperationException e)
+        {
+            throw new InvalidOperationException($"registering vfio driver: {e.Message}", e);
+        }
+    }
+
+    // Go: nvidiaRegularDeviceMinorsFromGofer.
+    internal static List<uint> NvidiaRegularDeviceMinorsFromGofer(IContext ctx, Gvx.Devutil.GoferClient? devClient)
+    {
+        if (devClient is null)
+        {
+            throw new InvalidOperationException("dev gofer client not found");
+        }
+        Errno err = devClient.DirentNames(ctx, out List<string> names);
+        if (err != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException($"failed to get names of dirents from dev gofer: {err.Message()}");
+        }
+        var minors = new List<uint>();
+        foreach (string name in names)
+        {
+            var ms = System.Text.RegularExpressions.Regex.Match(name, @"^nvidia(\d+)$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            if (!ms.Success || !ms.Groups[1].Value.All(char.IsAsciiDigit))
+            {
+                continue;
+            }
+            if (!ulong.TryParse(ms.Groups[1].Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out ulong minor) || minor > uint.MaxValue)
+            {
+                throw new InvalidOperationException($"invalid nvidia device name {GoText.Quote(name)}: strconv.ParseUint: parsing {GoText.Quote(ms.Groups[1].Value)}: value out of range");
+            }
+            if (minor > Gvx.Abi.Nvgpu.Nvgpu.NV_MINOR_DEVICE_NUMBER_REGULAR_MAX)
+            {
+                throw new InvalidOperationException($"invalid nvidia regular minor device number {minor}");
+            }
+            minors.Add((uint)minor);
+        }
+        return minors;
+    }
+
     // Go: createDeviceFile.
-    internal static void CreateDeviceFile(IContext ctx, Credentials creds, VirtualFilesystem vfsObj, VirtualDentry root, LinuxDevice devSpec)
+    internal static void CreateDeviceFile(IContext ctx, Credentials creds, VirtualFilesystem vfsObj, VirtualDentry root, LinuxDevice devSpec, Gvx.Sentry.Devices.Nvproxy.DeviceInfo? nvInfo = null)
     {
         uint mode = 0x1B6; // 0666
         if (devSpec.FileMode is { } fm)
@@ -1857,9 +2035,65 @@ public sealed partial class Loader
             default:
                 throw new InvalidOperationException($"specified device at {GoText.Quote(devSpec.Path)} has invalid type {GoText.Quote(devSpec.Type)}");
         }
+        // Convert host-assigned device major numbers to sentry-assigned ones.
         if (devSpec.Path.StartsWith("/dev/vfio", StringComparison.Ordinal) || devSpec.Path.StartsWith("/dev/accel", StringComparison.Ordinal))
         {
-            throw new InvalidOperationException($"registering TPU device {devSpec.Path}: tpuproxy is not ported");
+            if (devSpec.Path == "/dev/vfio/vfio")
+            {
+                RegisterVfio(vfsObj);
+            }
+            else if (Gvx.Sentry.Devices.Tpuproxy.Tpuproxy.TPUv4DeviceRegex.IsMatch(devSpec.Path))
+            {
+                try
+                {
+                    Gvx.Sentry.Devices.Tpuproxy.Tpuproxy.RegisterTPUv4Device(ctx, creds, root, vfsObj, devSpec.Path, minor);
+                }
+                catch (InvalidOperationException e)
+                {
+                    throw new InvalidOperationException($"registering TPUv4 device: {e.Message}", e);
+                }
+            }
+            else if (Gvx.Sentry.Devices.Tpuproxy.Tpuproxy.TPUv5DeviceRegex.IsMatch(devSpec.Path))
+            {
+                try
+                {
+                    Gvx.Sentry.Devices.Tpuproxy.Tpuproxy.RegisterTPUv5Device(vfsObj, devSpec.Path, minor);
+                }
+                catch (InvalidOperationException e)
+                {
+                    throw new InvalidOperationException($"registering TPUv5 device: {e.Message}", e);
+                }
+                try
+                {
+                    major = Gvx.Sentry.Devices.Tpuproxy.Vfio.Vfio.GetTPUDeviceMajor(vfsObj);
+                }
+                catch (InvalidOperationException e)
+                {
+                    throw new InvalidOperationException($"getting TPU device major number: {e.Message}", e);
+                }
+                Log.Infof($"Switching {devSpec.Path} device major number from {devSpec.Major} to {major}");
+            }
+        }
+        else if (nvInfo is not null)
+        {
+            uint nvMajor = 0;
+            if (devSpec.Path is "/dev/nvidia-uvm" or "/dev/nvidia-uvm-tools")
+            {
+                nvMajor = nvInfo.UVMDevMajor;
+            }
+            else if (devSpec.Path.StartsWith("/dev/nvidia-caps/", StringComparison.Ordinal))
+            {
+                nvMajor = nvInfo.CapsDevMajor;
+            }
+            else if (devSpec.Path.StartsWith("/dev/nvidia-caps-imex-channels/", StringComparison.Ordinal))
+            {
+                nvMajor = nvInfo.CapsIMEXChannelsDevMajor;
+            }
+            if (nvMajor != 0 && major != nvMajor)
+            {
+                major = nvMajor;
+                Log.Infof($"Switching {devSpec.Path} device major number from {devSpec.Major} to {major}");
+            }
         }
         DevPkg.CreateDeviceFile(ctx, vfsObj, creds, root, devSpec.Path, major, minor, new FileMode((ushort)mode), devSpec.UID, devSpec.GID);
     }

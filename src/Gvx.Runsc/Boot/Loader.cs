@@ -2,7 +2,7 @@
 // file, kernel, network stack, and control server, and runs the root
 // container and subcontainers.
 //
-// Restore, filesystem checkpoints, autosave, nvproxy, tpuproxy, RDMA, the
+// Restore, filesystem checkpoints, autosave, nvproxy and tpuproxy checkpoints, the sysfs RDMA tree, the
 // plugin and host network stacks, and strace are not ported; the paths
 // that need them fail with a clear error. See docs/port/divergences.md.
 
@@ -90,6 +90,12 @@ internal sealed class ContainerInfo
 
     /// <summary>The tar file with the rootfs upper layer, or null.</summary>
     public HostFD? RootfsUpperTarFD;
+
+    /// <summary>Information on the host NVIDIA GPU driver.</summary>
+    public Gvx.Sentry.Devices.Nvproxy.Nvconf.HostSettings? NvidiaHostSettings;
+
+    /// <summary>Information on registered nvproxy devices, or null.</summary>
+    public Gvx.Sentry.Devices.Nvproxy.DeviceInfo? NvproxyDevInfo;
 }
 
 /// <summary>A guest descriptor number and the host descriptor behind it (Go: fdMapping).</summary>
@@ -253,8 +259,17 @@ public sealed class LoaderArgs
     /// <summary>The value of /sys/devices/virtual/dmi/id/product_name.</summary>
     public string ProductName { get; set; } = "";
 
+    /// <summary>The NVIDIA driver ABI version to use for nvproxy.</summary>
+    public Gvx.Sentry.Devices.Nvproxy.Nvconf.DriverVersion NvidiaDriverVersion { get; set; }
+
+    /// <summary>The host NVIDIA driver settings.</summary>
+    public Gvx.Sentry.Devices.Nvproxy.Nvconf.HostSettings NvidiaHostSettings { get; set; } = new();
+
     /// <summary>The --pod-init-config descriptor, or -1.</summary>
     public int PodInitConfigFD { get; set; } = -1;
+
+    /// <summary>The host sysfs snapshot of the RDMA device topology, or null.</summary>
+    public Gvx.Rdma.Snapshot? RDMASysfs { get; set; }
 
     /// <summary>The descriptors of the seccheck sinks of the pod init config.</summary>
     public int[] SinkFDs { get; set; } = [];
@@ -311,6 +326,10 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
 
     internal KernelT K = null!;
     private Controller _ctrl = null!;
+
+    // The host sysfs snapshot of the RDMA device topology, or null (Go:
+    // rdmaSysfs).
+    internal Gvx.Rdma.Snapshot? RdmaSysfs;
     internal ContainerInfo Root = new();
     private Gvx.Sentry.Watchdog _watchdog = null!;
     private Action? _stopSignalForwarding;
@@ -357,6 +376,7 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
     internal Loader(LoaderArgs args, Action stopProfiling)
     {
         SandboxID = args.ID;
+        RdmaSysfs = args.RDMASysfs;
         _noRootContainer = new NoRootContainer(args.NoRootContainer);
         _stopProfiling = stopProfiling;
         _startupTimer = args.StartupTimer;
@@ -405,11 +425,24 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
 
         if (SpecUtil.NVProxyEnabled(args.Spec, args.Conf))
         {
-            throw new InvalidOperationException("nvproxy is not ported");
+            Gvx.Sentry.Devices.Nvproxy.Nvproxy.Init();
+            args.StartupTimer.Reached("nvproxy initialized");
         }
         if (SpecUtil.RDMAEnabled(args.Spec, args.Conf))
         {
-            throw new InvalidOperationException("the RDMA proxy is not ported");
+            Gvx.Sentry.Devices.Rdmaproxy.Cxproxy.Cxproxy.Init();
+            Gvx.Sentry.Devices.Rdmaproxy.Efaproxy.Efaproxy.Init();
+            Gvx.Sentry.Devices.Rdmaproxy.Genericproxy.Genericproxy.Init();
+            Gvx.Sentry.Kernel.Version.UseRDMARelease();
+            args.StartupTimer.Reached("RDMA proxy initialized");
+        }
+
+        // Publish the RDMA sysfs snapshot to the NETLINK_RDMA nldev shim
+        // before any application socket can exist; without one the protocol
+        // fails as on a host without RDMA.
+        if (args.RDMASysfs is not null)
+        {
+            Gvx.Sentry.Socket.Netlink.Rdma.Rdma.Init(args.RDMASysfs);
         }
 
         var l = new Loader(args, stopProfilingRuntime);
@@ -437,6 +470,7 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
             Spec = args.Spec,
             GoferMountConfs = args.GoferMountConfs,
             ApplicationCores = numCPU,
+            NvidiaHostSettings = args.NvidiaHostSettings,
         };
 
         // Make host FDs stable between invocations. Host FDs must map to the
@@ -519,6 +553,7 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
         args.StartupTimer.Reached("platform created");
         l.K = new KernelT(p)
         {
+            NvidiaDriverVersion = args.NvidiaDriverVersion,
             AllowSUID = args.Conf.AllowSUID,
             IOUringEnabled = args.Conf.IOUring,
             LandlockEnabled = args.Conf.Landlock == LandlockMode.Enabled,
@@ -588,7 +623,7 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
 
         try
         {
-            RegisterFilesystems(l.K, l.Root);
+            RegisterFilesystems(l.K, l.Root, l.RdmaSysfs);
         }
         catch (InvalidOperationException e)
         {
