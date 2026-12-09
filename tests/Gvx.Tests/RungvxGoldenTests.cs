@@ -148,8 +148,48 @@ public sealed class RungvxGoldenTests
     [Fact]
     public void CliMatchesGo()
     {
+        Assert.SkipUnless(InChild, $"runs in its own process through {nameof(CliInChildProcess)}");
         List<string> failures = ReplayCli("cli.txt");
         Assert.True(failures.Count == 0, $"{failures.Count} cases differ:\n" + string.Join("\n\n", failures.Take(15)));
+    }
+
+    // Some run cases fail inside Sandbox.New, after it registers the
+    // process-wide syscall tables, as Go does. Kernel fixtures of other tests
+    // register their own tables in this process, so the CLI cases run in a
+    // child process of the test binary that this variable marks.
+    private const string ChildEnv = "GVX_RUNGVX_CLI_CHILD";
+
+    private static bool InChild => Environment.GetEnvironmentVariable(ChildEnv) == "1";
+
+    [Fact]
+    public async Task CliInChildProcess()
+    {
+        Assert.SkipWhen(InChild, "this is the child process");
+        string dll = typeof(RungvxGoldenTests).Assembly.Location;
+        string host = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } h ? h :
+            Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "dotnet" ? Environment.ProcessPath! : "dotnet";
+        var psi = new System.Diagnostics.ProcessStartInfo(host) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        foreach (string a in (ReadOnlySpan<string>)[dll, "-method", typeof(RungvxGoldenTests).FullName + "." + nameof(CliMatchesGo)])
+        {
+            psi.ArgumentList.Add(a);
+        }
+        psi.Environment[ChildEnv] = "1";
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        timeout.CancelAfter(TimeSpan.FromMinutes(5));
+        using System.Diagnostics.Process child = System.Diagnostics.Process.Start(psi)!;
+        Task<string> err = child.StandardError.ReadToEndAsync(timeout.Token);
+        Task<string> output = child.StandardOutput.ReadToEndAsync(timeout.Token);
+        try
+        {
+            await child.WaitForExitAsync(timeout.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            child.Kill(entireProcessTree: true);
+            throw;
+        }
+        string text = await output + await err;
+        Assert.True(child.ExitCode == 0 && text.Contains("Total: 1, Errors: 0, Failed: 0, Skipped: 0", StringComparison.Ordinal), $"the CLI cases in the child exited {child.ExitCode}:\n{text}");
     }
 
     [Fact]
