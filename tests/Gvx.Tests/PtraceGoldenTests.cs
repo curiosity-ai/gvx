@@ -600,6 +600,68 @@ public sealed class PtraceGoldenTests
         Assert.Equal(0, allocated);
     }
 
+    // Switch skips PTRACE_SETREGSET of the floating point state when the
+    // thread already holds the same bytes (a divergence from Go, which sets
+    // it on every resume). The guest must still see every change the Sentry
+    // makes, and keep its own changes when the Sentry makes none.
+    [Fact]
+    public void FloatingPointStateReachesGuest()
+    {
+        PTrace p = NewPlatformOrSkip();
+        List<string> got = PtraceTracer.Run(() =>
+        {
+            var o = new List<string>();
+            int fd = Posix.MemfdCreate("ptrace-fp\0"u8, 0);
+            Assert.Equal(0, Posix.Ftruncate(fd, 0x1000));
+            // 0x0: movq rax, xmm0; syscall. 0x10: movq xmm0, rbx; syscall.
+            Posix.Pwrite(fd, [0x66, 0x48, 0x0f, 0x7e, 0xc0, 0x0f, 0x05], 0);
+            Posix.Pwrite(fd, [0x66, 0x48, 0x0f, 0x6e, 0xc3, 0x0f, 0x05], 0x10);
+            Assert.Null(p.NewAddressSpace(default, out IAddressSpace? a));
+            Assert.Null(a!.MapFile(new Addr(0x400000), new PtraceMemfdFile(fd), new FileRange(0, 0x1000), AccessType.ReadExecute, false));
+            var ctx = new PtraceHostCtx();
+            var mm = new PtraceMm { As = a };
+            PlatformContext c = p.NewContext(ctx);
+            Amd64Context ac = Amd64Context.New(ArchKind.AMD64);
+            void SetXmm0(ulong v)
+            {
+                Span<byte> fp = ac.FloatingPointData().Bytes;
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt64LittleEndian(fp[160..], v);
+                // XSTATE_BV of the XSAVE header: the SSE state is not in its
+                // initial configuration, or the kernel loads zeros.
+                fp[512] |= 2;
+            }
+            ulong Xmm0() => System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(ac.FloatingPointData().Bytes[160..]);
+            void Run(ulong rip, string label)
+            {
+                ac.Regs.Rip = 0x400000 + rip;
+                Exception? err = c.Switch(ctx, mm, ac, 0, out _, out _);
+                o.Add($"{label} {err is null} {ac.Regs.Rax:x} {Xmm0():x}");
+            }
+            SetXmm0(0x1111);
+            Run(0, "set");
+            Run(0, "same");
+            SetXmm0(0x2222);
+            Run(0, "changed");
+            ac.Regs.Rbx = 0x3333;
+            Run(0x10, "guest-sets");
+            Run(0, "guest-kept");
+            SetXmm0(0x2222);
+            Run(0, "sentry-restores");
+            Posix.Close(fd);
+            return o;
+        });
+        Assert.Equal(
+            [
+                "set True 1111 1111",
+                "same True 1111 1111",
+                "changed True 2222 2222",
+                "guest-sets True 2222 3333",
+                "guest-kept True 3333 3333",
+                "sentry-restores True 2222 2222",
+            ],
+            got);
+    }
+
     [Fact]
     public void PlatformBasics()
     {
