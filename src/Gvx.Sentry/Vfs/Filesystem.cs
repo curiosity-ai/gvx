@@ -58,6 +58,7 @@ public sealed partial class Filesystem : ITryRefCounter, ICheckedObject
             {
                 _vfs.Filesystems.Remove(this);
             }
+            DetachLandlockObjects(ctx);
             _impl.Release(ctx);
         }
     }
@@ -337,15 +338,6 @@ public enum LandlockOps : byte
 public interface ILandlockCheckingFilesystemImpl
 {
     LandlockOps LandlockCheckedOps();
-}
-
-/// <summary>
-/// A Landlock domain that handles filesystem accesses. Landlock domains
-/// are not ported; credentials whose domain implements this are gated.
-/// </summary>
-public interface ILandlockFsDomain : ILandlockDomain
-{
-    ulong HandledAccessFS();
 }
 
 internal static class Landlock

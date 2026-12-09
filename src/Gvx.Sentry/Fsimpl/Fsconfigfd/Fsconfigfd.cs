@@ -3,8 +3,7 @@
 //
 // Go joins the mount options from a map, so their order varies between
 // runs; the port joins them in the order the parameters were set, which is
-// one of Go's orders. Landlock is not ported, so DoCmdReconfigure skips
-// the Landlock mount-change check.
+// one of Go's orders.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -212,6 +211,13 @@ public sealed class Fd : FileDescriptionImpl
             if (!c.Creds.HasSelfCapability(Linux.CAP_SYS_ADMIN))
             {
                 return Errno.EPERM;
+            }
+            // The caller's Landlock domain decides, not the domain of the
+            // context's creator.
+            var err = LandlockDomain.Of(Auth.CredentialsFromContext(ctx)).CheckMountChange();
+            if (err != Errno.NOERRNO)
+            {
+                return err;
             }
             // Reconfiguring a superblock is not supported; parameters are
             // accepted and ignored, as in Go.

@@ -102,6 +102,8 @@ public sealed partial class Kernel
         m.containerEnvs = [];
         m.CheckpointWait = new M.CheckpointWaitable { k = m };
         m.AllowSUID = AllowSUID;
+        m.IOUringEnabled = IOUringEnabled;
+        m.LandlockEnabled = LandlockEnabled;
         m.MaxKeySetSize = S.I32(MaxKeySetSize.Load());
         m.HostNamePoller = HostNamePoller.ToModel();
         // The port has no domain name poller; Go's starts at zero.

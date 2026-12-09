@@ -1,8 +1,10 @@
 package syscallsgolden
 
 import (
+	"encoding/binary"
 	"io"
 	"os"
+	"runtime"
 	"testing"
 
 	"z.gfire.dev/gvx/pkg/abi/linux"
@@ -309,5 +311,101 @@ func BenchmarkSyscalls(b *testing.B) {
 				}
 			}
 		}
+	})
+	// AioPread4K submits an IOCB_CMD_PREAD of 4 KiB of /bench with
+	// io_submit and polls io_getevents (min_nr 0), yielding the processor,
+	// until it completes. The created task cannot block.
+	b.Run("AioPread4K", func(b *testing.B) {
+		mm := t.MemoryManager()
+		ctxAddr := hostarch.Addr(scratchAddr + 12*hostarch.PageSize)
+		iocb := ctxAddr + 64
+		iocbp := ctxAddr + 128
+		events := ctxAddr + 256
+		le := binary.LittleEndian
+		mm.CopyOut(t, ctxAddr, make([]byte, 8), usermem.IOOpts{})
+		if _, _, err := sclinux.IoSetup(t, 206, sysArgs(128, uintptr(ctxAddr))); err != nil {
+			b.Fatalf("io_setup: %v", err)
+		}
+		idb := make([]byte, 8)
+		mm.CopyIn(t, ctxAddr, idb, usermem.IOOpts{})
+		id := uintptr(le.Uint64(idb))
+		var cb []byte
+		for _, v := range []uint64{1, 0, linux.IOCB_CMD_PREAD | 3<<32, uint64(buf), 4096, 0, 0, 0} {
+			cb = le.AppendUint64(cb, v)
+		}
+		mm.CopyOut(t, iocb, cb, usermem.IOOpts{})
+		mm.CopyOut(t, iocbp, le.AppendUint64(nil, uint64(iocb)), usermem.IOOpts{})
+		submit := sysArgs(id, 1, uintptr(iocbp))
+		get := sysArgs(id, 0, 1, uintptr(events), 0)
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			for j := 0; j < 1024; j++ {
+				if n, _, err := sclinux.IoSubmit(t, 209, submit); n != 1 || err != nil {
+					b.Fatalf("io_submit: %d %v", n, err)
+				}
+				for {
+					n, _, err := sclinux.IoGetevents(t, 208, get)
+					if err != nil {
+						b.Fatalf("io_getevents: %v", err)
+					}
+					if n == 1 {
+						break
+					}
+					runtime.Gosched()
+				}
+			}
+		}
+		b.StopTimer()
+		sclinux.IoDestroy(t, 207, sysArgs(id))
+	})
+	// IOUringReadv4K submits an IORING_OP_READV of 4 KiB of /bench through
+	// io_uring_enter, advancing the SQ tail and the CQ head through the
+	// task's mappings of the rings.
+	b.Run("IOUringReadv4K", func(b *testing.B) {
+		mm := t.MemoryManager()
+		t.Kernel().IOUringEnabled = true
+		le := binary.LittleEndian
+		params := hostarch.Addr(scratchAddr + 16*hostarch.PageSize)
+		iov := params + 256
+		mm.CopyOut(t, params, make([]byte, 120), usermem.IOOpts{})
+		fd, _, err := sclinux.IOUringSetup(t, 425, sysArgs(4, uintptr(params)))
+		if err != nil {
+			b.Fatalf("io_uring_setup: %v", err)
+		}
+		const rings, sqes = 0x30000000, 0x30100000
+		if _, _, err := sclinux.Mmap(t, 9, sysArgs(rings, 0x1000, linux.PROT_READ|linux.PROT_WRITE, linux.MAP_SHARED|linux.MAP_FIXED, fd, 0)); err != nil {
+			b.Fatalf("mmap: %v", err)
+		}
+		if _, _, err := sclinux.Mmap(t, 9, sysArgs(sqes, 0x1000, linux.PROT_READ|linux.PROT_WRITE, linux.MAP_SHARED|linux.MAP_FIXED, fd, linux.IORING_OFF_SQES)); err != nil {
+			b.Fatalf("mmap: %v", err)
+		}
+		mm.CopyOut(t, iov, append(le.AppendUint64(nil, uint64(buf)), le.AppendUint64(nil, 4096)...), usermem.IOOpts{})
+		var sqe []byte
+		for _, v := range []uint64{linux.IORING_OP_READV | 3<<32, 0, uint64(iov), 1, 7, 0, 0, 0} {
+			sqe = le.AppendUint64(sqe, v)
+		}
+		for k := 0; k < 4; k++ {
+			mm.CopyOut(t, hostarch.Addr(sqes+64*k), sqe, usermem.IOOpts{})
+		}
+		enter := sysArgs(fd, 1, 0, 0, 0)
+		var tail uint32
+		word := make([]byte, 4)
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			for j := 0; j < 1024; j++ {
+				le.PutUint32(word, tail)
+				mm.CopyOut(t, rings+0x80, word, usermem.IOOpts{})
+				tail++
+				le.PutUint32(word, tail)
+				mm.CopyOut(t, rings+0x40, word, usermem.IOOpts{})
+				if n, _, err := sclinux.IOUringEnter(t, 426, enter); n != 1 || err != nil {
+					b.Fatalf("io_uring_enter: %d %v", n, err)
+				}
+			}
+		}
+		b.StopTimer()
+		sclinux.Munmap(t, 11, sysArgs(rings, 0x1000))
+		sclinux.Munmap(t, 11, sysArgs(sqes, 0x1000))
+		sclinux.Close(t, 3, sysArgs(fd))
 	})
 }

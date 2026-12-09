@@ -80,7 +80,7 @@ public sealed partial class Dentry : IRefCounter
     public void OnZeroWatches(IContext ctx) => _impl.OnZeroWatches(ctx);
 }
 
-/// <summary>Filesystem-specific behavior of a Dentry (Go vfs.DentryImpl). Landlock slots are not ported.</summary>
+/// <summary>Filesystem-specific behavior of a Dentry (Go vfs.DentryImpl).</summary>
 public interface IDentryImpl
 {
     void IncRef();
@@ -97,6 +97,12 @@ public interface IDentryImpl
 
     /// <summary>Called when the last watch on the dentry is removed.</summary>
     void OnZeroWatches(IContext ctx);
+
+    /// <summary>
+    /// The slot of the Landlock object of the dentry's file, or null if
+    /// Landlock rules cannot name the file (Go: DentryImpl.LandlockSlot).
+    /// </summary>
+    ILandlockSlot? LandlockSlot() => null;
 }
 
 /// <summary>Tracks an in-progress rename (Go vfs.RenameHandle).</summary>

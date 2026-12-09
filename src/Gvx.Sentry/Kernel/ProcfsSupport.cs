@@ -116,8 +116,17 @@ public static class ProcfsContext
         ctx.Value(ContextID.CtxCanTrace) is Func<Task, bool, bool> f && f(t, attach);
 
     /// <summary>
-    /// Fails with EACCES if a Landlock domain of the caller hides target (Go:
-    /// CheckLandlockTaskAccess). Stage 1 has no Landlock domains.
+    /// Fails with EACCES if the Landlock domain of ctx's task does not allow
+    /// it to access target in the ptrace sense (Go: CheckLandlockTaskAccess).
+    /// Access within the thread group, and with no calling task, is allowed.
     /// </summary>
-    public static Gvx.Errors.Errno CheckLandlockTaskAccess(IContext ctx, Task target) => Gvx.Errors.Errno.NOERRNO;
+    public static Gvx.Errors.Errno CheckLandlockTaskAccess(IContext ctx, Task target)
+    {
+        var t = Kernel.TaskFromContext(ctx);
+        if (t is null || t.Tg == target.Tg || t.LandlockMayTrace(target))
+        {
+            return Gvx.Errors.Errno.NOERRNO;
+        }
+        return Gvx.Errors.Errno.EACCES;
+    }
 }

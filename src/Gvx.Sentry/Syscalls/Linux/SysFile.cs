@@ -461,9 +461,8 @@ public static partial class Linux
         return SetDirFromPop(t, ref tpop, root: true);
     }
 
-    // Go: Task.LandlockDomain().CheckMountChange(). Landlock domains are not
-    // ported, so only a domain set on the credentials refuses.
-    private static Errno CheckMountChange(KTask t) => t.Credentials().LandlockDomain is not null ? Errno.EPERM : Errno.NOERRNO;
+    // Go: Task.LandlockDomain().CheckMountChange().
+    private static Errno CheckMountChange(KTask t) => t.LandlockDomain().CheckMountChange();
 
     /// <summary>pivot_root(2).</summary>
     public static Errno PivotRoot(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl)

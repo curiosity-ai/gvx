@@ -593,11 +593,11 @@ public sealed class ResolvingPath
         _flags = (ushort)((_flags & ~FlagHaveStartRef) | FlagHaveMountRef);
     }
 
-    // Landlock gate (landlock_gate.go). Landlock domains are not ported:
-    // credentials carry a domain only if it implements ILandlockFsDomain.
+    // Landlock gate (landlock_gate.go): refuses an operation that the
+    // caller's domain handles unless the filesystem checks it.
     internal Errno CheckLandlockGate(LandlockOps op, ulong accessFS)
     {
-        if (_creds.LandlockDomain is not ILandlockFsDomain dom || (dom.HandledAccessFS() & accessFS) == 0 || _mount.IsInternal())
+        if (LandlockDomain.Of(_creds) is not { } dom || (dom.HandledAccessFS() & accessFS) == 0 || _mount.IsInternal())
         {
             return Errno.NOERRNO;
         }
