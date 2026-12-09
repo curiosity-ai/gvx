@@ -493,7 +493,7 @@ Ported: 343 of 368 packages, 630532 of 911046 non-test Go lines (69.21%).
 ### Level 28
 
 - [x] `pkg/rungvx` (12888 lines): `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine), restore, push`
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints and rootfs upper layer extraction, fscheckpoint, autosave, the nvproxy and TPU device remap metadata of save and restore (nvproxy.go, tpuproxy.go), plugin networks, NAT blob, compat log`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints and rootfs upper layer extraction, fscheckpoint, autosave, plugin networks, NAT blob, compat log`
 
 ### Level 29
 
