@@ -903,6 +903,25 @@ func e2eRunSteps(c *e2eCase, runsc, bundle, bundle2, root, caseDir string, norm 
 		if fs[i].err, err = os.Create(filepath.Join(caseDir, fmt.Sprintf("step%d.err", i))); err != nil {
 			return err
 		}
+		if st.Args[0] == "__wait" {
+			// Waits until the stdout of an earlier step holds a text:
+			// __wait STEP TEXT SECONDS.
+			j, err := strconv.Atoi(st.Args[1])
+			if err != nil {
+				return err
+			}
+			n, err := strconv.Atoi(st.Args[3])
+			if err != nil {
+				return err
+			}
+			for deadline := time.Now().Add(time.Duration(n) * time.Second); time.Now().Before(deadline); time.Sleep(100 * time.Millisecond) {
+				if b, _ := os.ReadFile(fs[j].out.Name()); strings.Contains(string(b), st.Args[2]) {
+					break
+				}
+			}
+			steps[i] = e2eStep{Args: st.Args}
+			continue
+		}
 		if st.Args[0] == "__sleep" {
 			// A pause between commands, in seconds.
 			n, err := strconv.Atoi(st.Args[1])
