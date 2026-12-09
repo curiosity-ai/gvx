@@ -23,7 +23,18 @@ public sealed class GoContext
     private GoError? _cause;
     private List<Action>? _afters;
 
+    private DateTime _deadline;
+    private Timer? _timer;
+    private CancellationTokenRegistration _parentReg;
+
     private GoContext(CancellationTokenSource? cts) => _cts = cts;
+
+    /// <summary>The deadline in UTC, or false when the context has none (Deadline).</summary>
+    public bool Deadline(out DateTime deadline)
+    {
+        deadline = _deadline;
+        return _deadline != default;
+    }
 
     /// <summary>A token that is canceled when the context ends (Done).</summary>
     public CancellationToken Done => _cts?.Token ?? CancellationToken.None;
@@ -52,7 +63,7 @@ public sealed class GoContext
     /// <summary>A child that ends with the parent or when cancel runs (WithCancelCause).</summary>
     public static GoContext WithCancelCause(GoContext parent, out Action<GoError?> cancel)
     {
-        GoContext c = new(new CancellationTokenSource());
+        GoContext c = new(new CancellationTokenSource()) { _deadline = parent._deadline };
         cancel = cause => c.End(Canceled, cause ?? Canceled);
         if (parent.CanEnd)
         {
@@ -63,7 +74,17 @@ public sealed class GoContext
             }
             else
             {
-                parent.Done.Register(() => c.End(parent.Err() ?? Canceled, parent.Cause()));
+                CancellationTokenRegistration reg = parent.Done.Register(() => c.End(parent.Err() ?? Canceled, parent.Cause()));
+                lock (c._mu)
+                {
+                    if (c._err is null)
+                    {
+                        c._parentReg = reg;
+                        reg = default;
+                    }
+                }
+                // The child ended during registration; drop the parent's hook.
+                reg.Dispose();
             }
         }
         return c;
@@ -76,6 +97,37 @@ public sealed class GoContext
         cancel = () => cc(null);
         return c;
     }
+
+    /// <summary>A child that also ends at the UTC deadline d (WithDeadline).</summary>
+    public static GoContext WithDeadline(GoContext parent, DateTime d, out Action cancel)
+    {
+        if (parent._deadline != default && parent._deadline <= d)
+        {
+            // The parent ends first, as in Go.
+            return WithCancel(parent, out cancel);
+        }
+        GoContext c = WithCancelCause(parent, out Action<GoError?> cc);
+        c._deadline = d;
+        cancel = () => cc(null);
+        TimeSpan dur = d - DateTime.UtcNow;
+        if (dur <= TimeSpan.Zero)
+        {
+            c.End(DeadlineExceeded, DeadlineExceeded);
+            return c;
+        }
+        lock (c._mu)
+        {
+            if (c._err is null)
+            {
+                c._timer = new Timer(static s => ((GoContext)s!).End(DeadlineExceeded, DeadlineExceeded), c, dur, Timeout.InfiniteTimeSpan);
+            }
+        }
+        return c;
+    }
+
+    /// <summary>WithDeadline(parent, now + timeout) for a Go duration in nanoseconds (WithTimeout).</summary>
+    public static GoContext WithTimeout(GoContext parent, long timeoutNs, out Action cancel) =>
+        WithDeadline(parent, DateTime.UtcNow.AddTicks(Math.Clamp(timeoutNs / 100, -TimeSpan.TicksPerDay * 3650, TimeSpan.TicksPerDay * 3650)), out cancel);
 
     /// <summary>Ends the context with err and cause, if it has not ended.</summary>
     internal void End(GoError err, GoError? cause)
@@ -92,6 +144,9 @@ public sealed class GoContext
             afters = _afters;
             _afters = null;
         }
+        _timer?.Dispose();
+        // Unregister from the parent so long-lived parents do not keep ended children.
+        _parentReg.Unregister();
         _cts.Cancel();
         if (afters is not null)
         {

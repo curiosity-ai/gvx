@@ -12,6 +12,7 @@ using Gvx.Specs;
 
 namespace Gvx.Tests;
 
+[Collection(ShimProcessHooksCollection.Name)]
 public sealed class ShimRunsccmdGoldenTests
 {
     private sealed class TestIO(string input, string? closeErr) : IIO, IStartCloser

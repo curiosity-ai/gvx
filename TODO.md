@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 300 of 387 packages, 498090 of 928983 non-test Go lines (53.62%).
+Ported: 301 of 387 packages, 500304 of 928983 non-test Go lines (53.86%).
 
 ### Level 0
 
@@ -255,7 +255,7 @@ Ported: 300 of 387 packages, 498090 of 928983 non-test Go lines (53.62%).
 - [x] `pkg/sentry/platform/kvm/mmapfilter` (68 lines): `Gvx.Platform/Kvm/Mmapfilter.cs`
 - [x] `pkg/sentry/platform/ptrace/stubfilter` (199 lines): `Gvx.Platform/Ptrace/Stubfilter.cs`
 - [x] `pkg/sentry/platform/systrap/stubfilter` (378 lines): `Gvx.Platform/Systrap/Stubfilter/`
-- [ ] `pkg/shim/v1/proc` (2214 lines)
+- [x] `pkg/shim/v1/proc` (2214 lines): `Gvx.Shim/V1/Proc/ (containerd console, fifo, mount, errdefs subset in Gvx.Shim/Containerd/)`
 - [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/; remaining: save/restore, HasNICName and SetNICStackWithName (preserved NICs)`
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
@@ -356,14 +356,14 @@ Ported: 300 of 387 packages, 498090 of 928983 non-test Go lines (53.62%).
 - [ ] `pkg/sentry/platform/kvm` (8858 lines)
 - [x] `pkg/sentry/seccheck/sinks/null` (49 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/seccheck/sinks/remote` (298 lines): `Gvx.Sentry/Seccheck/`
-- [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/ (save and restore through the state model; Landlock without the unused CheckAccessFS walk); remaining: saving and restoring epoll, inotify, file locks, and mount promises`
+- [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/ (save through the state model; Landlock without the unused CheckAccessFS walk); remaining: restore, saving epoll, inotify, file locks, and mount promises`
 - [x] `pkg/tcpip/adapters/gonet` (744 lines): `Gvx.Tcpip/Adapters/Gonet/`
 - [x] `pkg/tcpip/link/vxlan` (1721 lines): `Gvx.Tcpip/Link/Vxlan/`
 - [ ] `shim/v1/cli` (37 lines)
 
 ### Level 15
 
-- [ ] `pkg/netbackend` (9880 lines): partial, `Gvx.Netbackend/ (NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: NAT, port and dynamic forwarders, DNS relay data path, WireGuard data path, PacketLink restore; link round trip 0.21x Go`
+- [ ] `pkg/netbackend` (9880 lines): partial, `Gvx.Netbackend/ (NAT forwarder and DNS relay, port, dynamic, and control forwarders, NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: WireGuard data path (needs wireguard-go), NAT and PacketLink restore (needs netstack ResetConfig and Restore)`
 - [x] `pkg/sentry/blockdev` (1132 lines): `Gvx.Sentry/Blockdev/`
 - [x] `pkg/sentry/fdcollector` (116 lines): `Gvx.Sentry/Fdcollector/`
 - [x] `pkg/sentry/fsimpl/ebpffd` (119 lines): `Gvx.Sentry/Fsimpl/Ebpffd/`
@@ -422,7 +422,7 @@ Ported: 300 of 387 packages, 498090 of 928983 non-test Go lines (53.62%).
 
 ### Level 19
 
-- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/); remaining: cgroup limit enforcement, kcov, seccomp user-notify, vsyscall, saving and restoring restart blocks, CPU-clock timers, sockets, named pipes, and TTYs`
+- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, SaveTo through the state model in Gvx.Sentry/StateModel/); remaining: cgroup limit enforcement, kcov, seccomp user-notify, vsyscall, LoadFrom, saving queued signals, interval timers, sockets, pipes, TTYs, and seccomp filters`
 - [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), install sidecar download, bwrap parsing, Forwardcmd metric-metadata/statefile output/coverage`
 - [ ] `runsc/metricserver` (1581 lines)
 
