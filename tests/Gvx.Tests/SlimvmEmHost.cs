@@ -18,6 +18,10 @@ using PageTablesT = Gvx.Ring0.Pagetables.Amd64.PageTables;
 using PtraceRegs = Gvx.Abi.Amd64.PtraceRegs;
 using R0 = Gvx.Ring0.Amd64.Ring0;
 
+// The benchmark project links this file without SlimvmGoldenTests, which sets
+// the scenario fields, so the compiler there sees them as never assigned.
+#pragma warning disable CS0649
+
 namespace Gvx.Tests;
 
 /// <summary>The panic value of exit_group.</summary>
