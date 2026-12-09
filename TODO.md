@@ -12,7 +12,7 @@ This file tracks the C# port of `.references/` (about 929,000 in-scope non-test 
 - [x] New C# CI workflow (`.github/workflows/dotnet.yml`): build, test, `gen.sh` cleanliness, benchmark smoke run on linux-x64, linux-arm64, win-x64, win-arm64, osx-arm64.
 - [x] Code generator replacing `tools/gostateify` (`*_state_autogen.go`): a Roslyn source generator that emits checkpoint save and load code.
 - [x] Replace `go_marshal` (`*_abi_autogen_unsafe.go`): `oracle/abigen.go` emits blittable structs; `Marshaller` generics replace per-type methods.
-- [ ] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist`, `segment` sets, `refs`.
+- [x] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist` as `List<T, TLinker>` (`Gvx.Base/Ilist/List.cs`), segment sets as `SegmentSet<TKey, TValue, TFunctions>` (`Gvx.Base/Segment/Set.cs`), and the reference counts of `refs` as `AtomicRefCount` (`Gvx.Base/Refs/Refs.cs`).
 - [x] Native AOT publishing for `rungvx` with trimming warnings as errors (`tools/Gvx.Rungvx.Cli`, `IlcTreatWarningsAsErrors`). `rungvx --version` takes 12 to 15 ms, against 26 to 29 ms in Go; `--help` 15 ms against 23 ms (`scripts/rungvx-e2e.sh bench`).
 - [x] Native AOT publishing for `runsc` and `gvisor_sentry` (`tools/Directory.Build.props`: non-PIE, no dehydration). `runsc --version` takes 3.5 ms, as Go does.
 - [x] Source-generate the `Gvx.Specs` type model (`SpecGenerator` in `Gvx.State.Generators`). Reading the spec cost 5 ms per process under Native AOT, against 0.7 ms in Go; the timeline step now takes 0.3 ms.
@@ -42,17 +42,11 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
+Ported: 343 of 368 packages, 630532 of 911046 non-test Go lines (69.21%).
 
 ### Level 0
 
-- [ ] `e2e` (72 lines)
-- [ ] `internal/benchreport` (421 lines)
-- [ ] `internal/hvtest` (121 lines)
-- [ ] `internal/pjdfsreport` (284 lines)
-- [ ] `internal/testdns` (149 lines)
 - [x] `internal/testelf` (1022 lines): `none: fixtures come from oracle/testelfshadow`
-- [ ] `internal/testimage` (322 lines)
 - [x] `internal/weakmap` (184 lines): `Gvx.Base/Weakmap/WeakMap.cs`
 - [x] `internal/xsys/unix` (53978 lines): `replaced by targeted P/Invoke in Gvx.Interop.Posix (add calls as ports need them)`
 - [x] `pkg/abi` (172 lines): `Gvx.Abi/Flag.cs, Gvx.Abi/OS.cs`
@@ -100,12 +94,10 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 - [x] `runsc/sandbox/bpf` (37 lines): `Gvx.Runsc/`
 - [x] `runsc/version` (34 lines): `Gvx.Runsc/`
 - [x] `sandboxexec/proto/sandbox_options_go_proto` (833 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
-- [ ] `tools/snapshotimage` (1050 lines)
 
 ### Level 1
 
 - [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service; Linux and macOS lifecycle, pinning, log, stop server, main; macOS LOCAL_PEERCRED and pthread_fchdir_np bind; Windows DACL and owner checks, NtCreateFile opens, file identities, LockFileEx locks, protected named pipes behind the IShimListener seam, WaitNamedPipeW absence check, pipe log sink, CancelSynchronousIo bounded I/O; Windows os.Root pinning (WinRoot), handle-relative rename, start path with a detached CreateProcessW child, delete path; start and delete flows pinned by the gvxshimwin host golden); remaining: a first pass of that host golden on a Windows runner`
-- [ ] `internal/testelf/cmd/mkelf` (47 lines)
 - [x] `pkg/errors` (43 lines): `Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)`
 - [x] `pkg/fdchannel` (199 lines): `Gvx.Host/Fdchannel/`
 - [x] `pkg/fspath` (299 lines): `Gvx.Base/Fspath/`
@@ -169,7 +161,6 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 - [x] `pkg/tcpip/link/sharedmem/pipe` (502 lines): `Gvx.Tcpip/Link/Sharedmem/Pipe/`
 - [x] `pkg/timing` (990 lines): `Gvx.Sentry/Timing/`
 - [x] `pkg/xdp` (1099 lines): `Gvx.Host/Xdp/ (BPF loader is tools/xdp/cmd)`
-- [ ] `webhook/pkg/injector` (266 lines)
 
 ### Level 5
 
@@ -183,14 +174,12 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 - [x] `pkg/sentry/uniqueid` (63 lines): `Gvx.Sentry/UniqueId/`
 - [x] `pkg/tcpip/link/sharedmem/queue` (390 lines): `Gvx.Tcpip/Link/Sharedmem/Queue/`
 - [x] `runsc/starttime` (136 lines): `Gvx.Sentry/Starttime/`
-- [ ] `webhook/pkg/cli` (122 lines)
 
 ### Level 6
 
 - [x] `pkg/abi/linux` (38348 lines): `Gvx.Abi/Generated and Gvx.Abi/Linux.*.cs (TaskSize host probing moves to the platform layer)`
 - [x] `pkg/buffer` (1779 lines): `Gvx.Buffer/`
 - [x] `runsc/config` (3011 lines): `Gvx.Runsc/Config/`
-- [ ] `webhook` (26 lines)
 
 ### Level 7
 
@@ -266,7 +255,7 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 - [x] `pkg/eventchannel` (419 lines): `Gvx.Metric/Eventchannel/`
 - [x] `pkg/gvx/shm` (751 lines): `Gvx.Runsc/Shm/ (Linux, Darwin, Windows)`
 - [x] `pkg/ipset` (3644 lines): `Gvx.Sentry/Ipset/`
-- [ ] `pkg/lisafs` (14013 lines): partial, `Gvx.Gofer/Lisafs/ (sample_message.go and stateify of refs and lists not ported)`
+- [x] `pkg/lisafs` (14013 lines): `Gvx.Gofer/Lisafs/ (sample_message.go has no caller but its generated marshalling; the stateify of the server's refs and lists is unused, since the gofer server is never saved)`
 - [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
 - [x] `pkg/sentry/kernel/futex` (1427 lines): `Gvx.Sentry/Kernel/Futex/`
 - [x] `pkg/sentry/platform/hvcommon` (2323 lines): `Gvx.Platform/Hvcommon/`
@@ -393,13 +382,13 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
 - [x] `runsc/cmd/sandboxsetup` (1770 lines): `Gvx.Runsc/Cmd/Sandboxsetup/`
 - [x] `runsc/cmd/sentry/forwardcmd` (845 lines): `Gvx.Runsc/Cmd/Sentry/Forwardcmd/`
-- [ ] `runsc/sandbox` (5754 lines): partial, `Gvx.Runsc/Sandbox/ (netgofer proxy link); remaining: XDP, RDMA netdevs, --reproduce-nat`
+- [ ] `runsc/sandbox` (5754 lines): partial, `Gvx.Runsc/Sandbox/ (netgofer proxy link, --reproduce-nat and --reproduce-nftables in SandboxNat.cs, RDMA netdevs, XDP as the default build compiles it from no_xdp.go); remaining: xdp.go of the xdp build tag (AF_XDP redirect and tunnel modes), which needs an eBPF ELF loader in place of cilium/ebpf`
 
 ### Level 17
 
 - [x] `pkg/sentry/fsimpl/dev` (267 lines): `Gvx.Sentry/Fsimpl/Dev/`
 - [x] `pkg/sentry/fsimpl/ext4lite` (15207 lines): `Gvx.Sentry/Fsimpl/Ext4lite/ (engine, JBD2 journal and replay, fsckLite, compaction, hole punching, fallocate modes, VFS filesystem with mapped pages, Linux, macOS, and Windows storage backends, checkpoint save and restore)`
-- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; macOS backend: stat, flags, readdir, renameatx_np, statfs, case probe, volume trust, kqueue watcher backend; name codec wired into every host boundary); Windows handle backend: NtCreateFile opens, file ids and OpenFileById, POSIX rename and delete, reparse points, LockFileEx meta lock, punch, statfs, allocate, file size, open-handle registry, counted directory link counts, ReadDirectoryChangesW watcher backend with handle quiescing (IWatchBackend; the inotify script runs on every host through the hostfswatch host golden); remaining: RENAME_EXCHANGE/WHITEOUT, save/restore`
+- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE, RENAME_EXCHANGE and RENAME_WHITEOUT; macOS backend: stat, flags, readdir, renameatx_np, statfs, case probe, volume trust, kqueue watcher backend; name codec wired into every host boundary); Windows handle backend: NtCreateFile opens, file ids and OpenFileById, POSIX rename and delete, reparse points, LockFileEx meta lock, punch, statfs, allocate, file size, open-handle registry, counted directory link counts, ReadDirectoryChangesW watcher backend with handle quiescing (IWatchBackend; the inotify script runs on every host through the hostfswatch host golden), exchange through a swap file; remaining: save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model; async page loading not ported)`
 - [x] `runsc/container` (4099 lines): `Gvx.Runsc/Container/`
@@ -419,7 +408,7 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 ### Level 19
 
 - [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status); remaining: kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, and named pipes`
-- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), Forwardcmd metric-metadata and coverage symbolization`
+- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/ (gofer process body in Gofer.cs and GoferHost.cs; symbolize gives the default build's no-coverage error); remaining: Forwardcmd metric-metadata`
 - [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
 ### Level 20
@@ -439,7 +428,7 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 - [x] `pkg/sentry/fsimpl/user` (564 lines): `Gvx.Sentry/Fsimpl/User/`
 - [x] `pkg/sentry/kernel/fasync` (501 lines): `Gvx.Sentry/Kernel/Fasync/`
 - [x] `pkg/sentry/kernel/memevent` (119 lines): `Gvx.Sentry/Kernel/Memevent/`
-- [x] `pkg/sentry/platform/systrap/usertrap` (1315 lines): `Gvx.Platform/Systrap/Usertrap.cs (State waits on kernel.Task)`
+- [x] `pkg/sentry/platform/systrap/usertrap` (1315 lines): `Gvx.Platform/Systrap/Usertrap.cs (encodings), Gvx.Platform/Systrap/Linux/UsertrapState.cs (State over kernel.Task)`
 - [ ] `pkg/sentry/socket` (743 lines): partial, `Gvx.Sentry/Socket/; Unix sockets save and restore through the state model; remaining: netstack save/restore`
 - [x] `pkg/sentry/socket/netfilter` (10680 lines): `Gvx.Sentry/Socket/Netfilter/`
 - [x] `pkg/sentry/syscalls` (131 lines): `Gvx.Sentry/Syscalls/`
@@ -453,15 +442,14 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 - [x] `pkg/sentry/devices/rdmaproxy/efaproxy` (74 lines): `Gvx.Sentry/Devices/Rdmaproxy/Efaproxy/`
 - [x] `pkg/sentry/devices/rdmaproxy/genericproxy` (51 lines): `Gvx.Sentry/Devices/Rdmaproxy/Genericproxy/`
 - [x] `pkg/sentry/devices/tpuproxy` (246 lines): `Gvx.Sentry/Devices/Tpuproxy/ (TPUv4 and TPUv5 registration, seccomp rules)`
-- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI`
+- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine with usertrap State, Windows host engine, pure logic); remaining: arm64 engine paths, Switch benchmark gate, engine runs on Windows CI`
 - [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
 - [x] `pkg/sentry/socket/netstack/packetmmap` (885 lines): `Gvx.Sentry/Socket/Netstack/Packetmmap/`
 - [ ] `pkg/sentry/state` (398 lines): partial, `Gvx.Control/Sentry/State/State.cs (SaveOpts.Save with pages files, save status, and BeforeResume); remaining: filesystem bundles (kernel.FSSave)`
-- [ ] `runsc` (68 lines)
+- [x] `runsc` (68 lines): `tools/Gvx.Runsc.Cli/ (Maincli.Main after Coretagprime.Prime)`
 
 ### Level 22
 
-- [ ] `internal/systraptest` (145 lines)
 - [x] `pkg/sentry/platform/platforms` (99 lines): `Gvx.Platform/Platforms.cs (call Platforms.Register())`
 - [x] `pkg/sentry/socket/hostinet` (2975 lines): `Gvx.Sentry/Socket/Hostinet/ (save and restore with listening sockets re-created by Stack.Restore)`
 - [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/ (the stack, TCP, UDP, raw, and packet sockets save and restore; restoredStackCreator); remaining: save/restore of packet mmap rings`
@@ -489,11 +477,11 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 - [x] `pkg/sentry/socket/netlink/rdma` (322 lines): `Gvx.Sentry/Socket/Netlink/Rdma/`
 - [x] `pkg/sentry/socket/netlink/route` (2214 lines): `Gvx.Sentry/Socket/Netlink/Route/`
 - [x] `pkg/sentry/socket/netlink/uevent` (101 lines): `Gvx.Sentry/Socket/Netlink/Uevent/`
-- [ ] `pkg/sentry/syscalls/linux` (18338 lines): partial, `Gvx.Sentry/Syscalls/Linux/; remaining: sysinfo`
+- [x] `pkg/sentry/syscalls/linux` (18338 lines): `Gvx.Sentry/Syscalls/Linux/ (sysinfo is the gvx table's sysinfoXplat in SysCapMisc.cs)`
 
 ### Level 26
 
-- [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines)
+- [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines): partial, `Gvx.Sentry/Socket/Netlink/Genetlink/Wireguard/ (constants, the attribute policies of policy.go, and the UAPI text and attribute codecs of config.go); remaining: the link kind, the family operations, the dump, and memory accounting (wireguard.go, netlink.go, dump.go, link.go, bind.go, memory.go, tun.go), which drive a wireguard-go device that is not ported`
 - [x] `pkg/sentry/strace` (3595 lines): `Gvx.Sentry/Strace/`
 - [x] `runsc/specutils/seccomp` (455 lines): `Gvx.Runsc/Specutils/Seccomp/`
 
@@ -504,8 +492,6 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 
 ### Level 28
 
-- [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
-- [ ] `pkg/gvx/exttest` (222 lines)
 - [x] `pkg/rungvx` (12888 lines): `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine), restore, push`
 - [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints and rootfs upper layer extraction, fscheckpoint, autosave, the nvproxy and TPU device remap metadata of save and restore (nvproxy.go, tpuproxy.go), plugin networks, NAT blob, compat log`
 
@@ -520,10 +506,11 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 
 ### Level 31
 
-- [ ] `runsc/cmd/sentry` (57 lines)
+- [x] `runsc/cmd/sentry` (57 lines): `tools/Gvx.Sentry.Cli/ (Sentrycli.Main with Gvisorbinaries.GvisorSentry)`
 
 ### Out of scope
 
+- `e2e` (72 lines): test-only: helpers of the Go e2e suite, which scripts/*-e2e.sh replaces by running both binaries
 - `internal/acceptprog` (1573 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/brkgrow` (71 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/checkpointprobe` (1334 lines): guest test program, run inside sandboxes
@@ -544,6 +531,11 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 - `internal/acceptprog/statprobe` (226 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/svcprobe` (238 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/warmhttp` (82 lines): guest test program, run inside sandboxes
+- `internal/benchreport` (421 lines): test-only: CI tool that parses Go e2e benchmark logs; scripts/bench-compare.sh writes the C# report
+- `internal/hvtest` (121 lines): test-only: hypervisor probe for skipping Go e2e tests
+- `internal/pjdfsreport` (284 lines): test-only: CI tool that compares pjdfstest runs of the Go e2e suite
+- `internal/testdns` (149 lines): test-only: loopback DNS server for the Go hostdns tests of pkg/gvx and pkg/rungvx
+- `internal/testimage` (322 lines): test-only: OCI tarball server for Go e2e tests; OciRegistryFixture.cs is the C# fixture
 - `pkg/sentry/socket/plugin/cgo` (731 lines): cgo bindings to a third-party C network stack (network_plugins build tag)
 - `tools/checklocks` (3383 lines): Go lock-annotation checker
 - `tools/gostateify/stateify` (2565 lines): replaced by Gvx.State.Generators
@@ -551,19 +543,27 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 - `tools/gvisorlint/checklinkname` (634 lines): Go linter
 - `tools/licenses` (1885 lines): Go build tool
 - `tools/slimlink` (618 lines): Go linker tool
+- `tools/snapshotimage` (1050 lines): test-only: builds the Docker context of a pre-warmed image for the Go e2e suite
 - `internal/acceptprog/compatprobe` (1654 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/forkprobe` (325 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/fsfeatures` (383 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/regprobe` (279 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/sigframeprobe` (557 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/voltree` (189 lines): guest test program, run inside sandboxes
+- `internal/testelf/cmd/mkelf` (47 lines): test-only: writes the tiny guest ELF that the Go CI boots
 - `tools/checklocks/cmd/checklocks` (23 lines): Go lock-annotation checker
 - `tools/gostateify` (65 lines): replaced by Gvx.State.Generators
 - `tools/gvisorlint` (235 lines): Go linter
 - `tools/upstream` (6651 lines): Go repository tool
 - `tools/gostateify/internal/testfixture` (339 lines): replaced by Gvx.State.Generators
+- `webhook/pkg/injector` (266 lines): test-only: Kubernetes e2e pod mutation (k8s.io API types, jsonpatch); no C# caller
+- `webhook/pkg/cli` (122 lines): test-only: serves the Kubernetes e2e admission webhook
+- `webhook` (26 lines): test-only: Kubernetes admission webhook of upstream gVisor's Kubernetes e2e runs (namespace e2e); gvx never deploys it
 - `tools/androidprobe` (422 lines): Android is out of scope
 - `pkg/sentry/platform/kvm/mmapfilter` (68 lines): serves only the kvm platform
 - `pkg/sentry/platform/slimvm` (3125 lines): guest entry runs the Go runtime in guest ring 0, which .NET cannot do; removed by decision
 - `pkg/sentry/platform/kvm` (8858 lines): guest entry runs the Go runtime in guest ring 0, which .NET cannot do; removed by decision
 - `pkg/sentry/socket/plugin/stack` (1479 lines): links only with network_plugins, which needs cgo (plugin/cgo)
+- `internal/systraptest` (145 lines): test-only: systrap probe for skipping Go e2e tests
+- `internal/lockdownprobe/cmd/lockdownprobe` (429 lines): test-only: escape probe of the Go e2e suite; the report it prints is Gvx.Host/Hostlockdown/Report.cs
+- `pkg/gvx/exttest` (222 lines): test-only: helpers that ext/ GPU tests import; the ext/ GPU extension is not ported

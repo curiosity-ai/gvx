@@ -74,10 +74,13 @@ internal sealed class HostNetlink : IDisposable
     private HostNetlink(int fd) => _fd = fd;
 
     /// <summary>Opens a NETLINK_ROUTE socket bound to an automatic port.</summary>
-    public static Errno Open(out HostNetlink? nl)
+    public static Errno Open(out HostNetlink? nl) => Open(NETLINK_ROUTE, out nl);
+
+    /// <summary>Opens a netlink socket of the given protocol bound to an automatic port.</summary>
+    public static Errno Open(int protocol, out HostNetlink? nl)
     {
         nl = null;
-        int fd = Posix.Socket(AF_NETLINK, 3 /* SOCK_RAW */ | Gvx.Abi.Linux.SOCK_CLOEXEC, NETLINK_ROUTE);
+        int fd = Posix.Socket(AF_NETLINK, 3 /* SOCK_RAW */ | Gvx.Abi.Linux.SOCK_CLOEXEC, protocol);
         if (fd < 0)
         {
             return Gvx.Host.HostErrno.FromResult(fd);
