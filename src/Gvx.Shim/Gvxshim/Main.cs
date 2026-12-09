@@ -3,6 +3,7 @@
 
 using System.Text;
 using Google.Protobuf;
+using Gvx.Interop;
 using Gvx.Runsc;
 
 namespace Gvx.Internal.Gvxshim;
@@ -20,7 +21,9 @@ public static class ShimMain
     public static void Main(string[] args)
     {
         // .NET ignores SIGPIPE, as Go's signal.Ignore(syscall.SIGPIPE) asks.
-        ProcessExit exit = Dispatch(args, 0, 1, 2);
+        ProcessExit exit = OperatingSystem.IsWindows()
+            ? Dispatch(args, (int)Win32Shim.StdHandle(-10), (int)Win32Shim.StdHandle(-11), (int)Win32Shim.StdHandle(-12))
+            : Dispatch(args, 0, 1, 2);
         s_retainedExitLease = exit.RetainLease;
         Environment.Exit(exit.Code);
     }
@@ -155,14 +158,14 @@ public static class ShimMain
     public static InstanceIdentity Identity(string ns, string id, string address, string bundle)
     {
         string owner = Platform.CurrentOwner();
-        string normalized = Gvxshim.NormalizeContainerdAddress(address, false);
+        string normalized = Gvxshim.NormalizeContainerdAddress(address, Gvxshim.HostIsWindows);
         if (bundle.Length == 0)
         {
             bundle = Directory.GetCurrentDirectory();
         }
         bundle = Platform.CanonicalBundle(bundle);
         var identity = new InstanceIdentity { Owner = owner, ContainerdAddress = normalized, Namespace = ns, ID = id, Bundle = bundle };
-        Gvxshim.ValidateIdentity(identity, false);
+        Gvxshim.ValidateIdentity(identity, Gvxshim.HostIsWindows);
         return identity;
     }
 

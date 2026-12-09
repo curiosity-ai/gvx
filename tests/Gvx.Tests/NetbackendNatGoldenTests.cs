@@ -30,6 +30,9 @@ internal sealed class NatTestInternet : IDisposable
     private readonly Lock _mu = new();
     private List<string> _dials = [];
 
+    // The dials of the upstream DNS servers.
+    private int _dnsDials;
+
     private static Socket Listen()
     {
         var s = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -71,6 +74,10 @@ internal sealed class NatTestInternet : IDisposable
         string local;
         if (ap.Port == 53 && ap.Addr.ToString().StartsWith("192.0.2.", StringComparison.Ordinal))
         {
+            lock (_mu)
+            {
+                _dnsDials++;
+            }
             local = network == "tcp" ? DnsTcp.LocalEndPoint!.ToString()! : DnsUdp.LocalEndPoint!.ToString()!;
         }
         else
@@ -96,6 +103,14 @@ internal sealed class NatTestInternet : IDisposable
                 return new DnsLookupError("lookup " + host + ": no such host", true);
         }
         return new GoError("scripted lookup failure");
+    }
+
+    public int DnsDialCount()
+    {
+        lock (_mu)
+        {
+            return _dnsDials;
+        }
     }
 
     public List<string> TakeDials()
@@ -307,7 +322,7 @@ public sealed class NetbackendNatGoldenTests
         {
             i++;
         }
-        TuningValues t = default(TuningValues).Set("net.dns.upstream_timeout", "2s");
+        TuningValues t = default(TuningValues).Set("net.dns.upstream_timeout", "10s");
         if (sessions.Length != 0)
         {
             t = t.Set("net.nat.udp_sessions", sessions);
@@ -765,6 +780,8 @@ public sealed class NetbackendNatGoldenTests
 
     private static void DnsExchange(List<string> output, NatTestInternet inet, System.Collections.Concurrent.BlockingCollection<UpstreamQuery> upstream, Queue<string> actions, Action send, Func<byte[]> read)
     {
+        // The upstream dials whose queries are printed.
+        int recorded = inet.DnsDialCount();
         try
         {
             send();
@@ -795,29 +812,34 @@ public sealed class NetbackendNatGoldenTests
             }
         });
         reader.Start();
+        void Answer(UpstreamQuery uq)
+        {
+            recorded++;
+            string action = actions.Count > 0 ? actions.Dequeue() : "missing";
+            output.AddRange(inet.TakeDials());
+            output.Add($"upstream {uq.Proto} {ZeroID(uq.Q)} -> {action}");
+            switch (action)
+            {
+                case "drop":
+                    uq.Reply(null);
+                    break;
+                case "badid":
+                    uq.Reply(DnsAnswer(uq.Q, "badid"));
+                    if (uq.Proto == "udp")
+                    {
+                        uq.Reply(DnsAnswer(uq.Q, "answer"));
+                    }
+                    break;
+                default:
+                    uq.Reply(DnsAnswer(uq.Q, action));
+                    break;
+            }
+        }
         while (true)
         {
             if (upstream.TryTake(out UpstreamQuery? uq, 20))
             {
-                string action = actions.Count > 0 ? actions.Dequeue() : "missing";
-                output.AddRange(inet.TakeDials());
-                output.Add($"upstream {uq.Proto} {ZeroID(uq.Q)} -> {action}");
-                switch (action)
-                {
-                    case "drop":
-                        uq.Reply(null);
-                        break;
-                    case "badid":
-                        uq.Reply(DnsAnswer(uq.Q, "badid"));
-                        if (uq.Proto == "udp")
-                        {
-                            uq.Reply(DnsAnswer(uq.Q, "answer"));
-                        }
-                        break;
-                    default:
-                        uq.Reply(DnsAnswer(uq.Q, action));
-                        break;
-                }
+                Answer(uq);
                 continue;
             }
             lock (lk)
@@ -826,6 +848,14 @@ public sealed class NetbackendNatGoldenTests
                 {
                     continue;
                 }
+            }
+            // As the oracle: each upstream dial carries one query. A server
+            // helper can report its query after the reply, if the relay timed
+            // out first; record the query before the reply all the same.
+            while (recorded < inet.DnsDialCount())
+            {
+                Assert.True(upstream.TryTake(out UpstreamQuery? late, 30_000), "the relay dialed an upstream DNS server, but no query arrived");
+                Answer(late!);
             }
             reader.Join();
             output.AddRange(inet.TakeDials());

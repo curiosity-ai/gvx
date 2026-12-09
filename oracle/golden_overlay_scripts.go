@@ -938,4 +938,40 @@ rmdir /m/sticky/mine2
 as root
 umount /m
 `,
+	// TarUpperLayer writes the upper tmpfs: whiteouts are character
+	// devices 0/0 that share one inode, so later ones are hard links. The
+	// upper layer creates each directory's children in ascending name
+	// order, the order the ttar command requires.
+	`newov 8589934592
+mkdir /lo 0755
+mkdir /up 0755
+mkdir /m 0755
+tmount /lo ''
+tmount /up ''
+mkdir /lo/d 0755
+open f /lo/d/x creat|rdwr 0644
+wbytes f 10 a
+close f
+open f /lo/d/y creat|rdwr 0644
+close f
+mkdir /lo/e 0755
+open f /lo/y creat|rdwr 0644
+close f
+mkdir /lo/z 0755
+oimount /m /up /lo
+ttar /m
+tick 1000000000
+unlink /m/d/x
+unlink /m/d/y
+open f /m/e/n creat|rdwr 0600
+wbytes f 3 b
+close f
+unlink /m/y
+rmdir /m/z
+mkdir /m/z 0700
+ttar /m
+umount /m
+ttar /up
+ttar /
+`,
 }

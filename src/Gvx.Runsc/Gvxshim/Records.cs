@@ -372,8 +372,8 @@ public static class Gvxshim
         }
     }
 
-    // filepath.IsAbs on Windows.
-    private static bool WindowsIsAbs(string path)
+    /// <summary>filepath.IsAbs on Windows.</summary>
+    public static bool WindowsIsAbs(string path)
     {
         int l = GoPathWindows.VolumeNameLen(path);
         if (l == 0)

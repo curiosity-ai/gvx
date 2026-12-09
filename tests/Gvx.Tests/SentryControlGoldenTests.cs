@@ -396,6 +396,41 @@ public sealed class SentryControlGoldenTests
             tmpFiles.Add(h);
             return h;
         }
+        static string TarListing(SafeFileHandle h)
+        {
+            byte[] b = new byte[RandomAccess.GetLength(h)];
+            RandomAccess.Read(h, b, 0);
+            var ents = new List<string>();
+            using (var tr = new System.Formats.Tar.TarReader(new MemoryStream(b)))
+            {
+                while (tr.GetNextEntry() is { } e)
+                {
+                    byte[] data = [];
+                    if (e.DataStream is { } ds)
+                    {
+                        using var ms = new MemoryStream();
+                        ds.CopyTo(ms);
+                        data = ms.ToArray();
+                    }
+                    var xs = new List<string>();
+                    if (e is System.Formats.Tar.PaxTarEntry pe)
+                    {
+                        foreach ((string key, string v) in pe.ExtendedAttributes)
+                        {
+                            if (key.StartsWith("SCHILY.xattr.", StringComparison.Ordinal))
+                            {
+                                xs.Add(GoText.Quote(key + "=" + v));
+                            }
+                        }
+                    }
+                    xs.Sort(StringComparer.Ordinal);
+                    ents.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"{GoText.Quote(e.Name)} {(char)e.EntryType} {Convert.ToString((int)e.Mode, 8)} {e.Uid} {e.Gid} {GoText.Quote(e.LinkName)} {GoText.Quote(data)} [{string.Join(',', xs)}]"));
+                }
+            }
+            ents.Sort(StringComparer.Ordinal);
+            return string.Create(CultureInfo.InvariantCulture, $"{b.Length} {string.Join(' ', ents)}");
+        }
         static string ReadTmp(SafeFileHandle h)
         {
             byte[] b = new byte[4096];
@@ -501,10 +536,13 @@ public sealed class SentryControlGoldenTests
                     o.Add($"out {ReadTmp(rt)}");
                 }
                 Call("Fs.TarRootfsUpperLayer", new TarRootfsUpperLayerOpts(), new Empty());
-                // Go writes the tmpfs rootfs as a tar; the port has no tmpfs
-                // tar writer (docs/port/divergences.md).
-                var tarErr = Assert.Throws<NotSupportedException>(() => new Fs { Kernel = k }.TarRootfsUpperLayer(new TarRootfsUpperLayerOpts { Files = [Tmp()] }, new Empty()));
-                Assert.Equal("tmpfs: TarUpperLayer is not ported (needs the tar writer of tar.go)", tarErr.Message);
+                {
+                    // As the oracle: a sorted listing, since Go writes
+                    // directory children in map order.
+                    SafeFileHandle th = Tmp();
+                    Call("Fs.TarRootfsUpperLayer", new TarRootfsUpperLayerOpts { Files = [th] }, new Empty());
+                    o.Add($"tar {TarListing(th)}");
+                }
                 Call("Fs.TarRootfsUpperLayer", new TarRootfsUpperLayerOpts { ContainerID = "zz", Files = [Tmp()] }, new Empty());
             }
 
