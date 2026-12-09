@@ -64,7 +64,7 @@ public static class ShimState
             {
                 throw ShimErrors.Join(ShimErrors.InvalidState, e)!;
             }
-            Gvxshim.ValidateRecord(paths.View, record, false);
+            Gvxshim.ValidateRecord(paths.View, record, Gvxshim.HostIsWindows);
             OwnedEntry r = Platform.InspectEntry(paths.State, "state.json", EntryKind.Regular);
             if (!Platform.Same(r.Identity, id))
             {
@@ -80,7 +80,23 @@ public static class ShimState
         byte[] chunk = new byte[4096];
         while (buf.Length < limit)
         {
-            long n = Posix.Read(fd, chunk.AsSpan(0, (int)Math.Min(chunk.Length, limit - buf.Length)));
+            Span<byte> part = chunk.AsSpan(0, (int)Math.Min(chunk.Length, limit - buf.Length));
+            if (OperatingSystem.IsWindows())
+            {
+                int err = Win32.Read(fd, part, out int done);
+                // ReadFile reports the end of a pipe as ERROR_BROKEN_PIPE.
+                if (err != 0 && err != 109)
+                {
+                    throw new WinPathError("read", "state.json", (uint)err);
+                }
+                if (done == 0)
+                {
+                    break;
+                }
+                buf.Write(chunk, 0, done);
+                continue;
+            }
+            long n = Posix.Read(fd, part);
             if (n < 0)
             {
                 Gvx.Errors.Errno e = Gvx.Host.HostErrno.FromResult(n);
@@ -103,7 +119,7 @@ public static class ShimState
     public static OwnedEntry PublishRecord(HostPaths paths, StateRecord record)
     {
         paths.Revalidate(paths.Snapshot);
-        Gvxshim.ValidateRecord(paths.View, record, false);
+        Gvxshim.ValidateRecord(paths.View, record, Gvxshim.HostIsWindows);
         // Validate an existing record before atomic replacement; do not replace an unsafe entry.
         (StateRecord? existing, OwnedEntry? existingRef) = ReadRecord(paths);
         if (existing is not null && (existing.Generation != record.Generation || existing.Phase != RecordPhase.Prepared || record.Phase != RecordPhase.Ready))
@@ -116,11 +132,7 @@ public static class ShimState
         return Defer.Run(() =>
         {
             WriteAll(file.Fd, data, temporary.Name);
-            int r = Posix.Fsync(file.Fd);
-            if (r < 0)
-            {
-                throw new GoPathError("sync", temporary.Name, Gvx.Host.HostErrno.FromResult(r));
-            }
+            Sync(file.Fd, temporary.Name);
             file.Dispose();
             closed = true;
             paths.Revalidate(paths.Snapshot);
@@ -129,19 +141,62 @@ public static class ShimState
             {
                 throw ShimErrors.Wrap(ShimErrors.Conflict);
             }
-            r = ShimAbi.Renameat(paths.State!.Root, GoOs.CString(temporary.Name), paths.State.Root, GoOs.CString("state.json"));
-            if (r < 0)
-            {
-                throw new GoLinkError("renameat", temporary.Name, "state.json", Gvx.Host.HostErrno.FromResult(r));
-            }
+            Rename(paths.State!, temporary.Name, "state.json");
             OwnedEntry published = temporary.DeepCopy<OwnedEntry>();
             published.Name = "state.json";
             return published;
         }, () => Defer.Combine(closed ? null : Platform.CloseFile(file), Platform.TryRemoveOwned(paths.State, temporary)));
     }
 
+    // File.Sync: fsync, or FlushFileBuffers on Windows.
+    private static void Sync(int fd, string name)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            int err = Win32Hostfs.FlushFileBuffers(fd);
+            if (err != 0)
+            {
+                throw new WinPathError("sync", name, (uint)err);
+            }
+            return;
+        }
+        int r = Posix.Fsync(fd);
+        if (r < 0)
+        {
+            throw new GoPathError("sync", name, Gvx.Host.HostErrno.FromResult(r));
+        }
+    }
+
+    // Root.Rename within one pinned directory.
+    private static void Rename(PinnedDir dir, string oldName, string newName)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            WinRoot.Rename(dir.Root, oldName, newName);
+            return;
+        }
+        int r = ShimAbi.Renameat(dir.Root, GoOs.CString(oldName), dir.Root, GoOs.CString(newName));
+        if (r < 0)
+        {
+            throw new GoLinkError("renameat", oldName, newName, Gvx.Host.HostErrno.FromResult(r));
+        }
+    }
+
     internal static void WriteAll(int fd, ReadOnlySpan<byte> data, string name)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            while (!data.IsEmpty)
+            {
+                int err = Win32.Write(fd, data, out int done);
+                if (err != 0)
+                {
+                    throw new WinPathError("write", name, (uint)err);
+                }
+                data = data[done..];
+            }
+            return;
+        }
         while (!data.IsEmpty)
         {
             long n = Posix.Write(fd, data);

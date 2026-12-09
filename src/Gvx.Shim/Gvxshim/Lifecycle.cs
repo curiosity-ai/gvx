@@ -49,6 +49,15 @@ public static class ShimLifecycle
 
     private static GoFile[] Pipe()
     {
+        if (OperatingSystem.IsWindows())
+        {
+            int err = Win32Shim.CreatePipe(out nint rh, out nint wh);
+            if (err != 0)
+            {
+                throw new RunscException("pipe: " + Win32.ErrorText((uint)err));
+            }
+            return [new GoFile((int)rh, "|0", FileAccess.Read), new GoFile((int)wh, "|1", FileAccess.Write)];
+        }
         int r = ShimAbi.Pipe(out int rfd, out int wfd);
         if (r < 0)
         {
@@ -127,7 +136,7 @@ public static class ShimLifecycle
         };
         OwnedEntry? recordFile = null;
         StateRecord cleanupRecord = prepared;
-        ExecCommand? child = null;
+        IShimChild? child = null;
         bool started = false;
         bool success = false;
         var files = new List<GoFile>();
@@ -141,16 +150,25 @@ public static class ShimLifecycle
             GoFile[] report = Pipe();
             files.AddRange(report);
             ctx.ThrowIfDone();
-            // No context: the serve daemon outlives startInstance.
-            child = ExecCommand.CommandContext(CancellationToken.None, exe,
-                [.. prefix, "-namespace", identity.Namespace, "-id", identity.ID, "-address", identity.ContainerdAddress, "-bundle", identity.Bundle,
-                "-timeout", new Gvx.Time.Duration(timeout.Ticks * 100).ToString(), "serve"]);
-            child.Args[0] = exe;
-            child.Stdin = config[0];
-            child.Stdout = report[1];
-            child.Stderr = diagnostics;
-            child.SysProcAttr = new SysProcAttr { Setpgid = true };
-            child.Start();
+            string[] args = [.. prefix, "-namespace", identity.Namespace, "-id", identity.ID, "-address", identity.ContainerdAddress, "-bundle", identity.Bundle,
+                "-timeout", new Gvx.Time.Duration(timeout.Ticks * 100).ToString(), "serve"];
+            if (OperatingSystem.IsWindows())
+            {
+                // configureChild: a detached process in its own process group, with no window.
+                child = WinChildProcess.Start(exe, [exe, .. args], config[0].Fd, report[1].Fd, diagnostics.Fd, WinShimPlatform.ChildCreationFlags, hide: true);
+            }
+            else
+            {
+                // No context: the serve daemon outlives startInstance.
+                var cmd = ExecCommand.CommandContext(CancellationToken.None, exe, args);
+                cmd.Args[0] = exe;
+                cmd.Stdin = config[0];
+                cmd.Stdout = report[1];
+                cmd.Stderr = diagnostics;
+                cmd.SysProcAttr = new SysProcAttr { Setpgid = true };
+                cmd.Start();
+                child = new UnixShimChild(cmd);
+            }
             started = true;
             config[0].Dispose();
             report[1].Dispose();
@@ -171,7 +189,7 @@ public static class ShimLifecycle
             ready.ShimPID = bound.PID;
             ready.Task = bound.Task;
             ready.Stop = bound.Stop;
-            Gvxshim.ValidateRecord(paths.View, ready, false);
+            Gvxshim.ValidateRecord(paths.View, ready, Gvxshim.HostIsWindows);
             VerifyBoundEndpoints(paths, ready);
             cleanupRecord = ready;
             ProbeReady(ctx, cleanupRecord);
@@ -213,6 +231,7 @@ public static class ShimLifecycle
                 result = Defer.Combine(result, Defer.Combine(Platform.TryRemoveOwned(paths.State, logRef), RemovePreparedDirectory(paths)));
             }
         }
+        (child as IDisposable)?.Dispose();
         if (result is not null)
         {
             throw result;
@@ -279,14 +298,18 @@ public static class ShimLifecycle
     };
 
     /// <summary>Go: rollbackChild. Returns the error, or null.</summary>
-    public static Exception? RollbackChild(ExecCommand child, StateRecord record, TimeSpan timeout)
+    public static Exception? RollbackChild(ExecCommand child, StateRecord record, TimeSpan timeout) =>
+        RollbackChild(new UnixShimChild(child), record, timeout);
+
+    /// <summary>Go: rollbackChild over a Unix or Windows child.</summary>
+    public static Exception? RollbackChild(IShimChild child, StateRecord record, TimeSpan timeout)
     {
         using ShimContext ctx = ShimContext.WithTimeout(ShimContext.Background, timeout);
         Platform.Try(() => ShimState.RequestIndependentStop(ctx, record));
         var exited = new ManualResetEventSlim();
         var t = new Thread(() =>
         {
-            child.Wait(out _);
+            child.Wait();
             exited.Set();
         }) { IsBackground = true, Name = "gvxshim-rollback-wait" };
         t.Start();
@@ -298,9 +321,9 @@ public static class ShimLifecycle
         {
             return null;
         }
-        int r = Posix.Kill(child.Pid, 9);
+        Exception? killErr = child.Kill();
         exited.Wait();
-        return r < 0 && Gvx.Host.HostErrno.FromResult(r) != Gvx.Errors.Errno.ESRCH ? new GoSyscallError(Gvx.Host.HostErrno.FromResult(r)) : null;
+        return killErr;
     }
 
     /// <summary>Go: serveInstance.</summary>
@@ -339,7 +362,7 @@ public static class ShimLifecycle
 
     private static void ServeWithPaths(ShimContext startup, InstanceIdentity identity, TimeSpan timeout, int reportOutput, StartupConfig config, HostPaths paths, ProcessExit exit, ManualResetEventSlim signals)
     {
-        Gvxshim.ValidateRecord(paths.View, config.Prepared, false);
+        Gvxshim.ValidateRecord(paths.View, config.Prepared, Gvxshim.HostIsWindows);
         if (config.Prepared.Phase != RecordPhase.Prepared)
         {
             throw ShimErrors.Wrap(ShimErrors.InvalidState);
@@ -417,7 +440,7 @@ public static class ShimLifecycle
     private static void Serve(ShimContext startup, InstanceIdentity identity, TimeSpan timeout, int reportOutput, StartupConfig config,
         IShimListener taskListener, IShimListener stopListener, EndpointRef taskRef, EndpointRef stopRef, ControlState state, DateTime handoffDeadline, ManualResetEventSlim signals)
     {
-        var service = Service.Create(identity, config.Prepared.Generation, (uint)Environment.ProcessId, state, false);
+        var service = Service.Create(identity, config.Prepared.Generation, (uint)Environment.ProcessId, state, Gvxshim.HostIsWindows);
         var server = new Server();
         service.Register(server);
         var transport = new TaskTransport(taskListener, state);
