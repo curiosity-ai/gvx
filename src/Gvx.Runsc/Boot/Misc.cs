@@ -138,6 +138,10 @@ public static class BootRegistry
             Gvx.Sentry.Socket.Netlink.Netlink.Register();
             Gvx.Sentry.Socket.Netlink.Rdma.Rdma.Register();
             Gvx.Sentry.Strace.Strace.Register();
+            // Go creates these metrics in package init, before the Sentry
+            // calls metric.Initialize; none may be created after it.
+            Gvx.Sentry.Fsmetric.Register();
+            Gvx.Sentry.Kernel.Memevent.MemoryEvents.Register();
             s_done = true;
         }
     }

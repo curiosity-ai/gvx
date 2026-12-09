@@ -31,6 +31,8 @@ public sealed class SandboxE2ETests
 
     private sealed record Rule(string? Regexp, string? Repl, string? DropPrefix, bool Compat);
 
+    private sealed record Step(string[] Args, int Exit, string Stdout, string Stderr);
+
     private sealed record Case(
         string Name,
         string Platform,
@@ -43,6 +45,8 @@ public sealed class SandboxE2ETests
         bool ProxyNetns,
         string[] Requires,
         Rule[] Rules,
+        string? Spec2,
+        Step[] Steps,
         int Exit,
         string Stdout,
         string Stderr);
@@ -71,6 +75,10 @@ public sealed class SandboxE2ETests
                 e.TryGetProperty("proxyNetns", out JsonElement pn) && pn.GetBoolean(),
                 requires,
                 rules,
+                Str(e, "spec2"),
+                e.TryGetProperty("steps", out JsonElement st)
+                    ? [.. st.EnumerateArray().Select(x => new Step([.. x.GetProperty("args").EnumerateArray().Select(a => a.GetString()!)], x.GetProperty("exit").GetInt32(), Str(x, "stdout")!, Str(x, "stderr")!))]
+                    : [],
                 e.GetProperty("exit").GetInt32(),
                 Str(e, "stdout")!,
                 Str(e, "stderr")!);
@@ -213,6 +221,11 @@ public sealed class SandboxE2ETests
                 spec = spec.Replace("$NETNS", netns, StringComparison.Ordinal);
             }
             File.WriteAllText(Path.Combine(bundle, "config.json"), spec);
+            if (c.Steps.Length > 0)
+            {
+                RunSteps(c, kit, runsc, runtime, caseDir, bundle, root);
+                return;
+            }
 
             List<string> args = ["--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network, .. c.Flags];
             string? logDir = null;
@@ -252,6 +265,51 @@ public sealed class SandboxE2ETests
                 proxyNetns.Dispose();
             }
             RemoveAll(caseDir);
+        }
+    }
+
+    /// <summary>
+    /// Runs the runsc commands of a multi-step case (twin of e2eRunSteps):
+    /// each in a fresh private mount namespace, with stdout and stderr in
+    /// files that are read once the last step has run, because a container
+    /// writes to the files of the create that started it.
+    /// </summary>
+    private static void RunSteps(Case c, string kit, string runsc, string runtime, string caseDir, string bundle, string root)
+    {
+        string bundle2 = Path.Combine(caseDir, "bundle2");
+        Directory.CreateDirectory(bundle2);
+        Run("cp", ["-a", "--link", Path.Combine(kit, "rootfs"), Path.Combine(bundle2, "rootfs")], TimeSpan.FromMinutes(1));
+        File.WriteAllText(Path.Combine(bundle2, "config.json"), c.Spec2!.Replace("$BUNDLE", bundle, StringComparison.Ordinal));
+        string name = "e2e-" + c.Name;
+        var got = new (int Exit, string Out, string Err)[c.Steps.Length];
+        for (int i = 0; i < c.Steps.Length; i++)
+        {
+            string outFile = Path.Combine(caseDir, $"step{i}.out"), errFile = Path.Combine(caseDir, $"step{i}.err");
+            List<string> args = ["--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network, .. c.Flags];
+            args.AddRange(c.Steps[i].Args.Select(a => a.Replace("$NAME", name, StringComparison.Ordinal)
+                .Replace("$BUNDLE2", bundle2, StringComparison.Ordinal).Replace("$BUNDLE", bundle, StringComparison.Ordinal)));
+            // sh redirects all three streams before it execs unshare, so
+            // a sandbox that keeps them holds files, not this test's pipes.
+            (int exit, string o, string e) = Run("sh", ["-c", "o=$1; e=$2; shift 2; exec \"$@\" <\"/dev/null\" >\"$o\" 2>\"$e\"", "sh", outFile, errFile,
+                "unshare", "-m", "--propagation", "private", "--", runsc, .. args], TimeSpan.FromMinutes(5), bundle);
+            Assert.True(o.Length == 0 && e.Length == 0, $"sh: {o}{e}");
+            got[i] = (exit, "", "");
+        }
+        for (int i = 0; i < c.Steps.Length; i++)
+        {
+            string Norm(string s)
+            {
+                s = s.Replace(bundle2, "$BUNDLE2", StringComparison.Ordinal).Replace(bundle, "$BUNDLE", StringComparison.Ordinal).Replace(root, "$ROOT", StringComparison.Ordinal);
+                s = s.Replace(kit, "$KIT", StringComparison.Ordinal).Replace(caseDir, "$CASE", StringComparison.Ordinal);
+                return ApplyRules(s, c.Rules);
+            }
+            string stdout = Norm(File.ReadAllText(Path.Combine(caseDir, $"step{i}.out")));
+            string stderr = Norm(File.ReadAllText(Path.Combine(caseDir, $"step{i}.err")));
+            Step want = c.Steps[i];
+            string context = $"case {c.Name} step {i} ({string.Join(' ', want.Args)}): {runtime} runsc exit {got[i].Exit}, stderr:\n{stderr}";
+            Assert.True(want.Stderr == stderr, context);
+            Assert.True(want.Stdout == stdout, $"{context}\nstdout want:\n{want.Stdout}\ngot:\n{stdout}");
+            Assert.True(want.Exit == got[i].Exit, context);
         }
     }
 

@@ -5,7 +5,8 @@
 // pid. In .NET, ExecCmd and System.Diagnostics.Process wait for their own
 // pids, so a wait4(-1) would steal their exits. Here Start waits for the
 // command's own pid on a thread and broadcasts its exit, and ReapOrphans
-// reaps only zombie children that no command owns: processes that were
+// reaps only zombie children that no ExecCmd owns (ExecCmd.OwnsChild covers
+// commands started outside this monitor too): processes that were
 // reparented to a subreaper shim. Exit statuses follow the reaper: the exit
 // code, or 128 plus the signal.
 
@@ -13,6 +14,7 @@ using System.Threading.Channels;
 using Gvx.Errors;
 using Gvx.Interop;
 using Gvx.Runsc;
+using Gvx.Runsc.Donation;
 using Gvx.Shim.GoRunc;
 using Gvx.Time;
 
@@ -29,7 +31,6 @@ public sealed class Reaper : IProcessMonitor, Gvx.Shim.V1.Proc.IProcessMonitor
 
     private readonly Lock _mu = new();
     private readonly HashSet<Channel<Exit>> _subscribers = [];
-    private readonly HashSet<int> _owned = [];
 
     /// <summary>Subscribes to every exit (Go: Subscribe).</summary>
     public Channel<Exit> Subscribe()
@@ -75,11 +76,7 @@ public sealed class Reaper : IProcessMonitor, Gvx.Shim.V1.Proc.IProcessMonitor
         Channel<Exit> ec = Subscribe();
         try
         {
-            lock (_mu)
-            {
-                cmd.Start();
-                _owned.Add(cmd.Pid);
-            }
+            cmd.Start();
         }
         catch
         {
@@ -96,10 +93,6 @@ public sealed class Reaper : IProcessMonitor, Gvx.Shim.V1.Proc.IProcessMonitor
             catch (RunscException)
             {
                 ws = 0xff00;
-            }
-            lock (_mu)
-            {
-                _owned.Remove(cmd.Pid);
             }
             Notify(new Exit(GoTime.Now(), cmd.Pid, ExitStatus(ws)));
         })
@@ -137,22 +130,16 @@ public sealed class Reaper : IProcessMonitor, Gvx.Shim.V1.Proc.IProcessMonitor
     public static long ExitStatus(int ws) => (ws & 0x7f) == 0 ? (ws >> 8) & 0xff : 128 + (ws & 0x7f);
 
     /// <summary>
-    /// Reaps exited children that no command started through this monitor
-    /// owns and broadcasts their exits (Go: Reap, limited to orphans).
+    /// Reaps exited children that no ExecCmd owns and broadcasts their exits (Go: Reap, limited to orphans).
     /// </summary>
     public void ReapOrphans()
     {
         GoTime now = GoTime.Now();
         foreach (int pid in ChildPids())
         {
-            lock (_mu)
-            {
-                if (_owned.Contains(pid))
-                {
-                    continue;
-                }
-            }
-            if (!IsZombie(pid))
+            // Every ExecCmd, through this monitor or not, waits for its own
+            // pid; reaping one here would fail its Wait with ECHILD.
+            if (ExecCmd.OwnsChild(pid) || !IsZombie(pid))
             {
                 continue;
             }
