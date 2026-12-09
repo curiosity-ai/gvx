@@ -254,12 +254,13 @@ namespace Gvx.Sentry.Kernel.Ipc
             }
             m = s.Add(this, new M.Registry());
             m.UserNS = UserNS.ToModel(s);
-            if (_objects.Count > 0)
-            {
-                throw new StateException("System V IPC objects are not saved by the port");
-            }
             m.objects = [];
-            m.keysToIDs = [];
+            foreach ((int id, IMechanism mech) in _objects)
+            {
+                m.objects[id] = Shm.IpcModels.Model(s, mech)
+                    ?? throw new StateException($"System V IPC object {mech.GetType().FullName} is not saved by the port");
+            }
+            m.keysToIDs = new Dictionary<int, int>(_keysToIDs);
             m.lastIDUsed = _lastIDUsed;
             return m;
         }
@@ -363,6 +364,7 @@ namespace Gvx.Sentry.Inet
             {
                 null => null,
                 Socket.Netstack.Stack ns => ns.ToModel(s),
+                Socket.Hostinet.Stack hs => hs.ToModel(s),
                 _ => throw new StateException($"network stack {_stack.GetType().FullName} is not saved by the port"),
             };
             m.creator = s.Iface(_creator);

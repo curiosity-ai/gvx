@@ -372,13 +372,42 @@ internal partial class LazySysDir
             return m;
         }
         m = s.Add(this, new M.LazySysDir());
+        FillLazyModel(s, m);
+        return m;
+    }
+
+    // Go's netConfDir and netLinkDir point to their lazySysDir, a separate
+    // object in the checkpoint; the port's derive from LazySysDir. The key
+    // of that object's model.
+    private protected readonly object LazyKey = new();
+
+    // The model of the lazySysDir that a derived directory points to.
+    private protected M.LazySysDir BaseLazyModel(ModelSaver s)
+    {
+        if (s.TryGet(LazyKey, out M.LazySysDir m))
+        {
+            return m;
+        }
+        m = s.Add(LazyKey, new M.LazySysDir());
+        FillLazyModel(s, m);
+        return m;
+    }
+
+    private void FillLazyModel(ModelSaver s, M.LazySysDir m)
+    {
         FillStaticDirectoryModel(s, m.StaticDirectory);
         m.fs = Fs.ToModel(s);
         m.k = (MKernel.Kernel?)s.Iface(K);
         m.creds = Creds.ToModel(s);
         m.path = S.S(Path);
         m.populated = S.B(_populated);
-        return m;
+    }
+
+    // The fill of a lazySysDir model into this directory.
+    private protected void FillLazyFromModel(ModelLoader l, M.LazySysDir m)
+    {
+        FillStaticDirectoryFromModel(l, m.StaticDirectory);
+        _populated = L.B(m.populated);
     }
 
     internal static LazySysDir? Load(ModelLoader l, M.LazySysDir? m) => l.Obj(m, m =>
@@ -386,11 +415,59 @@ internal partial class LazySysDir
         var d = new LazySysDir(ProcFilesystem.Load(l, m.fs)!, l.Kernel!, Kernel.Auth.Credentials.Load(l, m.creds)!, L.Str(m.path));
         d.AddStaticDirectoryModel(l, m.StaticDirectory);
         return d;
-    }, (d, m) =>
+    }, (d, m) => d.FillLazyFromModel(l, m));
+}
+
+internal sealed partial class NetConfDir
+{
+    internal M.NetConfDir ToNetModel(ModelSaver s)
     {
-        d.FillStaticDirectoryFromModel(l, m.StaticDirectory);
-        d._populated = L.B(m.populated);
-    });
+        if (s.TryGet(this, out M.NetConfDir m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.NetConfDir());
+        m.lazySysDir = BaseLazyModel(s);
+        m.stack = s.Iface(_stack);
+        return m;
+    }
+
+    internal static NetConfDir? LoadNet(ModelLoader l, M.NetConfDir? m) => l.Obj(m, m =>
+    {
+        M.LazySysDir b = m.lazySysDir ?? throw new StateException("a netConfDir without its lazySysDir");
+        var d = new NetConfDir(ProcFilesystem.Load(l, b.fs)!, l.Kernel!, Kernel.Auth.Credentials.Load(l, b.creds)!, L.Str(b.path),
+            (Inet.IStack)ModelLoad.Iface(l, m.stack)!);
+        d.AddStaticDirectoryModel(l, b.StaticDirectory);
+        l.Add(b, d);
+        return d;
+    }, (d, m) => d.FillLazyFromModel(l, m.lazySysDir!));
+}
+
+internal sealed partial class NetLinkDir
+{
+    internal M.NetLinkDir ToNetModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.NetLinkDir m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.NetLinkDir());
+        m.lazySysDir = BaseLazyModel(s);
+        m.stack = s.Iface(_stack);
+        m.id = Id;
+        m.link = S.S(_link);
+        return m;
+    }
+
+    internal static NetLinkDir? LoadNet(ModelLoader l, M.NetLinkDir? m) => l.Obj(m, m =>
+    {
+        M.LazySysDir b = m.lazySysDir ?? throw new StateException("a netLinkDir without its lazySysDir");
+        var d = new NetLinkDir(ProcFilesystem.Load(l, b.fs)!, l.Kernel!, Kernel.Auth.Credentials.Load(l, b.creds)!, L.Str(b.path),
+            (Inet.IStack)ModelLoad.Iface(l, m.stack)!, m.id, L.Str(m.link));
+        d.AddStaticDirectoryModel(l, b.StaticDirectory);
+        l.Add(b, d);
+        return d;
+    }, (d, m) => d.FillLazyFromModel(l, m.lazySysDir!));
 }
 
 internal sealed partial class CpuInfoData
@@ -493,6 +570,43 @@ internal static partial class ProcModels
 
     private static MK.DynamicBytesFile SetAttr(M.DynamicBytesFileSetAttr a) => a.DynamicBytesFile;
 
+    // The int32 an atomicInt32File points to: a field of the kernel's or the
+    // VirtualFilesystem's model, or the file's own int32.
+    private static Sentry.StateModel.Atomicbitops.Int32 AtomicTarget(ModelSaver s, AtomicInt32File f) => f.SavedTarget switch
+    {
+        Kernel.Kernel => ((MKernel.Kernel)s.Kernel!).MaxFDLimit,
+        Vfs.VirtualFilesystem v => s.TryGet(v, out Sentry.StateModel.Sentry.Vfs.VirtualFilesystem mv)
+            ? mv.MountMax
+            : throw new StateException("the VirtualFilesystem of mount-max is not the kernel's"),
+        StrongBoxInt32 b => s.TryGet(b, out Sentry.StateModel.Atomicbitops.Int32 x) ? x : s.Add(b, S.I32(b.Load())),
+        _ => throw new StateException($"an atomicInt32File of {f.SavedTarget.GetType().Name} is not saved by the port"),
+    };
+
+    // The live file of an atomicInt32File model. The pointer's target is
+    // known by the file's bounds: nr_open (8 to the FD limit) points to the
+    // kernel's MaxFDLimit and mount-max (1 to MaxInt32) to the
+    // VirtualFilesystem's MountMax; the others own their int32.
+    private static AtomicInt32File AtomicFromModel(ModelLoader l, M.AtomicInt32File m)
+    {
+        KernelT k = l.Kernel!;
+        if (m.min == 8 && m.max == Kernel.KernelConsts.MaxFdLimit)
+        {
+            return new AtomicInt32File(() => k.MaxFDLimit.Load(), v => k.MaxFDLimit.Store(v), m.min, m.max, k);
+        }
+        if (m.min == 1 && m.max == int.MaxValue)
+        {
+            Vfs.VirtualFilesystem vfs = k.VFS();
+            return new AtomicInt32File(() => Volatile.Read(ref vfs.MountMax), v => Volatile.Write(ref vfs.MountMax, v), m.min, m.max, vfs);
+        }
+        Sentry.StateModel.Atomicbitops.Int32 mv = m.val ?? throw new StateException("an atomicInt32File without a value");
+        if (!l.TryGet(mv, out StrongBoxInt32 box))
+        {
+            box = new StrongBoxInt32(mv.value);
+            l.Add(mv, box);
+        }
+        return new AtomicInt32File(box.Load, box.Store, m.min, m.max, box);
+    }
+
     // The live inet.Stack of a /proc/[pid]/net file's model.
     private static Inet.IStack NetStack(ModelLoader l, object? m) =>
         (Inet.IStack?)ModelLoad.Iface(l, m) ?? throw new StateException("a /proc/net file without a network stack");
@@ -531,6 +645,8 @@ internal static partial class ProcModels
         RootSymlink i => i.ToModel(s),
         SelfSymlink i => i.ToModel(s),
         ThreadSelfSymlink i => i.ToModel(s),
+        NetConfDir d => d.ToNetModel(s),
+        NetLinkDir d => d.ToNetModel(s),
         LazySysDir d => d.ToModel(s),
         ValueStore v => v.ToModel(s),
         CmdLineData f => Dyn<M.CmdLineData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
@@ -605,6 +721,39 @@ internal static partial class ProcModels
             m.tgstats = f.SavedTgstats;
             m.pidns = f.SavedPidns.ToModel(s);
         }),
+        AtomicInt32File f => Dyn<M.AtomicInt32File>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.min = f.SavedMin;
+            m.max = f.SavedMax;
+            m.val = AtomicTarget(s, f);
+        }),
+        MmapMinAddrData f => Dyn<M.MmapMinAddrData>(s, f, m => m.DynamicBytesFile, m => m.k = (MKernel.Kernel?)s.Kernel),
+        UuidData f => Dyn<M.UuidData>(s, f, m => m.DynamicBytesFile),
+        MaxUserNamespacesData f => Dyn<M.MaxUserNamespacesData>(s, f, m => m.DynamicBytesFile),
+        FileNrData f => Dyn<M.FileNrData>(s, f, m => m.DynamicBytesFile, m => m.vfs = s.TryGet(f.SavedVfs, out Sentry.StateModel.Sentry.Vfs.VirtualFilesystem v) ? v : throw new StateException("the VirtualFilesystem of file-nr is not the kernel's")),
+        Ipv6KeepAddrOnDown f => Dyn<M.Ipv6KeepAddrOnDown>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
+        TcpSackData f => Dyn<M.TcpSackData>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
+        TcpRecoveryData f => Dyn<M.TcpRecoveryData>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
+        TcpMemData f => Dyn<M.TcpMemData>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            // Go: tcpRMem is 0 and tcpWMem 1.
+            m.dir = f.SavedWrite ? 1 : 0;
+            m.stack = s.Iface(f.SavedStack);
+        }),
+        IpForwarding f => Dyn<M.IpForwarding>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.stack = s.Iface(f.SavedStack);
+            m.protocol = (uint)f.SavedProtocol;
+            m.enabled = f.SavedEnabled;
+        }),
+        RouteLocalnetData f => Dyn<M.RouteLocalnetData>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
+        PortRange f => Dyn<M.PortRange>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
+        NsForwarding f => Dyn<M.NsForwarding>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.stack = s.Iface(f.SavedStack);
+            m.protocol = (uint)f.SavedProtocol;
+            m.isDefault = f.SavedIsDefault;
+        }),
         IfInet6 f => Dyn<M.Ifinet6>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
         NetDevData f => Dyn<M.NetDevData>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
         NetSnmpData f => Dyn<M.NetSnmpData>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
@@ -643,6 +792,8 @@ internal static partial class ProcModels
         M.RootSymlink i => RootSymlink.Load(l, i),
         M.SelfSymlink i => SelfSymlink.Load(l, i),
         M.ThreadSelfSymlink i => ThreadSelfSymlink.Load(l, i),
+        M.NetConfDir d => NetConfDir.LoadNet(l, d),
+        M.NetLinkDir d => NetLinkDir.LoadNet(l, d),
         M.LazySysDir d => LazySysDir.Load(l, d),
         M.ValueStore v => ValueStore.Load(l, v),
         M.CmdLineData d => LoadDyn(l, d, _ => new CmdLineData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
@@ -679,6 +830,20 @@ internal static partial class ProcModels
         M.SetgroupsData d => LoadDyn(l, d, m => new SetgroupsData(KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
         M.StatmData d => LoadDyn(l, d, m => new StatmData(KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
         M.TaskStatData d => LoadDyn(l, d, m => new TaskStatData(KTask.Load(l, m.task)!, PIDNamespace.Load(l, m.pidns)!, m.tgstats), m => m.DynamicBytesFile),
+        M.AtomicInt32File d => LoadDyn(l, d, m => AtomicFromModel(l, m), m => m.DynamicBytesFile),
+        M.MmapMinAddrData d => LoadDyn(l, d, _ => new MmapMinAddrData(l.Kernel!), m => m.DynamicBytesFile),
+        M.UuidData d => LoadDyn(l, d, _ => new UuidData(), m => m.DynamicBytesFile),
+        M.MaxUserNamespacesData d => LoadDyn(l, d, _ => new MaxUserNamespacesData(), m => m.DynamicBytesFile),
+        M.FileNrData d => LoadDyn(l, d, m => new FileNrData(l.Inline<Vfs.VirtualFilesystem>(m.vfs!)), m => m.DynamicBytesFile),
+        M.Ipv6KeepAddrOnDown d => LoadDyn(l, d, m => new Ipv6KeepAddrOnDown(NetStack(l, m.stack)), m => m.DynamicBytesFile),
+        M.TcpSackData d => LoadDyn(l, d, m => new TcpSackData(NetStack(l, m.stack)), m => m.DynamicBytesFile),
+        M.TcpRecoveryData d => LoadDyn(l, d, m => new TcpRecoveryData(NetStack(l, m.stack)), m => m.DynamicBytesFile),
+        M.TcpMemData d => LoadDyn(l, d, m => new TcpMemData(NetStack(l, m.stack), m.dir != 0), m => m.DynamicBytesFile),
+        M.IpForwarding d => LoadDyn(l, d, m => new IpForwarding(NetStack(l, m.stack), (Gvx.Tcpip.NetworkProtocolNumber)m.protocol), m => m.DynamicBytesFile,
+            (f, m) => f.SavedEnabled = m.enabled),
+        M.RouteLocalnetData d => LoadDyn(l, d, m => new RouteLocalnetData(NetStack(l, m.stack)), m => m.DynamicBytesFile),
+        M.PortRange d => LoadDyn(l, d, m => new PortRange(NetStack(l, m.stack)), m => m.DynamicBytesFile),
+        M.NsForwarding d => LoadDyn(l, d, m => new NsForwarding((Inet.IStack?)ModelLoad.Iface(l, m.stack), (Gvx.Tcpip.NetworkProtocolNumber)m.protocol, m.isDefault), m => m.DynamicBytesFile),
         M.Ifinet6 d => LoadDyn(l, d, m => new IfInet6(NetStack(l, m.stack)), m => m.DynamicBytesFile),
         M.NetDevData d => LoadDyn(l, d, m => new NetDevData(NetStack(l, m.stack)), m => m.DynamicBytesFile),
         M.NetSnmpData d => LoadDyn(l, d, m => new NetSnmpData(NetStack(l, m.stack)), m => m.DynamicBytesFile),

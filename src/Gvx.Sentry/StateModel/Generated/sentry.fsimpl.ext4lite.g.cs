@@ -95,7 +95,8 @@ public sealed partial class Inode
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Watches watches;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.LandlockFileSlot landlock;
-    public global::Gvx.Sentry.StateModel.Sentry.Vfs.WriteCount writeCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.WriteCount writeCount = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Ext4lite.FileData data;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Pipe.VFSPipe? pipe;
     public object? ep;

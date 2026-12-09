@@ -12,7 +12,11 @@ using TcpProtocol = Gvx.Tcpip.Transport.Tcp.Tcp;
 
 namespace Gvx.Sentry.Socket.Netstack;
 
-public sealed partial class Stack
+// The netstack satisfies the stack interfaces of the procfs sysctl files, as
+// Go's netstack.Stack satisfies their anonymous interfaces.
+public sealed partial class Stack : Fsimpl.Proc.ISysctlStore, Fsimpl.Proc.IForwardingStack, Fsimpl.Proc.IConntrackStack,
+    Fsimpl.Proc.ISysctlApplyStack, Fsimpl.Proc.ILinkRouteLocalnet, Fsimpl.Proc.IBridgeNetfilterStack, Fsimpl.Proc.ILinkConfStack,
+    Fsimpl.Proc.ILinkForwardingStack, Fsimpl.Proc.IRPFilterStack, Fsimpl.Proc.ILinkRPFilterStack
 {
     /// <summary>The sysctl key of ip_unprivileged_port_start.</summary>
     public const string UnprivilegedPortStartKey = "ipv4/ip_unprivileged_port_start";

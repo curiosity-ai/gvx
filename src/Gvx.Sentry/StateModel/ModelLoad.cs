@@ -145,6 +145,10 @@ internal static class ModelLoad
                 ?? Fsimpl.Sys.SysModels.Live(l, m)
                 ?? Fsimpl.Proc.ProcModels.Live(l, m)
                 ?? Fsimpl.Host.HostModels.Live(l, m)
+                ?? global::Gvx.Sentry.Socket.Hostinet.HostinetModels.Live(l, m)
+                ?? (m is Sentry.Fsimpl.Signalfd.SignalFileDescription sfd ? Fsimpl.Signalfd.SignalFileDescription.Load(l, sfd) : null)
+                ?? Devices.Memdev.MemdevModels.Live(l, m)
+                ?? global::Gvx.Sentry.Kernel.Shm.IpcModels.Live(l, m)
                 ?? Fsimpl.Ext4lite.Ext4Models.Live(l, m)
                 ?? Fsimpl.Gofer.GoferModels.Live(l, m)
                 ?? Fsimpl.Overlay.OverlayModels.Live(l, m)
@@ -165,6 +169,7 @@ internal static class ModelLoad
         Sentry.Fsimpl.Mqfs.FilesystemType => new Fsimpl.Mqfs.FilesystemType(),
         Sentry.Fsimpl.Dev.FilesystemType => new Fsimpl.Dev.FilesystemType(),
         Sentry.Fsimpl.Host.FilesystemType => new Fsimpl.Host.FilesystemType(),
+        Waiter.NoopListener => global::Gvx.Waiter.NoopListener.Instance,
         Sentry.Fsimpl.Ext4lite.FilesystemType => new Fsimpl.Ext4lite.FilesystemType(),
         Sentry.Devices.Memdev.NullDevice => new Devices.Memdev.NullDevice(),
         Sentry.Devices.Memdev.ZeroDevice => new Devices.Memdev.ZeroDevice(),

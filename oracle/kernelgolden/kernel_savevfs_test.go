@@ -9,6 +9,7 @@ package kernelgolden
 //	vfs wait <epfd> <max>                      read up to max ready events on task 1
 //	vfs inotify                                create a non-blocking inotify instance on task 1; print the fd
 //	vfs eventfd <initval> <sem>                create a non-blocking eventfd on task 1 (sem 1: semaphore mode); print the fd
+//	vfs signalfd <mask>                        create a non-blocking signalfd of task 1 for the signals in mask; print the fd
 //	vfs watch <ifd> <dirfd> <path> <mask>      add a watch on a path relative to a directory fd
 //	vfs flock <tid> <fd> <type>                take a BSD lock without blocking (0 read, 1 write)
 //	vfs lock <tid> <fd> <type> <start> <end>   take a POSIX lock without blocking, owned by the task's FD table
@@ -22,6 +23,7 @@ import (
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/eventfd"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/lock"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/signalfd"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
 )
@@ -98,6 +100,9 @@ func kernelVfsOp(f *kernelFixture, line string) {
 			newFD(vfs.NewInotifyFD(t, vfsObj, linux.O_NONBLOCK))
 		case "eventfd":
 			newFD(eventfd.New(t, vfsObj, uint64(n(1)), n(2) == 1, linux.O_RDWR|linux.O_NONBLOCK))
+		case "signalfd":
+			// signalfd <mask>: a signalfd of task 1.
+			newFD(signalfd.New(vfsObj, t, linux.SignalSet(n(1)), linux.O_RDWR|linux.O_NONBLOCK))
 		case "watch":
 			ifd := file(1)
 			defer ifd.DecRef(t)

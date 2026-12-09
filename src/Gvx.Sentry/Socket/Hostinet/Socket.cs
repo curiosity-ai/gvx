@@ -1,7 +1,7 @@
 // Port of pkg/sentry/socket/hostinet/socket.go, socket_unsafe.go, and
 // sockopt.go: sockets backed by host sockets, their I/O, socket options,
 // ioctls, and the provider that creates them. Save and restore
-// (save_restore.go) are not ported.
+// (save_restore.go) are in HostinetState.cs.
 //
 // The host socket is always non-blocking; the sentry emulates blocking by
 // waiting on fdnotifier events. Go hands block addresses straight to the
@@ -37,7 +37,7 @@ using WriteOptions = Gvx.Sentry.Vfs.WriteOptions;
 namespace Gvx.Sentry.Socket.Hostinet;
 
 /// <summary>A socket backed by a host socket (Go: hostinet.Socket).</summary>
-public sealed class Socket : FileDescriptionImpl, ISocket
+public sealed partial class Socket : FileDescriptionImpl, ISocket
 {
     // The size of the largest socket address hostinet supports
     // (sizeof(sockaddr_in6)).

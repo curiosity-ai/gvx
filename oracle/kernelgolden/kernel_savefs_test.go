@@ -3,6 +3,7 @@ package kernelgolden
 // File system operations of the kernelsave scenarios ("fs <op>" lines of
 // kernel_save_test.go). They run on task 1 and print their results.
 //
+//	fs memdev                                 register the memory devices (/dev/null and friends)
 //	fs mount <type> [<data>]                  mount a disconnected filesystem; print its index
 //	fs open <mnt> <path> <flags>              open a path below a mount's root; print the fd
 //	fs mknod <mnt> <path> <mode> <maj> <min>  create a device file below a mount's root
@@ -32,6 +33,7 @@ import (
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/memutil"
 	"z.gfire.dev/gvx/pkg/sentry/checkpoint"
+	"z.gfire.dev/gvx/pkg/sentry/devices/memdev"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroupfs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/devtmpfs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/ext4lite"
@@ -158,6 +160,12 @@ func kernelFsOp(f *kernelFixture, line string) {
 			}
 		}
 		switch fs[0] {
+		case "memdev":
+			// Register the memory devices (/dev/null and friends).
+			if err := memdev.Register(vfsObj); err != nil {
+				f.t.Fatalf("memdev.Register: %v", err)
+			}
+			out = "0"
 		case "mount":
 			kernelRegisterFS(f, fs[1])
 			data := ""

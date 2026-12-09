@@ -215,7 +215,11 @@ internal sealed class Restorer
         }
         if (network == NetworkType.Host)
         {
-            throw new NotSupportedException("restoring a sandbox with host networking is not ported");
+            // Read before the seccomp filters go in; ConfigureNetwork hands
+            // them to the restored host stack.
+            l.HostinetPortRange = Gvx.Sentry.Socket.Hostinet.Stack.ReadPortRange();
+            l.HostinetNetDevFile = Loader.OpenHostProcFile("/proc/net/dev");
+            l.HostinetNetSNMPFile = Loader.OpenHostProcFile("/proc/net/snmp");
         }
         if (l.PinRing.FinalizeRing() is { } perr)
         {

@@ -64,8 +64,10 @@ public sealed partial class UserNamespace
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.UserNamespace? parent;
     public uint owner;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.KeySet Keys;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 maxUserNamespaces;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 numUserNamespaces;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 maxUserNamespaces = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 numUserNamespaces = new();
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.IdMapSet uidMapFromParent;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.IdMapSet uidMapToParent;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.IdMapSet gidMapFromParent;

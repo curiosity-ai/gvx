@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
+Ported: 336 of 382 packages, 578085 of 914722 non-test Go lines (63.20%).
 
 ### Level 0
 
@@ -463,7 +463,7 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 
 - [ ] `internal/systraptest` (145 lines)
 - [x] `pkg/sentry/platform/platforms` (99 lines): `Gvx.Platform/Platforms.cs (call Platforms.Register())`
-- [ ] `pkg/sentry/socket/hostinet` (2975 lines): partial, `Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore`
+- [x] `pkg/sentry/socket/hostinet` (2975 lines): `Gvx.Sentry/Socket/Hostinet/ (save and restore with listening sockets re-created by Stack.Restore)`
 - [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/ (the stack, TCP, UDP, raw, and packet sockets save and restore; restoredStackCreator); remaining: save/restore of packet mmap rings`
 
 ### Level 23
@@ -507,7 +507,7 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
 - [ ] `pkg/rungvx` (12888 lines): partial, `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine); remaining: push (OCI push is not ported), and running restore (gvx.Restore is not ported)`
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints, host networking, and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy and tpuproxy checkpoints, the sysfs RDMA tree, plugin networks, NAT blob, compat log`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy and tpuproxy checkpoints, the sysfs RDMA tree, plugin networks, NAT blob, compat log`
 
 ### Level 29
 

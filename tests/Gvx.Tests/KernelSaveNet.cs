@@ -20,7 +20,7 @@ namespace Gvx.Tests;
 internal static class KernelSaveNet
 {
     /// <summary>The scenarios whose root network namespace holds a netstack (Go kernelSaveNet).</summary>
-    public static bool HasNet(string name) => name is "netlo" or "netudp" or "nettcp" or "procnet" or "neterrq";
+    public static bool HasNet(string name) => name is "netlo" or "netudp" or "nettcp" or "procnet" or "neterrq" or "procsys";
 
     /// <summary>
     /// A root network namespace whose netstack has runsc's protocols and
@@ -81,9 +81,26 @@ internal static class KernelSaveNet
     {
         public Errno ConfigureNetwork(Gvx.Sentry.Inet.IStack s)
         {
-            LoConfigure(((NetstackStack)s).TcpipStack);
+            // The host network stack has no configuration.
+            if (s is NetstackStack ns)
+            {
+                LoConfigure(ns.TcpipStack);
+            }
             return Errno.NOERRNO;
         }
+    }
+
+    /// <summary>
+    /// A root network namespace on the host network stack, which reads
+    /// nothing from the host (Go kernelHostinetNetNS).
+    /// </summary>
+    public static InetNamespace HostinetNetNS(UserNamespace userNS)
+    {
+        SockTestFixture.RegisterProviders();
+        Gvx.Sentry.Socket.Hostinet.Hostinet.Register();
+        var s = Gvx.Sentry.Socket.Hostinet.Stack.NewStack();
+        s.ResetConfig();
+        return InetNamespace.NewRootNamespace(s, null, userNS);
     }
 
     /// <summary>The clock of a restored stack: the restored fixture's scheduler at the saved offset.</summary>

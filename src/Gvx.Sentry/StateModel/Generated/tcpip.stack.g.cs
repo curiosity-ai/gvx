@@ -42,7 +42,8 @@ public sealed partial class ConnTrack
     public uint nftIDSeed;
     public object? clock;
     public global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Tcpip.Stack.Bucket> buckets;
-    public global::Gvx.Sentry.StateModel.Tcpip.Stack.ConnTrackLimits connTrackLimits;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.Stack.ConnTrackLimits connTrackLimits = new();
 }
 
 /// <summary>The saved fields of Go pkg/tcpip/stack.ConntrackLimit.</summary>
@@ -361,11 +362,12 @@ public partial struct ConnProto
 
 /// <summary>The saved fields of Go pkg/tcpip/stack.connTrackLimits.</summary>
 [Savable("pkg/tcpip/stack.connTrackLimits")]
-public partial struct ConnTrackLimits
+public sealed partial class ConnTrackLimits
 {
     public global::Gvx.Sentry.StateModel.Tcpip.Stack.ConntrackConfig? cfg;
     public global::Gvx.Sentry.StateModel.Tcpip.Stack.ConntrackLimit? limit;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 count;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 count = new();
 }
 
 /// <summary>The saved fields of Go pkg/tcpip/stack.conntrackConfig.</summary>

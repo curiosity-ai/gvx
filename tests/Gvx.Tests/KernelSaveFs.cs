@@ -156,6 +156,11 @@ internal static class KernelSaveFs
             }
             switch (fs[0])
             {
+                case "memdev":
+                    // Register the memory devices (/dev/null and friends).
+                    Gvx.Sentry.Devices.Memdev.Memdev.Register(vfsObj);
+                    output = "0";
+                    break;
                 case "mount":
                 {
                     Register(f, st, fs[1]);

@@ -31,7 +31,7 @@ public sealed partial class VirtualFilesystem
         }
         m.lastMountID = S.U64((ulong)Interlocked.Read(ref LastMountID));
         m.lastMountNamespaceID = S.U64((ulong)Interlocked.Read(ref LastMountNamespaceID));
-        m.MountMax = S.I32(Volatile.Read(ref MountMax));
+        m.MountMax.value = Volatile.Read(ref MountMax);
         m.numFiles = S.I64(Interlocked.Read(ref _numFiles));
         m.anonMount = _anonMount?.ToModel(s);
         m.devices = [];

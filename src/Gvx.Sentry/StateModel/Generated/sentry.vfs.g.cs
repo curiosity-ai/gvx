@@ -340,7 +340,8 @@ public sealed partial class VirtualFilesystem
     public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Vfs.Dentry, global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Vfs.Mount, global::Gvx.State.GoEmpty>?>? mountpoints;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint64 lastMountID;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint64 lastMountNamespaceID;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 MountMax;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 MountMax = new();
     [Inline]
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 numFiles = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Mount? anonMount;
@@ -367,7 +368,8 @@ public sealed partial class Watch
     public int wd;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Dentry? target;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 mask;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 expired;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 expired = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.Watches.</summary>
@@ -379,9 +381,10 @@ public partial struct Watches
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.WriteCount.</summary>
 [Savable("pkg/sentry/vfs.WriteCount")]
-public partial struct WriteCount
+public sealed partial class WriteCount
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 execs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 execs = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.anonDentry.</summary>

@@ -181,9 +181,14 @@ namespace Gvx.Sentry.Kernel.Ipc
                 return;
             }
             l.Add(m, this);
-            if (m.objects is { Count: > 0 })
+            foreach ((int id, object? om) in m.objects ?? [])
             {
-                throw new StateException("System V IPC objects are not restored by the port");
+                _objects[id] = (IMechanism?)Shm.IpcModels.Live(l, om!)
+                    ?? throw new StateException($"System V IPC object {om?.GetType().FullName} is not restored by the port");
+            }
+            foreach ((int key, int id) in m.keysToIDs ?? [])
+            {
+                _keysToIDs[key] = id;
             }
             _lastIDUsed = m.lastIDUsed;
         }
@@ -267,6 +272,7 @@ namespace Gvx.Sentry.Inet
             {
                 null => null,
                 StateModel.Sentry.Socket.Netstack.Stack ns => Socket.Netstack.Stack.Load(l, ns),
+                StateModel.Sentry.Socket.Hostinet.Stack hs => Socket.Hostinet.Stack.Load(l, hs),
                 _ => throw new StateException($"network stack {m.stack.GetType().FullName} is not restored by the port"),
             };
             n._creator = (INetworkStackCreator?)ModelLoad.Iface(l, m.creator);

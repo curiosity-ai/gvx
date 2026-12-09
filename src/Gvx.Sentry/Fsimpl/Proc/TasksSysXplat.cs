@@ -248,7 +248,7 @@ internal static class SysXplat
         var acceptRA = new StrongBoxInt32(1);
         return new Dictionary<string, KInode>
         {
-            ["accept_ra"] = fs.NewInode(ctx, root, 0x1A4, new AtomicInt32File(acceptRA.Load, acceptRA.Store, 0, 2)),
+            ["accept_ra"] = fs.NewInode(ctx, root, 0x1A4, new AtomicInt32File(acceptRA.Load, acceptRA.Store, 0, 2, acceptRA)),
         };
     }
 
@@ -280,7 +280,7 @@ internal static class SysXplat
 /// first adds the subdirectories of new links and removes those of deleted
 /// links.
 /// </summary>
-internal sealed class NetConfDir : LazySysDir
+internal sealed partial class NetConfDir : LazySysDir
 {
     private readonly IStack _stack;
 
@@ -346,7 +346,7 @@ internal sealed class NetConfDir : LazySysDir
 /// drops its cached dentry when the link no longer exists, or when a new
 /// link took the name of the old one.
 /// </summary>
-internal sealed class NetLinkDir : LazySysDir
+internal sealed partial class NetLinkDir : LazySysDir
 {
     private readonly IStack _stack;
 

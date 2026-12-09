@@ -139,7 +139,8 @@ public sealed partial class Inode
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 mtime = new();
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
-    public global::Gvx.Sentry.StateModel.Sentry.Vfs.WriteCount writeCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.WriteCount writeCount = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Watches watches;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.LandlockFileSlot landlock;
     public object? impl;

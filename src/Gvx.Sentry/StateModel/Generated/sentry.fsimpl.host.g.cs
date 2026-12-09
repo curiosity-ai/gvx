@@ -73,7 +73,8 @@ public sealed partial class Inode
     public global::Gvx.Sentry.StateModel.Waiter.Queue queue = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Host.VirtualOwner virtualOwner;
     public global::Gvx.Sentry.StateModel.Sentry.Memmap.MappingSet mappings;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.MmapCachedFile mmapFile;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.MmapCachedFile mmapFile = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 haveBuf;
     public global::Gvx.State.GoSlice<byte> buf;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.TTY? tty;

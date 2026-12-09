@@ -17,7 +17,7 @@ public partial struct Bool
 
 /// <summary>The saved fields of Go pkg/atomicbitops.Int32.</summary>
 [Savable("pkg/atomicbitops.Int32")]
-public partial struct Int32
+public sealed partial class Int32
 {
     public int value;
 }

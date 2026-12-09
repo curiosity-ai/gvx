@@ -92,6 +92,8 @@ internal static class ModelDispatch
             Kernfs.GenericDirectoryFD fd => fd.ToModel(s),
             Kernfs.PollableDynamicBytesFD fd => fd.ToModel(s),
             Kernfs.DynamicBytesFD fd => fd.ToModel(s),
+            Fsimpl.Proc.NetConfDir d => d.ToNetModel(s),
+            Fsimpl.Proc.NetLinkDir d => d.ToNetModel(s),
             Fsimpl.Proc.LazySysDir d => d.ToModel(s),
             Kernfs.StaticDirectory d => d.ToModel(s),
             Fsimpl.Proc.NamespaceSymlink i => i.ToModel(s),
@@ -141,6 +143,10 @@ internal static class ModelDispatch
                 ?? Fsimpl.Sys.SysModels.Model(s, live)
                 ?? Fsimpl.Proc.ProcModels.Model(s, live)
                 ?? Fsimpl.Host.HostModels.Model(s, live)
+                ?? global::Gvx.Sentry.Socket.Hostinet.HostinetModels.Model(s, live)
+                ?? (live is Fsimpl.Signalfd.SignalFileDescription sfd ? sfd.ToModel(s) : null)
+                ?? Devices.Memdev.MemdevModels.Model(s, live)
+                ?? global::Gvx.Sentry.Kernel.Shm.IpcModels.Model(s, live)
                 ?? Fsimpl.Ext4lite.Ext4Models.Model(s, live)
                 ?? Fsimpl.Gofer.GoferModels.Model(s, live)
                 ?? Fsimpl.Overlay.OverlayModels.Model(s, live)
@@ -175,6 +181,7 @@ internal static class ModelDispatch
             Fsimpl.Mqfs.FilesystemType => new StateModel.Sentry.Fsimpl.Mqfs.FilesystemType(),
             Fsimpl.Dev.FilesystemType => new StateModel.Sentry.Fsimpl.Dev.FilesystemType(),
             Fsimpl.Host.FilesystemType => new StateModel.Sentry.Fsimpl.Host.FilesystemType(),
+            global::Gvx.Waiter.NoopListener => new StateModel.Waiter.NoopListener(),
             Fsimpl.Ext4lite.FilesystemType => new StateModel.Sentry.Fsimpl.Ext4lite.FilesystemType(),
             Devices.Memdev.NullDevice => new StateModel.Sentry.Devices.Memdev.NullDevice(),
             Devices.Memdev.ZeroDevice => new StateModel.Sentry.Devices.Memdev.ZeroDevice(),
@@ -246,6 +253,8 @@ internal static class ModelDispatch
         Kernfs.PollableDynamicBytesFD f => f.ToModel(s).DynamicBytesFD.vfsfd,
         Kernfs.DynamicBytesFD f => f.ToModel(s).vfsfd,
         Fsimpl.Host.TTYFileDescription f => f.ToTtyModel(s).fileDescription.vfsfd,
+        global::Gvx.Sentry.Socket.Hostinet.Socket h => h.ToModel(s).vfsfd,
+        Fsimpl.Signalfd.SignalFileDescription f => f.ToModel(s).vfsfd,
         Fsimpl.Host.HostFileDescription f => f.ToModel(s).vfsfd,
         Fsimpl.Ext4lite.RegularFD f => f.ToModel(s).fileDescription.vfsfd,
         Fsimpl.Ext4lite.DirFD f => f.ToModel(s).fileDescription.vfsfd,
@@ -257,6 +266,7 @@ internal static class ModelDispatch
         Vfs.OPathFD o => o.ToModel(s).vfsfd,
         Fsimpl.Eventfd.EventFileDescription e => e.ToModel(s).vfsfd,
         _ => Fsimpl.Overlay.OverlayModels.FileDescriptionModel(s, impl)
+            ?? Devices.Memdev.MemdevModels.VfsfdModel(s, impl)
             ?? throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

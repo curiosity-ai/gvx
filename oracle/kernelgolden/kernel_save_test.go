@@ -1034,11 +1034,146 @@ var kernelSaveScenarios = []struct {
 		"sock recv 2 0x2000 64 128",
 		"sock recv 2 0 64",
 	}},
+	// Host network sockets: a TCP listener on a fixed loopback port with
+	// SO_REUSEPORT, which the restore listens on again with a new host
+	// socket, a UDP socket and an unconnected TCP socket, which restore
+	// without host sockets, and an epoll instance watching two of them,
+	// whose interests make the sockets register their persistent waiters.
+	{"hostinet", []string{
+		"sock socket 2 1 0",
+		"sock setopt 0 1 15 01000000",
+		"sock bind 0 in:127.0.0.1:47613",
+		"sock listen 0 8",
+		"sock socket 2 2 0",
+		"sock socket 2 1 0",
+		"vfs epoll",
+		"vfs ctl 3 1 0 0x1 7",
+		"vfs ctl 3 1 2 0x5 8",
+	}, []string{
+		"sock name 0",
+		"sock accept 0 0",
+		"sock getopt 0 1 15 4",
+		"sock ready 1",
+		"sock recv 1 0 16",
+		"sock ready 2",
+		"vfs wait 3 4",
+		"sock close 1",
+	}},
+	// signalfds of task 1, whose entries sit in its signal queue, one
+	// watched by an epoll instance, with a blocked signal pending, shared
+	// by a forked child (postgres waits on one).
+	{"signalfd", []string{
+		"sigmask 1 0x200",
+		"vfs signalfd 0x200",
+		"vfs signalfd 0x4000",
+		"vfs epoll",
+		"vfs ctl 2 1 0 0x1 7",
+		"kill 1 1 10",
+		"fork 1",
+	}, []string{
+		"vfs wait 2 4",
+		"sock fread 0 128",
+		"sock fread 0 128",
+		"sock ready 1",
+		"kill 1 1 10",
+		"vfs wait 2 4",
+		"sock fread 0 128",
+		"close 1 0",
+		"kill 1 1 10",
+		"sock fread 1 128",
+	}},
+	// The /proc/sys directories a container's programs read (redis reads
+	// vm), populated, with files of every data source kind, a partly read
+	// file, and written sysctls.
+	{"procsys", []string{
+		"fs mount proc",
+		"fs open 0 sys/vm 0x10000",
+		"fs open 0 sys/fs 0x10000",
+		"fs open 0 sys/user 0x10000",
+		"fs open 0 sys/kernel/random 0x10000",
+		"fs open 0 sys/net/ipv4 0x10000",
+		"fs open 0 sys/net/ipv6/conf/all 0x10000",
+		"fs open 0 sys/vm/mmap_min_addr 0",
+		"sock fread 6 2",
+		"fs open 0 sys/fs/nr_open 0x2",
+		"sock fwrite 7 32303438",
+		"fs open 0 sys/net/ipv4/ip_forward 0x2",
+		"sock fwrite 8 31",
+		"fs open 0 sys/net/ipv6/conf/default/forwarding 0x2",
+		"sock fwrite 9 31",
+	}, []string{
+		"sock fread 6 16",
+		"fs getdents 0",
+		"fs openat 1 nr_open 0",
+		"sock fread 10 16",
+		"fs openat 4 ip_forward 0",
+		"sock fread 11 16",
+		"fs openat 3 uuid 0",
+		"sock fread 12 64",
+		"fs openat 1 file-nr 0",
+		"sock fread 13 64",
+		"fs openat 2 max_user_namespaces 0",
+		"sock fread 14 16",
+		"fs openat 5 keep_addr_on_down 0",
+		"sock fread 15 16",
+		"fs openat 1 mount-max 0",
+		"sock fread 16 16",
+		"fs openat 4 tcp_rmem 0",
+		"sock fread 17 64",
+		"fs openat 4 ip_local_port_range 0",
+		"sock fread 18 64",
+		"fs openat 0 ../net/ipv6/conf/default/forwarding 0",
+		"sock fread 19 16",
+	}},
+	// Memory devices open as files (redis keeps /dev/null open), registered
+	// after the devtmpfs mount, whose /dev/char links would follow map order:
+	// null, zero, full, and urandom, partly read.
+	{"memdev", []string{
+		"fs mount devtmpfs",
+		"fs memdev",
+		"fs mknod 0 n 0o20666 1 3",
+		"fs mknod 0 z 0o20666 1 5",
+		"fs mknod 0 f 0o20666 1 7",
+		"fs mknod 0 u 0o20666 1 9",
+		"fs open 0 n 0x2",
+		"fs open 0 z 0",
+		"fs open 0 f 0x2",
+		"fs open 0 u 0",
+		"sock fread 3 4",
+		"fork 1",
+	}, []string{
+		"sock fwrite 0 6869",
+		"sock fread 1 4",
+		"sock fwrite 2 6869",
+		"sock fread 3 4",
+		"fs stat 0 u",
+		"close 1 0",
+	}},
+	// SysV shared memory segments (postgres keeps one): a keyed segment
+	// attached twice with data, and a private one attached once.
+	{"sysvshm", []string{
+		"ipc shmget 1234 8192 0x3b6",
+		"ipc shmat",
+		"ipc poke 0 68656c6c6f",
+		"ipc shmget 0 4096 0x1b6",
+		"ipc shmat",
+		"fork 1",
+	}, []string{
+		"ipc peek 1 5",
+		"ipc poke 1 4a",
+		"ipc peek 0 5",
+		"ipc shmget 1234 0 0",
+		"ipc shmget 1234 8192 0x7b6",
+		"ipc shmat",
+		"ipc peek 2 2",
+		"exit 2 0",
+		"wait 1 2 0x0",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
 // netstack (kernelLoNetNS); the others have none.
-var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true}
+var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true}
 
 func TestGoldenKernelSave(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")
@@ -1062,6 +1197,9 @@ func TestGoldenKernelSave(t *testing.T) {
 		if sc.name == "neterrq" {
 			kernelLoSecureRNG = kernelOnesReader{}
 		}
+		kernelUseHostinet = kernelSaveHostinet[sc.name]
+		kernelShmAddrs = nil
+		kernelShmLastID = 0
 		kernelBubble(t, func(t *testing.T) {
 			f, state := kernelSaveScenario(t, sc.script, kernelSaveNet[sc.name])
 			state = kernelWriteState(t, dir, sc.name+".state", state)
@@ -1210,6 +1348,9 @@ func kernelSaveScenario(t *testing.T, script []string, net bool) (*kernelFixture
 	if net {
 		opts.netns = kernelLoNetNS
 	}
+	if kernelUseHostinet {
+		opts.netns = kernelHostinetNetNS
+	}
 	f := newKernelFixtureOpts(t, bufio.NewWriter(io.Discard), opts)
 	var sf *sockFixture
 	for _, line := range script {
@@ -1249,6 +1390,10 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 	}
 	if rest, ok := strings.CutPrefix(line, "gofer "); ok {
 		kernelGoferOp(f, rest)
+		return
+	}
+	if rest, ok := strings.CutPrefix(line, "ipc "); ok {
+		kernelIpcOp(f, rest)
 		return
 	}
 	if rest, ok := strings.CutPrefix(line, "vfs "); ok {
@@ -1509,6 +1654,9 @@ func kernelLoConfigure(s *stack.Stack) {
 type kernelLoNetworkArgs struct{}
 
 func (kernelLoNetworkArgs) ConfigureNetwork(st inet.Stack) error {
-	kernelLoConfigure(st.(*netstack.Stack).Stack)
+	// The host network stack has no configuration.
+	if ns, ok := st.(*netstack.Stack); ok {
+		kernelLoConfigure(ns.Stack)
+	}
 	return nil
 }
