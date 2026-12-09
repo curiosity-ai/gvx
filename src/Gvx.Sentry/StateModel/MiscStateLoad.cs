@@ -263,6 +263,12 @@ namespace Gvx.Sentry.Inet
         internal static Namespace? Load(ModelLoader l, M.Namespace? m) => l.Obj(m, _ => new Namespace(l), (n, m) =>
         {
             n._inode = Fsimpl.Nsfs.Inode.Load(l, m.inode);
+            n._stack = m.stack switch
+            {
+                null => null,
+                StateModel.Sentry.Socket.Netstack.Stack ns => Socket.Netstack.Stack.Load(l, ns),
+                _ => throw new StateException($"network stack {m.stack.GetType().FullName} is not restored by the port"),
+            };
             n._creator = (INetworkStackCreator?)ModelLoad.Iface(l, m.creator);
             n._root = Load(l, m.root);
             n._isRoot = m.isRoot;

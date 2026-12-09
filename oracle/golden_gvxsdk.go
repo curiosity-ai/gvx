@@ -19,7 +19,9 @@ func goldenGvxSdk(dir string) error {
 	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGolden", "./gvxsdkgolden")
 	// Bound the wait for output pipes a stray grandchild may hold open.
 	cmd.WaitDelay = time.Minute
-	cmd.Env = append(os.Environ(), "GVX_GOLDEN_GVXSDK="+abs)
+	// CGO_ENABLED=0 builds pkg/gvx as gvx ships it without cgo, so the
+	// seccomp rules of the embedding process leave out the cgo thread rules.
+	cmd.Env = append(os.Environ(), "GVX_GOLDEN_GVXSDK="+abs, "CGO_ENABLED=0")
 	cmd.Stdout = os.Stderr
 	cmd.Stderr = os.Stderr
 	return runNested(cmd)

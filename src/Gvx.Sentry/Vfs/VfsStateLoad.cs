@@ -128,7 +128,14 @@ public sealed partial class VirtualFilesystem
     }
 }
 
-/// <summary>A filesystem implementation with restore work after the kernel loads (Go: FilesystemImplSaveRestoreExtension).</summary>
+/// <summary>A filesystem implementation that prepares for a save (Go: FilesystemImplSaveRestoreExtension.PrepareSave).</summary>
+public interface IFilesystemImplPrepareSave
+{
+    /// <summary>Prepares the filesystem for a save (Go: PrepareSave).</summary>
+    void PrepareSave(IContext ctx);
+}
+
+/// <summary>The restore side of Go's vfs.FilesystemImplSaveRestoreExtension.</summary>
 public interface IFilesystemImplSaveRestoreExtension
 {
     /// <summary>Completes the restore of the filesystem (Go: CompleteRestore).</summary>
@@ -241,7 +248,7 @@ public sealed partial class MountNamespace
         ns.Mounts = m.mounts;
         ns.Pending = m.pending;
         ns.OriginatorID = m.originatorID;
-        ns.Poller.FromModel(m.Poller);
+        ns.Poller.FromModel(l, m.Poller);
     });
 }
 
@@ -376,7 +383,12 @@ public sealed partial class WriteCount
 
 public sealed partial class DynamicBytesPoller
 {
-    internal void FromModel(M.DynamicBytesPoller m) => Volatile.Write(ref _seq, m.seq.value);
+    /// <summary>Loads m, which its holder's model holds inline; pollable FDs point to it.</summary>
+    internal void FromModel(ModelLoader l, M.DynamicBytesPoller m)
+    {
+        l.Add(m, this);
+        Volatile.Write(ref _seq, m.seq.value);
+    }
 }
 
 internal sealed partial class AnonDentry

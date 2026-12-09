@@ -1,0 +1,269 @@
+package main
+
+// Whole-system golden data of pkg/gvx: oracle/gvxbootdriver boots sandboxes
+// through pkg/gvx and runs the static guest probe of oracle/sandboxprobe; the
+// step records what each run prints and its exit status.
+// tests/Gvx.Tests/GvxBootE2ETests.cs runs the C# twin (tools/Gvx.SdkBoot.Cli)
+// on the same kit and compares.
+//
+// Every run goes through `unshare -m --propagation private`: a sandbox must
+// never boot in the mount namespace of the session. Running sandboxes needs
+// root on a Linux amd64 host; any other host keeps the committed data.
+//
+// `go run . gvxboot-kit DIR` builds the same kit: the Go driver (DIR/go),
+// the probe (DIR/sandboxprobe), the root file system layer (DIR/rootfs.tar),
+// and a host directory for bind mounts (DIR/hostdir).
+//
+// cases.jsonl holds one case per line: its driver arguments ($KIT names the
+// kit directory), the outputs, and the exit status. Each case runs twice; the
+// step fails when the two runs differ.
+
+import (
+	"archive/tar"
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+func init() { registerGolden("gvxboot", goldenGvxBoot) }
+
+type gvxBootCase struct {
+	Name string   `json:"name"`
+	Args []string `json:"args"`
+	// Stdin is written to the driver; empty means /dev/null.
+	Stdin  string `json:"stdin,omitempty"`
+	Exit   int    `json:"exit"`
+	Stdout string `json:"stdout"`
+	Stderr string `json:"stderr"`
+}
+
+// gvxBootCases are the workloads. Each runs on systrap.
+func gvxBootCases() []gvxBootCase {
+	probe := "$KIT/sandboxprobe"
+	return []gvxBootCase{
+		{Name: "binary-exit-status", Args: []string{"-binary", probe, "--", "exit", "3", "to", "stderr"}},
+		{Name: "binary-identity", Args: []string{"-binary", probe, "-hostname", "probehost", "-env", "PATH=/bin", "--", "identity"}},
+		{Name: "binary-checks", Args: []string{"-binary", probe, "--", "procfs", "tmpfs", "pipe", "unix", "signal", "threads", "mmap", "time"}},
+		{Name: "binary-exec", Args: []string{"-binary", probe, "--", "exec"}},
+		{Name: "layer-rootfs", Args: []string{"-layer", "$KIT/rootfs.tar", "--", "/sandboxprobe", "rootfs-read", "rootfs-write"}},
+		{Name: "layer-path-lookup", Args: []string{"-layer", "$KIT/rootfs.tar", "-env", "PATH=/usr/bin:/", "--", "sandboxprobe", "exit", "0", "found"}},
+		{Name: "layer-missing-executable", Args: []string{"-layer", "$KIT/rootfs.tar", "--", "/nonexistent"}},
+		{Name: "layer-user", Args: []string{"-layer", "$KIT/rootfs.tar", "-user", "1000:1000", "-workdir", "/tmp", "--", "/sandboxprobe", "identity", "tmpfs"}},
+		{Name: "bind-mount", Args: []string{"-layer", "$KIT/rootfs.tar", "-mount", "type=bind,src=$KIT/hostdir,dst=/host,ro", "--", "/sandboxprobe", "stat", "/host", "/host/file.txt"}},
+		{Name: "tmpfs-mount", Args: []string{"-binary", probe, "-tmpfs", "/scratch:size=16m", "--", "stat", "/scratch"}},
+		{Name: "readonly-root", Args: []string{"-layer", "$KIT/rootfs.tar", "-readonly-root", "--", "/sandboxprobe", "rootfs-write"}},
+		{Name: "stdin-pipe", Args: []string{"-stdin", "-layer", "$KIT/rootfs.tar", "--", "/sandboxprobe", "child", "echo", "x"}, Stdin: "data on stdin\n"},
+		{Name: "stdin-none", Args: []string{"-layer", "$KIT/rootfs.tar", "--", "/sandboxprobe", "child", "echo", "y"}},
+		{Name: "exit-seven", Args: []string{"-binary", probe, "--", "child", "exit7"}},
+		{Name: "exit-signal", Args: []string{"-binary", probe, "--", "child", "sigterm"}},
+		{Name: "nat-loopback", Args: []string{"-network", "nat", "-binary", probe, "--", "tcp", "udp", "netif"}},
+		{Name: "lockdown-none", Args: []string{"-lockdown", "-binary", probe, "--", "exit", "0", "locked"}},
+	}
+}
+
+func goldenGvxBoot(dir string) error {
+	keep := func(reason string) error {
+		fmt.Fprintf(os.Stderr, "gvxboot: skipped, keeping the committed data: %s\n", reason)
+		return copyDir(filepath.Join("..", "tests", "golden", "gvxboot"), dir)
+	}
+	if os.Getenv("GVX_SANDBOXE2E_SKIP") != "" {
+		return keep("GVX_SANDBOXE2E_SKIP is set")
+	}
+	if os.Geteuid() != 0 {
+		return keep("booting a sandbox needs root")
+	}
+	if _, err := exec.LookPath("unshare"); err != nil {
+		return keep("no unshare(1)")
+	}
+	tmp, err := os.MkdirTemp("", "gvxboot_")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	kit := filepath.Join(tmp, "kit")
+	if err := buildGvxBootKit(kit); err != nil {
+		return err
+	}
+	driver := filepath.Join(kit, "go", "gvxbootdriver")
+	cases := gvxBootCases()
+	pre := cases[0]
+	if err := gvxBootRun(&pre, driver, kit); err != nil {
+		return err
+	}
+	if pre.Exit != 3 {
+		return keep(fmt.Sprintf("pkg/gvx cannot boot a sandbox here (exit %d): %s", pre.Exit, pre.Stderr))
+	}
+	out, err := os.Create(filepath.Join(dir, "cases.jsonl"))
+	if err != nil {
+		return err
+	}
+	w := bufio.NewWriter(out)
+	for _, c := range cases {
+		first, second := c, c
+		if err := gvxBootRun(&first, driver, kit); err != nil {
+			out.Close()
+			return fmt.Errorf("%s: %w", c.Name, err)
+		}
+		if err := gvxBootRun(&second, driver, kit); err != nil {
+			out.Close()
+			return fmt.Errorf("%s: %w", c.Name, err)
+		}
+		if first.Exit != second.Exit || first.Stdout != second.Stdout || first.Stderr != second.Stderr {
+			out.Close()
+			return fmt.Errorf("%s: two runs differ:\n%+v\n%+v", c.Name, first, second)
+		}
+		b, err := json.Marshal(first)
+		if err != nil {
+			out.Close()
+			return err
+		}
+		w.Write(b)
+		w.WriteByte('\n')
+	}
+	if err := w.Flush(); err != nil {
+		out.Close()
+		return err
+	}
+	return out.Close()
+}
+
+// gvxBootRun runs one case through the driver in a private mount namespace
+// and fills its outputs. Kit paths in the outputs become $KIT.
+func gvxBootRun(c *gvxBootCase, driver, kit string) error {
+	args := []string{"-m", "--propagation", "private", "--", driver}
+	for _, a := range c.Args {
+		args = append(args, strings.ReplaceAll(a, "$KIT", kit))
+	}
+	cmd := exec.Command("unshare", args...)
+	cmd.WaitDelay = time.Minute
+	// The layer cache of pkg/gvx lives below HOME.
+	cmd.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin", "TZ=UTC", "HOME=" + filepath.Join(kit, "home")}
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	if c.Stdin != "" {
+		cmd.Stdin = strings.NewReader(c.Stdin)
+	}
+	done := make(chan error, 1)
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go func() { done <- cmd.Wait() }()
+	var err error
+	select {
+	case err = <-done:
+	case <-time.After(2 * time.Minute):
+		_ = cmd.Process.Kill()
+		<-done
+		return fmt.Errorf("timed out; stderr: %s", stderr.String())
+	}
+	c.Exit = 0
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
+		c.Exit = ee.ExitCode()
+	} else if err != nil {
+		return err
+	}
+	c.Stdout = strings.ReplaceAll(stdout.String(), kit, "$KIT")
+	c.Stderr = strings.ReplaceAll(stderr.String(), kit, "$KIT")
+	return nil
+}
+
+// genGvxBootKit is `go run . gvxboot-kit DIR`.
+func genGvxBootKit(dir string) error {
+	return buildGvxBootKit(dir)
+}
+
+// buildGvxBootKit builds the driver, the probe, the root file system layer,
+// and the host directory of the bind mount case into kit.
+func buildGvxBootKit(kit string) error {
+	oracleDir, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	if err := os.RemoveAll(kit); err != nil {
+		return err
+	}
+	for _, d := range []string{filepath.Join(kit, "go"), filepath.Join(kit, "hostdir"), filepath.Join(kit, "home")} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			return err
+		}
+	}
+	goBuild := func(out, pkg string) error {
+		cmd := exec.Command("go", "build", "-trimpath", "-o", out, pkg)
+		cmd.WaitDelay = time.Minute
+		cmd.Dir = oracleDir
+		cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOOS=linux", "GOARCH=amd64")
+		var stderr bytes.Buffer
+		cmd.Stderr = &stderr
+		if err := runNested(cmd); err != nil {
+			return fmt.Errorf("building %s: %v: %s", pkg, err, stderr.String())
+		}
+		return nil
+	}
+	if err := goBuild(filepath.Join(kit, "go", "gvxbootdriver"), "./gvxbootdriver"); err != nil {
+		return err
+	}
+	probe := filepath.Join(kit, "sandboxprobe")
+	if err := goBuild(probe, "./sandboxprobe"); err != nil {
+		return err
+	}
+	if err := os.Chmod(probe, 0o755); err != nil {
+		return err
+	}
+	probeBytes, err := os.ReadFile(probe)
+	if err != nil {
+		return err
+	}
+	big := make([]byte, 300001)
+	for i := range big {
+		big[i] = byte(i*7 + i/251)
+	}
+	var buf bytes.Buffer
+	tw := tar.NewWriter(&buf)
+	mtime := time.Unix(1700000000, 0).UTC()
+	entries := []struct {
+		name string
+		mode int64
+		typ  byte
+		data []byte
+		link string
+	}{
+		{name: "data/", mode: 0o755, typ: tar.TypeDir},
+		{name: "data/dir/", mode: 0o755, typ: tar.TypeDir},
+		{name: "data/hello.txt", mode: 0o644, typ: tar.TypeReg, data: []byte("hello from the rootfs\n")},
+		{name: "data/big.bin", mode: 0o644, typ: tar.TypeReg, data: big},
+		{name: "data/link", mode: 0o777, typ: tar.TypeSymlink, link: "hello.txt"},
+		{name: "sandboxprobe", mode: 0o755, typ: tar.TypeReg, data: probeBytes},
+		{name: "usr/", mode: 0o755, typ: tar.TypeDir},
+		{name: "usr/bin/", mode: 0o755, typ: tar.TypeDir},
+	}
+	for _, e := range entries {
+		hdr := &tar.Header{Name: e.name, Mode: e.mode, Typeflag: e.typ, Linkname: e.link, Size: int64(len(e.data)), ModTime: mtime, Format: tar.FormatPAX}
+		if err := tw.WriteHeader(hdr); err != nil {
+			return err
+		}
+		if len(e.data) > 0 {
+			if _, err := tw.Write(e.data); err != nil {
+				return err
+			}
+		}
+	}
+	if err := tw.Close(); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(kit, "rootfs.tar"), buf.Bytes(), 0o644); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(kit, "hostdir", "file.txt"), []byte("host file\n"), 0o644); err != nil {
+		return err
+	}
+	return os.Chmod(filepath.Join(kit, "hostdir", "file.txt"), 0o644)
+}

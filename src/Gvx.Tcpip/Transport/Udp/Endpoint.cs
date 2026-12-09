@@ -48,22 +48,22 @@ internal struct UdpPacketInfo
 }
 
 /// <summary>A UDP endpoint (udp.endpoint). It is safe for concurrent use.</summary>
-internal sealed class Endpoint : DefaultSocketOptionsHandler, IEndpoint, ITransportEndpoint, IEndpointWithPreflight, INATRelayEndpoint
+internal sealed class Endpoint : DefaultSocketOptionsHandler, IEndpoint, ITransportEndpoint, IEndpointWithPreflight, INATRelayEndpoint, IRestoredEndpoint
 {
     internal readonly StackT Stack;
-    private readonly Queue _waiterQueue;
+    internal readonly Queue _waiterQueue;
     internal readonly NetEndpoint Net = new();
-    private readonly TransportEndpointStats _stats = new();
-    private readonly SocketOptions _ops = new();
+    internal readonly TransportEndpointStats _stats = new();
+    internal readonly SocketOptions _ops = new();
 
-    private readonly Lock _rcvMu = new();
-    private bool _rcvReady;
-    private DatagramList<UdpPacket> _rcvList;
-    private long _rcvBufSize;
-    private bool _rcvClosed;
+    internal readonly Lock _rcvMu = new();
+    internal bool _rcvReady;
+    internal DatagramList<UdpPacket> _rcvList;
+    internal long _rcvBufSize;
+    internal bool _rcvClosed;
 
-    private readonly Lock _lastErrorMu = new();
-    private Error? _lastError;
+    internal readonly Lock _lastErrorMu = new();
+    internal Error? _lastError;
 
     // Mu protects the port and binding state and readShutdown.
     internal RWMutex Mu;
@@ -72,7 +72,7 @@ internal sealed class Endpoint : DefaultSocketOptionsHandler, IEndpoint, ITransp
     internal Flags BoundPortFlags;
     internal bool ReadShutdown;
     internal NetworkProtocolNumber[] EffectiveNetProtos = [];
-    private bool _frozen;
+    internal bool _frozen;
     internal ushort LocalPort;
     internal ushort RemotePort;
 

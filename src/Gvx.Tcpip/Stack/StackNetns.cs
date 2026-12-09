@@ -1,8 +1,7 @@
 // Port of HasNICName and SetNICStackWithName (pkg/tcpip/stack/
 // bridge_forward_xplat.go) and of PortRange, SetPortRange, SetNICStack,
 // SetRemoveConf, GetRemoveConf, Pause, and Resume (pkg/tcpip/stack/
-// stack.go). The stack keeps no preserved NICs, since save and restore are
-// not ported; SetRemoveConf only records the flag.
+// stack.go). The preserved NICs are in StackSaveRestore.cs.
 
 using Gvx.Tcpip.Ports;
 using TcpipRoute = Gvx.Tcpip.Route;
@@ -11,7 +10,7 @@ namespace Gvx.Tcpip.Stack;
 
 public sealed partial class Stack
 {
-    private bool _removeConf;
+    internal bool _removeConf;
 
     /// <summary>Reports whether the stack has a NIC named name (HasNICName).</summary>
     public bool HasNICName(string name)
@@ -46,12 +45,14 @@ public sealed partial class Stack
         {
             return ErrUnknownNICID.Instance;
         }
-        InvalidateHostAddrs();
+        NicsChanged();
+        PreservedNICs.Remove(id);
         if (n.Primary is not null && ((ICoordinatorNIC)n.Primary.Link).DelNIC(n) is { } delErr)
         {
             return delErr;
         }
         _routeMu.Lock();
+        RoutesChanged();
         for (TcpipRoute? r = _routeTable.Front(); r is not null;)
         {
             TcpipRoute? next = r.Next();
@@ -172,6 +173,10 @@ public sealed partial class Stack
     {
         _mu.Lock();
         _removeConf = removeConf;
+        if (removeConf)
+        {
+            ResetPreservedConfigLocked();
+        }
         _mu.Unlock();
     }
 

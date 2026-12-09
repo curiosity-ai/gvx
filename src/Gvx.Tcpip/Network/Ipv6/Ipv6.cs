@@ -338,24 +338,24 @@ internal sealed partial class Endpoint :
     ];
 
     internal readonly INetworkInterface Nic;
-    private readonly ITransportDispatcher _dispatcher;
+    internal readonly ITransportDispatcher _dispatcher;
     internal readonly Protocol Proto;
     internal readonly SharedStats Stats_ = new();
-    private Uint32 _enabled;
-    private Uint32 _forwarding;
-    private Uint32 _multicastForwarding;
+    internal Uint32 _enabled;
+    internal Uint32 _forwarding;
+    internal Uint32 _multicastForwarding;
 
     // mu is an RWMutex in Go. The generic multicast protocol, DAD, and the
     // NDP jobs take a Lock, so reads take it exclusively here.
     internal readonly Lock Mu = new();
-    private readonly AddressableEndpointState _addressableEndpointState = new();
-    private readonly NdpState _ndp = new();
-    private readonly MldState _mld;
+    internal readonly AddressableEndpointState _addressableEndpointState = new();
+    internal readonly NdpState _ndp = new();
+    internal readonly MldState _mld;
 
     // dad checks whether an arbitrary address is assigned to a neighbor.
     // Lock order: Mu, then _dadMu.
-    private readonly Lock _dadMu = new();
-    private readonly DAD _dad = new();
+    internal readonly Lock _dadMu = new();
+    internal readonly DAD _dad = new();
 
     internal Endpoint(Protocol p, INetworkInterface nic, ITransportDispatcher dispatcher)
     {
@@ -2118,11 +2118,11 @@ internal sealed partial class Protocol : IMulticastForwardingNetworkProtocol, IR
 {
     internal readonly StackT Stack;
     internal readonly Options Options;
-    private readonly Lock _mu = new();
-    private readonly Dictionary<NICID, Endpoint> _eps = [];
-    private readonly HashSet<ICMPv6Type> _icmpRateLimitedTypes = [];
-    private IMulticastForwardingEventDispatcher? _multicastForwardingDisp;
-    private Uint32 _defaultTTL;
+    internal readonly Lock _mu = new();
+    internal readonly Dictionary<NICID, Endpoint> _eps = [];
+    internal readonly HashSet<ICMPv6Type> _icmpRateLimitedTypes = [];
+    internal IMulticastForwardingEventDispatcher? _multicastForwardingDisp;
+    internal Uint32 _defaultTTL;
     internal readonly Fragmentation Fragmentation;
     internal readonly RouteTable MulticastRouteTable = new();
 

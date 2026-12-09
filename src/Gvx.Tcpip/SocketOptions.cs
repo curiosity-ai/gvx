@@ -208,45 +208,45 @@ public sealed class SockError
 /// <summary>SOL_SOCKET, SOL_IP, SOL_IPV6 and SOL_TCP option values (tcpip.SocketOptions).</summary>
 public sealed partial class SocketOptions
 {
-    private ISocketOptionsHandler _handler = null!;
-    private IStackHandler _stackHandler = null!;
-    private GetSendBufferLimits _getSendBufferLimits = null!;
-    private GetReceiveBufferLimits _getReceiveBufferLimits = null!;
+    internal ISocketOptionsHandler _handler = null!;
+    internal IStackHandler _stackHandler = null!;
+    internal GetSendBufferLimits _getSendBufferLimits = null!;
+    internal GetReceiveBufferLimits _getReceiveBufferLimits = null!;
 
-    private int _broadcastEnabled;
-    private int _passCredEnabled;
-    private int _noChecksumEnabled;
-    private int _reuseAddressEnabled;
-    private int _reusePortEnabled;
-    private int _keepAliveEnabled;
-    private int _multicastLoopEnabled;
-    private int _receiveTOSEnabled;
-    private int _receiveTTLEnabled;
-    private int _receiveHopLimitEnabled;
-    private int _receiveTClassEnabled;
-    private int _receivePacketInfoEnabled;
-    private int _receiveIPv6PacketInfoEnabled;
-    private int _hdrIncludedEnabled;
-    private int _v6OnlyEnabled;
-    private int _quickAckEnabled;
-    private int _delayOptionEnabled;
-    private int _corkOptionEnabled;
-    private int _receiveOriginalDstAddress;
-    private int _ipv4RecvErrEnabled;
-    private int _ipv6RecvErrEnabled;
+    internal int _broadcastEnabled;
+    internal int _passCredEnabled;
+    internal int _noChecksumEnabled;
+    internal int _reuseAddressEnabled;
+    internal int _reusePortEnabled;
+    internal int _keepAliveEnabled;
+    internal int _multicastLoopEnabled;
+    internal int _receiveTOSEnabled;
+    internal int _receiveTTLEnabled;
+    internal int _receiveHopLimitEnabled;
+    internal int _receiveTClassEnabled;
+    internal int _receivePacketInfoEnabled;
+    internal int _receiveIPv6PacketInfoEnabled;
+    internal int _hdrIncludedEnabled;
+    internal int _v6OnlyEnabled;
+    internal int _quickAckEnabled;
+    internal int _delayOptionEnabled;
+    internal int _corkOptionEnabled;
+    internal int _receiveOriginalDstAddress;
+    internal int _ipv4RecvErrEnabled;
+    internal int _ipv6RecvErrEnabled;
 
-    private readonly Lock _errQueueMu = new();
-    private readonly Queue<SockError> _errQueue = new();
+    internal readonly Lock _errQueueMu = new();
+    internal readonly Queue<SockError> _errQueue = new();
 
-    private int _bindToDevice;
-    private long _sendBufferSize;
-    private long _receiveBufferSize;
-    private int _rcvlowat;
-    private uint _experimentOptionValue;
-    private uint _mark;
+    internal int _bindToDevice;
+    internal long _sendBufferSize;
+    internal long _receiveBufferSize;
+    internal int _rcvlowat;
+    internal uint _experimentOptionValue;
+    internal uint _mark;
 
-    private readonly Lock _mu = new();
-    private LingerOption _linger;
+    internal readonly Lock _mu = new();
+    internal LingerOption _linger;
 
     /// <summary>Initializes the handlers. Call before any other method.</summary>
     public void InitHandler(ISocketOptionsHandler handler, IStackHandler stack, GetSendBufferLimits getSendBufferLimits, GetReceiveBufferLimits getReceiveBufferLimits)

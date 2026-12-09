@@ -231,8 +231,10 @@ internal sealed class AuxvData(MemoryManager? mm) : IDynamicBytesSource
 }
 
 /// <summary>/proc/[pid]/cmdline (Go cmdlineData).</summary>
-internal sealed class CmdlineData(KTask task) : DynamicInode
+internal sealed partial class CmdlineData(KTask task) : DynamicInode
 {
+    internal KTask SavedTask => task;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -281,7 +283,7 @@ internal sealed class EnvironData(MemoryManager? mm) : IDynamicBytesSource
 }
 
 /// <summary>The /proc/[pid]/comm inode (Go commInode).</summary>
-internal sealed class CommInode : DynamicBytesFile
+internal sealed partial class CommInode : DynamicBytesFile
 {
     private readonly KTask _task;
 
@@ -309,8 +311,10 @@ internal sealed class CommInode : DynamicBytesFile
 }
 
 /// <summary>/proc/[pid]/comm data (Go commData).</summary>
-internal sealed class CommData(KTask task) : IWritableDynamicBytesSource
+internal sealed partial class CommData(KTask task) : IWritableDynamicBytesSource
 {
+    internal KTask SavedTask => task;
+
     /// <inheritdoc/>
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -349,8 +353,12 @@ internal sealed class CommData(KTask task) : IWritableDynamicBytesSource
 }
 
 /// <summary>/proc/[pid]/{gid_map|uid_map} (Go idMapData).</summary>
-internal sealed class IdMapData(KTask task, bool gids) : DynamicInode, IWritableDynamicBytesSource
+internal sealed partial class IdMapData(KTask task, bool gids) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal KTask SavedTask => task;
+
+    internal bool SavedGids => gids;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -460,8 +468,10 @@ internal sealed class IdMapData(KTask task, bool gids) : DynamicInode, IWritable
 }
 
 /// <summary>/proc/[pid]/setgroups (Go setgroupsData).</summary>
-internal sealed class SetgroupsData(KTask task) : DynamicInode, IWritableDynamicBytesSource
+internal sealed partial class SetgroupsData(KTask task) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal KTask SavedTask => task;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -513,7 +523,7 @@ internal sealed class SetgroupsData(KTask task) : DynamicInode, IWritableDynamic
 }
 
 /// <summary>The /proc/[pid]/mem inode (Go memInode).</summary>
-internal sealed class MemInode : KInode
+internal sealed partial class MemInode : KInode
 {
     private readonly KTask _task;
     internal readonly FileLocks Locks = new();
@@ -730,8 +740,10 @@ internal sealed class MemFD(MemoryManager? mm) : FileDescriptionImpl
 }
 
 /// <summary>/proc/[pid]/limits (Go limitsData).</summary>
-internal sealed class LimitsData(KTask task) : DynamicInode
+internal sealed partial class LimitsData(KTask task) : DynamicInode
 {
+    internal KTask SavedTask => task;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -786,8 +798,12 @@ internal enum MmFileType
 }
 
 /// <summary>A file whose data comes from a process mm (Go mmFile).</summary>
-internal sealed class MmFile(KTask task, MmFileType ftype) : DynamicInode, IDataSourceProvider
+internal sealed partial class MmFile(KTask task, MmFileType ftype) : DynamicInode, IDataSourceProvider
 {
+    internal KTask SavedTask => task;
+
+    internal MmFileType SavedFtype => ftype;
+
     /// <inheritdoc/>
     public override void InitDynamic(IContext ctx, Credentials creds, uint devMajor, uint devMinor, ulong ino, FileMode perm)
     {
@@ -874,8 +890,14 @@ internal sealed class SmapsData(MemoryManager? mm) : IDynamicBytesSource
 }
 
 /// <summary>/proc/[pid]/stat (Go taskStatData).</summary>
-internal sealed class TaskStatData(KTask task, PIDNamespace pidns, bool tgstats) : DynamicInode
+internal sealed partial class TaskStatData(KTask task, PIDNamespace pidns, bool tgstats) : DynamicInode
 {
+    internal KTask SavedTask => task;
+
+    internal PIDNamespace SavedPidns => pidns;
+
+    internal bool SavedTgstats => tgstats;
+
     // If tgstats is true, accumulate fault stats (not implemented) and CPU
     // time across all tasks in the thread group. pidns is the PID namespace
     // of the proc filesystem that includes the file.
@@ -975,8 +997,10 @@ internal sealed class TaskStatData(KTask task, PIDNamespace pidns, bool tgstats)
 }
 
 /// <summary>/proc/[pid]/statm (Go statmData).</summary>
-internal sealed class StatmData(KTask task) : DynamicInode
+internal sealed partial class StatmData(KTask task) : DynamicInode
 {
+    internal KTask SavedTask => task;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -995,7 +1019,7 @@ internal sealed class StatmData(KTask task) : DynamicInode
 }
 
 /// <summary>The /proc/[pid]/status inode (Go statusInode).</summary>
-internal sealed class StatusInode : KInode
+internal sealed partial class StatusInode : KInode
 {
     internal readonly KTask Task;
     internal readonly PIDNamespace Pidns;
@@ -1205,8 +1229,12 @@ internal sealed class StatusFD(StatusInode inode, UserNamespace userns) : Dynami
 }
 
 /// <summary>/proc/[pid]/io and /proc/[pid]/task/[tid]/io (Go ioData).</summary>
-internal sealed class IoData(KTask task, bool isThreadGroup) : DynamicInode
+internal sealed partial class IoData(KTask task, bool isThreadGroup) : DynamicInode
 {
+    internal KTask SavedTask => task;
+
+    internal bool SavedIsThreadGroup => isThreadGroup;
+
     private static void Line(ArrayBufferWriter<byte> buf, ReadOnlySpan<byte> name, ulong v)
     {
         buf.Write(name);
@@ -1237,8 +1265,10 @@ internal sealed class IoData(KTask task, bool isThreadGroup) : DynamicInode
 }
 
 /// <summary>/proc/[pid]/oom_score_adj (Go oomScoreAdj).</summary>
-internal sealed class OomScoreAdj(KTask task) : DynamicInode, IWritableDynamicBytesSource
+internal sealed partial class OomScoreAdj(KTask task) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal KTask SavedTask => task;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -1284,7 +1314,7 @@ internal sealed class OomScoreAdj(KTask task) : DynamicInode, IWritableDynamicBy
 }
 
 /// <summary>The /proc/[pid]/exe symlink (Go exeSymlink).</summary>
-internal sealed class ExeSymlink : ProcSymlinkInode
+internal sealed partial class ExeSymlink : ProcSymlinkInode
 {
     private readonly ProcFilesystem _fs;
     private readonly KTask _task;
@@ -1384,7 +1414,7 @@ internal static class SymlinkPaths
 }
 
 /// <summary>The /proc/[pid]/cwd symlink (Go cwdSymlink).</summary>
-internal sealed class CwdSymlink : ProcSymlinkInode
+internal sealed partial class CwdSymlink : ProcSymlinkInode
 {
     private readonly ProcFilesystem _fs;
     private readonly KTask _task;
@@ -1433,7 +1463,7 @@ internal sealed class CwdSymlink : ProcSymlinkInode
 }
 
 /// <summary>The /proc/[pid]/root symlink (Go rootSymlink).</summary>
-internal sealed class RootSymlink : ProcSymlinkInode
+internal sealed partial class RootSymlink : ProcSymlinkInode
 {
     private readonly ProcFilesystem _fs;
     private readonly KTask _task;
@@ -1482,8 +1512,12 @@ internal sealed class RootSymlink : ProcSymlinkInode
 }
 
 /// <summary>/proc/[pid]/mountinfo (Go mountInfoData).</summary>
-internal sealed class MountInfoData(ProcFilesystem fs, KTask task) : DynamicInode, IPollableDynamicBytesSource
+internal sealed partial class MountInfoData(ProcFilesystem fs, KTask task) : DynamicInode, IPollableDynamicBytesSource
 {
+    internal ProcFilesystem SavedFs => fs;
+
+    internal KTask SavedTask => task;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -1521,8 +1555,12 @@ internal sealed class MountInfoData(ProcFilesystem fs, KTask task) : DynamicInod
 }
 
 /// <summary>/proc/[pid]/mounts (Go mountsData).</summary>
-internal sealed class MountsData(ProcFilesystem fs, KTask task) : DynamicInode, IPollableDynamicBytesSource
+internal sealed partial class MountsData(ProcFilesystem fs, KTask task) : DynamicInode, IPollableDynamicBytesSource
 {
+    internal ProcFilesystem SavedFs => fs;
+
+    internal KTask SavedTask => task;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -1560,7 +1598,7 @@ internal sealed class MountsData(ProcFilesystem fs, KTask task) : DynamicInode, 
 }
 
 /// <summary>A /proc/[pid]/ns/* symlink (Go namespaceSymlink).</summary>
-internal sealed class NamespaceSymlink : StaticSymlink
+internal sealed partial class NamespaceSymlink : StaticSymlink
 {
     private readonly KTask _task;
     private readonly int _nsType;
@@ -1759,8 +1797,10 @@ internal sealed class NamespaceFD(NamespaceInode inode) : FileDescriptionImpl
 }
 
 /// <summary>/proc/[pid]/cgroup (Go taskCgroupData).</summary>
-internal sealed class TaskCgroupData(KTask task) : DynamicInodeSetAttr
+internal sealed partial class TaskCgroupData(KTask task) : DynamicInodeSetAttr
 {
+    internal KTask SavedTask => task;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -1790,8 +1830,12 @@ internal sealed class TaskCgroupData(KTask task) : DynamicInodeSetAttr
 }
 
 /// <summary>/proc/[pid]/task/[tid]/children (Go childrenData).</summary>
-internal sealed class ChildrenData(KTask task, PIDNamespace pidns) : DynamicInode
+internal sealed partial class ChildrenData(KTask task, PIDNamespace pidns) : DynamicInode
 {
+    internal KTask SavedTask => task;
+
+    internal PIDNamespace SavedPidns => pidns;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -1821,8 +1865,10 @@ internal sealed class ChildrenData(KTask task, PIDNamespace pidns) : DynamicInod
 }
 
 /// <summary>/proc/[pid]/coredump_filter (Go coredumpFilterData).</summary>
-internal sealed class CoredumpFilterData(KTask task) : DynamicInode, IWritableDynamicBytesSource
+internal sealed partial class CoredumpFilterData(KTask task) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal KTask SavedTask => task;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {

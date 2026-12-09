@@ -51,7 +51,7 @@ public abstract class ProcSymlinkInode : KInode
 }
 
 /// <summary>The inode of the /proc directory (Go tasksInode).</summary>
-internal sealed class TasksInode : OrderedChildrenInode, ICheckedObject
+internal sealed partial class TasksInode : OrderedChildrenInode, ICheckedObject
 {
     private const string SelfName = "self";
     private const string ThreadSelfName = "thread-self";
@@ -328,7 +328,7 @@ internal sealed class TasksInode : OrderedChildrenInode, ICheckedObject
 }
 
 /// <summary>The /proc/self symlink (Go selfSymlink).</summary>
-internal sealed class SelfSymlink : ProcSymlinkInode
+internal sealed partial class SelfSymlink : ProcSymlinkInode
 {
     private readonly PIDNamespace _pidns;
 
@@ -369,7 +369,7 @@ internal sealed class SelfSymlink : ProcSymlinkInode
 }
 
 /// <summary>The /proc/thread-self symlink (Go threadSelfSymlink).</summary>
-internal sealed class ThreadSelfSymlink : ProcSymlinkInode
+internal sealed partial class ThreadSelfSymlink : ProcSymlinkInode
 {
     private readonly PIDNamespace _pidns;
 
@@ -411,7 +411,7 @@ internal sealed class ThreadSelfSymlink : ProcSymlinkInode
 }
 
 /// <summary>/proc/cpuinfo (Go cpuInfoData).</summary>
-internal sealed class CpuInfoData : DynamicInodeSetAttr
+internal sealed partial class CpuInfoData : DynamicInodeSetAttr
 {
     // The CPU frequency, recorded at mount time so /proc/cpuinfo is consistent
     // for a restored sandbox.

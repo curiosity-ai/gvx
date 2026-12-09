@@ -232,7 +232,7 @@ internal sealed class SysctlSpec
 }
 
 /// <summary>Node-scoped sysctl values of a kernel (Go valueStore).</summary>
-internal sealed class ValueStore : ISysctlStore
+internal sealed partial class ValueStore : ISysctlStore
 {
     private readonly System.Threading.Lock _mu = new();
     private Dictionary<string, string>? _values;
@@ -547,6 +547,9 @@ internal static class SysNode
     /// <summary>The node values of k (Go nodeStore).</summary>
     internal static ValueStore NodeStore(KernelT k) => s_nodeStores.GetValue(k, _ => new ValueStore());
 
+    /// <summary>Makes s the node sysctl values of k (Go attachNodeStore).</summary>
+    internal static void AttachNodeStore(KernelT k, ValueStore s) => s_nodeStores.AddOrUpdate(k, s);
+
     /// <summary>The network namespace of the caller (Go sysctlNamespace).</summary>
     internal static Namespace? SysctlNamespace(IContext ctx)
     {
@@ -801,8 +804,12 @@ internal static class SysNode
 }
 
 /// <summary>A sysctl backed by a store (Go sysctlFile).</summary>
-internal sealed class SysctlFile(int id, ValueStore? nodeValues) : DynamicInode, IWritableDynamicBytesSource
+internal sealed partial class SysctlFile(int id, ValueStore? nodeValues) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal int SavedId => id;
+
+    internal ValueStore? SavedNodeValues => nodeValues;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -1011,8 +1018,10 @@ internal enum KmsgSysctlKind
 }
 
 /// <summary>kernel/dmesg_restrict, printk_devkmsg, and printk (Go kmsgSysctl).</summary>
-internal sealed class KmsgSysctl(KmsgSysctlKind kind) : DynamicInode, IWritableDynamicBytesSource
+internal sealed partial class KmsgSysctl(KmsgSysctlKind kind) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal KmsgSysctlKind SavedKind => kind;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {

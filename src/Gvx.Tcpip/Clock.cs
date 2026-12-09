@@ -11,7 +11,7 @@ namespace Gvx.Tcpip;
 /// <summary>A monotonic clock reading in nanoseconds (tcpip.MonotonicTime).</summary>
 public readonly struct MonotonicTime : IEquatable<MonotonicTime>, IComparable<MonotonicTime>
 {
-    private readonly long _nanoseconds;
+    internal readonly long _nanoseconds;
 
     internal MonotonicTime(long nanoseconds) => _nanoseconds = nanoseconds;
 
@@ -95,8 +95,8 @@ public interface ITimer
 /// <summary>A clock backed by the host wall clock and Stopwatch (NewStdClock and NewHostClock).</summary>
 public sealed class StdClock : IClock
 {
-    private readonly long _baseTicks = Stopwatch.GetTimestamp();
-    private readonly MonotonicTime _monotonicOffset;
+    internal readonly long _baseTicks = Stopwatch.GetTimestamp();
+    internal readonly MonotonicTime _monotonicOffset;
 
     private StdClock(MonotonicTime offset) => _monotonicOffset = offset;
 
@@ -129,11 +129,11 @@ public sealed class StdClock : IClock
 /// <summary>A timer on System.Threading.Timer with Go time.Timer Stop and Reset semantics.</summary>
 public sealed class StdTimer : ITimer
 {
-    private readonly Lock _mu = new();
-    private readonly Action _f;
-    private Timer? _t;
-    private bool _pending;
-    private long _generation;
+    internal readonly Lock _mu = new();
+    internal readonly Action _f;
+    internal Timer? _t;
+    internal bool _pending;
+    internal long _generation;
 
     /// <summary>Starts a timer that calls f after d (time.AfterFunc).</summary>
     public StdTimer(Duration d, Action f)
@@ -189,17 +189,17 @@ public sealed class StdTimer : ITimer
 /// </summary>
 public sealed class Job
 {
-    private sealed class Instance
+    internal sealed class Instance
     {
         public ITimer? Timer;
         public MonotonicTime Deadline;
         public bool Done;
     }
 
-    private readonly IClock _clock;
-    private Instance _instance = new();
-    private Lock _locker;
-    private Action _fn;
+    internal readonly IClock _clock;
+    internal Instance _instance = new();
+    internal Lock _locker;
+    internal Action _fn;
 
     private Job(IClock c, Lock l, Action f)
     {

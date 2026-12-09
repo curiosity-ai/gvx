@@ -42,37 +42,37 @@ internal struct ReceivedPacket
 /// The packet socket implementation of IEndpoint (endpoint). Concurrent calls
 /// are safe. Lock order: _mu, then _rcvMu, then _packetMmapMu.
 /// </summary>
-public sealed class Endpoint : DefaultSocketOptionsHandler, IEndpoint, IMappablePacketEndpoint
+public sealed class Endpoint : DefaultSocketOptionsHandler, IEndpoint, IMappablePacketEndpoint, IRestoredEndpoint
 {
     private const long TpacketVersion1 = 0;
     private const long TpacketVersion2 = 1;
 
-    private readonly StackType _stack;
-    private readonly Queue _waiterQueue;
-    private readonly bool _cooked;
-    private readonly SocketOptions _ops = new();
-    private readonly TransportEndpointStats _stats = new();
+    internal readonly StackType _stack;
+    internal readonly Queue _waiterQueue;
+    internal readonly bool _cooked;
+    internal readonly SocketOptions _ops = new();
+    internal readonly TransportEndpointStats _stats = new();
 
-    private readonly Lock _rcvMu = new();
-    private readonly Queue<ReceivedPacket> _rcvList = new();
-    private long _rcvBufSize;
-    private bool _rcvClosed;
-    private bool _rcvDisabled;
+    internal readonly Lock _rcvMu = new();
+    internal readonly Queue<ReceivedPacket> _rcvList = new();
+    internal long _rcvBufSize;
+    internal bool _rcvClosed;
+    internal bool _rcvDisabled;
 
-    private RWMutex _mu;
-    private bool _closed;
-    private NetworkProtocolNumber _boundNetProto;
-    private NICID _boundNIC;
+    internal RWMutex _mu;
+    internal bool _closed;
+    internal NetworkProtocolNumber _boundNetProto;
+    internal NICID _boundNIC;
 
-    private readonly Lock _lastErrorMu = new();
-    private Error? _lastError;
+    internal readonly Lock _lastErrorMu = new();
+    internal Error? _lastError;
 
-    private RWMutex _packetMmapMu;
-    private long _packetMMapVersion;
-    private long _packetMMapReserve;
-    private IPacketMMapEndpoint? _packetMMapEp;
+    internal RWMutex _packetMmapMu;
+    internal long _packetMMapVersion;
+    internal long _packetMMapReserve;
+    internal IPacketMMapEndpoint? _packetMMapEp;
 
-    private Endpoint(StackType s, bool cooked, NetworkProtocolNumber netProto, Queue waiterQueue)
+    internal Endpoint(StackType s, bool cooked, NetworkProtocolNumber netProto, Queue waiterQueue)
     {
         _stack = s;
         _cooked = cooked;

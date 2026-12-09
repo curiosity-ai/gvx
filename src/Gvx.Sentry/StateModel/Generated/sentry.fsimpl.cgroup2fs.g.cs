@@ -34,7 +34,8 @@ public sealed partial class Cgroup
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotSymlink InodeNotSymlink;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeWatches InodeWatches;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.OrderedChildren OrderedChildren;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.OrderedChildren OrderedChildren = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeFSOwned InodeFSOwned;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.ImplStatFS implStatFS;
     [Inline]

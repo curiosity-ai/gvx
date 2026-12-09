@@ -31,7 +31,7 @@ public struct GenericDirectoryFDOptions
 /// throughout and the children lock while visiting children; its callback
 /// must not seek or iterate this FD or touch the same children.
 /// </summary>
-public class GenericDirectoryFD : DirectoryFileDescriptionImpl
+public partial class GenericDirectoryFD : DirectoryFileDescriptionImpl
 {
     private static readonly ByteString s_dot = ByteString.FromString(".");
     private static readonly ByteString s_dotDot = ByteString.FromString("..");

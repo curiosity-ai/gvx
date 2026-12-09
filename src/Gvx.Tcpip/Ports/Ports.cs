@@ -103,12 +103,12 @@ public struct FlagCounter
     /// <summary>The number of flag combinations (Go nextFlag).</summary>
     internal const int NextFlag = 8;
 
-    private Refs _refs;
+    internal Refs _refs;
 
     [InlineArray(NextFlag)]
-    private struct Refs
+    internal struct Refs
     {
-        private long _e0;
+        internal long _e0;
     }
 
     /// <summary>Adds a reference for flags. Throws on bits outside FlagMask, as Go panics.</summary>
@@ -209,11 +209,11 @@ public sealed class PortManager
 {
     private const ushort DefaultFirstEphemeral = 16000;
 
-    private RWMutex _mu;
-    private readonly Dictionary<PortDescriptor, Dictionary<Address, Dictionary<NICID, Dictionary<Destination, FlagCounter>>>> _allocatedPorts = [];
-    private RWMutex _ephemeralMu;
-    private ushort _firstEphemeral = DefaultFirstEphemeral;
-    private ushort _numEphemeral = ushort.MaxValue - DefaultFirstEphemeral + 1;
+    internal RWMutex _mu;
+    internal readonly Dictionary<PortDescriptor, Dictionary<Address, Dictionary<NICID, Dictionary<Destination, FlagCounter>>>> _allocatedPorts = [];
+    internal RWMutex _ephemeralMu;
+    internal ushort _firstEphemeral = DefaultFirstEphemeral;
+    internal ushort _numEphemeral = ushort.MaxValue - DefaultFirstEphemeral + 1;
 
     /// <summary>Creates a port manager with the default ephemeral range (NewPortManager).</summary>
     public static PortManager NewPortManager() => new();

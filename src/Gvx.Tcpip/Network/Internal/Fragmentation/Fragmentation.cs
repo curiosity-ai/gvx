@@ -42,13 +42,13 @@ internal sealed class Reassembler
     internal Entry<Reassembler> Links;
     internal readonly FragmentID Id;
     internal int MemSize;
-    private byte _proto;
+    internal byte _proto;
     // Holes[..HoleCount] are the holes. Go keeps a slice; an array and a
     // count avoid the List object.
     internal Hole[]? Holes;
     internal int HoleCount;
-    private int _filled;
-    private bool _done;
+    internal int _filled;
+    internal bool _done;
     internal readonly MonotonicTime CreatedAt;
 
     // The first fragment, kept for the reassembly timeout handler.
@@ -192,17 +192,17 @@ public sealed class Fragmentation
     public static readonly GoError ErrFragmentOverlap = new("overlapping fragments");
     public static readonly GoError ErrFragmentConflict = new("conflicting fragments");
 
-    private readonly Lock _mu = new();
-    private readonly int _highLimit;
-    private readonly int _lowLimit;
-    private Dictionary<FragmentID, Reassembler>? _reassemblers = [];
-    private List<Reassembler, ReassemblerLinker> _rList;
-    private int _memSize;
-    private readonly Duration _timeout;
-    private readonly ushort _blockSize;
-    private readonly IClock _clock;
-    private readonly Job _releaseJob;
-    private readonly ITimeoutHandler? _timeoutHandler;
+    internal readonly Lock _mu = new();
+    internal readonly int _highLimit;
+    internal readonly int _lowLimit;
+    internal Dictionary<FragmentID, Reassembler>? _reassemblers = [];
+    internal List<Reassembler, ReassemblerLinker> _rList;
+    internal int _memSize;
+    internal readonly Duration _timeout;
+    internal readonly ushort _blockSize;
+    internal readonly IClock _clock;
+    internal readonly Job _releaseJob;
+    internal readonly ITimeoutHandler? _timeoutHandler;
 
     private Fragmentation(ushort blockSize, int highMemoryLimit, int lowMemoryLimit, Duration reassemblingTimeout, IClock clock, ITimeoutHandler? timeoutHandler)
     {
@@ -448,13 +448,13 @@ public sealed class Fragmentation
 /// <summary>Splits a packet into fragments (fragmentation.PacketFragmenter).</summary>
 public struct PacketFragmenter
 {
-    private Gvx.Buffer _data;
-    private readonly int _reserve;
-    private readonly int _fragmentPayloadLen;
-    private readonly int _fragmentCount;
-    private int _currentFragment;
-    private int _fragmentOffset;
-    private readonly uint _mark;
+    internal Gvx.Buffer _data;
+    internal readonly int _reserve;
+    internal readonly int _fragmentPayloadLen;
+    internal readonly int _fragmentCount;
+    internal int _currentFragment;
+    internal int _fragmentOffset;
+    internal readonly uint _mark;
 
     private PacketFragmenter(Gvx.Buffer data, int reserve, int fragmentPayloadLen, int fragmentCount, uint mark)
     {

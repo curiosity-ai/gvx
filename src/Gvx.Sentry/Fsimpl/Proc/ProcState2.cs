@@ -1,0 +1,645 @@
+// The stateify code of pkg/sentry/fsimpl/proc, continued: file descriptor
+// directories, task files and symlinks, /proc/sys, and the dynamic files
+// of the static tree.
+
+using Gvx.Sentry.StateModel;
+using Gvx.State;
+using KernelT = Gvx.Sentry.Kernel.Kernel;
+using KTask = Gvx.Sentry.Kernel.Task;
+using L = Gvx.Sentry.StateModel.ModelLoader;
+using M = Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc;
+using MK = Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs;
+using MKernel = Gvx.Sentry.StateModel.Sentry.Kernel;
+using PIDNamespace = Gvx.Sentry.Kernel.PIDNamespace;
+using S = Gvx.Sentry.StateModel.ModelSaver;
+using ThreadGroupT = Gvx.Sentry.Kernel.ThreadGroup;
+
+namespace Gvx.Sentry.Fsimpl.Proc;
+
+internal abstract partial class FdDirBase
+{
+    // Fills the fdDir that the model of the derived directory holds inline.
+    private protected M.FdDir FdDirModel(ModelSaver s, M.FdDir m)
+    {
+        m.locks = Locks.ToModel(s);
+        m.fs = Fs.ToModel(s);
+        m.task = Task.ToModel(s);
+        m.produceSymlink = _produceSymlink;
+        return m;
+    }
+
+    private protected long RefsValue() => _refs.ReadRefs();
+
+    private protected void LoadRefsValue(long v) => _refs.LoadRefs(this, v);
+}
+
+internal sealed partial class FdDirInode
+{
+    internal M.FdDirInode ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.FdDirInode m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.FdDirInode());
+        FdDirModel(s, m.fdDir);
+        m.fdDirInodeRefs = new M.FdDirInodeRefs { refCount = S.I64(RefsValue()) };
+        m.InodeAttrs = AttrsModel();
+        m.InodeWatches = WatchesModel(s);
+        m.OrderedChildren = ChildrenModel(s);
+        return m;
+    }
+
+    internal static FdDirInode? Load(ModelLoader l, M.FdDirInode? m) => l.Obj(m, m =>
+    {
+        var i = new FdDirInode(ProcFilesystem.Load(l, m.fdDir.fs)!, KTask.Load(l, m.fdDir.task)!);
+        l.Add(m.fdDir.locks, i.Locks);
+        return i;
+    }, (i, m) =>
+    {
+        i.LoadRefsValue(m.fdDirInodeRefs.refCount.value);
+        i.AttrsFromModel(m.InodeAttrs);
+        i.WatchesFromModel(m.InodeWatches);
+        i.ChildrenFromModel(l, m.OrderedChildren);
+    });
+}
+
+internal sealed partial class FdInfoDirInode
+{
+    internal M.FdInfoDirInode ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.FdInfoDirInode m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.FdInfoDirInode());
+        FdDirModel(s, m.fdDir);
+        m.fdInfoDirInodeRefs = new M.FdInfoDirInodeRefs { refCount = S.I64(RefsValue()) };
+        m.InodeAttrs = AttrsModel();
+        m.InodeWatches = WatchesModel(s);
+        m.OrderedChildren = ChildrenModel(s);
+        return m;
+    }
+
+    internal static FdInfoDirInode? Load(ModelLoader l, M.FdInfoDirInode? m) => l.Obj(m, m =>
+    {
+        var i = new FdInfoDirInode(ProcFilesystem.Load(l, m.fdDir.fs)!, KTask.Load(l, m.fdDir.task)!);
+        l.Add(m.fdDir.locks, i.Locks);
+        return i;
+    }, (i, m) =>
+    {
+        i.LoadRefsValue(m.fdInfoDirInodeRefs.refCount.value);
+        i.AttrsFromModel(m.InodeAttrs);
+        i.WatchesFromModel(m.InodeWatches);
+        i.ChildrenFromModel(l, m.OrderedChildren);
+    });
+}
+
+internal sealed partial class CommInode
+{
+    internal M.CommInode ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.CommInode m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.CommInode());
+        DynamicBytesFileModel(s, m.DynamicBytesFile);
+        m.task = _task.ToModel(s);
+        return m;
+    }
+
+    internal static CommInode? Load(ModelLoader l, M.CommInode? m) => l.Obj(m, m =>
+    {
+        var i = new CommInode(KTask.Load(l, m.task)!);
+        i.AddDynamicBytesFileModel(l, m.DynamicBytesFile);
+        return i;
+    }, (i, m) => i.DynamicBytesFileFromModel(l, m.DynamicBytesFile));
+}
+
+internal sealed partial class CommData
+{
+    // Go's commData embeds a kernfs.DynamicBytesFile that stays zero: it is
+    // only the data source of a commInode.
+    internal M.CommData ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.CommData m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.CommData());
+        m.task = SavedTask.ToModel(s);
+        return m;
+    }
+
+    internal static CommData? Load(ModelLoader l, M.CommData? m) => l.Obj(m, m => new CommData(KTask.Load(l, m.task)!), static (_, _) => { });
+}
+
+internal sealed partial class MemInode
+{
+    internal M.MemInode ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.MemInode m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.MemInode());
+        m.InodeAttrs = AttrsModel();
+        m.InodeWatches = WatchesModel(s);
+        m.task = _task.ToModel(s);
+        m.locks = Locks.ToModel(s);
+        return m;
+    }
+
+    internal static MemInode? Load(ModelLoader l, M.MemInode? m) => l.Obj(m, m =>
+    {
+        var i = new MemInode(KTask.Load(l, m.task)!);
+        l.Add(m.locks, i.Locks);
+        return i;
+    }, (i, m) =>
+    {
+        i.AttrsFromModel(m.InodeAttrs);
+        i.WatchesFromModel(m.InodeWatches);
+    });
+}
+
+internal sealed partial class StatusInode
+{
+    internal M.StatusInode ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.StatusInode m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.StatusInode());
+        m.InodeAttrs = AttrsModel();
+        m.InodeWatches = WatchesModel(s);
+        m.task = Task.ToModel(s);
+        m.pidns = Pidns.ToModel(s);
+        m.locks = Locks.ToModel(s);
+        return m;
+    }
+
+    internal static StatusInode? Load(ModelLoader l, M.StatusInode? m) => l.Obj(m, m =>
+    {
+        var i = new StatusInode(KTask.Load(l, m.task)!, PIDNamespace.Load(l, m.pidns)!);
+        l.Add(m.locks, i.Locks);
+        return i;
+    }, (i, m) =>
+    {
+        i.AttrsFromModel(m.InodeAttrs);
+        i.WatchesFromModel(m.InodeWatches);
+    });
+}
+
+internal sealed partial class CheckpointInode
+{
+    internal M.CheckpointInode ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.CheckpointInode m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.CheckpointInode());
+        m.InodeAttrs = AttrsModel();
+        m.InodeWatches = WatchesModel(s);
+        m.locks = Locks.ToModel(s);
+        // Go keeps the kernel; the port finds it in the context.
+        m.k = (MKernel.Kernel?)s.Kernel;
+        m.rdevMajor = _rdevMajor;
+        m.saveTriggerEnabled = _saveTriggerEnabled;
+        return m;
+    }
+
+    internal static CheckpointInode? Load(ModelLoader l, M.CheckpointInode? m) => l.Obj(m, m =>
+    {
+        var i = new CheckpointInode { _rdevMajor = m.rdevMajor, _saveTriggerEnabled = m.saveTriggerEnabled };
+        l.Add(m.locks, i.Locks);
+        return i;
+    }, (i, m) =>
+    {
+        i.AttrsFromModel(m.InodeAttrs);
+        i.WatchesFromModel(m.InodeWatches);
+    });
+}
+
+internal sealed partial class NamespaceSymlink
+{
+    internal new M.NamespaceSymlink ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.NamespaceSymlink m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.NamespaceSymlink());
+        FillStaticSymlinkModel(s, m.StaticSymlink);
+        m.task = _task.ToModel(s);
+        m.nsType = _nsType;
+        return m;
+    }
+
+    internal static NamespaceSymlink? Load(ModelLoader l, M.NamespaceSymlink? m) =>
+        l.Obj(m, m => new NamespaceSymlink(KTask.Load(l, m.task)!, (int)m.nsType), (i, m) => i.FillStaticSymlinkFromModel(m.StaticSymlink));
+}
+
+internal sealed partial class CwdSymlink
+{
+    internal M.CwdSymlink ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.CwdSymlink m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.CwdSymlink());
+        m.InodeAttrs = AttrsModel();
+        m.InodeWatches = WatchesModel(s);
+        m.fs = _fs.ToModel(s);
+        m.task = _task.ToModel(s);
+        return m;
+    }
+
+    internal static CwdSymlink? Load(ModelLoader l, M.CwdSymlink? m) => l.Obj(m, m => new CwdSymlink(ProcFilesystem.Load(l, m.fs)!, KTask.Load(l, m.task)!), (i, m) =>
+    {
+        i.AttrsFromModel(m.InodeAttrs);
+        i.WatchesFromModel(m.InodeWatches);
+    });
+}
+
+internal sealed partial class ExeSymlink
+{
+    internal M.ExeSymlink ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.ExeSymlink m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.ExeSymlink());
+        m.InodeAttrs = AttrsModel();
+        m.InodeWatches = WatchesModel(s);
+        m.fs = _fs.ToModel(s);
+        m.task = _task.ToModel(s);
+        return m;
+    }
+
+    internal static ExeSymlink? Load(ModelLoader l, M.ExeSymlink? m) => l.Obj(m, m => new ExeSymlink(ProcFilesystem.Load(l, m.fs)!, KTask.Load(l, m.task)!), (i, m) =>
+    {
+        i.AttrsFromModel(m.InodeAttrs);
+        i.WatchesFromModel(m.InodeWatches);
+    });
+}
+
+internal sealed partial class RootSymlink
+{
+    internal M.RootSymlink ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.RootSymlink m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.RootSymlink());
+        m.InodeAttrs = AttrsModel();
+        m.InodeWatches = WatchesModel(s);
+        m.fs = _fs.ToModel(s);
+        m.task = _task.ToModel(s);
+        return m;
+    }
+
+    internal static RootSymlink? Load(ModelLoader l, M.RootSymlink? m) => l.Obj(m, m => new RootSymlink(ProcFilesystem.Load(l, m.fs)!, KTask.Load(l, m.task)!), (i, m) =>
+    {
+        i.AttrsFromModel(m.InodeAttrs);
+        i.WatchesFromModel(m.InodeWatches);
+    });
+}
+
+internal sealed partial class SelfSymlink
+{
+    private SelfSymlink(PIDNamespace pidns) => _pidns = pidns;
+
+    internal M.SelfSymlink ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.SelfSymlink m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.SelfSymlink());
+        m.InodeAttrs = AttrsModel();
+        m.InodeWatches = WatchesModel(s);
+        m.pidns = _pidns.ToModel(s);
+        return m;
+    }
+
+    internal static SelfSymlink? Load(ModelLoader l, M.SelfSymlink? m) => l.Obj(m, m => new SelfSymlink(PIDNamespace.Load(l, m.pidns)!), (i, m) =>
+    {
+        i.AttrsFromModel(m.InodeAttrs);
+        i.WatchesFromModel(m.InodeWatches);
+    });
+}
+
+internal sealed partial class ThreadSelfSymlink
+{
+    private ThreadSelfSymlink(PIDNamespace pidns) => _pidns = pidns;
+
+    internal M.ThreadSelfSymlink ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.ThreadSelfSymlink m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.ThreadSelfSymlink());
+        m.InodeAttrs = AttrsModel();
+        m.InodeWatches = WatchesModel(s);
+        m.pidns = _pidns.ToModel(s);
+        return m;
+    }
+
+    internal static ThreadSelfSymlink? Load(ModelLoader l, M.ThreadSelfSymlink? m) => l.Obj(m, m => new ThreadSelfSymlink(PIDNamespace.Load(l, m.pidns)!), (i, m) =>
+    {
+        i.AttrsFromModel(m.InodeAttrs);
+        i.WatchesFromModel(m.InodeWatches);
+    });
+}
+
+internal partial class LazySysDir
+{
+    internal new M.LazySysDir ToModel(ModelSaver s)
+    {
+        if (GetType() != typeof(LazySysDir))
+        {
+            throw new StateException($"{GetType().FullName} is not saved by the port");
+        }
+        if (s.TryGet(this, out M.LazySysDir m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.LazySysDir());
+        FillStaticDirectoryModel(s, m.StaticDirectory);
+        m.fs = Fs.ToModel(s);
+        m.k = (MKernel.Kernel?)s.Iface(K);
+        m.creds = Creds.ToModel(s);
+        m.path = S.S(Path);
+        m.populated = S.B(_populated);
+        return m;
+    }
+
+    internal static LazySysDir? Load(ModelLoader l, M.LazySysDir? m) => l.Obj(m, m =>
+    {
+        var d = new LazySysDir(ProcFilesystem.Load(l, m.fs)!, l.Kernel!, Kernel.Auth.Credentials.Load(l, m.creds)!, L.Str(m.path));
+        d.AddStaticDirectoryModel(l, m.StaticDirectory);
+        return d;
+    }, (d, m) =>
+    {
+        d.FillStaticDirectoryFromModel(l, m.StaticDirectory);
+        d._populated = L.B(m.populated);
+    });
+}
+
+internal sealed partial class CpuInfoData
+{
+    private CpuInfoData(double freqMHz) => _freqMHz = freqMHz;
+
+    internal double FreqMHz => _freqMHz;
+
+    /// <summary>A restored file with the frequency recorded at mount time.</summary>
+    internal static CpuInfoData Restored(double freqMHz) => new(freqMHz);
+}
+
+internal sealed partial class ValueStore
+{
+    internal M.ValueStore ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.ValueStore m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.ValueStore());
+        lock (_mu)
+        {
+            m.values = ProcModels.StrMap(_values);
+        }
+        return m;
+    }
+
+    internal static ValueStore? Load(ModelLoader l, M.ValueStore? m) => l.Obj(m, _ => new ValueStore(), (v, m) =>
+    {
+        v._values = ProcModels.StrMap(m.values);
+        // Go: afterLoad attaches the store to the restored kernel.
+        if (l.Kernel is { } k)
+        {
+            SysNode.AttachNodeStore(k, v);
+        }
+    });
+}
+
+/// <summary>The models of procfs objects that Go holds in interfaces.</summary>
+internal static partial class ProcModels
+{
+    /// <summary>A Go map[string]string, or null.</summary>
+    internal static Dictionary<ByteString, ByteString>? StrMap(Dictionary<string, string>? live)
+    {
+        if (live is null)
+        {
+            return null;
+        }
+        var d = new Dictionary<ByteString, ByteString>(live.Count);
+        foreach ((string k, string v) in live)
+        {
+            d[S.S(k)] = S.S(v);
+        }
+        return d;
+    }
+
+    /// <summary>The live form of a Go map[string]string model.</summary>
+    internal static Dictionary<string, string>? StrMap(Dictionary<ByteString, ByteString>? m)
+    {
+        if (m is null)
+        {
+            return null;
+        }
+        var d = new Dictionary<string, string>(m.Count);
+        foreach ((ByteString k, ByteString v) in m)
+        {
+            d[L.Str(k)] = L.Str(v);
+        }
+        return d;
+    }
+
+    // The model of a DynamicBytesFile-based file whose model is TM.
+    private static TM Dyn<TM>(ModelSaver s, Kernfs.DynamicBytesFile f, Func<TM, MK.DynamicBytesFile> dbf, Action<TM>? fill = null)
+        where TM : class, new()
+    {
+        if (s.TryGet(f, out TM m))
+        {
+            return m;
+        }
+        m = s.Add(f, new TM());
+        f.DynamicBytesFileModel(s, dbf(m));
+        fill?.Invoke(m);
+        return m;
+    }
+
+    // The live file of the model of a DynamicBytesFile-based file.
+    private static TL? LoadDyn<TM, TL>(ModelLoader l, TM? m, Func<TM, TL> create, Func<TM, MK.DynamicBytesFile> dbf, Action<TL, TM>? fill = null)
+        where TM : class
+        where TL : Kernfs.DynamicBytesFile => l.Obj(m, m =>
+        {
+            TL f = create(m);
+            f.AddDynamicBytesFileModel(l, dbf(m));
+            return f;
+        }, (f, m) =>
+        {
+            f.DynamicBytesFileFromModel(l, dbf(m));
+            fill?.Invoke(f, m);
+        });
+
+    private static MK.DynamicBytesFile SetAttr(M.DynamicBytesFileSetAttr a) => a.DynamicBytesFile;
+
+    /// <summary>The model of a procfs object, or null if live is not one.</summary>
+    internal static object? Model(ModelSaver s, object live) => live switch
+    {
+        ProcFilesystem f => f.ToModel(s),
+        TasksInode i => i.ToModel(s),
+        TaskInode i => i.ToModel(s),
+        TaskOwnedInode i => i.ToModel(s),
+        SubtasksInode i => i.ToModel(s),
+        FdDirInode i => i.ToModel(s),
+        FdInfoDirInode i => i.ToModel(s),
+        CommInode i => i.ToModel(s),
+        CommData d => d.ToModel(s),
+        MemInode i => i.ToModel(s),
+        StatusInode i => i.ToModel(s),
+        CheckpointInode i => i.ToModel(s),
+        NamespaceSymlink i => i.ToModel(s),
+        CwdSymlink i => i.ToModel(s),
+        ExeSymlink i => i.ToModel(s),
+        RootSymlink i => i.ToModel(s),
+        SelfSymlink i => i.ToModel(s),
+        ThreadSelfSymlink i => i.ToModel(s),
+        LazySysDir d => d.ToModel(s),
+        ValueStore v => v.ToModel(s),
+        CmdLineData f => Dyn<M.CmdLineData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
+        CgroupsData f => Dyn<M.CgroupsData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
+        DevicesData f => Dyn<M.DevicesData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
+        DiskstatsData f => Dyn<M.DiskstatsData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
+        PartitionsData f => Dyn<M.PartitionsData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
+        LoadavgData f => Dyn<M.LoadavgData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
+        MeminfoData f => Dyn<M.MeminfoData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
+        SentryMeminfoData f => Dyn<M.SentryMeminfoData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
+        StatData f => Dyn<M.StatData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
+        UptimeData f => Dyn<M.UptimeData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
+        VersionData f => Dyn<M.VersionData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr)),
+        CpuInfoData f => Dyn<M.CpuInfoData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr), m => m.freqMHz = f.FreqMHz),
+        SpecEnvironData f => Dyn<M.SpecEnvironData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr), m =>
+        {
+            m.k = (MKernel.Kernel?)s.Kernel;
+            m.containerName = S.S(f.SavedContainerName);
+        }),
+        TaskCgroupData f => Dyn<M.TaskCgroupData>(s, f, m => SetAttr(m.dynamicBytesFileSetAttr), m => m.task = f.SavedTask.ToModel(s)),
+        FilesystemsData f => Dyn<M.FilesystemsData>(s, f, m => m.DynamicBytesFile),
+        HostnameData f => Dyn<M.HostnameData>(s, f, m => m.DynamicBytesFile),
+        DomainnameData f => Dyn<M.DomainnameData>(s, f, m => m.DynamicBytesFile),
+        StaticFile f => Dyn<M.StaticFile>(s, f, m => m.DynamicBytesFile, m => m.StaticData = new Sentry.StateModel.Sentry.Vfs.StaticData { Data = f.SavedData }),
+        SysctlFile f => Dyn<M.SysctlFile>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.id = f.SavedId;
+            m.nodeValues = f.SavedNodeValues?.ToModel(s);
+        }),
+        KmsgSysctl f => Dyn<M.KmsgSysctl>(s, f, m => m.DynamicBytesFile, m => m.kind = (long)f.SavedKind),
+        CmdlineData f => Dyn<M.CmdlineData>(s, f, m => m.DynamicBytesFile, m => m.task = f.SavedTask.ToModel(s)),
+        CoredumpFilterData f => Dyn<M.CoredumpFilterData>(s, f, m => m.DynamicBytesFile, m => m.task = f.SavedTask.ToModel(s)),
+        IdMapData f => Dyn<M.IdMapData>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.task = f.SavedTask.ToModel(s);
+            m.gids = f.SavedGids;
+        }),
+        IoData f => Dyn<M.IoData>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.task = f.SavedTask.ToModel(s);
+            // Go: newIO keeps the thread group or the task as the ioUsage.
+            m.ioUsage = f.SavedIsThreadGroup ? f.SavedTask.ThreadGroup().ToModel(s) : f.SavedTask.ToModel(s);
+        }),
+        LimitsData f => Dyn<M.LimitsData>(s, f, m => m.DynamicBytesFile, m => m.task = f.SavedTask.ToModel(s)),
+        MmFile f => Dyn<M.MmFile>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.ftype = (long)f.SavedFtype;
+            m.task = f.SavedTask.ToModel(s);
+        }),
+        MountInfoData f => Dyn<M.MountInfoData>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.fs = f.SavedFs.ToModel(s);
+            m.task = f.SavedTask.ToModel(s);
+        }),
+        MountsData f => Dyn<M.MountsData>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.fs = f.SavedFs.ToModel(s);
+            m.task = f.SavedTask.ToModel(s);
+        }),
+        OomScoreAdj f => Dyn<M.OomScoreAdj>(s, f, m => m.DynamicBytesFile, m => m.task = f.SavedTask.ToModel(s)),
+        SetgroupsData f => Dyn<M.SetgroupsData>(s, f, m => m.DynamicBytesFile, m => m.task = f.SavedTask.ToModel(s)),
+        StatmData f => Dyn<M.StatmData>(s, f, m => m.DynamicBytesFile, m => m.task = f.SavedTask.ToModel(s)),
+        TaskStatData f => Dyn<M.TaskStatData>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.task = f.SavedTask.ToModel(s);
+            m.tgstats = f.SavedTgstats;
+            m.pidns = f.SavedPidns.ToModel(s);
+        }),
+        _ => null,
+    };
+
+    /// <summary>The live object of a procfs model, or null if m is not one.</summary>
+    internal static object? Live(ModelLoader l, object m) => m switch
+    {
+        M.Filesystem f => ProcFilesystem.Load(l, f),
+        M.TasksInode i => TasksInode.Load(l, i),
+        M.TaskInode i => TaskInode.Load(l, i),
+        M.TaskOwnedInode i => TaskOwnedInode.Load(l, i),
+        M.SubtasksInode i => SubtasksInode.Load(l, i),
+        M.FdDirInode i => FdDirInode.Load(l, i),
+        M.FdInfoDirInode i => FdInfoDirInode.Load(l, i),
+        M.CommInode i => CommInode.Load(l, i),
+        M.CommData d => CommData.Load(l, d),
+        M.MemInode i => MemInode.Load(l, i),
+        M.StatusInode i => StatusInode.Load(l, i),
+        M.CheckpointInode i => CheckpointInode.Load(l, i),
+        M.NamespaceSymlink i => NamespaceSymlink.Load(l, i),
+        M.CwdSymlink i => CwdSymlink.Load(l, i),
+        M.ExeSymlink i => ExeSymlink.Load(l, i),
+        M.RootSymlink i => RootSymlink.Load(l, i),
+        M.SelfSymlink i => SelfSymlink.Load(l, i),
+        M.ThreadSelfSymlink i => ThreadSelfSymlink.Load(l, i),
+        M.LazySysDir d => LazySysDir.Load(l, d),
+        M.ValueStore v => ValueStore.Load(l, v),
+        M.CmdLineData d => LoadDyn(l, d, _ => new CmdLineData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.CgroupsData d => LoadDyn(l, d, _ => new CgroupsData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.DevicesData d => LoadDyn(l, d, _ => new DevicesData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.DiskstatsData d => LoadDyn(l, d, _ => new DiskstatsData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.PartitionsData d => LoadDyn(l, d, _ => new PartitionsData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.LoadavgData d => LoadDyn(l, d, _ => new LoadavgData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.MeminfoData d => LoadDyn(l, d, _ => new MeminfoData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.SentryMeminfoData d => LoadDyn(l, d, _ => new SentryMeminfoData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.StatData d => LoadDyn(l, d, _ => new StatData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.UptimeData d => LoadDyn(l, d, _ => new UptimeData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.VersionData d => LoadDyn(l, d, _ => new VersionData(), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.CpuInfoData d => LoadDyn(l, d, m => CpuInfoData.Restored(m.freqMHz), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.SpecEnvironData d => LoadDyn(l, d, m => new SpecEnvironData(l.Kernel!, L.Str(m.containerName)), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.TaskCgroupData d => LoadDyn(l, d, m => new TaskCgroupData(KTask.Load(l, m.task)!), m => SetAttr(m.dynamicBytesFileSetAttr)),
+        M.FilesystemsData d => LoadDyn(l, d, _ => new FilesystemsData(), m => m.DynamicBytesFile),
+        M.HostnameData d => LoadDyn(l, d, _ => new HostnameData(), m => m.DynamicBytesFile),
+        M.DomainnameData d => LoadDyn(l, d, _ => new DomainnameData(), m => m.DynamicBytesFile),
+        M.StaticFile d => LoadDyn(l, d, m => new StaticFile(m.StaticData.Data), m => m.DynamicBytesFile),
+        M.SysctlFile d => LoadDyn(l, d, m => new SysctlFile((int)m.id, ValueStore.Load(l, m.nodeValues)), m => m.DynamicBytesFile),
+        M.KmsgSysctl d => LoadDyn(l, d, m => new KmsgSysctl((KmsgSysctlKind)m.kind), m => m.DynamicBytesFile),
+        M.CmdlineData d => LoadDyn(l, d, m => new CmdlineData(KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
+        M.CoredumpFilterData d => LoadDyn(l, d, m => new CoredumpFilterData(KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
+        M.IdMapData d => LoadDyn(l, d, m => new IdMapData(KTask.Load(l, m.task)!, m.gids), m => m.DynamicBytesFile),
+        M.IoData d => LoadDyn(l, d, m => new IoData(KTask.Load(l, m.task)!, m.ioUsage is Sentry.StateModel.Sentry.Kernel.ThreadGroup), m => m.DynamicBytesFile),
+        M.LimitsData d => LoadDyn(l, d, m => new LimitsData(KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
+        M.MmFile d => LoadDyn(l, d, m => new MmFile(KTask.Load(l, m.task)!, (MmFileType)m.ftype), m => m.DynamicBytesFile),
+        M.MountInfoData d => LoadDyn(l, d, m => new MountInfoData(ProcFilesystem.Load(l, m.fs)!, KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
+        M.MountsData d => LoadDyn(l, d, m => new MountsData(ProcFilesystem.Load(l, m.fs)!, KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
+        M.OomScoreAdj d => LoadDyn(l, d, m => new OomScoreAdj(KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
+        M.SetgroupsData d => LoadDyn(l, d, m => new SetgroupsData(KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
+        M.StatmData d => LoadDyn(l, d, m => new StatmData(KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
+        M.TaskStatData d => LoadDyn(l, d, m => new TaskStatData(KTask.Load(l, m.task)!, PIDNamespace.Load(l, m.pidns)!, m.tgstats), m => m.DynamicBytesFile),
+        _ => null,
+    };
+}

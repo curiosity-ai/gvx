@@ -22,7 +22,7 @@ public static class Devtmpfs
 /// The devtmpfs filesystem type: the first GetFilesystem builds a dev
 /// filesystem, and later calls return it again (Go: FilesystemType).
 /// </summary>
-public sealed class FilesystemType : IFilesystemType
+public sealed partial class FilesystemType : IFilesystemType
 {
     private readonly SyncLock _initMu = new();
     private bool _initDone;

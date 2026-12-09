@@ -1,0 +1,203 @@
+// File system operations of the kernelsave scenarios: the "fs <op>" lines
+// of oracle/kernelgolden/kernel_savefs_test.go, run on task 1.
+
+using System.Globalization;
+using Gvx.Sentry.Vfs;
+using KTask = Gvx.Sentry.Kernel.Task;
+
+namespace Gvx.Tests;
+
+/// <summary>Runs the "fs" lines of the kernelsave scenarios (Go kernelFsOp).</summary>
+internal static class KernelSaveFs
+{
+    // The disconnected mounts and registered file system types of each
+    // fixture (Go kernelMounts and kernelFSTypes).
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<KernelTestFixture, State> s_state = new();
+
+    private sealed class State
+    {
+        public readonly List<Mount> Mounts = [];
+        public readonly HashSet<string> Types = [];
+    }
+
+    // Registers a file system type on first use, as runsc's boot code does.
+    private static void Register(KernelTestFixture f, State st, string name)
+    {
+        if (!st.Types.Add(name))
+        {
+            return;
+        }
+        var opts = new RegisterFilesystemTypeOptions { AllowUserMount = true };
+        switch (name)
+        {
+            case Gvx.Sentry.Fsimpl.Devtmpfs.Devtmpfs.Name:
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Devtmpfs.FilesystemType(), opts);
+                break;
+            case Gvx.Sentry.Fsimpl.Proc.Proc.Name:
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Proc.FilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
+            case Gvx.Sentry.Fsimpl.Sys.Sys.Name:
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Sys.FilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
+            default:
+                throw new InvalidOperationException($"unknown file system type {name}");
+        }
+    }
+
+    private static long N(string s) => s.StartsWith("0o", StringComparison.Ordinal)
+        ? Convert.ToInt64(s[2..], 8)
+        : s.StartsWith("0x", StringComparison.Ordinal) ? Convert.ToInt64(s[2..], 16) : long.Parse(s, CultureInfo.InvariantCulture);
+
+    private static string Errno(Errors.Errno err) => err == Errors.Errno.NOERRNO
+        ? "0"
+        : (-(long)KTask.ExtractErrno(err)).ToString(CultureInfo.InvariantCulture);
+
+    private static Fspath.Path P(string s) => Fspath.Path.Parse(System.Text.Encoding.UTF8.GetBytes(s));
+
+    // Go's %#o.
+    private static string Octal(ulong v) => v == 0 ? "0" : "0" + Convert.ToString((long)v, 8);
+
+    /// <summary>Runs one fs operation and prints it and its result.</summary>
+    public static void Op(KernelTestFixture f, string line)
+    {
+        f.Out.Add("> fs " + line);
+        string[] fs = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        State st = s_state.GetOrCreateValue(f);
+        VirtualFilesystem vfsObj = f.K.VFS();
+        VirtualDentry MountRoot(int i)
+        {
+            Mount mnt = st.Mounts[(int)N(fs[i])];
+            return new VirtualDentry(mnt, mnt.Root());
+        }
+        string output = "";
+        f.Run(1, t =>
+        {
+            Gvx.Sentry.Kernel.Auth.Credentials creds = t.Credentials();
+            // The path operation of fs[i+1] relative to the fd fs[i].
+            PathOperation At(int i, out FileDescription file, out VirtualDentry root)
+            {
+                file = t.GetFile((int)N(fs[i])) ?? throw new InvalidOperationException($"no fd {fs[i]} in {line}");
+                root = t.FSContext().RootDirectory();
+                return new PathOperation { Root = root, Start = file.VirtualDentry(), Path = P(fs[i + 1]) };
+            }
+            switch (fs[0])
+            {
+                case "mount":
+                {
+                    Register(f, st, fs[1]);
+                    var opts = new MountOptions { GetFilesystemOptions = new GetFilesystemOptions { Data = fs.Length > 2 ? fs[2] : "" } };
+                    Errors.Errno err = vfsObj.MountDisconnected(t, creds, "", fs[1], opts, out Mount? mnt);
+                    if (err != Errors.Errno.NOERRNO)
+                    {
+                        output = Errno(err);
+                        return;
+                    }
+                    st.Mounts.Add(mnt!);
+                    output = (st.Mounts.Count - 1).ToString(CultureInfo.InvariantCulture);
+                    break;
+                }
+                case "open":
+                {
+                    VirtualDentry root = MountRoot(1);
+                    var pop = new PathOperation { Root = root, Start = root, Path = P(fs[2]) };
+                    var opts = new OpenOptions { Flags = (uint)N(fs[3]) };
+                    Errors.Errno err = vfsObj.OpenAt(t, creds, ref pop, ref opts, out FileDescription? file);
+                    if (err != Errors.Errno.NOERRNO)
+                    {
+                        output = Errno(err);
+                        return;
+                    }
+                    try
+                    {
+                        err = t.NewFDFrom(0, file!, default, out int fd);
+                        if (err != Errors.Errno.NOERRNO)
+                        {
+                            throw new InvalidOperationException($"NewFDFrom: {err}");
+                        }
+                        output = fd.ToString(CultureInfo.InvariantCulture);
+                    }
+                    finally
+                    {
+                        file!.DecRef(t);
+                    }
+                    break;
+                }
+                case "mknod":
+                {
+                    VirtualDentry root = MountRoot(1);
+                    var pop = new PathOperation { Root = root, Start = root, Path = P(fs[2]) };
+                    var opts = new MknodOptions { Mode = new Abi.FileMode((ushort)N(fs[3])), DevMajor = (uint)N(fs[4]), DevMinor = (uint)N(fs[5]) };
+                    output = Errno(vfsObj.MknodAt(t, creds, ref pop, opts));
+                    break;
+                }
+                case "symlink":
+                {
+                    VirtualDentry root = MountRoot(1);
+                    var pop = new PathOperation { Root = root, Start = root, Path = P(fs[2]) };
+                    output = Errno(vfsObj.SymlinkAt(t, creds, ref pop, new ByteString(System.Text.Encoding.UTF8.GetBytes(fs[3]))));
+                    break;
+                }
+                case "stat":
+                {
+                    PathOperation pop = At(1, out FileDescription file, out VirtualDentry root);
+                    try
+                    {
+                        Errors.Errno err = vfsObj.StatAt(t, creds, ref pop, new StatOptions { Mask = Abi.Linux.STATX_BASIC_STATS }, out Abi.Statx s);
+                        output = err != Errors.Errno.NOERRNO
+                            ? Errno(err)
+                            : $"mode={Octal(s.Mode)} nlink={s.Nlink} uid={s.UID} gid={s.GID} ino={s.Ino} size={s.Size} rdev={s.RdevMajor}:{s.RdevMinor} dev={s.DevMajor}:{s.DevMinor}";
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                        file.DecRef(t);
+                    }
+                    break;
+                }
+                case "readlink":
+                {
+                    PathOperation pop = At(1, out FileDescription file, out VirtualDentry root);
+                    try
+                    {
+                        Errors.Errno err = vfsObj.ReadlinkAt(t, creds, ref pop, out ByteString target);
+                        output = err != Errors.Errno.NOERRNO ? Errno(err) : GoText.Quote(target.Span);
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                        file.DecRef(t);
+                    }
+                    break;
+                }
+                case "getdents":
+                {
+                    FileDescription file = t.GetFile((int)N(fs[1])) ?? throw new InvalidOperationException($"no fd {fs[1]} in {line}");
+                    try
+                    {
+                        var names = new List<string>();
+                        Errors.Errno err = file.IterDirents(t, new IterDirentsCallbackFunc(d =>
+                        {
+                            names.Add($"{System.Text.Encoding.UTF8.GetString(d.Name.Span)}:{d.Type}:{d.NextOff}");
+                            return Errors.Errno.NOERRNO;
+                        }));
+                        output = string.Join(' ', names);
+                        if (err != Errors.Errno.NOERRNO)
+                        {
+                            output += " " + Errno(err);
+                        }
+                    }
+                    finally
+                    {
+                        file.DecRef(t);
+                    }
+                    break;
+                }
+                default:
+                    throw new InvalidOperationException($"unknown fs op {line}");
+            }
+        });
+        f.Out.Add("= " + output);
+    }
+}

@@ -64,13 +64,13 @@ internal struct MultiCounterARPStats
 /// <summary>An ARP endpoint of a NIC (arp.endpoint).</summary>
 internal sealed class Endpoint : INetworkEndpoint, IDuplicateAddressDetector, ILinkAddressResolver, IDADProtocol
 {
-    private readonly Protocol _protocol;
-    private readonly INetworkInterface _nic;
-    private Uint32 _enabled;
-    private readonly Stats _localStats = new();
-    private MultiCounterARPStats _arp;
-    private readonly Lock _mu = new();
-    private readonly DAD _dad = new();
+    internal readonly Protocol _protocol;
+    internal readonly INetworkInterface _nic;
+    internal Uint32 _enabled;
+    internal readonly Stats _localStats = new();
+    internal MultiCounterARPStats _arp;
+    internal readonly Lock _mu = new();
+    internal readonly DAD _dad = new();
 
     internal Endpoint(Protocol protocol, INetworkInterface nic)
     {
