@@ -12,6 +12,7 @@
 //	go run . gorand-cs <out.cs>     Generate the seeding table of Go's math/rand source.
 //	go run . stateify-cs <dir> <types> Generate the Sentry checkpoint state model.
 //	go run . sandboxe2e-kit <dir>   Build the Go runsc and the probes for the sandbox harness.
+//	go run . gvxboot-kit <dir>      Build the pkg/gvx driver and the probe for the gvx boot harness.
 package main
 
 import (
@@ -54,6 +55,8 @@ func main() {
 		err = genNetstackMetricsCS(os.Args[2])
 	case "sandboxe2e-kit":
 		err = genSandboxE2EKit(os.Args[2])
+	case "gvxboot-kit":
+		err = genGvxBootKit(os.Args[2])
 	case "stateify-cs":
 		if len(os.Args) < 4 {
 			err = fmt.Errorf("usage: oracle stateify-cs <cs-out-dir> <types-file>")

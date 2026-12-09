@@ -338,7 +338,7 @@ PORTED = {
     "pkg/sentry/kernel/memevent": "Gvx.Sentry/Kernel/Memevent/",
 }
 PARTIAL = {
-    "pkg/gvx": "Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy); remaining: Sandbox New/Run/Close, kernel runner and boot VFS, stdio and TTY, networking setup, mounts opening, volumes, ephemeral volumes, control handlers, checkpoint and restore, extensions, host lockdown wiring",
+    "pkg/gvx": "Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter); remaining: control handlers, checkpoint and restore, extensions, Unix forwards, ext4lite and ephemeral volumes, WireGuard mode, kvm platform, system info probes",
     "pkg/sentry/socket/hostinet": "Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore",
     "runsc/boot": "Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log",
     "pkg/sentry/fsimpl/gofer": "Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes); remaining: save/restore",

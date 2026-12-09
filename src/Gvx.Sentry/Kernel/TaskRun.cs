@@ -162,6 +162,7 @@ internal sealed class RunApp : TaskRunState
             return Instance;
         }
         Log.Warningf($"Unexpected SwitchToApp error: {err.Message}");
+        t.Kernel().RecordEngineFault(err.Message);
         t.PrepareGroupExit(Linux.WaitStatusTerminationSignal(new Signal(Linux.SIGKILL)));
         return RunExit.Instance;
     }
