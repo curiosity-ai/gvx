@@ -396,7 +396,10 @@ internal sealed class Dispatcher
             // A user holding the endpoint handles the queue when it unlocks.
             if (!ep.IsOwnedByUser())
             {
-                SelectProcessor(id).QueueEndpoint(ep);
+                if (!DeferToDelivery(ep, id))
+                {
+                    SelectProcessor(id).QueueEndpoint(ep);
+                }
             }
         }
         finally
@@ -406,6 +409,85 @@ internal sealed class Dispatcher
     }
 
     internal Processor SelectProcessor(TransportEndpointID id) => _processors[Hash(id) % (uint)_processors.Length];
+
+    // Endpoints with segments that a loopback delivery on this thread
+    // queued, processed when the delivery ends (InlineDelivery). The port
+    // does this instead of waking a processor thread; the segments go
+    // through the same ProcessEndpoint, in the same order.
+    [ThreadStatic]
+    private static List<(Endpoint Ep, TransportEndpointID Id)>? t_deferred;
+
+    // The most endpoints one delivery processes itself; later ones go to
+    // their processors, so two endpoints cannot keep a thread busy.
+    private const int MaxInlinePerDelivery = 64;
+
+    [ThreadStatic]
+    private static int t_inlineCount;
+
+    private InlineWork? _inlineWork;
+
+    private bool DeferToDelivery(Endpoint ep, TransportEndpointID id)
+    {
+        if (!InlineDelivery.Active || t_inlineCount >= MaxInlinePerDelivery)
+        {
+            return false;
+        }
+        lock (_mu)
+        {
+            if (_paused || _closed)
+            {
+                return false;
+            }
+        }
+        if (!InlineDelivery.Defer(_inlineWork ??= new InlineWork(this)))
+        {
+            return false;
+        }
+        (t_deferred ??= new List<(Endpoint, TransportEndpointID)>(4)).Add((ep, id));
+        return true;
+    }
+
+    private sealed class InlineWork(Dispatcher d) : IInlineWork
+    {
+        public void RunDeferred()
+        {
+            List<(Endpoint Ep, TransportEndpointID Id)>? list = t_deferred;
+            if (list is null)
+            {
+                return;
+            }
+            try
+            {
+                // Processing may defer more endpoints; they join the list.
+                for (int i = 0; i < list.Count; i++)
+                {
+                    (Endpoint ep, TransportEndpointID id) = list[i];
+                    t_inlineCount++;
+                    if (ep.SegmentQueue.Empty())
+                    {
+                        continue;
+                    }
+                    bool paused;
+                    lock (d._mu)
+                    {
+                        paused = d._paused;
+                    }
+                    // A paused dispatcher's processors pick the endpoint up
+                    // when it resumes.
+                    bool acquired = !paused && ProcessEndpoint(ep);
+                    if ((!acquired || !ep.SegmentQueue.Empty()) && !ep.IsOwnedByUser())
+                    {
+                        d.SelectProcessor(id).QueueEndpoint(ep);
+                    }
+                }
+            }
+            finally
+            {
+                list.Clear();
+                t_inlineCount = 0;
+            }
+        }
+    }
 
     /// <summary>Stops every processor once its queue drains (pause).</summary>
     internal void Pause()
