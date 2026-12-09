@@ -99,12 +99,12 @@ internal sealed partial class HostInode
             Restorable = m.restorable,
             Readonly = m.@readonly,
         };
-        l.Add(m.locks, i.Locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i.Locks);
         return i;
     }, (i, m) =>
     {
         i._refs.LoadRefs(i, m.inodeRefs.refCount.value);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
         i.VirtualOwner.FromModel(m.virtualOwner);
         i._mappings.FromModel(l, m.mappings);
         i.MmapFile.FromModel(m.mmapFile);

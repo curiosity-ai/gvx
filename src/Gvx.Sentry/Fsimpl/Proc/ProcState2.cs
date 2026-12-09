@@ -53,13 +53,13 @@ internal sealed partial class FdDirInode
     internal static FdDirInode? Load(ModelLoader l, M.FdDirInode? m) => l.Obj(m, m =>
     {
         var i = new FdDirInode(ProcFilesystem.Load(l, m.fdDir.fs)!, KTask.Load(l, m.fdDir.task)!);
-        l.Add(m.fdDir.locks, i.Locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.fdDir.locks, i.Locks);
         return i;
     }, (i, m) =>
     {
         i.LoadRefsValue(m.fdDirInodeRefs.refCount.value);
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
         i.ChildrenFromModel(l, m.OrderedChildren);
     });
 }
@@ -84,13 +84,13 @@ internal sealed partial class FdInfoDirInode
     internal static FdInfoDirInode? Load(ModelLoader l, M.FdInfoDirInode? m) => l.Obj(m, m =>
     {
         var i = new FdInfoDirInode(ProcFilesystem.Load(l, m.fdDir.fs)!, KTask.Load(l, m.fdDir.task)!);
-        l.Add(m.fdDir.locks, i.Locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.fdDir.locks, i.Locks);
         return i;
     }, (i, m) =>
     {
         i.LoadRefsValue(m.fdInfoDirInodeRefs.refCount.value);
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
         i.ChildrenFromModel(l, m.OrderedChildren);
     });
 }
@@ -154,12 +154,12 @@ internal sealed partial class MemInode
     internal static MemInode? Load(ModelLoader l, M.MemInode? m) => l.Obj(m, m =>
     {
         var i = new MemInode(KTask.Load(l, m.task)!);
-        l.Add(m.locks, i.Locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i.Locks);
         return i;
     }, (i, m) =>
     {
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
     });
 }
 
@@ -183,12 +183,12 @@ internal sealed partial class StatusInode
     internal static StatusInode? Load(ModelLoader l, M.StatusInode? m) => l.Obj(m, m =>
     {
         var i = new StatusInode(KTask.Load(l, m.task)!, PIDNamespace.Load(l, m.pidns)!);
-        l.Add(m.locks, i.Locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i.Locks);
         return i;
     }, (i, m) =>
     {
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
     });
 }
 
@@ -214,12 +214,12 @@ internal sealed partial class CheckpointInode
     internal static CheckpointInode? Load(ModelLoader l, M.CheckpointInode? m) => l.Obj(m, m =>
     {
         var i = new CheckpointInode { _rdevMajor = m.rdevMajor, _saveTriggerEnabled = m.saveTriggerEnabled };
-        l.Add(m.locks, i.Locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i.Locks);
         return i;
     }, (i, m) =>
     {
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
     });
 }
 
@@ -239,7 +239,7 @@ internal sealed partial class NamespaceSymlink
     }
 
     internal static NamespaceSymlink? Load(ModelLoader l, M.NamespaceSymlink? m) =>
-        l.Obj(m, m => new NamespaceSymlink(KTask.Load(l, m.task)!, (int)m.nsType), (i, m) => i.FillStaticSymlinkFromModel(m.StaticSymlink));
+        l.Obj(m, m => new NamespaceSymlink(KTask.Load(l, m.task)!, (int)m.nsType), (i, m) => i.FillStaticSymlinkFromModel(l, m.StaticSymlink));
 }
 
 internal sealed partial class CwdSymlink
@@ -261,7 +261,7 @@ internal sealed partial class CwdSymlink
     internal static CwdSymlink? Load(ModelLoader l, M.CwdSymlink? m) => l.Obj(m, m => new CwdSymlink(ProcFilesystem.Load(l, m.fs)!, KTask.Load(l, m.task)!), (i, m) =>
     {
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
     });
 }
 
@@ -284,7 +284,7 @@ internal sealed partial class ExeSymlink
     internal static ExeSymlink? Load(ModelLoader l, M.ExeSymlink? m) => l.Obj(m, m => new ExeSymlink(ProcFilesystem.Load(l, m.fs)!, KTask.Load(l, m.task)!), (i, m) =>
     {
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
     });
 }
 
@@ -307,7 +307,7 @@ internal sealed partial class RootSymlink
     internal static RootSymlink? Load(ModelLoader l, M.RootSymlink? m) => l.Obj(m, m => new RootSymlink(ProcFilesystem.Load(l, m.fs)!, KTask.Load(l, m.task)!), (i, m) =>
     {
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
     });
 }
 
@@ -331,7 +331,7 @@ internal sealed partial class SelfSymlink
     internal static SelfSymlink? Load(ModelLoader l, M.SelfSymlink? m) => l.Obj(m, m => new SelfSymlink(PIDNamespace.Load(l, m.pidns)!), (i, m) =>
     {
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
     });
 }
 
@@ -355,7 +355,7 @@ internal sealed partial class ThreadSelfSymlink
     internal static ThreadSelfSymlink? Load(ModelLoader l, M.ThreadSelfSymlink? m) => l.Obj(m, m => new ThreadSelfSymlink(PIDNamespace.Load(l, m.pidns)!), (i, m) =>
     {
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
     });
 }
 

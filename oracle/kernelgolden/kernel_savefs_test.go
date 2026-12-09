@@ -255,6 +255,10 @@ func kernelSortKernfs(f *kernelFixture, t *kernel.Task) {
 		}
 	}
 	root := func(mnt *vfs.Mount) {
+		// Anonymous mounts (pipefs, anonfs) have no root dentry.
+		if mnt.Root() == nil {
+			return
+		}
 		if d, ok := mnt.Root().Impl().(*kernfs.Dentry); ok {
 			walkDentry(d)
 		}

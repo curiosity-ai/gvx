@@ -119,13 +119,13 @@ internal sealed partial class RootInode
             SetUid = m.opts.setuid,
             SetGid = m.opts.setgid,
         });
-        l.Add(m.locks, i.Locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i.Locks);
         return i;
     }, (i, m) =>
     {
         i._refs.LoadRefs(i, m.rootInodeRefs.refCount.value);
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
         i.ChildrenFromModel(l, m.OrderedChildren);
         i.Master = MasterInode.Load(l, m.master);
         if (m.externals is { Count: > 0 })
@@ -159,12 +159,12 @@ internal sealed partial class MasterInode
     internal static MasterInode? Load(ModelLoader l, M.MasterInode? m) => l.Obj(m, m =>
     {
         var i = new MasterInode(RootInode.Load(l, m.root)!);
-        l.Add(m.locks, i.Locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i.Locks);
         return i;
     }, (i, m) =>
     {
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
     });
 }
 
@@ -188,12 +188,12 @@ internal sealed partial class ReplicaInode
     internal static ReplicaInode? Load(ModelLoader l, M.ReplicaInode? m) => l.Obj(m, m =>
     {
         var i = new ReplicaInode(RootInode.Load(l, m.root)!, Terminal.Load(l, m.t)!);
-        l.Add(m.locks, i.Locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i.Locks);
         return i;
     }, (i, m) =>
     {
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
     });
 }
 

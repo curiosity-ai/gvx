@@ -126,12 +126,12 @@ public sealed partial class CgroupInode
     internal static CgroupInode? Load(ModelLoader l, M.CgroupInode? m) => l.Obj(m, m =>
     {
         var c = new CgroupInode(CgroupfsFilesystem.Load(l, m.dir.fs)!);
-        l.Add(m.dir.locks, c._locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.dir.locks, c._locks);
         return c;
     }, (c, m) =>
     {
         c.AttrsFromModel(m.dir.InodeAttrs);
-        c.WatchesFromModel(m.dir.InodeWatches);
+        c.WatchesFromModel(l, m.dir.InodeWatches);
         c.ChildrenFromModel(l, m.dir.OrderedChildren);
         c.IdField = m.id;
         // The port walks the controllers in type order (Go: map order).

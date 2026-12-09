@@ -76,6 +76,13 @@ internal static class KernelSaveScenario
             "sock fread 5 1", "fs open 0 c1/pids.max 0x1", "sock fwrite 6 3130", "fs open 0 job.id 0x1", "sock fwrite 7 37",
             "fs getdents 1",
         ],
+        "vfs" =>
+        [
+            "fs mount devtmpfs", "fs open 0 / 0x10000", "fs open 0 f1 0x42", "pipe 1", "pipe 1", "vfs epoll", "vfs ctl 6 1 2 0x1 7",
+            "vfs ctl 6 1 4 0x4 8", "vfs ctl 6 3 4 0x1 9", "sock fwrite 3 6869", "vfs wait 6 4", "vfs inotify", "vfs watch 7 0 . 0xfff",
+            "vfs watch 7 0 f1 0x2", "fs mknod 0 n1 0o20666 1 3", "sock fwrite 1 61", "vfs flock 1 1 1", "vfs lock 1 1 1 0 10",
+            "vfs lock 1 1 0 20 30", "fork 1",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -138,6 +145,12 @@ internal static class KernelSaveScenario
             "fs stat 0 c2/tasks", "fs openat 1 cgroup.procs 0", "sock fread 15 16", "exit 2 0", "wait 1 2 0x0",
             "fs openat 1 pids.current 0", "sock fread 16 16", "fs stat 1 tasks",
         ],
+        "vfs" =>
+        [
+            "vfs wait 6 4", "sock fread 7 256", "fs openat 0 f2 0x42", "sock fread 7 256", "sock fwrite 5 78", "vfs wait 6 4",
+            "sock fread 2 16", "vfs wait 6 4", "vfs lock 2 1 1 5 6", "vfs lock 2 1 0 25 26", "vfs flock 2 1 0", "vfs ctl 6 2 4 0 0",
+            "vfs wait 6 4", "close 1 6", "close 1 7", "close 2 7", "sock fwrite 1 62",
+        ],
         _ => null,
     };
 
@@ -165,6 +178,11 @@ internal static class KernelSaveScenario
         if (line.StartsWith("host ", StringComparison.Ordinal))
         {
             KernelSaveHost.Op(f, line[5..]);
+            return;
+        }
+        if (line.StartsWith("vfs ", StringComparison.Ordinal))
+        {
+            KernelSaveVfs.Op(f, line[4..]);
             return;
         }
         if (line.StartsWith("landlock ruleset ", StringComparison.Ordinal))

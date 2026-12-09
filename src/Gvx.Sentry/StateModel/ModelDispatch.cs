@@ -40,6 +40,10 @@ internal static class ModelDispatch
             Inet.Namespace n => n.ToModel(s),
             Vfs.MountNamespace mn => mn.ToModel(s),
             Vfs.FileDescription fd => fd.ToModel(s),
+            Vfs.EpollInstance ep => ep.ToModel(s),
+            Vfs.EpollInterest epi => epi.ToModel(s),
+            Vfs.Inotify i => i.ToModel(s),
+            KernelPkg.FDTable t => t.ToModel(s),
             KernelPkg.Pipe.VFSPipeFD fd => fd.ToModel(s),
             KernelPkg.PidFD fd => fd.ToModel(s),
             KernelPkg.Pipe.VFSPipe p => p.ToModel(s),
@@ -197,6 +201,8 @@ internal static class ModelDispatch
         Kernfs.PollableDynamicBytesFD f => f.ToModel(s).DynamicBytesFD.vfsfd,
         Kernfs.DynamicBytesFD f => f.ToModel(s).vfsfd,
         Fsimpl.Host.HostFileDescription f => f.ToModel(s).vfsfd,
+        Vfs.EpollInstance ep => ep.ToModel(s).vfsfd,
+        Vfs.Inotify i => i.ToModel(s).vfsfd,
         _ => throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

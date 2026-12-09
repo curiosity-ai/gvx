@@ -28,8 +28,8 @@ internal struct InotifyEventLinker : ILinker<InotifyEvent>
     public static ref Entry<InotifyEvent> Links(InotifyEvent elem) => ref elem.Link;
 }
 
-/// <summary>An inotify instance (Go vfs.Inotify). Save and restore are not ported.</summary>
-public sealed class Inotify : FileDescriptionImpl
+/// <summary>An inotify instance (Go vfs.Inotify).</summary>
+public sealed partial class Inotify : FileDescriptionImpl
 {
     private const int InotifyEventBaseSize = 16;
 
@@ -421,7 +421,7 @@ public sealed partial class Watches
 }
 
 /// <summary>One inotify watch on one file (Go vfs.Watch).</summary>
-public sealed class Watch
+public sealed partial class Watch
 {
     internal readonly Inotify Owner;
     internal readonly int Wd;
@@ -474,7 +474,7 @@ public sealed class Watch
 }
 
 /// <summary>A queued inotify event (Go vfs.Event).</summary>
-internal sealed class InotifyEvent
+internal sealed partial class InotifyEvent
 {
     private const int BaseSize = 16;
 
@@ -484,6 +484,16 @@ internal sealed class InotifyEvent
     private readonly uint _cookie;
     private readonly uint _len;
     private readonly byte[]? _name;
+
+    // A restored event.
+    private InotifyEvent(int wd, uint mask, uint cookie, uint len, byte[]? name)
+    {
+        _wd = wd;
+        _mask = mask;
+        _cookie = cookie;
+        _len = len;
+        _name = name;
+    }
 
     public InotifyEvent(int wd, ReadOnlySpan<byte> name, uint events, uint cookie)
     {

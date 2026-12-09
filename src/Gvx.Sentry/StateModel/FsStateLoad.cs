@@ -32,10 +32,9 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
         }
 
         /// <summary>Loads the kernfs.InodeWatches of this inode.</summary>
-        internal void WatchesFromModel(M.InodeWatches w)
+        internal void WatchesFromModel(ModelLoader l, M.InodeWatches w)
         {
-            Vfs.Watches.CheckModel(w.watches);
-            _watches = w.watches.ws is null ? null : new Vfs.Watches { Ws = [] };
+            _watches = Vfs.Watches.Load(l, w.watches);
         }
     }
 
@@ -92,7 +91,7 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
         {
             if (!l.TryGet(m.locks, out Vfs.FileLocks _))
             {
-                l.Add(m.locks, _locks);
+                global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, _locks);
             }
         }
 
@@ -100,7 +99,7 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
         internal void DynamicBytesFileFromModel(ModelLoader l, M.DynamicBytesFile m)
         {
             AttrsFromModel(m.InodeAttrs);
-            WatchesFromModel(m.InodeWatches);
+            WatchesFromModel(l, m.InodeWatches);
             AddDynamicBytesFileModel(l, m);
             _data = (Vfs.IDynamicBytesSource?)ModelLoad.Iface(l, m.data);
             _dataSourceProvider = (IDataSourceProvider?)ModelLoad.Iface(l, m.dataSourceProvider);
@@ -218,7 +217,7 @@ namespace Gvx.Sentry.Fsimpl.Nsfs
     {
         private Inode(ModelLoader l, M.Inode m)
         {
-            l.Add(m.locks, Locks);
+            global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, Locks);
             // A user namespace is an nsfs namespace through its adapter.
             _namespace = m.@namespace is StateModel.Sentry.Kernel.Auth.UserNamespace u
                 ? new Kernel.UserNamespaceAdapter(Kernel.Auth.UserNamespace.Load(l, u)!)
@@ -229,7 +228,7 @@ namespace Gvx.Sentry.Fsimpl.Nsfs
         internal static Inode? Load(ModelLoader l, M.Inode? m) => l.Obj(m, m => new Inode(l, m), (i, m) =>
         {
             i.AttrsFromModel(m.InodeAttrs);
-            i.WatchesFromModel(m.InodeWatches);
+            i.WatchesFromModel(l, m.InodeWatches);
             i._refs.LoadRefs(i, m.inodeRefs.refCount.value);
         });
     }
@@ -267,13 +266,13 @@ namespace Gvx.Sentry.Fsimpl.Mqfs
         internal static RootInode? Load(ModelLoader l, M.RootInode? m) => l.Obj(m, m =>
         {
             var i = new RootInode();
-            l.Add(m.locks, i._locks);
+            global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i._locks);
             return i;
         }, (i, m) =>
         {
             i._refs.LoadRefs(i, m.rootInodeRefs.refCount.value);
             i.AttrsFromModel(m.InodeAttrs);
-            i.WatchesFromModel(m.InodeWatches);
+            i.WatchesFromModel(l, m.InodeWatches);
             i.ChildrenFromModel(l, m.OrderedChildren);
         });
     }
@@ -428,7 +427,7 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
         internal void AddInodeModel(ModelLoader l, M.Inode m)
         {
             l.Add(m, this);
-            l.Add(m.locks, Locks);
+            global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, Locks);
         }
 
         /// <summary>Loads m, the tmpfs.inode that the model of the implementation holds inline.</summary>
@@ -451,8 +450,7 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             Volatile.Write(ref _ctime, m.ctime.value);
             Volatile.Write(ref _mtime, m.mtime.value);
             WriteCountObj.FromModel(m.writeCount);
-            Vfs.Watches.CheckModel(m.watches);
-            _watches = m.watches.ws is null ? null : new Vfs.Watches { Ws = [] };
+            _watches = Vfs.Watches.Load(l, m.watches);
         }
     }
 
