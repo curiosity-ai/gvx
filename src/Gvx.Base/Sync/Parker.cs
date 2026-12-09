@@ -126,6 +126,27 @@ internal sealed class Parker
     internal void Park() => Park(Timeout.Infinite);
 
     /// <summary>
+    /// Blocks until Unpark is called, without the spin of Park. For waits
+    /// that another thread already spins for, as the systrap dispatcher
+    /// does for the contexts it watches.
+    /// </summary>
+    internal void ParkNoSpin()
+    {
+        if (Interlocked.Exchange(ref State, Empty) == Permit)
+        {
+            return;
+        }
+        if (_word is null)
+        {
+            ParkSlow(Timeout.Infinite);
+        }
+        else
+        {
+            ParkWord(Timeout.Infinite);
+        }
+    }
+
+    /// <summary>
     /// Blocks until Unpark is called or timeoutMs passes (Timeout.Infinite
     /// for no limit). Returns false on timeout.
     /// </summary>
