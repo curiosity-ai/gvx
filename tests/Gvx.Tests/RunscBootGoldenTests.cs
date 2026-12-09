@@ -188,6 +188,23 @@ public sealed partial class RunscBootGoldenTests
                 filestores.Add(HostFD.New(200 + filestores.Count));
             }
         }
+        // The descriptors are fake numbers. Release them, or their finalizers
+        // close whatever real descriptors other tests hold under those numbers.
+        try
+        {
+            PrepareFakeMounts(spec, conf, confs, hints, mounts, fds, filestores, got);
+        }
+        finally
+        {
+            foreach (HostFD f in fds.Concat(filestores))
+            {
+                f.Release();
+            }
+        }
+    }
+
+    private static void PrepareFakeMounts(Spec spec, Config conf, List<GoferMountConf> confs, PodMountHints hints, List<SpecMount> mounts, List<HostFD> fds, List<HostFD> filestores, List<string> got)
+    {
         var l = new Loader(new LoaderArgs { ID = "sid", ProductName = "prod", Spec = spec, Conf = conf }, () => { })
         {
             MountHints = hints,
