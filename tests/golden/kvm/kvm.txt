@@ -1,0 +1,1268 @@
+maps 0
+vr 0x400000 0x52000 r-x shared=false off=0x0 "/usr/bin/dbus-daemon"
+vr 0xe03000 0x21000 rw- shared=false off=0x0 "[heap]"
+vr 0x7f0000000000 0x21000 rw- shared=true off=0x1000 "/tmp/a file (deleted)"
+vr 0x7f0000021000 0x1000 --- shared=false off=0x0 ""
+vr 0x7f0000022000 0x1000 rwx shared=false off=0x0 ""
+vr 0xffffffffff600000 0x1000 --x shared=false off=0x0 "[vsyscall]"
+apply err=nil
+vr 0x400000 0x52000 r-x shared=false off=0x0 "/usr/bin/dbus-daemon"
+vr 0xe03000 0x21000 rw- shared=false off=0x0 "[heap]"
+vr 0x7f0000000000 0x21000 rw- shared=true off=0x1000 "/tmp/a file (deleted)"
+vr 0x7f0000021000 0x1000 --- shared=false off=0x0 ""
+vr 0x7f0000022000 0x1000 rwx shared=false off=0x0 ""
+vr 0xffffffffff600000 0x1000 --x shared=false off=0x0 "[vsyscall]"
+parse n=6 err=nil
+maps 1
+vr 0x400000 0x52000 r-x shared=false off=0x0 "/bin/x"
+apply err=badly formed line: not a maps line
+
+parse n=0 err=badly formed /proc/self/maps line: "not a maps line\n"
+maps 2
+apply err=badly formed line: 00400000-00452000 r-zp 00000000 08:02 173521 /bin/x
+
+parse n=0 err=badly formed /proc/self/maps line: "00400000-00452000 r-zp 00000000 08:02 173521 /bin/x\n"
+maps 3
+apply err=nil
+parse n=0 err=nil
+stop after 2
+find "[heap]" 0xe03000 0x21000 err=nil
+find "/tmp" 0x7f0000000000 0x21000 err=nil
+find "[vdso]" 0x0 0x0 err=region [vdso] not found
+inverted n=0 err=inverted range in "00500000-00400000 r-xp 00000000 08:02 1 /x\n"
+fill engine
+special /dev/zero (deleted) 0x7e0000000000 0x2000 mmio=true
+phys 0x1000 0x7dfffffff000 -> 0x200001000 mmio=false ro=false
+phys 0x7e0000000000 0x2000 -> 0x7e0200000000 mmio=true ro=false
+phys 0x7e0000002000 0x1ffffffd000 -> 0x7e0200002000 mmio=false ro=false
+translate 0x0 -> 0x0 0x0 false
+translate 0x1000 -> 0x200001000 0x7dfffffff000 true
+translate 0x8000000000 -> 0x8200000000 0x7d8000000000 true
+translate 0x7e0000000000 -> 0x7e0200000000 0x2000 true
+translate 0x7e0000001fff -> 0x7e0200001fff 0x1 true
+translate 0x10000000000 -> 0x10200000000 0x7d0000000000 true
+translate 0x7ffffffde000 -> 0x8001fffde000 0x21000 true
+translate 0x7ffffffff000 -> 0x0 0x0 false
+translate 0x7fffffffe000 -> 0x8001ffffe000 0x1000 true
+fault big=false 0x200001000 -> 0x1000 0x200001000 0x200000000 true
+fault big=false 0x3f0200000923 -> 0x3efe00001000 0x3f0000001000 0x200000000 true
+fault big=false 0x7e01ffffffff -> 0x7dfe00001000 0x7e0000001000 0x1fffff000 true
+fault big=false 0x7e0200000000 -> 0x7e0000000000 0x7e0200000000 0x2000 true
+fault big=false 0x7e0200001123 -> 0x7e0000000000 0x7e0200000000 0x2000 true
+fault big=false 0x7e0200001fff -> 0x7e0000000000 0x7e0200000000 0x2000 true
+fault big=false 0x7e0200002000 -> 0x7e0000002000 0x7e0200002000 0x200000000 true
+fault big=false 0x7f0200000923 -> 0x7efe00002000 0x7f0000002000 0x200000000 true
+fault big=false 0x8001ffffefff -> 0x7ffe00002000 0x800000002000 0x1ffffd000 true
+fault big=false 0x1 -> 0x0 0x0 0x0 false
+fault big=true 0x200001000 -> 0x1000 0x200001000 0x40000000000 true
+fault big=true 0x3f0200000923 -> 0x3c0000001000 0x3c0200001000 0x40000000000 true
+fault big=true 0x7e01ffffffff -> 0x7c0000001000 0x7c0200001000 0x1fffffff000 true
+fault big=true 0x7e0200000000 -> 0x7e0000000000 0x7e0200000000 0x2000 true
+fault big=true 0x7e0200001123 -> 0x7e0000000000 0x7e0200000000 0x2000 true
+fault big=true 0x7e0200001fff -> 0x7e0000000000 0x7e0200000000 0x2000 true
+fault big=true 0x7e0200002000 -> 0x7e0000002000 0x7e0200002000 0x1ffffffd000 true
+fault big=true 0x7f0200000923 -> 0x7e0000002000 0x7e0200002000 0x1ffffffd000 true
+fault big=true 0x8001ffffefff -> 0x7e0000002000 0x7e0200002000 0x1ffffffd000 true
+fault big=true 0x1 -> 0x0 0x0 0x0 false
+left mmaps=0
+fill one
+  mmap 0x0 0x400300000000 0 0x4022 0 0 -> 0x10000000000
+special [anon] 0x10000000000 0x400300000000 mmio=false
+special /dev/zero (deleted) 0x7e0000000000 0x2000 mmio=true
+phys 0x1000 0xfffffff000 -> 0x200001000 mmio=false ro=false
+phys 0x410300000000 0x3cfd00000000 -> 0x10300000000 mmio=false ro=false
+phys 0x7e0000000000 0x2000 -> 0x3e0000000000 mmio=true ro=false
+phys 0x7e0000002000 0x1ffffffd000 -> 0x3e0000002000 mmio=false ro=false
+translate 0x0 -> 0x0 0x0 false
+translate 0x1000 -> 0x200001000 0xfffffff000 true
+translate 0x8000000000 -> 0x8200000000 0x8000000000 true
+translate 0x7e0000000000 -> 0x3e0000000000 0x2000 true
+translate 0x7e0000001fff -> 0x3e0000001fff 0x1 true
+translate 0x10000000000 -> 0x0 0x0 false
+translate 0x7ffffffde000 -> 0x3ffffffde000 0x21000 true
+translate 0x7ffffffff000 -> 0x0 0x0 false
+translate 0x7fffffffe000 -> 0x3fffffffe000 0x1000 true
+fault big=false 0x200001000 -> 0x1000 0x200001000 0x200000000 true
+fault big=false 0x8200000923 -> 0x7e00001000 0x8000001000 0x200000000 true
+fault big=false 0x101ffffffff -> 0xfe00001000 0x10000001000 0x1fffff000 true
+fault big=false 0x10300000000 -> 0x410300000000 0x10300000000 0x200000000 true
+fault big=false 0x1f8180000123 -> 0x5f8100000000 0x1f8100000000 0x200000000 true
+fault big=false 0x3dffffffffff -> 0x7dff00000000 0x3dff00000000 0x100000000 true
+fault big=false 0x3e0000000000 -> 0x7e0000000000 0x3e0000000000 0x2000 true
+fault big=false 0x3e0000001123 -> 0x7e0000000000 0x3e0000000000 0x2000 true
+fault big=false 0x3e0000001fff -> 0x7e0000000000 0x3e0000000000 0x2000 true
+fault big=false 0x3e0000002000 -> 0x7e0000002000 0x3e0000002000 0x200000000 true
+fault big=false 0x3f0000000923 -> 0x7efe00002000 0x3efe00002000 0x200000000 true
+fault big=false 0x3fffffffefff -> 0x7ffe00002000 0x3ffe00002000 0x1ffffd000 true
+fault big=false 0x1 -> 0x0 0x0 0x0 false
+fault big=true 0x200001000 -> 0x1000 0x200001000 0xfffffff000 true
+fault big=true 0x8200000923 -> 0x1000 0x200001000 0xfffffff000 true
+fault big=true 0x101ffffffff -> 0x1000 0x200001000 0xfffffff000 true
+fault big=true 0x10300000000 -> 0x410300000000 0x10300000000 0x40000000000 true
+fault big=true 0x1f8180000123 -> 0x5d0300000000 0x1d0300000000 0x40000000000 true
+fault big=true 0x3dffffffffff -> 0x7d0300000000 0x3d0300000000 0xfd00000000 true
+fault big=true 0x3e0000000000 -> 0x7e0000000000 0x3e0000000000 0x2000 true
+fault big=true 0x3e0000001123 -> 0x7e0000000000 0x3e0000000000 0x2000 true
+fault big=true 0x3e0000001fff -> 0x7e0000000000 0x3e0000000000 0x2000 true
+fault big=true 0x3e0000002000 -> 0x7e0000002000 0x3e0000002000 0x1ffffffd000 true
+fault big=true 0x3f0000000923 -> 0x7e0000002000 0x3e0000002000 0x1ffffffd000 true
+fault big=true 0x3fffffffefff -> 0x7e0000002000 0x3e0000002000 0x1ffffffd000 true
+fault big=true 0x1 -> 0x0 0x0 0x0 false
+left mmaps=0
+fill halves
+  mmap 0x0 0x7f02ffffa000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x3f817fffd000 0 0x4022 0 0 -> 0x400000000000
+  mmap 0x0 0x3f817fffd000 0 0x4022 0 0 -> 0x7f00003000
+  mmap 0x0 0x3f817fffd000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x1fc0bffff000 0 0x4022 0 0 -> 12
+  mmap 0x0 0xfe060000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x7f030000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x3f818000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x1fc0c000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0xfe06000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x7f03000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x3f81800000 0 0x4022 0 0 -> 0x7f80ffffd000
+special [anon] 0x7f00003000 0x3f817fffd000 mmio=false
+special [anon] 0x400000000000 0x3f817fffd000 mmio=false
+special [anon] 0x7f80ffffd000 0x3f81800000 mmio=false
+special [vvar] 0x7ffff7ff9000 0x4000 mmio=false
+special [vdso] 0x7ffff7ffd000 0x2000 mmio=false
+phys 0x1000 0x7f00002000 -> 0x200001000 mmio=false ro=false
+phys 0x400080000000 0xffffffff80000000 -> 0x8280000000 mmio=false ro=false
+phys 0x7f817fffd000 0xffffffff80000000 -> 0x837fffd000 mmio=false ro=false
+phys 0x7fc0817fd000 0x3f767fc000 -> 0x84817fd000 mmio=false ro=false
+phys 0x7ffff7fff000 0x8000000 -> 0xc3f7fff000 mmio=false ro=false
+translate 0x0 -> 0x0 0x0 false
+translate 0x1000 -> 0x200001000 0x7f00002000 true
+translate 0x8000000000 -> 0x0 0x0 false
+translate 0x7e0000000000 -> 0x0 0x0 false
+translate 0x7e0000001fff -> 0x0 0x0 false
+translate 0x10000000000 -> 0x0 0x0 false
+translate 0x7ffffffde000 -> 0xc3fffde000 0x21000 true
+translate 0x7ffffffff000 -> 0x0 0x0 false
+translate 0x7fffffffe000 -> 0xc3ffffe000 0x1000 true
+fault big=false 0x200001000 -> 0x1000 0x200001000 0x200000000 true
+fault big=false 0x4180002123 -> 0x3e00001000 0x4000001000 0x200000000 true
+fault big=false 0x8100002fff -> 0x7e00001000 0x8000001000 0x100002000 true
+fault big=false 0x8280000000 -> 0x0 0x0 0x0 false
+fault big=false 0x8000008240000123 -> 0x0 0x0 0x0 false
+fault big=false 0x81ffffffff -> 0x0 0x0 0x0 false
+fault big=false 0x837fffd000 -> 0x0 0x0 0x0 false
+fault big=false 0x800000833fffd123 -> 0x0 0x0 0x0 false
+fault big=false 0x82ffffcfff -> 0x0 0x0 0x0 false
+fault big=false 0x84817fd000 -> 0x7fc0817fd000 0x84817fd000 0x200000000 true
+fault big=false 0xa43cbfb123 -> 0x7fde817fd000 0xa2817fd000 0x200000000 true
+fault big=false 0xc3f7ff8fff -> 0x7ffe817fd000 0xc2817fd000 0x1767fc000 true
+fault big=false 0xc3f7fff000 -> 0x7ffff7fff000 0xc3f7fff000 0x8000000 true
+fault big=false 0xc3fbfff123 -> 0x7ffff7fff000 0xc3f7fff000 0x8000000 true
+fault big=false 0xc3ffffefff -> 0x7ffff7fff000 0xc3f7fff000 0x8000000 true
+fault big=false 0x1 -> 0x0 0x0 0x0 false
+fault big=true 0x200001000 -> 0x1000 0x200001000 0x7f00002000 true
+fault big=true 0x4180002123 -> 0x1000 0x200001000 0x7f00002000 true
+fault big=true 0x8100002fff -> 0x1000 0x200001000 0x7f00002000 true
+fault big=true 0x8280000000 -> 0x0 0x0 0x0 false
+fault big=true 0x8000008240000123 -> 0x0 0x0 0x0 false
+fault big=true 0x81ffffffff -> 0x0 0x0 0x0 false
+fault big=true 0x837fffd000 -> 0x0 0x0 0x0 false
+fault big=true 0x800000833fffd123 -> 0x0 0x0 0x0 false
+fault big=true 0x82ffffcfff -> 0x0 0x0 0x0 false
+fault big=true 0x84817fd000 -> 0x7fc0817fd000 0x84817fd000 0x3f767fc000 true
+fault big=true 0xa43cbfb123 -> 0x7fc0817fd000 0x84817fd000 0x3f767fc000 true
+fault big=true 0xc3f7ff8fff -> 0x7fc0817fd000 0x84817fd000 0x3f767fc000 true
+fault big=true 0xc3f7fff000 -> 0x7ffff7fff000 0xc3f7fff000 0x8000000 true
+fault big=true 0xc3fbfff123 -> 0x7ffff7fff000 0xc3f7fff000 0x8000000 true
+fault big=true 0xc3ffffefff -> 0x7ffff7fff000 0xc3f7fff000 0x8000000 true
+fault big=true 0x1 -> 0x0 0x0 0x0 false
+left mmaps=0
+fill nofill
+special /dev/zero (deleted) 0x7e0000000000 0x2000 mmio=true
+special [vvar] 0x7ffff7ff9000 0x4000 mmio=false
+special [vdso] 0x7ffff7ffd000 0x2000 mmio=false
+phys 0x1000 0x7fffffe000 -> 0x200001000 mmio=false ro=false
+phys 0x7e0000000000 0xffff827ffffff000 -> 0x8200000000 mmio=true ro=false
+phys 0x7e0000002000 0xffff827fffffd000 -> 0xffff830200002000 mmio=false ro=false
+phys 0x7ffff7fff000 0xffff808008000000 -> 0xffff0583f7fff000 mmio=false ro=false
+translate 0x0 -> 0x0 0x0 false
+translate 0x1000 -> 0x200001000 0x7fffffe000 true
+translate 0x8000000000 -> 0x0 0x0 false
+translate 0x7e0000000000 -> 0x0 0x0 false
+translate 0x7e0000001fff -> 0x0 0x0 false
+translate 0x10000000000 -> 0x0 0x0 false
+translate 0x7ffffffde000 -> 0x0 0x0 false
+translate 0x7ffffffff000 -> 0x0 0x0 false
+translate 0x7fffffffe000 -> 0x0 0x0 false
+fault big=false 0x200001000 -> 0x1000 0x200001000 0x200000000 true
+fault big=false 0x4200000123 -> 0x3e00001000 0x4000001000 0x200000000 true
+fault big=false 0x81ffffefff -> 0x7e00001000 0x8000001000 0x1ffffe000 true
+fault big=false 0x8200000000 -> 0x7e0000000000 0x8200000000 0x200000000 true
+fault big=false 0x7fffc1c1fffff923 -> 0x80003f3e00000000 0x7fffc1c000000000 0x200000000 true
+fault big=false 0xffff8301ffffefff -> 0x7e00000000 0xffff830000000000 0x1fffff000 true
+fault big=false 0xffff830200002000 -> 0x0 0x0 0x0 false
+fault big=false 0x7fff444200000923 -> 0x7fffc1c000000000 0x7fff444200000000 0x200000000 true
+fault big=false 0xffff0581ffffefff -> 0xffff82fe00000000 0xffff058000000000 0x200000000 true
+fault big=false 0xffff0583f7fff000 -> 0xffff830000000000 0xffff058200000000 0x200000000 true
+fault big=false 0x7ffec5c3fbfff123 -> 0x7fff434000000000 0x7ffec5c200000000 0x200000000 true
+fault big=false 0xfffe8603ffffefff -> 0xffff038000000000 0xfffe860200000000 0x200000000 true
+fault big=false 0x1 -> 0x0 0x0 0x0 false
+fault big=true 0x200001000 -> 0x1000 0x200001000 0x7fffffe000 true
+fault big=true 0x4200000123 -> 0x1000 0x200001000 0x7fffffe000 true
+fault big=true 0x81ffffefff -> 0x1000 0x200001000 0x7fffffe000 true
+fault big=true 0x8200000000 -> 0x7e0000000000 0x8200000000 0x40000000000 true
+fault big=true 0x7fffc1c1fffff923 -> 0x80003e0000000000 0x7fffc08200000000 0x40000000000 true
+fault big=true 0xffff8301ffffefff -> 0xfffffe0000000000 0xffff808200000000 0x27ffffff000 true
+fault big=true 0xffff830200002000 -> 0x0 0x0 0x0 false
+fault big=true 0x7fff444200000923 -> 0x7fffbe0000000000 0x7fff408200000000 0x40000000000 true
+fault big=true 0xffff0581ffffefff -> 0xffff820000000000 0xffff048200000000 0x40000000000 true
+fault big=true 0xffff0583f7fff000 -> 0xffff820000000000 0xffff048200000000 0x40000000000 true
+fault big=true 0x7ffec5c3fbfff123 -> 0x7fff420000000000 0x7ffec48200000000 0x40000000000 true
+fault big=true 0xfffe8603ffffefff -> 0xffff020000000000 0xfffe848200000000 0x40000000000 true
+fault big=true 0x1 -> 0x0 0x0 0x0 false
+left mmaps=0
+fill fail
+  mmap 0x0 0x7f0300000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x3f8180000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x1fc0c0000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0xfe060000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x7f030000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x3f818000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x1fc0c000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0xfe06000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x7f03000000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x3f81800000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x1fc0c00000 0 0x4022 0 0 -> 12
+  mmap 0x0 0xfe0600000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x7f0300000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x3f8180000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x1fc0c0000 0 0x4022 0 0 -> 12
+  mmap 0x0 0xfe060000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x7f030000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x3f818000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x1fc0c000 0 0x4022 0 0 -> 12
+  mmap 0x0 0xfe06000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x7f03000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x3f82000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x1fc1000 0 0x4022 0 0 -> 12
+  mmap 0x0 0xfe1000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x7f1000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x3f9000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x1fd000 0 0x4022 0 0 -> 12
+  mmap 0x0 0xff000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x80000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x40000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x20000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x10000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x8000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x4000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x2000 0 0x4022 0 0 -> 12
+  mmap 0x0 0x1000 0 0x4022 0 0 -> 12
+panic filling address space failed
+left mmaps=28
+fill la57
+panic start(100000000001000) is greater than next(fffffffffff000)
+left mmaps=1
+mapPhysical first 0x100001000 0x1000
+  ioctl vm SET_USER_MEMORY_REGION slot=0 flags=0 gpa=0x100001000 size=0x3ffff000 uaddr=0x1000 -> 0x0 0
+next=1 used=[0x100001000 0x0 0x0 0x0]
+mapPhysical again 0x100002000 0x10000
+next=1 used=[0x100001000 0x0 0x0 0x0]
+mapPhysical mmio 0x200000000 0x2000
+next=1 used=[0x100001000 0x0 0x0 0x0]
+mapPhysical exists 0x400000000 0x1000
+  ioctl vm SET_USER_MEMORY_REGION slot=1 flags=0 gpa=0x400000000 size=0x200000000 uaddr=0x7f0000000000 -> 0x0 17
+next=1 used=[0x100001000 0x0 0x0 0x0]
+mapPhysical span 0x400000000 0x400000000
+  ioctl vm SET_USER_MEMORY_REGION slot=1 flags=0 gpa=0x400000000 size=0x200000000 uaddr=0x7f0000000000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=2 flags=0 gpa=0x600000000 size=0x200000000 uaddr=0x7f0200000000 -> 0x0 0
+next=3 used=[0x100001000 0x400000000 0x600000000 0x0]
+mapPhysical readonly 0x800000000 0x1000
+  ioctl vm SET_USER_MEMORY_REGION slot=3 flags=2 gpa=0x800000000 size=0x1000000 uaddr=0x7f8000000000 -> 0x0 0
+next=4 used=[0x100001000 0x400000000 0x600000000 0x800000000]
+hasMapped 0x1000 true
+hasMapped 0x7e0000000000 false
+hasMapped 0x7f0000000000 true
+hasMapped 0x7f0200000000 true
+hasMapped 0x7f8000000000 true
+hasMapped 0x5 false
+hint 0x0 -> 0x0 false
+hint 0x40000000 -> 0x0 false
+hint 0x7f0000000000 -> 0x0 false
+hint 0x7f8000000000 -> 0x0 false
+nil kvm false 0x0 false
+slot errno 22
+  ioctl vm SET_USER_MEMORY_REGION slot=0 flags=0 gpa=0x100001000 size=0x3ffff000 uaddr=0x1000 -> 0x0 22
+throw set memory region failed; out of slots
+next=0
+slot errno 12
+  ioctl vm SET_USER_MEMORY_REGION slot=0 flags=0 gpa=0x100001000 size=0x3ffff000 uaddr=0x1000 -> 0x0 12
+throw set memory region failed: out of memory
+next=0
+slot errno 14
+  ioctl vm SET_USER_MEMORY_REGION slot=0 flags=0 gpa=0x100001000 size=0x3ffff000 uaddr=0x1000 -> 0x0 14
+throw set memory region failed: invalid physical range
+next=0
+slot errno 7
+  ioctl vm SET_USER_MEMORY_REGION slot=0 flags=0 gpa=0x100001000 size=0x3ffff000 uaddr=0x1000 -> 0x0 7
+  write 2 "set memory region failed:"
+  write 2 " 0000000000000007\n"
+throw set memory region failed: unknown reason
+next=0
+unknown
+throw mapPhysical on unknown physical address
+span 0x1000 0x2000: 0x1000 0x100001000 0x2000
+span 0x3fff0000 0x7f0000010000: 0x3fff0000 0x13fff0000 0x10000
+span 0x3fff0000 0x7f0000010000: 0x7f0000000000 0x400000000 0x40000000
+span 0x7f0000001000 0xffff80fffffff000: 0x7f0000001000 0x400001000 0x3fffff000
+span 0x7f0000001000 0xffff80fffffff000: 0x7f8000000000 0x800000000 0x1000000
+  seek maps 0 0
+  read maps 32768 -> 329
+  read maps 32768 -> 0
+validate 0 n=4 err=nil
+valid r-x 0x1000 0x100001000 0x2000
+valid rw- 0x1000 0x100001000 0x1ff000
+valid r-- 0x7f0000000000 0x400000000 0x1000
+valid r-- 0x7f0000001000 0x400001000 0x1000
+  seek maps 0 0
+  read maps 32768 -> 47
+  read maps 32768 -> 0
+validate 1 n=0 err=executable mapping cannot be writable: [1000,3000) /bin/x
+  seek maps 0 0
+  read maps 32768 -> 3
+  read maps 32768 -> 0
+validate 2 n=0 err=badly formed /proc/self/maps line: "zz\n"
+  seek maps 0 0
+  read maps 32768 -> 329
+  read maps 32768 -> 0
+  sigprocmask 0 0x400000
+  ioctl vm SET_USER_MEMORY_REGION slot=0 flags=0 gpa=0x100001000 size=0x3ffff000 uaddr=0x1000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=1 flags=0 gpa=0x400000000 size=0x200000000 uaddr=0x7f0000000000 -> 0x0 0
+  sigprocmask 1 0x400000
+sync err=nil
+lookup sync 0x1000 -> 0x100001000 r-x g=false u=false mt=0
+lookup sync 0x100000 none
+segment kcode 0x0/0xffffffff/0x10/9/1/0/0/1/1/1/0/0
+segment kdata 0x0/0xffffffff/0x18/3/1/0/0/1/0/1/0/0
+segment udata 0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0
+segment ucode64 0x0/0xffffffff/0x33/9/1/3/0/1/1/1/0/0
+segment ucode32 0x0/0xffffffff/0x23/9/1/3/0/1/1/1/0/0
+segment tss 0x12345678/0x67/0x38/9/1/0/0/0/0/0/0/0
+segment g 0xabc000/0xffffffff/0x2b/3/1/3/1/1/0/1/1/0
+segment null 0x0/0x0/0x0/0/0/0/0/0/0/0/0/1
+segment clear 0x0/0x0/0x0/0/0/0/0/0/0/0/0/1
+cpuid 0x1 0x0 -> {Eax:0 Ebx:0 Ecx:0 Edx:0} nr=3
+cpuid 0x7 0x1 -> {Eax:0 Ebx:0 Ecx:0 Edx:0} nr=3
+cpuid 0x7 0x0 -> {Eax:0 Ebx:0 Ecx:0 Edx:0} nr=3
+cpuid 0x2 0x0 -> {Eax:0 Ebx:0 Ecx:0 Edx:0} nr=3
+panic exceeded KVM_NR_CPUID_ENTRIES
+maxvcpu ext=-1 procs=4 cores=0
+  ioctl vm CHECK_EXTENSION 0x42 -> 0x0 22
+max=12
+maxvcpu ext=255 procs=1 cores=0
+  ioctl vm CHECK_EXTENSION 0x42 -> 0xff 0
+max=3
+maxvcpu ext=255 procs=2 cores=4
+  ioctl vm CHECK_EXTENSION 0x42 -> 0xff 0
+max=8
+maxvcpu ext=255 procs=2 cores=200
+  ioctl vm CHECK_EXTENSION 0x42 -> 0xff 0
+max=255
+maxvcpu ext=16 procs=8 cores=0
+  ioctl vm CHECK_EXTENSION 0x42 -> 0x10 0
+max=16
+maxvcpu ext=2 procs=1 cores=4
+  ioctl vm CHECK_EXTENSION 0x42 -> 0x2 0
+max=2
+systime offset
+  ioctl vcpu0 SET_DEVICE_ATTR group=0 attr=0 val=0x1000 -> 0x0 0
+systime err=nil left=0
+systime legacy
+  ioctl vcpu0 SET_DEVICE_ATTR group=0 attr=0 val=0x1000 -> 0x0 6
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x13e8 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x1802 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x1bea -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x1fcd -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x23b5 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x279d -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x2b85 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x2f6d -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x3355 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x373d -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x3b25 -> 0x0 0
+systime err=nil left=4
+systime legacy-fail
+  ioctl vcpu0 SET_DEVICE_ATTR group=0 attr=0 val=0x1000 -> 0x0 6
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x13e8 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x1802 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x1bea -> 0x0 1
+systime err=error setting tsc: operation not permitted left=21
+systime scaled
+  ioctl vcpu0 SET_DEVICE_ATTR group=0 attr=0 val=0x1000 -> 0x0 6
+  ioctl vcpu0 GET_TSC_KHZ -> 0x1e8480 0
+  ioctl vcpu0 SET_TSC_KHZ 0x1 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x8647bd -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x8647bf -> 0x0 0
+  ioctl vcpu0 SET_TSC_KHZ 0x1e8480 -> 0x0 0
+systime err=nil left=0
+systime nofreq
+  ioctl vcpu0 SET_DEVICE_ATTR group=0 attr=0 val=0x1000 -> 0x0 6
+  ioctl vcpu0 GET_TSC_KHZ -> 0x0 5
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x13e8 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x1802 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x1bea -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x1fcd -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x23b5 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x279d -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x2b85 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x2f6d -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x3355 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x373d -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x3b25 -> 0x0 0
+systime err=nil left=4
+systime noscale
+  ioctl vcpu0 SET_DEVICE_ATTR group=0 attr=0 val=0x1000 -> 0x0 6
+  ioctl vcpu0 GET_TSC_KHZ -> 0x1e8480 0
+  ioctl vcpu0 SET_TSC_KHZ 0x1 -> 0x0 22
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x13e8 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x1802 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x1bea -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x1fcd -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x23b5 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x279d -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x2b85 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x2f6d -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x3355 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x373d -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x3b25 -> 0x0 0
+systime err=nil left=4
+systime scaled-fail
+  ioctl vcpu0 SET_DEVICE_ATTR group=0 attr=0 val=0x1000 -> 0x0 6
+  ioctl vcpu0 GET_TSC_KHZ -> 0x1e8480 0
+  ioctl vcpu0 SET_TSC_KHZ 0x1 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x10=0x8647bd -> 0x0 1
+  ioctl vcpu0 SET_TSC_KHZ 0x1e8480 -> 0x0 0
+systime err=error setting tsc: operation not permitted left=1
+  sigaltstack sigstk0
+  arch_prctl get_fs -> 0x7f000000b000
+  arch_prctl get_gs -> 0x7f000000b800
+get tid=11 -> c0 state=1 fs=0x7f000000b000 gs=0x7f000000b800 tid=11
+put c0 state=0
+get tid=11 -> c0 state=1 fs=0x7f000000b000 gs=0x7f000000b800 tid=11
+put c0 state=0
+  sigaltstack sigstk1
+get tid=12 -> c1 state=1 fs=0x7f000000c000 gs=0x7f000000c800 tid=12
+  sigaltstack sigstk2
+get tid=13 -> c2 state=1 fs=0x7f000000d000 gs=0x7f000000d800 tid=13
+  sigaltstack sigstk0
+  arch_prctl get_fs -> 0x7f000000e000
+  arch_prctl get_gs -> 0x7f000000e800
+get tid=14 -> c0 state=1 fs=0x7f000000e000 gs=0x7f000000e800 tid=14
+put c0 state=0
+  futex wait state0 6
+  sigaltstack sigstk0
+  arch_prctl get_fs -> 0x7f000000f000
+  arch_prctl get_gs -> 0x7f000000f800
+get tid=15 -> c0 state=1 fs=0x7f000000f000 gs=0x7f000000f800 tid=15
+put c0 state=0
+put c1 state=0
+put c2 state=0
+bytid 12 -> c1
+bytid 13 -> c2
+bytid 15 -> c0
+used=3
+unlock from 1
+state=0
+unlock from 3
+state=2
+unlock from 5
+  futex wake state1
+state=0
+unlock from 7
+  futex wake state1
+state=2
+unlock from 0
+panic invalid state
+state=0
+lock state=1
+bounce 0 force=false
+state=0 exits=0/0
+bounce 4 force=true
+state=4 exits=0/0
+bounce 1 force=false
+  futex wait state0 5
+state=0 exits=1/0
+bounce 5 force=false
+  futex wait state0 5
+state=0 exits=2/0
+bounce 2 force=false
+state=2 exits=2/0
+bounce 2 force=true
+  tgkill 4242 77 17 -> 11
+  tgkill 4242 77 17 -> 0
+  futex wait state0 6
+state=0 exits=3/1
+bounce 3 force=false
+  tgkill 4242 77 17 -> 0
+  futex wait state0 7
+state=0 exits=4/1
+bounce 6 force=false
+state=6 exits=4/1
+bounce 6 force=true
+  futex wait state0 6
+state=0 exits=5/2
+bounce 7 force=true
+  futex wait state0 7
+state=0 exits=6/3
+bounce 9 force=false
+panic invalid state
+state=9 exits=6/3
+dirty len=2
+mark true true false true
+dirty c0
+dirty c2
+dirty c66
+vector 0x100
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=true full=false -> 0x100
+-> --- err=nil signo=0 code=0 addr=0x0
+vector 0x80
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0x80
+-> --- err=nil signo=0 code=0 addr=0x0
+vector 0xe
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0xe
+  bluepill c0
+  readCR2 -> 0x1234
+-> r-- err=interrupted by signal signo=11 code=1 addr=0x1234
+vector 0xe
+  bluepill c0
+  switch c0 upcid=8 kpcid=1 flush=true full=true -> 0xe
+  bluepill c0
+  readCR2 -> 0x2345
+-> -w- err=interrupted by signal signo=11 code=2 addr=0x2345
+vector 0xe
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0xe
+  bluepill c0
+  readCR2 -> 0x3456
+-> r-x err=interrupted by signal signo=11 code=2 addr=0x3456
+vector 0xe
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0xe
+  bluepill c0
+  readCR2 -> 0x4567
+-> --- err=interrupted by platform.Context.Interrupt() signo=0 code=0 addr=0x0
+vector 0x1
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0x1
+  bluepill c0
+  rdDR6 -> 0x4000
+  wrDR6 0xffff0ff0
+-> --- err=interrupted by signal signo=5 code=2 addr=0x401000
+vector 0x1
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0x1
+  bluepill c0
+  rdDR6 -> 0x2
+  wrDR6 0xffff0ff0
+-> --- err=interrupted by signal signo=5 code=4 addr=0x401000
+vector 0x1
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0x1
+  bluepill c0
+  rdDR6 -> 0x0
+  wrDR6 0xffff0ff0
+-> --- err=interrupted by signal signo=5 code=1 addr=0x401000
+vector 0x3
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0x3
+-> --- err=interrupted by signal signo=5 code=128 addr=0x0
+vector 0xd
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0xd
+-> --- err=cpuid emulation failed signo=11 code=128 addr=0x401000
+vector 0xb
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0xb
+-> --- err=interrupted by signal signo=11 code=128 addr=0x401000
+vector 0x5
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0x5
+-> --- err=interrupted by signal signo=11 code=128 addr=0x401000
+vector 0xa
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0xa
+-> --- err=interrupted by signal signo=11 code=128 addr=0x401000
+vector 0xc
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0xc
+-> --- err=interrupted by signal signo=11 code=128 addr=0x401000
+vector 0x6
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0x6
+-> --- err=interrupted by signal signo=4 code=1 addr=0x401000
+vector 0x0
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0x0
+-> --- err=interrupted by signal signo=8 code=1 addr=0x401000
+vector 0x4
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0x4
+-> --- err=interrupted by signal signo=8 code=2 addr=0x401000
+vector 0x10
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0x10
+-> --- err=interrupted by signal signo=8 code=7 addr=0x401000
+vector 0x13
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0x13
+-> --- err=interrupted by signal signo=8 code=7 addr=0x401000
+vector 0x14
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0x14
+-> --- err=interrupted by platform.Context.Interrupt() signo=0 code=0 addr=0x0
+vector 0x11
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0x11
+-> --- err=interrupted by signal signo=7 code=2 addr=0x0
+vector 0x2
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0x2
+  bluepill c0
+  readCR2 -> 0x5678
+-> --- err=interrupted by signal signo=7 code=1 addr=0x5678
+vector 0x8
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0x8
+panic unexpected vector: 0x8
+vector 0x12
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=false -> 0x12
+panic unexpected vector: 0x12
+vector 0x77
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0x77
+panic unexpected vector: 0x77
+noncanonical 0 0 -> --- err=interrupted by signal signo=11 code=128 addr=0x800000000000
+noncanonical 0 1 -> --- err=interrupted by signal signo=7 code=128 addr=0x800000000000
+noncanonical 0 2 -> --- err=interrupted by signal signo=7 code=128 addr=0x800000000000
+noncanonical 0 3 -> --- err=interrupted by signal signo=7 code=128 addr=0x800000000000
+noncanonical 1 0 -> --- err=interrupted by signal signo=11 code=128 addr=0xffff7fffffffffff
+noncanonical 1 1 -> --- err=interrupted by signal signo=7 code=128 addr=0xffff7fffffffffff
+noncanonical 1 2 -> --- err=interrupted by signal signo=7 code=128 addr=0xffff7fffffffffff
+noncanonical 1 3 -> --- err=interrupted by signal signo=7 code=128 addr=0xffff7fffffffffff
+  mmap 0x0 0x3000 3 0x1 vcpu0 0 -> run0
+bluepill hlt
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x5
+state=1 exits=1 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400100 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
+cpu rip=0x400100 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill waiter
+  futex wake state0
+  ioctl vcpu0 RUN req=0 -> 4 exit=0x0
+  sigtimedwait 0x10000 -> 17 0
+  ioctl vcpu0 RUN req=1 -> 0 exit=0x7
+  ioctl vcpu0 INTERRUPT 20 -> 0x0 0
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x5
+state=1 exits=2 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400101 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
+cpu rip=0x400101 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill stop
+  ioctl vcpu0 RUN req=0 -> 4 exit=0x0
+  sigtimedwait 0x10000 -> 0 0
+throw unexpected signal
+state=3 exits=2 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400102 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x400102 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill kernel-flags
+  ioctl vcpu0 RUN req=0 -> 4 exit=0x0
+  sigtimedwait 0x10000 -> 0 0
+throw unexpected signal
+state=3 exits=2 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400103 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x400103 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill if-off
+  ioctl vcpu0 RUN req=0 -> 4 exit=0x0
+panic runtime error: index out of range [0] with length 0
+state=3 exits=2 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400104 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x400104 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill bad-signal
+  ioctl vcpu0 RUN req=0 -> 4 exit=0x0
+panic runtime error: index out of range [0] with length 0
+state=3 exits=2 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400105 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x400105 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill wait-error
+  ioctl vcpu0 RUN req=0 -> 4 exit=0x0
+panic runtime error: index out of range [0] with length 0
+state=3 exits=2 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400106 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x400106 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill sigbus
+  ioctl vcpu0 RUN req=0 -> 14 exit=0x0
+  ioctl vcpu0 GET_VCPU_EVENTS -> 0x0 0
+  ioctl vcpu0 SET_VCPU_EVENTS shadow=0 flags=0x14 -> 0x0 0
+  ioctl vcpu0 NMI -> 0x0 0
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x5
+state=1 exits=3 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400107 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
+cpu rip=0x400107 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill enosys
+  ioctl vcpu0 RUN req=0 -> 38 exit=0x0
+throw run failed: ENOSYS
+state=3 exits=3 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400108 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x400108 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill enomem
+  ioctl vcpu0 RUN req=0 -> 12 exit=0x0
+  write 2 "П\xb0\x00\x00\x00\x00\x00\x12\x00\x00\x00\x00\x00\x00\x00\x12\x00"
+  exit_group 99
+exit 99
+state=3 exits=3 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400109 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x400109 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill enospc
+  ioctl vcpu0 RUN req=0 -> 28 exit=0x0
+  write 2 "Ƞ\xb0\x00\x00\x00\x00\x00\x15\x00\x00\x00\x00\x00\x00\x00\x15\x00\x00\x00\x00"
+  exit_group 99
+exit 99
+state=3 exits=3 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x40010a r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x40010a rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill e2big
+  ioctl vcpu0 RUN req=0 -> 7 exit=0x0
+  write 2 "unexpected KVM_RUN errno: "
+  write 2 " 0000000000000007\n"
+throw run failed
+state=3 exits=3 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x40010b r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x40010b rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill io
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x2
+  write 2 "unexpected I/O exit: "
+  write 2 " 0000000000010001\n"
+  ioctl vcpu0 GET_REGS -> 0x0 0
+  write 2 "FATAL: rip = "
+  write 2 " 0000000000401000\n"
+  write 2 "FATAL: rsp = "
+  write 2 " 000000007fff0000\n"
+  write 2 "FATAL: rbp = "
+  write 2 " 000000007fff0100\n"
+  write 2 "FATAL: rflags = "
+  write 2 " 0000000000001202\n"
+state=3 exits=3 req=0 msg="I/O"
+ctx rax=cpu0 rbx=cpu0 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x40010c rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill exception
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x1
+  write 2 "unexpected exception exit: "
+  write 2 " 000000000000000d\n"
+  ioctl vcpu0 GET_REGS -> 0x0 0
+  write 2 "FATAL: rip = "
+  write 2 " 0000000000501000\n"
+  write 2 "FATAL: rsp = "
+  write 2 " 000000006fff0000\n"
+  write 2 "FATAL: rbp = "
+  write 2 " 000000006fff0100\n"
+  write 2 "FATAL: rflags = "
+  write 2 " 0000000000000002\n"
+state=3 exits=3 req=0 msg="exception"
+ctx rax=0x501000 rbx=cpu0 rcx=0x12 rsp=0x6fff0000 rbp=0x6fff0100 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x2 fp=0x0
+cpu rip=0x40010d rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill internal
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x11
+  write 2 "unexpected internal_error exit: "
+  write 2 " 0000000000000001\n"
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x5
+state=1 exits=4 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x40010e r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
+cpu rip=0x40010e rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill hypercall
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x3
+  write 2 "unexpected hypercall exit: "
+  write 2 " 0000000000000000\n"
+  ioctl vcpu0 GET_REGS -> 0x0 0
+  write 2 "FATAL: rip = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rsp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rbp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rflags = "
+  write 2 " 0000000000000000\n"
+state=3 exits=4 req=0 msg="hypercall"
+ctx rax=0x0 rbx=cpu0 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x0 fp=0x0
+cpu rip=0x40010f rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill debug
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x4
+  write 2 "unexpected debug exit: "
+  write 2 " 0000000000000000\n"
+  ioctl vcpu0 GET_REGS -> 0x0 0
+  write 2 "FATAL: rip = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rsp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rbp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rflags = "
+  write 2 " 0000000000000000\n"
+state=3 exits=4 req=0 msg="debug"
+ctx rax=0x0 rbx=cpu0 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x0 fp=0x0
+cpu rip=0x400110 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill mmio
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x6
+  write 2 "unexpected MMIO exit: "
+  write 2 " 00000000fee00000\n"
+  ioctl vcpu0 GET_REGS -> 0x0 0
+  write 2 "FATAL: rip = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rsp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rbp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rflags = "
+  write 2 " 0000000000000000\n"
+state=3 exits=4 req=0 msg="exit_mmio"
+ctx rax=0x0 rbx=cpu0 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x0 fp=0x0
+cpu rip=0x400111 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill shutdown
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x8
+  write 2 "unexpected shutdown exit: "
+  write 2 " 0000000000000000\n"
+  ioctl vcpu0 GET_REGS -> 0x0 0
+  write 2 "FATAL: rip = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rsp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rbp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rflags = "
+  write 2 " 0000000000000000\n"
+state=3 exits=4 req=0 msg="shutdown"
+ctx rax=0x0 rbx=cpu0 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x0 fp=0x0
+cpu rip=0x400112 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill fail-entry
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x9
+  write 2 "unexpected fail_entry exit: "
+  write 2 " 0000000080000021\n"
+  ioctl vcpu0 GET_REGS -> 0x0 0
+  write 2 "FATAL: rip = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rsp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rbp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rflags = "
+  write 2 " 0000000000000000\n"
+state=3 exits=4 req=0 msg=""
+ctx rax=0x0 rbx=0x11 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xabc r9=0x400113 r10=0x9 r11=0x80000021 r12=0x7 r13=0x8 r14=0x9 eflags=0x0 fp=0x0
+cpu rip=0x400113 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill unknown
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x1c
+  ioctl vcpu0 GET_REGS -> 0x0 0
+  write 2 "FATAL: rip = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rsp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rbp = "
+  write 2 " 0000000000000000\n"
+  write 2 "FATAL: rflags = "
+  write 2 " 0000000000000000\n"
+state=3 exits=4 req=0 msg=""
+ctx rax=0x0 rbx=0x11 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xabc r9=0x400114 r10=0x1c r11=0x5 r12=0x6 r13=0x7 r14=0x8 eflags=0x0 fp=0x0
+cpu rip=0x400114 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill bad-state
+throw invalid state
+state=3 exits=4 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400115 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x400115 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill sanity
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x5
+  write 2 "Vector    = "
+  write 2 " 0000000000000000\n"
+  write 2 "FaultAddr = "
+  write 2 " 0000000000000000\n"
+  write 2 "rip       = "
+  write 2 " 0000000000400116\n"
+  write 2 "rsp       = "
+  write 2 " ffff800000001000\n"
+  write 2 "rbp       = "
+  write 2 " 000000007ffe0100\n"
+state=1 exits=5 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0xffff800000001000 rbp=0x7ffe0100 rip=0xabd r9=0x400116 r10=0x0 r11=0x0 r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
+cpu rip=0x400116 rsp=0xffff800000001000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill die-regs
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x2
+  write 2 "unexpected I/O exit: "
+  write 2 " 0000000000000000\n"
+  ioctl vcpu0 GET_REGS -> 0x0 5
+throw I/O
+state=3 exits=5 req=0 msg="I/O"
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400117 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+cpu rip=0x400117 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+bluepill sigbus-noshadow
+  ioctl vcpu0 RUN req=0 -> 14 exit=0x0
+  ioctl vcpu0 GET_VCPU_EVENTS -> 0x0 0
+  ioctl vcpu0 NMI -> 0x0 0
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x5
+state=1 exits=6 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400118 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
+cpu rip=0x400118 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
+kernel-syscall
+eflags=0x46
+engine deferred-ensure
+  mmap 0x0 0x2000 0 0x21 -1 0 -> 0x7e0000000000
+  ioctl dev GET_VCPU_MMAP_SIZE -> 0x3000 0
+  ioctl dev GET_SUPPORTED_CPUID nr=256 -> 0x0 12
+  ioctl dev GET_SUPPORTED_CPUID nr=256 -> 0x0 0
+  ioctl dev CREATE_VM -> 0x64 0
+  ioctl vm CHECK_EXTENSION 0x42 -> 0xff 0
+  ioctl vm CHECK_EXTENSION 0xa -> 0x7ffc 0
+  ioctl vm CHECK_EXTENSION 0x3c -> 0x1 0
+  machinePool 0
+  sigprocmask 0 0x400000
+  ioctl vm SET_USER_MEMORY_REGION slot=0 flags=0 gpa=0x8000001000 size=0x200000000 uaddr=0x7e00001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=1 flags=0 gpa=0x8200001000 size=0x200000000 uaddr=0x8000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=2 flags=0 gpa=0x9000001000 size=0x200000000 uaddr=0x8e00001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=3 flags=0 gpa=0x9200001000 size=0x200000000 uaddr=0x9000001000 -> 0x0 0
+  sigprocmask 1 0x400000
+  ioctl vm SET_TSS_ADDR 0xffffd000 -> 0x0 0
+  ioctl vm CREATE_VCPU 0 -> 0xc8 0
+  ioctl vcpu0 SET_SIGNAL_MASK len=8 0xfffeffff 0xffffffff -> 0x0 0
+  mmap 0x0 0x3000 3 0x1 vcpu0 0 -> run0
+  ioctl vcpu0 SET_CPUID2 nr=8 29035c63e4d42e4a -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x277=0x106 -> 0x0 0
+  ioctl vcpu0 SET_SREGS cs=0x0/0xffffffff/0x10/9/1/0/0/1/1/1/0/0 ds=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 es=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 fs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 gs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 ss=0x0/0xffffffff/0x18/3/1/0/0/1/0/1/0/0 tr=K|entries+0x228/0x67/0x38/11/1/0/0/0/0/0/0/0 ldt=0x0/0x0/0x0/0/0/0/0/0/0/0/0/0 gdt=K|entries+0x128/0x47 idt=K|idt/0xfffe cr0=0x80040031 cr2=0x0 cr3=P:root(kernel) cr4=0x330eb0 cr8=0x0 efer=0xd01 apic=0x0 -> 0x0 0
+  ioctl vcpu0 SET_REGS rax=cpu0 rbx=0x0 rcx=0x0 rdx=0x0 rsi=0x0 rdi=0x0 rsp=K|entries+0x100 rbp=0x0 r8=0x0 r9=0x0 r10=0x0 r11=0x0 r12=0x0 r13=0x0 r14=0x0 r15=0x0 rip=0xffff800000123000 rflags=0x2 -> 0x0 0
+  ioctl vcpu0 SET_DEVICE_ATTR group=0 attr=0 val=0x0 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x140=0x1 -> 0x0 0
+  ioctl vm CREATE_VCPU 1 -> 0xc9 0
+  ioctl vcpu1 SET_SIGNAL_MASK len=8 0xfffeffff 0xffffffff -> 0x0 0
+  mmap 0x0 0x3000 3 0x1 vcpu1 0 -> run1
+  ioctl vcpu1 SET_CPUID2 nr=8 29035c63e4d42e4a -> 0x0 0
+  ioctl vcpu1 SET_MSRS n=1 0x277=0x106 -> 0x0 0
+  ioctl vcpu1 SET_SREGS cs=0x0/0xffffffff/0x10/9/1/0/0/1/1/1/0/0 ds=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 es=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 fs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 gs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 ss=0x0/0xffffffff/0x18/3/1/0/0/1/0/1/0/0 tr=K|entries+0x6b8/0x67/0x38/11/1/0/0/0/0/0/0/0 ldt=0x0/0x0/0x0/0/0/0/0/0/0/0/0/0 gdt=K|entries+0x5b8/0x47 idt=K|idt/0xfffe cr0=0x80040031 cr2=0x0 cr3=P:root(kernel) cr4=0x330eb0 cr8=0x0 efer=0xd01 apic=0x0 -> 0x0 0
+  ioctl vcpu1 SET_REGS rax=cpu1 rbx=0x0 rcx=0x0 rdx=0x0 rsi=0x0 rdi=0x0 rsp=K|entries+0x590 rbp=0x0 r8=0x0 r9=0x0 r10=0x0 r11=0x0 r12=0x0 r13=0x0 r14=0x0 r15=0x0 rip=0xffff800000123000 rflags=0x2 -> 0x0 0
+  ioctl vcpu1 SET_DEVICE_ATTR group=0 attr=0 val=0x0 -> 0x0 0
+  ioctl vcpu1 SET_MSRS n=1 0x140=0x1 -> 0x0 0
+  ioctl vm CREATE_VCPU 2 -> 0xca 0
+  ioctl vcpu2 SET_SIGNAL_MASK len=8 0xfffeffff 0xffffffff -> 0x0 0
+  mmap 0x0 0x3000 3 0x1 vcpu2 0 -> run2
+  ioctl vcpu2 SET_CPUID2 nr=8 29035c63e4d42e4a -> 0x0 0
+  ioctl vcpu2 SET_MSRS n=1 0x277=0x106 -> 0x0 0
+  ioctl vcpu2 SET_SREGS cs=0x0/0xffffffff/0x10/9/1/0/0/1/1/1/0/0 ds=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 es=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 fs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 gs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 ss=0x0/0xffffffff/0x18/3/1/0/0/1/0/1/0/0 tr=K|entries+0xb48/0x67/0x38/11/1/0/0/0/0/0/0/0 ldt=0x0/0x0/0x0/0/0/0/0/0/0/0/0/0 gdt=K|entries+0xa48/0x47 idt=K|idt/0xfffe cr0=0x80040031 cr2=0x0 cr3=P:root(kernel) cr4=0x330eb0 cr8=0x0 efer=0xd01 apic=0x0 -> 0x0 0
+  ioctl vcpu2 SET_REGS rax=cpu2 rbx=0x0 rcx=0x0 rdx=0x0 rsi=0x0 rdi=0x0 rsp=K|entries+0xa20 rbp=0x0 r8=0x0 r9=0x0 r10=0x0 r11=0x0 r12=0x0 r13=0x0 r14=0x0 r15=0x0 rip=0xffff800000123000 rflags=0x2 -> 0x0 0
+  ioctl vcpu2 SET_DEVICE_ATTR group=0 attr=0 val=0x0 -> 0x0 0
+  ioctl vcpu2 SET_MSRS n=1 0x140=0x1 -> 0x0 0
+  ioctl vcpu0 GET_TSC_KHZ -> 0x1e8480 0
+machine vcpus=3 slots=32764 tsc=true freq=2000000000 used=0 next=4
+needs trap=true seal=nil
+lookup kernel entries -> P:entries rw- g=false u=false mt=0
+lookup kernel K|entries -> P:entries rw- g=true u=false mt=0
+lookup upper K|entries -> P:entries rw- g=true u=false mt=0
+lookup kernel idt -> P:idt rw- g=false u=false mt=0
+lookup kernel K|idt -> P:idt rw- g=true u=false mt=0
+lookup upper K|idt -> P:idt rw- g=true u=false mt=0
+lookup kernel run0 -> P:run0 rw- g=false u=false mt=0
+lookup kernel K|run0 none
+lookup upper K|run0 none
+lookup kernel run2 -> P:run2 rw- g=false u=false mt=0
+lookup kernel K|run2 none
+lookup upper K|run2 none
+lookup kernel 0x8000000000 -> 0x8200000000 r-x g=false u=false mt=0
+lookup upper 0xffff808000000000 -> 0x8200000000 r-x g=true u=false mt=0
+lookup kernel 0x8000010000 -> 0x8200010000 rw- g=false u=false mt=0
+lookup upper 0xffff808000010000 none
+lookup kernel 0x9000004000 -> 0x9200004000 r-x g=false u=false mt=0
+lookup upper 0xffff809000004000 -> 0x9200004000 r-x g=true u=false mt=0
+lookup kernel 0x9000000000 -> 0x9200000000 rw- g=false u=false mt=0
+lookup upper 0xffff809000000000 none
+lookup kernel 0x7e0000000000 -> 0x7e0200000000 rw- g=false u=false mt=0
+lookup upper 0xfffffe0000000000 none
+lookup kernel 0x10000000000 -> 0x10200000000 rw- g=false u=false mt=0
+lookup upper 0xffff810000000000 none
+lookup kernel 0x1000 -> 0x200001000 rw- g=false u=false mt=0
+lookup upper 0xffff800000001000 none
+ready only=true
+  sigaltstack sigstk0
+  arch_prctl get_fs -> 0x7f0000015000
+  arch_prctl get_gs -> 0x7f0000015800
+  bluepill c0
+  ioctl vm SET_USER_MEMORY_REGION slot=4 flags=0 blk:file -> 0x0 0
+  bluepill c0
+  bluepill c0
+  bluepill c0
+mapfile err=nil
+lookup as 0x400000 -> P:file rw- g=false u=true mt=0
+lookup as 0x403000 -> P:file+0x3000 rw- g=false u=true mt=0
+lookup as 0x404000 none
+calls ioctl vm SET_USER_MEMORY_REGION 16379
+calls sigprocmask 0 0x400000 1
+calls sigprocmask 1 0x400000 1
+ensure err=nil needs trap=false next=16384
+ensure again err=nil
+filter rules=0 action=[default]
+seal err=nil
+  bluepill c0
+  bluepill c0
+  bluepill c0
+  bluepill c0
+destroy
+  munmap run0 0x3000
+  close vcpu0
+  munmap run1 0x3000
+  close vcpu1
+  munmap run2 0x3000
+  close vcpu2
+  close vm
+pool len=1
+engine deferred-seal
+  ioctl dev CREATE_VM -> 0x64 0
+  ioctl vm CHECK_EXTENSION 0x42 -> 0xff 0
+  ioctl vm CHECK_EXTENSION 0xa -> 0x7ffc 0
+  ioctl vm CHECK_EXTENSION 0x3c -> 0x1 0
+  machinePool 0
+  sigprocmask 0 0x400000
+  ioctl vm SET_USER_MEMORY_REGION slot=0 flags=0 gpa=0x8000001000 size=0x200000000 uaddr=0x7e00001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=1 flags=0 gpa=0x8200001000 size=0x200000000 uaddr=0x8000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=2 flags=0 gpa=0x9000001000 size=0x200000000 uaddr=0x8e00001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=3 flags=0 gpa=0x9200001000 size=0x200000000 uaddr=0x9000001000 -> 0x0 0
+  sigprocmask 1 0x400000
+  ioctl vm SET_TSS_ADDR 0xffffd000 -> 0x0 0
+  ioctl vm CREATE_VCPU 0 -> 0xc8 0
+  ioctl vcpu0 SET_SIGNAL_MASK len=8 0xfffeffff 0xffffffff -> 0x0 0
+  mmap 0x0 0x3000 3 0x1 vcpu0 0 -> run0
+  ioctl vcpu0 SET_CPUID2 nr=8 29035c63e4d42e4a -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x277=0x106 -> 0x0 0
+  ioctl vcpu0 SET_SREGS cs=0x0/0xffffffff/0x10/9/1/0/0/1/1/1/0/0 ds=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 es=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 fs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 gs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 ss=0x0/0xffffffff/0x18/3/1/0/0/1/0/1/0/0 tr=K|entries+0x228/0x67/0x38/11/1/0/0/0/0/0/0/0 ldt=0x0/0x0/0x0/0/0/0/0/0/0/0/0/0 gdt=K|entries+0x128/0x47 idt=K|idt/0xfffe cr0=0x80040031 cr2=0x0 cr3=P:root(kernel) cr4=0x330eb0 cr8=0x0 efer=0xd01 apic=0x0 -> 0x0 0
+  ioctl vcpu0 SET_REGS rax=cpu0 rbx=0x0 rcx=0x0 rdx=0x0 rsi=0x0 rdi=0x0 rsp=K|entries+0x100 rbp=0x0 r8=0x0 r9=0x0 r10=0x0 r11=0x0 r12=0x0 r13=0x0 r14=0x0 r15=0x0 rip=0xffff800000123000 rflags=0x2 -> 0x0 0
+  ioctl vcpu0 SET_DEVICE_ATTR group=0 attr=0 val=0x0 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x140=0x1 -> 0x0 0
+  ioctl vm CREATE_VCPU 1 -> 0xc9 0
+  ioctl vcpu1 SET_SIGNAL_MASK len=8 0xfffeffff 0xffffffff -> 0x0 0
+  mmap 0x0 0x3000 3 0x1 vcpu1 0 -> run1
+  ioctl vcpu1 SET_CPUID2 nr=8 29035c63e4d42e4a -> 0x0 0
+  ioctl vcpu1 SET_MSRS n=1 0x277=0x106 -> 0x0 0
+  ioctl vcpu1 SET_SREGS cs=0x0/0xffffffff/0x10/9/1/0/0/1/1/1/0/0 ds=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 es=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 fs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 gs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 ss=0x0/0xffffffff/0x18/3/1/0/0/1/0/1/0/0 tr=K|entries+0x6b8/0x67/0x38/11/1/0/0/0/0/0/0/0 ldt=0x0/0x0/0x0/0/0/0/0/0/0/0/0/0 gdt=K|entries+0x5b8/0x47 idt=K|idt/0xfffe cr0=0x80040031 cr2=0x0 cr3=P:root(kernel) cr4=0x330eb0 cr8=0x0 efer=0xd01 apic=0x0 -> 0x0 0
+  ioctl vcpu1 SET_REGS rax=cpu1 rbx=0x0 rcx=0x0 rdx=0x0 rsi=0x0 rdi=0x0 rsp=K|entries+0x590 rbp=0x0 r8=0x0 r9=0x0 r10=0x0 r11=0x0 r12=0x0 r13=0x0 r14=0x0 r15=0x0 rip=0xffff800000123000 rflags=0x2 -> 0x0 0
+  ioctl vcpu1 SET_DEVICE_ATTR group=0 attr=0 val=0x0 -> 0x0 0
+  ioctl vcpu1 SET_MSRS n=1 0x140=0x1 -> 0x0 0
+  ioctl vm CREATE_VCPU 2 -> 0xca 0
+  ioctl vcpu2 SET_SIGNAL_MASK len=8 0xfffeffff 0xffffffff -> 0x0 0
+  mmap 0x0 0x3000 3 0x1 vcpu2 0 -> run2
+  ioctl vcpu2 SET_CPUID2 nr=8 29035c63e4d42e4a -> 0x0 0
+  ioctl vcpu2 SET_MSRS n=1 0x277=0x106 -> 0x0 0
+  ioctl vcpu2 SET_SREGS cs=0x0/0xffffffff/0x10/9/1/0/0/1/1/1/0/0 ds=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 es=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 fs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 gs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 ss=0x0/0xffffffff/0x18/3/1/0/0/1/0/1/0/0 tr=K|entries+0xb48/0x67/0x38/11/1/0/0/0/0/0/0/0 ldt=0x0/0x0/0x0/0/0/0/0/0/0/0/0/0 gdt=K|entries+0xa48/0x47 idt=K|idt/0xfffe cr0=0x80040031 cr2=0x0 cr3=P:root(kernel) cr4=0x330eb0 cr8=0x0 efer=0xd01 apic=0x0 -> 0x0 0
+  ioctl vcpu2 SET_REGS rax=cpu2 rbx=0x0 rcx=0x0 rdx=0x0 rsi=0x0 rdi=0x0 rsp=K|entries+0xa20 rbp=0x0 r8=0x0 r9=0x0 r10=0x0 r11=0x0 r12=0x0 r13=0x0 r14=0x0 r15=0x0 rip=0xffff800000123000 rflags=0x2 -> 0x0 0
+  ioctl vcpu2 SET_DEVICE_ATTR group=0 attr=0 val=0x0 -> 0x0 0
+  ioctl vcpu2 SET_MSRS n=1 0x140=0x1 -> 0x0 0
+  ioctl vcpu0 GET_TSC_KHZ -> 0x1e8480 0
+machine vcpus=3 slots=32764 tsc=true freq=2000000000 used=0 next=4
+seal missing fd err=kvm: missing /proc/self/maps descriptor for deferred mmap sealing
+  seek maps 0 0
+  read maps 32768 -> 170
+  read maps 32768 -> 0
+  replace SIGSYS handler
+filter rules=1 action=trap
+  seek maps 0 0
+  read maps 32768 -> 170
+  read maps 32768 -> 0
+  sigprocmask 0 0x400000
+  ioctl vm SET_USER_MEMORY_REGION slot=4 flags=0 gpa=0xa000001000 size=0x200000000 uaddr=0x9e00001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=5 flags=0 gpa=0xa200001000 size=0x200000000 uaddr=0xa000001000 -> 0x0 0
+  sigprocmask 1 0x400000
+seal err=nil
+needs trap=false seal=nil
+filter rules=0 action=[default]
+seal again err=nil
+ensure err=nil
+lookup kernel 0x8000000000 -> 0x8200000000 r-x g=false u=false mt=0
+destroy
+  munmap run0 0x3000
+  close vcpu0
+  munmap run1 0x3000
+  close vcpu1
+  munmap run2 0x3000
+  close vcpu2
+  close vm
+pool len=1
+engine full
+  ioctl dev CREATE_VM -> 0x64 0
+  ioctl vm CHECK_EXTENSION 0x42 -> 0xff 0
+  ioctl vm CHECK_EXTENSION 0xa -> 0x7ffc 0
+  ioctl vm CHECK_EXTENSION 0x3c -> 0x1 0
+  sigprocmask 0 0x400000
+  ioctl vm SET_USER_MEMORY_REGION slot=0 flags=0 gpa=0x200001000 size=0x40000000000 uaddr=0x1000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=1 flags=0 gpa=0x40200001000 size=0x40000000000 uaddr=0x40000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=2 flags=0 gpa=0x80200001000 size=0x40000000000 uaddr=0x80000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=3 flags=0 gpa=0xc0200001000 size=0x40000000000 uaddr=0xc0000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=4 flags=0 gpa=0x100200001000 size=0x40000000000 uaddr=0x100000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=5 flags=0 gpa=0x140200001000 size=0x40000000000 uaddr=0x140000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=6 flags=0 gpa=0x180200001000 size=0x40000000000 uaddr=0x180000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=7 flags=0 gpa=0x1c0200001000 size=0x40000000000 uaddr=0x1c0000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=8 flags=0 gpa=0x200200001000 size=0x40000000000 uaddr=0x200000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=9 flags=0 gpa=0x240200001000 size=0x40000000000 uaddr=0x240000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=10 flags=0 gpa=0x280200001000 size=0x40000000000 uaddr=0x280000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=11 flags=0 gpa=0x2c0200001000 size=0x40000000000 uaddr=0x2c0000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=12 flags=0 gpa=0x300200001000 size=0x40000000000 uaddr=0x300000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=13 flags=0 gpa=0x340200001000 size=0x40000000000 uaddr=0x340000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=14 flags=0 gpa=0x380200001000 size=0x40000000000 uaddr=0x380000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=15 flags=0 gpa=0x3c0200001000 size=0x40000000000 uaddr=0x3c0000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=16 flags=0 gpa=0x400200001000 size=0x40000000000 uaddr=0x400000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=17 flags=0 gpa=0x440200001000 size=0x40000000000 uaddr=0x440000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=18 flags=0 gpa=0x480200001000 size=0x40000000000 uaddr=0x480000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=19 flags=0 gpa=0x4c0200001000 size=0x40000000000 uaddr=0x4c0000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=20 flags=0 gpa=0x500200001000 size=0x40000000000 uaddr=0x500000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=21 flags=0 gpa=0x540200001000 size=0x40000000000 uaddr=0x540000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=22 flags=0 gpa=0x580200001000 size=0x40000000000 uaddr=0x580000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=23 flags=0 gpa=0x5c0200001000 size=0x40000000000 uaddr=0x5c0000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=24 flags=0 gpa=0x600200001000 size=0x40000000000 uaddr=0x600000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=25 flags=0 gpa=0x640200001000 size=0x40000000000 uaddr=0x640000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=26 flags=0 gpa=0x680200001000 size=0x40000000000 uaddr=0x680000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=27 flags=0 gpa=0x6c0200001000 size=0x40000000000 uaddr=0x6c0000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=28 flags=0 gpa=0x700200001000 size=0x40000000000 uaddr=0x700000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=29 flags=0 gpa=0x740200001000 size=0x40000000000 uaddr=0x740000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=30 flags=0 gpa=0x780200001000 size=0x40000000000 uaddr=0x780000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=31 flags=0 gpa=0x7c0200001000 size=0x1fffffff000 uaddr=0x7c0000001000 -> 0x0 0
+  ioctl vm SET_USER_MEMORY_REGION slot=32 flags=0 gpa=0x7e0200002000 size=0x1ffffffd000 uaddr=0x7e0000002000 -> 0x0 0
+  sigprocmask 1 0x400000
+  ioctl vm SET_TSS_ADDR 0xffffd000 -> 0x0 0
+  ioctl vm CREATE_VCPU 0 -> 0xc8 0
+  ioctl vcpu0 SET_SIGNAL_MASK len=8 0xfffeffff 0xffffffff -> 0x0 0
+  mmap 0x0 0x3000 3 0x1 vcpu0 0 -> run0
+  ioctl vcpu0 SET_CPUID2 nr=8 29035c63e4d42e4a -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x277=0x106 -> 0x0 0
+  ioctl vcpu0 SET_SREGS cs=0x0/0xffffffff/0x10/9/1/0/0/1/1/1/0/0 ds=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 es=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 fs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 gs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 ss=0x0/0xffffffff/0x18/3/1/0/0/1/0/1/0/0 tr=K|entries+0x228/0x67/0x38/11/1/0/0/0/0/0/0/0 ldt=0x0/0x0/0x0/0/0/0/0/0/0/0/0/0 gdt=K|entries+0x128/0x47 idt=K|idt/0xfffe cr0=0x80040031 cr2=0x0 cr3=P:root(kernel) cr4=0x330eb0 cr8=0x0 efer=0xd01 apic=0x0 -> 0x0 0
+  ioctl vcpu0 SET_REGS rax=cpu0 rbx=0x0 rcx=0x0 rdx=0x0 rsi=0x0 rdi=0x0 rsp=K|entries+0x100 rbp=0x0 r8=0x0 r9=0x0 r10=0x0 r11=0x0 r12=0x0 r13=0x0 r14=0x0 r15=0x0 rip=0xffff800000123000 rflags=0x2 -> 0x0 0
+  ioctl vcpu0 SET_DEVICE_ATTR group=0 attr=0 val=0x0 -> 0x0 0
+  ioctl vcpu0 SET_MSRS n=1 0x140=0x1 -> 0x0 0
+  ioctl vm CREATE_VCPU 1 -> 0xc9 0
+  ioctl vcpu1 SET_SIGNAL_MASK len=8 0xfffeffff 0xffffffff -> 0x0 0
+  mmap 0x0 0x3000 3 0x1 vcpu1 0 -> run1
+  ioctl vcpu1 SET_CPUID2 nr=8 29035c63e4d42e4a -> 0x0 0
+  ioctl vcpu1 SET_MSRS n=1 0x277=0x106 -> 0x0 0
+  ioctl vcpu1 SET_SREGS cs=0x0/0xffffffff/0x10/9/1/0/0/1/1/1/0/0 ds=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 es=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 fs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 gs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 ss=0x0/0xffffffff/0x18/3/1/0/0/1/0/1/0/0 tr=K|entries+0x6b8/0x67/0x38/11/1/0/0/0/0/0/0/0 ldt=0x0/0x0/0x0/0/0/0/0/0/0/0/0/0 gdt=K|entries+0x5b8/0x47 idt=K|idt/0xfffe cr0=0x80040031 cr2=0x0 cr3=P:root(kernel) cr4=0x330eb0 cr8=0x0 efer=0xd01 apic=0x0 -> 0x0 0
+  ioctl vcpu1 SET_REGS rax=cpu1 rbx=0x0 rcx=0x0 rdx=0x0 rsi=0x0 rdi=0x0 rsp=K|entries+0x590 rbp=0x0 r8=0x0 r9=0x0 r10=0x0 r11=0x0 r12=0x0 r13=0x0 r14=0x0 r15=0x0 rip=0xffff800000123000 rflags=0x2 -> 0x0 0
+  ioctl vcpu1 SET_DEVICE_ATTR group=0 attr=0 val=0x0 -> 0x0 0
+  ioctl vcpu1 SET_MSRS n=1 0x140=0x1 -> 0x0 0
+  ioctl vm CREATE_VCPU 2 -> 0xca 0
+  ioctl vcpu2 SET_SIGNAL_MASK len=8 0xfffeffff 0xffffffff -> 0x0 0
+  mmap 0x0 0x3000 3 0x1 vcpu2 0 -> run2
+  ioctl vcpu2 SET_CPUID2 nr=8 29035c63e4d42e4a -> 0x0 0
+  ioctl vcpu2 SET_MSRS n=1 0x277=0x106 -> 0x0 0
+  ioctl vcpu2 SET_SREGS cs=0x0/0xffffffff/0x10/9/1/0/0/1/1/1/0/0 ds=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 es=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 fs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 gs=0x0/0xffffffff/0x2b/3/1/3/0/1/0/1/0/0 ss=0x0/0xffffffff/0x18/3/1/0/0/1/0/1/0/0 tr=K|entries+0xb48/0x67/0x38/11/1/0/0/0/0/0/0/0 ldt=0x0/0x0/0x0/0/0/0/0/0/0/0/0/0 gdt=K|entries+0xa48/0x47 idt=K|idt/0xfffe cr0=0x80040031 cr2=0x0 cr3=P:root(kernel) cr4=0x330eb0 cr8=0x0 efer=0xd01 apic=0x0 -> 0x0 0
+  ioctl vcpu2 SET_REGS rax=cpu2 rbx=0x0 rcx=0x0 rdx=0x0 rsi=0x0 rdi=0x0 rsp=K|entries+0xa20 rbp=0x0 r8=0x0 r9=0x0 r10=0x0 r11=0x0 r12=0x0 r13=0x0 r14=0x0 r15=0x0 rip=0xffff800000123000 rflags=0x2 -> 0x0 0
+  ioctl vcpu2 SET_DEVICE_ATTR group=0 attr=0 val=0x0 -> 0x0 0
+  ioctl vcpu2 SET_MSRS n=1 0x140=0x1 -> 0x0 0
+  ioctl vcpu0 GET_TSC_KHZ -> 0x1e8480 0
+machine vcpus=3 slots=32764 tsc=true freq=2000000000 used=0 next=33
+needs trap=false unit=0x1000000 min=0x1000 max=0x7ffffffff000 conc=3 cpunums=false preempt=true tsc=0x0
+freq=2000000000 true
+lookup kernel entries -> P:entries rw- g=false u=false mt=0
+lookup kernel K|entries -> P:entries rw- g=true u=false mt=0
+lookup upper K|entries -> P:entries rw- g=true u=false mt=0
+lookup kernel idt -> P:idt rw- g=false u=false mt=0
+lookup kernel K|idt -> P:idt rw- g=true u=false mt=0
+lookup upper K|idt -> P:idt rw- g=true u=false mt=0
+lookup kernel run0 -> P:run0 rw- g=false u=false mt=0
+lookup kernel K|run0 none
+lookup upper K|run0 none
+lookup kernel run2 -> P:run2 rw- g=false u=false mt=0
+lookup kernel K|run2 none
+lookup upper K|run2 none
+lookup kernel 0x8000000000 -> 0x8200000000 r-x g=false u=false mt=0
+lookup upper 0xffff808000000000 -> 0x8200000000 r-x g=true u=false mt=0
+lookup kernel 0x8000010000 -> 0x8200010000 rw- g=false u=false mt=0
+lookup upper 0xffff808000010000 none
+lookup kernel 0x9000004000 -> 0x9200004000 r-x g=false u=false mt=0
+lookup upper 0xffff809000004000 -> 0x9200004000 r-x g=true u=false mt=0
+lookup kernel 0x9000000000 -> 0x9200000000 rw- g=false u=false mt=0
+lookup upper 0xffff809000000000 none
+lookup kernel 0x7e0000000000 -> 0x7e0200000000 rw- g=false u=false mt=0
+lookup upper 0xfffffe0000000000 none
+lookup kernel 0x10000000000 -> 0x10200000000 rw- g=false u=false mt=0
+lookup upper 0xffff810000000000 none
+lookup kernel 0x1000 -> 0x200001000 rw- g=false u=false mt=0
+lookup upper 0xffff800000001000 none
+ready only=true
+  sigaltstack sigstk0
+  arch_prctl get_fs -> 0x7f0000029000
+  arch_prctl get_gs -> 0x7f0000029800
+  bluepill c0
+  bluepill c0
+  bluepill c0
+  bluepill c0
+mapfile err=nil
+lookup as 0x401000 -> P:file+0x1000 rw- g=false u=true mt=0
+  bluepill c0
+mapfile again err=nil
+lookup as 0x401000 -> P:file+0x8000 r-- g=false u=true mt=0
+lookup as 0x402000 -> P:file+0x9000 r-- g=false u=true mt=0
+unmap
+  bluepill c0
+lookup as 0x402000 none
+lookup as 0x403000 -> P:file+0x3000 rw- g=false u=true mt=0
+switch syscall
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=true full=true -> 0x100
+-> --- err=nil signo=0 code=0 addr=0x0 last=0 left=0
+switch fault
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0xe
+  bluepill c0
+  readCR2 -> 0x404000
+-> -w- err=interrupted by signal signo=11 code=2 addr=0x404000 last=0 left=0
+switch rseq-ok
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0x100
+-> --- err=nil signo=11 code=2 addr=0x404000 last=0 left=0
+switch rseq-moved
+-> --- err=interrupted by CPU preemption nil last=0 left=1
+switch gpf
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0xd
+-> --- err=interrupted by signal signo=11 code=128 addr=0x401000 last=0 left=0
+switch gpf-ud
+  bluepill c0
+  switch c0 upcid=9 kpcid=1 flush=false full=true -> 0xd
+-> --- err=interrupted by signal signo=11 code=128 addr=0x401000 last=0 left=0
+switch interrupted
+-> --- err=interrupted by platform.Context.Interrupt() nil last=0 left=1
+switch other-thread
+  sigaltstack sigstk1
+  arch_prctl get_fs -> 0x7f000002a000
+  arch_prctl get_gs -> 0x7f000002a800
+  bluepill c1
+  switch c1 upcid=9 kpcid=1 flush=true full=true -> 0x100
+-> --- err=nil signo=11 code=128 addr=0x401000 last=1 left=0
+switch preempted
+  bluepill c1
+  switch c1 upcid=9 kpcid=1 flush=false full=true -> 0x100
+-> --- err=nil signo=11 code=128 addr=0x401000 last=1 left=0
+touch false false
+invalidate
+  sigaltstack sigstk2
+  arch_prctl get_fs -> 0x7f0000033000
+  arch_prctl get_gs -> 0x7f0000033800
+  sigaltstack sigstk0
+  arch_prctl get_fs -> 0x7f0000034000
+  arch_prctl get_gs -> 0x7f0000034800
+get c2 c0
+preempt nil
+preempt all nil
+cpunums
+panic platform is not configured to use CPU numbers
+  bluepill c0
+  bluepill c0
+  bluepill c0
+  bluepill c0
+lookup as 0x400000 none
+destroy
+  munmap run0 0x3000
+  close vcpu0
+  munmap run1 0x3000
+  close vcpu1
+  munmap run2 0x3000
+  close vcpu2
+  close vm
+pool len=1
