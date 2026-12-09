@@ -1,6 +1,5 @@
 // Port of pkg/sentry/devices/memdev: memdev.go, null.go, zero.go, full.go,
-// and random.go. /dev/kmsg (kmsg_xplat.go) needs the kernel log, which is
-// not ported yet.
+// and random.go. /dev/kmsg is in Kmsg.cs.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -17,7 +16,7 @@ using TmpfsPkg = Gvx.Sentry.Fsimpl.Tmpfs.Tmpfs;
 namespace Gvx.Sentry.Devices.Memdev;
 
 /// <summary>Package functions of memdev.</summary>
-public static class Memdev
+public static partial class Memdev
 {
     internal const uint NullDevMinor = 3;
     internal const uint ZeroDevMinor = 5;

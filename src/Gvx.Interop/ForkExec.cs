@@ -65,9 +65,6 @@ public sealed class ForkExecArgs
     /// <summary>A descriptor of the target cgroup directory.</summary>
     public int CgroupFD { get; set; }
 
-    /// <summary>Whether the child calls PTRACE_TRACEME before execve (Go: SysProcAttr.Ptrace).</summary>
-    public bool Ptrace { get; set; }
-
     /// <summary>User ID mappings written to /proc/pid/uid_map, or null.</summary>
     public IReadOnlyList<IdMap>? UidMappings { get; set; }
 
@@ -94,6 +91,9 @@ public sealed class ForkExecArgs
 
     /// <summary>Capabilities to raise in the ambient set.</summary>
     public IReadOnlyList<ulong> AmbientCaps { get; set; } = [];
+
+    /// <summary>Calls ptrace(PTRACE_TRACEME) right before execve, so the child stops at exec.</summary>
+    public bool Ptrace { get; set; }
 }
 
 /// <summary>Starts processes the way Go's syscall.ForkExec does on Linux.</summary>
@@ -130,12 +130,12 @@ public static unsafe partial class ForkExec
         public byte* Dir;
         public long Ppid;
         public ulong OldMask;
+        public int Ptrace;
 
         // System call numbers, so the child reads no managed statics.
         public long NrRtSigaction, NrRtSigprocmask, NrPrctl, NrClose, NrRead, NrWrite, NrSetsid;
         public long NrSetgroups, NrSetgid, NrSetuid, NrCapget, NrCapset, NrChdir, NrGetppid, NrGetpid;
         public long NrKill, NrDup3, NrFcntl, NrIoctl, NrExecve, NrExitGroup, NrSetpgid, NrPtrace;
-        public int Ptrace;
     }
 
     private const long NrClone3 = 435;
@@ -725,7 +725,10 @@ public static unsafe partial class ForkExec
             }
         }
 
-        // Trace right before exec, as Go does, so the parent sees the exec stop.
+        ulong mask = a->OldMask;
+        Sys(a->NrRtSigprocmask, 2, (ulong)&mask, 0, 8);
+
+        // Trace right before exec, as Go does, so the child stops at exec.
         if (a->Ptrace != 0)
         {
             r = Sys(a->NrPtrace, 0 /* PTRACE_TRACEME */, 0, 0);
@@ -734,9 +737,6 @@ public static unsafe partial class ForkExec
                 goto childerror;
             }
         }
-
-        ulong mask = a->OldMask;
-        Sys(a->NrRtSigprocmask, 2, (ulong)&mask, 0, 8);
         r = Sys(a->NrExecve, (ulong)a->Path, (ulong)a->Argv, (ulong)a->Envp);
 
     childerror:

@@ -507,6 +507,7 @@ public static class Maincli
     /// <summary>Runs runsc with the full command line (program name first) and exits (Go: Main).</summary>
     public static void Main(string[] osArgs)
     {
+        Gvx.Host.HostRandom.Install();
         osArgs = Cmd.Alias.AliasFuncs.HandleAlias(osArgs);
         (List<(ISubCommand, string)> cmds, List<ICommand> helpCmds) = Commands();
         Cli.Run(null, cmds, helpCmds, osArgs);
@@ -571,6 +572,7 @@ public static class Sentrycli
     /// <summary>Runs a Sentry binary with the full command line and exits (Go: Main).</summary>
     public static void Main(SidecarBinary sentry, string[] osArgs)
     {
+        Gvx.Host.HostRandom.Install();
         const string internalGroup = "internal use only";
         var cmds = new List<(ISubCommand, string)>
         {
@@ -582,4 +584,12 @@ public static class Sentrycli
         };
         Cli.Run(sentry, cmds, [new Cmd.Sentry.Sentrycmd.Syscalls()], osArgs);
     }
+}
+
+/// <summary>The netgofer binary's command set (Go: runsc/cmd/netgofer/main.go).</summary>
+public static class Netgofercli
+{
+    /// <summary>Runs the netgofer binary with the full command line and exits.</summary>
+    public static void Main(string[] osArgs) =>
+        Cli.Run(Gvisorbinaries.Gvisorbinaries.Netgofer, [(new Gofer.Net.Netgofer(), "")], [], osArgs);
 }

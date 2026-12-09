@@ -275,7 +275,7 @@ public sealed partial class WriteCount
 
 public sealed partial class DynamicBytesPoller
 {
-    internal M.DynamicBytesPoller ToModelValue() => new() { queue = default, seq = S.U64(Volatile.Read(ref _seq)) };
+    internal M.DynamicBytesPoller ToModelValue() => new() { queue = new(), seq = S.U64(Volatile.Read(ref _seq)) };
 }
 
 internal static class VfsModelExtensions

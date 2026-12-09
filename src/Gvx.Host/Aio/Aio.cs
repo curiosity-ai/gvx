@@ -14,6 +14,7 @@ using Gvx.Abi;
 using Gvx.Errors;
 using Gvx.Host;
 using Gvx.Interop;
+using Gvx.Sync;
 
 namespace Gvx.Aio;
 
@@ -211,8 +212,13 @@ public sealed class GoQueue : IQueue
     }
 
     // Runs one request that no worker has taken, if the queue allows it now.
-    private bool RunOne()
+    // A serial queue hands the completion back directly when no earlier
+    // completion is queued, which keeps the channel order; otherwise the
+    // completion goes through the channel and direct is false.
+    private bool RunOne(out Completion c, out bool direct)
     {
+        c = default;
+        direct = false;
         if (_serialMu is null)
         {
             if (!_requests.TryReceive(out Request r))
@@ -237,7 +243,15 @@ public sealed class GoQueue : IQueue
             {
                 return false;
             }
-            _completions.Send(new Completion(r.ID, Execute(in r)));
+            c = new Completion(r.ID, Execute(in r));
+            // Completions are only sent under the lock, so none can arrive
+            // between this check and the caller's use of c.
+            if (_completions.HasItems)
+            {
+                _completions.Send(c);
+                return true;
+            }
+            direct = true;
             return true;
         }
     }
@@ -322,12 +336,18 @@ public sealed class GoQueue : IQueue
             {
                 if (!_completions.TryReceive(out Completion c0))
                 {
-                    if (RunOne())
+                    if (RunOne(out c0, out bool direct))
                     {
-                        // Its completion is queued; the next pass takes it.
-                        continue;
+                        if (!direct)
+                        {
+                            // Its completion is queued; the next pass takes it.
+                            continue;
+                        }
                     }
-                    _completions.Receive(out c0);
+                    else
+                    {
+                        _completions.Receive(out c0);
+                    }
                 }
                 cs.Add(c0);
                 i++;
@@ -363,6 +383,9 @@ internal sealed class Chan<T>
     private volatile bool _closed;
     private volatile bool _paused;
 
+    // Signals WaitAvailable after a send, an unpause, or a close.
+    private readonly Notification _available = new();
+
     public Chan(long cap) => _ring = new T[Math.Max(1, cap)];
 
     /// <summary>Blocks while the channel is full, then enqueues v.</summary>
@@ -385,10 +408,14 @@ internal sealed class Chan<T>
             Volatile.Write(ref _count, _count + 1);
             // A sender waits only when the channel is full, so the waiters
             // here are receivers.
-            if (_recvWaiters > 0 && !_paused)
+            if (_recvWaiters > 0)
             {
                 Monitor.Pulse(_mu);
             }
+        }
+        if (!_paused)
+        {
+            _available.Notify();
         }
     }
 
@@ -442,27 +469,17 @@ internal sealed class Chan<T>
     {
         while (true)
         {
-            // Spin again after every wake: a paused worker usually finds work
-            // as soon as the waiter leaves, without a futex wake per batch.
-            SpinWait spin = default;
-            for (int i = 0; i < SpinIterations && (Volatile.Read(ref _count) == 0 || _paused) && !_closed; i++)
+            if (_closed)
             {
-                spin.SpinOnce(sleep1Threshold: -1);
+                return false;
             }
-            lock (_mu)
+            if (Volatile.Read(ref _count) > 0 && !_paused)
             {
-                if (_closed)
-                {
-                    return false;
-                }
-                if (_count > 0 && !_paused)
-                {
-                    return true;
-                }
-                _recvWaiters++;
-                Monitor.Wait(_mu);
-                _recvWaiters--;
+                return true;
             }
+            // Notify after a send or unpause; the Parker spins before it
+            // blocks, so a busy queue wakes its worker without a system call.
+            _available.Receive();
         }
     }
 
@@ -475,10 +492,10 @@ internal sealed class Chan<T>
         lock (_mu)
         {
             _paused = paused;
-            if (!paused && _count > 0 && _recvWaiters > 0)
-            {
-                Monitor.PulseAll(_mu);
-            }
+        }
+        if (!paused && Volatile.Read(ref _count) > 0)
+        {
+            _available.Notify();
         }
     }
 
@@ -490,6 +507,7 @@ internal sealed class Chan<T>
             _closed = true;
             Monitor.PulseAll(_mu);
         }
+        _available.Notify();
     }
 
     private bool DequeueLocked(out T v)

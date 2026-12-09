@@ -92,7 +92,7 @@ internal sealed partial class SockfsFilesystem(uint devMinor) : KFilesystem
 }
 
 /// <summary>A socket inode (Go sockfs.inode): anonymous, not a directory, with no-op references.</summary>
-internal sealed class SockfsInode : KInode
+internal sealed partial class SockfsInode : KInode
 {
     public override bool Anonymous() => true;
 

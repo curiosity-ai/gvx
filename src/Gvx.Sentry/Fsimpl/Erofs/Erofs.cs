@@ -646,8 +646,17 @@ public sealed partial class Filesystem : IFilesystemImpl, Overlay.INoPosixACLFil
 /// A filesystem object (Go inode). Each dentry holds a reference on its
 /// inode; inodes are not cached on their own.
 /// </summary>
-internal sealed partial class Inode : IMappable
+internal sealed partial class Inode : IMappable, ILandlockSlot
 {
+    // The Landlock object of the file (Go: landlock).
+    private LandlockFileSlot _landlock;
+
+    public LandlockObject? LandlockLookup() => _landlock.Lookup();
+
+    public void LandlockStoreLocked(LandlockObject obj) => _landlock.Store(obj);
+
+    public void LandlockRemoveLocked(LandlockObject obj) => _landlock.Remove(obj);
+
     // Ino is the decoded inode from the image.
     public readonly ErofsInode Ino;
 
@@ -1083,6 +1092,8 @@ internal sealed class Dentry : IDentryImpl, ICheckedObject
     }
 
     public Watches? Watches() => Inode.Watches();
+
+    public ILandlockSlot? LandlockSlot() => Inode;
 
     public void OnZeroWatches(IContext ctx) => CheckCaching(ctx);
 

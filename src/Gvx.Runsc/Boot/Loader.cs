@@ -520,6 +520,8 @@ public sealed partial class Loader
         l.K = new KernelT(p)
         {
             AllowSUID = args.Conf.AllowSUID,
+            IOUringEnabled = args.Conf.IOUring,
+            LandlockEnabled = args.Conf.Landlock == LandlockMode.Enabled,
         };
 
         // Create memory file.

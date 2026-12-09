@@ -191,6 +191,12 @@ public sealed partial class Kernel : INamespaceInodeGetter
     /// <summary>Whether execve honors set-user-ID bits.</summary>
     public bool AllowSUID;
 
+    /// <summary>Whether the io_uring syscalls are available (Go: IOUringEnabled).</summary>
+    public bool IOUringEnabled;
+
+    /// <summary>Whether the Landlock syscalls are available (Go: LandlockEnabled).</summary>
+    public bool LandlockEnabled;
+
     /// <summary>Returns a kernel over p; call Init before use.</summary>
     public Kernel(IPlatform p) => Platform = p;
 

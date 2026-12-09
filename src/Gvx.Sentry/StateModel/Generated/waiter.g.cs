@@ -19,7 +19,7 @@ public sealed partial class Entry
 
 /// <summary>The saved fields of Go pkg/waiter.Queue.</summary>
 [Savable("pkg/waiter.Queue")]
-public partial struct Queue
+public sealed partial class Queue
 {
     public global::Gvx.Sentry.StateModel.Waiter.WaiterList list;
 }

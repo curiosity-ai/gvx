@@ -88,7 +88,23 @@ internal sealed class SyscallsTestFixture
         Plat.Ctx(Task(tid))!.Queue(p);
     }
 
+    /// <summary>
+    /// Waits until every task is idle three polls in a row. If AIO
+    /// callbacks are still running then, waits for them and polls again,
+    /// because a callback can wake a task (Go: quiesce).
+    /// </summary>
     public void Quiesce()
+    {
+        PollIdle();
+        var wg = K.Tasks!.AioGoroutines;
+        if (wg.Count != 0)
+        {
+            wg.Wait();
+            PollIdle();
+        }
+    }
+
+    private void PollIdle()
     {
         var deadline = DateTime.UtcNow.AddSeconds(20);
         int stable = 0;
@@ -106,7 +122,13 @@ internal sealed class SyscallsTestFixture
                 {
                     case TaskGoroutineState.TaskGoroutineNonexistent:
                     case TaskGoroutineState.TaskGoroutineStopped:
+                        break;
                     case TaskGoroutineState.TaskGoroutineBlockedInterruptible:
+                        // A task whose channel was signalled is about to wake.
+                        if (t.Interrupted() || t.WakeupPending())
+                        {
+                            ok = false;
+                        }
                         break;
                     case TaskGoroutineState.TaskGoroutineRunningApp:
                         if (Plat.Ctx(t) is not { } c || !c.Idle())
@@ -138,7 +160,9 @@ internal sealed class SyscallsTestFixture
     /// </summary>
     public int ExpectedReturns = -1;
 
-    private void Returns()
+    // Prints the returns that arrived in TID order. With tok, positive
+    // returns print as tokens $k1, $k2, ... (Go: printReturns).
+    private void Returns(bool tok = false)
     {
         Quiesce();
         var deadline = DateTime.UtcNow.AddSeconds(20);
@@ -164,7 +188,9 @@ internal sealed class SyscallsTestFixture
         {
             if (Plat.Ctx(t)!.TakeRet(out ulong r))
             {
-                Out.Add(string.Create(CultureInfo.InvariantCulture, $"= {root.IDOfTask(t).Value} {(long)r}"));
+                Out.Add(tok && (long)r > 0
+                    ? string.Create(CultureInfo.InvariantCulture, $"= {root.IDOfTask(t).Value} ${Token(r)}")
+                    : string.Create(CultureInfo.InvariantCulture, $"= {root.IDOfTask(t).Value} {(long)r}"));
             }
         }
     }
@@ -371,23 +397,44 @@ internal sealed class SyscallsTestFixture
 
     private static string O(ulong v) => v == 0 ? "0" : "0" + Convert.ToString((long)v, 8);
 
+    private readonly Dictionary<string, ulong> _vars = [];
+
+    // The name of the token whose value is v, made if needed (Go: token).
+    private string Token(ulong v)
+    {
+        for (int i = 1; ; i++)
+        {
+            string name = "k" + i.ToString(CultureInfo.InvariantCulture);
+            if (!_vars.TryGetValue(name, out ulong old))
+            {
+                _vars[name] = v;
+                return name;
+            }
+            if (old == v)
+            {
+                return name;
+            }
+        }
+    }
+
     public void Op(string line)
     {
         Out.Add("> " + line);
         string[] fs = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        int tid = fs.Length > 1 ? (int)N(fs[1]) : 0;
+        int tid = fs.Length > 1 && fs[0] is not ("load" or "enable") ? (int)N(fs[1]) : 0;
         var ci = CultureInfo.InvariantCulture;
         switch (fs[0])
         {
             case "sys":
+            case "sysv":
                 {
                     var args = new ulong[fs.Length - 3];
                     for (int i = 3; i < fs.Length; i++)
                     {
-                        args[i - 3] = N(fs[i]);
+                        args[i - 3] = fs[i].StartsWith('$') ? _vars[fs[i][1..]] : N(fs[i]);
                     }
                     Syscall(tid, N(fs[2]), args);
-                    Returns();
+                    Returns(fs[0] == "sysv");
                     break;
                 }
             case "str":
@@ -465,6 +512,34 @@ internal sealed class SyscallsTestFixture
                         return true;
                     });
                     Out.Add("fds [" + string.Join(' ', outs) + "]");
+                    break;
+                }
+            case "enable":
+                switch (fs[1])
+                {
+                    case "iouring":
+                        K.IOUringEnabled = true;
+                        break;
+                    case "landlock":
+                        K.LandlockEnabled = true;
+                        break;
+                    case "kmsg":
+                        Gvx.Sentry.Devices.Memdev.Memdev.RegisterKmsg(K.VFS());
+                        K.KernelLog().SetNow(() => 0);
+                        break;
+                    case "cgroup2":
+                        K.VFS().MustRegisterFilesystemType(Gvx.Sentry.Fsimpl.Cgroup2fs.Cgroup2fs.Name, new Gvx.Sentry.Fsimpl.Cgroup2fs.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                        break;
+                    default:
+                        throw new InvalidOperationException($"unknown feature in {line}");
+                }
+                break;
+            case "load":
+                {
+                    // load <name> <tid> <addr>: a later sys argument $name is the u64 at addr.
+                    var b = new byte[8];
+                    Assert.Equal(Errno.NOERRNO, Task((int)N(fs[2])).MemoryManager()!.CopyIn(K.SupervisorContext(), new Addr(N(fs[3])), b, default, out _));
+                    _vars[fs[1]] = BinaryPrimitives.ReadUInt64LittleEndian(b);
                     break;
                 }
             case "tasks":
@@ -595,6 +670,78 @@ public sealed class SyscallsGoldenTests
             Assert.Equal(0, read);
             Assert.Equal(0, write);
             Assert.Equal(0, pipe);
+        }
+        finally
+        {
+            f.Close();
+        }
+    }
+
+    /// <summary>
+    /// An io_uring IORING_OP_READV round trip allocates nothing once the
+    /// shared buffer copies exist (BenchmarkSyscalls/IOUringReadv4K).
+    /// </summary>
+    [Fact]
+    public void IOUringReadvDoesNotAllocate()
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        var f = new SyscallsTestFixture();
+        f.Init();
+        try
+        {
+            long bytes = -1;
+            bool ok = true;
+            f.Run(1, t =>
+            {
+                const ulong scratch = SyscallsTestFixture.ScratchAddr;
+                const ulong rings = 0x30000000, sqes = 0x30100000;
+                ulong buf = scratch + 4 * 4096, p = scratch + 16 * 4096, iov = p + 256;
+                var mm = t.MemoryManager()!;
+                t.CopyOutBytes(new Addr(scratch), "/bench\0"u8, out _);
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Openat(t, 257, Args(unchecked((ulong)(long)Linux.AT_FDCWD), scratch, (ulong)(Linux.O_CREAT | Linux.O_RDWR), 0x1a4), out ulong file, out _));
+                SyscallsLinux.Write(t, 1, Args(file, buf, 4096), out _, out _);
+                t.Kernel().IOUringEnabled = true;
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.IOUringSetup(t, 425, Args(4, p), out ulong fd, out _));
+                ulong rw = (ulong)(Linux.PROT_READ | Linux.PROT_WRITE), flags = (ulong)(Linux.MAP_SHARED | Linux.MAP_FIXED);
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Mmap(t, 9, Args(rings, 0x1000, rw, flags, fd, 0), out _, out _));
+                Assert.Equal(Errno.NOERRNO, SyscallsLinux.Mmap(t, 9, Args(sqes, 0x1000, rw, flags, fd, (ulong)Linux.IORING_OFF_SQES), out _, out _));
+                var b = new byte[64];
+                BinaryPrimitives.WriteUInt64LittleEndian(b, buf);
+                BinaryPrimitives.WriteUInt64LittleEndian(b.AsSpan(8), 4096);
+                mm.CopyOut(t, new Addr(iov), b.AsSpan(0, 16), default, out _);
+                ulong[] words = [(ulong)Linux.IORING_OP_READV | file << 32, 0, iov, 1, 7, 0, 0, 0];
+                for (int k = 0; k < words.Length; k++)
+                {
+                    BinaryPrimitives.WriteUInt64LittleEndian(b.AsSpan(8 * k), words[k]);
+                }
+                for (ulong k = 0; k < 4; k++)
+                {
+                    mm.CopyOut(t, new Addr(sqes + 64 * k), b, default, out _);
+                }
+                var enter = Args(fd, 1, 0, 0, 0);
+                uint tail = 0;
+                var word = new byte[4];
+                bytes = Alloc.Min(() =>
+                {
+                    for (int j = 0; j < 256; j++)
+                    {
+                        BinaryPrimitives.WriteUInt32LittleEndian(word, tail);
+                        mm.CopyOut(t, new Addr(rings + 0x80), word, default, out _);
+                        tail++;
+                        BinaryPrimitives.WriteUInt32LittleEndian(word, tail);
+                        mm.CopyOut(t, new Addr(rings + 0x40), word, default, out _);
+                        ok &= SyscallsLinux.IOUringEnter(t, 426, enter, out ulong n, out _) == Errno.NOERRNO && n == 1;
+                    }
+                });
+                // The last completion read 4 KiB.
+                mm.CopyIn(t, new Addr(rings + 0x140 + 16 * ((tail - 1) & 7) + 8), word, default, out _);
+                ok &= BinaryPrimitives.ReadInt32LittleEndian(word) == 4096;
+            });
+            Assert.True(ok);
+            Assert.Equal(0, bytes);
         }
         finally
         {

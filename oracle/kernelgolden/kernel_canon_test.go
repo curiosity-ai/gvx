@@ -132,11 +132,26 @@ func (g *canonGraph) canon(sb *strings.Builder) {
 		r := canonRenderer{g: g, name: func(id uint64) string { reach(id); return "" }, sortName: label}
 		r.render(g.objects[order[i]])
 	}
+	// Objects that no ref reaches (the arrays behind slices, which print
+	// as their elements) number by their text, then by id: their ids
+	// follow the encoder's walk, which map order steers.
 	var ids []uint64
-	for id := range g.objects {
+	text := map[uint64]string{}
+	for id, obj := range g.objects {
+		if _, ok := canon[id]; ok {
+			continue
+		}
 		ids = append(ids, id)
+		r := canonRenderer{g: g, name: label, sortName: label}
+		r.render(obj)
+		text[id] = r.out.String()
 	}
-	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	sort.Slice(ids, func(i, j int) bool {
+		if text[ids[i]] != text[ids[j]] {
+			return text[ids[i]] < text[ids[j]]
+		}
+		return ids[i] < ids[j]
+	})
 	for _, id := range ids {
 		reach(id)
 	}
@@ -162,7 +177,7 @@ type canonRenderer struct {
 	sortName func(uint64) string
 	// tieName, when set, orders map entries that tie under sortName.
 	tieName func(uint64) string
-	out      strings.Builder
+	out     strings.Builder
 }
 
 func (r *canonRenderer) render(o wire.Object) {

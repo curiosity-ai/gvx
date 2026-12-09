@@ -526,6 +526,12 @@ internal sealed partial class Dentry : IDentryImpl, IWriteCounter, IMappable
     public Watches? Watches() => Inode.Watches;
 
     /// <summary>
+    /// The inode's Landlock slot. If the host replaces a directory and
+    /// revalidation replaces its dentry, the new inode has no object.
+    /// </summary>
+    public ILandlockSlot? LandlockSlot() => Inode;
+
+    /// <summary>
     /// Returns ctx with a list that OnZeroWatches appends to instead of
     /// checking caching under the caller's lock (Go withCheckCachingList).
     /// </summary>
