@@ -6,7 +6,7 @@
 #   scripts/container-e2e.sh [test] [KIT]      prepare the kit and the images, then run the Container tests
 #   scripts/container-e2e.sh kit [KIT]         only build the kit (Go and C# runsc)
 #   scripts/container-e2e.sh images [KIT]      only fetch and unpack the images
-#   scripts/container-e2e.sh bench [KIT] [CASE...]  time both runtimes on each case
+#   scripts/container-e2e.sh bench [KIT] [CASE...]  time runc, the Go runsc, and the C# runsc on each case
 #   scripts/container-e2e.sh golden [KIT]      rerecord the Go results (step containere2e)
 #
 # KIT defaults to /tmp/gvx-container-e2e; it has the layout of the
@@ -68,15 +68,23 @@ case "$mode" in
     GVX_CONTAINER_IMAGES="$images" GVX_CONTAINER_E2E_KIT="$kit" GVX_GOLDEN_ONLY=containere2e "$root/scripts/gen.sh"
     ;;
   bench)
-    # Each case runs BENCH_RUNS times under each runtime. A RESULT line has
-    # the case, the runtime, the verdict against the golden data, the median
-    # wall time in ms, and the median peak memory in KiB.
+    # Each case runs BENCH_RUNS times under each runtime, interleaved: the
+    # host's runc (native baseline, on an overlayfs root mounted in this
+    # private mount namespace), the Go runsc, and the C# runsc. A RESULT
+    # line has the case, the runtime, the verdict against the golden data,
+    # the median wall time in ms, the median peak RSS of the largest process
+    # in KiB, the median peak of the container's memory cgroup in KiB, and
+    # the number of runs. BENCH_RUNTIMES overrides the runtimes; each
+    # argument is a case pattern, run in the order given.
     export BENCH_RUNS="${BENCH_RUNS:-3}"
+    runtimes="${BENCH_RUNTIMES:-native,go,cs}"
+    if [ -x /usr/bin/runc ] || [ "$runtimes" != native,go,cs ]; then :; else runtimes=go,cs; fi
     out="$kit/results/bench-$(date -u +%Y%m%dT%H%M%SZ).tsv"
     (cd "$root/oracle" && go build -o "$kit/results/oracle" .)
     status=0
-    for rt in go cs; do
-      (cd "$root/oracle" && "$kit/results/oracle" containere2e-run "$kit" "$images" "$rt" "$@") | tee -a "$out.log" || status=1
+    [ $# -gt 0 ] || set -- '*'
+    for pattern in "$@"; do
+      (cd "$root/oracle" && "$kit/results/oracle" containere2e-run "$kit" "$images" "$runtimes" "$pattern") | tee -a "$out.log" || status=1
     done
     grep '^RESULT' "$out.log" | cut -f2- > "$out"
     echo "container-e2e: results in $out"
