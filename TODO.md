@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 345 of 368 packages, 644231 of 911046 non-test Go lines (70.71%).
+Ported: 348 of 371 packages, 644645 of 911460 non-test Go lines (70.73%).
 
 ### Level 0
 
@@ -161,6 +161,7 @@ Ported: 345 of 368 packages, 644231 of 911046 non-test Go lines (70.71%).
 - [x] `pkg/tcpip/link/sharedmem/pipe` (502 lines): `Gvx.Tcpip/Link/Sharedmem/Pipe/`
 - [x] `pkg/timing` (990 lines): `Gvx.Sentry/Timing/`
 - [x] `pkg/xdp` (1099 lines): `Gvx.Host/Xdp/ (BPF loader is tools/xdp/cmd)`
+- [x] `webhook/pkg/injector` (266 lines): `Gvx.Runsc/Webhook/ (admission handler over the generated k8s.io type model, resource.Quantity, metav1.Time, jsonpatch, CreateConfiguration through the client-go subset)`
 
 ### Level 5
 
@@ -174,12 +175,14 @@ Ported: 345 of 368 packages, 644231 of 911046 non-test Go lines (70.71%).
 - [x] `pkg/sentry/uniqueid` (63 lines): `Gvx.Sentry/UniqueId/`
 - [x] `pkg/tcpip/link/sharedmem/queue` (390 lines): `Gvx.Tcpip/Link/Sharedmem/Queue/`
 - [x] `runsc/starttime` (136 lines): `Gvx.Sentry/Starttime/`
+- [x] `webhook/pkg/cli` (122 lines): `Gvx.Runsc/Webhook/Cli.cs (flags, in-cluster config, HTTPS server, ChooseHostInterface)`
 
 ### Level 6
 
 - [x] `pkg/abi/linux` (38348 lines): `Gvx.Abi/Generated and Gvx.Abi/Linux.*.cs (TaskSize host probing moves to the platform layer)`
 - [x] `pkg/buffer` (1779 lines): `Gvx.Buffer/`
 - [x] `runsc/config` (3011 lines): `Gvx.Runsc/Config/`
+- [x] `webhook` (26 lines): `tools/Gvx.Webhook.Cli/ (WebhookCli.Main)`
 
 ### Level 7
 
@@ -556,9 +559,6 @@ Ported: 345 of 368 packages, 644231 of 911046 non-test Go lines (70.71%).
 - `tools/gvisorlint` (235 lines): Go linter
 - `tools/upstream` (6651 lines): Go repository tool
 - `tools/gostateify/internal/testfixture` (339 lines): replaced by Gvx.State.Generators
-- `webhook/pkg/injector` (266 lines): test-only: Kubernetes e2e pod mutation (k8s.io API types, jsonpatch); no C# caller
-- `webhook/pkg/cli` (122 lines): test-only: serves the Kubernetes e2e admission webhook
-- `webhook` (26 lines): test-only: Kubernetes admission webhook of upstream gVisor's Kubernetes e2e runs (namespace e2e); gvx never deploys it
 - `tools/androidprobe` (422 lines): Android is out of scope
 - `pkg/sentry/platform/kvm/mmapfilter` (68 lines): serves only the kvm platform
 - `pkg/sentry/platform/slimvm` (3125 lines): guest entry runs the Go runtime in guest ring 0, which .NET cannot do; removed by decision

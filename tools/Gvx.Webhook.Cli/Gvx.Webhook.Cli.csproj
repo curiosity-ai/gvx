@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Kubernetes admission webhook executable (Go: webhook/main.go). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>webhook</AssemblyName>
+    <RootNamespace>Gvx.Webhook.Main</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Gvx.Sentry.Cli\GoArgv.cs" Link="GoArgv.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Runsc\Gvx.Runsc.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -562,7 +562,10 @@ internal static class Dispatcher
                 ctx.Sync.Ack(SharedContext.EvDispatch);
                 Loop(ctx);
             }
-            events = ctx.Sync.WaitAndAckAll();
+            // The running dispatcher spins for every queued context, so a
+            // waiting thread blocks at once, as Go parks the goroutine.
+            // Spinning here too took CPU time from the stub threads.
+            events = ctx.Sync.WaitAndAckAll(spin: false);
             if ((events & SharedContext.EvDispatch) == 0)
             {
                 break;
