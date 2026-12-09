@@ -11,6 +11,7 @@
     <ProjectReference Include="..\Gvx.Control\Gvx.Control.csproj" />
     <ProjectReference Include="..\Gvx.Platform\Gvx.Platform.csproj" />
     <ProjectReference Include="..\Gvx.Netbackend\Gvx.Netbackend.csproj" />
+    <ProjectReference Include="..\Gvx.Oci\Gvx.Oci.csproj" />
     <!-- SpecGenerator emits the Go type model of the spec classes (Specs/GoReflect.cs). -->
     <ProjectReference Include="..\Gvx.State.Generators\Gvx.State.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
