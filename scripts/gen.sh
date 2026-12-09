@@ -16,10 +16,6 @@ go run . abi-cs "$root/src/Gvx.Abi/Generated" "$root/oracle/abi_registry_gen.go"
 go run . segset-go "$root/oracle/segset_gen.go"
 # Copies of systrap files for the benchmarks of bench_systrap_test.go.
 go run . systrap-bench-go "$root/oracle/systrapbench"
-# A package copy of the kvm shadow for the benchmarks of bench_kvm_test.go.
-go run . kvm-bench-go "$root/oracle/testdata/kvmbench"
-# A package copy of the slimvm shadow for the benchmarks of bench_slimvm_test.go.
-go run . slimvm-bench-go "$root/oracle/testdata/slimvmbench"
 # The state golden step saves statefixture types; regenerate their stateify code.
 go run z.gfire.dev/gvx/tools/gostateify -root . -partition-by-tier=false -pkg ./statefixture
 # Build into a scratch directory so a failing step keeps the old data.

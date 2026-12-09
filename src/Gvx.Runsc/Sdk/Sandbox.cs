@@ -310,7 +310,14 @@ public sealed partial class Sandbox : IDisposable
                     return new OpenedPlatform(p, name, null);
                 }
             case PlatformType.KVM:
-                throw new GvxUnportedException("the kvm platform of pkg/gvx");
+                // The kvm backend is not ported (docs/port/divergences.md): fail as
+                // openKVM does, with the error of an unregistered platform on Linux
+                // and the text of platform_kvm_other.go elsewhere.
+                if (HostFiles.Goos == "linux")
+                {
+                    throw GvxErrors.Errorf($"gvx: kvm backend: {GvxErrors.ErrPlatformUnavailable.Message}: unknown platform: {PlatformType.KVM}", GvxErrors.ErrPlatformUnavailable);
+                }
+                throw GvxErrors.Errorf($"{GvxErrors.ErrPlatformUnavailable.Message}: the {GoText.Quote(PlatformType.KVM)} backend runs on linux, not {HostFiles.Goos}", GvxErrors.ErrPlatformUnavailable);
             case PlatformType.Auto:
                 return GvxSdk.OpenPlatformAuto(HostFiles.Goos, hardware, GvxSdk.OpenSystrap, allowUnconfinedSystrap, GvxSdk.PlatformFailureHint);
             default:

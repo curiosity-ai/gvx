@@ -25,7 +25,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 2. **Netstack (`pkg/tcpip/**`).** Headers, buffer views, link endpoints, IPv4/IPv6, TCP, UDP, ICMP, NAT. Golden data: packets produced by the Go stack; benchmark: TCP throughput over a loopback pair.
 3. **Images (`pkg/oci`, `pkg/erofs`).** Tar to EROFS compiler, layer cache, registry pull. Golden data: byte-identical `.erofs` output for the same tar.
 4. **Sentry core (`pkg/sentry/kernel`, `mm`, `vfs`, `fsimpl/*`, `syscalls/linux`).** The largest phase. Golden data: syscall traces from guest probes in `internal/acceptprog`.
-5. **Platforms.** `kvm` and `systrap` (Linux), `whpx` and `winsystrap` (Windows, P/Invoke to `WinHvPlatform.dll`), `hvf` (macOS, `Hypervisor.framework`). These need `Gvx.Interop`.
+5. **Platforms.** `systrap` and `ptrace` (Linux; `kvm` and `slimvm` are intentionally not ported, see `docs/port/divergences.md`), `whpx` and `winsystrap` (Windows, P/Invoke to `WinHvPlatform.dll`), `hvf` (macOS, `Hypervisor.framework`). These need `Gvx.Interop`.
 6. **Host lockdown (`pkg/hostlockdown`), networking backend (`pkg/netbackend`), `pkg/gvx` sandbox API, control protocol `gvx-ctrl/2`.**
 7. **Front ends.** `cmd/rungvx` CLI, containerd shim (`internal/gvxshim`), `ext/` GPU extension. Android packaging is out of scope.
 8. **End-to-end.** Port `e2e/` black-box tests to xUnit; run the same suite against the Go and C# binaries.
@@ -38,11 +38,11 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 2. **Whole-system validation.** Run the `internal/acceptprog` guest programs and real workloads under the Go and the C# `runsc` on the same bundles and compare their output. Cover ptrace and systrap.
 3. **Whole-system performance.** Compare container start time, syscall, file, pipe, and network benchmarks between the two runtimes. Close the package-level gaps (netbackend link, stateipc wake, aio hand-off, misaligned copies, systrap Switch). Run the full `bench-compare.sh` gate on a quiet machine.
 4. **macOS and Windows** (`pkg/gvx`, `pkg/rungvx`, `internal/gvxshim`, `pkg/shim/v1/runsc`, the hostfs, ext4lite, and pgalloc host backends, booting through WHPX and HVF), in parallel with **checkpoint and restore** (kernel `SaveTo`/`LoadFrom`, file system, socket, and cgroup state).
-5. **Remaining features** as needed: cgroup limit enforcement, kvm and slimvm guest entry, GPU and TPU proxies, WireGuard netlink.
+5. **Remaining features** as needed: cgroup limit enforcement, GPU and TPU proxies, WireGuard netlink.
 
 ## 4. Package Checklist
 
-Ported: 326 of 385 packages, 570291 of 926773 non-test Go lines (61.54%).
+Ported: 323 of 382 packages, 558240 of 914722 non-test Go lines (61.03%).
 
 ### Level 0
 
@@ -251,7 +251,6 @@ Ported: 326 of 385 packages, 570291 of 926773 non-test Go lines (61.54%).
 - [x] `pkg/sentry/hostfd` (273 lines): `Gvx.Sentry/Hostfd/`
 - [x] `pkg/sentry/hostmm` (392 lines): `Gvx.Sentry/Hostmm/`
 - [x] `pkg/sentry/memmap` (3478 lines): `Gvx.Sentry/Memmap/`
-- [x] `pkg/sentry/platform/kvm/mmapfilter` (68 lines): `Gvx.Platform/Kvm/Mmapfilter.cs`
 - [x] `pkg/sentry/platform/ptrace/stubfilter` (199 lines): `Gvx.Platform/Ptrace/Stubfilter.cs`
 - [x] `pkg/sentry/platform/systrap/stubfilter` (378 lines): `Gvx.Platform/Systrap/Stubfilter/`
 - [x] `pkg/shim/v1/proc` (2214 lines): `Gvx.Shim/V1/Proc/ (containerd console, fifo, mount, errdefs subset in Gvx.Shim/Containerd/)`
@@ -334,7 +333,6 @@ Ported: 326 of 385 packages, 570291 of 926773 non-test Go lines (61.54%).
 - [x] `pkg/sentry/fsutil` (13302 lines): `Gvx.Sentry/Fsutil/`
 - [x] `pkg/sentry/platform/hvf` (5037 lines): `Gvx.Platform/Hvf/ (real-hypervisor runs only on macOS; no self-sign and re-exec)`
 - [x] `pkg/sentry/platform/ptrace` (2670 lines): `Gvx.Platform/Ptrace/ (linux/amd64 engine; arm64 host pieces pending)`
-- [x] `pkg/sentry/platform/slimvm` (3125 lines): `Gvx.Platform/Slimvm/ (amd64 host side over ISlimvmHost; guest entry not ported)`
 - [x] `pkg/sentry/platform/systrap/sysmsg` (788 lines): `Gvx.Platform/Systrap/Sysmsg/`
 - [x] `pkg/sentry/platform/whpx` (6328 lines): `Gvx.Platform/Whpx/ (real-hypervisor runs only on WHPX hosts)`
 - [x] `pkg/sentry/seccheck` (1782 lines): `Gvx.Sentry/Seccheck/`
@@ -352,7 +350,6 @@ Ported: 326 of 385 packages, 570291 of 926773 non-test Go lines (61.54%).
 
 ### Level 14
 
-- [x] `pkg/sentry/platform/kvm` (8858 lines): `Gvx.Platform/Kvm/ (amd64 host side over IKvmHost; guest entry, arm64, TSC offset vDSO, and ioeventfd not ported)`
 - [x] `pkg/sentry/seccheck/sinks/null` (49 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/seccheck/sinks/remote` (298 lines): `Gvx.Sentry/Seccheck/`
 - [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/ (save and restore through the state model, with epoll, inotify, and file locks; Landlock without the unused CheckAccessFS walk); remaining: mount promises`
@@ -502,7 +499,7 @@ Ported: 326 of 385 packages, 570291 of 926773 non-test Go lines (61.54%).
 
 ### Level 27
 
-- [ ] `pkg/gvx` (24901 lines): partial, `Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files); remaining: checkpoint and restore (with the checkpoint control methods), rpcfs mounts (mount.serve), hostfs bind attachment by descriptor, extensions, WireGuard mode, kvm platform, the Windows and macOS terminal, helper process, volume directory link, and volume store host files, the macOS ephemeral staging file`
+- [ ] `pkg/gvx` (24901 lines): partial, `Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files); remaining: checkpoint and restore (with the checkpoint control methods), rpcfs mounts (mount.serve), hostfs bind attachment by descriptor, extensions, WireGuard mode, the Windows and macOS terminal, helper process, volume directory link, and volume store host files, the macOS ephemeral staging file`
 - [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/ (StateControl: Save, ConvertToStateSaveOpts, PostResume, PostRestore, the save/restore exec hooks); remaining: cuda-checkpoint (needs nvproxy), split filesystem checkpoints, external networking toggles (Profile writes no profile data)`
 
 ### Level 28
@@ -566,4 +563,7 @@ Ported: 326 of 385 packages, 570291 of 926773 non-test Go lines (61.54%).
 - `tools/upstream` (6651 lines): Go repository tool
 - `tools/gostateify/internal/testfixture` (339 lines): replaced by Gvx.State.Generators
 - `tools/androidprobe` (422 lines): Android is out of scope
+- `pkg/sentry/platform/kvm/mmapfilter` (68 lines): serves only the kvm platform
+- `pkg/sentry/platform/slimvm` (3125 lines): guest entry runs the Go runtime in guest ring 0, which .NET cannot do; removed by decision
+- `pkg/sentry/platform/kvm` (8858 lines): guest entry runs the Go runtime in guest ring 0, which .NET cannot do; removed by decision
 - `pkg/sentry/socket/plugin/stack` (1479 lines): links only with network_plugins, which needs cgo (plugin/cgo)

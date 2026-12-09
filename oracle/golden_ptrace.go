@@ -1,7 +1,6 @@
 package main
 
-// Golden data for pkg/sentry/platform/ptrace, its stubfilter package, and
-// pkg/sentry/platform/kvm/mmapfilter.
+// Golden data for pkg/sentry/platform/ptrace and its stubfilter package.
 //
 // filters.txt comes from the importable filter packages. The rest comes from
 // a temporary nested module under z.gfire.dev/gvx, because the ptrace
@@ -34,7 +33,6 @@ import (
 
 	"z.gfire.dev/gvx/pkg/seccomp"
 	"z.gfire.dev/gvx/pkg/seccomp/precompiledseccomp"
-	"z.gfire.dev/gvx/pkg/sentry/platform/kvm/mmapfilter"
 	"z.gfire.dev/gvx/pkg/sentry/platform/ptrace/stubfilter"
 )
 
@@ -104,19 +102,6 @@ func ptraceFilters(path string) error {
 		}
 		for _, p := range progs {
 			fmt.Fprintf(w, "stubpre %s %s\n", p.Name, ptraceWords(p.Bytecode32))
-		}
-		fmt.Fprintf(w, "mmapname %s\n", mmapfilter.ProgramName)
-		if err := ptraceProgramLines(w, mmapfilter.ProgramName, mmapfilter.Program); err != nil {
-			ferr = err
-			return
-		}
-		progs, err = mmapfilter.PrecompiledPrograms()
-		if err != nil {
-			ferr = err
-			return
-		}
-		for _, p := range progs {
-			fmt.Fprintf(w, "mmappre %s %s\n", p.Name, ptraceWords(p.Bytecode32))
 		}
 	})
 	if err != nil {

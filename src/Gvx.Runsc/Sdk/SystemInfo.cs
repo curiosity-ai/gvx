@@ -1,17 +1,13 @@
-// Port of pkg/gvx/system_info.go and probeKVMInfo of platform_kvm_linux.go.
+// Port of pkg/gvx/system_info.go.
 //
 // GoVersion reports the .NET runtime description, since there is no Go
-// runtime (docs/port/divergences.md). The kvm platform of pkg/gvx is not
-// ported, so its probe never finds a cached engine: it checks the host page
-// size, the lockdown state, and whether /dev/kvm opens.
+// runtime (docs/port/divergences.md). The kvm backend is not part of the
+// port, so its probe reports it unavailable as an unregistered platform.
 
 using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using Gvx.Errors;
-using Gvx.Interop;
 using Gvx.Oci;
-using HostlockdownPkg = Gvx.Hostlockdown.Hostlockdown;
-using LinuxAbi = Gvx.Abi.Linux;
 using TuningValues = Gvx.Tuning.Values;
 
 namespace Gvx.Sdk;
@@ -220,23 +216,9 @@ public static partial class GvxSdk
         }
     }
 
-    // Go: probeKVMInfo before any kvm platform was opened.
-    internal static (bool Available, string Detail) ProbeKVMInfo()
-    {
-        if (Gvx.HostArch.CheckHostPageSize() is { } pageErr)
-        {
-            return (false, pageErr);
-        }
-        if (HostlockdownPkg.IsLockedDown())
-        {
-            return (false, "unavailable after host lockdown");
-        }
-        int fd = Posix.Open("/dev/kvm\0"u8, LinuxAbi.O_RDWR | LinuxAbi.O_CLOEXEC, 0);
-        if (fd < 0)
-        {
-            return (false, $"open /dev/kvm: {((Errno)(-fd)).HostMessage()}");
-        }
-        Posix.Close(fd);
-        return (true, "available");
-    }
+    /// <summary>
+    /// Go: probeKVMInfo. The kvm backend is not ported (docs/port/divergences.md),
+    /// so it reports the error of a lookup of an unregistered platform.
+    /// </summary>
+    internal static (bool Available, string Detail) ProbeKVMInfo() => (false, $"unknown platform: {PlatformType.KVM}");
 }

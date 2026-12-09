@@ -5,8 +5,8 @@
 // The C# process runs the .NET runtime instead of the Go runtime, so the
 // allow list adds the runtime rules that the C# runsc Sentry uses
 // (DotnetFilters.Rules) and drops the cgo and Go-runtime-only rules. The
-// kvm deferred mmap trap is absent because the kvm platform of pkg/gvx is
-// not ported. Extension and helper process rules are absent because
+// kvm deferred mmap trap is absent because the kvm backend is not part of
+// the port. Extension and helper process rules are absent because
 // extensions are not ported.
 
 using Gvx.Runsc;

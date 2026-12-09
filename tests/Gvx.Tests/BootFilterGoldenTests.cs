@@ -11,9 +11,7 @@ using Gvx.Runsc.Boot.Filter.Config;
 using Gvx.Seccomp;
 using Gvx.Seccomp.PrecompiledSeccomp;
 using Gvx.Sentry.Platform;
-using Gvx.Sentry.Platform.Kvm;
 using Gvx.Sentry.Platform.Ptrace;
-using Gvx.Sentry.Platform.Slimvm;
 using Gvx.Sentry.Platform.Systrap;
 using BootFilter = Gvx.Runsc.Boot.Filter.Filter;
 using FilterConfig = Gvx.Runsc.Boot.Filter.Config.Config;
@@ -28,9 +26,11 @@ namespace Gvx.Tests;
 
 public class BootFilterGoldenTests
 {
-    /// <summary>The platforms Go's registry precompiles, in its sorted order.</summary>
-    internal static ISeccompInfo[] GoPlatforms() =>
-        [KvmSeccomp.SeccompInfo(), new PtraceSeccomp(), SlimvmSeccomp.SeccompInfo(), new SystrapSeccomp()];
+    /// <summary>
+    /// The platforms Go's registry precompiles, in its sorted order, without
+    /// kvm and slimvm, which the port lacks and the oracle leaves out.
+    /// </summary>
+    internal static ISeccompInfo[] GoPlatforms() => [new PtraceSeccomp(), new SystrapSeccomp()];
 
     private static string Hash(string s) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(s)).AsSpan(0, 8));
 

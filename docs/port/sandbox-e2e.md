@@ -56,7 +56,7 @@ A case with `steps` runs a sequence of runsc commands instead of `runsc run`, ea
 
 ## KVM Cases
 
-None yet. The harness can add `--platform=kvm` cases on a host with `/dev/kvm`. The Go runtime will run them; the C# `runsc` will fail at the first `Switch`, because the KVM port has the host side only (VM, vCPUs, memory slots, page tables) and no guest entry. Until guest entry exists, `KvmRealHostTests` checks the C# host side on such a host.
+None. The port removes the kvm and slimvm backends (docs/port/divergences.md), so the C# Sentry rejects `--platform=kvm` with "unknown platform: kvm".
 
 ## Safety
 

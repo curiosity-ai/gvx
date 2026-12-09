@@ -46,7 +46,7 @@ type osShadow struct {
 	rewrite map[string][][2]string
 	// replaceAll holds edits applied to every occurrence in every file,
 	// before rewrite. It points host calls at an emitter seam, such as
-	// hostsyscall.RawSyscall at a scripted fake (oracle/golden_kvm.go).
+	// unix.Fstat at a scripted fake (oracle/golden_ext4litedarwin.go).
 	replaceAll [][2]string
 	// module, when set, builds the copy as a nested module of that path
 	// under z.gfire.dev/gvx, so it may import the tree's internal packages.
