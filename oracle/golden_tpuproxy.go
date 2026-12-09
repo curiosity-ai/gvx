@@ -118,11 +118,18 @@ func goldenTpuproxy(dir string) error {
 			return err
 		}
 	}
-	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenTpuproxy$", "./"+tmpName)
-	// Bound the wait for output pipes a stray grandchild may hold open.
-	cmd.WaitDelay = time.Minute
-	cmd.Env = append(os.Environ(), "GVX_GOLDEN_TPUPROXY="+abs)
-	cmd.Stdout = os.Stderr
-	cmd.Stderr = os.Stderr
-	return runNested(cmd)
+	// Each test runs in its own process: the kernel fixture registers its
+	// syscall table, with the test's handlers, once per process.
+	for _, test := range []string{"TestGoldenTpuproxy", "TestGoldenTpuproxySave"} {
+		cmd := exec.Command("go", "test", "-count=1", "-run", "^"+test+"$", "./"+tmpName)
+		// Bound the wait for output pipes a stray grandchild may hold open.
+		cmd.WaitDelay = time.Minute
+		cmd.Env = append(os.Environ(), "GVX_GOLDEN_TPUPROXY="+abs)
+		cmd.Stdout = os.Stderr
+		cmd.Stderr = os.Stderr
+		if err := runNested(cmd); err != nil {
+			return err
+		}
+	}
+	return nil
 }

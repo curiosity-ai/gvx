@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 344 of 371 packages, 623863 of 911460 non-test Go lines (68.45%).
+Ported: 346 of 371 packages, 630946 of 911460 non-test Go lines (69.22%).
 
 ### Level 0
 
@@ -417,10 +417,10 @@ Ported: 344 of 371 packages, 623863 of 911460 non-test Go lines (68.45%).
 ### Level 20
 
 - [x] `pkg/sentry/devices/memdev` (957 lines): `Gvx.Sentry/Devices/Memdev/ (with /dev/kmsg)`
-- [ ] `pkg/sentry/devices/nvproxy` (8470 lines): partial, `Gvx.Sentry/Devices/Nvproxy/ (frontend, UVM, UVM tools, and nvidia-caps devices, driver ABI tables, seccomp rules, device remapping); remaining: checkpoint and restore of driver objects, DriverABIInfo (tools only)`
+- [ ] `pkg/sentry/devices/nvproxy` (8470 lines): partial, `Gvx.Sentry/Devices/Nvproxy/ (frontend, UVM, UVM tools, and nvidia-caps devices, driver ABI tables, seccomp rules, device remapping, save and restore of files and driver objects through the state model); remaining: DriverABIInfo (tools only)`
 - [x] `pkg/sentry/devices/rdmaproxy` (1978 lines): `Gvx.Sentry/Devices/Rdmaproxy/ (uverbs devices, RDMA_VERBS_IOCTL translation, page mirroring, event FDs, driver registry, seccomp rules)`
-- [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines): partial, `Gvx.Sentry/Devices/Tpuproxy/Accel/ (gasket device files, buffer pinning, interrupts, mmap); remaining: checkpoint and restore of open files`
-- [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines): partial, `Gvx.Sentry/Devices/Tpuproxy/Vfio/ (container, TPU group, and PCI device files, DMA pinning, mmap, device remapping types); remaining: checkpoint and restore of open files`
+- [x] `pkg/sentry/devices/tpuproxy/accel` (2994 lines): `Gvx.Sentry/Devices/Tpuproxy/Accel/ (gasket device files, buffer pinning, interrupts, mmap; like Go, a kernel with accel devices does not save)`
+- [x] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines): `Gvx.Sentry/Devices/Tpuproxy/Vfio/ (container, TPU group, and PCI device files, DMA pinning, mmap, device remapping, save and restore through the state model)`
 - [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
 - [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model, child cgroups with their base control files, event files, and open control files included; memory.max enforcer and cpu.max budgets); remaining: the control file sources of the cpu, cpuset, io, memory, and pids controllers, the kernel log, reported memory, and task CPU meters of the saved root state, and pausing the enforcer before a save`
 - [x] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): `Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them; save and restore through the state model)`
@@ -460,7 +460,7 @@ Ported: 344 of 371 packages, 623863 of 911460 non-test Go lines (68.45%).
 ### Level 23
 
 - [x] `pkg/sentry/devices/tundev` (284 lines): `Gvx.Sentry/Devices/Tundev/`
-- [ ] `pkg/sentry/fsimpl/sys` (4691 lines): partial, `Gvx.Sentry/Fsimpl/Sys/ (extension topologies of ext_xplat.go; save and restore through the state model; disk, net link, host, error, kcov, and bpffs inodes not saved yet); remaining: the RDMA tree (rdma.go)`
+- [ ] `pkg/sentry/fsimpl/sys` (4691 lines): partial, `Gvx.Sentry/Fsimpl/Sys/ (extension topologies of ext_xplat.go, the RDMA tree of rdma.go; save and restore through the state model); remaining: saving disk, net link, host, error, kcov, and bpffs inodes`
 - [x] `pkg/sentry/socket/unix` (1334 lines): `Gvx.Sentry/Socket/Unix/`
 - [x] `runsc/boot/filter/config` (1740 lines): `Gvx.Runsc/Boot/Filter/Config/`
 
@@ -496,7 +496,7 @@ Ported: 344 of 371 packages, 623863 of 911460 non-test Go lines (68.45%).
 ### Level 28
 
 - [x] `pkg/rungvx` (12888 lines): `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine), restore, push`
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy and tpuproxy checkpoints, the sysfs RDMA tree, plugin networks, NAT blob, compat log`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints and rootfs upper layer extraction, fscheckpoint, autosave, the nvproxy and TPU device remap metadata of save and restore (nvproxy.go, tpuproxy.go), plugin networks, NAT blob, compat log`
 
 ### Level 29
 

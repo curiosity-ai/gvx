@@ -276,9 +276,16 @@ func kernelHostOp(f *kernelFixture, line string) {
 	}
 }
 
+// kernelRestoreExtraContext, if set, adds values to the context of every
+// restore (sibling goldens: device remappings).
+var kernelRestoreExtraContext func(ctx context.Context) context.Context
+
 // kernelRestoreContext returns the context of a restore of f's checkpoint:
 // ctx with a new host file for each host file f imported.
 func kernelRestoreContext(f *kernelFixture, ctx context.Context) context.Context {
+	if kernelRestoreExtraContext != nil {
+		ctx = kernelRestoreExtraContext(ctx)
+	}
 	ctx = kernelExt4RestoreContext(f, ctx)
 	ctx = kernelPrivateRestoreContext(f, ctx)
 	imports := kernelHostImports[f]

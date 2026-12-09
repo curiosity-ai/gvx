@@ -608,27 +608,34 @@ internal sealed class TpuproxyGoldenDriver
         }
     }
 
-    /// <summary>Registers the devices and creates their nodes (Go setup).</summary>
-    public void Setup()
+    /// <summary>
+    /// Registers the devices and creates their nodes (Go setup); without
+    /// accel, only the VFIO container and TPU group 7 (Go setupVFIO).
+    /// </summary>
+    public void Setup(bool accel = true)
     {
         var sctx = F.K.SupervisorContext();
         var vfsObj = F.K.VFS();
         Vfio.Register(vfsObj, false);
         Vfio.RegisterTPUDevice(vfsObj, 0, 7, false);
         uint major = Vfio.GetTPUDeviceMajor(vfsObj);
-        Accel.RegisterTPUDevice(vfsObj, 0, false);
-        Accel.RegisterTPUDevice(vfsObj, 1, true);
-        F.Out.Add($"= drv register tpu={major} any={(Vfio.AnyDevicesOpen(vfsObj) ? "true" : "false")}");
+        if (accel)
+        {
+            Accel.RegisterTPUDevice(vfsObj, 0, false);
+            Accel.RegisterTPUDevice(vfsObj, 1, true);
+            F.Out.Add($"= drv register tpu={major} any={(Vfio.AnyDevicesOpen(vfsObj) ? "true" : "false")}");
+        }
         var root = F.Task(1).FSContext().RootDirectory();
         try
         {
-            foreach (var (path, dmajor, minor) in new (string, uint, uint)[]
+            var nodes = new (string, uint, uint)[]
             {
                 ("/vfio", Linux.MISC_MAJOR, Vfio.VFIO_MINOR),
                 ("/tpu7", major, 0),
                 ("/accel0", Linux.ACCEL_MAJOR, 0),
                 ("/accel1", Linux.ACCEL_MAJOR, 1),
-            })
+            };
+            foreach (var (path, dmajor, minor) in accel ? nodes : nodes[..2])
             {
                 var pop = new PathOperation { Root = root, Start = root, Path = Fspath.Path.Parse(Encoding.ASCII.GetBytes(path)) };
                 Errno err = vfsObj.MknodAt(sctx, F._creds, ref pop, new MknodOptions
@@ -737,9 +744,20 @@ internal sealed class TpuproxyGoldenDriver
                 F.Op(line);
                 break;
         }
-        foreach (string l in Host.Drain())
+        HostLines(false);
+    }
+
+    /// <summary>Prints the host calls since the last print, sorted when the order is the encoder's.</summary>
+    public void HostLines(bool sorted)
+    {
+        List<string> l = Host.Drain();
+        if (sorted)
         {
-            F.Out.Add("  h " + l);
+            l.Sort(StringComparer.Ordinal);
+        }
+        foreach (string h in l)
+        {
+            F.Out.Add("  h " + h);
         }
     }
 }
@@ -782,6 +800,92 @@ public sealed class TpuproxyGoldenTests
                     Assert.Equal(golden[i], f.Out[j]);
                 }
             }
+        }
+        finally
+        {
+            if (f.K.TaskSet()!.Root.TaskWithID(1) is not null)
+            {
+                f.K.Kill(Linux.WaitStatusExit(0));
+                f.K.WaitExited();
+            }
+            DeviceProxyHost.Current = old;
+            Vfio.ResetTPUDeviceMajorForTest();
+        }
+    }
+
+    /// <summary>
+    /// A checkpoint of open VFIO container, TPU group, and PCI device files
+    /// encodes Go's graph and releases their host files; Go's checkpoint
+    /// restores with TPU group 7 remapped to 9, reopening the container and
+    /// group files; a kernel with an accel device fails to save as Go's does
+    /// (tpuproxysave.txt, tpuproxysave.state, tpuproxysave.reload.state).
+    /// </summary>
+    [Fact]
+    public void SaveRestoreMatchesGo()
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        IDeviceProxyHost old = DeviceProxyHost.Current;
+        using IDisposable zeros = Rand.UseLocalReader(new KernelSaveScenario.ZeroStream());
+        var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
+        var d = new TpuproxyGoldenDriver(f);
+        DeviceProxyHost.Current = d.Host;
+        Vfio.ResetTPUDeviceMajorForTest();
+        f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet() });
+        try
+        {
+            string[] golden = Golden.Lines("tpuproxy", "tpuproxysave.txt");
+            d.Setup(accel: false);
+            f.Dump();
+            int i = f.Out.Count;
+            Assert.Equal(golden[..i], f.Out);
+            while (golden[i] != "> save")
+            {
+                d.Op(golden[i][2..]);
+                for (; i < f.Out.Count; i++)
+                {
+                    Assert.Equal(golden[i], f.Out[i]);
+                }
+            }
+            f.Quiesce();
+            f.Out.Add("> save");
+            byte[] saved = KernelSaveScenario.Save(f, graphEngine: false);
+            d.HostLines(true);
+            byte[] goState = Golden.Bytes("tpuproxy", "tpuproxysave.state");
+            // The host fd numbers of the files' mappable views come from the
+            // scripted host's eventfds (Go tpHostMask).
+            Func<string, string, string, string?> mask = static (t, fld, text) => KernelSaveGoldenTests.ProcessGlobals(t, fld, text)
+                ?? (fld == "fd" && t is "pkg/sentry/fsutil.MmapNoInternalFile" or "pkg/sentry/fsutil.MmapPreciseFile" ? "*" : null);
+            KernelSaveGoldenTests.AssertCanon(StateCanon.KernelText(new MemoryStream(goState), mask), StateCanon.KernelText(new MemoryStream(saved), mask));
+
+            f.Out.Add("> restore");
+            var remap = new TPUDeviceRemapping();
+            remap.NewGroupByOldGroup[7] = 9;
+            KernelTestFixture r = KernelTestFixture.Restore(goState, f, ctx => Context.WithValue(ctx, Vfio.CtxTPUDeviceRemapping, remap));
+            d.HostLines(false);
+            f.Out.Add("> resave");
+            byte[] resaved = KernelSaveScenario.Save(r, graphEngine: false);
+            d.HostLines(true);
+            byte[] goReload = Golden.Bytes("tpuproxy", "tpuproxysave.reload.state");
+            KernelSaveGoldenTests.AssertCanon(StateCanon.KernelText(new MemoryStream(goReload), mask), StateCanon.KernelText(new MemoryStream(resaved), mask));
+
+            f.Out.Add("> accel save");
+            Accel.RegisterTPUDevice(f.K.VFS(), 0, false);
+            var e = Assert.Throws<Gvx.State.StateException>(() => KernelSaveScenario.Save(f, graphEngine: false));
+            f.Out.Add("= error " + e.Message);
+            d.HostLines(true);
+            f.Out.Add("> killall");
+            f.K.Kill(Linux.WaitStatusExit(0));
+            f.K.WaitExited();
+            d.HostLines(false);
+            Assert.Equal(golden, f.Out);
+
+            // A C# checkpoint restores too.
+            KernelTestFixture r2 = KernelTestFixture.Restore(saved, f, ctx => Context.WithValue(ctx, Vfio.CtxTPUDeviceRemapping, remap));
+            Assert.Equal(["open /dev/vfio/vfio flags=0x20002 = vfio#3", "open /dev/vfio/9 flags=0x20002 = 9#2"], d.Host.Drain());
+            Assert.NotNull(r2.K);
         }
         finally
         {
