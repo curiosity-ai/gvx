@@ -507,7 +507,7 @@ Ported: 339 of 382 packages, 598056 of 914722 non-test Go lines (65.38%).
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
 - [x] `pkg/rungvx` (12888 lines): `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine), restore, push`
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy checkpoints, the TPU device remapping of a restore, plugin networks, NAT blob, compat log`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints and rootfs upper layer extraction, fscheckpoint, autosave, the nvproxy and TPU device remap metadata of save and restore (nvproxy.go, tpuproxy.go), plugin networks, NAT blob, compat log`
 
 ### Level 29
 
