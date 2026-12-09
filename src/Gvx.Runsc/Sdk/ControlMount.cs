@@ -1,10 +1,10 @@
 // Port of pkg/gvx/control_mount.go: mount.list, mount.add (tmpfs, an
 // ext4lite volume passed by descriptor, and a host bind mount by path),
-// mount.remount, and mount.remove.
+// mount.remount, and mount.remove. The rpcfs half (mount.serve and the
+// stream rpcfs client) is in ControlRpcfs.cs.
 //
-// Not ported: rpcfs mounts (mount.serve and the stream rpcfs client) and the
-// bind attachment of a directory descriptor, which needs a hostfs workspace
-// over a descriptor; mount.add answers UNSUPPORTED for it.
+// Not ported: the bind attachment of a directory descriptor, which needs a
+// hostfs workspace over a descriptor; mount.add answers UNSUPPORTED for it.
 
 using Gvx.Errors;
 using Gvx.GvxControl;
@@ -74,6 +74,7 @@ public sealed partial class Sandbox
             }
             out_.Add(info);
         }
+        AppendRPCMountInfos(out_);
         return out_;
 
         static string Or(string a, string b) => a.Length != 0 ? a : b;
@@ -489,6 +490,7 @@ public sealed partial class Sandbox
                         }
                     }
                 }
+                SetRPCMountReadOnly(target, req.ReadOnly);
                 string ro = req.ReadOnly ? "true" : "false";
                 EmitEvent("mount", "remount", new Dictionary<string, string> { ["target"] = target, ["read_only"] = ro });
                 stream.Reply(new Dictionary<string, object?> { ["target"] = target, ["read_only"] = req.ReadOnly });
@@ -573,6 +575,7 @@ public sealed partial class Sandbox
                 }
                 _ = closeVol?.Close();
                 _ = closeWS?.Close();
+                RemoveRPCMount(target);
 
                 EmitEvent("mount", "remove", new Dictionary<string, string> { ["target"] = target });
                 stream.Reply(new Dictionary<string, object?> { ["removed"] = target });
