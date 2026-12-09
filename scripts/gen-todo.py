@@ -271,6 +271,7 @@ PORTED = {
     "pkg/sentry/platform/ptrace/stubfilter": "Gvx.Platform/Ptrace/Stubfilter.cs",
     "pkg/sentry/platform/kvm/mmapfilter": "Gvx.Platform/Kvm/Mmapfilter.cs",
     "pkg/sentry/platform/kvm": "Gvx.Platform/Kvm/ (amd64 host side over IKvmHost; guest entry, arm64, TSC offset vDSO, and ioeventfd not ported)",
+    "pkg/sentry/platform/slimvm": "Gvx.Platform/Slimvm/ (amd64 host side over ISlimvmHost; guest entry not ported)",
     "pkg/safecopy": "Gvx.Memory/Safecopy/ (fault recovery not portable)",
     "pkg/sentry/hostfd": "Gvx.Sentry/Hostfd/",
     "pkg/aio": "Gvx.Host/Aio/",
@@ -339,7 +340,7 @@ PORTED = {
     "pkg/sentry/kernel/memevent": "Gvx.Sentry/Kernel/Memevent/",
 }
 PARTIAL = {
-    "pkg/gvx": "Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy); remaining: Sandbox New/Run/Close, kernel runner and boot VFS, stdio and TTY, networking setup, mounts opening, volumes, ephemeral volumes, control handlers, checkpoint and restore, extensions, host lockdown wiring",
+    "pkg/gvx": "Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter); remaining: control handlers, checkpoint and restore, extensions, Unix forwards, ext4lite and ephemeral volumes, WireGuard mode, kvm platform, system info probes",
     "pkg/sentry/socket/hostinet": "Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore",
     "runsc/boot": "Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log",
     "pkg/sentry/fsimpl/gofer": "Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes); remaining: save/restore",
@@ -351,7 +352,7 @@ PARTIAL = {
     "runsc/cmd/alias/bwrap": "Gvx.Runsc/Cmd/Alias/ (parser, sandbox preparation); remaining: the launch through sandboxexec/sandbox",
     "sandboxexec/sandbox": "Gvx.Runsc/Cmd/Alias/Bwrap.cs (Mount and MountType only); remaining: the sandbox API",
     "pkg/sentry/socket": "Gvx.Sentry/Socket/; Unix sockets save and restore through the state model; remaining: netstack save/restore",
-    "pkg/sentry/socket/netstack": "Gvx.Sentry/Socket/Netstack/; remaining: save/restore",
+    "pkg/sentry/socket/netstack": "Gvx.Sentry/Socket/Netstack/ (the stack, UDP, raw, and packet sockets save and restore; restoredStackCreator); remaining: save/restore of TCP sockets and packet mmap rings",
     "pkg/sentry/fsimpl/host": "Gvx.Sentry/Fsimpl/Host/ (save and restore of imported pipes and files through the state model, with host FDs remapped by restore key); remaining: save/restore of host TTYs, host file mappings, and partly read pipe buffers",
     "pkg/sentry/syscalls/linux": "Gvx.Sentry/Syscalls/Linux/; remaining: sysinfo",
     "pkg/sentry/fsimpl/proc": "Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys, and task directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of net directories, fd symlinks, fdinfo files, children files, and file descriptions other than kernfs ones",
@@ -360,13 +361,14 @@ PARTIAL = {
     "internal/gvxshim": "Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service; Linux and macOS lifecycle, pinning, log, stop server, main; macOS LOCAL_PEERCRED and pthread_fchdir_np bind; Windows DACL and owner checks, NtCreateFile opens, file identities, LockFileEx locks, protected named pipes behind the IShimListener seam, WaitNamedPipeW absence check, pipe log sink, CancelSynchronousIo bounded I/O; Windows os.Root pinning (WinRoot), handle-relative rename, start path with a detached CreateProcessW child, delete path; start and delete flows pinned by the gvxshimwin host golden); remaining: a first pass of that host golden on a Windows runner",
     "pkg/netbackend": "Gvx.Netbackend/ (NAT forwarder and DNS relay, port, dynamic, and control forwarders, NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: WireGuard data path (needs wireguard-go), NAT and PacketLink restore (needs netstack ResetConfig and Restore)",
     "pkg/sentry/platform/systrap": "Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI",
+    "pkg/sentry/fsimpl/ext4lite": "Gvx.Sentry/Fsimpl/Ext4lite/ (engine, JBD2 journal and replay, fsckLite, compaction, hole punching, fallocate modes, VFS filesystem with mapped pages, Linux storage backend); remaining: macOS and Windows storage backends, checkpoint save and restore (PrepareSave, CompleteRestore)",
     "pkg/sentry/fsimpl/hostfs": "Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; macOS backend: stat, flags, readdir, renameatx_np, statfs, case probe, volume trust, kqueue watcher backend; name codec wired into every host boundary); Windows handle backend: NtCreateFile opens, file ids and OpenFileById, POSIX rename and delete, reparse points, LockFileEx meta lock, punch, statfs, allocate, file size, open-handle registry, counted directory link counts, ReadDirectoryChangesW watcher backend with handle quiescing (IWatchBackend; the inotify script runs on every host through the hostfswatch host golden); remaining: RENAME_EXCHANGE/WHITEOUT, save/restore",
     "pkg/sentry/vfs": "Gvx.Sentry/Vfs/ (save and restore through the state model, with epoll, inotify, and file locks; Landlock without the unused CheckAccessFS walk); remaining: mount promises",
     "pkg/tcpip/transport/tcp": "Gvx.Tcpip/Transport/Tcp/; remaining: save and restore",
     "pkg/ring0": "Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)",
     "pkg/lisafs": "Gvx.Gofer/Lisafs/ (sample_message.go and stateify of refs and lists not ported)",
     "pkg/sentry/pgalloc": "Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings; SaveTo and LoadFrom without async page files); remaining: async page files",
-    "pkg/tcpip/stack": "Gvx.Tcpip/Stack/; remaining: save/restore, HasNICName and SetNICStackWithName (preserved NICs)",
+    "pkg/tcpip/stack": "Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, ResetConfig and Restore); remaining: save/restore of TCP endpoints, virtual preserved NICs, and neighbor entries",
     "pkg/tcpip/network/internal/ip": "Gvx.Tcpip/Network/Internal/Ip/; remaining: save/restore (DAD and GMP Restore)",
 }
 

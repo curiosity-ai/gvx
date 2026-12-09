@@ -42,8 +42,8 @@ internal sealed class MldState(Endpoint ep) : IMulticastGroupProtocol
         new IPv6SerializableHopByHopExtHdr(new IPv6RouterAlertOption { Value = IPv6RouterAlertValue.IPv6RouterAlertMLD }),
     };
 
-    private readonly Endpoint _ep = ep;
-    private readonly GenericMulticastProtocolState _genericMulticastProtocol = new();
+    internal readonly Endpoint _ep = ep;
+    internal readonly GenericMulticastProtocolState _genericMulticastProtocol = new();
 
     public bool Enabled() => _ep.Proto.Options.MLD.Enabled && !_ep.Nic.IsLoopback() && _ep.Enabled();
 
@@ -66,7 +66,7 @@ internal sealed class MldState(Endpoint ep) : IMulticastGroupProtocol
     /// <summary>Builds an MLDv2 report (ipv6.mldv2ReportBuilder).</summary>
     private sealed class Mldv2ReportBuilder(MldState mld) : IMulticastGroupProtocolV2ReportBuilder
     {
-        private readonly List<MLDv2ReportMulticastAddressRecordSerializer> _records = [];
+        internal readonly List<MLDv2ReportMulticastAddressRecordSerializer> _records = [];
 
         public void AddRecord(MulticastGroupProtocolV2ReportRecordType genericRecordType, Address groupAddress)
         {

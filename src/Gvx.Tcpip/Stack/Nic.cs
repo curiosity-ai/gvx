@@ -42,14 +42,14 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
 {
     internal readonly ILinkEndpoint Link;
     internal readonly Stack Stack;
-    private readonly NICID _id;
-    private string _name;
+    internal readonly NICID _id;
+    internal string _name;
     internal readonly string Kind;
     internal readonly object? Context;
     internal readonly uint MinMTU;
     internal readonly uint MaxMTU;
     internal readonly bool Multicast;
-    private readonly bool _allowExternalIPv4LoopbackTraffic;
+    internal readonly bool _allowExternalIPv4LoopbackTraffic;
 
     /// <summary>Whether the NIC is administratively down.</summary>
     internal Bool AdminDown;
@@ -57,23 +57,26 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
     /// <summary>The coordinator NIC this NIC is enslaved to, or null.</summary>
     internal Nic? Primary;
     internal readonly NICStats LocalStats;
-    private readonly NICStats _globalStats;
-    private RWMutex _enableDisableMu;
+    internal readonly NICStats _globalStats;
+    internal RWMutex _enableDisableMu;
     internal readonly Dictionary<NetworkProtocolNumber, INetworkEndpoint> NetworkEndpoints = [];
-    private readonly List<NetworkProtocolNumber> _disabledNetworkProtocols = [];
-    private Bool _enabled;
-    private Bool _spoofing;
-    private Bool _promiscuous;
-    private readonly Lock _packetEPsMu = new();
-    private readonly Dictionary<NetworkProtocolNumber, List<IPacketEndpoint>> _packetEPs = [];
-    private readonly IQueueingDiscipline _qDisc;
-    private readonly bool _deliverLinkPackets;
+    internal readonly List<NetworkProtocolNumber> _disabledNetworkProtocols = [];
+    internal Bool _enabled;
+    internal Bool _spoofing;
+    internal Bool _promiscuous;
+    internal readonly Lock _packetEPsMu = new();
+    internal readonly Dictionary<NetworkProtocolNumber, List<IPacketEndpoint>> _packetEPs = [];
+    internal readonly IQueueingDiscipline _qDisc;
+    internal readonly bool _deliverLinkPackets;
     internal readonly Dictionary<NetworkProtocolNumber, LinkResolver> LinkAddrResolvers = [];
     internal readonly PacketsPendingLinkResolution LinkResQueue;
-    private readonly Dictionary<NetworkProtocolNumber, IDuplicateAddressDetector> _duplicateAddressDetectors = [];
+    internal readonly Dictionary<NetworkProtocolNumber, IDuplicateAddressDetector> _duplicateAddressDetectors = [];
 
-    private sealed class DelegatingQueueingDiscipline(ILinkWriter w) : IQueueingDiscipline
+    internal sealed class DelegatingQueueingDiscipline(ILinkWriter w) : IQueueingDiscipline
     {
+        /// <summary>The link writer packets go to (Go: LinkWriter).</summary>
+        internal ILinkWriter LinkWriter => w;
+
         public void Close()
         {
         }
@@ -100,7 +103,7 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
         }
     }
 
-    private readonly bool _experimentIPOptionEnabled;
+    internal readonly bool _experimentIPOptionEnabled;
 
     /// <summary>Reports whether the NIC supports the experiment IP option (GetExperimentIPOptionEnabled).</summary>
     internal bool GetExperimentIPOptionEnabled() => _experimentIPOptionEnabled;
@@ -147,6 +150,15 @@ internal sealed class Nic : INetworkInterface, INetworkDispatcher, ITransportDis
     {
         local.IncrementBy(v);
         global.IncrementBy(v);
+    }
+
+    /// <summary>Drops the packet endpoints of a restored NIC (Go: clear(nic.packetEPs) in Stack.Restore).</summary>
+    internal void ClearPacketEndpoints()
+    {
+        lock (_packetEPsMu)
+        {
+            _packetEPs.Clear();
+        }
     }
 
     internal INetworkEndpoint? GetNetworkEndpoint(NetworkProtocolNumber proto) =>

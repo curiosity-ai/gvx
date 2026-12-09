@@ -153,10 +153,10 @@ public sealed partial class Stack : IStackHandler
     private static readonly Duration DefaultTCPInvalidRateLimit = 500 * Duration.Millisecond;
 
     // Guarded by _optMu, which stands in for the stack mutex of Go.
-    private readonly Lock _optMu = new();
-    private (long Min, long Default, long Max) _sendBufferSize = (MinBufferSize, DefaultBufferSize, DefaultMaxBufferSize);
-    private (long Min, long Default, long Max) _receiveBufferSize = (MinBufferSize, DefaultBufferSize, DefaultMaxBufferSize);
-    private Duration _tcpInvalidRateLimit = DefaultTCPInvalidRateLimit;
+    internal readonly Lock _optMu = new();
+    internal (long Min, long Default, long Max) _sendBufferSize = (MinBufferSize, DefaultBufferSize, DefaultMaxBufferSize);
+    internal (long Min, long Default, long Max) _receiveBufferSize = (MinBufferSize, DefaultBufferSize, DefaultMaxBufferSize);
+    internal Duration _tcpInvalidRateLimit = DefaultTCPInvalidRateLimit;
 
     /// <summary>
     /// Sets a stack option: a SendBufferSizeOption, ReceiveBufferSizeOption,

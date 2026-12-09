@@ -423,7 +423,7 @@ public readonly struct Subnet : IEquatable<Subnet>
     private readonly Address _address;
     private readonly AddressMask _mask;
 
-    private Subnet(Address a, AddressMask m)
+    internal Subnet(Address a, AddressMask m)
     {
         _address = a;
         _mask = m;

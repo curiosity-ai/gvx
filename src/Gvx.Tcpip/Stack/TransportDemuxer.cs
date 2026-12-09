@@ -223,9 +223,9 @@ internal sealed partial class MultiPortEndpoint(TransportDemuxer demux, NetworkP
     internal readonly TransportDemuxer Demux = demux;
     internal readonly NetworkProtocolNumber NetProto = netProto;
     internal readonly TransportProtocolNumber TransProto = transProto;
-    private FlagCounter _flags;
-    private RWMutex _mu;
-    private readonly List<ITransportEndpoint> _endpoints = [];
+    internal FlagCounter _flags;
+    internal RWMutex _mu;
+    internal readonly List<ITransportEndpoint> _endpoints = [];
 
     internal List<ITransportEndpoint> TransportEndpoints()
     {
@@ -355,12 +355,12 @@ internal sealed partial class MultiPortEndpoint(TransportDemuxer demux, NetworkP
 /// <summary>Delivers packets to transport endpoints by 4-tuple (stack.transportDemuxer).</summary>
 internal sealed partial class TransportDemuxer
 {
-    private readonly Stack _stack;
-    private readonly Dictionary<ProtocolIDs, TransportEndpoints> _protocol = [];
+    internal readonly Stack _stack;
+    internal readonly Dictionary<ProtocolIDs, TransportEndpoints> _protocol = [];
 
     // Protocols that take packets through QueuePacket instead of
     // HandlePacket (queuedProtocols).
-    private readonly Dictionary<ProtocolIDs, IQueuedTransportProtocol> _queuedProtocols = [];
+    internal readonly Dictionary<ProtocolIDs, IQueuedTransportProtocol> _queuedProtocols = [];
 
     /// <summary>The endpoints of one protocol pair, or null when the stack lacks it.</summary>
     internal TransportEndpoints? Endpoints(NetworkProtocolNumber net, TransportProtocolNumber trans) =>

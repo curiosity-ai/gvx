@@ -54,10 +54,10 @@ internal sealed class IgmpState(Endpoint ep) : IMulticastGroupProtocol
 
     private static readonly IPv4SerializableOption[] RouterAlertOption = [new IPv4SerializableRouterAlertOption()];
 
-    private readonly Endpoint _ep = ep;
-    private readonly GenericMulticastProtocolState _genericMulticastProtocol = new();
-    private IgmpProtocolMode _mode;
-    private Job _igmpV1Job = null!;
+    internal readonly Endpoint _ep = ep;
+    internal readonly GenericMulticastProtocolState _genericMulticastProtocol = new();
+    internal IgmpProtocolMode _mode;
+    internal Job _igmpV1Job = null!;
 
     public bool Enabled() => _ep.Proto.Options.IGMP.Enabled && !_ep.Nic.IsLoopback() && _ep.Enabled();
 
@@ -97,7 +97,7 @@ internal sealed class IgmpState(Endpoint ep) : IMulticastGroupProtocol
     /// <summary>Builds an IGMPv3 report (ipv4.igmpv3ReportBuilder).</summary>
     private sealed class Igmpv3ReportBuilder(IgmpState igmp) : IMulticastGroupProtocolV2ReportBuilder
     {
-        private readonly List<IGMPv3ReportGroupAddressRecordSerializer> _records = [];
+        internal readonly List<IGMPv3ReportGroupAddressRecordSerializer> _records = [];
 
         public void AddRecord(MulticastGroupProtocolV2ReportRecordType genericRecordType, Address groupAddress)
         {

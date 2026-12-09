@@ -23,6 +23,7 @@
     <Compile Include="..\..\tests\Gvx.Tests\PtraceTestEnv.cs" Link="PtraceTestEnv.cs" />
     <!-- The scripted /dev/kvm shared with the kvm golden tests. -->
     <Compile Include="..\..\tests\Gvx.Tests\KvmEmHost.cs" Link="KvmEmHost.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\SlimvmEmHost.cs" Link="SlimvmEmHost.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Gvx.Base\Gvx.Base.csproj" />
@@ -58,6 +59,7 @@
     <Compile Include="..\..\tests\Gvx.Tests\OverlayTestState.cs" Link="OverlayTestState.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\GoferClientTestState.cs" Link="GoferClientTestState.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\ErofsfsTestState.cs" Link="ErofsfsTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\Ext4liteTestState.cs" Link="Ext4liteTestState.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\Golden.cs" Link="Golden.cs" />
     <Compile Include="..\..\tests\Gvx.Tests\SentryFsTestState.cs" Link="SentryFsTestState.cs" />
   </ItemGroup>

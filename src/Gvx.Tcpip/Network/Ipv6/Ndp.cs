@@ -267,16 +267,16 @@ internal sealed class RtrSolicitTimer
 /// <summary>The per-interface NDP state (ipv6.ndpState).</summary>
 internal sealed class NdpState : IDADProtocol
 {
-    private Endpoint _ep = null!;
+    internal Endpoint _ep = null!;
     internal NDPConfigurations Configs;
     internal readonly DAD Dad = new();
-    private Dictionary<OffLinkRoute, OffLinkRouteState>? _offLinkRoutes;
-    private RtrSolicitTimer? _rtrSolicitTimer;
-    private Dictionary<Subnet, OnLinkPrefixState> _onLinkPrefixes = null!;
-    private Dictionary<Subnet, SlaacPrefixState> _slaacPrefixes = null!;
-    private DHCPv6ConfigurationFromNDPRA _dhcpv6Configuration;
-    private readonly byte[] _temporaryIIDHistory = new byte[H.IIDSize];
-    private Duration _temporaryAddressDesyncFactor;
+    internal Dictionary<OffLinkRoute, OffLinkRouteState>? _offLinkRoutes;
+    internal RtrSolicitTimer? _rtrSolicitTimer;
+    internal Dictionary<Subnet, OnLinkPrefixState> _onLinkPrefixes = null!;
+    internal Dictionary<Subnet, SlaacPrefixState> _slaacPrefixes = null!;
+    internal DHCPv6ConfigurationFromNDPRA _dhcpv6Configuration;
+    internal readonly byte[] _temporaryIIDHistory = new byte[H.IIDSize];
+    internal Duration _temporaryAddressDesyncFactor;
 
     private INDPDispatcher? Disp => _ep.Proto.Options.NDPDisp;
 

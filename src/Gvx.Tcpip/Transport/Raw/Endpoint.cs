@@ -42,30 +42,30 @@ internal sealed class RawPacket : IDatagramEntry<RawPacket>
 }
 
 /// <summary>A raw socket endpoint (raw.endpoint). It is safe for concurrent use.</summary>
-internal sealed class Endpoint : DefaultSocketOptionsHandler, IEndpoint, IRawTransportEndpoint
+internal sealed class Endpoint : DefaultSocketOptionsHandler, IEndpoint, IRawTransportEndpoint, IRestoredEndpoint
 {
     internal readonly StackT Stack;
-    private readonly TransportProtocolNumber _transProto;
-    private readonly Queue? _waiterQueue;
-    private readonly bool _associated;
+    internal readonly TransportProtocolNumber _transProto;
+    internal readonly Queue? _waiterQueue;
+    internal readonly bool _associated;
     internal readonly NetEndpoint Net = new();
-    private readonly TransportEndpointStats _stats = new();
-    private readonly SocketOptions _ops = new();
+    internal readonly TransportEndpointStats _stats = new();
+    internal readonly SocketOptions _ops = new();
 
-    private readonly Lock _rcvMu = new();
-    private DatagramList<RawPacket> _rcvList;
-    private long _rcvBufSize;
-    private bool _rcvClosed;
-    private bool _rcvDisabled;
+    internal readonly Lock _rcvMu = new();
+    internal DatagramList<RawPacket> _rcvList;
+    internal long _rcvBufSize;
+    internal bool _rcvClosed;
+    internal bool _rcvDisabled;
 
-    private RWMutex _mu;
+    internal RWMutex _mu;
 
     // The offset of the checksum in the transport data of IPv6 packets; -1
     // means no checksum (IPV6_CHECKSUM).
-    private long _ipv6ChecksumOffset;
-    private readonly uint[] _icmpv6Filter = new uint[8];
+    internal long _ipv6ChecksumOffset;
+    internal readonly uint[] _icmpv6Filter = new uint[8];
 
-    private Endpoint(StackT s, NetworkProtocolNumber netProto, TransportProtocolNumber transProto, Queue waiterQueue, bool associated)
+    internal Endpoint(StackT s, NetworkProtocolNumber netProto, TransportProtocolNumber transProto, Queue waiterQueue, bool associated)
     {
         long ipv6ChecksumOffset = -1;
         if (netProto == H.IPv6ProtocolNumber && transProto == H.ICMPv6ProtocolNumber)

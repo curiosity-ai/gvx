@@ -617,6 +617,8 @@ public sealed partial class Kernel : INamespaceInodeGetter
                     _cpuClockTickerRunning = true;
                     Monitor.PulseAll(_runningTasksMu);
                 }
+                // Wake anything parked while the kernel was idle (Go: close(k.taskActivityCh)).
+                SignalTaskActivityLocked();
                 TimekeeperField!.AddRef();
                 _runningTasks.Store(1);
                 return;

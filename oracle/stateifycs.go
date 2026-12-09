@@ -292,6 +292,13 @@ func (g *smGen) savedType(n *types.Named, st *types.Struct, i int) (types.Type, 
 }
 
 // walk queues the named structs that t reaches and records pointer targets.
+// smValueStructs lists struct types that stay C# structs although Go points
+// to them. Go holds them by value almost everywhere; the few pointers to
+// them address separate objects, which the model boxes (GoBox).
+var smValueStructs = map[string]bool{
+	"pkg/tcpip.MonotonicTime": true,
+}
+
 // smUnsavedEmpty reports whether n is a struct with no fields that is not
 // savable (it has no StateTypeName method), such as
 // tcpip.DefaultSocketOptionsHandler.
@@ -307,7 +314,7 @@ func smUnsavedEmpty(n *types.Named) bool {
 func (g *smGen) walk(t types.Type, work *[]*types.Named) {
 	switch u := t.(type) {
 	case *types.Named:
-		if smUnsavedEmpty(u) {
+		if smUnsavedEmpty(u) || smIsTime(u) {
 			return
 		}
 		if _, ok := u.Underlying().(*types.Struct); ok {
@@ -319,7 +326,7 @@ func (g *smGen) walk(t types.Type, work *[]*types.Named) {
 		g.walk(types.Unalias(u), work)
 	case *types.Pointer:
 		if n, ok := types.Unalias(u.Elem()).(*types.Named); ok {
-			if _, ok := n.Underlying().(*types.Struct); ok {
+			if _, ok := n.Underlying().(*types.Struct); ok && !smValueStructs[smQualName(n)] {
 				g.pointed[n] = true
 			}
 		}
@@ -439,6 +446,10 @@ func (g *smGen) csType(t types.Type, attrs *[]string, top bool) (string, string,
 			// The wire engine saves it as an anonymous struct{}.
 			return "global::Gvx.State.GoEmpty", "", nil
 		}
+		if smIsTime(u) {
+			// pkg/state saves time.Time as its MarshalBinary form.
+			return "global::Gvx.Sentry.StateModel.Time.Time", "", nil
+		}
 		if _, ok := u.Underlying().(*types.Struct); ok {
 			mt := g.types[u]
 			if mt == nil {
@@ -489,6 +500,15 @@ func (g *smGen) csType(t types.Type, attrs *[]string, top bool) (string, string,
 		}
 		return "", "", fmt.Errorf("basic type %s", u)
 	case *types.Pointer:
+		if bt, ok := types.Unalias(u.Elem()).(*types.Basic); ok && top {
+			// A pointer to an unnamed primitive object (tcpip.jobInstance.done).
+			var inner []string
+			cs, gt, err := g.csType(bt, &inner, false)
+			if err != nil || gt != "" {
+				return "", "", fmt.Errorf("pointer to %s", bt)
+			}
+			return "global::Gvx.State.GoBox<" + cs + ">?", "*" + bt.Name(), nil
+		}
 		n, ok := types.Unalias(u.Elem()).(*types.Named)
 		if !ok {
 			return "", "", fmt.Errorf("pointer to %s", u.Elem())
@@ -512,6 +532,10 @@ func (g *smGen) csType(t types.Type, attrs *[]string, top bool) (string, string,
 			return "global::Gvx.State.GoBox<" + cs + ">?", "*" + bt.Name(), nil
 		}
 		mt := g.types[n]
+		if mt != nil && !mt.class && smValueStructs[smQualName(n)] && top {
+			// A pointer to a value struct object (ipv6 validUntil).
+			return "global::Gvx.State.GoBox<" + g.ref(mt) + ">?", "", nil
+		}
 		if mt == nil || !mt.class {
 			return "", "", fmt.Errorf("pointer to unmodeled %s", n)
 		}
@@ -685,4 +709,16 @@ func (g *smGen) codecExpr(t types.Type) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("no codec for %s", t)
+}
+
+// smQualName is the registered name of n ("pkg/tcpip.MonotonicTime").
+func smQualName(n *types.Named) string {
+	return strings.TrimPrefix(n.Obj().Pkg().Path(), stateModule) + "." + n.Obj().Name()
+}
+
+// smIsTime reports whether n is time.Time, which pkg/state registers as a
+// binary type (registerBinary). Its model is hand-written
+// (src/Gvx.Sentry/StateModel/TimeModel.cs).
+func smIsTime(n *types.Named) bool {
+	return n.Obj().Pkg() != nil && n.Obj().Pkg().Path() == "time" && n.Obj().Name() == "Time"
 }

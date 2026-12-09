@@ -75,7 +75,7 @@ public sealed class GenericMulticastProtocolState
     /// <summary>The default query interval (RFC 3376 8.2, RFC 3810 9.2).</summary>
     public static readonly Duration DefaultQueryInterval = Duration.FromSeconds(125);
 
-    private enum ProtocolMode
+    internal enum ProtocolMode
     {
         V2,
         V1,
@@ -83,7 +83,7 @@ public sealed class GenericMulticastProtocolState
     }
 
     // The state of one group (multicastGroupState).
-    private sealed class GroupState
+    internal sealed class GroupState
     {
         internal ulong Joins;
         internal byte TransmissionLeft;
@@ -105,18 +105,18 @@ public sealed class GenericMulticastProtocolState
         internal void ClearQueriedIncludeSources() => QueriedIncludeSources.Clear();
     }
 
-    private GenericMulticastProtocolOptions _opts;
-    private Dictionary<Address, GroupState>? _memberships;
-    private Lock _protocolMU = null!;
-    private byte _robustnessVariable;
-    private Duration _queryInterval;
-    private ProtocolMode _mode;
-    private ITimer? _modeTimer;
-    private ITimer? _generalQueryV2Timer;
-    private MonotonicTime _generalQueryV2TimerFiresAt;
-    private bool _generalQueryV2TimerFiresAtSet;
-    private ITimer? _stateChangedReportV2Timer;
-    private bool _stateChangedReportV2TimerSet;
+    internal GenericMulticastProtocolOptions _opts;
+    internal Dictionary<Address, GroupState>? _memberships;
+    internal Lock _protocolMU = null!;
+    internal byte _robustnessVariable;
+    internal Duration _queryInterval;
+    internal ProtocolMode _mode;
+    internal ITimer? _modeTimer;
+    internal ITimer? _generalQueryV2Timer;
+    internal MonotonicTime _generalQueryV2TimerFiresAt;
+    internal bool _generalQueryV2TimerFiresAtSet;
+    internal ITimer? _stateChangedReportV2Timer;
+    internal bool _stateChangedReportV2TimerSet;
 
     /// <summary>Reports whether the protocol is in version 1 mode (GetV1ModeLocked).</summary>
     public bool GetV1ModeLocked() => _mode switch

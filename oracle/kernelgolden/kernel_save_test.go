@@ -30,6 +30,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 	"unsafe"
 
 	"gvx.oracle/statecanon"
@@ -39,11 +40,23 @@ import (
 	"z.gfire.dev/gvx/pkg/memutil"
 	"z.gfire.dev/gvx/pkg/rand"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/devpts"
+	"z.gfire.dev/gvx/pkg/sentry/inet"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
 	"z.gfire.dev/gvx/pkg/sentry/pgalloc"
+	"z.gfire.dev/gvx/pkg/sentry/socket/netstack"
 	"z.gfire.dev/gvx/pkg/sentry/usage"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
+	"z.gfire.dev/gvx/pkg/tcpip"
+	"z.gfire.dev/gvx/pkg/tcpip/link/loopback"
+	"z.gfire.dev/gvx/pkg/tcpip/network/arp"
+	"z.gfire.dev/gvx/pkg/tcpip/network/ipv4"
+	"z.gfire.dev/gvx/pkg/tcpip/network/ipv6"
+	"z.gfire.dev/gvx/pkg/tcpip/stack"
+	"z.gfire.dev/gvx/pkg/tcpip/transport/icmp"
+	"z.gfire.dev/gvx/pkg/tcpip/transport/raw"
+	"z.gfire.dev/gvx/pkg/tcpip/transport/tcp"
+	"z.gfire.dev/gvx/pkg/tcpip/transport/udp"
 )
 
 // kernelZeroReader is a random source of zeros.
@@ -440,6 +453,47 @@ var kernelSaveScenarios = []struct {
 		"sock fwrite 6 78",
 		"close 2 5",
 	}},
+	// A netstack root network namespace with only a loopback NIC and no
+	// sockets, as runsc builds with --network=none.
+	{"netlo", nil, []string{
+		"fork 1",
+		"exit 2 0",
+		"wait 1 2 0x0",
+	}},
+	// Netstack UDP sockets on loopback: a bound socket with two queued
+	// datagrams, a connected sender, an unbound socket with options, an
+	// IPv6 socket, and raw and packet sockets with queued packets.
+	{"netudp", []string{
+		"sock socket 2 2 0",
+		"sock bind 0 in:127.0.0.1:2000",
+		"sock socket 2 2 0",
+		"sock connect 1 in:127.0.0.1:2000",
+		"sock socket 2 3 17",
+		"sock socket 17 2 768",
+		"sock send 1 0 616263",
+		"sock send 1 0 6465",
+		"sock socket 2 2 0",
+		"sock setopt 4 1 7 00400000",
+		"sock socket 10 2 0",
+		"sock bind 5 in6:00000000000000000000000000000001:2001:0",
+		"sock send 5 0 7a in6:00000000000000000000000000000001:2001:0",
+	}, []string{
+		"sock recv 0 0 16",
+		"sock name 1",
+		"sock peer 1",
+		"sock recvraw 2 0 64",
+		"sock recvraw 2 0 64",
+		"sock recvx 3 0 64",
+		"sock recvx 3 0 64",
+		"sock recv 0 0 16",
+		"sock recv 0 0 16",
+		"sock getopt 4 1 7 4",
+		"sock recv 5 0 16",
+		"sock send 1 0 7778",
+		"sock recv 0 0 16",
+		"sock send 4 0 79 in:127.0.0.1:2000",
+		"sock recv 0 0 16",
+	}},
 	// A cgroup v1 hierarchy with every controller: a child cgroup that
 	// holds a forked process, control values written in the child and the
 	// root, a device rule, a partly read file, and directory fds.
@@ -537,6 +591,10 @@ var kernelSaveScenarios = []struct {
 	}},
 }
 
+// kernelSaveNet names the scenarios whose root network namespace holds a
+// netstack (kernelLoNetNS); the others have none.
+var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true}
+
 func TestGoldenKernelSave(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")
 	if dir == "" {
@@ -546,9 +604,14 @@ func TestGoldenKernelSave(t *testing.T) {
 	rand.Reader = kernelZeroReader{}
 	defer func() { rand.Reader = oldReader }()
 	kernelStartFdnotifier(t)
+	// Netstack packets record their arrival time, whose saved form names
+	// the zone.
+	oldLocal := time.Local
+	time.Local = time.UTC
+	defer func() { time.Local = oldLocal }()
 	for _, sc := range kernelSaveScenarios {
 		kernelBubble(t, func(t *testing.T) {
-			f, state := kernelSaveScenario(t, sc.script)
+			f, state := kernelSaveScenario(t, sc.script, kernelSaveNet[sc.name])
 			state = kernelWriteState(t, dir, sc.name+".state", state)
 			// Restore the committed stream, which the C# tests load too.
 			r := kernelRestore(t, f, state)
@@ -661,7 +724,7 @@ func kernelRestore(t *testing.T, f *kernelFixture, state []byte) *kernelFixture 
 		clocks: f.clocks,
 	}
 	kernelCur = r
-	if err := k.LoadFrom(kernelRestoreContext(f, k.SupervisorContext()), bytes.NewReader(state), nil, nil, nil, f.clocks, &vfs.CompleteRestoreOptions{}, nil); err != nil {
+	if err := k.LoadFrom(kernelRestoreContext(f, k.SupervisorContext()), bytes.NewReader(state), nil, nil, kernelLoNetworkArgs{}, f.clocks, &vfs.CompleteRestoreOptions{}, nil); err != nil {
 		t.Fatalf("LoadFrom: %v", err)
 	}
 	return r
@@ -669,10 +732,14 @@ func kernelRestore(t *testing.T, f *kernelFixture, state []byte) *kernelFixture 
 
 // kernelSaveScenario runs script on a fresh fixture kernel and returns the
 // fixture and its SaveTo output.
-func kernelSaveScenario(t *testing.T, script []string) (*kernelFixture, []byte) {
+func kernelSaveScenario(t *testing.T, script []string, net bool) (*kernelFixture, []byte) {
 	kernelKeyNext = 0x100
 	fs := procfsFeatureSet()
-	f := newKernelFixtureOpts(t, bufio.NewWriter(io.Discard), kernelFixtureOpts{bubble: true, featureSet: &fs})
+	opts := kernelFixtureOpts{bubble: true, featureSet: &fs}
+	if net {
+		opts.netns = kernelLoNetNS
+	}
+	f := newKernelFixtureOpts(t, bufio.NewWriter(io.Discard), opts)
 	var sf *sockFixture
 	for _, line := range script {
 		kernelSaveOp(f, &sf, line)
@@ -900,4 +967,64 @@ func kernelSortSlots(oc reflect.Value) {
 		kernelField(order, "head").Set(slots[0])
 		kernelField(order, "tail").Set(slots[len(slots)-1])
 	}
+}
+
+// kernelLoNetNS builds a root network namespace whose netstack has the
+// protocols and options of runsc's sandbox stack and only a loopback NIC:
+// lo (NIC 1) with 127.0.0.1/8 and ::1/128.
+func kernelLoNetNS(userNS *auth.UserNamespace) *inet.Namespace {
+	s := stack.New(stack.Options{
+		NetworkProtocols:   []stack.NetworkProtocolFactory{ipv4.NewProtocol, ipv6.NewProtocol, arp.NewProtocol},
+		TransportProtocols: []stack.TransportProtocolFactory{tcp.NewProtocol, udp.NewProtocol, icmp.NewProtocol4, icmp.NewProtocol6},
+		HandleLocal:        true,
+		RawFactory:         raw.EndpointFactory{},
+	})
+	sack := tcpip.TCPSACKEnabled(true)
+	if err := s.SetTransportProtocolOption(tcp.ProtocolNumber, &sack); err != nil {
+		panic(fmt.Sprintf("SACK: %v", err))
+	}
+	ttl := tcpip.DefaultTTLOption(netstack.DefaultTTL)
+	if err := s.SetNetworkProtocolOption(ipv4.ProtocolNumber, &ttl); err != nil {
+		panic(fmt.Sprintf("TTL: %v", err))
+	}
+	if err := s.SetNetworkProtocolOption(ipv6.ProtocolNumber, &ttl); err != nil {
+		panic(fmt.Sprintf("TTL: %v", err))
+	}
+	mrb := tcpip.TCPModerateReceiveBufferOption(true)
+	if err := s.SetTransportProtocolOption(tcp.ProtocolNumber, &mrb); err != nil {
+		panic(fmt.Sprintf("moderate receive buffer: %v", err))
+	}
+	kernelLoConfigure(s)
+	return inet.NewRootNamespace(netstack.NewStack(s, 1), nil, userNS)
+}
+
+// kernelLoConfigure creates the loopback NIC of kernelLoNetNS on s, with its
+// addresses and routes.
+func kernelLoConfigure(s *stack.Stack) {
+	if err := s.CreateNICWithOptions(1, loopback.New(), stack.NICOptions{Name: "lo"}); err != nil {
+		panic(fmt.Sprintf("lo: %v", err))
+	}
+	lo6 := tcpip.AddrFrom16([16]byte{15: 1})
+	for _, a := range []tcpip.ProtocolAddress{
+		{Protocol: ipv4.ProtocolNumber, AddressWithPrefix: tcpip.AddressWithPrefix{Address: tcpip.AddrFrom4([4]byte{127, 0, 0, 1}), PrefixLen: 8}},
+		{Protocol: ipv6.ProtocolNumber, AddressWithPrefix: tcpip.AddressWithPrefix{Address: lo6, PrefixLen: 128}},
+	} {
+		if err := s.AddProtocolAddress(1, a, stack.AddressProperties{}); err != nil {
+			panic(fmt.Sprintf("AddProtocolAddress: %v", err))
+		}
+	}
+	lo4, _ := tcpip.NewSubnet(tcpip.AddrFrom4([4]byte{127, 0, 0, 0}), tcpip.MaskFromBytes([]byte{255, 0, 0, 0}))
+	s.SetRouteTable([]tcpip.Route{
+		{Destination: lo4, NIC: 1},
+		{Destination: lo6.WithPrefix().Subnet(), NIC: 1},
+	})
+}
+
+// kernelLoNetworkArgs configures a restored netstack as runsc's restore
+// does after Stack.ResetConfig: it creates the loopback NIC again.
+type kernelLoNetworkArgs struct{}
+
+func (kernelLoNetworkArgs) ConfigureNetwork(st inet.Stack) error {
+	kernelLoConfigure(st.(*netstack.Stack).Stack)
+	return nil
 }

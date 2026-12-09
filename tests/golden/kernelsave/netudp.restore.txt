@@ -1,0 +1,31 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:?]
+> recv 0 0 16
+= 3 f=0x0 from=in:127.0.0.1:e0 d=616263 c=
+> name 1
+= in:127.0.0.1:e0
+> peer 1
+= in:127.0.0.1:2000
+> recvraw 2 0 64
+= 31 f=0x0 from=in:127.0.0.1:0 d=3e8007d0000b0000616263 c=
+> recvraw 2 0 64
+= 30 f=0x0 from=in:127.0.0.1:0 d=3e8007d0000a00006465 c=
+> recvx 3 0 64
+= -11
+> recvx 3 0 64
+= -11
+> recv 0 0 16
+= 2 f=0x0 from=in:127.0.0.1:e0 d=6465 c=
+> recv 0 0 16
+= -11
+> getopt 4 1 7 4
+= 00800000
+> recv 5 0 16
+= 1 f=0x0 from=in6:00000000000000000000000000000001:2001:0:0 d=7a c=
+> send 1 0 7778
+= 2
+> recv 0 0 16
+= 2 f=0x0 from=in:127.0.0.1:e0 d=7778 c=
+> send 4 0 79 in:127.0.0.1:2000
+= 1
+> recv 0 0 16
+= 1 f=0x0 from=in:127.0.0.1:e1 d=79 c=

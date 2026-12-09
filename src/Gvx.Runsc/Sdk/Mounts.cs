@@ -98,28 +98,29 @@ internal enum HostPathType
     File,
 }
 
-/// <summary>The ext4lite volume size limits (pkg/sentry/fsimpl/ext4lite volume_api.go).</summary>
+/// <summary>
+/// The ext4lite volume size limits of the SDK. The limits and the check come
+/// from the ext4lite port (Ext4lite.ValidateMaxBytesErr, volume_api.go); the
+/// SDK error wraps a GvxSentinel so errors.Is works on SDK errors.
+/// </summary>
 public static class Ext4liteLimits
 {
     /// <summary>MinVolumeBytes: one 16 MiB group.</summary>
-    public const long MinVolumeBytes = 16L << 20;
+    public const long MinVolumeBytes = Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite.MinVolumeBytes;
 
     /// <summary>MaxVolumeBytes: 64 TiB.</summary>
-    public const long MaxVolumeBytes = 64L << 40;
+    public const long MaxVolumeBytes = Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite.MaxVolumeBytes;
 
     /// <summary>ErrInvalidVolumeSize.</summary>
-    public static readonly GvxSentinel ErrInvalidVolumeSize = new("ext4lite: volume size limit must be a multiple of 16 MiB between 16 MiB and 64 TiB");
+    public static readonly GvxSentinel ErrInvalidVolumeSize = new(Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite.ErrInvalidVolumeSize.Message);
 
     /// <summary>ValidateMaxBytes: zero, or a 16 MiB multiple in [16 MiB, 64 TiB].</summary>
     public static void ValidateMaxBytes(long maxBytes)
     {
-        if (maxBytes == 0)
+        Gvx.Sentry.Fsimpl.Ext4lite.Ext4Error? err = Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite.ValidateMaxBytesErr(maxBytes);
+        if (err is not null)
         {
-            return;
-        }
-        if (maxBytes < MinVolumeBytes || maxBytes > MaxVolumeBytes || maxBytes % MinVolumeBytes != 0)
-        {
-            throw GvxErrors.Errorf($"{ErrInvalidVolumeSize.Message}: got {maxBytes} bytes", ErrInvalidVolumeSize);
+            throw GvxErrors.Errorf(err.Message, ErrInvalidVolumeSize);
         }
     }
 }
