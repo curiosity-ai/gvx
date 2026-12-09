@@ -9,10 +9,14 @@ package main
 // agree. The C# replay lives in tests/Gvx.Tests/TmpfsTestState.cs.
 
 import (
+	"archive/tar"
 	"bufio"
+	"bytes"
 	"encoding/hex"
 	"fmt"
+	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -256,8 +260,36 @@ func (tf *tmpfsState) run1(line string) (res string) {
 		if vtHas(f[3:], "noatime") {
 			opts.Flags.NoATime = true
 		}
+		if vtHas(f[3:], "tarns") {
+			opts.GetFilesystemOptions.InternalData = tmpfs.FilesystemOpts{TarNanosecondTimestamps: true}
+		}
 		_, err := st.vfs.MountAt(ctx, st.creds, "none", st.vtPop(f[1], true, nil), tmpfs.Name, opts)
 		return vtErr(err)
+	case "ttar":
+		// ttar <path>: vfs.TarSerializer.TarUpperLayer of the filesystem
+		// at path. Go writes directory children in map order. The step
+		// retries until every directory lists its children in ascending
+		// name order; the scripts create children in that order, which is
+		// the port's ChildMap order.
+		vd, err := st.vfs.GetDentryAt(ctx, st.creds, st.vtPop(f[1], true, nil), &vfs.GetDentryOptions{})
+		if err != nil {
+			return vtErr(err)
+		}
+		defer vd.DecRef(ctx)
+		ts, ok := vd.Mount().Filesystem().Impl().(vfs.TarSerializer)
+		if !ok {
+			return "notar"
+		}
+		for range 100000 {
+			b, err := tmpfsTar(ctx, ts)
+			if err != nil {
+				return "err " + err.Error()
+			}
+			if tmpfsTarSorted(b) {
+				return "ok " + tmpfsTarText(b)
+			}
+		}
+		panic("ttar: no run wrote children in ascending name order")
 	case "mopts":
 		vd, err := st.vfs.GetDentryAt(ctx, st.creds, st.vtPop(f[1], true, nil), &vfs.GetDentryOptions{})
 		if err != nil {
@@ -579,6 +611,66 @@ func tmpfsRuns(b []byte) string {
 		i = j
 	}
 	return strings.Join(parts, ",")
+}
+
+// tmpfsTar returns the archive that ts.TarUpperLayer writes to a file.
+func tmpfsTar(ctx context.Context, ts vfs.TarSerializer) ([]byte, error) {
+	f, err := os.CreateTemp("", "nt-ttar-")
+	if err != nil {
+		panic(err)
+	}
+	defer os.Remove(f.Name())
+	defer f.Close()
+	if err := ts.TarUpperLayer(ctx, f); err != nil {
+		return nil, err
+	}
+	b, err := os.ReadFile(f.Name())
+	if err != nil {
+		panic(err)
+	}
+	return b, nil
+}
+
+// tmpfsTarSorted reports whether every directory in the archive lists its
+// children in ascending name order.
+func tmpfsTarSorted(b []byte) bool {
+	tr := tar.NewReader(bytes.NewReader(b))
+	last := map[string]string{}
+	for {
+		hdr, err := tr.Next()
+		if err == io.EOF {
+			return true
+		}
+		if err != nil {
+			panic(err)
+		}
+		name := strings.TrimSuffix(hdr.Name, "/")
+		dir, base := path.Dir(name), path.Base(name)
+		if l, ok := last[dir]; ok && base <= l {
+			return false
+		}
+		last[dir] = base
+	}
+}
+
+// tmpfsTarText prints an archive in hex, with each run of 8 or more zero
+// bytes as "(<count>)".
+func tmpfsTarText(b []byte) string {
+	var sb strings.Builder
+	for i := 0; i < len(b); {
+		j := i
+		for j < len(b) && b[j] == 0 {
+			j++
+		}
+		if j-i >= 8 {
+			fmt.Fprintf(&sb, "(%d)", j-i)
+			i = j
+			continue
+		}
+		sb.WriteString(hex.EncodeToString(b[i : i+1]))
+		i++
+	}
+	return sb.String()
 }
 
 func goldenTmpfs(dir string) error {
