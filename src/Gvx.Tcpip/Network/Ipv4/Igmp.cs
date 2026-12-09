@@ -192,6 +192,19 @@ internal sealed class IgmpState(Endpoint ep) : IMulticastGroupProtocol
         _igmpV1Job = Job.NewJob(stk.Clock(), _ep.Mu, () => _mode = IgmpProtocolMode.V2OrV3);
     }
 
+    /// <summary>Re-initializes what a checkpoint does not save, after a restore (restore).</summary>
+    /// <remarks>Precondition: the endpoint's Mu is held.</remarks>
+    internal void Restore()
+    {
+        StackT stk = _ep.Proto.Stack;
+        _genericMulticastProtocol.Restore(_ep.Mu, stk.InsecureRNG());
+        _igmpV1Job = Job.NewJob(stk.Clock(), _ep.Mu, () => _mode = IgmpProtocolMode.V2OrV3);
+        if (_mode == IgmpProtocolMode.V1Compatibility)
+        {
+            _igmpV1Job.Schedule(V1RouterPresentTimeout);
+        }
+    }
+
     private bool IsSourceIPValidLocked(Address src, IGMPType messageType)
     {
         if (messageType == IGMPType.IGMPMembershipQuery)

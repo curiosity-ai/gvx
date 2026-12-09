@@ -103,6 +103,20 @@ func main() {
 	defer w.Flush()
 	r := mrand.New(mrand.NewPCG(800, 17))
 	for sc := 0; sc < 200; sc++ {
+		gmpScenario(w, r, 30)
+	}
+	// Scenarios with restores, from their own random source so the lines
+	// above stay as they were.
+	r = mrand.New(mrand.NewPCG(801, 17))
+	for sc := 0; sc < 60; sc++ {
+		gmpScenario(w, r, 33)
+	}
+}
+
+// gmpScenario runs one random scenario of 40 operations drawn from the first
+// nops operation kinds; kinds 30 and up restore the state.
+func gmpScenario(w *bufio.Writer, r *mrand.Rand, nops int) {
+	{
 		var log []string
 		var mu sync.RWMutex
 		clock := faketime.NewManualClock()
@@ -122,7 +136,7 @@ func main() {
 			ga := gmpGroups[gi]
 			var line string
 			mu.Lock()
-			switch op := r.IntN(30); {
+			switch op := r.IntN(nops); {
 			case op < 6:
 				g.JoinGroupLocked(ga)
 				line = fmt.Sprintf("gjoin %d => %t", gi, g.IsLocallyJoinedRLocked(ga))
@@ -181,6 +195,19 @@ func main() {
 			case op < 23:
 				v := r.IntN(2) == 0
 				line = fmt.Sprintf("gv1 %t => %t", v, g.SetV1ModeLocked(v))
+			case op >= 30:
+				// A checkpoint keeps no timers: stop them, as a restored
+				// state has none, then restore.
+				for _, info := range g.memberships {
+					info.delayedReportJob.Cancel()
+				}
+				for _, t := range []tcpip.Timer{g.modeTimer, g.generalQueryV2Timer, g.stateChangedReportV2Timer} {
+					if t != nil {
+						t.Stop()
+					}
+				}
+				g.Restore(&mu, rand.New(&constSource{v: cv}))
+				line = "grestore => ok"
 			default:
 				d := []time.Duration{0, 100 * time.Millisecond, time.Second, 5 * time.Second, 300 * time.Second}[r.IntN(5)]
 				mu.Unlock()

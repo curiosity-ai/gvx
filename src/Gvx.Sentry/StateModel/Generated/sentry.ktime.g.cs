@@ -31,7 +31,8 @@ public partial struct Setting
 [Savable("pkg/sentry/ktime.SyntheticClock")]
 public sealed partial class SyntheticClock
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 now;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 now = new();
     public global::Gvx.Sentry.StateModel.Sentry.Ktime.SyntheticTimerSet timers;
 }
 

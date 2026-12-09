@@ -1,0 +1,42 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:?]
+> vfs wait 6 4
+= 0x1:7
+> fread 7 256
+= 80 #80/3c629ea8
+> fs openat 0 f2 0x42
+= 8
+> fread 7 256
+= 64 #64/c609f72a
+> fwrite 5 78
+= 1
+> vfs wait 6 4
+= 0x1:7 0x1:9
+> fread 2 16
+= 2 6869
+> vfs wait 6 4
+= 0x1:9
+> vfs lock 2 1 1 5 6
+= -11
+> vfs lock 2 1 0 25 26
+= 0
+> vfs flock 2 1 0
+= 0
+> vfs ctl 6 2 4 0 0
+= 0
+> vfs wait 6 4
+= 
+> close 1 6
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 7:? 8:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:?]
+> close 1 7
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 8:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:?]
+> close 2 7
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 8:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:?]
+> fwrite 1 62
+= 1

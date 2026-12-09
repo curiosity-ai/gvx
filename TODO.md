@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
+Ported: 326 of 385 packages, 570291 of 926773 non-test Go lines (61.54%).
 
 ### Level 0
 
@@ -255,7 +255,7 @@ Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
 - [x] `pkg/sentry/platform/ptrace/stubfilter` (199 lines): `Gvx.Platform/Ptrace/Stubfilter.cs`
 - [x] `pkg/sentry/platform/systrap/stubfilter` (378 lines): `Gvx.Platform/Systrap/Stubfilter/`
 - [x] `pkg/shim/v1/proc` (2214 lines): `Gvx.Shim/V1/Proc/ (containerd console, fifo, mount, errdefs subset in Gvx.Shim/Containerd/)`
-- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, ResetConfig and Restore); remaining: save/restore of TCP endpoints, virtual preserved NICs, and neighbor entries`
+- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs and its transport endpoints through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, resumable endpoints, ResetConfig and Restore); remaining: save/restore of virtual preserved NICs and neighbor entries`
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [x] `runsc/cli` (584 lines): `Gvx.Runsc/Cli/`
@@ -285,7 +285,7 @@ Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
 - [x] `pkg/tcpip/link/veth` (661 lines): `Gvx.Tcpip/Link/Veth/`
 - [x] `pkg/tcpip/link/waitable` (351 lines): `Gvx.Tcpip/Link/Waitable/`
 - [x] `pkg/tcpip/network/internal/fragmentation` (1163 lines): `Gvx.Tcpip/Network/Internal/Fragmentation/`
-- [ ] `pkg/tcpip/network/internal/ip` (2601 lines): partial, `Gvx.Tcpip/Network/Internal/Ip/; remaining: save/restore (DAD and GMP Restore)`
+- [x] `pkg/tcpip/network/internal/ip` (2601 lines): `Gvx.Tcpip/Network/Internal/Ip/ (DAD and GMP Restore included)`
 - [x] `pkg/tcpip/network/internal/multicast` (580 lines): `Gvx.Tcpip/Network/Internal/Multicast/`
 - [x] `pkg/tcpip/nftables` (12090 lines): `Gvx.Sentry/Tcpip/Nftables/`
 - [x] `pkg/tcpip/stack/gro` (1023 lines): `Gvx.Tcpip/Stack/Gro/`
@@ -344,7 +344,7 @@ Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
 - [x] `pkg/tcpip/link/wgtun` (242 lines): `Gvx.Tcpip/Link/Wgtun/`
 - [x] `pkg/tcpip/link/xdp` (588 lines): `Gvx.Tcpip/Link/Xdp/`
 - [x] `pkg/tcpip/transport/icmp` (1474 lines): `Gvx.Tcpip/Transport/Icmp/`
-- [ ] `pkg/tcpip/transport/tcp` (17342 lines): partial, `Gvx.Tcpip/Transport/Tcp/; remaining: save and restore`
+- [x] `pkg/tcpip/transport/tcp` (17342 lines): `Gvx.Tcpip/Transport/Tcp/ (save and restore through Gvx.Sentry/Socket/Netstack/TcpipTcpState*.cs)`
 - [x] `pkg/tcpip/transport/udp` (2020 lines): `Gvx.Tcpip/Transport/Udp/`
 - [ ] `runsc/checkpointgofer` (177 lines)
 - [x] `runsc/profile` (288 lines): `Gvx.Runsc/Profile/ (no pprof data)`
@@ -355,7 +355,7 @@ Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
 - [x] `pkg/sentry/platform/kvm` (8858 lines): `Gvx.Platform/Kvm/ (amd64 host side over IKvmHost; guest entry, arm64, TSC offset vDSO, and ioeventfd not ported)`
 - [x] `pkg/sentry/seccheck/sinks/null` (49 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/seccheck/sinks/remote` (298 lines): `Gvx.Sentry/Seccheck/`
-- [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/ (save through the state model; Landlock without the unused CheckAccessFS walk); remaining: restore, saving epoll, inotify, file locks, and mount promises`
+- [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/ (save and restore through the state model, with epoll, inotify, and file locks; Landlock without the unused CheckAccessFS walk); remaining: mount promises`
 - [x] `pkg/tcpip/adapters/gonet` (744 lines): `Gvx.Tcpip/Adapters/Gonet/`
 - [x] `pkg/tcpip/link/vxlan` (1721 lines): `Gvx.Tcpip/Link/Vxlan/`
 - [x] `shim/v1/cli` (37 lines): `Gvx.Shim/V1/Cli/`
@@ -369,7 +369,7 @@ Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
 - [x] `pkg/sentry/fsimpl/eventfd` (502 lines): `Gvx.Sentry/Fsimpl/Eventfd/`
 - [x] `pkg/sentry/fsimpl/fsconfigfd` (702 lines): `Gvx.Sentry/Fsimpl/Fsconfigfd/`
 - [x] `pkg/sentry/fsimpl/fsutilx` (489 lines): `Gvx.Sentry/Fsimpl/Fsutilx/`
-- [x] `pkg/sentry/fsimpl/kernfs` (6326 lines): `Gvx.Sentry/Fsimpl/Kernfs/`
+- [x] `pkg/sentry/fsimpl/kernfs` (6326 lines): `Gvx.Sentry/Fsimpl/Kernfs/ (save and restore of dentries, ordered children, static symlinks, generic directory FDs, and dynamic bytes FDs through the state model)`
 - [x] `pkg/sentry/fsimpl/mountfd` (125 lines): `Gvx.Sentry/Fsimpl/Mountfd/`
 - [ ] `pkg/sentry/fsimpl/rpcfs` (2742 lines)
 - [x] `pkg/sentry/fsimpl/timerfd` (213 lines): `Gvx.Sentry/Fsimpl/Timerfd/`
@@ -390,7 +390,7 @@ Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
 - [x] `pkg/sentry/fsimpl/overlay` (7705 lines): `Gvx.Sentry/Fsimpl/Overlay/ (tar, save/restore, Landlock slots not ported)`
 - [x] `pkg/sentry/fsimpl/pipefs` (337 lines): `Gvx.Sentry/Fsimpl/Pipefs/`
 - [x] `pkg/sentry/fsimpl/sockfs` (237 lines): `Gvx.Sentry/Fsimpl/Sockfs/`
-- [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (save and restore of regular files and directories through the state model; tar and fscheckpoint deferred)`
+- [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (save and restore of regular files, directories, symbolic links, device files, and named pipes through the state model; tar and fscheckpoint deferred)`
 - [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/`
 - [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/`
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
@@ -401,7 +401,7 @@ Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
 ### Level 17
 
 - [x] `pkg/sentry/fsimpl/dev` (267 lines): `Gvx.Sentry/Fsimpl/Dev/`
-- [ ] `pkg/sentry/fsimpl/ext4lite` (15207 lines): partial, `Gvx.Sentry/Fsimpl/Ext4lite/ (engine, JBD2 journal and replay, fsckLite, compaction, hole punching, fallocate modes, VFS filesystem with mapped pages, Linux storage backend); remaining: macOS and Windows storage backends, checkpoint save and restore (PrepareSave, CompleteRestore)`
+- [x] `pkg/sentry/fsimpl/ext4lite` (15207 lines): `Gvx.Sentry/Fsimpl/Ext4lite/ (engine, JBD2 journal and replay, fsckLite, compaction, hole punching, fallocate modes, VFS filesystem with mapped pages, Linux, macOS, and Windows storage backends, checkpoint save and restore)`
 - [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; macOS backend: stat, flags, readdir, renameatx_np, statfs, case probe, volume trust, kqueue watcher backend; name codec wired into every host boundary); Windows handle backend: NtCreateFile opens, file ids and OpenFileById, POSIX rename and delete, reparse points, LockFileEx meta lock, punch, statfs, allocate, file size, open-handle registry, counted directory link counts, ReadDirectoryChangesW watcher backend with handle quiescing (IWatchBackend; the inotify script runs on every host through the hostfswatch host golden); remaining: RENAME_EXCHANGE/WHITEOUT, save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model; async page loading not ported)`
@@ -410,7 +410,7 @@ Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
 
 ### Level 18
 
-- [x] `pkg/sentry/fsimpl/devtmpfs` (147 lines): `Gvx.Sentry/Fsimpl/Devtmpfs/`
+- [x] `pkg/sentry/fsimpl/devtmpfs` (147 lines): `Gvx.Sentry/Fsimpl/Devtmpfs/ (save and restore through the state model)`
 - [x] `pkg/sentry/loader` (1905 lines): `Gvx.Sentry/Loader/ (save/restore not ported)`
 - [x] `pkg/sentry/socket/plugin` (135 lines): `Gvx.Sentry/Socket/Plugin/`
 - [x] `runsc/client` (130 lines): `Gvx.Runsc/Client/`
@@ -434,7 +434,7 @@ Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
 - [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines)
 - [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
 - [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model; memory.max enforcer and cpu.max budgets); remaining: the kernel log, reported memory, and task CPU meters of the saved root state, and pausing the enforcer before a save`
-- [ ] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): partial, `Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them); remaining: save/restore`
+- [x] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): `Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them; save and restore through the state model)`
 - [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [x] `pkg/sentry/fsimpl/fuse` (6024 lines): `Gvx.Sentry/Fsimpl/Fuse/`
 - [x] `pkg/sentry/fsimpl/iouringfs` (1042 lines): `Gvx.Sentry/Fsimpl/Iouringfs/`
@@ -467,19 +467,19 @@ Ported: 322 of 385 packages, 530783 of 926773 non-test Go lines (57.27%).
 - [ ] `internal/systraptest` (145 lines)
 - [x] `pkg/sentry/platform/platforms` (99 lines): `Gvx.Platform/Platforms.cs (call Platforms.Register())`
 - [ ] `pkg/sentry/socket/hostinet` (2975 lines): partial, `Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore`
-- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/ (the stack, UDP, raw, and packet sockets save and restore; restoredStackCreator); remaining: save/restore of TCP sockets and packet mmap rings`
+- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/ (the stack, TCP, UDP, raw, and packet sockets save and restore; restoredStackCreator); remaining: save/restore of packet mmap rings`
 
 ### Level 23
 
 - [x] `pkg/sentry/devices/tundev` (284 lines): `Gvx.Sentry/Devices/Tundev/`
-- [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/`
+- [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/ (save and restore through the state model; disk, net link, host, error, kcov, and bpffs inodes not saved yet)`
 - [x] `pkg/sentry/socket/unix` (1334 lines): `Gvx.Sentry/Socket/Unix/`
 - [x] `runsc/boot/filter/config` (1740 lines): `Gvx.Runsc/Boot/Filter/Config/`
 
 ### Level 24
 
-- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/; remaining: save/restore wiring`
-- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/; remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore`
+- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/ (save and restore of imported pipes and files through the state model, with host FDs remapped by restore key); remaining: save/restore of host TTYs, host file mappings, and partly read pipe buffers`
+- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys, and task directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of net directories and file descriptions other than kernfs ones`
 - [x] `pkg/sentry/socket/netlink` (1947 lines): `Gvx.Sentry/Socket/Netlink/`
 - [x] `runsc/boot/filter` (162 lines): `Gvx.Runsc/Boot/Filter/`
 

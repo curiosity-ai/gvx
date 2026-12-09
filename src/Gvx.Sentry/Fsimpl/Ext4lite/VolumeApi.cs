@@ -114,7 +114,14 @@ public sealed class Volume
     /// is empty, and mounts the existing image otherwise. On an error it
     /// closes f.
     /// </summary>
-    public static Ext4Error? Open(SafeFileHandle f, VolumeOptions opts, out Volume? vol)
+    public static Ext4Error? Open(SafeFileHandle f, VolumeOptions opts, out Volume? vol) => Open(f, opts, out vol, null, null);
+
+    /// <summary>
+    /// Open with the clock of the volume (Go: volume.now, time.Now by
+    /// default) and the clock of its block device counters. Tests that
+    /// replay a synctest bubble pass the bubble's clocks.
+    /// </summary>
+    internal static Ext4Error? Open(SafeFileHandle f, VolumeOptions opts, out Volume? vol, Func<Tstamp>? now, Blockdev.Clock? statsClock)
     {
         vol = null;
         Ext4Error? err = Ext4lite.ValidateMaxBytesErr(opts.MaxBytes);
@@ -129,7 +136,7 @@ public sealed class Volume
             f.Dispose();
             return err;
         }
-        err = Ext4lite.MountHostFile(hf!, opts, out VolumeEngine? v);
+        err = Ext4lite.MountHostFile(hf!, opts, out VolumeEngine? v, now, statsClock);
         if (err is not null)
         {
             _ = hf!.Close();
@@ -283,7 +290,7 @@ public static partial class Ext4lite
     };
 
     /// <summary>Formats an empty or half-formatted host file, then mounts it (Go: mountHostFile).</summary>
-    internal static Ext4Error? MountHostFile(IHostFile hf, VolumeOptions opts, out VolumeEngine? v, Func<Tstamp>? now = null)
+    internal static Ext4Error? MountHostFile(IHostFile hf, VolumeOptions opts, out VolumeEngine? v, Func<Tstamp>? now = null, Blockdev.Clock? statsClock = null)
     {
         v = null;
         Ext4Error? err = ValidateMaxBytesErr(opts.MaxBytes);
@@ -291,7 +298,7 @@ public static partial class Ext4lite
         {
             return err;
         }
-        hf = new CountedFile(hf, Stats.NewStats(null));
+        hf = new CountedFile(hf, Stats.NewStats(statsClock));
         err = hf.Size(out long size);
         if (err is not null)
         {

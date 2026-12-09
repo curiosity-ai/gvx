@@ -58,7 +58,8 @@ public sealed partial class Kernel
         m.nextInotifyCookie = S.U32(_nextInotifyCookie.Load());
         m.netlinkPorts = _netlinkPorts.ToModel(s);
         // Go saves tcpip.GetDanglingEndpoints(), which is never nil.
-        m.danglingEndpoints = Array.Empty<object?>();
+        m.danglingEndpoints = global::Gvx.Sentry.Socket.Netstack.TcpipTcpSave.Dangling(
+            s, (_rootNetworkNamespace?.Stack() as global::Gvx.Sentry.Socket.Netstack.Stack)?.TcpipStack);
         m.sockets = new Dictionary<MVfs.FileDescription, M.SocketRecord?>();
         foreach ((FileDescription fd, SocketRecord rec) in _sockets)
         {
@@ -698,8 +699,42 @@ internal static class KernelModelExtensions
     }
 
     /// <summary>The model of a waiter queue that Go points to, shared by every pointer to q.</summary>
-    internal static MWaiter.Queue ToModel(this Waiter.Queue q, ModelSaver s) =>
-        s.TryGet(q, out MWaiter.Queue m) ? m : s.Add(q, q.ToModel());
+    internal static MWaiter.Queue ToModel(this Waiter.Queue q, ModelSaver s)
+    {
+        if (s.TryGet(q, out MWaiter.Queue m))
+        {
+            return m;
+        }
+        if (q.IsEmpty)
+        {
+            return s.Add(q, q.ToModel());
+        }
+        // The entries are the waiters of epoll interests, which Go holds inside
+        // the interests; the queue links them.
+        m = s.Add(q, new MWaiter.Queue());
+        MWaiter.Entry? prev = null;
+        for (Waiter.Entry? e = q.Front(); e is not null; e = e.NextInQueue)
+        {
+            if (e.Listener is not Vfs.EpollInterest epi)
+            {
+                throw new StateException("a waiter queue has waiters other than epoll interests; Go saves them, and the port cannot");
+            }
+            epi.ToModel(s);
+            MWaiter.Entry em = s.TryGet(e, out MWaiter.Entry x) ? x : throw new StateException("an epoll waiter has no model");
+            em.waiterEntry = new MWaiter.WaiterEntry { prev = prev };
+            if (prev is null)
+            {
+                m.list.head = em;
+            }
+            else
+            {
+                prev.waiterEntry.next = em;
+            }
+            prev = em;
+        }
+        m.list.tail = prev;
+        return m;
+    }
 
     internal static MUsage.CPUStats ToModel(this Usage.CPUStats c) =>
         new() { UserTime = c.UserTime, SysTime = c.SysTime, VoluntarySwitches = c.VoluntarySwitches };

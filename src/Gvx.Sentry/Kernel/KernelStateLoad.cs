@@ -75,7 +75,14 @@ public sealed partial class Kernel
         }
         if (m.danglingEndpoints.Length != 0)
         {
-            throw new StateException("dangling TCP endpoints are not restored by the port");
+            // Go: loadDanglingEndpoints.
+            l.Late(() =>
+            {
+                foreach (Tcpip.IEndpoint ep in global::Gvx.Sentry.Socket.Netstack.TcpipTcpLoad.Ifaces<Tcpip.IEndpoint>(l, m.danglingEndpoints))
+                {
+                    Tcpip.Tcpip.AddDanglingEndpoint(ep);
+                }
+            });
         }
         foreach ((MVfs.FileDescription fd, M.SocketRecord? rec) in m.sockets ?? [])
         {
@@ -493,11 +500,18 @@ public sealed partial class Task
         {
             throw new StateException("kcov is not restored by the port");
         }
-        if (m.cgroups is { Count: > 0 })
+        if (m.cgroups is null)
         {
-            throw new StateException("cgroup v1 membership is not restored by the port");
+            CgroupsField = null;
         }
-        CgroupsField = m.cgroups is null ? null : [];
+        else
+        {
+            CgroupsField = [];
+            foreach (M.Cgroup c in m.cgroups.Keys)
+            {
+                CgroupsField[new Cgroup(Fsimpl.Kernfs.Dentry.Load(l, c.Dentry)!, (ICgroupImpl)ModelLoad.Iface(l, c.CgroupImpl)!)] = 0;
+            }
+        }
         _cgroup2 = KernelLoadExtensions.Cgroup2FromModel(l, m.cgroup2);
         _memCgID.Store(m.memCgID.value);
         UserCountersField = UserCounters.Load(l, m.userCounters)!;
@@ -759,9 +773,51 @@ public sealed partial class CgroupRegistry
         r.V2fs = Vfs.Filesystem.Load(l, m.v2fs);
         r._lastHierarchyID.Store(m.lastHierarchyID.value);
         r._lastCgroupID.Store(m.lastCgroupID.value);
-        if (m.controllers is { Count: > 0 } || m.hierarchies is { Count: > 0 } || m.cgroups is { Count: > 0 })
+        // The port walks its maps in insertion order: keep Go's registration order.
+        if (m.controllers is not null)
         {
-            throw new StateException("cgroup v1 hierarchies are not restored by the port");
+            foreach (ByteString ty in m.controllers.Keys.OrderBy(k => L.Str(k), StringComparer.Ordinal))
+            {
+                r._controllers[L.Str(ty)] = (ICgroupController)ModelLoad.Iface(l, m.controllers[ty])!;
+            }
+        }
+        var hs = new Dictionary<uint, CgroupHierarchy>();
+        CgroupHierarchy H(M.Hierarchy hm)
+        {
+            if (!hs.TryGetValue(hm.id, out CgroupHierarchy? h))
+            {
+                h = new CgroupHierarchy { Id = hm.id, Name = L.Str(hm.name), Fs = Vfs.Filesystem.Load(l, hm.fs)! };
+                if (hm.controllers is not null)
+                {
+                    foreach (ByteString ty in hm.controllers.Keys.OrderBy(k => L.Str(k), StringComparer.Ordinal))
+                    {
+                        h.Controllers[L.Str(ty)] = (ICgroupController)ModelLoad.Iface(l, hm.controllers[ty])!;
+                    }
+                }
+                hs[hm.id] = h;
+            }
+            return h;
+        }
+        if (m.hierarchies is not null)
+        {
+            foreach (uint id in m.hierarchies.Keys.Order())
+            {
+                r._hierarchies[id] = H(m.hierarchies[id]);
+            }
+        }
+        if (m.hierarchiesByName is not null)
+        {
+            foreach (ByteString name in m.hierarchiesByName.Keys.OrderBy(k => L.Str(k), StringComparer.Ordinal))
+            {
+                r._hierarchiesByName[L.Str(name)] = H(m.hierarchiesByName[name]);
+            }
+        }
+        if (m.cgroups is not null)
+        {
+            foreach (uint id in m.cgroups.Keys.Order())
+            {
+                r._cgroups[id] = (ICgroupImpl)ModelLoad.Iface(l, m.cgroups[id])!;
+            }
         }
     });
 }

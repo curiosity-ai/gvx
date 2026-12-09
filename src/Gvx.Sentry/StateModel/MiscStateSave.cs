@@ -517,10 +517,64 @@ namespace Gvx.Sentry.Blockdev
             {
                 m.vfs = mv;
             }
-            if (_devices.Count > 0)
+            lock (_mu)
             {
-                throw new StateException("block devices are not saved by the port");
+                var devs = new M.Device?[_devices.Count];
+                for (int i = 0; i < devs.Length; i++)
+                {
+                    devs[i] = _devices[i].ToModel(s);
+                }
+                // Go keeps a nil slice until the first Add.
+                m.devices = devs.Length == 0 ? default : new GoSlice<M.Device?>(devs, devs.Length);
             }
+            return m;
+        }
+    }
+
+    public sealed partial class Device
+    {
+        internal M.Device ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out M.Device m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.Device());
+            m.Name = S.S(Name);
+            m.Major = Major;
+            m.Minor = Minor;
+            m.ReadOnly = ReadOnly;
+            m.Stats = Stats?.ToModel(s);
+            m.index = Index;
+            m.sectors = _sectors;
+            m.sectorsHandler = _sectorsHandler.Value;
+            return m;
+        }
+    }
+
+    public sealed partial class Stats
+    {
+        internal M.Stats ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out M.Stats m))
+            {
+                return m;
+            }
+            // Go: beforeSave.
+            Update(_clock());
+            m = s.Add(this, new M.Stats());
+            for (int i = 0; i < _ops.Length; i++)
+            {
+                m.ops[i] = new M.OpCounters
+                {
+                    completed = Volatile.Read(ref _ops[i].Completed),
+                    sectors = Volatile.Read(ref _ops[i].Sectors),
+                    ticks = Volatile.Read(ref _ops[i].Ticks),
+                };
+            }
+            m.inFlight = Volatile.Read(ref _inFlight);
+            m.ioTicks = Volatile.Read(ref _ioTicks);
+            m.weighted = Volatile.Read(ref _weighted);
             return m;
         }
     }

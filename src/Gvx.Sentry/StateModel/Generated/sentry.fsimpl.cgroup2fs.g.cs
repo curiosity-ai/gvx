@@ -28,7 +28,8 @@ public partial struct MemoryEnforcerOptions
 [Savable("pkg/sentry/fsimpl/cgroup2fs.cgroup")]
 public sealed partial class Cgroup
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeDirectoryNoNewChildren InodeDirectoryNoNewChildren;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoopRefCount InodeNoopRefCount;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
@@ -51,19 +52,26 @@ public sealed partial class Cgroup
     [GoArray(5)]
     public bool[] subtreeCtrls = new bool[5];
     public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Kernel.Task, global::Gvx.State.GoEmpty>? tasks;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 tasksCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 tasksCount = new();
     [GoArray(5)]
     public object?[] ctrls = new object?[5];
     [GoType("*[5]any")]
     public object?[]? closestCtrls;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 nrPopulatedChildren;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 maxDescendants;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 maxDepth;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 nrDescendants;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 nrPopulatedChildren = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 maxDescendants = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 maxDepth = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 nrDescendants = new();
     public ulong killSeq;
     public bool freezeRequested;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 nrFreezeCredits;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 nrChildrenWithCredits;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 nrFreezeCredits = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 nrChildrenWithCredits = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Memxattr.SimpleExtendedAttributes xattrs;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Cgroup2BPF? bpf;
 }
@@ -160,9 +168,12 @@ public sealed partial class Cpu
     public global::Gvx.Sentry.StateModel.Atomicbitops.Bool detached;
     public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Kernel.Task, global::Gvx.Sentry.StateModel.Sentry.Usage.CPUStats>? baselineCharges;
     public global::Gvx.Sentry.StateModel.Sentry.Usage.CPUStats usage;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 weight;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 maxUSec;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 periodUSec;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 weight = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 maxUSec = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 periodUSec = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cpuStat.</summary>
@@ -280,8 +291,10 @@ public sealed partial class Memory
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Memory? parent;
     public uint id;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Bool detached;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 maxBytes;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 highBytes;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 maxBytes = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 highBytes = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Bool oomGroup;
 }
 

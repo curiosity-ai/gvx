@@ -345,7 +345,7 @@ internal sealed partial class Ext4Inode : ILandlockSlot
 }
 
 /// <summary>One name of an inode (Go: dentry).</summary>
-internal sealed class Ext4Dentry : IDentryImpl
+internal sealed partial class Ext4Dentry : IDentryImpl
 {
     public readonly VfsDentry Vfsd = new();
     private long _refs = 1;

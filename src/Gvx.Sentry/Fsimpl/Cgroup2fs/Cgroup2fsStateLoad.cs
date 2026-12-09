@@ -72,7 +72,7 @@ public sealed partial class CgroupNode
     private CgroupNode(ModelLoader l, M.Cgroup m)
         : this(Cgroup2Filesystem.Load(l, m.fs)!, L.Str(m.path), Load(l, m.parent))
     {
-        l.Add(m.locks, _locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, _locks);
     }
 
     internal static CgroupNode? Load(ModelLoader l, M.Cgroup? m) => l.Obj(m, m => new CgroupNode(l, m), (c, m) => c.Fill(l, m));
@@ -80,7 +80,7 @@ public sealed partial class CgroupNode
     private void Fill(ModelLoader l, M.Cgroup m)
     {
         AttrsFromModel(m.InodeAttrs);
-        WatchesFromModel(m.InodeWatches);
+        WatchesFromModel(l, m.InodeWatches);
         ChildrenFromModel(l, m.OrderedChildren);
         if (m.level != Level)
         {
@@ -334,9 +334,17 @@ internal sealed partial class IoCtrl
     internal static IoCtrl? Load(ModelLoader l, M.IoCtrl? m) => l.Obj(m, m => new IoCtrl(CgroupNode.Load(l, m.c)!, Load(l, m.parent)), (c, m) =>
     {
         c._detached.Store(L.B(m.detached));
-        if (m.stats is { Count: > 0 } || m.maxRules is { Count: > 0 })
+        if (m.maxRules is { Count: > 0 })
         {
-            throw new StateException("cgroup io statistics and limits are not restored by the port");
+            throw new StateException("cgroup io limits are not restored by the port");
+        }
+        if (m.stats is not null)
+        {
+            c._stats = [];
+            foreach ((ulong key, M.IoDevStats? st) in m.stats)
+            {
+                c._stats[key] = st is null ? new DevStats() : new DevStats { Rbytes = st.rbytes, Wbytes = st.wbytes, Rios = st.rios, Wios = st.wios, Dbytes = st.dbytes, Dios = st.dios };
+            }
         }
         c._defaultWeight = m.defaultWeight;
         c._weights = m.weights is null ? null : new Dictionary<ulong, ulong>(m.weights);

@@ -41,6 +41,11 @@ internal static class ModelDispatch
             Inet.McastTable t => t.ToModel(s),
             Vfs.MountNamespace mn => mn.ToModel(s),
             Vfs.FileDescription fd => fd.ToModel(s),
+            Vfs.EpollInstance ep => ep.ToModel(s),
+            Vfs.EpollInterest epi => epi.ToModel(s),
+            Vfs.Inotify i => i.ToModel(s),
+            Vfs.OPathFD o => o.ToModel(s),
+            KernelPkg.FDTable t => t.ToModel(s),
             KernelPkg.Pipe.VFSPipeFD fd => fd.ToModel(s),
             KernelPkg.PidFD fd => fd.ToModel(s),
             KernelPkg.Pipe.VFSPipe p => p.ToModel(s),
@@ -95,6 +100,7 @@ internal static class ModelDispatch
             Tmpfs.SocketFile f => f.ToModel(s),
             Tmpfs.Symlink f => f.ToModel(s),
             Tmpfs.DeviceFile f => f.ToModel(s),
+            Tmpfs.NamedPipe f => f.ToModel(s),
             Fsimpl.Devtmpfs.FilesystemType t => t.ToModel(s),
             Fsimpl.Dev.FilesystemType => s.IfaceByValue(live),
             Tmpfs.RegularFileFD fd => fd.ToModel(s),
@@ -131,6 +137,8 @@ internal static class ModelDispatch
                 ?? Fsimpl.Sys.SysModels.Model(s, live)
                 ?? Fsimpl.Proc.ProcModels.Model(s, live)
                 ?? Fsimpl.Host.HostModels.Model(s, live)
+                ?? Fsimpl.Ext4lite.Ext4Models.Model(s, live)
+                ?? Fsimpl.Cgroupfs.CgroupfsModels.Model(s, live)
                 ?? throw new StateException($"{live.GetType().FullName} is not saved by the port"),
         };
     }
@@ -148,6 +156,7 @@ internal static class ModelDispatch
             Fsimpl.Mqfs.FilesystemType => new StateModel.Sentry.Fsimpl.Mqfs.FilesystemType(),
             Fsimpl.Dev.FilesystemType => new StateModel.Sentry.Fsimpl.Dev.FilesystemType(),
             Fsimpl.Host.FilesystemType => new StateModel.Sentry.Fsimpl.Host.FilesystemType(),
+            Fsimpl.Ext4lite.FilesystemType => new StateModel.Sentry.Fsimpl.Ext4lite.FilesystemType(),
             null => null,
             _ => throw new StateException($"{live.GetType().FullName} held by value is not saved by the port"),
         };
@@ -161,6 +170,7 @@ internal static class ModelDispatch
         Tmpfs.Filesystem t => t.ToModel(s).vfsfs,
         Vfs.AnonFilesystem a => a.ToModel(s).vfsfs,
         Kernfs.Filesystem k => s.KernfsFilesystemModel(k).vfsfs,
+        Fsimpl.Ext4lite.Ext4Filesystem e => e.ToModel(s).vfsfs,
         _ => throw new StateException($"filesystem {impl.GetType().FullName} is not saved by the port"),
     };
 
@@ -176,6 +186,7 @@ internal static class ModelDispatch
         Fsimpl.Sys.SysFilesystem f => f.ToModel(s).Filesystem_,
         Fsimpl.Proc.ProcFilesystem f => f.ToModel(s).Filesystem_,
         Fsimpl.Host.HostFilesystem f => f.ToModel(s).Filesystem_,
+        Fsimpl.Cgroupfs.CgroupfsFilesystem f => f.ToModel(s).Filesystem_,
         _ => throw new StateException($"kernfs filesystem {fs.GetType().FullName} is not saved by the port"),
     };
 
@@ -185,6 +196,7 @@ internal static class ModelDispatch
         Tmpfs.Dentry t => t.ToModel(s).vfsd,
         Kernfs.Dentry k => k.ToModel(s).vfsd,
         Vfs.AnonDentry a => a.ToModel(s).vfsd,
+        Fsimpl.Ext4lite.Ext4Dentry e => e.ToModel(s).vfsd,
         _ => throw new StateException($"dentry {impl.GetType().FullName} is not saved by the port"),
     };
 
@@ -203,6 +215,11 @@ internal static class ModelDispatch
         Kernfs.PollableDynamicBytesFD f => f.ToModel(s).DynamicBytesFD.vfsfd,
         Kernfs.DynamicBytesFD f => f.ToModel(s).vfsfd,
         Fsimpl.Host.HostFileDescription f => f.ToModel(s).vfsfd,
+        Fsimpl.Ext4lite.RegularFD f => f.ToModel(s).fileDescription.vfsfd,
+        Fsimpl.Ext4lite.DirFD f => f.ToModel(s).fileDescription.vfsfd,
+        Vfs.EpollInstance ep => ep.ToModel(s).vfsfd,
+        Vfs.Inotify i => i.ToModel(s).vfsfd,
+        Vfs.OPathFD o => o.ToModel(s).vfsfd,
         _ => throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

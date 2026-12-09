@@ -115,23 +115,26 @@ public partial struct FDFlags
 [Savable("pkg/sentry/kernel.FDTable")]
 public sealed partial class FDTable
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Kernel.FDTableRefs FDTableRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.FDTableRefs FDTableRefs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Kernel? k;
     public global::System.Collections.Generic.Dictionary<int, global::Gvx.Sentry.StateModel.Sentry.Kernel.Descriptor>? descriptorTable;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/kernel.FDTableRefs.</summary>
 [Savable("pkg/sentry/kernel.FDTableRefs")]
-public partial struct FDTableRefs
+public sealed partial class FDTableRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/kernel.FSContext.</summary>
 [Savable("pkg/sentry/kernel.FSContext")]
 public sealed partial class FSContext
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Kernel.FSContextRefs FSContextRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.FSContextRefs FSContextRefs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.VirtualDentry root;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.VirtualDentry cwd;
     [GoType("uint")]
@@ -141,9 +144,10 @@ public sealed partial class FSContext
 
 /// <summary>The saved fields of Go pkg/sentry/kernel.FSContextRefs.</summary>
 [Savable("pkg/sentry/kernel.FSContextRefs")]
-public partial struct FSContextRefs
+public sealed partial class FSContextRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/kernel.IPCNamespace.</summary>
@@ -213,11 +217,15 @@ public sealed partial class Kernel
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Futex.Manager? futexes;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.ThreadGroup? globalInit;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Syslog syslog;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 runningTasks;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 runningTasks = new();
     public bool cpuClockTickerRunning;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 cpuClock;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 userCPUClock;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 userSysCPUClock;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 cpuClock = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 userCPUClock = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 userSysCPUClock = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint64 uniqueID;
     public global::Gvx.ByteString bootID;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 nextInotifyCookie;
@@ -332,7 +340,8 @@ public sealed partial class PIDNamespace
 [Savable("pkg/sentry/kernel.ProcessGroup")]
 public sealed partial class ProcessGroup
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Kernel.ProcessGroupRefs refs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.ProcessGroupRefs refs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.ThreadGroup? originator;
     public int id;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Session? session;
@@ -342,9 +351,10 @@ public sealed partial class ProcessGroup
 
 /// <summary>The saved fields of Go pkg/sentry/kernel.ProcessGroupRefs.</summary>
 [Savable("pkg/sentry/kernel.ProcessGroupRefs")]
-public partial struct ProcessGroupRefs
+public sealed partial class ProcessGroupRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/kernel.SaveRestoreExecConfig.</summary>
@@ -360,7 +370,8 @@ public sealed partial class SaveRestoreExecConfig
 [Savable("pkg/sentry/kernel.Session")]
 public sealed partial class Session
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Kernel.SessionRefs SessionRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.SessionRefs SessionRefs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.ThreadGroup? leader;
     public int id;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.ProcessGroup? foreground;
@@ -370,9 +381,10 @@ public sealed partial class Session
 
 /// <summary>The saved fields of Go pkg/sentry/kernel.SessionRefs.</summary>
 [Savable("pkg/sentry/kernel.SessionRefs")]
-public partial struct SessionRefs
+public sealed partial class SessionRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/kernel.SignalHandlers.</summary>

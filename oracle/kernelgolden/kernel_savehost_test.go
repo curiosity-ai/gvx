@@ -149,6 +149,7 @@ func kernelHostOp(f *kernelFixture, line string) {
 // kernelRestoreContext returns the context of a restore of f's checkpoint:
 // ctx with a new host file for each host file f imported.
 func kernelRestoreContext(f *kernelFixture, ctx context.Context) context.Context {
+	ctx = kernelExt4RestoreContext(f, ctx)
 	imports := kernelHostImports[f]
 	if len(imports) == 0 {
 		return ctx

@@ -90,6 +90,18 @@ public sealed class DAD
         _addresses = [];
     }
 
+    /// <summary>
+    /// Re-initializes the fields a checkpoint does not save, after a restore
+    /// (Restore): no address is under detection.
+    /// </summary>
+    /// <remarks>Precondition: protocolMU is held.</remarks>
+    public void Restore(Lock protocolMU, Stream? secureRNG)
+    {
+        _protocolMU = protocolMU;
+        _opts.SecureRNG = secureRNG;
+        _addresses = [];
+    }
+
     /// <summary>Starts DAD for addr unless it runs already; h runs on completion (CheckDuplicateAddressLocked).</summary>
     public DADCheckAddressDisposition CheckDuplicateAddressLocked(Address addr, DADCompletionHandler h)
     {

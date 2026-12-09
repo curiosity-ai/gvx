@@ -41,9 +41,29 @@ internal static class KernelSaveFs
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Sys.FilesystemType(),
                     new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
                 break;
+            case Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite.Name:
+                // By value, as pkg/gvx's boot code registers it.
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Ext4lite.FilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
+            case Gvx.Sentry.Fsimpl.Cgroupfs.Cgroupfs.Name:
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Cgroupfs.FilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
             default:
                 throw new InvalidOperationException($"unknown file system type {name}");
         }
+    }
+
+    /// <summary>Registers the type name on first use (Go kernelRegisterFS).</summary>
+    internal static void RegisterType(KernelTestFixture f, string name) => Register(f, s_state.GetOrCreateValue(f), name);
+
+    /// <summary>Appends a disconnected mount and returns its index (Go: append to kernelMounts).</summary>
+    internal static int AddMount(KernelTestFixture f, Mount mnt)
+    {
+        State st = s_state.GetOrCreateValue(f);
+        st.Mounts.Add(mnt);
+        return st.Mounts.Count - 1;
     }
 
     private static long N(string s) => s.StartsWith("0o", StringComparison.Ordinal)
@@ -121,6 +141,64 @@ internal static class KernelSaveFs
                     finally
                     {
                         file!.DecRef(t);
+                    }
+                    break;
+                }
+                case "openat":
+                {
+                    PathOperation pop = At(1, out FileDescription dir, out VirtualDentry root);
+                    try
+                    {
+                        var opts = new OpenOptions { Flags = (uint)N(fs[3]) };
+                        Errors.Errno err = vfsObj.OpenAt(t, creds, ref pop, ref opts, out FileDescription? file);
+                        if (err != Errors.Errno.NOERRNO)
+                        {
+                            output = Errno(err);
+                            return;
+                        }
+                        try
+                        {
+                            err = t.NewFDFrom(0, file!, default, out int fd);
+                            if (err != Errors.Errno.NOERRNO)
+                            {
+                                throw new InvalidOperationException($"NewFDFrom: {err}");
+                            }
+                            output = fd.ToString(CultureInfo.InvariantCulture);
+                        }
+                        finally
+                        {
+                            file!.DecRef(t);
+                        }
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                        dir.DecRef(t);
+                    }
+                    break;
+                }
+                case "mkdir":
+                {
+                    // Go renumbers the control files of a new cgroup to the
+                    // port's creation order (kernelRenumberCgroup).
+                    VirtualDentry root = MountRoot(1);
+                    var pop = new PathOperation { Root = root, Start = root, Path = P(fs[2]) };
+                    var mopts = new MkdirOptions { Mode = new Abi.FileMode((ushort)N(fs[3])) };
+                    output = Errno(vfsObj.MkdirAt(t, creds, ref pop, ref mopts));
+                    break;
+                }
+                case "mkdirat":
+                {
+                    PathOperation pop = At(1, out FileDescription dir, out VirtualDentry root);
+                    try
+                    {
+                        var mopts = new MkdirOptions { Mode = new Abi.FileMode((ushort)N(fs[3])) };
+                        output = Errno(vfsObj.MkdirAt(t, creds, ref pop, ref mopts));
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                        dir.DecRef(t);
                     }
                     break;
                 }

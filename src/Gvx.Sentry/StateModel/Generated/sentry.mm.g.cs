@@ -53,16 +53,18 @@ public sealed partial class MemoryManager
 public sealed partial class SpecialMappable
 {
     public global::Gvx.Sentry.StateModel.Sentry.Memmap.MappableNoHugepages MappableNoHugepages;
-    public global::Gvx.Sentry.StateModel.Sentry.Mm.SpecialMappableRefs SpecialMappableRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Mm.SpecialMappableRefs SpecialMappableRefs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Memmap.FileRange fr;
     public global::Gvx.ByteString name;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/mm.SpecialMappableRefs.</summary>
 [Savable("pkg/sentry/mm.SpecialMappableRefs")]
-public partial struct SpecialMappableRefs
+public sealed partial class SpecialMappableRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/mm.aioManager.</summary>

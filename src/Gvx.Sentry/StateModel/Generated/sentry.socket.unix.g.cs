@@ -17,8 +17,10 @@ public sealed partial class Socket
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.DentryMetadataFileDescriptionImpl DentryMetadataFileDescriptionImpl;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.LockFD LockFD;
-    public global::Gvx.Sentry.StateModel.Sentry.Socket.SendReceiveTimeout SendReceiveTimeout;
-    public global::Gvx.Sentry.StateModel.Sentry.Socket.Unix.SocketRefs socketRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Socket.SendReceiveTimeout SendReceiveTimeout = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Socket.Unix.SocketRefs socketRefs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Inet.Namespace? @namespace;
     public object? ep;
     [GoType("int")]
@@ -29,7 +31,8 @@ public sealed partial class Socket
 
 /// <summary>The saved fields of Go pkg/sentry/socket/unix.socketRefs.</summary>
 [Savable("pkg/sentry/socket/unix.socketRefs")]
-public partial struct SocketRefs
+public sealed partial class SocketRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }

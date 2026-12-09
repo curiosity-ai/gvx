@@ -24,7 +24,7 @@ public partial struct Int32
 
 /// <summary>The saved fields of Go pkg/atomicbitops.Int64.</summary>
 [Savable("pkg/atomicbitops.Int64")]
-public partial struct Int64
+public sealed partial class Int64
 {
     public long value;
 }

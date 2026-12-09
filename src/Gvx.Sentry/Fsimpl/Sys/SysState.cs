@@ -71,14 +71,14 @@ internal partial class SysDir
     }
 
     /// <summary>Registers the inline models of m that file descriptions point to.</summary>
-    internal void AddDirModel(ModelLoader l, M.Dir m) => l.Add(m.locks, _locks);
+    internal void AddDirModel(ModelLoader l, M.Dir m) => global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, _locks);
 
     /// <summary>Loads m, the sys.dir of this directory's model.</summary>
     internal void FillDirFromModel(ModelLoader l, M.Dir m)
     {
         _refs.LoadRefs(this, m.dirRefs.refCount.value);
         AttrsFromModel(m.InodeAttrs);
-        WatchesFromModel(m.InodeWatches);
+        WatchesFromModel(l, m.InodeWatches);
         ChildrenFromModel(l, m.OrderedChildren);
     }
 

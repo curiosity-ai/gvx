@@ -76,6 +76,43 @@ internal static class KernelSaveScenario
             "sock setopt 4 1 7 00400000", "sock socket 10 2 0", "sock bind 5 in6:00000000000000000000000000000001:2001:0",
             "sock send 5 0 7a in6:00000000000000000000000000000001:2001:0",
         ],
+        "ext4lite" =>
+        [
+            "ext4 mount", "fs open 0 / 0x10000", "fs open 0 a.txt 0x42", "sock fwrite 1 68656c6c6f20776f726c64", "fs symlink 0 link a.txt",
+            "fs mknod 0 dev 0o20644 1 3", "fs open 0 b.txt 0x42", "sock fwrite 2 0102030405", "fs open 0 a.txt 0", "sock fread 3 5",
+            "fs getdents 0", "fs open 0 / 0x10000",
+        ],
+        "nettcp" =>
+        [
+            "sock socket 2 1 0", "sock bind 0 in:127.0.0.1:3000", "sock listen 0 4", "sock socket 2 1 0",
+            "sock connect 1 in:127.0.0.1:3000", "settle", "sock accept 0 0", "sock send 1 0 68656c6c6f", "settle",
+            "sock send 2 0 776f726c64", "settle", "sock socket 2 1 0", "sock connect 3 in:127.0.0.1:3000", "settle",
+            "sock accept 0 0", "sock shutdown 3 1", "settle", "sock send 4 0 6869", "settle", "sock socket 2 1 0",
+            "sock connect 5 in:127.0.0.1:3000", "settle", "sock accept 0 0", "sock close 5", "settle", "sock close 6", "settle",
+            "sock socket 2 1 0", "sock connect 5 in:127.0.0.1:3000", "settle", "sock send 5 0 64", "settle", "sock socket 2 1 0",
+            "sock bind 6 in:127.0.0.1:3001", "sock socket 2 1 0", "sock setopt 7 6 1 01000000",
+        ],
+        "cgroupfs" =>
+        [
+            "fork 1", "fs mount cgroup cpu,cpuacct,cpuset,devices,job,memory,pids", "fs mkdir 0 c1 0o755", "fs open 0 / 0x10000",
+            "fs open 0 c1 0x10000", "fs open 0 c1/cgroup.procs 0x1", "sock fwrite 2 32", "fs open 0 c1/cpu.shares 0x2",
+            "sock fwrite 3 353132", "fs open 0 c1/devices.deny 0x1", "sock fwrite 4 6320313a33207277", "fs open 0 c1/tasks 0",
+            "sock fread 5 1", "fs open 0 c1/pids.max 0x1", "sock fwrite 6 3130", "fs open 0 job.id 0x1", "sock fwrite 7 37",
+            "fs getdents 1",
+        ],
+        "vfs" =>
+        [
+            "fs mount devtmpfs", "fs open 0 / 0x10000", "fs open 0 f1 0x42", "pipe 1", "pipe 1", "vfs epoll", "vfs ctl 6 1 2 0x1 7",
+            "vfs ctl 6 1 4 0x4 8", "vfs ctl 6 3 4 0x1 9", "sock fwrite 3 6869", "vfs wait 6 4", "vfs inotify", "vfs watch 7 0 . 0xfff",
+            "vfs watch 7 0 f1 0x2", "fs mknod 0 n1 0o20666 1 3", "sock fwrite 1 61", "vfs flock 1 1 1", "vfs lock 1 1 1 0 10",
+            "vfs lock 1 1 0 20 30", "fork 1",
+        ],
+        "procfds" =>
+        [
+            "fork 1", "pipe 1", "fs mount proc", "fs open 0 1/fd 0x10000", "fs readlink 2 0", "fs open 0 1/fdinfo/1 0", "sock fread 3 4",
+            "fs open 0 1/task/1/children 0", "fs mount devtmpfs", "fs mknod 1 fifo 0o10644 0 0", "fs open 1 fifo 0x802", "sock fwrite 5 6869",
+            "fs readlink 2 5", "fs openat 2 0 0x220000",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -118,6 +155,22 @@ internal static class KernelSaveScenario
             "sock recvx 3 0 64", "sock recv 0 0 16", "sock recv 0 0 16", "sock getopt 4 1 7 4", "sock recv 5 0 16",
             "sock send 1 0 7778", "sock recv 0 0 16", "sock send 4 0 79 in:127.0.0.1:2000", "sock recv 0 0 16",
         ],
+        "ext4lite" =>
+        [
+            "sock fread 3 16", "fs getdents 4", "fs getdents 0", "fs stat 0 a.txt", "fs stat 0 b.txt", "fs stat 0 dev", "fs readlink 0 link",
+            "sock fwrite 1 21", "sock fread 3 16", "fs stat 4 a.txt",
+        ],
+        "nettcp" =>
+        [
+            "sock type 0", "sock type 1", "sock type 2", "sock type 3", "sock type 4", "sock type 5", "sock type 6",
+            "sock type 7", "sock recv 2 0 16", "sock recv 1 0 16", "sock send 1 0 6d6f7265", "settle", "sock recv 2 0 16",
+            "sock send 2 0 6f6b", "settle", "sock recv 1 0 16", "sock recv 3 0 16", "sock recv 4 0 16", "sock send 4 0 6279",
+            "settle", "sock recv 3 0 16", "sock close 4", "settle", "sock recv 3 0 16", "sock type 3", "sock accept 0 0",
+            "sock recv 4 0 16", "sock send 4 0 65", "settle", "sock recv 5 0 16", "sock name 6", "sock getopt 7 6 1 4",
+            "sock connect 7 in:127.0.0.1:3000", "settle", "sock accept 0 0", "sock send 7 0 6e6577", "settle",
+            "sock recv 8 0 16", "sock close 1", "settle", "sock recv 2 0 16", "sock type 2", "sock close 2", "settle",
+            "sock type 0",
+        ],
         "pty" =>
         [
             "sock fread 1 16", "sock fread 0 16", "sock fread 1 16", "sock fread 2 16", "sock fwrite 1 7a0a", "sock fread 0 16",
@@ -135,6 +188,26 @@ internal static class KernelSaveScenario
         ],
         "procfs" => ["sock fread 3 16", "fs getdents 2", "fs stat 1 comm", "fs readlink 0 mounts", "fs stat 0 sys/net/core"],
         "host" => ["sock fread 5 16", "sock fread 5 16", "sock fread 6 16", "sock fwrite 6 78", "close 2 5"],
+        "cgroupfs" =>
+        [
+            "sock fread 5 16", "fs getdents 1", "fs stat 1 cpu.shares", "fs stat 0 c1", "fs openat 1 cpu.shares 0", "sock fread 8 16",
+            "fs openat 1 devices.list 0", "sock fread 9 64", "fs openat 1 pids.current 0", "sock fread 10 16",
+            "fs openat 1 pids.max 0", "sock fread 11 16", "fs openat 0 job.id 0", "sock fread 12 16", "fs openat 1 job.id 0",
+            "sock fread 13 16", "fs openat 1 cpuset.cpus 0", "sock fread 14 16", "fs mkdirat 0 c2 0o700", "fs stat 0 c2",
+            "fs stat 0 c2/tasks", "fs openat 1 cgroup.procs 0", "sock fread 15 16", "exit 2 0", "wait 1 2 0x0",
+            "fs openat 1 pids.current 0", "sock fread 16 16", "fs stat 1 tasks",
+        ],
+        "vfs" =>
+        [
+            "vfs wait 6 4", "sock fread 7 256", "fs openat 0 f2 0x42", "sock fread 7 256", "sock fwrite 5 78", "vfs wait 6 4",
+            "sock fread 2 16", "vfs wait 6 4", "vfs lock 2 1 1 5 6", "vfs lock 2 1 0 25 26", "vfs flock 2 1 0", "vfs ctl 6 2 4 0 0",
+            "vfs wait 6 4", "close 1 6", "close 1 7", "close 2 7", "sock fwrite 1 62",
+        ],
+        "procfds" =>
+        [
+            "fs readlink 2 0", "fs readlink 2 5", "sock fread 3 64", "sock fread 4 16", "sock fread 5 1", "sock fwrite 5 6a",
+            "sock fread 5 16", "fs stat 2 0", "fs openat 2 1 0x1", "close 1 6", "fs stat 2 0",
+        ],
         _ => null,
     };
 
@@ -147,6 +220,11 @@ internal static class KernelSaveScenario
         if (line.StartsWith("key ", StringComparison.Ordinal))
         {
             KeyOp(f, line[4..]);
+            return;
+        }
+        if (line == "settle")
+        {
+            Settle(f);
             return;
         }
         if (line == "pty open")
@@ -164,6 +242,16 @@ internal static class KernelSaveScenario
             KernelSaveHost.Op(f, line[5..]);
             return;
         }
+        if (line.StartsWith("ext4 ", StringComparison.Ordinal))
+        {
+            KernelSaveExt4.Op(f, line[5..]);
+            return;
+        }
+        if (line.StartsWith("vfs ", StringComparison.Ordinal))
+        {
+            KernelSaveVfs.Op(f, line[4..]);
+            return;
+        }
         if (line.StartsWith("landlock ruleset ", StringComparison.Ordinal))
         {
             // A live ruleset that nothing releases.
@@ -177,6 +265,23 @@ internal static class KernelSaveScenario
         }
         sf ??= new SockTestFixture(f);
         sf.Op(line[5..]);
+    }
+
+    /// <summary>
+    /// Waits until the tasks and the TCP processors are idle and the timers
+    /// due now have run (Go: synctest.Wait in the bubble).
+    /// </summary>
+    private static void Settle(KernelTestFixture f)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            f.Quiesce();
+            if (f.K.RootNetworkNamespace()?.Stack() is Gvx.Sentry.Socket.Netstack.Stack ns)
+            {
+                Gvx.Tcpip.Transport.Tcp.TcpProtocol.FromStack(ns.TcpipStack).Dispatcher.Quiesce();
+            }
+            f.Sched?.Sleep(0, f.Quiesce);
+        }
     }
 
     // The devpts mount of each fixture, and the number of terminals each
@@ -355,7 +460,8 @@ internal static class KernelSaveScenario
     }
 
     /// <summary>The context of a restore of a scenario's checkpoint (Go kernelRestoreContext).</summary>
-    public static Func<IContext, IContext> RestoreContext(string name) => ctx => KernelSaveHost.RestoreContext(Script(name), ctx);
+    public static Func<IContext, IContext> RestoreContext(string name) =>
+        ctx => KernelSaveHost.RestoreContext(Script(name), KernelSaveExt4.RestoreContext(name, Script(name), ctx));
 
     /// <summary>Builds the fixture of a scenario and runs its script; dispose the scope after use.</summary>
     public static KernelTestFixture Build(string name, out IDisposable randomScope)
@@ -363,7 +469,7 @@ internal static class KernelSaveScenario
         randomScope = Rand.UseLocalReader(new ZeroStream());
         s_keyNext = 0x100;
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
-        f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet(), NetNS = KernelSaveNet.HasNet(name) ? KernelSaveNet.LoNetNS : null });
+        f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet(), NetNS = KernelSaveNet.HasNet(name) ? userNS => KernelSaveNet.LoNetNS(userNS, f.Sched!) : null });
         SockTestFixture? sf = null;
         foreach (string line in Script(name))
         {
@@ -380,6 +486,7 @@ internal static class KernelSaveScenario
         try
         {
             var w = new MemoryStream();
+            KernelSaveExt4.FreezeDiskClocks(f);
             f.K.SaveTo(f.K.SupervisorContext(), w, graphEngine);
             return w.ToArray();
         }

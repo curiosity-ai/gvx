@@ -823,7 +823,7 @@ public sealed partial class FileDescription : IRefCounter, ICheckedObject, IWait
 /// </summary>
 public sealed partial class FileLocks
 {
-    private sealed class Sets
+    internal sealed class Sets
     {
         public readonly Locks Bsd = new();
         public readonly Locks Posix = new();

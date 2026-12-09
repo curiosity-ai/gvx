@@ -50,7 +50,8 @@ public sealed partial class Inode
     public global::Gvx.Sentry.StateModel.Sentry.Memmap.MappableNoHugepages MappableNoHugepages;
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Host.InodeRefs inodeRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Host.InodeRefs inodeRefs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Checkpoint.ResourceID restoreKey;
     public ulong ino;
     public ushort ftype;
@@ -74,9 +75,10 @@ public sealed partial class Inode
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/host.inodeRefs.</summary>
 [Savable("pkg/sentry/fsimpl/host.inodeRefs")]
-public partial struct InodeRefs
+public sealed partial class InodeRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/host.virtualOwner.</summary>

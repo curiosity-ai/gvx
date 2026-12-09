@@ -31,6 +31,7 @@ internal static class TcpipEndpointLoad
         MUdp.Endpoint e => Udp(l, e),
         MRaw.Endpoint e => Raw(l, e),
         MPkt.Endpoint e => Packet(l, e),
+        Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Endpoint e => TcpipTcpLoad.Endpoint(l, e),
         _ => null,
     };
 
@@ -52,7 +53,7 @@ internal static class TcpipEndpointLoad
     internal static TransportEndpointID Id(in MS.TransportEndpointID id) =>
         new(id.LocalPort, TcpipLoad.Addr(id.LocalAddress), id.RemotePort, TcpipLoad.Addr(id.RemoteAddress));
 
-    private static Flags PortFlags(in MPorts.Flags f) => new() { MostRecent = f.MostRecent, LoadBalanced = f.LoadBalanced, TupleOnly = f.TupleOnly };
+    internal static Flags PortFlags(in MPorts.Flags f) => new() { MostRecent = f.MostRecent, LoadBalanced = f.LoadBalanced, TupleOnly = f.TupleOnly };
 
     private static void Counter(ModelLoader l, StatCounter c, MT.StatCounter m) => TcpipStatsModel.Counter(l, c, m);
 
@@ -74,7 +75,7 @@ internal static class TcpipEndpointLoad
         Counter(l, st.WriteErrors.InvalidArgs, m.WriteErrors.InvalidArgs);
     }
 
-    private static void Options(ModelLoader l, SocketOptions o, MT.SocketOptions m)
+    internal static void Options(ModelLoader l, SocketOptions o, MT.SocketOptions m)
     {
         l.Add(m, o);
         o.LoadState(Gvx.Sentry.Socket.Unix.Transport.SocketOptionsModel.State(m));

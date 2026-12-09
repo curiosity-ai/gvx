@@ -245,6 +245,7 @@ internal static class TcpipSave
                 ipv6 = NeighborTable(s, st.NeighborTables._ipv6),
             };
             m.extState = ExtState(s, st, m);
+            m.resumableEndpoints = TcpipTcpSave.Resumable(s, st);
         }
         finally
         {

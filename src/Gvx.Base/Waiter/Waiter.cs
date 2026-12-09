@@ -115,6 +115,12 @@ public sealed class Entry
     /// <summary>The events the entry wants.</summary>
     public EventMask Mask => MaskValue;
 
+    /// <summary>The listener the entry notifies; checkpoints save it.</summary>
+    public IEventListener? Listener => _listener;
+
+    /// <summary>The next entry of the entry's queue; checkpoints walk it.</summary>
+    public Entry? NextInQueue => Next;
+
     /// <summary>Forwards the wanted subset of mask to the listener.</summary>
     public void NotifyEvent(EventMask mask)
     {
@@ -171,6 +177,9 @@ public sealed class Queue
     internal readonly ReaderWriterLockSlim Mu = new(LockRecursionPolicy.NoRecursion);
     private Entry? _head;
     private Entry? _tail;
+
+    /// <summary>The first entry, in registration order; checkpoints walk the queue from it.</summary>
+    public Entry? Front() => Volatile.Read(ref _head);
 
     /// <summary>Adds e at the back. e must not be in a queue.</summary>
     public void EventRegister(Entry e)

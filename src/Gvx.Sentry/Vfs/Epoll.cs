@@ -16,10 +16,10 @@ internal struct EpollInterestLinker : ILinker<EpollInterest>
 }
 
 /// <summary>The key of an epoll interest: a file and a file descriptor number.</summary>
-internal readonly record struct EpollInterestKey(FileDescription File, int Num);
+internal readonly partial record struct EpollInterestKey(FileDescription File, int Num);
 
 /// <summary>An interest of an epoll instance in one file (Go epollInterest).</summary>
-internal sealed class EpollInterest(EpollInstance epoll, EpollInterestKey key) : IEventListener
+internal sealed partial class EpollInterest(EpollInstance epoll, EpollInterestKey key) : IEventListener
 {
     public readonly EpollInstance Epoll = epoll;
     public readonly EpollInterestKey Key = key;
@@ -57,8 +57,8 @@ internal sealed class EpollInterest(EpollInstance epoll, EpollInterestKey key) :
     }
 }
 
-/// <summary>An epoll instance (Go vfs.EpollInstance). Save and restore are not ported.</summary>
-public sealed class EpollInstance : FileDescriptionImpl
+/// <summary>An epoll instance (Go vfs.EpollInstance).</summary>
+public sealed partial class EpollInstance : FileDescriptionImpl
 {
     // epollCycleMu serializes cycle checks across instances.
     private static readonly Lock s_epollCycleMu = new();

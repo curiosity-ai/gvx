@@ -175,6 +175,43 @@ public sealed class GenericMulticastProtocolState
         _mode = ProtocolMode.V2;
     }
 
+    /// <summary>
+    /// Re-initializes the fields a checkpoint does not save, after a restore
+    /// (Restore): each group's delayed report job and pending reports, and
+    /// the mode and state-changed report timers.
+    /// </summary>
+    /// <remarks>Precondition: protocolMU is held.</remarks>
+    public void Restore(Lock protocolMU, GoRand rand)
+    {
+        _protocolMU = protocolMU;
+        _opts.Rand = rand;
+        // Go ranges over the map; each iteration touches only its own group.
+        foreach ((Address groupAddress, GroupState info) in _memberships ?? [])
+        {
+            info.DelayedReportJob = NewDelayedReportJob(groupAddress);
+            if (_mode != ProtocolMode.V2 && info.TransmissionLeft > 0)
+            {
+                SetDelayTimerForAddressLocked(groupAddress, info, CalculateDelayTimerDuration(_opts.MaxUnsolicitedReportDelay));
+            }
+        }
+        if (_mode == ProtocolMode.V1Compatibility)
+        {
+            Duration modeRevertDelay = _robustnessVariable * _queryInterval;
+            _modeTimer = _opts.Clock.AfterFunc(modeRevertDelay, () =>
+            {
+                lock (_protocolMU)
+                {
+                    _mode = ProtocolMode.V2;
+                }
+            });
+        }
+        if (_stateChangedReportV2TimerSet)
+        {
+            _stateChangedReportV2TimerSet = false;
+            ScheduleStateChangedTimer();
+        }
+    }
+
     /// <summary>Leaves every group on the wire without forgetting memberships (MakeAllNonMemberLocked).</summary>
     public void MakeAllNonMemberLocked()
     {

@@ -1,0 +1,21 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:?]
+> fread 3 16
+= 6 20776f726c64
+> fs getdents 4
+= .:4:12 ..:4:24 a.txt:8:40 link:10:52 dev:2:64 b.txt:8:4096
+> fs getdents 0
+= 
+> fs stat 0 a.txt
+= mode=0100000 nlink=1 uid=0 gid=0 ino=11 size=11 rdev=0:0 dev=254:0
+> fs stat 0 b.txt
+= mode=0100000 nlink=1 uid=0 gid=0 ino=14 size=5 rdev=0:0 dev=254:0
+> fs stat 0 dev
+= mode=020644 nlink=1 uid=0 gid=0 ino=13 size=0 rdev=1:3 dev=254:0
+> fs readlink 0 link
+= "a.txt"
+> fwrite 1 21
+= 1
+> fread 3 16
+= 1 21
+> fs stat 4 a.txt
+= mode=0100000 nlink=1 uid=0 gid=0 ino=11 size=12 rdev=0:0 dev=254:0
