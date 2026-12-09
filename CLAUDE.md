@@ -95,6 +95,8 @@ scripts/sandbox-e2e.sh                 # as root: Go and C# runsc on the same bu
 
 Install the SDK with `dotnet-install.sh --channel 11.0` if `dotnet` is missing.
 
+Shadow builds fill the Go build cache (`/root/.cache/go-build`) by tens of gigabytes, and Go trims it only by age. When the disk runs low, run `go clean -cache` and delete stale sandbox kits under `/tmp`.
+
 ## 3. Go to C# Translation Rules
 
 | Go construct | C# form | Rationale |
