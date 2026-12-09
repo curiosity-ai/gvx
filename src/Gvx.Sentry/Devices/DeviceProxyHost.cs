@@ -22,6 +22,12 @@ public interface IDeviceProxyHost
     /// <summary>ioctl(2) with an address argument.</summary>
     long Ioctl(int fd, ulong cmd, ulong arg);
 
+    /// <summary>
+    /// ioctl(2) without a GC transition, for callers that Go serves with
+    /// unix.RawSyscall (tpuproxy). It defaults to Ioctl.
+    /// </summary>
+    long IoctlRaw(int fd, ulong cmd, ulong arg) => Ioctl(fd, cmd, arg);
+
     /// <summary>openat(-1, path, flags, 0).</summary>
     int Openat(string path, int flags);
 
@@ -75,6 +81,8 @@ public interface IDeviceProxyHost
 public sealed class LinuxDeviceProxyHost : IDeviceProxyHost
 {
     public long Ioctl(int fd, ulong cmd, ulong arg) => Posix.Syscall6(Sysno.Ioctl, (ulong)fd, cmd, arg, 0, 0, 0);
+
+    public long IoctlRaw(int fd, ulong cmd, ulong arg) => Posix.RawSyscall6(Sysno.Ioctl, (ulong)fd, cmd, arg, 0, 0, 0);
 
     public int Openat(string path, int flags)
     {

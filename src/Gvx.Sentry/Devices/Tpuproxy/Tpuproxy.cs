@@ -16,10 +16,13 @@ namespace Gvx.Sentry.Devices.Tpuproxy;
 /// <summary>Host ioctls of the TPU proxy (Go: tpuproxy/util).</summary>
 public static class Util
 {
-    /// <summary>Invokes a host ioctl with an integer argument (Go: IOCTLInvoke).</summary>
+    /// <summary>
+    /// Invokes a host ioctl with an integer argument (Go: IOCTLInvoke). Go
+    /// makes the call with unix.RawSyscall, so it skips the GC transition too.
+    /// </summary>
     public static Errno IOCTLInvoke(int hostFd, ulong cmd, ulong arg, out ulong n)
     {
-        long r = DeviceProxyHost.Current.Ioctl(hostFd, cmd, arg);
+        long r = DeviceProxyHost.Current.IoctlRaw(hostFd, cmd, arg);
         if (r < 0)
         {
             n = ulong.MaxValue;
