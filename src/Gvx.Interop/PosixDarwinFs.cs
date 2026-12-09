@@ -244,6 +244,16 @@ public static unsafe partial class DarwinFs
         }
     }
 
+    /// <summary>
+    /// pthread_fchdir_np: sets the working directory of the calling thread
+    /// to fd, or back to the process directory for -1. Returns 0 or the
+    /// errno (internal/xsys/unix PthreadFchdir).
+    /// </summary>
+    public static int PthreadFchdirNp(int fd) => pthread_fchdir_np(fd) == 0 ? 0 : Marshal.GetLastPInvokeError();
+
+    [LibraryImport(Libc, EntryPoint = "pthread_fchdir_np", SetLastError = true)]
+    private static partial int pthread_fchdir_np(int fd);
+
     /// <summary>Receives one struct dirent; a nonzero result ends the listing with that result.</summary>
     public delegate int DirentVisitor<TState>(TState state, ReadOnlySpan<byte> dirent);
 

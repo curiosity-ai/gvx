@@ -1,9 +1,9 @@
 // Ports the filesystem pinning of internal/gvxshim: platform_common.go
 // (pinned directories, instance paths, private files, locks, and owned
 // entry removal), platform_unix.go (identities, validation, Unix sockets,
-// peer checks), and platform_linux.go (SO_PEERCRED and binding through
-// /proc/self/fd). Linux only for now; platform_darwin.go and
-// platform_windows.go are not ported yet.
+// peer checks), platform_linux.go (SO_PEERCRED and binding through
+// /proc/self/fd), and platform_darwin.go (LOCAL_PEERCRED and binding through
+// pthread_fchdir_np). platform_windows.go is not ported yet.
 
 using System.Buffers.Binary;
 using System.Net.Sockets;
@@ -12,7 +12,7 @@ using Gvx.Errors;
 using Gvx.Host;
 using Gvx.Interop;
 using Gvx.Runsc;
-using LinuxAbi = Gvx.Abi.Linux;
+using LinuxAbi = Gvx.Internal.Gvxshim.ShimAbi;
 
 namespace Gvx.Internal.Gvxshim;
 
@@ -103,17 +103,8 @@ public readonly record struct HostStat(ulong Dev, ulong Ino, ulong Nlink, uint M
     /// <summary>Setuid, setgid, or sticky.</summary>
     public bool HasSpecialBits => (Mode & 0xe00) != 0;
 
-    /// <summary>Parses a raw struct stat of the host architecture.</summary>
-    public static HostStat Parse(ReadOnlySpan<byte> st)
-    {
-        if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
-        {
-            return new HostStat(MemoryMarshal.Read<ulong>(st), MemoryMarshal.Read<ulong>(st[8..]), MemoryMarshal.Read<uint>(st[20..]),
-                MemoryMarshal.Read<uint>(st[16..]), MemoryMarshal.Read<uint>(st[24..]));
-        }
-        return new HostStat(MemoryMarshal.Read<ulong>(st), MemoryMarshal.Read<ulong>(st[8..]), MemoryMarshal.Read<ulong>(st[16..]),
-            MemoryMarshal.Read<uint>(st[24..]), MemoryMarshal.Read<uint>(st[28..]));
-    }
+    /// <summary>Parses a raw struct stat of the host (ShimAbi.ParseStat).</summary>
+    public static HostStat Parse(ReadOnlySpan<byte> st) => ShimAbi.ParseStat(st);
 }
 
 /// <summary>Host functions of internal/gvxshim.</summary>
@@ -122,11 +113,11 @@ public static class Platform
     internal const int ORdonly = 0;
     internal const int OWronly = 1;
     internal const int ORdwr = 2;
-    internal const int OCreate = 0x40;
-    internal const int OExcl = 0x80;
-    internal const int OTrunc = 0x200;
-    internal const int OAppend = 0x400;
-    internal const int ONonblock = 0x800;
+    internal static readonly int OCreate = ShimAbi.O_CREAT;
+    internal static readonly int OExcl = ShimAbi.O_EXCL;
+    internal static readonly int OTrunc = ShimAbi.O_TRUNC;
+    internal static readonly int OAppend = ShimAbi.O_APPEND;
+    internal static readonly int ONonblock = ShimAbi.O_NONBLOCK;
 
     /// <summary>The Linux system temporary directory the endpoints live under.</summary>
     private static readonly Lazy<(PinnedDir? Dir, Exception? Err)> s_systemTemporary = new(() =>
@@ -198,7 +189,7 @@ public static class Platform
     internal static HostStat Fstat(int fd, string name)
     {
         Span<byte> st = stackalloc byte[256];
-        int r = Posix.Fstatat(fd, "\0"u8, st, LinuxAbi.AT_EMPTY_PATH);
+        int r = ShimAbi.Fstat(fd, st);
         if (r < 0)
         {
             throw new GoPathError("stat", name, Err(r));
@@ -209,7 +200,7 @@ public static class Platform
     internal static int Fstatat(int dirfd, string name, int flags, out HostStat stat)
     {
         Span<byte> st = stackalloc byte[256];
-        int r = Posix.Fstatat(dirfd, GoOs.CString(name), st, flags);
+        int r = ShimAbi.Fstatat(dirfd, GoOs.CString(name), st, flags);
         stat = r < 0 ? default : HostStat.Parse(st);
         return r;
     }
@@ -309,7 +300,7 @@ public static class Platform
     /// <summary>Go: platformMkdir.</summary>
     public static void Mkdir(PinnedDir dir, string name)
     {
-        int r = Posix.Mkdirat(dir.Handle, GoOs.CString(name), 0x1c0 /* 0700 */);
+        int r = ShimAbi.Mkdirat(dir.Handle, GoOs.CString(name), 0x1c0 /* 0700 */);
         if (r < 0)
         {
             throw new GoPathError("mkdirat", name, Err(r));
@@ -360,6 +351,18 @@ public static class Platform
     }
 
     /// <summary>filepath.EvalSymlinks for an absolute path.</summary>
+    // os.Lstat(path).Mode()&ModeSymlink through the host stat layout.
+    private static bool LstatIsSymlink(string path)
+    {
+        Span<byte> st = stackalloc byte[256];
+        int r = ShimAbi.Fstatat(ShimAbi.AT_FDCWD, GoOs.CString(path), st, ShimAbi.AT_SYMLINK_NOFOLLOW);
+        if (r < 0)
+        {
+            throw new GoPathError("lstat", path, Err(r));
+        }
+        return ShimAbi.ParseStat(st).IsSymlink;
+    }
+
     internal static string EvalSymlinks(string path)
     {
         var rest = new LinkedList<string>(path.Split('/'));
@@ -379,7 +382,7 @@ public static class Platform
                 continue;
             }
             string next = Gvx.GoPath.Join(resolved, c);
-            if (!GoOs.Stat(next, follow: false).IsSymlink)
+            if (!LstatIsSymlink(next))
             {
                 resolved = next;
                 continue;
@@ -808,7 +811,7 @@ public static class Platform
         int r;
         do
         {
-            r = Posix.Flock(l.File.Fd, LinuxAbi.LOCK_EX | LinuxAbi.LOCK_NB);
+            r = ShimAbi.Flock(l.File.Fd, LinuxAbi.LOCK_EX | LinuxAbi.LOCK_NB);
         }
         while (r < 0 && Err(r) == Errno.EINTR);
         if (r < 0)
@@ -825,7 +828,7 @@ public static class Platform
     /// <summary>Go: unlock.</summary>
     public static Exception? Unlock(OwnedLock l)
     {
-        int r = Posix.Flock(l.File.Fd, 8 /* LOCK_UN */);
+        int r = ShimAbi.Flock(l.File.Fd, ShimAbi.LOCK_UN);
         return r < 0 ? new GoSyscallError(Err(r)) : null;
     }
 
@@ -891,7 +894,7 @@ public static class Platform
     public static void PlatformRemove(PinnedDir dir, OwnedEntry entry)
     {
         int flags = entry.Kind == EntryKind.Directory ? LinuxAbi.AT_REMOVEDIR : 0;
-        int r = Posix.Unlinkat(dir.Handle, GoOs.CString(entry.Name), flags);
+        int r = ShimAbi.Unlinkat(dir.Handle, GoOs.CString(entry.Name), flags);
         if (r < 0)
         {
             throw new GoSyscallError(Err(r));
@@ -1012,14 +1015,25 @@ public static class Platform
         }
     }
 
-    /// <summary>Go: authorizePeer (SO_PEERCRED).</summary>
+    /// <summary>Go: authorizePeer (SO_PEERCRED on Linux, LOCAL_PEERCRED on macOS).</summary>
     public static void AuthorizePeer(Socket conn)
     {
+        if (ShimAbi.Darwin)
+        {
+            Span<byte> xucred = stackalloc byte[ShimAbi.XucredSize];
+            int dr = UnixSocket.GetSockOpt((int)conn.Handle, ShimAbi.SOL_LOCAL, ShimAbi.LOCAL_PEERCRED, xucred, out _);
+            if (dr != 0)
+            {
+                throw new GoSyscallError((Errno)dr);
+            }
+            AuthorizeUID(MemoryMarshal.Read<uint>(xucred[ShimAbi.XucredUid..]), Euid);
+            return;
+        }
         Span<byte> cred = stackalloc byte[12];
         int r = UnixSocket.GetSockOpt((int)conn.Handle, 1 /* SOL_SOCKET */, 17 /* SO_PEERCRED */, cred, out uint len);
         if (r != 0)
         {
-            throw new GoSyscallError(HostErrno.FromHost(r));
+            throw new GoSyscallError((Errno)r);
         }
         AuthorizeUID(MemoryMarshal.Read<uint>(cred[4..]), Euid);
     }
@@ -1067,31 +1081,38 @@ public static class Platform
         PlatformRemove(dir, expected);
     }
 
-    /// <summary>Go: bindPinnedSocket (Linux), with finishPinnedSocket.</summary>
+    /// <summary>Go: bindPinnedSocket (Linux and macOS), with finishPinnedSocket.</summary>
     public static PollListener BindPinnedSocket(PinnedDir dir, string name)
     {
         int e = UnixSocket.Socket(false, out int fd);
         if (e != 0)
         {
-            throw new GoSyscallError(HostErrno.FromHost(e));
-        }
-        e = UnixSocket.Bind(fd, $"/proc/self/fd/{dir.Handle}/{name}");
-        if (e != 0)
-        {
-            throw ShimErrors.Join(new GoSyscallError(HostErrno.FromHost(e)), CloseFd(fd))!;
+            throw new GoSyscallError((Errno)e);
         }
         OwnedEntry r;
+        if (ShimAbi.Darwin)
+        {
+            r = BindDarwin(dir, name, fd);
+        }
+        else
+        {
+            e = UnixSocket.Bind(fd, $"/proc/self/fd/{dir.Handle}/{name}");
+            if (e != 0)
+            {
+                throw ShimErrors.Join(new GoSyscallError((Errno)e), CloseFd(fd))!;
+            }
+            try
+            {
+                r = BoundSocketReference(dir, name);
+            }
+            catch (Exception ex) when (ex is RunscException or IOException)
+            {
+                throw ShimErrors.Join(ex, CloseFd(fd))!;
+            }
+        }
         try
         {
-            r = BoundSocketReference(dir, name);
-        }
-        catch (Exception ex) when (ex is RunscException or IOException)
-        {
-            throw ShimErrors.Join(ex, CloseFd(fd))!;
-        }
-        try
-        {
-            int c = Posix.Fchmodat(dir.Handle, GoOs.CString(name), 0x180);
+            int c = ShimAbi.Fchmodat(dir.Handle, GoOs.CString(name), 0x180, ShimAbi.Darwin ? ShimAbi.AT_SYMLINK_NOFOLLOW : 0);
             if (c < 0)
             {
                 throw ShimErrors.Join(new GoSyscallError(Err(c)), CloseFd(fd))!;
@@ -1099,7 +1120,7 @@ public static class Platform
             e = UnixSocket.Listen(fd, 32);
             if (e != 0)
             {
-                throw ShimErrors.Join(new GoSyscallError(HostErrno.FromHost(e)), CloseFd(fd))!;
+                throw ShimErrors.Join(new GoSyscallError((Errno)e), CloseFd(fd))!;
             }
             return new PollListener(fd);
         }
@@ -1107,6 +1128,44 @@ public static class Platform
         {
             throw ShimErrors.Join(ex, Try(() => RemoveBoundSocket(dir, r)))!;
         }
+    }
+
+    // bindPinnedSocket (platform_darwin.go): binds the relative name while the
+    // calling thread's working directory is the pinned directory. A .NET
+    // thread is one OS thread, so the change stays on this thread.
+    private static OwnedEntry BindDarwin(PinnedDir dir, string name, int fd)
+    {
+        int e = DarwinFs.PthreadFchdirNp(dir.Handle);
+        if (e != 0)
+        {
+            throw ShimErrors.Join(new GoSyscallError(HostErrno.FromHost(e)), CloseFd(fd))!;
+        }
+        int bindErr = UnixSocket.Bind(fd, name);
+        OwnedEntry? r = null;
+        Exception? refErr = null;
+        if (bindErr == 0)
+        {
+            try
+            {
+                r = BoundSocketReference(dir, name);
+            }
+            catch (Exception ex) when (ex is RunscException or IOException)
+            {
+                refErr = ex;
+            }
+        }
+        int resetErr = DarwinFs.PthreadFchdirNp(-1);
+        Exception? bindEx = bindErr == 0 ? null : new GoSyscallError((Errno)bindErr);
+        Exception? resetEx = resetErr == 0 ? null : new GoSyscallError(HostErrno.FromHost(resetErr));
+        if (bindEx is not null || refErr is not null)
+        {
+            throw ShimErrors.Join(bindEx, refErr, resetEx, CloseFd(fd))!;
+        }
+        if (resetEx is not null)
+        {
+            throw ShimErrors.Join(resetEx, CloseFd(fd), Try(() => RemoveBoundSocket(dir, r!)))!;
+        }
+        return r!;
     }
 
     /// <summary>Go: listenLocal. stop selects the stop endpoint.</summary>
@@ -1153,13 +1212,13 @@ public static class Platform
         int e = UnixSocket.Socket(false, out int fd);
         if (e != 0)
         {
-            throw new RunscException($"dial unix {path}: socket: {HostErrno.FromHost(e).HostMessage()}", new GoSyscallError(HostErrno.FromHost(e)));
+            throw new RunscException($"dial unix {path}: socket: {((Errno)e).HostMessage()}", new GoSyscallError((Errno)e));
         }
         e = UnixSocket.Connect(fd, path);
         if (e != 0)
         {
             CloseFd(fd);
-            Errno errno = HostErrno.FromHost(e);
+            Errno errno = (Errno)e;
             throw new RunscException($"dial unix {path}: connect: {errno.HostMessage()}", new GoSyscallError(errno));
         }
         var s = new Socket(new SafeSocketHandle(fd, ownsHandle: true));
