@@ -51,6 +51,23 @@ The handler takes the kernel's `(sig, siginfo, ucontext)`.
 
 `SafecopyHost.CopyIn`, `CopyOut`, `Copy`, and `ZeroOut` follow `safecopy_unsafe.go`. After a fault they copy again from 16 bytes before the fault up to it, so the count ends exactly at the fault. `SafecopyFaultGoldenTests` replays the Go package on a truncated memfd mapping (SIGBUS) and a `PROT_NONE` page (SIGSEGV): counts, error addresses, and the bytes on both sides. Kernel paths receive `GoErr.SafecopySegv` and `GoErr.SafecopyBus`. Memory manager I/O maps them to `EFAULT`, a copy-on-write break turns SIGBUS into a SIGBUS for the application, and fork's copy turns it into `EHWPOISON`, as in Go.
 
+## Performance
+
+`BenchmarkSafecopyPages` (`oracle/bench_safecopy_test.go`) and its twin `SafecopyPagesBench` copy between page-aligned anonymous mappings. Back-to-back runs on the shared 4-core host gave these medians in ns/op. "Managed" is the same benchmark with `GVX_SAFECOPY_DISABLE=1`, the managed copies the port used before.
+
+| Benchmark | Go | C# | C# managed |
+| :--- | ---: | ---: | ---: |
+| `CopyIn/4K` | 49.8 | 24.9 | 30.0 |
+| `CopyIn/64K` | 1497 | 1443 | 1540 |
+| `CopyOut/4K` | 56.0 | 24.5 | 28.6 |
+| `CopyOut/64K` | 1593 | 1417 | 1722 |
+| `Copy/4K` | 51.9 | 20.5 | 37.3 |
+| `Copy/64K` | 1636 | 1412 | 1683 |
+| `ZeroOut/4K` | 27.6 | 20.0 | 30.0 |
+| `ZeroOut/64K` | 1407 | 1089 | 1102 |
+
+`REP MOVSB` and `REP STOSB` (with ERMS and FSRM) beat both Go's 16-byte loops and the managed copies at these sizes. None of the paths allocate (`SafecopyFaultGoldenTests.CopiesDoNotAllocate`).
+
 ## Not Done
 
 * linux/arm64: Go's `memcpy_arm64.s` and friends would need the same treatment; there is no arm64 machine here to test it.

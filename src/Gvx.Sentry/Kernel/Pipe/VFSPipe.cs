@@ -341,10 +341,15 @@ public sealed partial class VFSPipeFD : FileDescriptionImpl, IIO
             int done = 0;
             for (; !srcs.IsEmpty && done < _dst.Length; srcs = srcs.Tail())
             {
-                Span<byte> b = srcs.Head().ToSpan();
-                int c = Math.Min(b.Length, _dst.Length - done);
-                b[..c].CopyTo(_dst[done..]);
-                done += c;
+                Block b = srcs.Head();
+                int c = Math.Min(b.Len, _dst.Length - done);
+                Errno err = Block.CopyToSpan(_dst.Slice(done, c), b, out int r);
+                done += r;
+                if (err != Errno.NOERRNO)
+                {
+                    n = (ulong)done;
+                    return err;
+                }
             }
             n = (ulong)done;
             return Errno.NOERRNO;
@@ -360,10 +365,15 @@ public sealed partial class VFSPipeFD : FileDescriptionImpl, IIO
             int done = 0;
             for (; !dsts.IsEmpty && done < _src.Length; dsts = dsts.Tail())
             {
-                Span<byte> b = dsts.Head().ToSpan();
-                int c = Math.Min(b.Length, _src.Length - done);
-                _src.Slice(done, c).CopyTo(b);
-                done += c;
+                Block b = dsts.Head();
+                int c = Math.Min(b.Len, _src.Length - done);
+                Errno err = Block.CopyFromSpan(b, _src.Slice(done, c), out int w);
+                done += w;
+                if (err != Errno.NOERRNO)
+                {
+                    n = (ulong)done;
+                    return err;
+                }
             }
             n = (ulong)done;
             return Errno.NOERRNO;
