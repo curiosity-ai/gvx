@@ -1,51 +1,27 @@
 // Port of pkg/tcpip/link/wgtun/wgtun.go.
 //
-// Go implements wireguard-go's tun.Device and returns conn.StdNetEndpoint
-// values. wireguard-go is not ported, so Device keeps the same methods
-// without the interface, Events is a channel reader of TunEvent, and
-// endpoints are StdNetEndpoint records over GoNetip.AddrPort.
+// Device implements wireguard-go's tun.Device (Gvx.Wireguard.Tun.IDevice) and
+// endpoints are conn.StdNetEndpoint values (Gvx.Wireguard.Conn).
 
 using System.Threading;
 using System.Threading.Channels;
 using Gvx.Tcpip.Stack;
+using Gvx.Wireguard.Conn;
+using Gvx.Wireguard.Tun;
 using ChannelEP = Gvx.Tcpip.Link.Channel.Endpoint;
 using H = Gvx.Tcpip.Header.Header;
 
 namespace Gvx.Tcpip.Link.Wgtun;
 
-/// <summary>A wireguard-go tun event (tun.Event).</summary>
-[Flags]
-public enum TunEvent
-{
-    /// <summary>tun.EventUp.</summary>
-    Up = 1,
-
-    /// <summary>tun.EventDown.</summary>
-    Down = 2,
-
-    /// <summary>tun.EventMTUUpdate.</summary>
-    MTUUpdate = 4,
-}
-
 /// <summary>A packet that is not a complete IPv4 or IPv6 packet (wraps ErrInvalidIPPacket).</summary>
 public sealed class InvalidIPPacketException(string message) : Exception(message);
-
-/// <summary>A WireGuard peer endpoint (conn.StdNetEndpoint).</summary>
-public sealed record StdNetEndpoint(GoNetip.AddrPort AddrPort)
-{
-    /// <summary>The peer address and port as text (DstToString).</summary>
-    public string DstToString() => AddrPort.ToString();
-
-    /// <summary>The peer address (DstIP).</summary>
-    public GoNetip.Addr DstIP() => AddrPort.Addr;
-}
 
 /// <summary>
 /// A tun device on top of a channel endpoint (wgtun.Device). The stack's
 /// outbound packets are read for encryption; decrypted packets are written
 /// back as inbound packets. The caller closes the channel endpoint after Close.
 /// </summary>
-public sealed class Device
+public sealed class Device : IDevice
 {
     private readonly ChannelEP _ep;
     private readonly string _name;
@@ -91,6 +67,23 @@ public sealed class Device
 
     /// <summary>Returns the largest packet count of one Read or Write (BatchSize).</summary>
     public long BatchSize() => Wgtun.BatchSize;
+
+    /// <inheritdoc/>
+    Exception? IDevice.MTU(out long mtu)
+    {
+        mtu = MTU();
+        return null;
+    }
+
+    /// <inheritdoc/>
+    Exception? IDevice.Close()
+    {
+        Close();
+        return null;
+    }
+
+    /// <inheritdoc/>
+    int IDevice.BatchSize() => Wgtun.BatchSize;
 
     /// <summary>
     /// Waits for at least one outbound packet and copies up to bufs.Length
@@ -198,7 +191,7 @@ public static class Wgtun
     public const string ErrInvalidIPPacketText = "wgtun: packet is not IPv4 or IPv6";
 
     /// <summary>The error of a closed device (os.ErrClosed).</summary>
-    public static readonly Exception ErrClosed = new IOException("file already closed");
+    public static readonly Exception ErrClosed = TunErrors.ErrClosed;
 
     /// <summary>Creates a device over ep that reports name (New).</summary>
     public static Device New(ChannelEP ep, string name) => new(ep, name);

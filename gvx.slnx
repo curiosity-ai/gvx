@@ -4,6 +4,7 @@
     <Project Path="src/Gvx.Base/Gvx.Base.csproj" />
     <Project Path="src/Gvx.Abi/Gvx.Abi.csproj" />
     <Project Path="src/Gvx.Buffer/Gvx.Buffer.csproj" />
+    <Project Path="src/Gvx.Wireguard/Gvx.Wireguard.csproj" />
     <Project Path="src/Gvx.Tcpip/Gvx.Tcpip.csproj" />
     <Project Path="src/Gvx.Netbackend/Gvx.Netbackend.csproj" />
     <Project Path="src/Gvx.Erofs/Gvx.Erofs.csproj" />

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The port of golang.zx2c4.com/wireguard (device, conn, tun, ipc,
+       replay, tai64n, ratelimiter) and the golang.org/x/crypto primitives it
+       uses (BLAKE2s, ChaCha20-Poly1305, XChaCha20-Poly1305, X25519). It sits
+       above Gvx.Base and below the netstack link (Gvx.Tcpip wgtun), the
+       network backend, and the guest wireguard family. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+  </ItemGroup>
+
+</Project>

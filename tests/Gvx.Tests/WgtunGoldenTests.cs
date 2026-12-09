@@ -3,6 +3,8 @@
 
 using Gvx.Tcpip;
 using Gvx.Tcpip.Link.Wgtun;
+using Gvx.Wireguard.Conn;
+using Gvx.Wireguard.Tun;
 using Gvx.Tcpip.Stack;
 using ChannelLink = Gvx.Tcpip.Link.Channel.Channel;
 
