@@ -98,6 +98,10 @@ public static partial class GvxSdk
 
     private static bool InitRuntimeGlobalsOnce()
     {
+        // Go installs the safecopy signal handlers in init. Installing them
+        // here, before host lockdown and the Sentry filter, keeps the mprotect
+        // of the code page out of the filtered process.
+        Gvx.Interop.SafecopyHost.EnsureInstalled();
         if (Environment.GetEnvironmentVariable("GVX_DEBUG_LOG") is { Length: > 0 } || Environment.GetEnvironmentVariable("GVX_STRACE") is { Length: > 0 })
         {
             s_runtimeLogMux.SetBase(new LogWriter(Console.OpenStandardError()));
