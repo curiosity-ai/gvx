@@ -24,7 +24,7 @@ namespace Gvx.Sentry.Fsimpl.Gofer;
 /// A file description with its own handle that never buffers I/O (Go
 /// specialFileFD).
 /// </summary>
-internal sealed class SpecialFileFD : GoferFD, IMappable
+internal sealed partial class SpecialFileFD : GoferFD, IMappable
 {
     // ReleaseMu synchronizes closing Handle with SyncImpl.
     private RWMutex _releaseMu;

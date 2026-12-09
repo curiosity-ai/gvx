@@ -52,6 +52,16 @@ public partial struct DirectoryFileDescriptionDefaultImpl
 {
 }
 
+/// <summary>The saved fields of Go pkg/sentry/vfs.Dirent.</summary>
+[Savable("pkg/sentry/vfs.Dirent")]
+public partial struct Dirent
+{
+    public global::Gvx.ByteString Name;
+    public byte Type;
+    public ulong Ino;
+    public long NextOff;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/vfs.DynamicBytesFileDescriptionImpl.</summary>
 [Savable("pkg/sentry/vfs.DynamicBytesFileDescriptionImpl")]
 public sealed partial class DynamicBytesFileDescriptionImpl

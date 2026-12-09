@@ -1,0 +1,25 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:?]
+> fread 0 32
+= 17 333435363738396162636465666768696a
+> fread 2 16
+= 4 66696c65
+> fread 5 16
+= 4 64656164
+> fs getdents 1
+= 
+> fs stat 1 f2
+= mode=0100600 nlink=1 uid=1000 gid=1000 ino=5 size=8 rdev=0:0 dev=0:11
+> fs readlink 1 ../sl
+= "file"
+> fwrite 3 21
+= 1
+> fs openat 1 ../new.txt 0
+= 6
+> fread 6 16
+= 3 686921
+> fwrite 4 21
+= 1
+> fs stat 1 ../newdir
+= mode=040755 nlink=2 uid=0 gid=0 ino=10 size=0 rdev=0:0 dev=0:11
+> fs stat 1 ../gone
+= -2

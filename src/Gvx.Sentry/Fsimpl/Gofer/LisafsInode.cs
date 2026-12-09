@@ -182,7 +182,7 @@ internal sealed partial class Filesystem
 }
 
 /// <summary>An inode backed by a lisafs connection (Go lisafsInode).</summary>
-internal sealed class LisafsInode(Filesystem fs, ClientFD controlFD) : Inode(fs)
+internal sealed partial class LisafsInode(Filesystem fs, ClientFD controlFD) : Inode(fs)
 {
     // ControlFD performs path-based operations. Immutable, except on restore.
     public ClientFD ControlFD = controlFD;

@@ -11,7 +11,7 @@ namespace Gvx.Tests;
 [Collection(KernelFixtureCollection.Name)]
 public sealed class KernelSaveGoldenTests
 {
-    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds"];
+    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds", "gofer"];
 
     /// <summary>
     /// The state model holds every field Go saves: a Go checkpoint loads into
@@ -272,6 +272,9 @@ public sealed class KernelSaveGoldenTests
     {
         ("pkg/sentry/kernel.PIDNamespace", "id") => "*",
         ("pkg/sentry/fsimpl/tmpfs.filesystem", "maxSizeInPages" or "maxInodes") => "*",
+        // The host fd of a gofer connection: Go pins it, and C# tests share
+        // the process's fd table.
+        ("pkg/sentry/fsimpl/gofer.filesystemOptions", "fd") => "*",
         _ => null,
     };
 

@@ -23,6 +23,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -304,17 +305,29 @@ func (f *kernelFixture) mmap(tid int) hostarch.Addr {
 // quiesce waits until every task is idle in Switch, stopped, blocked, or
 // gone, three polls in a row.
 func (f *kernelFixture) quiesce() {
-	if f.bubble {
+	// A live gofer client keeps a goroutine in a host system call, so the
+	// bubble never idles; poll without sleeping on its frozen clock.
+	spin := f.bubble && kernelGoferActive
+	if f.bubble && !spin {
 		synctest.Wait()
 		return
 	}
 	deadline := time.Now().Add(20 * time.Second)
 	stable := 0
-	for stable < 3 {
-		if time.Now().After(deadline) {
-			f.t.Fatalf("tasks did not quiesce")
+	for polls := 0; stable < 3; polls++ {
+		if spin {
+			if polls > 1000000 {
+				f.t.Fatalf("tasks did not quiesce")
+			}
+			for range 100 {
+				runtime.Gosched()
+			}
+		} else {
+			if time.Now().After(deadline) {
+				f.t.Fatalf("tasks did not quiesce")
+			}
+			time.Sleep(2 * time.Millisecond)
 		}
-		time.Sleep(2 * time.Millisecond)
 		ok := true
 		for _, t := range f.k.TaskSet().Root.Tasks() {
 			switch t.TaskGoroutineState() {

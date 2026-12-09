@@ -486,7 +486,7 @@ Ported: 326 of 385 packages, 570291 of 926773 non-test Go lines (61.54%).
 ### Level 25
 
 - [x] `pkg/sentry/fdimport` (259 lines): `Gvx.Sentry/Fdimport/`
-- [ ] `pkg/sentry/fsimpl/gofer` (12619 lines): partial, `Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes); remaining: save/restore`
+- [ ] `pkg/sentry/fsimpl/gofer` (12619 lines): partial, `Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes; save and restore through the state model); remaining: a directfs save and restore golden`
 - [x] `pkg/sentry/socket/netlink/genetlink` (724 lines): `Gvx.Sentry/Socket/Netlink/Genetlink/`
 - [x] `pkg/sentry/socket/netlink/netfilter` (3336 lines): `Gvx.Sentry/Socket/Netlink/Netfilter/`
 - [x] `pkg/sentry/socket/netlink/rdma` (322 lines): `Gvx.Sentry/Socket/Netlink/Rdma/`

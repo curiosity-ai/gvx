@@ -15,7 +15,7 @@ namespace Gvx.Sentry.Fsimpl.Gofer;
 /// A gofer-backed bound endpoint (Go gofer.endpoint). It lives from
 /// BoundEndpointAt until a connect.
 /// </summary>
-internal sealed class GoferEndpoint(Dentry dentry, ByteString path) : IBoundEndpoint
+internal sealed partial class GoferEndpoint(Dentry dentry, ByteString path) : IBoundEndpoint
 {
     // The non-synthetic dentry that produced this endpoint.
     private readonly Dentry _dentry = dentry;

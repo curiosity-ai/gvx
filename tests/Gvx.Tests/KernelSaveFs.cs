@@ -50,6 +50,9 @@ internal static class KernelSaveFs
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Cgroupfs.FilesystemType(),
                     new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
                 break;
+            case Gvx.Sentry.Fsimpl.Gofer.Gofer.Name:
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Gofer.FilesystemType(), new RegisterFilesystemTypeOptions());
+                break;
             default:
                 throw new InvalidOperationException($"unknown file system type {name}");
         }
@@ -208,6 +211,13 @@ internal static class KernelSaveFs
                     var pop = new PathOperation { Root = root, Start = root, Path = P(fs[2]) };
                     var opts = new MknodOptions { Mode = new Abi.FileMode((ushort)N(fs[3])), DevMajor = (uint)N(fs[4]), DevMinor = (uint)N(fs[5]) };
                     output = Errno(vfsObj.MknodAt(t, creds, ref pop, opts));
+                    break;
+                }
+                case "unlink":
+                {
+                    VirtualDentry root = MountRoot(1);
+                    var pop = new PathOperation { Root = root, Start = root, Path = P(fs[2]) };
+                    output = Errno(vfsObj.UnlinkAt(t, creds, ref pop));
                     break;
                 }
                 case "symlink":

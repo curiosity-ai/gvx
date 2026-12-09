@@ -75,7 +75,7 @@ internal sealed partial class Filesystem
 /// The common part of gofer file descriptions (Go fileDescription). Go's
 /// LockBSD and LockPOSIX overrides only log once; the port logs nothing.
 /// </summary>
-internal abstract class GoferFD : FileDescriptionImpl
+internal abstract partial class GoferFD : FileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
 
@@ -182,7 +182,7 @@ internal abstract class GoferFD : FileDescriptionImpl
 }
 
 /// <summary>A gofer directory file description (Go directoryFD).</summary>
-internal sealed class DirectoryFD(FileLocks locks) : GoferFD(locks)
+internal sealed partial class DirectoryFD(FileLocks locks) : GoferFD(locks)
 {
     private readonly SyncLock _mu = new();
     private long _off;
