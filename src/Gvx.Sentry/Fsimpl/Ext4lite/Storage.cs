@@ -46,7 +46,7 @@ internal sealed class OsHostFile : IHostFile, IPunchInfo
         _tier = (int)t;
     }
 
-    /// <summary>The tier that this operating system offers first.</summary>
+    /// <summary>The tier that this operating system offers first (storage_unix.go, storage_windows.go).</summary>
     internal static StorageTier PlatformTier => OperatingSystem.IsWindows() ? StorageTier.Windows : StorageTier.Native;
 
     /// <summary>
@@ -66,9 +66,20 @@ internal sealed class OsHostFile : IHostFile, IPunchInfo
         return OpenHostFile(f, t, false, out hf);
     }
 
+    /// <summary>
+    /// The error of every host call on an operating system whose storage
+    /// backend is not ported yet (macOS: storage_darwin.go; Windows:
+    /// storage_windows.go).
+    /// </summary>
+    internal static readonly Ext4Error ErrBackendNotPorted = Ext4Error.New("ext4lite: the storage backend of this operating system is not ported");
+
     private static Ext4Error? OpenHostFile(SafeFileHandle f, StorageTier t, bool readOnly, out IHostFile? hf)
     {
         hf = null;
+        if (!OperatingSystem.IsLinux())
+        {
+            return ErrBackendNotPorted;
+        }
         int fd = (int)f.DangerousGetHandle();
         Ext4Error? err = readOnly ? LockFileShared(fd) : LockFile(fd);
         if (err is not null)
@@ -163,24 +174,42 @@ internal sealed class OsHostFile : IHostFile, IPunchInfo
             : Ext4lite.U32(st, 20);
     }
 
+    /// <summary>
+    /// Opens path read-only with open(2) (Go: os.Open). .NET's FileStream
+    /// opens take their own flock, which conflicts with the volume lock.
+    /// </summary>
+    private static Ext4Error? OpenPath(string path, out SafeFileHandle? f)
+    {
+        f = null;
+        byte[] p = System.Text.Encoding.UTF8.GetBytes(path + "\0");
+        int fd = Posix.Open(p, 0x80000 /* O_RDONLY|O_CLOEXEC */, 0);
+        if (fd < 0)
+        {
+            var e = (Errno)(-fd);
+            return Ext4Error.HostErr($"open {path}: {e.HostMessage()}", e);
+        }
+        f = new SafeFileHandle(fd, true);
+        return null;
+    }
+
     /// <summary>Inspects the advisory lock state on path without blocking.</summary>
     internal static Ext4Error? ProbeVolumeLock(string path, out VolumeLockMode mode)
     {
         mode = VolumeLockMode.None;
+        if (!OperatingSystem.IsLinux())
+        {
+            return ErrBackendNotPorted;
+        }
         lock (s_probeMu)
         {
-            SafeFileHandle f;
-            try
+            Ext4Error? oerr = OpenPath(path, out SafeFileHandle? f);
+            if (oerr is not null)
             {
-                f = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                return Ext4Error.HostErr($"open {path}: {ex.Message}", ex is FileNotFoundException or DirectoryNotFoundException ? Errno.ENOENT : Errno.EIO);
+                return oerr;
             }
             using (f)
             {
-                int fd = (int)f.DangerousGetHandle();
+                int fd = (int)f!.DangerousGetHandle();
                 for (int attempt = 0; attempt < 5; attempt++)
                 {
                     Ext4Error? err = TryLock(fd, LockEx);
@@ -218,18 +247,18 @@ internal sealed class OsHostFile : IHostFile, IPunchInfo
     /// <summary>Acquires an exclusive lock on path, verifies the inode, and unlinks path.</summary>
     internal static Ext4Error? RemoveVolumeFile(string path)
     {
-        SafeFileHandle f;
-        try
+        if (!OperatingSystem.IsLinux())
         {
-            f = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return ErrBackendNotPorted;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        Ext4Error? oerr = OpenPath(path, out SafeFileHandle? f);
+        if (oerr is not null)
         {
-            return Ext4Error.HostErr($"open {path}: {ex.Message}", ex is FileNotFoundException or DirectoryNotFoundException ? Errno.ENOENT : Errno.EIO);
+            return oerr;
         }
         using (f)
         {
-            int fd = (int)f.DangerousGetHandle();
+            int fd = (int)f!.DangerousGetHandle();
             Ext4Error? err = LockFile(fd);
             if (err is not null)
             {

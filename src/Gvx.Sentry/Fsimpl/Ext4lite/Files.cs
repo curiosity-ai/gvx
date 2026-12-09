@@ -319,7 +319,11 @@ internal sealed partial class Ext4Inode
         try
         {
             Tstamp now = Fs.Now();
-            Mutate(n => n.Atime = now);
+            Node n = N!;
+            n.Mu.Lock();
+            n.Atime = now;
+            n.MarkDirtyLocked();
+            n.Mu.Unlock();
         }
         finally
         {
@@ -1233,12 +1237,13 @@ internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
                 {
                     Tstamp now = fs.Now();
                     Credentials? creds = AuthPkg.CredentialsFromContext(ctx);
-                    ino.Mutate(nd =>
-                    {
-                        nd.Mtime = now;
-                        nd.Ctime = now;
-                        nd.Mode = Ext4lite.ClearPrivsMode(creds, nd.Mode, nd.Uid, nd.Gid);
-                    });
+                    Node nd = ino.N!;
+                    nd.Mu.Lock();
+                    nd.Mtime = now;
+                    nd.Ctime = now;
+                    nd.Mode = Ext4lite.ClearPrivsMode(creds, nd.Mode, nd.Uid, nd.Gid);
+                    nd.MarkDirtyLocked();
+                    nd.Mu.Unlock();
                     kerr = ino.KillCapabilityPolicy(policy);
                     if (kerr is not null)
                     {

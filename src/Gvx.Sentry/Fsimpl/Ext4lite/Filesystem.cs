@@ -249,17 +249,22 @@ internal sealed partial class Ext4Inode : ILandlockSlot
     public void TouchMCtime()
     {
         Tstamp now = Fs.Now();
-        Mutate(n =>
-        {
-            n.Mtime = now;
-            n.Ctime = now;
-        });
+        Node n = N!;
+        n.Mu.Lock();
+        n.Mtime = now;
+        n.Ctime = now;
+        n.MarkDirtyLocked();
+        n.Mu.Unlock();
     }
 
     public void TouchCtime()
     {
         Tstamp now = Fs.Now();
-        Mutate(n => n.Ctime = now);
+        Node n = N!;
+        n.Mu.Lock();
+        n.Ctime = now;
+        n.MarkDirtyLocked();
+        n.Mu.Unlock();
     }
 
     public void AddLinks(int delta)
