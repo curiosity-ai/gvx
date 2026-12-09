@@ -106,7 +106,13 @@ internal sealed class SyscallsTestFixture
                 {
                     case TaskGoroutineState.TaskGoroutineNonexistent:
                     case TaskGoroutineState.TaskGoroutineStopped:
+                        break;
                     case TaskGoroutineState.TaskGoroutineBlockedInterruptible:
+                        // A task whose channel was signalled is about to wake.
+                        if (t.Interrupted() || t.WakeupPending())
+                        {
+                            ok = false;
+                        }
                         break;
                     case TaskGoroutineState.TaskGoroutineRunningApp:
                         if (Plat.Ctx(t) is not { } c || !c.Idle())

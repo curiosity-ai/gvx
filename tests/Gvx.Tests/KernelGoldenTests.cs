@@ -74,8 +74,12 @@ internal sealed class KernelTestAS : IAddressSpace
 /// <summary>The fake platform context of the Go golden (kernelCtx).</summary>
 internal sealed class KernelTestCtx : PlatformContext
 {
+    // _mu guards every field and is the monitor Switch waits on. Interrupt
+    // sets _kicked under it, so Idle never sees a woken Switch as waiting
+    // (with a separate channel, a Switch preempted between taking the
+    // signal and clearing _waiting looked idle).
     private readonly object _mu = new();
-    private readonly Sync.Notification _intr = new();
+    private bool _kicked;
     private bool _waiting;
     private ulong[]? _pending;
     private bool _awaitingRet;
@@ -117,7 +121,7 @@ internal sealed class KernelTestCtx : PlatformContext
     {
         lock (_mu)
         {
-            return _waiting && !_intr.Pending && _pending is null;
+            return _waiting && !_kicked && _pending is null;
         }
     }
 
@@ -148,10 +152,11 @@ internal sealed class KernelTestCtx : PlatformContext
                 return null;
             }
             _waiting = true;
-        }
-        _intr.Receive();
-        lock (_mu)
-        {
+            while (!_kicked)
+            {
+                Monitor.Wait(_mu);
+            }
+            _kicked = false;
             _waiting = false;
         }
         return PlatformPkg.ErrContextInterrupt;
@@ -163,7 +168,14 @@ internal sealed class KernelTestCtx : PlatformContext
     {
     }
 
-    public void Interrupt() => _intr.Notify();
+    public void Interrupt()
+    {
+        lock (_mu)
+        {
+            _kicked = true;
+            Monitor.Pulse(_mu);
+        }
+    }
 
     public void Preempt()
     {
@@ -407,8 +419,10 @@ internal sealed partial class KernelTestFixture
                         }
                         break;
                     case TaskGoroutineState.TaskGoroutineBlockedInterruptible:
-                        // An interrupted task is about to wake.
-                        if (t.Interrupted())
+                        // An interrupted task is about to wake, and so is
+                        // one whose channel was signalled (synctest.Wait
+                        // sees that goroutine as runnable).
+                        if (t.Interrupted() || t.WakeupPending())
                         {
                             ok = false;
                         }
