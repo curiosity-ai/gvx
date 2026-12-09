@@ -62,6 +62,11 @@ internal static class KernelSaveScenario
             "fs mount sysfs", "fs open 0 / 0x10000", "fs open 0 devices/system/cpu 0x10000", "fs open 0 devices/system/cpu/online 0",
             "fs open 0 kernel 0x10000", "fs getdents 3", "sock fread 2 2", "fs open 0 fs/cgroup 0x10000",
         ],
+        "procfs" =>
+        [
+            "fork 1", "fs mount proc", "fs open 0 / 0x10000", "fs open 0 2 0x10000", "fs open 0 sys/kernel 0x10000",
+            "fs open 0 sys/kernel/hostname 0", "sock fread 3 2", "fs open 0 self/stat 0", "fs readlink 0 self",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -113,6 +118,7 @@ internal static class KernelSaveScenario
             "sock fread 2 16", "fs getdents 0", "fs getdents 1", "fs getdents 3", "fs stat 4 .", "fs stat 1 cpu0",
             "fs stat 0 class/net", "fs readlink 1 cpu0/subsystem",
         ],
+        "procfs" => ["sock fread 3 16", "fs getdents 2", "fs stat 1 comm", "fs readlink 0 mounts", "fs stat 0 sys/net/core"],
         _ => null,
     };
 

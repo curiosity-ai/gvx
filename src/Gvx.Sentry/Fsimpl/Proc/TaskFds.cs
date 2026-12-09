@@ -19,7 +19,7 @@ using VfsFilesystem = Gvx.Sentry.Vfs.Filesystem;
 namespace Gvx.Sentry.Fsimpl.Proc;
 
 /// <summary>Shared parts of the fd and fdinfo directories (Go fdDir).</summary>
-internal abstract class FdDirBase : OrderedChildrenInode, ICheckedObject
+internal abstract partial class FdDirBase : OrderedChildrenInode, ICheckedObject
 {
     private AtomicRefCount _refs;
     protected readonly FileLocks Locks = new();
@@ -145,7 +145,7 @@ internal abstract class FdDirBase : OrderedChildrenInode, ICheckedObject
 }
 
 /// <summary>The inode of a /proc/[pid]/fd directory (Go fdDirInode).</summary>
-internal sealed class FdDirInode : FdDirBase
+internal sealed partial class FdDirInode : FdDirBase
 {
     private FdDirInode(ProcFilesystem fs, KTask task)
         : base(fs, task, true)
@@ -280,7 +280,7 @@ internal sealed class FdSymlink : ProcSymlinkInode
 }
 
 /// <summary>The inode of a /proc/[pid]/fdinfo directory (Go fdInfoDirInode).</summary>
-internal sealed class FdInfoDirInode : FdDirBase
+internal sealed partial class FdInfoDirInode : FdDirBase
 {
     private FdInfoDirInode(ProcFilesystem fs, KTask task)
         : base(fs, task, false)

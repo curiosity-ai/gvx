@@ -1,0 +1,12 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> fread 3 16
+= 3 73740a
+> fs getdents 2
+= .:4:1 ..:4:2 cap_last_cap:8:3 hostname:8:4 domainname:8:5 overflowgid:8:6 overflowuid:8:7 pid_max:8:8 randomize_va_space:8:9 sem:8:10 shmall:8:11 shmmax:8:12 shmmni:8:13 msgmni:8:14 msgmax:8:15 msgmnb:8:16 osrelease:8:17 ostype:8:18 version:8:19 panic:8:20 panic_on_oops:8:21 shm_rmid_forced:8:22 dmesg_restrict:8:23 printk_devkmsg:8:24 printk:8:25 random:4:26 yama:4:27 keys:4:28
+> fs stat 1 comm
+= mode=0100644 nlink=1 uid=0 gid=0 ino=35 size=0 rdev=0:0 dev=0:10
+> fs readlink 0 mounts
+= "self/mounts"
+> fs stat 0 sys/net/core
+= -2

@@ -406,6 +406,25 @@ var kernelSaveScenarios = []struct {
 		"fs stat 0 class/net",
 		"fs readlink 1 cpu0/subsystem",
 	}},
+	// A procfs mount: the static tree, a task directory, a partly read
+	// file, and directory fds.
+	{"procfs", []string{
+		"fork 1",
+		"fs mount proc",
+		"fs open 0 / 0x10000",
+		"fs open 0 2 0x10000",
+		"fs open 0 sys/kernel 0x10000",
+		"fs open 0 sys/kernel/hostname 0",
+		"sock fread 3 2",
+		"fs open 0 self/stat 0",
+		"fs readlink 0 self",
+	}, []string{
+		"sock fread 3 16",
+		"fs getdents 2",
+		"fs stat 1 comm",
+		"fs readlink 0 mounts",
+		"fs stat 0 sys/net/core",
+	}},
 }
 
 func TestGoldenKernelSave(t *testing.T) {
@@ -736,7 +755,14 @@ func kernelSortSlots(oc reflect.Value) {
 		slots = append(slots, c)
 	}
 	ino := func(s reflect.Value) uint64 {
-		return kernelField(s.Elem(), "inode").Interface().(interface{ Ino() uint64 }).Ino()
+		i := kernelField(s.Elem(), "inode").Interface()
+		// procfs's taskOwnedInode wraps the inode that has the number.
+		for {
+			if n, ok := i.(interface{ Ino() uint64 }); ok {
+				return n.Ino()
+			}
+			i = kernelField(reflect.ValueOf(i).Elem(), "Inode").Interface()
+		}
 	}
 	sort.SliceStable(slots, func(i, j int) bool { return ino(slots[i]) < ino(slots[j]) })
 	for i, s := range slots {

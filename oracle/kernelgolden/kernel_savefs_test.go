@@ -21,6 +21,7 @@ import (
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/devtmpfs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/kernfs"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/proc"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/sys"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
@@ -48,6 +49,8 @@ func kernelRegisterFS(f *kernelFixture, name string) {
 	switch name {
 	case devtmpfs.Name:
 		vfsObj.MustRegisterFilesystemType(name, &devtmpfs.FilesystemType{}, opts)
+	case proc.Name:
+		vfsObj.MustRegisterFilesystemType(name, &proc.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	case sys.Name:
 		vfsObj.MustRegisterFilesystemType(name, &sys.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	default:
@@ -169,11 +172,12 @@ func kernelFsOp(f *kernelFixture, line string) {
 
 // kernelSortKernfs relinks the children of every kernfs directory below the
 // roots of the fixture's mounts and of task 1's descriptors in inode number
-// order. kernfs.OrderedChildren.Populate inserts the children of a map in
-// Go's random iteration order; the port inserts them in creation order,
-// which is inode number order.
+// order: the static children of directories and the inodes of cached
+// dentries (procfs task directories). kernfs.OrderedChildren.Populate
+// inserts the children of a map in Go's random iteration order; the port
+// inserts them in creation order, which is inode number order.
 func kernelSortKernfs(f *kernelFixture, t *kernel.Task) {
-	seen := map[kernfs.Inode]bool{}
+	seen := map[any]bool{}
 	var walk func(i kernfs.Inode)
 	walk = func(i kernfs.Inode) {
 		if i == nil || seen[i] {
@@ -183,6 +187,12 @@ func kernelSortKernfs(f *kernelFixture, t *kernel.Task) {
 		v := reflect.ValueOf(i)
 		if v.Kind() != reflect.Pointer || v.Elem().Kind() != reflect.Struct {
 			return
+		}
+		// procfs's taskOwnedInode wraps another inode.
+		if sf, ok := v.Elem().Type().FieldByName("Inode"); ok && sf.Type.Kind() == reflect.Interface {
+			if inner, ok := kernelField(v.Elem(), "Inode").Interface().(kernfs.Inode); ok {
+				walk(inner)
+			}
 		}
 		if _, ok := v.Elem().Type().FieldByName("OrderedChildren"); !ok {
 			return
@@ -194,9 +204,22 @@ func kernelSortKernfs(f *kernelFixture, t *kernel.Task) {
 			walk(kernelField(s.Elem(), "inode").Interface().(kernfs.Inode))
 		}
 	}
+	var walkDentry func(d *kernfs.Dentry)
+	walkDentry = func(d *kernfs.Dentry) {
+		if seen[d] {
+			return
+		}
+		seen[d] = true
+		walk(d.Inode())
+		children := kernelField(reflect.ValueOf(d).Elem(), "children")
+		iter := children.MapRange()
+		for iter.Next() {
+			walkDentry(iter.Value().Interface().(*kernfs.Dentry))
+		}
+	}
 	root := func(mnt *vfs.Mount) {
 		if d, ok := mnt.Root().Impl().(*kernfs.Dentry); ok {
-			walk(d.Inode())
+			walkDentry(d)
 		}
 	}
 	for _, mnt := range kernelMounts[f] {
@@ -204,6 +227,9 @@ func kernelSortKernfs(f *kernelFixture, t *kernel.Task) {
 	}
 	t.FDTable().ForEach(t, func(_ int32, file *vfs.FileDescription, _ kernel.FDFlags) bool {
 		root(file.VirtualDentry().Mount())
+		if d, ok := file.VirtualDentry().Dentry().Impl().(*kernfs.Dentry); ok {
+			walkDentry(d)
+		}
 		return true
 	})
 }

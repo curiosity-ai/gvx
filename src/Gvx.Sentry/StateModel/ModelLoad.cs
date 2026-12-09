@@ -90,6 +90,8 @@ internal static class ModelLoad
             MK.Dentry d => Fsimpl.Kernfs.Dentry.Load(l, d),
             MK.GenericDirectoryFD fd => Fsimpl.Kernfs.GenericDirectoryFD.Load(l, fd),
             MK.DynamicBytesFD fd => Fsimpl.Kernfs.DynamicBytesFD.Load(l, fd),
+            MK.PollableDynamicBytesFD fd => Fsimpl.Kernfs.PollableDynamicBytesFD.Load(l, fd),
+            MK.StaticDirectory d => Fsimpl.Kernfs.StaticDirectory.Load(l, d),
             MK.StaticSymlink i => Fsimpl.Kernfs.StaticSymlink.Load(l, i),
             MTmpfs.FilesystemType t => Tmpfs.FilesystemType.Load(l, t),
             MTmpfs.Filesystem f => Tmpfs.Filesystem.Load(l, f),
@@ -125,6 +127,7 @@ internal static class ModelLoad
                 ?? Cg2.MemoryCtrl.SourceFromModel(l, m)
                 ?? Cg2.IoCtrl.SourceFromModel(l, m)
                 ?? Fsimpl.Sys.SysModels.Live(l, m)
+                ?? Fsimpl.Proc.ProcModels.Live(l, m)
                 ?? throw new StateException($"{m.GetType().FullName} is not restored by the port"),
         };
     }

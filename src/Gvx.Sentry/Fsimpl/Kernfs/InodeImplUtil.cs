@@ -888,7 +888,7 @@ public abstract partial class OrderedChildrenInode : Inode, IInodeWithOrderedChi
 }
 
 /// <summary>A directory with static contents (Go StaticDirectory).</summary>
-public class StaticDirectory : OrderedChildrenInode, ICheckedObject
+public partial class StaticDirectory : OrderedChildrenInode, ICheckedObject
 {
     private AtomicRefCount _refs;
     private readonly FileLocks _locks = new();

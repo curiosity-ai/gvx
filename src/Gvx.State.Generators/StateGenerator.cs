@@ -38,6 +38,23 @@ public sealed class StateGenerator : IIncrementalGenerator
         "GVXS003", "Invalid Go type", "Field '{0}' of savable type '{1}' has an invalid [GoType]: {2}",
         "Gvx.State", DiagnosticSeverity.Error, true);
 
+    // Hint names must differ without regard to case (Go's cmdlineData and
+    // cmdLineData), so names with upper-case letters past the first carry
+    // the positions of those letters.
+    private static string HintNameOf(string name)
+    {
+        int dot = name.LastIndexOf('.');
+        var positions = new System.Text.StringBuilder();
+        for (int i = dot + 2; i < name.Length; i++)
+        {
+            if (char.IsUpper(name[i]))
+            {
+                positions.Append('_').Append(i - dot - 1);
+            }
+        }
+        return name + positions;
+    }
+
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
@@ -220,7 +237,7 @@ public sealed class StateGenerator : IIncrementalGenerator
             ns,
             type.Name,
             type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-            (ns.Length > 0 ? ns + "." : "") + type.Name,
+            HintNameOf((ns.Length > 0 ? ns + "." : "") + type.Name),
             type.TypeKind == TypeKind.Struct,
             goName,
             mapper.PackageOf(goName),

@@ -153,7 +153,7 @@ public partial class DynamicBytesFD : DynamicBytesFileDescriptionImpl
 }
 
 /// <summary>A DynamicBytesFD that select, poll, and epoll can monitor for changes (Go PollableDynamicBytesFD).</summary>
-public class PollableDynamicBytesFD : DynamicBytesFD
+public partial class PollableDynamicBytesFD : DynamicBytesFD
 {
     private DynamicBytesPoller _poller = null!;
     private ulong _pollSnapshot;

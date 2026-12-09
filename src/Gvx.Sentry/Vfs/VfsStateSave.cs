@@ -159,7 +159,7 @@ public sealed partial class MountNamespace
         m.pending = Pending;
         m.anon = Anon;
         m.originatorID = OriginatorID;
-        m.Poller = Poller.ToModelValue();
+        m.Poller = Poller.ToModel(s);
         return m;
     }
 }
@@ -275,6 +275,10 @@ public sealed partial class WriteCount
 
 public sealed partial class DynamicBytesPoller
 {
+    /// <summary>The model, which its holder's model holds inline; pollable FDs point to it.</summary>
+    internal M.DynamicBytesPoller ToModel(ModelSaver s) =>
+        s.TryGet(this, out M.DynamicBytesPoller m) ? m : s.Add(this, ToModelValue());
+
     internal M.DynamicBytesPoller ToModelValue() => new() { queue = new(), seq = S.U64(Volatile.Read(ref _seq)) };
 }
 
