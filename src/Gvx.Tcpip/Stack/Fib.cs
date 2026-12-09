@@ -291,8 +291,8 @@ public sealed partial class Stack
 
     // The rules of each family; null means the default rules (fibRules).
     // Lists are never changed in place, so a lookup can hold one.
-    private PolicyRule[]? _rules4;
-    private PolicyRule[]? _rules6;
+    internal PolicyRule[]? _rules4;
+    internal PolicyRule[]? _rules6;
 
     private PolicyRule[] RulesOf(bool v6) => v6 ? _rules6 ?? DefaultRules6 : _rules4 ?? DefaultRules4;
 
@@ -635,6 +635,7 @@ public sealed partial class Stack
     /// <summary>Inserts by prefix length then metric; first puts the route before equal metrics (insertRouteLocked).</summary>
     private void InsertRouteLocked(TcpipRoute route, bool first)
     {
+        RoutesChanged();
         int prefix = route.Destination.Prefix();
         for (TcpipRoute? n = _routeTable.Front(); n is not null; n = n.Next())
         {
@@ -655,6 +656,7 @@ public sealed partial class Stack
         _routeMu.Lock();
         try
         {
+            RoutesChanged();
             for (TcpipRoute? r = _routeTable.Front(); r is not null; r = r.Next())
             {
                 if (!m.Matches(r))
@@ -760,11 +762,11 @@ public sealed partial class Stack
         }
     }
 
-    private long _hostAddrGen;
-    private HostAddrSnapshot? _hostAddrs;
+    internal long _hostAddrGen;
+    internal HostAddrSnapshot? _hostAddrs;
 
     /// <summary>The IPv4 addresses of the host at generation Gen (hostAddrSnapshot).</summary>
-    private sealed class HostAddrSnapshot(long gen)
+    internal sealed class HostAddrSnapshot(long gen)
     {
         internal readonly long Gen = gen;
         internal readonly HashSet<Address> V4 = [];
@@ -815,6 +817,7 @@ public sealed partial class Stack
         _routeMu.Lock();
         try
         {
+            RoutesChanged();
             for (TcpipRoute? r = _routeTable.Front(); r is not null;)
             {
                 TcpipRoute? next = r.Next();

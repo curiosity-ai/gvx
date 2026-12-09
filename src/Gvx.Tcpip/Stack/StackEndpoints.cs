@@ -27,7 +27,7 @@ public sealed partial class Stack
 {
     private static readonly Gvx.ILogger NetRawMissingLogger = Gvx.Log.BasicRateLimitedLogger(Duration.Minute.Nanoseconds());
 
-    private readonly IRawFactory? _rawFactory;
+    internal readonly IRawFactory? _rawFactory;
 
     /// <summary>Creates a transport endpoint of the given protocols (NewEndpoint).</summary>
     public Error? NewEndpoint(TransportProtocolNumber transport, NetworkProtocolNumber network, Queue waiterQueue, out IEndpoint? ep)

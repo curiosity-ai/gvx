@@ -10,7 +10,7 @@ namespace Gvx.Tcpip;
 /// <summary>A statistic counter, updated atomically (tcpip.StatCounter).</summary>
 public sealed class StatCounter
 {
-    private ulong _count;
+    internal ulong _count;
 
     /// <summary>Adds one to the counter.</summary>
     public void Increment() => Interlocked.Increment(ref _count);
@@ -30,8 +30,8 @@ public sealed class StatCounter
 /// <summary>Updates two counters at once (tcpip.MultiCounterStat).</summary>
 public struct MultiCounterStat
 {
-    private StatCounter _a;
-    private StatCounter _b;
+    internal StatCounter _a;
+    internal StatCounter _b;
 
     /// <summary>Points the two counters at a and b.</summary>
     public void Init(StatCounter a, StatCounter b)
@@ -58,8 +58,8 @@ public struct MultiCounterStat
 /// <summary>A map of counters keyed by integers, safe for concurrent use (tcpip.IntegralStatCounterMap).</summary>
 public sealed class IntegralStatCounterMap
 {
-    private readonly ReaderWriterLockSlim _mu = new(LockRecursionPolicy.NoRecursion);
-    private Dictionary<ulong, StatCounter> _counterMap = [];
+    internal readonly ReaderWriterLockSlim _mu = new(LockRecursionPolicy.NoRecursion);
+    internal Dictionary<ulong, StatCounter> _counterMap = [];
 
     /// <summary>A new, initialized map.</summary>
     public static IntegralStatCounterMap New()
@@ -147,8 +147,8 @@ public sealed class IntegralStatCounterMap
 /// <summary>Updates two IntegralStatCounterMaps at once (tcpip.MultiIntegralStatCounterMap).</summary>
 public struct MultiIntegralStatCounterMap
 {
-    private IntegralStatCounterMap _a;
-    private IntegralStatCounterMap _b;
+    internal IntegralStatCounterMap _a;
+    internal IntegralStatCounterMap _b;
 
     /// <summary>Points the two maps at a and b.</summary>
     public void Init(IntegralStatCounterMap a, IntegralStatCounterMap b)

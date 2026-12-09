@@ -198,31 +198,31 @@ public sealed class Endpoint : IPacketReleaseHandler
 {
     internal Stack.Stack Stack = null!;
     internal SocketOptions Ops = null!;
-    private NetworkProtocolNumber _netProto;
+    internal NetworkProtocolNumber _netProto;
     internal TransportProtocolNumber TransProto;
-    private Queue _waiterQueue = null!;
+    internal Queue _waiterQueue = null!;
 
     internal RWMutex Mu;
-    private bool _wasBound;
+    internal bool _wasBound;
     internal IPacketOwner? Owner;
-    private bool _writeShutdown;
-    private NetworkProtocolNumber _effectiveNetProto;
-    private StackRoute? _connectedRoute;
-    private HashSet<MulticastMembership>? _multicastMemberships;
-    private byte _ipv4TTL;
-    private short _ipv6HopLimit;
-    private byte _multicastTTL;
-    private Address _multicastAddr;
-    private NICID _multicastNICID;
-    private NICID _ipv6MulticastNICID;
-    private byte _ipv4TOS;
-    private byte _ipv6TClass;
-    private PMTUDStrategy _pmtud;
+    internal bool _writeShutdown;
+    internal NetworkProtocolNumber _effectiveNetProto;
+    internal StackRoute? _connectedRoute;
+    internal HashSet<MulticastMembership>? _multicastMemberships;
+    internal byte _ipv4TTL;
+    internal short _ipv6HopLimit;
+    internal byte _multicastTTL;
+    internal Address _multicastAddr;
+    internal NICID _multicastNICID;
+    internal NICID _ipv6MulticastNICID;
+    internal byte _ipv4TOS;
+    internal byte _ipv6TClass;
+    internal PMTUDStrategy _pmtud;
 
-    private RWMutex _infoMu;
-    private TransportEndpointInfo _info;
+    internal RWMutex _infoMu;
+    internal TransportEndpointInfo _info;
 
-    private uint _state;
+    internal uint _state;
 
     internal RWMutex SendBufferSizeInUseMu;
     internal long SendBufferSizeInUse;

@@ -50,6 +50,10 @@ internal static class ModelLoad
             MKernel.TimekeeperClock c => KernelPkg.Timekeeper.ClockFromModel(l, c),
             Sentry.Kernel.Auth.UserNamespace u => KernelPkg.Auth.UserNamespace.Load(l, u),
             Sentry.Inet.Namespace n => Inet.Namespace.Load(l, n),
+            Sentry.Inet.McastTable t => Inet.McastTable.Load(l, t),
+            Sentry.Socket.Netstack.Stack st => global::Gvx.Sentry.Socket.Netstack.Stack.Load(l, st),
+            Sentry.Socket.Netstack.Sock so => global::Gvx.Sentry.Socket.Netstack.Sock.Load(l, so),
+            Sentry.Socket.Netstack.RestoredStackCreator c => global::Gvx.Sentry.Socket.Netstack.RestoredStackCreator.Load(l, c),
             MV.MountNamespace mn => Vfs.MountNamespace.Load(l, mn),
             MV.FileDescription fd => Vfs.FileDescription.Load(l, fd),
             Sentry.Kernel.Pipe.VFSPipeFD fd => KernelPkg.Pipe.VFSPipeFD.Load(l, fd),
@@ -123,7 +127,8 @@ internal static class ModelLoad
             MCg2.IoCtrl x => Cg2.IoCtrl.Load(l, x),
             MCg2.CpusetCpusEffective x => Cg2.CpusetCpusEffective.Load(l, x),
             MCg2.CpusetMemsEffective x => Cg2.CpusetMemsEffective.Load(l, x),
-            _ => Cg2.CpuCtrl.SourceFromModel(l, m)
+            _ => global::Gvx.Sentry.Socket.Netstack.TcpipEndpointLoad.Iface(l, m)
+                ?? Cg2.CpuCtrl.SourceFromModel(l, m)
                 ?? Cg2.MemoryCtrl.SourceFromModel(l, m)
                 ?? Cg2.IoCtrl.SourceFromModel(l, m)
                 ?? Fsimpl.Sys.SysModels.Live(l, m)

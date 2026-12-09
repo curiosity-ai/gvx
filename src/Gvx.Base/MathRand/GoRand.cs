@@ -22,37 +22,6 @@ public interface ISource64 : ISource
     ulong Uint64();
 }
 
-/// <summary>A thread-safe source over System.Random (stands in for rand.NewSource).</summary>
-public sealed class SystemSource(long seed) : ISource64
-{
-    private readonly Lock _mu = new();
-    private Random _r = new((int)seed ^ (int)(seed >> 32));
-
-    public long Int63()
-    {
-        lock (_mu)
-        {
-            return _r.NextInt64() & long.MaxValue;
-        }
-    }
-
-    public ulong Uint64()
-    {
-        lock (_mu)
-        {
-            return (ulong)_r.NextInt64(long.MinValue, long.MaxValue);
-        }
-    }
-
-    public void Seed(long seed)
-    {
-        lock (_mu)
-        {
-            _r = new Random((int)seed ^ (int)(seed >> 32));
-        }
-    }
-}
-
 /// <summary>A source of random numbers (math/rand.Rand). Not safe for concurrent use unless the source is.</summary>
 public sealed class GoRand(ISource src)
 {
@@ -61,8 +30,8 @@ public sealed class GoRand(ISource src)
     /// <summary>The underlying source.</summary>
     public ISource Source => src;
 
-    /// <summary>Creates a Rand over a seeded <see cref="SystemSource"/> (rand.New(rand.NewSource(seed))).</summary>
-    public static GoRand FromSeed(long seed) => new(new SystemSource(seed));
+    /// <summary>Creates a Rand over a seeded <see cref="GoSource"/> (rand.New(rand.NewSource(seed))).</summary>
+    public static GoRand FromSeed(long seed) => new(new GoSource(seed));
 
     public void Seed(long seed) => src.Seed(seed);
 

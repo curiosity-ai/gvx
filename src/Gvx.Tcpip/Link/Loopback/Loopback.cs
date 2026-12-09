@@ -9,10 +9,10 @@ namespace Gvx.Tcpip.Link.Loopback;
 /// <summary>A link endpoint that delivers every written packet back to the stack (loopback.endpoint).</summary>
 internal sealed class Endpoint : ILinkEndpoint
 {
-    private RWMutex _mu;
-    private INetworkDispatcher? _dispatcher;
-    private LinkAddress _addr;
-    private uint _mtu = Loopback.LoopbackMTU;
+    internal RWMutex _mu;
+    internal INetworkDispatcher? _dispatcher;
+    internal LinkAddress _addr;
+    internal uint _mtu = Loopback.LoopbackMTU;
 
     public void Attach(INetworkDispatcher? dispatcher)
     {

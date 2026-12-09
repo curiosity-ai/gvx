@@ -64,6 +64,81 @@ namespace Gvx.Sentry.Socket.Unix
 namespace Gvx.Sentry.Socket.Unix.Transport
 {
     /// <summary>Model conversions shared by the transport types.</summary>
+    /// <summary>The model of a tcpip.SocketOptions, shared by every endpoint that has one.</summary>
+    internal static class SocketOptionsModel
+    {
+        /// <summary>The live state of a model (Go: the SocketOptions fields that stateify loads).</summary>
+        internal static Tcpip.SocketOptionsState State(MTcpip.SocketOptions o) => new()
+        {
+            BroadcastEnabled = o.broadcastEnabled.value,
+            PassCredEnabled = o.passCredEnabled.value,
+            NoChecksumEnabled = o.noChecksumEnabled.value,
+            ReuseAddressEnabled = o.reuseAddressEnabled.value,
+            ReusePortEnabled = o.reusePortEnabled.value,
+            KeepAliveEnabled = o.keepAliveEnabled.value,
+            MulticastLoopEnabled = o.multicastLoopEnabled.value,
+            ReceiveTOSEnabled = o.receiveTOSEnabled.value,
+            ReceiveTTLEnabled = o.receiveTTLEnabled.value,
+            ReceiveHopLimitEnabled = o.receiveHopLimitEnabled.value,
+            ReceiveTClassEnabled = o.receiveTClassEnabled.value,
+            ReceivePacketInfoEnabled = o.receivePacketInfoEnabled.value,
+            ReceiveIPv6PacketInfoEnabled = o.receiveIPv6PacketInfoEnabled.value,
+            HdrIncludedEnabled = o.hdrIncludedEnabled.value,
+            V6OnlyEnabled = o.v6OnlyEnabled.value,
+            QuickAckEnabled = o.quickAckEnabled.value,
+            DelayOptionEnabled = o.delayOptionEnabled.value,
+            CorkOptionEnabled = o.corkOptionEnabled.value,
+            ReceiveOriginalDstAddress = o.receiveOriginalDstAddress.value,
+            Ipv4RecvErrEnabled = o.ipv4RecvErrEnabled.value,
+            Ipv6RecvErrEnabled = o.ipv6RecvErrEnabled.value,
+            ErrQueue = [],
+            BindToDevice = o.bindToDevice.value,
+            SendBufferSize = o.sendBufferSize.value,
+            ReceiveBufferSize = o.receiveBufferSize.value,
+            Rcvlowat = o.rcvlowat.value,
+            ExperimentOptionValue = o.experimentOptionValue.value,
+            Mark = o.mark.value,
+            Linger = new Tcpip.LingerOption { Enabled = o.linger.Enabled, Timeout = new global::Gvx.Time.Duration(o.linger.Timeout) },
+    };
+
+        internal static void Fill(MTcpip.SocketOptions m, in Tcpip.SocketOptionsState st, object handler)
+        {
+            if (st.ErrQueue.Length != 0)
+            {
+                throw new StateException("socket error queues are not saved by the port");
+            }
+            m.handler = handler;
+            m.broadcastEnabled = S.U32(st.BroadcastEnabled);
+            m.passCredEnabled = S.U32(st.PassCredEnabled);
+            m.noChecksumEnabled = S.U32(st.NoChecksumEnabled);
+            m.reuseAddressEnabled = S.U32(st.ReuseAddressEnabled);
+            m.reusePortEnabled = S.U32(st.ReusePortEnabled);
+            m.keepAliveEnabled = S.U32(st.KeepAliveEnabled);
+            m.multicastLoopEnabled = S.U32(st.MulticastLoopEnabled);
+            m.receiveTOSEnabled = S.U32(st.ReceiveTOSEnabled);
+            m.receiveTTLEnabled = S.U32(st.ReceiveTTLEnabled);
+            m.receiveHopLimitEnabled = S.U32(st.ReceiveHopLimitEnabled);
+            m.receiveTClassEnabled = S.U32(st.ReceiveTClassEnabled);
+            m.receivePacketInfoEnabled = S.U32(st.ReceivePacketInfoEnabled);
+            m.receiveIPv6PacketInfoEnabled = S.U32(st.ReceiveIPv6PacketInfoEnabled);
+            m.hdrIncludedEnabled = S.U32(st.HdrIncludedEnabled);
+            m.v6OnlyEnabled = S.U32(st.V6OnlyEnabled);
+            m.quickAckEnabled = S.U32(st.QuickAckEnabled);
+            m.delayOptionEnabled = S.U32(st.DelayOptionEnabled);
+            m.corkOptionEnabled = S.U32(st.CorkOptionEnabled);
+            m.receiveOriginalDstAddress = S.U32(st.ReceiveOriginalDstAddress);
+            m.ipv4RecvErrEnabled = S.U32(st.Ipv4RecvErrEnabled);
+            m.ipv6RecvErrEnabled = S.U32(st.Ipv6RecvErrEnabled);
+            m.bindToDevice = S.I32(st.BindToDevice);
+            m.sendBufferSize = S.I64(st.SendBufferSize);
+            m.receiveBufferSize = S.I64(st.ReceiveBufferSize);
+            m.rcvlowat = S.I32(st.Rcvlowat);
+            m.experimentOptionValue = S.U32(st.ExperimentOptionValue);
+            m.mark = S.U32(st.Mark);
+            m.linger = new MTcpip.LingerOption { Enabled = st.Linger.Enabled, Timeout = st.Linger.Timeout.Nanoseconds() };
+        }
+    }
+
     internal static class TransportState
     {
         internal static MT.ControlMessages ToModel(this ControlMessages c, ModelSaver s)
@@ -288,42 +363,9 @@ namespace Gvx.Sentry.Socket.Unix.Transport
 
         private static MTcpip.SocketOptions OptionsModel(in Tcpip.SocketOptionsState st, object handler)
         {
-            if (st.ErrQueue.Length != 0)
-            {
-                throw new StateException("socket error queues are not saved by the port");
-            }
-            return new MTcpip.SocketOptions
-            {
-                handler = handler,
-                broadcastEnabled = S.U32(st.BroadcastEnabled),
-                passCredEnabled = S.U32(st.PassCredEnabled),
-                noChecksumEnabled = S.U32(st.NoChecksumEnabled),
-                reuseAddressEnabled = S.U32(st.ReuseAddressEnabled),
-                reusePortEnabled = S.U32(st.ReusePortEnabled),
-                keepAliveEnabled = S.U32(st.KeepAliveEnabled),
-                multicastLoopEnabled = S.U32(st.MulticastLoopEnabled),
-                receiveTOSEnabled = S.U32(st.ReceiveTOSEnabled),
-                receiveTTLEnabled = S.U32(st.ReceiveTTLEnabled),
-                receiveHopLimitEnabled = S.U32(st.ReceiveHopLimitEnabled),
-                receiveTClassEnabled = S.U32(st.ReceiveTClassEnabled),
-                receivePacketInfoEnabled = S.U32(st.ReceivePacketInfoEnabled),
-                receiveIPv6PacketInfoEnabled = S.U32(st.ReceiveIPv6PacketInfoEnabled),
-                hdrIncludedEnabled = S.U32(st.HdrIncludedEnabled),
-                v6OnlyEnabled = S.U32(st.V6OnlyEnabled),
-                quickAckEnabled = S.U32(st.QuickAckEnabled),
-                delayOptionEnabled = S.U32(st.DelayOptionEnabled),
-                corkOptionEnabled = S.U32(st.CorkOptionEnabled),
-                receiveOriginalDstAddress = S.U32(st.ReceiveOriginalDstAddress),
-                ipv4RecvErrEnabled = S.U32(st.Ipv4RecvErrEnabled),
-                ipv6RecvErrEnabled = S.U32(st.Ipv6RecvErrEnabled),
-                bindToDevice = S.I32(st.BindToDevice),
-                sendBufferSize = S.I64(st.SendBufferSize),
-                receiveBufferSize = S.I64(st.ReceiveBufferSize),
-                rcvlowat = S.I32(st.Rcvlowat),
-                experimentOptionValue = S.U32(st.ExperimentOptionValue),
-                mark = S.U32(st.Mark),
-                linger = new MTcpip.LingerOption { Enabled = st.Linger.Enabled, Timeout = st.Linger.Timeout.Nanoseconds() },
-            };
+            var m = new MTcpip.SocketOptions();
+            SocketOptionsModel.Fill(m, st, handler);
+            return m;
         }
 
         // Go: the baseEndpoint fields, then afterLoad's ops.InitHandler.
@@ -339,38 +381,7 @@ namespace Gvx.Sentry.Socket.Unix.Transport
             {
                 throw new StateException("socket error queues are not restored by the port");
             }
-            _ops.LoadState(new Tcpip.SocketOptionsState
-            {
-                BroadcastEnabled = o.broadcastEnabled.value,
-                PassCredEnabled = o.passCredEnabled.value,
-                NoChecksumEnabled = o.noChecksumEnabled.value,
-                ReuseAddressEnabled = o.reuseAddressEnabled.value,
-                ReusePortEnabled = o.reusePortEnabled.value,
-                KeepAliveEnabled = o.keepAliveEnabled.value,
-                MulticastLoopEnabled = o.multicastLoopEnabled.value,
-                ReceiveTOSEnabled = o.receiveTOSEnabled.value,
-                ReceiveTTLEnabled = o.receiveTTLEnabled.value,
-                ReceiveHopLimitEnabled = o.receiveHopLimitEnabled.value,
-                ReceiveTClassEnabled = o.receiveTClassEnabled.value,
-                ReceivePacketInfoEnabled = o.receivePacketInfoEnabled.value,
-                ReceiveIPv6PacketInfoEnabled = o.receiveIPv6PacketInfoEnabled.value,
-                HdrIncludedEnabled = o.hdrIncludedEnabled.value,
-                V6OnlyEnabled = o.v6OnlyEnabled.value,
-                QuickAckEnabled = o.quickAckEnabled.value,
-                DelayOptionEnabled = o.delayOptionEnabled.value,
-                CorkOptionEnabled = o.corkOptionEnabled.value,
-                ReceiveOriginalDstAddress = o.receiveOriginalDstAddress.value,
-                Ipv4RecvErrEnabled = o.ipv4RecvErrEnabled.value,
-                Ipv6RecvErrEnabled = o.ipv6RecvErrEnabled.value,
-                ErrQueue = [],
-                BindToDevice = o.bindToDevice.value,
-                SendBufferSize = o.sendBufferSize.value,
-                ReceiveBufferSize = o.receiveBufferSize.value,
-                Rcvlowat = o.rcvlowat.value,
-                ExperimentOptionValue = o.experimentOptionValue.value,
-                Mark = o.mark.value,
-                Linger = new Tcpip.LingerOption { Enabled = o.linger.Enabled, Timeout = new global::Gvx.Time.Duration(o.linger.Timeout) },
-            });
+            _ops.LoadState(SocketOptionsModel.State(o));
             InitHandler();
         }
     }

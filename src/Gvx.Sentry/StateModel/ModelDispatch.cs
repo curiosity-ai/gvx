@@ -38,6 +38,7 @@ internal static class ModelDispatch
             KernelPkg.IPCNamespace i => i.ToModel(s),
             KernelPkg.CgroupNamespace c => c.ToModel(s),
             Inet.Namespace n => n.ToModel(s),
+            Inet.McastTable t => t.ToModel(s),
             Vfs.MountNamespace mn => mn.ToModel(s),
             Vfs.FileDescription fd => fd.ToModel(s),
             KernelPkg.Pipe.VFSPipeFD fd => fd.ToModel(s),
@@ -117,7 +118,13 @@ internal static class ModelDispatch
             Cg2.IoCtrl x => x.ToModel(s),
             Cg2.CpusetCpusEffective x => x.ToModel(s),
             Cg2.CpusetMemsEffective x => x.ToModel(s),
+            global::Gvx.Sentry.Socket.Netstack.Stack st => st.ToModel(s),
+            global::Gvx.Sentry.Socket.Netstack.Sock so => so.ToModel(s),
+            KernelPkg.Task t => t.ToModel(s),
+            global::Gvx.Sentry.Socket.Netstack.RestoredStackCreator c => c.ToModel(s),
             _ => KernelPkg.Timekeeper.ClockModel(live, s)
+                ?? global::Gvx.Sentry.Socket.Netstack.TcpipSave.Iface(s, live)
+                ?? global::Gvx.Sentry.Socket.Netstack.TcpipEndpointSave.Iface(s, live)
                 ?? Cg2.CpuCtrl.SourceModel(s, live)
                 ?? Cg2.MemoryCtrl.SourceModel(s, live)
                 ?? Cg2.IoCtrl.SourceModel(s, live)
@@ -189,6 +196,7 @@ internal static class ModelDispatch
         KernelPkg.Pipe.VFSPipeFD f => f.ToModel(s).vfsfd,
         KernelPkg.PidFD f => f.ToModel(s).vfsFD,
         global::Gvx.Sentry.Socket.Unix.Socket u => u.ToModel(s).vfsfd,
+        global::Gvx.Sentry.Socket.Netstack.Sock n => n.ToModel(s).vfsfd,
         Fsimpl.Devpts.MasterFileDescription f => f.ToModel(s).vfsfd,
         Fsimpl.Devpts.ReplicaFileDescription f => f.ToModel(s).vfsfd,
         Kernfs.GenericDirectoryFD f => f.ToModel(s).vfsfd,

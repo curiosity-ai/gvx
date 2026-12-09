@@ -8,6 +8,14 @@ using Gvx.State;
 
 namespace Gvx.Sentry.StateModel.Buffer;
 
+/// <summary>The saved fields of Go pkg/buffer.Buffer.</summary>
+[Savable("pkg/buffer.Buffer")]
+public partial struct Buffer
+{
+    public global::Gvx.State.GoSlice<byte> data;
+    public long size;
+}
+
 /// <summary>The saved fields of Go pkg/buffer.View.</summary>
 [Savable("pkg/buffer.View")]
 public sealed partial class View

@@ -16,8 +16,8 @@ public sealed class ICMPRateLimiter
     private const double IcmpLimit = 1000;
     private const int IcmpBurst = 50;
 
-    private readonly RateLimiter _limiter = RateLimiter.FromLimit(IcmpLimit, IcmpBurst);
-    private readonly IClock _clock;
+    internal readonly RateLimiter _limiter = RateLimiter.FromLimit(IcmpLimit, IcmpBurst);
+    internal readonly IClock _clock;
 
     private ICMPRateLimiter(IClock clock) => _clock = clock;
 
@@ -60,10 +60,10 @@ public sealed partial class Stack
     /// <summary>The default type of service of network endpoints (DefaultTOS).</summary>
     public const byte DefaultTOS = 0;
 
-    private ICMPRateLimiter _icmpRateLimiter = null!;
-    private RWMutex _extMu;
-    private Dictionary<string, object>? _extValues;
-    private RPFilterPolicy? _rpFilter;
+    internal ICMPRateLimiter _icmpRateLimiter = null!;
+    internal RWMutex _extMu;
+    internal Dictionary<string, object>? _extValues;
+    internal RPFilterPolicy? _rpFilter;
 
     /// <summary>The ICMP messages that may be sent per second (ICMPLimit).</summary>
     public double ICMPLimit() => _icmpRateLimiter.Limit();
