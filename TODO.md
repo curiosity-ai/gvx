@@ -219,7 +219,7 @@ Ported: 325 of 382 packages, 570885 of 914722 non-test Go lines (62.41%).
 
 ### Level 8
 
-- [x] `pkg/oci` (8802 lines): `Gvx.Oci/ (compile path, references, registry client, credentials, layer cache, image store, prune; archive save, load, and push pending)`
+- [x] `pkg/oci` (8802 lines): `Gvx.Oci/ (compile path, references, registry client, credentials, layer cache, image store, prune, archive save and load, push)`
 - [x] `pkg/safecopy` (675 lines): `Gvx.Memory/Safecopy/ (fault recovery not portable)`
 - [x] `pkg/seccomp` (3387 lines): `Gvx.Sentry/Seccomp/ (SetFilterInChild not ported)`
 - [x] `pkg/tcpip/faketime` (456 lines): `Gvx.Tcpip/Faketime/`
@@ -506,7 +506,7 @@ Ported: 325 of 382 packages, 570885 of 914722 non-test Go lines (62.41%).
 
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
-- [ ] `pkg/rungvx` (12888 lines): partial, `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine); remaining: push (OCI push is not ported), and running restore (gvx.Restore is not ported)`
+- [ ] `pkg/rungvx` (12888 lines): partial, `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine); remaining: running restore (gvx.Restore is not ported)`
 - [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of overlay filestores, host networking, and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log`
 
 ### Level 29
