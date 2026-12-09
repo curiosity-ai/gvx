@@ -326,24 +326,49 @@ public sealed class ArrayRefCodec<T> : Codec<T[]?>
 }
 
 /// <summary>
-/// A Go slice that may be shorter than its backing array: the first
-/// <see cref="Length"/> elements of <see cref="Array"/>, whose length is the
-/// slice capacity.
+/// A Go slice that may be shorter than its backing array and may start
+/// inside it: <see cref="Length"/> elements of <see cref="Array"/> from
+/// <see cref="Offset"/>. The capacity runs to the end of the array, as in
+/// a Go slice taken with s[i:j].
 /// </summary>
 /// <typeparam name="T">The element type.</typeparam>
-public readonly struct GoSlice<T>(T[]? array, int length)
+public readonly struct GoSlice<T>
 {
+    /// <summary>A slice of the first length elements of array.</summary>
+    public GoSlice(T[]? array, int length)
+        : this(array, 0, length)
+    {
+    }
+
+    /// <summary>A slice of length elements of array from offset.</summary>
+    public GoSlice(T[]? array, int offset, int length)
+    {
+        if (array is not null && ((uint)offset > (uint)array.Length || (uint)length > (uint)(array.Length - offset)))
+        {
+            throw new ArgumentOutOfRangeException(nameof(length), $"slice [{offset}:{offset + length}] of array of {array.Length}");
+        }
+        Array = array;
+        Offset = array is null ? 0 : offset;
+        Length = length;
+    }
+
     /// <summary>The backing array, or null for a nil slice.</summary>
-    public T[]? Array { get; } = array;
+    public T[]? Array { get; }
+
+    /// <summary>The index in <see cref="Array"/> of the first element.</summary>
+    public int Offset { get; }
 
     /// <summary>The slice length.</summary>
-    public int Length { get; } = length;
+    public int Length { get; }
+
+    /// <summary>The slice capacity: the elements from <see cref="Offset"/> to the end of the array.</summary>
+    public int Capacity => Array is null ? 0 : Array.Length - Offset;
 
     /// <summary>A full slice of array.</summary>
     public static implicit operator GoSlice<T>(T[]? array) => new(array, array?.Length ?? 0);
 
     /// <summary>The elements of the slice.</summary>
-    public Span<T> Span => Array is null ? default : Array.AsSpan(0, Length);
+    public Span<T> Span => Array is null ? default : Array.AsSpan(Offset, Length);
 }
 
 /// <summary>Codec of a Go slice that may be shorter than its capacity.</summary>
@@ -369,7 +394,18 @@ public sealed class GoSliceCodec<T> : Codec<GoSlice<T>>
         {
             return asValue ? new Slice() : Boxes.Nil;
         }
-        var s = new Slice { Capacity = (ulong)value.Array.Length, Length = (ulong)value.Length };
+        var s = new Slice { Capacity = (ulong)value.Capacity, Length = (ulong)value.Length };
+        if (value.Length < value.Capacity)
+        {
+            // Go's arrayFromSlice clears the unused capacity of the live
+            // slice before it saves the array.
+            e.ClearSpare(value.Array, value.Offset, value.Length);
+        }
+        if (value.Offset != 0)
+        {
+            e.ResolveSliceView(value.Array, value.Offset, _elem.GoType, _array, s.Ref);
+            return s;
+        }
         e.Resolve(value.Array, _array, s.Ref);
         return s;
     }
@@ -419,12 +455,12 @@ public sealed class GoSliceCodec<T> : Codec<GoSlice<T>>
 
     public override GoType GoType => _goType ??= GoType.SliceOf(_elem.GoType);
 
-    internal override void GraphEncode(GraphEncoder e, GoSlice<T> value) => e.EncodeSlice(value.Array, (ulong)value.Length, _elem.GoType, _array);
+    internal override void GraphEncode(GraphEncoder e, GoSlice<T> value) => e.EncodeSlice(value.Array, (ulong)value.Offset, (ulong)value.Length, _elem.GoType, _array);
 
     internal override void GraphDecode(GraphDecoder d, ref GoSlice<T> target)
     {
         T[]? arr = target.Array;
-        d.DecodeSlice(_elem.GoType, ref arr, _array, true, out ulong length);
-        target = new GoSlice<T>(arr, (int)length);
+        d.DecodeSlice(_elem.GoType, ref arr, _array, true, out ulong offset, out ulong length);
+        target = arr is null ? default : new GoSlice<T>(arr, (int)offset, (int)length);
     }
 }

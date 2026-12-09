@@ -246,6 +246,7 @@ internal static class KernelSaveScenario
             "fs open 3 . 0x10000",
             "fs setxattr 1 lf system.posix_acl_access 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff",
         ],
+        "hostpart" => ["host setup", "host pipe 8 686921", "presave", "sock fread 8 1", "fork 1"],
         _ => throw new ArgumentException(name),
     };
 
@@ -465,6 +466,7 @@ internal static class KernelSaveScenario
             "fs getxattr 0 d/g system.posix_acl_access", "fs stat 0 d/g", "fs mknodat 0 d/h 0o100600 0 0",
             "fs getxattr 0 d/h system.posix_acl_access", "fs getxattr 1 lf system.posix_acl_access", "fs stat 1 lf",
         ],
+        "hostpart" => ["sock fread 8 16", "sock fread 8 16"],
         _ => null,
     };
 
@@ -482,6 +484,14 @@ internal static class KernelSaveScenario
         if (line == "settle")
         {
             Settle(f);
+            return;
+        }
+        if (line == "presave")
+        {
+            // A save that the kernel resumes from; its output is dropped.
+            f.Quiesce();
+            Save(f, false);
+            f.K.BeforeResume(f.K.SupervisorContext());
             return;
         }
         if (line == "pty open")

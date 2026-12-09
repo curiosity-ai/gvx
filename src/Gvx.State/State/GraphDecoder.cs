@@ -880,15 +880,18 @@ public sealed class GraphDecoder
     }
 
     /// <summary>decodeSlice into a C# array, which must be the whole backing array.</summary>
-    internal void DecodeSlice<T>(GoType elem, ref T[]? target, ArrayObjectCodec<T> codec) => DecodeSlice(elem, ref target, codec, false, out _);
+    internal void DecodeSlice<T>(GoType elem, ref T[]? target, ArrayObjectCodec<T> codec) => DecodeSlice(elem, ref target, codec, false, out _, out _);
 
     /// <summary>
     /// decodeSlice into a C# array, which must be the whole backing array. With
-    /// partial, the slice may be shorter than its capacity, and its length
-    /// returns in length; the array holds the capacity.
+    /// partial, the slice may be shorter than its capacity and may start
+    /// inside its array: target is the array, and the first element and the
+    /// length return in offset and length. The capacity must run to the end
+    /// of the array.
     /// </summary>
-    internal void DecodeSlice<T>(GoType elem, ref T[]? target, ArrayObjectCodec<T> codec, bool partial, out ulong length)
+    internal void DecodeSlice<T>(GoType elem, ref T[]? target, ArrayObjectCodec<T> codec, bool partial, out ulong offset, out ulong length)
     {
+        offset = 0;
         length = 0;
         DecBuf d = In;
         ulong v = d.Uvarint();
@@ -948,15 +951,16 @@ public sealed class GraphDecoder
             }
             CheckTarget(ref o, off, elem, capacity);
         }
-        if (off != 0 || o.Kind != ObjKind.Array || capacity * esz != o.Size)
+        if (o.Kind != ObjKind.Array || off + (capacity * esz) != o.Size || (off != 0 && (!partial || !ReferenceEquals(o.Ti, elem) || off % esz != 0)))
         {
             State.Failf($"slice of {capacity} {elem} at offset {off} covers part of its array; a C# array holds only whole arrays");
         }
         if (o.Base is null)
         {
             o.Codec = codec;
-            o.Base = codec.Create(capacity);
+            o.Base = codec.Create(o.Size / esz);
         }
+        offset = off / esz;
         if (o.Base is not T[] arr)
         {
             State.Failf($"slice of {elem} refers to an array of another C# type");

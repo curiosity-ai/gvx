@@ -164,6 +164,7 @@ func TestGoldenGraph(t *testing.T) {
 			fmt.Fprintf(w, "%s\t%x\t%s\n", c.name, c.stream, strings.ReplaceAll(rootError(err), "\n", `\n`))
 		}
 	})
+	writeOffsetGoldens(dir)
 }
 
 type graphErrorCase struct {

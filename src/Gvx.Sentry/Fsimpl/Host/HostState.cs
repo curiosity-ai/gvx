@@ -66,11 +66,9 @@ internal sealed partial class HostInode
         {
             if (_buf is not null)
             {
-                if (_bufOff != 0)
-                {
-                    throw new StateException("a partly read host pipe buffer is not saved by the port");
-                }
-                m.buf = new GoSlice<byte>((byte[])_buf.Clone(), _bufEnd);
+                // A partly read buffer is a slice from the first unread byte
+                // (Go: i.buf = i.buf[n:]).
+                m.buf = new GoSlice<byte>((byte[])_buf.Clone(), _bufOff, _bufEnd - _bufOff);
             }
         }
         m.tty = Tty?.ToModel(s);
@@ -117,10 +115,11 @@ internal sealed partial class HostInode
         i._haveBuf.Store(m.haveBuf.value);
         if (m.buf.Array is { } arr)
         {
-            // Go loads the slice with its capacity.
+            // Go loads the slice with its capacity; a graph stream may give
+            // a slice that starts inside its array.
             i._buf = arr;
-            i._bufOff = 0;
-            i._bufEnd = m.buf.Length;
+            i._bufOff = m.buf.Offset;
+            i._bufEnd = m.buf.Offset + m.buf.Length;
         }
         i.Tty = Kernel.TTY.Load(l, m.tty);
         i.Termios = Devpts.LineDiscipline.TermiosFromModel(m.termios);
