@@ -125,6 +125,7 @@ internal static class KernelSaveScenario
             "fs open 0 new.txt 0x42", "sock fwrite 3 6869", "fs symlink 0 sl hfile", "fs mkdir 0 newdir 0o755", "fs open 0 gone 0x42",
             "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
         ],
+        "whiteout" => ["fs mount devtmpfs", "fs mknod 0 wh1 0o20000 0 0", "fs mknod 0 wh2 0o20000 0 0", "fs open 0 / 0x10000"],
         _ => throw new ArgumentException(name),
     };
 
@@ -230,6 +231,7 @@ internal static class KernelSaveScenario
             "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs stat 1 inner", "fs readlink 1 ../sl", "sock fwrite 3 21",
             "fs openat 1 ../new.txt 0", "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../new.txt", "fs stat 1 ../gone",
         ],
+        "whiteout" => ["fs stat 0 wh1", "fs mknodat 0 wh3 0o20000 0 0", "fs stat 0 wh2", "fs stat 0 wh3"],
         _ => null,
     };
 

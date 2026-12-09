@@ -362,10 +362,7 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             Volatile.Write(ref _pagesUsed, m.pagesUsed.value);
             Volatile.Write(ref _inodesUsed, m.inodesUsed.value);
             TarNanosecondTimestamps = m.tarNanosecondTimestamps;
-            if (m.ovlWhiteout is not null)
-            {
-                throw new StateException("overlay whiteout files are not restored by the port");
-            }
+            OvlWhiteout = DeviceFile.Load(l, m.ovlWhiteout);
         }
     }
 

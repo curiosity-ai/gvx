@@ -808,6 +808,19 @@ var kernelSaveScenarios = []struct {
 		"fs stat 1 ../new.txt",
 		"fs stat 1 ../gone",
 	}},
+	// Overlay whiteouts (character devices 0:0) on a devtmpfs mount share
+	// the filesystem's whiteout inode; the restore links one more.
+	{"whiteout", []string{
+		"fs mount devtmpfs",
+		"fs mknod 0 wh1 0o20000 0 0",
+		"fs mknod 0 wh2 0o20000 0 0",
+		"fs open 0 / 0x10000",
+	}, []string{
+		"fs stat 0 wh1",
+		"fs mknodat 0 wh3 0o20000 0 0",
+		"fs stat 0 wh2",
+		"fs stat 0 wh3",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a

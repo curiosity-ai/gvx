@@ -220,6 +220,21 @@ internal static class KernelSaveFs
                     output = Errno(vfsObj.UnlinkAt(t, creds, ref pop));
                     break;
                 }
+                case "mknodat":
+                {
+                    PathOperation pop = At(1, out FileDescription dir, out VirtualDentry root);
+                    try
+                    {
+                        var opts = new MknodOptions { Mode = new Abi.FileMode((ushort)N(fs[3])), DevMajor = (uint)N(fs[4]), DevMinor = (uint)N(fs[5]) };
+                        output = Errno(vfsObj.MknodAt(t, creds, ref pop, opts));
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                        dir.DecRef(t);
+                    }
+                    break;
+                }
                 case "symlink":
                 {
                     VirtualDentry root = MountRoot(1);
