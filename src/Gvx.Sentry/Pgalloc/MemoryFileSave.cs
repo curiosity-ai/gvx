@@ -1,5 +1,6 @@
 // Port of MemoryFile.SaveTo and exportMetadataProto
-// (pkg/sentry/pgalloc/save_restore.go), without async page files.
+// (pkg/sentry/pgalloc/save_restore.go). Pages files are written
+// synchronously (PagesFile.cs).
 //
 // As in Go, host holes found with SEEK_DATA are not scanned for zeroes:
 // they are already uncommitted.
@@ -19,12 +20,13 @@ namespace Gvx.Sentry.Pgalloc;
 public sealed partial class MemoryFile
 {
     /// <summary>
-    /// Saves the metadata and committed pages of the file to w (Go: SaveTo
-    /// with ExcludeCommittedZeroPages false). Pages found to hold only zeroes
-    /// become uncommitted and are decommitted.
+    /// Saves the metadata and committed pages of the file to w (Go: SaveTo).
+    /// Pages found to hold only zeroes become uncommitted. With
+    /// opts.PagesFile, the page contents go to the pages file instead.
     /// </summary>
-    public void SaveTo(IContext ctx, Stream w)
+    public void SaveTo(IContext ctx, Stream w, SaveOpts? opts = null)
     {
+        opts ??= new SaveOpts();
         _mu.Lock();
         try
         {
@@ -39,8 +41,18 @@ public sealed partial class MemoryFile
             {
                 throw new InvalidOperationException($"evictions still pending for {_evictable.Count} users; call StartEvictions and WaitForEvictions before SaveTo");
             }
-            ScanForSaveLocked();
-            WriteSavedLocked(w);
+            object? sf = null;
+            if (opts.PagesFile is { } pf && pf.NeedRegisterSourceFD())
+            {
+                ulong fileSize = (ulong)ChunksLoad().Length * ChunkSize;
+                Errno rerr = pf.RegisterSourceFD((int)_file, fileSize, out sf);
+                if (rerr != Errno.NOERRNO)
+                {
+                    throw new IOException($"failed to register MemoryFile with pages file: {rerr.Message()}");
+                }
+            }
+            ScanForSaveLocked(opts);
+            WriteSavedLocked(w, opts.PagesFile, sf);
         }
         finally
         {
@@ -48,7 +60,7 @@ public sealed partial class MemoryFile
         }
     }
 
-    private void ScanForSaveLocked()
+    private void ScanForSaveLocked(SaveOpts opts)
     {
         FileRange decommitPending = default;
         void DecommitAddPage(ulong off)
@@ -136,23 +148,27 @@ public sealed partial class MemoryFile
             return maseg;
         }
 
-        // Go: scanRange over pages that were not known committed. Scanning
-        // commits the pages it reads, so zero pages are decommitted again.
-        MemAcctIterator ScanPages(MemAcctIterator seg, FileRange fr)
+        var seeker = new HostFileDataSeeker(this);
+        // With the seeker, every page scanned is already committed on the
+        // host, so keeping committed zero pages does not raise memory usage.
+        bool decommitZeroPages = !opts.ExitAfterSaving || !seeker.Enabled;
+
+        // Go: scanRange. Scanning commits the pages it reads, so zero pages
+        // that were not committed are decommitted again.
+        MemAcctIterator ScanPages(MemAcctIterator seg, FileRange fr, bool wasCommitted)
         {
             for (ulong off = fr.Start; off < fr.End; off += HostArch.PageSize)
             {
                 bool zero = !PageSpan(off).ContainsAnyExcept((byte)0);
-                if (zero)
+                if (zero && !wasCommitted && decommitZeroPages)
                 {
                     DecommitAddPage(off);
                 }
-                seg = UpdateAddRange(seg, new FileRange(off, off + HostArch.PageSize), false, !zero);
+                seg = UpdateAddRange(seg, new FileRange(off, off + HostArch.PageSize), wasCommitted, !zero);
             }
             return seg;
         }
 
-        var seeker = new HostFileDataSeeker(this);
         _memAcct.MergeAll();
         _commitSeq = 0;
         MemAcctIterator seg = _memAcct.FirstSegment();
@@ -168,9 +184,13 @@ public sealed partial class MemoryFile
             unscannedStart = fr.End;
             ma.CommitSeq = 0;
             bool wasCommitted = ma.KnownCommitted;
-            if (wasCommitted)
+            if (wasCommitted && !opts.ExcludeCommittedZeroPages)
             {
                 seg = UpdateAddRange(seg, fr, true, true);
+            }
+            else if (wasCommitted)
+            {
+                seg = ScanPages(seg, fr, true);
             }
             else if (seeker.Enabled)
             {
@@ -183,7 +203,8 @@ public sealed partial class MemoryFile
                         if (IsSeekDataUnsupported(err))
                         {
                             seeker.Enabled = false;
-                            seg = ScanPages(seg, fr);
+                            decommitZeroPages = true;
+                            seg = ScanPages(seg, fr, false);
                             break;
                         }
                         throw new IOException($"failed to find data ranges in MemoryFile backing file: SEEK_DATA from {fr.Start:#x}: errno {-err}");
@@ -194,13 +215,13 @@ public sealed partial class MemoryFile
                         seg = UpdateAddRange(seg, hole, false, false);
                     }
                     var dataFR = new FileRange(hole.End, Math.Min(data.End, fr.End));
-                    seg = ScanPages(seg, dataFR);
+                    seg = ScanPages(seg, dataFR, false);
                     fr = new FileRange(dataFR.End, fr.End);
                 }
             }
             else
             {
-                seg = ScanPages(seg, fr);
+                seg = ScanPages(seg, fr, false);
             }
             seg = UpdateFlush(seg);
             if (seg.End == unscannedStart)
@@ -307,13 +328,36 @@ public sealed partial class MemoryFile
         return Posix.SpanAt(c.Mapping + (nint)(off & ChunkMask), (int)HostArch.PageSize);
     }
 
-    private void WriteSavedLocked(Stream w)
+    private void WriteSavedLocked(Stream w, AsyncPagesFileSave? pf, object? sf)
     {
+        if (pf is not null)
+        {
+            // Go queues the committed ranges to the pages file while it
+            // scans, in file order; the pages file gets the same bytes.
+            for (MemAcctIterator seg = _memAcct.FirstSegment(); seg.Ok; seg = seg.NextSegment())
+            {
+                if (!seg.Value.KnownCommitted)
+                {
+                    continue;
+                }
+                for (ulong off = seg.Start; off < seg.End;)
+                {
+                    ChunkInfo c = ChunksLoad()[(int)(off / ChunkSize)];
+                    ulong end = Math.Min(seg.End, (off & ~ChunkMask) + ChunkSize);
+                    pf.Write(sf, new FileRange(off, end), c.Mapping + (nint)(off & ChunkMask));
+                    off = end;
+                }
+            }
+        }
         byte[] meta = Google.Protobuf.MessageExtensions.ToByteArray(ExportMetadataProto());
         Span<byte> len = stackalloc byte[8];
         System.Buffers.Binary.BinaryPrimitives.WriteUInt64LittleEndian(len, (ulong)meta.Length);
         w.Write(len);
         w.Write(meta);
+        if (pf is not null)
+        {
+            return;
+        }
         var ww = new Writer(w);
         for (MemAcctIterator seg = _memAcct.FirstSegment(); seg.Ok; seg = seg.NextSegment())
         {

@@ -1,7 +1,8 @@
 // Port of MemoryFile.LoadFrom, importMetadataProto, validateMetadataProto,
 // and readBoundedBytes (pkg/sentry/pgalloc/save_restore.go and
-// save_restore_xplat.go), without async page files.
+// save_restore_xplat.go). Pages files are read synchronously (PagesFile.cs).
 
+using Gvx.Errors;
 using Gvx.Sentry.Memmap;
 using Gvx.Sentry.Usage;
 using Gvx.State;
@@ -21,10 +22,12 @@ public sealed partial class MemoryFile
 
     /// <summary>
     /// Loads the metadata and committed pages that SaveTo wrote to r into
-    /// this empty file (Go: LoadFrom without a pages file).
+    /// this empty file (Go: LoadFrom). With opts.PagesFile, the page contents
+    /// come from the pages file at opts.PagesFileOffset, which advances.
     /// </summary>
-    public void LoadFrom(IContext ctx, Stream r)
+    public void LoadFrom(IContext ctx, Stream r, LoadOpts? opts = null)
     {
+        opts ??= new LoadOpts();
         Span<byte> lengthBuf = stackalloc byte[8];
         if (!ReadFull(r, lengthBuf))
         {
@@ -83,6 +86,24 @@ public sealed partial class MemoryFile
                 }
             }
 
+            AsyncPagesFileLoad? pf = opts.PagesFile;
+            object? df = null;
+            if (pf is not null)
+            {
+                if (pf.Err() is { } perr)
+                {
+                    throw new StateException(perr.Message);
+                }
+                if (pf.NeedRegisterDestinationFD())
+                {
+                    Errno rerr = pf.RegisterDestinationFD((int)_file, fileSize, out df);
+                    if (rerr != Errno.NOERRNO)
+                    {
+                        throw new StateException($"failed to register MemoryFile with pages file: {rerr.Message()}");
+                    }
+                }
+            }
+
             // Load committed pages and reconstruct memory accounting state.
             var wr = new Reader(r);
             for (var maseg = _memAcct.FirstSegment(); maseg.Ok; maseg = maseg.NextSegment())
@@ -94,6 +115,28 @@ public sealed partial class MemoryFile
                 }
                 var maFR = new FileRange(maseg.Start, maseg.End);
                 ulong amount = maFR.Length();
+                if (pf is not null)
+                {
+                    ulong pfOff = opts.PagesFileOffset;
+                    for (ulong off = maFR.Start; off < maFR.End;)
+                    {
+                        ChunkInfo c = chunks[(int)(off / ChunkSize)];
+                        ulong end = Math.Min(maFR.End, (off & ~ChunkMask) + ChunkSize);
+                        pf.Read(df, new FileRange(off, end), pfOff + (off - maFR.Start), c.Mapping + (nint)(off & ChunkMask));
+                        off = end;
+                    }
+                    opts.PagesFileOffset += amount;
+                    if (pf.Err() is { } lerr)
+                    {
+                        throw new StateException(lerr.Message);
+                    }
+                    _knownCommittedBytes += amount;
+                    if (!_opts.DisableMemoryAccounting)
+                    {
+                        Accounting().Inc(amount, ma.Kind, ma.MemCgID);
+                    }
+                    continue;
+                }
                 (ulong hlen, bool obj) = StateT.ReadHeader(wr);
                 if (obj)
                 {

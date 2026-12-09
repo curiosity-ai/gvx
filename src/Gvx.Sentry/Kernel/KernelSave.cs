@@ -1,6 +1,9 @@
-// Port of Kernel.SaveTo and saveToLocked (pkg/sentry/kernel/kernel.go):
-// the checkpoint of a paused kernel.
+// Port of Kernel.SaveTo, quiescePausedAnd, saveToLocked, saveMemoryFiles,
+// and savePrivateMFs (pkg/sentry/kernel/kernel.go): the checkpoint of a
+// paused kernel.
 
+using Gvx.Sentry.Pgalloc;
+using Gvx.Sentry.State.Stateio;
 using Gvx.Sentry.StateModel;
 using StateT = Gvx.State.State;
 
@@ -14,68 +17,227 @@ public sealed partial class Kernel
     /// memory files. graphEngine chooses the graph engine; the wire engine's
     /// streams load into Go and into the port alike. resume tells the root
     /// network stack whether the sandbox resumes after the save (Go: the
-    /// stack drops its NIC configuration when it does not).
+    /// stack drops its NIC configuration when it does not). The caller keeps
+    /// stateFile.
     /// </summary>
     /// <remarks>Precondition: the kernel is paused (Pause).</remarks>
-    public void SaveTo(IContext ctx, Stream stateFile, bool graphEngine = true, bool resume = true)
+    public void SaveTo(IContext ctx, Stream stateFile, bool graphEngine = true, bool resume = true) =>
+        SaveCore(ctx, stateFile, ownsStateFile: false, null, null, false, resume, graphEngine);
+
+    /// <summary>
+    /// Saves the kernel (Go: SaveTo). It owns stateFile, pagesMetadata, and
+    /// pagesFile, and closes them even when it throws. With pagesMetadata
+    /// (and pagesFile), the MemoryFile metadata goes to pagesMetadata and the
+    /// page contents to pagesFile; otherwise both follow the kernel in
+    /// stateFile. graphEngine, when set, overrides the process-wide engine.
+    /// Filesystem bundles (Go: fsOpts) are not ported.
+    /// </summary>
+    /// <remarks>Precondition: the kernel is paused (Pause).</remarks>
+    public void SaveTo(IContext ctx, Stream stateFile, Stream? pagesMetadata, IAsyncWriter? pagesFile, bool appMFExcludeCommittedZeroPages, bool resume, bool? graphEngine) =>
+        SaveCore(ctx, stateFile, ownsStateFile: true, pagesMetadata, pagesFile, appMFExcludeCommittedZeroPages, resume, graphEngine ?? StateT.GraphEngineEnabled);
+
+    // The pages files a save owns until it closes or hands them on.
+    private sealed class PagesFiles
     {
-        Inet.IStack? netStack = _rootNetworkNamespace?.Stack();
-        if (netStack is not null)
+        public Stream? Metadata;
+        public IAsyncWriter? File;
+
+        public void Close()
         {
-            // Go pauses the stack after it saves the feature set, which
-            // touches no network state.
-            netStack.SetRemoveConf(!resume);
-            netStack.Pause();
-        }
-        try
-        {
-            SaveToLocked(ctx, stateFile, graphEngine);
-        }
-        finally
-        {
-            netStack?.Resume();
+            if (Metadata is not null)
+            {
+                CloseQuietly(Metadata);
+                Metadata = null;
+            }
+            File?.Close();
+            File = null;
         }
     }
 
-    private void SaveToLocked(IContext ctx, Stream stateFile, bool graphEngine)
+    private void SaveCore(IContext ctx, Stream stateFile, bool ownsStateFile, Stream? pagesMetadata, IAsyncWriter? pagesFile, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine)
+    {
+        var pages = new PagesFiles { Metadata = pagesMetadata, File = pagesFile };
+        // The bypass is part of the saved task state, so it is armed before
+        // the state is written and covers both resuming and restoring.
+        ArmSeccompRestartSyscallBypasses();
+        bool stateFileOpen = ownsStateFile;
+        try
+        {
+            QuiescePausedAnd(ctx, () =>
+            {
+                SaveToLocked(ctx, stateFile, pages, appMFExcludeCommittedZeroPages, resume, graphEngine);
+                if (stateFileOpen)
+                {
+                    stateFileOpen = false;
+                    try
+                    {
+                        stateFile.Dispose();
+                    }
+                    catch (IOException e)
+                    {
+                        throw new IOException($"closing state file failed: {e.Message}", e);
+                    }
+                }
+            });
+        }
+        finally
+        {
+            if (stateFileOpen)
+            {
+                CloseQuietly(stateFile);
+            }
+            pages.Close();
+        }
+    }
+
+    private static void CloseQuietly(Stream s)
+    {
+        try
+        {
+            s.Dispose();
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    // Go: quiescePausedAnd. Runs f with timers and CPU clock updates paused,
+    // under extMu. Precondition: the kernel is paused.
+    private void QuiescePausedAnd(IContext ctx, Action f)
     {
         lock (_extMu)
         {
-            VFS().PrepareSave(ctx);
-            PauseTimeLocked(ctx);
-            var saver = new ModelSaver(ctx);
+            Gvx.Fdnotifier.Fdnotifier.Pause();
             try
             {
-                // Go saves the feature set first, so a restore can check it
-                // before it loads the rest.
-                StateModel.Cpuid.FeatureSet fs = FeatureSetModel();
-                StateModel.Sentry.Kernel.Kernel km = ToModel(saver);
-                if (graphEngine)
+                PauseTimeLocked(ctx);
+                try
                 {
-                    StateT.SaveGraph(stateFile, fs, saver.Ctx);
-                    StateT.SaveGraph(stateFile, km, saver.Ctx);
+                    _mf!.StartEvictions();
+                    _mf.WaitForEvictions();
+                    f();
                 }
-                else
+                finally
                 {
-                    StateT.SaveLegacy(stateFile, fs, saver.Ctx);
-                    StateT.SaveLegacy(stateFile, km, saver.Ctx);
-                }
-                _mf!.SaveTo(ctx, stateFile);
-                var meta = new StateModel.Sentry.Kernel.PrivateMemoryFileMetadata();
-                if (graphEngine)
-                {
-                    StateT.SaveGraph(stateFile, meta, saver.Ctx);
-                }
-                else
-                {
-                    StateT.SaveLegacy(stateFile, meta, saver.Ctx);
+                    ResumeTimeLocked(ctx);
                 }
             }
             finally
             {
-                saver.Release();
-                ResumeTimeLocked(ctx);
+                Gvx.Fdnotifier.Fdnotifier.Resume();
             }
+        }
+    }
+
+    // Go: saveToLocked.
+    private void SaveToLocked(IContext ctx, Stream stateFile, PagesFiles pages, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine)
+    {
+        VFS().PrepareSave(ctx);
+        var saver = new ModelSaver(ctx);
+        Inet.IStack? netStack = _rootNetworkNamespace?.Stack();
+        bool netPaused = false;
+        try
+        {
+            // Go saves the feature set first, so a restore can check it
+            // before it loads the rest.
+            StateModel.Cpuid.FeatureSet fs = FeatureSetModel();
+            Save(stateFile, fs, saver, graphEngine);
+            if (netStack is not null)
+            {
+                // The stack drops its configuration when the sandbox does
+                // not resume.
+                netStack.SetRemoveConf(!resume);
+                Log.Infof($"Pausing root network namespace");
+                netStack.Pause();
+                netPaused = true;
+            }
+            StateModel.Sentry.Kernel.Kernel km = ToModel(saver);
+            Save(stateFile, km, saver, graphEngine);
+
+            // Go saves the memory files in parallel with the kernel when it
+            // has a pages metadata file; the port saves them after it.
+            SaveMemoryFiles(ctx, pages.Metadata is null ? stateFile : null, pages, appMFExcludeCommittedZeroPages, resume, saver, graphEngine);
+        }
+        finally
+        {
+            saver.Release();
+            if (netPaused)
+            {
+                netStack!.Resume();
+            }
+        }
+    }
+
+    private static void Save<T>(Stream w, T model, ModelSaver saver, bool graphEngine)
+        where T : class, Gvx.State.IStateClass<T>
+    {
+        if (graphEngine)
+        {
+            StateT.SaveGraph(w, model, saver.Ctx);
+        }
+        else
+        {
+            StateT.SaveLegacy(w, model, saver.Ctx);
+        }
+    }
+
+    // Go: saveMemoryFiles and savePrivateMFs (the port has no private
+    // memory files). With pages.Metadata, the state goes to the pages files
+    // rather than to w; it closes them.
+    private void SaveMemoryFiles(IContext ctx, Stream? w, PagesFiles pages, bool appMFExcludeCommittedZeroPages, bool resume, ModelSaver saver, bool graphEngine)
+    {
+        Stream pmw = pages.Metadata ?? w!;
+        AsyncPagesFileSave? apfs = null;
+        Exception? asyncErr = null;
+        try
+        {
+            var mfOpts = new Pgalloc.SaveOpts
+            {
+                ExcludeCommittedZeroPages = appMFExcludeCommittedZeroPages,
+                ExitAfterSaving = !resume,
+            };
+            if (pages.File is { } pagesFile)
+            {
+                pages.File = null;
+                try
+                {
+                    apfs = AsyncPagesFileSave.Start(pagesFile, e => asyncErr = e);
+                }
+                catch (IOException e)
+                {
+                    throw new IOException($"failed to start async pages file saving: {e.Message}", e);
+                }
+                mfOpts.PagesFile = apfs;
+            }
+            _mf!.SaveTo(ctx, pmw, mfOpts);
+            Save(pmw, new StateModel.Sentry.Kernel.PrivateMemoryFileMetadata(), saver, graphEngine);
+            if (pages.Metadata is { } pm)
+            {
+                pages.Metadata = null;
+                try
+                {
+                    pm.Dispose();
+                }
+                catch (IOException e)
+                {
+                    throw new IOException($"failed to close pages metadata file: {e.Message}", e);
+                }
+            }
+            if (apfs is not null)
+            {
+                AsyncPagesFileSave a = apfs;
+                apfs = null;
+                a.MemoryFilesDone();
+                if (asyncErr is not null)
+                {
+                    throw new IOException($"failed to save MemoryFile pages: {asyncErr.Message}", asyncErr);
+                }
+            }
+        }
+        finally
+        {
+            pages.Close();
+            apfs?.MemoryFilesDone();
         }
     }
 }

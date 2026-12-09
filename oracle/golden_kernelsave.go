@@ -16,7 +16,7 @@ func goldenKernelSave(dir string) error {
 	if err != nil {
 		return err
 	}
-	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenKernelSave(Errors)?$", "./kernelgolden")
+	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenKernelSave(Errors|Opts)?$", "./kernelgolden")
 	// Bound the wait for output pipes a stray grandchild may hold open.
 	cmd.WaitDelay = time.Minute
 	// GOMAXPROCS sets the number of TCP processors, which a netstack saves.
