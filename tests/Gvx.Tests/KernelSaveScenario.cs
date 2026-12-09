@@ -144,6 +144,25 @@ internal static class KernelSaveScenario
             "sock fread 1 2", "fs open 2 dir/low 0x2", "sock fwrite 2 4c", "fs open 2 new.txt 0x42", "sock fwrite 3 6e6577",
             "fs mkdir 2 newdir 0o755", "fs unlink 2 gone", "fs open 2 dir 0x10000", "fs getdents 4",
         ],
+        "hosttty" =>
+        [
+            "host setup", "host console", "host expose", "host ctty 1",
+            "host tcsets 0 0005000005000000bf0000003b8b000000031c7f150400010011131a00120f1716000000", "sock fwrite 1 6f6b",
+            "host ttyout 2", "fork 1",
+        ],
+        "procnet" =>
+        [
+            "fork 1", "fs mount proc", "fs open 0 1/net 0x10000", "fs open 0 net/dev 0", "sock fread 1 80", "fs open 0 1/net/tcp6 0",
+            "fs open 0 2/net/unix 0", "fs open 0 1/net/if_inet6 0", "fs open 0 1/net/snmp 0", "sock fread 5 40", "fs open 0 1/net/route 0",
+            "fs open 0 1/net/netstat 0", "fs open 0 1/net/udp 0", "fs open 0 1/net/tcp 0", "fs open 0 1/net/psched 0",
+        ],
+        "neterrq" =>
+        [
+            "sock socket 2 2 0", "sock setopt 0 0 11 01000000", "sock connect 0 in:127.0.0.1:2999", "sock send 0 0 616263", "settle",
+            "sock send 0 0 64", "settle", "sock socket 10 2 0", "sock setopt 1 41 25 01000000",
+            "sock connect 1 in6:00000000000000000000000000000001:2998:0", "sock send 1 0 78", "settle", "sock socket 2 2 0",
+            "sock connect 2 in:127.0.0.1:2997", "sock send 2 0 79", "settle",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -265,6 +284,22 @@ internal static class KernelSaveScenario
             "sock fread 1 16", "sock fread 2 16", "fs getdents 0", "fs getdents 4", "fs stat 0 ro", "fs stat 0 dir/low",
             "fs stat 0 new.txt", "fs stat 0 gone", "fs stat 0 newdir", "fs readlink 0 lnk", "fs openat 0 ro 0x2",
             "sock fwrite 5 58", "fs openat 0 ro 0", "sock fread 6 16", "fs openat 0 . 0x10000", "fs getdents 7", "fs stat 4 low",
+        ],
+        "hosttty" =>
+        [
+            "sock fwrite 1 6869", "host ttyout 2", "host ttyin 7a7a", "sock fread 0 16", "sock ioctl 2 0x540f", "sock ioctl 0 0x5401",
+            "sock ready 0", "close 1 0", "close 1 1", "close 1 2", "exit 2 0", "wait 1 2 0x0",
+        ],
+        "procnet" =>
+        [
+            "sock fread 1 4096", "fs getdents 0", "sock fread 2 4096", "sock fread 3 4096", "sock fread 4 4096", "sock fread 5 4096",
+            "sock fread 6 4096", "sock fread 7 4096", "sock fread 8 4096", "sock fread 9 4096", "sock fread 10 4096", "fs stat 0 arp",
+            "fs openat 0 ptype 0", "sock fread 11 4096", "exit 2 0", "wait 1 2 0x0", "fs stat 0 .",
+        ],
+        "neterrq" =>
+        [
+            "sock ready 0", "sock recv 0 0x2000 64 128", "sock getopt 0 1 4 4", "sock recv 0 0x2000 64 128", "sock recv 0 0x2000 64 128",
+            "sock recv 1 0x2000 64 128", "sock getopt 1 1 4 4", "sock getopt 2 1 4 4", "sock recv 2 0x2000 64 128", "sock recv 2 0 64",
         ],
         _ => null,
     };
@@ -486,8 +521,11 @@ internal static class KernelSaveScenario
         f.Out.Add("= " + output);
     }
 
-    /// <summary>A random source of zeros (Go kernelZeroReader).</summary>
-    internal sealed class ZeroStream : Stream
+    /// <summary>
+    /// A random source of zeros (Go kernelZeroReader), or of another fixed
+    /// byte (Go kernelOnesReader).
+    /// </summary>
+    internal sealed class ZeroStream(byte fill = 0) : Stream
     {
         public override bool CanRead => true;
 
@@ -503,15 +541,11 @@ internal static class KernelSaveScenario
         {
         }
 
-        public override int Read(byte[] buffer, int offset, int count)
-        {
-            Array.Clear(buffer, offset, count);
-            return count;
-        }
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
 
         public override int Read(Span<byte> buffer)
         {
-            buffer.Clear();
+            buffer.Fill(fill);
             return buffer.Length;
         }
 
@@ -537,7 +571,10 @@ internal static class KernelSaveScenario
         randomScope = Rand.UseLocalReader(new ZeroStream());
         s_keyNext = 0x100;
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
-        f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet(), NetNS = KernelSaveNet.HasNet(name) ? userNS => KernelSaveNet.LoNetNS(userNS, f.Sched!) : null });
+        // IPv4 ICMP errors need a nonzero header ID, which a random source of
+        // zeros never gives (Go kernelLoSecureRNG).
+        Stream? secureRNG = name == "neterrq" ? new ZeroStream(1) : null;
+        f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet(), NetNS = KernelSaveNet.HasNet(name) ? userNS => KernelSaveNet.LoNetNS(userNS, f.Sched!, secureRNG) : null });
         SockTestFixture? sf = null;
         foreach (string line in Script(name))
         {

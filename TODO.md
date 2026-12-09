@@ -418,7 +418,7 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 
 ### Level 19
 
-- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status); remaining: kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, named pipes, and TTYs`
+- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status); remaining: kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, and named pipes`
 - [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), Forwardcmd metric-metadata and coverage symbolization`
 - [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
@@ -475,8 +475,8 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 
 ### Level 24
 
-- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/ (save and restore of imported pipes and files through the state model, with host FDs remapped by restore key); remaining: save/restore of host TTYs, host file mappings, and partly read pipe buffers`
-- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys with its conntrack files, and task directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of net directories and file descriptions other than kernfs ones`
+- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/ (save and restore of imported pipes, files, and host TTYs exposed through devpts external replicas, through the state model, with host FDs remapped by restore key); remaining: save/restore of host file mappings and partly read pipe buffers`
+- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys with its conntrack files, task directories, and net directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of file descriptions other than kernfs ones`
 - [x] `pkg/sentry/socket/netlink` (1947 lines): `Gvx.Sentry/Socket/Netlink/`
 - [x] `runsc/boot/filter` (162 lines): `Gvx.Runsc/Boot/Filter/`
 

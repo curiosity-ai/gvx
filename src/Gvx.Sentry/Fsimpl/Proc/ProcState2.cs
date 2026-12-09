@@ -493,6 +493,10 @@ internal static partial class ProcModels
 
     private static MK.DynamicBytesFile SetAttr(M.DynamicBytesFileSetAttr a) => a.DynamicBytesFile;
 
+    // The live inet.Stack of a /proc/[pid]/net file's model.
+    private static Inet.IStack NetStack(ModelLoader l, object? m) =>
+        (Inet.IStack?)ModelLoad.Iface(l, m) ?? throw new StateException("a /proc/net file without a network stack");
+
     /// <summary>The model of a procfs object, or null if live is not one.</summary>
     internal static object? Model(ModelSaver s, object live) => live switch
     {
@@ -601,6 +605,16 @@ internal static partial class ProcModels
             m.tgstats = f.SavedTgstats;
             m.pidns = f.SavedPidns.ToModel(s);
         }),
+        IfInet6 f => Dyn<M.Ifinet6>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
+        NetDevData f => Dyn<M.NetDevData>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
+        NetSnmpData f => Dyn<M.NetSnmpData>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
+        NetRouteData f => Dyn<M.NetRouteData>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
+        // Go's newTaskNetDir leaves the stack of netStatData nil.
+        NetStatData f => Dyn<M.NetStatData>(s, f, m => m.DynamicBytesFile),
+        NetUnixData f => Dyn<M.NetUnixData>(s, f, m => m.DynamicBytesFile, m => m.kernel = (MKernel.Kernel?)s.Kernel),
+        NetUDPData f => Dyn<M.NetUDPData>(s, f, m => m.DynamicBytesFile, m => m.kernel = (MKernel.Kernel?)s.Kernel),
+        NetTCPData f when f.SavedFamily == Abi.Linux.AF_INET6 => Dyn<M.NetTCP6Data>(s, f, m => m.DynamicBytesFile, m => m.kernel = (MKernel.Kernel?)s.Kernel),
+        NetTCPData f => Dyn<M.NetTCPData>(s, f, m => m.DynamicBytesFile, m => m.kernel = (MKernel.Kernel?)s.Kernel),
         _ => null,
     };
 
@@ -665,6 +679,15 @@ internal static partial class ProcModels
         M.SetgroupsData d => LoadDyn(l, d, m => new SetgroupsData(KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
         M.StatmData d => LoadDyn(l, d, m => new StatmData(KTask.Load(l, m.task)!), m => m.DynamicBytesFile),
         M.TaskStatData d => LoadDyn(l, d, m => new TaskStatData(KTask.Load(l, m.task)!, PIDNamespace.Load(l, m.pidns)!, m.tgstats), m => m.DynamicBytesFile),
+        M.Ifinet6 d => LoadDyn(l, d, m => new IfInet6(NetStack(l, m.stack)), m => m.DynamicBytesFile),
+        M.NetDevData d => LoadDyn(l, d, m => new NetDevData(NetStack(l, m.stack)), m => m.DynamicBytesFile),
+        M.NetSnmpData d => LoadDyn(l, d, m => new NetSnmpData(NetStack(l, m.stack)), m => m.DynamicBytesFile),
+        M.NetRouteData d => LoadDyn(l, d, m => new NetRouteData(NetStack(l, m.stack)), m => m.DynamicBytesFile),
+        M.NetStatData d => LoadDyn(l, d, _ => new NetStatData(), m => m.DynamicBytesFile),
+        M.NetUnixData d => LoadDyn(l, d, _ => new NetUnixData(l.Kernel!), m => m.DynamicBytesFile),
+        M.NetUDPData d => LoadDyn(l, d, _ => new NetUDPData(l.Kernel!), m => m.DynamicBytesFile),
+        M.NetTCPData d => LoadDyn(l, d, _ => new NetTCPData(l.Kernel!, Abi.Linux.AF_INET), m => m.DynamicBytesFile),
+        M.NetTCP6Data d => LoadDyn(l, d, _ => new NetTCPData(l.Kernel!, Abi.Linux.AF_INET6), m => m.DynamicBytesFile),
         _ => null,
     };
 }

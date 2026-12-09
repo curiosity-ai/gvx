@@ -331,6 +331,15 @@ public sealed partial class IdMapData
     public bool gids;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.ifinet6.</summary>
+[Savable("pkg/sentry/fsimpl/proc.ifinet6")]
+public sealed partial class Ifinet6
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public object? stack;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.implStatFS.</summary>
 [Savable("pkg/sentry/fsimpl/proc.implStatFS")]
 public partial struct ImplStatFS
@@ -453,6 +462,78 @@ public sealed partial class NamespaceSymlink
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? task;
     [GoType("int")]
     public long nsType;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.netDevData.</summary>
+[Savable("pkg/sentry/fsimpl/proc.netDevData")]
+public sealed partial class NetDevData
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public object? stack;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.netRouteData.</summary>
+[Savable("pkg/sentry/fsimpl/proc.netRouteData")]
+public sealed partial class NetRouteData
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public object? stack;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.netSnmpData.</summary>
+[Savable("pkg/sentry/fsimpl/proc.netSnmpData")]
+public sealed partial class NetSnmpData
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public object? stack;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.netStatData.</summary>
+[Savable("pkg/sentry/fsimpl/proc.netStatData")]
+public sealed partial class NetStatData
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public object? stack;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.netTCP6Data.</summary>
+[Savable("pkg/sentry/fsimpl/proc.netTCP6Data")]
+public sealed partial class NetTCP6Data
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Kernel? kernel;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.netTCPData.</summary>
+[Savable("pkg/sentry/fsimpl/proc.netTCPData")]
+public sealed partial class NetTCPData
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Kernel? kernel;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.netUDPData.</summary>
+[Savable("pkg/sentry/fsimpl/proc.netUDPData")]
+public sealed partial class NetUDPData
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Kernel? kernel;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.netUnixData.</summary>
+[Savable("pkg/sentry/fsimpl/proc.netUnixData")]
+public sealed partial class NetUnixData
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Kernel? kernel;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.oomScoreAdj.</summary>

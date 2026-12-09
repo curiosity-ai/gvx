@@ -21,6 +21,8 @@ namespace Gvx.Sentry.Fsimpl.Proc;
 /// <summary>/proc/net/unix (Go netUnixData).</summary>
 internal sealed class NetUnixData(KernelT k) : DynamicInode
 {
+    internal KernelT SavedKernel => k;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -114,6 +116,11 @@ internal sealed class NetUnixData(KernelT k) : DynamicInode
 /// <summary>/proc/net/tcp and /proc/net/tcp6 (Go netTCPData, netTCP6Data).</summary>
 internal sealed class NetTCPData(KernelT k, long family) : DynamicInode
 {
+    internal KernelT SavedKernel => k;
+
+    // Go has two types: netTCPData (AF_INET) and netTCP6Data.
+    internal long SavedFamily => family;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -126,6 +133,8 @@ internal sealed class NetTCPData(KernelT k, long family) : DynamicInode
 /// <summary>/proc/net/udp (Go netUDPData).</summary>
 internal sealed class NetUDPData(KernelT k) : DynamicInode
 {
+    internal KernelT SavedKernel => k;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {

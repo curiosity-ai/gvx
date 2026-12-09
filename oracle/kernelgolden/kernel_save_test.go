@@ -67,6 +67,20 @@ func (kernelZeroReader) Read(p []byte) (int, error) {
 	return len(p), nil
 }
 
+// kernelOnesReader is a random source of 0x01 bytes.
+type kernelOnesReader struct{}
+
+func (kernelOnesReader) Read(p []byte) (int, error) {
+	for i := range p {
+		p[i] = 1
+	}
+	return len(p), nil
+}
+
+// kernelLoSecureRNG is the SecureRNG of the stacks kernelLoNetNS builds;
+// nil is the global random source.
+var kernelLoSecureRNG io.Reader
+
 type kernelNopWriteCloser struct{ io.Writer }
 
 func (kernelNopWriteCloser) Close() error { return nil }
@@ -923,11 +937,108 @@ var kernelSaveScenarios = []struct {
 		"kill 1 1 64",
 		"sigreturn 1",
 	}},
+	// A host pty imported as the console of task 1, exposed as an external
+	// replica in a devpts mount at /dev/pts, made the controlling terminal,
+	// with TOSTOP set in its cached termios. The restore gives the console
+	// a new host pty.
+	{"hosttty", []string{
+		"host setup",
+		"host console",
+		"host expose",
+		"host ctty 1",
+		"host tcsets 0 0005000005000000bf0000003b8b000000031c7f150400010011131a00120f1716000000",
+		"sock fwrite 1 6f6b",
+		"host ttyout 2",
+		"fork 1",
+	}, []string{
+		"sock fwrite 1 6869",
+		"host ttyout 2",
+		"host ttyin 7a7a",
+		"sock fread 0 16",
+		"sock ioctl 2 0x540f",
+		"sock ioctl 0 0x5401",
+		"sock ready 0",
+		"close 1 0",
+		"close 1 1",
+		"close 1 2",
+		"exit 2 0",
+		"wait 1 2 0x0",
+	}},
+	// procfs net directories of two tasks on a netstack with a loopback
+	// NIC: a directory fd, a partly read file, and fds of every kind of
+	// /proc/[pid]/net file.
+	{"procnet", []string{
+		"fork 1",
+		"fs mount proc",
+		"fs open 0 1/net 0x10000",
+		"fs open 0 net/dev 0",
+		"sock fread 1 80",
+		"fs open 0 1/net/tcp6 0",
+		"fs open 0 2/net/unix 0",
+		"fs open 0 1/net/if_inet6 0",
+		"fs open 0 1/net/snmp 0",
+		"sock fread 5 40",
+		"fs open 0 1/net/route 0",
+		"fs open 0 1/net/netstat 0",
+		"fs open 0 1/net/udp 0",
+		"fs open 0 1/net/tcp 0",
+		"fs open 0 1/net/psched 0",
+	}, []string{
+		"sock fread 1 4096",
+		"fs getdents 0",
+		"sock fread 2 4096",
+		"sock fread 3 4096",
+		"sock fread 4 4096",
+		"sock fread 5 4096",
+		"sock fread 6 4096",
+		"sock fread 7 4096",
+		"sock fread 8 4096",
+		"sock fread 9 4096",
+		"sock fread 10 4096",
+		"fs stat 0 arp",
+		"fs openat 0 ptype 0",
+		"sock fread 11 4096",
+		"exit 2 0",
+		"wait 1 2 0x0",
+		"fs stat 0 .",
+	}},
+	// Netstack UDP sockets with IP_RECVERR and IPV6_RECVERR whose
+	// datagrams to closed loopback ports queued ICMP port unreachable
+	// errors (socket error queues) and set the pending error.
+	{"neterrq", []string{
+		"sock socket 2 2 0",
+		"sock setopt 0 0 11 01000000",
+		"sock connect 0 in:127.0.0.1:2999",
+		"sock send 0 0 616263",
+		"settle",
+		"sock send 0 0 64",
+		"settle",
+		"sock socket 10 2 0",
+		"sock setopt 1 41 25 01000000",
+		"sock connect 1 in6:00000000000000000000000000000001:2998:0",
+		"sock send 1 0 78",
+		"settle",
+		"sock socket 2 2 0",
+		"sock connect 2 in:127.0.0.1:2997",
+		"sock send 2 0 79",
+		"settle",
+	}, []string{
+		"sock ready 0",
+		"sock recv 0 0x2000 64 128",
+		"sock getopt 0 1 4 4",
+		"sock recv 0 0x2000 64 128",
+		"sock recv 0 0x2000 64 128",
+		"sock recv 1 0x2000 64 128",
+		"sock getopt 1 1 4 4",
+		"sock getopt 2 1 4 4",
+		"sock recv 2 0x2000 64 128",
+		"sock recv 2 0 64",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
 // netstack (kernelLoNetNS); the others have none.
-var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true}
+var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true}
 
 func TestGoldenKernelSave(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")
@@ -945,6 +1056,12 @@ func TestGoldenKernelSave(t *testing.T) {
 	time.Local = time.UTC
 	defer func() { time.Local = oldLocal }()
 	for _, sc := range kernelSaveScenarios {
+		// IPv4 ICMP errors need a nonzero header ID (ipv4 getID), which a
+		// random source of zeros never gives.
+		kernelLoSecureRNG = nil
+		if sc.name == "neterrq" {
+			kernelLoSecureRNG = kernelOnesReader{}
+		}
 		kernelBubble(t, func(t *testing.T) {
 			f, state := kernelSaveScenario(t, sc.script, kernelSaveNet[sc.name])
 			state = kernelWriteState(t, dir, sc.name+".state", state)
@@ -1344,6 +1461,7 @@ func kernelLoNetNS(userNS *auth.UserNamespace) *inet.Namespace {
 		TransportProtocols: []stack.TransportProtocolFactory{tcp.NewProtocol, udp.NewProtocol, icmp.NewProtocol4, icmp.NewProtocol6},
 		HandleLocal:        true,
 		RawFactory:         raw.EndpointFactory{},
+		SecureRNG:          kernelLoSecureRNG,
 	})
 	sack := tcpip.TCPSACKEnabled(true)
 	if err := s.SetTransportProtocolOption(tcp.ProtocolNumber, &sack); err != nil {

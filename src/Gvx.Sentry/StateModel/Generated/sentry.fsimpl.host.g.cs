@@ -8,6 +8,14 @@ using Gvx.State;
 
 namespace Gvx.Sentry.StateModel.Sentry.Fsimpl.Host;
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/host.TTYFileDescription.</summary>
+[Savable("pkg/sentry/fsimpl/host.TTYFileDescription")]
+public sealed partial class TTYFileDescription
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Host.FileDescription fileDescription = new();
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/host.fileDescription.</summary>
 [Savable("pkg/sentry/fsimpl/host.fileDescription")]
 public sealed partial class FileDescription

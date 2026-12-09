@@ -78,6 +78,7 @@ internal static class ModelLoad
             Sentry.Fsimpl.Devpts.RootInode i => Fsimpl.Devpts.RootInode.Load(l, i),
             Sentry.Fsimpl.Devpts.MasterInode i => Fsimpl.Devpts.MasterInode.Load(l, i),
             Sentry.Fsimpl.Devpts.ReplicaInode i => Fsimpl.Devpts.ReplicaInode.Load(l, i),
+            Sentry.Fsimpl.Devpts.ExternalReplica i => Fsimpl.Devpts.ExternalReplica.Load(l, i),
             Sentry.Fsimpl.Devpts.MasterFileDescription fd => Fsimpl.Devpts.MasterFileDescription.Load(l, fd),
             Sentry.Fsimpl.Devpts.ReplicaFileDescription fd => Fsimpl.Devpts.ReplicaFileDescription.Load(l, fd),
             Sentry.Fsimpl.Devpts.Terminal t => Fsimpl.Devpts.Terminal.Load(l, t),
