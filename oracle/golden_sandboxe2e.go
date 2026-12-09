@@ -172,6 +172,24 @@ func e2eCases() []e2eCase {
 		c.ProxyNetns = true
 		c.Spec = strings.Replace(c.Spec, `{"type":"network"}`, `{"type":"network","path":"$NETNS"}`, 1)
 	}
+	// ID-mapped bind mounts: runsc opens them for the gofer through the
+	// gofer-to-host RPC, with open_tree and mount_setattr(MOUNT_ATTR_IDMAP)
+	// on a helper user namespace. The kit's idmap directory holds files
+	// owned by 0:0 and 1001:1002; /plain binds it without a mapping.
+	idmapMounts := `{"destination":"/idm","type":"bind","source":"$BUNDLE/rootfs/idmap","options":["rbind","rw"],` +
+		`"uidMappings":[{"containerID":1000,"hostID":0,"size":1},{"containerID":2001,"hostID":1001,"size":1}],` +
+		`"gidMappings":[{"containerID":1000,"hostID":0,"size":1},{"containerID":2002,"hostID":1002,"size":1}]},` +
+		`{"destination":"/plain","type":"bind","source":"$BUNDLE/rootfs/idmap","options":["rbind","ro"]}]`
+	for _, v := range []struct {
+		name  string
+		flags []string
+	}{
+		{"idmap-mount", nil},
+		{"idmap-mount-lisafs", []string{"--directfs=false"}},
+	} {
+		c := add(v.name, "systrap", "none", v.flags, "/sandboxprobe", "stat", "/idm", "/idm/root.txt", "/idm/owned.txt", "/plain/root.txt", "/plain/owned.txt")
+		c.Spec = strings.Replace(c.Spec, `{"destination":"/tmp","type":"tmpfs","source":"tmpfs"}]`, `{"destination":"/tmp","type":"tmpfs","source":"tmpfs"},`+idmapMounts, 1)
+	}
 	return cs
 }
 
@@ -551,6 +569,23 @@ func buildSandboxE2EKit(kit string) error {
 	if err := os.Symlink("hello.txt", filepath.Join(data, "link")); err != nil {
 		return err
 	}
+	// Files for the ID-mapped mount cases, with two owners.
+	idmap := filepath.Join(rootfs, "idmap")
+	if err := os.MkdirAll(idmap, 0o755); err != nil {
+		return err
+	}
+	for _, f := range []struct {
+		name     string
+		uid, gid int
+	}{{"root.txt", 0, 0}, {"owned.txt", 1001, 1002}} {
+		p := filepath.Join(idmap, f.name)
+		if err := os.WriteFile(p, []byte(f.name+"\n"), 0o644); err != nil {
+			return err
+		}
+		if err := os.Lchown(p, f.uid, f.gid); err != nil {
+			return err
+		}
+	}
 	// Fix modes: the umask of the caller must not leak into the goldens.
 	return filepath.Walk(rootfs, func(p string, fi os.FileInfo, err error) error {
 		if err != nil || fi.Mode()&os.ModeSymlink != 0 {
@@ -645,6 +680,7 @@ func e2eRun(c *e2eCase, runsc, kit, tmp string) error {
 		}
 		spec = strings.ReplaceAll(spec, "$NETNS", netns)
 	}
+	spec = strings.ReplaceAll(spec, "$BUNDLE", bundle)
 	if c.ProxyNetns {
 		netns := filepath.Join(caseDir, "netns")
 		if err := os.WriteFile(netns, nil, 0o644); err != nil {

@@ -180,7 +180,7 @@ public sealed class SandboxE2ETests
             {
                 Run("cp", ["-a", "--link", Path.Combine(kit, "rootfs"), Path.Combine(bundle, "rootfs")], TimeSpan.FromMinutes(1));
             }
-            string spec = c.Spec;
+            string spec = c.Spec.Replace("$BUNDLE", bundle, StringComparison.Ordinal);
             if (c.Netns)
             {
                 string netns = Path.Combine(caseDir, "netns");

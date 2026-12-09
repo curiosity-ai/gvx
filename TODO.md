@@ -34,7 +34,7 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 
 Agreed with the owner: Linux first, then macOS and Windows. Android is out of scope.
 
-1. **Linux boot.** Finish the `boot` command gaps (chroot setup, `--apply-caps`, rootless, OCI seccomp profiles, tundev) and strace, then run a container end to end with the C# `runsc`. Done: the C# `runsc` matches Go on all 38 `sandbox-e2e` cases (ptrace and systrap, directfs on and off), including gcc, python3, and an HTTP server run from the host root file system.
+1. **Linux boot.** Finish the `boot` command gaps (chroot setup, `--apply-caps`, rootless, OCI seccomp profiles, tundev) and strace, then run a container end to end with the C# `runsc`. Done: the C# `runsc` matches Go on all 43 `sandbox-e2e` cases (ptrace and systrap, directfs on and off), including gcc, python3, and an HTTP server run from the host root file system, the netgofer, and ID-mapped mounts.
 2. **Whole-system validation.** Run the `internal/acceptprog` guest programs and real workloads under the Go and the C# `runsc` on the same bundles and compare their output. Cover ptrace and systrap.
 3. **Whole-system performance.** Compare container start time, syscall, file, pipe, and network benchmarks between the two runtimes. Close the package-level gaps (netbackend link, stateipc wake, aio hand-off, misaligned copies, systrap Switch). Run the full `bench-compare.sh` gate on a quiet machine.
 4. **macOS and Windows** (`pkg/gvx`, `pkg/rungvx`, `internal/gvxshim`, `pkg/shim/v1/runsc`, the hostfs, ext4lite, and pgalloc host backends, booting through WHPX and HVF), in parallel with **checkpoint and restore** (kernel `SaveTo`/`LoadFrom`, file system, socket, and cgroup state).
@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 302 of 387 packages, 499988 of 928983 non-test Go lines (53.82%).
+Ported: 303 of 387 packages, 504087 of 928983 non-test Go lines (54.26%).
 
 ### Level 0
 
@@ -406,7 +406,7 @@ Ported: 302 of 387 packages, 499988 of 928983 non-test Go lines (53.82%).
 - [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; name codec wired into every host boundary); remaining: Windows and Darwin backends, RENAME_EXCHANGE/WHITEOUT, save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model; async page loading not ported)`
-- [ ] `runsc/container` (4099 lines): partial, `Gvx.Runsc/Container/; remaining: ID-mapped OpenMount`
+- [x] `runsc/container` (4099 lines): `Gvx.Runsc/Container/`
 - [x] `runsc/gofer/net` (1071 lines): `Gvx.Runsc/Gofer/Net/ (proxy and passt modes)`
 
 ### Level 18

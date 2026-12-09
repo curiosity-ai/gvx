@@ -39,6 +39,10 @@ The `lisafs-` variants pass `--directfs=false`. Each case lists the host program
 
 `netgofer-proxy`, `netgofer-proxy-ptrace`, and `netgofer-proxy-lisafs` run with `--network=sandbox --netgofer=proxy-loopback`. The harness makes their network namespace with `unshare --net=FILE sandboxprobe proxy-netns`, which adds loopback, an `eth0` (one end of a veth pair) with 10.0.2.15/24 and a default route, and serves TCP and UDP echo on 127.0.0.2 until the case ends. Inside the sandbox, `sandboxprobe proxy-client` reaches those servers through `runsc-netgofer`, then dials a closed port and a link-local address, which the netgofer refuses.
 
+## ID-Mapped Mount Cases
+
+`idmap-mount` and `idmap-mount-lisafs` bind the kit's `rootfs/idmap` directory (files owned by 0:0 and 1001:1002) at `/idm` with `uidMappings` and `gidMappings`, and again at `/plain` without them. runsc opens `/idm` for the gofer through the gofer-to-host RPC: a helper user namespace, `open_tree`, and `mount_setattr(MOUNT_ATTR_IDMAP)`. `sandboxprobe stat` prints the owners the sandbox sees. Specs may name the bundle as `$BUNDLE`; both harnesses substitute it.
+
 ## Safety
 
 `runsc gofer` pivots the root of its mount namespace. The golden step and the C# test start every `runsc run` through `unshare -m --propagation private`, and `scripts/sandbox-e2e.sh` re-execs itself in a private mount namespace too. Never run `runsc` by hand in the session's own mount namespace.
