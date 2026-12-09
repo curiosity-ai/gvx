@@ -1,6 +1,7 @@
 // Differential tests for the generic multicast protocol of
 // pkg/tcpip/network/internal/ip, replaying tests/golden/gmp/gmp.txt from
-// oracle/gmpshadow.
+// oracle/gmpshadow. grestore lines stop every timer, as a restored state has
+// none, and call Restore.
 
 using Gvx.MathRand;
 using Gvx.Tcpip;
@@ -101,6 +102,7 @@ public class GenericMulticastProtocolTests
         GenericMulticastProtocolState g = null!;
         string? pendingLog = null;
         string? pendingState = null;
+        long cv = 0;
 
         TcpipGolden.Handler Op(Func<string[], string> fn) => fields =>
         {
@@ -139,6 +141,7 @@ public class GenericMulticastProtocolTests
                 clock = ManualClock.NewManualClock();
                 log.Clear();
                 pendingLog = null;
+                cv = L(f[1]);
                 p = new FakeProto(log) { IsEnabled = Bool(f[3]) };
                 g = new GenericMulticastProtocolState();
                 g.Init(mu, new GenericMulticastProtocolOptions
@@ -214,6 +217,20 @@ public class GenericMulticastProtocolTests
                 return "ok";
             }),
             ["gv1"] = Op(f => B(g.SetV1ModeLocked(Bool(f[1])))),
+            ["grestore"] = Op(_ =>
+            {
+                // A checkpoint keeps no timers: stop them, as a restored
+                // state has none, then restore (Go: Restore).
+                foreach (GenericMulticastProtocolState.GroupState info in g._memberships!.Values)
+                {
+                    info.DelayedReportJob.Cancel();
+                }
+                g._modeTimer?.Stop();
+                g._generalQueryV2Timer?.Stop();
+                g._stateChangedReportV2Timer?.Stop();
+                g.Restore(mu, new GoRand(new ConstSource(cv)));
+                return "ok";
+            }),
             ["gadvance"] = f =>
             {
                 if (pendingLog is not null)

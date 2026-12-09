@@ -368,3 +368,8 @@ pkg/sentry/fsimpl/ext4lite.FilesystemType
 pkg/sentry/fsimpl/ext4lite.inode
 *pkg/sentry/fsimpl/ext4lite.dirFD
 *pkg/sentry/fsimpl/ext4lite.regularFD
+*pkg/tcpip/transport/tcp.Endpoint
+*pkg/tcpip/transport/tcp.renoRecovery
+*pkg/tcpip/transport/tcp.sackRecovery
+*pkg/tcpip/transport/tcp.renoState
+*pkg/tcpip/transport/tcp.cubicState

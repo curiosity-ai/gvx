@@ -391,8 +391,34 @@ internal sealed partial class Endpoint :
         p.AddEndpoint(nic.ID(), this);
     }
 
+    /// <summary>
+    /// Restarts the endpoint of a restored NIC (Restore): DAD, MLD, and the
+    /// DAD of tentative addresses. The NDP route, prefix, and SLAAC jobs and
+    /// router solicitation are not restarted by the port.
+    /// </summary>
     public void Restore()
     {
+        lock (Mu)
+        {
+            lock (_dadMu)
+            {
+                _dad.Restore(_dadMu, Proto.Stack.SecureRNG().Reader);
+            }
+            _mld.Restore();
+            _ndp.Dad.Restore(Mu, Proto.Stack.SecureRNG().Reader);
+            if (Enabled())
+            {
+                _addressableEndpointState.ForEachEndpoint(addressEndpoint =>
+                {
+                    Address addr = addressEndpoint.AddressWithPrefix().Address;
+                    if (H.IsV6UnicastAddress(addr) && addressEndpoint.GetKind() == AddressKind.PermanentTentative)
+                    {
+                        _ = _ndp.StartDuplicateAddressDetection(addr, addressEndpoint);
+                    }
+                    return true;
+                });
+            }
+        }
         Proto.AddEndpoint(Nic.ID(), this);
     }
 

@@ -215,9 +215,24 @@ public sealed partial class Stack
         }
     }
 
-    /// <summary>Resumes the transport protocols (Resume).</summary>
+    /// <summary>
+    /// Resumes the stack after a save (Resume): the endpoints that their
+    /// save registered, the resume hooks, and the transport protocols.
+    /// </summary>
     public void Resume()
     {
+        IResumableEndpoint[] eps;
+        lock (_resumableMu)
+        {
+            eps = [.. ResumableEndpoints, .. _pendingResumable];
+            ResumableEndpoints.Clear();
+            _pendingResumable.Clear();
+        }
+        foreach (IResumableEndpoint e in eps)
+        {
+            e.Resume();
+        }
+        RunResumeHooks();
         foreach (TransportProtocolState p in TransportProtocols.Values)
         {
             p.Proto.Resume();

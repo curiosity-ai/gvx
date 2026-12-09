@@ -1,8 +1,7 @@
 // Port of pkg/tcpip/transport/tcp/endpoint.go, save_restore_xplat.go
 // (FreezeSave, FinishRestore, purgeSegmentQueue), and the NATRelayOwner
-// method of relay_owner_xplat.go.
-//
-// Not ported: stateify save and load (endpoint_state.go) and PrepareSave.
+// method of relay_owner_xplat.go. EndpointSaveRestore.cs ports
+// endpoint_state.go and PrepareSave.
 
 
 using Gvx.Errors;
@@ -80,20 +79,20 @@ public sealed partial class Endpoint : DefaultSocketOptionsHandler, IEndpoint, I
     internal Error? HardError;
 
     internal readonly Lock LastErrorMu = new();
-    private Error? _lastError;
+    internal Error? _lastError;
 
     // rcvQueueMu protects RcvBuf and the read queue.
     internal readonly Lock RcvQueueMu = new();
     internal TCPRcvBufState RcvBuf;
-    private long _rcvMemUsed;
+    internal long _rcvMemUsed;
 
     // mu protects the endpoint; the dispatcher and the user take it.
     internal CrossGoroutineMutex Mu;
-    private int _ownedByUser;
+    internal int _ownedByUser;
 
     internal SegmentList RcvQueue;
-    private uint _state;
-    private uint _connectionDirectionState;
+    internal uint _state;
+    internal uint _connectionDirectionState;
 
     internal bool IsPortReserved;
     internal bool IsRegistered;

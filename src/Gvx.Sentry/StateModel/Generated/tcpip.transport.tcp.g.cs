@@ -8,6 +8,340 @@ using Gvx.State;
 
 namespace Gvx.Sentry.StateModel.Tcpip.Transport.Tcp;
 
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.Endpoint.</summary>
+[Savable("pkg/tcpip/transport/tcp.Endpoint")]
+public sealed partial class Endpoint
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPEndpointStateInner TCPEndpointStateInner;
+    public global::Gvx.Sentry.StateModel.Tcpip.Stack.TransportEndpointInfo TransportEndpointInfo;
+    public global::Gvx.State.GoEmpty DefaultSocketOptionsHandler;
+    public global::Gvx.Sentry.StateModel.Tcpip.Stack.Stack? stack;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Protocol? protocol;
+    public global::Gvx.Sentry.StateModel.Waiter.Queue? waiterQueue;
+    public object? hardError;
+    public object? lastError;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPRcvBufState TCPRcvBufState;
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 rcvMemUsed;
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 ownedByUser;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SegmentList rcvQueue;
+    public byte state;
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 connectionDirectionState;
+    public bool isPortReserved;
+    public bool isRegistered;
+    public int boundNICID;
+    public byte ipv4TTL;
+    public short ipv6HopLimit;
+    public bool isConnectNotified;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Handshake? h;
+    public global::Gvx.Sentry.StateModel.Tcpip.Ports.Flags portFlags;
+    public int boundBindToDevice;
+    public global::Gvx.Sentry.StateModel.Tcpip.Ports.Flags boundPortFlags;
+    public global::Gvx.Sentry.StateModel.Tcpip.FullAddress boundDest;
+    public global::Gvx.Sentry.StateModel.Tcpip.Address boundAddr;
+    public global::Gvx.State.GoSlice<uint> boundNetProtos;
+    public global::Gvx.State.GoSlice<uint> effectiveNetProtos;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime recentTSTime;
+    [GoType("int")]
+    public long shutdownFlags;
+    public int tcpRecovery;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SACKInfo sack;
+    public uint delay;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SACKScoreboard? scoreboard;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SegmentQueue segmentQueue;
+    public ushort userMSS;
+    public byte maxSynRetries;
+    public uint windowClamp;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SndQueueInfo sndQueueInfo;
+    public global::Gvx.ByteString cc;
+    public bool ccSetBySockOpt;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Keepalive keepalive;
+    public long userTimeout;
+    public long deferAccept;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.AcceptQueue acceptQueue;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Receiver? rcv;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Sender? snd;
+    public global::Gvx.Sentry.StateModel.Tcpip.Address connectingAddress;
+    public ushort amss;
+    public byte sendTOS;
+    public global::Gvx.Sentry.StateModel.Tcpip.Stack.GSO gso;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Stats stats = new();
+    public long tcpLingerTimeout;
+    public bool closed;
+    public uint txHash;
+    public object? owner;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.SocketOptions ops = new();
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime lastOutOfWindowAckTime;
+    [GoType("int")]
+    public long pmtud;
+    public bool terminateAtRestore;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.RcvBufAutoTuneParams.</summary>
+[Savable("pkg/tcpip/transport/tcp.RcvBufAutoTuneParams")]
+public partial struct RcvBufAutoTuneParams
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime MeasureTime;
+    [GoType("int")]
+    public long CopiedBytes;
+    [GoType("int")]
+    public long PrevCopiedBytes;
+    [GoType("int")]
+    public long RcvBufSize;
+    public long RTT;
+    public long RTTVar;
+    public uint RTTMeasureSeqNumber;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime RTTMeasureTime;
+    public bool Disabled;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.ReceiveErrors.</summary>
+[Savable("pkg/tcpip/transport/tcp.ReceiveErrors")]
+public sealed partial class ReceiveErrors
+{
+    [Inline]
+    [StateName("ReceiveErrors")]
+    public global::Gvx.Sentry.StateModel.Tcpip.ReceiveErrors ReceiveErrors_ = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter SegmentQueueDropped = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter ChecksumErrors = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter ListenOverflowSynDrop = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter ListenOverflowAckDrop = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter ZeroRcvWindowState = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter WantZeroRcvWindow = new();
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.SACKInfo.</summary>
+[Savable("pkg/tcpip/transport/tcp.SACKInfo")]
+public partial struct SACKInfo
+{
+    [GoArray(6)]
+    public global::Gvx.Sentry.StateModel.Tcpip.Header.SACKBlock[] Blocks = new global::Gvx.Sentry.StateModel.Tcpip.Header.SACKBlock[6];
+    [GoType("int")]
+    public long NumBlocks;
+
+    public SACKInfo()
+    {
+    }
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.SACKScoreboard.</summary>
+[Savable("pkg/tcpip/transport/tcp.SACKScoreboard")]
+public sealed partial class SACKScoreboard
+{
+    public ushort smss;
+    public uint maxSACKED;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.SendErrors.</summary>
+[Savable("pkg/tcpip/transport/tcp.SendErrors")]
+public sealed partial class SendErrors
+{
+    [Inline]
+    [StateName("SendErrors")]
+    public global::Gvx.Sentry.StateModel.Tcpip.SendErrors SendErrors_ = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter SegmentSendToNetworkFailed = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter SynSendToNetworkFailed = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter Retransmits = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter FastRetransmit = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter Timeouts = new();
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.Stats.</summary>
+[Savable("pkg/tcpip/transport/tcp.Stats")]
+public sealed partial class Stats
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter SegmentsReceived = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter SegmentsSent = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter FailedConnectionAttempts = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.ReceiveErrors ReceiveErrors = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.ReadErrors ReadErrors = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SendErrors SendErrors = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.WriteErrors WriteErrors = new();
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.TCPCubicState.</summary>
+[Savable("pkg/tcpip/transport/tcp.TCPCubicState")]
+public partial struct TCPCubicState
+{
+    public double WLastMax;
+    public double WMax;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime T;
+    public long TimeSinceLastCongestion;
+    public double C;
+    public double K;
+    public double Beta;
+    public double WC;
+    public double WEst;
+    public uint EndSeq;
+    public long CurrRTT;
+    public long LastRTT;
+    [GoType("uint")]
+    public ulong SampleCount;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime LastAck;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime RoundStart;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.TCPEndpointStateInner.</summary>
+[Savable("pkg/tcpip/transport/tcp.TCPEndpointStateInner")]
+public partial struct TCPEndpointStateInner
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Internal.Tcp.TSOffset TSOffset;
+    public bool SACKPermitted;
+    public bool SendTSOk;
+    public uint RecentTS;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.TCPFastRecoveryState.</summary>
+[Savable("pkg/tcpip/transport/tcp.TCPFastRecoveryState")]
+public partial struct TCPFastRecoveryState
+{
+    public bool Active;
+    public uint First;
+    public uint Last;
+    [GoType("int")]
+    public long MaxCwnd;
+    public uint HighRxt;
+    public uint RescueRxt;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.TCPRACKState.</summary>
+[Savable("pkg/tcpip/transport/tcp.TCPRACKState")]
+public partial struct TCPRACKState
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime XmitTime;
+    public uint EndSequence;
+    public uint FACK;
+    public long RTT;
+    public bool Reord;
+    public bool DSACKSeen;
+    public long ReoWnd;
+    public byte ReoWndIncr;
+    public sbyte ReoWndPersist;
+    public uint RTTSeq;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.TCPRTTState.</summary>
+[Savable("pkg/tcpip/transport/tcp.TCPRTTState")]
+public partial struct TCPRTTState
+{
+    public long SRTT;
+    public long RTTVar;
+    public bool SRTTInited;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.TCPRcvBufState.</summary>
+[Savable("pkg/tcpip/transport/tcp.TCPRcvBufState")]
+public partial struct TCPRcvBufState
+{
+    [GoType("int")]
+    public long RcvBufUsed;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.RcvBufAutoTuneParams RcvAutoParams;
+    public bool RcvClosed;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.TCPReceiverState.</summary>
+[Savable("pkg/tcpip/transport/tcp.TCPReceiverState")]
+public partial struct TCPReceiverState
+{
+    public uint RcvNxt;
+    public uint RcvAcc;
+    public byte RcvWndScale;
+    [GoType("int")]
+    public long PendingBufUsed;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.TCPSenderState.</summary>
+[Savable("pkg/tcpip/transport/tcp.TCPSenderState")]
+public partial struct TCPSenderState
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime LastSendTime;
+    [GoType("int")]
+    public long DupAckCount;
+    [GoType("int")]
+    public long SndCwnd;
+    [GoType("int")]
+    public long Ssthresh;
+    [GoType("int")]
+    public long SndCAAckCount;
+    [GoType("int")]
+    public long Outstanding;
+    [GoType("int")]
+    public long SackedOut;
+    public uint SndWnd;
+    public uint SndUna;
+    public uint SndNxt;
+    public uint RTTMeasureSeqNum;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime RTTMeasureTime;
+    public bool Closed;
+    public long RTO;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPRTTState RTTState;
+    [GoType("int")]
+    public long MaxPayloadSize;
+    public byte SndWndScale;
+    public uint MaxSentAck;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPFastRecoveryState FastRecovery;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPCubicState Cubic;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPRACKState RACKState;
+    public uint RetransmitTS;
+    public bool SpuriousRecovery;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.TCPSndBufState.</summary>
+[Savable("pkg/tcpip/transport/tcp.TCPSndBufState")]
+public partial struct TCPSndBufState
+{
+    [GoType("int")]
+    public long SndBufSize;
+    [GoType("int")]
+    public long SndBufUsed;
+    public bool SndClosed;
+    [GoType("int")]
+    public long PacketTooBigCount;
+    [GoType("int")]
+    public long SndMTU;
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 AutoTuneSndBufDisabled;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.acceptQueue.</summary>
+[Savable("pkg/tcpip/transport/tcp.acceptQueue")]
+public partial struct AcceptQueue
+{
+    public global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Endpoint?> endpoints;
+    public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Endpoint, global::Gvx.State.GoEmpty>? pendingEndpoints;
+    [GoType("int")]
+    public long capacity;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.cubicState.</summary>
+[Savable("pkg/tcpip/transport/tcp.cubicState")]
+public sealed partial class CubicState
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPCubicState TCPCubicState;
+    public double cwndEpoch;
+    [GoType("int")]
+    public long numCongestionEvents;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Sender? s;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip/transport/tcp.dispatcher.</summary>
 [Savable("pkg/tcpip/transport/tcp.dispatcher")]
 public partial struct Dispatcher
@@ -24,6 +358,32 @@ public partial struct EpQueue
 {
 }
 
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.handshake.</summary>
+[Savable("pkg/tcpip/transport/tcp.handshake")]
+public sealed partial class Handshake
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Endpoint? ep;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Endpoint? listenEP;
+    [GoType("int")]
+    public long state;
+    public bool active;
+    public byte flags;
+    public uint ackNum;
+    public uint iss;
+    public uint rcvWnd;
+    public uint sndWnd;
+    public ushort mss;
+    [GoType("int")]
+    public long sndWndScale;
+    [GoType("int")]
+    public long rcvWndScale;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime startTime;
+    public long deferAccept;
+    public bool acked;
+    public global::Gvx.Sentry.StateModel.Tcpip.Header.TCPSynOptions sendSYNOpts;
+    public bool sampleRTTWithTSOnly;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip/transport/tcp.jenkinsHasher.</summary>
 [Savable("pkg/tcpip/transport/tcp.jenkinsHasher")]
 public partial struct JenkinsHasher
@@ -31,11 +391,31 @@ public partial struct JenkinsHasher
     public uint seed;
 }
 
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.keepalive.</summary>
+[Savable("pkg/tcpip/transport/tcp.keepalive")]
+public partial struct Keepalive
+{
+    public long idle;
+    public long interval;
+    [GoType("int")]
+    public long count;
+    [GoType("int")]
+    public long unacked;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip/transport/tcp.processor.</summary>
 [Savable("pkg/tcpip/transport/tcp.processor")]
 public partial struct Processor
 {
     public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.EpQueue epQ;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.protectedWriteList.</summary>
+[Savable("pkg/tcpip/transport/tcp.protectedWriteList")]
+public partial struct ProtectedWriteList
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SegmentList writeList;
+    public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Segment, global::Gvx.State.GoEmpty>? set;
 }
 
 /// <summary>The saved fields of Go pkg/tcpip/transport/tcp.protocol.</summary>
@@ -61,4 +441,163 @@ public sealed partial class Protocol
     public uint maxRetries;
     public byte synRetries;
     public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Dispatcher dispatcher;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.rackControl.</summary>
+[Savable("pkg/tcpip/transport/tcp.rackControl")]
+public partial struct RackControl
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPRACKState TCPRACKState;
+    public bool exitedRecovery;
+    public long minRTT;
+    public bool tlpRxtOut;
+    public uint tlpHighRxt;
+    public uint tlpAckSeq;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Sender? snd;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.receiver.</summary>
+[Savable("pkg/tcpip/transport/tcp.receiver")]
+public sealed partial class Receiver
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPReceiverState TCPReceiverState;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Endpoint? ep;
+    public uint rcvWnd;
+    public uint rcvWUP;
+    [GoType("int")]
+    public long prevBufUsed;
+    public bool closed;
+    public global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Segment?> pendingRcvdSegments;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime lastRcvdAckTime;
+    public bool delayedACK;
+    [GoType("int")]
+    public long quickAcks;
+    [GoType("int")]
+    public long rcvMSS;
+    [GoType("int")]
+    public long lastSegSize;
+    public byte ackFlags;
+    public bool pingpong;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime responseDeadline;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.renoRecovery.</summary>
+[Savable("pkg/tcpip/transport/tcp.renoRecovery")]
+public sealed partial class RenoRecovery
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Sender? s;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.renoState.</summary>
+[Savable("pkg/tcpip/transport/tcp.renoState")]
+public sealed partial class RenoState
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Sender? s;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.rtt.</summary>
+[Savable("pkg/tcpip/transport/tcp.rtt")]
+public partial struct Rtt
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPRTTState TCPRTTState;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.sackRecovery.</summary>
+[Savable("pkg/tcpip/transport/tcp.sackRecovery")]
+public sealed partial class SackRecovery
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Sender? s;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.segment.</summary>
+[Savable("pkg/tcpip/transport/tcp.segment")]
+public sealed partial class Segment
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SegmentEntry segmentEntry;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SegmentRefs segmentRefs;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Endpoint? ep;
+    public byte qFlags;
+    public global::Gvx.Sentry.StateModel.Tcpip.Stack.PacketBuffer? pkt;
+    public uint sequenceNumber;
+    public uint ackNumber;
+    public byte flags;
+    public uint window;
+    public ushort csum;
+    public bool csumValid;
+    public global::Gvx.Sentry.StateModel.Tcpip.Header.TCPOptions parsedOptions;
+    public global::Gvx.State.GoSlice<byte> options;
+    public bool hasNewSACKInfo;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime rcvdTime;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime xmitTime;
+    public uint xmitCount;
+    public bool acked;
+    [GoType("int")]
+    public long dataMemSize;
+    public bool lost;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.segmentEntry.</summary>
+[Savable("pkg/tcpip/transport/tcp.segmentEntry")]
+public partial struct SegmentEntry
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Segment? next;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Segment? prev;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.segmentList.</summary>
+[Savable("pkg/tcpip/transport/tcp.segmentList")]
+public partial struct SegmentList
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Segment? head;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Segment? tail;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.segmentQueue.</summary>
+[Savable("pkg/tcpip/transport/tcp.segmentQueue")]
+public partial struct SegmentQueue
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SegmentList list;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Endpoint? ep;
+    public bool frozen;
+    public long memUsed;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.segmentRefs.</summary>
+[Savable("pkg/tcpip/transport/tcp.segmentRefs")]
+public partial struct SegmentRefs
+{
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.sender.</summary>
+[Savable("pkg/tcpip/transport/tcp.sender")]
+public sealed partial class Sender
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPSenderState TCPSenderState;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Endpoint? ep;
+    public bool finSent;
+    public uint smallSegmentEnd;
+    public object? lr;
+    public global::Gvx.Sentry.StateModel.Tcpip.MonotonicTime firstRetransmittedSegXmitTime;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Segment? writeNext;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.ProtectedWriteList writeList;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Rtt rtt;
+    public long minRTO;
+    public long maxRTO;
+    public uint maxRetries;
+    public bool gso;
+    [GoType("int")]
+    public long state;
+    public object? cc;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.RackControl rc;
+    public bool spuriousRecovery;
+    public uint retransmitTS;
+    public bool startCork;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/tcp.sndQueueInfo.</summary>
+[Savable("pkg/tcpip/transport/tcp.sndQueueInfo")]
+public partial struct SndQueueInfo
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPSndBufState TCPSndBufState;
 }

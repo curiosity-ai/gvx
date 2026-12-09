@@ -49,7 +49,7 @@ internal sealed class Segment
     internal Segment? NextSeg;
     internal Segment? PrevSeg;
 
-    private long _refs;
+    internal long _refs;
     internal Endpoint? Ep;
     internal QueueFlags QFlags;
     internal TransportEndpointID Id;
@@ -70,6 +70,9 @@ internal sealed class Segment
     internal bool Acked;
     internal int DataMemSize;
     internal bool Lost;
+
+    // The capacity of Go's options slice, which a checkpoint saves.
+    internal int OptionsCap;
 
     // Whether the segment is in a sender's write list (protectedWriteList.set).
     internal bool InWriteList;
@@ -113,6 +116,7 @@ internal sealed class Segment
         CsumValid = false;
         ParsedOptions = default;
         _optionsLen = 0;
+        OptionsCap = 0;
         HasNewSACKInfo = false;
         RcvdTime = default;
         XmitTime = default;
@@ -130,7 +134,8 @@ internal sealed class Segment
     /// </summary>
     internal static Segment? NewIncomingSegment(TransportEndpointID id, IClock clock, PacketBuffer pkt)
     {
-        TCPView hdr = pkt.TransportHeader().Slice();
+        ArraySegment<byte> hdrSeg = pkt.TransportHeader().SliceSegment();
+        TCPView hdr = hdrSeg.AsSpan();
         Address srcAddr;
         Address dstAddr;
         switch (pkt.NetworkProtocolNumber)
@@ -170,6 +175,8 @@ internal sealed class Segment
         s.Id = id;
         Span<byte> opts = hdr.AsSpan()[H.TCPMinimumSize..hdr.DataOffset()];
         s.SetOptions(opts);
+        // Go's options slice reaches to the end of the header's chunk.
+        s.OptionsCap = hdrSeg.Count == 0 ? 0 : hdrSeg.Array!.Length - hdrSeg.Offset - H.TCPMinimumSize;
         H.ParseTCPOptions(opts, ref s.ParsedOptions);
         s.SequenceNumber = new Value(hdr.SequenceNumber());
         s.AckNumber = new Value(hdr.AckNumber());
@@ -402,8 +409,8 @@ internal sealed class SegmentQueue
     internal readonly Lock Mu = new();
     internal SegmentList List;
     internal Endpoint Ep = null!;
-    private bool _frozen;
-    private long _memUsed;
+    internal bool _frozen;
+    internal long _memUsed;
 
     internal bool EmptyLocked() => List.Empty();
 
@@ -506,6 +513,9 @@ internal sealed class SegmentHeap
         _h.RemoveAt(n);
         return x;
     }
+
+    /// <summary>Appends s without reordering, for a checkpoint load of a saved heap.</summary>
+    internal void AppendLoaded(Segment s) => _h.Add(s);
 
     /// <summary>Keeps the first n elements (pendingRcvdSegments[:n]).</summary>
     internal void Truncate(int n) => _h.RemoveRange(n, _h.Count - n);

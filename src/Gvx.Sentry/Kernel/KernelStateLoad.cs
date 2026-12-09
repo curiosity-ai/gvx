@@ -75,7 +75,14 @@ public sealed partial class Kernel
         }
         if (m.danglingEndpoints.Length != 0)
         {
-            throw new StateException("dangling TCP endpoints are not restored by the port");
+            // Go: loadDanglingEndpoints.
+            l.Late(() =>
+            {
+                foreach (Tcpip.IEndpoint ep in global::Gvx.Sentry.Socket.Netstack.TcpipTcpLoad.Ifaces<Tcpip.IEndpoint>(l, m.danglingEndpoints))
+                {
+                    Tcpip.Tcpip.AddDanglingEndpoint(ep);
+                }
+            });
         }
         foreach ((MVfs.FileDescription fd, M.SocketRecord? rec) in m.sockets ?? [])
         {

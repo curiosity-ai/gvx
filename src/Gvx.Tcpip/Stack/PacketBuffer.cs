@@ -407,7 +407,9 @@ public sealed partial class PacketBuffer : ICheckedObject
         return false;
     }
 
-    internal Span<byte> HeaderView(HeaderType typ)
+    internal Span<byte> HeaderView(HeaderType typ) => HeaderSegment(typ);
+
+    internal ArraySegment<byte> HeaderSegment(HeaderType typ)
     {
         ref HeaderInfo h = ref _headers[(int)typ];
         if (h.Length == 0)
@@ -600,6 +602,12 @@ public readonly struct PacketHeader
 
     /// <summary>The header bytes. The span borrows the packet's memory.</summary>
     public Span<byte> Slice() => _pk.HeaderView(_typ);
+
+    /// <summary>
+    /// The header bytes within their chunk; the bytes after them up to the
+    /// end of the chunk are the capacity of Go's header slice.
+    /// </summary>
+    internal ArraySegment<byte> SliceSegment() => _pk.HeaderSegment(_typ);
 
     /// <summary>Takes size bytes from the reserved area for this header and returns them.</summary>
     public Span<byte> Push(int size) => _pk.Push(_typ, size);

@@ -523,11 +523,101 @@ var kernelSaveScenarios = []struct {
 		"sock fread 3 16",
 		"fs stat 4 a.txt",
 	}},
+	// Netstack TCP sockets on loopback: a listener with a pending
+	// connection that sent data, an established pair with unread data both
+	// ways, a half-closed pair (FIN-WAIT-2 and CLOSE-WAIT) with unread
+	// data, an orphaned TIME-WAIT endpoint, a bound socket, and an unbound
+	// socket with an option. Each "settle" waits until every goroutine of
+	// the bubble is idle, so the TCP processors finish their work.
+	{"nettcp", []string{
+		"sock socket 2 1 0",
+		"sock bind 0 in:127.0.0.1:3000",
+		"sock listen 0 4",
+		"sock socket 2 1 0",
+		"sock connect 1 in:127.0.0.1:3000",
+		"settle",
+		"sock accept 0 0",
+		"sock send 1 0 68656c6c6f",
+		"settle",
+		"sock send 2 0 776f726c64",
+		"settle",
+		"sock socket 2 1 0",
+		"sock connect 3 in:127.0.0.1:3000",
+		"settle",
+		"sock accept 0 0",
+		"sock shutdown 3 1",
+		"settle",
+		"sock send 4 0 6869",
+		"settle",
+		"sock socket 2 1 0",
+		"sock connect 5 in:127.0.0.1:3000",
+		"settle",
+		"sock accept 0 0",
+		"sock close 5",
+		"settle",
+		"sock close 6",
+		"settle",
+		"sock socket 2 1 0",
+		"sock connect 5 in:127.0.0.1:3000",
+		"settle",
+		"sock send 5 0 64",
+		"settle",
+		"sock socket 2 1 0",
+		"sock bind 6 in:127.0.0.1:3001",
+		"sock socket 2 1 0",
+		"sock setopt 7 6 1 01000000",
+	}, []string{
+		"sock type 0",
+		"sock type 1",
+		"sock type 2",
+		"sock type 3",
+		"sock type 4",
+		"sock type 5",
+		"sock type 6",
+		"sock type 7",
+		"sock recv 2 0 16",
+		"sock recv 1 0 16",
+		"sock send 1 0 6d6f7265",
+		"settle",
+		"sock recv 2 0 16",
+		"sock send 2 0 6f6b",
+		"settle",
+		"sock recv 1 0 16",
+		"sock recv 3 0 16",
+		"sock recv 4 0 16",
+		"sock send 4 0 6279",
+		"settle",
+		"sock recv 3 0 16",
+		"sock close 4",
+		"settle",
+		"sock recv 3 0 16",
+		"sock type 3",
+		"sock accept 0 0",
+		"sock recv 4 0 16",
+		"sock send 4 0 65",
+		"settle",
+		"sock recv 5 0 16",
+		"sock name 6",
+		"sock getopt 7 6 1 4",
+		"sock connect 7 in:127.0.0.1:3000",
+		"settle",
+		"sock accept 0 0",
+		"sock send 7 0 6e6577",
+		"settle",
+		"sock recv 8 0 16",
+		"sock close 1",
+		"settle",
+		"sock recv 2 0 16",
+		"sock type 2",
+		"sock close 2",
+		"settle",
+		"sock type 0",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
 // netstack (kernelLoNetNS); the others have none.
-var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true}
+var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true}
 
 func TestGoldenKernelSave(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")
@@ -548,6 +638,9 @@ func TestGoldenKernelSave(t *testing.T) {
 			f, state := kernelSaveScenario(t, sc.script, kernelSaveNet[sc.name])
 			state = kernelWriteState(t, dir, sc.name+".state", state)
 			kernelExt4WriteImages(f, dir, sc.name)
+			// A restore runs in a fresh process, but tcpip keeps dangling
+			// endpoints, which kernels save, in a process-wide set.
+			kernelDropDangling()
 			// Restore the committed stream, which the C# tests load too.
 			r := kernelRestore(t, f, state)
 			kernelWriteState(t, dir, sc.name+".reload.state", kernelSave(t, r))
@@ -565,7 +658,17 @@ func TestGoldenKernelSave(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(dir, sc.name+".restore.txt"), out.Bytes(), 0o644); err != nil {
 				t.Fatal(err)
 			}
+			kernelDropDangling()
 		})
+	}
+}
+
+// kernelDropDangling empties tcpip's process-wide set of dangling
+// endpoints (TCP endpoints that the application closed but that still
+// hold a connection, such as one in TIME-WAIT).
+func kernelDropDangling() {
+	for _, ep := range tcpip.GetDanglingEndpoints() {
+		tcpip.DeleteDanglingEndpoint(ep)
 	}
 }
 
@@ -689,6 +792,10 @@ func kernelSaveScenario(t *testing.T, script []string, net bool) (*kernelFixture
 func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 	if rest, ok := strings.CutPrefix(line, "key "); ok {
 		kernelKeyOp(f, rest)
+		return
+	}
+	if line == "settle" {
+		f.quiesce()
 		return
 	}
 	if line == "pty open" {

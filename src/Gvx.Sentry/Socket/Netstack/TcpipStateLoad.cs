@@ -291,9 +291,13 @@ public static class TcpipLoad
                 st.SetBridgeNetfilter(Gvx.Tcpip.Header.Header.IPv6ProtocolNumber, ext.bridgeIPv6);
             }
         }
-        if (m.cleanupEndpoints is { Count: > 0 } || m.restoredEndpoints.Length != 0 || m.resumableEndpoints.Length != 0)
+        if (m.cleanupEndpoints is { Count: > 0 } || m.restoredEndpoints.Length != 0)
         {
             throw new StateException("netstack transport endpoints are not restored by the port");
+        }
+        if (m.resumableEndpoints.Length != 0)
+        {
+            l.Late(() => st.ResumableEndpoints.AddRange(TcpipTcpLoad.Ifaces<IResumableEndpoint>(l, m.resumableEndpoints)));
         }
         if (m.demux is { } d)
         {

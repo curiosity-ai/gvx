@@ -21,8 +21,8 @@ public sealed class SACKScoreboard
     // The duplicate ACK threshold of RFC 6675 (nDupAckThreshold in snd.go).
     internal const int NDupAckThreshold = 3;
 
-    private ushort _smss;
-    private Value _maxSACKED;
+    internal ushort _smss;
+    internal Value _maxSACKED;
     private Size _sacked;
 
     // The ranges, ascending by Start under seqnum order; null like Go's nil tree.

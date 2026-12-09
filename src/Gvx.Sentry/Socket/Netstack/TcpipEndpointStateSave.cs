@@ -31,6 +31,7 @@ internal static class TcpipEndpointSave
         Gvx.Tcpip.Transport.Udp.Endpoint e => Udp(s, e),
         Gvx.Tcpip.Transport.Raw.Endpoint e => Raw(s, e),
         Gvx.Tcpip.Transport.Packet.Endpoint e => Packet(s, e),
+        Gvx.Tcpip.Transport.Tcp.Endpoint e => TcpipTcpSave.Endpoint(s, e),
         _ => null,
     };
 

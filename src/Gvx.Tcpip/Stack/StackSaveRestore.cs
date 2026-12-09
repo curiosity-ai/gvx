@@ -47,6 +47,93 @@ public sealed partial class Stack
     internal bool ExternalNetworkingDisabled;
     internal bool AllowConnectedOnSave;
 
+    // Go: allowLiveTCPMigration.
+    private bool _allowLiveTCPMigration;
+
+    private readonly Lock _resumableMu = new();
+
+    /// <summary>
+    /// The endpoints that Resume resumes, as a checkpoint saves them (Go:
+    /// resumableEndpoints). Go's encoder saves this list when it reaches the
+    /// stack, which holds the endpoints registered so far; see
+    /// SavedResumableEndpoints.
+    /// </summary>
+    internal readonly List<IResumableEndpoint> ResumableEndpoints = [];
+
+    // The endpoints that the current save registered (Go appends them to
+    // resumableEndpoints too).
+    private readonly List<IResumableEndpoint> _pendingResumable = [];
+
+    // The restores that Go runs on goroutines, by the order in which they
+    // wait for each other (tcpip.AsyncLoading).
+    private readonly List<(int Phase, Action Run)> _asyncRestores = [];
+
+    /// <summary>Reports whether TCP connections can be migrated (AllowLiveTCPMigration).</summary>
+    public bool AllowLiveTCPMigration()
+    {
+        _mu.RLock();
+        try
+        {
+            return _allowLiveTCPMigration;
+        }
+        finally
+        {
+            _mu.RUnlock();
+        }
+    }
+
+    /// <summary>Sets whether TCP connections can be migrated (SetAllowLiveTCPMigration).</summary>
+    public void SetAllowLiveTCPMigration(bool allow)
+    {
+        _mu.Lock();
+        _allowLiveTCPMigration = allow;
+        _mu.Unlock();
+    }
+
+    /// <summary>Records e as an endpoint that Resume resumes (RegisterResumableEndpoint).</summary>
+    public void RegisterResumableEndpoint(IResumableEndpoint e)
+    {
+        lock (_resumableMu)
+        {
+            _pendingResumable.Add(e);
+        }
+    }
+
+    /// <summary>Records e as a loaded endpoint that Restore restarts (RegisterRestoredEndpoint).</summary>
+    public void RegisterRestoredEndpoint(IRestoredEndpoint e)
+    {
+        lock (RestoredEndpoints)
+        {
+            RestoredEndpoints.Add(e);
+        }
+    }
+
+    /// <summary>
+    /// The resumable endpoints a checkpoint of the stack saves: those of the
+    /// previous checkpoint not resumed yet, then extra, the endpoints that Go's
+    /// encoder saves before it reaches the stack.
+    /// </summary>
+    internal IResumableEndpoint[] SavedResumableEndpoints(IEnumerable<IResumableEndpoint> extra)
+    {
+        lock (_resumableMu)
+        {
+            return [.. ResumableEndpoints, .. extra];
+        }
+    }
+
+    /// <summary>
+    /// Queues a restore step that Restore runs after every endpoint's
+    /// Restore, ordered by phase (Go: the goroutines that wait on
+    /// tcpip.AsyncLoading).
+    /// </summary>
+    internal void AddAsyncRestore(int phase, Action run)
+    {
+        lock (_asyncRestores)
+        {
+            _asyncRestores.Add((phase, run));
+        }
+    }
+
     // Go: fibState.routesChanged. The caller holds _routeMu for writing.
     internal void RoutesChanged() => Interlocked.Increment(ref RouteGen);
 
@@ -259,6 +346,17 @@ public sealed partial class Stack
         {
             e.Restore(this);
         }
+        // Go: tcpip.AsyncLoading.Wait.
+        (int Phase, Action Run)[] asyncs;
+        lock (_asyncRestores)
+        {
+            asyncs = [.. _asyncRestores.OrderBy(a => a.Phase)];
+            _asyncRestores.Clear();
+        }
+        foreach ((int _, Action run) in asyncs)
+        {
+            run();
+        }
         if (!ProtocolsStarted)
         {
             ProtocolsStarted = true;
@@ -309,6 +407,23 @@ public interface IRestoredEndpoint
 {
     /// <summary>Restarts the endpoint on s.</summary>
     void Restore(Stack s);
+}
+
+/// <summary>An endpoint that resumes after a save (stack.ResumableEndpoint).</summary>
+public interface IResumableEndpoint
+{
+    /// <summary>Resumes the endpoint.</summary>
+    void Resume();
+}
+
+/// <summary>A transport endpoint that the stack prepares before a save (stack.preSaveTransportEndpoint).</summary>
+public interface IPreSaveTransportEndpoint
+{
+    /// <summary>Stops queueing incoming packets.</summary>
+    void FreezeSave();
+
+    /// <summary>Terminates connections that cannot be saved.</summary>
+    void PrepareSave();
 }
 
 /// <summary>A link endpoint that restarts after a restore (stack.restorableLinkEndpoint).</summary>
