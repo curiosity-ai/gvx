@@ -7,6 +7,10 @@
 // DACL checks on files created with fixed SDDL, file identities, opens
 // relative to a pinned directory, LockFileEx locks, the protected pipe
 // listener and dialer, the WaitNamedPipeW absence check, and bounded I/O.
+// winProcEmit then runs this program again as the shim (Main) through a
+// script of start, ttRPC, stop, and delete steps over real bundles, so the
+// Windows start and delete paths (os.Root pinning, the detached serving
+// child, named pipe endpoints) run end to end.
 // tests/Gvx.Tests/GvxshimWinHostGoldenTests.cs replays every line through
 // Gvx's WinShimPlatform on the same host. The owner SID prints as <me>.
 
@@ -14,17 +18,28 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"context"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"sort"
 	"strings"
 	"time"
 
+	taskv2 "github.com/containerd/containerd/api/runtime/task/v2"
+	task "github.com/containerd/containerd/api/runtime/task/v3"
+	"github.com/containerd/ttrpc"
 	"golang.org/x/sys/windows"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 func winClass(err error) string {
@@ -90,12 +105,20 @@ var winSecurityCases = []struct {
 }
 
 func main() {
+	// The start flows run this program again as the shim: its flags start with a dash.
+	if len(os.Args) > 1 && strings.HasPrefix(os.Args[1], "-") {
+		Main()
+		return
+	}
 	out, err := os.Create(os.Args[1])
 	if err != nil {
 		panic(err)
 	}
 	w := bufio.NewWriter(out)
 	if err := winEmit(w); err != nil {
+		fmt.Fprintf(w, "fatal %v\n", err)
+	}
+	if err := winProcEmit(w); err != nil {
 		fmt.Fprintf(w, "fatal %v\n", err)
 	}
 	w.Flush()
@@ -359,4 +382,359 @@ func childFlags() uint32 {
 	cmd := &exec.Cmd{}
 	configureChild(cmd)
 	return cmd.SysProcAttr.CreationFlags
+}
+
+// winProcScript is the step list of the process flows. $ID expands to the
+// identity flags of the current bundle. Bundles live under a canonical
+// scratch directory; tests/Gvx.Tests/GvxshimWinHostGoldenTests.cs replays
+// the steps against the C# shim and compares every line.
+var winProcScript = []string{
+	"bundle cli",
+	"run $ID frob",
+	"run $ID -address=relative start",
+	"bundle missing nocreate",
+	"run $ID start",
+	"run $ID delete",
+	"bundle live",
+	"run $ID start",
+	"state",
+	"ls",
+	"run $ID start",
+	"rpc Connect gvx-golden live",
+	"rpc Connect gvx-golden other",
+	"rpc Connect gvx-golden live probe",
+	"run $ID delete",
+	"wait",
+	"state",
+	"ls",
+	"bundle shut",
+	"run $ID start",
+	"rpc Shutdown gvx-golden shut",
+	"wait",
+	"state",
+	"ls",
+	"run $ID delete",
+	"ls",
+	"bundle token",
+	"run $ID start",
+	"stop bad",
+	"stop good",
+	"wait",
+	"run $ID delete",
+	"ls",
+}
+
+type winProc struct {
+	binary string
+	base   string
+	bundle string
+	id     string
+	owner  string
+	w      *bufio.Writer
+	record map[string]any
+	pid    string
+	gen    string
+}
+
+const winProcAddress = `\\.\pipe\gvxg-containerd`
+
+var winKeyRe = regexp.MustCompile(`gvx-shim-[0-9a-f]{64}-`)
+var winIdentityRe = regexp.MustCompile(`\{"volume":[0-9]+,"object":\[[0-9,]+\]\}`)
+
+func winProcEmit(w *bufio.Writer) error {
+	binary, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	owner, err := currentOwner()
+	if err != nil {
+		return err
+	}
+	tmp, err := os.MkdirTemp("", "gvxg-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	base, err := canonicalBundle(tmp)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(w, "proc canonical abs=%t clean=%t\n", filepath.IsAbs(base), filepath.Clean(base) == base)
+	p := &winProc{binary: binary, base: base, owner: owner, w: w}
+	defer p.cleanup()
+	for _, step := range winProcScript {
+		fmt.Fprintf(w, "> %s\n", step)
+		if err := p.step(step); err != nil {
+			return fmt.Errorf("step %q: %w", step, err)
+		}
+	}
+	return nil
+}
+
+// normalize replaces run-dependent text: the scratch directory (raw and
+// JSON-escaped), the owner SID, the endpoint key, and the generation.
+func (p *winProc) normalize(s string) string {
+	jsonBase, _ := json.Marshal(p.base)
+	s = strings.ReplaceAll(s, string(jsonBase[1:len(jsonBase)-1]), "$BASE")
+	s = strings.ReplaceAll(s, p.base, "$BASE")
+	s = strings.ReplaceAll(s, p.owner, "$OWNER")
+	s = winKeyRe.ReplaceAllString(s, "gvx-shim-$$KEY-")
+	if p.gen != "" {
+		s = strings.ReplaceAll(s, p.gen, "$GEN")
+	}
+	return s
+}
+
+func (p *winProc) identityArgs() []string {
+	return []string{"-namespace", "gvx-golden", "-id", p.id, "-address", winProcAddress, "-bundle", p.bundle, "-timeout", "10s"}
+}
+
+func (p *winProc) step(step string) error {
+	f := strings.Fields(step)
+	switch f[0] {
+	case "bundle":
+		p.id = f[1]
+		p.bundle = filepath.Join(p.base, f[1])
+		p.record, p.pid, p.gen = nil, "", ""
+		if len(f) > 2 && f[2] == "nocreate" {
+			return nil
+		}
+		return os.Mkdir(p.bundle, 0o700)
+	case "run":
+		return p.run(f[1:])
+	case "state":
+		return p.state()
+	case "ls":
+		p.ls()
+		return nil
+	case "rpc":
+		return p.rpc(f[1:])
+	case "stop":
+		return p.stop(f[1] == "good")
+	case "wait":
+		return p.wait()
+	}
+	return fmt.Errorf("unknown step")
+}
+
+func (p *winProc) run(f []string) error {
+	var args []string
+	for _, a := range f {
+		if a == "$ID" {
+			args = append(args, p.identityArgs()...)
+			continue
+		}
+		args = append(args, a)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, p.binary, args...)
+	cmd.Stdin = bytes.NewReader(nil)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	cmd.WaitDelay = 30 * time.Second
+	err := cmd.Run()
+	code := 0
+	var exitErr *exec.ExitError
+	if errors.As(err, &exitErr) {
+		code = exitErr.ExitCode()
+	} else if err != nil {
+		return err
+	}
+	fmt.Fprintf(p.w, "exit=%d\n", code)
+	action := args[len(args)-1]
+	if code == 0 && action == "delete" {
+		var response taskv2.DeleteResponse
+		if err := proto.Unmarshal(stdout.Bytes(), &response); err != nil {
+			return err
+		}
+		fmt.Fprintf(p.w, "delete pid=%d exit_status=%d exited_at=%v\n", response.Pid, response.ExitStatus, response.ExitedAt != nil)
+	} else {
+		fmt.Fprintf(p.w, "stdout=%q\n", p.normalize(stdout.String()))
+	}
+	fmt.Fprintf(p.w, "stderr=%q\n", p.normalize(stderr.String()))
+	if code == 0 && action == "start" {
+		data, err := os.ReadFile(filepath.Join(p.bundle, ".gvx-shim", "state.json"))
+		if err != nil {
+			return err
+		}
+		p.record = map[string]any{}
+		if err := json.Unmarshal(data, &p.record); err != nil {
+			return err
+		}
+		p.pid = fmt.Sprint(p.record["shim_pid"])
+		p.gen = p.record["generation"].(string)
+	}
+	return nil
+}
+
+func (p *winProc) state() error {
+	data, err := os.ReadFile(filepath.Join(p.bundle, ".gvx-shim", "state.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		fmt.Fprintf(p.w, "absent\n")
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	ids := map[string]int{}
+	s := winIdentityRe.ReplaceAllStringFunc(string(data), func(m string) string {
+		if _, ok := ids[m]; !ok {
+			ids[m] = len(ids) + 1
+		}
+		return fmt.Sprintf("#%d", ids[m])
+	})
+	s = strings.ReplaceAll(s, `"shim_pid":`+p.pid+",", `"shim_pid":$PID,`)
+	fmt.Fprintf(p.w, "%s\n", p.normalize(s))
+	return nil
+}
+
+func winListing(dir string) string {
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return "absent"
+	}
+	if err != nil {
+		return "error"
+	}
+	var parts []string
+	for _, e := range entries {
+		kind := "file"
+		if e.IsDir() {
+			kind = "dir"
+		}
+		parts = append(parts, e.Name()+":"+kind)
+	}
+	sort.Strings(parts)
+	return strings.Join(parts, " ")
+}
+
+func (p *winProc) ls() {
+	fmt.Fprintf(p.w, "bundle %s\n", winListing(p.bundle))
+	fmt.Fprintf(p.w, "state %s\n", winListing(filepath.Join(p.bundle, ".gvx-shim")))
+	if p.record == nil {
+		fmt.Fprintf(p.w, "endpoints unknown\n")
+		return
+	}
+	paths := &instancePaths{TaskAddress: p.address("task"), StopAddress: p.address("stop")}
+	fmt.Fprintf(p.w, "endpoints absent=%s\n", winClass(absentEndpoints(paths)))
+}
+
+func (p *winProc) address(kind string) string {
+	return p.record[kind].(map[string]any)["address"].(string)
+}
+
+func (p *winProc) rpc(f []string) error {
+	method, ns, id := f[0], f[1], f[2]
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	conn, err := dialLocal(ctx, p.address("task"))
+	if err != nil {
+		fmt.Fprintf(p.w, "dial error\n")
+		return nil
+	}
+	client := ttrpc.NewClient(conn)
+	defer client.Close()
+	md := ttrpc.MD{"containerd-namespace-ttrpc": []string{ns}}
+	if len(f) > 3 {
+		md["gvx-startup-probe"] = []string{p.gen}
+	}
+	ctx = ttrpc.WithMetadata(ctx, md)
+	var req, resp proto.Message
+	switch method {
+	case "Connect":
+		req, resp = &task.ConnectRequest{ID: id}, &task.ConnectResponse{}
+	case "Shutdown":
+		req, resp = &task.ShutdownRequest{ID: id}, &emptypb.Empty{}
+	}
+	if err := client.Call(ctx, "containerd.task.v3.Task", method, req, resp); err != nil {
+		st, _ := status.FromError(err)
+		fmt.Fprintf(p.w, "code=%s desc=%q\n", st.Code(), p.normalize(st.Message()))
+		return nil
+	}
+	if c, ok := resp.(*task.ConnectResponse); ok {
+		pid := fmt.Sprint(c.ShimPid)
+		if pid == p.pid {
+			pid = "$PID"
+		}
+		fmt.Fprintf(p.w, "ok shim_pid=%s task_pid=%d version=%s\n", pid, c.TaskPid, c.Version)
+		return nil
+	}
+	fmt.Fprintf(p.w, "ok\n")
+	return nil
+}
+
+func (p *winProc) stop(good bool) error {
+	token := make([]byte, 32)
+	if good {
+		var err error
+		if token, err = hex.DecodeString(p.gen); err != nil {
+			return err
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	conn, err := dialLocal(ctx, p.address("stop"))
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	if err := conn.SetDeadline(time.Now().Add(30 * time.Second)); err != nil {
+		return err
+	}
+	if _, err := conn.Write(token); err != nil {
+		return err
+	}
+	var ack [1]byte
+	n, err := conn.Read(ack[:])
+	if n == 0 {
+		fmt.Fprintf(p.w, "ack none eof=%t\n", err == io.EOF)
+		return nil
+	}
+	fmt.Fprintf(p.w, "ack=%d\n", ack[0])
+	return nil
+}
+
+// wait takes the lifetime lease, which the serving child holds until it exits.
+func (p *winProc) wait() error {
+	f, err := os.OpenFile(filepath.Join(p.bundle, ".gvx-shim", "lease"), os.O_RDWR, 0)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	deadline := time.Now().Add(time.Minute)
+	for {
+		var ov windows.Overlapped
+		err := windows.LockFileEx(windows.Handle(f.Fd()), windows.LOCKFILE_EXCLUSIVE_LOCK|windows.LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &ov)
+		if err == nil {
+			break
+		}
+		if !errors.Is(err, windows.ERROR_LOCK_VIOLATION) && !errors.Is(err, windows.ERROR_IO_PENDING) {
+			return err
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("shim kept its lease")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	var ov windows.Overlapped
+	if err := windows.UnlockFileEx(windows.Handle(f.Fd()), 0, 1, 0, &ov); err != nil {
+		return err
+	}
+	fmt.Fprintf(p.w, "exited\n")
+	return nil
+}
+
+// cleanup deletes instances a failed script left behind.
+func (p *winProc) cleanup() {
+	entries, _ := os.ReadDir(p.base)
+	for _, e := range entries {
+		bundle := filepath.Join(p.base, e.Name())
+		if _, err := os.Stat(filepath.Join(bundle, ".gvx-shim", "state.json")); err != nil {
+			continue
+		}
+		cmd := exec.Command(p.binary, "-namespace", "gvx-golden", "-id", e.Name(), "-address", winProcAddress, "-bundle", bundle, "-timeout", "10s", "delete")
+		cmd.WaitDelay = 30 * time.Second
+		_ = cmd.Run()
+	}
 }
