@@ -75,12 +75,22 @@ internal sealed class Endpoint : ILinkEndpoint
         _mu.RLock();
         INetworkDispatcher? d = _dispatcher;
         _mu.RUnlock();
-        foreach (PacketBuffer pkt in pkts.AsSlice())
+        // Transport work deferred during the delivery runs at its end, on
+        // this thread, instead of on a processor thread (InlineDelivery).
+        InlineDelivery.Enter();
+        try
         {
-            // The new packet has no headers: they are parsed again on the way in.
-            PacketBuffer newPkt = PacketBuffer.NewPacketBuffer(new PacketBufferOptions { Payload = pkt.ToBuffer() });
-            d?.DeliverNetworkPacket(pkt.NetworkProtocolNumber, newPkt);
-            newPkt.DecRef();
+            foreach (PacketBuffer pkt in pkts.AsSlice())
+            {
+                // The new packet has no headers: they are parsed again on the way in.
+                PacketBuffer newPkt = PacketBuffer.NewPacketBuffer(new PacketBufferOptions { Payload = pkt.ToBuffer() });
+                d?.DeliverNetworkPacket(pkt.NetworkProtocolNumber, newPkt);
+                newPkt.DecRef();
+            }
+        }
+        finally
+        {
+            InlineDelivery.Exit();
         }
         n = pkts.Len();
         return null;

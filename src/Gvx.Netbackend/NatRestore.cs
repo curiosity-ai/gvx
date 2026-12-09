@@ -157,3 +157,26 @@ public sealed partial class PacketLink
         }
     }
 }
+
+public static partial class Netbackend
+{
+    /// <summary>
+    /// Rebuilds the loopback NIC and route of a restored stack of the none
+    /// mode and restores its endpoints (Go: AttachRestoredLoopbackStack).
+    /// </summary>
+    public static GoError? AttachRestoredLoopbackStack(NetStack? restored)
+    {
+        if (restored is null)
+        {
+            return new GoError("netbackend: restored stack is nil");
+        }
+        restored.ResetConfig();
+        if (ConfigureLoopbackNIC(restored, (NICID)LoopbackNICID) is { } err)
+        {
+            return err;
+        }
+        restored.SetRouteTable([new TcpipRoute { Destination = IPv4LoopbackSubnet, NIC = (NICID)LoopbackNICID }]);
+        restored.Restore();
+        return null;
+    }
+}

@@ -13,3 +13,136 @@ namespace Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs;
 public sealed partial class FilesystemType
 {
 }
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.InternalFilesystemOptions.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.InternalFilesystemOptions")]
+public partial struct InternalFilesystemOptions
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Checkpoint.ResourceID UniqueID;
+    public global::Gvx.Sentry.StateModel.Sentry.Blockdev.Stats? BlockStats;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.dentry.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.dentry")]
+public sealed partial class Dentry
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.Dentry vfsd = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refs = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.Dentry? parent;
+    public global::Gvx.ByteString name;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.Inode? inode;
+    public global::System.Collections.Generic.Dictionary<global::Gvx.ByteString, global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.Dentry?>? childMap;
+    public bool cached;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.DentryEntry dentryEntry;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.dentryEntry.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.dentryEntry")]
+public partial struct DentryEntry
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.Dentry? next;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.Dentry? prev;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.dentryList.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.dentryList")]
+public partial struct DentryList
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.Dentry? head;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.Dentry? tail;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.directoryFD.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.directoryFD")]
+public sealed partial class DirectoryFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.FileDescription fileDescription = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DirectoryFileDescriptionDefaultImpl DirectoryFileDescriptionDefaultImpl;
+    public long off;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.fileDescription.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.fileDescription")]
+public sealed partial class FileDescription
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.LockFD LockFD;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.filesystem.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.filesystem")]
+public sealed partial class Filesystem
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.Filesystem vfsfs = new();
+    public global::Gvx.ByteString mopts;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.InternalFilesystemOptions iopts;
+    public uint devMinor;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.Dentry? root;
+    public global::Gvx.Sentry.StateModel.Erofs.Image? image;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.ImageMemmapFile mf;
+    public global::Gvx.Sentry.StateModel.Sentry.Blockdev.FirstTouch? touched;
+    public global::Gvx.Sentry.StateModel.Sentry.Memmap.FileRange zeroPage;
+    public bool useReadForIO;
+    public global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.InodeBucket> inodeBuckets;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.DentryList cachedDentries;
+    public ulong cachedDentriesLen;
+    public ulong maxCachedDentries;
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 released;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.imageMemmapFile.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.imageMemmapFile")]
+public partial struct ImageMemmapFile
+{
+    public global::Gvx.State.GoEmpty DefaultMemoryType;
+    public global::Gvx.State.GoEmpty NoBufferedIOFallback;
+    public global::Gvx.Sentry.StateModel.Erofs.Image? image;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.inode.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.inode")]
+public sealed partial class Inode
+{
+    [StateName("Inode")]
+    public global::Gvx.Sentry.StateModel.Erofs.Inode Inode_;
+    public global::Gvx.Sentry.StateModel.Sentry.Memmap.MappableNoHugepages MappableNoHugepages;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.InodeRefs inodeRefs = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.Filesystem? fs;
+    public global::Gvx.Sentry.StateModel.Sentry.Memmap.MappingSet mappings;
+    public global::Gvx.Sentry.StateModel.Sentry.Memmap.FileRange inlineTail;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.Watches watches;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.LandlockFileSlot landlock;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.inodeBucket.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.inodeBucket")]
+public partial struct InodeBucket
+{
+    public global::System.Collections.Generic.Dictionary<ulong, global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.Inode?>? inodeMap;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.inodeRefs.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.inodeRefs")]
+public sealed partial class InodeRefs
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/erofs.regularFileFD.</summary>
+[Savable("pkg/sentry/fsimpl/erofs.regularFileFD")]
+public sealed partial class RegularFileFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Erofs.FileDescription fileDescription = new();
+    public long off;
+}

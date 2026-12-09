@@ -156,6 +156,18 @@ func gvxBootCases() []gvxBootCase {
 			`mount.unserve /mnt/rpc`, `mount.list`, `rpcfs.log`, `events.wait 9`,
 			`lifecycle.stop {"signal":"SIGKILL"}`,
 		)("/sandboxprobe", "child", "sleep", "30")},
+		// The checkpoint probe builds state, prints "before", and waits; the
+		// script checkpoints it into a bundle, which stops the guest. Each
+		// further boot restores the bundle in a new process: with the binary
+		// as the layer source, from the layer cache alone, and locked down.
+		{Name: "checkpoint-restore", Args: ctlArgs([]string{"-control", "$KIT/ckr.sock", "-checkpoint-dir", "$KIT/ckr", "-binary", probe},
+			`system.ping`, `sleep 2000`, `lifecycle.checkpoint {"dir":"/elsewhere"}`, `lifecycle.checkpoint {"dir":"$KIT/ckr"}`,
+		)("ckp"),
+			Then: [][]string{
+				{"-delay", "1500", "-binary", probe, "-restore", "$KIT/ckr"},
+				{"-restore", "$KIT/ckr"},
+				{"-lockdown", "-binary", probe, "-restore", "$KIT/ckr"},
+			}},
 		{Name: "control-dial", Args: ctlArgs([]string{"-control", "$KIT/ctl5.sock", "-binary", probe},
 			`net.dial {"guest_port":8080,"retry":true}`,
 		)("fs", "tcpecho:8080:1")},

@@ -2,9 +2,10 @@
 // platform opening of the host OS, the lockdown options, and the accessors;
 // plus enginefault.go and the event hub of control_server.go.
 //
-// Linux only. Checkpoints and restore, extensions, ServeMounts, and the
-// WireGuard mode are not ported; a Config that needs them fails with
-// GvxUnportedException. The control server is in Control*.cs.
+// Linux only. Checkpoint.cs and Restore.cs hold checkpoints and restore.
+// ServeMounts and the WireGuard mode are not ported; a Config that needs
+// them fails with GvxUnportedException. The control server is in
+// Control*.cs.
 
 using System.Threading.Channels;
 using Gvx.GvxControl;
@@ -148,6 +149,7 @@ public sealed partial class Sandbox : IDisposable
         {
             _initHomeDir = Gvx.GoPath.Clean(home);
         }
+        InitCheckpointDir();
     }
 
     /// <summary>
@@ -169,10 +171,6 @@ public sealed partial class Sandbox : IDisposable
                 throw GvxErrors.Errorf($"{GvxErrors.ErrInvalidConfig.Message}: ServeMounts is supported only with Restore", GvxErrors.ErrInvalidConfig);
             }
             GvxSdk.ValidateConfigExtensions(cfg, false);
-            if (cfg.CheckpointDir.Length != 0)
-            {
-                throw new GvxUnportedException("Config.CheckpointDir");
-            }
             GvxSdk.ApplyHostMemoryDefaults();
         }
         catch
@@ -219,6 +217,11 @@ public sealed partial class Sandbox : IDisposable
 
             sb._memFile = GvxSdk.CreateKernelMemoryFile(0, sb._platName == "systrap");
             sb.AttachChunkMemory();
+
+            if (cfg.CheckpointDir.Length != 0)
+            {
+                sb._ckptFiles = CheckpointBundleFiles.Open(cfg.CheckpointDir);
+            }
 
             if (!cfg.DisableHostLockdown)
             {
@@ -610,6 +613,15 @@ public sealed partial class Sandbox : IDisposable
             _runStarted = true;
         }
         _portForwarder?.Start(_netStack!);
+        bool restored;
+        lock (_mu)
+        {
+            restored = _restoredKernel is not null;
+        }
+        if (restored)
+        {
+            return RunRestoredKernel(ct);
+        }
         return RunWithKernel(ct, _cfg.Argv ?? []);
     }
 
@@ -783,6 +795,21 @@ public sealed partial class Sandbox : IDisposable
 
         _detachDebugLog?.Invoke();
         _detachDebugLog = null;
+
+        if (_restoredKernel is { } rk)
+        {
+            rk.Timekeeper()?.Destroy();
+            _restoredKernel = null;
+        }
+        try
+        {
+            _ckptFiles?.Dispose();
+        }
+        catch (IOException e)
+        {
+            errs.Add(GvxErrors.Errorf($"gvx: close checkpoint files: {e.Message}", e));
+        }
+        _ckptFiles = null;
     }
 
     /// <summary>

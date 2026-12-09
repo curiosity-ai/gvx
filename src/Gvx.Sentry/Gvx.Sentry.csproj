@@ -17,6 +17,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- pkg/gvx saves its stdio devices through the state model (Sdk/StdioState.cs). -->
+    <InternalsVisibleTo Include="Gvx.Runsc" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Go: pkg/sentry/loader/vdsodata embeds these prebuilt images. -->
     <EmbeddedResource Include="..\..\.references\pkg\sentry\loader\vdsodata\vdso_amd64.so" LogicalName="vdso_amd64.so" />
     <EmbeddedResource Include="..\..\.references\pkg\sentry\loader\vdsodata\vdso_arm64.so" LogicalName="vdso_arm64.so" />

@@ -415,6 +415,16 @@ pkg/sentry/fsimpl/ext4lite.inode
 *pkg/sentry/fsimpl/gofer.regularFileFD
 *pkg/sentry/fsimpl/gofer.specialFileFD
 *pkg/sentry/fsimpl/gofer.endpoint
+*pkg/sentry/fsimpl/erofs.filesystem
+*pkg/sentry/fsimpl/erofs.dentry
+*pkg/sentry/fsimpl/erofs.directoryFD
+*pkg/sentry/fsimpl/erofs.regularFileFD
+*pkg/gvx.stdioDevice
+*pkg/gvx.stdioFD
+*pkg/gvx.ttyState
+*pkg/gvx.stdinPump
+*pkg/gvx.guestNetnsCreator
+*pkg/gvx.memoryFileChunks
 *pkg/sentry/fsimpl/overlay.FilesystemType
 *pkg/sentry/fsimpl/overlay.filesystem
 *pkg/sentry/fsimpl/overlay.dentry
@@ -435,6 +445,8 @@ pkg/sentry/devices/tundev.tunDevice
 pkg/sentry/fsimpl/fuse.fuseDevice
 *pkg/sentry/fsimpl/fuse.FilesystemType
 *pkg/sentry/fsimpl/erofs.FilesystemType
+pkg/sentry/fsimpl/sys.BPFFilesystemType
+pkg/sentry/fsimpl/hostfs.FilesystemType
 *pkg/sentry/fsimpl/host.TTYFileDescription
 *pkg/sentry/fsimpl/devpts.ExternalReplica
 *pkg/sentry/fsimpl/proc.ifinet6

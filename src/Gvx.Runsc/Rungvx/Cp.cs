@@ -1402,17 +1402,50 @@ public static partial class Rungvx
         {
             return 1;
         }
+        Sandbox? sb = null;
+        Action? stopHelper = null;
         try
         {
-            // gvx.Restore is not ported: the sandbox checkpoint and restore
-            // engine of pkg/gvx is outside the C# Sdk so far.
-            rc.Cfg.ControlListener?.Close();
-            Fprintf(stderr, $"rungvx restore: {new GvxUnportedException("Restore").Message}\n");
-            return 1;
+            if (rc.Cfg.UnixForwards is { Count: > 0 } && !rc.Cfg.DisableHostLockdown)
+            {
+                try
+                {
+                    stopHelper = StartBootUnixForwardHelper(ctx, rc.Cfg.UnixForwards);
+                }
+                catch (Exception e) when (IsCliError(e) || e is System.ComponentModel.Win32Exception)
+                {
+                    rc.Cfg.ControlListener?.Close();
+                    Fprintf(stderr, $"rungvx restore: {e.Message}\n");
+                    return 1;
+                }
+            }
+            try
+            {
+                sb = Sandbox.Restore(ctx, rc.Cfg, new RestoreOptions { Dir = rc.Dir });
+            }
+            catch (Exception e) when (IsCliError(e))
+            {
+                rc.Cfg.ControlListener?.Close();
+                Fprintf(stderr, $"rungvx restore: {e.Message}\n");
+                return GvxErrors.Is(e, GvxErrors.ErrInvalidConfig) ? 2 : 1;
+            }
+            try
+            {
+                IoStream errOut = rc.Cfg.Stderr ?? stderr;
+                return ExecuteSandboxWithControl(ctx, sb, rc.Cfg, rc.AutoPlatform, "rungvx restore", errOut);
+            }
+            finally
+            {
+                sb.Close();
+            }
         }
         finally
         {
-            ctrlEp?.Cleanup();
+            stopHelper?.Invoke();
+            if (ctrlEp is not null && (sb is null || !sb.LockdownStatus().Applied))
+            {
+                ctrlEp.Cleanup();
+            }
         }
     }
 }

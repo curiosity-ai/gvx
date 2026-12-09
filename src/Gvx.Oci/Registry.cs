@@ -258,6 +258,9 @@ internal sealed class RegistryClient : IDisposable
 
     public string BlobURL(string dgst) => $"{BaseUrl.ToString().TrimEnd('/')}/v2/{_repo}/blobs/{dgst}";
 
+    /// <summary>uploadStartURL: the URL that starts a blob upload session.</summary>
+    public string UploadStartURL() => $"{BaseUrl.ToString().TrimEnd('/')}/v2/{_repo}/blobs/uploads/";
+
     /// <summary>getManifest: the body of a manifest or index.</summary>
     public byte[] GetManifest(string reference, CancellationToken ct)
     {

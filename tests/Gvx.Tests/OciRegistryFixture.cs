@@ -67,9 +67,9 @@ internal sealed class OciRegistryFixture : HttpMessageHandler
         }
         string ua = Header(request, "User-Agent").Replace(Pull.HostOS + "/" + Pull.HostArch, "$OS/$ARCH", StringComparison.Ordinal);
         Log.Add($"> {request.Method.Method} {request.RequestUri!.AbsoluteUri} accept={GoText.Quote(accept)} auth={GoText.Quote(Header(request, "Authorization"))} " +
-            $"ctype={GoText.Quote(Header(request, "Content-Type"))} referer={GoText.Quote(Header(request, "Referer"))} ua={GoText.Quote(ua)} body={GoText.Quote(Encoding.UTF8.GetString(body))}");
+            $"ctype={GoText.Quote(Header(request, "Content-Type"))} referer={GoText.Quote(Header(request, "Referer"))} ua={GoText.Quote(ua)} body={GoText.Quote(LogBody(request, body))}");
         var reply = new Reply();
-        Serve(reply, request);
+        Serve(reply, request, body);
         Log.Add($"< {reply.Status}");
         var resp = new HttpResponseMessage((HttpStatusCode)reply.Status)
         {
@@ -126,7 +126,7 @@ internal sealed class OciRegistryFixture : HttpMessageHandler
         return true;
     }
 
-    private void Serve(Reply w, HttpRequestMessage req)
+    private void Serve(Reply w, HttpRequestMessage req, byte[] body)
     {
         Uri u = req.RequestUri!;
         string host = u.IsDefaultPort ? u.Host : u.Host + ":" + u.Port;
@@ -178,6 +178,10 @@ internal sealed class OciRegistryFixture : HttpMessageHandler
             return;
         }
         if (path == "/v2/")
+        {
+            return;
+        }
+        if (ServePush(w, req, path, body))
         {
             return;
         }
@@ -257,6 +261,173 @@ internal sealed class OciRegistryFixture : HttpMessageHandler
                 NotFound(w);
                 return;
         }
+    }
+
+    /// <summary>The blobs and manifests that pushes stored, per repository.</summary>
+    public readonly Dictionary<string, HashSet<string>> Pushed = new(StringComparer.Ordinal);
+
+    private int _uploads;
+
+    // Uploaded blobs are binary: PUT bodies log as their length and digest.
+    private static string LogBody(HttpRequestMessage req, byte[] body) =>
+        req.Method == HttpMethod.Put
+            ? $"{body.Length} bytes sha256:{Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(body))}"
+            : Encoding.UTF8.GetString(body);
+
+    private int FlagStatus(string k) => Flag(k) != "" ? int.Parse(Flag(k), System.Globalization.CultureInfo.InvariantCulture) : 0;
+
+    // The pull repository holds every blob of Blobs.
+    private bool HasBlob(string repo, string d) =>
+        (repo == Repo && Blobs.ContainsKey(d)) || (Pushed.TryGetValue(repo, out HashSet<string>? m) && m.Contains(d));
+
+    private void Store(string repo, string d)
+    {
+        if (!Pushed.TryGetValue(repo, out HashSet<string>? m))
+        {
+            m = new HashSet<string>(StringComparer.Ordinal);
+            Pushed[repo] = m;
+        }
+        m.Add(d);
+    }
+
+    // Go: fixture.servePush. The push endpoints: upload sessions with
+    // optional cross-repository mounts, blob HEAD requests outside the pull
+    // repository, and manifest PUTs.
+    private bool ServePush(Reply w, HttpRequestMessage req, string path, byte[] body)
+    {
+        string p = path.StartsWith("/v2/", StringComparison.Ordinal) ? path[4..] : path;
+        string repo, kind, reference = "";
+        int i;
+        if ((i = p.IndexOf("/blobs/uploads/", StringComparison.Ordinal)) > 0)
+        {
+            (repo, kind) = (p[..i], "uploads");
+        }
+        else if ((i = p.IndexOf("/blobs/", StringComparison.Ordinal)) > 0)
+        {
+            (repo, kind, reference) = (p[..i], "blobs", p[(i + 7)..]);
+        }
+        else if ((i = p.IndexOf("/manifests/", StringComparison.Ordinal)) > 0)
+        {
+            (repo, kind, reference) = (p[..i], "manifests", p[(i + 11)..]);
+        }
+        else
+        {
+            return false;
+        }
+        string Location()
+        {
+            _uploads++;
+            string loc = $"/v2/{repo}/blobs/uploads/u{_uploads}";
+            if (Flag("absLocation") != "")
+            {
+                loc = "http://" + RegistryHost + loc;
+            }
+            if (Flag("locationQuery") != "")
+            {
+                loc += "?_state=s%2F1";
+            }
+            if (Flag("location") != "")
+            {
+                loc = Flag("location");
+            }
+            return loc;
+        }
+        GoValues query = GoValues.Parse(req.RequestUri!.Query.TrimStart('?'));
+        if (kind == "uploads" && req.Method == HttpMethod.Post)
+        {
+            if (query.Has("mount"))
+            {
+                int n = FlagStatus("mountStatus");
+                if (n != 0)
+                {
+                    if (n == 202)
+                    {
+                        w.Set("Location", Location());
+                    }
+                    w.Status = n;
+                    return true;
+                }
+                string d = query.Get("mount");
+                if (HasBlob(query.Get("from"), d))
+                {
+                    Store(repo, d);
+                    w.Set("Location", "/v2/" + repo + "/blobs/" + d);
+                    w.Status = 201;
+                    return true;
+                }
+            }
+            if (FlagStatus("uploadStatus") is var us and not 0)
+            {
+                w.Status = us;
+                return true;
+            }
+            if (Flag("noLocation") == "")
+            {
+                w.Set("Location", Location());
+            }
+            w.Status = 202;
+            return true;
+        }
+        if (kind == "uploads" && req.Method == HttpMethod.Put)
+        {
+            if (FlagStatus("putStatus") is var ps and not 0)
+            {
+                w.Status = ps;
+                return true;
+            }
+            string d = query.Get("digest");
+            if (d != "sha256:" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(body)))
+            {
+                w.Status = 400;
+                return true;
+            }
+            Store(repo, d);
+            if (Flag("putDigest") != "")
+            {
+                d = Flag("putDigest");
+            }
+            w.Set("Docker-Content-Digest", d);
+            w.Status = 201;
+            return true;
+        }
+        if (kind == "blobs" && req.Method == HttpMethod.Head && repo != Repo)
+        {
+            w.Status = HasBlob(repo, reference) ? 200 : 404;
+            return true;
+        }
+        if (kind == "manifests" && req.Method == HttpMethod.Put)
+        {
+            if (FlagStatus("manifestPutStatus") is var ms and not 0)
+            {
+                w.Status = ms;
+                return true;
+            }
+            string d = "sha256:" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(body));
+            Store(repo, "manifest " + reference + " " + d + " " + Header(req, "Content-Type"));
+            if (Flag("manifestDigest") != "")
+            {
+                d = Flag("manifestDigest");
+            }
+            w.Set("Docker-Content-Digest", d);
+            w.Status = 201;
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Go: fixture.pushedLines, sorted.</summary>
+    public List<string> PushedLines()
+    {
+        var out_ = new List<string>();
+        foreach ((string repo, HashSet<string> m) in Pushed)
+        {
+            foreach (string d in m)
+            {
+                out_.Add("stored " + repo + " " + d);
+            }
+        }
+        out_.Sort(StringComparer.Ordinal);
+        return out_;
     }
 
     private void ServeToken(Reply w)

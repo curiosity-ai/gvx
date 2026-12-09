@@ -19,7 +19,9 @@ package main
 // steps.jsonl holds one step per line. A step whose args start with "@" is
 // a harness action: "@bg" starts the rest of the args in the background and
 // waits for the control socket that "--control-socket" names; "@wait" waits
-// for the background run and records its outputs; "@cat FILE" prints a host
+// for the background run and records its outputs; "@sleep MS" waits;
+// "@registry ADDR" starts the kit's registry (oracle/rungvxregistry,
+// DIR/registry) on ADDR for the push steps; "@cat FILE" prints a host
 // file; "@reset DIR" empties a kit directory. The sequence runs twice; the step
 // fails when the runs differ.
 
@@ -32,9 +34,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -53,6 +57,7 @@ type rungvxStep struct {
 func rungvxSteps() [][]string {
 	cache := "$KIT/state/cache"
 	sock := "$KIT/state/ctl.sock"
+	ckSock := "$KIT/state/ck.sock"
 	return [][]string{
 		{"@reset", "state"},
 		{"--help"},
@@ -79,6 +84,25 @@ func rungvxSteps() [][]string {
 		{"mount", "ls", "-S", sock, "--format", "{{.Target}} {{.Type}}"},
 		{"stop", "-S", sock, "-t", "1s"},
 		{"@wait"},
+		// Checkpoint a running probe into a bundle, which stops it, then
+		// restore the bundle in new processes.
+		{"@bg", "run", "--control-socket", ckSock, "--checkpoint-dir", "$KIT/state/ckpt", "--bin", "$KIT/sandboxprobe", "--", "ckp"},
+		{"@sleep", "2000"},
+		{"checkpoint", "-S", ckSock, "-checkpoint-dir", "$KIT/state/other"},
+		{"checkpoint", "-S", ckSock},
+		{"@wait"},
+		{"@sleep", "1500"},
+		{"restore", "-checkpoint-dir", "$KIT/state/ckpt", "--bin", "$KIT/sandboxprobe"},
+		{"restore", "-checkpoint-dir", "$KIT/state/ckpt", "-image", "e2e:latest", "-cache-dir", cache, "-pull", "never"},
+		{"restore", "-checkpoint-dir", "$KIT/state/missing", "--bin", "$KIT/sandboxprobe"},
+		// Push the loaded image to the kit's registry: kept blobs upload, a
+		// second push finds them, and a cache without kept blobs fails.
+		{"@registry", "127.0.0.1:5999"},
+		{"load", "-q", "-i", "$KIT/image.tar", "-cache-dir", "$KIT/state/pcache", "-keep-blobs"},
+		{"push", "-cache-dir", "$KIT/state/pcache", "--registry-url", "http://127.0.0.1:5999", "e2e:latest", "127.0.0.1:5999/e2e:v1"},
+		{"push", "-cache-dir", "$KIT/state/pcache", "--registry-url", "http://127.0.0.1:5999", "e2e:latest", "127.0.0.1:5999/copy:v2"},
+		{"push", "-q", "-cache-dir", "$KIT/state/pcache", "--registry-url", "http://127.0.0.1:5999", "e2e:latest", "127.0.0.1:5999/e2e:v1"},
+		{"push", "-cache-dir", cache, "--registry-url", "http://127.0.0.1:5999", "e2e:latest", "127.0.0.1:5999/nokeep:v1"},
 	}
 }
 
@@ -154,9 +178,33 @@ func rungvxRunSteps(rungvx, kit string) ([]rungvxStep, error) {
 			_ = bg.Wait()
 		}
 	}()
+	var reg *exec.Cmd
+	defer func() {
+		if reg != nil {
+			_ = reg.Process.Kill()
+			_ = reg.Wait()
+		}
+	}()
 	for _, args := range rungvxSteps() {
 		st := rungvxStep{Args: args}
 		switch args[0] {
+		case "@registry":
+			reg = exec.Command(filepath.Join(kit, "registry"), args[1])
+			if err := reg.Start(); err != nil {
+				return nil, err
+			}
+			deadline := time.Now().Add(30 * time.Second)
+			for {
+				c, err := net.Dial("tcp", args[1])
+				if err == nil {
+					c.Close()
+					break
+				}
+				if time.Now().After(deadline) {
+					return nil, fmt.Errorf("rungvxe2e: registry %s did not start: %v", args[1], err)
+				}
+				time.Sleep(20 * time.Millisecond)
+			}
 		case "@reset":
 			if err := os.RemoveAll(filepath.Join(kit, args[1])); err != nil {
 				return nil, err
@@ -164,6 +212,9 @@ func rungvxRunSteps(rungvx, kit string) ([]rungvxStep, error) {
 			if err := os.MkdirAll(filepath.Join(kit, args[1]), 0o755); err != nil {
 				return nil, err
 			}
+		case "@sleep":
+			ms, _ := strconv.Atoi(args[1])
+			time.Sleep(time.Duration(ms) * time.Millisecond)
 		case "@cat":
 			b, err := os.ReadFile(strings.ReplaceAll(args[1], "$KIT", kit))
 			if err != nil {
@@ -298,6 +349,15 @@ func buildRungvxKit(kit string) error {
 	cmd.Stderr = &stderr
 	if err := runNested(cmd); err != nil {
 		return fmt.Errorf("building rungvx: %v: %s", err, stderr.String())
+	}
+	cmd = exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", filepath.Join(kit, "registry"), "./rungvxregistry")
+	cmd.WaitDelay = time.Minute
+	cmd.Dir = oracleDir
+	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
+	stderr.Reset()
+	cmd.Stderr = &stderr
+	if err := runNested(cmd); err != nil {
+		return fmt.Errorf("building rungvxregistry: %v: %s", err, stderr.String())
 	}
 	layer, err := os.ReadFile(filepath.Join(kit, "rootfs.tar"))
 	if err != nil {

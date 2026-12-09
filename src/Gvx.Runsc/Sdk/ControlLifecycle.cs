@@ -1,7 +1,7 @@
 // Port of pkg/gvx/control_lifecycle.go: Pause, Unpause, lifecycle.stop,
 // resource.update, the resource snapshot, and the signal name parser.
 // lifecycle.checkpoint and lifecycle.checkpoint_stream are in
-// ControlServer.cs; checkpoints are not ported.
+// ControlServer.cs and Checkpoint.cs.
 
 using Gvx.Abi;
 using Gvx.Errors;

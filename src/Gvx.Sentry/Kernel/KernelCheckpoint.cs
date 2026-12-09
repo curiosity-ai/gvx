@@ -364,6 +364,46 @@ public sealed partial class Kernel
         }
     }
 
+    /// <summary>
+    /// Receives the full states of every task and reports the failures in
+    /// thread ID order (Go: ReceiveTaskStatesChecked and
+    /// TaskSet.PullFullStateChecked), or null. Precondition: the kernel is
+    /// paused.
+    /// </summary>
+    public Exception? ReceiveTaskStatesChecked()
+    {
+        lock (_extMu)
+        {
+            TaskSet ts = Tasks!;
+            var failures = new List<(ThreadID Tid, Exception Err)>();
+            ts.Mu.Lock();
+            try
+            {
+                if (ts.Root is null)
+                {
+                    return null;
+                }
+                foreach ((Task t, ThreadID tid) in ts.Root.Tids)
+                {
+                    if (t.MemoryManager() is { } mm && t.P.PullFullState(mm.AddressSpace()!, t.Arch()) is { } err)
+                    {
+                        failures.Add((tid, err));
+                    }
+                }
+            }
+            finally
+            {
+                ts.Mu.Unlock();
+            }
+            if (failures.Count == 0)
+            {
+                return null;
+            }
+            failures.Sort(static (a, b) => a.Tid.Value.CompareTo(b.Tid.Value));
+            return new InvalidOperationException(string.Join("\n", failures.Select(static f => $"pull task {f.Tid.Value} state: {f.Err.Message}")));
+        }
+    }
+
     // Go: armSeccompRestartSyscallBypasses. Arms the bypass for every task
     // that a checkpoint quiesced outside an internal stop. Precondition: the
     // kernel is paused.
