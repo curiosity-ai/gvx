@@ -2675,4 +2675,75 @@ var sysScripts = []sysScript{
 		"peekret 1 0x10002000",
 		"sys 1 3 3",
 	}},
+	{"packetmmap", []string{
+		// PACKET_RX_RING over a loopback netstack stack (sysScriptStacks).
+		"sys 1 41 17 3 0x0300",
+		// mmap without a ring fails with ENODEV.
+		"sys 1 9 0x20000000 4096 3 0x11 3 0",
+		// A frame size that is not TPACKET_ALIGNMENT aligned.
+		"u32 1 0x10007000 4096 1 2040 2",
+		"sys 1 54 3 263 5 0x10007000 16",
+		// Frames per block times blocks must equal the frame count.
+		"u32 1 0x10007000 4096 1 2048 3",
+		"sys 1 54 3 263 5 0x10007000 16",
+		// A good ring: one 4096-byte block of two 2048-byte frames.
+		"u32 1 0x10007000 4096 1 2048 2",
+		"sys 1 54 3 263 5 0x10007000 16",
+		// A length that is not the ring size, then an offset.
+		"sys 1 9 0x20000000 8192 3 0x11 3 0",
+		"sys 1 9 0x20000000 4096 3 0x11 3 4096",
+		"sys 1 9 0x20000000 4096 3 0x11 3 0",
+		"peek 1 0x20000000 32",
+		"peek 1 0x20000800 32",
+		// A mapped ring cannot be replaced.
+		"sys 1 54 3 263 5 0x10007000 16",
+		// poll before any packet: writable only.
+		"u32 1 0x10007500 3 5",
+		"sys 1 7 0x10007500 1 0",
+		"peek 1 0x10007500 8",
+		// A UDP socket on 127.0.0.1:5000 sends to 127.0.0.1:5001.
+		"sys 1 41 2 2 0",
+		"poke 1 0x10007100 020013887f0000010000000000000000",
+		"sys 1 49 4 0x10007100 16",
+		"poke 1 0x10007200 68656c6c6f",
+		"poke 1 0x10007300 020013897f0000010000000000000000",
+		"sys 1 44 4 0x10007200 5 0 0x10007300 16",
+		"peek 1 0x20000000 96",
+		"peek 1 0x20000800 96",
+		"sys 1 7 0x10007500 1 0",
+		"peek 1 0x10007500 8",
+		// PACKET_STATISTICS reads and clears the counters.
+		"u32 1 0x10007410 12",
+		"sys 1 55 3 263 6 0x10007400 0x10007410",
+		"peek 1 0x10007400 8",
+		"sys 1 55 3 263 6 0x10007400 0x10007410",
+		"peek 1 0x10007400 8",
+		// Hand frame 0 back to the kernel; a large packet is truncated and copied.
+		"u64 1 0x20000000 0",
+		"sys 1 44 4 0x10002000 2000 0 0x10007300 16",
+		"peek 1 0x20000000 128",
+		"sys 1 55 3 263 6 0x10007400 0x10007410",
+		"peek 1 0x10007400 8",
+		// The copy goes to the socket's receive queue.
+		"sys 1 45 3 0x10003000 4096 0x40 0 0",
+		"sys 1 45 3 0x10003000 4096 0x40 0 0",
+		// TPACKET_V2 on a cooked socket with a reserve.
+		"sys 1 41 17 2 0x0300",
+		"u32 1 0x10007600 1",
+		"sys 1 54 5 263 10 0x10007600 4",
+		"u32 1 0x10007600 32",
+		"sys 1 54 5 263 12 0x10007600 4",
+		"u32 1 0x10007000 4096 2 1024 8",
+		"sys 1 54 5 263 5 0x10007000 16",
+		"sys 1 9 0x20010000 8192 3 0x11 5 0",
+		"sys 1 44 4 0x10007200 5 0 0x10007300 16",
+		"peek 1 0x20010000 128",
+		"peek 1 0x20010400 128",
+		"peek 1 0x20010800 32",
+		"sys 1 11 0x20010000 8192",
+		"sys 1 11 0x20000000 4096",
+		"sys 1 3 5",
+		"sys 1 3 4",
+		"sys 1 3 3",
+	}},
 }

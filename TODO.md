@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 302 of 387 packages, 504515 of 928983 non-test Go lines (54.31%).
+Ported: 303 of 387 packages, 505400 of 928983 non-test Go lines (54.40%).
 
 ### Level 0
 
@@ -459,7 +459,7 @@ Ported: 302 of 387 packages, 504515 of 928983 non-test Go lines (54.31%).
 - [ ] `pkg/sentry/devices/tpuproxy` (246 lines)
 - [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI`
 - [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
-- [ ] `pkg/sentry/socket/netstack/packetmmap` (885 lines)
+- [x] `pkg/sentry/socket/netstack/packetmmap` (885 lines): `Gvx.Sentry/Socket/Netstack/Packetmmap/`
 - [ ] `pkg/sentry/socket/plugin/stack` (1479 lines)
 - [ ] `pkg/sentry/state` (398 lines): partial, `Gvx.Control/Sentry/State/State.cs; remaining: kernel SaveTo (State.SaveKernel hook), SetSaveSuccess/SetSaveError, BeforeResume`
 - [ ] `runsc` (68 lines)
@@ -469,7 +469,7 @@ Ported: 302 of 387 packages, 504515 of 928983 non-test Go lines (54.31%).
 - [ ] `internal/systraptest` (145 lines)
 - [x] `pkg/sentry/platform/platforms` (99 lines): `Gvx.Platform/Platforms.cs (call Platforms.Register())`
 - [ ] `pkg/sentry/socket/hostinet` (2975 lines): partial, `Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore`
-- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/; remaining: packet mmap rings, metric registration, save/restore`
+- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/; remaining: save/restore`
 
 ### Level 23
 

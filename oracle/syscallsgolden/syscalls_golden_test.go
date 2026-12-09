@@ -268,6 +268,8 @@ func (f *sysFixture) quiesce() {
 	stable := 0
 	for stable < 3 {
 		if time.Now().After(deadline) {
+			// Flush what the script printed so far, to show the stuck op.
+			f.w.Flush()
 			f.t.Fatalf("tasks did not quiesce")
 		}
 		time.Sleep(2 * time.Millisecond)

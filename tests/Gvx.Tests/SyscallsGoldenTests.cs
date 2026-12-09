@@ -923,8 +923,72 @@ public sealed class SyscallsGoldenTests
             NetworkProtocols = [Gvx.Tcpip.Network.Ipv4.Ipv4.NewProtocol, Gvx.Tcpip.Network.Ipv6.Ipv6.NewProtocol],
             TransportProtocols = [Gvx.Tcpip.Transport.Tcp.Tcp.NewProtocol, Gvx.Tcpip.Transport.Udp.Udp.NewProtocol],
         }), 1),
+        "packetmmap" => PacketMMapStack(),
         _ => null,
     };
+
+    // A loopback stack with raw sockets, a manual clock, and a counting RNG
+    // (Go: packetMMapStack).
+    private static Gvx.Sentry.Inet.IStack PacketMMapStack()
+    {
+        var s = Gvx.Tcpip.Stack.Stack.New(new Gvx.Tcpip.Stack.Options
+        {
+            NetworkProtocols = [Gvx.Tcpip.Network.Ipv4.Ipv4.NewProtocol],
+            TransportProtocols = [Gvx.Tcpip.Transport.Udp.Udp.NewProtocol, Gvx.Tcpip.Transport.Icmp.Icmp.NewProtocol4],
+            HandleLocal = true,
+            RawFactory = new Gvx.Tcpip.Transport.Raw.EndpointFactory(),
+            Clock = Gvx.Tcpip.Faketime.ManualClock.NewManualClock(),
+            SecureRNG = new CountRNG(),
+        });
+        if (s.CreateNICWithOptions((Gvx.Tcpip.NICID)1, Gvx.Tcpip.Link.Loopback.Loopback.New(), new Gvx.Tcpip.Stack.NICOptions { Name = "lo", DeliverLinkPackets = true }) is { } err)
+        {
+            throw new InvalidOperationException($"stack setup: {err}");
+        }
+        var addr = new Gvx.Tcpip.AddressWithPrefix(Gvx.Tcpip.Address.AddrFrom4([127, 0, 0, 1]), 8);
+        if (s.AddProtocolAddress((Gvx.Tcpip.NICID)1, new Gvx.Tcpip.ProtocolAddress { Protocol = Gvx.Tcpip.Network.Ipv4.Ipv4.ProtocolNumber, AddressWithPrefix = addr }, default) is { } err2)
+        {
+            throw new InvalidOperationException($"stack setup: {err2}");
+        }
+        s.SetRouteTable([new Gvx.Tcpip.Route { Destination = addr.Subnet(), NIC = (Gvx.Tcpip.NICID)1 }]);
+        return Gvx.Sentry.Socket.Netstack.Stack.NewStack(s, 1);
+    }
+
+    // A stream of counting bytes (Go: countRNG).
+    private sealed class CountRNG : Stream
+    {
+        private byte _n;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+        public override int Read(Span<byte> buffer)
+        {
+            for (int i = 0; i < buffer.Length; i++)
+            {
+                buffer[i] = ++_n;
+            }
+            return buffer.Length;
+        }
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
 
     private static string LastOp(string[] golden, int i)
     {
