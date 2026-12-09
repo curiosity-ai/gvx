@@ -240,6 +240,8 @@ PORTED = {
     "runsc/container": "Gvx.Runsc/Container/",
     "runsc/gofer/net": "Gvx.Runsc/Gofer/Net/ (proxy and passt modes)",
     "runsc/cmd/netgofer": "tools/Gvx.Netgofer.Cli/, Gvx.Runsc/Cli/Cli.cs (Netgofercli)",
+    "runsc/checkpointgofer": "Gvx.Runsc/Checkpointgofer/Checkpointgofer.cs, tools/Gvx.CheckpointGofer.Cli/",
+    "runsc/checkpointgofer/gcs": "Gvx.Runsc/Checkpointgofer/Gcs/ (with the storage client subset over HttpClient)",
     "runsc/gofer/net/filter": "Gvx.Runsc/Gofer/Net/Filter/",
     "runsc/gofer/net/filter/config": "Gvx.Runsc/Gofer/Net/Filter/Config/",
     "pkg/gvx/control": "Gvx.Runsc/Control/ (Linux, macOS, Windows)",

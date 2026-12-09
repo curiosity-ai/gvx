@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 324 of 382 packages, 570859 of 914722 non-test Go lines (62.41%).
+Ported: 326 of 382 packages, 572915 of 914722 non-test Go lines (62.63%).
 
 ### Level 0
 
@@ -321,7 +321,7 @@ Ported: 324 of 382 packages, 570859 of 914722 non-test Go lines (62.41%).
 - [x] `pkg/tcpip/network/ipv4` (5309 lines): `Gvx.Tcpip/Network/Ipv4/`
 - [x] `pkg/tcpip/network/ipv6` (8247 lines): `Gvx.Tcpip/Network/Ipv6/`
 - [x] `pkg/tcpip/transport/raw` (1347 lines): `Gvx.Tcpip/Transport/Raw/`
-- [ ] `runsc/checkpointgofer/gcs` (1879 lines)
+- [x] `runsc/checkpointgofer/gcs` (1879 lines): `Gvx.Runsc/Checkpointgofer/Gcs/ (with the storage client subset over HttpClient)`
 - [x] `runsc/gofer/fs` (1580 lines): `Gvx.Runsc/Gofer/Fs/`
 - [x] `runsc/gofer/fs/extension` (124 lines): `Gvx.Runsc/Gofer/Fs/Extension/`
 - [x] `runsc/gofer/fs/filter` (103 lines): `Gvx.Runsc/Gofer/Fs/Filter/`
@@ -344,7 +344,7 @@ Ported: 324 of 382 packages, 570859 of 914722 non-test Go lines (62.41%).
 - [x] `pkg/tcpip/transport/icmp` (1474 lines): `Gvx.Tcpip/Transport/Icmp/`
 - [x] `pkg/tcpip/transport/tcp` (17342 lines): `Gvx.Tcpip/Transport/Tcp/ (save and restore through Gvx.Sentry/Socket/Netstack/TcpipTcpState*.cs)`
 - [x] `pkg/tcpip/transport/udp` (2020 lines): `Gvx.Tcpip/Transport/Udp/`
-- [ ] `runsc/checkpointgofer` (177 lines)
+- [x] `runsc/checkpointgofer` (177 lines): `Gvx.Runsc/Checkpointgofer/Checkpointgofer.cs, tools/Gvx.CheckpointGofer.Cli/`
 - [x] `runsc/profile` (288 lines): `Gvx.Runsc/Profile/ (no pprof data)`
 - [ ] `tools/xdp/cmd` (730 lines)
 
