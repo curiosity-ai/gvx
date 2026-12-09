@@ -113,6 +113,9 @@ public sealed partial class Workspace
     private readonly string _rootPath;
     internal readonly HostRoot Host;
 
+    /// <summary>The open regular-file handles, when the host locks an open directory against a move (Go: handles).</summary>
+    internal HandleRegistry? Handles;
+
     /// <summary>The backend of the directory that holds .gvx_meta (Go: metaHost); Host unless MetaDir is external.</summary>
     internal HostRoot MetaHost;
     private string _metaDirPath = "";
@@ -289,12 +292,25 @@ public sealed partial class Workspace
             opts.MetaDir = realMeta;
             opts.MetaDirResolved = true;
         }
-        int fd = Posix.Openat(HostRoot.AT_FDCWD, HostPaths.CPath(pinDir), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
-        if (fd < 0)
+        HostRoot root;
+        if (OperatingSystem.IsWindows())
         {
-            return $"hostfs: os.OpenRoot({GoQuote(pinDir)}): open {pinDir}: {GoErrText(HostSys.Err(fd))}";
+            Errno werr = WinHostRoot.OpenRoot(pinDir, single, out WinHostRoot? wroot);
+            if (werr != Errno.NOERRNO)
+            {
+                return $"hostfs: os.OpenRoot({GoQuote(pinDir)}): open {pinDir}: {GoErrText(werr)}";
+            }
+            root = wroot!;
         }
-        var root = new HostRoot(fd, single);
+        else
+        {
+            int fd = Posix.Openat(HostRoot.AT_FDCWD, HostPaths.CPath(pinDir), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
+            if (fd < 0)
+            {
+                return $"hostfs: os.OpenRoot({GoQuote(pinDir)}): open {pinDir}: {GoErrText(HostSys.Err(fd))}";
+            }
+            root = new HostRoot(fd, single);
+        }
         if (root.ProbeVolume() is { } perr)
         {
             root.Close();
@@ -368,6 +384,10 @@ public sealed partial class Workspace
                 SymlinkModeValue = symlinkMode,
                 PermModeValue = permMode,
             };
+            if (caps.LocksOpenDirMove)
+            {
+                w.Handles = new HandleRegistry(new WorkspaceHandleOps(w));
+            }
             if (readOnly && single.Length == 0)
             {
                 w.RoCache = new ROContentCache(ROContentCache.MaxTotalBytes);
@@ -385,12 +405,24 @@ public sealed partial class Workspace
                 }
                 if (realMeta.Length != 0)
                 {
-                    int mfd = Posix.Openat(HostRoot.AT_FDCWD, HostPaths.CPath(realMeta), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
-                    if (mfd < 0)
+                    if (OperatingSystem.IsWindows())
                     {
-                        return $"hostfs: os.OpenRoot(MetaDir {GoQuote(realMeta)}): open {realMeta}: {GoErrText(HostSys.Err(mfd))}";
+                        Errno werr = WinHostRoot.OpenRoot(realMeta, "", out WinHostRoot? wmeta);
+                        if (werr != Errno.NOERRNO)
+                        {
+                            return $"hostfs: os.OpenRoot(MetaDir {GoQuote(realMeta)}): open {realMeta}: {GoErrText(werr)}";
+                        }
+                        metaBackend = wmeta!;
                     }
-                    metaBackend = new HostRoot(mfd, "");
+                    else
+                    {
+                        int mfd = Posix.Openat(HostRoot.AT_FDCWD, HostPaths.CPath(realMeta), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
+                        if (mfd < 0)
+                        {
+                            return $"hostfs: os.OpenRoot(MetaDir {GoQuote(realMeta)}): open {realMeta}: {GoErrText(HostSys.Err(mfd))}";
+                        }
+                        metaBackend = new HostRoot(mfd, "");
+                    }
                     if (metaBackend.ProbeVolume() is { } mperr)
                     {
                         return mperr;
@@ -532,6 +564,16 @@ public sealed partial class Workspace
     // platformCaps (caps_linux.go and caps_darwin.go).
     internal static WorkspaceCaps PlatformCaps(HostRoot host, bool readOnly)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            // caps_windows.go: the case rule comes from a probe.
+            var wcaps = new WorkspaceCaps { RestrictsWinNames = true, LocksOpenDirMove = true, NativeFallocate = true };
+            if (ProbeFoldsCase(host, readOnly, out bool folds))
+            {
+                wcaps.CaseSensitive = !folds;
+            }
+            return wcaps;
+        }
         if (HostSys.Darwin)
         {
             return PlatformCapsDarwin(host, readOnly);
@@ -616,6 +658,60 @@ public sealed partial class Workspace
         return found || IsNotExist(err);
     }
 
+    // probeFoldsCase (caps_probe.go): looks up another case of an existing
+    // name (read-only) or of a probe file.
+    private static bool ProbeFoldsCase(HostRoot host, bool readOnly, out bool folds)
+    {
+        folds = false;
+        if (readOnly)
+        {
+            if (host.ReadDirAt(host.RootFD, out List<HostDirEntry> entries) != Errno.NOERRNO)
+            {
+                return false;
+            }
+            foreach (HostDirEntry e in entries)
+            {
+                string variant = CaseVariant(e.Name, true);
+                if (variant == e.Name)
+                {
+                    variant = CaseVariant(e.Name, false);
+                }
+                if (variant == e.Name)
+                {
+                    continue;
+                }
+                return ProbeResolves(host, variant, out folds);
+            }
+            return false;
+        }
+        string name = ProbeBase() + "q";
+        if (CreateProbeFile(host, name, out int fd) != Errno.NOERRNO)
+        {
+            return false;
+        }
+        try
+        {
+            return ProbeResolves(host, CaseVariant(name, true), out folds);
+        }
+        finally
+        {
+            RemoveProbe(host, fd, name);
+        }
+    }
+
+    // strings.ToUpper and strings.ToLower of a workspace name (UTF-8 bytes one char per byte).
+    private static string CaseVariant(string name, bool upper)
+    {
+        byte[] b = System.Text.Encoding.Latin1.GetBytes(name);
+        if (!System.Text.Unicode.Utf8.IsValid(b))
+        {
+            return name;
+        }
+        string wide = System.Text.Encoding.UTF8.GetString(b);
+        wide = upper ? wide.ToUpperInvariant() : wide.ToLowerInvariant();
+        return System.Text.Encoding.Latin1.GetString(System.Text.Encoding.UTF8.GetBytes(wide));
+    }
+
     // probeNormalizes (caps_probe.go): creates the NFC form and looks up the NFD form.
     private static bool ProbeNormalizes(HostRoot host, bool readOnly, out bool normalizes)
     {
@@ -679,7 +775,7 @@ public sealed partial class Workspace
 
     private static void RemoveProbe(HostRoot host, int fd, string name)
     {
-        Posix.Close(fd);
+        HostRoot.Ignore(HostRoot.CloseFd(fd));
         host.Unlink(name);
     }
 
@@ -708,7 +804,7 @@ public sealed partial class Workspace
             {
                 return;
             }
-            if (Posix.Write(fd, [0]) < 0)
+            if (HostRoot.WriteAt(fd, [0], 0, out _) != Errno.NOERRNO)
             {
                 return;
             }
@@ -717,15 +813,31 @@ public sealed partial class Workspace
                 return;
             }
             caps.StableIDs = true;
+            if (host.ExistsByID(before.Fid, out bool found) != Errno.NOERRNO || !found)
+            {
+                return;
+            }
+            RemoveProbe(host, fd, name);
+            fd = -1;
+            Errno gerr = host.ExistsByID(before.Fid, out found);
+            caps.ExistsByID = gerr == Errno.NOERRNO && !found;
         }
         finally
         {
-            RemoveProbe(host, fd, name);
+            if (fd >= 0)
+            {
+                RemoveProbe(host, fd, name);
+            }
         }
     }
 
     private static bool VolumeIDsTrusted(HostRoot host, bool readOnly)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            // caps_ids_windows.go: NTFS and ReFS keep 128-bit ids.
+            return true;
+        }
         if (HostSys.Darwin)
         {
             // caps_ids_darwin.go: APFS only.
@@ -767,6 +879,10 @@ public sealed partial class Workspace
     public static Errno CleanRelativePath(string rel, out string cleaned)
     {
         cleaned = ".";
+        if (HostRoot.SeparatorIsBackslash)
+        {
+            rel = rel.Replace('\\', '/');
+        }
         if (rel.StartsWith('/'))
         {
             rel = rel[1..];
@@ -1440,6 +1556,11 @@ public sealed partial class Workspace
     // recordFileExists, with dirInoNames (dirinos.go) as a plain listing.
     private (bool Alive, string Where) RecordFileExists(RecKey key, string rel)
     {
+        if (Caps.ExistsByID)
+        {
+            Errno ferr = Host.ExistsByID(RawID(key.Id), out bool found);
+            return (found || ferr != Errno.NOERRNO, "");
+        }
         string parent = SplitParent(rel).Parent;
         if (AcquirePin(parent, out DirPin? pin) != Errno.NOERRNO)
         {

@@ -129,7 +129,7 @@ public static class ShimState
             {
                 throw ShimErrors.Wrap(ShimErrors.Conflict);
             }
-            r = Posix.Renameat2(paths.State!.Root, GoOs.CString(temporary.Name), paths.State.Root, GoOs.CString("state.json"), 0);
+            r = ShimAbi.Renameat(paths.State!.Root, GoOs.CString(temporary.Name), paths.State.Root, GoOs.CString("state.json"));
             if (r < 0)
             {
                 throw new GoLinkError("renameat", temporary.Name, "state.json", Gvx.Host.HostErrno.FromResult(r));

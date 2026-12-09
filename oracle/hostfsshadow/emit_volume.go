@@ -12,7 +12,9 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -39,6 +41,18 @@ var volumeTree = []string{"a.txt", "Readme.MD", "sub/", "sub/x", "sub/Deep/", "s
 type volState struct {
 	base string
 	w    *Workspace
+	fds  map[string]*hostHandle
+}
+
+// volFlags decodes the access mode of a handle command.
+func volFlags(s string) int {
+	switch s {
+	case "r":
+		return os.O_RDONLY
+	case "w":
+		return os.O_WRONLY
+	}
+	return os.O_RDWR
 }
 
 // volArg decodes the \xHH escapes of a script argument.
@@ -81,6 +95,8 @@ func (s *volState) open(f []string) string {
 			opts.caps.StableIDs = true
 		case "pathkeys":
 			opts.pathKeys = true
+		case "lock":
+			opts.caps.LocksOpenDirMove = true
 		}
 	}
 	if s.w != nil {
@@ -217,6 +233,86 @@ func (s *volState) run(line string) string {
 	case "orphanpass":
 		w.orphanPass()
 		return "ok"
+	case "fopen":
+		h, err := w.openHandle(f[2], volFlags(f[3]))
+		if err != nil {
+			return errText(err)
+		}
+		if s.fds == nil {
+			s.fds = map[string]*hostHandle{}
+		}
+		s.fds[f[1]] = h
+		return "ok"
+	case "fcreate":
+		h, _, err := w.createHandle(f[2], 0o644, 0, 0)
+		if err != nil {
+			return errText(err)
+		}
+		if s.fds == nil {
+			s.fds = map[string]*hostHandle{}
+		}
+		s.fds[f[1]] = h
+		return "ok"
+	case "fwrite":
+		if s.fds[f[1]] == nil {
+			return "nofd"
+		}
+		off, _ := strconv.ParseInt(f[2], 10, 64)
+		n, err := s.fds[f[1]].writeAt([]byte(f[3]), off)
+		return fmt.Sprintf("n=%d %s", n, errText(err))
+	case "fread":
+		if s.fds[f[1]] == nil {
+			return "nofd"
+		}
+		off, _ := strconv.ParseInt(f[2], 10, 64)
+		ln, _ := strconv.Atoi(f[3])
+		b := make([]byte, ln)
+		n, err := s.fds[f[1]].readAt(b, off)
+		if errors.Is(err, io.EOF) {
+			err = nil
+		}
+		return fmt.Sprintf("%q %s", b[:n], errText(err))
+	case "fsize":
+		if s.fds[f[1]] == nil {
+			return "nofd"
+		}
+		info, err := s.fds[f[1]].fstat(w.host)
+		if err != nil {
+			return errText(err)
+		}
+		return strconv.FormatInt(info.size, 10)
+	case "fsync":
+		if s.fds[f[1]] == nil {
+			return "nofd"
+		}
+		return errText(s.fds[f[1]].sync())
+	case "fclose":
+		if s.fds[f[1]] == nil {
+			return "nofd"
+		}
+		h := s.fds[f[1]]
+		delete(s.fds, f[1])
+		return errText(h.decRef())
+	case "freg":
+		if s.fds[f[1]] == nil {
+			return "nofd"
+		}
+		h := s.fds[f[1]]
+		if w.handles == nil {
+			return "none"
+		}
+		w.handles.mu.Lock()
+		_, ok := w.handles.handles[h]
+		w.handles.mu.Unlock()
+		return fmt.Sprintf("%q %t", w.handles.pathOf(h), ok)
+	case "nreg":
+		if w.handles == nil {
+			return "none"
+		}
+		w.handles.mu.Lock()
+		n := len(w.handles.handles)
+		w.handles.mu.Unlock()
+		return strconv.Itoa(n)
 	case "flush":
 		if err := w.flushMeta(); err != nil {
 			return "error"
@@ -381,6 +477,88 @@ stat A.TXT
 hostcreate ~gvx~x
 ls .
 hostls .
+close`,
+	// The open-handle registry of a host that locks an open directory
+	// against a move: a directory rename closes and reopens the handles
+	// below it; file renames, unlinks, and replaced targets move or detach
+	// them; a handle whose file vanished stays broken.
+	`open plain lock
+nreg
+fopen h1 sub/x rw
+fopen h2 sub/Deep/y r
+fcreate h3 sub/Deep/new
+fopen h4 a.txt w
+nreg
+freg h1
+freg h3
+fwrite h1 0 hello
+rename sub moved
+freg h1
+freg h2
+freg h3
+fread h1 0 16
+fread h2 0 16
+fwrite h3 0 data
+fsize h3
+rename moved/Deep moved/Deep2
+freg h2
+freg h3
+rename a.txt b.txt
+freg h4
+fwrite h4 0 zz
+fread h4 0 4
+create c.txt
+fopen h5 c.txt r
+rename b.txt c.txt
+freg h4
+freg h5
+fread h5 0 4
+fopen h6 moved/x r
+unlink moved/x
+freg h6
+freg h1
+fread h6 0 16
+hostrm moved/Deep2/new
+rename moved/Deep2 moved/Deep3
+freg h3
+fread h3 0 4
+fwrite h3 0 x
+fsize h3
+fsync h3
+fread h2 0 16
+mkdir other
+fcreate h7 other/in
+mkdir dst
+rename other dst
+freg h7
+fwrite h7 0 ok
+fsync h7
+fsync h2
+nreg
+fclose h1
+fclose h2
+fclose h3
+fclose h4
+fclose h5
+fclose h6
+fclose h7
+nreg
+stat dst/in
+ls moved
+close`,
+	// An NTFS model with the registry: host names differ from guest names.
+	`open ntfs lock
+mkdir A
+create A/f:x
+fopen h1 A/f:x rw
+fwrite h1 0 abc
+freg h1
+rename A B
+freg h1
+fread h1 0 8
+hostls B
+fclose h1
+nreg
 close`,
 }
 

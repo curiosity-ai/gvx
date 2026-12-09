@@ -544,8 +544,8 @@ internal sealed class Inode : ILandlockSlot
             lock (Wmu)
             {
                 GuestBegin();
-                truncErr = HostRoot.Ftruncate(h!.FD, size);
-                GuestEndFd(h.FD);
+                truncErr = h!.Ftruncate(size);
+                h.GuestEnd(this);
             }
             if (truncErr != Errno.NOERRNO)
             {
@@ -1030,7 +1030,7 @@ internal sealed class HostfsDentry : IDentryImpl
             err = change(Fs.Ws, t);
             if (h is not null)
             {
-                Inode.GuestEndFd(h.FD);
+                h.GuestEnd(Inode);
             }
             else
             {
@@ -2428,7 +2428,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
                 {
                     return TranslateHostError(err);
                 }
-                return TranslateHostError(HostRoot.FromResult(Interop.Posix.Close(fd)));
+                return TranslateHostError(HostRoot.CloseFd(fd));
             }
             case Linux.S_IFSOCK:
             case Linux.S_IFIFO:

@@ -325,6 +325,11 @@ internal static class ProcessWatches
     /// <summary>hostWatchLimit: the cap from RLIMIT_NOFILE (prlimit64); a failed query gives the smallest cap.</summary>
     public static int HostWatchLimit()
     {
+        if (OperatingSystem.IsWindows())
+        {
+            // watchlimit_windows.go.
+            return 32768;
+        }
         return HostSys.NofileSoft(out ulong cur) ? LimitFromNofile(cur, WatchFDReserve) : MinWatchedDentries;
     }
 }
@@ -366,7 +371,9 @@ internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, Hostfs
     /// <summary>attach: registers the entry and reads the baseline. Callers hold ScanMu.</summary>
     public Errno Attach(PollBackend be)
     {
-        if (IsDir)
+        // On Windows a pinned handle would block a rename of an ancestor, so
+        // the entry pins per scan, as winBackend.holdsPins reports.
+        if (IsDir && !OperatingSystem.IsWindows())
         {
             Errno perr = Ws.AcquirePin(DirPath(), out _pin);
             if (perr != Errno.NOERRNO)

@@ -7,7 +7,7 @@ using Gvx.Errors;
 using Gvx.Host;
 using Gvx.Interop;
 using Gvx.Runsc;
-using LinuxAbi = Gvx.Abi.Linux;
+using LinuxAbi = Gvx.Internal.Gvxshim.ShimAbi;
 
 namespace Gvx.Internal.Gvxshim;
 
