@@ -637,6 +637,20 @@ func controlExtra(t *testing.T, w *bufio.Writer, f *kernelFixture, dir string) {
 			}
 			time.Sleep(time.Millisecond)
 		}
+		// IsContainerRunning turns false once the tasks exit, which can be
+		// before the reap goroutine records the stopped state. Wait for
+		// that too; with no event emitters, a failed GetExitStatus has no
+		// side effect.
+		for {
+			var st uint32
+			if client.Call("Lifecycle.GetExitStatus", &control.ContainerArgs{ContainerID: "c2"}, &st) == nil {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Fatal("container c2 was not reaped")
+			}
+			time.Sleep(time.Millisecond)
+		}
 		var st uint32
 		call("Lifecycle.GetExitStatus", &control.ContainerArgs{ContainerID: "c2"}, &st)
 		call("Lifecycle.SignalContainer", &control.SignalContainerArgs{ContainerID: "c2", Signo: int32(linux.SIGKILL)}, &struct{}{})
