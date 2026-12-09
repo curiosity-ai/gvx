@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 314 of 387 packages, 511451 of 928983 non-test Go lines (55.05%).
+Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 
 ### Level 0
 
@@ -85,7 +85,6 @@ Ported: 314 of 387 packages, 511451 of 928983 non-test Go lines (55.05%).
 - [x] `pkg/sentry/platform/systrap/rseqarea` (91 lines): `Gvx.Sentry/Platform/Systrap/Rseqarea/`
 - [x] `pkg/sentry/seccheck/points/points_go_proto` (5142 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/sentry/socket/netstack/events_go_proto` (124 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
-- [ ] `pkg/sentry/socket/plugin/cgo` (731 lines)
 - [x] `pkg/sentry/state/checkpointfiles` (61 lines): `Gvx.Sentry/State/CheckpointFiles.cs`
 - [x] `pkg/sentry/strace/strace_go_proto` (318 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/sentry/vfs/events_go_proto` (122 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
@@ -413,7 +412,7 @@ Ported: 314 of 387 packages, 511451 of 928983 non-test Go lines (55.05%).
 
 - [x] `pkg/sentry/fsimpl/devtmpfs` (147 lines): `Gvx.Sentry/Fsimpl/Devtmpfs/`
 - [x] `pkg/sentry/loader` (1905 lines): `Gvx.Sentry/Loader/ (save/restore not ported)`
-- [ ] `pkg/sentry/socket/plugin` (135 lines)
+- [x] `pkg/sentry/socket/plugin` (135 lines): `Gvx.Sentry/Socket/Plugin/`
 - [x] `runsc/client` (130 lines): `Gvx.Runsc/Client/`
 - [x] `runsc/cmd/netgofer` (31 lines): `tools/Gvx.Netgofer.Cli/, Gvx.Runsc/Cli/Cli.cs (Netgofercli)`
 - [x] `runsc/cmd/profile` (694 lines): `Gvx.Runsc/Cmd/Profile/`
@@ -459,8 +458,7 @@ Ported: 314 of 387 packages, 511451 of 928983 non-test Go lines (55.05%).
 - [ ] `pkg/sentry/devices/tpuproxy` (246 lines)
 - [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI`
 - [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
-- [ ] `pkg/sentry/socket/netstack/packetmmap` (885 lines)
-- [ ] `pkg/sentry/socket/plugin/stack` (1479 lines)
+- [x] `pkg/sentry/socket/netstack/packetmmap` (885 lines): `Gvx.Sentry/Socket/Netstack/Packetmmap/`
 - [ ] `pkg/sentry/state` (398 lines): partial, `Gvx.Control/Sentry/State/State.cs; remaining: kernel SaveTo (State.SaveKernel hook), SetSaveSuccess/SetSaveError, BeforeResume`
 - [ ] `runsc` (68 lines)
 
@@ -468,8 +466,8 @@ Ported: 314 of 387 packages, 511451 of 928983 non-test Go lines (55.05%).
 
 - [ ] `internal/systraptest` (145 lines)
 - [x] `pkg/sentry/platform/platforms` (99 lines): `Gvx.Platform/Platforms.cs (call Platforms.Register())`
-- [ ] `pkg/sentry/socket/hostinet` (2975 lines): partial, `Gvx.Sentry/Socket/Hostinet/ (sockopt checks, type and ioctl decisions); remaining: host socket I/O and ioctls, host inet.Stack, save/restore`
-- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/; remaining: packet mmap rings, metric registration, save/restore`
+- [ ] `pkg/sentry/socket/hostinet` (2975 lines): partial, `Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore`
+- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/; remaining: save/restore`
 
 ### Level 23
 
@@ -480,18 +478,18 @@ Ported: 314 of 387 packages, 511451 of 928983 non-test Go lines (55.05%).
 
 ### Level 24
 
-- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/; remaining: host socket import (Host.SocketFileDescriptionFactory), save/restore wiring`
-- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore`
-- [ ] `pkg/sentry/socket/netlink` (1947 lines): partial, `Gvx.Sentry/Socket/Netlink/; remaining: genetlink, netfilter families`
+- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/; remaining: save/restore wiring`
+- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/; remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore`
+- [x] `pkg/sentry/socket/netlink` (1947 lines): `Gvx.Sentry/Socket/Netlink/`
 - [x] `runsc/boot/filter` (162 lines): `Gvx.Runsc/Boot/Filter/`
 
 ### Level 25
 
 - [x] `pkg/sentry/fdimport` (259 lines): `Gvx.Sentry/Fdimport/`
 - [ ] `pkg/sentry/fsimpl/gofer` (12619 lines): partial, `Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes); remaining: save/restore`
-- [ ] `pkg/sentry/socket/netlink/genetlink` (724 lines)
-- [ ] `pkg/sentry/socket/netlink/netfilter` (3336 lines): partial, `Gvx.Sentry/Socket/Netlink/Netfilter/; remaining: ipset netlink subsystem`
-- [ ] `pkg/sentry/socket/netlink/rdma` (322 lines)
+- [x] `pkg/sentry/socket/netlink/genetlink` (724 lines): `Gvx.Sentry/Socket/Netlink/Genetlink/`
+- [x] `pkg/sentry/socket/netlink/netfilter` (3336 lines): `Gvx.Sentry/Socket/Netlink/Netfilter/`
+- [x] `pkg/sentry/socket/netlink/rdma` (322 lines): `Gvx.Sentry/Socket/Netlink/Rdma/`
 - [x] `pkg/sentry/socket/netlink/route` (2214 lines): `Gvx.Sentry/Socket/Netlink/Route/`
 - [x] `pkg/sentry/socket/netlink/uevent` (101 lines): `Gvx.Sentry/Socket/Netlink/Uevent/`
 - [ ] `pkg/sentry/syscalls/linux` (18338 lines): partial, `Gvx.Sentry/Syscalls/Linux/; remaining: sysinfo`
@@ -512,7 +510,7 @@ Ported: 314 of 387 packages, 511451 of 928983 non-test Go lines (55.05%).
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
 - [ ] `pkg/rungvx` (12888 lines)
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, hostinet and plugin networks, NAT blob, compat log`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log`
 
 ### Level 29
 
@@ -549,6 +547,7 @@ Ported: 314 of 387 packages, 511451 of 928983 non-test Go lines (55.05%).
 - `internal/acceptprog/statprobe` (226 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/svcprobe` (238 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/warmhttp` (82 lines): guest test program, run inside sandboxes
+- `pkg/sentry/socket/plugin/cgo` (731 lines): cgo bindings to a third-party C network stack (network_plugins build tag)
 - `tools/checklocks` (3383 lines): Go lock-annotation checker
 - `tools/gostateify/stateify` (2565 lines): replaced by Gvx.State.Generators
 - `tools/gvisorlint/checkconst` (524 lines): Go linter
@@ -567,3 +566,4 @@ Ported: 314 of 387 packages, 511451 of 928983 non-test Go lines (55.05%).
 - `tools/upstream` (6651 lines): Go repository tool
 - `tools/gostateify/internal/testfixture` (339 lines): replaced by Gvx.State.Generators
 - `tools/androidprobe` (422 lines): Android is out of scope
+- `pkg/sentry/socket/plugin/stack` (1479 lines): links only with network_plugins, which needs cgo (plugin/cgo)

@@ -61,6 +61,9 @@ type e2eCase struct {
 	// makes one with unshare(1) and `sandboxprobe lo-up`, and puts its path
 	// for $NETNS in Spec.
 	Netns bool `json:"netns,omitempty"`
+	// HostNetns runs runsc itself in such a namespace (nsenter --net), for
+	// --network=host, which shares runsc's network namespace.
+	HostNetns bool `json:"hostNetns,omitempty"`
 	// HostRoot cases run on the host's root file system, read-only
 	// (e2eHostSpec): the bundle holds only config.json. Requires names the
 	// host programs they need; the C# test skips the case without them.
@@ -190,6 +193,14 @@ func e2eCases() []e2eCase {
 		c := add(v.name, "systrap", "none", v.flags, "/sandboxprobe", "stat", "/idm", "/idm/root.txt", "/idm/owned.txt", "/plain/root.txt", "/plain/owned.txt")
 		c.Spec = strings.Replace(c.Spec, `{"destination":"/tmp","type":"tmpfs","source":"tmpfs"}]`, `{"destination":"/tmp","type":"tmpfs","source":"tmpfs"},`+idmapMounts, 1)
 	}
+	// Host networking (hostinet): runsc runs in a network namespace with
+	// only loopback up, and the sandbox uses that namespace's stack.
+	hostnet := func(c *e2eCase) {
+		c.HostNetns = true
+		c.Spec = strings.Replace(c.Spec, `,{"type":"network"}`, "", 1)
+	}
+	hostnet(add("hostnet-sandboxprobe", "systrap", "host", nil, "/sandboxprobe", "netif", "tcp", "udp"))
+	hostnet(add("hostnet-ptrace-sandboxprobe", "ptrace", "host", nil, "/sandboxprobe", "tcp", "udp"))
 	return cs
 }
 
@@ -428,6 +439,9 @@ func e2eHostBlocker() string {
 	}
 	if _, err := exec.LookPath("unshare"); err != nil {
 		return "no unshare(1) for network namespaces"
+	}
+	if _, err := exec.LookPath("nsenter"); err != nil {
+		return "no nsenter(1) for host network cases"
 	}
 	if _, err := exec.LookPath("cc"); err != nil {
 		return "no C compiler (cc) for the C sidecars"
@@ -668,8 +682,9 @@ func e2eRun(c *e2eCase, runsc, kit, tmp string) error {
 		return err
 	}
 	spec := c.Spec
-	if c.Netns {
-		netns := filepath.Join(caseDir, "netns")
+	var netns string
+	if c.Netns || c.HostNetns {
+		netns = filepath.Join(caseDir, "netns")
 		if err := os.WriteFile(netns, nil, 0o644); err != nil {
 			return err
 		}
@@ -701,6 +716,10 @@ func e2eRun(c *e2eCase, runsc, kit, tmp string) error {
 	// runsc gofer pivots the root of its mount namespace: never run runsc
 	// in this process's mount namespace.
 	cmd := exec.Command("unshare", append([]string{"-m", "--propagation", "private", "--", runsc}, args...)...)
+	if c.HostNetns {
+		// --network=host shares runsc's network namespace: enter the case's.
+		cmd = exec.Command("nsenter", append([]string{"--net=" + netns, "unshare", "-m", "--propagation", "private", "--", runsc}, args...)...)
+	}
 	cmd.Dir = bundle
 	cmd.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin", "TZ=UTC"}
 	var stdout, stderr bytes.Buffer

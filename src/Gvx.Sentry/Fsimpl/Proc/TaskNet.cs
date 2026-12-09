@@ -1,9 +1,7 @@
 // Port of pkg/sentry/fsimpl/proc/task_net.go and task_net_xplat.go.
 //
-// The kernel does not record sockets yet (Go Kernel.ListSockets), so
-// /proc/net/{tcp,tcp6,udp,unix} print their headers only, which is what Go
-// prints without sockets. Inet.IStack.Statistics receives a StrongBox of the
-// statistics struct to fill.
+// The socket tables are in TaskNetSockets.cs. Inet.IStack.Statistics
+// receives a StrongBox of the statistics struct to fill.
 
 using System.Buffers;
 using System.Buffers.Binary;
@@ -58,9 +56,9 @@ internal static class TaskNet
                 ["psched"] = fs.NewInode(ctx, root, 0x124, StaticFile.New(psched)),
                 ["ptype"] = fs.NewInode(ctx, root, 0x124, StaticFile.New(ptype)),
                 ["route"] = fs.NewInode(ctx, root, 0x124, new NetRouteData(stack)),
-                ["tcp"] = fs.NewInode(ctx, root, 0x124, StaticFile.New(NetTCPHeader)),
-                ["udp"] = fs.NewInode(ctx, root, 0x124, StaticFile.New(NetUDPHeader)),
-                ["unix"] = fs.NewInode(ctx, root, 0x124, StaticFile.New(NetUnixHeader)),
+                ["tcp"] = fs.NewInode(ctx, root, 0x124, new NetTCPData(task.Kernel(), Linux.AF_INET)),
+                ["udp"] = fs.NewInode(ctx, root, 0x124, new NetUDPData(task.Kernel())),
+                ["unix"] = fs.NewInode(ctx, root, 0x124, new NetUnixData(task.Kernel())),
             };
 
             // addNetfilterNameFiles.
@@ -74,7 +72,7 @@ internal static class TaskNet
             {
                 contents["if_inet6"] = fs.NewInode(ctx, root, 0x124, new IfInet6(stack));
                 contents["ipv6_route"] = fs.NewInode(ctx, root, 0x124, StaticFile.New(""));
-                contents["tcp6"] = fs.NewInode(ctx, root, 0x124, StaticFile.New(NetTCP6Header));
+                contents["tcp6"] = fs.NewInode(ctx, root, 0x124, new NetTCPData(task.Kernel(), Linux.AF_INET6));
                 contents["udp6"] = fs.NewInode(ctx, root, 0x124, StaticFile.New(upd6));
             }
         }
@@ -82,8 +80,7 @@ internal static class TaskNet
         return TaskOwnedInode.NewOwnedDir(ctx, fs, task, fs.NextIno(), 0x16D /* 0555 */, contents);
     }
 
-    // The headers of the socket tables. The kernel records no sockets yet, so
-    // the tables are empty.
+    // The headers of the socket tables.
     internal const string NetUnixHeader = "Num       RefCount Protocol Flags    Type St Inode Path\n";
     internal const string NetTCPHeader = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode                                                     \n";
     internal const string NetTCP6Header = "  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n";

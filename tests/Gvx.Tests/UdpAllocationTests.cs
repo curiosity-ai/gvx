@@ -166,9 +166,11 @@ public class UdpAllocationTests
         Assert.IsType<ErrNotPermitted>(s.NewPacketEndpoint(true, H.IPv4ProtocolNumber, new Queue(), out _));
         s.Destroy();
 
-        // Packet sockets wait for the port of transport/packet.
+        // The full factory builds transport/packet endpoints.
         s = NewStack(out _, new EndpointFactory());
-        Assert.IsType<ErrNotSupported>(s.NewPacketEndpoint(true, H.IPv4ProtocolNumber, new Queue(), out _));
+        Assert.Null(s.NewPacketEndpoint(true, H.IPv4ProtocolNumber, new Queue(), out IEndpoint? packet));
+        Assert.IsType<Gvx.Tcpip.Transport.Packet.Endpoint>(packet);
+        packet!.Close();
         Assert.Null(s.NewRawEndpoint(Udp.ProtocolNumber, H.IPv4ProtocolNumber, new Queue(), true, out IEndpoint? raw));
         Assert.Null(raw!.GetLocalAddress(out FullAddress la));
         Assert.Equal(17, la.Port);
