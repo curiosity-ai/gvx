@@ -1,10 +1,10 @@
 // Port of MemoryFile.SaveTo and exportMetadataProto
 // (pkg/sentry/pgalloc/save_restore.go), without async page files.
 //
-// Go skips host holes with SEEK_DATA before it scans pages for zeroes; the
-// port scans every allocated page that is not known committed. Holes read
-// as zeroes, so both mark the same pages committed.
+// As in Go, host holes found with SEEK_DATA are not scanned for zeroes:
+// they are already uncommitted.
 
+using Gvx.Errors;
 using Gvx.Interop;
 using Gvx.Sentry.Memmap;
 using Gvx.Sentry.Usage;
@@ -136,6 +136,23 @@ public sealed partial class MemoryFile
             return maseg;
         }
 
+        // Go: scanRange over pages that were not known committed. Scanning
+        // commits the pages it reads, so zero pages are decommitted again.
+        MemAcctIterator ScanPages(MemAcctIterator seg, FileRange fr)
+        {
+            for (ulong off = fr.Start; off < fr.End; off += HostArch.PageSize)
+            {
+                bool zero = !PageSpan(off).ContainsAnyExcept((byte)0);
+                if (zero)
+                {
+                    DecommitAddPage(off);
+                }
+                seg = UpdateAddRange(seg, new FileRange(off, off + HostArch.PageSize), false, !zero);
+            }
+            return seg;
+        }
+
+        var seeker = new HostFileDataSeeker(this);
         _memAcct.MergeAll();
         _commitSeq = 0;
         MemAcctIterator seg = _memAcct.FirstSegment();
@@ -155,18 +172,35 @@ public sealed partial class MemoryFile
             {
                 seg = UpdateAddRange(seg, fr, true, true);
             }
+            else if (seeker.Enabled)
+            {
+                // Go: scanPossiblyCommittedRange.
+                while (fr.Length() != 0)
+                {
+                    long err = seeker.DataAtOrAfter(fr.Start, out FileRange data);
+                    if (err < 0)
+                    {
+                        if (IsSeekDataUnsupported(err))
+                        {
+                            seeker.Enabled = false;
+                            seg = ScanPages(seg, fr);
+                            break;
+                        }
+                        throw new IOException($"failed to find data ranges in MemoryFile backing file: SEEK_DATA from {fr.Start:#x}: errno {-err}");
+                    }
+                    var hole = new FileRange(fr.Start, Math.Min(data.Start, fr.End));
+                    if (hole.Length() != 0)
+                    {
+                        seg = UpdateAddRange(seg, hole, false, false);
+                    }
+                    var dataFR = new FileRange(hole.End, Math.Min(data.End, fr.End));
+                    seg = ScanPages(seg, dataFR);
+                    fr = new FileRange(dataFR.End, fr.End);
+                }
+            }
             else
             {
-                // Scan for pages that hold data.
-                for (ulong off = fr.Start; off < fr.End; off += HostArch.PageSize)
-                {
-                    bool zero = !PageSpan(off).ContainsAnyExcept((byte)0);
-                    if (zero)
-                    {
-                        DecommitAddPage(off);
-                    }
-                    seg = UpdateAddRange(seg, new FileRange(off, off + HostArch.PageSize), false, !zero);
-                }
+                seg = ScanPages(seg, fr);
             }
             seg = UpdateFlush(seg);
             if (seg.End == unscannedStart)
@@ -178,6 +212,92 @@ public sealed partial class MemoryFile
         {
             DecommitRange(decommitPending);
         }
+    }
+
+    // Go: hostFileDataSeeker. Finds the data ranges of the backing file
+    // with SEEK_DATA and SEEK_HOLE.
+    private struct HostFileDataSeeker
+    {
+        private readonly MemoryFile _f;
+        private readonly ulong _size;
+        private FileRange _cur;
+
+        public bool Enabled;
+
+        // Go: newHostFileDataSeeker.
+        public HostFileDataSeeker(MemoryFile f)
+        {
+            _f = f;
+            _size = f.TotalSize();
+            Enabled = !f._opts.DisableSeekData && (!f._opts.DiskBackedFile || f.SeekDataReportsDirtyPages());
+        }
+
+        // Go: dataAtOrAfter. Returns 0 or a negated errno.
+        public long DataAtOrAfter(ulong off, out FileRange data)
+        {
+            data = default;
+            if (_cur.End <= off)
+            {
+                long d = _f.SeekFileData((long)off, SeekData);
+                if (d == -(long)Errno.ENXIO)
+                {
+                    _cur = new FileRange(_size, _size);
+                    data = _cur;
+                    return 0;
+                }
+                if (d < 0)
+                {
+                    return d;
+                }
+                long hole = _f.SeekFileData(d, SeekHole);
+                if (hole < 0)
+                {
+                    return hole;
+                }
+                if (d < (long)off || (ulong)d >= _size || hole <= d)
+                {
+                    throw new IOException($"SEEK_DATA from {off:#x} returned {d:#x}, SEEK_HOLE returned {hole:#x}, file size {_size:#x}");
+                }
+                _cur = new FileRange(HostArch.PageRoundDown((ulong)d), Math.Min(HostArch.MustPageRoundUp((ulong)hole), _size));
+            }
+            data = new FileRange(Math.Max(off, _cur.Start), _cur.End);
+            return 0;
+        }
+    }
+
+    private const int SeekData = 3;
+    private const int SeekHole = 4;
+
+    // Go: seekFileData. Returns the offset or a negated errno.
+    private long SeekFileData(long offset, int whence)
+    {
+        if (OperatingSystem.IsWindows() || UsesAnonBacking())
+        {
+            return -(long)Errno.EOPNOTSUPP;
+        }
+        return Posix.Lseek((int)_file, offset, whence);
+    }
+
+    // Go: isSeekDataUnsupported.
+    private static bool IsSeekDataUnsupported(long err) =>
+        err == -(long)Errno.EINVAL || err == -(long)Errno.ENOSYS || err == -(long)Errno.EOPNOTSUPP;
+
+    // Go: seekDataReportsDirtyPages. SEEK_DATA on these file systems
+    // reports dirty page cache pages.
+    private bool SeekDataReportsDirtyPages()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return false;
+        }
+        Span<byte> st = stackalloc byte[120];
+        if (Posix.Fstatfs((int)_file, st) < 0)
+        {
+            Log.Warningf($"PERF: MemoryFile: fstatfs failed, scanning all possibly committed pages");
+            return false;
+        }
+        long type = System.Buffers.Binary.BinaryPrimitives.ReadInt64LittleEndian(st);
+        return type is 0x01021994 /* TMPFS_MAGIC */ or 0xEF53 /* EXT_SUPER_MAGIC */ or 0x58465342 /* XFS_SUPER_MAGIC */ or 0x9123683E /* BTRFS_SUPER_MAGIC */;
     }
 
     // The bytes of the page at off.

@@ -82,6 +82,7 @@ pkg/sentry/fsimpl/pipefs.filesystemType
 *pkg/sentry/fsimpl/pipefs.inode
 *pkg/sentry/fsimpl/sockfs.filesystem
 pkg/sentry/fsimpl/sockfs.filesystemType
+*pkg/sentry/fsimpl/sockfs.inode
 *pkg/sentry/fsimpl/tmpfs.FilesystemType
 *pkg/sentry/fsimpl/tmpfs.dentry
 pkg/sentry/fsimpl/tmpfs.dentryEntry
@@ -200,6 +201,14 @@ pkg/sentry/mm.vma
 pkg/sentry/mm.vmaFlatSegment
 pkg/sentry/mm.vmaSet
 pkg/sentry/socket/netlink/port.Manager
+*pkg/sentry/socket/control.scmCredentials
+*pkg/sentry/socket/unix.Socket
+*pkg/sentry/socket/unix/transport.connectionedEndpoint
+*pkg/sentry/socket/unix/transport.connectionlessEndpoint
+*pkg/sentry/socket/unix/transport.queueReceiver
+*pkg/sentry/socket/unix/transport.queueSender
+*pkg/sentry/socket/unix/transport.stackHandler
+*pkg/sentry/socket/unix/transport.streamQueueReceiver
 pkg/sentry/usage.CPUStats
 pkg/sentry/usage.IO
 pkg/sentry/vfs.Dentry

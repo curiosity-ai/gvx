@@ -45,7 +45,7 @@ public static class Transport
 }
 
 /// <summary>A stream or seqpacket Unix socket endpoint (Go connectionedEndpoint).</summary>
-public sealed class ConnectionedEndpoint : BaseEndpoint, IEndpoint, IBoundEndpoint, IConnectingEndpoint, IHostBoundEndpoint
+public sealed partial class ConnectionedEndpoint : BaseEndpoint, IEndpoint, IBoundEndpoint, IConnectingEndpoint, IHostBoundEndpoint
 {
     private readonly ulong _id;
     private readonly global::Gvx.Sentry.UniqueId.IProvider _idGenerator;
@@ -604,7 +604,7 @@ public sealed class ConnectionedEndpoint : BaseEndpoint, IEndpoint, IBoundEndpoi
 }
 
 /// <summary>A datagram Unix socket endpoint (Go connectionlessEndpoint).</summary>
-public sealed class ConnectionlessEndpoint : BaseEndpoint, IEndpoint, IBoundEndpoint
+public sealed partial class ConnectionlessEndpoint : BaseEndpoint, IEndpoint, IBoundEndpoint
 {
     internal ConnectionlessEndpoint()
         : base(new Queue())

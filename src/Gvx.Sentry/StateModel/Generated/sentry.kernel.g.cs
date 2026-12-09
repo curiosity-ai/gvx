@@ -251,8 +251,10 @@ public sealed partial class Kernel
     public bool IOUringEnabled;
     public bool LandlockEnabled;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 MaxKeySetSize;
-    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DynamicBytesPoller HostNamePoller;
-    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DynamicBytesPoller DomainNamePoller;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DynamicBytesPoller HostNamePoller = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DynamicBytesPoller DomainNamePoller = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/kernel.KernelLog.</summary>
@@ -265,7 +267,8 @@ public sealed partial class KernelLog
     public long maxRecords;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 devkmsg;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Bool dmesgRestrict;
-    public global::Gvx.Sentry.StateModel.Waiter.Queue queue;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue queue = new();
     public global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Sentry.Kernel.KernelLogRecord> records;
     [GoType("int")]
     public long first;
@@ -435,7 +438,8 @@ public sealed partial class Task
     public bool haveSavedSignalMask;
     public ulong savedSignalMask;
     public global::Gvx.Sentry.StateModel.Abi.Linux.SignalStack signalStack;
-    public global::Gvx.Sentry.StateModel.Waiter.Queue signalQueue;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue signalQueue = new();
     public bool groupStopPending;
     public bool freezeOrdered;
     public bool hasFreezeCredit;
@@ -542,7 +546,8 @@ public sealed partial class TaskSet
 [Savable("pkg/sentry/kernel.ThreadGroup")]
 public sealed partial class ThreadGroup
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Kernel.ThreadGroupNode threadGroupNode;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.ThreadGroupNode threadGroupNode = new();
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.SignalHandlers? signalHandlers;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.PendingSignals pendingSignals;
     public bool groupStopDequeued;
@@ -722,7 +727,8 @@ public sealed partial class Pid
 {
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? t;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Bool ready;
-    public global::Gvx.Sentry.StateModel.Waiter.Queue notifier;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue notifier = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/kernel.pidFD.</summary>
@@ -942,11 +948,12 @@ public sealed partial class TaskSeccomp
 
 /// <summary>The saved fields of Go pkg/sentry/kernel.threadGroupNode.</summary>
 [Savable("pkg/sentry/kernel.threadGroupNode")]
-public partial struct ThreadGroupNode
+public sealed partial class ThreadGroupNode
 {
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.PIDNamespace? pidns;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 pidWithinNS;
-    public global::Gvx.Sentry.StateModel.Waiter.Queue eventQueue;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue eventQueue = new();
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? leader;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? execing;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.TaskList tasks;

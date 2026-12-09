@@ -23,3 +23,16 @@ public sealed partial class Filesystem
 public partial struct FilesystemType
 {
 }
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/sockfs.inode.</summary>
+[Savable("pkg/sentry/fsimpl/sockfs.inode")]
+public sealed partial class Inode
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAnonymous InodeAnonymous;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoopRefCount InodeNoopRefCount;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotDirectory InodeNotDirectory;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotSymlink InodeNotSymlink;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeWatches InodeWatches;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeFSOwned InodeFSOwned;
+}

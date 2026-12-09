@@ -601,6 +601,9 @@ public sealed partial class Dentry : IDentryImpl, IRefCounter, ICheckedObject, I
     public Watches? Watches() => _inode.Watches();
 
     /// <inheritdoc/>
+    public ILandlockSlot? LandlockSlot() => _inode;
+
+    /// <inheritdoc/>
     public void OnZeroWatches(IContext ctx)
     {
     }

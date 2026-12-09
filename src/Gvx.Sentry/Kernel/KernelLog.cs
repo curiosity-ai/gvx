@@ -126,7 +126,7 @@ public readonly record struct KernelLogRecord(ulong Seq, long Time, byte Facilit
 }
 
 /// <summary>The kernel log ring of one Kernel (Go KernelLog). Safe for concurrent callers.</summary>
-public sealed class KernelLog
+public sealed partial class KernelLog
 {
     private const int NoSavedConsole = -1;
 

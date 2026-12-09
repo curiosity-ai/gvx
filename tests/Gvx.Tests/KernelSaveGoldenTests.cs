@@ -11,7 +11,7 @@ namespace Gvx.Tests;
 [Collection(KernelFixtureCollection.Name)]
 public sealed class KernelSaveGoldenTests
 {
-    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "pidfd"];
+    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd"];
 
     /// <summary>
     /// The state model holds every field Go saves: a Go checkpoint loads into
@@ -127,7 +127,7 @@ public sealed class KernelSaveGoldenTests
             KernelTestFixture f = KernelTestFixture.Restore(Golden.Bytes("kernelsave", name + ".state"), orig);
             Assert.Null(f.K.Start());
             f.Dump();
-            ReplayAfterDump(f, golden);
+            ReplayAfterDump(f, golden, KernelSaveScenario.RestoreScript(name));
         }
     }
 
@@ -151,15 +151,25 @@ public sealed class KernelSaveGoldenTests
             KernelTestFixture f = KernelTestFixture.Restore(state, orig);
             Assert.Null(f.K.Start());
             f.Dump();
-            ReplayAfterDump(f, golden);
+            ReplayAfterDump(f, golden, KernelSaveScenario.RestoreScript(name));
         }
     }
 
     // Checks the dump f printed, then replays the operations of golden.
-    private static void ReplayAfterDump(KernelTestFixture f, string[] golden)
+    private static void ReplayAfterDump(KernelTestFixture f, string[] golden, string[]? script)
     {
         int i = f.Out.Count;
         Assert.Equal(golden[..i], f.Out);
+        if (script is not null)
+        {
+            SockTestFixture? sf = null;
+            foreach (string op in script)
+            {
+                KernelSaveScenario.Op(f, ref sf, op);
+            }
+            Assert.Equal(golden, f.Out);
+            return;
+        }
         while (i < golden.Length)
         {
             string line = golden[i];

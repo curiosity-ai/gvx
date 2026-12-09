@@ -42,9 +42,10 @@ public partial struct DentryMetadataFileDescriptionImpl
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.DynamicBytesPoller.</summary>
 [Savable("pkg/sentry/vfs.DynamicBytesPoller")]
-public partial struct DynamicBytesPoller
+public sealed partial class DynamicBytesPoller
 {
-    public global::Gvx.Sentry.StateModel.Waiter.Queue queue;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue queue = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint64 seq;
 }
 
@@ -57,7 +58,8 @@ public sealed partial class EpollInstance
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.DentryMetadataFileDescriptionImpl DentryMetadataFileDescriptionImpl;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.NoLockFD NoLockFD;
-    public global::Gvx.Sentry.StateModel.Waiter.Queue q;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue q = new();
     public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Vfs.EpollInterestKey, global::Gvx.Sentry.StateModel.Sentry.Vfs.EpollInterest?>? interest;
     public uint readySeq;
 }
@@ -149,7 +151,8 @@ public sealed partial class Inotify
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.DentryMetadataFileDescriptionImpl DentryMetadataFileDescriptionImpl;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.NoLockFD NoLockFD;
     public ulong id;
-    public global::Gvx.Sentry.StateModel.Waiter.Queue queue;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue queue = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.EventList events;
     public global::Gvx.State.GoSlice<byte> scratch;
     public int nextWatchMinusOne;
@@ -221,7 +224,8 @@ public sealed partial class MountNamespace
     public uint pending;
     public bool anon;
     public ulong originatorID;
-    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DynamicBytesPoller Poller;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DynamicBytesPoller Poller = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.MountPromiseOptions.</summary>
@@ -401,8 +405,10 @@ public partial struct EventList
 [Savable("pkg/sentry/vfs.fileLocks")]
 public sealed partial class FileLocks_
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Lock.Locks bsd;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Lock.Locks posix;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Lock.Locks bsd = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Lock.Locks posix = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.followerEntry.</summary>
@@ -444,7 +450,8 @@ public partial struct MountLockFlags
 [Savable("pkg/sentry/vfs.mountPromise")]
 public sealed partial class MountPromise
 {
-    public global::Gvx.Sentry.StateModel.Waiter.Queue wq;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue wq = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Bool resolved;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.MountPromiseOptions opts;
 }

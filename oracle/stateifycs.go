@@ -264,9 +264,24 @@ func (g *smGen) savedType(n *types.Named, st *types.Struct, i int) (types.Type, 
 }
 
 // walk queues the named structs that t reaches and records pointer targets.
+// smUnsavedEmpty reports whether n is a struct with no fields that is not
+// savable (it has no StateTypeName method), such as
+// tcpip.DefaultSocketOptionsHandler.
+func smUnsavedEmpty(n *types.Named) bool {
+	st, ok := n.Underlying().(*types.Struct)
+	if !ok || st.NumFields() != 0 {
+		return false
+	}
+	obj, _, _ := types.LookupFieldOrMethod(types.NewPointer(n), true, n.Obj().Pkg(), "StateTypeName")
+	return obj == nil
+}
+
 func (g *smGen) walk(t types.Type, work *[]*types.Named) {
 	switch u := t.(type) {
 	case *types.Named:
+		if smUnsavedEmpty(u) {
+			return
+		}
 		if _, ok := u.Underlying().(*types.Struct); ok {
 			*work = append(*work, u)
 			return
@@ -320,6 +335,7 @@ func (g *smGen) emitType(b *bytes.Buffer, t *smType) error {
 	}
 	fmt.Fprintf(b, "\n/// <summary>The saved fields of Go %s.%s.</summary>\n", t.pkg, t.name)
 	fmt.Fprintf(b, "[Savable(%q)]\npublic %s %s\n{\n", t.pkg+"."+t.name, kind, t.cs)
+	hasInit := false
 	for i := 0; i < st.NumFields(); i++ {
 		ft, ok := g.savedType(t.named, st, i)
 		if !ok {
@@ -359,8 +375,14 @@ func (g *smGen) emitType(b *bytes.Buffer, t *smType) error {
 		}
 		if init == "" {
 			init = ";"
+		} else {
+			hasInit = true
 		}
 		fmt.Fprintf(b, "    public %s %s%s\n", cs, name, init)
+	}
+	if hasInit && !t.class {
+		// C# runs the field initializers of a struct only in a constructor.
+		fmt.Fprintf(b, "\n    public %s()\n    {\n    }\n", t.cs)
 	}
 	b.WriteString("}\n")
 	return nil
@@ -382,6 +404,10 @@ func (g *smGen) csType(t types.Type, attrs *[]string, top bool) (string, string,
 	t = types.Unalias(t)
 	switch u := t.(type) {
 	case *types.Named:
+		if smUnsavedEmpty(u) {
+			// The wire engine saves it as an anonymous struct{}.
+			return "global::Gvx.State.GoEmpty", "", nil
+		}
 		if _, ok := u.Underlying().(*types.Struct); ok {
 			mt := g.types[u]
 			if mt == nil {

@@ -37,8 +37,17 @@ namespace Gvx.Sentry.Fsimpl.Kernfs;
 /// called with filesystem-wide locks held and must not reenter VFS unless
 /// documented.
 /// </summary>
-public abstract partial class Inode
+public abstract partial class Inode : ILandlockSlot
 {
+    // The Landlock object of the file (Go: landlock).
+    private LandlockFileSlot _landlock;
+
+    public LandlockObject? LandlockLookup() => _landlock.Lookup();
+
+    public void LandlockStoreLocked(LandlockObject obj) => _landlock.Store(obj);
+
+    public void LandlockRemoveLocked(LandlockObject obj) => _landlock.Remove(obj);
+
     private uint _devMajor;
     private uint _devMinor;
     private ulong _ino;
