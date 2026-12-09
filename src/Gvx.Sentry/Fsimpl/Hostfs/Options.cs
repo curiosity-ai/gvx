@@ -68,15 +68,19 @@ internal static class HostPaths
     {
         mode = 0;
         dev = ino = 0;
-        Span<byte> raw = stackalloc byte[256];
-        if (Posix.Fstatat(-100, CPath(p), raw, flags) < 0)
+        if (HostSys.StatPath(CPath(p), (flags & 0x100) == 0, out HostInfo info) != Errno.NOERRNO)
         {
             return false;
         }
-        Gvx.Fsutil.Stat st = Gvx.Fsutil.Fsutil.DecodeStat(raw);
-        mode = st.Mode;
-        dev = st.Dev;
-        ino = st.Ino;
+        mode = info.Perm | info.Kind switch
+        {
+            HostKind.Regular => (uint)Linux.S_IFREG,
+            HostKind.Dir => (uint)Linux.S_IFDIR,
+            HostKind.Symlink => (uint)Linux.S_IFLNK,
+            _ => 0u,
+        };
+        dev = info.Id.Dev;
+        ino = info.Id.Ino;
         return true;
     }
 

@@ -30,7 +30,7 @@ public sealed partial class Workspace
     private static long s_tmpSeq;
 
     // tmpfileUnlinkAtOnce: Linux removes the name of a file that the guest never links at once.
-    private const bool TmpfileUnlinkAtOnce = true;
+    private static readonly bool TmpfileUnlinkAtOnce = HostSys.Linux;
 
     // newTmpLeaf.
     private static string NewTmpLeaf() =>
@@ -114,7 +114,8 @@ public sealed partial class Workspace
                 e = new Entry { Attr = attr, Info = info };
                 return Errno.NOERRNO;
             }
-            if (err is not (Errno.EOPNOTSUPP or Errno.EISDIR or Errno.EINVAL))
+            // anonUnsupported: any error outside Linux (tmpfile_other.go).
+            if (HostSys.Linux && err is not (Errno.EOPNOTSUPP or Errno.EISDIR or Errno.EINVAL))
             {
                 return err;
             }

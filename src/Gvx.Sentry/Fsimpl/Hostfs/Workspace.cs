@@ -289,12 +289,18 @@ public sealed partial class Workspace
             opts.MetaDir = realMeta;
             opts.MetaDirResolved = true;
         }
-        int fd = Posix.Openat(-100 /* AT_FDCWD */, HostPaths.CPath(pinDir), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
+        int fd = Posix.Openat(HostRoot.AT_FDCWD, HostPaths.CPath(pinDir), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
         if (fd < 0)
         {
-            return $"hostfs: os.OpenRoot({GoQuote(pinDir)}): open {pinDir}: {GoErrText((Errno)(-fd))}";
+            return $"hostfs: os.OpenRoot({GoQuote(pinDir)}): open {pinDir}: {GoErrText(HostSys.Err(fd))}";
         }
-        return InitWorkspace(absPath, new HostRoot(fd, single), single, readOnly, opts, out ws);
+        var root = new HostRoot(fd, single);
+        if (root.ProbeVolume() is { } perr)
+        {
+            root.Close();
+            return perr;
+        }
+        return InitWorkspace(absPath, root, single, readOnly, opts, out ws);
     }
 
     private static string GoQuote(string s) => GoText.Quote(System.Text.Encoding.UTF8.GetBytes(s));
@@ -379,12 +385,16 @@ public sealed partial class Workspace
                 }
                 if (realMeta.Length != 0)
                 {
-                    int mfd = Posix.Openat(-100, HostPaths.CPath(realMeta), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
+                    int mfd = Posix.Openat(HostRoot.AT_FDCWD, HostPaths.CPath(realMeta), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
                     if (mfd < 0)
                     {
-                        return $"hostfs: os.OpenRoot(MetaDir {GoQuote(realMeta)}): open {realMeta}: {GoErrText((Errno)(-mfd))}";
+                        return $"hostfs: os.OpenRoot(MetaDir {GoQuote(realMeta)}): open {realMeta}: {GoErrText(HostSys.Err(mfd))}";
                     }
                     metaBackend = new HostRoot(mfd, "");
+                    if (metaBackend.ProbeVolume() is { } mperr)
+                    {
+                        return mperr;
+                    }
                     Errno merr = metaBackend.Lstat(".", out HostInfo metaInfo);
                     if (merr != Errno.NOERRNO)
                     {
@@ -519,9 +529,13 @@ public sealed partial class Workspace
     /// <summary>nowNano: monotonic nanoseconds for cache expiry.</summary>
     internal long NowNano() => _clock is { } c ? c() : (long)Stopwatch.GetElapsedTime(_clockStart).TotalNanoseconds;
 
-    // platformCaps (caps_linux.go).
+    // platformCaps (caps_linux.go and caps_darwin.go).
     internal static WorkspaceCaps PlatformCaps(HostRoot host, bool readOnly)
     {
+        if (HostSys.Darwin)
+        {
+            return PlatformCapsDarwin(host, readOnly);
+        }
         var caps = new WorkspaceCaps { CaseSensitive = true, NativeXattr = true, NativeRenameSwap = true, NativeFallocate = true };
         if (readOnly)
         {
@@ -569,6 +583,90 @@ public sealed partial class Workspace
             RemoveProbe(host, fa, b + "a");
         }
         return caps;
+    }
+
+    // platformCaps (caps_darwin.go): the case rule from fpathconf, a probe of
+    // Unicode normalization, and a probe of renameatx_np(RENAME_SWAP); the
+    // meta store keeps extended attributes.
+    private static WorkspaceCaps PlatformCapsDarwin(HostRoot host, bool readOnly)
+    {
+        var caps = new WorkspaceCaps
+        {
+            CaseSensitive = !host.CaseInsensitive(),
+            UnicodeNormalized = true,
+            NativeRenameSwap = true,
+            NativeFallocate = true,
+        };
+        if (ProbeNormalizes(host, readOnly, out bool normalizes))
+        {
+            caps.UnicodeNormalized = normalizes;
+        }
+        if (!readOnly)
+        {
+            caps.NativeRenameSwap = ProbeRenameSwap(host);
+        }
+        return caps;
+    }
+
+    // probeResolves (caps_probe.go): an entry under another case counts as found.
+    private static bool ProbeResolves(HostRoot host, string name, out bool found)
+    {
+        Errno err = host.Lstat(name, out _);
+        found = err == Errno.NOERRNO || err == ErrNameMismatch;
+        return found || IsNotExist(err);
+    }
+
+    // probeNormalizes (caps_probe.go): creates the NFC form and looks up the NFD form.
+    private static bool ProbeNormalizes(HostRoot host, bool readOnly, out bool normalizes)
+    {
+        normalizes = false;
+        if (readOnly)
+        {
+            return false;
+        }
+        string b = ProbeBase();
+        if (CreateProbeFile(host, b + "\u00c3\u00a9", out int fd) != Errno.NOERRNO)
+        {
+            return false;
+        }
+        try
+        {
+            return ProbeResolves(host, b + "e\u00cc\u0081", out normalizes);
+        }
+        finally
+        {
+            RemoveProbe(host, fd, b + "\u00c3\u00a9");
+        }
+    }
+
+    // probeRenameSwap (caps_darwin.go).
+    private static bool ProbeRenameSwap(HostRoot host)
+    {
+        string b = ProbeBase();
+        if (CreateProbeFile(host, b + "a", out int fa) != Errno.NOERRNO)
+        {
+            return false;
+        }
+        try
+        {
+            if (CreateProbeFile(host, b + "b", out int fb) != Errno.NOERRNO)
+            {
+                return false;
+            }
+            try
+            {
+                const uint RENAME_EXCHANGE = 2;
+                return host.Rename2At(host.RootFD, b + "a", host.RootFD, b + "b", RENAME_EXCHANGE) == Errno.NOERRNO;
+            }
+            finally
+            {
+                RemoveProbe(host, fb, b + "b");
+            }
+        }
+        finally
+        {
+            RemoveProbe(host, fa, b + "a");
+        }
     }
 
     private static long s_probeSeq;
@@ -628,6 +726,11 @@ public sealed partial class Workspace
 
     private static bool VolumeIDsTrusted(HostRoot host, bool readOnly)
     {
+        if (HostSys.Darwin)
+        {
+            // caps_ids_darwin.go: APFS only.
+            return HostSys.DarwinFsTypeName(host.RootFD, out string typ) == Errno.NOERRNO && typ == "apfs";
+        }
         switch ((ulong)host.FsType() & 0xffffffff)
         {
             case 0x4d44 or 0x2011bab0 or 0x5346544e or 0x7366746e or 0x6969 or 0x517b or 0xfe534d42 or 0xff534d42 or 0x65735546 or 0x01021997:

@@ -80,3 +80,53 @@ public class HostfsBench
         return n;
     }
 }
+
+// Twin of BenchmarkHostfsWorkspace: Workspace.Lookup (Go: Workspace.Stat)
+// through the name codec and the host backend, without the VFS.
+[Config(typeof(PortConfig))]
+public class HostfsWorkspaceBench
+{
+    private string _dir = "";
+    private Gvx.Sentry.Fsimpl.Hostfs.Workspace _w = null!;
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        _dir = Directory.CreateTempSubdirectory("hostfs-wsbench-").FullName;
+        Directory.CreateDirectory(Path.Combine(_dir, "sub", "Deep"));
+        File.WriteAllText(Path.Combine(_dir, "sub", "Deep", "y"), "y");
+        Errno err = Gvx.Sentry.Fsimpl.Hostfs.Workspace.OpenWorkspace(_dir, false, out Gvx.Sentry.Fsimpl.Hostfs.Workspace? w);
+        if (err != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException(err.ToString());
+        }
+        _w = w!;
+    }
+
+    [GlobalCleanup]
+    public void Cleanup()
+    {
+        _w.Close();
+        Directory.Delete(_dir, true);
+    }
+
+    [Benchmark(Description = "HostfsWorkspace/StatDeep")]
+    public void StatDeep()
+    {
+        Gvx.Sentry.Fsimpl.Hostfs.Workspace.CleanRelativePath("sub/Deep/y", out string rel);
+        if (_w.Lookup(rel, out _) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("missing");
+        }
+    }
+
+    [Benchmark(Description = "HostfsWorkspace/StatMiss")]
+    public void StatMiss()
+    {
+        Gvx.Sentry.Fsimpl.Hostfs.Workspace.CleanRelativePath("sub/Deep/missing", out string rel);
+        if (_w.Lookup(rel, out _) == Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("found");
+        }
+    }
+}

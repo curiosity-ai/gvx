@@ -221,7 +221,7 @@ public static class HostfsErrors
 /// directory descriptor pinned before lockdown, and walks never follow
 /// symbolic links.
 /// </summary>
-internal class HostRoot
+internal partial class HostRoot
 {
     private static readonly bool s_x64 = RuntimeInformation.ProcessArchitecture == Architecture.X64;
 
@@ -229,15 +229,22 @@ internal class HostRoot
     internal const int O_WRONLY = 1;
     internal const int O_RDWR = 2;
     internal const int O_ACCMODE = 3;
-    internal const int O_CREAT = 0x40;
-    internal const int O_EXCL = 0x80;
-    internal const int O_TRUNC = 0x200;
-    internal const int O_APPEND = 0x400;
-    internal const int O_NONBLOCK = 0x800;
-    internal const int O_CLOEXEC = 0x80000;
-    internal static readonly int O_DIRECTORY = s_x64 ? 0x10000 : 0x4000;
-    internal static readonly int O_NOFOLLOW = s_x64 ? 0x20000 : 0x8000;
+    [System.Runtime.Versioning.SupportedOSPlatformGuard("macos")]
+    private static readonly bool s_darwin = HostSys.Darwin;
+
+    // The open flags of the host (Linux, or macOS through DarwinLayout).
+    internal static readonly int O_CREAT = s_darwin ? DarwinLayout.O_CREAT : 0x40;
+    internal static readonly int O_EXCL = s_darwin ? DarwinLayout.O_EXCL : 0x80;
+    internal static readonly int O_TRUNC = s_darwin ? DarwinLayout.O_TRUNC : 0x200;
+    internal static readonly int O_APPEND = s_darwin ? DarwinLayout.O_APPEND : 0x400;
+    internal static readonly int O_NONBLOCK = s_darwin ? DarwinLayout.O_NONBLOCK : 0x800;
+    internal static readonly int O_CLOEXEC = s_darwin ? DarwinLayout.O_CLOEXEC : 0x80000;
+    internal static readonly int O_DIRECTORY = s_darwin ? DarwinLayout.O_DIRECTORY : s_x64 ? 0x10000 : 0x4000;
+    internal static readonly int O_NOFOLLOW = s_darwin ? DarwinLayout.O_NOFOLLOW : s_x64 ? 0x20000 : 0x8000;
     private static readonly long O_LARGEFILE = s_x64 ? 0 : 0x20000;
+
+    /// <summary>AT_FDCWD of the host.</summary>
+    internal static readonly int AT_FDCWD = HostSys.AtFdcwd;
 
     private const int AT_SYMLINK_NOFOLLOW = 0x100;
     private const int AT_REMOVEDIR = 0x200;
@@ -252,7 +259,7 @@ internal class HostRoot
     private const int S_IFMT = 0xF000;
 
     /// <summary>direntBufferSize: one getdents call (readdir_bufsize_other.go).</summary>
-    private const int DirentBufferSize = 8 * 1024;
+    private static readonly int DirentBufferSize = s_darwin ? DarwinLayout.DirentBufferSize : 8 * 1024;
 
     private int _dir;
 
@@ -277,7 +284,7 @@ internal class HostRoot
         return fd >= 0 ? FromResult(Posix.Close(fd)) : Errno.NOERRNO;
     }
 
-    internal static Errno FromResult(long r) => r < 0 ? (Errno)(-r) : Errno.NOERRNO;
+    internal static Errno FromResult(long r) => HostSys.Err(r);
 
     /// <summary>The bytes of a Latin-1 workspace name, NUL-terminated.</summary>
     internal static byte[] CName(string s)
@@ -314,6 +321,13 @@ internal class HostRoot
     /// <summary>hostOpenat: openat2 with RESOLVE_BENEATH and RESOLVE_NO_SYMLINKS, falling back to openat.</summary>
     private static int HostOpenat(int dirfd, ReadOnlySpan<byte> name, int flags, uint perm, out Errno err)
     {
+        if (s_darwin)
+        {
+            // openat_other.go: plain openat.
+            int dr = Posix.Openat(dirfd, name, flags, perm);
+            err = HostSys.Err(dr);
+            return dr;
+        }
         ulong mode = 0;
         const int O_TMPFILE = 0x410000;
         if ((flags & O_CREAT) != 0 || (flags & O_TMPFILE) == O_TMPFILE)
@@ -366,6 +380,11 @@ internal class HostRoot
             return false;
         }
         Span<byte> st = stackalloc byte[256];
+        if (s_darwin)
+        {
+            return DarwinFs.Fstatat(dirfd, name, st, DarwinLayout.AT_SYMLINK_NOFOLLOW) >= 0 &&
+                (BinaryPrimitives.ReadUInt16LittleEndian(st[DarwinLayout.StatMode..]) & S_IFMT) == 0xA000;
+        }
         if (Posix.Fstatat(dirfd, name, st, AT_SYMLINK_NOFOLLOW) < 0)
         {
             return false;
@@ -443,7 +462,7 @@ internal class HostRoot
         while (r == -(int)Errno.EINTR);
         if (r < 0)
         {
-            return (Errno)(-r);
+            return HostSys.Err(r);
         }
         info = StatxToHostInfo(st);
         return Errno.NOERRNO;
@@ -493,12 +512,33 @@ internal class HostRoot
         _ => HostKind.Other,
     };
 
-    internal static Errno FstatInfo(int fd, out HostInfo info) => StatxInfo(fd, "\0"u8, AT_EMPTY_PATH, out info);
+    internal static Errno FstatInfo(int fd, out HostInfo info) =>
+        s_darwin ? DarwinStat(fd, default, false, out info) : StatxInfo(fd, "\0"u8, AT_EMPTY_PATH, out info);
 
-    private static Errno FstatCreatedInfo(int fd, out HostInfo info) => StatxInfo(fd, "\0"u8, AT_EMPTY_PATH | AT_STATX_DONT_SYNC, out info);
+    private static Errno FstatCreatedInfo(int fd, out HostInfo info) =>
+        s_darwin ? DarwinStat(fd, default, false, out info) : StatxInfo(fd, "\0"u8, AT_EMPTY_PATH | AT_STATX_DONT_SYNC, out info);
 
     private static Errno LstatatInfo(int dirfd, ReadOnlySpan<byte> name, out HostInfo info) =>
-        StatxInfo(dirfd, name, AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT, out info);
+        s_darwin ? DarwinStat(dirfd, name, true, out info) : StatxInfo(dirfd, name, AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT, out info);
+
+    // fstatInfo and lstatatInfo (inode_darwin.go): fstat, or fstatat without following a link.
+    private static Errno DarwinStat(int fd, ReadOnlySpan<byte> name, bool at, out HostInfo info)
+    {
+        info = default;
+        Span<byte> st = stackalloc byte[DarwinLayout.StatBytes];
+        int r;
+        do
+        {
+            r = at ? DarwinFs.Fstatat(fd, name, st, DarwinLayout.AT_SYMLINK_NOFOLLOW) : DarwinFs.Fstat(fd, st);
+        }
+        while (r == -(int)Errno.EINTR);
+        if (r < 0)
+        {
+            return HostSys.Err(r);
+        }
+        info = DarwinLayout.StatToHostInfo(st);
+        return Errno.NOERRNO;
+    }
 
     public virtual Errno Lstat(string rel, out HostInfo info)
     {
@@ -514,7 +554,13 @@ internal class HostRoot
         }
         try
         {
-            return LstatatInfo(parent, CName(name), out info);
+            byte[] n = CName(name);
+            Errno lerr = LstatatInfo(parent, n, out info);
+            if (lerr == Errno.NOERRNO)
+            {
+                info = MarkVolumeAt(info, parent, n);
+            }
+            return lerr;
         }
         finally
         {
@@ -522,20 +568,52 @@ internal class HostRoot
         }
     }
 
-    public virtual Errno Fstat(int fd, out HostInfo info) => FstatInfo(fd, out info);
+    public virtual Errno Fstat(int fd, out HostInfo info)
+    {
+        Errno err = FstatInfo(fd, out info);
+        if (err == Errno.NOERRNO)
+        {
+            info = MarkVolumeFD(info, fd);
+        }
+        return err;
+    }
 
-    public virtual Errno FstatDir(int dir, out HostInfo info) => FstatInfo(dir, out info);
+    public virtual Errno FstatDir(int dir, out HostInfo info)
+    {
+        Errno err = FstatInfo(dir, out info);
+        if (err == Errno.NOERRNO)
+        {
+            info = MarkVolumeFD(info, dir);
+        }
+        return err;
+    }
 
     public virtual Errno LstatAt(int dir, string name, out HostInfo info)
     {
         info = default;
         Errno err = CheckChildName(name);
-        return err != Errno.NOERRNO ? err : LstatatInfo(dir, CName(name), out info);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        byte[] n = CName(name);
+        err = LstatatInfo(dir, n, out info);
+        if (err == Errno.NOERRNO)
+        {
+            info = MarkVolumeAt(info, dir, n);
+        }
+        return err;
     }
 
     /// <summary>openAnonAt (tmpfile_linux.go): a native unnamed file in dir.</summary>
     public virtual Errno OpenAnonAt(int dir, out int fd)
     {
+        if (!HostSys.Linux)
+        {
+            // tmpfile_other.go: no native O_TMPFILE.
+            fd = -1;
+            return HostfsErrors.ErrHostUnsupported;
+        }
         fd = OpenatRetry(dir, ".\0"u8, 0x400000 | O_DIRECTORY | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0x180, out Errno err);
         return err;
     }
@@ -588,6 +666,7 @@ internal class HostRoot
             Posix.Close(fd);
             return err;
         }
+        info = MarkVolumeFD(info, fd);
         h = fd;
         return Errno.NOERRNO;
     }
@@ -599,7 +678,7 @@ internal class HostRoot
     internal static Errno CloseDirFd(int dir) => FromResult(Posix.Close(dir));
 
     /// <summary>caseInsensitive: the volume resolves names that differ in case to one entry (Linux: never).</summary>
-    public virtual bool CaseInsensitive() => false;
+    public virtual bool CaseInsensitive() => _caseFold;
 
     /// <summary>caseVerified: the backend itself fails a lookup whose case differs from the stored name.</summary>
     public virtual bool CaseVerified() => false;
@@ -610,7 +689,16 @@ internal class HostRoot
         fd = -1;
         info = default;
         Errno err = CheckChildName(name);
-        return err != Errno.NOERRNO ? err : OpenIn(dir, CName(name), flags, perm, out fd, out info);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = OpenIn(dir, CName(name), flags, perm, out fd, out info);
+        if (err == Errno.NOERRNO)
+        {
+            info = MarkVolumeFD(info, fd);
+        }
+        return err;
     }
 
     public virtual Errno Open(string rel, int flags, uint perm, out int fd, out HostInfo info)
@@ -673,7 +761,7 @@ internal class HostRoot
         if (r < 0)
         {
             Posix.Close(h);
-            return (Errno)(-r);
+            return HostSys.Err(r);
         }
         fd = h;
         return Errno.NOERRNO;
@@ -693,7 +781,7 @@ internal class HostRoot
         if (err != Errno.NOERRNO)
         {
             Posix.Close(h);
-            Posix.Unlinkat(parent, name, 0);
+            HostSys.Unlinkat(parent, name, false);
             return err;
         }
         fd = h;
@@ -712,14 +800,14 @@ internal class HostRoot
             return err;
         }
         byte[] n = CName(name);
-        return FromResult(Retry((dir, n, mode & 0x7FF), static s => Posix.Mkdirat(s.dir, s.n, s.Item3)));
+        return FromResult(Retry((dir, n, mode & 0x7FF), static s => HostSys.Mkdirat(s.dir, s.n, s.Item3)));
     }
 
-    public virtual Errno UnlinkAt(int dir, string name) => UnlinkIn(dir, name, 0);
+    public virtual Errno UnlinkAt(int dir, string name) => UnlinkIn(dir, name, false);
 
-    public virtual Errno RmdirAt(int dir, string name) => UnlinkIn(dir, name, AT_REMOVEDIR);
+    public virtual Errno RmdirAt(int dir, string name) => UnlinkIn(dir, name, true);
 
-    private static Errno UnlinkIn(int dir, string name, int flags)
+    private static Errno UnlinkIn(int dir, string name, bool flags)
     {
         Errno err = CheckChildName(name);
         if (err != Errno.NOERRNO)
@@ -727,7 +815,7 @@ internal class HostRoot
             return err;
         }
         byte[] n = CName(name);
-        return FromResult(Retry((dir, n, flags), static s => Posix.Unlinkat(s.dir, s.n, s.flags)));
+        return FromResult(Retry((dir, n, flags), static s => HostSys.Unlinkat(s.dir, s.n, s.flags)));
     }
 
     public virtual Errno Unlink(string rel)
@@ -744,7 +832,7 @@ internal class HostRoot
         try
         {
             byte[] n = CName(name);
-            return FromResult(Retry((parent, n), static s => Posix.Unlinkat(s.parent, s.n, 0)));
+            return FromResult(Retry((parent, n), static s => HostSys.Unlinkat(s.parent, s.n, false)));
         }
         finally
         {
@@ -767,7 +855,7 @@ internal class HostRoot
             return err;
         }
         byte[] o = CName(oldName), n = CName(newName);
-        return FromResult(Retry((oldDir, o, newDir, n, flags), static s => Posix.Renameat2(s.oldDir, s.o, s.newDir, s.n, s.flags)));
+        return FromResult(Retry((oldDir, o, newDir, n, flags), static s => HostSys.Renameat2(s.oldDir, s.o, s.newDir, s.n, s.flags)));
     }
 
     public virtual Errno LinkAt(int oldDir, string oldName, int newDir, string newName)
@@ -782,7 +870,7 @@ internal class HostRoot
             return err;
         }
         byte[] o = CName(oldName), n = CName(newName);
-        return FromResult(Retry((oldDir, o, newDir, n), static s => Posix.Linkat(s.oldDir, s.o, s.newDir, s.n, 0)));
+        return FromResult(Retry((oldDir, o, newDir, n), static s => HostSys.Linkat(s.oldDir, s.o, s.newDir, s.n)));
     }
 
     public virtual Errno SymlinkAt(int dir, string name, string target)
@@ -793,7 +881,7 @@ internal class HostRoot
             return err;
         }
         byte[] n = CName(name), t = CName(target);
-        return FromResult(Retry((dir, n, t), static s => Posix.Symlinkat(s.t, s.dir, s.n)));
+        return FromResult(Retry((dir, n, t), static s => HostSys.Symlinkat(s.t, s.dir, s.n)));
     }
 
     public virtual Errno Readlink(string rel, out string target)
@@ -834,12 +922,12 @@ internal class HostRoot
             long n;
             do
             {
-                n = Posix.Readlinkat(parent, name, buf);
+                n = HostSys.Readlinkat(parent, name, buf);
             }
             while (n == -(long)Errno.EINTR);
             if (n < 0)
             {
-                return (Errno)(-n);
+                return HostSys.Err(n);
             }
             if (n < size)
             {
@@ -864,10 +952,16 @@ internal class HostRoot
                 return cerr;
             }
         }
-        const long UTIME_OMIT = (1L << 30) - 2;
+        long UTIME_OMIT = s_darwin ? DarwinLayout.UTIME_OMIT : (1L << 30) - 2;
         var ts = new InteropTimespec[2];
         ts[0] = atime is { } a ? new InteropTimespec { Sec = FloorDiv(a), Nsec = a - (FloorDiv(a) * 1_000_000_000L) } : new InteropTimespec { Nsec = UTIME_OMIT };
         ts[1] = mtime is { } m ? new InteropTimespec { Sec = FloorDiv(m), Nsec = m - (FloorDiv(m) * 1_000_000_000L) } : new InteropTimespec { Nsec = UTIME_OMIT };
+        if (s_darwin)
+        {
+            // chtimesIn (inode_unix.go): utimensat without following a link.
+            byte[] dn = CName(name);
+            return FromResult(Retry((dir, dn, ts), static s => DarwinFs.Utimensat(s.dir, s.dn, s.ts, DarwinLayout.AT_SYMLINK_NOFOLLOW)));
+        }
         byte[] n = name == "." ? CName("") : CName(name);
         int flags = name == "." ? AT_EMPTY_PATH : AT_SYMLINK_NOFOLLOW;
         if (name == ".")
@@ -906,6 +1000,10 @@ internal class HostRoot
 
     private static Errno ReadDirFile(int fd, List<HostDirEntry> outList)
     {
+        if (s_darwin)
+        {
+            return ReadDirDarwin(fd, outList);
+        }
         byte[] buf = new byte[DirentBufferSize];
         while (true)
         {
@@ -917,7 +1015,7 @@ internal class HostRoot
             while (n == -(long)Errno.EINTR);
             if (n < 0)
             {
-                return (Errno)(-n);
+                return HostSys.Err(n);
             }
             if (n == 0)
             {
@@ -973,6 +1071,37 @@ internal class HostRoot
         }
     }
 
+    // forEachDirent over the darwin records of internal/xsys/unix Getdirentries.
+    private static Errno ReadDirDarwin(int fd, List<HostDirEntry> outList)
+    {
+        int r = DarwinFs.ReadDir(fd, (fd, outList), static (s, rec) =>
+        {
+            if (!DarwinLayout.ParseDirent(rec, out ulong ino, out byte typ, out ReadOnlySpan<byte> nameBytes))
+            {
+                return 0;
+            }
+            string name = FromBytes(nameBytes);
+            if (!DirentKind(typ, out HostKind kind))
+            {
+                Errno serr = LstatatInfo(s.fd, CName(name), out HostInfo info);
+                if (serr == Errno.ENOENT)
+                {
+                    return 0;
+                }
+                if (serr != Errno.NOERRNO)
+                {
+                    return -(int)serr - 0x10000;
+                }
+                s.outList.Add(new HostDirEntry(name, info.Kind, info.Id.Ino));
+                return 0;
+            }
+            s.outList.Add(new HostDirEntry(name, kind, ino));
+            return 0;
+        });
+        // A visitor error carries a Linux errno below -0x10000.
+        return r < -0x10000 ? (Errno)(-(r + 0x10000)) : HostSys.Err(r);
+    }
+
     private static bool DirentKind(byte t, out HostKind kind)
     {
         switch (t)
@@ -1006,7 +1135,7 @@ internal class HostRoot
         {
             return err;
         }
-        Errno serr = FromResult(Posix.Fsync(fd));
+        Errno serr = FromResult(HostSys.Fsync(fd));
         Errno cerr = FromResult(Posix.Close(fd));
         return serr != Errno.NOERRNO ? serr : cerr;
     }
@@ -1015,6 +1144,22 @@ internal class HostRoot
     public virtual Errno Statfs(out HostVolume v)
     {
         v = default;
+        if (s_darwin)
+        {
+            Span<byte> dst = stackalloc byte[DarwinLayout.StatfsBytes];
+            int dr;
+            do
+            {
+                dr = DarwinFs.Fstatfs(_dir, dst);
+            }
+            while (dr == -(int)Errno.EINTR);
+            if (dr < 0)
+            {
+                return HostSys.Err(dr);
+            }
+            v = DarwinLayout.StatfsToVolume(dst);
+            return Errno.NOERRNO;
+        }
         Span<byte> st = stackalloc byte[120];
         int r;
         do
@@ -1024,7 +1169,7 @@ internal class HostRoot
         while (r == -(int)Errno.EINTR);
         if (r < 0)
         {
-            return (Errno)(-r);
+            return HostSys.Err(r);
         }
         // struct statfs on 64-bit Linux: type, bsize, blocks, bfree, bavail,
         // files, ffree (8 bytes each), fsid (8), namelen, frsize (8 each).
@@ -1041,11 +1186,7 @@ internal class HostRoot
     }
 
     /// <summary>The f_type of the root volume.</summary>
-    public long FsType()
-    {
-        Span<byte> st = stackalloc byte[120];
-        return Posix.Fstatfs(_dir, st) < 0 ? 0 : BinaryPrimitives.ReadInt64LittleEndian(st);
-    }
+    public long FsType() => HostSys.LinuxFsType(_dir);
 
     /// <summary>chmodAt (inode_linux.go), without the open-file form.</summary>
     /// <summary>
@@ -1070,6 +1211,11 @@ internal class HostRoot
             return err;
         }
         byte[] n = CName(name);
+        if (s_darwin)
+        {
+            // chmodAt (inode_darwin.go).
+            return FromResult(Retry((dir, n, mode), static s => DarwinFs.Fchmodat(s.dir, s.n, s.mode, DarwinLayout.AT_SYMLINK_NOFOLLOW)));
+        }
         err = FromResult(Retry((dir, n, mode), static s => Posix.Fchmodat2(s.dir, s.n, s.mode, AT_SYMLINK_NOFOLLOW)));
         if (err != Errno.ENOSYS && err != Errno.EOPNOTSUPP)
         {
@@ -1107,6 +1253,22 @@ internal class HostRoot
     /// <summary>chownAt (inode_linux.go): fchownat with AT_EMPTY_PATH and AT_SYMLINK_NOFOLLOW; -1 keeps an id.</summary>
     public virtual Errno ChownAt(int dir, string name, int uid, int gid, int fd)
     {
+        if (s_darwin)
+        {
+            // chownAt (inode_darwin.go).
+            if (fd >= 0 || name == ".")
+            {
+                int t = fd >= 0 ? fd : dir;
+                return FromResult(Retry((t, uid, gid), static s => DarwinFs.Fchown(s.t, s.uid, s.gid)));
+            }
+            Errno derr = CheckChildName(name);
+            if (derr != Errno.NOERRNO)
+            {
+                return derr;
+            }
+            byte[] dn = CName(name);
+            return FromResult(Retry((dir, dn, uid, gid), static s => DarwinFs.Fchownat(s.dir, s.dn, s.uid, s.gid, DarwinLayout.AT_SYMLINK_NOFOLLOW)));
+        }
         if (fd >= 0 || name == ".")
         {
             int target = fd >= 0 ? fd : dir;
@@ -1121,7 +1283,7 @@ internal class HostRoot
         return FromResult(Retry((dir, n, uid, gid), static s => Posix.Fchownat(s.dir, s.n, s.uid, s.gid, AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW)));
     }
 
-    public Errno ChmodFd(int fd, uint mode) => FromResult(Retry((fd, mode), static s => Posix.Fchmod(s.fd, s.mode & 0xFFF)));
+    public Errno ChmodFd(int fd, uint mode) => FromResult(Retry((fd, mode), static s => HostSys.Fchmod(s.fd, s.mode & 0xFFF)));
 
     // Xattr calls (xattr_linux.go).
 
@@ -1135,6 +1297,11 @@ internal class HostRoot
     public static Errno GetXattr(int fd, string name, out byte[] value)
     {
         value = [];
+        if (!HostSys.Linux)
+        {
+            // xattr_other.go: the meta store keeps every attribute.
+            return HostfsErrors.ErrHostUnsupported;
+        }
         byte[] n = XattrName(name);
         while (true)
         {
@@ -1170,6 +1337,11 @@ internal class HostRoot
 
     public static Errno ListXattr(int fd, List<string> names)
     {
+        if (!HostSys.Linux)
+        {
+            // xattr_other.go: the meta store keeps every attribute.
+            return HostfsErrors.ErrHostUnsupported;
+        }
         while (true)
         {
             long size;
@@ -1214,34 +1386,44 @@ internal class HostRoot
 
     public static Errno SetXattr(int fd, string name, byte[] value, uint flags)
     {
+        if (!HostSys.Linux)
+        {
+            // xattr_other.go: the meta store keeps every attribute.
+            return HostfsErrors.ErrHostUnsupported;
+        }
         byte[] n = XattrName(name);
         return FromResult(Retry((fd, n, value, flags), static s => Posix.Fsetxattr(s.fd, s.n, s.value, (int)s.flags)));
     }
 
     public static Errno RemoveXattr(int fd, string name)
     {
+        if (!HostSys.Linux)
+        {
+            // xattr_other.go: the meta store keeps every attribute.
+            return HostfsErrors.ErrHostUnsupported;
+        }
         byte[] n = XattrName(name);
         return FromResult(Retry((fd, n), static s => Posix.Fremovexattr(s.fd, s.n)));
     }
 
     /// <summary>nativeXattrRefused: EPERM or EOPNOTSUPP.</summary>
-    internal static bool NativeXattrRefused(Errno e) => e is Errno.EPERM or Errno.EOPNOTSUPP;
+    internal static bool NativeXattrRefused(Errno e) => HostSys.Linux && e is Errno.EPERM or Errno.EOPNOTSUPP;
 
     /// <summary>nativeXattrError.</summary>
-    internal static Errno NativeXattrError(Errno e) => e switch
+    internal static Errno NativeXattrError(Errno e) => !HostSys.Linux ? HostfsErrors.TranslateHostError(e) : e switch
     {
         Errno.ENODATA or Errno.ENOSPC or Errno.EDQUOT or Errno.E2BIG or Errno.ERANGE or Errno.EEXIST or Errno.EROFS => e,
         _ => HostfsErrors.TranslateHostError(e),
     };
 
     /// <summary>allocateNative: fallocate on the descriptor.</summary>
-    public static Errno Fallocate(int fd, uint mode, long off, long length) =>
+    public static Errno Fallocate(int fd, uint mode, long off, long length) => s_darwin ? HostSys.DarwinAllocate(fd, mode, off, length) :
         FromResult(Retry((fd, mode, off, length), static s => Posix.Fallocate(s.fd, (int)s.mode, s.off, s.length)));
 
     /// <summary>setFileSize: ftruncate.</summary>
     public static Errno Ftruncate(int fd, long size) => FromResult(Retry((fd, size), static s => Posix.Ftruncate(s.fd, s.size)));
 
-    public static Errno Fsync(int fd) => FromResult(Retry(fd, static s => Posix.Fsync(s)));
+    public static Errno Fsync(int fd) => FromResult(Retry(fd, static s => HostSys.Fsync(s)));
 
     /// <summary>File.ReadAt: reads until p is full, the end of file (GoErr.EOF), or an error.</summary>
     public static Errno ReadAt(int fd, Span<byte> p, long off, out int n)
@@ -1256,7 +1438,7 @@ internal class HostRoot
             }
             if (r < 0)
             {
-                return (Errno)(-r);
+                return HostSys.Err(r);
             }
             if (r == 0)
             {
@@ -1280,7 +1462,7 @@ internal class HostRoot
             }
             if (r < 0)
             {
-                return (Errno)(-r);
+                return HostSys.Err(r);
             }
             n += (int)r;
         }

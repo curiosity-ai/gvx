@@ -325,15 +325,7 @@ internal static class ProcessWatches
     /// <summary>hostWatchLimit: the cap from RLIMIT_NOFILE (prlimit64); a failed query gives the smallest cap.</summary>
     public static int HostWatchLimit()
     {
-        Span<byte> rl = stackalloc byte[16];
-        const ulong RLIMIT_NOFILE = 7;
-        long r = Posix.Syscall6(Workspace.IsX64 ? 302 : 261, 0, RLIMIT_NOFILE, 0, 0, rl);
-        if (r < 0)
-        {
-            return MinWatchedDentries;
-        }
-        ulong cur = System.Buffers.Binary.BinaryPrimitives.ReadUInt64LittleEndian(rl);
-        return LimitFromNofile(cur, WatchFDReserve);
+        return HostSys.NofileSoft(out ulong cur) ? LimitFromNofile(cur, WatchFDReserve) : MinWatchedDentries;
     }
 }
 

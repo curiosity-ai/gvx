@@ -5,10 +5,13 @@ package main
 // the fixed tree of golden_hostfs.go through the script interpreter.
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"z.gfire.dev/gvx/pkg/fspath"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/hostfs"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
 	"z.gfire.dev/gvx/pkg/usermem"
 )
@@ -62,6 +65,45 @@ func BenchmarkHostfs(b *testing.B) {
 			n, err := fd.PRead(st.ctx, usermem.BytesIOSequence(buf), 4096, vfs.ReadOptions{})
 			if err != nil || n != 4096 {
 				b.Fatal(n, err)
+			}
+		}
+	})
+}
+
+// BenchmarkHostfsWorkspace drives the Workspace API without the VFS: Stat
+// resolves through the name codec and the host backend (HostRoot.LstatAt and
+// the volume trust that macOS adds). The C# twin calls Workspace.Lookup.
+func BenchmarkHostfsWorkspace(b *testing.B) {
+	open := func(b *testing.B) *hostfs.Workspace {
+		dir := b.TempDir()
+		if err := os.MkdirAll(filepath.Join(dir, "sub", "Deep"), 0o755); err != nil {
+			b.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "sub", "Deep", "y"), []byte("y"), 0o644); err != nil {
+			b.Fatal(err)
+		}
+		w, err := hostfs.OpenWorkspace(dir, false)
+		if err != nil {
+			b.Fatal(err)
+		}
+		b.Cleanup(func() { w.Close() })
+		return w
+	}
+	b.Run("StatDeep", func(b *testing.B) {
+		w := open(b)
+		b.ReportAllocs()
+		for b.Loop() {
+			if _, _, err := w.Stat("sub/Deep/y"); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+	b.Run("StatMiss", func(b *testing.B) {
+		w := open(b)
+		b.ReportAllocs()
+		for b.Loop() {
+			if _, _, err := w.Stat("sub/Deep/missing"); err == nil {
+				b.Fatal("found")
 			}
 		}
 	})
