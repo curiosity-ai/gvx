@@ -898,6 +898,31 @@ var kernelSaveScenarios = []struct {
 		"sock fwrite 4 626967",
 		"fs getdents 2",
 	}},
+	// eventfds, one in semaphore mode, with a counter, watched by an epoll
+	// instance with a Unix socket, whose queues hold the interests' waiters;
+	// and a handler for the last signal, 64.
+	{"eventfd", []string{
+		"sigaction 1 64 h 0x0 0x0",
+		"vfs eventfd 3 0",
+		"vfs eventfd 2 1",
+		"sock pair 1 1 0",
+		"vfs epoll",
+		"vfs ctl 4 1 0 0x1 7",
+		"vfs ctl 4 1 2 0x1 8",
+		"vfs ctl 4 1 3 0x4 9",
+		"sock fwrite 0 0500000000000000",
+	}, []string{
+		"vfs wait 4 4",
+		"sock fread 1 8",
+		"sock fread 1 8",
+		"sock fread 0 8",
+		"sock send 3 0 6869",
+		"vfs wait 4 4",
+		"sock fwrite 1 0100000000000000",
+		"sock fread 1 8",
+		"kill 1 1 64",
+		"sigreturn 1",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a

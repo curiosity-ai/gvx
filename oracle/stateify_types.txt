@@ -135,7 +135,7 @@ pkg/sentry/kernel.Task
 pkg/sentry/kernel.TaskImage
 pkg/sentry/kernel.TaskSet
 pkg/sentry/kernel.ThreadGroup
-pkg/sentry/kernel.Timekeeper
+*pkg/sentry/kernel.Timekeeper
 *pkg/sentry/kernel.UTSNamespace
 pkg/sentry/kernel.UserCounters
 pkg/sentry/kernel.VDSOParamPage
@@ -263,7 +263,7 @@ pkg/sentry/vfs/memxattr.SimpleExtendedAttributes
 pkg/waiter.Queue
 pkg/waiter.waiterList
 *pkg/sentry/fsimpl/devtmpfs.FilesystemType
-pkg/sentry/fsimpl/dev.FilesystemType
+*pkg/sentry/fsimpl/dev.FilesystemType
 *pkg/sentry/fsimpl/tmpfs.symlink
 *pkg/sentry/fsimpl/tmpfs.deviceFile
 *pkg/sentry/fsimpl/kernfs.DynamicBytesFD
@@ -421,3 +421,17 @@ pkg/sentry/fsimpl/ext4lite.inode
 *pkg/sentry/fsimpl/overlay.directoryFD
 *pkg/sentry/fsimpl/overlay.regularFileFD
 *pkg/sentry/fsimpl/overlay.ioRegularFileFD
+*runsc/boot.sandboxNetstackCreator
+*pkg/sentry/fsimpl/eventfd.EventFileDescription
+*pkg/sentry/fsimpl/proc.conntrackMaxFile
+*pkg/sentry/fsimpl/proc.conntrackCountFile
+pkg/sentry/devices/memdev.nullDevice
+pkg/sentry/devices/memdev.zeroDevice
+pkg/sentry/devices/memdev.fullDevice
+pkg/sentry/devices/memdev.randomDevice
+pkg/sentry/devices/memdev.kmsgDevice
+pkg/sentry/devices/ttydev.ttyDevice
+pkg/sentry/devices/tundev.tunDevice
+pkg/sentry/fsimpl/fuse.fuseDevice
+*pkg/sentry/fsimpl/fuse.FilesystemType
+*pkg/sentry/fsimpl/erofs.FilesystemType

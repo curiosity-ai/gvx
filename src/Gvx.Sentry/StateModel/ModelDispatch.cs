@@ -14,6 +14,7 @@ namespace Gvx.Sentry.StateModel;
 /// <summary>Interface dispatch of <see cref="ModelSaver"/>.</summary>
 internal static class ModelDispatch
 {
+
     /// <summary>The model of a live object that a Go interface holds by pointer.</summary>
     internal static object? Iface(this ModelSaver s, object? live)
     {
@@ -28,6 +29,7 @@ internal static class ModelDispatch
         return live switch
         {
             KernelPkg.Kernel k => k.ToModel(s),
+            KernelPkg.Timekeeper tk => tk.ToModel(s),
             KernelPkg.IntervalTimer it => it.ToModel(s),
             Ktime.SampledTimer st => st.ToModel(s),
             Ktime.SyntheticTimer st => st.ToModel(s),
@@ -45,6 +47,7 @@ internal static class ModelDispatch
             Vfs.EpollInterest epi => epi.ToModel(s),
             Vfs.Inotify i => i.ToModel(s),
             Vfs.OPathFD o => o.ToModel(s),
+            Fsimpl.Eventfd.EventFileDescription e => e.ToModel(s),
             KernelPkg.FDTable t => t.ToModel(s),
             KernelPkg.Pipe.VFSPipeFD fd => fd.ToModel(s),
             KernelPkg.PidFD fd => fd.ToModel(s),
@@ -140,10 +143,23 @@ internal static class ModelDispatch
                 ?? Fsimpl.Ext4lite.Ext4Models.Model(s, live)
                 ?? Fsimpl.Gofer.GoferModels.Model(s, live)
                 ?? Fsimpl.Overlay.OverlayModels.Model(s, live)
+                ?? StateModelHooks.ExternalModel?.Invoke(s, live)
                 ?? Fsimpl.Cgroupfs.CgroupfsModels.Model(s, live)
                 ?? throw new StateException($"{live.GetType().FullName} is not saved by the port"),
         };
     }
+
+    /// <summary>The model of a filesystem type that Go registers by pointer.</summary>
+    internal static object FsTypePointer(this ModelSaver s, Vfs.IFilesystemType live) => live switch
+    {
+        Tmpfs.FilesystemType t => t.ToModel(s),
+        Cg2.FilesystemType t => t.ToModel(s),
+        Fsimpl.Mqfs.FilesystemType t => t.ToModel(s),
+        Fsimpl.Dev.FilesystemType => s.TryGet(live, out StateModel.Sentry.Fsimpl.Dev.FilesystemType d) ? d : s.Add(live, new StateModel.Sentry.Fsimpl.Dev.FilesystemType()),
+        Fsimpl.Erofs.FilesystemType => s.TryGet(live, out StateModel.Sentry.Fsimpl.Erofs.FilesystemType e) ? e : s.Add(live, new StateModel.Sentry.Fsimpl.Erofs.FilesystemType()),
+        Fsimpl.Fuse.FilesystemType => s.TryGet(live, out StateModel.Sentry.Fsimpl.Fuse.FilesystemType f) ? f : s.Add(live, new StateModel.Sentry.Fsimpl.Fuse.FilesystemType()),
+        _ => s.Iface(live)!,
+    };
 
     /// <summary>The model of a live object that a Go interface holds by value.</summary>
     internal static object? IfaceByValue(this ModelSaver s, object? live)
@@ -159,6 +175,14 @@ internal static class ModelDispatch
             Fsimpl.Dev.FilesystemType => new StateModel.Sentry.Fsimpl.Dev.FilesystemType(),
             Fsimpl.Host.FilesystemType => new StateModel.Sentry.Fsimpl.Host.FilesystemType(),
             Fsimpl.Ext4lite.FilesystemType => new StateModel.Sentry.Fsimpl.Ext4lite.FilesystemType(),
+            Devices.Memdev.NullDevice => new StateModel.Sentry.Devices.Memdev.NullDevice(),
+            Devices.Memdev.ZeroDevice => new StateModel.Sentry.Devices.Memdev.ZeroDevice(),
+            Devices.Memdev.FullDevice => new StateModel.Sentry.Devices.Memdev.FullDevice(),
+            Devices.Memdev.RandomDevice => new StateModel.Sentry.Devices.Memdev.RandomDevice(),
+            Devices.Memdev.KmsgDevice => new StateModel.Sentry.Devices.Memdev.KmsgDevice(),
+            Devices.Ttydev.TtyDevice => new StateModel.Sentry.Devices.Ttydev.TtyDevice(),
+            Devices.Tundev.TunDevice => new StateModel.Sentry.Devices.Tundev.TunDevice(),
+            Fsimpl.Fuse.FuseDevice => new StateModel.Sentry.Fsimpl.Fuse.FuseDevice(),
             null => null,
             _ => throw new StateException($"{live.GetType().FullName} held by value is not saved by the port"),
         };
@@ -229,6 +253,7 @@ internal static class ModelDispatch
         Vfs.EpollInstance ep => ep.ToModel(s).vfsfd,
         Vfs.Inotify i => i.ToModel(s).vfsfd,
         Vfs.OPathFD o => o.ToModel(s).vfsfd,
+        Fsimpl.Eventfd.EventFileDescription e => e.ToModel(s).vfsfd,
         _ => Fsimpl.Overlay.OverlayModels.FileDescriptionModel(s, impl)
             ?? throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };

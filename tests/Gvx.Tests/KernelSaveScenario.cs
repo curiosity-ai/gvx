@@ -126,6 +126,11 @@ internal static class KernelSaveScenario
             "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
         ],
         "whiteout" => ["fs mount devtmpfs", "fs mknod 0 wh1 0o20000 0 0", "fs mknod 0 wh2 0o20000 0 0", "fs open 0 / 0x10000"],
+        "eventfd" =>
+        [
+            "sigaction 1 64 h 0x0 0x0", "vfs eventfd 3 0", "vfs eventfd 2 1", "sock pair 1 1 0", "vfs epoll", "vfs ctl 4 1 0 0x1 7",
+            "vfs ctl 4 1 2 0x1 8", "vfs ctl 4 1 3 0x4 9", "sock fwrite 0 0500000000000000",
+        ],
         "overlaymf" =>
         [
             "fs mount tmpfs", "fs open 0 low 0x42", "sock fwrite 0 6c6f776572", "close 1 0", "fs pmount /", "fs overlay 1 0",
@@ -245,6 +250,11 @@ internal static class KernelSaveScenario
             "fs openat 1 ../new.txt 0", "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../new.txt", "fs stat 1 ../gone",
         ],
         "whiteout" => ["fs stat 0 wh1", "fs mknodat 0 wh3 0o20000 0 0", "fs stat 0 wh2", "fs stat 0 wh3"],
+        "eventfd" =>
+        [
+            "vfs wait 4 4", "sock fread 1 8", "sock fread 1 8", "sock fread 0 8", "sock send 3 0 6869", "vfs wait 4 4",
+            "sock fwrite 1 0100000000000000", "sock fread 1 8", "kill 1 1 64", "sigreturn 1",
+        ],
         "overlaymf" =>
         [
             "sock fread 0 16", "fs stat 2 low", "fs stat 2 new.txt", "sock fwrite 1 2b", "fs openat 2 new.txt 0",

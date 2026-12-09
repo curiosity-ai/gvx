@@ -96,6 +96,10 @@ type e2eStep struct {
 	Exit   int      `json:"exit"`
 	Stdout string   `json:"stdout"`
 	Stderr string   `json:"stderr"`
+	// Runtime "go" makes the C# test run this step with the kit's Go runsc,
+	// so a C# step continues from Go's results (a cross restore). The
+	// oracle runs every step with the Go runsc.
+	Runtime string `json:"runtime,omitempty"`
 }
 
 // e2eHexRule hides addresses: hex numbers of eight digits or more.
@@ -264,12 +268,18 @@ func e2eCases() []e2eCase {
 	// the sandbox is checkpointed to an image, and a new container is
 	// restored from it after a pause, which the probe detects. The tcp
 	// variant keeps a loopback TCP connection with data in flight.
+	// The cross variants checkpoint with the Go runsc and the wire engine
+	// (the graph engine's streams load only into the binary that saved
+	// them), and the C# test restores with the C# runsc.
 	for _, v := range []struct {
-		name string
-		tcp  bool
+		name  string
+		tcp   bool
+		cross bool
 	}{
-		{"checkpoint-restore", false},
-		{"checkpoint-restore-tcp", true},
+		{"checkpoint-restore", false, false},
+		{"checkpoint-restore-tcp", true, false},
+		{"checkpoint-restore-cross", false, true},
+		{"checkpoint-restore-tcp-cross", true, true},
 	} {
 		args := []string{"/sandboxprobe", "ckp"}
 		network := "none"
@@ -289,6 +299,12 @@ func e2eCases() []e2eCase {
 			{Args: []string{"delete", "$NAME"}},
 			{Args: []string{"__sleep", "2"}},
 			{Args: []string{"restore", "--bundle=$BUNDLE", "--image-path=$BUNDLE-img", "r-$NAME"}},
+		}
+		if v.cross {
+			c.Steps[3].Args = []string{"checkpoint", "--state-engine=wire", "--image-path=$BUNDLE-img", "$NAME"}
+			for i := 0; i < 5; i++ {
+				c.Steps[i].Runtime = "go"
+			}
 		}
 	}
 	return cs
@@ -910,7 +926,7 @@ func e2eRunSteps(c *e2eCase, runsc, bundle, bundle2, root, caseDir string, norm 
 				return err
 			}
 			time.Sleep(time.Duration(n) * time.Second)
-			steps[i] = e2eStep{Args: st.Args}
+			steps[i] = e2eStep{Args: st.Args, Runtime: st.Runtime}
 			continue
 		}
 		args := append([]string{"--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network}, c.Flags...)
@@ -936,7 +952,7 @@ func e2eRunSteps(c *e2eCase, runsc, bundle, bundle2, root, caseDir string, norm 
 			<-done
 			return fmt.Errorf("step %d (%v) timed out", i, st.Args)
 		}
-		steps[i] = e2eStep{Args: st.Args}
+		steps[i] = e2eStep{Args: st.Args, Runtime: st.Runtime}
 		if ee, ok := err.(*exec.ExitError); ok {
 			steps[i].Exit = ee.ExitCode()
 		} else if err != nil {

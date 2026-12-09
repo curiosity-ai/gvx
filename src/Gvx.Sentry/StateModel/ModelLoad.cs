@@ -60,6 +60,7 @@ internal static class ModelLoad
             MV.EpollInterest epi => Vfs.EpollInterest.Load(l, epi),
             MV.Inotify i => Vfs.Inotify.Load(l, i),
             MV.OpathFD o => Vfs.OPathFD.Load(l, o),
+            Sentry.Fsimpl.Eventfd.EventFileDescription e => Fsimpl.Eventfd.EventFileDescription.Load(l, e),
             MKernel.FDTable t => KernelPkg.FDTable.Load(l, t),
             Sentry.Kernel.Pipe.VFSPipeFD fd => KernelPkg.Pipe.VFSPipeFD.Load(l, fd),
             Sentry.Kernel.Pipe.VFSPipe p => KernelPkg.Pipe.VFSPipe.Load(l, p),
@@ -83,6 +84,9 @@ internal static class ModelLoad
             Sentry.Fsimpl.Sockfs.Inode i => Fsimpl.Sockfs.SockfsInode.Load(l, i),
             MV.AnonFilesystemType t => l.Add(t, new Vfs.AnonFilesystemType()),
             Sentry.Fsimpl.Proc.FilesystemType t => l.Add(t, new Fsimpl.Proc.FilesystemType()),
+            Sentry.Fsimpl.Dev.FilesystemType t => l.Add(t, new Fsimpl.Dev.FilesystemType()),
+            Sentry.Fsimpl.Erofs.FilesystemType t => l.Add(t, new Fsimpl.Erofs.FilesystemType()),
+            Sentry.Fsimpl.Fuse.FilesystemType t => l.Add(t, new Fsimpl.Fuse.FilesystemType()),
             MV.AnonFilesystem a => Vfs.AnonFilesystem.Load(l, a),
             MV.AnonDentry d => Vfs.AnonDentry.Load(l, d),
             Sentry.Mm.MemoryManager mm => Mm.MemoryManager.Load(l, mm),
@@ -143,6 +147,7 @@ internal static class ModelLoad
                 ?? Fsimpl.Ext4lite.Ext4Models.Live(l, m)
                 ?? Fsimpl.Gofer.GoferModels.Live(l, m)
                 ?? Fsimpl.Overlay.OverlayModels.Live(l, m)
+                ?? StateModelHooks.ExternalLive?.Invoke(l, m)
                 ?? Fsimpl.Cgroupfs.CgroupfsModels.Live(l, m)
                 ?? throw new StateException($"{m.GetType().FullName} is not restored by the port"),
         };
@@ -160,6 +165,14 @@ internal static class ModelLoad
         Sentry.Fsimpl.Dev.FilesystemType => new Fsimpl.Dev.FilesystemType(),
         Sentry.Fsimpl.Host.FilesystemType => new Fsimpl.Host.FilesystemType(),
         Sentry.Fsimpl.Ext4lite.FilesystemType => new Fsimpl.Ext4lite.FilesystemType(),
+        Sentry.Devices.Memdev.NullDevice => new Devices.Memdev.NullDevice(),
+        Sentry.Devices.Memdev.ZeroDevice => new Devices.Memdev.ZeroDevice(),
+        Sentry.Devices.Memdev.FullDevice => new Devices.Memdev.FullDevice(),
+        Sentry.Devices.Memdev.RandomDevice => new Devices.Memdev.RandomDevice(),
+        Sentry.Devices.Memdev.KmsgDevice => new Devices.Memdev.KmsgDevice(),
+        Sentry.Devices.Ttydev.TtyDevice => new Devices.Ttydev.TtyDevice(),
+        Sentry.Devices.Tundev.TunDevice => new Devices.Tundev.TunDevice(),
+        Sentry.Fsimpl.Fuse.FuseDevice => new Fsimpl.Fuse.FuseDevice(),
         _ => throw new StateException($"{m.GetType().FullName} held by value is not restored by the port"),
     };
 }

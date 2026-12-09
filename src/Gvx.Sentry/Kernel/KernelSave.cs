@@ -2,7 +2,9 @@
 // and savePrivateMFs (pkg/sentry/kernel/kernel.go): the checkpoint of a
 // paused kernel.
 
+using Gvx.Errors;
 using Gvx.Sentry.Pgalloc;
+using Gvx.State;
 using Gvx.Sentry.State.Stateio;
 using Gvx.Sentry.StateModel;
 using MemoryFileT = Gvx.Sentry.Pgalloc.MemoryFile;
@@ -133,6 +135,12 @@ public sealed partial class Kernel
     // Go: saveToLocked.
     private void SaveToLocked(IContext ctx, Stream stateFile, PagesFiles pages, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine)
     {
+        // Discard unsavable mappings, such as those of host file descriptors.
+        Errors.Errno ierr = InvalidateUnsavableMappings(ctx);
+        if (ierr != Errors.Errno.NOERRNO)
+        {
+            throw new StateException($"failed to invalidate unsavable mappings: {ierr.Message()}");
+        }
         // Capture all private memory files: filesystems on them register
         // them in the map as they prepare.
         var mfsToSave = new Dictionary<Checkpoint.ResourceID, MemoryFileT>();
@@ -266,5 +274,39 @@ public sealed partial class Kernel
         {
             mf.SaveTo(ctx, w, mfOpts);
         }
+    }
+
+    // Go: invalidateUnsavableMappings. The kernel is paused.
+    private Errors.Errno InvalidateUnsavableMappings(IContext ctx)
+    {
+        var invalidated = new HashSet<Mm.MemoryManager>(ReferenceEqualityComparer.Instance);
+        Tasks!.Mu.RLock();
+        try
+        {
+            foreach (Task t in Tasks.Root.Tids.Keys)
+            {
+                if (t.Image.MemoryManager is { } memMgr && invalidated.Add(memMgr))
+                {
+                    Errors.Errno err = memMgr.InvalidateUnsavable(ctx);
+                    if (err != Errors.Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                }
+                if (t.RunState is RunExecveAfterSiblingExitStop r && r.Image.MemoryManager is { } rmm)
+                {
+                    Errors.Errno err = rmm.InvalidateUnsavable(ctx);
+                    if (err != Errors.Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            Tasks.Mu.RUnlock();
+        }
+        return Errors.Errno.NOERRNO;
     }
 }

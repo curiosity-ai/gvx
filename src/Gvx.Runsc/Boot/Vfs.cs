@@ -138,18 +138,19 @@ public sealed partial class Loader
     internal static void RegisterFilesystems(KernelT k, ContainerInfo info)
     {
         VirtualFilesystem vfsObj = k.VFS();
-        var userAll = new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true };
+        // Go registers every type by pointer here.
+        var userAll = new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true, GoByPointer = true };
         vfsObj.MustRegisterFilesystemType(CgroupfsPkg.Name, new Gvx.Sentry.Fsimpl.Cgroupfs.FilesystemType(), userAll);
         if (info.Conf.InSandboxCgroup == InSandboxCgroupType.V2)
         {
             vfsObj.MustRegisterFilesystemType(Cgroup2fsPkg.Name, new Gvx.Sentry.Fsimpl.Cgroup2fs.FilesystemType(), userAll);
         }
         vfsObj.MustRegisterFilesystemType(DevptsPkg.Name, new Gvx.Sentry.Fsimpl.Devpts.FilesystemType(), userAll);
-        vfsObj.MustRegisterFilesystemType(DevPkg.Name, new Gvx.Sentry.Fsimpl.Dev.FilesystemType(), default);
+        vfsObj.MustRegisterFilesystemType(DevPkg.Name, new Gvx.Sentry.Fsimpl.Dev.FilesystemType(), new RegisterFilesystemTypeOptions { GoByPointer = true });
         vfsObj.MustRegisterFilesystemType(DevtmpfsPkg.Name, new Gvx.Sentry.Fsimpl.Devtmpfs.FilesystemType(), userAll);
-        vfsObj.MustRegisterFilesystemType(ErofsPkg.Name, new Gvx.Sentry.Fsimpl.Erofs.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserList = true });
+        vfsObj.MustRegisterFilesystemType(ErofsPkg.Name, new Gvx.Sentry.Fsimpl.Erofs.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserList = true, GoByPointer = true });
         vfsObj.MustRegisterFilesystemType(FusePkg.Name, new Gvx.Sentry.Fsimpl.Fuse.FilesystemType(), userAll);
-        vfsObj.MustRegisterFilesystemType(GoferPkg.Name, new Gvx.Sentry.Fsimpl.Gofer.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserList = true });
+        vfsObj.MustRegisterFilesystemType(GoferPkg.Name, new Gvx.Sentry.Fsimpl.Gofer.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserList = true, GoByPointer = true });
         vfsObj.MustRegisterFilesystemType(OverlayPkg.Name, new Gvx.Sentry.Fsimpl.Overlay.FilesystemType(), userAll);
         vfsObj.MustRegisterFilesystemType(ProcPkg.Name, new Gvx.Sentry.Fsimpl.Proc.FilesystemType(), userAll);
         vfsObj.MustRegisterFilesystemType(SysPkg.Name, new Gvx.Sentry.Fsimpl.Sys.FilesystemType(), userAll);
