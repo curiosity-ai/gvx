@@ -57,6 +57,11 @@ internal static class KernelSaveScenario
             "fs mount devtmpfs", "fs mknod 0 null2 0o20666 1 3", "fs mknod 0 sda9 0o60640 8 9", "fs symlink 0 link2 null2",
             "fs open 0 / 0x10000", "fs open 0 pts 0x10000", "fs getdents 1",
         ],
+        "sysfs" =>
+        [
+            "fs mount sysfs", "fs open 0 / 0x10000", "fs open 0 devices/system/cpu 0x10000", "fs open 0 devices/system/cpu/online 0",
+            "fs open 0 kernel 0x10000", "fs getdents 3", "sock fread 2 2", "fs open 0 fs/cgroup 0x10000",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -102,6 +107,11 @@ internal static class KernelSaveScenario
         [
             "fs getdents 0", "fs getdents 1", "fs readlink 0 fd", "fs readlink 0 ptmx", "fs readlink 0 link2", "fs stat 0 null2",
             "fs stat 0 sda9", "fs stat 0 shm", "fs stat 0 stdin", "fs stat 0 link2/x", "fs stat 1 ..",
+        ],
+        "sysfs" =>
+        [
+            "sock fread 2 16", "fs getdents 0", "fs getdents 1", "fs getdents 3", "fs stat 4 .", "fs stat 1 cpu0",
+            "fs stat 0 class/net", "fs readlink 1 cpu0/subsystem",
         ],
         _ => null,
     };

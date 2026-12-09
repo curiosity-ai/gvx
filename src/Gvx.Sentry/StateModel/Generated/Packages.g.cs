@@ -25,6 +25,7 @@ using Gvx.State;
 [assembly: GoPackage("pkg/sentry/fsimpl/pipefs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/pipefs")]
 [assembly: GoPackage("pkg/sentry/fsimpl/proc", "z.gfire.dev/gvx/pkg/sentry/fsimpl/proc")]
 [assembly: GoPackage("pkg/sentry/fsimpl/sockfs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/sockfs")]
+[assembly: GoPackage("pkg/sentry/fsimpl/sys", "z.gfire.dev/gvx/pkg/sentry/fsimpl/sys")]
 [assembly: GoPackage("pkg/sentry/fsimpl/tmpfs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/tmpfs")]
 [assembly: GoPackage("pkg/sentry/fsutil", "z.gfire.dev/gvx/pkg/sentry/fsutil")]
 [assembly: GoPackage("pkg/sentry/inet", "z.gfire.dev/gvx/pkg/sentry/inet")]

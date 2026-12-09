@@ -11,7 +11,7 @@ using VfsFilesystem = Gvx.Sentry.Vfs.Filesystem;
 namespace Gvx.Sentry.Fsimpl.Kernfs;
 
 /// <summary>A symlink inode with an immutable target (Go StaticSymlink).</summary>
-public class StaticSymlink : Inode
+public partial class StaticSymlink : Inode
 {
     private ByteString _target;
 

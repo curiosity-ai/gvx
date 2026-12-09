@@ -43,9 +43,14 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
 
     public sealed partial class OrderedChildren
     {
+        /// <summary>The model, which the model of the inode holds inline; directory FDs point to it.</summary>
         internal M.OrderedChildren ToModel(ModelSaver s)
         {
-            var m = new M.OrderedChildren { writable = _writable };
+            if (s.TryGet(this, out M.OrderedChildren m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.OrderedChildren { writable = _writable });
             m.order = new M.SlotList { head = _head?.ToModel(s), tail = _tail?.ToModel(s) };
             if (_set is not null)
             {

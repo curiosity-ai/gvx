@@ -531,14 +531,31 @@ public sealed partial class VirtualFilesystem
     /// <summary>
     /// Prepares the filesystems for a save (Go: PrepareSave). Go cannot save
     /// Landlock rulesets and domains yet, so the save fails while any is live.
-    /// The port's filesystems need no preparation.
     /// </summary>
-    public void PrepareSave()
+    public void PrepareSave(IContext ctx)
     {
         long n = Interlocked.Read(ref LandlockLive);
         if (n != 0)
         {
             throw new Gvx.State.StateException($"cannot save {n} Landlock rulesets and domains");
+        }
+        List<Filesystem> fss = GetFilesystems();
+        try
+        {
+            foreach (Filesystem fs in fss)
+            {
+                if (fs.Impl() is IFilesystemImplPrepareSave ext)
+                {
+                    ext.PrepareSave(ctx);
+                }
+            }
+        }
+        finally
+        {
+            foreach (Filesystem fs in fss)
+            {
+                fs.DecRef(ctx);
+            }
         }
     }
 

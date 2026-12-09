@@ -26,6 +26,18 @@ public sealed partial class Dentry
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 deleted;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.DynamicBytesFD.</summary>
+[Savable("pkg/sentry/fsimpl/kernfs.DynamicBytesFD")]
+public sealed partial class DynamicBytesFD
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DynamicBytesFileDescriptionImpl DynamicBytesFileDescriptionImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.LockFD LockFD;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public object? inode;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.DynamicBytesFile.</summary>
 [Savable("pkg/sentry/fsimpl/kernfs.DynamicBytesFile")]
 public sealed partial class DynamicBytesFile
@@ -57,6 +69,21 @@ public sealed partial class Filesystem
     public ulong MaxCachedDentries;
     public bool NoNegativeDentries;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.Dentry? root;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.GenericDirectoryFD.</summary>
+[Savable("pkg/sentry/fsimpl/kernfs.GenericDirectoryFD")]
+public sealed partial class GenericDirectoryFD
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DirectoryFileDescriptionDefaultImpl DirectoryFileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.LockFD LockFD;
+    [GoType("int")]
+    public long seekEnd;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.OrderedChildren? children;
+    public long off;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.InodeAlwaysValid.</summary>
@@ -132,6 +159,13 @@ public partial struct InodeNotSymlink
 {
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.InodeSymlink.</summary>
+[Savable("pkg/sentry/fsimpl/kernfs.InodeSymlink")]
+public partial struct InodeSymlink
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotDirectory InodeNotDirectory;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.InodeTemporary.</summary>
 [Savable("pkg/sentry/fsimpl/kernfs.InodeTemporary")]
 public partial struct InodeTemporary
@@ -148,11 +182,25 @@ public partial struct InodeWatches
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.OrderedChildren.</summary>
 [Savable("pkg/sentry/fsimpl/kernfs.OrderedChildren")]
-public partial struct OrderedChildren
+public sealed partial class OrderedChildren
 {
     public bool writable;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.SlotList order;
     public global::System.Collections.Generic.Dictionary<global::Gvx.ByteString, global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.Slot?>? set;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.StaticSymlink.</summary>
+[Savable("pkg/sentry/fsimpl/kernfs.StaticSymlink")]
+public sealed partial class StaticSymlink
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoopRefCount InodeNoopRefCount;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeSymlink InodeSymlink;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoStatFS InodeNoStatFS;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeWatches InodeWatches;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeFSOwned InodeFSOwned;
+    public global::Gvx.ByteString target;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.dentryEntry.</summary>

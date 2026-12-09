@@ -13,12 +13,15 @@ package kernelgolden
 
 import (
 	"fmt"
+	"reflect"
 	"strconv"
 	"strings"
 
 	"z.gfire.dev/gvx/pkg/abi/linux"
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/devtmpfs"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/kernfs"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/sys"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
 )
@@ -45,6 +48,8 @@ func kernelRegisterFS(f *kernelFixture, name string) {
 	switch name {
 	case devtmpfs.Name:
 		vfsObj.MustRegisterFilesystemType(name, &devtmpfs.FilesystemType{}, opts)
+	case sys.Name:
+		vfsObj.MustRegisterFilesystemType(name, &sys.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	default:
 		f.t.Fatalf("unknown file system type %q", name)
 	}
@@ -157,6 +162,48 @@ func kernelFsOp(f *kernelFixture, line string) {
 		default:
 			f.t.Fatalf("unknown fs op %q", line)
 		}
+		kernelSortKernfs(f, t)
 	})
 	fmt.Fprintf(f.w, "= %s\n", out)
+}
+
+// kernelSortKernfs relinks the children of every kernfs directory below the
+// roots of the fixture's mounts and of task 1's descriptors in inode number
+// order. kernfs.OrderedChildren.Populate inserts the children of a map in
+// Go's random iteration order; the port inserts them in creation order,
+// which is inode number order.
+func kernelSortKernfs(f *kernelFixture, t *kernel.Task) {
+	seen := map[kernfs.Inode]bool{}
+	var walk func(i kernfs.Inode)
+	walk = func(i kernfs.Inode) {
+		if i == nil || seen[i] {
+			return
+		}
+		seen[i] = true
+		v := reflect.ValueOf(i)
+		if v.Kind() != reflect.Pointer || v.Elem().Kind() != reflect.Struct {
+			return
+		}
+		if _, ok := v.Elem().Type().FieldByName("OrderedChildren"); !ok {
+			return
+		}
+		oc := kernelField(v.Elem(), "OrderedChildren")
+		kernelSortSlots(oc)
+		order := kernelField(oc, "order")
+		for s := kernelField(order, "head"); !s.IsNil(); s = kernelField(kernelField(s.Elem(), "slotEntry"), "next") {
+			walk(kernelField(s.Elem(), "inode").Interface().(kernfs.Inode))
+		}
+	}
+	root := func(mnt *vfs.Mount) {
+		if d, ok := mnt.Root().Impl().(*kernfs.Dentry); ok {
+			walk(d.Inode())
+		}
+	}
+	for _, mnt := range kernelMounts[f] {
+		root(mnt)
+	}
+	t.FDTable().ForEach(t, func(_ int32, file *vfs.FileDescription, _ kernel.FDFlags) bool {
+		root(file.VirtualDentry().Mount())
+		return true
+	})
 }

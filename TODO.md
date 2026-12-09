@@ -369,7 +369,7 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 - [x] `pkg/sentry/fsimpl/eventfd` (502 lines): `Gvx.Sentry/Fsimpl/Eventfd/`
 - [x] `pkg/sentry/fsimpl/fsconfigfd` (702 lines): `Gvx.Sentry/Fsimpl/Fsconfigfd/`
 - [x] `pkg/sentry/fsimpl/fsutilx` (489 lines): `Gvx.Sentry/Fsimpl/Fsutilx/`
-- [x] `pkg/sentry/fsimpl/kernfs` (6326 lines): `Gvx.Sentry/Fsimpl/Kernfs/`
+- [x] `pkg/sentry/fsimpl/kernfs` (6326 lines): `Gvx.Sentry/Fsimpl/Kernfs/ (save and restore of dentries, ordered children, static symlinks, generic directory FDs, and dynamic bytes FDs through the state model)`
 - [x] `pkg/sentry/fsimpl/mountfd` (125 lines): `Gvx.Sentry/Fsimpl/Mountfd/`
 - [ ] `pkg/sentry/fsimpl/rpcfs` (2742 lines)
 - [x] `pkg/sentry/fsimpl/timerfd` (213 lines): `Gvx.Sentry/Fsimpl/Timerfd/`
@@ -472,7 +472,7 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 ### Level 23
 
 - [x] `pkg/sentry/devices/tundev` (284 lines): `Gvx.Sentry/Devices/Tundev/`
-- [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/`
+- [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/ (save and restore through the state model; disk, net link, host, error, kcov, and bpffs inodes not saved yet)`
 - [x] `pkg/sentry/socket/unix` (1334 lines): `Gvx.Sentry/Socket/Unix/`
 - [x] `runsc/boot/filter/config` (1740 lines): `Gvx.Runsc/Boot/Filter/Config/`
 

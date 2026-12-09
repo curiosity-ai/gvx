@@ -128,7 +128,14 @@ public sealed partial class VirtualFilesystem
     }
 }
 
-/// <summary>A filesystem implementation with restore work after the kernel loads (Go: FilesystemImplSaveRestoreExtension).</summary>
+/// <summary>A filesystem implementation that prepares for a save (Go: FilesystemImplSaveRestoreExtension.PrepareSave).</summary>
+public interface IFilesystemImplPrepareSave
+{
+    /// <summary>Prepares the filesystem for a save (Go: PrepareSave).</summary>
+    void PrepareSave(IContext ctx);
+}
+
+/// <summary>The restore side of Go's vfs.FilesystemImplSaveRestoreExtension.</summary>
 public interface IFilesystemImplSaveRestoreExtension
 {
     /// <summary>Completes the restore of the filesystem (Go: CompleteRestore).</summary>

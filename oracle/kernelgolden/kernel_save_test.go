@@ -385,6 +385,27 @@ var kernelSaveScenarios = []struct {
 		"fs stat 0 link2/x",
 		"fs stat 1 ..",
 	}},
+	// A sysfs mount: kernfs directories, the lazily populated CPU
+	// directory, a partly read file, and directory fds.
+	{"sysfs", []string{
+		"fs mount sysfs",
+		"fs open 0 / 0x10000",
+		"fs open 0 devices/system/cpu 0x10000",
+		"fs open 0 devices/system/cpu/online 0",
+		"fs open 0 kernel 0x10000",
+		"fs getdents 3",
+		"sock fread 2 2",
+		"fs open 0 fs/cgroup 0x10000",
+	}, []string{
+		"sock fread 2 16",
+		"fs getdents 0",
+		"fs getdents 1",
+		"fs getdents 3",
+		"fs stat 4 .",
+		"fs stat 1 cpu0",
+		"fs stat 0 class/net",
+		"fs readlink 1 cpu0/subsystem",
+	}},
 }
 
 func TestGoldenKernelSave(t *testing.T) {

@@ -29,7 +29,7 @@ internal enum BlockDirKey
 }
 
 /// <summary>/sys/block, /sys/class/block, and /sys/dev/block (Go blockListDir).</summary>
-internal sealed class BlockListDir : SysDir
+internal sealed partial class BlockListDir : SysDir
 {
     private SysFilesystem _fs = null!;
     private Credentials _creds = null!;
@@ -214,7 +214,7 @@ internal sealed class DiskFile : DynamicBytesFile, IDynamicBytesSource
 }
 
 /// <summary>/sys/fs/bpf, the bpffs mount point (Go bpfMountDir).</summary>
-internal sealed class BPFMountDir : SysDir, IEmptyDirInode
+internal sealed partial class BPFMountDir : SysDir, IEmptyDirInode
 {
     /// <inheritdoc/>
     public bool IsEmptyDir() => true;

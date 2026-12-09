@@ -117,7 +117,7 @@ public partial class DynamicBytesFile : Inode
 /// InitWithImpl lets an embedder register itself as the implementation; in
 /// the port a derived class is the implementation, so Init suffices.
 /// </summary>
-public class DynamicBytesFD : DynamicBytesFileDescriptionImpl
+public partial class DynamicBytesFD : DynamicBytesFileDescriptionImpl
 {
     private readonly FileDescription _vfsfd = new();
     private Inode _inode = null!;

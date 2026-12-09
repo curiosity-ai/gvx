@@ -33,6 +33,10 @@ internal static class KernelSaveFs
             case Gvx.Sentry.Fsimpl.Devtmpfs.Devtmpfs.Name:
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Devtmpfs.FilesystemType(), opts);
                 break;
+            case Gvx.Sentry.Fsimpl.Sys.Sys.Name:
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Sys.FilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
             default:
                 throw new InvalidOperationException($"unknown file system type {name}");
         }

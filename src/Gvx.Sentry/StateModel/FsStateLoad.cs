@@ -49,6 +49,8 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
     {
         internal void FromModel(ModelLoader l, M.OrderedChildren m)
         {
+            // Directory FDs point to the model, which the inode's holds inline.
+            l.Add(m, this);
             _writable = m.writable;
             Slot? prev = null;
             for (M.Slot? s = m.order.head; s is not null; s = s.slotEntry.next)
@@ -68,7 +70,7 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
             _tail = prev;
             if (m.set is not null)
             {
-                _set = [];
+                _set = new Dictionary<ByteString, Slot>(NameComparer.Instance);
                 foreach ((ByteString name, M.Slot? slot) in m.set)
                 {
                     _set[name] = Slot.Load(l, slot!);
@@ -85,12 +87,21 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
 
     public partial class DynamicBytesFile
     {
+        /// <summary>Registers the inline models of m, the kernfs.DynamicBytesFile of a derived file's model.</summary>
+        internal void AddDynamicBytesFileModel(ModelLoader l, M.DynamicBytesFile m)
+        {
+            if (!l.TryGet(m.locks, out Vfs.FileLocks _))
+            {
+                l.Add(m.locks, _locks);
+            }
+        }
+
         /// <summary>Loads the kernfs.DynamicBytesFile that the model of a derived file holds inline.</summary>
         internal void DynamicBytesFileFromModel(ModelLoader l, M.DynamicBytesFile m)
         {
             AttrsFromModel(m.InodeAttrs);
             WatchesFromModel(m.InodeWatches);
-            l.Add(m.locks, _locks);
+            AddDynamicBytesFileModel(l, m);
             _data = (Vfs.IDynamicBytesSource?)ModelLoad.Iface(l, m.data);
             _dataSourceProvider = (IDataSourceProvider?)ModelLoad.Iface(l, m.dataSourceProvider);
         }
@@ -119,7 +130,7 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
             LruPrev = Load(l, m.dentryEntry.prev);
             if (m.children is not null)
             {
-                Children = [];
+                Children = new Dictionary<ByteString, Dentry>(NameComparer.Instance);
                 foreach ((ByteString name, M.Dentry? child) in m.children)
                 {
                     Children[name] = Load(l, child)!;

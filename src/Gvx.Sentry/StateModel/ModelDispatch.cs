@@ -79,6 +79,9 @@ internal static class ModelDispatch
             Fsimpl.Pipefs.PipefsFilesystem f => f.ToModel(s),
             Fsimpl.Sockfs.SockfsFilesystem f => f.ToModel(s),
             Kernfs.Dentry d => d.ToModel(s),
+            Kernfs.GenericDirectoryFD fd => fd.ToModel(s),
+            Kernfs.DynamicBytesFD fd => fd.ToModel(s),
+            Kernfs.StaticSymlink i => i.ToModel(s),
             Tmpfs.FilesystemType t => t.ToModel(s),
             Tmpfs.Filesystem f => f.ToModel(s),
             Tmpfs.Dentry d => d.ToModel(s),
@@ -114,6 +117,7 @@ internal static class ModelDispatch
                 ?? Cg2.CpuCtrl.SourceModel(s, live)
                 ?? Cg2.MemoryCtrl.SourceModel(s, live)
                 ?? Cg2.IoCtrl.SourceModel(s, live)
+                ?? Fsimpl.Sys.SysModels.Model(s, live)
                 ?? throw new StateException($"{live.GetType().FullName} is not saved by the port"),
         };
     }
@@ -155,6 +159,7 @@ internal static class ModelDispatch
         Fsimpl.Sockfs.SockfsFilesystem o => o.ToModel(s).Filesystem_,
         Cg2.Cgroup2Filesystem c => c.ToModel(s).Filesystem_,
         Fsimpl.Devpts.DevptsFilesystem d => d.ToModel(s).Filesystem_,
+        Fsimpl.Sys.SysFilesystem f => f.ToModel(s).Filesystem_,
         _ => throw new StateException($"kernfs filesystem {fs.GetType().FullName} is not saved by the port"),
     };
 
@@ -177,6 +182,8 @@ internal static class ModelDispatch
         global::Gvx.Sentry.Socket.Unix.Socket u => u.ToModel(s).vfsfd,
         Fsimpl.Devpts.MasterFileDescription f => f.ToModel(s).vfsfd,
         Fsimpl.Devpts.ReplicaFileDescription f => f.ToModel(s).vfsfd,
+        Kernfs.GenericDirectoryFD f => f.ToModel(s).vfsfd,
+        Kernfs.DynamicBytesFD f => f.ToModel(s).vfsfd,
         _ => throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }
