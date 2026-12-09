@@ -502,7 +502,7 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 
 ### Level 27
 
-- [ ] `pkg/gvx` (24901 lines)
+- [ ] `pkg/gvx` (24901 lines): partial, `Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy); remaining: Sandbox New/Run/Close, kernel runner and boot VFS, stdio and TTY, networking setup, mounts opening, volumes, ephemeral volumes, control handlers, checkpoint and restore, extensions, host lockdown wiring`
 - [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/; remaining: StartContainer, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles`
 
 ### Level 28

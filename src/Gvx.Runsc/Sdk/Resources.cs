@@ -147,7 +147,7 @@ public static partial class GvxSdk
     }
 
     /// <summary>mergeEnv: base with every KEY=VALUE of overrides applied in place or appended.</summary>
-    internal static List<string> MergeEnv(IReadOnlyList<string>? baseEnv, IReadOnlyList<string>? overrides)
+    internal static List<string>? MergeEnv(IReadOnlyList<string>? baseEnv, IReadOnlyList<string>? overrides)
     {
         var outv = new List<string>(baseEnv ?? []);
         var index = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -175,7 +175,8 @@ public static partial class GvxSdk
             index[key] = outv.Count;
             outv.Add(kv);
         }
-        return outv;
+        // append to a nil slice stays nil when nothing is added.
+        return outv.Count == 0 ? null : outv;
     }
 
     /// <summary>finalizeEnv adds PATH, HOME, HOSTNAME, and TERM (for a terminal) when absent.</summary>
