@@ -143,3 +143,28 @@ public static class Extension
     /// <summary>Like <see cref="NewExtension"/>, but used when grouping is enabled.</summary>
     public static ExtensionFactory? NewPodExtension { get; set; }
 }
+
+/// <summary>
+/// The containerd sandbox service (Go: api.TTRPCSandboxService). Methods
+/// throw Go's errors; an RpcException carries a gRPC status.
+/// </summary>
+public interface ISandboxService
+{
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.CreateSandboxResponse CreateSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.CreateSandboxRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.StartSandboxResponse StartSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.StartSandboxRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.PlatformResponse Platform(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.PlatformRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.StopSandboxResponse StopSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.StopSandboxRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.WaitSandboxResponse WaitSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.WaitSandboxRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.SandboxStatusResponse SandboxStatus(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.SandboxStatusRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.PingResponse PingSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.PingRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.ShutdownSandboxResponse ShutdownSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.ShutdownSandboxRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.SandboxMetricsResponse SandboxMetrics(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.SandboxMetricsRequest req);
+}

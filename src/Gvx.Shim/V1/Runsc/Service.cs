@@ -35,7 +35,7 @@ using TaskStatus = Gvx.Containerd.Types.Task.Proto.Status;
 namespace Gvx.Shim.V1.Runsc;
 
 /// <summary>The runsc shim's task service (Go: runscService).</summary>
-public sealed class RunscService : ITaskServiceExt
+public sealed class RunscService : ITaskServiceExt, ISandboxService
 {
     private const string CgroupParentAnnotation = "dev.gvisor.spec.cgroup-parent";
 
@@ -740,6 +740,24 @@ public sealed class RunscService : ITaskServiceExt
         Gvx.Log.Debugf($"{method} (unimplemented), id: {sandboxID}");
         return Errdefs.ErrNotImplemented;
     }
+
+    public CreateSandboxResponse CreateSandbox(ShimContext ctx, CreateSandboxRequest req) => throw SandboxUnimplemented("CreateSandbox", req.SandboxId);
+
+    public StartSandboxResponse StartSandbox(ShimContext ctx, StartSandboxRequest req) => throw SandboxUnimplemented("StartSandbox", req.SandboxId);
+
+    public PlatformResponse Platform(ShimContext ctx, PlatformRequest req) => throw SandboxUnimplemented("Platform", req.SandboxId);
+
+    public StopSandboxResponse StopSandbox(ShimContext ctx, StopSandboxRequest req) => throw SandboxUnimplemented("StopSandbox", req.SandboxId);
+
+    public WaitSandboxResponse WaitSandbox(ShimContext ctx, WaitSandboxRequest req) => throw SandboxUnimplemented("WaitSandbox", req.SandboxId);
+
+    public SandboxStatusResponse SandboxStatus(ShimContext ctx, SandboxStatusRequest req) => throw SandboxUnimplemented("SandboxStatus", req.SandboxId);
+
+    public PingResponse PingSandbox(ShimContext ctx, PingRequest req) => throw SandboxUnimplemented("PingSandbox", req.SandboxId);
+
+    public ShutdownSandboxResponse ShutdownSandbox(ShimContext ctx, ShutdownSandboxRequest req) => throw SandboxUnimplemented("ShutdownSandbox", req.SandboxId);
+
+    public SandboxMetricsResponse SandboxMetrics(ShimContext ctx, SandboxMetricsRequest req) => throw SandboxUnimplemented("SandboxMetrics", req.SandboxId);
 
     // ------------------------------------------------------- GvisorTaskServer
 
