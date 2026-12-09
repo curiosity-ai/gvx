@@ -219,7 +219,7 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 
 ### Level 8
 
-- [x] `pkg/oci` (8802 lines): `Gvx.Oci/ (tar to EROFS compile path; registry, store, and cache pending)`
+- [x] `pkg/oci` (8802 lines): `Gvx.Oci/ (compile path, references, registry client, credentials, layer cache, image store, prune; archive save, load, and push pending)`
 - [x] `pkg/safecopy` (675 lines): `Gvx.Memory/Safecopy/ (fault recovery not portable)`
 - [x] `pkg/seccomp` (3387 lines): `Gvx.Sentry/Seccomp/ (SetFilterInChild not ported)`
 - [x] `pkg/tcpip/faketime` (456 lines): `Gvx.Tcpip/Faketime/`
