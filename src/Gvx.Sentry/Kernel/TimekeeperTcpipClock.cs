@@ -1,7 +1,6 @@
 // The tcpip.Clock methods of Go's Timekeeper (timekeeper.go: Now,
-// NowMonotonic, AfterFunc). Go's runsc gives the sandbox netstack the
-// Timekeeper as its clock; the port's runsc gives it the host clock, so
-// this adapter serves the stacks of Go checkpoints that the port restores.
+// NowMonotonic, AfterFunc). runsc gives the sandbox netstack the Timekeeper
+// as its clock, and a checkpoint saves the Timekeeper in its place.
 
 using System.Runtime.CompilerServices;
 using Gvx.Errors;
@@ -17,6 +16,9 @@ internal sealed class TimekeeperTcpipClock : IClock
     private readonly Timekeeper _tk;
 
     private TimekeeperTcpipClock(Timekeeper tk) => _tk = tk;
+
+    /// <summary>The Timekeeper behind the clock.</summary>
+    internal Timekeeper Timekeeper => _tk;
 
     /// <summary>The netstack clock of tk, one per Timekeeper.</summary>
     internal static TimekeeperTcpipClock Of(Timekeeper tk) => s_clocks.GetValue(tk, static t => new TimekeeperTcpipClock(t));
@@ -66,4 +68,7 @@ public sealed partial class Timekeeper
     internal long SavedMonotonic => _saveMonotonic;
 
     internal long SavedRealtime => _saveRealtime;
+
+    /// <summary>The Timekeeper as a netstack clock (Go: the Timekeeper's tcpip.Clock methods).</summary>
+    public IClock TcpipClock() => TimekeeperTcpipClock.Of(this);
 }

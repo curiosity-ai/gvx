@@ -94,6 +94,8 @@ internal static class TcpipSave
         Nic.DelegatingQueueingDiscipline q => s.TryGet(q, out MS.DelegatingQueueingDiscipline mq) ? mq
             : s.Add(q, new MS.DelegatingQueueingDiscipline { LinkWriter = s.Iface(q.LinkWriter) }),
         Gvx.Tcpip.Transport.Raw.EndpointFactory => new MRaw.EndpointFactory(),
+        // Go's runsc gives its stacks the Timekeeper as their clock.
+        Kernel.TimekeeperTcpipClock tc => tc.Timekeeper.ToModel(s),
         IClock c => Clock(s, c),
         _ => null,
     };
