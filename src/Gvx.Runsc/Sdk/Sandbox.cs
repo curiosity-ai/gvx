@@ -213,6 +213,7 @@ public sealed partial class Sandbox : IDisposable
 
             sb.InitOCILayers(ct);
             sb.OpenMounts();
+            sb.InitHttpProxy();
             sb.InitNetstack();
 
             sb._memFile = GvxSdk.CreateKernelMemoryFile(0, sb._platName == "systrap");
@@ -731,6 +732,7 @@ public sealed partial class Sandbox : IDisposable
     private void CloseNetworking(List<Exception> errs)
     {
         _natPolicy?.Close();
+        _proxyCA?.Dispose();
         BandwidthShaper? bw = _bandwidth;
         PortForwarder? pf = _portForwarder;
         _portForwarder = null;

@@ -751,6 +751,7 @@ public sealed partial class Sandbox
         PopulateDefaultEtcFiles(sctx, vfsObj, creds, root, _guestResolvConf);
         WriteGuestHostFiles(sctx, vfsObj, creds, root);
         InstallHostCACerts(sctx, vfsObj, creds, root);
+        InstallProxyTrust(sctx, vfsObj, creds, root);
         MountImageVolumes(sctx, vfsObj, creds, root);
 
         var sharedRO = new Dictionary<Ext4Volume, SharedExt4FS>(ReferenceEqualityComparer.Instance);

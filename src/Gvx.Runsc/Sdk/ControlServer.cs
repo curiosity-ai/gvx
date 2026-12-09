@@ -115,7 +115,9 @@ public sealed partial class Sandbox : IHandler
         {
             avail.Add(Cap.MountVolumeAttach);
         }
-        return ControlProtocol.FilterCapabilities(avail, cfg.ControlPolicy, cfg.ControlDisable);
+        List<string> caps = ControlProtocol.FilterCapabilities(avail, cfg.ControlPolicy, cfg.ControlDisable);
+        AddHttpProxyCapabilities(caps, cfg);
+        return caps;
     }
 
     /// <summary>
@@ -267,6 +269,12 @@ public sealed partial class Sandbox : IHandler
                 break;
             case Method.NATPolicySet:
                 HandleNATPolicySet(ctx, stream, p);
+                break;
+            case Method.HttpPolicyGet when _httpProxy is not null:
+                HandleHttpPolicyGet(stream);
+                break;
+            case Method.HttpPolicySet when _httpProxy is not null:
+                HandleHttpPolicySet(ctx, stream, p);
                 break;
             case Method.UnixForward:
                 HandleUnixForward(ctx, stream, p);
