@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 302 of 387 packages, 502482 of 928983 non-test Go lines (54.09%).
+Ported: 303 of 387 packages, 506581 of 928983 non-test Go lines (54.53%).
 
 ### Level 0
 
@@ -406,7 +406,7 @@ Ported: 302 of 387 packages, 502482 of 928983 non-test Go lines (54.09%).
 - [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; name codec wired into every host boundary); remaining: Windows and Darwin backends, RENAME_EXCHANGE/WHITEOUT, save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model; async page loading not ported)`
-- [ ] `runsc/container` (4099 lines): partial, `Gvx.Runsc/Container/; remaining: ID-mapped OpenMount`
+- [x] `runsc/container` (4099 lines): `Gvx.Runsc/Container/`
 - [ ] `runsc/gofer/net` (1071 lines)
 
 ### Level 18
@@ -423,7 +423,7 @@ Ported: 302 of 387 packages, 502482 of 928983 non-test Go lines (54.09%).
 ### Level 19
 
 - [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, SaveTo through the state model in Gvx.Sentry/StateModel/); remaining: cgroup limit enforcement, kcov, keyrings, seccomp user-notify, vsyscall, LoadFrom, saving queued signals, interval timers, sockets, pipes, TTYs, and seccomp filters`
-- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), install sidecar download, bwrap parsing, Forwardcmd metric-metadata/statefile output/coverage`
+- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), bwrap parsing, Forwardcmd metric-metadata/statefile output/coverage`
 - [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
 ### Level 20
