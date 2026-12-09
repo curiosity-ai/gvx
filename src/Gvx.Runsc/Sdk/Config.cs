@@ -129,6 +129,9 @@ public sealed partial class Config
     public string WireGuardConfigPath = "";
     public WireGuardConfig? WireGuardConfig;
     public StreamInterceptor? StreamInterceptor;
+
+    /// <summary>The C#-only HTTP egress proxy (docs/port/http-proxy.md); null keeps Go's behavior.</summary>
+    public HttpProxyConfig? HttpProxy;
     public string OCIImage = "";
     public List<byte[]>? OCILayerTars;
     public string OCICacheDir = "";
@@ -364,6 +367,7 @@ public sealed partial class Config
             }
             CompiledNATPolicy = compiled;
         }
+        NormalizeHttpProxy();
         bool hasNetPortForward = false;
         foreach (PortForward pf in PortForwards ?? [])
         {

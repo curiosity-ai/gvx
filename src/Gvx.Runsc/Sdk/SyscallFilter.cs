@@ -61,6 +61,10 @@ public sealed partial class Sandbox
         (SyscallRules rules, SyscallRules denyRules) = FilterConfig.Rules(opt);
         rules.Merge(GvxSdk.EmbedderRules(_cfg, hostDirs, _volumes.Count > 0 || _rootVolume is not null));
         rules.Merge(DotnetFilters.Rules());
+        if (_httpProxy is not null)
+        {
+            rules.Merge(GvxSdk.HttpProxySeccompRules());
+        }
         if (_extRecvMsgFDs.Count > 0)
         {
             rules.Merge(GvxSdk.ExtensionSeccompRules(_extRecvMsgFDs));

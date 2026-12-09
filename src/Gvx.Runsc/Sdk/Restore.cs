@@ -151,6 +151,11 @@ public sealed partial class Sandbox
             {
                 throw GvxErrors.Errorf($"{GvxErrors.ErrInvalidConfig.Message}: RestoreOptions.Dir is empty", GvxErrors.ErrInvalidConfig);
             }
+            if (cfg.HttpProxy is not null)
+            {
+                // C#-only: checkpoints never run with the proxy, so no bundle carries its state.
+                throw GvxErrors.Errorf($"{GvxErrors.ErrInvalidConfig.Message}: the HTTP egress proxy cannot apply to Restore", GvxErrors.ErrInvalidConfig);
+            }
             string profile = GvxSdk.ParseCPUProfile(cfg.CPUProfile);
             if (profile != CPUProfile.Host)
             {

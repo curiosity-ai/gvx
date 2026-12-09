@@ -94,6 +94,7 @@ public sealed partial class Sandbox
             Tuning = _cfg.Tuning,
             Bandwidth = _bandwidth,
             Policy = _natPolicy,
+            EgressProxy = EgressProxy(),
         };
         // The Linux lockdown allows host dials through the default dialer;
         // hostlockdown.DialContext adds nothing on Linux.

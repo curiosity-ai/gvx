@@ -30,6 +30,12 @@ public static class Method
     public const string NetDial = "net.dial";
     public const string NATPolicyGet = "net.policy_get";
     public const string NATPolicySet = "net.policy_set";
+
+    /// <summary>The C#-only HTTP egress proxy policy (docs/port/http-proxy.md).</summary>
+    public const string HttpPolicyGet = "net.http_policy_get";
+
+    /// <summary>Replaces the C#-only HTTP egress proxy policy.</summary>
+    public const string HttpPolicySet = "net.http_policy_set";
     public const string UnixForward = "net.unix_forward";
     public const string UnixAccept = "net.unix_accept";
     public const string MountList = "mount.list";
@@ -71,6 +77,12 @@ public static class Cap
     public const string NetDial = "net.dial";
     public const string NATPolicyRead = "net.policy.read";
     public const string NATPolicyWrite = "net.policy.write";
+
+    /// <summary>Advertised only when the C#-only HTTP proxy runs; derived from NATPolicyRead.</summary>
+    public const string HttpPolicyRead = "net.http_policy.read";
+
+    /// <summary>Advertised only when the C#-only HTTP proxy runs; derived from NATPolicyWrite.</summary>
+    public const string HttpPolicyWrite = "net.http_policy.write";
     public const string UnixForward = "net.unix_forward";
     public const string MountList = "mount.list";
     public const string MountTmpfs = "mount.tmpfs";
@@ -145,6 +157,8 @@ public static partial class ControlProtocol
         [Method.NetDial] = Cap.NetDial,
         [Method.NATPolicyGet] = Cap.NATPolicyRead,
         [Method.NATPolicySet] = Cap.NATPolicyWrite,
+        [Method.HttpPolicyGet] = Cap.HttpPolicyRead,
+        [Method.HttpPolicySet] = Cap.HttpPolicyWrite,
         [Method.UnixForward] = Cap.UnixForward,
         [Method.UnixAccept] = Cap.UnixForward,
         [Method.MountList] = Cap.MountList,

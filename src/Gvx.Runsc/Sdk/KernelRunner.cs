@@ -546,7 +546,7 @@ public sealed partial class Sandbox
         {
             Filename = execPath,
             Argv = [.. argv],
-            Envv = [.. GvxSdk.FinalizeEnv(_cfg.Envv ?? [], user.Home, Hostname(), tty is not null)],
+            Envv = [.. GvxSdk.FinalizeEnv(ApplyProxyEnv(_cfg.Envv ?? []), user.Home, Hostname(), tty is not null)],
             WorkingDirectory = InitialWorkingDir(),
             Credentials = procCreds,
             FDTable = fdTable,

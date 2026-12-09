@@ -653,6 +653,7 @@ public sealed partial class Sandbox
     internal void CheckpointCore(CancellationToken ct, CheckpointOptions opts, Action<byte[], byte[], byte[], byte[]>? stream)
     {
         GvxStateModel.Register();
+        CheckHttpProxyCheckpoint();
         CheckEphemeralCheckpointGuard();
         CheckExtensionCheckpointGuard();
         CheckpointBundleFiles? files;

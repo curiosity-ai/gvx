@@ -169,7 +169,7 @@ public static partial class Rungvx
         return "";
     }
 
-    private static byte[] ReadLimited(System.IO.Stream r, int limit)
+    internal static byte[] ReadLimited(System.IO.Stream r, int limit)
     {
         var ms = new MemoryStream();
         byte[] buf = new byte[8192];
