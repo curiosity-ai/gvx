@@ -17,12 +17,17 @@ package main
 //	link err=<bool> resolves=<bool> entries=<a,b>
 //	alloc empty=<n> mib=<n>
 //	eph ... (stage_GOOS.go)
+//	helper <case> name=<q> pid=<bool> wait=<q> close=<q>
+//	helper <case> err=<bool> invalid=<bool>
 
 import (
 	"bufio"
+	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -39,6 +44,62 @@ const (
 )
 
 var forceEphemeralStagingFallback atomic.Bool
+
+// The declarations of extension.go and config.go that helper_proc_GOOS.go uses.
+var (
+	ErrLockdownActive = errors.New("gvx: host lockdown already active in this process")
+	ErrInvalidConfig  = errors.New("gvx: invalid configuration")
+)
+
+type HelperSpec struct {
+	Name       string
+	Path       string
+	Args       []string
+	Env        []string
+	Dir        string
+	ExtraFiles []*os.File
+	Stdin      io.Reader
+	Stdout     io.Writer
+	Stderr     io.Writer
+}
+
+func errText(err error) string {
+	if err == nil {
+		return "<nil>"
+	}
+	return err.Error()
+}
+
+// helperLines spawns helpers that exit, that Close kills, and that cannot start.
+func helperLines(w *bufio.Writer) {
+	ctx := context.Background()
+	for _, c := range []struct {
+		name string
+		path string
+		args []string
+	}{
+		{"exit3", helperExitPath, helperExitArgs},
+		{"sleep", helperSleepPath, helperSleepArgs},
+	} {
+		hp, err := spawnHelperProcess(ctx, HelperSpec{Name: c.name, Path: c.path, Args: c.args})
+		if err != nil {
+			fmt.Fprintf(w, "helper %s spawn %v\n", c.name, err)
+			continue
+		}
+		var closeErr error
+		if c.name == "exit3" {
+			<-hp.Done()
+		} else {
+			closeErr = hp.Close()
+		}
+		fmt.Fprintf(w, "helper %s name=%q pid=%t wait=%q close=%q\n", c.name, hp.Name(), hp.PID() > 0, errText(hp.Wait()), errText(closeErr))
+		_ = hp.Close()
+	}
+	_, err := spawnHelperProcess(ctx, HelperSpec{Name: "empty"})
+	fmt.Fprintf(w, "helper empty err=%t invalid=%t\n", err != nil, errors.Is(err, ErrInvalidConfig))
+	_, err = spawnHelperProcess(ctx, HelperSpec{Name: "missing", Path: helperMissingPath})
+	fmt.Fprintf(w, "helper missing err=%t invalid=%t\n", err != nil, errors.Is(err, ErrInvalidConfig))
+}
 
 func randomEphemeralToken() (string, error) {
 	var buf [16]byte
@@ -154,6 +215,7 @@ func main() {
 	fmt.Fprintf(w, "alloc empty=%d mib=%d\n", alloc(0), alloc(1<<20))
 
 	stagingLines(w, tmp)
+	helperLines(w)
 
 	if err := w.Flush(); err != nil {
 		panic(err)

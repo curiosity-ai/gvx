@@ -44,3 +44,12 @@ func termState(f *os.File) string {
 	}
 	return fmt.Sprintf("iflag=%#x oflag=%#x cflag=%#x lflag=%#x vmin=%d vtime=%d", t.Iflag, t.Oflag, t.Cflag, t.Lflag, t.Cc[unix.VMIN], t.Cc[unix.VTIME])
 }
+
+// The helper commands of helperLines on this host.
+var (
+	helperExitPath    = "/bin/sh"
+	helperExitArgs    = []string{"-c", "exit 3"}
+	helperSleepPath   = "/bin/sleep"
+	helperSleepArgs   = []string{"30"}
+	helperMissingPath = "/nonexistent-gvx/helper"
+)

@@ -127,6 +127,58 @@ public sealed partial class GvxHostFilesHostGoldenTests
             : BinaryPrimitives.ReadUInt32LittleEndian(st[20..]);
     }
 
+    private static string ErrText(Exception? e) => e?.Message ?? "<nil>";
+
+    // Go: helperLines of oracle/gvxhostfileshost.
+    private static void HelperLines(List<string> got)
+    {
+        bool win = OperatingSystem.IsWindows();
+        string cmd = @"C:\Windows\System32\cmd.exe";
+        (string Name, string Path, List<string> Args)[] cases =
+        [
+            ("exit3", win ? cmd : "/bin/sh", win ? ["/c", "exit 3"] : ["-c", "exit 3"]),
+            ("sleep", win ? cmd : "/bin/sleep", win ? ["/c", "ping -n 30 127.0.0.1 >NUL"] : ["30"]),
+        ];
+        foreach ((string name, string path, List<string> args) in cases)
+        {
+            HelperProcess hp;
+            try
+            {
+                hp = HelperProcess.Spawn(CancellationToken.None, new HelperSpec { Name = name, Path = path, Args = args });
+            }
+            catch (GvxException e)
+            {
+                got.Add($"helper {name} spawn {e.Message}");
+                continue;
+            }
+            Exception? closeErr = null;
+            if (name == "exit3")
+            {
+                hp.Done().Wait();
+            }
+            else
+            {
+                closeErr = hp.Close();
+            }
+            got.Add($"helper {name} name={GoText.Quote(hp.Name())} pid={B(hp.PID() > 0)} wait={GoText.Quote(ErrText(hp.Wait()))} close={GoText.Quote(ErrText(closeErr))}");
+            _ = hp.Close();
+        }
+        foreach ((string name, string path) in new[] { ("empty", ""), ("missing", win ? @"C:\nonexistent-gvx\helper.exe" : "/nonexistent-gvx/helper") })
+        {
+            bool err = false, invalid = false;
+            try
+            {
+                HelperProcess.Spawn(CancellationToken.None, new HelperSpec { Name = name, Path = path }).Close();
+            }
+            catch (GvxException e)
+            {
+                err = true;
+                invalid = GvxErrors.Is(e, GvxErrors.ErrInvalidConfig);
+            }
+            got.Add($"helper {name} err={B(err)} invalid={B(invalid)}");
+        }
+    }
+
     [Fact]
     [Trait("Category", HostGolden.Category)]
     public void HostFilesMatchGo()
@@ -234,6 +286,7 @@ public sealed partial class GvxHostFilesHostGoldenTests
                 g.Dispose();
                 got.Add($"eph volume err=false open={open} size={size} closed={Entries(dir2)}");
             }
+            HelperLines(got);
         }
         finally
         {

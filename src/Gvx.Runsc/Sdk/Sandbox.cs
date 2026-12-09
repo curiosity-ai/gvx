@@ -168,10 +168,7 @@ public sealed partial class Sandbox : IDisposable
             {
                 throw GvxErrors.Errorf($"{GvxErrors.ErrInvalidConfig.Message}: ServeMounts is supported only with Restore", GvxErrors.ErrInvalidConfig);
             }
-            if (cfg.Extensions is { Count: > 0 })
-            {
-                throw new GvxUnportedException("Config.Extensions");
-            }
+            GvxSdk.ValidateConfigExtensions(cfg, false);
             if (cfg.CheckpointDir.Length != 0)
             {
                 throw new GvxUnportedException("Config.CheckpointDir");
@@ -214,6 +211,7 @@ public sealed partial class Sandbox : IDisposable
             _ = sb._plat.MinUserAddress();
             sb._featureSet = GvxSdk.RestrictToCPUProfile(X86.HostFeatureSet(), cfg.CPUProfile);
             sb._bootClocks = sb.NewBootClocks();
+            sb.OpenExtensions(ct);
 
             sb.InitOCILayers(ct);
             sb.OpenMounts();
@@ -232,6 +230,7 @@ public sealed partial class Sandbox : IDisposable
                 {
                     throw GvxErrors.Errorf($"gvx: apply host lockdown: {e.Message}", e);
                 }
+                GvxSdk.RecordProcessExtensionLockdown(sb._extRecvMsgFDs);
                 InstallHostLockdownBridges();
                 if (OperatingSystem.IsWindows() && sb._plat is Gvx.Sentry.Platform.Systrap.Windows.WinPlatform wp)
                 {
@@ -625,6 +624,7 @@ public sealed partial class Sandbox : IDisposable
     public Exception? Close()
     {
         TaskCompletionSource? wait = null;
+        bool withExtensions = false;
         lock (_mu)
         {
             if (_closed || _closing)
@@ -634,7 +634,10 @@ public sealed partial class Sandbox : IDisposable
             else
             {
                 _closing = true;
-                _closed = true;
+                withExtensions = _boundExts.Count > 0;
+                // With extensions, a kernel that does not stop leaves the
+                // Sandbox open for another Close (closeWithExtensions).
+                _closed = !withExtensions;
                 _closeDone = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             }
         }
@@ -646,6 +649,10 @@ public sealed partial class Sandbox : IDisposable
                 return _closeErr;
             }
         }
+        if (withExtensions)
+        {
+            return CloseWithExtensions();
+        }
         var errs = new List<Exception>();
         try
         {
@@ -655,94 +662,9 @@ public sealed partial class Sandbox : IDisposable
                 // that the guest created, in every network mode.
                 Gvx.Sentry.Socket.Netstack.Stack.RemoveRegisteredLinks(_netStack);
             }
-
-            Server? srv;
-            lock (_mu)
-            {
-                srv = _controlSrv;
-                _controlSrv = null;
-            }
-            try
-            {
-                srv?.Close();
-            }
-            catch (Gvx.Runsc.RunscException)
-            {
-            }
-            CloseUnixForwards();
-            if (_cfg.ControlListener is { } cl)
-            {
-                cl.Close();
-                if (ReferenceEquals(_cfg.CheckpointListener, cl))
-                {
-                    _cfg.CheckpointListener = null;
-                }
-                _cfg.ControlListener = null;
-            }
-            _cfg.CheckpointListener?.Close();
-            _cfg.CheckpointListener = null;
-
-            _natPolicy?.Close();
-            BandwidthShaper? bw = _bandwidth;
-            PortForwarder? pf = _portForwarder;
-            _portForwarder = null;
-            bw?.Close();
-            if (pf?.Close() is { } pfErr)
-            {
-                errs.Add(GvxErrors.Of(pfErr));
-            }
-
-            if (_natForwarder is not null)
-            {
-                if (_natForwarder.Close() is { } nerr)
-                {
-                    errs.Add(GvxErrors.Of(nerr));
-                }
-                _natForwarder = null;
-            }
-
-            if (_packetLink is not null)
-            {
-                PacketLink pl = _packetLink;
-                _packetLink = null;
-                if (ReferenceEquals(_netStack, pl.Stack()))
-                {
-                    _netStack = null;
-                }
-                pl.Close();
-            }
-
-            if (_netStack is not null)
-            {
-                _netStack.Close();
-                _netStack = null;
-            }
-
-            // The shared Linux systrap platform lives for the process, as in Go.
-            _plat = null;
-
-            if (CloseMounts() is { } merr)
-            {
-                errs.Add(merr);
-            }
-
-            foreach (FileStream hh in _layerHandles)
-            {
-                hh.Dispose();
-            }
-            _layerHandles = [];
-            _layerDigests = [];
-
-            _resolvedImg?.Dispose();
-            _resolvedImg = null;
-
-            _memFile?.Destroy();
-            _memFile = null;
-            _runMemFile?.Destroy();
-            _runMemFile = null;
-
-            _detachDebugLog?.Invoke();
-            _detachDebugLog = null;
+            CloseControlEndpoints();
+            CloseNetworking(errs);
+            ReleaseHostResources(errs);
         }
         finally
         {
@@ -759,6 +681,164 @@ public sealed partial class Sandbox : IDisposable
         {
             return _closeErr;
         }
+    }
+
+    // The control server, the Unix forwards, and the control listeners
+    // (Go: closeControlEndpoints, which the plain Close inlines).
+    private void CloseControlEndpoints()
+    {
+        Server? srv;
+        lock (_mu)
+        {
+            srv = _controlSrv;
+            _controlSrv = null;
+        }
+        try
+        {
+            srv?.Close();
+        }
+        catch (Gvx.Runsc.RunscException)
+        {
+        }
+        CloseUnixForwards();
+        if (_cfg.ControlListener is { } cl)
+        {
+            cl.Close();
+            if (ReferenceEquals(_cfg.CheckpointListener, cl))
+            {
+                _cfg.CheckpointListener = null;
+            }
+            _cfg.ControlListener = null;
+        }
+        _cfg.CheckpointListener?.Close();
+        _cfg.CheckpointListener = null;
+    }
+
+    // The NAT policy, bandwidth shaper, forwarders, packet link, and netstack.
+    private void CloseNetworking(List<Exception> errs)
+    {
+        _natPolicy?.Close();
+        BandwidthShaper? bw = _bandwidth;
+        PortForwarder? pf = _portForwarder;
+        _portForwarder = null;
+        bw?.Close();
+        if (pf?.Close() is { } pfErr)
+        {
+            errs.Add(GvxErrors.Of(pfErr));
+        }
+
+        if (_natForwarder is not null)
+        {
+            if (_natForwarder.Close() is { } nerr)
+            {
+                errs.Add(GvxErrors.Of(nerr));
+            }
+            _natForwarder = null;
+        }
+
+        if (_packetLink is not null)
+        {
+            PacketLink pl = _packetLink;
+            _packetLink = null;
+            if (ReferenceEquals(_netStack, pl.Stack()))
+            {
+                _netStack = null;
+            }
+            pl.Close();
+        }
+
+        if (_netStack is not null)
+        {
+            _netStack.Close();
+            _netStack = null;
+        }
+    }
+
+    // The platform, mounts, layer handles, image, memory files, and log sink.
+    private void ReleaseHostResources(List<Exception> errs)
+    {
+        // The shared Linux systrap platform lives for the process, as in Go.
+        _plat = null;
+
+        if (CloseMounts() is { } merr)
+        {
+            errs.Add(merr);
+        }
+
+        foreach (FileStream hh in _layerHandles)
+        {
+            hh.Dispose();
+        }
+        _layerHandles = [];
+        _layerDigests = [];
+
+        _resolvedImg?.Dispose();
+        _resolvedImg = null;
+
+        _memFile?.Destroy();
+        _memFile = null;
+        _runMemFile?.Destroy();
+        _runMemFile = null;
+
+        _detachDebugLog?.Invoke();
+        _detachDebugLog = null;
+    }
+
+    /// <summary>
+    /// The three-outcome teardown of a Sandbox with bound extensions (Go:
+    /// closeWithExtensions). A kernel that does not stop in time closes the
+    /// extensions with guestUnmapped false and keeps the Sandbox open for a
+    /// retried Close; otherwise the extensions close with guestUnmapped true
+    /// after the importer drops its claims, then the helpers are reaped.
+    /// </summary>
+    private Exception? CloseWithExtensions()
+    {
+        TaskCompletionSource done;
+        Exception? stopErr = StopKernelForExtensionClose(ExtStopTimeout);
+        if (stopErr is not null)
+        {
+            Exception? extErr = CloseBoundExtensions(false);
+            CloseControlEndpoints();
+            Exception? all = GvxErrors.Join([.. new[] { stopErr, extErr }.Where(e => e is not null)!]);
+            lock (_mu)
+            {
+                _closing = false;
+                _closeErr = all;
+                done = _closeDone!;
+            }
+            done.TrySetResult();
+            return all;
+        }
+        var errs = new List<Exception>();
+        AbortExtensions();
+        CloseControlEndpoints();
+        if (_netStack is not null)
+        {
+            Gvx.Sentry.Socket.Netstack.Stack.RemoveRegisteredLinks(_netStack);
+        }
+        CloseNetworking(errs);
+        _plat = null;
+        _shmImporter?.ReleaseAll();
+        if (CloseBoundExtensions(true) is { } extErr2)
+        {
+            errs.Add(extErr2);
+        }
+        if (CloseExtensionHelpers() is { } helperErr)
+        {
+            errs.Add(helperErr);
+        }
+        ReleaseHostResources(errs);
+        Exception? err;
+        lock (_mu)
+        {
+            _closed = true;
+            _closing = false;
+            _closeErr = GvxErrors.Join([.. errs]);
+            err = _closeErr;
+            done = _closeDone!;
+        }
+        done.TrySetResult();
+        return err;
     }
 
     // Go: emitEvent.

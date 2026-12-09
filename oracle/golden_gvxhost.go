@@ -10,6 +10,8 @@ package main
 //	ttywindows.txt   tty_windows.go over scripted consoles (oracle/gvxttywinshadow)
 //	junction.txt     buildMountPointReparseData of volume_dir_link_windows.go
 //	                 (oracle/gvxjunctionshadow)
+//	helperwin.txt    the environment block, command line, and constants of
+//	                 helper_proc_windows.go (oracle/gvxhelperwinshadow)
 //	hostabi.txt      the darwin termios, winsize, and libSystem stat layouts and the
 //	                 constants the C# port hard-codes, read by type-checking
 //	                 internal/xsys/unix and golang.org/x/sys/windows:
@@ -21,10 +23,17 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"fmt"
+	"go/ast"
+	"go/format"
+	"go/parser"
+	"go/token"
 	"go/types"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -50,6 +59,11 @@ var gvxhostWindowsConsts = []string{
 	"GENERIC_READ", "GENERIC_WRITE", "DELETE", "FILE_SHARE_READ", "FILE_SHARE_WRITE", "FILE_SHARE_DELETE",
 	"OPEN_EXISTING", "CREATE_NEW", "FILE_ATTRIBUTE_NORMAL", "FILE_FLAG_DELETE_ON_CLOSE",
 	"FILE_FLAG_BACKUP_SEMANTICS", "FILE_FLAG_OPEN_REPARSE_POINT", "ERROR_FILE_EXISTS",
+	"JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE", "JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION",
+	"JOB_OBJECT_UILIMIT_HANDLES", "JOB_OBJECT_UILIMIT_READCLIPBOARD", "JOB_OBJECT_UILIMIT_WRITECLIPBOARD",
+	"CREATE_SUSPENDED", "CREATE_NO_WINDOW", "CREATE_UNICODE_ENVIRONMENT",
+	"JobObjectBasicUIRestrictions", "JobObjectExtendedLimitInformation",
+	"TOKEN_DUPLICATE", "TOKEN_ASSIGN_PRIMARY", "TOKEN_QUERY", "TOKEN_ADJUST_DEFAULT", "SE_GROUP_INTEGRITY", "TokenIntegrityLevel",
 }
 
 // gvxhostLoad type-checks pattern for goos and goarch.
@@ -259,5 +273,76 @@ func goldenGvxHost(dir string) error {
 	}, filepath.Join(dir, "junction.txt")); err != nil {
 		return fmt.Errorf("junction: %w", err)
 	}
+
+	eh, err := gvxhostEmitDir("gvxhelperwinshadow", "fwin_", win)
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(eh)
+	xsys, err := gvxhostXsysWindowsFuncs([]string{"EscapeArg", "ComposeCommandLine"})
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(eh, "xsys.go"), []byte(xsys), 0o644); err != nil {
+		return err
+	}
+	if err := runOSShadow(osShadow{
+		src:        "pkg/gvx",
+		pkg:        "gvx",
+		files:      []string{"helper_proc_windows.go"},
+		keep:       []string{"buildUTF16EnvBlock", "helperDisableMaxPrivilege", "helperLowIntegritySID", "helperJobLimitFlags", "helperJobUILimits"},
+		replaceAll: [][2]string{{"windows.", "fwin_"}},
+		emitDir:    eh,
+	}, filepath.Join(dir, "helperwin.txt")); err != nil {
+		return fmt.Errorf("helperwin: %w", err)
+	}
 	return nil
+}
+
+// gvxhostXsysWindowsFuncs returns the named functions of
+// golang.org/x/sys/windows/exec_windows.go as an emitter file of package
+// main, each renamed with the fwin_ prefix. They are pure Go, but the file
+// builds only on Windows.
+func gvxhostXsysWindowsFuncs(names []string) (string, error) {
+	cfg := &packages.Config{
+		Mode: packages.NeedName | packages.NeedFiles,
+		Dir:  filepath.Join("..", ".references"),
+		Env:  append(os.Environ(), "GOOS=windows", "GOARCH=amd64", "CGO_ENABLED=0"),
+	}
+	pkgs, err := packages.Load(cfg, "golang.org/x/sys/windows")
+	if err != nil {
+		return "", err
+	}
+	var file string
+	for _, f := range pkgs[0].GoFiles {
+		if filepath.Base(f) == "exec_windows.go" {
+			file = f
+		}
+	}
+	if file == "" {
+		return "", fmt.Errorf("x/sys/windows: no exec_windows.go")
+	}
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, file, nil, 0)
+	if err != nil {
+		return "", err
+	}
+	var b strings.Builder
+	b.WriteString("//go:build ignore\n\npackage main\n")
+	for _, d := range f.Decls {
+		fd, ok := d.(*ast.FuncDecl)
+		if !ok || fd.Recv != nil || !slices.Contains(names, fd.Name.Name) {
+			continue
+		}
+		var src bytes.Buffer
+		if err := format.Node(&src, fset, fd); err != nil {
+			return "", err
+		}
+		b.WriteString("\n" + src.String() + "\n")
+	}
+	out := b.String()
+	for _, n := range names {
+		out = regexp.MustCompile(`\b`+n+`\(`).ReplaceAllString(out, "fwin_"+n+"(")
+	}
+	return out, nil
 }
