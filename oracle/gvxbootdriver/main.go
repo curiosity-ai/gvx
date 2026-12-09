@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"z.gfire.dev/gvx/pkg/gvx"
+	"z.gfire.dev/gvx/pkg/gvx/control"
 )
 
 type listFlag []string
@@ -56,6 +57,8 @@ func main() {
 		hostEchos    listFlag
 		publishUnix  listFlag
 		hostDials    listFlag
+		controlSock  = flag.String("control", "", "serve the control protocol on this Unix socket (Config.ControlListener)")
+		ctlCalls     listFlag
 	)
 	flag.Var(&layers, "layer", "OCI layer tar file (repeatable)")
 	flag.Var(&mounts, "mount", "mount spec (repeatable)")
@@ -66,6 +69,7 @@ func main() {
 	flag.Var(&hostEchos, "host-echo", "host Unix socket path the driver serves: it answers each connection with \"host echo: \" and the request (repeatable)")
 	flag.Var(&publishUnix, "publish-unix", "HOST_SOCKET=GUEST_SOCKET port forward (repeatable)")
 	flag.Var(&hostDials, "host-dial", "PATH:TEXT: after New, dial the host socket PATH, send TEXT, and print the reply after Run (repeatable)")
+	flag.Var(&ctlCalls, "ctl", "METHOD JSON: a control RPC that a client sends once the guest runs; the results print after Run (repeatable; needs -control)")
 	flag.Parse()
 
 	cfg := gvx.Config{
@@ -151,10 +155,35 @@ func main() {
 		cfg.Mounts = append(cfg.Mounts, m)
 	}
 
+	var ctlConn net.Conn
+	if *controlSock != "" {
+		_ = os.Remove(*controlSock)
+		ep, err := control.Listen("unix:"+*controlSock, control.ListenOptions{})
+		if err != nil {
+			fail("control", err)
+		}
+		cfg.ControlListener = ep.Listener
+		// Connect before New: the host lockdown forbids new sockets.
+		if ctlConn, err = net.Dial("unix", *controlSock); err != nil {
+			fail("control", err)
+		}
+	}
+
 	ctx := context.Background()
 	sb, err := gvx.New(ctx, cfg)
 	if err != nil {
 		fail("new", err)
+	}
+	var ctlOut chan string
+	ctlDone := make(chan struct{})
+	if *controlSock != "" {
+		go func() {
+			defer close(ctlDone)
+			_ = sb.ServeControl(ctx)
+		}()
+		ctlOut = make(chan string, 1)
+		script := &ctlScript{conn: ctlConn, calls: ctlCalls}
+		go func() { ctlOut <- script.run(ctx) }()
 	}
 	dialResults := make([]chan string, len(hostDials))
 	for i, d := range hostDials {
@@ -168,8 +197,17 @@ func main() {
 	for i, d := range hostDials {
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: host-dial %s: %s\n", d, <-dialResults[i])
 	}
+	if ctlOut != nil {
+		fmt.Fprint(os.Stderr, <-ctlOut)
+		shutCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		_ = sb.ShutdownControl(shutCtx)
+		cancel()
+	}
 	if err := sb.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: close: %v\n", err)
+	}
+	if ctlOut != nil {
+		<-ctlDone
 	}
 	// GVXBOOT_ALLOC_REPORT=1 reports the bytes the process allocated, for the
 	// bench mode of scripts/gvx-boot-e2e.sh.

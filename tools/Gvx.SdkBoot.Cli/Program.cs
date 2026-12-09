@@ -29,6 +29,9 @@ var unixFwds = new List<string>();
 var hostEchos = new List<string>();
 var publishUnix = new List<string>();
 var hostDials = new List<string>();
+string controlSock = "";
+Gvx.GvxControl.NetConn? ctlConn = null;
+var ctlCalls = new List<string>();
 
 Stream stderr = Console.OpenStandardError();
 
@@ -112,6 +115,8 @@ while (i < args.Length)
         case "publish-unix": publishUnix.Add(value); break;
         case "host-dial": hostDials.Add(value); break;
         case "root-volume": cfg.RootVolume = value; break;
+        case "control": controlSock = value; break;
+        case "ctl": ctlCalls.Add(value); break;
         default: Fail("flags", $"flag provided but not defined: -{name}"); break;
     }
 }
@@ -194,6 +199,27 @@ foreach (string p in hostEchos)
     new Thread(() => ServeHostEcho(ln)) { IsBackground = true }.Start();
 }
 
+if (controlSock.Length != 0)
+{
+    File.Delete(controlSock);
+    try
+    {
+        cfg.ControlListener = Gvx.GvxControl.Endpoint.Listen("unix:" + controlSock, new Gvx.GvxControl.Endpoint.ListenOptions()).Listener;
+        // Connect before New: the host lockdown forbids new sockets.
+        var cs = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        cs.Connect(new UnixDomainSocketEndPoint(controlSock));
+        ctlConn = Gvx.GvxControl.NetConn.FromSocket(cs);
+    }
+    catch (SocketException e)
+    {
+        Fail("control", e.Message);
+    }
+    catch (Gvx.Runsc.RunscException e)
+    {
+        Fail("control", e.Message);
+    }
+}
+
 Sandbox sb;
 try
 {
@@ -203,6 +229,25 @@ catch (Exception e) when (e is GvxException or IOException or InvalidOperationEx
 {
     Fail("new", e.Message);
     return 125;
+}
+Task<string>? ctlOut = null;
+Thread? ctlServe = null;
+if (controlSock.Length != 0)
+{
+    ctlServe = new Thread(() =>
+    {
+        try
+        {
+            sb.ServeControl(CancellationToken.None);
+        }
+        catch (Exception e) when (e is GvxException or Gvx.Runsc.RunscException)
+        {
+        }
+    })
+    { IsBackground = true };
+    ctlServe.Start();
+    var script = new CtlScript(ctlConn!, ctlCalls);
+    ctlOut = Task.Factory.StartNew(() => script.Run(CancellationToken.None), TaskCreationOptions.LongRunning);
 }
 var dialResults = new List<Task<string>>();
 foreach (string d in hostDials)
@@ -218,10 +263,23 @@ for (int di = 0; di < hostDials.Count; di++)
 {
     stderr.Write(Encoding.UTF8.GetBytes($"gvxbootdriver: host-dial {hostDials[di]}: {dialResults[di].Result}\n"));
 }
+if (ctlOut is not null)
+{
+    stderr.Write(Encoding.UTF8.GetBytes(ctlOut.Result));
+    using var shutCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+    try
+    {
+        sb.ShutdownControl(shutCts.Token);
+    }
+    catch (Gvx.Runsc.RunscException)
+    {
+    }
+}
 if (sb.Close() is { } cerr)
 {
     stderr.Write(Encoding.UTF8.GetBytes($"gvxbootdriver: close: {cerr.Message}\n"));
 }
+ctlServe?.Join();
 // GVXBOOT_ALLOC_REPORT=1 reports the bytes the process allocated, for the
 // bench mode of scripts/gvx-boot-e2e.sh.
 if (Environment.GetEnvironmentVariable("GVXBOOT_ALLOC_REPORT") == "1")

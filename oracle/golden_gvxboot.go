@@ -95,6 +95,54 @@ func gvxBootCases() []gvxBootCase {
 			}},
 		{Name: "unix-forward", Args: []string{"-host-echo", "$KIT/uf-host.sock", "-unix-forward", "/run/host.sock=$KIT/uf-host.sock,mode=0600", "-unix-forward", "/var/x/y.sock=$KIT/uf-host.sock,uid=1000,gid=1000", "-binary", probe, "--", "fs", "mode:/run/host.sock", "mode:/var/x/y.sock", "dial:/run/host.sock:ping", "dial:/var/x/y.sock:second"}},
 		{Name: "publish-unix", Args: []string{"-publish-unix", "$KIT/pub.sock=/tmp/guest.sock", "-host-dial", "$KIT/pub.sock:hello guest", "-binary", probe, "--", "fs", "serve:/tmp/guest.sock:1"}},
+		{Name: "control", Args: ctlArgs([]string{"-control", "$KIT/ctl.sock", "-layer", "$KIT/rootfs.tar"},
+			`sandbox.events {"filters":["type=mount","type=exec","type=lifecycle","type=resource","type=proc","type=debug","type=unix_forward"]}`,
+			`system.ping`, `sandbox.inspect`, `sandbox.stats`, `kernel.log {"tail":1}`,
+			`exec.start {"argv":["/sandboxprobe","child","echo","a"],"stdin":true,"env":["X=1"]}`,
+			`exec.start {"argv":["/nonexistent"]}`, `exec.start {"argv":[]}`,
+			`fs.export {"path":"/data"}`, `fs.export {"path":"/data/link"}`, `fs.stat {"path":"/data/link"}`, `fs.stat {"path":"/data/link","follow_link":true}`, `fs.stat {"path":"/nope"}`, `fs.stat {"path":""}`,
+			`mount.add {"type":"tmpfs","target":"/mnt/t","tmpfs_size_bytes":8388608}`, `mount.add {"type":"tmpfs","target":"/mnt/t"}`, `mount.add {"type":"bogus","target":"/x"}`,
+			`fs.import {"dest_path":"/mnt/t"}`, `fs.stat {"path":"/mnt/t/imp/a.txt"}`, `fs.stat {"path":"/mnt/t/imp/l","follow_link":true}`, `fs.export {"path":"/mnt/t/imp/h"}`, `fs.import {"dest_path":"/nope"}`,
+			`exec.start {"argv":["/sandboxprobe","fs","cat:/mnt/t/imp/a.txt","cat:/mnt/t/imp/sub/b.txt","mode:/mnt/t/imp/a.txt","ls:/mnt/t/imp"]}`,
+			`mount.remount {"target":"/mnt/t","read_only":true}`, `exec.start {"argv":["/sandboxprobe","fs","write:/mnt/t/x:y"]}`, `mount.list`, `mount.remove {"target":"/mnt/t"}`, `mount.remove {"target":"/mnt/t"}`,
+			`mount.add {"type":"bind","source":"$KIT/hostdir","target":"/host","read_only":true}`, `exec.start {"argv":["/sandboxprobe","fs","cat:/host/file.txt"]}`, `mount.list`, `mount.remove {"target":"/host"}`,
+			`net.unix_forward {"guest_path":"/run/cf.sock"}`, `net.unix_forward {"guest_path":"/run/cf.sock"}`, `net.unix_forward {"guest_path":"rel"}`, `events.wait 14`, `proc.list`,
+			`exec.start {"argv":["/sandboxprobe","fs","dial:/run/cf.sock:hello"]}`, `net.unix_accept {"conn_id":77}`,
+			`lifecycle.pause`, `lifecycle.pause`, `exec.start {"argv":["/sandboxprobe"]}`, `lifecycle.unpause`, `lifecycle.unpause`,
+			`resource.update {"pids_limit":100,"cpu_millis":500}`, `resource.update {"memory_bytes":1}`, `resource.update {"tuning":{"bogus":"1"}}`, `resource.update {"tuning":{"net.udp.idle_timeout":"45s"}}`,
+			`resource.update {"cpu_quota_usec":20000,"cpu_period_usec":50000}`, `resource.update {"isolate_lan":true}`,
+			`proc.signal {"signal":"SIGCONT"}`, `proc.signal {"pid":999}`, `proc.signal {"signal":"BOGUS"}`,
+			`debug.log_level {"level":"info"}`, `debug.log_level {"level":"loud"}`, `port.list`, `net.policy_get`, `lifecycle.checkpoint {}`, `no.such`,
+			`events.wait 9`, `lifecycle.stop {"timeout_ms":-1}`, `lifecycle.stop {"signal":"SIGTERM"}`,
+		)("/sandboxprobe", "child", "sleep", "30")},
+		{Name: "control-lockdown", Args: ctlArgs([]string{"-lockdown", "-control", "$KIT/ctl2.sock", "-binary", probe},
+			`system.ping`, `sandbox.inspect`, `sandbox.stats`, `exec.start {"argv":["/bin/app","child","echo","locked"],"stdin":true}`,
+			`mount.add {"type":"bind","source":"$KIT/hostdir","target":"/host"}`, `mount.add {"type":"volume","target":"/v"}`, `mount.add {"type":"tmpfs","target":"/mnt/t"}`,
+			`fs.import {"dest_path":"/mnt/t","archive":true}`, `fs.export {"path":"/mnt/t/imp/a.txt"}`, `fs.stat {"path":"/mnt/t/imp/a.txt"}`,
+			`net.unix_forward {"guest_path":"/run/l.sock","mode":384}`, `exec.start {"argv":["/bin/app","fs","mode:/run/l.sock","dial:/run/l.sock:locked hello"]}`,
+			`port.add {"specs":["8080:80"]}`, `port.remove {"all_dynamic":true}`, `port.remove {"specs":["9"]}`,
+			`lifecycle.stop {"signal":"SIGKILL"}`,
+		)("child", "sleep", "30")},
+		{Name: "control-ports", Args: ctlArgs([]string{"-control", "$KIT/ctl3.sock", "-binary", probe, "-publish-unix", "$KIT/pub3.sock=/tmp/g3.sock", "-host-dial", "$KIT/dyn.sock:dyn hello"},
+			`port.list`, `port.add {"specs":["unix:$KIT/dyn.sock:unix:/tmp/g4.sock"]}`, `port.add {"specs":["unix:$KIT/dyn.sock:unix:/tmp/g4.sock"]}`, `port.add {"specs":["8080:80"]}`, `port.add {"specs":["bogus"]}`, `port.list`,
+			`exec.start {"argv":["/bin/app","fs","serve:/tmp/g4.sock:1"]}`,
+			`port.remove {"specs":["unix:$KIT/dyn.sock"]}`, `port.remove {"specs":["unix:$KIT/pub3.sock"]}`, `port.remove {}`, `port.list`,
+			`net.dial {"guest_port":80}`, `net.dial {"proto":"udp","guest_port":80}`, `net.dial {}`,
+			`lifecycle.stop {"signal":"SIGKILL"}`,
+		)("child", "sleep", "30")},
+	}
+}
+
+// ctlArgs returns a function that appends one -ctl flag per call, "--", and
+// the guest command to the driver flags.
+func ctlArgs(flags []string, calls ...string) func(argv ...string) []string {
+	return func(argv ...string) []string {
+		out := append([]string(nil), flags...)
+		for _, c := range calls {
+			out = append(out, "-ctl", c)
+		}
+		out = append(out, "--")
+		return append(out, argv...)
 	}
 }
 

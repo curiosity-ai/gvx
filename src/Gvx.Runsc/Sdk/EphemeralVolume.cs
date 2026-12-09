@@ -50,7 +50,16 @@ public static partial class GvxSdk
     /// </summary>
     internal static SafeFileHandle OpenEphemeralVolumeFile(string dir)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            return OpenWindowsEphemeralVolumeFile(dir);
+        }
         GoOs.MkdirAll(dir, 0x1C0 /* 0o700 */);
+        if (OperatingSystem.IsMacOS())
+        {
+            // Go: ephemeral_volume_darwin.go.
+            return OpenEphemeralStagingFile(dir);
+        }
         if (!ForceEphemeralStagingFallback)
         {
             int fd = TryOpenLinuxUnnamedVolume(dir);
@@ -65,6 +74,33 @@ public static partial class GvxSdk
             }
         }
         return OpenEphemeralStagingFile(dir);
+    }
+
+    /// <summary>
+    /// Creates a unique image that Windows deletes when its last handle closes
+    /// (Go: ephemeral_volume_windows.go): CREATE_NEW with
+    /// FILE_FLAG_DELETE_ON_CLOSE, no sharing, and DELETE access.
+    /// </summary>
+    private static SafeFileHandle OpenWindowsEphemeralVolumeFile(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        for (int i = 0; i < 8; i++)
+        {
+            string path = Path.Join(dir, EphemeralStagingPrefix + RandomEphemeralToken() + ".ext4");
+            if (File.Exists(path))
+            {
+                continue;
+            }
+            try
+            {
+                return File.OpenHandle(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, FileOptions.DeleteOnClose);
+            }
+            catch (IOException) when (File.Exists(path))
+            {
+                // ERROR_FILE_EXISTS: try another name.
+            }
+        }
+        throw new GvxException("exhausted retries allocating unique ephemeral volume file");
     }
 
     // Go: tryOpenLinuxUnnamedVolume. Returns the descriptor or the negated errno.

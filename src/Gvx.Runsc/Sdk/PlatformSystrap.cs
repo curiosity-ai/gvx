@@ -1,7 +1,9 @@
 // Port of pkg/gvx/platform_systrap_linux.go (the shared Linux systrap
-// platform and probeStub) and stub_probe.go.
+// platform and probeStub), platform_systrap_native.go (the gvx systrap
+// engine of Windows and macOS), and stub_probe.go.
 
 using Gvx.Sentry.Platform.Systrap;
+using Gvx.Sentry.Platform.Systrap.Windows;
 using PlatformOptions = Gvx.Sentry.Platform.Options;
 
 namespace Gvx.Sdk;
@@ -46,6 +48,20 @@ public static partial class GvxSdk
     /// </summary>
     internal static Exception? OpenSystrap(out object? plat, out string name)
     {
+        if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())
+        {
+            // Go: platform_systrap_native.go.
+            plat = null;
+            name = "";
+            Exception? nerr = XplatSystrap.New(out Gvx.Sentry.Platform.IPlatform? np);
+            if (nerr is not null)
+            {
+                return SystrapError(nerr);
+            }
+            plat = np;
+            name = XplatSystrap.PlatformName;
+            return null;
+        }
         (SystrapPlatform? p, Exception? err) = s_sharedSystrap.Value;
         if (err is not null)
         {
@@ -65,10 +81,38 @@ public static partial class GvxSdk
     public static StubInfo ProbeStub(CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
+        if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())
+        {
+            if (XplatSystrap.Probe(out ProbeInfo info) is { } perr)
+            {
+                throw SystrapError(perr);
+            }
+            return new StubInfo
+            {
+                Arch = info.Arch,
+                HostPageSize = info.PageSize,
+                PID = info.StubPID,
+                ProtocolVersion = info.ProtocolVersion,
+                RoundTrip = info.RoundTrip,
+                UserMin = info.UserMin,
+                UserMax = info.UserMax,
+            };
+        }
         if (OpenSystrap(out _, out _) is { } err)
         {
             throw err;
         }
         return new StubInfo { Arch = HostFiles.Goarch, HostPageSize = Environment.SystemPageSize };
+    }
+
+    // Go: systrapError. An engine error that reports a host without an
+    // engine also wraps ErrPlatformUnavailable.
+    private static GvxException SystrapError(Exception err)
+    {
+        if (err is ErrUnavailable)
+        {
+            err = GvxErrors.Errorf($"{GvxErrors.ErrPlatformUnavailable.Message}: {err.Message}", GvxErrors.ErrPlatformUnavailable, err);
+        }
+        return GvxErrors.Errorf($"gvx: {XplatSystrap.PlatformName} backend: {err.Message}", err);
     }
 }

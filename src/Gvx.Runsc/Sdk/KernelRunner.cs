@@ -145,10 +145,21 @@ public static partial class GvxSdk
     /// <summary>The physical RAM of the host, read once before the lockdown (Go: hostMemory).</summary>
     internal static (ulong Bytes, Exception? Err) HostMemory() => s_hostMemory.Value;
 
-    // Go hostMemoryBytes (sysinfo(2) totalram * unit); MemTotal of
-    // /proc/meminfo is the same value in KiB.
+    // Go hostMemoryBytes: sysinfo(2) totalram * unit on Linux (MemTotal of
+    // /proc/meminfo is the same value in KiB), GlobalMemoryStatusEx on
+    // Windows (hostmem_windows.go), and hw.memsize on macOS (hostmem_darwin.go).
     private static (ulong, Exception?) HostMemoryBytes()
     {
+        if (OperatingSystem.IsWindows())
+        {
+            int werr = Gvx.Interop.Win32Gvx.TotalPhysicalMemory(out ulong total);
+            return werr == 0 ? (total, null) : (0, new GvxException(Gvx.Interop.Win32.ErrorText((uint)werr)));
+        }
+        if (OperatingSystem.IsMacOS())
+        {
+            int derr = Gvx.Interop.Posix.SysctlUint64("hw.memsize", out ulong total);
+            return derr == 0 ? (total, null) : (0, new GvxException($"sysctl hw.memsize: errno {-derr}"));
+        }
         try
         {
             foreach (string line in File.ReadLines("/proc/meminfo"))
@@ -261,6 +272,7 @@ public sealed partial class Sandbox
         {
             _activeKernel = null;
             _activeWatchdog = null;
+            _kernelExited = true;
         }
     }
 
@@ -598,7 +610,8 @@ public sealed partial class Sandbox
         // Publish the active kernel before Start while holding _opMu, so guest
         // output never races ahead of the control state.
         string? startErr = null;
-        lock (_opMu)
+        _opMu.Lock();
+        try
         {
             var startDone = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             bool started = false;
@@ -606,7 +619,7 @@ public sealed partial class Sandbox
             {
                 lock (_mu)
                 {
-                    _startedAt = DateTime.UtcNow;
+                    _startedAt = Gvx.Time.GoTime.Now();
                     _kernelStartDone = startDone.Task;
                 }
                 SetActiveKernel(k, dog);
@@ -626,6 +639,10 @@ public sealed partial class Sandbox
                 }
                 startDone.TrySetResult();
             }
+        }
+        finally
+        {
+            _opMu.Unlock();
         }
         if (startErr is not null)
         {
