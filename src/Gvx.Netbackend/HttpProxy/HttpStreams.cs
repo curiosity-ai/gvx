@@ -29,14 +29,46 @@ internal sealed class ConnStream(INetConn conn) : Stream
     {
     }
 
-    public override int Read(byte[] buffer, int offset, int count)
+    // A byte read ahead by a zero-byte read, or -1. SslStream issues
+    // zero-byte reads to wait for data before it rents a buffer; netstack
+    // endpoints reject empty reads, so the stream waits for one byte.
+    private int _ahead = -1;
+    private readonly byte[] _one = new byte[1];
+
+    public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count), buffer, offset);
+
+    public override int Read(Span<byte> buffer) => Read(buffer, null, 0);
+
+    private int Read(Span<byte> buffer, byte[]? array, int offset)
     {
-        int n;
-        GoError? err = _gonet is not null ? _gonet.Read(buffer.AsMemory(offset, count), out n) : conn.Read(buffer.AsSpan(offset, count), out n);
-        return Done(err, n);
+        if (buffer.Length == 0)
+        {
+            if (_ahead < 0)
+            {
+                int m = ReadCore(_one, 0, 1, _one);
+                if (m == 0)
+                {
+                    return 0;
+                }
+                _ahead = _one[0];
+            }
+            return 0;
+        }
+        if (_ahead >= 0)
+        {
+            buffer[0] = (byte)_ahead;
+            _ahead = -1;
+            return 1;
+        }
+        return ReadCore(buffer, offset, buffer.Length, array);
     }
 
-    public override int Read(Span<byte> buffer) => Done(conn.Read(buffer, out int n), n);
+    private int ReadCore(Span<byte> buffer, int offset, int count, byte[]? array)
+    {
+        int n;
+        GoError? err = _gonet is not null && array is not null ? _gonet.Read(array.AsMemory(offset, count), out n) : conn.Read(buffer, out n);
+        return Done(err, n);
+    }
 
     private static int Done(GoError? err, int n)
     {

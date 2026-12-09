@@ -149,7 +149,15 @@ public sealed partial class NatForwarder : IEgressDialer
                 continue;
             }
             GoContext dctx = GoContext.WithTimeout(ctx, DialTimeout(), out Action cancel);
-            err = Cfg.DialContext!(dctx, "tcp", target.ToString(), out conn);
+            try
+            {
+                err = Cfg.DialContext!(dctx, "tcp", target.ToString(), out conn);
+            }
+            catch (System.Net.Sockets.SocketException e)
+            {
+                // The host lockdown can refuse the socket itself.
+                err = new NetError($"dial tcp {target}: {e.Message} ({e.NativeErrorCode})", false, e);
+            }
             cancel();
             if (err is null)
             {

@@ -97,6 +97,7 @@ public sealed class ProxyE2ETests
         psi.Environment["HOME"] = Path.Combine(kit, "home");
         psi.Environment["XDG_RUNTIME_DIR"] = Path.Combine(kit, "run");
         psi.Environment["PX_E2E_TOKEN"] = Secret;
+        psi.Environment["GVX_HTTP_PROXY_DEBUG"] = "1";
         return RunProcess(psi, TimeSpan.FromMinutes(15));
     }
 

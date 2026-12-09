@@ -408,7 +408,13 @@ public sealed partial class Netgofer : InternalSubCommand
         {
             try
             {
-                NetFilter.Install(new NetFilterOptions { ProfileEnabled = conf.ProfileEnable || _profileEnabled, CgoEnabled = false, Mode = NetFilterMode.Proxy });
+                NetFilter.Install(new NetFilterOptions
+                {
+                    ProfileEnabled = conf.ProfileEnable || _profileEnabled,
+                    CgoEnabled = false,
+                    Mode = NetFilterMode.Proxy,
+                    ExtraRules = _httpProxy is null ? null : [Gvx.Sdk.GvxSdk.HttpProxySeccompRules()],
+                });
             }
             catch (Exception e) when (e is Gvx.Seccomp.SeccompException or InvalidOperationException)
             {

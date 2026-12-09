@@ -35,6 +35,9 @@ public sealed class HttpProxyOptions
     /// <summary>Receives audit records, or null.</summary>
     public IHttpAuditSink? Audit;
 
+    /// <summary>Receives unexpected failures (not I/O errors), or null.</summary>
+    public Action<string>? Diagnostics;
+
     /// <summary>The upstream TLS handshake timeout.</summary>
     public TimeSpan HandshakeTimeout = TimeSpan.FromSeconds(30);
 }
@@ -116,9 +119,10 @@ public sealed class HttpProxyEngine : IEgressProxy
                 RunSession(ctx, flow, guest, null, HttpScheme.Http, null, flow.Port, false, null);
             }
         }
-        catch (Exception)
+        catch (Exception e)
         {
             // A failure ends this connection only.
+            HttpSession.Report(_o.Diagnostics, e);
         }
         finally
         {
@@ -138,6 +142,7 @@ public sealed class HttpProxyEngine : IEgressProxy
             Explicit = explicitMode,
             Connect = scheme == HttpScheme.Https ? (string h, int pt, out string reason) => ConnectTls(ctx, flow, h, pt, out reason) : (string h, int pt, out string reason) => ConnectPlain(ctx, flow, h, pt, out reason),
             Audit = _o.Audit,
+            Diagnostics = _o.Diagnostics,
             SetReadDeadline = t => flow.Guest.SetReadDeadline(t),
             CloseGuestWrite = closeGuestWrite ?? (() => flow.Guest.CloseWrite()),
         };
@@ -146,6 +151,7 @@ public sealed class HttpProxyEngine : IEgressProxy
 
     private void AuditError(HttpScheme scheme, string host, int port, string reason)
     {
+        _o.Diagnostics?.Invoke($"http proxy: {host}:{port}: {reason}");
         if (_o.Audit is { } a && _box.Current.Audit != HttpAuditMode.None)
         {
             a.Record(new HttpAuditRecord("error", scheme == HttpScheme.Https ? "https" : "http", "", host, port, "", "", 0, reason));

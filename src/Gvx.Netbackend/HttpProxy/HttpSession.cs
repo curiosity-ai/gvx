@@ -76,6 +76,9 @@ internal sealed class SessionOptions
     public required UpstreamConnector Connect;
     public IHttpAuditSink? Audit;
 
+    /// <summary>Receives unexpected failures, or null.</summary>
+    public Action<string>? Diagnostics;
+
     /// <summary>Sets the guest read deadline (UTC; default clears), or null.</summary>
     public Action<DateTime>? SetReadDeadline;
 
@@ -127,9 +130,10 @@ internal sealed class HttpSession
         {
             RequestPump();
         }
-        catch (Exception)
+        catch (Exception e)
         {
             // Any failure (I/O or a bug) ends this connection only.
+            Report(_o.Diagnostics, e);
             Abort();
         }
         finally
@@ -146,6 +150,15 @@ internal sealed class HttpSession
             u.Dispose();
         }
         _reader.Dispose();
+    }
+
+    /// <summary>Reports an unexpected failure; I/O errors are normal ends of connections.</summary>
+    internal static void Report(Action<string>? sink, Exception e)
+    {
+        if (sink is not null)
+        {
+            sink($"http proxy: connection failed: {e.GetType().Name}: {e.Message}");
+        }
     }
 
     private static bool IsIO(Exception e) => e is IOException or ObjectDisposedException or InvalidOperationException or System.Security.Authentication.AuthenticationException;
@@ -628,9 +641,10 @@ internal sealed class HttpSession
                 }
             }
         }
-        catch (Exception)
+        catch (Exception e)
         {
             // Any failure (I/O or a bug) ends this connection only.
+            Report(_o.Diagnostics, e);
         }
         finally
         {

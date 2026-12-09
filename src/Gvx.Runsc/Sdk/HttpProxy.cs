@@ -174,6 +174,7 @@ public sealed partial class Sandbox
             Authority = _proxyCA,
             Trust = trust,
             Audit = new SandboxHttpAudit(this),
+            Diagnostics = Environment.GetEnvironmentVariable("GVX_HTTP_PROXY_DEBUG") == "1" ? static m => Console.Error.WriteLine(m) : null,
         });
     }
 
@@ -395,6 +396,28 @@ public sealed partial class Sandbox
 
 public static partial class GvxSdk
 {
+    /// <summary>
+    /// The host calls that TLS interception adds after the lockdown: .NET's
+    /// certificate chain builder checks whether the system and user stores
+    /// changed with stat calls. Landlock still denies opening them, which the
+    /// chain builder treats as an unchanged empty store.
+    /// </summary>
+    internal static Gvx.Seccomp.SyscallRules HttpProxySeccompRules()
+    {
+        bool x64 = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64;
+        var rules = new Dictionary<ulong, Gvx.Seccomp.ISyscallRule>
+        {
+            [x64 ? 262UL : 79UL] = new Gvx.Seccomp.MatchAll(), // newfstatat
+            [x64 ? 332UL : 291UL] = new Gvx.Seccomp.MatchAll(), // statx
+        };
+        if (x64)
+        {
+            rules[4] = new Gvx.Seccomp.MatchAll(); // stat
+            rules[6] = new Gvx.Seccomp.MatchAll(); // lstat
+        }
+        return new Gvx.Seccomp.SyscallRules(rules);
+    }
+
     /// <summary>
     /// Mounts a read-only file that holds data over the existing file at
     /// path, from a private tmpfs, so that the filesystem below stays unchanged.
