@@ -343,6 +343,8 @@ public sealed partial class Loader
                     DevGoferFD = devGoferFD,
                     GoferFilestoreFDs = goferFilestoreFDs,
                     GoferMountConfs = goferMountConfs,
+                    NvidiaHostSettings = Root.NvidiaHostSettings,
+                    NvproxyDevInfo = Root.NvproxyDevInfo,
                     RootfsUpperTarFD = rootfsUpperTarFD,
                 };
                 try
@@ -891,7 +893,7 @@ public sealed partial class Loader
     }
 
     // Go: newRootNetworkNamespace.
-    internal static InetNamespace NewRootNetworkNamespace(Config conf, UserNamespace userns, Func<ulong> uid)
+    internal static InetNamespace NewRootNetworkNamespace(Config conf, UserNamespace userns, Gvx.Sentry.Kernel.Kernel k)
     {
         switch (conf.Network)
         {
@@ -904,12 +906,12 @@ public sealed partial class Loader
                     }
                     // A child network namespace cannot share the host stack.
                     // Children get the loopback-only netstack of network=none.
-                    var creator = new SandboxNetstackCreator(conf, uid);
+                    var creator = new SandboxNetstackCreator(conf, k);
                     return InetNamespace.NewRootNamespace(HostinetStack.NewStack(), creator, userns);
                 }
             case NetworkType.None or NetworkType.Sandbox:
                 {
-                    var creator = new SandboxNetstackCreator(conf, uid);
+                    var creator = new SandboxNetstackCreator(conf, k);
                     NetstackStack s = creator.NewEmptySandboxNetworkStack();
                     return InetNamespace.NewRootNamespace(s, creator, userns);
                 }
@@ -1690,10 +1692,27 @@ public sealed partial class Loader
 }
 
 /// <summary>Creates the sandbox netstacks of network namespaces (Go: sandboxNetstackCreator).</summary>
-internal sealed class SandboxNetstackCreator(Config conf, Func<ulong> uid) : Gvx.Sentry.Inet.INetworkStackCreator, Gvx.Sentry.Inet.IRestoreNetworkStackCreator
+internal sealed partial class SandboxNetstackCreator(bool allowPacketEndpointWrite, bool allowLiveTCPMigration, TCPDelayedACK tcpDelayedACK, Gvx.Sentry.Kernel.Kernel? k, Func<ulong> uid) : Gvx.Sentry.Inet.INetworkStackCreator, Gvx.Sentry.Inet.IRestoreNetworkStackCreator
 {
-    private readonly bool _allowPacketEndpointWrite = conf.AllowPacketEndpointWrite;
-    private readonly TCPDelayedACK _tcpDelayedACK = conf.TCPDelayedACK;
+    private readonly bool _allowPacketEndpointWrite = allowPacketEndpointWrite;
+    private readonly bool _allowLiveTCPMigration = allowLiveTCPMigration;
+    private readonly TCPDelayedACK _tcpDelayedACK = tcpDelayedACK;
+
+    // The kernel, which is Go's clock (through its Timekeeper) and uid
+    // provider; null in tests that give only uid.
+    private readonly Gvx.Sentry.Kernel.Kernel? _k = k;
+
+    // Go: newSandboxNetstackCreator.
+    public SandboxNetstackCreator(Config conf, Gvx.Sentry.Kernel.Kernel k)
+        : this(conf.AllowPacketEndpointWrite, conf.AllowLiveTCPMigration, conf.TCPDelayedACK, k, k.UniqueID)
+    {
+    }
+
+    // A creator whose unique IDs come from uid and that cannot be saved.
+    public SandboxNetstackCreator(Config conf, Func<ulong> uid)
+        : this(conf.AllowPacketEndpointWrite, conf.AllowLiveTCPMigration, conf.TCPDelayedACK, null, uid)
+    {
+    }
 
     // Go: newEmptySandboxNetworkStack. The stack uses the host clock rather
     // than the Timekeeper, and the default iptables tables of the stack.

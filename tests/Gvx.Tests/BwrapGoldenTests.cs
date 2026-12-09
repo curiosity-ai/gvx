@@ -19,6 +19,11 @@ public sealed class BwrapGoldenTests
         Assert.SkipUnless(OperatingSystem.IsLinux(), "the golden runs on Linux");
         string[] lines = Golden.Lines("bwrap", "bwrap.txt");
         string tmp = Directory.CreateTempSubdirectory("gvx-bwrap-").FullName;
+        // The oracle runs with a cleared environment: no SUDO_UID or SUDO_GID.
+        string? sudoUID = Environment.GetEnvironmentVariable("SUDO_UID");
+        string? sudoGID = Environment.GetEnvironmentVariable("SUDO_GID");
+        Environment.SetEnvironmentVariable("SUDO_UID", null);
+        Environment.SetEnvironmentVariable("SUDO_GID", null);
         try
         {
             foreach (string d in (string[])["host/usr", "host/data", "ro", "cwd/sub"])
@@ -118,6 +123,49 @@ public sealed class BwrapGoldenTests
                     }
                     i += 5;
                 }
+                else if (line.StartsWith("euid ", StringComparison.Ordinal))
+                {
+                    // The specs follow the effective uid; on another uid,
+                    // only the lines before them are compared.
+                    if (line != $"euid {Gvx.Interop.Posix.Geteuid()}")
+                    {
+                        while (i < lines.Length)
+                        {
+                            got.Append(lines[i++]).Append('\n');
+                        }
+                    }
+                }
+                else if (line.StartsWith("spec ", StringComparison.Ordinal))
+                {
+                    try
+                    {
+                        BwrapConfig c = BwrapConfig.Parse(Args(line[5..]), Env(), cwd);
+                        c.RunscConfig = new Gvx.Runsc.Config { RootDir = Path.Combine(tmp, "root") };
+                        var opts = c.PrepareSandbox();
+                        Gvx.Specs.Spec spec = Gvx.Sandboxexec.Sandbox.Sandbox.DebugSpec([.. opts]);
+                        // AllCapabilities lists names in Go map order; the oracle sorts them.
+                        if (spec.Process?.Capabilities is { } caps)
+                        {
+                            foreach (List<string>? set in (List<string>?[])[caps.Bounding, caps.Effective, caps.Inheritable, caps.Permitted, caps.Ambient])
+                            {
+                                set?.Sort(StringComparer.Ordinal);
+                            }
+                        }
+                        string json = Encoding.UTF8.GetString(Gvx.Specs.SpecJson.MarshalIndent(spec, "", "  "));
+                        foreach (string l in Norm(json).Split('\n'))
+                        {
+                            got.Append(' ').Append(l).Append('\n');
+                        }
+                    }
+                    catch (Gvx.Runsc.RunscException e)
+                    {
+                        got.Append("err ").Append(Norm(e.Message)).Append('\n');
+                    }
+                    while (i < lines.Length && (lines[i].StartsWith(' ') || lines[i].StartsWith("err ", StringComparison.Ordinal)))
+                    {
+                        i++;
+                    }
+                }
                 else if (line.StartsWith("norm ", StringComparison.Ordinal))
                 {
                     // norm "NAME" RESULT
@@ -139,6 +187,8 @@ public sealed class BwrapGoldenTests
         }
         finally
         {
+            Environment.SetEnvironmentVariable("SUDO_UID", sudoUID);
+            Environment.SetEnvironmentVariable("SUDO_GID", sudoGID);
             Directory.Delete(tmp, recursive: true);
         }
     }

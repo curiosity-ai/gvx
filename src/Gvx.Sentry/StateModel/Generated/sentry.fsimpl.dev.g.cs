@@ -10,6 +10,6 @@ namespace Gvx.Sentry.StateModel.Sentry.Fsimpl.Dev;
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/dev.FilesystemType.</summary>
 [Savable("pkg/sentry/fsimpl/dev.FilesystemType")]
-public partial struct FilesystemType
+public sealed partial class FilesystemType
 {
 }

@@ -78,7 +78,11 @@ internal sealed partial class RegisteredDevice
             return m;
         }
         m = s.Add(this, new M.RegisteredDevice());
-        m.dev = s.Iface(Dev);
+        // Go registers memdev, ttydev, tundev, and fuse devices by value.
+        m.dev = Dev is Devices.Memdev.NullDevice or Devices.Memdev.ZeroDevice or Devices.Memdev.FullDevice or Devices.Memdev.RandomDevice
+            or Devices.Memdev.KmsgDevice or Devices.Ttydev.TtyDevice or Devices.Tundev.TunDevice or Fsimpl.Fuse.FuseDevice
+            ? s.IfaceByValue(Dev)
+            : s.Iface(Dev);
         m.opts = new M.RegisterDeviceOptions { GroupName = S.S(Opts.GroupName), Pathname = S.S(Opts.Pathname), FilePerms = Opts.FilePerms };
         return m;
     }
@@ -93,8 +97,10 @@ internal sealed partial class RegisteredFilesystemType
             return m;
         }
         m = s.Add(this, new M.RegisteredFilesystemType());
-        // Go registers devpts, procfs, devtmpfs, and sysfs by pointer and the other types by value.
-        m.fsType = FsType is Fsimpl.Devpts.FilesystemType or Fsimpl.Proc.FilesystemType or Fsimpl.Devtmpfs.FilesystemType or Fsimpl.Sys.FilesystemType or Fsimpl.Cgroupfs.FilesystemType or Fsimpl.Gofer.FilesystemType ? s.Iface(FsType) : s.IfaceByValue(FsType);
+        // Unless the registration says, Go registers devpts, procfs,
+        // devtmpfs, sysfs, cgroupfs, gofer, overlay, erofs, and fuse by
+        // pointer and the other types by value.
+        m.fsType = Opts.GoByPointer ?? FsType is Fsimpl.Erofs.FilesystemType or Fsimpl.Fuse.FilesystemType or Fsimpl.Devpts.FilesystemType or Fsimpl.Proc.FilesystemType or Fsimpl.Devtmpfs.FilesystemType or Fsimpl.Sys.FilesystemType or Fsimpl.Cgroupfs.FilesystemType or Fsimpl.Gofer.FilesystemType or Fsimpl.Overlay.FilesystemType ? s.FsTypePointer(FsType) : s.IfaceByValue(FsType);
         m.opts = new M.RegisterFilesystemTypeOptions { AllowUserMount = Opts.AllowUserMount, AllowUserList = Opts.AllowUserList, RequiresDevice = Opts.RequiresDevice };
         return m;
     }

@@ -105,9 +105,13 @@ public sealed partial class Kernel
         }
         YAMAPtraceScope.Store(m.YAMAPtraceScope.value);
         CgroupRegistryField = CgroupRegistryT.Load(l, m.cgroupRegistry);
-        if (m.cgroupMountsMap is { Count: > 0 })
+        if (m.cgroupMountsMap is not null)
         {
-            throw new StateException("cgroup v1 mounts are not restored by the port");
+            _cgroupMountsMap = [];
+            foreach ((ByteString k, M.CgroupMount? v) in m.cgroupMountsMap)
+            {
+                _cgroupMountsMap[L.Str(k)] = CgroupMount.Load(l, v)!;
+            }
         }
         if (m.userCountersMap is not null)
         {

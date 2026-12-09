@@ -68,7 +68,7 @@ internal sealed partial class KernelTestFixture
             f.K.LoadFrom(ctx, r, loader, new BubbleClocks(f.Sched), f.Sched, new KernelSaveNet.LoNetworkArgs());
             if (loader is not null)
             {
-                loader.KickoffPrivate(ctx);
+                loader.KickoffPrivate(ctx, MemoryFile.MemoryFileMapFromContext(ctx));
                 if (loader.Wait() is { } lerr)
                 {
                     throw lerr;

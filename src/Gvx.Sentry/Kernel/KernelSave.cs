@@ -2,9 +2,12 @@
 // and savePrivateMFs (pkg/sentry/kernel/kernel.go): the checkpoint of a
 // paused kernel.
 
+using Gvx.Errors;
 using Gvx.Sentry.Pgalloc;
+using Gvx.State;
 using Gvx.Sentry.State.Stateio;
 using Gvx.Sentry.StateModel;
+using MemoryFileT = Gvx.Sentry.Pgalloc.MemoryFile;
 using StateT = Gvx.State.State;
 
 namespace Gvx.Sentry.Kernel;
@@ -132,7 +135,16 @@ public sealed partial class Kernel
     // Go: saveToLocked.
     private void SaveToLocked(IContext ctx, Stream stateFile, PagesFiles pages, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine)
     {
-        VFS().PrepareSave(ctx);
+        // Discard unsavable mappings, such as those of host file descriptors.
+        Errors.Errno ierr = InvalidateUnsavableMappings(ctx);
+        if (ierr != Errors.Errno.NOERRNO)
+        {
+            throw new StateException($"failed to invalidate unsavable mappings: {ierr.Message()}");
+        }
+        // Capture all private memory files: filesystems on them register
+        // them in the map as they prepare.
+        var mfsToSave = new Dictionary<Checkpoint.ResourceID, MemoryFileT>();
+        VFS().PrepareSave(MemoryFileT.WithMemoryFileMap(ctx, mfsToSave));
         var saver = new ModelSaver(ctx);
         Inet.IStack? netStack = _rootNetworkNamespace?.Stack();
         bool netPaused = false;
@@ -156,7 +168,7 @@ public sealed partial class Kernel
 
             // Go saves the memory files in parallel with the kernel when it
             // has a pages metadata file; the port saves them after it.
-            SaveMemoryFiles(ctx, pages.Metadata is null ? stateFile : null, pages, appMFExcludeCommittedZeroPages, resume, saver, graphEngine);
+            SaveMemoryFiles(ctx, pages.Metadata is null ? stateFile : null, pages, appMFExcludeCommittedZeroPages, resume, mfsToSave, saver, graphEngine);
         }
         finally
         {
@@ -181,10 +193,9 @@ public sealed partial class Kernel
         }
     }
 
-    // Go: saveMemoryFiles and savePrivateMFs (the port has no private
-    // memory files). With pages.Metadata, the state goes to the pages files
-    // rather than to w; it closes them.
-    private void SaveMemoryFiles(IContext ctx, Stream? w, PagesFiles pages, bool appMFExcludeCommittedZeroPages, bool resume, ModelSaver saver, bool graphEngine)
+    // Go: saveMemoryFiles and savePrivateMFs. With pages.Metadata, the
+    // state goes to the pages files rather than to w; it closes them.
+    private void SaveMemoryFiles(IContext ctx, Stream? w, PagesFiles pages, bool appMFExcludeCommittedZeroPages, bool resume, Dictionary<Checkpoint.ResourceID, MemoryFileT> mfsToSave, ModelSaver saver, bool graphEngine)
     {
         Stream pmw = pages.Metadata ?? w!;
         AsyncPagesFileSave? apfs = null;
@@ -210,7 +221,10 @@ public sealed partial class Kernel
                 mfOpts.PagesFile = apfs;
             }
             _mf!.SaveTo(ctx, pmw, mfOpts);
-            Save(pmw, new StateModel.Sentry.Kernel.PrivateMemoryFileMetadata(), saver, graphEngine);
+            // appMFExcludeCommittedZeroPages reflects application memory
+            // use, not that of private MemoryFiles.
+            mfOpts.ExcludeCommittedZeroPages = false;
+            SavePrivateMFs(ctx, pmw, mfsToSave, mfOpts, saver, graphEngine);
             if (pages.Metadata is { } pm)
             {
                 pages.Metadata = null;
@@ -239,5 +253,60 @@ public sealed partial class Kernel
             pages.Close();
             apfs?.MemoryFilesDone();
         }
+    }
+
+    // Go: savePrivateMFs. Go orders the owners by map iteration; the port
+    // uses the order in which filesystems registered them, one of Go's.
+    private static void SavePrivateMFs(IContext ctx, Stream w, Dictionary<Checkpoint.ResourceID, MemoryFileT> mfsToSave, Pgalloc.SaveOpts mfOpts, ModelSaver saver, bool graphEngine)
+    {
+        var owners = new StateModel.Sentry.Checkpoint.ResourceID[mfsToSave.Count];
+        int i = 0;
+        foreach (Checkpoint.ResourceID id in mfsToSave.Keys)
+        {
+            owners[i++] = new StateModel.Sentry.Checkpoint.ResourceID
+            {
+                ContainerName = ModelSaver.S(id.ContainerName),
+                Path = ModelSaver.S(id.Path),
+            };
+        }
+        Save(w, new StateModel.Sentry.Kernel.PrivateMemoryFileMetadata { owners = owners.Length == 0 ? default : owners }, saver, graphEngine);
+        foreach (MemoryFileT mf in mfsToSave.Values)
+        {
+            mf.SaveTo(ctx, w, mfOpts);
+        }
+    }
+
+    // Go: invalidateUnsavableMappings. The kernel is paused.
+    private Errors.Errno InvalidateUnsavableMappings(IContext ctx)
+    {
+        var invalidated = new HashSet<Mm.MemoryManager>(ReferenceEqualityComparer.Instance);
+        Tasks!.Mu.RLock();
+        try
+        {
+            foreach (Task t in Tasks.Root.Tids.Keys)
+            {
+                if (t.Image.MemoryManager is { } memMgr && invalidated.Add(memMgr))
+                {
+                    Errors.Errno err = memMgr.InvalidateUnsavable(ctx);
+                    if (err != Errors.Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                }
+                if (t.RunState is RunExecveAfterSiblingExitStop r && r.Image.MemoryManager is { } rmm)
+                {
+                    Errors.Errno err = rmm.InvalidateUnsavable(ctx);
+                    if (err != Errors.Errno.NOERRNO)
+                    {
+                        return err;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            Tasks.Mu.RUnlock();
+        }
+        return Errors.Errno.NOERRNO;
     }
 }

@@ -11,7 +11,7 @@ namespace Gvx.Tests;
 [Collection(KernelFixtureCollection.Name)]
 public sealed class KernelSaveGoldenTests
 {
-    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds", "gofer", "goferdirect", "whiteout"];
+    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds", "gofer", "goferdirect", "whiteout", "overlay", "overlaymf", "eventfd"];
 
     /// <summary>
     /// The state model holds every field Go saves: a Go checkpoint loads into
@@ -259,6 +259,8 @@ public sealed class KernelSaveGoldenTests
         var w = new MemoryStream();
         w.Write(tail, 0, (int)metaPos);
         StateT.SaveLegacy(w, meta);
+        // The private MemoryFiles follow their list unchanged.
+        r.CopyTo(w);
         return w.ToArray();
     }
 

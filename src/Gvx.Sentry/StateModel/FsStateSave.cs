@@ -318,8 +318,24 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             s.TryGet(this, out M.FilesystemType m) ? m : s.Add(this, new M.FilesystemType());
     }
 
-    internal sealed partial class Filesystem
+    internal sealed partial class Filesystem : Vfs.IFilesystemImplPrepareSave
     {
+        /// <summary>Registers a private MemoryFile in the save's CtxMemoryFileMap (Go: PrepareSave).</summary>
+        public void PrepareSave(IContext ctx)
+        {
+            Checkpoint.ResourceID resourceID = Mf.ResourceID();
+            if (!resourceID.Ok())
+            {
+                return;
+            }
+            Dictionary<Checkpoint.ResourceID, Pgalloc.MemoryFile> mfmap = Pgalloc.MemoryFile.MemoryFileMapFromContext(ctx)
+                ?? throw new StateException("CtxMemoryFileMap was not provided");
+            if (!mfmap.TryAdd(resourceID, Mf))
+            {
+                throw new StateException($"memory file for {GoText.Quote(resourceID.ToString())} already exists in CtxMemoryFileMap");
+            }
+        }
+
         internal M.Filesystem ToModel(ModelSaver s)
         {
             if (s.TryGet(this, out M.Filesystem m))
@@ -329,7 +345,8 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             m = s.Add(this, new M.Filesystem());
             Vfsfs.FillModel(s, m.vfsfs);
             // saveMf: the main MemoryFile has the empty resource ID.
-            m.mf = new StateModel.Sentry.Checkpoint.ResourceID();
+            Checkpoint.ResourceID rid = Mf.ResourceID();
+            m.mf = new StateModel.Sentry.Checkpoint.ResourceID { ContainerName = S.S(rid.ContainerName), Path = S.S(rid.Path) };
             m.clock = s.Iface(Clock);
             m.devMinor = DevMinor;
             m.mopts = S.S(_mopts);
