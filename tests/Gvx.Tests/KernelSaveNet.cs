@@ -20,7 +20,7 @@ namespace Gvx.Tests;
 internal static class KernelSaveNet
 {
     /// <summary>The scenarios whose root network namespace holds a netstack (Go kernelSaveNet).</summary>
-    public static bool HasNet(string name) => name is "netlo";
+    public static bool HasNet(string name) => name is "netlo" or "netudp";
 
     /// <summary>
     /// A root network namespace whose netstack has runsc's protocols and
@@ -41,7 +41,7 @@ internal static class KernelSaveNet
             ],
             HandleLocal = true,
             RawFactory = new Gvx.Tcpip.Transport.Raw.EndpointFactory(),
-            Clock = Gvx.Tcpip.Faketime.ManualClock.NewManualClock(),
+            Clock = new BubbleClock(Gvx.Tcpip.Faketime.ManualClock.NewManualClock()),
         });
         Check(s.SetTransportProtocolOption(Gvx.Tcpip.Transport.Tcp.Tcp.ProtocolNumber, new TCPSACKEnabled { Value = true }));
         Check(s.SetNetworkProtocolOption(Gvx.Tcpip.Network.Ipv4.Ipv4.ProtocolNumber, new DefaultTTLOption { Value = Gvx.Sentry.Socket.Netstack.Netstack.DefaultTTL }));
@@ -90,6 +90,21 @@ internal static class KernelSaveNet
     {
         var c = Gvx.Tcpip.Faketime.ManualClock.NewManualClock();
         c.Advance(new Gvx.Time.Duration(offset.Nanoseconds));
-        return c;
+        return new BubbleClock(c);
+    }
+
+    /// <summary>
+    /// A manual clock whose wall time starts where a synctest bubble's does,
+    /// at 2000-01-01 00:00 UTC.
+    /// </summary>
+    public sealed class BubbleClock(Gvx.Tcpip.Faketime.ManualClock c) : IClock
+    {
+        private static readonly DateTime s_start = new(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        public DateTime Now() => s_start.AddTicks(c.NowNanoseconds() / 100);
+
+        public MonotonicTime NowMonotonic() => c.NowMonotonic();
+
+        public Gvx.Tcpip.ITimer AfterFunc(Gvx.Time.Duration d, Action f) => c.AfterFunc(d, f);
     }
 }

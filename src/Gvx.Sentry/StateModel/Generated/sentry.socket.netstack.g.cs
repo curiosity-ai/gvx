@@ -55,6 +55,31 @@ public partial struct RpFilterState
     public global::System.Collections.Generic.Dictionary<int, int>? links;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/socket/netstack.sock.</summary>
+[Savable("pkg/sentry/socket/netstack.sock")]
+public sealed partial class Sock
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DentryMetadataFileDescriptionImpl DentryMetadataFileDescriptionImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.LockFD LockFD;
+    public global::Gvx.Sentry.StateModel.Sentry.Socket.SendReceiveTimeout SendReceiveTimeout;
+    public global::Gvx.Sentry.StateModel.Waiter.Queue? Queue;
+    [GoType("int")]
+    public long family;
+    public object? Endpoint;
+    [GoType("int")]
+    public long skType;
+    [GoType("int")]
+    public long protocol;
+    public global::Gvx.Sentry.StateModel.Sentry.Inet.Namespace? @namespace;
+    public bool sockOptTimestamp;
+    public bool timestampValid;
+    public global::Gvx.Sentry.StateModel.Time.Time timestamp;
+    public bool sockOptInq;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/socket/netstack.sysctlValues.</summary>
 [Savable("pkg/sentry/socket/netstack.sysctlValues")]
 public partial struct SysctlValues

@@ -8,9 +8,68 @@ using Gvx.State;
 
 namespace Gvx.Sentry.StateModel.Tcpip.Transport.Udp;
 
+/// <summary>The saved fields of Go pkg/tcpip/transport/udp.endpoint.</summary>
+[Savable("pkg/tcpip/transport/udp.endpoint")]
+public sealed partial class Endpoint
+{
+    public global::Gvx.State.GoEmpty DefaultSocketOptionsHandler;
+    public global::Gvx.Sentry.StateModel.Tcpip.Stack.Stack? stack;
+    public global::Gvx.Sentry.StateModel.Waiter.Queue? waiterQueue;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Internal.Network.Endpoint net;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.TransportEndpointStats stats = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.SocketOptions ops = new();
+    public bool rcvReady;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Udp.UdpPacketList rcvList;
+    [GoType("int")]
+    public long rcvBufSize;
+    public bool rcvClosed;
+    public object? lastError;
+    public global::Gvx.Sentry.StateModel.Tcpip.Ports.Flags portFlags;
+    public int boundBindToDevice;
+    public global::Gvx.Sentry.StateModel.Tcpip.Ports.Flags boundPortFlags;
+    public bool readShutdown;
+    public global::Gvx.State.GoSlice<uint> effectiveNetProtos;
+    public bool frozen;
+    public ushort localPort;
+    public ushort remotePort;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip/transport/udp.protocol.</summary>
 [Savable("pkg/tcpip/transport/udp.protocol")]
 public sealed partial class Protocol
 {
     public global::Gvx.Sentry.StateModel.Tcpip.Stack.Stack? stack;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/udp.udpPacket.</summary>
+[Savable("pkg/tcpip/transport/udp.udpPacket")]
+public sealed partial class UdpPacket
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Udp.UdpPacketEntry udpPacketEntry;
+    public uint netProto;
+    public global::Gvx.Sentry.StateModel.Tcpip.FullAddress senderAddress;
+    public global::Gvx.Sentry.StateModel.Tcpip.FullAddress destinationAddress;
+    public global::Gvx.Sentry.StateModel.Tcpip.IPPacketInfo packetInfo;
+    public global::Gvx.Sentry.StateModel.Tcpip.Stack.PacketBuffer? pkt;
+    public global::Gvx.Sentry.StateModel.Time.Time receivedAt;
+    public byte tosOrTClass;
+    public byte ttlOrHopLimit;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/udp.udpPacketEntry.</summary>
+[Savable("pkg/tcpip/transport/udp.udpPacketEntry")]
+public partial struct UdpPacketEntry
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Udp.UdpPacket? next;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Udp.UdpPacket? prev;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/transport/udp.udpPacketList.</summary>
+[Savable("pkg/tcpip/transport/udp.udpPacketList")]
+public partial struct UdpPacketList
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Udp.UdpPacket? head;
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Udp.UdpPacket? tail;
 }

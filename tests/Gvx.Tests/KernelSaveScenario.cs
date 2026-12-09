@@ -53,6 +53,13 @@ internal static class KernelSaveScenario
         "landlock" => ["landlock ruleset 0x1", "landlock ruleset 0x3"],
         "pty" => ["pty open", "sock fwrite 0 68690a", "sock fwrite 1 6f7574", "pty open", "sock fwrite 2 78", "close 1 3", "fork 1"],
         "netlo" => [],
+        "netudp" =>
+        [
+            "sock socket 2 2 0", "sock bind 0 in:127.0.0.1:2000", "sock socket 2 2 0", "sock connect 1 in:127.0.0.1:2000",
+            "sock socket 2 3 17", "sock socket 17 2 768", "sock send 1 0 616263", "sock send 1 0 6465", "sock socket 2 2 0",
+            "sock setopt 4 1 7 00400000", "sock socket 10 2 0", "sock bind 5 in6:00000000000000000000000000000001:2001:0",
+            "sock send 5 0 7a in6:00000000000000000000000000000001:2001:0",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -88,6 +95,12 @@ internal static class KernelSaveScenario
         [
             "key lookup 1 -3", "key lookup 2 -3", "key join 1 work", "key lookup 1 -3", "key join 2 -", "key lookup 2 -3",
             "key lookup 1 256",
+        ],
+        "netudp" =>
+        [
+            "sock recv 0 0 16", "sock name 1", "sock peer 1", "sock recvraw 2 0 64", "sock recvraw 2 0 64", "sock recvx 3 0 64",
+            "sock recvx 3 0 64", "sock recv 0 0 16", "sock recv 0 0 16", "sock getopt 4 1 7 4", "sock recv 5 0 16",
+            "sock send 1 0 7778", "sock recv 0 0 16", "sock send 4 0 79 in:127.0.0.1:2000", "sock recv 0 0 16",
         ],
         "pty" =>
         [

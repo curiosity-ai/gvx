@@ -314,7 +314,7 @@ func smUnsavedEmpty(n *types.Named) bool {
 func (g *smGen) walk(t types.Type, work *[]*types.Named) {
 	switch u := t.(type) {
 	case *types.Named:
-		if smUnsavedEmpty(u) {
+		if smUnsavedEmpty(u) || smIsTime(u) {
 			return
 		}
 		if _, ok := u.Underlying().(*types.Struct); ok {
@@ -445,6 +445,10 @@ func (g *smGen) csType(t types.Type, attrs *[]string, top bool) (string, string,
 		if smUnsavedEmpty(u) {
 			// The wire engine saves it as an anonymous struct{}.
 			return "global::Gvx.State.GoEmpty", "", nil
+		}
+		if smIsTime(u) {
+			// pkg/state saves time.Time as its MarshalBinary form.
+			return "global::Gvx.Sentry.StateModel.Time.Time", "", nil
 		}
 		if _, ok := u.Underlying().(*types.Struct); ok {
 			mt := g.types[u]
@@ -710,4 +714,11 @@ func (g *smGen) codecExpr(t types.Type) (string, error) {
 // smQualName is the registered name of n ("pkg/tcpip.MonotonicTime").
 func smQualName(n *types.Named) string {
 	return strings.TrimPrefix(n.Obj().Pkg().Path(), stateModule) + "." + n.Obj().Name()
+}
+
+// smIsTime reports whether n is time.Time, which pkg/state registers as a
+// binary type (registerBinary). Its model is hand-written
+// (src/Gvx.Sentry/StateModel/TimeModel.cs).
+func smIsTime(n *types.Named) bool {
+	return n.Obj().Pkg() != nil && n.Obj().Pkg().Path() == "time" && n.Obj().Name() == "Time"
 }

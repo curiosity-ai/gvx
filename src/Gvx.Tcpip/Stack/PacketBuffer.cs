@@ -84,7 +84,7 @@ internal struct HeaderInfo
 [InlineArray((int)HeaderType.NumHeaderType)]
 internal struct HeaderInfos
 {
-    private HeaderInfo _e0;
+    internal HeaderInfo _e0;
 }
 
 /// <summary>
@@ -96,12 +96,12 @@ public sealed partial class PacketBuffer : ICheckedObject
 {
     private static readonly TieredPool<PacketBuffer> s_pool = new(64, 1024);
 
-    private AtomicRefCount _refs;
+    internal AtomicRefCount _refs;
     internal Buffer _buf;
-    private int _reserved;
-    private int _pushed;
-    private int _consumed;
-    private HeaderInfos _headers;
+    internal int _reserved;
+    internal int _pushed;
+    internal int _consumed;
+    internal HeaderInfos _headers;
 
     /// <summary>The network protocol of the packet.</summary>
     public NetworkProtocolNumber NetworkProtocolNumber;
@@ -157,9 +157,9 @@ public sealed partial class PacketBuffer : ICheckedObject
     /// <summary>The conntrack tuple of the packet, if tracked (tuple).</summary>
     internal ConnTuple? Tuple;
 
-    private Action? _onRelease;
-    private IPacketReleaseHandler? _releaseHandler;
-    private long _releaseArg;
+    internal Action? _onRelease;
+    internal IPacketReleaseHandler? _releaseHandler;
+    internal long _releaseArg;
 
     private PacketBuffer()
     {
@@ -578,8 +578,8 @@ public sealed partial class PacketBuffer : ICheckedObject
 /// <summary>One header of a packet (stack.PacketHeader).</summary>
 public readonly struct PacketHeader
 {
-    private readonly PacketBuffer _pk;
-    private readonly HeaderType _typ;
+    internal readonly PacketBuffer _pk;
+    internal readonly HeaderType _typ;
 
     internal PacketHeader(PacketBuffer pk, HeaderType typ)
     {
@@ -611,7 +611,7 @@ public readonly struct PacketHeader
 /// <summary>The data of a packet after its headers (stack.PacketData).</summary>
 public readonly struct PacketData
 {
-    private readonly PacketBuffer _pk;
+    internal readonly PacketBuffer _pk;
 
     internal PacketData(PacketBuffer pk) => _pk = pk;
 
@@ -772,9 +772,9 @@ public readonly struct PacketData
 /// <summary>A range of packet bytes (stack.Range).</summary>
 public readonly struct Range
 {
-    private readonly PacketBuffer? _pk;
-    private readonly int _offset;
-    private readonly int _length;
+    internal readonly PacketBuffer? _pk;
+    internal readonly int _offset;
+    internal readonly int _length;
 
     internal Range(PacketBuffer? pk, int offset, int length)
     {
@@ -859,8 +859,8 @@ public sealed partial class Stack
 /// <summary>A list of packets that owns one reference to each (stack.PacketBufferList).</summary>
 public struct PacketBufferList
 {
-    private List<PacketBuffer>? _pbs;
-    private int _head;
+    internal List<PacketBuffer>? _pbs;
+    internal int _head;
 
     /// <summary>A list over pbs, which the caller lends for the list's lifetime.</summary>
     internal PacketBufferList(List<PacketBuffer> pbs) => _pbs = pbs;

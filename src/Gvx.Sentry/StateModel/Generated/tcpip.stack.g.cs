@@ -267,6 +267,18 @@ public partial struct TransportEndpointID
     public global::Gvx.Sentry.StateModel.Tcpip.Address RemoteAddress;
 }
 
+/// <summary>The saved fields of Go pkg/tcpip/stack.TransportEndpointInfo.</summary>
+[Savable("pkg/tcpip/stack.TransportEndpointInfo")]
+public partial struct TransportEndpointInfo
+{
+    public uint NetProto;
+    public uint TransProto;
+    public global::Gvx.Sentry.StateModel.Tcpip.Stack.TransportEndpointID ID;
+    public int BindNICID;
+    public global::Gvx.Sentry.StateModel.Tcpip.Address BindAddr;
+    public int RegisterNICID;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip/stack.UnicastSourceAndMulticastDestination.</summary>
 [Savable("pkg/tcpip/stack.UnicastSourceAndMulticastDestination")]
 public partial struct UnicastSourceAndMulticastDestination

@@ -61,6 +61,8 @@ using Gvx.State;
 [assembly: GoPackage("pkg/tcpip/ports", "z.gfire.dev/gvx/pkg/tcpip/ports")]
 [assembly: GoPackage("pkg/tcpip/stack", "z.gfire.dev/gvx/pkg/tcpip/stack")]
 [assembly: GoPackage("pkg/tcpip/transport/icmp", "z.gfire.dev/gvx/pkg/tcpip/transport/icmp")]
+[assembly: GoPackage("pkg/tcpip/transport/internal/network", "z.gfire.dev/gvx/pkg/tcpip/transport/internal/network")]
+[assembly: GoPackage("pkg/tcpip/transport/packet", "z.gfire.dev/gvx/pkg/tcpip/transport/packet")]
 [assembly: GoPackage("pkg/tcpip/transport/raw", "z.gfire.dev/gvx/pkg/tcpip/transport/raw")]
 [assembly: GoPackage("pkg/tcpip/transport/tcp", "z.gfire.dev/gvx/pkg/tcpip/transport/tcp")]
 [assembly: GoPackage("pkg/tcpip/transport/tcpconntrack", "z.gfire.dev/gvx/pkg/tcpip/transport/tcpconntrack")]

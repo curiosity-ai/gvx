@@ -36,6 +36,9 @@ public sealed partial class Stack
     /// <summary>The virtual and loopback NICs kept across save and restore (Go: preservedNICs).</summary>
     internal readonly Dictionary<NICID, Nic> PreservedNICs = [];
 
+    /// <summary>The loaded endpoints that Restore restarts (Go: restoredEndpoints).</summary>
+    internal readonly List<IRestoredEndpoint> RestoredEndpoints = [];
+
     /// <summary>The routes kept across save and restore (Go: preservedRoutes).</summary>
     internal List<TcpipRoute>? PreservedRoutes;
 
@@ -246,6 +249,16 @@ public sealed partial class Stack
                 AddRoute(r);
             }
         }
+        IRestoredEndpoint[] eps;
+        lock (RestoredEndpoints)
+        {
+            eps = [.. RestoredEndpoints];
+            RestoredEndpoints.Clear();
+        }
+        foreach (IRestoredEndpoint e in eps)
+        {
+            e.Restore(this);
+        }
         if (!ProtocolsStarted)
         {
             ProtocolsStarted = true;
@@ -289,6 +302,13 @@ public sealed partial class Stack
         }
         return true;
     }
+}
+
+/// <summary>An endpoint that restarts on a restored stack (stack.RestoredEndpoint).</summary>
+public interface IRestoredEndpoint
+{
+    /// <summary>Restarts the endpoint on s.</summary>
+    void Restore(Stack s);
 }
 
 /// <summary>A link endpoint that restarts after a restore (stack.restorableLinkEndpoint).</summary>

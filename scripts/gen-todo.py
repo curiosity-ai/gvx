@@ -351,7 +351,7 @@ PARTIAL = {
     "runsc/cmd/alias/bwrap": "Gvx.Runsc/Cmd/Alias/ (parser, sandbox preparation); remaining: the launch through sandboxexec/sandbox",
     "sandboxexec/sandbox": "Gvx.Runsc/Cmd/Alias/Bwrap.cs (Mount and MountType only); remaining: the sandbox API",
     "pkg/sentry/socket": "Gvx.Sentry/Socket/; Unix sockets save and restore through the state model; remaining: netstack save/restore",
-    "pkg/sentry/socket/netstack": "Gvx.Sentry/Socket/Netstack/ (the stack saves and restores; restoredStackCreator); remaining: save/restore of sockets",
+    "pkg/sentry/socket/netstack": "Gvx.Sentry/Socket/Netstack/ (the stack, UDP, raw, and packet sockets save and restore; restoredStackCreator); remaining: save/restore of TCP sockets and packet mmap rings",
     "pkg/sentry/fsimpl/host": "Gvx.Sentry/Fsimpl/Host/; remaining: save/restore wiring",
     "pkg/sentry/syscalls/linux": "Gvx.Sentry/Syscalls/Linux/; remaining: sysinfo",
     "pkg/sentry/fsimpl/proc": "Gvx.Sentry/Fsimpl/Proc/; remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore",
@@ -366,7 +366,7 @@ PARTIAL = {
     "pkg/ring0": "Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)",
     "pkg/lisafs": "Gvx.Gofer/Lisafs/ (sample_message.go and stateify of refs and lists not ported)",
     "pkg/sentry/pgalloc": "Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings; SaveTo and LoadFrom without async page files); remaining: async page files",
-    "pkg/tcpip/stack": "Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, ResetConfig and Restore); remaining: save/restore of transport endpoints, virtual preserved NICs, and neighbor entries",
+    "pkg/tcpip/stack": "Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, ResetConfig and Restore); remaining: save/restore of TCP endpoints, virtual preserved NICs, and neighbor entries",
     "pkg/tcpip/network/internal/ip": "Gvx.Tcpip/Network/Internal/Ip/; remaining: save/restore (DAD and GMP Restore)",
 }
 

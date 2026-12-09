@@ -298,13 +298,7 @@ public static class TcpipLoad
         if (m.demux is { } d)
         {
             l.Add(d, st.Demux);
-            foreach (MS.TransportEndpoints? eps in (d.protocol ?? []).Values)
-            {
-                if (eps is { endpoints.Count: > 0 } || eps is { rawEndpoints.Length: > 0 })
-                {
-                    throw new StateException("netstack transport endpoints are not restored by the port");
-                }
-            }
+            l.Late(() => TcpipEndpointLoad.Demux(l, st.Demux, d));
         }
         LoadProtocols(l, st, m);
 

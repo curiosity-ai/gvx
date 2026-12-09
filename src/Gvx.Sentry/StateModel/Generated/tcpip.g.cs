@@ -129,6 +129,18 @@ public partial struct ICMPv4Stats
     public global::Gvx.Sentry.StateModel.Tcpip.ICMPv4ReceivedPacketStats PacketsReceived;
 }
 
+/// <summary>The saved fields of Go pkg/tcpip.ICMPv6Filter.</summary>
+[Savable("pkg/tcpip.ICMPv6Filter")]
+public partial struct ICMPv6Filter
+{
+    [GoArray(8)]
+    public uint[] DenyType = new uint[8];
+
+    public ICMPv6Filter()
+    {
+    }
+}
+
 /// <summary>The saved fields of Go pkg/tcpip.ICMPv6PacketStats.</summary>
 [Savable("pkg/tcpip.ICMPv6PacketStats")]
 public partial struct ICMPv6PacketStats
@@ -234,6 +246,15 @@ public partial struct IPForwardingStats
     public global::Gvx.Sentry.StateModel.Tcpip.StatCounter? OutgoingDeviceClosedForSend;
 }
 
+/// <summary>The saved fields of Go pkg/tcpip.IPPacketInfo.</summary>
+[Savable("pkg/tcpip.IPPacketInfo")]
+public partial struct IPPacketInfo
+{
+    public int NIC;
+    public global::Gvx.Sentry.StateModel.Tcpip.Address LocalAddr;
+    public global::Gvx.Sentry.StateModel.Tcpip.Address DestinationAddr;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip.IPStats.</summary>
 [Savable("pkg/tcpip.IPStats")]
 public partial struct IPStats
@@ -281,6 +302,14 @@ public partial struct LingerOption
 {
     public bool Enabled;
     public long Timeout;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.LinkPacketInfo.</summary>
+[Savable("pkg/tcpip.LinkPacketInfo")]
+public partial struct LinkPacketInfo
+{
+    public uint Protocol;
+    public byte PktType;
 }
 
 /// <summary>The saved fields of Go pkg/tcpip.MonotonicTime.</summary>
@@ -337,6 +366,18 @@ public partial struct NICStats
     public global::Gvx.Sentry.StateModel.Tcpip.NICNeighborStats Neighbor;
 }
 
+/// <summary>The saved fields of Go pkg/tcpip.ReadErrors.</summary>
+[Savable("pkg/tcpip.ReadErrors")]
+public sealed partial class ReadErrors
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter ReadClosed = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter InvalidEndpointState = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter NotConnected = new();
+}
+
 /// <summary>The saved fields of Go pkg/tcpip.ReceiveBufferSizeOption.</summary>
 [Savable("pkg/tcpip.ReceiveBufferSizeOption")]
 public partial struct ReceiveBufferSizeOption
@@ -347,6 +388,20 @@ public partial struct ReceiveBufferSizeOption
     public long Default;
     [GoType("int")]
     public long Max;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ReceiveErrors.</summary>
+[Savable("pkg/tcpip.ReceiveErrors")]
+public sealed partial class ReceiveErrors
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter ReceiveBufferOverflow = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter MalformedPacketsReceived = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter ClosedReceiver = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter ChecksumErrors = new();
 }
 
 /// <summary>The saved fields of Go pkg/tcpip.Route.</summary>
@@ -396,6 +451,16 @@ public partial struct SendBufferSizeOption
     public long Max;
 }
 
+/// <summary>The saved fields of Go pkg/tcpip.SendErrors.</summary>
+[Savable("pkg/tcpip.SendErrors")]
+public sealed partial class SendErrors
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter SendToNetworkFailed = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter NoRoute = new();
+}
+
 /// <summary>The saved fields of Go pkg/tcpip.SockError.</summary>
 [Savable("pkg/tcpip.SockError")]
 public sealed partial class SockError
@@ -411,7 +476,7 @@ public sealed partial class SockError
 
 /// <summary>The saved fields of Go pkg/tcpip.SocketOptions.</summary>
 [Savable("pkg/tcpip.SocketOptions")]
-public partial struct SocketOptions
+public sealed partial class SocketOptions
 {
     public object? handler;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 broadcastEnabled;
@@ -537,6 +602,24 @@ public partial struct TCPStats
     public global::Gvx.Sentry.StateModel.Tcpip.StatCounter? ForwardMaxInFlightDrop;
 }
 
+/// <summary>The saved fields of Go pkg/tcpip.TransportEndpointStats.</summary>
+[Savable("pkg/tcpip.TransportEndpointStats")]
+public sealed partial class TransportEndpointStats
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter PacketsReceived = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter PacketsSent = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.ReceiveErrors ReceiveErrors = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.ReadErrors ReadErrors = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.SendErrors SendErrors = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.WriteErrors WriteErrors = new();
+}
+
 /// <summary>The saved fields of Go pkg/tcpip.UDPStats.</summary>
 [Savable("pkg/tcpip.UDPStats")]
 public partial struct UDPStats
@@ -548,6 +631,18 @@ public partial struct UDPStats
     public global::Gvx.Sentry.StateModel.Tcpip.StatCounter? PacketsSent;
     public global::Gvx.Sentry.StateModel.Tcpip.StatCounter? PacketSendErrors;
     public global::Gvx.Sentry.StateModel.Tcpip.StatCounter? ChecksumErrors;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.WriteErrors.</summary>
+[Savable("pkg/tcpip.WriteErrors")]
+public sealed partial class WriteErrors
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter WriteClosed = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter InvalidEndpointState = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.StatCounter InvalidArgs = new();
 }
 
 /// <summary>The saved fields of Go pkg/tcpip.hostClock.</summary>

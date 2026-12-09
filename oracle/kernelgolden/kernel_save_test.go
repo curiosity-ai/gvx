@@ -30,6 +30,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 	"unsafe"
 
 	"gvx.oracle/statecanon"
@@ -381,11 +382,45 @@ var kernelSaveScenarios = []struct {
 		"exit 2 0",
 		"wait 1 2 0x0",
 	}},
+	// Netstack UDP sockets on loopback: a bound socket with two queued
+	// datagrams, a connected sender, an unbound socket with options, an
+	// IPv6 socket, and raw and packet sockets with queued packets.
+	{"netudp", []string{
+		"sock socket 2 2 0",
+		"sock bind 0 in:127.0.0.1:2000",
+		"sock socket 2 2 0",
+		"sock connect 1 in:127.0.0.1:2000",
+		"sock socket 2 3 17",
+		"sock socket 17 2 768",
+		"sock send 1 0 616263",
+		"sock send 1 0 6465",
+		"sock socket 2 2 0",
+		"sock setopt 4 1 7 00400000",
+		"sock socket 10 2 0",
+		"sock bind 5 in6:00000000000000000000000000000001:2001:0",
+		"sock send 5 0 7a in6:00000000000000000000000000000001:2001:0",
+	}, []string{
+		"sock recv 0 0 16",
+		"sock name 1",
+		"sock peer 1",
+		"sock recvraw 2 0 64",
+		"sock recvraw 2 0 64",
+		"sock recvx 3 0 64",
+		"sock recvx 3 0 64",
+		"sock recv 0 0 16",
+		"sock recv 0 0 16",
+		"sock getopt 4 1 7 4",
+		"sock recv 5 0 16",
+		"sock send 1 0 7778",
+		"sock recv 0 0 16",
+		"sock send 4 0 79 in:127.0.0.1:2000",
+		"sock recv 0 0 16",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
 // netstack (kernelLoNetNS); the others have none.
-var kernelSaveNet = map[string]bool{"netlo": true}
+var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true}
 
 func TestGoldenKernelSave(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")
@@ -395,6 +430,11 @@ func TestGoldenKernelSave(t *testing.T) {
 	oldReader := rand.Reader
 	rand.Reader = kernelZeroReader{}
 	defer func() { rand.Reader = oldReader }()
+	// Netstack packets record their arrival time, whose saved form names
+	// the zone.
+	oldLocal := time.Local
+	time.Local = time.UTC
+	defer func() { time.Local = oldLocal }()
 	for _, sc := range kernelSaveScenarios {
 		kernelBubble(t, func(t *testing.T) {
 			f, state := kernelSaveScenario(t, sc.script, kernelSaveNet[sc.name])

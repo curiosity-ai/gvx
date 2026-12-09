@@ -26,7 +26,13 @@ for ns, f in files.items():
                 fields.append((t, fm.group(2)))
         structs[ns + '.' + name] = fields
 
+# TransportEndpointStats holds its counters inline; TcpipEndpointState*.cs
+# converts it by hand.
+HAND = {'Tcpip.TransportEndpointStats'}
+
 def is_stats(full):
+    if full in HAND:
+        return False
     n = full.split('.')[-1]
     return full.startswith('Tcpip.') and full.count('.') == 1 and n.endswith('Stats') and n != 'Stats_' or full == 'Tcpip.Stats'
 

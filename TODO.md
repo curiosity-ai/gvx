@@ -255,7 +255,7 @@ Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 - [x] `pkg/sentry/platform/ptrace/stubfilter` (199 lines): `Gvx.Platform/Ptrace/Stubfilter.cs`
 - [x] `pkg/sentry/platform/systrap/stubfilter` (378 lines): `Gvx.Platform/Systrap/Stubfilter/`
 - [x] `pkg/shim/v1/proc` (2214 lines): `Gvx.Shim/V1/Proc/ (containerd console, fifo, mount, errdefs subset in Gvx.Shim/Containerd/)`
-- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, ResetConfig and Restore); remaining: save/restore of transport endpoints, virtual preserved NICs, and neighbor entries`
+- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, ResetConfig and Restore); remaining: save/restore of TCP endpoints, virtual preserved NICs, and neighbor entries`
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [x] `runsc/cli` (584 lines): `Gvx.Runsc/Cli/`
@@ -467,7 +467,7 @@ Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 - [ ] `internal/systraptest` (145 lines)
 - [x] `pkg/sentry/platform/platforms` (99 lines): `Gvx.Platform/Platforms.cs (call Platforms.Register())`
 - [ ] `pkg/sentry/socket/hostinet` (2975 lines): partial, `Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore`
-- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/ (the stack saves and restores; restoredStackCreator); remaining: save/restore of sockets`
+- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/ (the stack, UDP, raw, and packet sockets save and restore; restoredStackCreator); remaining: save/restore of TCP sockets and packet mmap rings`
 
 ### Level 23
 

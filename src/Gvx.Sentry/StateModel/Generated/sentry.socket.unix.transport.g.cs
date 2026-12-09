@@ -25,7 +25,7 @@ public partial struct ControlMessages
 
 /// <summary>The saved fields of Go pkg/sentry/socket/unix/transport.baseEndpoint.</summary>
 [Savable("pkg/sentry/socket/unix/transport.baseEndpoint")]
-public partial struct BaseEndpoint
+public sealed partial class BaseEndpoint
 {
     public global::Gvx.Sentry.StateModel.Waiter.Queue? WaitQueue;
     public global::Gvx.State.GoEmpty DefaultSocketOptionsHandler;
@@ -33,7 +33,8 @@ public partial struct BaseEndpoint
     public object? peer;
     public global::Gvx.ByteString path;
     public bool sendShutdown;
-    public global::Gvx.Sentry.StateModel.Tcpip.SocketOptions ops;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.SocketOptions ops = new();
     public object? lastError;
 }
 
@@ -41,7 +42,8 @@ public partial struct BaseEndpoint
 [Savable("pkg/sentry/socket/unix/transport.connectionedEndpoint")]
 public sealed partial class ConnectionedEndpoint
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Socket.Unix.Transport.BaseEndpoint baseEndpoint;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Socket.Unix.Transport.BaseEndpoint baseEndpoint = new();
     public ulong id;
     public object? idGenerator;
     [GoType("int")]
@@ -55,7 +57,8 @@ public sealed partial class ConnectionedEndpoint
 [Savable("pkg/sentry/socket/unix/transport.connectionlessEndpoint")]
 public sealed partial class ConnectionlessEndpoint
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Socket.Unix.Transport.BaseEndpoint baseEndpoint;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Socket.Unix.Transport.BaseEndpoint baseEndpoint = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/socket/unix/transport.message.</summary>

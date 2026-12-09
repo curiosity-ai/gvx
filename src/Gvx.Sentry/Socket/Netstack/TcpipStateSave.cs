@@ -394,7 +394,7 @@ internal static class TcpipSave
         m = s.Add(d, new MS.TransportDemuxer { stack = s.TryGet(d._stack, out MS.Stack st) ? st : null, protocol = [], queuedProtocols = [] });
         foreach ((ProtocolIDs ids, TransportEndpoints eps) in d._protocol)
         {
-            m.protocol![Ids(ids)] = TransportEndpoints(s, eps);
+            m.protocol![Ids(ids)] = TransportEndpoints(s, eps, m);
         }
         foreach ((ProtocolIDs ids, IQueuedTransportProtocol p) in d._queuedProtocols)
         {
@@ -405,7 +405,7 @@ internal static class TcpipSave
 
     private static MS.ProtocolIDs Ids(ProtocolIDs ids) => new() { network = (uint)ids.Network, transport = (uint)ids.Transport };
 
-    private static MS.TransportEndpoints TransportEndpoints(ModelSaver s, TransportEndpoints eps)
+    private static MS.TransportEndpoints TransportEndpoints(ModelSaver s, TransportEndpoints eps, MS.TransportDemuxer demux)
     {
         if (s.TryGet(eps, out MS.TransportEndpoints m))
         {
@@ -415,10 +415,7 @@ internal static class TcpipSave
         eps.Mu.RLock();
         try
         {
-            if (eps.Endpoints.Count != 0 || eps.RawEndpoints.Count != 0)
-            {
-                throw new StateException("netstack transport endpoints are not saved by the port");
-            }
+            TcpipEndpointSave.Endpoints(s, eps, m, demux);
         }
         finally
         {
@@ -480,11 +477,7 @@ internal static class TcpipSave
         {
             foreach ((NetworkProtocolNumber p, List<IPacketEndpoint> eps) in n._packetEPs)
             {
-                if (eps.Count != 0)
-                {
-                    throw new StateException("packet endpoints are not saved by the port");
-                }
-                m.packetEPs[(uint)p] = new MS.PacketEndpointList();
+                m.packetEPs[(uint)p] = new MS.PacketEndpointList { eps = eps.Count == 0 ? null : eps.Select(e => s.Iface(e)).ToArray() };
             }
         }
         m.qDisc = s.Iface(n._qDisc);

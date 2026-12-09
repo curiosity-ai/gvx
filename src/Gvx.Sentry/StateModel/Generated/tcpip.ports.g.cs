@@ -21,6 +21,15 @@ public partial struct FlagCounter
     }
 }
 
+/// <summary>The saved fields of Go pkg/tcpip/ports.Flags.</summary>
+[Savable("pkg/tcpip/ports.Flags")]
+public partial struct Flags
+{
+    public bool MostRecent;
+    public bool LoadBalanced;
+    public bool TupleOnly;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip/ports.PortManager.</summary>
 [Savable("pkg/tcpip/ports.PortManager")]
 public sealed partial class PortManager

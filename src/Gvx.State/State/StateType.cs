@@ -393,7 +393,9 @@ public static class StateRegistry
         f = 0;
         foreach (StateType t in s_byName.Values)
         {
-            if (t.ClrType.Assembly == asm)
+            // time.Time's model is a binary type that every Go binary
+            // registers; TimeSchemaHash below counts it.
+            if (t.ClrType.Assembly == asm && t.Name != "time.Time")
             {
                 f += GoType.SchemaHash(t);
             }

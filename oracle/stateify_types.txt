@@ -280,3 +280,7 @@ pkg/waiter.waiterList
 *pkg/tcpip/transport/tcp.protocol
 *pkg/tcpip/transport/udp.protocol
 pkg/tcpip/transport/raw.EndpointFactory
+*pkg/sentry/socket/netstack.sock
+*pkg/tcpip/transport/udp.endpoint
+*pkg/tcpip/transport/raw.endpoint
+*pkg/tcpip/transport/packet.endpoint
