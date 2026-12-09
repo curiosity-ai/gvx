@@ -362,7 +362,7 @@ Ported: 326 of 385 packages, 570291 of 926773 non-test Go lines (61.54%).
 
 ### Level 15
 
-- [ ] `pkg/netbackend` (9880 lines): partial, `Gvx.Netbackend/ (NAT forwarder and DNS relay, port, dynamic, and control forwarders, NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: WireGuard data path (needs wireguard-go), NAT and PacketLink restore (needs netstack ResetConfig and Restore)`
+- [ ] `pkg/netbackend` (9880 lines): partial, `Gvx.Netbackend/ (NAT forwarder and DNS relay, port, dynamic, and control forwarders, NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: WireGuard data path (needs wireguard-go)`
 - [x] `pkg/sentry/blockdev` (1132 lines): `Gvx.Sentry/Blockdev/`
 - [x] `pkg/sentry/fdcollector` (116 lines): `Gvx.Sentry/Fdcollector/`
 - [x] `pkg/sentry/fsimpl/ebpffd` (119 lines): `Gvx.Sentry/Fsimpl/Ebpffd/`

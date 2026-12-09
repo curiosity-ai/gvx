@@ -55,7 +55,7 @@ public sealed class PacketLinkConfig
 }
 
 /// <summary>Bridges guest eth0 to a peer over a length-prefixed L3 packet stream (Go: PacketLink).</summary>
-public sealed class PacketLink
+public sealed partial class PacketLink
 {
     /// <summary>The network mode name ("link").</summary>
     public const string ModeLink = "link";
