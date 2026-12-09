@@ -19,18 +19,29 @@ namespace Gvx.Sentry.Platform.Kvm;
 /// </summary>
 internal sealed class KvmAllocator : IAllocator
 {
-    internal readonly RuntimeAllocator Base = new();
-
-    // Pages by host address, for LookupPTEs.
-    private readonly Dictionary<ulong, PTEs> _byHost = [];
+    // pagetables.RuntimeAllocator: every page handed out, by host address,
+    // and the free pages. Go keeps used pages to stop the collector.
+    private readonly Dictionary<ulong, PTEs> _used = [];
+    private readonly List<PTEs> _pool = [];
+    private readonly List<PTEs> _freed = [];
 
     /// <summary>The vCPU to put in guest mode around page changes (cpu).</summary>
     internal Vcpu? Cpu;
 
     public PTEs NewPTEs()
     {
-        PTEs ptes = Base.NewPTEs();
-        _byHost[(ulong)ptes.Host] = ptes;
+        PTEs ptes;
+        int n = _pool.Count;
+        if (n > 0)
+        {
+            ptes = _pool[n - 1];
+            _pool.RemoveAt(n - 1);
+        }
+        else
+        {
+            ptes = PTEs.NewPinned();
+            _used[(ulong)ptes.Host] = ptes;
+        }
         if (Cpu is not null)
         {
             Kvm.Host.Bluepill(Cpu);
@@ -54,22 +65,37 @@ internal sealed class KvmAllocator : IAllocator
         {
             throw new InvalidOperationException($"LookupPTEs failed for 0x{physical:x}");
         }
-        return _byHost[virtualStart + (physical - physicalStart)];
+        ulong host = virtualStart + (physical - physicalStart);
+        // Go casts the host address to a page; a page of the shared upper
+        // tables belongs to their allocator, which keeps it alive.
+        return _used.TryGetValue(host, out PTEs? p) ? p : new PTEs((nint)host, physical, null);
     }
 
     public void FreePTEs(PTEs ptes)
     {
-        Base.FreePTEs(ptes);
+        _freed.Add(_used.TryGetValue((ulong)ptes.Host, out PTEs? p) ? p : ptes);
         if (Cpu is not null)
         {
             Kvm.Host.Bluepill(Cpu);
         }
     }
 
-    public void Recycle() => Base.Recycle();
+    public void Recycle()
+    {
+        _pool.AddRange(_freed);
+        _freed.Clear();
+    }
 
     /// <summary>Releases the pooled pages (base.Drain).</summary>
-    internal void Drain() => Base.Drain();
+    internal void Drain()
+    {
+        Recycle();
+        foreach (PTEs p in _pool)
+        {
+            _used.Remove((ulong)p.Host);
+        }
+        _pool.Clear();
+    }
 }
 
 /// <summary>A host range to map (hostMapEntry).</summary>

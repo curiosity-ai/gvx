@@ -141,7 +141,10 @@ public static partial class Kvm
     public const string PlatformName = "kvm";
 
     /// <summary>The host the engine runs on; tests install a scripted one.</summary>
-    internal static IKvmHost Host = OperatingSystem.IsLinux() ? new LinuxKvmHost() : null!;
+    internal static IKvmHost Host = DefaultHost();
+
+    /// <summary>The host of this process: LinuxKvmHost on Linux.</summary>
+    internal static IKvmHost DefaultHost() => OperatingSystem.IsLinux() ? new LinuxKvmHost() : null!;
 
     private static readonly Lock GlobalMu = new();
     private static bool _globalDone;

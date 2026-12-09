@@ -659,6 +659,8 @@ cpu rip=0x400100 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill waiter
   futex wake state0
   ioctl vcpu0 RUN req=0 -> 4 exit=0x0
+  sigtimedwait 0x10000 -> 0 11
+  ioctl vcpu0 RUN req=0 -> 4 exit=0x0
   sigtimedwait 0x10000 -> 17 0
   ioctl vcpu0 RUN req=1 -> 0 exit=0x7
   ioctl vcpu0 INTERRUPT 20 -> 0x0 0
@@ -668,34 +670,41 @@ ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400101 r9=0x1
 cpu rip=0x400101 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill stop
   ioctl vcpu0 RUN req=0 -> 4 exit=0x0
-  sigtimedwait 0x10000 -> 0 0
-throw unexpected signal
-state=3 exits=2 req=0 msg=""
-ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400102 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+  sigtimedwait 0x10000 -> 17 0
+  ioctl vcpu0 GET_REGS -> 0x0 0
+  ioctl vcpu0 INTERRUPT 20 -> 0x0 0
+  ioctl vcpu0 RUN req=0 -> 0 exit=0x5
+state=1 exits=3 req=0 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400102 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
 cpu rip=0x400102 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill kernel-flags
   ioctl vcpu0 RUN req=0 -> 4 exit=0x0
-  sigtimedwait 0x10000 -> 0 0
-throw unexpected signal
-state=3 exits=2 req=0 msg=""
-ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400103 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
+  sigtimedwait 0x10000 -> 17 0
+  ioctl vcpu0 GET_REGS -> 0x0 0
+  ioctl vcpu0 SET_REGS rax=0x0 rbx=0x0 rcx=0x0 rdx=0x0 rsi=0x0 rdi=0x0 rsp=0x0 rbp=0x0 r8=0x0 r9=0x0 r10=0x0 r11=0x0 r12=0x0 r13=0x0 r14=0x0 r15=0x0 rip=0x0 rflags=0x2 -> 0x0 0
+  ioctl vcpu0 RUN req=1 -> 0 exit=0x5
+state=1 exits=4 req=1 msg=""
+ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400103 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
 cpu rip=0x400103 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill if-off
   ioctl vcpu0 RUN req=0 -> 4 exit=0x0
-panic runtime error: index out of range [0] with length 0
-state=3 exits=2 req=0 msg=""
+  sigtimedwait 0x10000 -> 17 0
+throw interrupts are disabled
+state=3 exits=4 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400104 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
 cpu rip=0x400104 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill bad-signal
   ioctl vcpu0 RUN req=0 -> 4 exit=0x0
-panic runtime error: index out of range [0] with length 0
-state=3 exits=2 req=0 msg=""
+  sigtimedwait 0x10000 -> 5 0
+throw unexpected signal
+state=3 exits=4 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400105 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
 cpu rip=0x400105 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill wait-error
   ioctl vcpu0 RUN req=0 -> 4 exit=0x0
-panic runtime error: index out of range [0] with length 0
-state=3 exits=2 req=0 msg=""
+  sigtimedwait 0x10000 -> 0 22
+throw error waiting for pending signal
+state=3 exits=4 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400106 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
 cpu rip=0x400106 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill sigbus
@@ -704,29 +713,29 @@ bluepill sigbus
   ioctl vcpu0 SET_VCPU_EVENTS shadow=0 flags=0x14 -> 0x0 0
   ioctl vcpu0 NMI -> 0x0 0
   ioctl vcpu0 RUN req=0 -> 0 exit=0x5
-state=1 exits=3 req=0 msg=""
+state=1 exits=5 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400107 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
 cpu rip=0x400107 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill enosys
   ioctl vcpu0 RUN req=0 -> 38 exit=0x0
 throw run failed: ENOSYS
-state=3 exits=3 req=0 msg=""
+state=3 exits=5 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400108 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
 cpu rip=0x400108 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill enomem
   ioctl vcpu0 RUN req=0 -> 12 exit=0x0
-  write 2 "П\xb0\x00\x00\x00\x00\x00\x12\x00\x00\x00\x00\x00\x00\x00\x12\x00"
+  write 2 "host out of memory"
   exit_group 99
 exit 99
-state=3 exits=3 req=0 msg=""
+state=3 exits=5 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400109 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
 cpu rip=0x400109 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill enospc
   ioctl vcpu0 RUN req=0 -> 28 exit=0x0
-  write 2 "Ƞ\xb0\x00\x00\x00\x00\x00\x15\x00\x00\x00\x00\x00\x00\x00\x15\x00\x00\x00\x00"
+  write 2 "host out of MMU pages"
   exit_group 99
 exit 99
-state=3 exits=3 req=0 msg=""
+state=3 exits=5 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x40010a r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
 cpu rip=0x40010a rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill e2big
@@ -734,7 +743,7 @@ bluepill e2big
   write 2 "unexpected KVM_RUN errno: "
   write 2 " 0000000000000007\n"
 throw run failed
-state=3 exits=3 req=0 msg=""
+state=3 exits=5 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x40010b r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
 cpu rip=0x40010b rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill io
@@ -750,7 +759,7 @@ bluepill io
   write 2 " 000000007fff0100\n"
   write 2 "FATAL: rflags = "
   write 2 " 0000000000001202\n"
-state=3 exits=3 req=0 msg="I/O"
+state=3 exits=5 req=0 msg="I/O"
 ctx rax=cpu0 rbx=cpu0 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
 cpu rip=0x40010c rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill exception
@@ -766,7 +775,7 @@ bluepill exception
   write 2 " 000000006fff0100\n"
   write 2 "FATAL: rflags = "
   write 2 " 0000000000000002\n"
-state=3 exits=3 req=0 msg="exception"
+state=3 exits=5 req=0 msg="exception"
 ctx rax=0x501000 rbx=cpu0 rcx=0x12 rsp=0x6fff0000 rbp=0x6fff0100 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x2 fp=0x0
 cpu rip=0x40010d rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill internal
@@ -774,7 +783,7 @@ bluepill internal
   write 2 "unexpected internal_error exit: "
   write 2 " 0000000000000001\n"
   ioctl vcpu0 RUN req=0 -> 0 exit=0x5
-state=1 exits=4 req=0 msg=""
+state=1 exits=6 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x40010e r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
 cpu rip=0x40010e rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill hypercall
@@ -790,7 +799,7 @@ bluepill hypercall
   write 2 " 0000000000000000\n"
   write 2 "FATAL: rflags = "
   write 2 " 0000000000000000\n"
-state=3 exits=4 req=0 msg="hypercall"
+state=3 exits=6 req=0 msg="hypercall"
 ctx rax=0x0 rbx=cpu0 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x0 fp=0x0
 cpu rip=0x40010f rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill debug
@@ -806,7 +815,7 @@ bluepill debug
   write 2 " 0000000000000000\n"
   write 2 "FATAL: rflags = "
   write 2 " 0000000000000000\n"
-state=3 exits=4 req=0 msg="debug"
+state=3 exits=6 req=0 msg="debug"
 ctx rax=0x0 rbx=cpu0 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x0 fp=0x0
 cpu rip=0x400110 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill mmio
@@ -822,7 +831,7 @@ bluepill mmio
   write 2 " 0000000000000000\n"
   write 2 "FATAL: rflags = "
   write 2 " 0000000000000000\n"
-state=3 exits=4 req=0 msg="exit_mmio"
+state=3 exits=6 req=0 msg="exit_mmio"
 ctx rax=0x0 rbx=cpu0 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x0 fp=0x0
 cpu rip=0x400111 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill shutdown
@@ -838,7 +847,7 @@ bluepill shutdown
   write 2 " 0000000000000000\n"
   write 2 "FATAL: rflags = "
   write 2 " 0000000000000000\n"
-state=3 exits=4 req=0 msg="shutdown"
+state=3 exits=6 req=0 msg="shutdown"
 ctx rax=0x0 rbx=cpu0 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xdead000 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x0 fp=0x0
 cpu rip=0x400112 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill fail-entry
@@ -854,7 +863,7 @@ bluepill fail-entry
   write 2 " 0000000000000000\n"
   write 2 "FATAL: rflags = "
   write 2 " 0000000000000000\n"
-state=3 exits=4 req=0 msg=""
+state=3 exits=6 req=0 msg=""
 ctx rax=0x0 rbx=0x11 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xabc r9=0x400113 r10=0x9 r11=0x80000021 r12=0x7 r13=0x8 r14=0x9 eflags=0x0 fp=0x0
 cpu rip=0x400113 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill unknown
@@ -868,12 +877,12 @@ bluepill unknown
   write 2 " 0000000000000000\n"
   write 2 "FATAL: rflags = "
   write 2 " 0000000000000000\n"
-state=3 exits=4 req=0 msg=""
+state=3 exits=6 req=0 msg=""
 ctx rax=0x0 rbx=0x11 rcx=0x12 rsp=0x0 rbp=0x0 rip=0xabc r9=0x400114 r10=0x1c r11=0x5 r12=0x6 r13=0x7 r14=0x8 eflags=0x0 fp=0x0
 cpu rip=0x400114 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill bad-state
 throw invalid state
-state=3 exits=4 req=0 msg=""
+state=3 exits=6 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400115 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
 cpu rip=0x400115 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill sanity
@@ -888,7 +897,7 @@ bluepill sanity
   write 2 " ffff800000001000\n"
   write 2 "rbp       = "
   write 2 " 000000007ffe0100\n"
-state=1 exits=5 req=0 msg=""
+state=1 exits=7 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0xffff800000001000 rbp=0x7ffe0100 rip=0xabd r9=0x400116 r10=0x0 r11=0x0 r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
 cpu rip=0x400116 rsp=0xffff800000001000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill die-regs
@@ -897,7 +906,7 @@ bluepill die-regs
   write 2 " 0000000000000000\n"
   ioctl vcpu0 GET_REGS -> 0x0 5
 throw I/O
-state=3 exits=5 req=0 msg="I/O"
+state=3 exits=7 req=0 msg="I/O"
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400117 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x246 fp=0x0
 cpu rip=0x400117 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 bluepill sigbus-noshadow
@@ -905,7 +914,7 @@ bluepill sigbus-noshadow
   ioctl vcpu0 GET_VCPU_EVENTS -> 0x0 0
   ioctl vcpu0 NMI -> 0x0 0
   ioctl vcpu0 RUN req=0 -> 0 exit=0x5
-state=1 exits=6 req=0 msg=""
+state=1 exits=8 req=0 msg=""
 ctx rax=cpu0 rbx=0x11 rcx=0x12 rsp=0x7ffe0000 rbp=0x7ffe0100 rip=0x400118 r9=0x19 r10=0x1a r11=0x1b r12=0x1c r13=0x1d r14=0x1e eflags=0x46 fp=fp0
 cpu rip=0x400118 rsp=0x7ffe0000 eflags=0x46 cs=0x10 ds=0x2b ss=0x18
 kernel-syscall

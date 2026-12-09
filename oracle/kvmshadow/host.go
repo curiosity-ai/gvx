@@ -209,6 +209,7 @@ type emHostT struct {
 	user     bool
 	dr6      uint64
 	runs     []emRun
+	lastRun  emRun
 	regs     userRegs
 	shadow   uint8
 	waitHook func()
@@ -391,11 +392,18 @@ func (h *emHostT) sys(trap, a1, a2, a3, a4, a5, a6 uintptr) (uintptr, unix.Errno
 		h.pf("sched_yield")
 		return 0, 0
 	case unix.SYS_RT_SIGTIMEDWAIT:
-		r := h.runs[0]
-		h.runs = h.runs[1:]
+		r := h.lastRun
 		h.pf("sigtimedwait %#x -> %d %d", emU64(a1), r.sig, int(r.sigErr))
 		return r.sig, r.sigErr
 	case unix.SYS_WRITE:
+		// printExitReason passes the address of a slice header, not of its
+		// bytes; print the title it means, as the port writes it.
+		for i := range printHexTitles {
+			if a2 == uintptr(unsafe.Pointer(&printHexTitles[i])) {
+				h.pf("write %d %q", a1, string(printHexTitles[i]))
+				return a3, 0
+			}
+		}
 		b := unsafe.Slice((*byte)(unsafe.Pointer(a2)), a3)
 		h.pf("write %d %q", a1, string(b))
 		return a3, 0
@@ -572,6 +580,7 @@ func (h *emHostT) ioctl(fd int, req, arg uintptr) (uintptr, unix.Errno) {
 		run = (*runData)(unsafe.Pointer((uintptr(unsafe.Pointer(run)) + 0xfff) &^ 0xfff))
 		s := h.runs[0]
 		h.runs = h.runs[1:]
+		h.lastRun = s
 		detail = fmt.Sprintf(" req=%d", run.requestInterruptWindow)
 		e = s.errno
 		run.exitReason = s.exit

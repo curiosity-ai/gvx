@@ -445,7 +445,7 @@ public sealed partial class Machine
 
         m.UpperSharedPageTables = PageTablesT.New(new KvmAllocator());
         m.MapUpperHalf(m.UpperSharedPageTables);
-        ((KvmAllocator)m.UpperSharedPageTables.Allocator).Base.Drain();
+        ((KvmAllocator)m.UpperSharedPageTables.Allocator).Drain();
         m.UpperSharedPageTables.MarkReadOnlyShared();
         m.Kernel.PageTables = PageTablesT.NewWithUpper(new KvmAllocator(), m.UpperSharedPageTables, R0.KernelStartAddress);
         Kvm.OnKernelTables?.Invoke(m);
