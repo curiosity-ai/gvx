@@ -148,6 +148,12 @@ public interface IMountRootPathProvider
     string MountRootPath(IContext ctx, VirtualDentry vd);
 }
 
+/// <summary>File descriptions that wrap a host dma-buf FD (Go DMABufProvider).</summary>
+public interface IDMABufProvider
+{
+    int DMABufHostFD();
+}
+
 /// <summary>File descriptions backed by host files (Go HostFDProvider).</summary>
 public interface IHostFDProvider
 {

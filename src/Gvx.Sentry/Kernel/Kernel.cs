@@ -191,6 +191,9 @@ public sealed partial class Kernel : INamespaceInodeGetter
     /// <summary>Whether execve honors set-user-ID bits.</summary>
     public bool AllowSUID;
 
+    /// <summary>The NVIDIA driver version configured for this sandbox (Go: NvidiaDriverVersion).</summary>
+    public Gvx.Sentry.Devices.Nvproxy.Nvconf.DriverVersion NvidiaDriverVersion;
+
     /// <summary>Whether the io_uring syscalls are available (Go: IOUringEnabled).</summary>
     public bool IOUringEnabled;
 

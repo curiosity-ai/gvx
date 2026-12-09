@@ -2,8 +2,7 @@
 // boot.go runs the sandbox through runsc/boot after the sandbox-side setup:
 // the chroot (Chroot.cs), the capability and credential re-exec, and the
 // rootless user namespace sync, and the final and profiling metrics files.
-// nvproxy host settings are not ported. syscalls.go needs the Sentry syscall tables, and
-// nvproxy.go the nvproxy driver ABI table.
+// syscalls.go needs the Sentry syscall tables.
 
 using Gvx.Errors;
 using Gvx.Metric;
@@ -378,6 +377,63 @@ public sealed class Boot : InternalSubCommand
         }
         timer.Reached("spec read");
 
+        if (SpecUtil.NVProxyEnabled(spec, conf))
+        {
+            if (_cpuDMALatencyFD.Value < 0)
+            {
+                // Best effort; requires root.
+                bool frequentWakeups = false;
+                try
+                {
+                    frequentWakeups = Gvx.Sentry.Platform.Platformdesc.Platformdesc.Lookup(conf.Platform).Requirements.FrequentHostThreadWakeups;
+                }
+                catch (KeyNotFoundException)
+                {
+                }
+                if (frequentWakeups)
+                {
+                    int fd = Sandboxsetup.Sandboxsetup.MaybeCapCPUIdleStates();
+                    if (fd >= 0)
+                    {
+                        _cpuDMALatencyFD.Value = fd;
+                        argOverride["cpu-dma-latency-fd"] = fd.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    }
+                }
+            }
+            if (_procDriverNvidiaParams.Value.Length == 0)
+            {
+                bool wantFabric = false;
+                try
+                {
+                    wantFabric = (SpecUtil.NVProxyDriverCapsAllowed(conf) & DriverCaps.CapFabricIMEXManagement).Value != 0;
+                }
+                catch (RunscException)
+                {
+                }
+                try
+                {
+                    HostSettings nvhs = Nvconf.GetHostSettings(new HostSettingsOptions(wantFabric));
+                    _procDriverNvidiaParams.Value = nvhs.ProcDriverNvidiaParams;
+                    argOverride["nvidia-host-params"] = nvhs.ProcDriverNvidiaParams;
+                    if (nvhs.HaveFabricIMEXManagement)
+                    {
+                        _nvidiaFabricIMEXManagementDevMinor.Value = nvhs.FabricIMEXManagementDevMinor;
+                        argOverride["nvidia-fabric-imex-mgmt-minor"] = nvhs.FabricIMEXManagementDevMinor.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    }
+                    if (nvhs.HaveMNCCManagement)
+                    {
+                        _nvidiaMNCCManagementDevMinor.Value = nvhs.MNCCManagementDevMinor;
+                        argOverride["nvidia-mncc-mgmt-minor"] = nvhs.MNCCManagementDevMinor.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    }
+                }
+                catch (Exception e) when (e is IOException or FormatException or InvalidOperationException)
+                {
+                    Log.Warningf($"Failed to get nvconf.HostSettings: {e.Message}");
+                }
+            }
+            timer.Reached("set nvproxy flags");
+        }
+
         // After an exec, only the synchronization descriptor survives.
         Action umountProc = () => Sandboxsetup.Sandboxsetup.UmountProc((int)_procMountSyncFD.Value);
         if (_setUpRoot.Value)
@@ -574,6 +630,24 @@ public sealed class Boot : InternalSubCommand
             Gvx.Tcpip.Nftables.Nft.EnableNFTables();
         }
 
+        DriverVersion nvidiaDriverVersion = default;
+        if (_nvidiaDriverVersion.Value == "latest")
+        {
+            Gvx.Sentry.Devices.Nvproxy.Nvproxy.Init();
+            nvidiaDriverVersion = Gvx.Sentry.Devices.Nvproxy.Nvproxy.LatestDriver();
+        }
+        else if (_nvidiaDriverVersion.Value.Length != 0)
+        {
+            try
+            {
+                nvidiaDriverVersion = Nvconf.DriverVersionFrom(_nvidiaDriverVersion.Value);
+            }
+            catch (FormatException e)
+            {
+                RunscUtil.Fatalf($"Failed to parse nvidia driver version: {e.Message}");
+            }
+        }
+
         var bootArgs = new LoaderArgs
         {
             ID = (string)f.Arg(0),
@@ -599,6 +673,15 @@ public sealed class Boot : InternalSubCommand
             TotalHostMem = _totalHostMem.Value,
             UserLogFD = (int)_userLogFD.Value,
             ProductName = _productName.Value,
+            NvidiaDriverVersion = nvidiaDriverVersion,
+            NvidiaHostSettings = new HostSettings
+            {
+                ProcDriverNvidiaParams = _procDriverNvidiaParams.Value,
+                HaveFabricIMEXManagement = _nvidiaFabricIMEXManagementDevMinor.Value >= 0,
+                FabricIMEXManagementDevMinor = (uint)_nvidiaFabricIMEXManagementDevMinor.Value,
+                HaveMNCCManagement = _nvidiaMNCCManagementDevMinor.Value >= 0,
+                MNCCManagementDevMinor = (uint)_nvidiaMNCCManagementDevMinor.Value,
+            },
             PodInitConfigFD = (int)_podInitConfigFD.Value,
             SinkFDs = [.. _sinkFDs.Select(v => (int)v)],
             ProfileOpts = Gvx.Runsc.Profile.Profile.MakeOpts(_profileFDs, conf.ProfileGCInterval),
@@ -778,6 +861,9 @@ public sealed class Syscalls : Forwardcmd.Syscalls
 public static class SentrycmdFuncs
 {
     /// <summary>The driver versions nvproxy supports (Go: NvproxySupportedDrivers).</summary>
-    public static List<DriverVersion> NvproxySupportedDrivers() =>
-        throw CmdFuncs.Unported("nvproxy driver ABI table (pkg/sentry/devices/nvproxy: Init and SupportedDrivers)");
+    public static List<DriverVersion> NvproxySupportedDrivers()
+    {
+        Gvx.Sentry.Devices.Nvproxy.Nvproxy.Init();
+        return Gvx.Sentry.Devices.Nvproxy.Nvproxy.SupportedDrivers();
+    }
 }

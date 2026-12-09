@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 324 of 382 packages, 570859 of 914722 non-test Go lines (62.41%).
+Ported: 325 of 382 packages, 572490 of 914722 non-test Go lines (62.59%).
 
 ### Level 0
 
@@ -425,7 +425,7 @@ Ported: 324 of 382 packages, 570859 of 914722 non-test Go lines (62.41%).
 ### Level 20
 
 - [x] `pkg/sentry/devices/memdev` (957 lines): `Gvx.Sentry/Devices/Memdev/ (with /dev/kmsg)`
-- [ ] `pkg/sentry/devices/nvproxy` (8470 lines)
+- [ ] `pkg/sentry/devices/nvproxy` (8470 lines): partial, `Gvx.Sentry/Devices/Nvproxy/ (frontend, UVM, UVM tools, and nvidia-caps devices, driver ABI tables, seccomp rules, device remapping); remaining: checkpoint and restore of driver objects, DriverABIInfo (tools only)`
 - [ ] `pkg/sentry/devices/rdmaproxy` (1978 lines)
 - [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines)
 - [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines)
@@ -507,12 +507,12 @@ Ported: 324 of 382 packages, 570859 of 914722 non-test Go lines (62.41%).
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
 - [ ] `pkg/rungvx` (12888 lines)
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of overlay filestores, host networking, and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of overlay filestores, host networking, and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy checkpoints, tpuproxy, RDMA, plugin networks, NAT blob, compat log`
 
 ### Level 29
 
 - [ ] `cmd/rungvx` (26 lines)
-- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; remaining: nvproxy host probes`
+- [x] `runsc/cmd/sentry/sentrycmd` (1631 lines): `Gvx.Runsc/Cmd/Sentry/Sentrycmd/`
 
 ### Level 30
 
