@@ -2,8 +2,8 @@
 // kernelLoConfigure, and kernelLoNetworkArgs in
 // oracle/kernelgolden/kernel_save_test.go). The golden step runs with
 // GOMAXPROCS=1, so the TCP protocol has one processor. The stack's clock is
-// a manual clock that stands still, as Go's host clock does in the synctest
-// bubble while nothing sleeps.
+// the fixture's fake scheduler, which stands for the synctest bubble's clock:
+// it stands still while nothing sleeps, and TCP timers fire when it advances.
 
 using Gvx.Errors;
 using Gvx.Sentry.Kernel.Auth;
@@ -20,13 +20,13 @@ namespace Gvx.Tests;
 internal static class KernelSaveNet
 {
     /// <summary>The scenarios whose root network namespace holds a netstack (Go kernelSaveNet).</summary>
-    public static bool HasNet(string name) => name is "netlo" or "netudp";
+    public static bool HasNet(string name) => name is "netlo" or "netudp" or "nettcp";
 
     /// <summary>
     /// A root network namespace whose netstack has runsc's protocols and
     /// options and only a loopback NIC (Go kernelLoNetNS).
     /// </summary>
-    public static InetNamespace LoNetNS(UserNamespace userNS)
+    public static InetNamespace LoNetNS(UserNamespace userNS, KernelFakeScheduler sched)
     {
         SockTestFixture.RegisterProviders();
         TcpipStack s = TcpipStack.New(new Options
@@ -41,7 +41,7 @@ internal static class KernelSaveNet
             ],
             HandleLocal = true,
             RawFactory = new Gvx.Tcpip.Transport.Raw.EndpointFactory(),
-            Clock = new BubbleClock(Gvx.Tcpip.Faketime.ManualClock.NewManualClock()),
+            Clock = new SchedClock(sched, default),
         });
         Check(s.SetTransportProtocolOption(Gvx.Tcpip.Transport.Tcp.Tcp.ProtocolNumber, new TCPSACKEnabled { Value = true }));
         Check(s.SetNetworkProtocolOption(Gvx.Tcpip.Network.Ipv4.Ipv4.ProtocolNumber, new DefaultTTLOption { Value = Gvx.Sentry.Socket.Netstack.Netstack.DefaultTTL }));
@@ -85,26 +85,72 @@ internal static class KernelSaveNet
         }
     }
 
-    /// <summary>The clock of a restored stack: a manual clock at the saved offset.</summary>
-    public static IClock RestoredClock(MonotonicTime offset)
-    {
-        var c = Gvx.Tcpip.Faketime.ManualClock.NewManualClock();
-        c.Advance(new Gvx.Time.Duration(offset.Nanoseconds));
-        return new BubbleClock(c);
-    }
+    /// <summary>The clock of a restored stack: the restored fixture's scheduler at the saved offset.</summary>
+    public static Func<MonotonicTime, IClock> RestoredClock(KernelFakeScheduler sched) => offset => new SchedClock(sched, offset);
 
     /// <summary>
-    /// A manual clock whose wall time starts where a synctest bubble's does,
-    /// at 2000-01-01 00:00 UTC.
+    /// A netstack clock driven by a kernel fixture's fake scheduler, as Go's
+    /// host clock is by the synctest bubble: wall time starts where a
+    /// bubble's does, at 2000-01-01 00:00 UTC; monotonic time counts from the
+    /// clock's creation plus offset (Go stdClock.monotonicOffset); and timers
+    /// fire when the scheduler's time reaches them.
     /// </summary>
-    public sealed class BubbleClock(Gvx.Tcpip.Faketime.ManualClock c) : IClock
+    public sealed class SchedClock(KernelFakeScheduler sched, MonotonicTime offset) : IClock
     {
         private static readonly DateTime s_start = new(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        private readonly long _base = sched.Now;
 
-        public DateTime Now() => s_start.AddTicks(c.NowNanoseconds() / 100);
+        public DateTime Now() => s_start.AddTicks(sched.Now / 100);
 
-        public MonotonicTime NowMonotonic() => c.NowMonotonic();
+        public MonotonicTime NowMonotonic() => offset.Add(new Gvx.Time.Duration(sched.Now - _base));
 
-        public Gvx.Tcpip.ITimer AfterFunc(Gvx.Time.Duration d, Action f) => c.AfterFunc(d, f);
+        public Gvx.Tcpip.ITimer AfterFunc(Gvx.Time.Duration d, Action f)
+        {
+            var t = new SchedTimer(f);
+            t.Kicker = sched.NewKicker(t);
+            t.Reset(d);
+            return t;
+        }
+    }
+
+    // A timer of SchedClock: one kicker whose tick runs the function once.
+    private sealed class SchedTimer(Action f) : Gvx.Tcpip.ITimer, Gvx.Sentry.Ktime.ITimerTickTarget
+    {
+        private readonly System.Threading.Lock _mu = new();
+        public Gvx.Sentry.Ktime.ITimerKicker Kicker = null!;
+        private bool _armed;
+
+        public void Tick()
+        {
+            lock (_mu)
+            {
+                if (!_armed)
+                {
+                    return;
+                }
+                _armed = false;
+            }
+            f();
+        }
+
+        public bool Stop()
+        {
+            lock (_mu)
+            {
+                bool was = _armed;
+                _armed = false;
+                Kicker.Stop();
+                return was;
+            }
+        }
+
+        public void Reset(Gvx.Time.Duration d)
+        {
+            lock (_mu)
+            {
+                _armed = true;
+                Kicker.Reset(d.Nanoseconds());
+            }
+        }
     }
 }

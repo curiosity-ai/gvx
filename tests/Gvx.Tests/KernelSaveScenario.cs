@@ -76,6 +76,16 @@ internal static class KernelSaveScenario
             "sock setopt 4 1 7 00400000", "sock socket 10 2 0", "sock bind 5 in6:00000000000000000000000000000001:2001:0",
             "sock send 5 0 7a in6:00000000000000000000000000000001:2001:0",
         ],
+        "nettcp" =>
+        [
+            "sock socket 2 1 0", "sock bind 0 in:127.0.0.1:3000", "sock listen 0 4", "sock socket 2 1 0",
+            "sock connect 1 in:127.0.0.1:3000", "settle", "sock accept 0 0", "sock send 1 0 68656c6c6f", "settle",
+            "sock send 2 0 776f726c64", "settle", "sock socket 2 1 0", "sock connect 3 in:127.0.0.1:3000", "settle",
+            "sock accept 0 0", "sock shutdown 3 1", "settle", "sock send 4 0 6869", "settle", "sock socket 2 1 0",
+            "sock connect 5 in:127.0.0.1:3000", "settle", "sock accept 0 0", "sock close 5", "settle", "sock close 6", "settle",
+            "sock socket 2 1 0", "sock connect 5 in:127.0.0.1:3000", "settle", "sock send 5 0 64", "settle", "sock socket 2 1 0",
+            "sock bind 6 in:127.0.0.1:3001", "sock socket 2 1 0", "sock setopt 7 6 1 01000000",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -118,6 +128,17 @@ internal static class KernelSaveScenario
             "sock recvx 3 0 64", "sock recv 0 0 16", "sock recv 0 0 16", "sock getopt 4 1 7 4", "sock recv 5 0 16",
             "sock send 1 0 7778", "sock recv 0 0 16", "sock send 4 0 79 in:127.0.0.1:2000", "sock recv 0 0 16",
         ],
+        "nettcp" =>
+        [
+            "sock type 0", "sock type 1", "sock type 2", "sock type 3", "sock type 4", "sock type 5", "sock type 6",
+            "sock type 7", "sock recv 2 0 16", "sock recv 1 0 16", "sock send 1 0 6d6f7265", "settle", "sock recv 2 0 16",
+            "sock send 2 0 6f6b", "settle", "sock recv 1 0 16", "sock recv 3 0 16", "sock recv 4 0 16", "sock send 4 0 6279",
+            "settle", "sock recv 3 0 16", "sock close 4", "settle", "sock recv 3 0 16", "sock type 3", "sock accept 0 0",
+            "sock recv 4 0 16", "sock send 4 0 65", "settle", "sock recv 5 0 16", "sock name 6", "sock getopt 7 6 1 4",
+            "sock connect 7 in:127.0.0.1:3000", "settle", "sock accept 0 0", "sock send 7 0 6e6577", "settle",
+            "sock recv 8 0 16", "sock close 1", "settle", "sock recv 2 0 16", "sock type 2", "sock close 2", "settle",
+            "sock type 0",
+        ],
         "pty" =>
         [
             "sock fread 1 16", "sock fread 0 16", "sock fread 1 16", "sock fread 2 16", "sock fwrite 1 7a0a", "sock fread 0 16",
@@ -149,6 +170,11 @@ internal static class KernelSaveScenario
             KeyOp(f, line[4..]);
             return;
         }
+        if (line == "settle")
+        {
+            Settle(f);
+            return;
+        }
         if (line == "pty open")
         {
             PtyOpen(f);
@@ -177,6 +203,23 @@ internal static class KernelSaveScenario
         }
         sf ??= new SockTestFixture(f);
         sf.Op(line[5..]);
+    }
+
+    /// <summary>
+    /// Waits until the tasks and the TCP processors are idle and the timers
+    /// due now have run (Go: synctest.Wait in the bubble).
+    /// </summary>
+    private static void Settle(KernelTestFixture f)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            f.Quiesce();
+            if (f.K.RootNetworkNamespace()?.Stack() is Gvx.Sentry.Socket.Netstack.Stack ns)
+            {
+                Gvx.Tcpip.Transport.Tcp.TcpProtocol.FromStack(ns.TcpipStack).Dispatcher.Quiesce();
+            }
+            f.Sched?.Sleep(0, f.Quiesce);
+        }
     }
 
     // The devpts mount of each fixture, and the number of terminals each
@@ -363,7 +406,7 @@ internal static class KernelSaveScenario
         randomScope = Rand.UseLocalReader(new ZeroStream());
         s_keyNext = 0x100;
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
-        f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet(), NetNS = KernelSaveNet.HasNet(name) ? KernelSaveNet.LoNetNS : null });
+        f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet(), NetNS = KernelSaveNet.HasNet(name) ? userNS => KernelSaveNet.LoNetNS(userNS, f.Sched!) : null });
         SockTestFixture? sf = null;
         foreach (string line in Script(name))
         {

@@ -192,9 +192,16 @@ internal sealed class CubicState : ICongestionControl
     private static readonly Duration EffectivelyInfinity = new(long.MaxValue);
 
     internal TCPCubicState St;
-    private double _cwndEpoch;
-    private long _numCongestionEvents;
-    private readonly Sender _s;
+    internal double _cwndEpoch;
+    internal long _numCongestionEvents;
+    internal readonly Sender _s;
+
+    /// <summary>Creates a cubic state for a checkpoint load, which sets its fields.</summary>
+    internal CubicState(Sender s, bool restoring)
+    {
+        _ = restoring;
+        _s = s;
+    }
 
     internal CubicState(Sender s)
     {
@@ -432,10 +439,10 @@ internal sealed class RackControl
     internal TCPRACKState St;
 
     // Whether the sender left recovery since the reorder window was set.
-    private bool _exitedRecovery;
+    internal bool _exitedRecovery;
 
     // The minimum RTT seen.
-    private Duration _minRTT;
+    internal Duration _minRTT;
 
     // Whether a tail loss probe retransmission is outstanding.
     internal bool TlpRxtOut;
@@ -446,7 +453,7 @@ internal sealed class RackControl
     // The sequence number of the ACK that acknowledged the probe.
     internal Value TlpAckSeq;
 
-    private Sender _snd = null!;
+    internal Sender _snd = null!;
 
     internal void Init(Sender snd, Value iss)
     {

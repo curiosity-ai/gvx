@@ -11,6 +11,9 @@ public readonly record struct TSOffset
 
     private TSOffset(uint milliseconds) => _milliseconds = milliseconds;
 
+    /// <summary>The offset in milliseconds.</summary>
+    internal uint Milliseconds => _milliseconds;
+
     /// <summary>Creates an offset of the given milliseconds (NewTSOffset).</summary>
     public static TSOffset NewTSOffset(uint milliseconds) => new(milliseconds);
 

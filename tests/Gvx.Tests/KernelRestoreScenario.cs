@@ -48,7 +48,7 @@ internal sealed partial class KernelTestFixture
         s_fixtures.Add(f.K, f);
         f.K.SetMemoryFile(mf!);
         Func<Gvx.Tcpip.MonotonicTime, Gvx.Tcpip.IClock>? oldClock = Gvx.Sentry.Socket.Netstack.TcpipLoad.ClockFactory;
-        Gvx.Sentry.Socket.Netstack.TcpipLoad.ClockFactory = KernelSaveNet.RestoredClock;
+        Gvx.Sentry.Socket.Netstack.TcpipLoad.ClockFactory = KernelSaveNet.RestoredClock(f.Sched);
         // Go restores inside the golden step's random source of zeros, which
         // seeds the restored netstack's random source.
         using IDisposable zeros = Rand.UseLocalReader(new KernelSaveScenario.ZeroStream());

@@ -55,6 +55,8 @@ using Gvx.State;
 [assembly: GoPackage("pkg/sentry/vfs", "z.gfire.dev/gvx/pkg/sentry/vfs")]
 [assembly: GoPackage("pkg/sentry/vfs/memxattr", "z.gfire.dev/gvx/pkg/sentry/vfs/memxattr")]
 [assembly: GoPackage("pkg/tcpip", "z.gfire.dev/gvx/pkg/tcpip")]
+[assembly: GoPackage("pkg/tcpip/header", "z.gfire.dev/gvx/pkg/tcpip/header")]
+[assembly: GoPackage("pkg/tcpip/internal/tcp", "z.gfire.dev/gvx/pkg/tcpip/internal/tcp")]
 [assembly: GoPackage("pkg/tcpip/link/loopback", "z.gfire.dev/gvx/pkg/tcpip/link/loopback")]
 [assembly: GoPackage("pkg/tcpip/network/arp", "z.gfire.dev/gvx/pkg/tcpip/network/arp")]
 [assembly: GoPackage("pkg/tcpip/network/internal/fragmentation", "z.gfire.dev/gvx/pkg/tcpip/network/internal/fragmentation")]

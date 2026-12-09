@@ -62,7 +62,7 @@ internal struct MultiCounterARPStats
 }
 
 /// <summary>An ARP endpoint of a NIC (arp.endpoint).</summary>
-internal sealed class Endpoint : INetworkEndpoint, IDuplicateAddressDetector, ILinkAddressResolver, IDADProtocol
+internal sealed class Endpoint : INetworkEndpoint, IDuplicateAddressDetector, ILinkAddressResolver, IDADProtocol, IRestorableNetworkEndpoint
 {
     internal readonly Protocol _protocol;
     internal readonly INetworkInterface _nic;
@@ -89,6 +89,15 @@ internal sealed class Endpoint : INetworkEndpoint, IDuplicateAddressDetector, IL
         }
         _localStats.ARP.Init();
         _arp.Init(_localStats.ARP, protocol.Stack.Stats().ARP);
+    }
+
+    /// <summary>Re-initializes DAD after a restore (Restore).</summary>
+    public void Restore()
+    {
+        lock (_mu)
+        {
+            _dad.Restore(_mu, _protocol.Stack.SecureRNG().Reader);
+        }
     }
 
     public DADCheckAddressDisposition CheckDuplicateAddress(Address addr, DADCompletionHandler h)

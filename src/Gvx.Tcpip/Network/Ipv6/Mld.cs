@@ -152,6 +152,10 @@ internal sealed class MldState(Endpoint ep) : IMulticastGroupProtocol
         });
     }
 
+    /// <summary>Re-initializes what a checkpoint does not save, after a restore (restore).</summary>
+    /// <remarks>Precondition: the endpoint's Mu is held.</remarks>
+    internal void Restore() => _genericMulticastProtocol.Restore(_ep.Mu, _ep.Proto.Stack.InsecureRNG());
+
     internal void HandleMulticastListenerQuery(MLD mldHdr) =>
         _genericMulticastProtocol.HandleQueryLocked(mldHdr.MulticastAddress(), mldHdr.MaximumResponseDelay());
 

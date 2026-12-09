@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
+Ported: 323 of 385 packages, 547601 of 926773 non-test Go lines (59.09%).
 
 ### Level 0
 
@@ -255,7 +255,7 @@ Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 - [x] `pkg/sentry/platform/ptrace/stubfilter` (199 lines): `Gvx.Platform/Ptrace/Stubfilter.cs`
 - [x] `pkg/sentry/platform/systrap/stubfilter` (378 lines): `Gvx.Platform/Systrap/Stubfilter/`
 - [x] `pkg/shim/v1/proc` (2214 lines): `Gvx.Shim/V1/Proc/ (containerd console, fifo, mount, errdefs subset in Gvx.Shim/Containerd/)`
-- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, ResetConfig and Restore); remaining: save/restore of TCP endpoints, virtual preserved NICs, and neighbor entries`
+- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs and its transport endpoints through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, resumable endpoints, ResetConfig and Restore); remaining: save/restore of virtual preserved NICs and neighbor entries`
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [x] `runsc/cli` (584 lines): `Gvx.Runsc/Cli/`
@@ -285,7 +285,7 @@ Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 - [x] `pkg/tcpip/link/veth` (661 lines): `Gvx.Tcpip/Link/Veth/`
 - [x] `pkg/tcpip/link/waitable` (351 lines): `Gvx.Tcpip/Link/Waitable/`
 - [x] `pkg/tcpip/network/internal/fragmentation` (1163 lines): `Gvx.Tcpip/Network/Internal/Fragmentation/`
-- [ ] `pkg/tcpip/network/internal/ip` (2601 lines): partial, `Gvx.Tcpip/Network/Internal/Ip/; remaining: save/restore (DAD and GMP Restore)`
+- [x] `pkg/tcpip/network/internal/ip` (2601 lines): `Gvx.Tcpip/Network/Internal/Ip/ (DAD and GMP Restore included)`
 - [x] `pkg/tcpip/network/internal/multicast` (580 lines): `Gvx.Tcpip/Network/Internal/Multicast/`
 - [x] `pkg/tcpip/nftables` (12090 lines): `Gvx.Sentry/Tcpip/Nftables/`
 - [x] `pkg/tcpip/stack/gro` (1023 lines): `Gvx.Tcpip/Stack/Gro/`
@@ -344,7 +344,7 @@ Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 - [x] `pkg/tcpip/link/wgtun` (242 lines): `Gvx.Tcpip/Link/Wgtun/`
 - [x] `pkg/tcpip/link/xdp` (588 lines): `Gvx.Tcpip/Link/Xdp/`
 - [x] `pkg/tcpip/transport/icmp` (1474 lines): `Gvx.Tcpip/Transport/Icmp/`
-- [ ] `pkg/tcpip/transport/tcp` (17342 lines): partial, `Gvx.Tcpip/Transport/Tcp/; remaining: save and restore`
+- [x] `pkg/tcpip/transport/tcp` (17342 lines): `Gvx.Tcpip/Transport/Tcp/ (save and restore through Gvx.Sentry/Socket/Netstack/TcpipTcpState*.cs)`
 - [x] `pkg/tcpip/transport/udp` (2020 lines): `Gvx.Tcpip/Transport/Udp/`
 - [ ] `runsc/checkpointgofer` (177 lines)
 - [x] `runsc/profile` (288 lines): `Gvx.Runsc/Profile/ (no pprof data)`
@@ -467,7 +467,7 @@ Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 - [ ] `internal/systraptest` (145 lines)
 - [x] `pkg/sentry/platform/platforms` (99 lines): `Gvx.Platform/Platforms.cs (call Platforms.Register())`
 - [ ] `pkg/sentry/socket/hostinet` (2975 lines): partial, `Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore`
-- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/ (the stack, UDP, raw, and packet sockets save and restore; restoredStackCreator); remaining: save/restore of TCP sockets and packet mmap rings`
+- [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/ (the stack, TCP, UDP, raw, and packet sockets save and restore; restoredStackCreator); remaining: save/restore of packet mmap rings`
 
 ### Level 23
 

@@ -58,7 +58,8 @@ public sealed partial class Kernel
         m.nextInotifyCookie = S.U32(_nextInotifyCookie.Load());
         m.netlinkPorts = _netlinkPorts.ToModel(s);
         // Go saves tcpip.GetDanglingEndpoints(), which is never nil.
-        m.danglingEndpoints = Array.Empty<object?>();
+        m.danglingEndpoints = global::Gvx.Sentry.Socket.Netstack.TcpipTcpSave.Dangling(
+            s, (_rootNetworkNamespace?.Stack() as global::Gvx.Sentry.Socket.Netstack.Stack)?.TcpipStack);
         m.sockets = new Dictionary<MVfs.FileDescription, M.SocketRecord?>();
         foreach ((FileDescription fd, SocketRecord rec) in _sockets)
         {

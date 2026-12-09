@@ -245,6 +245,10 @@ internal sealed partial class Endpoint :
 
     public void Restore()
     {
+        lock (Mu)
+        {
+            Igmp.Restore();
+        }
         Proto.AddEndpoint(Nic.ID(), this);
     }
 

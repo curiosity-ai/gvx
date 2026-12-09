@@ -115,7 +115,7 @@ internal sealed partial class Sender
     internal readonly TcpTimer CorkTimer = new();
     internal readonly TcpTimer AckTimer = new();
 
-    private Sender(Endpoint ep) => Ep = ep;
+    internal Sender(Endpoint ep) => Ep = ep;
 
     /// <summary>Creates the sender of ep after the handshake (initSender).</summary>
     internal static void InitSender(Endpoint ep, Value iss, Value irs, Size sndWnd, ushort mss, long sndWndScale)

@@ -362,3 +362,8 @@ pkg/tcpip/transport/raw.EndpointFactory
 *pkg/tcpip/transport/udp.endpoint
 *pkg/tcpip/transport/raw.endpoint
 *pkg/tcpip/transport/packet.endpoint
+*pkg/tcpip/transport/tcp.Endpoint
+*pkg/tcpip/transport/tcp.renoRecovery
+*pkg/tcpip/transport/tcp.sackRecovery
+*pkg/tcpip/transport/tcp.renoState
+*pkg/tcpip/transport/tcp.cubicState

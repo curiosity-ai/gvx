@@ -29,16 +29,16 @@ internal enum AckFlags : byte
 internal sealed class Receiver
 {
     internal TCPReceiverState St;
-    internal readonly Endpoint Ep;
+    internal Endpoint Ep;
 
     // The receive window advertised last, scaled.
-    private Size _rcvWnd;
+    internal Size _rcvWnd;
 
     // The RcvNxt when the window was last advertised (RFC 9293 RCV.WUP).
-    private Value _rcvWUP;
+    internal Value _rcvWUP;
 
     // The buffer used when the window was last advertised.
-    private long _prevBufUsed;
+    internal long _prevBufUsed;
 
     internal bool Closed;
 
@@ -46,13 +46,16 @@ internal sealed class Receiver
     internal readonly SegmentHeap PendingRcvdSegments = new();
 
     internal MonotonicTime LastRcvdAckTime;
-    private readonly bool _delayedACK;
-    private int _quickAcks;
-    private long _rcvMSS;
-    private long _lastSegSize;
+    internal bool _delayedACK;
+    internal int _quickAcks;
+    internal long _rcvMSS;
+    internal long _lastSegSize;
     internal AckFlags AckFlagsValue;
     internal bool Pingpong;
     internal MonotonicTime ResponseDeadline;
+
+    /// <summary>Creates a receiver for a checkpoint load, which sets its fields.</summary>
+    internal Receiver(Endpoint ep) => Ep = ep;
 
     /// <summary>Creates a receiver after the handshake (newReceiver).</summary>
     internal Receiver(Endpoint ep, Value irs, Size rcvWnd, byte rcvWndScale)

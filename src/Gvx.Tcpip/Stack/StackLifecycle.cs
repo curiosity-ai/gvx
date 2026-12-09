@@ -1,7 +1,7 @@
 // Port of the lifecycle hooks of pkg/tcpip/stack/ext_state_xplat.go
 // (RegisterLifecycleHooks, UnregisterLifecycleHooks, runPreSaveHooks, and
-// runResumeHooks). Stack save and restore are not ported yet, so nothing
-// runs the hooks but RunPreSaveHooks and RunResumeHooks.
+// runResumeHooks). BeforeSave runs the pre-save hooks and Resume the resume
+// hooks.
 
 namespace Gvx.Tcpip.Stack;
 
@@ -40,12 +40,24 @@ public sealed partial class Stack
         }
     }
 
-    /// <summary>Runs every registered pre-save hook outside the lock (runPreSaveHooks).</summary>
+    /// <summary>
+    /// Runs every registered pre-save hook outside the lock, then freezes and
+    /// prepares the registered transport endpoints (runPreSaveHooks).
+    /// </summary>
     public void RunPreSaveHooks()
     {
         foreach (Action f in CollectHooks(true))
         {
             f();
+        }
+        List<ITransportEndpoint> eps = RegisteredEndpoints();
+        foreach (ITransportEndpoint ep in eps)
+        {
+            (ep as IPreSaveTransportEndpoint)?.FreezeSave();
+        }
+        foreach (ITransportEndpoint ep in eps)
+        {
+            (ep as IPreSaveTransportEndpoint)?.PrepareSave();
         }
     }
 
