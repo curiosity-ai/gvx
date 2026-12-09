@@ -1,12 +1,11 @@
 // Port of pkg/shim/v1/extension/extension.go.
 //
-// The Go package builds on containerd's task API (task.CreateTaskRequest,
-// task.StartRequest, task.TTRPCTaskService), which the port does not
-// generate yet. Requests carry those messages as Google.Protobuf IMessage
-// values, and ITaskServiceExt declares only the two methods the extension
-// adds. stdio.Stdio and console.WinSize are ported as plain value types.
+// The task API types come from the generated containerd task v3 protos.
 
-using Google.Protobuf;
+using Gvx.Containerd.Runtime.Task.V3.Proto;
+using Empty = Google.Protobuf.WellKnownTypes.Empty;
+using Gvx.Internal.Gvxshim;
+using Gvx.Time;
 
 namespace Gvx.Shim.V1.Extension;
 
@@ -26,7 +25,7 @@ public record struct Stdio(string Stdin, string Stdout, string Stderr, bool Term
 /// <summary>Console window size (containerd console.WinSize).</summary>
 public record struct WinSize(ushort Height, ushort Width, ushort X, ushort Y);
 
-/// <summary>A process inside the container (Go: Process).</summary>
+/// <summary>A process inside the container (Go: Process). Methods throw Go's error text.</summary>
 public interface IProcess
 {
     /// <summary>The id of the process.</summary>
@@ -38,17 +37,17 @@ public interface IProcess
     /// <summary>The exit status.</summary>
     long ExitStatus { get; }
 
-    /// <summary>The time the process exited.</summary>
-    DateTimeOffset ExitedAt { get; }
+    /// <summary>The time the process exited; zero while it runs.</summary>
+    GoTime ExitedAt { get; }
 
-    /// <summary>The process stdin.</summary>
-    IDisposable? Stdin { get; }
+    /// <summary>The process stdin, or null.</summary>
+    Stream? Stdin { get; }
 
     /// <summary>I/O information for the container.</summary>
     Stdio Stdio { get; }
 
     /// <summary>Returns the process status.</summary>
-    string Status(CancellationToken ct);
+    string Status(ShimContext ctx);
 
     /// <summary>Blocks until the process has exited.</summary>
     void Wait();
@@ -57,47 +56,80 @@ public interface IProcess
     void Resize(WinSize ws);
 
     /// <summary>Starts execution of the process.</summary>
-    void Start(CancellationToken ct);
+    void Start(ShimContext ctx);
 
     /// <summary>Deletes the process and its resources.</summary>
-    void Delete(CancellationToken ct);
+    void Delete(ShimContext ctx);
 
     /// <summary>Kills the process.</summary>
-    void Kill(CancellationToken ct, uint signal, bool all);
+    void Kill(ShimContext ctx, uint signal, bool all);
 
     /// <summary>Sets the exit status for the process.</summary>
     void SetExited(long status);
 
-    /// <summary>Restores the container from a snapshot.</summary>
-    void Restore(CancellationToken ct, RestoreConfig conf);
+    /// <summary>Restores the container from a snapshot (Go: a *RestoreConfig, so null is allowed).</summary>
+    void Restore(ShimContext ctx, RestoreConfig? conf);
 }
 
 /// <summary>A request to create a container and restore its filesystem (Go: CreateWithFSRestoreRequest).</summary>
-/// <param name="Create">The containerd task.CreateTaskRequest.</param>
-/// <param name="Conf">The filesystem restore configuration.</param>
-public sealed record CreateWithFSRestoreRequest(IMessage? Create, FSRestoreConfig Conf);
+public sealed record CreateWithFSRestoreRequest(CreateTaskRequest Create, FSRestoreConfig Conf);
 
 /// <summary>A request to restore a container (Go: RestoreRequest).</summary>
-/// <param name="Start">The containerd task.StartRequest.</param>
-/// <param name="Conf">The restore configuration.</param>
-public sealed record RestoreRequest(IMessage? Start, RestoreConfig Conf);
+public sealed record RestoreRequest(StartRequest Start, RestoreConfig Conf);
 
 /// <summary>
-/// The extra task service methods the shim needs (Go: TaskServiceExt). Go
-/// also embeds task.TTRPCTaskService; implementers add those methods once the
-/// containerd task API is ported.
+/// The containerd task service (Go: task.TTRPCTaskService). Methods throw
+/// Go's errors; an RpcException carries a gRPC status.
 /// </summary>
-public interface ITaskServiceExt
+public interface ITaskService
 {
-    /// <summary>Creates a container and restores its filesystem. Returns a task.CreateTaskResponse.</summary>
-    IMessage CreateWithFSRestore(CancellationToken ct, CreateWithFSRestoreRequest req);
+    StateResponse State(ShimContext ctx, StateRequest req);
 
-    /// <summary>Restores a container. Returns a task.StartResponse.</summary>
-    IMessage Restore(CancellationToken ct, RestoreRequest req);
+    CreateTaskResponse Create(ShimContext ctx, CreateTaskRequest req);
+
+    StartResponse Start(ShimContext ctx, StartRequest req);
+
+    DeleteResponse Delete(ShimContext ctx, DeleteRequest req);
+
+    PidsResponse Pids(ShimContext ctx, PidsRequest req);
+
+    Empty Pause(ShimContext ctx, PauseRequest req);
+
+    Empty Resume(ShimContext ctx, ResumeRequest req);
+
+    Empty Checkpoint(ShimContext ctx, CheckpointTaskRequest req);
+
+    Empty Kill(ShimContext ctx, KillRequest req);
+
+    Empty Exec(ShimContext ctx, ExecProcessRequest req);
+
+    Empty ResizePty(ShimContext ctx, ResizePtyRequest req);
+
+    Empty CloseIO(ShimContext ctx, CloseIORequest req);
+
+    Empty Update(ShimContext ctx, UpdateTaskRequest req);
+
+    WaitResponse Wait(ShimContext ctx, WaitRequest req);
+
+    StatsResponse Stats(ShimContext ctx, StatsRequest req);
+
+    ConnectResponse Connect(ShimContext ctx, ConnectRequest req);
+
+    Empty Shutdown(ShimContext ctx, ShutdownRequest req);
+}
+
+/// <summary>The task service plus the shim's extensions (Go: TaskServiceExt).</summary>
+public interface ITaskServiceExt : ITaskService
+{
+    /// <summary>Creates a container and restores its filesystem.</summary>
+    CreateTaskResponse CreateWithFSRestore(ShimContext ctx, CreateWithFSRestoreRequest req);
+
+    /// <summary>Restores a container.</summary>
+    StartResponse Restore(ShimContext ctx, RestoreRequest req);
 }
 
 /// <summary>Extension constructor hook. Returns null when the extension does not handle the request.</summary>
-public delegate ITaskServiceExt? ExtensionFactory(CancellationToken ct, ITaskServiceExt next, IMessage req);
+public delegate ITaskServiceExt? ExtensionFactory(ShimContext ctx, ITaskServiceExt next, CreateTaskRequest req);
 
 /// <summary>Package-level registration points (Go: NewExtension, NewPodExtension).</summary>
 public static class Extension

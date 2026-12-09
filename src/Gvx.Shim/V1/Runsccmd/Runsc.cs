@@ -388,6 +388,9 @@ public sealed class Runsc
 {
     static Runsc() => Runc.RegisterTypes();
 
+    /// <summary>A shallow copy, as Go's struct assignment makes (cp := *r).</summary>
+    public Runsc Clone() => (Runsc)MemberwiseClone();
+
     public string Command = "";
     public int PdeathSignal;
     public bool Setpgid;

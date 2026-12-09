@@ -25,6 +25,8 @@ public static class Sysno
     public static readonly long Prctl = s_x64 ? 157 : 167;
     public static readonly long Gettid = s_x64 ? 186 : 178;
     public static readonly long Eventfd2 = s_x64 ? 290 : 19;
+    public static readonly long InotifyInit1 = s_x64 ? 294 : 26;
+    public static readonly long InotifyAddWatch = s_x64 ? 254 : 27;
     public static readonly long RtTgsigqueueinfo = s_x64 ? 297 : 240;
     public static readonly long Getrandom = s_x64 ? 318 : 278;
     public static readonly long Membarrier = s_x64 ? 324 : 283;
