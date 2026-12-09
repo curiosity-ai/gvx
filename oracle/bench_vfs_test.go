@@ -5,6 +5,7 @@ package main
 // vtfs (golden_vfs_fs.go) through the scripts' state.
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 
@@ -75,6 +76,30 @@ func BenchmarkVfs(b *testing.B) {
 			}
 		}
 	})
+	// epoll_wait with a large maxevents, as redis passes: waitEpoll reads
+	// into a 16-event stack array and appends past it.
+	epollMax := func(ready int) func(b *testing.B) {
+		return func(b *testing.B) {
+			st := vfsBenchState(b)
+			st.run("epoll e")
+			for i := 0; i < ready; i++ {
+				n := "f" + strconv.Itoa(i)
+				st.run("evfd " + n)
+				st.run("ectl e add " + n + " 1 0x1 0")
+				st.run("ready " + n + " 0x1")
+			}
+			ep := st.fds["e"].Impl().(*vfs.EpollInstance)
+			b.ReportAllocs()
+			for b.Loop() {
+				var eventsArr [16]linux.EpollEvent
+				if n := len(ep.ReadEvents(eventsArr[:0], 10128)); n != ready {
+					b.Fatal(n)
+				}
+			}
+		}
+	}
+	b.Run("EpollWaitMax", epollMax(8))
+	b.Run("EpollWaitGrow", epollMax(40))
 	b.Run("InotifyDeliver", func(b *testing.B) {
 		st := vfsBenchState(b)
 		st.run("inotify i")
