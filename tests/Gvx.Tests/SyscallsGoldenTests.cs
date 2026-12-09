@@ -45,6 +45,9 @@ internal sealed class SyscallsTestFixture
     /// </summary>
     public KernelFakeScheduler? Sched;
 
+    /// <summary>The stack of the root network namespace, or null for none (Go: sysNetStack).</summary>
+    public Gvx.Sentry.Inet.IStack? NetStack;
+
     private sealed class Work(Action<KTask> fn) : ITaskWorker
     {
         public void TaskWork(KTask t) => fn(t);
@@ -212,6 +215,7 @@ internal sealed class SyscallsTestFixture
             RootIPCNamespace = new IPCNamespace(userNS),
             RootPIDNamespace = PIDNamespace.NewRoot(userNS),
             MaxFDLimit = KernelConsts.MaxFdLimit,
+            RootNetworkNamespace = NetStack is null ? null : Gvx.Sentry.Inet.Namespace.NewRootNamespace(NetStack, null, userNS),
         });
         if (ierr is not null)
         {
@@ -855,37 +859,45 @@ public sealed class SyscallsGoldenTests
         {
             end++;
         }
-        var golden = all[start..end];
         var f = new SyscallsTestFixture();
         f.Init();
         try
         {
-            int i = 0;
-            while (i < golden.Length)
-            {
-                string line = golden[i];
-                if (!line.StartsWith("> ", StringComparison.Ordinal))
-                {
-                    Assert.Fail($"{name} line {start + i + 1}: C# printed nothing for golden line \"{line}\" (op {LastOp(golden, i)})");
-                }
-                int first = f.Out.Count;
-                int rets = 0;
-                while (i + 1 + rets < golden.Length && golden[i + 1 + rets].StartsWith("= ", StringComparison.Ordinal))
-                {
-                    rets++;
-                }
-                f.ExpectedReturns = rets;
-                f.Op(line[2..]);
-                for (int j = first; j < f.Out.Count; j++, i++)
-                {
-                    Assert.True(i < golden.Length, $"extra output: {f.Out[j]}");
-                    Assert.Equal(golden[i], f.Out[j]);
-                }
-            }
+            Replay(f, name, all[start..end], start);
         }
         finally
         {
             f.Close();
+        }
+    }
+
+    /// <summary>
+    /// Runs the operations of a golden script section on f and compares
+    /// every output line. start is the section's line number, for messages.
+    /// </summary>
+    internal static void Replay(SyscallsTestFixture f, string name, string[] golden, int start)
+    {
+        int i = 0;
+        while (i < golden.Length)
+        {
+            string line = golden[i];
+            if (!line.StartsWith("> ", StringComparison.Ordinal))
+            {
+                Assert.Fail($"{name} line {start + i + 1}: C# printed nothing for golden line \"{line}\" (op {LastOp(golden, i)})");
+            }
+            int first = f.Out.Count;
+            int rets = 0;
+            while (i + 1 + rets < golden.Length && golden[i + 1 + rets].StartsWith("= ", StringComparison.Ordinal))
+            {
+                rets++;
+            }
+            f.ExpectedReturns = rets;
+            f.Op(line[2..]);
+            for (int j = first; j < f.Out.Count; j++, i++)
+            {
+                Assert.True(i < golden.Length, $"extra output: {f.Out[j]}");
+                Assert.Equal(golden[i], f.Out[j]);
+            }
         }
     }
 

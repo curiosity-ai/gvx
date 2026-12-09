@@ -19,6 +19,7 @@ using FilterPkg = Gvx.Runsc.Boot.Filter.Filter;
 using FilterOptions = Gvx.Runsc.Boot.Filter.Config.Options;
 using HostFD = Gvx.Fd.FD;
 using HostFSAccess = Gvx.Runsc.Boot.Filter.Config.HostFSAccess;
+using HostinetStack = Gvx.Sentry.Socket.Hostinet.Stack;
 using HostPkg = Gvx.Sentry.Fsimpl.Host.Host;
 using HostTTY = Gvx.Sentry.Fsimpl.Host.TTYFileDescription;
 using InetNamespace = Gvx.Sentry.Inet.Namespace;
@@ -91,7 +92,16 @@ public sealed partial class Loader
     {
         if (Root.Conf.Network == NetworkType.Host)
         {
-            throw new InvalidOperationException("network=host is not ported");
+            // Host networking is configured here because the network
+            // namespace is set up after the loader is created and before Run.
+            Log.Debugf($"Configuring host network");
+            var s = (HostinetStack)K.RootNetworkNamespace()!.Stack()!;
+            Errno cerr = s.Configure(Root.Conf.EnableRaw);
+            if (cerr != Errno.NOERRNO)
+            {
+                throw new InvalidOperationException(LinuxErr.HostMessage(cerr));
+            }
+            _startupTimer.Reached("host network configured");
         }
         lock (Mu)
         {
@@ -886,7 +896,17 @@ public sealed partial class Loader
         switch (conf.Network)
         {
             case NetworkType.Host:
-                throw new InvalidOperationException("network=host needs the hostinet stack, which is not ported");
+                {
+                    // Raw sockets on the host stack need CAP_NET_RAW on the host.
+                    if (conf.EnableRaw && !SpecUtil.HasCapabilities(13 /* CAP_NET_RAW */))
+                    {
+                        throw new InvalidOperationException("configuring network=host with raw sockets requires CAP_NET_RAW capability");
+                    }
+                    // A child network namespace cannot share the host stack.
+                    // Children get the loopback-only netstack of network=none.
+                    var creator = new SandboxNetstackCreator(conf, uid);
+                    return InetNamespace.NewRootNamespace(HostinetStack.NewStack(), creator, userns);
+                }
             case NetworkType.None or NetworkType.Sandbox:
                 {
                     var creator = new SandboxNetstackCreator(conf, uid);

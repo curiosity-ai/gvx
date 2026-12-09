@@ -7,12 +7,13 @@ package main
 // of hostinet sockets whose descriptor is /dev/null, so every option that
 // passes the checks reaches the host and fails with ENOTSOCK, and sockets
 // with no descriptor. It also runs isOversizedPing. Nothing depends on the
-// host's network configuration.
+// host's network configuration. parse.go writes parse.txt.
 
 import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"sort"
 
 	"golang.org/x/sys/unix"
@@ -99,6 +100,7 @@ func main() {
 	if err := f.Close(); err != nil {
 		panic(err)
 	}
+	emitParse(filepath.Dir(os.Args[1]))
 }
 
 // sockOptMap0 looks up an option in SockOpts.

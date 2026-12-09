@@ -43,6 +43,7 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/arch"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/tmpfs"
+	"z.gfire.dev/gvx/pkg/sentry/inet"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
 	"z.gfire.dev/gvx/pkg/sentry/limits"
@@ -352,17 +353,18 @@ func newSysFixtureOpts(t *testing.T, w *bufio.Writer, bubble bool) *sysFixture {
 	userNS := auth.NewRootUserNamespace()
 	creds := auth.NewRootCredentials(userNS)
 	if err := k.Init(kernel.InitKernelArgs{
-		FeatureSet:        cpuid.HostFeatureSet(),
-		Timekeeper:        tk,
-		RootUserNamespace: userNS,
-		ApplicationCores:  4,
-		Vdso:              vdso,
-		VdsoParams:        params,
-		RootUTSNamespace:  kernel.NewUTSNamespace("host", "domain", userNS),
-		RootIPCNamespace:  kernel.NewIPCNamespace(userNS),
-		RootPIDNamespace:  kernel.NewRootPIDNamespace(userNS),
-		MaxFDLimit:        kernel.MaxFdLimit,
-		Cgroup2FSInit:     cgroup2fs.NewFilesystem,
+		FeatureSet:           cpuid.HostFeatureSet(),
+		Timekeeper:           tk,
+		RootUserNamespace:    userNS,
+		ApplicationCores:     4,
+		Vdso:                 vdso,
+		VdsoParams:           params,
+		RootUTSNamespace:     kernel.NewUTSNamespace("host", "domain", userNS),
+		RootIPCNamespace:     kernel.NewIPCNamespace(userNS),
+		RootPIDNamespace:     kernel.NewRootPIDNamespace(userNS),
+		MaxFDLimit:           kernel.MaxFdLimit,
+		Cgroup2FSInit:        cgroup2fs.NewFilesystem,
+		RootNetworkNamespace: sysRootNetworkNamespace(userNS),
 	}); err != nil {
 		t.Fatalf("Init: %v", err)
 	}
@@ -451,6 +453,17 @@ func newSysFixtureOpts(t *testing.T, w *bufio.Writer, bubble bool) *sysFixture {
 		}
 	})
 	return f
+}
+
+// sysNetStack, when set, backs the root network namespace of new fixtures
+// (hostinet_golden_test.go). Other scripts run without a network stack.
+var sysNetStack inet.Stack
+
+func sysRootNetworkNamespace(userNS *auth.UserNamespace) *inet.Namespace {
+	if sysNetStack == nil {
+		return nil
+	}
+	return inet.NewRootNamespace(sysNetStack, nil, userNS)
 }
 
 func (f *sysFixture) close() {

@@ -315,8 +315,8 @@ PORTED = {
 }
 PARTIAL = {
     "pkg/sentry/socket/netlink/netfilter": "Gvx.Sentry/Socket/Netlink/Netfilter/; remaining: ipset netlink subsystem",
-    "pkg/sentry/socket/hostinet": "Gvx.Sentry/Socket/Hostinet/ (sockopt checks, type and ioctl decisions); remaining: host socket I/O and ioctls, host inet.Stack, save/restore",
-    "runsc/boot": "Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, hostinet and plugin networks, NAT blob, compat log",
+    "pkg/sentry/socket/hostinet": "Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore",
+    "runsc/boot": "Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log",
     "pkg/sentry/fsimpl/gofer": "Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes); remaining: save/restore, Landlock slots",
     "pkg/sentry/fsimpl/cgroupfs": "Gvx.Sentry/Fsimpl/Cgroupfs/; remaining: memory and cpu limit enforcement, save/restore",
     "pkg/sentry/fsimpl/cgroup2fs": "Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model); remaining: memory.max and cpu.max enforcement (memory enforcer, CPU bandwidth)",

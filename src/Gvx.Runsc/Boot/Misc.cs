@@ -130,6 +130,8 @@ public static class BootRegistry
             }
             Gvx.Sentry.Syscalls.Linux.Linux.Register();
             Gvx.Sentry.Platform.Platforms.Register();
+            // Go runs package init in import path order: hostinet first.
+            Gvx.Sentry.Socket.Hostinet.Hostinet.Register();
             Gvx.Sentry.Socket.Unix.Unix.Register();
             Gvx.Sentry.Socket.Netstack.Netstack.Register();
             Gvx.Sentry.Socket.Netlink.Netlink.Register();

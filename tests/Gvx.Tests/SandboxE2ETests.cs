@@ -38,6 +38,7 @@ public sealed class SandboxE2ETests
         string[] Flags,
         string Spec,
         bool Netns,
+        bool HostNetns,
         Rule[] Rules,
         int Exit,
         string Stdout,
@@ -61,6 +62,7 @@ public sealed class SandboxE2ETests
                 flags,
                 Str(e, "spec")!,
                 e.TryGetProperty("netns", out JsonElement n) && n.GetBoolean(),
+                e.TryGetProperty("hostNetns", out JsonElement hn) && hn.GetBoolean(),
                 rules,
                 e.GetProperty("exit").GetInt32(),
                 Str(e, "stdout")!,
@@ -167,9 +169,10 @@ public sealed class SandboxE2ETests
             Directory.CreateDirectory(root);
             Run("cp", ["-a", "--link", Path.Combine(kit, "rootfs"), Path.Combine(bundle, "rootfs")], TimeSpan.FromMinutes(1));
             string spec = c.Spec;
-            if (c.Netns)
+            string netns = "";
+            if (c.Netns || c.HostNetns)
             {
-                string netns = Path.Combine(caseDir, "netns");
+                netns = Path.Combine(caseDir, "netns");
                 File.WriteAllBytes(netns, []);
                 (int rc, string o, string e) = Run("unshare", ["--net=" + netns, Path.Combine(kit, "rootfs", "sandboxprobe"), "lo-up"], TimeSpan.FromMinutes(1));
                 Assert.True(rc == 0, $"making a network namespace: {o}{e}");
@@ -186,7 +189,11 @@ public sealed class SandboxE2ETests
                 args.AddRange(["--debug", "--debug-log=" + logDir + "/"]);
             }
             args.AddRange(["run", "--bundle=" + bundle, "e2e-" + c.Name]);
-            (int exit, string stdout, string stderr) = Run(runsc, args, TimeSpan.FromMinutes(5), bundle);
+            // --network=host shares runsc's network namespace: run runsc in
+            // the one with loopback up.
+            (int exit, string stdout, string stderr) = c.HostNetns
+                ? Run("nsenter", ["--net=" + netns, runsc, .. args], TimeSpan.FromMinutes(5), bundle)
+                : Run(runsc, args, TimeSpan.FromMinutes(5), bundle);
 
             string Norm(string s)
             {
