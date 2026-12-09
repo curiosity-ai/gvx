@@ -50,6 +50,11 @@ internal static class KernelSaveFs
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Cgroupfs.FilesystemType(),
                     new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
                 break;
+            case Gvx.Sentry.Fsimpl.Sys.BPFFilesystemType.BPFName:
+                // By value, as pkg/gvx's boot code registers it.
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Sys.BPFFilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
             case Gvx.Sentry.Fsimpl.Cgroup2fs.Cgroup2fs.Name:
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Cgroup2fs.FilesystemType(),
                     new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
@@ -385,6 +390,16 @@ internal static class KernelSaveFs
                         root.DecRef(t);
                         file.DecRef(t);
                     }
+                    break;
+                }
+                case "disk":
+                {
+                    // Adds a disk to the kernel's block device registry (Go "fs disk").
+                    if (!Gvx.Sentry.Blockdev.Blockdev.Of(vfsObj).TryAdd(new Gvx.Sentry.Blockdev.Options { SectorsCount = (ulong)N(fs[1]), ReadOnly = N(fs[2]) != 0 }, out Gvx.Sentry.Blockdev.Device? d))
+                    {
+                        throw new InvalidOperationException("blockdev Add failed");
+                    }
+                    output = d!.Name;
                     break;
                 }
                 case "renumber":

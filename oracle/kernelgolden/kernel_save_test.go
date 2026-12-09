@@ -1391,11 +1391,44 @@ var kernelSaveScenarios = []struct {
 		"sock fread 17 16",
 		"sock fread 9 16",
 	}},
+	// sysfs link and disk directories (a disk in the block device registry)
+	// and a bpffs mount with directories made before and after the restore.
+	{"sysdev", []string{
+		"fs disk 2048 1",
+		"fs mount sysfs",
+		"fs open 0 class/net/lo 0x10000",
+		"fs open 0 class/net/lo/mtu 0",
+		"sock fread 1 2",
+		"fs open 0 block/vda 0x10000",
+		"fs open 0 block/vda/size 0",
+		"fs open 0 block/vda/ro 0",
+		"fs mount bpf",
+		"fs mkdir 1 maps 0o700",
+		"fs open 1 maps 0x10000",
+	}, []string{
+		"sock fread 1 16",
+		"fs getdents 0",
+		"fs openat 0 operstate 0",
+		"sock fread 6 16",
+		"fs openat 0 statistics/rx_bytes 0",
+		"sock fread 7 16",
+		"fs openat 0 ifindex 0",
+		"sock fread 8 16",
+		"sock fread 3 32",
+		"sock fread 4 8",
+		"fs getdents 2",
+		"fs openat 2 queue/scheduler 0",
+		"sock fread 9 16",
+		"fs getdents 5",
+		"fs mkdirat 5 sub 0o755",
+		"fs stat 5 sub",
+		"fs getdents 5",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
 // netstack (kernelLoNetNS); the others have none.
-var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true, "procconf": true}
+var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true, "procconf": true, "sysdev": true}
 
 func TestGoldenKernelSave(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")

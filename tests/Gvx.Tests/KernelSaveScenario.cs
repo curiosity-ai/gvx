@@ -231,6 +231,12 @@ internal static class KernelSaveScenario
             "fs renumber 0 sys/net/bridge bridge-nf-call-arptables,bridge-nf-filter-pppoe-tagged,bridge-nf-filter-vlan-tagged,bridge-nf-pass-vlan-input-dev",
             "fs open 0 sys/net/bridge/bridge-nf-call-arptables 0x2", "sock fwrite 8 30", "fs open 0 sys/net/ipv4/conf/default/rp_filter 0",
         ],
+        "sysdev" =>
+        [
+            "fs disk 2048 1", "fs mount sysfs", "fs open 0 class/net/lo 0x10000", "fs open 0 class/net/lo/mtu 0",
+            "sock fread 1 2", "fs open 0 block/vda 0x10000", "fs open 0 block/vda/size 0", "fs open 0 block/vda/ro 0",
+            "fs mount bpf", "fs mkdir 1 maps 0o700", "fs open 1 maps 0x10000",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -436,6 +442,13 @@ internal static class KernelSaveScenario
             "sock fread 13 16", "fs openat 0 lo/arp_ignore 0", "sock fread 14 16", "fs getdents 5", "fs openat 5 lo 0x10000",
             "fs getdents 15", "fs getdents 6", "fs getdents 7", "fs openat 7 bridge-nf-call-arptables 0", "sock fread 16 16",
             "fs openat 0 lo/rp_filter 0", "sock fread 17 16", "sock fread 9 16",
+        ],
+        "sysdev" =>
+        [
+            "sock fread 1 16", "fs getdents 0", "fs openat 0 operstate 0", "sock fread 6 16",
+            "fs openat 0 statistics/rx_bytes 0", "sock fread 7 16", "fs openat 0 ifindex 0", "sock fread 8 16",
+            "sock fread 3 32", "sock fread 4 8", "fs getdents 2", "fs openat 2 queue/scheduler 0", "sock fread 9 16", "fs getdents 5", "fs mkdirat 5 sub 0o755", "fs stat 5 sub",
+            "fs getdents 5",
         ],
         _ => null,
     };

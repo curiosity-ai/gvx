@@ -469,7 +469,7 @@ Ported: 338 of 382 packages, 599981 of 914722 non-test Go lines (65.59%).
 ### Level 23
 
 - [x] `pkg/sentry/devices/tundev` (284 lines): `Gvx.Sentry/Devices/Tundev/`
-- [ ] `pkg/sentry/fsimpl/sys` (4691 lines): partial, `Gvx.Sentry/Fsimpl/Sys/ (extension topologies of ext_xplat.go; save and restore through the state model; disk, net link, host, error, kcov, and bpffs inodes not saved yet); remaining: the RDMA tree (rdma.go)`
+- [ ] `pkg/sentry/fsimpl/sys` (4691 lines): partial, `Gvx.Sentry/Fsimpl/Sys/ (extension topologies of ext_xplat.go; save and restore through the state model, link, disk, error, and bpffs inodes included; host and kcov inodes are not ported); remaining: the RDMA tree (rdma.go)`
 - [x] `pkg/sentry/socket/unix` (1334 lines): `Gvx.Sentry/Socket/Unix/`
 - [x] `runsc/boot/filter/config` (1740 lines): `Gvx.Runsc/Boot/Filter/Config/`
 

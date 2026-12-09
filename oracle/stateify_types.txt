@@ -587,3 +587,11 @@ pkg/sentry/kernel/msgqueue.Message
 *pkg/sentry/fsimpl/proc.boolSysctlFile
 *pkg/sentry/fsimpl/proc.nsBridgeNetfilter
 *pkg/sentry/fsimpl/proc.nsRPFilter
+*pkg/sentry/fsimpl/sys.netLinkDir
+*pkg/sentry/fsimpl/sys.netLinkFile
+*pkg/sentry/fsimpl/sys.diskDir
+*pkg/sentry/fsimpl/sys.diskFile
+*pkg/sentry/fsimpl/sys.bpfFilesystem
+*pkg/sentry/fsimpl/sys.bpfDir
+*pkg/sentry/fsimpl/sys.errorFile
+*pkg/sentry/fsimpl/sys.BPFFilesystemType

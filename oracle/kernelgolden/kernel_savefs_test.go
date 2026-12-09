@@ -32,6 +32,7 @@ import (
 	"z.gfire.dev/gvx/pkg/atomicbitops"
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/memutil"
+	"z.gfire.dev/gvx/pkg/sentry/blockdev"
 	"z.gfire.dev/gvx/pkg/sentry/checkpoint"
 	"z.gfire.dev/gvx/pkg/sentry/devices/memdev"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
@@ -79,6 +80,9 @@ func kernelRegisterFS(f *kernelFixture, name string) {
 		vfsObj.MustRegisterFilesystemType(name, ext4lite.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	case cgroupfs.Name:
 		vfsObj.MustRegisterFilesystemType(name, &cgroupfs.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
+	case sys.BPFName:
+		// By value, as pkg/gvx's boot code registers it.
+		vfsObj.MustRegisterFilesystemType(name, sys.BPFFilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	case cgroup2fs.Name:
 		vfsObj.MustRegisterFilesystemType(name, &cgroup2fs.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	case tmpfs.Name:
@@ -303,6 +307,14 @@ func kernelFsOp(f *kernelFixture, line string) {
 				return
 			}
 			out = strconv.Quote(target)
+		case "disk":
+			// "disk <sectors> <ro>" adds a disk to the kernel's block device
+			// registry and prints its name.
+			d, err := blockdev.Of(vfsObj).Add(blockdev.Options{SectorsCount: uint64(n(1)), ReadOnly: n(2) != 0})
+			if err != nil {
+				f.t.Fatalf("blockdev Add: %v", err)
+			}
+			out = d.Name
 		case "renumber":
 			// "renumber <mount> <dir> <a,b,...>" gives the named children of
 			// dir their inode numbers in the listed order. Go creates them

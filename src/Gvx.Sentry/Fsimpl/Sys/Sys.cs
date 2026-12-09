@@ -699,8 +699,10 @@ internal sealed partial class SysStaticFile(ByteString data) : DynamicBytesFile,
 }
 
 /// <summary>A file whose reads fail with a fixed errno (Go errorFile).</summary>
-internal sealed class ErrorFile(Errno errno) : DynamicBytesFile, IDynamicBytesSource
+internal sealed partial class ErrorFile(Errno errno) : DynamicBytesFile, IDynamicBytesSource
 {
+    internal Errno SavedErrno => errno;
+
     /// <inheritdoc/>
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf) => errno;
 }
