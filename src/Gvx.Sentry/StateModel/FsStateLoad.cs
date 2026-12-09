@@ -522,4 +522,23 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             Interlocked.Exchange(ref fd._off, m.off);
         });
     }
+
+    internal sealed partial class DirectoryFD
+    {
+        internal static DirectoryFD? Load(ModelLoader l, M.DirectoryFD? m) => l.Obj(m, m =>
+        {
+            M.FileDescription fdm = m.fileDescription;
+            // Go finds the dentry through the file description's.
+            var d = (Dentry)ModelLoad.Iface(l, fdm.vfsfd.vd.dentry!.impl)!;
+            var locks = Vfs.FileLocks.Load(l, fdm.LockFD.locks)!;
+            var fd = new DirectoryFD(d, locks);
+            l.Add(fdm.vfsfd, fd.Vfsfd);
+            return fd;
+        }, (fd, m) =>
+        {
+            fd.Vfsfd.FromModel(l, m.fileDescription.vfsfd);
+            fd._iter = Dentry.Load(l, m.iter);
+            fd._off = m.off;
+        });
+    }
 }

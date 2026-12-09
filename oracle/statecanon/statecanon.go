@@ -1,6 +1,9 @@
-package kernelgolden
+// Package statecanon gives canonical texts of Kernel.SaveTo outputs, for
+// the golden steps that checkpoint kernels (kernelgolden and
+// syscallsgolden).
+package statecanon
 
-// kernelCanonText returns a canonical text of the object streams of a
+// Text returns a canonical text of the object streams of a
 // Kernel.SaveTo output, and the bytes that follow them. The wire engine
 // numbers objects in discovery order and encodes maps in Go's random
 // iteration order, so two saves of the same kernel give different bytes;
@@ -29,7 +32,7 @@ type canonGraph struct {
 	objects map[uint64]wire.Object
 }
 
-func kernelCanonText(b []byte, streams int) (string, []byte, error) {
+func Text(b []byte, streams int) (string, []byte, error) {
 	r := bytes.NewReader(b)
 	wr := &wire.Reader{Reader: r}
 	var sb strings.Builder
@@ -59,14 +62,14 @@ func kernelCanonText(b []byte, streams int) (string, []byte, error) {
 	return sb.String(), b[len(b)-r.Len():], nil
 }
 
-// kernelSameGraph reports whether two SaveTo outputs encode the same graphs
+// SameGraph reports whether two SaveTo outputs encode the same graphs
 // and the same data.
-func kernelSameGraph(a, b []byte) bool {
-	ta, ra, err := kernelCanonText(a, 2)
+func SameGraph(a, b []byte) bool {
+	ta, ra, err := Text(a, 2)
 	if err != nil {
 		return false
 	}
-	tb, rb, err := kernelCanonText(b, 2)
+	tb, rb, err := Text(b, 2)
 	return err == nil && ta == tb && bytes.Equal(ra, rb)
 }
 

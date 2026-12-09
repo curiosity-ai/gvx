@@ -162,6 +162,10 @@ public sealed partial class Timekeeper
     private readonly AutoResetEvent _timerReset = new(false);
     private long _timerDeadline = long.MaxValue;
     private VDSOParamPage? _params;
+    // The updater's timer on a test scheduler (TimerScheduler), which runs
+    // the updater's steps instead of a thread on host time, as Go's
+    // updater goroutine waits on a bubble's fake timer.
+    private ITimerKicker? _kicker;
 
     // Restore state (Go: restored, restoring, saveMonotonic, saveRealtime,
     // saveBoottime). _restored is true in a Timekeeper loaded from a
@@ -304,14 +308,30 @@ public sealed partial class Timekeeper
 
     private void ResetTimer(long ns)
     {
+        if (_kicker is { } k)
+        {
+            k.Reset(ns);
+            return;
+        }
         Volatile.Write(ref _timerDeadline, Environment.TickCount64 + ns / 1_000_000);
         _timerReset.Set();
     }
 
     private void StopTimer()
     {
+        if (_kicker is { } k)
+        {
+            k.Stop();
+            return;
+        }
         Volatile.Write(ref _timerDeadline, long.MaxValue);
         _timerReset.Set();
+    }
+
+    // Runs the updater's steps when its timer fires on a test scheduler.
+    private sealed class UpdaterTick(Timekeeper tk) : ITimerTickTarget
+    {
+        public void Tick() => tk.UpdaterStep();
     }
 
     private void StartUpdater(VDSOParamPage parameters)
@@ -323,6 +343,10 @@ public sealed partial class Timekeeper
         var stop = new CancellationTokenSource();
         _stop = stop;
         _params = parameters;
+        if (TimerScheduler is not ThreadPoolTimerScheduler)
+        {
+            _kicker = TimerScheduler.NewKicker(new UpdaterTick(this));
+        }
         StopTimer();
         lock (_updateMu)
         {
@@ -333,6 +357,11 @@ public sealed partial class Timekeeper
                 Update(true);
                 _updaterState.Store(UpdaterActive);
             }
+        }
+        if (_kicker is not null)
+        {
+            _updaterDone = new ManualResetEventSlim(true);
+            return;
         }
         // A pooled thread, as Go runs a goroutine: a restore starts an updater
         // and a host thread start would dominate its cost.
@@ -371,34 +400,44 @@ public sealed partial class Timekeeper
                 }
                 WaitHandle.WaitAny([_timerReset, stop.WaitHandle], left > int.MaxValue ? int.MaxValue : (int)left);
             }
-            lock (_updateMu)
+            if (!UpdaterStep())
             {
-                switch (_updaterState.Load())
-                {
-                    case UpdaterStopped:
-                        return;
-                    case UpdaterActive:
-                        _updaterState.Store(UpdaterIdle);
-                        if (_refs.Load() != 0)
-                        {
-                            _updaterState.Store(UpdaterActive);
-                        }
-                        break;
-                    case UpdaterIdle:
-                        _updaterState.Store(UpdaterParked);
-                        if (_refs.Load() != 0)
-                        {
-                            _updaterState.Store(UpdaterActive);
-                        }
-                        else
-                        {
-                            continue;
-                        }
-                        break;
-                }
-                ResetTimer(TimeMath.ApproxUpdateInterval);
-                Update(false);
+                return;
             }
+        }
+    }
+
+    // One step of the updater after its timer fires; false when it stopped.
+    private bool UpdaterStep()
+    {
+        lock (_updateMu)
+        {
+            switch (_updaterState.Load())
+            {
+                case UpdaterStopped:
+                    return false;
+                case UpdaterActive:
+                    _updaterState.Store(UpdaterIdle);
+                    if (_refs.Load() != 0)
+                    {
+                        _updaterState.Store(UpdaterActive);
+                    }
+                    break;
+                case UpdaterIdle:
+                    _updaterState.Store(UpdaterParked);
+                    if (_refs.Load() != 0)
+                    {
+                        _updaterState.Store(UpdaterActive);
+                    }
+                    else
+                    {
+                        return true;
+                    }
+                    break;
+            }
+            ResetTimer(TimeMath.ApproxUpdateInterval);
+            Update(false);
+            return true;
         }
     }
 
@@ -449,6 +488,8 @@ public sealed partial class Timekeeper
             _updaterState.Store(UpdaterStopped);
         }
         _stop.Cancel();
+        _kicker?.Close();
+        _kicker = null;
         _updaterDone!.Wait();
         _updaterDone.Dispose();
         _stop = null;

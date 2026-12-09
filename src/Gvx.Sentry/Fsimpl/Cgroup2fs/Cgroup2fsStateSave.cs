@@ -35,8 +35,9 @@ public sealed partial class Cgroup2Filesystem
 
     /// <summary>
     /// The root's cross-platform state (Go cgroupRootXplatState): the CPU
-    /// budgets of the tree. The kernel log, reported memory, and task CPU
-    /// meters keep Go's initial values.
+    /// budgets of the tree and the measured CPU time of each task that ran
+    /// (Go: memoryStat.beforeSave and Kernel.SaveTaskCPUMeters). The kernel
+    /// log and reported memory keep Go's initial values.
     /// </summary>
     internal M.CgroupRootXplatState RootXplatModel(ModelSaver s)
     {
@@ -51,6 +52,18 @@ public sealed partial class Cgroup2Filesystem
             if (cc.LoadedBandwidthNode is { } node)
             {
                 m.cpuBandwidths[cc.ToModel(s)] = node.ToModel(s);
+            }
+        }
+        if (Kernel.Kernel.KernelFromContext(s.Ctx)?.TaskSet()?.Root is { } root)
+        {
+            foreach (Kernel.Task t in root.TasksList())
+            {
+                long ns = t.CPUTimeMeasured();
+                if (ns > 0)
+                {
+                    m.taskCPUMeters ??= [];
+                    m.taskCPUMeters[t.ToModel(s)] = ns;
+                }
             }
         }
         return m;

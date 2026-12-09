@@ -32,6 +32,8 @@ import (
 	"testing"
 	"unsafe"
 
+	"gvx.oracle/statecanon"
+
 	"z.gfire.dev/gvx/pkg/abi/linux"
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/memutil"
@@ -447,7 +449,7 @@ func TestGoldenKernelSaveErrors(t *testing.T) {
 // order and object numbering differ.
 func kernelWriteState(t *testing.T, dir, name string, state []byte) []byte {
 	old, err := os.ReadFile(filepath.Join("..", "..", "tests", "golden", "kernelsave", name))
-	if err == nil && kernelSameGraph(old, state) {
+	if err == nil && statecanon.SameGraph(old, state) {
 		state = old
 	}
 	if err := os.WriteFile(filepath.Join(dir, name), state, 0o644); err != nil {
