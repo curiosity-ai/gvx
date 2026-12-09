@@ -262,3 +262,7 @@ pkg/sentry/vfs/memxattr.SimpleExtendedAttributes
 *pkg/tcpip.ErrConnectionReset
 pkg/waiter.Queue
 pkg/waiter.waiterList
+*pkg/sentry/fsimpl/devtmpfs.FilesystemType
+pkg/sentry/fsimpl/dev.FilesystemType
+*pkg/sentry/fsimpl/tmpfs.symlink
+*pkg/sentry/fsimpl/tmpfs.deviceFile

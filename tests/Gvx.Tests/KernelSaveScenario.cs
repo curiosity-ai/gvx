@@ -52,6 +52,11 @@ internal static class KernelSaveScenario
         "keys" => ["key join 1 -", "fork 1", "key join 2 work", "key lookup 2 -3"],
         "landlock" => ["landlock ruleset 0x1", "landlock ruleset 0x3"],
         "pty" => ["pty open", "sock fwrite 0 68690a", "sock fwrite 1 6f7574", "pty open", "sock fwrite 2 78", "close 1 3", "fork 1"],
+        "devtmpfs" =>
+        [
+            "fs mount devtmpfs", "fs mknod 0 null2 0o20666 1 3", "fs mknod 0 sda9 0o60640 8 9", "fs symlink 0 link2 null2",
+            "fs open 0 / 0x10000", "fs open 0 pts 0x10000", "fs getdents 1",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -93,6 +98,11 @@ internal static class KernelSaveScenario
             "sock fread 1 16", "sock fread 0 16", "sock fread 1 16", "sock fread 2 16", "sock fwrite 1 7a0a", "sock fread 0 16",
             "sock ready 0", "sock ready 1", "close 1 0", "sock ready 1", "sock fread 1 16",
         ],
+        "devtmpfs" =>
+        [
+            "fs getdents 0", "fs getdents 1", "fs readlink 0 fd", "fs readlink 0 ptmx", "fs readlink 0 link2", "fs stat 0 null2",
+            "fs stat 0 sda9", "fs stat 0 shm", "fs stat 0 stdin", "fs stat 0 link2/x", "fs stat 1 ..",
+        ],
         _ => null,
     };
 
@@ -110,6 +120,11 @@ internal static class KernelSaveScenario
         if (line == "pty open")
         {
             PtyOpen(f);
+            return;
+        }
+        if (line.StartsWith("fs ", StringComparison.Ordinal))
+        {
+            KernelSaveFs.Op(f, line[3..]);
             return;
         }
         if (line.StartsWith("landlock ruleset ", StringComparison.Ordinal))

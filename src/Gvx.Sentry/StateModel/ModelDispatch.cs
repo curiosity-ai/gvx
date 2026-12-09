@@ -85,6 +85,10 @@ internal static class ModelDispatch
             Tmpfs.RegularFile f => f.ToModel(s),
             Tmpfs.Directory d => d.ToModel(s),
             Tmpfs.SocketFile f => f.ToModel(s),
+            Tmpfs.Symlink f => f.ToModel(s),
+            Tmpfs.DeviceFile f => f.ToModel(s),
+            Fsimpl.Devtmpfs.FilesystemType t => t.ToModel(s),
+            Fsimpl.Dev.FilesystemType => s.IfaceByValue(live),
             Tmpfs.RegularFileFD fd => fd.ToModel(s),
             Tmpfs.DirectoryFD fd => fd.ToModel(s),
             Cg2.FilesystemType t => t.ToModel(s),
@@ -125,6 +129,7 @@ internal static class ModelDispatch
             Tmpfs.FilesystemType => new StateModel.Sentry.Fsimpl.Tmpfs.FilesystemType(),
             Cg2.FilesystemType => new StateModel.Sentry.Fsimpl.Cgroup2fs.FilesystemType(),
             Fsimpl.Mqfs.FilesystemType => new StateModel.Sentry.Fsimpl.Mqfs.FilesystemType(),
+            Fsimpl.Dev.FilesystemType => new StateModel.Sentry.Fsimpl.Dev.FilesystemType(),
             null => null,
             _ => throw new StateException($"{live.GetType().FullName} held by value is not saved by the port"),
         };

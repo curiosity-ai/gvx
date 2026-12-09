@@ -477,6 +477,26 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
         }, (f, m) => f.FillInodeFromModel(l, m.inode));
     }
 
+    internal sealed partial class Symlink
+    {
+        internal static Symlink? Load(ModelLoader l, M.Symlink? m) => l.Obj(m, m =>
+        {
+            var f = new Symlink(m.target);
+            f.AddInodeModel(l, m.inode);
+            return f;
+        }, (f, m) => f.FillInodeFromModel(l, m.inode));
+    }
+
+    internal sealed partial class DeviceFile
+    {
+        internal static DeviceFile? Load(ModelLoader l, M.DeviceFile? m) => l.Obj(m, m =>
+        {
+            var f = new DeviceFile((Vfs.DeviceKind)m.kind, m.major, m.minor);
+            f.AddInodeModel(l, m.inode);
+            return f;
+        }, (f, m) => f.FillInodeFromModel(l, m.inode));
+    }
+
     internal sealed partial class Directory
     {
         private Directory(ModelLoader l, M.Directory m)

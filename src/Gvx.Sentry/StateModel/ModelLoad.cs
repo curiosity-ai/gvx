@@ -94,6 +94,9 @@ internal static class ModelLoad
             MTmpfs.RegularFile f => Tmpfs.RegularFile.Load(l, f),
             MTmpfs.Directory d => Tmpfs.Directory.Load(l, d),
             MTmpfs.SocketFile f => Tmpfs.SocketFile.Load(l, f),
+            MTmpfs.Symlink f => Tmpfs.Symlink.Load(l, f),
+            MTmpfs.DeviceFile f => Tmpfs.DeviceFile.Load(l, f),
+            Sentry.Fsimpl.Devtmpfs.FilesystemType t => Fsimpl.Devtmpfs.FilesystemType.Load(l, t),
             MTmpfs.RegularFileFD fd => Tmpfs.RegularFileFD.Load(l, fd),
             MTmpfs.DirectoryFD fd => Tmpfs.DirectoryFD.Load(l, fd),
             MCg2.FilesystemType t => Cg2.FilesystemType.Load(l, t),
@@ -131,6 +134,7 @@ internal static class ModelLoad
         MTmpfs.FilesystemType => new Tmpfs.FilesystemType(),
         MCg2.FilesystemType => new Cg2.FilesystemType(),
         Sentry.Fsimpl.Mqfs.FilesystemType => new Fsimpl.Mqfs.FilesystemType(),
+        Sentry.Fsimpl.Dev.FilesystemType => new Fsimpl.Dev.FilesystemType(),
         _ => throw new StateException($"{m.GetType().FullName} held by value is not restored by the port"),
     };
 }
