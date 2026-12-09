@@ -244,7 +244,7 @@ Ported: 303 of 387 packages, 506581 of 928983 non-test Go lines (54.53%).
 - [x] `runsc/donation` (136 lines): `Gvx.Runsc/Donation/`
 - [x] `runsc/gofer/net/egressfilter` (149 lines): `Gvx.Runsc/`
 - [x] `runsc/gvisorbinaries` (390 lines): `Gvx.Runsc/Gvisorbinaries/`
-- [ ] `sandboxexec/sandbox` (1470 lines)
+- [ ] `sandboxexec/sandbox` (1470 lines): partial, `Gvx.Runsc/Cmd/Alias/Bwrap.cs (Mount and MountType only); remaining: the sandbox API`
 
 ### Level 10
 
@@ -260,7 +260,7 @@ Ported: 303 of 387 packages, 506581 of 928983 non-test Go lines (54.53%).
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [x] `runsc/cli` (584 lines): `Gvx.Runsc/Cli/`
-- [ ] `runsc/cmd/alias/bwrap` (1227 lines): partial, `Gvx.Runsc/Cmd/Alias/; command surface only`
+- [ ] `runsc/cmd/alias/bwrap` (1227 lines): partial, `Gvx.Runsc/Cmd/Alias/ (parser, sandbox preparation); remaining: the launch through sandboxexec/sandbox`
 - [x] `runsc/gofer/filter` (401 lines): `Gvx.Runsc/Gofer/Filter/`
 
 ### Level 11
@@ -423,7 +423,7 @@ Ported: 303 of 387 packages, 506581 of 928983 non-test Go lines (54.53%).
 ### Level 19
 
 - [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, SaveTo through the state model in Gvx.Sentry/StateModel/); remaining: cgroup limit enforcement, kcov, keyrings, seccomp user-notify, vsyscall, LoadFrom, saving queued signals, interval timers, sockets, pipes, TTYs, and seccomp filters`
-- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), bwrap parsing, Forwardcmd metric-metadata/statefile output/coverage`
+- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), bwrap launch, Forwardcmd metric-metadata/statefile output/coverage`
 - [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
 ### Level 20
