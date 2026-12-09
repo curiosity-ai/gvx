@@ -814,6 +814,16 @@ public partial struct Subnet
     public global::Gvx.Sentry.StateModel.Tcpip.AddressMask mask;
 }
 
+/// <summary>The saved fields of Go pkg/tcpip.TCPKeepaliveDefaultsOption.</summary>
+[Savable("pkg/tcpip.TCPKeepaliveDefaultsOption")]
+public sealed partial class TCPKeepaliveDefaultsOption
+{
+    public long Idle;
+    public long Interval;
+    [GoType("int")]
+    public long Count;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip.TCPReceiveBufferSizeRangeOption.</summary>
 [Savable("pkg/tcpip.TCPReceiveBufferSizeRangeOption")]
 public partial struct TCPReceiveBufferSizeRangeOption

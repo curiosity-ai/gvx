@@ -94,6 +94,8 @@ internal static class TcpipSave
         Nic.DelegatingQueueingDiscipline q => s.TryGet(q, out MS.DelegatingQueueingDiscipline mq) ? mq
             : s.Add(q, new MS.DelegatingQueueingDiscipline { LinkWriter = s.Iface(q.LinkWriter) }),
         Gvx.Tcpip.Transport.Raw.EndpointFactory => new MRaw.EndpointFactory(),
+        // Go's runsc gives its stacks the Timekeeper as their clock.
+        Kernel.TimekeeperTcpipClock tc => tc.Timekeeper.ToModel(s),
         IClock c => Clock(s, c),
         _ => null,
     };
@@ -266,9 +268,13 @@ internal static class TcpipSave
         st._extMu.RLock();
         try
         {
-            if (st._extValues is { Count: > 0 })
+            if (st._extValues is { } values)
             {
-                throw new StateException("stack extension values are not saved by the port");
+                e.values = [];
+                foreach ((string key, object val) in values)
+                {
+                    e.values[ByteString.FromString(key)] = ExtValue(s, key, val);
+                }
             }
         }
         finally
@@ -276,6 +282,39 @@ internal static class TcpipSave
             st._extMu.RUnlock();
         }
         return e;
+    }
+
+    // The model of a stack extension value (Go: the values of stackExtState,
+    // which interfaces hold by pointer): the per-NIC route_localnet sysctls
+    // of ipv4 (martian_xplat.go) and the TCP keepalive defaults
+    // (keepalive_xplat.go).
+    private static object ExtValue(ModelSaver s, string key, object val)
+    {
+        switch (val)
+        {
+            case Gvx.Tcpip.Network.Ipv4.Endpoint.MartianLoopbackState ms:
+            {
+                if (s.TryGet(ms, out M4.MartianLoopbackState m))
+                {
+                    return m;
+                }
+                m = s.Add(ms, new M4.MartianLoopbackState());
+                lock (ms.Mu)
+                {
+                    m.enabled = [];
+                    foreach ((NICID id, bool on) in ms.Enabled)
+                    {
+                        m.enabled[(int)id] = on;
+                    }
+                }
+                return m;
+            }
+            case TCPKeepaliveDefaultsOption ka:
+                return s.TryGet(ka, out MT.TCPKeepaliveDefaultsOption km) ? km
+                    : s.Add(ka, new MT.TCPKeepaliveDefaultsOption { Idle = ka.Idle.Nanoseconds(), Interval = ka.Interval.Nanoseconds(), Count = ka.Count });
+            default:
+                throw new StateException($"stack extension value {GoText.Quote(key)} ({val.GetType().FullName}) is not saved by the port");
+        }
     }
 
     private static MS.NeighborTable NeighborTable(ModelSaver s, Gvx.Tcpip.Stack.NeighborTable t)

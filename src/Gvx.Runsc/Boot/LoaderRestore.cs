@@ -291,10 +291,11 @@ internal sealed class Restorer
 
             IContext ctx = l.K.SupervisorContext();
             ctx = Gvx.Context.WithValue(ctx, Gvx.Sentry.Vfs.Vfs.CtxRestoreFilesystemFDMap, (IReadOnlyDictionary<ResourceID, int>)fdmap);
-            // Go also stores the kernel as the dev gofer client provider;
-            // the port's kernel holds opaque dev gofer handles.
             ctx = Gvx.Sentry.Pgalloc.MemoryFile.WithMemoryFileMap(ctx, mfmap);
+            ctx = Gvx.Context.WithValue(ctx, Gvx.Devutil.Devutil.ContextID.CtxDevGoferClientProvider, new KernelDevGoferProvider(l.K));
             AsyncMFLoader?.KickoffPrivate(ctx, mfmap);
+            ctx = l.PrepareNvproxyRestoreContextLocked(ctx, Metadata);
+            ctx = l.PrepareTPURestoreContextLocked(ctx, Metadata);
 
             // Load the state.
             Timer?.Reached("loading kernel");
@@ -403,6 +404,7 @@ internal sealed class Restorer
                 }
             }
             l.K.SetSaver(l);
+            l.CreateNvproxyDeviceFilesAfterRestore(ctx);
 
             // Refresh the control server with the new kernel.
             l.RefreshControlHandlers();

@@ -246,6 +246,10 @@ internal static class KernelSaveScenario
             "fs open 3 . 0x10000",
             "fs setxattr 1 lf system.posix_acl_access 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff",
         ],
+        "procsysconf" =>
+        [
+            "fs mount proc", "fs open 0 sys/net/ipv4/conf/lo 0x10000", "fs open 0 sys/net/ipv4/conf/lo/route_localnet 0x2", "sock fwrite 1 31",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -465,6 +469,7 @@ internal static class KernelSaveScenario
             "fs getxattr 0 d/g system.posix_acl_access", "fs stat 0 d/g", "fs mknodat 0 d/h 0o100600 0 0",
             "fs getxattr 0 d/h system.posix_acl_access", "fs getxattr 1 lf system.posix_acl_access", "fs stat 1 lf",
         ],
+        "procsysconf" => ["fs openat 0 route_localnet 0", "sock fread 2 16"],
         _ => null,
     };
 

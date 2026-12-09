@@ -407,6 +407,7 @@ func main() {
 	emitMisc()
 	emitNetCases()
 	emitCheckpointCases()
+	emitDeviceRemapCases()
 	if err := out.Flush(); err != nil {
 		panic(err)
 	}

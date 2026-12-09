@@ -45,6 +45,7 @@ func main() {
 		memory       = flag.String("memory", "", "memory limit")
 		readOnlyRoot = flag.Bool("readonly-root", false, "read-only root")
 		stdin        = flag.Bool("stdin", false, "pass the driver stdin to the guest")
+		tty          = flag.Bool("tty", false, "give the guest a console (Config.TTY)")
 		volumeDir    = flag.String("volume-dir", "", "directory of named volumes (Config.VolumeDir)")
 		resetVolDir  = flag.Bool("reset-volume-dir", false, "remove -volume-dir before booting")
 		rootVolume   = flag.String("root-volume", "", "persistent root volume (Config.RootVolume)")
@@ -95,6 +96,7 @@ func main() {
 		RootVolume:          *rootVolume,
 		CheckpointDir:       *ckptDir,
 	}
+	cfg.TTY = *tty
 	if *stdin {
 		cfg.Stdin = os.Stdin
 	}
