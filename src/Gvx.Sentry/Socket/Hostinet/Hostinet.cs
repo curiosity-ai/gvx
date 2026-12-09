@@ -7,11 +7,18 @@
 // option map and the checks of GetSockOpt and SetSockOpt before their host
 // syscall (sockopt.go, sockopt_impl.go), the socket type validation of
 // socketProvider.Socket, the ioctl commands that reach the host
-// (socket_unsafe.go), translateIOSyscallError, and isOversizedPing. The host
-// socket, its I/O, and the host Stack are not ported yet.
+// (socket_unsafe.go), translateIOSyscallError, isOversizedPing,
+// parseUnixControlMessages, and the provider registration of init. The host
+// socket is in Socket.cs and the host Stack in Stack.cs.
 
+using System.Runtime.InteropServices;
+using System.Text;
 using Gvx.Abi;
 using Gvx.Errors;
+using Gvx.Sentry.Vfs;
+using KTask = Gvx.Sentry.Kernel.Task;
+using SocketPkg = Gvx.Sentry.Socket.Socket;
+using SysErr = Gvx.Syserr.Error;
 
 namespace Gvx.Sentry.Socket.Hostinet;
 
@@ -340,4 +347,172 @@ public static class Hostinet
     public static bool IsOversizedPing(long family, long stype, long protocol, long length) =>
         length > 0xffff && stype == SOCK_DGRAM &&
         ((family == AF_INET && protocol == IPPROTO_ICMP) || (family == AF_INET6 && protocol == IPPROTO_ICMPV6));
+
+    /// <summary>The interface name of an ifreq.</summary>
+    internal static string IfName(in IFReq ifr) => Encoding.UTF8.GetString(ifr.Name().Span);
+
+    private static int CmsgAlignOf(int l) => (l + 7) & ~7;
+
+    /// <summary>
+    /// Parses host control messages into IP control messages (Go:
+    /// unix.ParseSocketControlMessage, then parseUnixControlMessages).
+    /// Returns false for a malformed header (EINVAL).
+    /// </summary>
+    public static bool ParseControlMessages(ReadOnlySpan<byte> b, out IPControlMessages cm)
+    {
+        cm = default;
+        const int hdrLen = 16;
+        // Validate every header first, as ParseSocketControlMessage does.
+        for (int i = 0; i + hdrLen <= b.Length;)
+        {
+            ulong len = MemoryMarshal.Read<ulong>(b[i..]);
+            if (len < hdrLen || len > (ulong)(b.Length - i))
+            {
+                return false;
+            }
+            i += CmsgAlignOf((int)len);
+        }
+        for (int i = 0; i + hdrLen <= b.Length;)
+        {
+            int len = (int)MemoryMarshal.Read<ulong>(b[i..]);
+            int level = MemoryMarshal.Read<int>(b[(i + 8)..]);
+            int type = MemoryMarshal.Read<int>(b[(i + 12)..]);
+            ReadOnlySpan<byte> data = b[(i + hdrLen)..(i + len)];
+            ParseControlMessage(level, type, data, ref cm);
+            i += CmsgAlignOf(len);
+        }
+        return true;
+    }
+
+    // One case of parseUnixControlMessages.
+    private static void ParseControlMessage(int level, int type, ReadOnlySpan<byte> data, ref IPControlMessages cm)
+    {
+        switch (level)
+        {
+            case Linux.SOL_SOCKET:
+                if (type == Linux.SO_TIMESTAMP)
+                {
+                    cm.HasTimestamp = true;
+                    Timeval ts = MemoryMarshal.Read<Timeval>(data);
+                    cm.Timestamp = DateTime.UnixEpoch.AddTicks(ts.Sec * TimeSpan.TicksPerSecond + ts.Usec * 10);
+                }
+                break;
+            case Linux.SOL_IP:
+                switch (type)
+                {
+                    case Linux.IP_TOS:
+                        cm.HasTOS = true;
+                        cm.TOS = data[0];
+                        break;
+                    case Linux.IP_TTL:
+                        cm.HasTTL = true;
+                        cm.TTL = MemoryMarshal.Read<uint>(data);
+                        break;
+                    case Linux.IP_PKTINFO:
+                        cm.HasIPPacketInfo = true;
+                        cm.PacketInfo = MemoryMarshal.Read<ControlMessageIPPacketInfo>(data);
+                        break;
+                    case Linux.IP_RECVORIGDSTADDR:
+                        cm.OriginalDstAddress = MemoryMarshal.Read<SockAddrInet>(data);
+                        break;
+                    case 11: // IP_RECVERR
+                        cm.SockErr = MemoryMarshal.Read<SockErrCMsgIPv4>(data);
+                        break;
+                }
+                break;
+            case Linux.SOL_IPV6:
+                switch (type)
+                {
+                    case Linux.IPV6_TCLASS:
+                        cm.HasTClass = true;
+                        cm.TClass = MemoryMarshal.Read<uint>(data);
+                        break;
+                    case Linux.IPV6_PKTINFO:
+                        cm.HasIPv6PacketInfo = true;
+                        cm.IPv6PacketInfo = MemoryMarshal.Read<ControlMessageIPv6PacketInfo>(data);
+                        break;
+                    case Linux.IPV6_HOPLIMIT:
+                        cm.HasHopLimit = true;
+                        cm.HopLimit = MemoryMarshal.Read<uint>(data);
+                        break;
+                    case Linux.IPV6_RECVORIGDSTADDR:
+                        cm.OriginalDstAddress = MemoryMarshal.Read<SockAddrInet6>(data);
+                        break;
+                    case 25: // IPV6_RECVERR
+                        cm.SockErr = MemoryMarshal.Read<SockErrCMsgIPv6>(data);
+                        break;
+                }
+                break;
+            case Linux.SOL_TCP:
+                if (type == Linux.TCP_INQ)
+                {
+                    cm.HasInq = true;
+                    cm.Inq = MemoryMarshal.Read<int>(data);
+                }
+                break;
+        }
+    }
+
+    private static int s_registered;
+
+    /// <summary>
+    /// Registers the provider of every family in AllowedSocketTypes and
+    /// AllowedRawSocketTypes, as Go's init does. Raw families are rejected
+    /// in Socket when raw sockets are off. Idempotent.
+    /// </summary>
+    public static void Register()
+    {
+        if (Interlocked.Exchange(ref s_registered, 1) != 0)
+        {
+            return;
+        }
+        var registered = new HashSet<long>();
+        foreach (AllowedSocketType t in (AllowedSocketType[])[.. AllowedSocketTypes, .. AllowedRawSocketTypes])
+        {
+            if (registered.Add(t.Family))
+            {
+                SocketPkg.RegisterProvider(t.Family, new SocketProvider(t.Family));
+            }
+        }
+    }
+
+    // Go: socketProvider.
+    private sealed class SocketProvider(long family) : IProvider
+    {
+        public SysErr? Socket(KTask t, SockType stypeflags, long protocol, out FileDescription? fd)
+        {
+            fd = null;
+            // Check that the task uses the host network stack.
+            if (t.NetworkContext() is not Stack stack)
+            {
+                return null;
+            }
+            long stype = stypeflags.Value & Linux.SOCK_TYPE_MASK;
+            // Raw and packet sockets require CAP_NET_RAW.
+            if (NeedsNetRaw(family, stype) && !t.HasCapabilityIn(Linux.CAP_NET_RAW, t.NetworkNamespace()!.UserNamespace()))
+            {
+                return Syserr.ErrNotPermitted;
+            }
+            if (!SocketSupported(stack.AllowedSocketTypes, family, stype, ref protocol))
+            {
+                // Other providers may create the socket.
+                return null;
+            }
+            // The application's flags are ignored: the host socket is always
+            // non-blocking and close-on-exec.
+            int hfd = Gvx.Interop.Posix.Socket((int)family, (int)stype | 0x800 | 0x80000, (int)protocol);
+            if (hfd < 0)
+            {
+                return Syserr.FromError(Gvx.Host.HostErrno.FromResult(hfd));
+            }
+            return Gvx.Sentry.Socket.Hostinet.Socket.NewSocket(t, family, new SockType(stype), protocol, hfd, (uint)(stypeflags.Value & 0x800), out fd);
+        }
+
+        public SysErr? Pair(KTask t, SockType stype, long protocol, out FileDescription? fd1, out FileDescription? fd2)
+        {
+            // AF_INET and AF_INET6 do not support socketpair.
+            fd1 = fd2 = null;
+            return null;
+        }
+    }
 }

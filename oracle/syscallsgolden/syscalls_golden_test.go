@@ -46,7 +46,9 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/arch"
 	"z.gfire.dev/gvx/pkg/sentry/devices/memdev"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/proc"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/tmpfs"
+	"z.gfire.dev/gvx/pkg/sentry/inet"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
 	"z.gfire.dev/gvx/pkg/sentry/limits"
@@ -211,6 +213,8 @@ type sysFixture struct {
 	// (strace_golden_test.go): quiesce is synctest.Wait, and the
 	// Timekeeper reads the bubble's fake clock.
 	bubble bool
+	// lastRet holds the last syscall return printed for each task.
+	lastRet map[int]int64
 	// vars holds the values of load lines.
 	vars map[string]uint64
 }
@@ -289,6 +293,8 @@ func (f *sysFixture) pollIdle() {
 	stable := 0
 	for stable < 3 {
 		if time.Now().After(deadline) {
+			// Flush what the script printed so far, to show the stuck op.
+			f.w.Flush()
 			f.t.Fatalf("tasks did not quiesce")
 		}
 		time.Sleep(2 * time.Millisecond)
@@ -339,6 +345,10 @@ func (f *sysFixture) printReturns(tok bool) {
 			} else {
 				fmt.Fprintf(f.w, "= %d %d\n", root.IDOfTask(t), int64(r))
 			}
+			if f.lastRet == nil {
+				f.lastRet = make(map[int]int64)
+			}
+			f.lastRet[int(root.IDOfTask(t))] = int64(r)
 		default:
 		}
 	}
@@ -406,23 +416,26 @@ func newSysFixtureOpts(t *testing.T, w *bufio.Writer, bubble bool) *sysFixture {
 	userNS := auth.NewRootUserNamespace()
 	creds := auth.NewRootCredentials(userNS)
 	if err := k.Init(kernel.InitKernelArgs{
-		FeatureSet:        cpuid.HostFeatureSet(),
-		Timekeeper:        tk,
-		RootUserNamespace: userNS,
-		ApplicationCores:  4,
-		Vdso:              vdso,
-		VdsoParams:        params,
-		RootUTSNamespace:  kernel.NewUTSNamespace("host", "domain", userNS),
-		RootIPCNamespace:  kernel.NewIPCNamespace(userNS),
-		RootPIDNamespace:  kernel.NewRootPIDNamespace(userNS),
-		MaxFDLimit:        kernel.MaxFdLimit,
-		Cgroup2FSInit:     cgroup2fs.NewFilesystem,
+		FeatureSet:           cpuid.HostFeatureSet(),
+		Timekeeper:           tk,
+		RootUserNamespace:    userNS,
+		ApplicationCores:     4,
+		Vdso:                 vdso,
+		VdsoParams:           params,
+		RootUTSNamespace:     kernel.NewUTSNamespace("host", "domain", userNS),
+		RootIPCNamespace:     kernel.NewIPCNamespace(userNS),
+		RootPIDNamespace:     kernel.NewRootPIDNamespace(userNS),
+		MaxFDLimit:           kernel.MaxFdLimit,
+		Cgroup2FSInit:        cgroup2fs.NewFilesystem,
+		RootNetworkNamespace: sysRootNetworkNamespace(userNS),
 	}); err != nil {
 		t.Fatalf("Init: %v", err)
 	}
 	sctx := k.SupervisorContext()
 	vfsObj := k.VFS()
 	vfsObj.MustRegisterFilesystemType("tmpfs", tmpfs.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true})
+	// Scripts may mount procfs (the procnet script reads /proc/net).
+	vfsObj.MustRegisterFilesystemType(proc.Name, &proc.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true})
 	mntns, err := vfsObj.NewMountNamespace(sctx, creds, "", "tmpfs", &vfs.MountOptions{}, k)
 	if err != nil {
 		t.Fatalf("NewMountNamespace: %v", err)
@@ -507,6 +520,17 @@ func newSysFixtureOpts(t *testing.T, w *bufio.Writer, bubble bool) *sysFixture {
 	return f
 }
 
+// sysNetStack, when set, backs the root network namespace of new fixtures
+// (hostinet_golden_test.go). Other scripts run without a network stack.
+var sysNetStack inet.Stack
+
+func sysRootNetworkNamespace(userNS *auth.UserNamespace) *inet.Namespace {
+	if sysNetStack == nil {
+		return nil
+	}
+	return inet.NewRootNamespace(sysNetStack, nil, userNS)
+}
+
 func (f *sysFixture) close() {
 	f.k.Kill(linux.WaitStatusExit(0))
 	f.k.WaitExited()
@@ -541,6 +565,7 @@ func (f *sysFixture) copyOut(tid int, addr uint64, b []byte) {
 //	u64 <tid> <addr> <values...>    write little-endian 64-bit values
 //	u32 <tid> <addr> <values...>    write little-endian 32-bit values
 //	peek <tid> <addr> <len>         print bytes in hex, or "fault"
+//	peekret <tid> <addr>            peek as many bytes as tid's last return
 //	cstr <tid> <addr> <max>         print the NUL-terminated string at addr
 //	stat <tid> <addr>               print struct stat without its times
 //	statx <tid> <addr>              print struct statx without its times
@@ -617,6 +642,41 @@ func (f *sysFixture) exec(line string) {
 			fmt.Fprintln(f.w, "fault")
 		} else {
 			fmt.Fprintf(f.w, "%x\n", b)
+		}
+	case "peekret":
+		// peekret TID ADDR: peek as many bytes as the last return of TID.
+		cnt := f.lastRet[tid()]
+		if cnt < 0 {
+			cnt = 0
+		}
+		b := make([]byte, cnt)
+		if _, err := f.mm(tid()).CopyIn(f.k.SupervisorContext(), hostarch.Addr(n(2)), b, usermem.IOOpts{}); err != nil {
+			fmt.Fprintln(f.w, "fault")
+		} else {
+			fmt.Fprintf(f.w, "%x\n", b)
+		}
+	case "peektable":
+		// peektable TID ADDR: print the last return of TID's bytes as quoted
+		// lines, the first (a header) as is and the rest sorted, since
+		// tables such as /proc/net/unix follow map order.
+		cnt := f.lastRet[tid()]
+		if cnt < 0 {
+			cnt = 0
+		}
+		b := make([]byte, cnt)
+		if _, err := f.mm(tid()).CopyIn(f.k.SupervisorContext(), hostarch.Addr(n(2)), b, usermem.IOOpts{}); err != nil {
+			fmt.Fprintln(f.w, "fault")
+			break
+		}
+		lines := strings.SplitAfter(string(b), "\n")
+		if len(lines) > 0 && lines[len(lines)-1] == "" {
+			lines = lines[:len(lines)-1]
+		}
+		if len(lines) > 1 {
+			sort.Strings(lines[1:])
+		}
+		for _, l := range lines {
+			fmt.Fprintf(f.w, "%q\n", l)
 		}
 	case "cstr":
 		b := f.copyIn(tid(), n(2), int(n(3)))
@@ -705,11 +765,15 @@ func TestGoldenSyscalls(t *testing.T) {
 	if err := writeFile(filepath.Join(dir, "scripts.txt"), func(w *bufio.Writer) error {
 		for _, s := range sysScripts {
 			fmt.Fprintf(w, "# %s\n", s.name)
+			if mk, ok := sysScriptStacks[s.name]; ok {
+				sysNetStack = mk()
+			}
 			f := newSysFixture(t, w)
 			for _, line := range s.lines {
 				f.op(line)
 			}
 			f.close()
+			sysNetStack = nil
 		}
 		return nil
 	}); err != nil {

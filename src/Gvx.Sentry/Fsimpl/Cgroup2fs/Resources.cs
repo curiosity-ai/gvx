@@ -1,5 +1,5 @@
-// Port of pkg/sentry/fsimpl/cgroup2fs/cpu.go, cpu_xplat.go (the files,
-// without bandwidth enforcement), memory.go, memory_xplat.go (the files,
+// Port of pkg/sentry/fsimpl/cgroup2fs/cpu.go, cpu_xplat.go (the files and
+// the cpu.max budget), memory.go, memory_xplat.go (the files,
 // without the memory.max enforcer), cpuset.go, cpuset_xplat.go, and the
 // io controller of io_xplat.go.
 
@@ -41,9 +41,13 @@ internal sealed partial class CpuCtrl : IController
     private AtomicInt64 _maxUSec;
     private AtomicInt64 _periodUSec;
 
-    // Guards _burstUSec and cpu.max updates (Go: cpuBandwidth.mu).
+    // Guards the creation of the budget, _burstUSec, and cpu.max updates
+    // (Go: cpuBandwidth.mu).
     private readonly System.Threading.Lock _bandwidthMu = new();
     private long _burstUSec;
+
+    // The budget; the first use creates it (Go: cpuBandwidth.node).
+    private volatile CPUBandwidth? _bandwidthNode;
 
     internal CpuCtrl(CgroupNode c, CpuCtrl? parent)
     {
@@ -95,7 +99,8 @@ internal sealed partial class CpuCtrl : IController
         }
     }
 
-    // Moves the accounting of t from oldCPU to newCPU (Go: migrateTaskCPU).
+    // Moves the accounting of t from oldCPU to newCPU and wakes a task that
+    // left a throttled cgroup (Go: migrateTaskCPU).
     internal static void MigrateTaskCPU(KTask t, CpuCtrl? oldCPU, CpuCtrl? newCPU)
     {
         if (ReferenceEquals(oldCPU, newCPU))
@@ -110,6 +115,10 @@ internal sealed partial class CpuCtrl : IController
             {
                 newCPU._baselineCharges[t] = charge;
             }
+        }
+        if (oldCPU is not null && oldCPU.BandwidthNode().Throttled())
+        {
+            t.WakeCPUBandwidth();
         }
     }
 
@@ -165,9 +174,86 @@ internal sealed partial class CpuCtrl : IController
         return cs;
     }
 
-    // The CPU time of t. Go splits the metered run time of t; the CPU meter
-    // is not ported, so this is t's CPU statistics (Go: taskCPUStats).
-    private static CPUStats TaskCPUStats(KTask t) => t.CPUStats();
+    // The CPU time of t: the measured wall time of its task goroutine, split
+    // by the tick count of its system time (Go: taskCPUStats).
+    private static CPUStats TaskCPUStats(KTask t)
+    {
+        CPUStats s = t.CPUStats();
+        long total = t.CPUTimeMeasured();
+        long sys = Math.Min(s.SysTime, total);
+        s.SysTime = sys;
+        s.UserTime = total - sys;
+        return s;
+    }
+
+    // Go: bandwidthLimits. A quota of "max" becomes a negative quota.
+    private static (long QuotaNS, long PeriodNS) BandwidthLimits(long quotaUSec, long periodUSec)
+    {
+        long period = periodUSec * 1000;
+        return quotaUSec == CpuMaxUnlimited ? (-1, period) : (quotaUSec * 1000, period);
+    }
+
+    /// <summary>The budget of the controller (Go: bandwidthNode).</summary>
+    internal CPUBandwidth BandwidthNode()
+    {
+        if (_bandwidthNode is { } node)
+        {
+            return node;
+        }
+        lock (_bandwidthMu)
+        {
+            return BandwidthNodeLocked(null);
+        }
+    }
+
+    // The Kernel that owns the controller, or null (Go: bandwidthKernel).
+    private KernelT? BandwidthKernel(IContext? ctx) =>
+        (ctx is not null ? KernelT.KernelFromContext(ctx) : null) ?? _c.Fs.SaveKernel();
+
+    // Creates the budget on first use with the stored limits. _bandwidthMu is
+    // held (Go: bandwidthNodeLocked).
+    private CPUBandwidth BandwidthNodeLocked(IContext? ctx)
+    {
+        if (_bandwidthNode is { } node)
+        {
+            return node;
+        }
+        CPUBandwidth? parent = _parent?.BandwidthNode();
+        node = new CPUBandwidth(parent, _c.Fs.BandwidthClock());
+        long quotaUSec = _maxUSec.Load();
+        if (quotaUSec != CpuMaxUnlimited && IsActive())
+        {
+            var (quota, period) = BandwidthLimits(quotaUSec, _periodUSec.Load());
+            node.SetLimits(BandwidthKernel(ctx), quota, period);
+        }
+        _bandwidthNode = node;
+        return node;
+    }
+
+    /// <summary>The budget if it exists (Go: bandwidth.node.Load).</summary>
+    internal CPUBandwidth? LoadedBandwidthNode => _bandwidthNode;
+
+    /// <summary>Stores a restored budget (Go: loadNode).</summary>
+    internal void StoreBandwidthNode(CPUBandwidth? node) => _bandwidthNode = node;
+
+    /// <summary>
+    /// Removes the limit of a controller that leaves the tree and frees the
+    /// tasks it holds back (Go: releaseBandwidth).
+    /// </summary>
+    internal void ReleaseBandwidth()
+    {
+        lock (_bandwidthMu)
+        {
+            if (_bandwidthNode is { } node)
+            {
+                var (quota, period) = BandwidthLimits(CpuMaxUnlimited, _periodUSec.Load());
+                node.SetLimits((KernelT?)null, quota, period);
+            }
+        }
+    }
+
+    /// <summary>Whether cpu.max has a finite quota.</summary>
+    internal bool HasFiniteMax => _maxUSec.Load() != CpuMaxUnlimited;
 
     public InterfaceFile[] InterfaceFiles() =>
     [
@@ -184,7 +270,11 @@ internal sealed partial class CpuCtrl : IController
         new("cpu.idle", new CpuIdle(), 0x1A4),
     ];
 
-    public void Detach() => _detached.Store(true);
+    public void Detach()
+    {
+        _detached.Store(true);
+        ReleaseBandwidth();
+    }
 
     public bool IsActive() => !_detached.Load();
 
@@ -216,8 +306,8 @@ internal sealed partial class CpuCtrl : IController
         return Errno.NOERRNO;
     }
 
-    // Go: setMax. The bandwidth limits are recorded but not enforced.
-    private Errno SetMax(long quotaUSec, long periodUSec)
+    // Stores a new value of cpu.max and applies it to the budget (Go: setMax).
+    private Errno SetMax(IContext ctx, long quotaUSec, long periodUSec)
     {
         lock (_bandwidthMu)
         {
@@ -232,6 +322,13 @@ internal sealed partial class CpuCtrl : IController
             }
             _maxUSec.Store(quotaUSec);
             _periodUSec.Store(periodUSec);
+            if (!IsActive() || _c.Deleted())
+            {
+                // A removed controller has no tasks.
+                return Errno.NOERRNO;
+            }
+            var (quota, period) = BandwidthLimits(quotaUSec, periodUSec);
+            BandwidthNodeLocked(ctx).SetLimits(BandwidthKernel(ctx), quota, period);
             return Errno.NOERRNO;
         }
     }
@@ -253,8 +350,7 @@ internal sealed partial class CpuCtrl : IController
         return err;
     }
 
-    // cpu.stat. The throttle counters are zero, since cpu.max is not
-    // enforced.
+    // cpu.stat.
     private sealed partial class CpuStat(CpuCtrl cc) : IDynamicBytesSource
     {
         internal CpuCtrl SavedCc => cc;
@@ -265,7 +361,15 @@ internal sealed partial class CpuCtrl : IController
             long usageUSec = (cs.UserTime + cs.SysTime) / 1000;
             long sysUSec = Math.Min(Math.Max(cs.SysTime / 1000, 0), usageUSec);
             long userUSec = usageUSec - sysUSec;
-            W(buf, $"usage_usec {usageUSec}\nuser_usec {userUSec}\nsystem_usec {sysUSec}\nnice_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n");
+            CPUBandwidthStats bw = cc.BandwidthNode().Stats();
+            WKV(buf, "usage_usec"u8, usageUSec);
+            WKV(buf, "user_usec"u8, userUSec);
+            WKV(buf, "system_usec"u8, sysUSec);
+            W(buf, "nice_usec 0\n"u8);
+            WKV(buf, "nr_periods"u8, (long)bw.Periods);
+            WKV(buf, "nr_throttled"u8, (long)bw.Throttled);
+            WKV(buf, "throttled_usec"u8, bw.ThrottledTime / 1000);
+            W(buf, "nr_bursts 0\nburst_usec 0\n"u8);
             return Errno.NOERRNO;
         }
     }
@@ -315,7 +419,7 @@ internal sealed partial class CpuCtrl : IController
             {
                 period = cc._periodUSec.Load();
             }
-            err = cc.SetMax(quota, period);
+            err = cc.SetMax(ctx, quota, period);
             if (err != Errno.NOERRNO)
             {
                 return err;
@@ -453,8 +557,8 @@ internal sealed partial class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint 
     private AtomicInt64 _highBytes = new(long.MaxValue);
     private AtomicBool _oomGroup;
 
-    // OOM bookkeeping (Go: oomState). The enforcer that counts the events
-    // is not ported, so the counters stay zero.
+    // OOM bookkeeping (Go: oomState); the memory.max enforcer counts the
+    // events (MemoryEnforcer.cs).
     private AtomicUint64 _hitMax, _oom, _oomKill, _oomGroupKill;
     private AtomicUint64 _localHitMax, _localOOM, _localOOMKill, _localOOMGroupKill;
     internal EventFile? EventsFile;
@@ -538,7 +642,7 @@ internal sealed partial class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint 
     }
 
     // Go: sumUsageStats.
-    private static MemoryStats SumUsageStats(KernelT k, HashSet<uint> memCgIDs)
+    internal static MemoryStats SumUsageStats(KernelT k, HashSet<uint> memCgIDs)
     {
         var sum = default(MemoryStats);
         foreach (uint id in memCgIDs)
@@ -757,7 +861,18 @@ internal sealed partial class MemoryCtrl(CgroupNode c, MemoryCtrl? parent, uint 
         }
 
         public Errno Write(IContext ctx, FileDescription fd, IOSequence src, long offset, out long n) =>
-            kind == Kind.Max ? WriteMemoryLimit(ctx, src, ref m._maxBytes, out n) : WriteMemoryLimit(ctx, src, ref m._highBytes, out n);
+            kind == Kind.Max ? WriteMax(ctx, src, out n) : WriteMemoryLimit(ctx, src, ref m._highBytes, out n);
+
+        // A finite limit starts the enforcer of memory.max (Go: memoryMax.Write).
+        private Errno WriteMax(IContext ctx, IOSequence src, out long n)
+        {
+            Errno err = WriteMemoryLimit(ctx, src, ref m._maxBytes, out n);
+            if (err == Errno.NOERRNO && m._maxBytes.Load() != long.MaxValue)
+            {
+                m._c.Fs.ArmMemoryEnforcer(KernelT.KernelFromContext(ctx));
+            }
+            return err;
+        }
     }
 
     // memory.oom.group.

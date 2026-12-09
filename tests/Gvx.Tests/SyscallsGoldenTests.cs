@@ -45,6 +45,9 @@ internal sealed class SyscallsTestFixture
     /// </summary>
     public KernelFakeScheduler? Sched;
 
+    /// <summary>The stack of the root network namespace, or null for none (Go: sysNetStack).</summary>
+    public Gvx.Sentry.Inet.IStack? NetStack;
+
     private sealed class Work(Action<KTask> fn) : ITaskWorker
     {
         public void TaskWork(KTask t) => fn(t);
@@ -124,8 +127,9 @@ internal sealed class SyscallsTestFixture
                     case TaskGoroutineState.TaskGoroutineStopped:
                         break;
                     case TaskGoroutineState.TaskGoroutineBlockedInterruptible:
-                        // A task whose channel was signalled is about to wake.
-                        if (t.Interrupted() || t.WakeupPending())
+                        // A task whose channel was signalled, or whose CPU throttle
+                        // ended, is about to wake.
+                        if (t.Interrupted() || t.WakeupPending() || t.BandwidthWakePending())
                         {
                             ok = false;
                         }
@@ -160,6 +164,9 @@ internal sealed class SyscallsTestFixture
     /// </summary>
     public int ExpectedReturns = -1;
 
+    // The last syscall return printed for each task (Go: lastRet).
+    private readonly Dictionary<int, long> _lastRet = [];
+
     // Prints the returns that arrived in TID order. With tok, positive
     // returns print as tokens $k1, $k2, ... (Go: printReturns).
     private void Returns(bool tok = false)
@@ -191,6 +198,7 @@ internal sealed class SyscallsTestFixture
                 Out.Add(tok && (long)r > 0
                     ? string.Create(CultureInfo.InvariantCulture, $"= {root.IDOfTask(t).Value} ${Token(r)}")
                     : string.Create(CultureInfo.InvariantCulture, $"= {root.IDOfTask(t).Value} {(long)r}"));
+                _lastRet[root.IDOfTask(t).Value] = (long)r;
             }
         }
     }
@@ -199,6 +207,8 @@ internal sealed class SyscallsTestFixture
     {
         // The socket providers register in init in Go (runsc imports them).
         SockTestFixture.RegisterProviders();
+        GenetlinkTestFamily.Register();
+        RdmaTestSnapshot.Register();
         Gvx.Cpuid.Amd64.Cpuid.Initialize();
         MemutilPkg.CreateMemFD("syscalls-golden", 0, out long memfd);
         if (MemoryFile.NewMemoryFile(memfd, new MemoryFileOpts { Accounting = MemoryLocked.NewMemoryLocked() }, out var mf) != Errno.NOERRNO)
@@ -206,6 +216,11 @@ internal sealed class SyscallsTestFixture
             throw new InvalidOperationException("NewMemoryFile failed");
         }
         K = new KernelT(Plat);
+        if (Sched is { } sched)
+        {
+            // Go's CPU meters and budgets read the bubble's clock.
+            K.BandwidthClock = BandwidthClock.FromScheduler(() => sched.Now, sched);
+        }
         SyscallsLinux.Bind();
         TestSyscallRouter.Use(K, SyscallsLinux.AMD64);
         K.SetMemoryFile(mf!);
@@ -238,6 +253,7 @@ internal sealed class SyscallsTestFixture
             RootIPCNamespace = new IPCNamespace(userNS),
             RootPIDNamespace = PIDNamespace.NewRoot(userNS),
             MaxFDLimit = KernelConsts.MaxFdLimit,
+            RootNetworkNamespace = NetStack is null ? null : Gvx.Sentry.Inet.Namespace.NewRootNamespace(NetStack, null, userNS),
         });
         if (ierr is not null)
         {
@@ -246,6 +262,8 @@ internal sealed class SyscallsTestFixture
         var sctx = K.SupervisorContext();
         var vfsObj = K.VFS();
         vfsObj.MustRegisterFilesystemType("tmpfs", new TmpfsType(), new RegisterFilesystemTypeOptions { AllowUserMount = true });
+        // Scripts may mount procfs (the procnet script reads /proc/net).
+        vfsObj.MustRegisterFilesystemType(Gvx.Sentry.Fsimpl.Proc.Proc.Name, new Gvx.Sentry.Fsimpl.Proc.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserMount = true });
         if (vfsObj.NewMountNamespace(sctx, creds, "", "tmpfs", new MountOptions(), K, out var mntns) != Errno.NOERRNO)
         {
             throw new InvalidOperationException("NewMountNamespace failed");
@@ -399,6 +417,9 @@ internal sealed class SyscallsTestFixture
 
     private readonly Dictionary<string, ulong> _vars = [];
 
+    /// <summary>The value of a load variable or a return token.</summary>
+    public ulong Var(string name) => _vars[name];
+
     // The name of the token whose value is v, made if needed (Go: token).
     private string Token(ulong v)
     {
@@ -477,6 +498,48 @@ internal sealed class SyscallsTestFixture
                         ? "fault" : Convert.ToHexStringLower(b));
                 }
                 break;
+            case "peekret":
+                {
+                    // Peek as many bytes as the task's last return.
+                    var b = new byte[Math.Max(0, _lastRet.GetValueOrDefault(tid))];
+                    Out.Add(Task(tid).MemoryManager()!.CopyIn(K.SupervisorContext(), new Addr(N(fs[2])), b, default, out _) != Errno.NOERRNO
+                        ? "fault" : Convert.ToHexStringLower(b));
+                }
+                break;
+            case "peektable":
+                {
+                    // Quoted lines of the last return's bytes: the header,
+                    // then the rows sorted, since Go lists them in map order.
+                    var b = new byte[Math.Max(0, _lastRet.GetValueOrDefault(tid))];
+                    if (Task(tid).MemoryManager()!.CopyIn(K.SupervisorContext(), new Addr(N(fs[2])), b, default, out _) != Errno.NOERRNO)
+                    {
+                        Out.Add("fault");
+                        break;
+                    }
+                    var lines = new List<byte[]>();
+                    int start = 0;
+                    for (int i = 0; i < b.Length; i++)
+                    {
+                        if (b[i] == (byte)'\n')
+                        {
+                            lines.Add(b[start..(i + 1)]);
+                            start = i + 1;
+                        }
+                    }
+                    if (start < b.Length)
+                    {
+                        lines.Add(b[start..]);
+                    }
+                    if (lines.Count > 1)
+                    {
+                        lines.Sort(1, lines.Count - 1, Comparer<byte[]>.Create((x, y) => x.AsSpan().SequenceCompareTo(y)));
+                    }
+                    foreach (byte[] l in lines)
+                    {
+                        Out.Add(GoText.Quote(l));
+                    }
+                    break;
+                }
             case "cstr":
                 {
                     var b = CopyIn(tid, N(fs[2]), (int)N(fs[3]));
@@ -1002,38 +1065,158 @@ public sealed class SyscallsGoldenTests
         {
             end++;
         }
-        var golden = all[start..end];
-        var f = new SyscallsTestFixture();
+        var f = new SyscallsTestFixture { NetStack = ScriptStack(name) };
         f.Init();
         try
         {
-            int i = 0;
-            while (i < golden.Length)
-            {
-                string line = golden[i];
-                if (!line.StartsWith("> ", StringComparison.Ordinal))
-                {
-                    Assert.Fail($"{name} line {start + i + 1}: C# printed nothing for golden line \"{line}\" (op {LastOp(golden, i)})");
-                }
-                int first = f.Out.Count;
-                int rets = 0;
-                while (i + 1 + rets < golden.Length && golden[i + 1 + rets].StartsWith("= ", StringComparison.Ordinal))
-                {
-                    rets++;
-                }
-                f.ExpectedReturns = rets;
-                f.Op(line[2..]);
-                for (int j = first; j < f.Out.Count; j++, i++)
-                {
-                    Assert.True(i < golden.Length, $"extra output: {f.Out[j]}");
-                    Assert.Equal(golden[i], f.Out[j]);
-                }
-            }
+            Replay(f, name, all[start..end], start);
         }
         finally
         {
             f.Close();
         }
+    }
+
+    /// <summary>
+    /// Runs the operations of a golden script section on f and compares
+    /// every output line. start is the section's line number, for messages.
+    /// </summary>
+    internal static void Replay(SyscallsTestFixture f, string name, string[] golden, int start)
+    {
+        int i = 0;
+        while (i < golden.Length)
+        {
+            string line = golden[i];
+            if (!line.StartsWith("> ", StringComparison.Ordinal))
+            {
+                Assert.Fail($"{name} line {start + i + 1}: C# printed nothing for golden line \"{line}\" (op {LastOp(golden, i)})");
+            }
+            int first = f.Out.Count;
+            int rets = 0;
+            while (i + 1 + rets < golden.Length && golden[i + 1 + rets].StartsWith("= ", StringComparison.Ordinal))
+            {
+                rets++;
+            }
+            f.ExpectedReturns = rets;
+            f.Op(line[2..]);
+            for (int j = first; j < f.Out.Count; j++, i++)
+            {
+                Assert.True(i < golden.Length, $"extra output: {f.Out[j]}");
+                Assert.Equal(golden[i], f.Out[j]);
+            }
+        }
+    }
+
+    // The network stack of a script (Go: sysScriptStacks).
+    private static Gvx.Sentry.Inet.IStack? ScriptStack(string name) => name switch
+    {
+        "ipset" => Gvx.Sentry.Socket.Netstack.Stack.NewStack(Gvx.Tcpip.Stack.Stack.New(new Gvx.Tcpip.Stack.Options
+        {
+            NetworkProtocols = [Gvx.Tcpip.Network.Ipv4.Ipv4.NewProtocol, Gvx.Tcpip.Network.Ipv6.Ipv6.NewProtocol],
+            TransportProtocols = [Gvx.Tcpip.Transport.Tcp.Tcp.NewProtocol, Gvx.Tcpip.Transport.Udp.Udp.NewProtocol],
+        }), 1),
+        "packetmmap" => PacketMMapStack(),
+        "procnet" => ProcNetStack(),
+        _ => null,
+    };
+
+    // A loopback stack with raw sockets, a manual clock, and a counting RNG
+    // (Go: packetMMapStack).
+    private static Gvx.Sentry.Inet.IStack PacketMMapStack()
+    {
+        var s = Gvx.Tcpip.Stack.Stack.New(new Gvx.Tcpip.Stack.Options
+        {
+            NetworkProtocols = [Gvx.Tcpip.Network.Ipv4.Ipv4.NewProtocol],
+            TransportProtocols = [Gvx.Tcpip.Transport.Udp.Udp.NewProtocol, Gvx.Tcpip.Transport.Icmp.Icmp.NewProtocol4],
+            HandleLocal = true,
+            RawFactory = new Gvx.Tcpip.Transport.Raw.EndpointFactory(),
+            Clock = Gvx.Tcpip.Faketime.ManualClock.NewManualClock(),
+            SecureRNG = new CountRNG(),
+        });
+        if (s.CreateNICWithOptions((Gvx.Tcpip.NICID)1, Gvx.Tcpip.Link.Loopback.Loopback.New(), new Gvx.Tcpip.Stack.NICOptions { Name = "lo", DeliverLinkPackets = true }) is { } err)
+        {
+            throw new InvalidOperationException($"stack setup: {err}");
+        }
+        var addr = new Gvx.Tcpip.AddressWithPrefix(Gvx.Tcpip.Address.AddrFrom4([127, 0, 0, 1]), 8);
+        if (s.AddProtocolAddress((Gvx.Tcpip.NICID)1, new Gvx.Tcpip.ProtocolAddress { Protocol = Gvx.Tcpip.Network.Ipv4.Ipv4.ProtocolNumber, AddressWithPrefix = addr }, default) is { } err2)
+        {
+            throw new InvalidOperationException($"stack setup: {err2}");
+        }
+        s.SetRouteTable([new Gvx.Tcpip.Route { Destination = addr.Subnet(), NIC = (Gvx.Tcpip.NICID)1 }]);
+        return Gvx.Sentry.Socket.Netstack.Stack.NewStack(s, 1);
+    }
+
+    // A loopback stack with IPv4 and IPv6, TCP and UDP, a manual clock, and a
+    // counting RNG (Go: procNetStack).
+    private static Gvx.Sentry.Inet.IStack ProcNetStack()
+    {
+        var s = Gvx.Tcpip.Stack.Stack.New(new Gvx.Tcpip.Stack.Options
+        {
+            NetworkProtocols = [Gvx.Tcpip.Network.Ipv4.Ipv4.NewProtocol, Gvx.Tcpip.Network.Ipv6.Ipv6.NewProtocol],
+            TransportProtocols = [Gvx.Tcpip.Transport.Tcp.Tcp.NewProtocol, Gvx.Tcpip.Transport.Udp.Udp.NewProtocol],
+            HandleLocal = true,
+            Clock = Gvx.Tcpip.Faketime.ManualClock.NewManualClock(),
+            SecureRNG = new CountRNG(),
+        });
+        if (s.CreateNICWithOptions((Gvx.Tcpip.NICID)1, Gvx.Tcpip.Link.Loopback.Loopback.New(), new Gvx.Tcpip.Stack.NICOptions { Name = "lo" }) is { } err)
+        {
+            throw new InvalidOperationException($"stack setup: {err}");
+        }
+        var lo6 = new byte[16];
+        lo6[15] = 1;
+        var v4 = new Gvx.Tcpip.AddressWithPrefix(Gvx.Tcpip.Address.AddrFrom4([127, 0, 0, 1]), 8);
+        var v6 = new Gvx.Tcpip.AddressWithPrefix(Gvx.Tcpip.Address.AddrFrom16(lo6), 128);
+        Gvx.Tcpip.ProtocolAddress[] pas =
+        [
+            new() { Protocol = Gvx.Tcpip.Network.Ipv4.Ipv4.ProtocolNumber, AddressWithPrefix = v4 },
+            new() { Protocol = Gvx.Tcpip.Network.Ipv6.Ipv6.ProtocolNumber, AddressWithPrefix = v6 },
+        ];
+        foreach (var pa in pas)
+        {
+            if (s.AddProtocolAddress((Gvx.Tcpip.NICID)1, pa, default) is { } err2)
+            {
+                throw new InvalidOperationException($"stack setup: {err2}");
+            }
+        }
+        s.SetRouteTable([new Gvx.Tcpip.Route { Destination = v4.Subnet(), NIC = (Gvx.Tcpip.NICID)1 }, new Gvx.Tcpip.Route { Destination = v6.Subnet(), NIC = (Gvx.Tcpip.NICID)1 }]);
+        return Gvx.Sentry.Socket.Netstack.Stack.NewStack(s, 1);
+    }
+
+    // A stream of counting bytes (Go: countRNG).
+    private sealed class CountRNG : Stream
+    {
+        private byte _n;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+        public override int Read(Span<byte> buffer)
+        {
+            for (int i = 0; i < buffer.Length; i++)
+            {
+                buffer[i] = ++_n;
+            }
+            return buffer.Length;
+        }
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
     private static string LastOp(string[] golden, int i)

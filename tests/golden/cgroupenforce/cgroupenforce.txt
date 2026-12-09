@@ -1,0 +1,414 @@
+# cpu-max-throttle
+> enable cgroup2
+> str 1 0x10000000 /cg
+> sys 1 83 0x10000000 0x1ed
+= 1 0
+> str 1 0x10001000 cgroup2
+> sys 1 165 0x10001000 0x10000000 0x10001000 0 0
+= 1 0
+> wr /cg/cgroup.subtree_control +cpu +memory
+wrote 12
+> mkdir /cg/lim
+ok
+> cat /cg/lim/cpu.max
+| max 100000
+> wr /cg/lim/cpu.max 0 100000
+err 22
+> wr /cg/lim/cpu.max 500 100000
+err 22
+> wr /cg/lim/cpu.max 20000 2000000
+err 22
+> sys 1 57
+= 1 2
+> sleep 5000000
+> wr /cg/lim/cpu.max 20000 100000
+wrote 12
+> cat /cg/lim/cpu.max
+| 20000 100000
+> wr /cg/lim/cgroup.procs 2
+wrote 1
+> sleep 1000000000
+> cat /cg/lim/cpu.stat
+| usage_usec 220000
+| user_usec 220000
+| system_usec 0
+| nice_usec 0
+| nr_periods 10
+| nr_throttled 10
+| throttled_usec 779999
+| nr_bursts 0
+| burst_usec 0
+> sleep 333000000
+> cat /cg/lim/cpu.stat
+| usage_usec 300000
+| user_usec 300000
+| system_usec 0
+| nice_usec 0
+| nr_periods 13
+| nr_throttled 13
+| throttled_usec 1032999
+| nr_bursts 0
+| burst_usec 0
+> wr /cg/lim/cpu.max max
+wrote 3
+> sleep 300000000
+> cat /cg/lim/cpu.stat
+| usage_usec 600000
+| user_usec 600000
+| system_usec 0
+| nice_usec 0
+| nr_periods 13
+| nr_throttled 13
+| throttled_usec 1032999
+| nr_bursts 0
+| burst_usec 0
+> cat /cg/cpu.stat
+| usage_usec 2243000
+| user_usec 2243000
+| system_usec 0
+| nice_usec 0
+| nr_periods 0
+| nr_throttled 0
+| throttled_usec 0
+| nr_bursts 0
+| burst_usec 0
+# cpu-max-nested
+> enable cgroup2
+> str 1 0x10000000 /cg
+> sys 1 83 0x10000000 0x1ed
+= 1 0
+> str 1 0x10001000 cgroup2
+> sys 1 165 0x10001000 0x10000000 0x10001000 0 0
+= 1 0
+> wr /cg/cgroup.subtree_control +cpu +memory
+wrote 12
+> mkdir /cg/a
+ok
+> wr /cg/a/cgroup.subtree_control +cpu
+wrote 4
+> mkdir /cg/a/b
+ok
+> mkdir /cg/a/c
+ok
+> sys 1 57
+= 1 2
+> sys 1 57
+= 1 3
+> sys 1 57
+= 1 4
+> sleep 5000000
+> wr /cg/a/cpu.max 50000 100000
+wrote 12
+> wr /cg/a/c/cpu.max 10000 50000
+wrote 11
+> wr /cg/a/b/cgroup.procs 2
+wrote 1
+> wr /cg/a/b/cgroup.procs 3
+wrote 1
+> wr /cg/a/c/cgroup.procs 4
+wrote 1
+> sleep 777000000
+> cat /cg/a/cpu.stat
+| usage_usec 450000
+| user_usec 450000
+| system_usec 0
+| nice_usec 0
+| nr_periods 7
+| nr_throttled 7
+| throttled_usec 626999
+| nr_bursts 0
+| burst_usec 0
+> cat /cg/a/b/cpu.stat
+| usage_usec 300000
+| user_usec 300000
+| system_usec 0
+| nice_usec 0
+| nr_periods 0
+| nr_throttled 0
+| throttled_usec 0
+| nr_bursts 0
+| burst_usec 0
+> cat /cg/a/c/cpu.stat
+| usage_usec 150000
+| user_usec 150000
+| system_usec 0
+| nice_usec 0
+| nr_periods 14
+| nr_throttled 4
+| throttled_usec 124999
+| nr_bursts 0
+| burst_usec 0
+> wr /cg/cgroup.procs 3
+wrote 1
+> sleep 401000000
+> cat /cg/a/cpu.stat
+| usage_usec 630000
+| user_usec 630000
+| system_usec 0
+| nice_usec 0
+| nr_periods 11
+| nr_throttled 11
+| throttled_usec 927999
+| nr_bursts 0
+| burst_usec 0
+> cat /cg/a/b/cpu.stat
+| usage_usec 400000
+| user_usec 400000
+| system_usec 0
+| nice_usec 0
+| nr_periods 0
+| nr_throttled 0
+| throttled_usec 0
+| nr_bursts 0
+| burst_usec 0
+> wr /cg/a/cgroup.subtree_control -cpu
+wrote 4
+> sleep 250000000
+> cat /cg/a/cpu.stat
+| usage_usec 780000
+| user_usec 780000
+| system_usec 0
+| nice_usec 0
+| nr_periods 14
+| nr_throttled 14
+| throttled_usec 1102999
+| nr_bursts 0
+| burst_usec 0
+> cat /cg/a/b/cpu.max
+err 2
+> wr /cg/cgroup.procs 2
+wrote 1
+> wr /cg/cgroup.procs 4
+wrote 1
+> rmdir /cg/a/c
+ok
+> rmdir /cg/a/b
+ok
+> sleep 100000000
+> cat /cg/a/cpu.stat
+| usage_usec 780000
+| user_usec 780000
+| system_usec 0
+| nice_usec 0
+| nr_periods 15
+| nr_throttled 15
+| throttled_usec 1174999
+| nr_bursts 0
+| burst_usec 0
+> cat /cg/cpu.stat
+| usage_usec 3279000
+| user_usec 3279000
+| system_usec 0
+| nice_usec 0
+| nr_periods 0
+| nr_throttled 0
+| throttled_usec 0
+| nr_bursts 0
+| burst_usec 0
+# memory-max-oom
+> enable cgroup2
+> str 1 0x10000000 /cg
+> sys 1 83 0x10000000 0x1ed
+= 1 0
+> str 1 0x10001000 cgroup2
+> sys 1 165 0x10001000 0x10000000 0x10001000 0 0
+= 1 0
+> wr /cg/cgroup.subtree_control +cpu +memory
+wrote 12
+> mkdir /cg/m
+ok
+> sleep 3000000
+> wr /cg/m/memory.max 1048577
+wrote 7
+> cat /cg/m/memory.max
+| 1048576
+> wr /cg/m/memory.max 1048576
+wrote 7
+> sys 1 57
+= 1 2
+> wr /cg/m/cgroup.procs 2
+wrote 1
+> sysv 2 9 0x40000000 4194304 3 0x32 -1 0
+= 2 $k1
+> touch 2 $k1 524288
+> sleep 30000000
+> cat /cg/m/memory.current
+| 524288
+> cat /cg/m/memory.events
+| low 0
+| high 0
+| max 0
+| oom 0
+| oom_kill 0
+| oom_group_kill 0
+| sock_throttled 0
+> touch 2 $k1 2097152
+> sleep 30000000
+> tasks
+t 1 tg=1 pp=0 x=TaskExitNone es=0x0
+t 2 tg=2 pp=1 x=TaskExitZombie es=0x9
+> cat /cg/m/memory.events
+| low 0
+| high 0
+| max 1
+| oom 1
+| oom_kill 1
+| oom_group_kill 0
+| sock_throttled 0
+> cat /cg/m/memory.events.local
+| low 0
+| high 0
+| max 1
+| oom 1
+| oom_kill 1
+| oom_group_kill 0
+| sock_throttled 0
+> cat /cg/m/memory.current
+| 0
+> klog
+k 4 init invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+k 6 oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=m,mems_allowed=0,oom_memcg=/m,task_memcg=/m,task=init,pid=2,uid=0
+k 3 Memory cgroup out of memory: Killed process 2 (init) total-vm:12624kB, anon-rss:NkB, file-rss:0kB, shmem-rss:0kB, UID:0 pgtables:0kB oom_score_adj:0
+> sleep 100000000
+> cat /cg/m/memory.events
+| low 0
+| high 0
+| max 1
+| oom 1
+| oom_kill 1
+| oom_group_kill 0
+| sock_throttled 0
+# memory-max-nested-group
+> enable cgroup2
+> str 1 0x10000000 /cg
+> sys 1 83 0x10000000 0x1ed
+= 1 0
+> str 1 0x10001000 cgroup2
+> sys 1 165 0x10001000 0x10000000 0x10001000 0 0
+= 1 0
+> wr /cg/cgroup.subtree_control +cpu +memory
+wrote 12
+> mkdir /cg/p
+ok
+> wr /cg/p/cgroup.subtree_control +memory
+wrote 7
+> mkdir /cg/p/c
+ok
+> mkdir /cg/p/d
+ok
+> sys 1 57
+= 1 2
+> sys 1 57
+= 1 3
+> sys 1 57
+= 1 4
+> wr /cg/p/c/cgroup.procs 2
+wrote 1
+> wr /cg/p/c/cgroup.procs 3
+wrote 1
+> wr /cg/p/d/cgroup.procs 4
+wrote 1
+> sysv 2 9 0x40000000 4194304 3 0x32 -1 0
+= 2 $k1
+> sysv 3 9 0x40000000 4194304 3 0x32 -1 0
+= 3 $k1
+> sysv 4 9 0x40000000 4194304 3 0x32 -1 0
+= 4 $k1
+> touch 2 $k1 3670016
+> touch 4 $k1 524288
+> sleep 3000000
+> wr /cg/p/memory.max 16777216
+wrote 8
+> wr /cg/p/c/memory.oom.group 1
+wrote 1
+> sleep 60000000
+> cat /cg/p/memory.events
+| low 0
+| high 0
+| max 0
+| oom 0
+| oom_kill 0
+| oom_group_kill 0
+| sock_throttled 0
+> wr /cg/p/memory.max 2097152
+wrote 7
+> sleep 60000000
+> tasks
+t 1 tg=1 pp=0 x=TaskExitNone es=0x0
+t 2 tg=2 pp=1 x=TaskExitZombie es=0x9
+t 3 tg=3 pp=1 x=TaskExitZombie es=0x9
+t 4 tg=4 pp=1 x=TaskExitNone es=0x0
+> cat /cg/p/memory.events
+| low 0
+| high 0
+| max 1
+| oom 1
+| oom_kill 2
+| oom_group_kill 1
+| sock_throttled 0
+> cat /cg/p/memory.events.local
+| low 0
+| high 0
+| max 1
+| oom 1
+| oom_kill 0
+| oom_group_kill 0
+| sock_throttled 0
+> cat /cg/p/c/memory.events
+| low 0
+| high 0
+| max 0
+| oom 0
+| oom_kill 2
+| oom_group_kill 1
+| sock_throttled 0
+> cat /cg/p/c/memory.events.local
+| low 0
+| high 0
+| max 0
+| oom 0
+| oom_kill 2
+| oom_group_kill 1
+| sock_throttled 0
+> cat /cg/p/d/memory.events
+| low 0
+| high 0
+| max 0
+| oom 0
+| oom_kill 0
+| oom_group_kill 0
+| sock_throttled 0
+> klog
+k 4 init invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+k 6 oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=c,mems_allowed=0,oom_memcg=/p,task_memcg=/p/c,task=init,pid=2,uid=0
+k 3 Memory cgroup out of memory: Killed process 2 (init) total-vm:12624kB, anon-rss:NkB, file-rss:0kB, shmem-rss:0kB, UID:0 pgtables:0kB oom_score_adj:0
+k 6 Tasks in /p/c are going to be killed due to memory.oom.group set
+k 3 Memory cgroup out of memory: Killed process 3 (init) total-vm:12624kB, anon-rss:NkB, file-rss:0kB, shmem-rss:0kB, UID:0 pgtables:0kB oom_score_adj:0
+> wr /cg/p/memory.max max
+wrote 3
+> sleep 60000000
+> cat /cg/p/memory.events
+| low 0
+| high 0
+| max 1
+| oom 1
+| oom_kill 2
+| oom_group_kill 1
+| sock_throttled 0
+# sysinfo
+> sleep 2500000000
+> sys 1 57
+= 1 2
+> reportmem 8589934592
+> sys 1 99 0x10003000
+= 1 0
+> peek 1 0x10003000 8
+0300000000000000
+> peek 1 0x10003020 8
+0000000002000000
+> peek 1 0x10003050 2
+0200
+> peek 1 0x10003068 4
+01000000
+> sys 1 99 0
+= 1 -14

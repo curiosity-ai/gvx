@@ -691,7 +691,7 @@ public sealed partial class Container
         t.Start();
     }
 
-    private sealed class GoferToHostRPC(long goferPID)
+    internal sealed class GoferToHostRPC(long goferPID)
     {
         private readonly Lock _mu = new();
         private readonly long _goferPID = goferPID;
@@ -825,7 +825,7 @@ public sealed partial class Container
         }
 
         // Go: openIDMappedMount.
-        private static Microsoft.Win32.SafeHandles.SafeFileHandle OpenIDMappedMount(OpenMountArgs req)
+        internal static Microsoft.Win32.SafeHandles.SafeFileHandle OpenIDMappedMount(OpenMountArgs req)
         {
             Mount m = req.Mount!;
             int usernsFD = CreateIDMappedUserNS(m.UIDMappings, m.GIDMappings);

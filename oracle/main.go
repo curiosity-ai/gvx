@@ -45,6 +45,8 @@ func main() {
 		err = genX86asmCS(os.Args[2])
 	case "hostfs-fold-cs":
 		err = genHostfsFoldCS(os.Args[2])
+	case "netstack-metrics-cs":
+		err = genNetstackMetricsCS(os.Args[2])
 	case "sandboxe2e-kit":
 		err = genSandboxE2EKit(os.Args[2])
 	case "stateify-cs":

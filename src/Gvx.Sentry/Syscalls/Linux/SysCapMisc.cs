@@ -204,8 +204,22 @@ public static partial class Linux
         }
     }
 
-    /// <summary>sysinfo(2) as the gvx table binds it (Go: sysinfoXplat). Reported memory overrides are not ported.</summary>
-    internal static Errno SysinfoXplat(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl)
+    /// <summary>
+    /// sysinfo(2) of the upstream table (Go: Sysinfo, sys_sysinfo.go). It reads
+    /// the process-wide memory accounting; the gvx table replaces it with
+    /// SysinfoXplat.
+    /// </summary>
+    internal static Errno Sysinfo(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) =>
+        SysinfoImpl(t, args, false, out rval, out ctrl);
+
+    /// <summary>
+    /// sysinfo(2) as the gvx table binds it: the memory accounting of the
+    /// Kernel's memory file and the reported-memory override (Go: sysinfoXplat).
+    /// </summary>
+    internal static Errno SysinfoXplat(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) =>
+        SysinfoImpl(t, args, true, out rval, out ctrl);
+
+    private static Errno SysinfoImpl(KTask t, in SyscallArguments args, bool xplat, out ulong rval, out SyscallControl? ctrl)
     {
         rval = 0;
         ctrl = null;
@@ -215,9 +229,13 @@ public static partial class Linux
         {
             return err;
         }
-        var (memStats, _) = mf.Accounting().Copy();
+        var memStats = xplat ? mf.Accounting().Copy().Item1 : UsagePkg.MemoryAccounting?.Copy().Item1 ?? default;
         ulong totalUsage = mfUsage + memStats.Mapped;
         ulong totalSize = UsagePkg.TotalMemory(mf.TotalSize(), totalUsage);
+        if (xplat && t.Kernel().ReportedMemory(out ulong reported))
+        {
+            totalSize = reported;
+        }
         ulong memFree = totalSize - totalUsage;
         if (memFree > totalSize)
         {

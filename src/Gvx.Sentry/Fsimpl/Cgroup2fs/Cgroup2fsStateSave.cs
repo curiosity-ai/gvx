@@ -34,8 +34,9 @@ public sealed partial class Cgroup2Filesystem
     }
 
     /// <summary>
-    /// The root's cross-platform state (Go cgroupRootXplatState). The port
-    /// enforces no memory or CPU limits, so it holds Go's initial values.
+    /// The root's cross-platform state (Go cgroupRootXplatState): the CPU
+    /// budgets of the tree. The kernel log, reported memory, and task CPU
+    /// meters keep Go's initial values.
     /// </summary>
     internal M.CgroupRootXplatState RootXplatModel(ModelSaver s)
     {
@@ -45,6 +46,13 @@ public sealed partial class Cgroup2Filesystem
         }
         m = s.Add(_rootXplatKey, new M.CgroupRootXplatState());
         m.cpuBandwidths = [];
+        foreach (CpuCtrl cc in CpuCtrls(false))
+        {
+            if (cc.LoadedBandwidthNode is { } node)
+            {
+                m.cpuBandwidths[cc.ToModel(s)] = node.ToModel(s);
+            }
+        }
         return m;
     }
 
@@ -307,8 +315,19 @@ internal sealed partial class MemoryCtrl
         {
             throw new StateException("cgroup event files are not saved by the port");
         }
+        Dictionary<StateModel.Sentry.Kernel.ThreadGroup, GoEmpty>? pending = null;
+        if (OomPending is not null)
+        {
+            pending = [];
+            foreach (Kernel.ThreadGroup tg in OomPending.Keys)
+            {
+                pending[tg.ToModel(s)] = default;
+            }
+        }
         return new M.OomState
         {
+            pending = pending,
+            gate = new M.OomGate { disarmed = Gate.Disarmed, overChecks = Gate.OverChecks },
             hitMax = S.U64(_hitMax.Load()),
             oom = S.U64(_oom.Load()),
             oomKill = S.U64(_oomKill.Load()),

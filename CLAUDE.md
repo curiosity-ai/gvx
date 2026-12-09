@@ -16,7 +16,7 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | `bench/Gvx.Benchmarks/` | BenchmarkDotNet twins of the Go benchmarks in `oracle/bench_test.go`. |
 | `oracle/` | Go module (replaces `z.gfire.dev/gvx` with `../.references`) that emits golden data, generated C# tables, and Go benchmarks. |
 | `scripts/` | `gen.sh` (regenerate oracle outputs), `bench-compare.sh` (performance gate), `sandbox-e2e.sh` (whole-system Go vs C# runsc harness). |
-| `tools/` | Executables `runsc`, `gvisor_sentry`, `runsc-netgofer`, `containerd-shim-gvx-v2`, and `containerd-shim-runsc-v1` (`Gvx.Runsc.Cli`, `Gvx.Sentry.Cli`, `Gvx.Netgofer.Cli`, `Gvx.Gvxshim.Cli`, `Gvx.ShimRunsc.Cli`; the test project builds both shims for `GvxshimProcGoldenTests` and `ShimV1GoldenTests`). Publish them self-contained: the Sentry starts with an empty environment. `tools/Directory.Build.props` publishes them with Native AOT, non-PIE, and without dehydration, for start-up time. |
+| `tools/` | Executables `runsc`, `gvisor_sentry`, `runsc-netgofer`, `runsc-metric-server`, `containerd-shim-gvx-v2`, and `containerd-shim-runsc-v1` (`Gvx.Runsc.Cli`, `Gvx.Sentry.Cli`, `Gvx.Netgofer.Cli`, `Gvx.MetricServer.Cli`, `Gvx.Gvxshim.Cli`, `Gvx.ShimRunsc.Cli`; the test project builds both shims and the metric server for `GvxshimProcGoldenTests`, `ShimV1GoldenTests`, and `MetricserverGoldenTests`). Publish them self-contained: the Sentry starts with an empty environment. `tools/Directory.Build.props` publishes them with Native AOT, non-PIE, and without dehydration, for start-up time. |
 
 ### 1.1 Assemblies
 
@@ -94,6 +94,8 @@ scripts/sandbox-e2e.sh                 # as root: Go and C# runsc on the same bu
 ```
 
 Install the SDK with `dotnet-install.sh --channel 11.0` if `dotnet` is missing.
+
+Shadow builds fill the Go build cache (`/root/.cache/go-build`) by tens of gigabytes, and Go trims it only by age. When the disk runs low, run `go clean -cache` and delete stale sandbox kits under `/tmp`.
 
 ## 3. Go to C# Translation Rules
 
@@ -221,6 +223,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.Win32UnixSocket` | ws2_32 `WSAStartup`, `WSASocketW`, `bind`, `listen`, `closesocket`, `WSAGetLastError` for AF_UNIX listeners that keep their socket file. |
 | `Gvx.Interop.ForkExec` | fork and exec for runsc with clone3, porting the child side of Go's `forkAndExecInChild1`. The parent lays out every string, array, and syscall number in native memory, pre-binds the P/Invoke stubs, and compiles the child routine before the clone; the child reads only that block and makes raw `syscall(2)` calls without a GC transition, never allocating before `execve`. |
 | `Gvx.Interop.Posix` (`PosixRunsc.cs`) | `pivot_root`, `mount_setattr`, `move_mount`, `faccessat`, `chdir`, `capset`, `prctl`, per-thread `setuid` and `setgid`, `kill`, `renameat`, `fchown`, over spans pinned for the call. |
+| `Gvx.Interop.Posix` (`PosixHostinet.cs`) | `Accept4Addr`, `Getpeername`, `Sendto`, `Recvfrom`, `SendmsgIov`, `RecvmsgIov` (iovecs of pinned or host memory; name and control pinned with `fixed`), and `IoctlInt` for hostinet sockets. |
 | `Gvx.Interop.SeccompHost` | Passes a `sock_fprog` pointer to `prctl` and `seccomp(2)`. |
 | `Gvx.Interop.Posix` (`PosixGoferCmd.cs`) | `Chroot` and `Getgroups` through `syscall(2)`, and `SetgroupsAllThreads` through libc `setgroups`, which applies to every thread; spans pinned for the call. |
 | `Gvx.Interop.Win32Mem` | kernel32 `VirtualAlloc`, `VirtualFree`, `VirtualLock`, `VirtualUnlock`, and `DiscardVirtualMemory` in this process, for the Windows pgalloc backing. |
