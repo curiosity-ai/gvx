@@ -528,6 +528,20 @@ public sealed partial class VirtualFilesystem
     // The number of live Landlock rulesets and domains, which saving refuses.
     internal long LandlockLive;
 
+    /// <summary>
+    /// Prepares the filesystems for a save (Go: PrepareSave). Go cannot save
+    /// Landlock rulesets and domains yet, so the save fails while any is live.
+    /// The port's filesystems need no preparation.
+    /// </summary>
+    public void PrepareSave()
+    {
+        long n = Interlocked.Read(ref LandlockLive);
+        if (n != 0)
+        {
+            throw new Gvx.State.StateException($"cannot save {n} Landlock rulesets and domains");
+        }
+    }
+
     /// <summary>Returns a new ruleset (Go: NewLandlockRuleset).</summary>
     public LandlockRuleset NewLandlockRuleset(ulong handledAccessFS)
     {

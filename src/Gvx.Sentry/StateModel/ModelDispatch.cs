@@ -50,6 +50,15 @@ internal static class ModelDispatch
             global::Gvx.Sentry.Socket.Unix.Transport.QueueReceiver r => r.ToModel(s),
             global::Gvx.Sentry.Socket.Unix.Transport.QueueSender q => q.ToModel(s),
             global::Gvx.Sentry.Socket.Control.ScmCredentials c => c.ToModel(s),
+            global::Gvx.Sentry.Socket.Control.RightsFiles r => r.ToModel(s),
+            Fsimpl.Devpts.FilesystemType t => t.ToModel(s),
+            Fsimpl.Devpts.DevptsFilesystem f => f.ToModel(s),
+            Fsimpl.Devpts.RootInode i => i.ToModel(s),
+            Fsimpl.Devpts.MasterInode i => i.ToModel(s),
+            Fsimpl.Devpts.ReplicaInode i => i.ToModel(s),
+            Fsimpl.Devpts.MasterFileDescription fd => fd.ToModel(s),
+            Fsimpl.Devpts.ReplicaFileDescription fd => fd.ToModel(s),
+            Fsimpl.Devpts.Terminal t => t.ToModel(s),
             Fsimpl.Sockfs.SockfsInode i => i.ToModel(s),
             Vfs.AnonFilesystemType t => s.Add(t, new MV.AnonFilesystemType()),
             // Go holds these filesystem types by value.
@@ -73,6 +82,7 @@ internal static class ModelDispatch
             Tmpfs.Dentry d => d.ToModel(s),
             Tmpfs.RegularFile f => f.ToModel(s),
             Tmpfs.Directory d => d.ToModel(s),
+            Tmpfs.SocketFile f => f.ToModel(s),
             Tmpfs.RegularFileFD fd => fd.ToModel(s),
             Cg2.FilesystemType t => t.ToModel(s),
             Cg2.Cgroup2Filesystem f => f.ToModel(s),
@@ -136,6 +146,7 @@ internal static class ModelDispatch
         Fsimpl.Pipefs.PipefsFilesystem p => p.ToModel(s).Filesystem_,
         Fsimpl.Sockfs.SockfsFilesystem o => o.ToModel(s).Filesystem_,
         Cg2.Cgroup2Filesystem c => c.ToModel(s).Filesystem_,
+        Fsimpl.Devpts.DevptsFilesystem d => d.ToModel(s).Filesystem_,
         _ => throw new StateException($"kernfs filesystem {fs.GetType().FullName} is not saved by the port"),
     };
 
@@ -155,6 +166,8 @@ internal static class ModelDispatch
         KernelPkg.Pipe.VFSPipeFD f => f.ToModel(s).vfsfd,
         KernelPkg.PidFD f => f.ToModel(s).vfsFD,
         global::Gvx.Sentry.Socket.Unix.Socket u => u.ToModel(s).vfsfd,
+        Fsimpl.Devpts.MasterFileDescription f => f.ToModel(s).vfsfd,
+        Fsimpl.Devpts.ReplicaFileDescription f => f.ToModel(s).vfsfd,
         _ => throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

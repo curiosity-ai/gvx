@@ -94,7 +94,8 @@ internal sealed partial class RegisteredFilesystemType
         }
         m = s.Add(this, new M.RegisteredFilesystemType());
         // Go registers filesystem types by value.
-        m.fsType = s.IfaceByValue(FsType);
+        // Go registers devpts by pointer and the other types by value.
+        m.fsType = FsType is Fsimpl.Devpts.FilesystemType ? s.Iface(FsType) : s.IfaceByValue(FsType);
         m.opts = new M.RegisterFilesystemTypeOptions { AllowUserMount = Opts.AllowUserMount, AllowUserList = Opts.AllowUserList, RequiresDevice = Opts.RequiresDevice };
         return m;
     }

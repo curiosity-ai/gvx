@@ -104,7 +104,7 @@ internal struct FileSystemOpts
 }
 
 /// <summary>The devpts filesystem type (Go FilesystemType).</summary>
-public sealed class FilesystemType : IFilesystemType
+public sealed partial class FilesystemType : IFilesystemType
 {
     private readonly System.Threading.Lock _initMu = new();
     private bool _initDone;
@@ -260,7 +260,6 @@ public sealed class FilesystemType : IFilesystemType
         // ptmx is always inode 2 (mknod_ptmx).
         var master = new MasterInode(root);
         master.InitAttrs(ctx, creds, Linux.UNNAMED_MAJOR, devMinor, 2, new FileMode((ushort)(Linux.ModeCharacterDevice | opts.PtmxMode)));
-        root.Master = master;
         uint links = root.Children.Populate([new KeyValuePair<string, KInode>("ptmx", master)]);
         root.IncLinks(links);
         fs = nfs;
@@ -270,7 +269,7 @@ public sealed class FilesystemType : IFilesystemType
 }
 
 /// <summary>A devpts filesystem (Go filesystem).</summary>
-internal sealed class DevptsFilesystem(uint devMinor) : KFilesystem
+internal sealed partial class DevptsFilesystem(uint devMinor) : KFilesystem
 {
     public readonly uint DevMinor = devMinor;
 
@@ -284,13 +283,13 @@ internal sealed class DevptsFilesystem(uint devMinor) : KFilesystem
 }
 
 /// <summary>The root directory of a devpts mount (Go rootInode).</summary>
-internal sealed class RootInode : OrderedChildrenInode, ICheckedObject
+internal sealed partial class RootInode : OrderedChildrenInode, ICheckedObject
 {
     private AtomicRefCount _refs;
     internal readonly FileLocks Locks = new();
 
-    /// <summary>The ptmx inode. Immutable.</summary>
-    internal MasterInode Master = null!;
+    /// <summary>The ptmx inode. Go declares it but never sets it, and checkpoints save it.</summary>
+    internal MasterInode? Master;
 
     internal readonly System.Threading.Lock Mu = new();
 

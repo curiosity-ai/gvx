@@ -77,12 +77,17 @@ public abstract partial class Filesystem : IFilesystemImpl
 
     internal void SetRoot(Dentry d) => _root = d;
 
+    // Whether Go's deferredDecRefs slice is not nil: Go keeps its memory
+    // after the first deferred drop. Checkpoints save the difference.
+    private bool _deferredDecRefsUsed;
+
     /// <summary>Defers dropping a reference until the next ProcessDeferredDecRefs.</summary>
     internal void DeferDecRef(IRefCounter d)
     {
         lock (_deferredDecRefsMu)
         {
             _deferredDecRefs.Add(d);
+            _deferredDecRefsUsed = true;
         }
     }
 

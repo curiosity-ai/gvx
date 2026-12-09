@@ -48,11 +48,43 @@ public sealed partial class KeySet
 {
     internal M.KeySet ToModel(ModelSaver s)
     {
-        if (_keys is { Count: > 0 })
+        _mu.RLock();
+        try
         {
-            throw new StateException("user namespace keys are not saved by the port");
+            if (_keys is null)
+            {
+                return default;
+            }
+            var keys = new Dictionary<int, M.Key?>();
+            foreach ((KeySerial id, Key k) in _keys)
+            {
+                keys[id.Value] = k.ToModel(s);
+            }
+            return new M.KeySet { keys = keys };
         }
-        return new M.KeySet { keys = _keys is null ? null : [] };
+        finally
+        {
+            _mu.RUnlock();
+        }
+    }
+}
+
+public sealed partial class Key
+{
+    internal M.Key ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.Key m))
+        {
+            return m;
+        }
+        return s.Add(this, new M.Key
+        {
+            ID = ID.Value,
+            Description = new ByteString(Description),
+            kuid = KUID.Value,
+            kgid = KGID.Value,
+            perms = Permissions().Value,
+        });
     }
 }
 

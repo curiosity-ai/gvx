@@ -19,6 +19,7 @@ public sealed partial class Kernel
     {
         lock (_extMu)
         {
+            VFS().PrepareSave();
             PauseTimeLocked(ctx);
             try
             {
