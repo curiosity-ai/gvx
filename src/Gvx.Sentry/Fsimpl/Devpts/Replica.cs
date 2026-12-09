@@ -79,7 +79,7 @@ internal static class Replica
 }
 
 /// <summary>The inode of the replica end (Go replicaInode).</summary>
-internal sealed class ReplicaInode(RootInode root, Terminal t) : KInode
+internal sealed partial class ReplicaInode(RootInode root, Terminal t) : KInode
 {
     internal readonly FileLocks Locks = new();
 
@@ -141,7 +141,7 @@ internal sealed class ReplicaInode(RootInode root, Terminal t) : KInode
 }
 
 /// <summary>A file description of the replica end (Go replicaFileDescription).</summary>
-internal sealed class ReplicaFileDescription(ReplicaInode inode) : FileDescriptionImpl
+internal sealed partial class ReplicaFileDescription(ReplicaInode inode) : FileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
     internal readonly ReplicaInode Inode = inode;

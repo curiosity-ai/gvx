@@ -341,10 +341,7 @@ public sealed partial class ThreadGroup
         ProcessGroupField = ProcessGroup.Load(l, m.processGroup);
         ExecedField = m.execed;
         OldRSeqCritical = OldRSeqCriticalRegion.FromModel(m.oldRSeqCritical);
-        if (m.tty is not null)
-        {
-            throw new StateException("TTYs are not restored by the port");
-        }
+        TtyField = Gvx.Sentry.Kernel.TTY.Load(l, m.tty);
         OomScoreAdj.Store(m.oomScoreAdj.value);
         IsChildSubreaperField = m.isChildSubreaper;
         HasChildSubreaper = m.hasChildSubreaper;

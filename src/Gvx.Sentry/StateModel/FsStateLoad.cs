@@ -163,6 +163,11 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
         internal void FillKernfsFromModel(ModelLoader l, M.Filesystem m)
         {
             _vfsfs.FromModel(l, m.vfsfs);
+            if (m.deferredDecRefs.Length != 0)
+            {
+                throw new StateException("kernfs deferred reference drops are not restored by the port");
+            }
+            _deferredDecRefsUsed = m.deferredDecRefs.Array is not null;
             Volatile.Write(ref _nextInoMinusOne, m.nextInoMinusOne.value);
             // The dentries link themselves; the list holds the ends.
             CachedDentries.SetEnds(Dentry.Load(l, m.cachedDentries.head), Dentry.Load(l, m.cachedDentries.tail));

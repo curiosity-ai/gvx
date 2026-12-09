@@ -32,8 +32,11 @@ import (
 	"testing"
 	"unsafe"
 
+	"z.gfire.dev/gvx/pkg/abi/linux"
+	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/memutil"
 	"z.gfire.dev/gvx/pkg/rand"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/devpts"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
 	"z.gfire.dev/gvx/pkg/sentry/pgalloc"
@@ -333,6 +336,30 @@ var kernelSaveScenarios = []struct {
 		"key lookup 2 -3",
 		"key lookup 1 256",
 	}},
+	// Pseudoterminals: the controlling terminal of task 1's session, with
+	// unread input and output, and a second terminal whose replica is
+	// closed.
+	{"pty", []string{
+		"pty open",
+		"sock fwrite 0 68690a",
+		"sock fwrite 1 6f7574",
+		"pty open",
+		"sock fwrite 2 78",
+		"close 1 3",
+		"fork 1",
+	}, []string{
+		"sock fread 1 16",
+		"sock fread 0 16",
+		"sock fread 1 16",
+		"sock fread 2 16",
+		"sock fwrite 1 7a0a",
+		"sock fread 0 16",
+		"sock ready 0",
+		"sock ready 1",
+		"close 1 0",
+		"sock ready 1",
+		"sock fread 1 16",
+	}},
 }
 
 func TestGoldenKernelSave(t *testing.T) {
@@ -486,6 +513,10 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 		kernelKeyOp(f, rest)
 		return
 	}
+	if line == "pty open" {
+		kernelPtyOpen(f)
+		return
+	}
 	if rest, ok := strings.CutPrefix(line, "landlock ruleset "); ok {
 		// A live ruleset that nothing releases.
 		handled, err := strconv.ParseUint(rest, 0, 64)
@@ -505,6 +536,54 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 		(*sf).scratch = f.mmap(1)
 	}
 	(*sf).sockOp(rest)
+}
+
+// kernelPts holds the devpts mount of each fixture, and kernelPtys the
+// number of terminals each has opened.
+var (
+	kernelPts  = map[*kernelFixture]*vfs.Mount{}
+	kernelPtys = map[*kernelFixture]int{}
+)
+
+// kernelPtyOpen opens a new pseudoterminal on a disconnected devpts mount
+// for task 1: the master (ptmx) and then the replica, which becomes the
+// controlling terminal of task 1's session. It prints both descriptors.
+func kernelPtyOpen(f *kernelFixture) {
+	fmt.Fprintf(f.w, "> pty open\n")
+	vfsObj := f.k.VFS()
+	mnt := kernelPts[f]
+	if mnt == nil {
+		vfsObj.MustRegisterFilesystemType(devpts.Name, &devpts.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true})
+		var err error
+		mnt, err = vfsObj.MountDisconnected(f.k.SupervisorContext(), f.creds, "", devpts.Name, &vfs.MountOptions{})
+		if err != nil {
+			f.t.Fatalf("MountDisconnected: %v", err)
+		}
+		kernelPts[f] = mnt
+	}
+	idx := kernelPtys[f]
+	kernelPtys[f]++
+	var out string
+	f.run(1, func(t *kernel.Task) {
+		root := vfs.MakeVirtualDentry(mnt, mnt.Root())
+		open := func(path string) int32 {
+			pop := vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse(path)}
+			file, err := vfsObj.OpenAt(t, t.Credentials(), &pop, &vfs.OpenOptions{Flags: linux.O_RDWR | linux.O_NONBLOCK})
+			if err != nil {
+				f.t.Fatalf("OpenAt(%q): %v", path, err)
+			}
+			defer file.DecRef(t)
+			fd, err := t.NewFDFrom(0, file, kernel.FDFlags{})
+			if err != nil {
+				f.t.Fatalf("NewFDFrom: %v", err)
+			}
+			return fd
+		}
+		m := open("ptmx")
+		r := open(strconv.Itoa(idx))
+		out = fmt.Sprintf("%d %d", m, r)
+	})
+	fmt.Fprintf(f.w, "= %s\n", out)
 }
 
 // kernelKeyNext is the next key ID that kernelKeyReader returns. Each

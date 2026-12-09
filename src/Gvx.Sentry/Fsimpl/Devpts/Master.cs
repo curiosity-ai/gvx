@@ -23,7 +23,7 @@ using Task = Gvx.Sentry.Kernel.Task;
 namespace Gvx.Sentry.Fsimpl.Devpts;
 
 /// <summary>The inode of the master end, ptmx (Go masterInode).</summary>
-internal sealed class MasterInode(RootInode root) : KInode
+internal sealed partial class MasterInode(RootInode root) : KInode
 {
     internal readonly FileLocks Locks = new();
 
@@ -80,7 +80,7 @@ internal sealed class MasterInode(RootInode root) : KInode
 }
 
 /// <summary>A file description of the master end (Go masterFileDescription).</summary>
-internal sealed class MasterFileDescription(MasterInode inode, Terminal t) : FileDescriptionImpl
+internal sealed partial class MasterFileDescription(MasterInode inode, Terminal t) : FileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
     internal readonly MasterInode Inode = inode;

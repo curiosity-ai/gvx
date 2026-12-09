@@ -30,7 +30,7 @@ internal enum PtyEndpoint
 }
 
 /// <summary>How input and output pass between a pty master and replica (Go lineDiscipline).</summary>
-internal sealed class LineDiscipline
+internal sealed partial class LineDiscipline
 {
     /// <summary>The bytes of one line in canonical mode, N_TTY_BUF_SIZE (Go canonMaxBytes).</summary>
     public const int CanonMaxBytes = 4096;

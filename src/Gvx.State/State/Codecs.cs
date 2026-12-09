@@ -1536,7 +1536,12 @@ internal sealed class ArrayObjectCodec<T> : ObjectCodec
         return a;
     }
 
-    internal override bool IsZeroSized(object obj) => ((T[])obj).Length == 0;
+    /// <summary>
+    /// Only <see cref="System.Array.Empty{T}"/> stands for Go's zero-sized allocation
+    /// (runtime.zerobase). Other empty arrays are the ends of Go arrays, such
+    /// as s[len(s):], which Go saves as objects of their own.
+    /// </summary>
+    internal override bool IsZeroSized(object obj) => ReferenceEquals(obj, System.Array.Empty<T>());
 
     /// <summary>Go keys zero-length arrays by type, so all empty slices of T share one object.</summary>
     internal override object ZeroKey => typeof(T[]);

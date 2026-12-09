@@ -11,7 +11,7 @@ namespace Gvx.Tests;
 [Collection(KernelFixtureCollection.Name)]
 public sealed class KernelSaveGoldenTests
 {
-    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys"];
+    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty"];
 
     /// <summary>
     /// The state model holds every field Go saves: a Go checkpoint loads into
@@ -58,7 +58,9 @@ public sealed class KernelSaveGoldenTests
     /// <summary>
     /// The graph engine (the default) saves the same kernel graph: its
     /// streams load into the model and save back with the wire engine to
-    /// the graph Go saved.
+    /// the graph Go saved, passed through the graph engine too. The graph
+    /// format, Go's included, loads every empty slice of zero capacity as
+    /// the shared zero-sized allocation.
     /// </summary>
     [Theory]
     [MemberData(nameof(Scenarios))]
@@ -82,10 +84,34 @@ public sealed class KernelSaveGoldenTests
         long mfStart = r.Position;
         var rest = new MemoryStream();
         r.CopyTo(rest);
-        string want = StateCanon.KernelText(new MemoryStream(golden), ProcessGlobals);
+        string want = StateCanon.KernelText(new MemoryStream(ThroughGraph(golden)), ProcessGlobals);
         string got = StateCanon.KernelText(new MemoryStream([.. w.ToArray(), .. LegacyTail(rest.ToArray())]), ProcessGlobals);
         AssertCanon(want, got);
         Assert.True(mfStart > 0);
+    }
+
+    // Passes the object streams of a wire-engine SaveTo output through the
+    // graph engine and back; the memory file sections stay as they are.
+    private static byte[] ThroughGraph(byte[] wire)
+    {
+        var r = new MemoryStream(wire);
+        var fs = new SmCpuid.FeatureSet();
+        StateT.Load(r, fs);
+        var k = new SmKernel.Kernel();
+        StateT.Load(r, k);
+        var g = new MemoryStream();
+        StateT.SaveGraph(g, fs);
+        StateT.SaveGraph(g, k);
+        g.Position = 0;
+        fs = new SmCpuid.FeatureSet();
+        StateT.Load(g, fs);
+        k = new SmKernel.Kernel();
+        StateT.Load(g, k);
+        var w = new MemoryStream();
+        StateT.SaveLegacy(w, fs);
+        StateT.SaveLegacy(w, k);
+        r.CopyTo(w);
+        return w.ToArray();
     }
 
     /// <summary>

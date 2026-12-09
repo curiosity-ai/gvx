@@ -127,9 +127,14 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
         internal void FillKernfsModel(ModelSaver s, M.Filesystem m)
         {
             _vfsfs.FillModel(s, m.vfsfs);
-            if (_deferredDecRefs.Count > 0)
+            lock (_deferredDecRefsMu)
             {
-                throw new StateException("kernfs has deferred reference drops; the port cannot save them");
+                if (_deferredDecRefs.Count > 0)
+                {
+                    throw new StateException("kernfs has deferred reference drops; the port cannot save them");
+                }
+                // Go keeps an empty, non-nil slice after the first drop.
+                m.deferredDecRefs = _deferredDecRefsUsed ? new GoSlice<object?>(new object?[1], 0) : default;
             }
             m.nextInoMinusOne = S.U64(Volatile.Read(ref _nextInoMinusOne));
             m.cachedDentries = new M.DentryList { head = CachedDentries.Front()?.ToModel(s), tail = CachedDentries.Back()?.ToModel(s) };
