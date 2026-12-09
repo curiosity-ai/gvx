@@ -746,6 +746,10 @@ public sealed partial class Kernel : INamespaceInodeGetter
                     break;
             }
         }
+        if (CpuBandwidthLimited())
+        {
+            AccountCPUBandwidth(allTasks);
+        }
         if (userTickInc != 0)
         {
             _userCPUClock.Add(userTickInc * Linux.ClockTick);
