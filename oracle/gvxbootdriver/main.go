@@ -61,6 +61,7 @@ func main() {
 		publishUnix  listFlag
 		hostDials    listFlag
 		controlSock  = flag.String("control", "", "serve the control protocol on this Unix socket (Config.ControlListener)")
+		wgPeer       = flag.String("wg-peer", "", "network mode wg against the oracle/wgpeer binary at this path, started with fixed keys (see wg.go)")
 		ctlCalls     listFlag
 		exts         listFlag
 	)
@@ -103,6 +104,7 @@ func main() {
 	fail := func(stage string, err error) {
 		printExtEvents()
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: %s: %v\n", stage, err)
+		wgStop()
 		os.Exit(125)
 	}
 	if *resetVolDir && *volumeDir != "" {
@@ -137,6 +139,15 @@ func main() {
 			fail("volume", err)
 		}
 		cfg.Mounts = append(cfg.Mounts, m)
+	}
+	if *wgPeer != "" {
+		path, stop, err := startWGPeer(*wgPeer)
+		if err != nil {
+			fail("wg-peer", err)
+		}
+		wgStop = stop
+		cfg.NetworkMode = gvx.NetModeWireGuard
+		cfg.WireGuardConfigPath = path
 	}
 	for _, s := range unixFwds {
 		uf, err := gvx.ParseUnixForward(s)
@@ -233,6 +244,7 @@ func main() {
 		runtime.ReadMemStats(&ms)
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: allocated %d bytes in %d objects\n", ms.TotalAlloc, ms.Mallocs)
 	}
+	wgStop()
 	os.Exit(code)
 }
 

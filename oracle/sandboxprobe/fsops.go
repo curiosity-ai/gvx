@@ -164,6 +164,10 @@ func fsOps(ops []string) {
 					_ = ln.Close()
 				}
 			}
+		case "tcpdial", "udpdial", "httpget":
+			// ADDR is ip@port; the dial retries for 20 s, so a tunnel can
+			// finish its handshake first.
+			err = netOp(kind, strings.Replace(path, "@", ":", 1), text)
 		case "tcpecho":
 			var n int
 			n, err = strconv.Atoi(text)
