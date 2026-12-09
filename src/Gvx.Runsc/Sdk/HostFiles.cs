@@ -23,8 +23,33 @@ public sealed class GoPathException(string op, string path, Errno errno)
 }
 
 /// <summary>The result of os.Stat on a host path.</summary>
-internal readonly record struct HostStat(HostPathKind Kind, ulong Dev, ulong Ino, uint TypeMode)
+internal readonly record struct HostStat(HostPathKind Kind, ulong Dev, ulong Ino, uint TypeMode, uint Perm = 0)
 {
+    /// <summary>fs.FileMode.String of the entry: type letters, then the permission bits.</summary>
+    public string ModeString()
+    {
+        string t = TypeString();
+        var sb = new System.Text.StringBuilder(t[..^9]);
+        if ((Perm & 0x800) != 0)
+        {
+            sb.Append('u');
+        }
+        if ((Perm & 0x400) != 0)
+        {
+            sb.Append('g');
+        }
+        if ((Perm & 0x200) != 0)
+        {
+            sb.Append('t');
+        }
+        const string rwx = "rwxrwxrwx";
+        for (int i = 0; i < 9; i++)
+        {
+            sb.Append((Perm & (1u << (8 - i))) != 0 ? rwx[i] : '-');
+        }
+        return sb.ToString();
+    }
+
     public bool IsDir => Kind == HostPathKind.Dir;
 
     public bool IsRegular => Kind == HostPathKind.Regular;
@@ -181,7 +206,7 @@ internal static class HostFiles
                 typeMode = mode & 0xF000;
             }
         }
-        st = new HostStat(info.Kind, info.Dev, info.Ino, typeMode);
+        st = new HostStat(info.Kind, info.Dev, info.Ino, typeMode, info.Perm & 0xFFF);
         return Errno.NOERRNO;
     }
 
