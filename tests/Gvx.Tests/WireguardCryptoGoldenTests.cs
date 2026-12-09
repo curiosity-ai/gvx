@@ -5,6 +5,7 @@
 using Gvx.Wireguard;
 using Gvx.Wireguard.Crypto;
 using ReplayFilter = Gvx.Wireguard.Replay.Filter;
+using WgDevice = Gvx.Wireguard.Device;
 
 namespace Gvx.Tests;
 
@@ -202,5 +203,35 @@ public class WireguardCryptoGoldenTests
         Assert.Equal("encoding/hex: invalid byte: U+0067 'g'", WgCrypto.LoadExactHex(new byte[2], "abgd")!.Message);
         Assert.Equal("encoding/hex: odd length hex string", WgCrypto.LoadExactHex(new byte[2], "abc")!.Message);
         Assert.Equal("hex string does not fit the slice", WgCrypto.LoadExactHex(new byte[2], "abcdef")!.Message);
+    }
+
+    private sealed class PacketPath
+    {
+        public readonly TransportAead Aead = new(new byte[32]);
+        public readonly ReplayFilter Filter = new();
+        public readonly byte[] Buf = new byte[1500];
+        public readonly byte[] Nonce = new byte[12];
+        public ulong Counter;
+    }
+
+    // The per-packet work of the send and receive pipelines allocates nothing:
+    // seal, open, and the replay window.
+    [Fact]
+    public void PerPacketPathAllocatesNothing()
+    {
+        var p = new PacketPath();
+        long bytes = Alloc.Min(p, static s =>
+        {
+            for (int i = 0; i < 64; i++)
+            {
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt64LittleEndian(s.Nonce.AsSpan(4), s.Counter);
+                s.Aead.Seal(s.Nonce, s.Buf.AsSpan(0, 1420), s.Buf.AsSpan(0, 1436));
+                if (!s.Aead.Open(s.Nonce, s.Buf.AsSpan(0, 1436), s.Buf.AsSpan(0, 1420)) || !s.Filter.ValidateCounter(s.Counter++, WgDevice.RejectAfterMessages))
+                {
+                    throw new InvalidOperationException("packet path failed");
+                }
+            }
+        });
+        Assert.Equal(0, bytes);
     }
 }

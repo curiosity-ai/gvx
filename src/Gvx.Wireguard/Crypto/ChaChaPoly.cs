@@ -18,7 +18,7 @@ using System.Security.Cryptography;
 namespace Gvx.Wireguard.Crypto;
 
 /// <summary>The ChaCha20-Poly1305 AEAD in managed code.</summary>
-public static class ChaChaPoly
+public static partial class ChaChaPoly
 {
     /// <summary>The key size (KeySize).</summary>
     public const int KeySize = 32;
@@ -48,7 +48,8 @@ public static class ChaChaPoly
         Span<uint> state = stackalloc uint[16];
         Init(state, key, nonce);
         Span<byte> polyKey = stackalloc byte[64];
-        BlockScalar(state, polyKey);
+        polyKey.Clear();
+        XorStream(state, polyKey, polyKey);
         state[12] = 1;
         XorStream(state, plaintext, dst[..plaintext.Length]);
         Tag(polyKey, ad, dst[..plaintext.Length], dst.Slice(plaintext.Length, TagSize));
@@ -75,7 +76,8 @@ public static class ChaChaPoly
         Span<uint> state = stackalloc uint[16];
         Init(state, key, nonce);
         Span<byte> polyKey = stackalloc byte[64];
-        BlockScalar(state, polyKey);
+        polyKey.Clear();
+        XorStream(state, polyKey, polyKey);
         Span<byte> tag = stackalloc byte[TagSize];
         Tag(polyKey, ad, ciphertext[..n], tag);
         CryptographicOperations.ZeroMemory(polyKey);
@@ -236,9 +238,17 @@ public static class ChaChaPoly
         int off = 0;
         if (!ForceScalarForTest)
         {
-            if (Vector256.IsHardwareAccelerated && src.Length >= 128)
+            if (System.Runtime.Intrinsics.X86.Avx2.IsSupported && src.Length >= 192)
             {
-                off = Xor256(s, src, dst);
+                off = Xor512(s, src, dst);
+                if (src.Length - off >= 192)
+                {
+                    off += XorTail512(s, src[off..], dst[off..]);
+                }
+            }
+            if (Vector256.IsHardwareAccelerated && src.Length - off >= 128)
+            {
+                off += Xor256(s, src[off..], dst[off..]);
             }
             if (Vector128.IsHardwareAccelerated && src.Length - off >= 64)
             {
@@ -281,9 +291,6 @@ public static class ChaChaPoly
         Vector256<uint> c0 = Vector256.Create(Vector128.Create(s[8], s[9], s[10], s[11]), Vector128.Create(s[8], s[9], s[10], s[11]));
         Vector256<uint> d0 = Vector256.Create(Vector128.Create(s[12], s[13], s[14], s[15]), Vector128.Create(s[12] + 1, s[13], s[14], s[15]));
         Vector256<uint> step = Vector256.Create(2u, 0, 0, 0, 2, 0, 0, 0);
-        Vector256<uint> rot1 = Vector256.Create(1u, 2, 3, 0, 5, 6, 7, 4);
-        Vector256<uint> rot2 = Vector256.Create(2u, 3, 0, 1, 6, 7, 4, 5);
-        Vector256<uint> rot3 = Vector256.Create(3u, 0, 1, 2, 7, 4, 5, 6);
         int off = 0;
         while (src.Length - off >= 128)
         {
@@ -298,9 +305,9 @@ public static class ChaChaPoly
                 d = Rot(d ^ a, 8);
                 c += d;
                 b = Rot(b ^ c, 7);
-                b = Vector256.Shuffle(b, rot1);
-                c = Vector256.Shuffle(c, rot2);
-                d = Vector256.Shuffle(d, rot3);
+                b = Vector256.Shuffle(b, Vector256.Create(1u, 2, 3, 0, 5, 6, 7, 4));
+                c = Vector256.Shuffle(c, Vector256.Create(2u, 3, 0, 1, 6, 7, 4, 5));
+                d = Vector256.Shuffle(d, Vector256.Create(3u, 0, 1, 2, 7, 4, 5, 6));
                 a += b;
                 d = Rot(d ^ a, 16);
                 c += d;
@@ -309,9 +316,9 @@ public static class ChaChaPoly
                 d = Rot(d ^ a, 8);
                 c += d;
                 b = Rot(b ^ c, 7);
-                b = Vector256.Shuffle(b, rot3);
-                c = Vector256.Shuffle(c, rot2);
-                d = Vector256.Shuffle(d, rot1);
+                b = Vector256.Shuffle(b, Vector256.Create(3u, 0, 1, 2, 7, 4, 5, 6));
+                c = Vector256.Shuffle(c, Vector256.Create(2u, 3, 0, 1, 6, 7, 4, 5));
+                d = Vector256.Shuffle(d, Vector256.Create(1u, 2, 3, 0, 5, 6, 7, 4));
             }
             a += a0;
             b += b0;
@@ -339,9 +346,6 @@ public static class ChaChaPoly
         Vector128<uint> b0 = Vector128.Create(s[4], s[5], s[6], s[7]);
         Vector128<uint> c0 = Vector128.Create(s[8], s[9], s[10], s[11]);
         Vector128<uint> d0 = Vector128.Create(s[12], s[13], s[14], s[15]);
-        Vector128<uint> rot1 = Vector128.Create(1u, 2, 3, 0);
-        Vector128<uint> rot2 = Vector128.Create(2u, 3, 0, 1);
-        Vector128<uint> rot3 = Vector128.Create(3u, 0, 1, 2);
         int off = 0;
         while (src.Length - off >= 64)
         {
@@ -356,9 +360,9 @@ public static class ChaChaPoly
                 d = Rot(d ^ a, 8);
                 c += d;
                 b = Rot(b ^ c, 7);
-                b = Vector128.Shuffle(b, rot1);
-                c = Vector128.Shuffle(c, rot2);
-                d = Vector128.Shuffle(d, rot3);
+                b = Vector128.Shuffle(b, Vector128.Create(1u, 2, 3, 0));
+                c = Vector128.Shuffle(c, Vector128.Create(2u, 3, 0, 1));
+                d = Vector128.Shuffle(d, Vector128.Create(3u, 0, 1, 2));
                 a += b;
                 d = Rot(d ^ a, 16);
                 c += d;
@@ -367,9 +371,9 @@ public static class ChaChaPoly
                 d = Rot(d ^ a, 8);
                 c += d;
                 b = Rot(b ^ c, 7);
-                b = Vector128.Shuffle(b, rot3);
-                c = Vector128.Shuffle(c, rot2);
-                d = Vector128.Shuffle(d, rot1);
+                b = Vector128.Shuffle(b, Vector128.Create(3u, 0, 1, 2));
+                c = Vector128.Shuffle(c, Vector128.Create(2u, 3, 0, 1));
+                d = Vector128.Shuffle(d, Vector128.Create(1u, 2, 3, 0));
             }
             (Vector128.Create(src.Slice(off, 16)) ^ (a + a0).AsByte()).CopyTo(dst.Slice(off, 16));
             (Vector128.Create(src.Slice(off + 16, 16)) ^ (b + b0).AsByte()).CopyTo(dst.Slice(off + 16, 16));
@@ -429,16 +433,18 @@ public static class ChaChaPoly
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static ulong Add(ulong a, ulong b, ulong cin, out ulong cout)
         {
-            ulong sum = a + b + cin;
-            cout = ((a & b) | ((a | b) & ~sum)) >> 63;
-            return sum;
+            // Unsigned compares become setb or adc, without branches.
+            ulong s = a + b;
+            ulong c1 = s < a ? 1UL : 0UL;
+            ulong r = s + cin;
+            cout = c1 | (r < s ? 1UL : 0UL);
+            return r;
         }
 
         public void Update(ReadOnlySpan<byte> msg)
         {
             ulong h0 = _h0, h1 = _h1, h2 = _h2;
             ulong r0 = _r0, r1 = _r1;
-            Span<byte> buf = stackalloc byte[16];
             while (msg.Length > 0)
             {
                 ulong m0, m1, hibit;
@@ -451,7 +457,8 @@ public static class ChaChaPoly
                 }
                 else
                 {
-                    buf.Clear();
+                    Bytes16 pb = default;
+                    Span<byte> buf = pb;
                     msg.CopyTo(buf);
                     buf[msg.Length] = 1;
                     m0 = BinaryPrimitives.ReadUInt64LittleEndian(buf);
