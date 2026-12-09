@@ -17,9 +17,12 @@ package controlgolden
 // urpc encoding. tests/Gvx.Tests/SentryControlGoldenTests.cs replays it.
 
 import (
+	"archive/tar"
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path"
 	"path/filepath"
@@ -345,6 +348,36 @@ func TestGoldenSentryControl(t *testing.T) {
 	}
 }
 
+// controlTarListing lists the entries of a tar archive in name order:
+// name, type, mode, owner, link target, contents, and xattr records.
+func controlTarListing(b []byte) string {
+	tr := tar.NewReader(bytes.NewReader(b))
+	var ents []string
+	for {
+		h, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return "error " + err.Error()
+		}
+		data, err := io.ReadAll(tr)
+		if err != nil {
+			return "error " + err.Error()
+		}
+		var xs []string
+		for k, v := range h.PAXRecords {
+			if strings.HasPrefix(k, "SCHILY.xattr.") {
+				xs = append(xs, strconv.Quote(k+"="+v))
+			}
+		}
+		sort.Strings(xs)
+		ents = append(ents, fmt.Sprintf("%q %c %o %d %d %q %q [%s]", h.Name, h.Typeflag, h.Mode, h.Uid, h.Gid, h.Linkname, data, strings.Join(xs, ",")))
+	}
+	sort.Strings(ents)
+	return fmt.Sprintf("%d %s", len(b), strings.Join(ents, " "))
+}
+
 // controlWriteFile creates path, and its parent directories, in the root
 // mount namespace and writes data to it.
 func controlWriteFile(t *testing.T, k *kernel.Kernel, mntns *vfs.MountNamespace, p, data string) {
@@ -565,9 +598,24 @@ func controlExtra(t *testing.T, w *bufio.Writer, f *kernelFixture, dir string) {
 			call("Fs.Read", &control.ReadOpts{Path: "/m2/f", FilePayload: urpc.FilePayload{Files: []*os.File{out}}}, &struct{}{})
 			fmt.Fprintf(w, "out %q\n", read())
 		}
-		// The tar of a tmpfs rootfs is not compared: the port has no tmpfs
-		// tar writer (docs/port/divergences.md).
 		call("Fs.TarRootfsUpperLayer", &controlapi.TarRootfsUpperLayerOpts{}, &struct{}{})
+		// The tar of the tmpfs rootfs, as a sorted listing: directory
+		// children come out in map order. The tmpfs golden compares the
+		// archive bytes.
+		{
+			file, err := os.CreateTemp("", "ctlgolden-")
+			if err != nil {
+				t.Fatal(err)
+			}
+			os.Remove(file.Name())
+			call("Fs.TarRootfsUpperLayer", &controlapi.TarRootfsUpperLayerOpts{FilePayload: urpc.FilePayload{Files: []*os.File{file}}}, &struct{}{})
+			b, err := io.ReadAll(io.NewSectionReader(file, 0, 1<<30))
+			file.Close()
+			if err != nil {
+				t.Fatal(err)
+			}
+			fmt.Fprintf(w, "tar %s\n", controlTarListing(b))
+		}
 		out3, _ := tmp()
 		call("Fs.TarRootfsUpperLayer", &controlapi.TarRootfsUpperLayerOpts{ContainerID: "zz", FilePayload: urpc.FilePayload{Files: []*os.File{out3}}}, &struct{}{})
 	}

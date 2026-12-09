@@ -240,6 +240,51 @@ internal sealed class TmpfsState : IDisposable
 
     private static string Hex(ReadOnlySpan<byte> b) => Convert.ToHexStringLower(b);
 
+    // The archive that ts.TarUpperLayer writes to a file, in the oracle's
+    // tmpfsTarText form: hex, with each run of 8 or more zero bytes as
+    // "(<count>)".
+    private static string TarText(IContext ctx, ITarSerializer ts)
+    {
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "nt-ttar-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using (Microsoft.Win32.SafeHandles.SafeFileHandle h = File.OpenHandle(path, System.IO.FileMode.CreateNew, FileAccess.ReadWrite))
+            {
+                try
+                {
+                    ts.TarUpperLayer(ctx, h);
+                }
+                catch (IOException e)
+                {
+                    return "err " + e.Message;
+                }
+            }
+            byte[] b = File.ReadAllBytes(path);
+            var sb = new StringBuilder("ok ");
+            for (int i = 0; i < b.Length;)
+            {
+                int j = i;
+                while (j < b.Length && b[j] == 0)
+                {
+                    j++;
+                }
+                if (j - i >= 8)
+                {
+                    sb.Append(Inv($"({j - i})"));
+                    i = j;
+                    continue;
+                }
+                sb.Append(Inv($"{b[i]:x2}"));
+                i++;
+            }
+            return sb.ToString();
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     private static string Runs(ReadOnlySpan<byte> b)
     {
         if (b.IsEmpty)
@@ -316,8 +361,35 @@ internal sealed class TmpfsState : IDisposable
                     {
                         opts.Flags.NoATime = true;
                     }
+                    if (Has(f.AsSpan(3), "tarns"))
+                    {
+                        opts.GetFilesystemOptions.InternalData = new FilesystemOpts { TarNanosecondTimestamps = true };
+                    }
                     PathOperation pop = Pop(VtState.Bytes(f[1]), true, default);
                     return Err(st.VfsObj.MountAt(ctx, st.Creds, "none", ref pop, TmpfsPkg.Name, opts, out _));
+                }
+            case "ttar":
+                {
+                    // As the oracle; the port writes children in ChildMap
+                    // order, which the scripts keep ascending.
+                    PathOperation pop = Pop(VtState.Bytes(f[1]), true, default);
+                    err = st.VfsObj.GetDentryAt(ctx, st.Creds, ref pop, default, out VirtualDentry vd);
+                    if (err != Errno.NOERRNO)
+                    {
+                        return Err(err);
+                    }
+                    try
+                    {
+                        if (vd.Mount.Filesystem().Impl() is not ITarSerializer ts)
+                        {
+                            return "notar";
+                        }
+                        return TarText(ctx, ts);
+                    }
+                    finally
+                    {
+                        vd.DecRef(ctx);
+                    }
                 }
             case "mopts":
                 {
