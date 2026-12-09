@@ -5,6 +5,7 @@
 using Gvx.Abi;
 using Gvx.Errors;
 using Gvx.Sentry.Kernel.Auth;
+using AuthKey = Gvx.Sentry.Kernel.Auth.Key;
 using InetNamespace = Gvx.Sentry.Inet.Namespace;
 
 namespace Gvx.Sentry.Kernel;
@@ -160,9 +161,11 @@ public sealed partial class Task
             cleanups.Add(() => netns?.DecRef(this));
 
             TaskImage curImage;
+            AuthKey? sessionKeyring;
             lock (Mu)
             {
                 curImage = Image;
+                sessionKeyring = _sessionKeyring;
             }
             var ferr = curImage.Fork(this, K, (flags & Linux.CLONE_VM) != 0, out var image);
             if (ferr != Errno.NOERRNO)
@@ -170,6 +173,11 @@ public sealed partial class Task
                 return ferr;
             }
             cleanups.Add(() => image!.Release(this));
+            if ((flags & Linux.CLONE_NEWUSER) != 0)
+            {
+                // If the task is in a new user namespace, it cannot share keys.
+                sessionKeyring = null;
+            }
             image!.Arch!.SetReturn(0);
             if (args.Stack != 0)
             {
@@ -284,6 +292,7 @@ public sealed partial class Task
                     MountNamespace = mntns,
                     RSeqAddr = rseqAddr,
                     RSeqSignature = rseqSignature,
+                    SessionKeyring = sessionKeyring,
                     ContainerID = ContainerID(),
                     UserCounters = uc,
                     Personality = _personality.Load(),

@@ -264,4 +264,157 @@ public class SyscallsBench
             }
         }
     }
+
+    private SyscallArguments _aioSubmit;
+    private SyscallArguments _aioGet;
+    private ulong _aioID;
+
+    /// <summary>GlobalSetup plus an AIO context and an IOCB_CMD_PREAD of 4 KiB of /bench.</summary>
+    [GlobalSetup(Target = nameof(AioPread4K))]
+    public void AioGlobalSetup()
+    {
+        GlobalSetup();
+        var t = _t;
+        var mm = t.MemoryManager()!;
+        ulong ctxAddr = ScratchAddr + 12 * PageSize;
+        ulong iocb = ctxAddr + 64, iocbp = ctxAddr + 128, events = ctxAddr + 256;
+        ulong buf = ScratchAddr + 4 * PageSize;
+        if (SyscallsLinux.IoSetup(t, 206, Args(128, ctxAddr), out _, out _) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("io_setup");
+        }
+        var idb = new byte[8];
+        mm.CopyIn(t, new Addr(ctxAddr), idb, default, out _);
+        _aioID = BitConverter.ToUInt64(idb);
+        var cb = new byte[64];
+        ulong[] words = [1, 0, (ulong)Linux.IOCB_CMD_PREAD | 3UL << 32, buf, 4096, 0, 0, 0];
+        for (int k = 0; k < words.Length; k++)
+        {
+            BitConverter.TryWriteBytes(cb.AsSpan(8 * k), words[k]);
+        }
+        mm.CopyOut(t, new Addr(iocb), cb, default, out _);
+        mm.CopyOut(t, new Addr(iocbp), BitConverter.GetBytes(iocb), default, out _);
+        _aioSubmit = Args(_aioID, 1, iocbp);
+        _aioGet = Args(_aioID, 0, 1, events, 0);
+    }
+
+    [GlobalCleanup(Target = nameof(AioPread4K))]
+    public void AioGlobalCleanup() => SyscallsLinux.IoDestroy(_t, 207, Args(_aioID), out _, out _);
+
+    /// <summary>
+    /// Submits an IOCB_CMD_PREAD of 4 KiB with io_submit and polls
+    /// io_getevents (min_nr 0), yielding the processor, until it completes.
+    /// </summary>
+    [Benchmark(Description = "Syscalls/AioPread4K")]
+    public void AioPread4K()
+    {
+        for (int j = 0; j < 1024; j++)
+        {
+            if (SyscallsLinux.IoSubmit(_t, 209, _aioSubmit, out ulong n, out _) != Errno.NOERRNO || n != 1)
+            {
+                throw new InvalidOperationException("io_submit");
+            }
+            while (true)
+            {
+                if (SyscallsLinux.IoGetevents(_t, 208, _aioGet, out n, out _) != Errno.NOERRNO)
+                {
+                    throw new InvalidOperationException("io_getevents");
+                }
+                if (n == 1)
+                {
+                    break;
+                }
+                Thread.Yield();
+            }
+        }
+    }
+
+    private const ulong Rings = 0x30000000;
+    private const ulong Sqes = 0x30100000;
+    private SyscallArguments _uringEnter;
+    private ulong _uringFD;
+    private uint _uringTail;
+
+    /// <summary>GlobalSetup plus an io_uring whose four SQEs read 4 KiB of /bench.</summary>
+    [GlobalSetup(Target = nameof(IOUringReadv4K))]
+    public void IOUringGlobalSetup()
+    {
+        GlobalSetup();
+        _uringFD = IOUringSetup(_t);
+        _uringEnter = Args(_uringFD, 1, 0, 0, 0);
+        _uringTail = 0;
+    }
+
+    /// <summary>
+    /// Creates an io_uring with four entries, maps its rings at Rings and
+    /// its SQEs at Sqes, and fills every SQE with an IORING_OP_READV of
+    /// 4 KiB of fd 3 (Go: BenchmarkSyscalls/IOUringReadv4K).
+    /// </summary>
+    internal static ulong IOUringSetup(KTask t)
+    {
+        var mm = t.MemoryManager()!;
+        t.Kernel().IOUringEnabled = true;
+        ulong p = ScratchAddr + 16 * PageSize;
+        ulong iov = p + 256;
+        ulong buf = ScratchAddr + 4 * PageSize;
+        mm.CopyOut(t, new Addr(p), new byte[120], default, out _);
+        if (SyscallsLinux.IOUringSetup(t, 425, Args(4, p), out ulong fd, out _) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("io_uring_setup");
+        }
+        ulong rw = (ulong)(Linux.PROT_READ | Linux.PROT_WRITE), flags = (ulong)(Linux.MAP_SHARED | Linux.MAP_FIXED);
+        if (SyscallsLinux.Mmap(t, 9, Args(Rings, 0x1000, rw, flags, fd, 0), out _, out _) != Errno.NOERRNO ||
+            SyscallsLinux.Mmap(t, 9, Args(Sqes, 0x1000, rw, flags, fd, (ulong)Linux.IORING_OFF_SQES), out _, out _) != Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("mmap");
+        }
+        var b = new byte[64];
+        BitConverter.TryWriteBytes(b, buf);
+        BitConverter.TryWriteBytes(b.AsSpan(8), 4096UL);
+        mm.CopyOut(t, new Addr(iov), b.AsSpan(0, 16), default, out _);
+        ulong[] words = [(ulong)Linux.IORING_OP_READV | 3UL << 32, 0, iov, 1, 7, 0, 0, 0];
+        for (int k = 0; k < words.Length; k++)
+        {
+            BitConverter.TryWriteBytes(b.AsSpan(8 * k), words[k]);
+        }
+        for (ulong k = 0; k < 4; k++)
+        {
+            mm.CopyOut(t, new Addr(Sqes + 64 * k), b, default, out _);
+        }
+        return fd;
+    }
+
+    /// <summary>Advances the CQ head and the SQ tail, then submits one SQE.</summary>
+    internal static bool IOUringRoundTrip(KTask t, in SyscallArguments enter, ref uint tail)
+    {
+        var mm = t.MemoryManager()!;
+        Span<byte> word = stackalloc byte[4];
+        BitConverter.TryWriteBytes(word, tail);
+        mm.CopyOut(t, new Addr(Rings + 0x80), word, default, out _);
+        tail++;
+        BitConverter.TryWriteBytes(word, tail);
+        mm.CopyOut(t, new Addr(Rings + 0x40), word, default, out _);
+        return SyscallsLinux.IOUringEnter(t, 426, enter, out ulong n, out _) == Errno.NOERRNO && n == 1;
+    }
+
+    [GlobalCleanup(Target = nameof(IOUringReadv4K))]
+    public void IOUringGlobalCleanup()
+    {
+        SyscallsLinux.Munmap(_t, 11, Args(Rings, 0x1000), out _, out _);
+        SyscallsLinux.Munmap(_t, 11, Args(Sqes, 0x1000), out _, out _);
+        SyscallsLinux.Close(_t, 3, Args(_uringFD), out _, out _);
+    }
+
+    /// <summary>Submits an IORING_OP_READV of 4 KiB through io_uring_enter.</summary>
+    [Benchmark(Description = "Syscalls/IOUringReadv4K")]
+    public void IOUringReadv4K()
+    {
+        for (int j = 0; j < 1024; j++)
+        {
+            if (!IOUringRoundTrip(_t, _uringEnter, ref _uringTail))
+            {
+                throw new InvalidOperationException("io_uring_enter");
+            }
+        }
+    }
 }

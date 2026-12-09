@@ -519,6 +519,28 @@ public sealed partial class Task
         return Errno.NOERRNO;
     }
 
+    /// <summary>The task's Landlock domain, or null (Go: LandlockDomain).</summary>
+    public Vfs.LandlockDomain? LandlockDomain() => Vfs.LandlockDomain.Of(Credentials());
+
+    /// <summary>
+    /// Replaces the task's Landlock domain with dom, transferring one
+    /// reference on dom to the task and dropping its reference on any
+    /// previous domain (Go: SetLandlockDomain). Runs on the task goroutine.
+    /// </summary>
+    public void SetLandlockDomain(Vfs.LandlockDomain dom)
+    {
+        Vfs.LandlockDomain? oldDom;
+        lock (Mu)
+        {
+            var oldCreds = Credentials();
+            oldDom = Vfs.LandlockDomain.Of(oldCreds);
+            var newCreds = oldCreds.Fork();
+            newCreds.LandlockDomain = dom;
+            Volatile.Write(ref _creds, newCreds);
+        }
+        Vfs.LandlockDomainExtensions.DecRef(oldDom, this);
+    }
+
     /// <summary>PR_CAP_AMBIENT_CLEAR_ALL (Go: ClearAmbientCapabilities).</summary>
     public void ClearAmbientCapabilities()
     {

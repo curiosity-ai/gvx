@@ -77,11 +77,13 @@ internal sealed class RunExitMain : TaskRunState
         t.ClearNamespacesForExit(out var mntns, out var utsns, out var ipcns, out var netns, out var childPIDNS);
         t.TakeCgroupNamespaceForExit()?.DecRef(t);
         var userns = t.Credentials().UserNamespace;
+        var landlockDom = t.LandlockDomain();
         mntns?.DecRef(t);
         utsns?.DecRef(t);
         ipcns?.DecRef(t);
         netns?.DecRef(t);
         userns.DecRef(t);
+        Vfs.LandlockDomainExtensions.DecRef(landlockDom, t);
         childPIDNS?.DecRef(t);
         if (lastExiter)
         {

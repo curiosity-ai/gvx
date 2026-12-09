@@ -6,6 +6,7 @@ using Gvx.Sentry.Kernel.Auth;
 using Gvx.Sentry.Kernel.Sched;
 using Gvx.Sentry.Vfs;
 using AtomicUint64 = Gvx.AtomicBitops.Uint64;
+using AuthKey = Gvx.Sentry.Kernel.Auth.Key;
 using InetNamespace = Gvx.Sentry.Inet.Namespace;
 using LimitsPkg = Gvx.Sentry.Limits.Limits;
 
@@ -61,6 +62,9 @@ public sealed class TaskConfig
     public MountNamespace? MountNamespace;
     public Addr RSeqAddr;
 
+    /// <summary>The session keyring of the new task, if any.</summary>
+    public AuthKey? SessionKeyring;
+
     /// <summary>Gives the task a pid struct for CLONE_PIDFD (Go: makePIDFD).</summary>
     internal bool MakePIDFD;
     public uint RSeqSignature;
@@ -108,6 +112,9 @@ public sealed partial class TaskSet
             Cleanup();
             return err;
         }
+        // The new task holds a reference on its Landlock domain. The domain
+        // remains alive until here because the caller's credentials refer to it.
+        t!.LandlockDomain().IncRef();
         return Errno.NOERRNO;
     }
 

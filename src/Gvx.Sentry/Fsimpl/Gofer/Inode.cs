@@ -25,8 +25,17 @@ using SyncLock = System.Threading.Lock;
 namespace Gvx.Sentry.Fsimpl.Gofer;
 
 /// <summary>A filesystem object (Go gofer.inode). A plain Inode is synthetic.</summary>
-internal class Inode : IEvictableMemoryUser
+internal class Inode : IEvictableMemoryUser, ILandlockSlot
 {
+    // The Landlock object of the file (Go: landlock).
+    private LandlockFileSlot _landlock;
+
+    public LandlockObject? LandlockLookup() => _landlock.Lookup();
+
+    public void LandlockStoreLocked(LandlockObject obj) => _landlock.Store(obj);
+
+    public void LandlockRemoveLocked(LandlockObject obj) => _landlock.Remove(obj);
+
     // Fs is the owning filesystem. Immutable.
     public readonly Filesystem Fs;
 

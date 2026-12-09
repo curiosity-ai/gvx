@@ -130,6 +130,8 @@ public sealed partial class Kernel
             throw new StateException("save/restore exec configurations are not restored by the port");
         }
         AllowSUID = m.AllowSUID;
+        IOUringEnabled = m.IOUringEnabled;
+        LandlockEnabled = m.LandlockEnabled;
         MaxKeySetSize.Store(m.MaxKeySetSize.value);
         HostNamePoller.FromModel(m.HostNamePoller);
     }

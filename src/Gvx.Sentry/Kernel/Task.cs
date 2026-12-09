@@ -181,6 +181,7 @@ public sealed partial class Task : IFutexTarget, IContext
         UserCountersField = cfg.UserCounters;
         _personality = new AtomicUint32(cfg.Personality);
         Origin = cfg.Origin;
+        _sessionKeyring = cfg.SessionKeyring;
         _noNewPrivs = cfg.NoNewPrivs;
         _netns = cfg.NetworkNamespace;
         Volatile.Write(ref _creds!, cfg.Credentials);
@@ -765,6 +766,29 @@ public sealed partial class Task : IFutexTarget, IContext
     private sealed class TaskAsyncContext(Task t) : NoTask, IContext
     {
         public object? Value(object key) => t.ContextValue(key, false);
+    }
+
+    /// <summary>
+    /// Runs cb asynchronously with an async context of the task (Go:
+    /// QueueAIO, aio.go). Go starts a goroutine; the port queues the callback
+    /// to the thread pool. Kernel exit waits for it.
+    /// </summary>
+    public void QueueAIO(Action<IContext> cb)
+    {
+        var ctx = AsyncContext();
+        var wg = K.Tasks!.AioGoroutines;
+        wg.Add(1);
+        ThreadPool.UnsafeQueueUserWorkItem(static s =>
+        {
+            try
+            {
+                s.cb(s.ctx);
+            }
+            finally
+            {
+                s.wg.Done();
+            }
+        }, (cb, ctx, wg), preferLocal: false);
     }
 
     /// <summary>Runs f with Mu held (Go: WithMuLocked).</summary>
