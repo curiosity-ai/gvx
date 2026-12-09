@@ -336,7 +336,7 @@ PARTIAL = {
     "pkg/sentry/devices/memdev": "Gvx.Sentry/Devices/Memdev/; remaining: /dev/kmsg (needs the kernel log)",
     "pkg/sentry/fsimpl/host": "Gvx.Sentry/Fsimpl/Host/; remaining: save/restore wiring",
     "pkg/sentry/syscalls/linux": "Gvx.Sentry/Syscalls/Linux/; remaining: io_uring, aio, keyctl, landlock, bpf",
-    "pkg/sentry/fsimpl/proc": "Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore",
+    "pkg/sentry/fsimpl/proc": "Gvx.Sentry/Fsimpl/Proc/; remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore",
     "runsc/container": "Gvx.Runsc/Container/; remaining: ID-mapped OpenMount",
     "runsc/sandbox": "Gvx.Runsc/Sandbox/; remaining: netgofer, XDP, RDMA netdevs, --reproduce-nat",
     "pkg/sentry/kernel": "Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, SaveTo through the state model in Gvx.Sentry/StateModel/); remaining: cgroup limit enforcement, kcov, keyrings, seccomp user-notify, vsyscall, LoadFrom, saving queued signals, interval timers, sockets, pipes, TTYs, and seccomp filters",

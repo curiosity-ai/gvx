@@ -42,6 +42,7 @@ import (
 	"z.gfire.dev/gvx/pkg/memutil"
 	"z.gfire.dev/gvx/pkg/sentry/arch"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/proc"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/tmpfs"
 	"z.gfire.dev/gvx/pkg/sentry/inet"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
@@ -379,6 +380,8 @@ func newSysFixtureOpts(t *testing.T, w *bufio.Writer, bubble bool) *sysFixture {
 	sctx := k.SupervisorContext()
 	vfsObj := k.VFS()
 	vfsObj.MustRegisterFilesystemType("tmpfs", tmpfs.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true})
+	// Scripts may mount procfs (the procnet script reads /proc/net).
+	vfsObj.MustRegisterFilesystemType(proc.Name, &proc.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true})
 	mntns, err := vfsObj.NewMountNamespace(sctx, creds, "", "tmpfs", &vfs.MountOptions{}, k)
 	if err != nil {
 		t.Fatalf("NewMountNamespace: %v", err)
@@ -587,6 +590,29 @@ func (f *sysFixture) exec(line string) {
 			fmt.Fprintln(f.w, "fault")
 		} else {
 			fmt.Fprintf(f.w, "%x\n", b)
+		}
+	case "peektable":
+		// peektable TID ADDR: print the last return of TID's bytes as quoted
+		// lines, the first (a header) as is and the rest sorted, since
+		// tables such as /proc/net/unix follow map order.
+		cnt := f.lastRet[tid()]
+		if cnt < 0 {
+			cnt = 0
+		}
+		b := make([]byte, cnt)
+		if _, err := f.mm(tid()).CopyIn(f.k.SupervisorContext(), hostarch.Addr(n(2)), b, usermem.IOOpts{}); err != nil {
+			fmt.Fprintln(f.w, "fault")
+			break
+		}
+		lines := strings.SplitAfter(string(b), "\n")
+		if len(lines) > 0 && lines[len(lines)-1] == "" {
+			lines = lines[:len(lines)-1]
+		}
+		if len(lines) > 1 {
+			sort.Strings(lines[1:])
+		}
+		for _, l := range lines {
+			fmt.Fprintf(f.w, "%q\n", l)
 		}
 	case "cstr":
 		b := f.copyIn(tid(), n(2), int(n(3)))

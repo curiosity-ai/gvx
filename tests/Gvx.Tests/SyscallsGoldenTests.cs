@@ -230,6 +230,8 @@ internal sealed class SyscallsTestFixture
         var sctx = K.SupervisorContext();
         var vfsObj = K.VFS();
         vfsObj.MustRegisterFilesystemType("tmpfs", new TmpfsType(), new RegisterFilesystemTypeOptions { AllowUserMount = true });
+        // Scripts may mount procfs (the procnet script reads /proc/net).
+        vfsObj.MustRegisterFilesystemType(Gvx.Sentry.Fsimpl.Proc.Proc.Name, new Gvx.Sentry.Fsimpl.Proc.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserMount = true });
         if (vfsObj.NewMountNamespace(sctx, creds, "", "tmpfs", new MountOptions(), K, out var mntns) != Errno.NOERRNO)
         {
             throw new InvalidOperationException("NewMountNamespace failed");
@@ -448,6 +450,40 @@ internal sealed class SyscallsTestFixture
                         ? "fault" : Convert.ToHexStringLower(b));
                 }
                 break;
+            case "peektable":
+                {
+                    // Quoted lines of the last return's bytes: the header,
+                    // then the rows sorted, since Go lists them in map order.
+                    var b = new byte[Math.Max(0, _lastRet.GetValueOrDefault(tid))];
+                    if (Task(tid).MemoryManager()!.CopyIn(K.SupervisorContext(), new Addr(N(fs[2])), b, default, out _) != Errno.NOERRNO)
+                    {
+                        Out.Add("fault");
+                        break;
+                    }
+                    var lines = new List<byte[]>();
+                    int start = 0;
+                    for (int i = 0; i < b.Length; i++)
+                    {
+                        if (b[i] == (byte)'\n')
+                        {
+                            lines.Add(b[start..(i + 1)]);
+                            start = i + 1;
+                        }
+                    }
+                    if (start < b.Length)
+                    {
+                        lines.Add(b[start..]);
+                    }
+                    if (lines.Count > 1)
+                    {
+                        lines.Sort(1, lines.Count - 1, Comparer<byte[]>.Create((x, y) => x.AsSpan().SequenceCompareTo(y)));
+                    }
+                    foreach (byte[] l in lines)
+                    {
+                        Out.Add(GoText.Quote(l));
+                    }
+                    break;
+                }
             case "cstr":
                 {
                     var b = CopyIn(tid, N(fs[2]), (int)N(fs[3]));
@@ -924,6 +960,7 @@ public sealed class SyscallsGoldenTests
             TransportProtocols = [Gvx.Tcpip.Transport.Tcp.Tcp.NewProtocol, Gvx.Tcpip.Transport.Udp.Udp.NewProtocol],
         }), 1),
         "packetmmap" => PacketMMapStack(),
+        "procnet" => ProcNetStack(),
         _ => null,
     };
 
@@ -950,6 +987,42 @@ public sealed class SyscallsGoldenTests
             throw new InvalidOperationException($"stack setup: {err2}");
         }
         s.SetRouteTable([new Gvx.Tcpip.Route { Destination = addr.Subnet(), NIC = (Gvx.Tcpip.NICID)1 }]);
+        return Gvx.Sentry.Socket.Netstack.Stack.NewStack(s, 1);
+    }
+
+    // A loopback stack with IPv4 and IPv6, TCP and UDP, a manual clock, and a
+    // counting RNG (Go: procNetStack).
+    private static Gvx.Sentry.Inet.IStack ProcNetStack()
+    {
+        var s = Gvx.Tcpip.Stack.Stack.New(new Gvx.Tcpip.Stack.Options
+        {
+            NetworkProtocols = [Gvx.Tcpip.Network.Ipv4.Ipv4.NewProtocol, Gvx.Tcpip.Network.Ipv6.Ipv6.NewProtocol],
+            TransportProtocols = [Gvx.Tcpip.Transport.Tcp.Tcp.NewProtocol, Gvx.Tcpip.Transport.Udp.Udp.NewProtocol],
+            HandleLocal = true,
+            Clock = Gvx.Tcpip.Faketime.ManualClock.NewManualClock(),
+            SecureRNG = new CountRNG(),
+        });
+        if (s.CreateNICWithOptions((Gvx.Tcpip.NICID)1, Gvx.Tcpip.Link.Loopback.Loopback.New(), new Gvx.Tcpip.Stack.NICOptions { Name = "lo" }) is { } err)
+        {
+            throw new InvalidOperationException($"stack setup: {err}");
+        }
+        var lo6 = new byte[16];
+        lo6[15] = 1;
+        var v4 = new Gvx.Tcpip.AddressWithPrefix(Gvx.Tcpip.Address.AddrFrom4([127, 0, 0, 1]), 8);
+        var v6 = new Gvx.Tcpip.AddressWithPrefix(Gvx.Tcpip.Address.AddrFrom16(lo6), 128);
+        Gvx.Tcpip.ProtocolAddress[] pas =
+        [
+            new() { Protocol = Gvx.Tcpip.Network.Ipv4.Ipv4.ProtocolNumber, AddressWithPrefix = v4 },
+            new() { Protocol = Gvx.Tcpip.Network.Ipv6.Ipv6.ProtocolNumber, AddressWithPrefix = v6 },
+        ];
+        foreach (var pa in pas)
+        {
+            if (s.AddProtocolAddress((Gvx.Tcpip.NICID)1, pa, default) is { } err2)
+            {
+                throw new InvalidOperationException($"stack setup: {err2}");
+            }
+        }
+        s.SetRouteTable([new Gvx.Tcpip.Route { Destination = v4.Subnet(), NIC = (Gvx.Tcpip.NICID)1 }, new Gvx.Tcpip.Route { Destination = v6.Subnet(), NIC = (Gvx.Tcpip.NICID)1 }]);
         return Gvx.Sentry.Socket.Netstack.Stack.NewStack(s, 1);
     }
 

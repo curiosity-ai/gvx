@@ -26,6 +26,7 @@ var sysScriptStacks = map[string]func() inet.Stack{
 		}), 1)
 	},
 	"packetmmap": packetMMapStack,
+	"procnet":    procNetStack,
 }
 
 // countRNG is a SecureRNG that reads a counting byte sequence, so the
@@ -60,5 +61,29 @@ func packetMMapStack() inet.Stack {
 		panic(err)
 	}
 	s.SetRouteTable([]tcpip.Route{{Destination: addr.Subnet(), NIC: 1}})
+	return netstack.NewStack(s, 1)
+}
+
+// procNetStack is a loopback stack with IPv4 and IPv6, TCP and UDP, a manual
+// clock, and a counting RNG, for the socket tables of /proc/net.
+func procNetStack() inet.Stack {
+	s := stack.New(stack.Options{
+		NetworkProtocols:   []stack.NetworkProtocolFactory{ipv4.NewProtocol, ipv6.NewProtocol},
+		TransportProtocols: []stack.TransportProtocolFactory{tcp.NewProtocol, udp.NewProtocol},
+		HandleLocal:        true,
+		Clock:              faketime.NewManualClock(),
+		SecureRNG:          &countRNG{},
+	})
+	if err := s.CreateNICWithOptions(1, loopback.New(), stack.NICOptions{Name: "lo"}); err != nil {
+		panic(err)
+	}
+	v4 := tcpip.AddressWithPrefix{Address: tcpip.AddrFrom4([4]byte{127, 0, 0, 1}), PrefixLen: 8}
+	v6 := tcpip.AddressWithPrefix{Address: tcpip.AddrFrom16([16]byte{15: 1}), PrefixLen: 128}
+	for _, pa := range []tcpip.ProtocolAddress{{Protocol: ipv4.ProtocolNumber, AddressWithPrefix: v4}, {Protocol: ipv6.ProtocolNumber, AddressWithPrefix: v6}} {
+		if err := s.AddProtocolAddress(1, pa, stack.AddressProperties{}); err != nil {
+			panic(err)
+		}
+	}
+	s.SetRouteTable([]tcpip.Route{{Destination: v4.Subnet(), NIC: 1}, {Destination: v6.Subnet(), NIC: 1}})
 	return netstack.NewStack(s, 1)
 }
