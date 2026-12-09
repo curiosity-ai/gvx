@@ -115,7 +115,7 @@ public sealed partial class Sandbox
     {
         _forwards = EffectivePortForwards();
         bool nat = _cfg.NetworkMode == NetworkMode.NAT;
-        if (_forwards.Count == 0 && (!nat || !_cfg.AutoPublishPorts) && !_cfg.DynamicPorts && (_cfg.DynamicPortAddrs is null || _cfg.DynamicPortAddrs.Count == 0))
+        if (_forwards.Count == 0 && (!nat || !_cfg.AutoPublishPorts) && !_cfg.DynamicPorts && (_cfg.DynamicPortAddrs is null || _cfg.DynamicPortAddrs.Count == 0) && ControlListenerOf() is null)
         {
             return;
         }
@@ -153,6 +153,8 @@ public sealed partial class Sandbox
                 BindIP = autoBindIP,
                 MaxPorts = _cfg.Tuning.Int(TuningKeys.ForwardMaxDynamicPorts),
                 PollInterval = _cfg.Tuning.Duration(TuningKeys.ForwardDynamicPollInterval),
+                ListenTCP = _cfg.DisableHostLockdown ? null : LockedListenTCP,
+                ListenUDP = _cfg.DisableHostLockdown ? null : LockedListenUDP,
                 OnPublish = (rule, added) =>
                 {
                     EmitEvent("port", added ? "add" : "remove", new Dictionary<string, string>

@@ -68,6 +68,9 @@ public static class GvxErrors
     /// <summary>ErrCheckpointEphemeralVolume.</summary>
     public static readonly GvxSentinel ErrCheckpointEphemeralVolume = new("gvx: sandboxes with ephemeral ext4lite volumes cannot be checkpointed");
 
+    /// <summary>ErrCheckpointExtensionUnsupported (extension.go).</summary>
+    public static readonly GvxSentinel ErrCheckpointExtensionUnsupported = new("gvx: active extension or imported shared memory does not support checkpointing");
+
     /// <summary>ErrCheckpointManifest.</summary>
     public static readonly GvxSentinel ErrCheckpointManifest = new("gvx: invalid checkpoint manifest");
 

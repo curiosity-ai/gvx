@@ -6,7 +6,7 @@
 //
 // Go's goroutines become background threads (Go.Run). Errors are GoError
 // values. The restore entry points (AttachRestoredStack and its variants)
-// are not ported: the C# netstack has no ResetConfig or Restore yet.
+// are in NatRestore.cs.
 
 using System.Text;
 using Gvx.Errors;

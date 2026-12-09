@@ -1,8 +1,6 @@
 // Port of pkg/sentry/state: state.go, state_metadata.go, state_tsc.go, and
 // state_unsafe.go. SaveOpts.Save runs the orchestration around the kernel's
-// save and calls State.SaveKernel, which runs Kernel.SaveTo. Kernel methods
-// that only the save path uses (ReceiveTaskStates, SetSaveSuccess,
-// SetSaveError, BeforeResume) are not ported; see docs/port/divergences.md.
+// save and calls State.SaveKernel, which runs Kernel.SaveTo.
 
 using System.Buffers.Binary;
 using System.Globalization;
@@ -153,6 +151,7 @@ public sealed class SaveOpts
 
         Log.Infof($"Sandbox save started, pausing all tasks.");
         k.Pause();
+        k.ReceiveTaskStates();
         w?.Stop();
         Exception? err;
         try
@@ -186,12 +185,18 @@ public sealed class SaveOpts
             if (err is null)
             {
                 Log.Infof($"Save succeeded: exiting...");
+                k.SetSaveSuccess(Autosave);
             }
             else
             {
                 Log.Warningf($"Save failed: exiting... {err.Message}");
+                k.SetSaveError(err);
             }
-            if (!Resume)
+            if (Resume)
+            {
+                k.BeforeResume(k.SupervisorContext());
+            }
+            else
             {
                 // Kill the sandbox.
                 k.Kill(Linux.WaitStatusExit(0));
@@ -227,29 +232,45 @@ public static class State
 
     /// <summary>
     /// Saves the kernel into the state file (Go: k.SaveTo); tests replace it.
-    /// The default saves with the wire engine, whose streams Go loads too;
-    /// split pages files and filesystem bundles are not ported.
+    /// The default runs Kernel.SaveTo with the options' pages files and
+    /// engine; filesystem bundles are not ported.
     /// </summary>
     public static Func<KernelSaveArgs, Exception?> SaveKernel { get; set; } = DefaultSaveKernel;
 
     private static Exception? DefaultSaveKernel(KernelSaveArgs a)
     {
+        Stream? pagesMetadata = a.Opts.PagesMetadata;
+        IAsyncWriter? pagesFile = a.Opts.PagesFile;
+        if (a.Opts.FSSaveOpts is not null)
+        {
+            CloseQuietly(a.Writer);
+            if (pagesMetadata is not null)
+            {
+                CloseQuietly(pagesMetadata);
+            }
+            pagesFile?.Close();
+            return new NotSupportedException("kernel.SaveTo with filesystem bundles is not ported");
+        }
         try
         {
-            if (a.Opts.PagesMetadata is not null || a.Opts.FSSaveOpts is not null)
-            {
-                return new NotSupportedException("kernel.SaveTo with pages files or filesystem bundles is not ported");
-            }
-            a.Kernel.SaveTo(a.Kernel.SupervisorContext(), a.Writer, graphEngine: false);
+            // Kernel.SaveTo owns and closes the files even when it throws.
+            a.Kernel.SaveTo(a.Kernel.SupervisorContext(), a.Writer, pagesMetadata, pagesFile, a.Opts.AppMFExcludeCommittedZeroPages, a.Opts.Resume, a.Opts.GraphEngine);
             return null;
         }
         catch (Exception e) when (e is Gvx.State.StateException or IOException or InvalidOperationException or NotSupportedException)
         {
             return e;
         }
-        finally
+    }
+
+    private static void CloseQuietly(Stream s)
+    {
+        try
         {
-            a.Writer.Dispose();
+            s.Dispose();
+        }
+        catch (IOException)
+        {
         }
     }
 

@@ -2,9 +2,9 @@
 // platform opening of the host OS, the lockdown options, and the accessors;
 // plus enginefault.go and the event hub of control_server.go.
 //
-// Linux only. The control server, checkpoints and restore, extensions,
-// ServeMounts, Unix forwards, and the WireGuard mode are
-// not ported; a Config that needs them fails with GvxUnportedException.
+// Linux only. Checkpoints and restore, extensions, ServeMounts, and the
+// WireGuard mode are not ported; a Config that needs them fails with
+// GvxUnportedException. The control server is in Control*.cs.
 
 using System.Threading.Channels;
 using Gvx.GvxControl;
@@ -96,8 +96,8 @@ public sealed partial class Sandbox : IDisposable
     private List<byte[]>? _hostCARoots;
     private List<PortForward> _forwards = [];
 
-    // Lock order: _opMu, then _ckptMu, then _mu, then _execMu.
-    private readonly Lock _opMu = new();
+    // Lock order: _opMu, then _mountOpMu or _ckptMu, then _resourceMu, then _mu, then _execMu.
+    private Gvx.Sync.RWMutex _opMu;
     private readonly Lock _ckptMu = new();
     private readonly TaskCompletionSource _kernelReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _runDone = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -108,7 +108,10 @@ public sealed partial class Sandbox : IDisposable
     private System.Threading.Tasks.Task? _kernelStartDone;
     private readonly List<ISaveQuiescer> _stdioQuiescers = [];
     private Action? _detachDebugLog;
-    private DateTime _startedAt;
+    private Gvx.Time.GoTime _startedAt;
+    private bool _kernelExited;
+    private readonly Lock _mountOpMu = new();
+    private readonly Lock _resourceMu = new();
     private EventHub? _events;
     private bool _userPaused;
     private bool _userPauseQuiesced;
@@ -131,7 +134,7 @@ public sealed partial class Sandbox : IDisposable
     // Go: initControlState.
     private void InitControlState()
     {
-        _startedAt = DateTime.UtcNow;
+        _startedAt = Gvx.Time.GoTime.Now();
         _events = new EventHub();
         Volatile.Write(ref _liveMemoryBytes, _cfg.Resources.MemoryBytes);
         try
@@ -168,10 +171,6 @@ public sealed partial class Sandbox : IDisposable
             if (cfg.Extensions is { Count: > 0 })
             {
                 throw new GvxUnportedException("Config.Extensions");
-            }
-            if (cfg.EffectiveControlListener is not null)
-            {
-                throw new GvxUnportedException("the control server (Config.ControlListener, Config.CheckpointListener)");
             }
             if (cfg.CheckpointDir.Length != 0)
             {
@@ -233,6 +232,11 @@ public sealed partial class Sandbox : IDisposable
                 {
                     throw GvxErrors.Errorf($"gvx: apply host lockdown: {e.Message}", e);
                 }
+                InstallHostLockdownBridges();
+                if (OperatingSystem.IsWindows() && sb._plat is Gvx.Sentry.Platform.Systrap.Windows.WinPlatform wp)
+                {
+                    wp.SetThreadInit(BindThreadError);
+                }
             }
             return sb;
         }
@@ -272,17 +276,25 @@ public sealed partial class Sandbox : IDisposable
     }
 
     /// <summary>
-    /// Opens the requested backend (Go: openPlatform). PlatformAuto uses
-    /// systrap on Linux.
+    /// Opens the requested backend (Go: openPlatform). PlatformAuto prefers
+    /// the hardware hypervisor of the host OS on Windows and macOS and uses
+    /// systrap on Linux. The lockdown argument binds Windows vCPU threads to
+    /// the restricted token.
     /// </summary>
     internal static OpenedPlatform OpenPlatform(string requested, bool lockdown, bool allowUnconfinedSystrap)
     {
-        _ = lockdown;
+        Opener hardware = HostFiles.Goos switch
+        {
+            "windows" => (out object? p, out string n) => OpenWHPX(lockdown, out p, out n),
+            "darwin" => OpenHVF,
+            _ => NoHardware,
+        };
         switch (requested)
         {
             case PlatformType.WHPX:
+                return Single((out object? p, out string n) => OpenWHPX(lockdown, out p, out n));
             case PlatformType.HVF:
-                throw GvxErrors.Errorf($"{GvxErrors.ErrPlatformUnavailable.Message}: no hypervisor backend for {HostFiles.Goos}", GvxErrors.ErrPlatformUnavailable);
+                return Single(OpenHVF);
             case PlatformType.Systrap:
                 {
                     Exception? err = GvxSdk.OpenSystrap(out object? p, out string name);
@@ -300,10 +312,92 @@ public sealed partial class Sandbox : IDisposable
             case PlatformType.KVM:
                 throw new GvxUnportedException("the kvm platform of pkg/gvx");
             case PlatformType.Auto:
-                return GvxSdk.OpenPlatformAuto(HostFiles.Goos, NoHardware, GvxSdk.OpenSystrap, allowUnconfinedSystrap, GvxSdk.PlatformFailureHint);
+                return GvxSdk.OpenPlatformAuto(HostFiles.Goos, hardware, GvxSdk.OpenSystrap, allowUnconfinedSystrap, GvxSdk.PlatformFailureHint);
             default:
                 throw GvxErrors.Errorf($"{GvxErrors.ErrInvalidConfig.Message}: unknown platform {GoText.Quote(requested)}", GvxErrors.ErrInvalidConfig);
         }
+    }
+
+    /// <summary>
+    /// Routes Windows hostfs opens through the file broker of the lockdown and
+    /// binds the restricted token on threads that open host paths (Go:
+    /// lockdown_bridge_windows.go); no effect elsewhere.
+    /// </summary>
+    private static void InstallHostLockdownBridges()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+        if (OperatingSystem.IsWindows() && HostlockdownPkg.ActiveWindowsFileBroker() is { } b)
+        {
+            Gvx.Fd.WindowsFileBroker.Install(new Gvx.Sentry.Fsimpl.Hostfs.WindowsFileBrokerBridge(b));
+        }
+        Gvx.Fd.WindowsFileBroker.RegisterThreadBinder(HostlockdownPkg.BindThread);
+    }
+
+    // hostlockdown.BindThread as an error-returning thread init.
+    private static Exception? BindThreadError()
+    {
+        try
+        {
+            HostlockdownPkg.BindThread();
+            return null;
+        }
+        catch (Gvx.Hostlockdown.LockdownException e)
+        {
+            return e;
+        }
+    }
+
+    // Go: the single helper of openPlatform.
+    private static OpenedPlatform Single(Opener o)
+    {
+        Exception? err = o(out object? p, out string name);
+        if (err is not null)
+        {
+            throw err is GvxException ? err : GvxErrors.Errorf(err.Message, err);
+        }
+        return new OpenedPlatform(p, name, null);
+    }
+
+    /// <summary>
+    /// Opens the Windows Hypervisor Platform backend (Go: openWHPX). With
+    /// lockdown on, every vCPU thread binds the restricted token of the host
+    /// lockdown before it runs guest code.
+    /// </summary>
+    private static Exception? OpenWHPX(bool lockdown, out object? plat, out string name)
+    {
+        plat = null;
+        name = "";
+        var opts = new Gvx.Sentry.Platform.Whpx.WhpxOptions();
+        if (lockdown)
+        {
+            opts.ThreadInit = BindThreadError;
+        }
+        Exception? err = Gvx.Sentry.Platform.Whpx.Whpx.NewWithOptions(opts, out Gvx.Sentry.Platform.Whpx.WhpxPlatform? p);
+        if (err is not null)
+        {
+            return GvxErrors.Errorf($"gvx: open {Gvx.Sentry.Platform.Whpx.Whpx.PlatformName} backend: {err.Message}", err);
+        }
+        plat = p;
+        name = Gvx.Sentry.Platform.Whpx.Whpx.PlatformName;
+        return null;
+    }
+
+    // Go: openHVF.
+    private static Exception? OpenHVF(out object? plat, out string name)
+    {
+        plat = null;
+        name = "";
+        Exception? err = Gvx.Sentry.Platform.Hvf.Hvf.New(out Gvx.Sentry.Platform.Hvf.HvfPlatform? p);
+        if (err is not null)
+        {
+            return GvxErrors.Errorf($"gvx: open {Gvx.Sentry.Platform.Hvf.Hvf.PlatformName} backend: {err.Message}", err);
+        }
+        plat = p;
+        name = Gvx.Sentry.Platform.Hvf.Hvf.PlatformName;
+        return null;
     }
 
     private static Exception? NoHardware(out object? plat, out string name)
@@ -353,6 +447,10 @@ public sealed partial class Sandbox : IDisposable
                 allowedBindAddrs = addrs;
                 dynamicListeners = _cfg.Tuning.Int(TuningKeys.ForwardMaxDynamicPorts);
             }
+        }
+        if (ControlListenerOf() is not null)
+        {
+            prebound++;
         }
         return new LockdownOptions
         {
@@ -547,6 +645,32 @@ public sealed partial class Sandbox : IDisposable
                 // that the guest created, in every network mode.
                 Gvx.Sentry.Socket.Netstack.Stack.RemoveRegisteredLinks(_netStack);
             }
+
+            Server? srv;
+            lock (_mu)
+            {
+                srv = _controlSrv;
+                _controlSrv = null;
+            }
+            try
+            {
+                srv?.Close();
+            }
+            catch (Gvx.Runsc.RunscException)
+            {
+            }
+            CloseUnixForwards();
+            if (_cfg.ControlListener is { } cl)
+            {
+                cl.Close();
+                if (ReferenceEquals(_cfg.CheckpointListener, cl))
+                {
+                    _cfg.CheckpointListener = null;
+                }
+                _cfg.ControlListener = null;
+            }
+            _cfg.CheckpointListener?.Close();
+            _cfg.CheckpointListener = null;
 
             _natPolicy?.Close();
             BandwidthShaper? bw = _bandwidth;

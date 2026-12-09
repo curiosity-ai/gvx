@@ -406,6 +406,7 @@ func main() {
 	emitMountCases()
 	emitMisc()
 	emitNetCases()
+	emitCheckpointCases()
 	if err := out.Flush(); err != nil {
 		panic(err)
 	}
@@ -413,4 +414,58 @@ func main() {
 		panic(err)
 	}
 	_ = auth.NewRootUserNamespace
+}
+
+// Checkpoint cases: the pure helpers of restore.go and loader.go.
+func emitCheckpointCases() {
+	for _, c := range [][5]uint64{
+		{1000, 1_000_000_000, 5_000_000_000, 900, 6_000_000_000},
+		{1 << 40, 3_000_000_000, 100, 1 << 41, 50},
+		{0, 2_500_000_000, 0, 7, 1<<63 - 1},
+		{12345, 1, 0, 0, 999_999_999},
+		{5, 4_000_000_000, 1_000, 10, 1_000 + 3600*1_000_000_000},
+	} {
+		off, ok := tscOffsetFromSnapshot(c[0], c[1], c[2], c[3], c[4])
+		p("case ckp tsc %d %d %d %d %d", c[0], c[1], c[2], c[3], c[4])
+		p("tsc offset=%d ok=%t", off, ok)
+	}
+	for _, m := range []map[string]string{nil, {"host_fs": "none"}, {"host_fs": "readonly"}, {"host_fs": "readwriteexistingfiles"}, {"host_fs": "readwrite"}, {"host_fs": "bogus"}} {
+		acc, err := savedHostFSAccess(m)
+		p("case ckp hostfs %s", mustJSON(m))
+		p("hostfs %s err=%q", acc, errStr(err))
+	}
+	for _, c := range []struct {
+		ann   map[string]string
+		files int
+		gofer bool
+	}{
+		{nil, 1, false},
+		{map[string]string{"dev.gvisor.internal.checkpoint.resume": "true", "dev.gvisor.internal.checkpoint.exclude-committed-zero-pages": "true"}, 3, false},
+		{map[string]string{"dev.gvisor.internal.checkpoint.compression": "flate-best-speed", "dev.gvisor.internal.checkpoint.cuda-checkpoint-path": "/cuda", "dev.gvisor.internal.checkpoint.cuda-checkpoint-sequential": "true"}, 1, true},
+		{map[string]string{"dev.gvisor.internal.checkpoint.compression": "none"}, 1, true},
+		{map[string]string{"dev.gvisor.internal.checkpoint.compression": "zip"}, 1, false},
+		{map[string]string{"dev.gvisor.internal.checkpoint.save-restore-exec-argv": "/bin/hook a b"}, 1, false},
+		{map[string]string{"dev.gvisor.internal.checkpoint.save-restore-exec-argv": "/bin/hook", "dev.gvisor.internal.checkpoint.save-restore-exec-timeout": "90s"}, 1, false},
+		{map[string]string{"dev.gvisor.internal.checkpoint.save-restore-exec-argv": "/bin/hook", "dev.gvisor.internal.checkpoint.save-restore-exec-timeout": "soon"}, 1, false},
+	} {
+		var fds []*fd.FD
+		for i := 0; i < c.files; i++ {
+			f, err := fd.Open("/dev/null", os.O_RDONLY, 0)
+			if err != nil {
+				panic(err)
+			}
+			fds = append(fds, f)
+		}
+		o, err := saveOptsFromSpec(&specs.Spec{Annotations: c.ann}, fds, c.gofer)
+		p("case ckp saveopts %s %d %t", mustJSON(c.ann), c.files, c.gofer)
+		if err != nil {
+			p("saveopts err=%q", errStr(err))
+		} else {
+			p("saveopts files=%d %s", len(o.Files), mustJSON(o))
+			o.Close()
+		}
+		for _, f := range fds {
+			f.Close()
+		}
+	}
 }

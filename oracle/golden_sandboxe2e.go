@@ -31,6 +31,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -258,6 +259,37 @@ func e2eCases() []e2eCase {
 		// An exec'd process takes the next pid of the sandbox's PID
 		// namespace, after the threads the Go runtime of init started.
 		c.Rules = append(c.Rules, e2eRule{Regexp: `pid: [0-9]+ ppid`, Repl: "pid: N ppid"})
+	}
+	// Checkpoint and restore: `sandboxprobe ckp` builds state and waits;
+	// the sandbox is checkpointed to an image, and a new container is
+	// restored from it after a pause, which the probe detects. The tcp
+	// variant keeps a loopback TCP connection with data in flight.
+	for _, v := range []struct {
+		name string
+		tcp  bool
+	}{
+		{"checkpoint-restore", false},
+		{"checkpoint-restore-tcp", true},
+	} {
+		args := []string{"/sandboxprobe", "ckp"}
+		network := "none"
+		if v.tcp {
+			args = append(args, "tcp")
+			network = "sandbox"
+		}
+		c := add(v.name, "systrap", network, nil, args...)
+		if v.tcp {
+			withLo(c)
+		}
+		c.Steps = []e2eStep{
+			{Args: []string{"create", "--bundle=$BUNDLE", "$NAME"}},
+			{Args: []string{"start", "$NAME"}},
+			{Args: []string{"__sleep", "2"}},
+			{Args: []string{"checkpoint", "--image-path=$BUNDLE-img", "$NAME"}},
+			{Args: []string{"delete", "$NAME"}},
+			{Args: []string{"__sleep", "2"}},
+			{Args: []string{"restore", "--bundle=$BUNDLE", "--image-path=$BUNDLE-img", "r-$NAME"}},
+		}
 	}
 	return cs
 }
@@ -870,6 +902,16 @@ func e2eRunSteps(c *e2eCase, runsc, bundle, bundle2, root, caseDir string, norm 
 		}
 		if fs[i].err, err = os.Create(filepath.Join(caseDir, fmt.Sprintf("step%d.err", i))); err != nil {
 			return err
+		}
+		if st.Args[0] == "__sleep" {
+			// A pause between commands, in seconds.
+			n, err := strconv.Atoi(st.Args[1])
+			if err != nil {
+				return err
+			}
+			time.Sleep(time.Duration(n) * time.Second)
+			steps[i] = e2eStep{Args: st.Args}
+			continue
 		}
 		args := append([]string{"--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network}, c.Flags...)
 		for _, a := range st.Args {

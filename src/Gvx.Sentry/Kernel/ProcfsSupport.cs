@@ -1,6 +1,6 @@
 // Ports of the small kernel accessors that procfs and sysfs use: parts of
 // pkg/sentry/kernel/kernel.go (BootID, MaxKeySetSize, HostNamePoller,
-// DomainNamePoller, SpecEnvironByName, Cgroup2FS().EverMounted), cgroup.go
+// DomainNamePoller, Cgroup2FS().EverMounted), cgroup.go
 // (GenerateProcCgroups), task_sched.go (Kernel.CPUStats, Task.Priority),
 // total_memory_xplat.go (SetReportedMemory, ReportedMemory),
 // thread_group.go (ControllingTTYStat), context.go (ContextCanTrace), and
@@ -79,12 +79,6 @@ public sealed partial class Kernel
         long sysNS = Math.Max(userSysNS - userNS, 0);
         return new CPUStats { UserTime = userNS, SysTime = sysNS };
     }
-
-    /// <summary>
-    /// The environment of the container with the given name (Go:
-    /// SpecEnvironByName). Stage 1 records no container environments.
-    /// </summary>
-    public string[]? SpecEnvironByName(string containerName) => null;
 
     /// <summary>Whether cgroupfs v2 was ever mounted (Go: Cgroup2FS().EverMounted()).</summary>
     public bool Cgroup2EverMounted() => Cgroup2FS().EverMounted();

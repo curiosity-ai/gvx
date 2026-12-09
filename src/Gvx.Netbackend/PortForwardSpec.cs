@@ -58,20 +58,22 @@ public static partial class Netbackend
     /// <summary>PortSource values.</summary>
     public const string PortSourceStatic = "static", PortSourceAuto = "auto", PortSourceDynamic = "dynamic";
 
+    // The sentinels are PortForwarder's, so errors.Is matches either name.
+
     /// <summary>ErrStaticRuleRequiresForce.</summary>
-    public static readonly GoError ErrStaticRuleRequiresForce = new("netbackend: removing a static port rule requires force");
+    public static readonly GoError ErrStaticRuleRequiresForce = PortForwarder.ErrStaticRuleRequiresForce;
 
     /// <summary>ErrPortRuleExists.</summary>
-    public static readonly GoError ErrPortRuleExists = new("netbackend: port forward rule already exists");
+    public static readonly GoError ErrPortRuleExists = PortForwarder.ErrPortRuleExists;
 
     /// <summary>ErrPortRuleNotFound.</summary>
-    public static readonly GoError ErrPortRuleNotFound = new("netbackend: port forward rule not found");
+    public static readonly GoError ErrPortRuleNotFound = PortForwarder.ErrPortRuleNotFound;
 
     /// <summary>ErrDynamicPortLimit.</summary>
-    public static readonly GoError ErrDynamicPortLimit = new("netbackend: dynamic port limit reached");
+    public static readonly GoError ErrDynamicPortLimit = PortForwarder.ErrDynamicPortLimit;
 
     /// <summary>ErrGuestUnixUnavailable.</summary>
-    public static readonly GoError ErrGuestUnixUnavailable = new("netbackend: guest Unix socket dialer unavailable");
+    public static readonly GoError ErrGuestUnixUnavailable = PortForwarder.ErrGuestUnixUnavailable;
 
     private const int MaxGuestUnixSocketPathLen = 107;
     private const string UnixSocketPrefix = "unix:";

@@ -1,5 +1,7 @@
 // Port of the container bookkeeping of pkg/sentry/kernel/kernel.go:
-// RegisterContainerName, ContainerName, SendExternalSignalProcessGroup, and
+// RegisterContainerName, ContainerName, RestoreContainerMapping,
+// SetContainerEnv, SpecEnviron, SpecEnvironByName,
+// SendExternalSignalProcessGroup, and
 // the dev gofer registry (AddDevGofer, RemoveDevGofer). Also
 // PIDNamespace.NumTasksPerContainer from threads.go.
 //
@@ -15,6 +17,9 @@ public sealed partial class Kernel
 {
     // Mapping: cid -> name (Go: containerNames). Guarded by _extMu.
     private readonly Dictionary<string, string> _containerNames = new(StringComparer.Ordinal);
+
+    // Mapping: cid -> env (Go: containerEnvs). Guarded by _extMu.
+    private Dictionary<string, string[]> _containerEnvs = new(StringComparer.Ordinal);
 
     private readonly Lock _devGofersMu = new();
     private readonly Dictionary<string, IDisposable> _devGofers = new(StringComparer.Ordinal);
@@ -45,11 +50,74 @@ public sealed partial class Kernel
     {
         lock (_extMu)
         {
+            var newContainerEnvs = new Dictionary<string, string[]>(StringComparer.Ordinal);
+            foreach ((string oldCID, string[] env) in _containerEnvs)
+            {
+                if (_containerNames.TryGetValue(oldCID, out string? name) && containerIDs.TryGetValue(name, out string? newCID))
+                {
+                    newContainerEnvs[newCID] = env;
+                }
+            }
+            _containerEnvs = newContainerEnvs;
+
+            // Delete the mapping of the old session and replace it.
             _containerNames.Clear();
             foreach (var (name, cid) in containerIDs)
             {
                 _containerNames[cid] = name;
             }
+        }
+    }
+
+    /// <summary>Sets the environment of a container ID (Go: SetContainerEnv).</summary>
+    public void SetContainerEnv(string cid, IReadOnlyList<string> env)
+    {
+        lock (_extMu)
+        {
+            _containerEnvs[cid] = [.. env];
+        }
+    }
+
+    /// <summary>The environment of a container ID, or null (Go: SpecEnviron).</summary>
+    public string[]? SpecEnviron(string cid)
+    {
+        lock (_extMu)
+        {
+            return _containerEnvs.TryGetValue(cid, out string[]? env) ? [.. env] : null;
+        }
+    }
+
+    /// <summary>The environment of the container with the given name, or null (Go: SpecEnvironByName).</summary>
+    public string[]? SpecEnvironByName(string containerName)
+    {
+        lock (_extMu)
+        {
+            foreach ((string cid, string name) in _containerNames)
+            {
+                if (name == containerName)
+                {
+                    return _containerEnvs.TryGetValue(cid, out string[]? env) ? [.. env] : null;
+                }
+            }
+            return null;
+        }
+    }
+
+    // The container environments, for the save.
+    internal Dictionary<string, string[]> ContainerEnvsForSave()
+    {
+        lock (_extMu)
+        {
+            return new Dictionary<string, string[]>(_containerEnvs, StringComparer.Ordinal);
+        }
+    }
+
+    // Replaces the container environments, for the load.
+    internal void SetContainerEnvsForLoad(Dictionary<string, string[]> envs)
+    {
+        lock (_extMu)
+        {
+            _containerEnvs = envs;
         }
     }
 

@@ -2,8 +2,7 @@
 // control server of the sandbox and the containerManager methods that runsc
 // calls to start, wait for, signal, and inspect containers.
 //
-// Checkpoint and restore need the sentry state machinery that is not ported
-// (kernel SaveTo and LoadFrom); those methods fail with a clear error.
+// Checkpoint runs Loader.Save; restore is in LoaderRestore.cs.
 
 using System.Text.Json.Serialization.Metadata;
 using Gvx.Abi;
@@ -97,7 +96,7 @@ internal sealed class Controller
 }
 
 /// <summary>Manages containers in the sandbox (Go: containerManager).</summary>
-internal sealed class ContainerManager(Loader l)
+internal sealed partial class ContainerManager(Loader l)
 {
     // Go: initTID.
     private static readonly ThreadID InitTID = new(1);
@@ -139,10 +138,10 @@ internal sealed class ContainerManager(Loader l)
         Reg<RestoreOpts, RestoreReply>(Sentryapi.Sentryapi.ContMgrRestore, Restore, () => j.RestoreOpts, () => j.RestoreReply, () => new RestoreOpts());
         Reg<StartArgs, RestoreReply>(Sentryapi.Sentryapi.ContMgrRestoreSubcontainer, RestoreSubcontainer, () => j.StartArgs, () => j.RestoreReply, () => new StartArgs());
         Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrPause, _ => E(L.K.Pause), () => j.Empty, () => j.Empty, () => new Empty());
-        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrResume, _ => E(L.K.Unpause), () => j.Empty, () => j.Empty, () => new Empty());
+        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrResume, _ => E(Resume), () => j.Empty, () => j.Empty, () => new Empty());
         Reg<string, uint>(Sentryapi.Sentryapi.ContMgrWait, Wait, () => j.String, () => j.UInt32, () => "");
         Reg<WaitPIDArgs, uint>(Sentryapi.Sentryapi.ContMgrWaitPID, WaitPID, () => j.WaitPIDArgs, () => j.UInt32, () => new WaitPIDArgs());
-        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitCheckpoint, _ => throw new InvalidOperationException("checkpoint is not ported"), () => j.Empty, () => j.Empty, () => new Empty());
+        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitCheckpoint, _ => E(WaitCheckpoint), () => j.Empty, () => j.Empty, () => new Empty());
         Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitRestore, _ => E(L.WaitRestore), () => j.Empty, () => j.Empty, () => new Empty());
         Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitFSCheckpoint, _ => throw new InvalidOperationException("filesystem checkpoint is not ported"), () => j.Empty, () => j.Empty, () => new Empty());
         Reg<WaitFSRestoreArgs, Empty>(Sentryapi.Sentryapi.ContMgrWaitFSRestore, _ => new Empty(), () => j.WaitFSRestoreArgs, () => j.Empty, () => new WaitFSRestoreArgs());
@@ -183,7 +182,7 @@ internal sealed class ContainerManager(Loader l)
     }
 
     // Go: onStart. It wakes WaitForStartSignal and waits for the result of Run.
-    private void OnStart()
+    internal void OnStart()
     {
         StartChan.Release();
         Exception? err = StartResultChan.Reader.ReadAsync().AsTask().GetAwaiter().GetResult();
@@ -363,18 +362,38 @@ internal sealed class ContainerManager(Loader l)
         }
     }
 
-    /// <summary>Checkpoints the sandbox (Go: Checkpoint). Kernel save is not ported.</summary>
+    /// <summary>Pauses the sandbox and saves its state (Go: Checkpoint).</summary>
     public void Checkpoint(SaveOpts o)
     {
         Log.Debugf($"containerManager.Checkpoint");
+        o.RunscVersion = Gvx.Runsc.Version.Version.Get();
         L.LifecycleCPUs.Hold();
         try
         {
-            throw new InvalidOperationException("checkpoint is not ported: the kernel cannot save its state yet");
+            L.Save(o);
         }
         finally
         {
             L.LifecycleCPUs.Release();
+        }
+    }
+
+    /// <summary>Resumes every task and runs the post-resume hooks (Go: Resume).</summary>
+    public void Resume()
+    {
+        L.K.Unpause();
+        StateControl.PostResume(L.K);
+    }
+
+    /// <summary>Waits for the kernel to be checkpointed and throws its error (Go: WaitCheckpoint).</summary>
+    public void WaitCheckpoint()
+    {
+        Log.Debugf($"containerManager.WaitCheckpoint");
+        Exception? err = L.K.WaitForCheckpoint();
+        Log.Debugf($"containerManager.WaitCheckpoint done, err = {(err is null ? "<nil>" : err.Message)}");
+        if (err is not null)
+        {
+            throw err as InvalidOperationException ?? new InvalidOperationException(err.Message, err);
         }
     }
 
@@ -385,42 +404,12 @@ internal sealed class ContainerManager(Loader l)
         L.PortForward(opts);
     }
 
-    /// <summary>Restores the sandbox from a checkpoint (Go: Restore). Kernel restore is not ported.</summary>
-    public RestoreReply Restore(RestoreOpts o)
-    {
-        Log.Debugf($"containerManager.Restore");
-        lock (L.Mu)
-        {
-            if (L.State != LoaderState.Created)
-            {
-                throw new InvalidOperationException($"cannot restore a container in state={L.State.String()}");
-            }
-        }
-        var err = new InvalidOperationException("restore is not ported: the kernel cannot load its state yet");
-        OnRestoreFailed(new InvalidOperationException($"Restore failed: {err.Message}"));
-        throw err;
-    }
-
     // Go: onRestoreFailed.
-    private void OnRestoreFailed(Exception err)
+    internal void OnRestoreFailed(Exception err)
     {
         L.LifecycleCPUs.ReleaseForRestore();
         L.SetRestoreFailed(err);
-    }
-
-    /// <summary>Restores a subcontainer (Go: RestoreSubcontainer). Not ported.</summary>
-    public RestoreReply RestoreSubcontainer(StartArgs args)
-    {
-        LoaderState state;
-        lock (L.Mu)
-        {
-            state = L.State;
-        }
-        if (state != LoaderState.RestoringUnstarted)
-        {
-            throw new InvalidOperationException($"sandbox is not being restored, cannot restore subcontainer: state={state.String()}");
-        }
-        throw new InvalidOperationException("restore is not ported");
+        Restorer = null;
     }
 
     /// <summary>Waits for the init process of a container (Go: Wait).</summary>

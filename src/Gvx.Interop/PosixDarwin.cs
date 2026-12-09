@@ -30,6 +30,24 @@ public static unsafe partial class Posix
         return len == 4 ? 0 : -5;
     }
 
+    /// <summary>
+    /// sysctlbyname(name) read as a uint64 (Go: unix.SysctlUint64). Returns 0
+    /// or the negated Darwin errno; a value of another size gives EIO (5).
+    /// </summary>
+    [SupportedOSPlatform("macos")]
+    public static int SysctlUint64(string name, out ulong value)
+    {
+        ulong v = 0;
+        nuint len = 8;
+        int r = sysctlbyname(name, &v, &len, null, 0);
+        value = v;
+        if (r == -1)
+        {
+            return -Marshal.GetLastPInvokeError();
+        }
+        return len == 8 ? 0 : -5;
+    }
+
     /// <summary>pthread_cpu_number_np: the CPU number of the calling thread. Returns 0 or a Darwin errno.</summary>
     [SupportedOSPlatform("macos")]
     public static int PthreadCpuNumber(out ulong cpu)

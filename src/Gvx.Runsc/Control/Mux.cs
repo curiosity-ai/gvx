@@ -665,6 +665,9 @@ public sealed class Stream
     /// <summary>The transport's remote address, not one the RPC peer supplied.</summary>
     public string PeerAddr => _conn.Raw.RemoteAddr;
 
+    /// <summary>The transport's network: "unix", "tcp", or "pipe" (Go: the PeerAddr type).</summary>
+    public string PeerNetwork => _conn.Raw.Network;
+
     internal bool RespSent => Volatile.Read(ref _respSent) != 0;
 
     internal bool IsDone => _done;

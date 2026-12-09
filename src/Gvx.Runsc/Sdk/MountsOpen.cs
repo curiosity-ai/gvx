@@ -36,6 +36,7 @@ internal sealed class SandboxMount(Mount m)
     public HostfsWorkspace? Workspace;
     public Ext4Volume? Volume;
     public Ext4Volume? UpperVolume;
+    public bool Dynamic;
 }
 
 /// <summary>A size-capped ext4lite volume and its guest path (Go: cappedVolumeBinding).</summary>

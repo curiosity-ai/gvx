@@ -314,3 +314,41 @@ case loopback false
 nic 1 "lo" up=false loopback=true multicast=false mtu=65536 addrs=[]
 case loopback true
 nic 1 "lo" up=true loopback=true multicast=false mtu=65536 addrs=[2048:7f000001/8 34525:00000000000000000000000000000001/128]
+case ckp tsc 1000 1000000000 5000000000 900 6000000000
+tsc offset=1000000100 ok=true
+case ckp tsc 1099511627776 3000000000 100 2199023255552 50
+tsc offset=18446742974197923840 ok=true
+case ckp tsc 0 2500000000 0 7 9223372036854775807
+tsc offset=0 ok=false
+case ckp tsc 12345 1 0 0 999999999
+tsc offset=12345 ok=true
+case ckp tsc 5 4000000000 1000 10 3600000001000
+tsc offset=14399999999995 ok=true
+case ckp hostfs null
+hostfs none err="missing \"host_fs\" checkpoint metadata"
+case ckp hostfs {"host_fs":"none"}
+hostfs none err=""
+case ckp hostfs {"host_fs":"readonly"}
+hostfs readonly err=""
+case ckp hostfs {"host_fs":"readwriteexistingfiles"}
+hostfs readwriteexistingfiles err=""
+case ckp hostfs {"host_fs":"readwrite"}
+hostfs readwrite err=""
+case ckp hostfs {"host_fs":"bogus"}
+hostfs none err="invalid \"host_fs\" checkpoint metadata value \"bogus\""
+case ckp saveopts null 1 false
+saveopts files=1 {"key":null,"metadata":{"compression":"none"},"app_mf_exclude_committed_zero_pages":false,"have_pages_file":false,"Resume":false,"ExecOpts":{"Argv":"","Timeout":0,"ContainerID":""},"use_checkpoint_gofer":false,"cuda_checkpoint_path":"","cuda_checkpoint_sequential":false,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.exclude-committed-zero-pages":"true","dev.gvisor.internal.checkpoint.resume":"true"} 3 false
+saveopts files=3 {"key":null,"metadata":{"compression":"none"},"app_mf_exclude_committed_zero_pages":true,"have_pages_file":true,"Resume":true,"ExecOpts":{"Argv":"","Timeout":0,"ContainerID":""},"use_checkpoint_gofer":false,"cuda_checkpoint_path":"","cuda_checkpoint_sequential":false,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.compression":"flate-best-speed","dev.gvisor.internal.checkpoint.cuda-checkpoint-path":"/cuda","dev.gvisor.internal.checkpoint.cuda-checkpoint-sequential":"true"} 1 true
+saveopts files=1 {"key":null,"metadata":{"compression":"flate-best-speed"},"app_mf_exclude_committed_zero_pages":false,"have_pages_file":false,"Resume":false,"ExecOpts":{"Argv":"","Timeout":0,"ContainerID":""},"use_checkpoint_gofer":true,"cuda_checkpoint_path":"/cuda","cuda_checkpoint_sequential":true,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.compression":"none"} 1 true
+saveopts files=1 {"key":null,"metadata":{"compression":"none"},"app_mf_exclude_committed_zero_pages":false,"have_pages_file":true,"Resume":false,"ExecOpts":{"Argv":"","Timeout":0,"ContainerID":""},"use_checkpoint_gofer":true,"cuda_checkpoint_path":"","cuda_checkpoint_sequential":false,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.compression":"zip"} 1 false
+saveopts err="flags set is invalid"
+case ckp saveopts {"dev.gvisor.internal.checkpoint.save-restore-exec-argv":"/bin/hook a b"} 1 false
+saveopts files=1 {"key":null,"metadata":{"compression":"none"},"app_mf_exclude_committed_zero_pages":false,"have_pages_file":false,"Resume":false,"ExecOpts":{"Argv":"/bin/hook a b","Timeout":600000000000,"ContainerID":""},"use_checkpoint_gofer":false,"cuda_checkpoint_path":"","cuda_checkpoint_sequential":false,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.save-restore-exec-argv":"/bin/hook","dev.gvisor.internal.checkpoint.save-restore-exec-timeout":"90s"} 1 false
+saveopts files=1 {"key":null,"metadata":{"compression":"none"},"app_mf_exclude_committed_zero_pages":false,"have_pages_file":false,"Resume":false,"ExecOpts":{"Argv":"/bin/hook","Timeout":90000000000,"ContainerID":""},"use_checkpoint_gofer":false,"cuda_checkpoint_path":"","cuda_checkpoint_sequential":false,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.save-restore-exec-argv":"/bin/hook","dev.gvisor.internal.checkpoint.save-restore-exec-timeout":"soon"} 1 false
+saveopts err="failed to parse save-restore-exec-timeout: time: invalid duration \"soon\""

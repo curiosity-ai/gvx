@@ -1,0 +1,123 @@
+embedder control
+syscall 51: true
+syscall 52: true
+syscall 54: ((arg[0] is non-negative FD && arg[1] == 0x1 && arg[2] == 0x9) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x1) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x4) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x5) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x6))
+syscall 55: (arg[0] is non-negative FD && arg[1] == 0x1 && arg[2] == 0x11)
+syscall 72: ((arg[1] == 0x2 && arg[2] == 0x1) || arg[1] == 0x406)
+syscall 107: true
+syscall 204: true
+syscall 288: true
+embedder control-attach
+syscall 47: arg[0] is non-negative FD
+syscall 51: true
+syscall 52: true
+syscall 54: ((arg[0] is non-negative FD && arg[1] == 0x1 && arg[2] == 0x9) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x1) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x4) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x5) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x6))
+syscall 55: (arg[0] is non-negative FD && arg[1] == 0x1 && arg[2] == 0x11)
+syscall 72: ((arg[1] == 0x2 && arg[2] == 0x1) || arg[1] == 0x406)
+syscall 73: (((arg[0] is non-negative FD && arg[1] == 0x5) || (arg[0] is non-negative FD && arg[1] == 0x6)) || (arg[0] is non-negative FD && arg[1] == 0x8))
+syscall 107: true
+syscall 204: true
+syscall 288: true
+embedder checkpoint-bind-attach
+syscall 47: arg[0] is non-negative FD
+syscall 51: true
+syscall 52: true
+syscall 54: ((arg[0] is non-negative FD && arg[1] == 0x1 && arg[2] == 0x9) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x1) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x4) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x5) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x6))
+syscall 55: (arg[0] is non-negative FD && arg[1] == 0x1 && arg[2] == 0x11)
+syscall 72: ((arg[1] == 0x2 && arg[2] == 0x1) || arg[1] == 0x406)
+syscall 73: (((arg[0] is non-negative FD && arg[1] == 0x5) || (arg[0] is non-negative FD && arg[1] == 0x6)) || (arg[0] is non-negative FD && arg[1] == 0x8))
+syscall 107: true
+syscall 204: true
+syscall 288: true
+attach linux locked=false allow=false bind=true volume=true
+attach linux locked=false allow=true bind=true volume=true
+attach linux locked=true allow=false bind=false volume=false
+attach linux locked=true allow=true bind=true volume=true
+attach android locked=false allow=false bind=true volume=true
+attach android locked=false allow=true bind=true volume=true
+attach android locked=true allow=false bind=false volume=false
+attach android locked=true allow=true bind=true volume=true
+attach darwin locked=false allow=false bind=true volume=true
+attach darwin locked=false allow=true bind=true volume=true
+attach darwin locked=true allow=false bind=false volume=true
+attach darwin locked=true allow=true bind=true volume=true
+attach windows locked=false allow=false bind=false volume=false
+attach windows locked=false allow=true bind=false volume=false
+attach windows locked=true allow=false bind=false volume=false
+attach windows locked=true allow=true bind=false volume=false
+mergeenv [] [] -> []
+mergeenv ["A=1" "B=2" "noeq"] ["B=3" "C=4" "=x" "bad" "A="] -> ["A=" "B=3" "noeq" "C=4"]
+mergeenv ["A=1" "A=2"] ["A=3"] -> ["A=1" "A=3"]
+tarname "a/b" -> "a/b" true
+tarname "/a/b/" -> "a/b" true
+tarname "./a" -> "a" true
+tarname "." -> "" false
+tarname "" -> "" false
+tarname "/" -> "" false
+tarname "a/../b" -> "" false
+tarname ".." -> "" false
+tarname "a\\..\\b" -> "" false
+tarname "a\\b" -> "a/b" true
+tarname "a//b/./c" -> "a/b/c" true
+tarname "..." -> "..." true
+tarname "a/..b" -> "a/..b" true
+bindaddrs [] loopback=false nonloopback=false ""=false "127.0.0.1"=false "::1"=false "10.0.0.1"=false "::ffff:10.0.0.1"=false "fe80::1%eth0"=false "x"=false
+bindaddrs [] loopback=false nonloopback=false ""=false "127.0.0.1"=false "::1"=false "10.0.0.1"=false "::ffff:10.0.0.1"=false "fe80::1%eth0"=false "x"=false
+bindaddrs ["127.0.0.1"] loopback=true nonloopback=false ""=true "127.0.0.1"=true "::1"=false "10.0.0.1"=false "::ffff:10.0.0.1"=false "fe80::1%eth0"=false "x"=false
+bindaddrs ["10.0.0.1" "::1"] loopback=true nonloopback=true ""=false "127.0.0.1"=false "::1"=true "10.0.0.1"=true "::ffff:10.0.0.1"=true "fe80::1%eth0"=false "x"=false
+bindaddrs ["localhost"] loopback=true nonloopback=false ""=false "127.0.0.1"=false "::1"=false "10.0.0.1"=false "::ffff:10.0.0.1"=false "fe80::1%eth0"=false "x"=false
+bindaddrs ["" "fe80::1%eth0"] loopback=true nonloopback=true ""=false "127.0.0.1"=false "::1"=false "10.0.0.1"=false "::ffff:10.0.0.1"=false "fe80::1%eth0"=false "x"=false
+bindaddrs ["0.0.0.0"] loopback=false nonloopback=true ""=false "127.0.0.1"=false "::1"=false "10.0.0.1"=false "::ffff:10.0.0.1"=false "fe80::1%eth0"=false "x"=false
+bindaddrs ["::ffff:127.0.0.1"] loopback=true nonloopback=false ""=true "127.0.0.1"=true "::1"=false "10.0.0.1"=false "::ffff:10.0.0.1"=false "fe80::1%eth0"=false "x"=false
+bindaddrs ["bogus"] loopback=false nonloopback=true ""=false "127.0.0.1"=false "::1"=false "10.0.0.1"=false "::ffff:10.0.0.1"=false "fe80::1%eth0"=false "x"=false
+portremove "" -> error empty port specification
+portremove "  " -> error empty port specification
+portremove "8080" -> {Proto: HostIP: HostPort:8080 GuestIP: GuestPort:0 HostSocket: GuestSocket:}
+portremove "8080/tcp" -> {Proto:tcp HostIP: HostPort:8080 GuestIP: GuestPort:0 HostSocket: GuestSocket:}
+portremove "8080/udp" -> {Proto:udp HostIP: HostPort:8080 GuestIP: GuestPort:0 HostSocket: GuestSocket:}
+portremove "8080/sctp" -> error unsupported protocol "sctp"
+portremove "0" -> error invalid port "0"
+portremove "99999" -> error invalid port "99999"
+portremove "x" -> error invalid port "x"
+portremove "127.0.0.1:8080:80" -> {Proto: HostIP:127.0.0.1 HostPort:8080 GuestIP:10.0.2.15 GuestPort:80 HostSocket: GuestSocket:}
+portremove "127.0.0.1:8080:80/tcp" -> {Proto:tcp HostIP:127.0.0.1 HostPort:8080 GuestIP:10.0.2.15 GuestPort:80 HostSocket: GuestSocket:}
+portremove "8080:80/udp" -> {Proto:udp HostIP:127.0.0.1 HostPort:8080 GuestIP:10.0.2.15 GuestPort:80 HostSocket: GuestSocket:}
+portremove "unix:/tmp/h.sock" -> {Proto: HostIP: HostPort:0 GuestIP: GuestPort:0 HostSocket:/tmp/h.sock GuestSocket:}
+portremove "unix:/tmp/h.sock:2375" -> {Proto:tcp HostIP: HostPort:0 GuestIP:10.0.2.15 GuestPort:2375 HostSocket:/tmp/h.sock GuestSocket:}
+portremove "unix:/tmp/h.sock:unix:/run/g.sock" -> {Proto:unix HostIP: HostPort:0 GuestIP: GuestPort:0 HostSocket:/tmp/h.sock GuestSocket:/run/g.sock}
+portremove "unix:" -> error invalid unix port specification "unix:"
+portremove "unix:  " -> error invalid unix port specification "unix:  "
+portremove "unix:rel.sock" -> {Proto: HostIP: HostPort:0 GuestIP: GuestPort:0 HostSocket:/work/rel.sock GuestSocket:}
+portremove "unix:~/h.sock" -> {Proto: HostIP: HostPort:0 GuestIP: GuestPort:0 HostSocket:/home/u/h.sock GuestSocket:}
+portremove "2375:unix:/run/d.sock" -> {Proto:unix HostIP:127.0.0.1 HostPort:2375 GuestIP: GuestPort:0 HostSocket: GuestSocket:/run/d.sock}
+portremove "a:b:c:d:e" -> error netbackend: invalid port forward format "a:b:c:d:e"
+signal "" -> error signal name is empty
+signal " " -> error signal name is empty
+signal "9" -> 9
+signal "SIGTERM" -> 15
+signal "term" -> 15
+signal "sigkill" -> 9
+signal " HUP " -> 1
+signal "0" -> error signal number 0 out of range [1, 64]
+signal "65" -> error signal number 65 out of range [1, 64]
+signal "-1" -> error signal number -1 out of range [1, 64]
+signal "64" -> 64
+signal "SIGBOGUS" -> error unknown POSIX signal "SIGBOGUS"
+signal "+5" -> 5
+signal "WINCH" -> 28
+signal "SIGRTMIN" -> error unknown POSIX signal "SIGRTMIN"
+filter [] -> true
+filter [] -> true
+filter ["exec"] -> true
+filter ["mount"] -> false
+filter ["type=exec"] -> true
+filter ["TYPE = exec"] -> true
+filter ["type=mount" "type=exec"] -> true
+filter ["type=exec" "action=exit"] -> false
+filter ["action=start" "pid=7"] -> true
+filter ["pid=8"] -> false
+filter ["missing=1"] -> false
+filter ["=x"] -> false
+filter [" " "exec"] -> true
+filter ["Pid=7"] -> true
+filter ["action = start " "type=exec"] -> true

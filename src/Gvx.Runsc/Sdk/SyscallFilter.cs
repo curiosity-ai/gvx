@@ -7,7 +7,7 @@
 // (DotnetFilters.Rules) and drops the cgo and Go-runtime-only rules. The
 // kvm deferred mmap trap is absent because the kvm platform of pkg/gvx is
 // not ported. Extension and helper process rules are absent because
-// extensions and Unix forwards are not ported.
+// extensions are not ported.
 
 using Gvx.Runsc;
 using Gvx.Runsc.Boot.Filter.Config;
@@ -61,6 +61,10 @@ public sealed partial class Sandbox
         (SyscallRules rules, SyscallRules denyRules) = FilterConfig.Rules(opt);
         rules.Merge(GvxSdk.EmbedderRules(_cfg, hostDirs, _volumes.Count > 0 || _rootVolume is not null));
         rules.Merge(DotnetFilters.Rules());
+        if (ControlListenerOf() is not null)
+        {
+            rules.Merge(GvxSdk.DotnetControlSocketRules());
+        }
         // .NET takes an advisory lock on every FileStream it opens and drops
         // it with flock(LOCK_UN) on close; the layer handles close after the
         // lockdown. The rule allows no other operation.
@@ -102,6 +106,9 @@ public static partial class GvxSdk
     private static ulong SysGetsockname => Nr(51, 204);
     private static ulong SysGetpeername => Nr(52, 205);
     private static ulong SysSetsockopt => Nr(54, 208);
+    private static ulong SysGetsockopt => Nr(55, 209);
+    private static ulong SysGeteuid => Nr(107, 175);
+    private static ulong SysRecvmsg => Nr(47, 212);
 
     // Go: unix.SizeofOpenHow, LOCK_*, FALLOC_FL_KEEP_SIZE, AT_* and STATX_* values.
     private const ulong SizeofOpenHow = 24;
@@ -113,7 +120,7 @@ public static partial class GvxSdk
     private const ulong StatxBasicStatsBtime = 0x7ff | 0x800;
     private const ulong SIsuid = 0x800;
     private const ulong FSetfd = 2, FdCloexec = 1, FDupfdCloexec = 1030;
-    private const ulong SolSocket = 1, SoKeepalive = 9;
+    private const ulong SolSocket = 1, SoKeepalive = 9, SoPeercred = 17;
     private const ulong IpprotoTCP = 6, TcpNodelay = 1, TcpKeepidle = 4, TcpKeepintvl = 5, TcpKeepcnt = 6;
     private const ulong SockStream = 1, SockDgram = 2, SockNonblock = 0x800, SockCloexec = 0x80000;
     private const ulong AfInet = 2, AfInet6 = 10;
@@ -183,8 +190,8 @@ public static partial class GvxSdk
             // descriptor.
             rules.Add(SysFlock, new PerArg(new NonNegativeFD(), new EqualTo(LockUN)));
         }
-        bool hasStreamForwards = false;
-        foreach (PortForward pf in cfg.PortForwards ?? [])
+        bool hasStreamForwards = cfg.CheckpointListener is not null || cfg.ControlListener is not null;
+        foreach (PortForward pf in hasStreamForwards ? [] : cfg.PortForwards ?? [])
         {
             if (pf.GuestSocket.Length != 0 || pf.HostSocket.Length != 0 || pf.Protocol is "" or "tcp" or "unix")
             {
@@ -203,6 +210,22 @@ public static partial class GvxSdk
                 new PerArg(new NonNegativeFD(), new EqualTo(IpprotoTCP), new EqualTo(TcpKeepidle)),
                 new PerArg(new NonNegativeFD(), new EqualTo(IpprotoTCP), new EqualTo(TcpKeepintvl)),
                 new PerArg(new NonNegativeFD(), new EqualTo(IpprotoTCP), new EqualTo(TcpKeepcnt))));
+        }
+        if (cfg.CheckpointListener is not null || cfg.ControlListener is not null)
+        {
+            // Control and checkpoint listeners verify the Unix peer UID with SO_PEERCRED.
+            rules.Add(SysGeteuid, new MatchAll());
+            rules.Add(SysGetsockopt, new PerArg(new NonNegativeFD(), new EqualTo(SolSocket), new EqualTo(SoPeercred)));
+            if (cfg.AllowVolumeAttach || cfg.AllowBindAttach)
+            {
+                // SCM_RIGHTS attachment receives pre-opened descriptors over
+                // the control socket and takes non-blocking flock locks on them.
+                rules.Add(SysRecvmsg, new PerArg(new NonNegativeFD()));
+                foreach (ulong op in (ulong[])[LockSH | LockNB, LockEX | LockNB, LockUN])
+                {
+                    rules.Add(SysFlock, new PerArg(new NonNegativeFD(), new EqualTo(op)));
+                }
+            }
         }
         if (cfg.NetworkMode == NetworkMode.NAT)
         {
@@ -224,6 +247,20 @@ public static partial class GvxSdk
         }
         return rules;
     }
+
+    /// <summary>
+    /// The calls of the .NET socket layer on control connections: Socket.Send
+    /// and Socket.Receive call sendto and recvfrom without an address, where
+    /// Go's net.Conn calls write and read, and the control connection reads
+    /// frames with recvmsg so it can take descriptors. See
+    /// docs/port/divergences.md.
+    /// </summary>
+    internal static SyscallRules DotnetControlSocketRules() => new(new Dictionary<ulong, ISyscallRule>
+    {
+        [Nr(44, 206)] = new PerArg(new NonNegativeFD(), new AnyValue(), new AnyValue(), new AnyValue(), new EqualTo(0), new EqualTo(0)),
+        [Nr(45, 207)] = new PerArg(new NonNegativeFD(), new AnyValue(), new AnyValue(), new AnyValue(), new EqualTo(0), new EqualTo(0)),
+        [Nr(47, 212)] = new PerArg(new NonNegativeFD()),
+    });
 
     /// <summary>
     /// The child reaping and forced-kill calls of helper processes that

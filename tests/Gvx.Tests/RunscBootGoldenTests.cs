@@ -343,6 +343,12 @@ public sealed partial class RunscBootGoldenTests
                 DumpStack(s.S, got);
                 i = SkipToNextCase(lines, i + 2);
             }
+            else if (line.StartsWith("case ckp ", StringComparison.Ordinal))
+            {
+                got.Add(line);
+                got.Add(CheckpointCase(line["case ckp ".Length..]));
+                i = SkipToNextCase(lines, i + 1);
+            }
             else if (line.StartsWith("case loopback ", StringComparison.Ordinal))
             {
                 got.Add(line);
@@ -367,6 +373,65 @@ public sealed partial class RunscBootGoldenTests
     }
 
     private sealed record NetstackStackHolder(TcpipStack S);
+
+    // The checkpoint cases of oracle/bootshadow (emitCheckpointCases).
+    private static string CheckpointCase(string c)
+    {
+        if (c.StartsWith("tsc ", StringComparison.Ordinal))
+        {
+            ulong[] a = c[4..].Split(' ').Select(x => ulong.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+            bool ok = Restorer.TscOffsetFromSnapshot(a[0], a[1], a[2], a[3], a[4], out ulong off);
+            return $"tsc offset={off} ok={B(ok)}";
+        }
+        if (c.StartsWith("hostfs ", StringComparison.Ordinal))
+        {
+            var m = JsonSerializer.Deserialize<Dictionary<string, string>>(c[7..]) ?? [];
+            string err = "";
+            var acc = Gvx.Runsc.Boot.Filter.Config.HostFSAccess.None;
+            try
+            {
+                acc = Loader.SavedHostFSAccess(m);
+            }
+            catch (InvalidOperationException e)
+            {
+                err = e.Message;
+            }
+            return $"hostfs {Gvx.Runsc.Boot.Filter.Config.HostFSAccessExtensions.String(acc)} err={Q(err)}";
+        }
+        // saveopts <annotations> <files> <gofer>
+        string rest = c["saveopts ".Length..];
+        int sp = rest.LastIndexOf(' ');
+        bool gofer = rest[(sp + 1)..] == "true";
+        rest = rest[..sp];
+        sp = rest.LastIndexOf(' ');
+        int files = int.Parse(rest[(sp + 1)..], CultureInfo.InvariantCulture);
+        var ann = JsonSerializer.Deserialize<Dictionary<string, string>>(rest[..sp]);
+        var fds = new List<HostFD>();
+        for (int k = 0; k < files; k++)
+        {
+            Assert.Equal(Gvx.Errors.Errno.NOERRNO, HostFD.Open("/dev/null", 0, 0, out HostFD? f));
+            fds.Add(f!);
+        }
+        try
+        {
+            var o = Loader.SaveOptsFromSpec(new Spec { Annotations = ann }, fds, gofer);
+            string json = JsonSerializer.Serialize(o, Gvx.Sentry.Control.Controlapi.ControlapiJson.Default.SaveOpts);
+            int n = o.Files?.Length ?? 0;
+            o.Close();
+            return $"saveopts files={n} {json}";
+        }
+        catch (InvalidOperationException e)
+        {
+            return $"saveopts err={Q(e.Message)}";
+        }
+        finally
+        {
+            foreach (HostFD f in fds)
+            {
+                f.Close();
+            }
+        }
+    }
 
     private static int SkipToNextCase(string[] lines, int i)
     {

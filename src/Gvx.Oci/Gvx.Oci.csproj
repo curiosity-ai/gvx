@@ -5,4 +5,8 @@
     <ProjectReference Include="..\Gvx.Erofs\Gvx.Erofs.csproj" />
     <ProjectReference Include="..\Gvx.Interop\Gvx.Interop.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- pkg/gvx control fs.import reads tar streams with the archive/tar port. -->
+    <InternalsVisibleTo Include="Gvx.Runsc" />
+  </ItemGroup>
 </Project>
