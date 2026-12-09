@@ -81,6 +81,18 @@ public class HostfsDarwinTests
         Assert.Equal("16 8", s_layout[$"{a} Fstore_t.Length"]);
         Assert.Equal(32, (int)Const(a, "sizeof Fstore_t"));
         Assert.Equal(16, (int)Const(a, "sizeof Timespec"));
+        // KqBackend passes Gvx.Interop.KeventT arrays to kevent(2).
+        Assert.Equal("0 8", s_layout[$"{a} Kevent_t.Ident"]);
+        Assert.Equal("8 2", s_layout[$"{a} Kevent_t.Filter"]);
+        Assert.Equal("10 2", s_layout[$"{a} Kevent_t.Flags"]);
+        Assert.Equal("12 4", s_layout[$"{a} Kevent_t.Fflags"]);
+        Assert.Equal("16 8", s_layout[$"{a} Kevent_t.Data"]);
+        Assert.Equal("24 8", s_layout[$"{a} Kevent_t.Udata"]);
+        Assert.Equal(DarwinLayout.KeventBytes, (int)Const(a, "sizeof Kevent_t"));
+        Assert.Equal(DarwinLayout.KeventBytes, System.Runtime.CompilerServices.Unsafe.SizeOf<Gvx.Interop.KeventT>());
+        Assert.Equal(8, (int)System.Runtime.InteropServices.Marshal.OffsetOf<Gvx.Interop.KeventT>(nameof(Gvx.Interop.KeventT.Filter)));
+        Assert.Equal(12, (int)System.Runtime.InteropServices.Marshal.OffsetOf<Gvx.Interop.KeventT>(nameof(Gvx.Interop.KeventT.Fflags)));
+        Assert.Equal(24, (int)System.Runtime.InteropServices.Marshal.OffsetOf<Gvx.Interop.KeventT>(nameof(Gvx.Interop.KeventT.Udata)));
     }
 
     [Theory]
@@ -106,6 +118,18 @@ public class HostfsDarwinTests
             ("hostfs.pcCaseSensitive", DarwinLayout.PcCaseSensitive),
             ("hostfs.darwinMaxSymlinkTargetLen", DarwinLayout.MaxSymlinkTargetLen),
             ("hostfs.direntBufferSize", DarwinLayout.DirentBufferSize),
+            ("O_EVTONLY", DarwinLayout.O_EVTONLY),
+            ("EVFILT_VNODE", DarwinLayout.EVFILT_VNODE), ("EVFILT_USER", DarwinLayout.EVFILT_USER),
+            ("EV_ADD", DarwinLayout.EV_ADD), ("EV_ENABLE", DarwinLayout.EV_ENABLE), ("EV_CLEAR", DarwinLayout.EV_CLEAR),
+            ("NOTE_TRIGGER", DarwinLayout.NOTE_TRIGGER), ("NOTE_DELETE", DarwinLayout.NOTE_DELETE),
+            ("NOTE_WRITE", DarwinLayout.NOTE_WRITE), ("NOTE_EXTEND", DarwinLayout.NOTE_EXTEND),
+            ("NOTE_ATTRIB", DarwinLayout.NOTE_ATTRIB), ("NOTE_LINK", DarwinLayout.NOTE_LINK),
+            ("NOTE_RENAME", DarwinLayout.NOTE_RENAME), ("NOTE_REVOKE", DarwinLayout.NOTE_REVOKE),
+            ("F_SETFD", DarwinLayout.F_SETFD), ("FD_CLOEXEC", DarwinLayout.FD_CLOEXEC),
+            ("hostfs.kqueueMaxChildren", KqBackend.KqueueMaxChildren),
+            ("hostfs.kqueueMaxRegistrations", KqBackend.KqueueMaxRegistrations),
+            ("hostfs.watchBackendDescriptors", KqBackend.WatchBackendDescriptors),
+            ("hostfs.vnodeNotes", KqBackend.VnodeNotes), ("hostfs.wakeIdent", (long)KqBackend.WakeIdent),
         ];
         foreach ((string name, long value) in want)
         {
