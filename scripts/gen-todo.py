@@ -270,6 +270,7 @@ PORTED = {
     "pkg/sentry/platform/ptrace/stubfilter": "Gvx.Platform/Ptrace/Stubfilter.cs",
     "pkg/sentry/platform/kvm/mmapfilter": "Gvx.Platform/Kvm/Mmapfilter.cs",
     "pkg/sentry/platform/kvm": "Gvx.Platform/Kvm/ (amd64 host side over IKvmHost; guest entry, arm64, TSC offset vDSO, and ioeventfd not ported)",
+    "pkg/sentry/platform/slimvm": "Gvx.Platform/Slimvm/ (amd64 host side over ISlimvmHost; guest entry not ported)",
     "pkg/safecopy": "Gvx.Memory/Safecopy/ (fault recovery not portable)",
     "pkg/sentry/hostfd": "Gvx.Sentry/Hostfd/",
     "pkg/aio": "Gvx.Host/Aio/",
@@ -340,7 +341,7 @@ PORTED = {
     "pkg/tcpip/network/internal/ip": "Gvx.Tcpip/Network/Internal/Ip/ (DAD and GMP Restore included)",
 }
 PARTIAL = {
-    "pkg/gvx": "Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter); remaining: control handlers, checkpoint and restore, extensions, Unix forwards, ext4lite and ephemeral volumes, WireGuard mode, kvm platform, system info probes",
+    "pkg/gvx": "Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards); remaining: control handlers and the control-protocol Unix forward requests, checkpoint and restore, extensions, WireGuard mode, kvm platform, the Windows and macOS host files",
     "pkg/sentry/socket/hostinet": "Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore",
     "runsc/boot": "Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command); remaining: restore/checkpoint, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log",
     "pkg/sentry/fsimpl/gofer": "Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes); remaining: save/restore",

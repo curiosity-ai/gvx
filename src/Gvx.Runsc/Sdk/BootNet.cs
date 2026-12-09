@@ -122,6 +122,7 @@ public sealed partial class Sandbox
         var pf = new PortForwarder(_cfg.Tuning);
         pf.SetBandwidthShaper(_bandwidth);
         pf.SetNATPolicy(_natPolicy);
+        pf.SetGuestUnixDialer(DialGuestUnix);
         if (_forwards.Count > 0)
         {
             var rules = new List<PortForwardRule>(_forwards.Count);
