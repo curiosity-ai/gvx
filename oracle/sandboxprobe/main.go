@@ -91,6 +91,10 @@ func main() {
 		}
 		return
 	}
+	if len(args) >= 1 && args[0] == "ckp" {
+		ckpProbe(args[1:])
+		return
+	}
 	if len(args) >= 1 && args[0] == "fs" {
 		fsOps(args[1:])
 		return
