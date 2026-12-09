@@ -22,6 +22,12 @@ public partial struct MappableNoHugepages
 {
 }
 
+/// <summary>The saved fields of Go pkg/sentry/memmap.MappableNoTrackMappings.</summary>
+[Savable("pkg/sentry/memmap.MappableNoTrackMappings")]
+public partial struct MappableNoTrackMappings
+{
+}
+
 /// <summary>The saved fields of Go pkg/sentry/memmap.MappingFlatSegment.</summary>
 [Savable("pkg/sentry/memmap.MappingFlatSegment")]
 public partial struct MappingFlatSegment
@@ -45,4 +51,11 @@ public partial struct MappingOfRange
 public partial struct MappingSet
 {
     public global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Sentry.Memmap.MappingFlatSegment> root;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/memmap.NoMapInternal.</summary>
+[Savable("pkg/sentry/memmap.NoMapInternal")]
+public partial struct NoMapInternal
+{
+    public global::Gvx.State.GoEmpty NoBufferedIOFallback;
 }

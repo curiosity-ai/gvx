@@ -445,10 +445,8 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             _refs.LoadRefs(this, m.refs.refCount.value);
             Xattrs.FromModel(m.xattrs);
             Volatile.Write(ref _mode, m.mode.value);
-            if (m.accessACL is not null || m.defaultACL is not null)
-            {
-                throw new StateException("POSIX ACLs are not restored by the port");
-            }
+            _accessACL = Vfs.PosixACLModels.Load(l, m.accessACL);
+            _defaultACL = Vfs.PosixACLModels.Load(l, m.defaultACL);
             Volatile.Write(ref _nlink, m.nlink.value);
             Volatile.Write(ref _uid, m.uid.value);
             Volatile.Write(ref _gid, m.gid.value);

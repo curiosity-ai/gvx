@@ -53,7 +53,7 @@ public sealed partial class Registry
                 return Errno.ENOSPC;
             }
             Credentials creds = AuthPkg.CredentialsFromContext(ctx);
-            var q = new Queue(new IpcObject(Reg.UserNS, key, creds, creds, mode), KtimePkg.NowFromContext(ctx));
+            var q = new Queue(this, new IpcObject(Reg.UserNS, key, creds, creds, mode), KtimePkg.NowFromContext(ctx));
             Errno rerr = Reg.Register(q);
             if (rerr != Errno.NOERRNO)
             {
@@ -149,8 +149,9 @@ public sealed class Message : ILinked<Message>
 }
 
 /// <summary>A SysV message queue (Go msgqueue.Queue).</summary>
-public sealed class Queue : Ipc.IMechanism
+public sealed partial class Queue : Ipc.IMechanism
 {
+    private readonly Registry _registry;
     internal readonly Lock Mu = new();
     private bool _dead;
     private readonly IpcObject _obj;
@@ -166,8 +167,9 @@ public sealed class Queue : Ipc.IMechanism
     private int _sendPID;
     private int _receivePID;
 
-    internal Queue(IpcObject obj, KTime changeTime)
+    internal Queue(Registry registry, IpcObject obj, KTime changeTime)
     {
+        _registry = registry;
         _obj = obj;
         _changeTime = changeTime;
     }

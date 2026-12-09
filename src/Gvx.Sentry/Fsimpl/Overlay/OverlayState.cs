@@ -253,10 +253,8 @@ internal sealed partial class Dentry
         m.refs = S.I64(Volatile.Read(ref Refs));
         m.fs = Fs.ToModel(s);
         m.mode = S.U32(Mode);
-        if (AccessACL is not null || DefaultACL is not null)
-        {
-            throw new StateException("POSIX ACLs are not saved by the port");
-        }
+        m.accessACL = Vfs.PosixACLModels.ToModel(AccessACL, s);
+        m.defaultACL = Vfs.PosixACLModels.ToModel(DefaultACL, s);
         m.uid = S.U32(Uid);
         m.gid = S.U32(Gid);
         m.copiedUp = S.U32((uint)Volatile.Read(ref CopiedUp));
@@ -334,6 +332,8 @@ internal sealed partial class Dentry
         d.Mode = m.mode.value;
         d.Uid = m.uid.value;
         d.Gid = m.gid.value;
+        d.AccessACL = Vfs.PosixACLModels.Load(l, m.accessACL);
+        d.DefaultACL = Vfs.PosixACLModels.Load(l, m.defaultACL);
         d.CopiedUp = (int)m.copiedUp.value;
         d.Parent = Load(l, m.parent);
         d.Name = m.name;

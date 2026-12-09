@@ -230,6 +230,7 @@ public sealed partial class KernelLog
             _records.RemoveRange(0, _first);
             _first = 0;
         }
+        GrowRecordsCap(_records.Count + 1);
         _records.Add(r);
         _used += r.BlockSize();
     }
@@ -598,7 +599,7 @@ public sealed partial class Kernel
     /// </summary>
     public bool SetKernelLogBufLen(long bufLen)
     {
-        var entry = s_kernelLogs.GetValue(this, _ => new KernelLogEntry());
+        var entry = KernelLogEntryFor();
         lock (entry.Mu)
         {
             if (entry.Log is not null)
@@ -639,7 +640,7 @@ public sealed partial class Kernel
     /// <summary>Binds l as the ring of the kernel after restore (Go AttachKernelLog).</summary>
     public void AttachKernelLog(KernelLog l)
     {
-        var entry = s_kernelLogs.GetValue(this, _ => new KernelLogEntry());
+        var entry = KernelLogEntryFor();
         lock (entry.Mu)
         {
             entry.BufLen = l.BufLen();
@@ -651,7 +652,7 @@ public sealed partial class Kernel
     /// <summary>The kernel log ring, allocated on first access (Go KernelLog).</summary>
     public KernelLog KernelLog()
     {
-        var entry = s_kernelLogs.GetValue(this, _ => new KernelLogEntry());
+        var entry = KernelLogEntryFor();
         lock (entry.Mu)
         {
             if (entry.Log is null)
@@ -661,6 +662,18 @@ public sealed partial class Kernel
             }
             return entry.Log;
         }
+    }
+
+    // The log entry of the kernel; creating it creates the extension state
+    // (Go: kernelLogEntryFor).
+    private KernelLogEntry KernelLogEntryFor()
+    {
+        if (s_kernelLogs.TryGetValue(this, out var entry))
+        {
+            return entry;
+        }
+        EnsureExtState();
+        return s_kernelLogs.GetValue(this, _ => new KernelLogEntry());
     }
 
     // Go: kernelUptimeFunc. Binds only a weak reference to the kernel.

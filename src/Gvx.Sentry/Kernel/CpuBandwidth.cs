@@ -581,6 +581,12 @@ public sealed partial class CPUBandwidth
                 return;
             }
             _restoredPending = false;
+            // A loaded node reads the clock of the Kernel that activates it,
+            // which gives now; Go has one host clock.
+            if (k is not null)
+            {
+                _clock = k.BandwidthClock;
+            }
             if (_periodNS > 0)
             {
                 _periodEnd += now;

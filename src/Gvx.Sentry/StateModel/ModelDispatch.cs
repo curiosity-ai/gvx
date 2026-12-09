@@ -149,6 +149,8 @@ internal static class ModelDispatch
                 ?? Cg2.CpuCtrl.SourceModel(s, live)
                 ?? Cg2.MemoryCtrl.SourceModel(s, live)
                 ?? Cg2.IoCtrl.SourceModel(s, live)
+                ?? Cg2.Pids.SourceModel(s, live)
+                ?? Cg2.CpusetCtrl.SourceModel(s, live)
                 ?? Fsimpl.Sys.SysModels.Model(s, live)
                 ?? Fsimpl.Proc.ProcModels.Model(s, live)
                 ?? Fsimpl.Host.HostModels.Model(s, live)
@@ -162,6 +164,8 @@ internal static class ModelDispatch
                 ?? Fsimpl.Overlay.OverlayModels.Model(s, live)
                 ?? StateModelHooks.ExternalModel?.Invoke(s, live)
                 ?? Fsimpl.Cgroupfs.CgroupfsModels.Model(s, live)
+                ?? Devices.Tpuproxy.Vfio.VfioModels.Model(s, live)
+                ?? Devices.Nvproxy.NvproxyModels.Model(s, live)
                 ?? throw new StateException($"{live.GetType().FullName} is not saved by the port"),
         };
     }
@@ -290,6 +294,8 @@ internal static class ModelDispatch
         _ => Fsimpl.Overlay.OverlayModels.FileDescriptionModel(s, impl)
             ?? Devices.Memdev.MemdevModels.VfsfdModel(s, impl)
             ?? StateModelHooks.ExternalFileDescription?.Invoke(s, impl)
+            ?? Devices.Tpuproxy.Vfio.VfioModels.VfsfdModel(s, impl)
+            ?? Devices.Nvproxy.NvproxyModels.VfsfdModel(s, impl)
             ?? throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

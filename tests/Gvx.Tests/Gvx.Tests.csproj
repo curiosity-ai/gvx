@@ -45,6 +45,8 @@
     <ProjectReference Include="..\..\tools\Gvx.Gvxshim.Cli\Gvx.Gvxshim.Cli.csproj" ReferenceOutputAssembly="false" />
     <!-- MetricserverGoldenTests runs the metric server executable. -->
     <ProjectReference Include="..\..\tools\Gvx.MetricServer.Cli\Gvx.MetricServer.Cli.csproj" ReferenceOutputAssembly="false" />
+    <!-- WebhookGoldenTests runs the admission webhook executable. -->
+    <ProjectReference Include="..\..\tools\Gvx.Webhook.Cli\Gvx.Webhook.Cli.csproj" ReferenceOutputAssembly="false" />
     <!-- ShimV1GoldenTests runs the runsc shim executable. -->
     <ProjectReference Include="..\..\tools\Gvx.ShimRunsc.Cli\Gvx.ShimRunsc.Cli.csproj" ReferenceOutputAssembly="false" />
     <!-- SafecopyProbeTests runs the safecopy probe executable. -->

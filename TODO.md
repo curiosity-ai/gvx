@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 342 of 368 packages, 633329 of 911046 non-test Go lines (69.52%).
+Ported: 349 of 371 packages, 654525 of 911460 non-test Go lines (71.81%).
 
 ### Level 0
 
@@ -161,6 +161,7 @@ Ported: 342 of 368 packages, 633329 of 911046 non-test Go lines (69.52%).
 - [x] `pkg/tcpip/link/sharedmem/pipe` (502 lines): `Gvx.Tcpip/Link/Sharedmem/Pipe/`
 - [x] `pkg/timing` (990 lines): `Gvx.Sentry/Timing/`
 - [x] `pkg/xdp` (1099 lines): `Gvx.Host/Xdp/ (BPF loader is tools/xdp/cmd)`
+- [x] `webhook/pkg/injector` (266 lines): `Gvx.Runsc/Webhook/ (admission handler over the generated k8s.io type model, resource.Quantity, metav1.Time, jsonpatch, CreateConfiguration through the client-go subset)`
 
 ### Level 5
 
@@ -174,12 +175,14 @@ Ported: 342 of 368 packages, 633329 of 911046 non-test Go lines (69.52%).
 - [x] `pkg/sentry/uniqueid` (63 lines): `Gvx.Sentry/UniqueId/`
 - [x] `pkg/tcpip/link/sharedmem/queue` (390 lines): `Gvx.Tcpip/Link/Sharedmem/Queue/`
 - [x] `runsc/starttime` (136 lines): `Gvx.Sentry/Starttime/`
+- [x] `webhook/pkg/cli` (122 lines): `Gvx.Runsc/Webhook/Cli.cs (flags, in-cluster config, HTTPS server, ChooseHostInterface)`
 
 ### Level 6
 
 - [x] `pkg/abi/linux` (38348 lines): `Gvx.Abi/Generated and Gvx.Abi/Linux.*.cs (TaskSize host probing moves to the platform layer)`
 - [x] `pkg/buffer` (1779 lines): `Gvx.Buffer/`
 - [x] `runsc/config` (3011 lines): `Gvx.Runsc/Config/`
+- [x] `webhook` (26 lines): `tools/Gvx.Webhook.Cli/ (WebhookCli.Main)`
 
 ### Level 7
 
@@ -377,8 +380,8 @@ Ported: 342 of 368 packages, 633329 of 911046 non-test Go lines (69.52%).
 - [x] `pkg/sentry/fsimpl/pipefs` (337 lines): `Gvx.Sentry/Fsimpl/Pipefs/`
 - [x] `pkg/sentry/fsimpl/sockfs` (237 lines): `Gvx.Sentry/Fsimpl/Sockfs/`
 - [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (save and restore of regular files, directories, symbolic links, device files, and named pipes through the state model; tar and fscheckpoint deferred)`
-- [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/`
-- [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/`
+- [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/ (save and restore through the state model)`
+- [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/ (save and restore through the state model)`
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
 - [x] `runsc/cmd/sandboxsetup` (1770 lines): `Gvx.Runsc/Cmd/Sandboxsetup/`
 - [x] `runsc/cmd/sentry/forwardcmd` (845 lines): `Gvx.Runsc/Cmd/Sentry/Forwardcmd/`
@@ -414,12 +417,12 @@ Ported: 342 of 368 packages, 633329 of 911046 non-test Go lines (69.52%).
 ### Level 20
 
 - [x] `pkg/sentry/devices/memdev` (957 lines): `Gvx.Sentry/Devices/Memdev/ (with /dev/kmsg)`
-- [ ] `pkg/sentry/devices/nvproxy` (8470 lines): partial, `Gvx.Sentry/Devices/Nvproxy/ (frontend, UVM, UVM tools, and nvidia-caps devices, driver ABI tables, seccomp rules, device remapping); remaining: checkpoint and restore of driver objects, DriverABIInfo (tools only)`
+- [ ] `pkg/sentry/devices/nvproxy` (8470 lines): partial, `Gvx.Sentry/Devices/Nvproxy/ (frontend, UVM, UVM tools, and nvidia-caps devices, driver ABI tables, seccomp rules, device remapping, save and restore of files and driver objects through the state model); remaining: DriverABIInfo (tools only)`
 - [x] `pkg/sentry/devices/rdmaproxy` (1978 lines): `Gvx.Sentry/Devices/Rdmaproxy/ (uverbs devices, RDMA_VERBS_IOCTL translation, page mirroring, event FDs, driver registry, seccomp rules)`
-- [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines): partial, `Gvx.Sentry/Devices/Tpuproxy/Accel/ (gasket device files, buffer pinning, interrupts, mmap); remaining: checkpoint and restore of open files`
-- [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines): partial, `Gvx.Sentry/Devices/Tpuproxy/Vfio/ (container, TPU group, and PCI device files, DMA pinning, mmap, device remapping types); remaining: checkpoint and restore of open files`
+- [x] `pkg/sentry/devices/tpuproxy/accel` (2994 lines): `Gvx.Sentry/Devices/Tpuproxy/Accel/ (gasket device files, buffer pinning, interrupts, mmap; like Go, a kernel with accel devices does not save)`
+- [x] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines): `Gvx.Sentry/Devices/Tpuproxy/Vfio/ (container, TPU group, and PCI device files, DMA pinning, mmap, device remapping, save and restore through the state model)`
 - [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
-- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model, child cgroups with their base control files, event files, and open control files included; memory.max enforcer and cpu.max budgets); remaining: the control file sources of the cpu, cpuset, io, memory, and pids controllers, the kernel log, reported memory, and task CPU meters of the saved root state, and pausing the enforcer before a save`
+- [x] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): `Gvx.Sentry/Fsimpl/Cgroup2fs/ (memory.max enforcer and cpu.max budgets; save and restore through the state model, with child cgroups, controller control files, event files, open control files, and the root state of memory.stat)`
 - [x] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): `Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them; save and restore through the state model)`
 - [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [x] `pkg/sentry/fsimpl/fuse` (6024 lines): `Gvx.Sentry/Fsimpl/Fuse/`
@@ -457,14 +460,14 @@ Ported: 342 of 368 packages, 633329 of 911046 non-test Go lines (69.52%).
 ### Level 23
 
 - [x] `pkg/sentry/devices/tundev` (284 lines): `Gvx.Sentry/Devices/Tundev/`
-- [ ] `pkg/sentry/fsimpl/sys` (4691 lines): partial, `Gvx.Sentry/Fsimpl/Sys/ (extension topologies of ext_xplat.go; save and restore through the state model; disk, net link, host, error, kcov, and bpffs inodes not saved yet); remaining: the RDMA tree (rdma.go)`
+- [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/ (extension topologies of ext_xplat.go, the RDMA tree of rdma.go; save and restore through the state model, link, disk, error, and bpffs inodes included; host and kcov inodes are not ported)`
 - [x] `pkg/sentry/socket/unix` (1334 lines): `Gvx.Sentry/Socket/Unix/`
 - [x] `runsc/boot/filter/config` (1740 lines): `Gvx.Runsc/Boot/Filter/Config/`
 
 ### Level 24
 
 - [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/ (save and restore of imported pipes, files, and host TTYs exposed through devpts external replicas, through the state model, with host FDs remapped by restore key); remaining: save/restore of host file mappings and partly read pipe buffers`
-- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys with its conntrack files, task directories, and net directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of file descriptions other than kernfs ones`
+- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys with its conntrack files, per-link conf and neigh files, and bridge switches, task directories, and net directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of file descriptions other than kernfs ones`
 - [x] `pkg/sentry/socket/netlink` (1947 lines): `Gvx.Sentry/Socket/Netlink/`
 - [x] `runsc/boot/filter` (162 lines): `Gvx.Runsc/Boot/Filter/`
 
@@ -493,7 +496,7 @@ Ported: 342 of 368 packages, 633329 of 911046 non-test Go lines (69.52%).
 ### Level 28
 
 - [x] `pkg/rungvx` (12888 lines): `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine), restore, push`
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy and tpuproxy checkpoints, the sysfs RDMA tree, plugin networks, NAT blob, compat log`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints and rootfs upper layer extraction, fscheckpoint, autosave, the nvproxy and TPU device remap metadata of save and restore (nvproxy.go, tpuproxy.go), plugin networks, NAT blob, compat log`
 
 ### Level 29
 
@@ -556,9 +559,6 @@ Ported: 342 of 368 packages, 633329 of 911046 non-test Go lines (69.52%).
 - `tools/gvisorlint` (235 lines): Go linter
 - `tools/upstream` (6651 lines): Go repository tool
 - `tools/gostateify/internal/testfixture` (339 lines): replaced by Gvx.State.Generators
-- `webhook/pkg/injector` (266 lines): test-only: Kubernetes e2e pod mutation (k8s.io API types, jsonpatch); no C# caller
-- `webhook/pkg/cli` (122 lines): test-only: serves the Kubernetes e2e admission webhook
-- `webhook` (26 lines): test-only: Kubernetes admission webhook of upstream gVisor's Kubernetes e2e runs (namespace e2e); gvx never deploys it
 - `tools/androidprobe` (422 lines): Android is out of scope
 - `pkg/sentry/platform/kvm/mmapfilter` (68 lines): serves only the kvm platform
 - `pkg/sentry/platform/slimvm` (3125 lines): guest entry runs the Go runtime in guest ring 0, which .NET cannot do; removed by decision

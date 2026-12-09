@@ -69,12 +69,16 @@ internal static class IpcModels
     internal static object? Model(ModelSaver s, object live) => live switch
     {
         Shm shm => shm.ToModel(s),
+        Semaphore.Set set => set.ToModel(s),
+        Msgqueue.Queue q => q.ToModel(s),
         _ => null,
     };
 
     internal static object? Live(ModelLoader l, object m) => m switch
     {
         M.Shm shm => Shm.Load(l, shm),
+        StateModel.Sentry.Kernel.Semaphore.Set set => Semaphore.Set.Load(l, set),
+        StateModel.Sentry.Kernel.Msgqueue.Queue q => Msgqueue.Queue.Load(l, q),
         _ => null,
     };
 }

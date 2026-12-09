@@ -8,4 +8,7 @@ package main
 
 import (
 	_ "github.com/containerd/containerd/v2/pkg/identifiers"
+	_ "github.com/mattbaird/jsonpatch"
+	_ "k8s.io/client-go/kubernetes"
+	_ "z.gfire.dev/gvx/webhook/pkg/injector"
 )

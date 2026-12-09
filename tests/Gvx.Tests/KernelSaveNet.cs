@@ -20,7 +20,7 @@ namespace Gvx.Tests;
 internal static class KernelSaveNet
 {
     /// <summary>The scenarios whose root network namespace holds a netstack (Go kernelSaveNet).</summary>
-    public static bool HasNet(string name) => name is "netlo" or "netudp" or "nettcp" or "procnet" or "neterrq" or "procsys";
+    public static bool HasNet(string name) => name is "netlo" or "netudp" or "nettcp" or "procnet" or "neterrq" or "procsys" or "procconf" or "sysdev";
 
     /// <summary>
     /// A root network namespace whose netstack has runsc's protocols and

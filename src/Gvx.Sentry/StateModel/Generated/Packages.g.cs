@@ -3,6 +3,7 @@
 using Gvx.State;
 
 [assembly: GoPackage("pkg/abi/linux", "z.gfire.dev/gvx/pkg/abi/linux")]
+[assembly: GoPackage("pkg/abi/nvgpu", "z.gfire.dev/gvx/pkg/abi/nvgpu")]
 [assembly: GoPackage("pkg/atomicbitops", "z.gfire.dev/gvx/pkg/atomicbitops")]
 [assembly: GoPackage("pkg/bitmap", "z.gfire.dev/gvx/pkg/bitmap")]
 [assembly: GoPackage("pkg/bpf", "z.gfire.dev/gvx/pkg/bpf")]
@@ -16,7 +17,9 @@ using Gvx.State;
 [assembly: GoPackage("pkg/sentry/blockdev", "z.gfire.dev/gvx/pkg/sentry/blockdev")]
 [assembly: GoPackage("pkg/sentry/checkpoint", "z.gfire.dev/gvx/pkg/sentry/checkpoint")]
 [assembly: GoPackage("pkg/sentry/devices/memdev", "z.gfire.dev/gvx/pkg/sentry/devices/memdev")]
+[assembly: GoPackage("pkg/sentry/devices/nvproxy", "z.gfire.dev/gvx/pkg/sentry/devices/nvproxy")]
 [assembly: GoPackage("pkg/sentry/devices/nvproxy/nvconf", "z.gfire.dev/gvx/pkg/sentry/devices/nvproxy/nvconf")]
+[assembly: GoPackage("pkg/sentry/devices/tpuproxy/vfio", "z.gfire.dev/gvx/pkg/sentry/devices/tpuproxy/vfio")]
 [assembly: GoPackage("pkg/sentry/devices/ttydev", "z.gfire.dev/gvx/pkg/sentry/devices/ttydev")]
 [assembly: GoPackage("pkg/sentry/devices/tundev", "z.gfire.dev/gvx/pkg/sentry/devices/tundev")]
 [assembly: GoPackage("pkg/sentry/fsimpl/cgroup2fs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs")]

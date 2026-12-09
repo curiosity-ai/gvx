@@ -1,0 +1,40 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> topen 1 vfio 0x2
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1]
+  h open /dev/vfio/vfio flags=0x20002 = vfio#1
+> topen 1 tpu7 0x2
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1]
+  h open /dev/vfio/7 flags=0x20002 = 7#1
+> tioctlv 1 0 0x3b66 3
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1]
+  h ioctl vfio#1 0x3b66 arg=0x3 = 0
+> tioctl 1 1 0x3b68 00000000 4
+= 1 0 out=00000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1]
+  h ioctl 7#1 0x3b68 fd0=vfio#1 = 0
+> tioctl 1 1 0x3b6a 303030303a30303a30352e3000 0
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:pci#1]
+  h ioctl 7#1 0x3b6a "0000:00:05.0" = pcidev#1
+> tioctl 1 0 0x3b71 2000000003000000[+0]00001000000000000010000000000000 32
+= 1 0 out=2000000003000000[+0]00001000000000000010000000000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:pci#1]
+  h mmap len=0x1000 prot=0x0 flags=0x22 fd=-1
+  h mremap len=0x1000 flags=0x3
+  h ioctl vfio#1 0x3b71 2000000003000000000000000000000000001000000000000010000000000000 p8=len=4096,fnv=4553c0cf = 0
+  h munmap len=0x1000
+> fork 1
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:pci#1]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:pci#1]
+> save
+> restore
+  h open /dev/vfio/vfio flags=0x20002 = vfio#2
+  h open /dev/vfio/9 flags=0x20002 = 9#1
+> resave
+> accel save
+= error encoding error: struct sync.Mutex does not implement SaverLoader:
+> killall

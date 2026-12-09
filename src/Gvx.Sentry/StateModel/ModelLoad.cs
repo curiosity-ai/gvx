@@ -149,6 +149,8 @@ internal static class ModelLoad
                 ?? Cg2.CpuCtrl.SourceFromModel(l, m)
                 ?? Cg2.MemoryCtrl.SourceFromModel(l, m)
                 ?? Cg2.IoCtrl.SourceFromModel(l, m)
+                ?? Cg2.Pids.SourceFromModel(l, m)
+                ?? Cg2.CpusetCtrl.SourceFromModel(l, m)
                 ?? Fsimpl.Sys.SysModels.Live(l, m)
                 ?? Fsimpl.Proc.ProcModels.Live(l, m)
                 ?? Fsimpl.Host.HostModels.Live(l, m)
@@ -162,6 +164,8 @@ internal static class ModelLoad
                 ?? Fsimpl.Overlay.OverlayModels.Live(l, m)
                 ?? StateModelHooks.ExternalLive?.Invoke(l, m)
                 ?? Fsimpl.Cgroupfs.CgroupfsModels.Live(l, m)
+                ?? Devices.Tpuproxy.Vfio.VfioModels.Live(l, m)
+                ?? Devices.Nvproxy.NvproxyModels.Live(l, m)
                 ?? throw new StateException($"{m.GetType().FullName} is not restored by the port"),
         };
     }

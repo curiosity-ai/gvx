@@ -239,7 +239,7 @@ internal sealed class SemWaiter : ILinked<SemWaiter>
 }
 
 /// <summary>A semaphore set (Go semaphore.Set).</summary>
-public sealed class Set : Ipc.IMechanism
+public sealed partial class Set : Ipc.IMechanism
 {
     private readonly Registry _registry;
     private readonly Lock _mu = new();
