@@ -5,6 +5,7 @@
 
 using System.Buffers.Binary;
 using System.Globalization;
+using System.Text;
 using Gvx.Errors;
 using Gvx.Interop;
 using Gvx.Runsc.Boot.Sentryapi;
@@ -556,23 +557,79 @@ public sealed partial class Sandbox
         return args;
     }
 
-    /// <summary>The netdevs of RDMA ports, to keep them out of netstack (Go: rdmaNetdevs).</summary>
-    private static HashSet<string>? RdmaNetdevs()
+    private const int NETLINK_RDMA = 20;
+    private const ushort RDMA_NL_NLDEV = 5;
+    private const ushort RDMA_NLDEV_CMD_GET = 1;
+    private const ushort RDMA_NLDEV_CMD_PORT_GET = 5;
+    private const ushort RDMA_NLDEV_ATTR_DEV_INDEX = 1;
+    private const ushort RDMA_NLDEV_ATTR_DEV_NAME = 2;
+    private const ushort RDMA_NLDEV_ATTR_NDEV_NAME = 51;
+
+    /// <summary>
+    /// The netdevs of RDMA ports in the current network namespace, to keep
+    /// them out of netstack (Go: rdmaNetdevs). It lists the devices as
+    /// vishvananda's RdmaLinkList does, then dumps the ports of each.
+    /// </summary>
+    internal static HashSet<string>? RdmaNetdevs()
     {
-        // RDMA netlink is not ported. Go returns nil when the kernel lacks
-        // it, which is what an RDMA-less host gives.
-        int fd = Posix.Socket(HostNetlink.AF_NETLINK, 3 /* SOCK_RAW */ | LinuxAbi.SOCK_CLOEXEC, 20 /* NETLINK_RDMA */);
-        if (fd < 0)
+        Errno err = HostNetlink.Open(NETLINK_RDMA, out HostNetlink? nl);
+        if (err is Errno.EPROTONOSUPPORT or Errno.EOPNOTSUPP)
         {
-            Errno e = Gvx.Host.HostErrno.FromResult(fd);
-            if (e is Errno.EPROTONOSUPPORT or Errno.EOPNOTSUPP)
+            return null;
+        }
+        if (err != Errno.NOERRNO)
+        {
+            throw new RunscException($"listing RDMA devices: {err.HostMessage()}");
+        }
+        using (nl)
+        {
+            err = nl!.Execute((RDMA_NL_NLDEV << 10) + RDMA_NLDEV_CMD_GET, HostNetlink.NLM_F_ACK | HostNetlink.NLM_F_DUMP, [], 0, out List<byte[]> devs);
+            if (err is Errno.EPROTONOSUPPORT or Errno.EOPNOTSUPP)
             {
                 return null;
             }
-            throw new RunscException($"listing RDMA devices: {e.HostMessage()}");
+            if (err != Errno.NOERRNO)
+            {
+                throw new RunscException($"listing RDMA devices: {err.HostMessage()}");
+            }
+            var netdevs = new HashSet<string>(StringComparer.Ordinal);
+            foreach (byte[] dev in devs)
+            {
+                uint index = 0;
+                string name = "";
+                foreach ((ushort type, byte[] value) in HostNetlink.ParseAttrs(dev))
+                {
+                    if (type == RDMA_NLDEV_ATTR_DEV_INDEX && value.Length >= 4)
+                    {
+                        index = BinaryPrimitives.ReadUInt32LittleEndian(value);
+                    }
+                    else if (type == RDMA_NLDEV_ATTR_DEV_NAME && value.Length > 0)
+                    {
+                        name = Encoding.UTF8.GetString(value, 0, value.Length - 1);
+                    }
+                }
+                var body = new List<byte>();
+                byte[] idx = new byte[4];
+                BinaryPrimitives.WriteUInt32LittleEndian(idx, index);
+                HostNetlink.AddAttr(body, RDMA_NLDEV_ATTR_DEV_INDEX, idx);
+                err = nl.Execute((RDMA_NL_NLDEV << 10) + RDMA_NLDEV_CMD_PORT_GET, HostNetlink.NLM_F_ACK | HostNetlink.NLM_F_DUMP, body.ToArray(), 0, out List<byte[]> ports);
+                if (err != Errno.NOERRNO)
+                {
+                    throw new RunscException($"listing ports for RDMA device {GoText.Quote(name)}: {err.HostMessage()}");
+                }
+                foreach (byte[] port in ports)
+                {
+                    foreach ((ushort type, byte[] value) in HostNetlink.ParseAttrs(port))
+                    {
+                        if (type == RDMA_NLDEV_ATTR_NDEV_NAME)
+                        {
+                            netdevs.Add(Encoding.UTF8.GetString(value).TrimEnd('\0'));
+                        }
+                    }
+                }
+            }
+            return netdevs;
         }
-        Posix.Close(fd);
-        throw new RunscException("listing RDMA devices: RDMA netlink is not supported by this port");
     }
 
     // Go's %v of a *sentryapi.Route.
@@ -1267,9 +1324,30 @@ public sealed partial class Sandbox
         }
         if (conf.ReproduceNftables || conf.ReproduceNAT)
         {
-            // Scraping iptables needs the iptables ABI (Go: checkNftables,
-            // writeNATBlob), which this port does not have yet.
-            throw new RunscException("failed to write NAT blob: reproducing the host NAT table is not supported by this port yet");
+            GoFile? f;
+            try
+            {
+                if (conf.ReproduceNftables)
+                {
+                    Log.Infof($"reproing nftables");
+                    f = CheckNftables();
+                }
+                else
+                {
+                    Log.Infof($"reproing legacy tables");
+                    f = WriteNATBlob();
+                }
+            }
+            catch (RunscException e)
+            {
+                throw new RunscException($"failed to write NAT blob: {e.Message}", e);
+            }
+            if (f is not null)
+            {
+                args.NATBlob = true;
+                toClose.Add(f);
+                files.Add(f);
+            }
         }
     }
 }

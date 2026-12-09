@@ -16,6 +16,7 @@ package kernelgolden
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
@@ -35,15 +36,18 @@ import (
 
 	"z.gfire.dev/gvx/pkg/abi/linux"
 	"z.gfire.dev/gvx/pkg/abi/nvgpu"
+	"z.gfire.dev/gvx/pkg/context"
 	"z.gfire.dev/gvx/pkg/errors/linuxerr"
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/hostarch"
+	"z.gfire.dev/gvx/pkg/rand"
 	"z.gfire.dev/gvx/pkg/sentry/arch"
 	"z.gfire.dev/gvx/pkg/sentry/devices/nvproxy/nvconf"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/memmap"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
 
+	"gvx.oracle/statecanon"
 	"gvx.oracle/NVPROXYTMP/nvproxy"
 )
 
@@ -1023,4 +1027,146 @@ func TestGoldenNvproxy(t *testing.T) {
 		t.Fatal(err)
 	}
 	file.Close()
+}
+
+// nvSaveScript opens nvidia0 and nvidia-uvm, and allocates a
+// root client with a device and a subdevice, before nvproxysave's
+// checkpoint. The objects form a chain, so the restore replays them in one
+// order whatever Go's map order, and one frontend file keeps the
+// proxy's file set in one order.
+func nvSaveScript() []string {
+	var l []string
+	add := func(format string, args ...any) { l = append(l, fmt.Sprintf(format, args...)) }
+	h := func(v uint32) nvgpu.Handle { return nvgpu.Handle{Val: v} }
+	const (
+		client = 0xc1d00001
+		device = 0x5c000001
+		subdev = 0x5c000002
+	)
+	alloc := func(fd int, root, parent, obj, class uint32, params string, paramsSize int) {
+		p := nvgpu.NVOS64_PARAMETERS{HRoot: h(root), HObjectParent: h(parent), HObjectNew: h(obj), HClass: nvgpu.ClassID(class), ParamsSize: uint32(paramsSize)}
+		s := nvMarshal(&p)
+		if params != "" {
+			s = nvPtr(s, 16, 256) + "@256:" + params
+		}
+		add("nvioctl 1 %d %s %s %d", fd, feCmd(nvgpu.NV_ESC_RM_ALLOC, p.SizeBytes()), s, p.SizeBytes())
+	}
+	add("nvopen 1 nvidia0 0x2")
+	add("nvopen 1 nvidia-uvm 0x2")
+	alloc(0, client, client, client, nvgpu.NV01_ROOT_CLIENT, "00000000", 4)
+	dev := nvgpu.NV0080_ALLOC_PARAMETERS{DeviceID: 0, HClientShare: h(client), VASpaceSize: 0x1000}
+	alloc(0, client, client, device, nvgpu.NV01_DEVICE_0, nvMarshal(&dev), dev.SizeBytes())
+	sub := nvgpu.NV2080_ALLOC_PARAMETERS{SubDeviceID: 0}
+	alloc(0, client, device, subdev, nvgpu.NV20_SUBDEVICE_0, nvMarshal(&sub), sub.SizeBytes())
+	add("fork 1")
+	return l
+}
+
+// nvHostMask names the saved host fd numbers of nvproxy files, which the
+// scripted host's eventfds give, and the sentry addresses of captured
+// allocation parameters.
+func nvHostMask(typ, field string) bool {
+	switch typ {
+	case "pkg/abi/nvgpu.NVOS64_PARAMETERS":
+		return field == "PAllocParms" || field == "PRightsRequested"
+	case "pkg/sentry/devices/nvproxy.frontendFD", "pkg/sentry/devices/nvproxy.uvmFD", "pkg/sentry/devices/nvproxy.frontendFDMemmapFile":
+		return field == "hostFD"
+	case "pkg/sentry/fsutil.MmapPreciseFile":
+		return field == "fd"
+	}
+	return false
+}
+
+// nvWriteState writes state to dir/name, keeping the committed stream when
+// it encodes the same graphs.
+func nvWriteState(t *testing.T, dir, name string, state []byte) []byte {
+	old, err := os.ReadFile(filepath.Join("..", "..", "tests", "golden", "nvproxy", name))
+	if err == nil && statecanon.SameGraphMasked(old, state, nvHostMask) {
+		state = old
+	}
+	if err := os.WriteFile(filepath.Join(dir, name), state, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return state
+}
+
+// TestGoldenNvproxySave writes nvproxysave.txt, the script and host calls
+// of a checkpoint of open nvproxy files with driver objects, with
+// nvproxysave.state, the SaveTo output, and nvproxysave.reload.state, the
+// SaveTo output of its restore. The restore remaps GPU minor 0 and device
+// instance 0 to minor 1 and instance 1, reopens the host files, and
+// replays NV_ESC_RM_ALLOC for each object. The host calls of a restore are
+// sorted, because Go opens the files in map order.
+func TestGoldenNvproxySave(t *testing.T) {
+	dir := os.Getenv("GVX_GOLDEN_NVPROXY")
+	if dir == "" {
+		t.Skip("GVX_GOLDEN_NVPROXY is not set")
+	}
+	nvproxy.Init()
+	host := &nvHost{names: make(map[int]string), opens: make(map[string]int)}
+	nvproxy.HostSyscall = host.syscall
+	nvproxy.HostSyscall6 = host.syscall6
+	nvproxy.HostOpenat = host.openat
+	nvproxy.HostClose = host.close
+	s := &nvState{
+		host:    host,
+		pending: make(map[kernel.ThreadID]nvPending),
+		scratch: make(map[any]hostarch.Addr),
+		opens:   make(map[string]int),
+	}
+	kernelExtraSyscalls = s.syscalls
+	defer func() { kernelExtraSyscalls = nil }()
+	remap, err := nvproxy.MakeDeviceRemapping([]nvproxy.DeviceRemapID{{Minor: 0, DeviceInstance: 0}}, []nvproxy.DeviceRemapID{{Minor: 1, DeviceInstance: 1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	kernelRestoreExtraContext = func(ctx context.Context) context.Context {
+		return context.WithValue(ctx, nvproxy.CtxDeviceRemapping, remap)
+	}
+	defer func() { kernelRestoreExtraContext = nil }()
+	oldReader := rand.Reader
+	rand.Reader = kernelZeroReader{}
+	defer func() { rand.Reader = oldReader }()
+	kernelStartFdnotifier(t)
+	var out bytes.Buffer
+	w := bufio.NewWriter(&out)
+	hostLines := func(sorted bool) {
+		l := host.drain()
+		if sorted {
+			sort.Strings(l)
+		}
+		for _, h := range l {
+			fmt.Fprintf(w, "  h %s\n", h)
+		}
+	}
+	kernelBubble(t, func(t *testing.T) {
+		fs := procfsFeatureSet()
+		f := newKernelFixtureOpts(t, w, kernelFixtureOpts{bubble: true, featureSet: &fs})
+		s.setup(t)
+		f.dump()
+		for _, line := range nvSaveScript() {
+			s.op(t, line)
+		}
+		f.quiesce()
+		fmt.Fprintf(w, "> save\n")
+		state := kernelSave(t, f)
+		hostLines(true)
+		state = nvWriteState(t, dir, "nvproxysave.state", state)
+		fmt.Fprintf(w, "> restore\n")
+		r := kernelRestore(t, f, state)
+		hostLines(true)
+		fmt.Fprintf(w, "> resave\n")
+		nvWriteState(t, dir, "nvproxysave.reload.state", kernelSave(t, r))
+		hostLines(true)
+		fmt.Fprintf(w, "> killall\n")
+		f.k.Kill(linux.WaitStatusExit(0))
+		f.k.WaitExited()
+		hostLines(true)
+	})
+	if err := w.Flush(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "nvproxysave.txt"), out.Bytes(), 0o644); err != nil {
+		t.Fatal(err)
+	}
 }

@@ -59,6 +59,13 @@ public class MmapFileRefs
     // (the sign bit) once MappableRelease has been called.
     private Gvx.AtomicBitops.Int64 _refs;
 
+    /// <summary>The saved reference word (Go: the refs field), for checkpoints.</summary>
+    internal long SavedRefs
+    {
+        get => _refs.Load();
+        set => _refs.Store(value);
+    }
+
     /// <summary>Implements MmapFile.MappableRelease.</summary>
     public void MappableRelease()
     {

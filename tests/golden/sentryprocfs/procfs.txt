@@ -4082,3 +4082,187 @@ e /sys/dev/char/226:130 lnk 0777 1 0 0
 l /sys/dev/char/226:128 -> ../../devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128
 l /sys/dev/char/226:129 -> ../../devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129
 l /sys/dev/char/226:130 -> ../../devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130
+# sysfs rdma
+mount 0 ok
+d /sys/devices/pci0000:0c n=3
+e /sys/devices/pci0000:0c/0000:0c:01.0 dir 0755 4 0 0
+e /sys/devices/pci0000:0c/pci_bus dir 0755 3 0 0
+e /sys/devices/pci0000:0c/power reg 0444 1 0 0
+d /sys/devices/pci0000:0c/0000:0c:01.0 n=8
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0 dir 0755 5 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/class reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/local_cpulist reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/local_cpus reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/numa_node reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/pci_bus dir 0755 3 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/subsystem lnk 0777 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/vendor reg 0444 1 0 0
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0 n=12
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/config reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/device reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/driver lnk 0777 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband dir 0755 3 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs dir 0755 3 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/local_cpulist reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/local_cpus reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net dir 0755 3 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/numa_node reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/subsystem lnk 0777 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/uevent reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/vendor reg 0444 1 0 0
+q /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/config "\xb3\x15!\x10\x00\x7f"
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/device
+| 0x1021
+l /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/driver -> ../../../../bus/pci/drivers/mlx5_core
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband n=1
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0 dir 0755 3 0 0
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0 n=4
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/device lnk 0777 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/fw_ver reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/node_type reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports dir 0755 3 0 0
+l /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/device -> ../../../0000:0d:00.0
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/fw_ver
+| 28.39.1002
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/node_type
+| 1: CA
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports n=1
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1 dir 0755 7 0 0
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1 n=9
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/cap_mask reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/counters dir 0755 2 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs dir 0755 4 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gids dir 0755 2 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/hw_counters dir 0755 2 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/link_layer reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/pkeys dir 0755 2 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/rate reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/state reg 0444 1 0 0
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/cap_mask
+| 0x00010000
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/counters n=1
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/counters/port_rcv_data reg 0444 1 0 0
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/counters/port_rcv_data err 2
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs n=2
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/ndevs dir 0755 2 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/types dir 0755 2 0 0
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/ndevs n=2
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/ndevs/0 reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/ndevs/1 reg 0444 1 0 0
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/ndevs/0 err 2
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/ndevs/1 err 2
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/types n=2
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/types/0 reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/types/1 reg 0444 1 0 0
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/types/0 err 2
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gid_attrs/types/1 err 2
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gids n=2
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gids/0 reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gids/1 reg 0444 1 0 0
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gids/0 err 2
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/gids/1 err 2
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/hw_counters n=1
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/hw_counters/out_of_buffer reg 0444 1 0 0
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/hw_counters/out_of_buffer err 2
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/link_layer
+| Ethernet
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/pkeys n=1
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/pkeys/0 reg 0444 1 0 0
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/pkeys/0 err 2
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/rate err 2
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0/ports/1/state err 2
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs n=1
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs/uverbs0 dir 0755 2 0 0
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs/uverbs0 n=4
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs/uverbs0/abi_version reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs/uverbs0/dev reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs/uverbs0/device lnk 0777 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs/uverbs0/ibdev reg 0444 1 0 0
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs/uverbs0/abi_version
+| 1
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs/uverbs0/dev
+| 231:192
+l /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs/uverbs0/device -> ../../../0000:0d:00.0
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs/uverbs0/ibdev
+| gvxtest_ib0
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/local_cpulist
+| 0-3
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/local_cpus
+| f
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net n=1
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net/gvxeth9 dir 0755 2 0 0
+d /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net/gvxeth9 n=4
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net/gvxeth9/address reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net/gvxeth9/device lnk 0777 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net/gvxeth9/mtu reg 0444 1 0 0
+e /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net/gvxeth9/speed reg 0444 1 0 0
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net/gvxeth9/address
+| 02:00:00:00:00:09
+l /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net/gvxeth9/device -> ../../../0000:0d:00.0
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net/gvxeth9/mtu
+| 9000
+f /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net/gvxeth9/speed err 22
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/numa_node
+| -1
+l /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/subsystem -> ../../../../bus/pci
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/uevent
+| DRIVER=mlx5_core
+| PCI_CLASS=20000
+r /sys/devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/vendor
+| 0x15b3
+r /sys/devices/pci0000:0c/0000:0c:01.0/class
+| 0x060400
+r /sys/devices/pci0000:0c/0000:0c:01.0/local_cpulist
+| 2-3
+r /sys/devices/pci0000:0c/0000:0c:01.0/local_cpus
+| c
+r /sys/devices/pci0000:0c/0000:0c:01.0/numa_node
+| 0
+d /sys/devices/pci0000:0c/0000:0c:01.0/pci_bus n=1
+e /sys/devices/pci0000:0c/0000:0c:01.0/pci_bus/0000:0d dir 0755 2 0 0
+d /sys/devices/pci0000:0c/0000:0c:01.0/pci_bus/0000:0d n=0
+l /sys/devices/pci0000:0c/0000:0c:01.0/subsystem -> ../../../bus/pci
+r /sys/devices/pci0000:0c/0000:0c:01.0/vendor
+| 0x8086
+d /sys/devices/pci0000:0c/pci_bus n=1
+e /sys/devices/pci0000:0c/pci_bus/0000:0c dir 0755 2 0 0
+d /sys/devices/pci0000:0c/pci_bus/0000:0c n=0
+r /sys/devices/pci0000:0c/power
+| on
+d /sys/class/infiniband n=1
+e /sys/class/infiniband/gvxtest_ib0 lnk 0777 1 0 0
+l /sys/class/infiniband/gvxtest_ib0 -> ../../devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband/gvxtest_ib0
+d /sys/class/infiniband_verbs n=2
+e /sys/class/infiniband_verbs/abi_version reg 0444 1 0 0
+e /sys/class/infiniband_verbs/uverbs0 lnk 0777 1 0 0
+r /sys/class/infiniband_verbs/abi_version
+| 6
+l /sys/class/infiniband_verbs/uverbs0 -> ../../devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/infiniband_verbs/uverbs0
+d /sys/class/net n=1
+e /sys/class/net/gvxeth9 lnk 0777 1 0 0
+l /sys/class/net/gvxeth9 -> ../../devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0/net/gvxeth9
+d /sys/class/pci_bus n=2
+e /sys/class/pci_bus/0000:0c lnk 0777 1 0 0
+e /sys/class/pci_bus/0000:0d lnk 0777 1 0 0
+l /sys/class/pci_bus/0000:0c -> ../../devices/pci0000:0c/pci_bus/0000:0c
+l /sys/class/pci_bus/0000:0d -> ../../devices/pci0000:0c/0000:0c:01.0/pci_bus/0000:0d
+d /sys/bus n=1
+e /sys/bus/pci dir 0755 4 0 0
+d /sys/bus/pci n=2
+e /sys/bus/pci/devices dir 0755 2 0 0
+e /sys/bus/pci/drivers dir 0755 3 0 0
+d /sys/bus/pci/devices n=2
+e /sys/bus/pci/devices/0000:0c:01.0 lnk 0777 1 0 0
+e /sys/bus/pci/devices/0000:0d:00.0 lnk 0777 1 0 0
+l /sys/bus/pci/devices/0000:0c:01.0 -> ../../../devices/pci0000:0c/0000:0c:01.0
+l /sys/bus/pci/devices/0000:0d:00.0 -> ../../../devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0
+d /sys/bus/pci/drivers n=1
+e /sys/bus/pci/drivers/mlx5_core dir 0755 2 0 0
+d /sys/bus/pci/drivers/mlx5_core n=1
+e /sys/bus/pci/drivers/mlx5_core/0000:0d:00.0 lnk 0777 1 0 0
+l /sys/bus/pci/drivers/mlx5_core/0000:0d:00.0 -> ../../../../devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0
+mount 1 err RDMA sysfs path "sys/x" is not under devices/
+mount 2 err RDMA sysfs path "devices/a b" contains unsafe component "a b"
+mount 3 err unsafe RDMA device names "ib/0"/"uverbs0"
+mount 4 err RDMA sysfs path "class/x" is not under devices/
+mount 5 err RDMA snapshot contains no devices/ paths

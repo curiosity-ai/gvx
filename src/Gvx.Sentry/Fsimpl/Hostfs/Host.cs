@@ -844,6 +844,51 @@ internal partial class HostRoot
         }
     }
 
+    /// <summary>rename: renames the entry oldRel to newRel, both relative to the root (inode_unix.go).</summary>
+    public virtual Errno Rename(string oldRel, string newRel) => WithTwoParents(oldRel, newRel, 0);
+
+    /// <summary>
+    /// exchange: swaps the entries oldRel and newRel with renameat2
+    /// RENAME_EXCHANGE, or renameatx_np RENAME_SWAP on macOS
+    /// (rename_flags_unix.go).
+    /// </summary>
+    public virtual Errno Exchange(string oldRel, string newRel) => WithTwoParents(oldRel, newRel, Gvx.Abi.Linux.RENAME_EXCHANGE);
+
+    // withTwoParents: walks both parents and runs renameat2 with flags.
+    private Errno WithTwoParents(string oldRel, string newRel, uint flags)
+    {
+        if (oldRel == "." || newRel == ".")
+        {
+            return Errno.EBUSY;
+        }
+        Errno err = WalkParent(oldRel, out int oldParent, out string oldName, out List<int>? oldOpened);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            err = WalkParent(newRel, out int newParent, out string newName, out List<int>? newOpened);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            try
+            {
+                byte[] o = CName(oldName), n = CName(newName);
+                return FromResult(Retry((oldParent, o, newParent, n, flags), static s => HostSys.Renameat2(s.oldParent, s.o, s.newParent, s.n, s.flags)));
+            }
+            finally
+            {
+                Release(newOpened);
+            }
+        }
+        finally
+        {
+            Release(oldOpened);
+        }
+    }
+
     public virtual Errno RenameAt(int oldDir, string oldName, int newDir, string newName) => Rename2At(oldDir, oldName, newDir, newName, 0);
 
     /// <summary>renameat2 with flags, used for RENAME_EXCHANGE.</summary>

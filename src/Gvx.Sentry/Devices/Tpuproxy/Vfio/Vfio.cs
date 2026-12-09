@@ -1,7 +1,7 @@
 // Port of pkg/sentry/devices/tpuproxy/vfio (vfio.go, vfio_fd.go, tpu_fd.go,
 // pci_device_fd.go, the *_mmap.go files, devaddr_range.go, the devaddr_set.go
 // instantiation, and the remapping types of save_restore.go): the TPUv5
-// VFIO proxy. Checkpoint and restore of the file descriptions is not ported.
+// VFIO proxy. VfioState.cs holds checkpoint and restore.
 
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
@@ -734,6 +734,15 @@ internal sealed class PciDeviceFD(TpuProxyState tpuproxy) : VfioHostFD, IMappabl
     public string DeviceAddress = "";
     private readonly Lock _mapsMu = new();
     private readonly MappingSet _mappings = new();
+
+    /// <summary>Reports whether no address space maps the device, for checkpoints.</summary>
+    internal bool MappingsEmpty()
+    {
+        lock (_mapsMu)
+        {
+            return _mappings.IsEmpty();
+        }
+    }
     public readonly MmapPreciseFile MemmapFile = new();
 
     public override void Release(IContext ctx)

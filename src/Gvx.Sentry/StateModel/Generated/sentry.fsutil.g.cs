@@ -83,3 +83,52 @@ public sealed partial class MmapCachedFile
     public global::System.Collections.Generic.Dictionary<ulong, long>? refs;
     public global::Gvx.Sentry.StateModel.Sentry.Fsutil.FrameRefSet memAcct;
 }
+
+/// <summary>The saved fields of Go pkg/sentry/fsutil.MmapFileRefs.</summary>
+[Savable("pkg/sentry/fsutil.MmapFileRefs")]
+public sealed partial class MmapFileRefs
+{
+    public object? Closer;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refs = new();
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsutil.MmapNoInternalFile.</summary>
+[Savable("pkg/sentry/fsutil.MmapNoInternalFile")]
+public sealed partial class MmapNoInternalFile
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Memmap.NoMapInternal NoMapInternal;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.MmapFileRefs MmapFileRefs = new();
+    [GoType("int")]
+    public long fd;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsutil.MmapPreciseFile.</summary>
+[Savable("pkg/sentry/fsutil.MmapPreciseFile")]
+public partial struct MmapPreciseFile
+{
+    public global::Gvx.State.GoEmpty NoBufferedIOFallback;
+    [GoType("int")]
+    public long fd;
+    public byte memType;
+    public bool addrMustEqualFileOffset;
+    public bool mappableReleased;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.RefsSet refs;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsutil.refsFlatSegment.</summary>
+[Savable("pkg/sentry/fsutil.refsFlatSegment")]
+public partial struct RefsFlatSegment
+{
+    public ulong Start;
+    public ulong End;
+    public ulong Value;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsutil.refsSet.</summary>
+[Savable("pkg/sentry/fsutil.refsSet")]
+public partial struct RefsSet
+{
+    public global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Sentry.Fsutil.RefsFlatSegment> root;
+}

@@ -48,6 +48,7 @@ import (
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/hostarch"
 	"z.gfire.dev/gvx/pkg/rand"
+	"z.gfire.dev/gvx/pkg/rdma"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/proc"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/sys"
 	"z.gfire.dev/gvx/pkg/sentry/inet"
@@ -182,6 +183,8 @@ func procfsErrno(err error) int {
 type procfsDumper struct {
 	f *kernelFixture
 	w *bufio.Writer
+	// noIno leaves inode numbers out of walks, for trees built in map order.
+	noIno bool
 }
 
 func (d *procfsDumper) pop(t *kernel.Task, path string, follow bool) (*vfs.PathOperation, func()) {
@@ -401,7 +404,11 @@ func (d *procfsDumper) walk(t *kernel.Task, path string, skip map[string]bool) {
 	for _, i := range inos {
 		is = append(is, strconv.FormatUint(i, 10))
 	}
-	fmt.Fprintf(d.w, "d %s n=%d inos=%s\n", path, len(names), strings.Join(is, ","))
+	if d.noIno {
+		fmt.Fprintf(d.w, "d %s n=%d\n", path, len(names))
+	} else {
+		fmt.Fprintf(d.w, "d %s n=%d inos=%s\n", path, len(names), strings.Join(is, ","))
+	}
 	d.w.Write(lines.Bytes())
 	for _, e := range entries {
 		switch e.st.Mode & linux.S_IFMT {
@@ -667,6 +674,7 @@ func TestGoldenProcfs(t *testing.T) {
 		fmt.Fprintf(d.w, "ls /proc %s\n", strings.Join(names, " "))
 	})
 	procfsTopologies(f, d)
+	procfsRDMA(f, d)
 	if err := w.Flush(); err != nil {
 		t.Fatal(err)
 	}
@@ -758,6 +766,83 @@ func procfsTopologies(f *kernelFixture, d *procfsDumper) {
 		}
 		for _, p := range []string{"/sys/devices/pci0000:00", "/sys/class/drm", "/sys/class/misc", "/sys/bus", "/sys/dev/char"} {
 			d.walk(t, p, nil)
+		}
+	})
+}
+
+// procfsRDMASnapshot is the RDMA snapshot that procfsRDMA mounts: a root
+// complex, a bridge on host NUMA node 1 of nodes 0 and 1, and a ConnectX
+// function bound to mlx5_core with one port and one netdev. Live port files
+// read host sysfs paths of a device name no host has.
+var procfsRDMASnapshot = &rdma.Snapshot{
+	VerbsABIVersion: "6\n",
+	PCINodes: []rdma.PCINode{
+		{Path: "devices/pci0000:0c", Attrs: map[string]string{"power": "on\n", "bad name": "x"}},
+		{Path: "devices/pci0000:0c/0000:0c:01.0", Attrs: map[string]string{
+			"vendor": "0x8086\n", "class": "0x060400\n", "numa_node": "1\n",
+			"local_cpus": "ff\n", "local_cpulist": "0-7\n",
+		}},
+		{Path: "devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0", Attrs: map[string]string{
+			"uevent": "DRIVER=mlx5_core\nPCI_CLASS=20000\n", "vendor": "0x15b3\n", "device": "0x1021\n",
+			"numa_node": "-1\n", "local_cpus": "1\n", "local_cpulist": "0\n",
+		}, Config: []byte{0xb3, 0x15, 0x21, 0x10, 0x00, 0x7f}},
+	},
+	Devices: []rdma.Device{{
+		Uverbs:     "uverbs0",
+		IBDev:      "gvxtest_ib0",
+		LeafPCI:    "devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0",
+		Dev:        "231:192\n",
+		ABIVersion: "1\n",
+		IBAttrs:    map[string]string{"node_type": "1: CA\n", "fw_ver": "28.39.1002\n"},
+		Ports: map[string]rdma.Port{"1": {
+			StaticAttrs:    map[string]string{"link_layer": "Ethernet\n", "cap_mask": "0x00010000\n"},
+			LiveAttrs:      []string{"state", "rate"},
+			GIDNames:       []string{"0", "1"},
+			PKeyNames:      []string{"0"},
+			CounterNames:   []string{"port_rcv_data"},
+			HWCounterNames: []string{"out_of_buffer"},
+		}},
+		NetDevs: []rdma.NetDev{
+			{Name: "gvxeth9", Attrs: map[string]string{"address": "02:00:00:00:00:09\n", "mtu": "9000\n"}, ErrAttrs: map[string]int32{"speed": 22, "duplex": 0}},
+			{Name: "bad/name"},
+		},
+	}},
+	NUMA: &rdma.NUMA{Aggregate: map[string]string{"has_cpu": "0-1\n"}},
+}
+
+// procfsRDMA mounts sysfs with the RDMA tree of procfsRDMASnapshot over
+// /sys and walks it, then mounts snapshots that fail. Go builds the tree
+// in map order, so the walk leaves inode numbers out. Appended after
+// procfsTopologies.
+func procfsRDMA(f *kernelFixture, d *procfsDumper) {
+	d.step("sysfs rdma")
+	bad := []*rdma.Snapshot{
+		{PCINodes: []rdma.PCINode{{Path: "sys/x"}}},
+		{PCINodes: []rdma.PCINode{{Path: "devices/a b"}}},
+		{Devices: []rdma.Device{{LeafPCI: "devices/pci0000:00", IBDev: "ib/0", Uverbs: "uverbs0"}}},
+		{Devices: []rdma.Device{{LeafPCI: "class/x"}}},
+		{},
+	}
+	f.run(1, func(t *kernel.Task) {
+		vfsObj := t.Kernel().VFS()
+		root := t.FSContext().RootDirectory()
+		defer root.DecRef(t)
+		for i, snap := range append([]*rdma.Snapshot{procfsRDMASnapshot}, bad...) {
+			pop := &vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse("/sys")}
+			opts := &vfs.MountOptions{GetFilesystemOptions: vfs.GetFilesystemOptions{InternalData: &sys.InternalData{RDMASysfs: snap}}}
+			if _, err := vfsObj.MountAt(t, t.Credentials(), "none", pop, sys.Name, opts); err != nil {
+				fmt.Fprintf(d.w, "mount %d err %v\n", i, err)
+				continue
+			}
+			fmt.Fprintf(d.w, "mount %d ok\n", i)
+			if i != 0 {
+				continue
+			}
+			d.noIno = true
+			for _, p := range []string{"/sys/devices/pci0000:0c", "/sys/class/infiniband", "/sys/class/infiniband_verbs", "/sys/class/net", "/sys/class/pci_bus", "/sys/bus"} {
+				d.walk(t, p, nil)
+			}
+			d.noIno = false
 		}
 	})
 }

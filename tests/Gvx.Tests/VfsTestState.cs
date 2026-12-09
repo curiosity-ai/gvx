@@ -490,6 +490,14 @@ internal sealed class VtState
             case "rename":
             {
                 uint flags = Has(f.AsSpan(3), "noreplace") ? (uint)Linux.RENAME_NOREPLACE : 0;
+                if (Has(f.AsSpan(3), "exchange"))
+                {
+                    flags |= Linux.RENAME_EXCHANGE;
+                }
+                if (Has(f.AsSpan(3), "whiteout"))
+                {
+                    flags |= Linux.RENAME_WHITEOUT;
+                }
                 var oldpop = Pop(Bytes(f[1]), false, f.AsSpan(3));
                 var newpop = Pop(Bytes(f[2]), false, f.AsSpan(3));
                 return Err(VfsObj.RenameAt(ctx, Creds, ref oldpop, ref newpop, new RenameOptions { Flags = flags }));
