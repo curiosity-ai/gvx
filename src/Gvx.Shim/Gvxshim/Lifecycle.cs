@@ -249,7 +249,7 @@ public static class ShimLifecycle
     /// <summary>Go: probeReady.</summary>
     public static void ProbeReady(ShimContext ctx, StateRecord record)
     {
-        Socket conn = Platform.DialLocal(ctx, record.Task.Address);
+        ShimConn conn = Platform.DialLocal(ctx, record.Task.Address);
         using var client = new Client(new DeadlineConnection(new DeadlineSocket(conn), ctx.DeadlineTimestamp));
         long timeout = ctx.HasDeadline ? (long)(ctx.Remaining.TotalNanoseconds) : 0;
         ConnectResponse response;
@@ -366,13 +366,15 @@ public static class ShimLifecycle
             taskOwned = Platform.ListenLocal(startup, paths, stop: false);
             stopOwned = Platform.ListenLocal(startup, paths, stop: true);
             using var logContext = new CancellationTokenSource();
-            LogOutput log = UnixLogSink.OpenLog(logContext.Token, paths, config.Prepared.Log, timeout);
+            LogOutput log = OperatingSystem.IsWindows()
+                ? WinLogSink.OpenLog(logContext.Token, paths, config.Prepared.Log, timeout)
+                : UnixLogSink.OpenLog(logContext.Token, paths, config.Prepared.Log, timeout);
             ControlState? state = null;
             Defer.Run(() =>
             {
                 DateTime handoffDeadline = DateTime.UtcNow + timeout;
                 state = new ControlState(handoffDeadline, timeout);
-                Serve(startup, identity, timeout, reportOutput, config, (OwnerListener)taskOwned.Listener, (OwnerListener)stopOwned.Listener, taskOwned.Ref, stopOwned.Ref, state, handoffDeadline, signals);
+                Serve(startup, identity, timeout, reportOutput, config, (IShimListener)taskOwned.Listener, (IShimListener)stopOwned.Listener, taskOwned.Ref, stopOwned.Ref, state, handoffDeadline, signals);
             }, () =>
             {
                 DateTime deadline = DateTime.UtcNow + timeout;
@@ -413,7 +415,7 @@ public static class ShimLifecycle
     private static Exception? CloseListener(IListener listener) => Platform.Try(listener.Close);
 
     private static void Serve(ShimContext startup, InstanceIdentity identity, TimeSpan timeout, int reportOutput, StartupConfig config,
-        OwnerListener taskListener, OwnerListener stopListener, EndpointRef taskRef, EndpointRef stopRef, ControlState state, DateTime handoffDeadline, ManualResetEventSlim signals)
+        IShimListener taskListener, IShimListener stopListener, EndpointRef taskRef, EndpointRef stopRef, ControlState state, DateTime handoffDeadline, ManualResetEventSlim signals)
     {
         var service = Service.Create(identity, config.Prepared.Generation, (uint)Environment.ProcessId, state, false);
         var server = new Server();

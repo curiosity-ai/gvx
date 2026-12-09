@@ -1,0 +1,300 @@
+{"fn":"ParseReference","in":"alpine","out":{"Registry":"docker.io","Repository":"library/alpine","Tag":"latest","Digest":"","String":"docker.io/library/alpine:latest","Familiar":"alpine:latest","FamiliarName":"alpine","BaseURL":"https://registry-1.docker.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"alpine:3.20","out":{"Registry":"docker.io","Repository":"library/alpine","Tag":"3.20","Digest":"","String":"docker.io/library/alpine:3.20","Familiar":"alpine:3.20","FamiliarName":"alpine","BaseURL":"https://registry-1.docker.io","ManifestReference":"3.20","Err":""}}
+{"fn":"ParseReference","in":"library/alpine","out":{"Registry":"docker.io","Repository":"library/alpine","Tag":"latest","Digest":"","String":"docker.io/library/alpine:latest","Familiar":"alpine:latest","FamiliarName":"alpine","BaseURL":"https://registry-1.docker.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"docker.io/alpine","out":{"Registry":"docker.io","Repository":"library/alpine","Tag":"latest","Digest":"","String":"docker.io/library/alpine:latest","Familiar":"alpine:latest","FamiliarName":"alpine","BaseURL":"https://registry-1.docker.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"docker.io/library/alpine:edge","out":{"Registry":"docker.io","Repository":"library/alpine","Tag":"edge","Digest":"","String":"docker.io/library/alpine:edge","Familiar":"alpine:edge","FamiliarName":"alpine","BaseURL":"https://registry-1.docker.io","ManifestReference":"edge","Err":""}}
+{"fn":"ParseReference","in":"index.docker.io/me/app","out":{"Registry":"docker.io","Repository":"me/app","Tag":"latest","Digest":"","String":"docker.io/me/app:latest","Familiar":"me/app:latest","FamiliarName":"me/app","BaseURL":"https://registry-1.docker.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"registry-1.docker.io/library/busybox:1","out":{"Registry":"docker.io","Repository":"library/busybox","Tag":"1","Digest":"","String":"docker.io/library/busybox:1","Familiar":"busybox:1","FamiliarName":"busybox","BaseURL":"https://registry-1.docker.io","ManifestReference":"1","Err":""}}
+{"fn":"ParseReference","in":"Docker.IO/alpine","out":{"Registry":"docker.io","Repository":"library/alpine","Tag":"latest","Digest":"","String":"docker.io/library/alpine:latest","Familiar":"alpine:latest","FamiliarName":"alpine","BaseURL":"https://registry-1.docker.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"ghcr.io/org/img:v1","out":{"Registry":"ghcr.io","Repository":"org/img","Tag":"v1","Digest":"","String":"ghcr.io/org/img:v1","Familiar":"ghcr.io/org/img:v1","FamiliarName":"ghcr.io/org/img","BaseURL":"https://ghcr.io","ManifestReference":"v1","Err":""}}
+{"fn":"ParseReference","in":"ghcr.io/org/sub/img","out":{"Registry":"ghcr.io","Repository":"org/sub/img","Tag":"latest","Digest":"","String":"ghcr.io/org/sub/img:latest","Familiar":"ghcr.io/org/sub/img:latest","FamiliarName":"ghcr.io/org/sub/img","BaseURL":"https://ghcr.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"localhost/app","out":{"Registry":"localhost","Repository":"app","Tag":"latest","Digest":"","String":"localhost/app:latest","Familiar":"localhost/app:latest","FamiliarName":"localhost/app","BaseURL":"http://localhost","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"localhost:5000/app:dev","out":{"Registry":"localhost:5000","Repository":"app","Tag":"dev","Digest":"","String":"localhost:5000/app:dev","Familiar":"localhost:5000/app:dev","FamiliarName":"localhost:5000/app","BaseURL":"http://localhost:5000","ManifestReference":"dev","Err":""}}
+{"fn":"ParseReference","in":"127.0.0.1:5000/app","out":{"Registry":"127.0.0.1:5000","Repository":"app","Tag":"latest","Digest":"","String":"127.0.0.1:5000/app:latest","Familiar":"127.0.0.1:5000/app:latest","FamiliarName":"127.0.0.1:5000/app","BaseURL":"http://127.0.0.1:5000","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"[::1]:5000/app:x","out":{"Registry":"[::1]:5000","Repository":"app","Tag":"x","Digest":"","String":"[::1]:5000/app:x","Familiar":"[::1]:5000/app:x","FamiliarName":"[::1]:5000/app","BaseURL":"http://[::1]:5000","ManifestReference":"x","Err":""}}
+{"fn":"ParseReference","in":"[::1]/app","out":{"Registry":"[::1]","Repository":"app","Tag":"latest","Digest":"","String":"[::1]/app:latest","Familiar":"[::1]/app:latest","FamiliarName":"[::1]/app","BaseURL":"http://[::1]","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"[fe80::1]:80/a","out":{"Registry":"[fe80::1]:80","Repository":"a","Tag":"latest","Digest":"","String":"[fe80::1]:80/a:latest","Familiar":"[fe80::1]:80/a:latest","FamiliarName":"[fe80::1]:80/a","BaseURL":"https://[fe80::1]:80","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"[zz::1]:80/a","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"[zz::1]:80/a\": invalid reference format: invalid registry host \"[zz::1]:80\" [invalid=true]"}}
+{"fn":"ParseReference","in":"host:0/app","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"host:0/app\": registry host \"host:0\" has an invalid port [invalid=true]"}}
+{"fn":"ParseReference","in":"host:99999/app","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"host:99999/app\": registry host \"host:99999\" has an invalid port [invalid=true]"}}
+{"fn":"ParseReference","in":"host:abc/app","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"host:abc/app\": invalid reference format: invalid registry host \"host:abc\" [invalid=true]"}}
+{"fn":"ParseReference","in":"Host.Example.com/App","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"Host.Example.com/App\": invalid reference format: repository name (App) must be lowercase (uppercase characters are not allowed) [invalid=true]"}}
+{"fn":"ParseReference","in":"example.com/App","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"example.com/App\": invalid reference format: repository name (App) must be lowercase (uppercase characters are not allowed) [invalid=true]"}}
+{"fn":"ParseReference","in":"UPPER","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"UPPER\": invalid reference format: repository name (library/UPPER) must be lowercase (uppercase characters are not allowed) [invalid=true]"}}
+{"fn":"ParseReference","in":"alpine@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","out":{"Registry":"docker.io","Repository":"library/alpine","Tag":"","Digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","String":"docker.io/library/alpine@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Familiar":"alpine@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","FamiliarName":"alpine","BaseURL":"https://registry-1.docker.io","ManifestReference":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Err":""}}
+{"fn":"ParseReference","in":"alpine:3@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","out":{"Registry":"docker.io","Repository":"library/alpine","Tag":"3","Digest":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","String":"docker.io/library/alpine:3@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","Familiar":"alpine:3@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","FamiliarName":"alpine","BaseURL":"https://registry-1.docker.io","ManifestReference":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","Err":""}}
+{"fn":"ParseReference","in":"alpine@sha256:abc","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"alpine@sha256:abc\": invalid digest \"sha256:abc\": invalid checksum digest length [invalid=true]"}}
+{"fn":"ParseReference","in":"alpine@sha512:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"alpine@sha512:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\": unsupported digest algorithm \"sha512\" [invalid=true]"}}
+{"fn":"ParseReference","in":"alpine@md5:dddddddddddddddddddddddddddddddd","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"alpine@md5:dddddddddddddddddddddddddddddddd\": invalid digest \"md5:dddddddddddddddddddddddddddddddd\": unsupported digest algorithm [invalid=true]"}}
+{"fn":"ParseReference","in":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\": invalid repository name (eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee), cannot specify 64-byte hexadecimal strings [invalid=true]"}}
+{"fn":"ParseReference","in":"","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference: reference is empty [invalid=true]"}}
+{"fn":"ParseReference","in":"a/b/c/d:tag","out":{"Registry":"docker.io","Repository":"a/b/c/d","Tag":"tag","Digest":"","String":"docker.io/a/b/c/d:tag","Familiar":"a/b/c/d:tag","FamiliarName":"a/b/c/d","BaseURL":"https://registry-1.docker.io","ManifestReference":"tag","Err":""}}
+{"fn":"ParseReference","in":"a__b/c","out":{"Registry":"docker.io","Repository":"a__b/c","Tag":"latest","Digest":"","String":"docker.io/a__b/c:latest","Familiar":"a__b/c:latest","FamiliarName":"a__b/c","BaseURL":"https://registry-1.docker.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"a___b","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"a___b\": invalid reference format [invalid=true]"}}
+{"fn":"ParseReference","in":"a--b/c-d","out":{"Registry":"docker.io","Repository":"a--b/c-d","Tag":"latest","Digest":"","String":"docker.io/a--b/c-d:latest","Familiar":"a--b/c-d:latest","FamiliarName":"a--b/c-d","BaseURL":"https://registry-1.docker.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"a.-b","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"a.-b\": invalid reference format [invalid=true]"}}
+{"fn":"ParseReference","in":"-a","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"-a\": invalid reference format [invalid=true]"}}
+{"fn":"ParseReference","in":"a:tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt","out":{"Registry":"docker.io","Repository":"library/a","Tag":"tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt","Digest":"","String":"docker.io/library/a:tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt","Familiar":"a:tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt","FamiliarName":"a","BaseURL":"https://registry-1.docker.io","ManifestReference":"tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt","Err":""}}
+{"fn":"ParseReference","in":"a:ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"a:ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\": invalid reference format [invalid=true]"}}
+{"fn":"ParseReference","in":"a:.tag","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"a:.tag\": invalid reference format [invalid=true]"}}
+{"fn":"ParseReference","in":"a:_tag","out":{"Registry":"docker.io","Repository":"library/a","Tag":"_tag","Digest":"","String":"docker.io/library/a:_tag","Familiar":"a:_tag","FamiliarName":"a","BaseURL":"https://registry-1.docker.io","ManifestReference":"_tag","Err":""}}
+{"fn":"ParseReference","in":"ex.com:443/x/y:z","out":{"Registry":"ex.com:443","Repository":"x/y","Tag":"z","Digest":"","String":"ex.com:443/x/y:z","Familiar":"ex.com:443/x/y:z","FamiliarName":"ex.com:443/x/y","BaseURL":"https://ex.com:443","ManifestReference":"z","Err":""}}
+{"fn":"ParseReference","in":"foo/bar:baz@sha256:0000000000000000000000000000000000000000000000000000000000000000","out":{"Registry":"docker.io","Repository":"foo/bar","Tag":"baz","Digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000","String":"docker.io/foo/bar:baz@sha256:0000000000000000000000000000000000000000000000000000000000000000","Familiar":"foo/bar:baz@sha256:0000000000000000000000000000000000000000000000000000000000000000","FamiliarName":"foo/bar","BaseURL":"https://registry-1.docker.io","ManifestReference":"sha256:0000000000000000000000000000000000000000000000000000000000000000","Err":""}}
+{"fn":"ParseReference","in":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbb","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bbbbbbbbbb\": repository name must not be more than 255 characters [invalid=true]"}}
+{"fn":"ParseReference","in":"a b","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"a b\": invalid reference format [invalid=true]"}}
+{"fn":"ParseReference","in":"a/","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"a/\": invalid reference format [invalid=true]"}}
+{"fn":"ParseReference","in":"/a","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"/a\": invalid reference format [invalid=true]"}}
+{"fn":"ParseReference","in":"a//b","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"a//b\": invalid reference format [invalid=true]"}}
+{"fn":"ParseReference","in":"a@","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"a@\": invalid digest \"\": invalid checksum digest format [invalid=true]"}}
+{"fn":"ParseReference","in":"@sha256:1111111111111111111111111111111111111111111111111111111111111111","out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"@sha256:1111111111111111111111111111111111111111111111111111111111111111\": invalid reference format [invalid=true]"}}
+{"fn":"ParseReference","in":"localhost:5000/library/app","out":{"Registry":"localhost:5000","Repository":"library/app","Tag":"latest","Digest":"","String":"localhost:5000/library/app:latest","Familiar":"localhost:5000/library/app:latest","FamiliarName":"localhost:5000/library/app","BaseURL":"http://localhost:5000","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"docker.io/me/app:1","out":{"Registry":"docker.io","Repository":"me/app","Tag":"1","Digest":"","String":"docker.io/me/app:1","Familiar":"me/app:1","FamiliarName":"me/app","BaseURL":"https://registry-1.docker.io","ManifestReference":"1","Err":""}}
+{"fn":"ParseReference","in":"me/app","out":{"Registry":"docker.io","Repository":"me/app","Tag":"latest","Digest":"","String":"docker.io/me/app:latest","Familiar":"me/app:latest","FamiliarName":"me/app","BaseURL":"https://registry-1.docker.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReference","in":"sub.docker.io/x","out":{"Registry":"sub.docker.io","Repository":"x","Tag":"latest","Digest":"","String":"sub.docker.io/x:latest","Familiar":"sub.docker.io/x:latest","FamiliarName":"sub.docker.io/x","BaseURL":"https://sub.docker.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReferenceAt","in":["alpine","https://registry-1.docker.io"],"out":{"Registry":"docker.io","Repository":"library/alpine","Tag":"latest","Digest":"","String":"docker.io/library/alpine:latest","Familiar":"alpine:latest","FamiliarName":"alpine","BaseURL":"https://registry-1.docker.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReferenceAt","in":["ghcr.io/org/img:v1","https://registry-1.docker.io"],"out":{"Registry":"docker.io","Repository":"org/img","Tag":"v1","Digest":"","String":"docker.io/org/img:v1","Familiar":"org/img:v1","FamiliarName":"org/img","BaseURL":"https://registry-1.docker.io","ManifestReference":"v1","Err":""}}
+{"fn":"ParseReferenceAt","in":["me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","https://registry-1.docker.io"],"out":{"Registry":"docker.io","Repository":"me/app","Tag":"","Digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","String":"docker.io/me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Familiar":"me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","FamiliarName":"me/app","BaseURL":"https://registry-1.docker.io","ManifestReference":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Err":""}}
+{"fn":"ParseReferenceAt","in":["host:bad/app","https://registry-1.docker.io"],"out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"host:bad/app\": invalid reference format: invalid registry host \"host:bad\" [invalid=true]"}}
+{"fn":"ParseReferenceAt","in":["UP","https://registry-1.docker.io"],"out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"UP\": invalid reference format: repository name (UP) must be lowercase (uppercase characters are not allowed) [invalid=true]"}}
+{"fn":"ParseReferenceAt","in":["alpine","http://localhost:5000/"],"out":{"Registry":"localhost:5000","Repository":"alpine","Tag":"latest","Digest":"","String":"localhost:5000/alpine:latest","Familiar":"localhost:5000/alpine:latest","FamiliarName":"localhost:5000/alpine","BaseURL":"http://localhost:5000","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReferenceAt","in":["ghcr.io/org/img:v1","http://localhost:5000/"],"out":{"Registry":"localhost:5000","Repository":"org/img","Tag":"v1","Digest":"","String":"localhost:5000/org/img:v1","Familiar":"localhost:5000/org/img:v1","FamiliarName":"localhost:5000/org/img","BaseURL":"http://localhost:5000","ManifestReference":"v1","Err":""}}
+{"fn":"ParseReferenceAt","in":["me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","http://localhost:5000/"],"out":{"Registry":"localhost:5000","Repository":"me/app","Tag":"","Digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","String":"localhost:5000/me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Familiar":"localhost:5000/me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","FamiliarName":"localhost:5000/me/app","BaseURL":"http://localhost:5000","ManifestReference":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Err":""}}
+{"fn":"ParseReferenceAt","in":["host:bad/app","http://localhost:5000/"],"out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"host:bad/app\": invalid reference format: invalid registry host \"host:bad\" [invalid=true]"}}
+{"fn":"ParseReferenceAt","in":["UP","http://localhost:5000/"],"out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"UP\": invalid reference format: repository name (UP) must be lowercase (uppercase characters are not allowed) [invalid=true]"}}
+{"fn":"ParseReferenceAt","in":["alpine"," https://ghcr.io "],"out":{"Registry":"ghcr.io","Repository":"alpine","Tag":"latest","Digest":"","String":"ghcr.io/alpine:latest","Familiar":"ghcr.io/alpine:latest","FamiliarName":"ghcr.io/alpine","BaseURL":"https://ghcr.io","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReferenceAt","in":["ghcr.io/org/img:v1"," https://ghcr.io "],"out":{"Registry":"ghcr.io","Repository":"org/img","Tag":"v1","Digest":"","String":"ghcr.io/org/img:v1","Familiar":"ghcr.io/org/img:v1","FamiliarName":"ghcr.io/org/img","BaseURL":"https://ghcr.io","ManifestReference":"v1","Err":""}}
+{"fn":"ParseReferenceAt","in":["me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"," https://ghcr.io "],"out":{"Registry":"ghcr.io","Repository":"me/app","Tag":"","Digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","String":"ghcr.io/me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Familiar":"ghcr.io/me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","FamiliarName":"ghcr.io/me/app","BaseURL":"https://ghcr.io","ManifestReference":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Err":""}}
+{"fn":"ParseReferenceAt","in":["host:bad/app"," https://ghcr.io "],"out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"host:bad/app\": invalid reference format: invalid registry host \"host:bad\" [invalid=true]"}}
+{"fn":"ParseReferenceAt","in":["UP"," https://ghcr.io "],"out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"UP\": invalid reference format: repository name (UP) must be lowercase (uppercase characters are not allowed) [invalid=true]"}}
+{"fn":"ParseReferenceAt","in":["alpine","https://Mirror.Example.com:8443"],"out":{"Registry":"mirror.example.com:8443","Repository":"alpine","Tag":"latest","Digest":"","String":"mirror.example.com:8443/alpine:latest","Familiar":"mirror.example.com:8443/alpine:latest","FamiliarName":"mirror.example.com:8443/alpine","BaseURL":"https://mirror.example.com:8443","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReferenceAt","in":["ghcr.io/org/img:v1","https://Mirror.Example.com:8443"],"out":{"Registry":"mirror.example.com:8443","Repository":"org/img","Tag":"v1","Digest":"","String":"mirror.example.com:8443/org/img:v1","Familiar":"mirror.example.com:8443/org/img:v1","FamiliarName":"mirror.example.com:8443/org/img","BaseURL":"https://mirror.example.com:8443","ManifestReference":"v1","Err":""}}
+{"fn":"ParseReferenceAt","in":["me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","https://Mirror.Example.com:8443"],"out":{"Registry":"mirror.example.com:8443","Repository":"me/app","Tag":"","Digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","String":"mirror.example.com:8443/me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Familiar":"mirror.example.com:8443/me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","FamiliarName":"mirror.example.com:8443/me/app","BaseURL":"https://mirror.example.com:8443","ManifestReference":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Err":""}}
+{"fn":"ParseReferenceAt","in":["host:bad/app","https://Mirror.Example.com:8443"],"out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"host:bad/app\": invalid reference format: invalid registry host \"host:bad\" [invalid=true]"}}
+{"fn":"ParseReferenceAt","in":["UP","https://Mirror.Example.com:8443"],"out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"UP\": invalid reference format: repository name (UP) must be lowercase (uppercase characters are not allowed) [invalid=true]"}}
+{"fn":"ParseReferenceAt","in":["alpine","mirror.example.com"],"out":{"Registry":"mirror.example.com","Repository":"alpine","Tag":"latest","Digest":"","String":"mirror.example.com/alpine:latest","Familiar":"mirror.example.com/alpine:latest","FamiliarName":"mirror.example.com/alpine","BaseURL":"https://mirror.example.com","ManifestReference":"latest","Err":""}}
+{"fn":"ParseReferenceAt","in":["ghcr.io/org/img:v1","mirror.example.com"],"out":{"Registry":"mirror.example.com","Repository":"org/img","Tag":"v1","Digest":"","String":"mirror.example.com/org/img:v1","Familiar":"mirror.example.com/org/img:v1","FamiliarName":"mirror.example.com/org/img","BaseURL":"https://mirror.example.com","ManifestReference":"v1","Err":""}}
+{"fn":"ParseReferenceAt","in":["me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","mirror.example.com"],"out":{"Registry":"mirror.example.com","Repository":"me/app","Tag":"","Digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","String":"mirror.example.com/me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Familiar":"mirror.example.com/me/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","FamiliarName":"mirror.example.com/me/app","BaseURL":"https://mirror.example.com","ManifestReference":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Err":""}}
+{"fn":"ParseReferenceAt","in":["host:bad/app","mirror.example.com"],"out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"host:bad/app\": invalid reference format: invalid registry host \"host:bad\" [invalid=true]"}}
+{"fn":"ParseReferenceAt","in":["UP","mirror.example.com"],"out":{"Registry":"","Repository":"","Tag":"","Digest":"","String":"","Familiar":"","FamiliarName":"","BaseURL":"","ManifestReference":"","Err":"oci: invalid image reference \"UP\": invalid reference format: repository name (UP) must be lowercase (uppercase characters are not allowed) [invalid=true]"}}
+{"fn":"referenceOf","in":["https://registry-1.docker.io","library/alpine"],"out":{"Registry":"docker.io","Repository":"library/alpine","Tag":"","Digest":"","String":"docker.io/library/alpine","Familiar":"alpine","FamiliarName":"alpine","BaseURL":"https://registry-1.docker.io","ManifestReference":"","Err":""}}
+{"fn":"referenceOf","in":["https://registry-1.docker.io","me/a/b"],"out":{"Registry":"docker.io","Repository":"me/a/b","Tag":"","Digest":"","String":"docker.io/me/a/b","Familiar":"me/a/b","FamiliarName":"me/a/b","BaseURL":"https://registry-1.docker.io","ManifestReference":"","Err":""}}
+{"fn":"referenceOf","in":["http://localhost:5000","app"],"out":{"Registry":"localhost:5000","Repository":"app","Tag":"","Digest":"","String":"localhost:5000/app","Familiar":"localhost:5000/app","FamiliarName":"localhost:5000/app","BaseURL":"http://localhost:5000","ManifestReference":"","Err":""}}
+{"fn":"referenceOf","in":["https://x.io","UPPER/Case"],"out":{"Registry":"x.io","Repository":"UPPER/Case","Tag":"","Digest":"","String":"x.io/UPPER/Case","Familiar":"x.io/UPPER/Case","FamiliarName":"x.io/UPPER/Case","BaseURL":"https://x.io","ManifestReference":"","Err":""}}
+{"fn":"referenceOf","in":["https://registry-1.docker.io","library/UP"],"out":{"Registry":"docker.io","Repository":"library/UP","Tag":"","Digest":"","String":"docker.io/library/UP","Familiar":"UP","FamiliarName":"UP","BaseURL":"https://registry-1.docker.io","ManifestReference":"","Err":""}}
+{"fn":"referenceOf","in":["weird","r"],"out":{"Registry":"weird","Repository":"r","Tag":"","Digest":"","String":"weird/r","Familiar":"weird/r","FamiliarName":"weird/r","BaseURL":"https://weird","ManifestReference":"","Err":""}}
+{"fn":"parseChallenges","in":["Bearer realm=\"https://auth.docker.io/token\",service=\"registry.docker.io\",scope=\"repository:library/alpine:pull\""],"out":{"all":[{"Scheme":"bearer","Token68":"","Params":{"realm":"https://auth.docker.io/token","scope":"repository:library/alpine:pull","service":"registry.docker.io"}}],"ok":true,"select":"bearer"}}
+{"fn":"parseChallenges","in":["Basic realm=\"reg\""],"out":{"all":[{"Scheme":"basic","Token68":"","Params":{"realm":"reg"}}],"ok":true,"select":"basic"}}
+{"fn":"parseChallenges","in":["Basic realm=\"a\", Bearer realm=\"b\",service=\"s\""],"out":{"all":[{"Scheme":"basic","Token68":"","Params":{"realm":"a"}},{"Scheme":"bearer","Token68":"","Params":{"realm":"b","service":"s"}}],"ok":true,"select":"bearer"}}
+{"fn":"parseChallenges","in":["Negotiate abc123==","Basic realm=\"x\""],"out":{"all":[{"Scheme":"negotiate","Token68":"abc123==","Params":{}},{"Scheme":"basic","Token68":"","Params":{"realm":"x"}}],"ok":true,"select":"basic"}}
+{"fn":"parseChallenges","in":["Bearer realm=\"a\\\"b,c\", scope=\"x y\""],"out":{"all":[{"Scheme":"bearer","Token68":"","Params":{"realm":"a\"b,c","scope":"x y"}}],"ok":true,"select":"bearer"}}
+{"fn":"parseChallenges","in":["Bearer","bearer realm=r"],"out":{"all":[{"Scheme":"bearer","Token68":"","Params":{}},{"Scheme":"bearer","Token68":"","Params":{"realm":"r"}}],"ok":true,"select":"bearer"}}
+{"fn":"parseChallenges","in":["Bearer realm=unquoted , service = spaced , scope=\"q\""],"out":{"all":[{"Scheme":"bearer","Token68":"","Params":{"realm":"unquoted","scope":"q","service":"spaced"}}],"ok":true,"select":"bearer"}}
+{"fn":"parseChallenges","in":[", ,Basic, Bearer realm=\"z\""],"out":{"all":[{"Scheme":"basic","Token68":"","Params":{}},{"Scheme":"bearer","Token68":"","Params":{"realm":"z"}}],"ok":true,"select":"bearer"}}
+{"fn":"parseChallenges","in":["Bearer realm=\"r\",=bad"],"out":{"all":[{"Scheme":"bearer","Token68":"","Params":{"realm":"r"}},{"Scheme":"bad","Token68":"","Params":{}}],"ok":true,"select":"bearer"}}
+{"fn":"parseChallenges","in":["Newauth realm=\"apps\", type=1, title=\"Login to \\\"apps\\\"\", Basic realm=\"simple\""],"out":{"all":[{"Scheme":"newauth","Token68":"","Params":{"realm":"apps","title":"Login to \"apps\"","type":"1"}},{"Scheme":"basic","Token68":"","Params":{"realm":"simple"}}],"ok":true,"select":"basic"}}
+{"fn":"parseChallenges","in":["Custom token68==, Basic realm=\"x\""],"out":{"all":[{"Scheme":"custom","Token68":"token68==","Params":{}},{"Scheme":"basic","Token68":"","Params":{"realm":"x"}}],"ok":true,"select":"basic"}}
+{"fn":"parseChallenges","in":["Bearer realm=\"trailing"],"out":{"all":[{"Scheme":"bearer","Token68":"","Params":{"realm":"trailing"}}],"ok":true,"select":"bearer"}}
+{"fn":"parseChallenges","in":["Bearer realm=\"a\"x"],"out":{"all":[{"Scheme":"bearer","Token68":"","Params":{"realm":"a"}}],"ok":true,"select":"bearer"}}
+{"fn":"parseChallenges","in":["B@d realm=\"x\", Basic realm=\"y\""],"out":{"all":[{"Scheme":"basic","Token68":"","Params":{"realm":"y"}}],"ok":true,"select":"basic"}}
+{"fn":"parseChallenges","in":[""],"out":{"all":null,"ok":false,"select":""}}
+{"fn":"normalizeArch","in":"x86_64","out":"amd64"}
+{"fn":"normalizeArch","in":"AMD64","out":"amd64"}
+{"fn":"normalizeArch","in":" aarch64 ","out":"arm64"}
+{"fn":"normalizeArch","in":"arm64","out":"arm64"}
+{"fn":"normalizeArch","in":"riscv64","out":"riscv64"}
+{"fn":"normalizeArch","in":"","out":""}
+{"fn":"normalizeArch","in":"ARM","out":"arm"}
+{"fn":"NormalizeRegistryRepo","in":["https://registry-1.docker.io","alpine"],"out":"library/alpine"}
+{"fn":"NormalizeRegistryRepo","in":["https://registry-1.docker.io","/me/app/"],"out":"me/app"}
+{"fn":"NormalizeRegistryRepo","in":["http://localhost:5000","app"],"out":"app"}
+{"fn":"NormalizeRegistryRepo","in":["https://mirror.DOCKER.io","x"],"out":"library/x"}
+{"fn":"normalizePullArgs","in":["","","",""],"out":["https://registry-1.docker.io","library/","latest","$HOSTARCH"]}
+{"fn":"normalizePullArgs","in":[" https://x.io/ ","a","v1","x86_64"],"out":["https://x.io","a","v1","amd64"]}
+{"fn":"normalizePullArgs","in":["https://registry-1.docker.io","busybox","","ARM64"],"out":["https://registry-1.docker.io","library/busybox","latest","arm64"]}
+{"fn":"configKeyHost","in":"https://index.docker.io/v1/","out":"index.docker.io"}
+{"fn":"configKeyMatches","in":["https://index.docker.io/v1/","https://registry-1.docker.io"],"out":true}
+{"fn":"configKeyMatches","in":["https://index.docker.io/v1/","https://ghcr.io"],"out":false}
+{"fn":"configKeyMatches","in":["https://index.docker.io/v1/","http://localhost:5000"],"out":false}
+{"fn":"configKeyMatches","in":["https://index.docker.io/v1/","https://ghcr.io:443"],"out":false}
+{"fn":"configKeyMatches","in":["https://index.docker.io/v1/","http://localhost"],"out":false}
+{"fn":"configKeyHost","in":"docker.io","out":"docker.io"}
+{"fn":"configKeyMatches","in":["docker.io","https://registry-1.docker.io"],"out":true}
+{"fn":"configKeyMatches","in":["docker.io","https://ghcr.io"],"out":false}
+{"fn":"configKeyMatches","in":["docker.io","http://localhost:5000"],"out":false}
+{"fn":"configKeyMatches","in":["docker.io","https://ghcr.io:443"],"out":false}
+{"fn":"configKeyMatches","in":["docker.io","http://localhost"],"out":false}
+{"fn":"configKeyHost","in":"registry-1.docker.io:443","out":"registry-1.docker.io"}
+{"fn":"configKeyMatches","in":["registry-1.docker.io:443","https://registry-1.docker.io"],"out":true}
+{"fn":"configKeyMatches","in":["registry-1.docker.io:443","https://ghcr.io"],"out":false}
+{"fn":"configKeyMatches","in":["registry-1.docker.io:443","http://localhost:5000"],"out":false}
+{"fn":"configKeyMatches","in":["registry-1.docker.io:443","https://ghcr.io:443"],"out":false}
+{"fn":"configKeyMatches","in":["registry-1.docker.io:443","http://localhost"],"out":false}
+{"fn":"configKeyHost","in":"ghcr.io","out":"ghcr.io"}
+{"fn":"configKeyMatches","in":["ghcr.io","https://registry-1.docker.io"],"out":false}
+{"fn":"configKeyMatches","in":["ghcr.io","https://ghcr.io"],"out":true}
+{"fn":"configKeyMatches","in":["ghcr.io","http://localhost:5000"],"out":false}
+{"fn":"configKeyMatches","in":["ghcr.io","https://ghcr.io:443"],"out":true}
+{"fn":"configKeyMatches","in":["ghcr.io","http://localhost"],"out":false}
+{"fn":"configKeyHost","in":"https://ghcr.io","out":"ghcr.io"}
+{"fn":"configKeyMatches","in":["https://ghcr.io","https://registry-1.docker.io"],"out":false}
+{"fn":"configKeyMatches","in":["https://ghcr.io","https://ghcr.io"],"out":true}
+{"fn":"configKeyMatches","in":["https://ghcr.io","http://localhost:5000"],"out":false}
+{"fn":"configKeyMatches","in":["https://ghcr.io","https://ghcr.io:443"],"out":true}
+{"fn":"configKeyMatches","in":["https://ghcr.io","http://localhost"],"out":false}
+{"fn":"configKeyHost","in":"GHCR.IO/path","out":"ghcr.io"}
+{"fn":"configKeyMatches","in":["GHCR.IO/path","https://registry-1.docker.io"],"out":false}
+{"fn":"configKeyMatches","in":["GHCR.IO/path","https://ghcr.io"],"out":true}
+{"fn":"configKeyMatches","in":["GHCR.IO/path","http://localhost:5000"],"out":false}
+{"fn":"configKeyMatches","in":["GHCR.IO/path","https://ghcr.io:443"],"out":true}
+{"fn":"configKeyMatches","in":["GHCR.IO/path","http://localhost"],"out":false}
+{"fn":"configKeyHost","in":"http://localhost:5000","out":"localhost:5000"}
+{"fn":"configKeyMatches","in":["http://localhost:5000","https://registry-1.docker.io"],"out":false}
+{"fn":"configKeyMatches","in":["http://localhost:5000","https://ghcr.io"],"out":false}
+{"fn":"configKeyMatches","in":["http://localhost:5000","http://localhost:5000"],"out":true}
+{"fn":"configKeyMatches","in":["http://localhost:5000","https://ghcr.io:443"],"out":false}
+{"fn":"configKeyMatches","in":["http://localhost:5000","http://localhost"],"out":false}
+{"fn":"configKeyHost","in":"localhost:5000","out":"localhost:5000"}
+{"fn":"configKeyMatches","in":["localhost:5000","https://registry-1.docker.io"],"out":false}
+{"fn":"configKeyMatches","in":["localhost:5000","https://ghcr.io"],"out":false}
+{"fn":"configKeyMatches","in":["localhost:5000","http://localhost:5000"],"out":true}
+{"fn":"configKeyMatches","in":["localhost:5000","https://ghcr.io:443"],"out":false}
+{"fn":"configKeyMatches","in":["localhost:5000","http://localhost"],"out":false}
+{"fn":"configKeyHost","in":"localhost","out":"localhost"}
+{"fn":"configKeyMatches","in":["localhost","https://registry-1.docker.io"],"out":false}
+{"fn":"configKeyMatches","in":["localhost","https://ghcr.io"],"out":false}
+{"fn":"configKeyMatches","in":["localhost","http://localhost:5000"],"out":false}
+{"fn":"configKeyMatches","in":["localhost","https://ghcr.io:443"],"out":false}
+{"fn":"configKeyMatches","in":["localhost","http://localhost"],"out":true}
+{"fn":"configKeyHost","in":"https://ghcr.io:443/v2/","out":"ghcr.io"}
+{"fn":"configKeyMatches","in":["https://ghcr.io:443/v2/","https://registry-1.docker.io"],"out":false}
+{"fn":"configKeyMatches","in":["https://ghcr.io:443/v2/","https://ghcr.io"],"out":true}
+{"fn":"configKeyMatches","in":["https://ghcr.io:443/v2/","http://localhost:5000"],"out":false}
+{"fn":"configKeyMatches","in":["https://ghcr.io:443/v2/","https://ghcr.io:443"],"out":true}
+{"fn":"configKeyMatches","in":["https://ghcr.io:443/v2/","http://localhost"],"out":false}
+{"fn":"configKeyHost","in":" ghcr.io:443 ","out":"ghcr.io"}
+{"fn":"configKeyMatches","in":[" ghcr.io:443 ","https://registry-1.docker.io"],"out":false}
+{"fn":"configKeyMatches","in":[" ghcr.io:443 ","https://ghcr.io"],"out":true}
+{"fn":"configKeyMatches","in":[" ghcr.io:443 ","http://localhost:5000"],"out":false}
+{"fn":"configKeyMatches","in":[" ghcr.io:443 ","https://ghcr.io:443"],"out":true}
+{"fn":"configKeyMatches","in":[" ghcr.io:443 ","http://localhost"],"out":false}
+{"fn":"configKeyHost","in":"%zz://bad","out":"%zz:"}
+{"fn":"configKeyMatches","in":["%zz://bad","https://registry-1.docker.io"],"out":false}
+{"fn":"configKeyMatches","in":["%zz://bad","https://ghcr.io"],"out":false}
+{"fn":"configKeyMatches","in":["%zz://bad","http://localhost:5000"],"out":false}
+{"fn":"configKeyMatches","in":["%zz://bad","https://ghcr.io:443"],"out":false}
+{"fn":"configKeyMatches","in":["%zz://bad","http://localhost"],"out":false}
+{"fn":"configKeyFor","in":"https://registry-1.docker.io","out":"https://index.docker.io/v1/"}
+{"fn":"matchingKeys","in":"https://registry-1.docker.io","out":["https://index.docker.io/v1/","docker.io","registry-1.docker.io:443"]}
+{"fn":"configKeyFor","in":"https://ghcr.io","out":"ghcr.io"}
+{"fn":"matchingKeys","in":"https://ghcr.io","out":["ghcr.io"," ghcr.io:443 ","GHCR.IO/path","https://ghcr.io","https://ghcr.io:443/v2/"]}
+{"fn":"configKeyFor","in":"http://localhost:5000","out":"localhost:5000"}
+{"fn":"matchingKeys","in":"http://localhost:5000","out":["localhost:5000","http://localhost:5000"]}
+{"fn":"configKeyFor","in":"https://ghcr.io:443","out":"ghcr.io"}
+{"fn":"matchingKeys","in":"https://ghcr.io:443","out":["ghcr.io"," ghcr.io:443 ","GHCR.IO/path","https://ghcr.io","https://ghcr.io:443/v2/"]}
+{"fn":"configKeyFor","in":"http://localhost","out":"localhost"}
+{"fn":"matchingKeys","in":"http://localhost","out":["localhost"]}
+{"fn":"realmMayReceiveCredentials","in":["https://registry-1.docker.io","https://auth.docker.io/token"],"out":true}
+{"fn":"canonicalHost","in":"https://auth.docker.io/token","out":"auth.docker.io"}
+{"fn":"realmMayReceiveCredentials","in":["https://ghcr.io","https://ghcr.io/token"],"out":true}
+{"fn":"canonicalHost","in":"https://ghcr.io/token","out":"ghcr.io"}
+{"fn":"realmMayReceiveCredentials","in":["https://ghcr.io","http://ghcr.io/token"],"out":false}
+{"fn":"canonicalHost","in":"http://ghcr.io/token","out":"ghcr.io"}
+{"fn":"realmMayReceiveCredentials","in":["https://ghcr.io","https://other.io/token"],"out":false}
+{"fn":"canonicalHost","in":"https://other.io/token","out":"other.io"}
+{"fn":"realmMayReceiveCredentials","in":["http://localhost:5000","http://localhost:5000/t"],"out":true}
+{"fn":"canonicalHost","in":"http://localhost:5000/t","out":"localhost:5000"}
+{"fn":"realmMayReceiveCredentials","in":["http://localhost:5000","http://localhost/t"],"out":false}
+{"fn":"canonicalHost","in":"http://localhost/t","out":"localhost"}
+{"fn":"realmMayReceiveCredentials","in":["https://ghcr.io:443","https://GHCR.io/t"],"out":true}
+{"fn":"canonicalHost","in":"https://GHCR.io/t","out":"ghcr.io"}
+{"fn":"RegistryBaseURL","in":"","out":["https://registry-1.docker.io","","https://index.docker.io/v1/",""]}
+{"fn":"RegistryBaseURL","in":"docker.io","out":["https://registry-1.docker.io","","https://index.docker.io/v1/",""]}
+{"fn":"RegistryBaseURL","in":"index.docker.io","out":["https://registry-1.docker.io","","https://index.docker.io/v1/",""]}
+{"fn":"RegistryBaseURL","in":"https://index.docker.io/v1/","out":["https://registry-1.docker.io","","https://index.docker.io/v1/",""]}
+{"fn":"RegistryBaseURL","in":"ghcr.io","out":["https://ghcr.io","","ghcr.io",""]}
+{"fn":"RegistryBaseURL","in":"GHCR.IO/org","out":["https://ghcr.io","","ghcr.io",""]}
+{"fn":"RegistryBaseURL","in":"localhost:5000","out":["http://localhost:5000","","localhost:5000",""]}
+{"fn":"RegistryBaseURL","in":"http://localhost:5000/","out":["http://localhost:5000","","localhost:5000",""]}
+{"fn":"RegistryBaseURL","in":"ftp://x","out":["","oci: \"ftp://x\" is not an http or https registry URL","","oci: \"ftp://x\" is not an http or https registry URL"]}
+{"fn":"RegistryBaseURL","in":"https://","out":["","oci: \"https://\" is not an http or https registry URL","","oci: \"https://\" is not an http or https registry URL"]}
+{"fn":"RegistryBaseURL","in":"bad host","out":["","oci: invalid reference format: invalid registry host \"bad host\"","","oci: invalid reference format: invalid registry host \"bad host\""]}
+{"fn":"RegistryBaseURL","in":"[::1]:5000","out":["http://[::1]:5000","","[::1]:5000",""]}
+{"fn":"RegistryBaseURL","in":"host:0","out":["","oci: registry host \"host:0\" has an invalid port","","oci: registry host \"host:0\" has an invalid port"]}
+{"fn":"ParseRuntimeConfig","in":"{\"architecture\":\"amd64\",\"os\":\"linux\",\"config\":{\"Env\":[\"A=1\"],\"Cmd\":[\"/bin/sh\"],\"Entrypoint\":[\"/e\"],\"WorkingDir\":\"\",\"User\":\"u\",\"ExposedPorts\":{\"80/tcp\":{},\"53/udp\":{},\"8080\":{},\"0/tcp\":{},\"70000/tcp\":{},\"x/tcp\":{},\"22/sctp\":{}},\"Volumes\":{\"/data\":{},\"/data/\":{},\"/\":{},\"rel\":{},\"/a/b/../c\":{},\" /sp \":{}},\"Labels\":{\"k\":\"v\",\"a\":\"b\"}},\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}}","out":{"argv":["/e","/bin/sh"],"argv2":["/e","u"],"cfg":"{\"Entrypoint\":[\"/e\"],\"Cmd\":[\"/bin/sh\"],\"Env\":[\"A=1\"],\"WorkingDir\":\"/\",\"User\":\"u\",\"ExposedPorts\":{\"0/tcp\":{},\"22/sctp\":{},\"53/udp\":{},\"70000/tcp\":{},\"80/tcp\":{},\"8080\":{},\"x/tcp\":{}},\"Volumes\":{\" /sp \":{},\"/\":{},\"/a/b/../c\":{},\"/data\":{},\"/data/\":{},\"rel\":{}},\"Labels\":{\"a\":\"b\",\"k\":\"v\"}}","ports":[{"Port":53,"Protocol":"udp"},{"Port":80,"Protocol":"tcp"},{"Port":8080,"Protocol":"tcp"}],"volumes":["/data","/sp","/a/c"]}}
+{"fn":"ParseRuntimeConfig","in":"{\"created\":\"2024-01-02T03:04:05.123456789Z\",\"config\":{}}","out":{"argv":null,"argv2":["u"],"cfg":"{\"Entrypoint\":null,\"Cmd\":null,\"Env\":null,\"WorkingDir\":\"/\",\"User\":\"\"}","ports":null,"volumes":null}}
+{"fn":"ParseRuntimeConfig","in":"{\"created\":\"\",\"config\":{\"Cmd\":[\"x\"]}}","out":{"argv":["x"],"argv2":["u"],"cfg":"{\"Entrypoint\":null,\"Cmd\":[\"x\"],\"Env\":null,\"WorkingDir\":\"/\",\"User\":\"\"}","ports":null,"volumes":null}}
+{"fn":"ParseRuntimeConfig","in":"{\"created\":\"not a time\",\"config\":{\"Cmd\":[\"x\"]}}","out":{"argv":["x"],"argv2":["u"],"cfg":"{\"Entrypoint\":null,\"Cmd\":[\"x\"],\"Env\":null,\"WorkingDir\":\"/\",\"User\":\"\"}","ports":null,"volumes":null}}
+{"fn":"ParseRuntimeConfig","in":"{\"created\":5}","out":{"argv":null,"argv2":["u"],"cfg":"{\"Entrypoint\":null,\"Cmd\":null,\"Env\":null,\"WorkingDir\":\"/\",\"User\":\"\"}","ports":null,"volumes":null}}
+{"fn":"ParseRuntimeConfig","in":"{\"config\":{\"Env\":\"notalist\"}}","out":{"err":"oci: unmarshal image config JSON: json: cannot unmarshal string into Go struct field Image.config.Env of type []string"}}
+{"fn":"ParseRuntimeConfig","in":"{\"config\":{\"Labels\":{}}}","out":{"argv":null,"argv2":["u"],"cfg":"{\"Entrypoint\":null,\"Cmd\":null,\"Env\":null,\"WorkingDir\":\"/\",\"User\":\"\"}","ports":null,"volumes":null}}
+{"fn":"ParseRuntimeConfig","in":"{\"config\":{\"Volumes\":{}, \"ExposedPorts\":{}}}","out":{"argv":null,"argv2":["u"],"cfg":"{\"Entrypoint\":null,\"Cmd\":null,\"Env\":null,\"WorkingDir\":\"/\",\"User\":\"\"}","ports":null,"volumes":null}}
+{"fn":"ParseRuntimeConfig","in":"{\"CONFIG\":{\"workingdir\":\"/w\",\"USER\":\"x\"}}","out":{"argv":null,"argv2":["u"],"cfg":"{\"Entrypoint\":null,\"Cmd\":null,\"Env\":null,\"WorkingDir\":\"/w\",\"User\":\"x\"}","ports":null,"volumes":null}}
+{"fn":"ParseRuntimeConfig","in":"{\"config\":null,\"rootfs\":null}","out":{"argv":null,"argv2":["u"],"cfg":"{\"Entrypoint\":null,\"Cmd\":null,\"Env\":null,\"WorkingDir\":\"/\",\"User\":\"\"}","ports":null,"volumes":null}}
+{"fn":"ParseRuntimeConfig","in":"[]","out":{"err":"oci: unmarshal image config JSON: json: cannot unmarshal array into Go value of type v1.Image"}}
+{"fn":"ParseRuntimeConfig","in":"{\"config\":{\"ExposedPorts\":{\"80/tcp\":1}}}","out":{"err":"oci: unmarshal image config JSON: json: cannot unmarshal number into Go struct field Image.config.ExposedPorts.80~1tcp of type struct {}"}}
+{"fn":"ParseRuntimeConfig","in":"{\"history\":[{\"created\":\"bad\"}],\"config\":{\"Cmd\":[\"y\"]}}","out":{"err":"oci: unmarshal image config JSON: parsing time \"bad\" as \"2006-01-02T15:04:05Z07:00\": cannot parse \"bad\" as \"2006\""}}
+{"fn":"ParseRuntimeConfig","in":"{","out":{"err":"oci: unmarshal image config JSON: unexpected end of JSON input"}}
+{"fn":"ParseRuntimeConfig","in":"{\"config\":{\"Cmd\":[\"a\"]}} trailing","out":{"err":"oci: unmarshal image config JSON: invalid character 't' after top-level value"}}
+{"fn":"parseImageConfig","in":["{\"os\":\"windows\"}","amd64",-1],"out":"oci: image targets OS \"windows\", want linux"}
+{"fn":"parseImageConfig","in":["{\"os\":\"LINUX\",\"architecture\":\"x86_64\"}","amd64",-1],"out":""}
+{"fn":"parseImageConfig","in":["{\"architecture\":\"arm64\"}","amd64",-1],"out":"oci: image targets architecture \"arm64\", want amd64"}
+{"fn":"parseImageConfig","in":["{\"rootfs\":{\"diff_ids\":[\"a\",\"b\"]}}","",3],"out":"oci: image config lists 2 diff IDs for 3 layers"}
+{"fn":"parseImageConfig","in":["{\"rootfs\":{\"diff_ids\":[]}}","",3],"out":""}
+{"fn":"rejectSchema1","in":"{\"schemaVersion\":1}","out":"oci: image uses Docker manifest schema 1, which is not supported; rebuild or re-push it with a current Docker"}
+{"fn":"rejectSchema1","in":"{\"mediaType\":\"application/vnd.docker.distribution.manifest.v1+prettyjws\"}","out":"oci: image uses Docker manifest schema 1, which is not supported; rebuild or re-push it with a current Docker"}
+{"fn":"rejectSchema1","in":"{\"schemaVersion\":2}","out":""}
+{"fn":"rejectSchema1","in":"not json","out":""}
+{"fn":"rejectSchema1","in":"{\"schemaVersion\":\"2\"}","out":""}
+{"fn":"resolveManifestChain","in":"{\"schemaVersion\":2,\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[]}","out":{"chain":1,"config":"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf","layers":0}}
+{"fn":"resolveManifestChain","in":"{\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:24e7388ccc7cf7c5227c7b4fb95629dfd6ef777e33dfbd69674844890fcc49a8\",\"size\":190,\"platform\":{\"architecture\":\"amd64\",\"os\":\"linux\"}}]}","out":{"chain":2,"config":"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf","layers":0}}
+{"fn":"resolveManifestChain","in":"{\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:24e7388ccc7cf7c5227c7b4fb95629dfd6ef777e33dfbd69674844890fcc49a8\",\"size\":190,\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\"}}]}","out":{"err":"oci: no linux/amd64 manifest found in image index"}}
+{"fn":"resolveManifestChain","in":"{\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:24e7388ccc7cf7c5227c7b4fb95629dfd6ef777e33dfbd69674844890fcc49a8\",\"size\":190}]}","out":{"chain":2,"config":"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf","layers":0}}
+{"fn":"resolveManifestChain","in":"{\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[]}","out":{"err":"oci: no linux/amd64 manifest found in image index"}}
+{"fn":"resolveManifestChain","in":"{\"schemaVersion\":2,\"config\":{\"digest\":\"\"}}","out":{"err":"oci: image manifest has no config descriptor"}}
+{"fn":"resolveManifestChain","in":"{\"schemaVersion\":2,\"config\":{\"mediaType\":\"text/plain\",\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}","out":{"err":"oci: config media type \"text/plain\" is not a container image"}}
+{"fn":"resolveManifestChain","in":"{\"schemaVersion\":2,\"layers\":\"x\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37}}","out":{"err":"oci: decode manifest: json: cannot unmarshal string into Go struct field .layers of type []v1.Descriptor"}}
+{"fn":"resolveManifestChain","in":"{\"schemaVersion\":2,\"config\":{\"digest\":\"x\",\"size\":\"1\"}}","out":{"err":"oci: decode manifest: json: cannot unmarshal string into Go struct field .config.size of type int64"}}
+{"fn":"resolveManifestChain","in":"{\"manifests\":[{\"digest\":\"sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"size\":1,\"platform\":{\"os\":\"linux\",\"architecture\":\"amd64\"}}]}","out":{"err":"missing sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"}}
+{"fn":"resolveManifestChain","in":"{\"manifests\":[{\"digest\":\"sha256:24e7388ccc7cf7c5227c7b4fb95629dfd6ef777e33dfbd69674844890fcc49a8\",\"size\":1,\"platform\":{\"os\":\"linux\",\"architecture\":\"amd64\"}}]}","out":{"err":"oci: content digest mismatch: sha256:24e7388ccc7cf7c5227c7b4fb95629dfd6ef777e33dfbd69674844890fcc49a8 has 190 bytes, descriptor says 1"}}
+{"fn":"resolveManifestChain","in":"{\"schemaVersion\":1}","out":{"err":"oci: image uses Docker manifest schema 1, which is not supported; rebuild or re-push it with a current Docker"}}
+{"fn":"resolveManifestChain","in":"7","out":{"err":"oci: decode manifest: json: cannot unmarshal number into Go value of type struct { SchemaVersion int \"json:\\\"schemaVersion\\\"\"; MediaType string \"json:\\\"mediaType\\\"\"; Manifests []v1.Descriptor \"json:\\\"manifests\\\"\"; Layers []v1.Descriptor \"json:\\\"layers\\\"\"; Config *v1.Descriptor \"json:\\\"config\\\"\" }"}}
+{"fn":"validateSHA256","in":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","out":""}
+{"fn":"digestValidate","in":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","out":""}
+{"fn":"normalizeDigestHex","in":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"fn":"validateSHA256","in":"sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","out":"oci: unsupported or malformed digest \"sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\""}
+{"fn":"digestValidate","in":"sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","out":"invalid checksum digest format"}
+{"fn":"normalizeDigestHex","in":"sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","out":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"fn":"validateSHA256","in":"sha256:abc","out":"oci: unsupported or malformed digest \"sha256:abc\""}
+{"fn":"digestValidate","in":"sha256:abc","out":"invalid checksum digest length"}
+{"fn":"normalizeDigestHex","in":"sha256:abc","out":""}
+{"fn":"validateSHA256","in":"sha512:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","out":"oci: unsupported or malformed digest \"sha512:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""}
+{"fn":"digestValidate","in":"sha512:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","out":""}
+{"fn":"normalizeDigestHex","in":"sha512:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","out":""}
+{"fn":"validateSHA256","in":"md5:abc","out":"oci: unsupported or malformed digest \"md5:abc\""}
+{"fn":"digestValidate","in":"md5:abc","out":"unsupported digest algorithm"}
+{"fn":"normalizeDigestHex","in":"md5:abc","out":""}
+{"fn":"validateSHA256","in":"nocolon","out":"oci: unsupported or malformed digest \"nocolon\""}
+{"fn":"digestValidate","in":"nocolon","out":"invalid checksum digest format"}
+{"fn":"normalizeDigestHex","in":"nocolon","out":""}
+{"fn":"validateSHA256","in":":x","out":"oci: unsupported or malformed digest \":x\""}
+{"fn":"digestValidate","in":":x","out":"invalid checksum digest format"}
+{"fn":"normalizeDigestHex","in":":x","out":""}
+{"fn":"validateSHA256","in":"sha256:","out":"oci: unsupported or malformed digest \"sha256:\""}
+{"fn":"digestValidate","in":"sha256:","out":"invalid checksum digest format"}
+{"fn":"normalizeDigestHex","in":"sha256:","out":""}
+{"fn":"validateSHA256","in":"a+b:x","out":"oci: unsupported or malformed digest \"a+b:x\""}
+{"fn":"digestValidate","in":"a+b:x","out":"unsupported digest algorithm"}
+{"fn":"normalizeDigestHex","in":"a+b:x","out":""}
+{"fn":"cacheKey","in":["gvx-erofs-v3-b4096","http://localhost:5000","app","latest","amd64"],"out":"452b53e6551ccc1f7f707d516dbf8997"}
+{"fn":"defaultCacheDirFor","in":["windows",""],"out":["","oci: %LOCALAPPDATA% is not set, so the layer cache directory is unknown"]}
+{"fn":"defaultCacheDirFor","in":["windows","C:\\Users\\u\\AppData\\Local"],"out":["C:\\Users\\u\\AppData\\Local/gvx/cache/layers",""]}
+{"fn":"defaultCacheDirFor","in":["linux",""],"out":["","oci: locate the user cache directory: no home"]}
+{"fn":"defaultCacheDirFor","in":["linux","C:\\Users\\u\\AppData\\Local"],"out":["/home/u/.cache/gvx/layers",""]}
+{"fn":"defaultCacheDirFor","in":["darwin",""],"out":["","oci: locate the user cache directory: no home"]}
+{"fn":"defaultCacheDirFor","in":["darwin","C:\\Users\\u\\AppData\\Local"],"out":["/home/u/.cache/gvx/layers",""]}
+{"fn":"ReadLine","in":"abc\n","out":["abc",""]}
+{"fn":"ReadLine","in":"abc\r\n","out":["abc",""]}
+{"fn":"ReadLine","in":"abc","out":["abc",""]}
+{"fn":"ReadLine","in":"","out":["",""]}
+{"fn":"ReadLine","in":"\n","out":["",""]}
+{"fn":"ReadLine","in":"a\rb\r\r\nrest","out":["a\rb",""]}

@@ -90,4 +90,94 @@ call Cgroups.WriteControlFiles {"results":[{"value":"controller not active","is_
 call Cgroups.ReadControlFiles {"results":[{"value":"cpu memory pids cpuset io","is_error":false},{"value":"","is_error":false},{"value":"no such control file","is_error":true},{"value":"no such cgroup controller","is_error":true}]} "-"
 call Cgroups.WriteControlFiles {"results":[{"value":"","is_error":false},{"value":"invalid argument","is_error":true},{"value":"no such control file","is_error":true}]} "-"
 call Cgroups.ReadControlFiles {"results":[{"value":"cpu memory","is_error":false},{"value":"max","is_error":false},{"value":"no such control file","is_error":true}]} "-"
+call Lifecycle.StartContainer 0 "mount namespace is nil for c3"
+call Lifecycle.StartContainer 0 "container spec specified both an explicit UID/GID and a user name, only one or the other may be provided"
+call Lifecycle.StartContainer 0 "no filename or command provided"
+call Lifecycle.StartContainer 0 "unknown limit \"RLIMIT_BOGUS\""
+call Lifecycle.StartContainer 0 "failed to resolve binary path: error finding executable \"nope\" in PATH [/bin]: no such file or directory"
+call Lifecycle.StartContainer 0 "failed to resolve binary path: no filename or command provided"
+call Lifecycle.StartContainer 0 "-"
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x300
+  t 6 tg=6 nst=6 pp=0 pg=6 sid=6 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+c2 tid=6 uid=1000 gid=1001 init=true nofile=32/64
+c2 argv "init\x00x\x00"
+c2 envv "PATH=/\x00A=1\x00S=2\x00HOME=/home/alice\x00"
+call Lifecycle.IsContainerRunning true "-"
+call Lifecycle.GetExitStatus 0 "container \"c2\" hasn't exited yet"
+call Fs.Cat {} "cannot read from file /nope: failed to open file /nope: no such file or directory"
+out "hello control\n"
+call Fs.Cat {} "exactly one file must be provided"
+call Fs.Read {} "-"
+out "hello control\n"
+call Fs.Read {} "-"
+out "cont"
+call Fs.Read {} "-"
+out "root:"
+call Fs.Read {} "failed to find process associated with container zz"
+out ""
+call Fs.Read {} "failed to open file /nope: no such file or directory"
+out ""
+call Fs.Read {} "exactly one file must be provided"
+call Fs.Mount {} "target must be an absolute path: \"rel\""
+call Fs.Mount {} "invalid argument"
+call Fs.Mount {} "directfs mounts are not permitted"
+call Fs.Mount {} "parent directory /a does not exist: no such file or directory"
+call Fs.Mount {} "parent /ctl.txt is not a directory"
+call Fs.Mount {} "failed to find process associated with container zz"
+call Fs.Mount {} "failed to mount bogusfs at /mnt: no such device"
+call Fs.Mount {} "-"
+call Fs.Mount {} "-"
+call Fs.Read {} "-"
+out "unte"
+call Fs.Umount {} "target must be an absolute path: \"m2\""
+call Fs.Umount {} "-"
+call Fs.Umount {} "failed to unmount /m2: invalid argument"
+call Fs.Umount {} "-"
+call Fs.Umount {} "failed to find process associated with container zz"
+call Fs.Read {} "failed to open file /m2/f: no such file or directory"
+out ""
+call Fs.TarRootfsUpperLayer {} "exactly one file must be provided"
+call Fs.TarRootfsUpperLayer {} "failed to find process associated with container zz"
+call Lifecycle.SignalContainer {} "-"
+call Lifecycle.GetExitStatus 9 "-"
+call Lifecycle.SignalContainer {} "c2 container not running"
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x300
+call Profile.CPU {} "-"
+call Profile.Heap {} "-"
+call Profile.Goroutine {} "-"
+call Profile.Block {} "-"
+call Profile.Mutex {} "-"
+call Profile.Trace {} "-"
+call Profile.CPU {} "-"
+call Profile.Heap {} "-"
+call Profile.Goroutine {} "-"
+call Profile.Block {} "-"
+call Profile.Mutex {} "-"
+call Profile.Trace {} "-"
+call Metrics.Export "ctl_.*" "metrics are not yet initialized"
+direct Metrics.Export "ctl_.*" "-"
+snapshot 4
+data ctl_latency 3 "Control golden latency." {op=b} h=1012/0 ssd=0/658852.6666666666 min=-3 max=1000 1@0/0 0@11/0 1@22/0 0@34/0 1@0/+Inf
+data ctl_level 1 "Control golden level." {} n=7/0
+data ctl_ops 2 "Control golden operations." {op=a} n=2/0
+data ctl_ops 2 "Control golden operations." {op=b} n=5/0
+direct Metrics.Export "nothing" "-"
+snapshot 0
+call Metrics.Export "ctl_(ops|level|idle)" "-"
+snapshot 3
+data ctl_level 1 "Control golden level." {} n=7/0
+data ctl_ops 2 "Control golden operations." {op=a} n=2/0
+data ctl_ops 2 "Control golden operations." {op=b} n=5/0
+call Metrics.Export "ctl_level" "-"
+snapshot 1
+data ctl_level 1 "Control golden level." {} n=7/0
+call Metrics.Export "ctl_.*" "urpc method \"Metrics.Export\" failed: EOF"
 > killall 0

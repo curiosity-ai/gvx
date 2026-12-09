@@ -43,6 +43,9 @@ internal sealed class WorkspaceOptions
     public bool NoOrphanGC;
     public int OrphanDirsPerStep;
     public bool PathKeys;
+
+    /// <summary>Counts directory links on every host, as hostfs does on NTFS.</summary>
+    public bool CountDirLinks;
     public int JournalSlack;
     public bool RestoreMode;
     public string MetaDir = "";

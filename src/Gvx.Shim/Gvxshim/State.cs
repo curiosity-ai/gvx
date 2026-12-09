@@ -201,7 +201,7 @@ public static class ShimState
     public static void RequestIndependentStop(ShimContext ctx, StateRecord record)
     {
         byte[] token = Gvxshim.DecodeGeneration(record.Generation);
-        using System.Net.Sockets.Socket conn = Platform.DialLocal(ctx, record.Stop.Address);
+        using ShimConn conn = Platform.DialLocal(ctx, record.Stop.Address);
         if (!ctx.HasDeadline)
         {
             throw ShimErrors.Wrap(ShimErrors.InvalidState);
@@ -333,7 +333,7 @@ public static class ShimState
 }
 
 /// <summary>A socket whose reads and writes end at a deadline (Go: net.Conn with SetDeadline).</summary>
-internal sealed class DeadlineConn(System.Net.Sockets.Socket socket, long deadline)
+internal sealed class DeadlineConn(ShimConn socket, long deadline)
 {
     public long Deadline = deadline;
 
@@ -351,18 +351,32 @@ internal sealed class DeadlineConn(System.Net.Sockets.Socket socket, long deadli
         return Math.Max(1, (int)Math.Ceiling(ms));
     }
 
+    // Waits for readiness until the deadline; a zero timeout waits without end.
+    private void Wait(System.Net.Sockets.SelectMode mode)
+    {
+        while (true)
+        {
+            int ms = TimeoutMs();
+            int slice = ms == 0 || ms > 50 ? 50 : ms;
+            if (socket.Poll(slice * 1000, mode))
+            {
+                return;
+            }
+        }
+    }
+
     public void Write(ReadOnlySpan<byte> p)
     {
         while (!p.IsEmpty)
         {
-            socket.SendTimeout = TimeoutMs();
+            Wait(System.Net.Sockets.SelectMode.SelectWrite);
             p = p[socket.Send(p)..];
         }
     }
 
     public int Read(Span<byte> p)
     {
-        socket.ReceiveTimeout = TimeoutMs();
+        Wait(System.Net.Sockets.SelectMode.SelectRead);
         return socket.Receive(p);
     }
 

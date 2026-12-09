@@ -52,10 +52,14 @@ internal static class Decompress
     /// Throws OciException with the Go message on failure. Disposing the
     /// result releases the decoder but never closes src.
     /// </summary>
-    public static IGoReader Open(Stream src, in Limits lim, out IDisposable? owned)
+    public static IGoReader Open(Stream src, in Limits lim, out IDisposable? owned) =>
+        Open(new StreamGoReader(src), lim, out owned);
+
+    /// <summary>openDecompressed over a Go reader.</summary>
+    public static IGoReader Open(IGoReader src, in Limits lim, out IDisposable? owned)
     {
         owned = null;
-        var br = new BufReader(new StreamGoReader(src), 64 << 10);
+        var br = new BufReader(src, 64 << 10);
         ReadOnlySpan<byte> head = br.Peek(MagicPeekLen, out Exception? err);
         if (err is not null && !ReferenceEquals(err, GoIO.EOF))
         {

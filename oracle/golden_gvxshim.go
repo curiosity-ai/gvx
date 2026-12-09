@@ -6,6 +6,8 @@ package main
 // each with its host calls dropped. Both use Linux path rules for the
 // bundle check, as the shadow runs on Linux. service.txt comes from a third
 // build that adds service.go and runs oracle/gvxshimsvcshadow/emit.go.
+// winlog.txt comes from a fourth that adds log_windows.go and runs
+// oracle/gvxshimwinlogshadow/emit.go over a Unix listener.
 
 import (
 	"path/filepath"
@@ -53,11 +55,21 @@ func goldenGvxshim(dir string) error {
 		"validateFile", "validateBundle", "platformEntryIdentity", "platformRemove", "platformOpenEndpoints",
 		"platformRevalidateEndpoints", "prepareEndpointDir", "removeEndpointDir", "tryLock", "unlock", "configureChild",
 		"listenProtectedPipe", "listenLocal", "dialLocal", "waitNamedPipe", "absentEndpoints")
-	return runOSShadow(osShadow{
+	if err := runOSShadow(osShadow{
 		src:     "internal/gvxshim",
 		pkg:     "gvxshim",
 		files:   append(append([]string{}, gvxshimCommonFiles...), "platform_windows.go"),
 		drop:    winDrop,
 		emitDir: "gvxshimshadow",
-	}, filepath.Join(dir, "windows.txt"))
+	}, filepath.Join(dir, "windows.txt")); err != nil {
+		return err
+	}
+	// winlog.txt: the sink of log_windows.go over a Unix listener.
+	return runOSShadow(osShadow{
+		src:     "internal/gvxshim",
+		pkg:     "gvxshim",
+		files:   append(append([]string{}, gvxshimCommonFiles...), "platform_unix.go", "log_windows.go", "pipe_listener_windows.go"),
+		drop:    append(append([]string{}, unixDrop...), "log_windows.go:openLog"),
+		emitDir: "gvxshimwinlogshadow",
+	}, filepath.Join(dir, "winlog.txt"))
 }
