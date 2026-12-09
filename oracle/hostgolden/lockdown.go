@@ -54,6 +54,12 @@ func runModuleShadow(src, pkg, emitDir, emitter, module, out string) error {
 // each named by its path below oracle/ and copied without its first build
 // line.
 func runModuleShadowFiles(src, pkg string, emitters []string, module, out string) error {
+	return runModuleShadowPick(src, pkg, nil, emitters, module, out)
+}
+
+// runModuleShadowPick is runModuleShadowFiles that copies only the package
+// files named in pick when pick is not nil.
+func runModuleShadowPick(src, pkg string, pick map[string]bool, emitters []string, module, out string) error {
 	od, err := oracleDir()
 	if err != nil {
 		return err
@@ -91,6 +97,9 @@ func runModuleShadowFiles(src, pkg string, emitters []string, module, out string
 		name := e.Name()
 		goFile := strings.HasSuffix(name, ".go") && !strings.HasSuffix(name, "_test.go")
 		if !goFile && !strings.HasSuffix(name, ".s") {
+			continue
+		}
+		if pick != nil && !pick[name] {
 			continue
 		}
 		b, err := os.ReadFile(filepath.Join(refs, src, name))

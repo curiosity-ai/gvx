@@ -108,12 +108,6 @@ public sealed record ServeMount
     public object? Client { get; init; }
 }
 
-/// <summary>An optional host-backed sandbox extension (Go: Extension).</summary>
-public interface IExtension
-{
-    /// <summary>The extension name.</summary>
-    string Name();
-}
 
 /// <summary>Configures a gvx Sandbox (Go: Config).</summary>
 public sealed partial class Config

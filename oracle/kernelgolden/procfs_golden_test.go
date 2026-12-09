@@ -31,6 +31,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -665,6 +666,7 @@ func TestGoldenProcfs(t *testing.T) {
 		}
 		fmt.Fprintf(d.w, "ls /proc %s\n", strings.Join(names, " "))
 	})
+	procfsTopologies(f, d)
 	if err := w.Flush(); err != nil {
 		t.Fatal(err)
 	}
@@ -672,4 +674,90 @@ func TestGoldenProcfs(t *testing.T) {
 		t.Fatal(err)
 	}
 	f.op("killall 0")
+}
+
+// procfsTopologyCases are the extension topologies of sysfs (ext_xplat.go)
+// that procfsTopologies mounts over /sys, in order; the last one succeeds.
+func procfsTopologyCases() (cases [][]sys.TopologyAddition, errs []string) {
+	file := func(name, content string) sys.NodeSpec {
+		return sys.NodeSpec{Name: name, Kind: sys.NodeFile, Content: content}
+	}
+	dir := func(name string, children ...sys.NodeSpec) sys.NodeSpec {
+		return sys.NodeSpec{Name: name, Kind: sys.NodeDir, Children: children}
+	}
+	cases = append(cases,
+		[]sys.TopologyAddition{{Class: []sys.NodeSpec{dir("ext", file("dup", "1\n"))}}, {Class: []sys.NodeSpec{dir("ext", file("dup", "2\n"))}}},
+		[]sys.TopologyAddition{{Class: []sys.NodeSpec{file("ext", "x"), dir("ext")}}},
+		[]sys.TopologyAddition{{Bus: []sys.NodeSpec{file("a/b", "")}}},
+		[]sys.TopologyAddition{{DevChar: []sys.NodeSpec{{Name: "1:1", Kind: sys.NodeSymlink, Target: "/abs"}}}},
+		[]sys.TopologyAddition{{Devices: []sys.NodeSpec{{Name: "f", Kind: sys.NodeFile, Children: []sys.NodeSpec{file("c", "")}}}}},
+		[]sys.TopologyAddition{{Devices: []sys.NodeSpec{{Name: "k", Kind: sys.NodeKind(9)}}}},
+		[]sys.TopologyAddition{{Class: []sys.NodeSpec{dir("net")}}},
+	)
+	alloc := sys.NewSlotAllocator()
+	var adds []sys.TopologyAddition
+	for i, cls := range []string{"drm", "drm", "misc"} {
+		slot, err := alloc.AllocatePCISlot()
+		if err != nil {
+			errs = append(errs, err.Error())
+		}
+		add, err := sys.VirtioPCIDeviceTopology(sys.VirtioPCIDeviceSpec{
+			PCISlot: slot, VirtioName: alloc.AllocateVirtioIndex(), VendorID: 0x1af4, DeviceID: 0x1050 + uint16(i),
+			SubVendorID: 0x1af4, SubDeviceID: 0x1100, Revision: uint8(i + 1), ClassCode: 0x030000 + uint32(i),
+			VirtioDeviceID: 0x10, VirtioDriver: []string{"virtio_gpu", "", "virtio_misc"}[i], ClassName: cls,
+			NodeName: fmt.Sprintf("renderD%d", 128+i), DevType: []string{"drm_minor", "", ""}[i], Major: 226, Minor: uint32(128 + i),
+			ExtraFiles: []sys.NodeSpec{{Name: "mode", Kind: sys.NodeFile, Mode: 0o600, Content: "secret\n"}},
+		})
+		if err != nil {
+			errs = append(errs, err.Error())
+			continue
+		}
+		adds = append(adds, add)
+	}
+	adds = append(adds, sys.TopologyAddition{BusPCIDrivers: []sys.NodeSpec{dir("virtio-pci", file("bind", ""))}})
+	for _, bad := range []sys.VirtioPCIDeviceSpec{{PCISlot: "", VirtioName: "v"}, {PCISlot: "s", VirtioName: ".."}, {PCISlot: "s", VirtioName: "v", ClassName: "c"}} {
+		if _, err := sys.VirtioPCIDeviceTopology(bad); err != nil {
+			errs = append(errs, fmt.Sprintf("%v conflict=%t", err, errors.Is(err, sys.ErrTopologyConflict)))
+		}
+	}
+	for i := 0; i < 32; i++ {
+		if _, err := alloc.AllocatePCISlot(); err != nil {
+			errs = append(errs, fmt.Sprintf("slot %d: %v", i, err))
+			break
+		}
+	}
+	cases = append(cases, adds)
+	return cases, errs
+}
+
+// procfsTopologies mounts sysfs with extension topologies over /sys and
+// walks the added subtrees. Appended after the original scenario.
+func procfsTopologies(f *kernelFixture, d *procfsDumper) {
+	d.step("sysfs topologies")
+	cases, errs := procfsTopologyCases()
+	for _, e := range errs {
+		fmt.Fprintf(d.w, "spec err %s\n", e)
+	}
+	f.run(1, func(t *kernel.Task) {
+		vfsObj := t.Kernel().VFS()
+		root := t.FSContext().RootDirectory()
+		defer root.DecRef(t)
+		for i, c := range cases {
+			if err := sys.ValidateTopologyAdditions(c); err != nil {
+				fmt.Fprintf(d.w, "validate %d err %v conflict=%t\n", i, err, errors.Is(err, sys.ErrTopologyConflict))
+			} else {
+				fmt.Fprintf(d.w, "validate %d ok\n", i)
+			}
+			pop := &vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse("/sys")}
+			opts := &vfs.MountOptions{GetFilesystemOptions: vfs.GetFilesystemOptions{InternalData: &sys.InternalData{Topologies: c}}}
+			if _, err := vfsObj.MountAt(t, t.Credentials(), "none", pop, sys.Name, opts); err != nil {
+				fmt.Fprintf(d.w, "mount %d err %v\n", i, err)
+				continue
+			}
+			fmt.Fprintf(d.w, "mount %d ok\n", i)
+		}
+		for _, p := range []string{"/sys/devices/pci0000:00", "/sys/class/drm", "/sys/class/misc", "/sys/bus", "/sys/dev/char"} {
+			d.walk(t, p, nil)
+		}
+	})
 }

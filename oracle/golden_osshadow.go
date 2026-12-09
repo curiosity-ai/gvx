@@ -51,6 +51,10 @@ type osShadow struct {
 	// module, when set, builds the copy as a nested module of that path
 	// under z.gfire.dev/gvx, so it may import the tree's internal packages.
 	module string
+	// keep, when set, drops every top-level declaration it does not name
+	// (imports aside), so a step can lift a few functions out of a large
+	// package file. Each kept name must exist.
+	keep []string
 }
 
 func runOSShadow(sh osShadow, out string) error {
@@ -68,6 +72,13 @@ func runOSShadow(sh osShadow, out string) error {
 		drop[d] = true
 	}
 	dropped := make(map[string]bool)
+	var keep map[string]bool
+	if len(sh.keep) > 0 {
+		keep = make(map[string]bool, len(sh.keep))
+		for _, k := range sh.keep {
+			keep[k] = false
+		}
+	}
 	for _, name := range sh.files {
 		b, err := os.ReadFile(filepath.Join(oracleDir, "..", ".references", sh.src, name))
 		if err != nil {
@@ -83,7 +94,7 @@ func runOSShadow(sh osShadow, out string) error {
 			}
 			src = strings.Replace(src, e[0], e[1], 1)
 		}
-		s, err := osShadowRewrite(name, buildLine.ReplaceAllString(src, ""), sh.pkg, drop, dropped)
+		s, err := osShadowRewriteKeep(name, buildLine.ReplaceAllString(src, ""), sh.pkg, drop, dropped, keep)
 		if err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
@@ -94,6 +105,11 @@ func runOSShadow(sh osShadow, out string) error {
 	for _, d := range sh.drop {
 		if !dropped[d] {
 			return fmt.Errorf("%s: no declaration %s to drop", sh.src, d)
+		}
+	}
+	for k, seen := range keep {
+		if !seen {
+			return fmt.Errorf("%s: no declaration %s to keep", sh.src, k)
 		}
 	}
 	emits, err := os.ReadDir(filepath.Join(oracleDir, sh.emitDir))
@@ -157,6 +173,13 @@ func osShadowModule(oracleDir, tmp, module string) error {
 // osShadowRewrite renames the package, deletes the dropped declarations, and
 // removes imports that nothing uses any more.
 func osShadowRewrite(name, src, pkg string, drop, dropped map[string]bool) ([]byte, error) {
+	return osShadowRewriteKeep(name, src, pkg, drop, dropped, nil)
+}
+
+// osShadowRewriteKeep is osShadowRewrite that, with a non-nil keep map, also
+// deletes every declaration whose name is not a key of keep and marks the
+// kept ones true.
+func osShadowRewriteKeep(name, src, pkg string, drop, dropped, keep map[string]bool) ([]byte, error) {
 	fset := token.NewFileSet()
 	f, err := parser.ParseFile(fset, name, src, parser.ParseComments)
 	if err != nil {
@@ -178,6 +201,12 @@ func osShadowRewrite(name, src, pkg string, drop, dropped map[string]bool) ([]by
 				dropped[k] = true
 				continue
 			}
+			if keep != nil {
+				if _, ok := keep[key]; !ok {
+					continue
+				}
+				keep[key] = true
+			}
 		case *ast.GenDecl:
 			var specs []ast.Spec
 			for _, sp := range d.Specs {
@@ -187,6 +216,18 @@ func osShadowRewrite(name, src, pkg string, drop, dropped map[string]bool) ([]by
 					names = sp.Names
 				case *ast.TypeSpec:
 					names = []*ast.Ident{sp.Name}
+				}
+				if keep != nil && len(names) > 0 {
+					kept := false
+					for _, id := range names {
+						if _, ok := keep[id.Name]; ok {
+							keep[id.Name] = true
+							kept = true
+						}
+					}
+					if !kept {
+						continue
+					}
 				}
 				n := 0
 				for _, id := range names {

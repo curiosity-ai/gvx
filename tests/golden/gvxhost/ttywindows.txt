@@ -1,0 +1,113 @@
+setup conin console=true mode=0x1f7 rect=0,0,119,29 infoerr=false setfail=false
+setup conout console=true mode=0x3 rect=0,100,79,124 infoerr=false setfail=false
+setup pipe console=false mode=0x0 rect=0,0,0,0 infoerr=false setfail=false
+setup stuckout console=true mode=0x3 rect=0,0,9,4 infoerr=false setfail=true
+setup stuckin console=true mode=0x7 rect=0,0,9,4 infoerr=false setfail=true
+setup noinfo console=true mode=0x207 rect=0,0,0,0 infoerr=true setfail=false
+setup inverted console=true mode=0x7 rect=50,10,10,5 infoerr=false setfail=false
+setup wrap console=true mode=0x7 rect=-32768,-32768,32767,32767 infoerr=false setfail=false
+setup huge console=true mode=0x7 rect=-20000,0,20000,0 infoerr=false setfail=false
+case normal in=conin out=conout
+isterm true true calls=getmode(conin),getmode(conout)
+path "" calls=
+size 25 80 true calls=getinfo(conout)
+raw true calls=getmode(conin),setmode(conin,0x3f0),getmode(conout),setmode(conout,0x7)
+state conin mode=0x3f0
+state conout mode=0x7
+restore calls=setmode(conin,0x1f7),setmode(conout,0x3)
+state conin mode=0x1f7
+state conout mode=0x3
+watch calls=getinfo(conout)
+case outsetfail in=conin out=stuckout
+isterm true true calls=getmode(conin),getmode(stuckout)
+path "" calls=
+size 5 10 true calls=getinfo(stuckout)
+raw true calls=getmode(conin),setmode(conin,0x3f0),getmode(stuckout),setmode(stuckout,0x7)
+state conin mode=0x3f0
+state stuckout mode=0x3
+restore calls=setmode(conin,0x1f7)
+state conin mode=0x1f7
+state stuckout mode=0x3
+watch calls=getinfo(stuckout)
+case insetfail in=stuckin out=conout
+isterm true true calls=getmode(stuckin),getmode(conout)
+path "" calls=
+size 25 80 true calls=getinfo(conout)
+raw false calls=getmode(stuckin),setmode(stuckin,0x200)
+state stuckin mode=0x7
+state conout mode=0x3
+restore calls=
+state stuckin mode=0x7
+state conout mode=0x3
+watch calls=getinfo(conout)
+case pipein in=pipe out=conout
+isterm false true calls=getmode(pipe),getmode(conout)
+path "" calls=
+size 25 80 true calls=getinfo(conout)
+raw false calls=getmode(pipe)
+state pipe mode=0x0
+state conout mode=0x3
+restore calls=
+state pipe mode=0x0
+state conout mode=0x3
+watch calls=getinfo(conout)
+case pipeout in=conin out=pipe
+isterm true false calls=getmode(conin),getmode(pipe)
+path "" calls=
+size 30 120 true calls=getinfo(pipe),getinfo(conin)
+raw true calls=getmode(conin),setmode(conin,0x3f0),getmode(pipe)
+state conin mode=0x3f0
+state pipe mode=0x0
+restore calls=setmode(conin,0x1f7)
+state conin mode=0x1f7
+state pipe mode=0x0
+watch calls=getinfo(pipe),getinfo(conin)
+case noinfo in=conin out=noinfo
+isterm true true calls=getmode(conin),getmode(noinfo)
+path "" calls=
+size 30 120 true calls=getinfo(noinfo),getinfo(conin)
+raw true calls=getmode(conin),setmode(conin,0x3f0),getmode(noinfo),setmode(noinfo,0x207)
+state conin mode=0x3f0
+state noinfo mode=0x207
+restore calls=setmode(conin,0x1f7),setmode(noinfo,0x207)
+state conin mode=0x1f7
+state noinfo mode=0x207
+watch calls=getinfo(noinfo),getinfo(conin)
+case inverted in=inverted out=pipe
+isterm true false calls=getmode(inverted),getmode(pipe)
+path "" calls=
+size 0 0 false calls=getinfo(pipe),getinfo(inverted)
+raw true calls=getmode(inverted),setmode(inverted,0x200),getmode(pipe)
+state inverted mode=0x200
+state pipe mode=0x0
+restore calls=setmode(inverted,0x7)
+state inverted mode=0x7
+state pipe mode=0x0
+watch calls=getinfo(pipe),getinfo(inverted)
+case wrap in=wrap out=huge
+isterm true true calls=getmode(wrap),getmode(huge)
+path "" calls=
+size 0 0 false calls=getinfo(huge),getinfo(wrap)
+raw true calls=getmode(wrap),setmode(wrap,0x200),getmode(huge),setmode(huge,0x7)
+state wrap mode=0x200
+state huge mode=0x7
+restore calls=setmode(wrap,0x7),setmode(huge,0x7)
+state wrap mode=0x7
+state huge mode=0x7
+watch calls=getinfo(huge),getinfo(wrap)
+case nonfile in=reader out=nilfile
+isterm false false calls=
+path "" calls=
+size 0 0 false calls=
+raw false calls=
+restore calls=
+watch calls=
+case none in=conin out=none
+isterm true false calls=getmode(conin)
+path "" calls=
+size 30 120 true calls=getinfo(conin)
+raw true calls=getmode(conin),setmode(conin,0x3f0)
+state conin mode=0x3f0
+restore calls=setmode(conin,0x1f7)
+state conin mode=0x1f7
+watch calls=getinfo(conin)

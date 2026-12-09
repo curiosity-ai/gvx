@@ -3823,3 +3823,262 @@ l /proc/2/cwd err 13
 e /proc/2 err 2
 f /proc/2/stat err 2
 ls /proc 1 bus cgroups cmdline cpuinfo devices diskstats filesystems fs gvisor irq loadavg meminfo modules mounts net partitions self sentry-meminfo stat sys sysrq-trigger thread-self uptime version
+# sysfs topologies
+spec err sysfs: invalid topology specification: PCI slot "": invalid name "" conflict=false
+spec err sysfs: invalid topology specification: virtio name "..": invalid name ".." conflict=false
+spec err sysfs: invalid topology specification: node name "": invalid name "" conflict=false
+spec err slot 28: sysfs: topology path conflict: PCI bus 0000:00 slots exhausted
+validate 0 err sysfs: topology path conflict: duplicate entry /sys/class/ext/dup conflict=true
+mount 0 err sysfs: topology path conflict: duplicate entry /sys/class/ext/dup
+validate 1 err sysfs: topology path conflict: /sys/class/ext cannot merge directory with non-directory conflict=true
+mount 1 err sysfs: topology path conflict: /sys/class/ext cannot merge directory with non-directory
+validate 2 err sysfs: invalid topology specification: /sys/bus: invalid name "a/b" conflict=false
+mount 2 err sysfs: invalid topology specification: /sys/bus: invalid name "a/b"
+validate 3 err sysfs: invalid topology specification: /sys/dev/char/1:1: symlink target "/abs" must be a non-empty relative path without NUL conflict=false
+mount 3 err sysfs: invalid topology specification: /sys/dev/char/1:1: symlink target "/abs" must be a non-empty relative path without NUL
+validate 4 err sysfs: invalid topology specification: /sys/devices/f file cannot have children conflict=false
+mount 4 err sysfs: invalid topology specification: /sys/devices/f file cannot have children
+validate 5 err sysfs: invalid topology specification: /sys/devices/k has unsupported node kind 9 conflict=false
+mount 5 err sysfs: invalid topology specification: /sys/devices/k has unsupported node kind 9
+validate 6 ok
+mount 6 err sysfs: topology path conflict: /sys/class/net collides with an existing sysfs entry
+validate 7 ok
+mount 7 ok
+d /sys/devices/pci0000:00 n=3 inos=48,70,92
+e /sys/devices/pci0000:00/0000:00:01.0 dir 0755 3 0 0
+e /sys/devices/pci0000:00/0000:00:02.0 dir 0755 3 0 0
+e /sys/devices/pci0000:00/0000:00:03.0 dir 0755 3 0 0
+d /sys/devices/pci0000:00/0000:00:01.0 n=10 inos=27,28,29,30,31,32,33,34,35,47
+e /sys/devices/pci0000:00/0000:00:01.0/class reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/config reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/device reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/revision reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/subsystem lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/subsystem_device reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/subsystem_vendor reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/uevent reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/vendor reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0 dir 0755 3 0 0
+r /sys/devices/pci0000:00/0000:00:01.0/class
+| 0x030000
+q /sys/devices/pci0000:00/0000:00:01.0/config "\xf4\x1aP\x10\x00\x00\x00\x00\x01\x00\x00\x03\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xf4\x1a\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+r /sys/devices/pci0000:00/0000:00:01.0/device
+| 0x1050
+r /sys/devices/pci0000:00/0000:00:01.0/revision
+| 0x01
+l /sys/devices/pci0000:00/0000:00:01.0/subsystem -> ../../../bus/pci
+r /sys/devices/pci0000:00/0000:00:01.0/subsystem_device
+| 0x1100
+r /sys/devices/pci0000:00/0000:00:01.0/subsystem_vendor
+| 0x1af4
+r /sys/devices/pci0000:00/0000:00:01.0/uevent
+| DRIVER=virtio-pci
+| PCI_CLASS=30000
+| PCI_ID=1AF4:1050
+| PCI_SUBSYS_ID=1AF4:1100
+| PCI_SLOT_NAME=0000:00:01.0
+| MODALIAS=pci:v00001AF4d00001050sv00001AF4sd00001100bc03sc00i00
+r /sys/devices/pci0000:00/0000:00:01.0/vendor
+| 0x1af4
+d /sys/devices/pci0000:00/0000:00:01.0/virtio0 n=5 inos=36,43,44,45,46
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0/device reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm dir 0755 3 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0/subsystem lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0/uevent reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0/vendor reg 0444 1 0 0
+r /sys/devices/pci0000:00/0000:00:01.0/virtio0/device
+| 0x0010
+d /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm n=1 inos=42
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128 dir 0755 2 0 0
+d /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128 n=5 inos=37,38,39,40,41
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128/dev reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128/device lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128/mode reg 0600 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128/subsystem lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128/uevent reg 0444 1 0 0
+r /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128/dev
+| 226:128
+l /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128/device -> ../..
+r /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128/mode
+| secret
+l /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128/subsystem -> ../../../../../../class/drm
+r /sys/devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128/uevent
+| MAJOR=226
+| MINOR=128
+| DEVNAME=drm/renderD128
+| DEVTYPE=drm_minor
+l /sys/devices/pci0000:00/0000:00:01.0/virtio0/subsystem -> ../../../../bus/virtio
+r /sys/devices/pci0000:00/0000:00:01.0/virtio0/uevent
+| DRIVER=virtio_gpu
+| MODALIAS=virtio:d00000010v00001AF4
+r /sys/devices/pci0000:00/0000:00:01.0/virtio0/vendor
+| 0x1af4
+d /sys/devices/pci0000:00/0000:00:02.0 n=10 inos=49,50,51,52,53,54,55,56,57,69
+e /sys/devices/pci0000:00/0000:00:02.0/class reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/config reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/device reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/revision reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/subsystem lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/subsystem_device reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/subsystem_vendor reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/uevent reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/vendor reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1 dir 0755 3 0 0
+r /sys/devices/pci0000:00/0000:00:02.0/class
+| 0x030001
+q /sys/devices/pci0000:00/0000:00:02.0/config "\xf4\x1aQ\x10\x00\x00\x00\x00\x02\x01\x00\x03\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xf4\x1a\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+r /sys/devices/pci0000:00/0000:00:02.0/device
+| 0x1051
+r /sys/devices/pci0000:00/0000:00:02.0/revision
+| 0x02
+l /sys/devices/pci0000:00/0000:00:02.0/subsystem -> ../../../bus/pci
+r /sys/devices/pci0000:00/0000:00:02.0/subsystem_device
+| 0x1100
+r /sys/devices/pci0000:00/0000:00:02.0/subsystem_vendor
+| 0x1af4
+r /sys/devices/pci0000:00/0000:00:02.0/uevent
+| DRIVER=virtio-pci
+| PCI_CLASS=30001
+| PCI_ID=1AF4:1051
+| PCI_SUBSYS_ID=1AF4:1100
+| PCI_SLOT_NAME=0000:00:02.0
+| MODALIAS=pci:v00001AF4d00001051sv00001AF4sd00001100bc03sc00i01
+r /sys/devices/pci0000:00/0000:00:02.0/vendor
+| 0x1af4
+d /sys/devices/pci0000:00/0000:00:02.0/virtio1 n=5 inos=58,65,66,67,68
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1/device reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm dir 0755 3 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1/subsystem lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1/uevent reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1/vendor reg 0444 1 0 0
+r /sys/devices/pci0000:00/0000:00:02.0/virtio1/device
+| 0x0010
+d /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm n=1 inos=64
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129 dir 0755 2 0 0
+d /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129 n=5 inos=59,60,61,62,63
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129/dev reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129/device lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129/mode reg 0600 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129/subsystem lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129/uevent reg 0444 1 0 0
+r /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129/dev
+| 226:129
+l /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129/device -> ../..
+r /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129/mode
+| secret
+l /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129/subsystem -> ../../../../../../class/drm
+r /sys/devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129/uevent
+| MAJOR=226
+| MINOR=129
+| DEVNAME=drm/renderD129
+l /sys/devices/pci0000:00/0000:00:02.0/virtio1/subsystem -> ../../../../bus/virtio
+r /sys/devices/pci0000:00/0000:00:02.0/virtio1/uevent
+| MODALIAS=virtio:d00000010v00001AF4
+r /sys/devices/pci0000:00/0000:00:02.0/virtio1/vendor
+| 0x1af4
+d /sys/devices/pci0000:00/0000:00:03.0 n=10 inos=71,72,73,74,75,76,77,78,79,91
+e /sys/devices/pci0000:00/0000:00:03.0/class reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/config reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/device reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/revision reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/subsystem lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/subsystem_device reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/subsystem_vendor reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/uevent reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/vendor reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2 dir 0755 3 0 0
+r /sys/devices/pci0000:00/0000:00:03.0/class
+| 0x030002
+q /sys/devices/pci0000:00/0000:00:03.0/config "\xf4\x1aR\x10\x00\x00\x00\x00\x03\x02\x00\x03\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xf4\x1a\x00\x11\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+r /sys/devices/pci0000:00/0000:00:03.0/device
+| 0x1052
+r /sys/devices/pci0000:00/0000:00:03.0/revision
+| 0x03
+l /sys/devices/pci0000:00/0000:00:03.0/subsystem -> ../../../bus/pci
+r /sys/devices/pci0000:00/0000:00:03.0/subsystem_device
+| 0x1100
+r /sys/devices/pci0000:00/0000:00:03.0/subsystem_vendor
+| 0x1af4
+r /sys/devices/pci0000:00/0000:00:03.0/uevent
+| DRIVER=virtio-pci
+| PCI_CLASS=30002
+| PCI_ID=1AF4:1052
+| PCI_SUBSYS_ID=1AF4:1100
+| PCI_SLOT_NAME=0000:00:03.0
+| MODALIAS=pci:v00001AF4d00001052sv00001AF4sd00001100bc03sc00i02
+r /sys/devices/pci0000:00/0000:00:03.0/vendor
+| 0x1af4
+d /sys/devices/pci0000:00/0000:00:03.0/virtio2 n=5 inos=80,87,88,89,90
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2/device reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc dir 0755 3 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2/subsystem lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2/uevent reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2/vendor reg 0444 1 0 0
+r /sys/devices/pci0000:00/0000:00:03.0/virtio2/device
+| 0x0010
+d /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc n=1 inos=86
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130 dir 0755 2 0 0
+d /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130 n=5 inos=81,82,83,84,85
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130/dev reg 0444 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130/device lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130/mode reg 0600 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130/subsystem lnk 0777 1 0 0
+e /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130/uevent reg 0444 1 0 0
+r /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130/dev
+| 226:130
+l /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130/device -> ../..
+r /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130/mode
+| secret
+l /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130/subsystem -> ../../../../../../class/misc
+r /sys/devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130/uevent
+| MAJOR=226
+| MINOR=130
+| DEVNAME=misc/renderD130
+l /sys/devices/pci0000:00/0000:00:03.0/virtio2/subsystem -> ../../../../bus/virtio
+r /sys/devices/pci0000:00/0000:00:03.0/virtio2/uevent
+| DRIVER=virtio_misc
+| MODALIAS=virtio:d00000010v00001AF4
+r /sys/devices/pci0000:00/0000:00:03.0/virtio2/vendor
+| 0x1af4
+d /sys/class/drm n=2 inos=94,95
+e /sys/class/drm/renderD128 lnk 0777 1 0 0
+e /sys/class/drm/renderD129 lnk 0777 1 0 0
+l /sys/class/drm/renderD128 -> ../../devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128
+l /sys/class/drm/renderD129 -> ../../devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129
+d /sys/class/misc n=1 inos=97
+e /sys/class/misc/renderD130 lnk 0777 1 0 0
+l /sys/class/misc/renderD130 -> ../../devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130
+d /sys/bus n=2 inos=103,114
+e /sys/bus/pci dir 0755 4 0 0
+e /sys/bus/virtio dir 0755 3 0 0
+d /sys/bus/pci n=2 inos=112,113
+e /sys/bus/pci/devices dir 0755 2 0 0
+e /sys/bus/pci/drivers dir 0755 3 0 0
+d /sys/bus/pci/devices n=3 inos=104,105,106
+e /sys/bus/pci/devices/0000:00:01.0 lnk 0777 1 0 0
+e /sys/bus/pci/devices/0000:00:02.0 lnk 0777 1 0 0
+e /sys/bus/pci/devices/0000:00:03.0 lnk 0777 1 0 0
+l /sys/bus/pci/devices/0000:00:01.0 -> ../../../devices/pci0000:00/0000:00:01.0
+l /sys/bus/pci/devices/0000:00:02.0 -> ../../../devices/pci0000:00/0000:00:02.0
+l /sys/bus/pci/devices/0000:00:03.0 -> ../../../devices/pci0000:00/0000:00:03.0
+d /sys/bus/pci/drivers n=1 inos=108
+e /sys/bus/pci/drivers/virtio-pci dir 0755 2 0 0
+d /sys/bus/pci/drivers/virtio-pci n=1 inos=107
+e /sys/bus/pci/drivers/virtio-pci/bind reg 0444 1 0 0
+r /sys/bus/pci/drivers/virtio-pci/bind
+d /sys/bus/virtio n=1 inos=102
+e /sys/bus/virtio/devices dir 0755 2 0 0
+d /sys/bus/virtio/devices n=3 inos=99,100,101
+e /sys/bus/virtio/devices/virtio0 lnk 0777 1 0 0
+e /sys/bus/virtio/devices/virtio1 lnk 0777 1 0 0
+e /sys/bus/virtio/devices/virtio2 lnk 0777 1 0 0
+l /sys/bus/virtio/devices/virtio0 -> ../../../devices/pci0000:00/0000:00:01.0/virtio0
+l /sys/bus/virtio/devices/virtio1 -> ../../../devices/pci0000:00/0000:00:02.0/virtio1
+l /sys/bus/virtio/devices/virtio2 -> ../../../devices/pci0000:00/0000:00:03.0/virtio2
+d /sys/dev/char n=3 inos=109,110,111
+e /sys/dev/char/226:128 lnk 0777 1 0 0
+e /sys/dev/char/226:129 lnk 0777 1 0 0
+e /sys/dev/char/226:130 lnk 0777 1 0 0
+l /sys/dev/char/226:128 -> ../../devices/pci0000:00/0000:00:01.0/virtio0/drm/renderD128
+l /sys/dev/char/226:129 -> ../../devices/pci0000:00/0000:00:02.0/virtio1/drm/renderD129
+l /sys/dev/char/226:130 -> ../../devices/pci0000:00/0000:00:03.0/virtio2/misc/renderD130

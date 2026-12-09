@@ -130,6 +130,10 @@ func gvxBootCases() []gvxBootCase {
 			`net.dial {"guest_port":80}`, `net.dial {"proto":"udp","guest_port":80}`, `net.dial {}`,
 			`lifecycle.stop {"signal":"SIGKILL"}`,
 		)("child", "sleep", "30")},
+		{Name: "ext-lifecycle", Args: []string{"-ext", "a:topo,helper", "-ext", "b:topo", "-binary", probe, "--", "fs", "ls:/sys/class/gvxext", "cat:/sys/class/gvxext/a/hello", "cat:/sys/class/gvxext/b/hello"}},
+		{Name: "ext-lockdown-helper", Args: []string{"-lockdown", "-ext", "h:helper", "-binary", probe, "--", "exit", "0", "locked"}},
+		{Name: "ext-duplicate", Args: []string{"-ext", "d", "-ext", "d", "-binary", probe, "--", "exit", "0", "x"}},
+		{Name: "ext-validate-fail", Args: []string{"-ext", "ok", "-ext", "v:validatefail", "-binary", probe, "--", "exit", "0", "x"}},
 	}
 }
 

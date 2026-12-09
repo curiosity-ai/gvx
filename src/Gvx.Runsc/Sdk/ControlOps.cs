@@ -129,7 +129,7 @@ public sealed partial class Sandbox
             ActiveExecSessions = ActiveExecCount(),
             PIDCount = pidCount,
             Capabilities = ControlCapabilities(),
-            Extensions = null,
+            Extensions = CollectExtensions(stats: false),
             StartedAt = started.UTC(),
             UptimeNanos = Gvx.Time.GoTime.Now().Sub(started),
         });
@@ -214,6 +214,7 @@ public sealed partial class Sandbox
                 });
             }
         }
+        sample.Extensions = CollectExtensions(stats: true);
         return sample;
     }
 

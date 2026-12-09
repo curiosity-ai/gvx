@@ -131,70 +131,76 @@ public static partial class GvxSdk
     };
 
     // The hardware branch of probeExecutionBackends.
-    private static void ProbeHardware(SystemInfo info, string goos, string name, Exception? err, Func<Exception?> close)
+    private static void ProbeHardware(SystemInfo info, string goos, string name, Exception? err, object? plat, IBackendHost host)
     {
         if (err is null)
         {
-            _ = close();
+            host.Close(plat!);
             info.AvailableBackends.Add(name);
             info.DefaultBackend = name;
             info.BackendDetails![name] = "available";
             return;
         }
         info.BackendDetails![name] = err.Message;
-        if (PlatformFailureHint(goos, err) is { Length: > 0 } hint)
+        if (host.Hint(goos, err) is { Length: > 0 } hint)
+        {
+            (info.BackendWarnings ??= []).Add(hint);
+        }
+    }
+
+    // The systrap branch of probeExecutionBackends on Linux and other hosts.
+    private static void ProbeSystrapDefault(SystemInfo info, string goos, IBackendHost host)
+    {
+        Exception? err = host.ProbeStub();
+        if (err is null)
+        {
+            info.AvailableBackends.Add(PlatformType.Systrap);
+            info.DefaultBackend = PlatformType.Systrap;
+            info.BackendDetails![PlatformType.Systrap] = "available";
+            return;
+        }
+        info.BackendDetails![PlatformType.Systrap] = err.Message;
+        if (host.Hint(goos, err) is { Length: > 0 } hint)
         {
             (info.BackendWarnings ??= []).Add(hint);
         }
     }
 
     // Go: probeExecutionBackends.
-    internal static void ProbeExecutionBackends(SystemInfo info)
+    internal static void ProbeExecutionBackends(SystemInfo info) => ProbeExecutionBackends(info, HostFiles.Goos, BackendHost.Real);
+
+    /// <summary>probeExecutionBackends for goos over host (tests: golden gvxhost).</summary>
+    internal static void ProbeExecutionBackends(SystemInfo info, string goos, IBackendHost host)
     {
         info.BackendDetails = [];
-        string goos = HostFiles.Goos;
         switch (goos)
         {
             case "windows":
                 {
-                    Exception? err = Gvx.Sentry.Platform.Whpx.Whpx.NewWithOptions(new Gvx.Sentry.Platform.Whpx.WhpxOptions(), out Gvx.Sentry.Platform.Whpx.WhpxPlatform? p);
-                    ProbeHardware(info, goos, PlatformType.WHPX, err, () => p!.Close());
-                    try
+                    Exception? err = host.NewWHPX(false, out object? p);
+                    ProbeHardware(info, goos, BackendHost.WHPXName, err, p, host);
+                    Exception? serr = host.ProbeStub();
+                    if (serr is null)
                     {
-                        _ = ProbeStub(CancellationToken.None);
                         info.AvailableBackends.Add(PlatformType.Systrap);
                         info.BackendDetails[PlatformType.Systrap] = "available (usermode-patch)";
                     }
-                    catch (GvxException e)
+                    else
                     {
-                        info.BackendDetails[PlatformType.Systrap] = e.Message;
+                        info.BackendDetails[PlatformType.Systrap] = serr.Message;
                     }
                     break;
                 }
             case "darwin":
                 {
-                    Exception? err = Gvx.Sentry.Platform.Hvf.Hvf.New(out Gvx.Sentry.Platform.Hvf.HvfPlatform? p);
-                    ProbeHardware(info, goos, PlatformType.HVF, err, () => p!.Close());
+                    Exception? err = host.NewHVF(out object? p);
+                    ProbeHardware(info, goos, BackendHost.HVFName, err, p, host);
                     break;
                 }
             case "linux":
                 {
-                    Exception? err = OpenSystrap(out _, out _);
-                    if (err is null)
-                    {
-                        info.AvailableBackends.Add(PlatformType.Systrap);
-                        info.DefaultBackend = PlatformType.Systrap;
-                        info.BackendDetails[PlatformType.Systrap] = "available";
-                    }
-                    else
-                    {
-                        info.BackendDetails[PlatformType.Systrap] = err.Message;
-                        if (PlatformFailureHint(goos, err) is { Length: > 0 } hint)
-                        {
-                            (info.BackendWarnings ??= []).Add(hint);
-                        }
-                    }
-                    (bool kvmAvail, string kvmDetail) = ProbeKVMInfo();
+                    ProbeSystrapDefault(info, goos, host);
+                    (bool kvmAvail, string kvmDetail) = host.ProbeKVM();
                     if (kvmAvail)
                     {
                         info.AvailableBackends.Add(PlatformType.KVM);
@@ -203,7 +209,7 @@ public static partial class GvxSdk
                     break;
                 }
             default:
-                info.BackendDetails[PlatformType.Systrap] = $"{GvxErrors.ErrPlatformUnavailable.Message}: systrap needs linux";
+                ProbeSystrapDefault(info, goos, host);
                 break;
         }
         if (info.DefaultBackend.Length == 0)

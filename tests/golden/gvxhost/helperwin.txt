@@ -1,0 +1,17 @@
+envblock "" 00000000
+envblock "" 00000000
+envblock "" 00000000
+envblock "A=1" 0041003d003100000000
+envblock "A=1||B=two words|C=é😀" 0041003d003100000042003d00740077006f00200077006f00720064007300000043003d00e9d83dde0000000000
+envblock "|" 00000000
+cmdline "" ""
+cmdline "C:\\bin\\helper.exe" "C:\\bin\\helper.exe"
+cmdline "C:\\Program Files\\gvx\\helper.exe|--flag|two words|" "\"C:\\Program Files\\gvx\\helper.exe\" --flag \"two words\" \"\""
+cmdline "\"quoted\".exe|a\"b|back\\slash|trail\\|sp ace\\|x\\\"y|tab\there" "\"quoted.exe\" a\\\"b back\\slash trail\\ \"sp ace\\\\\" x\\\\\\\"y \"tab\there\""
+cmdline "|a" "\"\" a"
+cmdline "pro\"g|c:\\x\\\\\"" "pro\"g c:\\x\\\\\\\\\\\""
+cmdline "ctl\x01|plain" "\"ctl\x01\" plain"
+const helperDisableMaxPrivilege 1
+const helperLowIntegritySID "S-1-16-4096"
+const helperJobLimitFlags 9216
+const helperJobUILimits 7

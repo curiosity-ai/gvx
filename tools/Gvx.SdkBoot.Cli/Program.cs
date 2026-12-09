@@ -37,6 +37,7 @@ Stream stderr = Console.OpenStandardError();
 
 void Fail(string stage, string message)
 {
+    ExtRecorder.Print(stderr);
     stderr.Write(Encoding.UTF8.GetBytes($"gvxbootdriver: {stage}: {message}\n"));
     stderr.Flush();
     Environment.Exit(125);
@@ -117,6 +118,7 @@ while (i < args.Length)
         case "root-volume": cfg.RootVolume = value; break;
         case "control": controlSock = value; break;
         case "ctl": ctlCalls.Add(value); break;
+        case "ext": (cfg.Extensions ??= []).Add(ExtRecorder.Parse(value)); break;
         default: Fail("flags", $"flag provided but not defined: -{name}"); break;
     }
 }
@@ -279,6 +281,7 @@ if (sb.Close() is { } cerr)
 {
     stderr.Write(Encoding.UTF8.GetBytes($"gvxbootdriver: close: {cerr.Message}\n"));
 }
+ExtRecorder.Print(stderr);
 ctlServe?.Join();
 // GVXBOOT_ALLOC_REPORT=1 reports the bytes the process allocated, for the
 // bench mode of scripts/gvx-boot-e2e.sh.

@@ -59,6 +59,7 @@ func main() {
 		hostDials    listFlag
 		controlSock  = flag.String("control", "", "serve the control protocol on this Unix socket (Config.ControlListener)")
 		ctlCalls     listFlag
+		exts         listFlag
 	)
 	flag.Var(&layers, "layer", "OCI layer tar file (repeatable)")
 	flag.Var(&mounts, "mount", "mount spec (repeatable)")
@@ -70,6 +71,7 @@ func main() {
 	flag.Var(&publishUnix, "publish-unix", "HOST_SOCKET=GUEST_SOCKET port forward (repeatable)")
 	flag.Var(&hostDials, "host-dial", "PATH:TEXT: after New, dial the host socket PATH, send TEXT, and print the reply after Run (repeatable)")
 	flag.Var(&ctlCalls, "ctl", "METHOD JSON: a control RPC that a client sends once the guest runs; the results print after Run (repeatable; needs -control)")
+	flag.Var(&exts, "ext", "NAME[:helper,topo,validatefail]: a recording extension (repeatable; see ext.go)")
 	flag.Parse()
 
 	cfg := gvx.Config{
@@ -91,7 +93,11 @@ func main() {
 	if *stdin {
 		cfg.Stdin = os.Stdin
 	}
+	for _, e := range exts {
+		cfg.Extensions = append(cfg.Extensions, parseExt(e))
+	}
 	fail := func(stage string, err error) {
+		printExtEvents()
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: %s: %v\n", stage, err)
 		os.Exit(125)
 	}
@@ -206,6 +212,7 @@ func main() {
 	if err := sb.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: close: %v\n", err)
 	}
+	printExtEvents()
 	if ctlOut != nil {
 		<-ctlDone
 	}
