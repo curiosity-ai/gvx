@@ -185,6 +185,7 @@ type emVec struct {
 
 type emHostT struct {
 	quiet    bool
+	silent   bool
 	calls    map[string]int
 	pid      int
 	tid      uint64
@@ -221,6 +222,9 @@ type emHostT struct {
 var emHost = &emHostT{pid: 4242, cs: 3, runSize: 0x3000, vmFd: 100, calls: map[string]int{}, runMem: map[int][]byte{}}
 
 func (h *emHostT) pf(format string, a ...any) {
+	if h.silent {
+		return
+	}
 	if h.quiet {
 		f := strings.Fields(fmt.Sprintf(format, a...))
 		h.calls[strings.Join(f[:min(3, len(f))], " ")]++

@@ -29,30 +29,6 @@ using UContext64 = Gvx.Sentry.Arch.Amd64.UContext64;
 
 namespace Gvx.Tests;
 
-/// <summary>A memory file over pinned host memory (emFile).</summary>
-internal sealed class KvmEmFile(nint mem) : IFile
-{
-    public Errno MapInternal(FileRange fr, AccessType at, out BlockSeq bs)
-    {
-        bs = BlockSeq.Of(Block.FromSafePointer(mem + (nint)fr.Start, (int)(fr.End - fr.Start)));
-        return Errno.NOERRNO;
-    }
-
-    public MemoryType MemoryType() => Gvx.MemoryType.WriteBack;
-
-    public void IncRef(FileRange fr, uint memCgID) => throw new NotSupportedException();
-
-    public void DecRef(FileRange fr) => throw new NotSupportedException();
-
-    public Errno BufferReadAt(ulong off, Span<byte> dst, out ulong n) => throw new NotSupportedException();
-
-    public Errno BufferWriteAt(ulong off, ReadOnlySpan<byte> src, out ulong n) => throw new NotSupportedException();
-
-    public Errno DataFD(FileRange fr, out long fd) => throw new NotSupportedException();
-
-    public long FD() => throw new NotSupportedException();
-}
-
 /// <summary>A memory manager that names its address space and serves instruction reads (emMM).</summary>
 internal sealed class KvmEmMM(IAddressSpace? @as) : IMemoryManager
 {
@@ -1133,6 +1109,81 @@ public sealed class KvmGoldenTests
                 i++;
             }
             Assert.Fail($"line {i + 1}:\nwant {(i < w.Length ? w[i] : "<eof>")}\ngot  {(i < g.Length ? g[i] : "<eof>")}\ncontext:\n{string.Join('\n', w.Skip(Math.Max(0, i - 3)).Take(4))}");
+        }
+    }
+}
+
+// The engine hot paths allocate nothing over the scripted host.
+[Collection(Ring0Collection.Name)]
+public sealed class KvmAllocTests
+{
+    [Fact]
+    public void GetPutAndMapUnmapDoNotAllocate()
+    {
+        if (RuntimeInformation.ProcessArchitecture != Architecture.X64 || !OperatingSystem.IsLinux())
+        {
+            return;
+        }
+        (ulong vb, ulong pb, ulong us, ulong mu, ulong ks) = (R0.VirtualAddressBits, R0.PhysicalAddressBits, R0.UserspaceSize, R0.MaximumUserAddress, R0.KernelStartAddress);
+        Func<ulong, ulong> oldXgetbv = R0.XGetBv;
+        bool la57 = Pagetables.La57Enabled;
+        try
+        {
+            var b = new KvmEmBench();
+            b.GetPut();
+            b.MapUnmap();
+            Assert.Equal(0L, Alloc.Min(b.GetPut));
+            Assert.Equal(0L, Alloc.Min(b.MapUnmap));
+            b.K.Machine.Destroy();
+        }
+        finally
+        {
+            Kvm.ResetForTest(Kvm.DefaultHost());
+            (R0.VirtualAddressBits, R0.PhysicalAddressBits, R0.UserspaceSize, R0.MaximumUserAddress, R0.KernelStartAddress) = (vb, pb, us, mu, ks);
+            R0.XGetBv = oldXgetbv;
+            Pagetables.La57Enabled = la57;
+            Pagetables.ResetLayout();
+        }
+    }
+}
+
+// Boots a machine on the host's /dev/kvm: VM, vCPUs, memory slots, page
+// tables, and an address space. Guest entry is not ported, so nothing runs
+// in the guest. Skips without /dev/kvm.
+[Collection(Ring0Collection.Name)]
+public sealed class KvmRealHostTests
+{
+    [Fact]
+    public void BootsMachineOnDevKvm()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux() && RuntimeInformation.ProcessArchitecture == Architecture.X64 && File.Exists("/dev/kvm"), "needs /dev/kvm on linux/amd64");
+        (ulong vb, ulong pb, ulong us, ulong mu, ulong ks) = (R0.VirtualAddressBits, R0.PhysicalAddressBits, R0.UserspaceSize, R0.MaximumUserAddress, R0.KernelStartAddress);
+        Func<ulong, ulong> oldXgetbv = R0.XGetBv;
+        try
+        {
+            Kvm.ResetForTest(Kvm.DefaultHost());
+            Kvm.ForceMappingEntireAddressSpace = true;
+            R0.PhysicalAddressBits = 40;
+            Gvx.Cpuid.Amd64.Cpuid.Initialize();
+            int fd = Posix.Open("/dev/kvm"u8, 2 | 0x80000, 0);
+            Assert.SkipUnless(fd >= 0, "cannot open /dev/kvm");
+            Assert.Null(Kvm.New(FD.New(fd), new KvmConfig { ApplicationCores = 1 }, out KvmPlatform? k));
+            Assert.True(k!.ConcurrencyCount() > 0);
+            Assert.Null(k.NewAddressSpace(default, out IAddressSpace? @as));
+            byte[] buf = GC.AllocateArray<byte>(0x3000, pinned: true);
+            nint a = (nint)(((ulong)Marshal.UnsafeAddrOfPinnedArrayElement(buf, 0) + 0xfff) & ~0xfffUL);
+            Assert.Null(@as!.MapFile(new Addr(0x400000), new KvmEmFile(a), new FileRange(0, 0x1000), AccessType.ReadWrite, false));
+            Assert.True(k.HasMappedVirtualAddr((ulong)a));
+            @as.Unmap(new Addr(0x400000), 0x1000);
+            @as.Release();
+            k.Machine.Destroy();
+        }
+        finally
+        {
+            Kvm.ResetForTest(Kvm.DefaultHost());
+            (R0.VirtualAddressBits, R0.PhysicalAddressBits, R0.UserspaceSize, R0.MaximumUserAddress, R0.KernelStartAddress) = (vb, pb, us, mu, ks);
+            R0.XGetBv = oldXgetbv;
+            Pagetables.ResetLayout();
         }
     }
 }

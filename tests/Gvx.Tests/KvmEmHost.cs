@@ -13,6 +13,9 @@ using Gvx.Cpuid.Amd64;
 using Gvx.Errors;
 using Gvx.Interop;
 using Gvx.Ring0.Amd64;
+using Gvx.Safemem;
+using Gvx.Sentry.Memmap;
+using Gvx.Sentry.Platform;
 using Gvx.Sentry.Platform.Kvm;
 using L = Gvx.Abi.Linux;
 using PageTablesT = Gvx.Ring0.Pagetables.Amd64.PageTables;
@@ -569,7 +572,13 @@ internal sealed class KvmEmHost : IKvmHost
 
     public ulong AddrOfStart() => 0xffff800000123000;
 
-    public void Bluepill(Vcpu c) => Pf($"bluepill c{c.Id}");
+    public void Bluepill(Vcpu c)
+    {
+        if (!Silent)
+        {
+            Pf($"bluepill c{c.Id}");
+        }
+    }
 
     public Vector SwitchToUser(Vcpu c, in SwitchOpts opts)
     {
@@ -605,4 +614,101 @@ internal sealed class KvmEmHost : IKvmHost
     public void InstallMmapTrap() => Pf("install mmap trap");
 
     public void TraceMachinePool(uint index) => Pf($"machinePool {index}");
+}
+
+/// <summary>A memory file over pinned host memory (emFile).</summary>
+internal sealed class KvmEmFile(nint mem) : IFile
+{
+    public Errno MapInternal(FileRange fr, AccessType at, out BlockSeq bs)
+    {
+        bs = BlockSeq.Of(Block.FromSafePointer(mem + (nint)fr.Start, (int)(fr.End - fr.Start)));
+        return Errno.NOERRNO;
+    }
+
+    public MemoryType MemoryType() => Gvx.MemoryType.WriteBack;
+
+    public void IncRef(FileRange fr, uint memCgID) => throw new NotSupportedException();
+
+    public void DecRef(FileRange fr) => throw new NotSupportedException();
+
+    public Errno BufferReadAt(ulong off, Span<byte> dst, out ulong n) => throw new NotSupportedException();
+
+    public Errno BufferWriteAt(ulong off, ReadOnlySpan<byte> src, out ulong n) => throw new NotSupportedException();
+
+    public Errno DataFD(FileRange fr, out long fd) => throw new NotSupportedException();
+
+    public long FD() => throw new NotSupportedException();
+}
+
+/// <summary>
+/// A booted machine over the silent scripted host, for the benchmarks and
+/// the allocation tests (oracle/testdata/kvmbench/export.go).
+/// </summary>
+internal sealed class KvmEmBench
+{
+    private const string BenchMaps = "8000000000-8000010000 r-xp 00000000 08:01 100 /fake/sentry\n" +
+        "7e0000000000-7e0000002000 ---s 00000000 00:01 7 /dev/zero (deleted)\n";
+
+    public readonly KvmEmHost Host = new() { Silent = true };
+    public readonly KvmPlatform K;
+    public readonly IAddressSpace As;
+    private readonly KvmEmFile _file;
+    private readonly byte[] _buf = GC.AllocateArray<byte>(0x11000, pinned: true);
+
+    public KvmEmBench()
+    {
+        Gvx.Cpuid.Amd64.Cpuid.Initialize();
+        Kvm.ResetForTest(Host);
+        Gvx.Ring0.Pagetables.Amd64.Pagetables.DisableLA57();
+        Kvm.ForceMappingEntireAddressSpace = true;
+        R0.VirtualAddressBits = 48;
+        R0.PhysicalAddressBits = 0;
+        R0.XGetBv = _ => 0x2e7;
+        Host.Cpuid =
+        [
+            new(0, 0, 0xd, 0x756e6547, 0x6c65746e, 0x49656e69),
+            new(1, 0, 0x906ea, 0x800, (1 << 0) | (1 << 9) | (1 << 17) | (1 << 19) | (1 << 20) | (1 << 23) | (1 << 26), 0x178bfbff),
+            new(7, 0, 0, (1 << 0) | (1 << 7) | (1 << 20), 1 << 2, 0),
+            new(0x80000000, 0, 0x80000008, 0, 0, 0),
+            new(0x80000001, 0, 0, 0, 1, (1 << 11) | (1 << 20) | (1 << 29)),
+            new(0x80000008, 0, 0x3030, 0, 0, 0),
+        ];
+        Host.Feats = new FeatureSet(new CpuidEntries());
+        Host.Maps = BenchMaps;
+        Host.Mmaps = [0x7e0000000000];
+        Host.Procs = 1;
+        Host.TscKhz = 2000000;
+        Host.Ext = new() { [KvmConst.KVM_CAP_MAX_VCPUS] = 255, [KvmConst.KVM_CAP_MAX_MEMSLOTS] = 32764, [KvmConst.KVM_CAP_TSC_CONTROL] = 1 };
+        int n = Posix.Open("/dev/null"u8, 0x80000, 0);
+        if (Kvm.New(Gvx.Fd.FD.New(n), new KvmConfig { ApplicationCores = 1 }, out KvmPlatform? k) is { } err)
+        {
+            throw err;
+        }
+        K = k!;
+        if (K.NewAddressSpace(default, out IAddressSpace? @as) is { } aerr)
+        {
+            throw aerr;
+        }
+        As = @as!;
+        nint a = (nint)(((ulong)Marshal.UnsafeAddrOfPinnedArrayElement(_buf, 0) + 0xfff) & ~0xfffUL);
+        _file = new KvmEmFile(a);
+        Host.TidValue = 7;
+    }
+
+    /// <summary>Acquires and releases the vCPU of the calling thread.</summary>
+    public void GetPut()
+    {
+        Vcpu c = K.Machine.Get();
+        K.Machine.Put(c);
+    }
+
+    /// <summary>Maps 64 KiB of the file and unmaps it again.</summary>
+    public void MapUnmap()
+    {
+        if (As.MapFile(new Addr(0x400000), _file, new FileRange(0, 0x10000), AccessType.ReadWrite, false) is { } err)
+        {
+            throw err;
+        }
+        As.Unmap(new Addr(0x400000), 0x10000);
+    }
 }

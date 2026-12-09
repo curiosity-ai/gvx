@@ -127,13 +127,18 @@ internal sealed class KvmAddressSpace : IAddressSpace
         }
     }
 
-    private void InvalidateLocked() => DirtySet.ForEach(Machine, c =>
+    private void InvalidateLocked() => DirtySet.ForEach(Machine, _bounceActive ??= BounceIfActive);
+
+    // A cached callback, so that invalidation does not allocate.
+    private Action<Vcpu>? _bounceActive;
+
+    private void BounceIfActive(Vcpu c)
     {
         if (c.Active == this)
         {
             c.BounceToKernel();
         }
-    });
+    }
 
     /// <summary>Marks c as possibly caching this address space; true if it was clean (Touch).</summary>
     internal bool Touch(Vcpu c) => DirtySet.Mark(c);
