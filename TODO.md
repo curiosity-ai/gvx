@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 299 of 387 packages, 500726 of 928983 non-test Go lines (53.90%).
+Ported: 303 of 387 packages, 501676 of 928983 non-test Go lines (54.00%).
 
 ### Level 0
 
@@ -311,7 +311,7 @@ Ported: 299 of 387 packages, 500726 of 928983 non-test Go lines (53.90%).
 - [ ] `pkg/sentry/pgalloc` (18402 lines): partial, `Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings; SaveTo and LoadFrom without async page files); remaining: async page files`
 - [x] `pkg/sentry/platform` (1269 lines): `Gvx.Sentry/Platform/`
 - [x] `pkg/sentry/state/stateipc` (2761 lines): `Gvx.Control/Sentry/State/Stateipc/`
-- [ ] `pkg/shim/v1` (832 lines)
+- [x] `pkg/shim/v1` (832 lines): `Gvx.Shim/V1/ (containerd pkg/shim framework and events publisher in Gvx.Shim/Containerd/)`
 - [x] `pkg/sigframe` (108 lines): `Gvx.Platform/Sigframe/ (layout only; stack switch not ported)`
 - [x] `pkg/tcpip/link/ethernet` (175 lines): `Gvx.Tcpip/Link/Ethernet/`
 - [x] `pkg/tcpip/link/fdbased` (2764 lines): `Gvx.Tcpip/Link/Fdbased/`
@@ -340,7 +340,7 @@ Ported: 299 of 387 packages, 500726 of 928983 non-test Go lines (53.90%).
 - [x] `pkg/sentry/platform/whpx` (6328 lines): `Gvx.Platform/Whpx/ (real-hypervisor runs only on WHPX hosts)`
 - [x] `pkg/sentry/seccheck` (1782 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/time` (2367 lines): `Gvx.Sentry/Time/`
-- [ ] `pkg/shim/v1/plugin` (55 lines)
+- [x] `pkg/shim/v1/plugin` (55 lines): `Gvx.Shim/V1/Plugin/`
 - [x] `pkg/tcpip/link/tun` (1111 lines): `Gvx.Tcpip/Link/Tun/`
 - [x] `pkg/tcpip/link/wgtun` (242 lines): `Gvx.Tcpip/Link/Wgtun/`
 - [x] `pkg/tcpip/link/xdp` (588 lines): `Gvx.Tcpip/Link/Xdp/`
@@ -359,7 +359,7 @@ Ported: 299 of 387 packages, 500726 of 928983 non-test Go lines (53.90%).
 - [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/ (save through the state model); remaining: Landlock, restore, saving epoll, inotify, file locks, and mount promises`
 - [x] `pkg/tcpip/adapters/gonet` (744 lines): `Gvx.Tcpip/Adapters/Gonet/`
 - [x] `pkg/tcpip/link/vxlan` (1721 lines): `Gvx.Tcpip/Link/Vxlan/`
-- [ ] `shim/v1/cli` (37 lines)
+- [x] `shim/v1/cli` (37 lines): `Gvx.Shim/V1/Cli/`
 
 ### Level 15
 
@@ -380,7 +380,7 @@ Ported: 299 of 387 packages, 500726 of 928983 non-test Go lines (53.90%).
 - [x] `pkg/sentry/vfs/memxattr` (219 lines): `Gvx.Sentry/Vfs/Memxattr/`
 - [x] `runsc/boot/portforward` (1016 lines): `Gvx.Runsc/Boot/Portforward/`
 - [x] `runsc/boot/sentryapi` (1484 lines): `Gvx.Runsc/Boot/Sentryapi/`
-- [ ] `shim` (26 lines)
+- [x] `shim` (26 lines): `tools/Gvx.ShimRunsc.Cli/`
 
 ### Level 16
 
