@@ -72,6 +72,8 @@ public class VfsBench
         var pop = new PathOperation { Root = root, Start = root, Path = Fspath.Path.Parse("/a/b"u8), FollowFinalSymlink = true };
         _st.VfsObj.GetDentryAt(_st.Ctx, _st.Creds, ref pop, default, out _watched);
         _dst = IOSequence.OfBytes(new byte[64]);
+        _epMax = EpollWithReady(8);
+        _epGrow = EpollWithReady(40);
     }
 
     private void Resolve(byte[] path)
@@ -102,6 +104,50 @@ public class VfsBench
         }
         return n;
     }
+
+    private EpollInstance _epMax = null!;
+    private EpollInstance _epGrow = null!;
+
+    private static EpollInstance EpollWithReady(int ready)
+    {
+        var st = NewState();
+        Check(st.Run("epoll e"));
+        for (int i = 0; i < ready; i++)
+        {
+            string n = "f" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Check(st.Run("evfd " + n));
+            Check(st.Run("ectl e add " + n + " 1 0x1 0"));
+            Check(st.Run("ready " + n + " 0x1"));
+        }
+        return (EpollInstance)st.FdOf("e").Impl();
+    }
+
+    // epoll_wait with redis's maxevents: a 16-event stack buffer that grows
+    // from the array pool, as waitEpoll appends past its stack array.
+    private static int ReadMax(EpollInstance ep, int want)
+    {
+        Span<EpollEvent> arr = stackalloc EpollEvent[16];
+        var buf = new EpollEventBuffer(arr);
+        try
+        {
+            int n = ep.ReadEvents(ref buf, 10128);
+            if (n != want)
+            {
+                throw new InvalidOperationException(n.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+            return n;
+        }
+        finally
+        {
+            buf.Dispose();
+        }
+    }
+
+    [Benchmark(Description = "Vfs/EpollWaitMax")]
+    public int EpollWaitMax() => ReadMax(_epMax, 8);
+
+    [Benchmark(Description = "Vfs/EpollWaitGrow")]
+    public int EpollWaitGrow() => ReadMax(_epGrow, 40);
 
     [Benchmark(Description = "Vfs/InotifyDeliver")]
     public long InotifyDeliver()

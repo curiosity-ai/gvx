@@ -55,6 +55,26 @@ public class PgallocBench
         _f.IncRef(_held, 0);
         _f.DecRef(_held);
     }
+
+    private sealed class EvictUser : IEvictableMemoryUser
+    {
+        public long N;
+
+        public void Evict(IContext ctx, EvictableRange er) => N++;
+    }
+
+    private readonly EvictUser _evictUser = new();
+
+    // One eviction round: mark a range, start the eviction work item, and
+    // wait for it to call Evict.
+    [Benchmark(Description = "Pgalloc/EvictOne")]
+    public long EvictOne()
+    {
+        _f.MarkEvictable(_evictUser, new EvictableRange(0, HostArch.PageSize));
+        _f.StartEvictions();
+        _f.WaitForEvictions();
+        return _evictUser.N;
+    }
 }
 
 [Config(typeof(PortConfig))]

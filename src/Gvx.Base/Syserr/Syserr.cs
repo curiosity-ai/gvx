@@ -197,6 +197,11 @@ public static class Syserr
         {
             return ErrInterrupted;
         }
+        if (err.IsSafecopyFault())
+        {
+            // Go: case safecopy.SegvError, safecopy.BusError.
+            return ErrBadAddress;
+        }
         return FromLinuxErrno(err);
     }
 

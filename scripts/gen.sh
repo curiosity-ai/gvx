@@ -45,6 +45,8 @@ else
   done
 fi
 go run . errno-cs "$root/src/Gvx.Base/Errors/Errno.g.cs"
+# The machine code of Gvx.Interop.SafecopyHost (docs/port/safecopy.md).
+"$root/scripts/safecopy-thunk.sh"
 go run . cpuid-cs "$root/src/Gvx.Base/Cpuid/Generated"
 go run . x86asm-cs "$root/src/Gvx.Platform/X86asm/Generated"
 go run . hostfs-fold-cs "$root/src/Gvx.Sentry/Fsimpl/Hostfs/Generated/FoldTable.g.cs"
