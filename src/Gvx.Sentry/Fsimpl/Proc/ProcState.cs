@@ -71,13 +71,13 @@ internal sealed partial class TasksInode
     internal static TasksInode? Load(ModelLoader l, M.TasksInode? m) => l.Obj(m, m =>
     {
         var i = new TasksInode(ProcFilesystem.Load(l, m.fs)!, PIDNamespace.Load(l, m.pidns)!, ProcModels.StrMap(m.fakeCgroupControllers));
-        l.Add(m.locks, i._locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i._locks);
         return i;
     }, (i, m) =>
     {
         i._refs.LoadRefs(i, m.tasksInodeRefs.refCount.value);
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
         i.ChildrenFromModel(l, m.OrderedChildren);
     });
 }
@@ -114,13 +114,13 @@ internal sealed partial class TaskInode
     internal static TaskInode? Load(ModelLoader l, M.TaskInode? m) => l.Obj(m, m =>
     {
         var i = new TaskInode(KTask.Load(l, m.task)!);
-        l.Add(m.locks, i._locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i._locks);
         return i;
     }, (i, m) =>
     {
         i._refs.LoadRefs(i, m.taskInodeRefs.refCount.value);
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
         i.ChildrenFromModel(l, m.OrderedChildren);
         if (m.dentries is null)
         {
@@ -181,13 +181,13 @@ internal sealed partial class SubtasksInode
     internal static SubtasksInode? Load(ModelLoader l, M.SubtasksInode? m) => l.Obj(m, m =>
     {
         var i = new SubtasksInode(ProcFilesystem.Load(l, m.fs)!, KTask.Load(l, m.task)!, PIDNamespace.Load(l, m.pidns)!, ProcModels.StrMap(m.cgroupControllers));
-        l.Add(m.locks, i._locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i._locks);
         return i;
     }, (i, m) =>
     {
         i._refs.LoadRefs(i, m.subtasksInodeRefs.refCount.value);
         i.AttrsFromModel(m.InodeAttrs);
-        i.WatchesFromModel(m.InodeWatches);
+        i.WatchesFromModel(l, m.InodeWatches);
         i.ChildrenFromModel(l, m.OrderedChildren);
     });
 }

@@ -94,7 +94,7 @@ internal sealed partial class RegisteredFilesystemType
         }
         m = s.Add(this, new M.RegisteredFilesystemType());
         // Go registers devpts, procfs, devtmpfs, and sysfs by pointer and the other types by value.
-        m.fsType = FsType is Fsimpl.Devpts.FilesystemType or Fsimpl.Proc.FilesystemType or Fsimpl.Devtmpfs.FilesystemType or Fsimpl.Sys.FilesystemType ? s.Iface(FsType) : s.IfaceByValue(FsType);
+        m.fsType = FsType is Fsimpl.Devpts.FilesystemType or Fsimpl.Proc.FilesystemType or Fsimpl.Devtmpfs.FilesystemType or Fsimpl.Sys.FilesystemType or Fsimpl.Cgroupfs.FilesystemType ? s.Iface(FsType) : s.IfaceByValue(FsType);
         m.opts = new M.RegisterFilesystemTypeOptions { AllowUserMount = Opts.AllowUserMount, AllowUserList = Opts.AllowUserList, RequiresDevice = Opts.RequiresDevice };
         return m;
     }
@@ -225,9 +225,9 @@ public sealed partial class FileDescription
         {
             throw new StateException("async I/O handlers are not saved by the port");
         }
-        if (Epolls is { Count: > 0 })
+        lock (EpollMu)
         {
-            throw new StateException("epoll interests are not saved by the port");
+            m.epolls = Epolls is null ? null : S.Set(Epolls.Keys, e => e.ToModel(s));
         }
         m.vd = _vd.ToModel(s);
         m.opts = new M.FileDescriptionOptions
@@ -241,30 +241,6 @@ public sealed partial class FileDescription
         };
         m.usedLockBSD = S.U32((uint)_usedLockBSD);
         m.impl = s.Iface(_impl);
-    }
-}
-
-public sealed partial class FileLocks
-{
-    internal M.FileLocks ToModel(ModelSaver s)
-    {
-        if (_locks is not null)
-        {
-            throw new StateException("file locks are not saved by the port");
-        }
-        return s.TryGet(this, out M.FileLocks m) ? m : s.Add(this, new M.FileLocks());
-    }
-}
-
-public sealed partial class Watches
-{
-    internal M.Watches ToModel(ModelSaver s)
-    {
-        if (Ws is { Count: > 0 })
-        {
-            throw new StateException("inotify watches are not saved by the port");
-        }
-        return new M.Watches { ws = Ws is null ? null : [] };
     }
 }
 

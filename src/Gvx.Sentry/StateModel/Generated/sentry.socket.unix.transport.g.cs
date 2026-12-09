@@ -91,7 +91,8 @@ public partial struct MessageList
 [Savable("pkg/sentry/socket/unix/transport.queue")]
 public sealed partial class Queue
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Socket.Unix.Transport.QueueRefs queueRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Socket.Unix.Transport.QueueRefs queueRefs = new();
     public global::Gvx.Sentry.StateModel.Waiter.Queue? readerWaiters;
     public global::Gvx.Sentry.StateModel.Waiter.Queue? writerWaiters;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Bool closed;
@@ -110,9 +111,10 @@ public sealed partial class QueueReceiver
 
 /// <summary>The saved fields of Go pkg/sentry/socket/unix/transport.queueRefs.</summary>
 [Savable("pkg/sentry/socket/unix/transport.queueRefs")]
-public partial struct QueueRefs
+public sealed partial class QueueRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/socket/unix/transport.queueSender.</summary>

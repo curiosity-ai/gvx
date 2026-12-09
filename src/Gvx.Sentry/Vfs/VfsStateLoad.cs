@@ -366,9 +366,13 @@ public sealed partial class FileDescription
         {
             throw new StateException("async I/O handlers are not restored by the port");
         }
-        if (m.epolls is { Count: > 0 })
+        if (m.epolls is not null)
         {
-            throw new StateException("epoll interests are not restored by the port");
+            Epolls = [];
+            foreach (M.EpollInterest epi in m.epolls.Keys)
+            {
+                Epolls[EpollInterest.Load(l, epi)!] = 0;
+            }
         }
         _vd = new VirtualDentry(Gvx.Sentry.Vfs.Mount.Load(l, m.vd.mount), Gvx.Sentry.Vfs.Dentry.Load(l, m.vd.dentry));
         _opts = new FileDescriptionOptions
@@ -382,29 +386,6 @@ public sealed partial class FileDescription
         };
         _usedLockBSD = (int)m.usedLockBSD.value;
         _impl = (FileDescriptionImpl)ModelLoad.Iface(l, m.impl)!;
-    }
-}
-
-public sealed partial class FileLocks
-{
-    internal static FileLocks? Load(ModelLoader l, M.FileLocks? m) => l.Obj(m, _ => new FileLocks(), (fl, m) =>
-    {
-        if (m.locks is not null)
-        {
-            throw new StateException("file locks are not restored by the port");
-        }
-    });
-}
-
-public sealed partial class Watches
-{
-    /// <summary>Checks that the model holds no watches, which the port does not restore.</summary>
-    internal static void CheckModel(M.Watches m)
-    {
-        if (m.ws is { Count: > 0 })
-        {
-            throw new StateException("inotify watches are not restored by the port");
-        }
     }
 }
 
@@ -442,7 +423,7 @@ internal sealed partial class AnonDentry
     {
         var d = new AnonDentry(L.Str(m.name));
         l.Add(m.vfsd, d.Vfsd);
-        Gvx.Sentry.Vfs.Watches.CheckModel(m.watches);
+        d._watches.Ws = Gvx.Sentry.Vfs.Watches.Load(l, m.watches)?.Ws;
         return d;
     }, (d, m) => d.Vfsd.FromModel(l, m.vfsd));
 }

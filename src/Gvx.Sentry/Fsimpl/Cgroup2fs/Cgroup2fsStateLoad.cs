@@ -72,7 +72,7 @@ public sealed partial class CgroupNode
     private CgroupNode(ModelLoader l, M.Cgroup m)
         : this(Cgroup2Filesystem.Load(l, m.fs)!, L.Str(m.path), Load(l, m.parent))
     {
-        l.Add(m.locks, _locks);
+        global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, _locks);
     }
 
     internal static CgroupNode? Load(ModelLoader l, M.Cgroup? m) => l.Obj(m, m => new CgroupNode(l, m), (c, m) => c.Fill(l, m));
@@ -80,7 +80,7 @@ public sealed partial class CgroupNode
     private void Fill(ModelLoader l, M.Cgroup m)
     {
         AttrsFromModel(m.InodeAttrs);
-        WatchesFromModel(m.InodeWatches);
+        WatchesFromModel(l, m.InodeWatches);
         ChildrenFromModel(l, m.OrderedChildren);
         if (m.level != Level)
         {

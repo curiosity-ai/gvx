@@ -14,7 +14,8 @@ public sealed partial class Dentry
 {
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Dentry vfsd = new();
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.Filesystem? fs;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 flags;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.Dentry? parent;
@@ -31,7 +32,8 @@ public sealed partial class Dentry
 public sealed partial class DynamicBytesFD
 {
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
-    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DynamicBytesFileDescriptionImpl DynamicBytesFileDescriptionImpl;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DynamicBytesFileDescriptionImpl DynamicBytesFileDescriptionImpl = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.LockFD LockFD;
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
@@ -42,7 +44,8 @@ public sealed partial class DynamicBytesFD
 [Savable("pkg/sentry/fsimpl/kernfs.DynamicBytesFile")]
 public sealed partial class DynamicBytesFile
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoStatFS InodeNoStatFS;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoopRefCount InodeNoopRefCount;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
@@ -108,7 +111,7 @@ public partial struct InodeAnonymous
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.InodeAttrs.</summary>
 [Savable("pkg/sentry/fsimpl/kernfs.InodeAttrs")]
-public partial struct InodeAttrs
+public sealed partial class InodeAttrs
 {
     public uint devMajor;
     public uint devMinor;
@@ -118,9 +121,12 @@ public partial struct InodeAttrs
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 gid;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 nlink;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 blockSize;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 atime;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 mtime;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 ctime;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 atime = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 mtime = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 ctime = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.InodeDirectoryNoNewChildren.</summary>
@@ -212,7 +218,8 @@ public sealed partial class PollableDynamicBytesFD
 public sealed partial class StaticDirectory
 {
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAlwaysValid InodeAlwaysValid;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeDirectoryNoNewChildren InodeDirectoryNoNewChildren;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoStatFS InodeNoStatFS;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
@@ -221,7 +228,8 @@ public sealed partial class StaticDirectory
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeWatches InodeWatches;
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.OrderedChildren OrderedChildren = new();
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.StaticDirectoryRefs StaticDirectoryRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.StaticDirectoryRefs StaticDirectoryRefs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeFSOwned InodeFSOwned;
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
@@ -230,16 +238,18 @@ public sealed partial class StaticDirectory
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.StaticDirectoryRefs.</summary>
 [Savable("pkg/sentry/fsimpl/kernfs.StaticDirectoryRefs")]
-public partial struct StaticDirectoryRefs
+public sealed partial class StaticDirectoryRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/kernfs.StaticSymlink.</summary>
 [Savable("pkg/sentry/fsimpl/kernfs.StaticSymlink")]
 public sealed partial class StaticSymlink
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoopRefCount InodeNoopRefCount;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeSymlink InodeSymlink;

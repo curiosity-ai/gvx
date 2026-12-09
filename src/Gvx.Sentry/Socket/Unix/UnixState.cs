@@ -575,7 +575,7 @@ namespace Gvx.Sentry.Fsimpl.Sockfs
         internal static SockfsInode? Load(ModelLoader l, M.Inode? m) => l.Obj(m, _ => new SockfsInode(), (i, m) =>
         {
             i.AttrsFromModel(m.InodeAttrs);
-            i.WatchesFromModel(m.InodeWatches);
+            i.WatchesFromModel(l, m.InodeWatches);
         });
     }
 }

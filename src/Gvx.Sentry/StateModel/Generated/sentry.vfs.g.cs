@@ -24,6 +24,12 @@ public partial struct ACLUser
     public ushort Perms;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/vfs.BadLockFD.</summary>
+[Savable("pkg/sentry/vfs.BadLockFD")]
+public partial struct BadLockFD
+{
+}
+
 /// <summary>The saved fields of Go pkg/sentry/vfs.Dentry.</summary>
 [Savable("pkg/sentry/vfs.Dentry")]
 public sealed partial class Dentry
@@ -48,12 +54,13 @@ public partial struct DirectoryFileDescriptionDefaultImpl
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.DynamicBytesFileDescriptionImpl.</summary>
 [Savable("pkg/sentry/vfs.DynamicBytesFileDescriptionImpl")]
-public partial struct DynamicBytesFileDescriptionImpl
+public sealed partial class DynamicBytesFileDescriptionImpl
 {
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription? vfsfd;
     public object? data;
     public global::Gvx.State.GoSlice<byte> buf;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 off;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 off = new();
     public long lastRead;
 }
 
@@ -97,7 +104,8 @@ public sealed partial class Event
 [Savable("pkg/sentry/vfs.FileDescription")]
 public sealed partial class FileDescription
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionRefs FileDescriptionRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionRefs FileDescriptionRefs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.Credentials? creds;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 statusFlags;
     public uint fmodeFlags;
@@ -129,9 +137,10 @@ public partial struct FileDescriptionOptions
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.FileDescriptionRefs.</summary>
 [Savable("pkg/sentry/vfs.FileDescriptionRefs")]
-public partial struct FileDescriptionRefs
+public sealed partial class FileDescriptionRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.FileLocks.</summary>
@@ -145,7 +154,8 @@ public sealed partial class FileLocks
 [Savable("pkg/sentry/vfs.Filesystem")]
 public sealed partial class Filesystem
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FilesystemRefs FilesystemRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FilesystemRefs FilesystemRefs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.VirtualFilesystem? vfs;
     public object? fsType;
     public object? impl;
@@ -153,9 +163,10 @@ public sealed partial class Filesystem
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.FilesystemRefs.</summary>
 [Savable("pkg/sentry/vfs.FilesystemRefs")]
-public partial struct FilesystemRefs
+public sealed partial class FilesystemRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.Inotify.</summary>
@@ -200,7 +211,8 @@ public sealed partial class Mount
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.MountFlags flags;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.VirtualDentry key;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.MountNamespace? ns;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refs = new();
     public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Vfs.Mount, global::Gvx.State.GoEmpty>? children;
     public bool isShared;
     [Inline]
@@ -214,7 +226,8 @@ public sealed partial class Mount
     public bool @internal;
     public bool landlockUnnameable;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.MountLockFlags lockedFlags;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 writers;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 writers = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.MountFlags.</summary>
@@ -312,7 +325,8 @@ public sealed partial class VirtualFilesystem
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint64 lastMountID;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint64 lastMountNamespaceID;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 MountMax;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 numFiles;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 numFiles = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Mount? anonMount;
     public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Vfs.DevTuple, global::Gvx.Sentry.StateModel.Sentry.Vfs.RegisteredDevice?>? devices;
     public global::System.Collections.Generic.Dictionary<uint, global::Gvx.State.GoEmpty>? dynCharDevMajorUsed;
@@ -478,6 +492,16 @@ public sealed partial class MountPromise
     public global::Gvx.Sentry.StateModel.Waiter.Queue wq = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Bool resolved;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.MountPromiseOptions opts;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/vfs.opathFD.</summary>
+[Savable("pkg/sentry/vfs.opathFD")]
+public sealed partial class OpathFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.BadLockFD BadLockFD;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.registeredDevice.</summary>

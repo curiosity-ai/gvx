@@ -107,7 +107,7 @@ public sealed class InternalData
 }
 
 /// <summary>The cgroup v1 filesystem type (Go: FilesystemType).</summary>
-public sealed class FilesystemType : IFilesystemType
+public sealed partial class FilesystemType : IFilesystemType
 {
     /// <inheritdoc/>
     public string Name() => Cgroupfs.Name;
@@ -204,7 +204,7 @@ public sealed class FilesystemType : IFilesystemType
         // Make a new hierarchy. Registration below fails if a requested
         // controller is on another hierarchy.
         var fs = new CgroupfsFilesystem(devMinor, name) { MaxCachedDentries = maxCachedDentries };
-        fs.VFSFilesystem().Init(vfsObj, this, fs);
+        fs.VFSFilesystem().Init(vfsObj, new FilesystemType(), fs);
         var internalData = opts.InternalData as InternalData;
         Dictionary<string, long>? defaults = internalData?.DefaultControlValues;
         if (defaults is not null)
@@ -266,7 +266,7 @@ public sealed class FilesystemType : IFilesystemType
 }
 
 /// <summary>A cgroup v1 hierarchy (Go: filesystem).</summary>
-public sealed class CgroupfsFilesystem : KFilesystem, ICgroupFS
+public sealed partial class CgroupfsFilesystem : KFilesystem, ICgroupFS
 {
     internal readonly uint DevMinor;
     internal uint HierarchyIDField;
@@ -437,8 +437,8 @@ public sealed class CgroupfsFilesystem : KFilesystem, ICgroupFS
     // the mode.
     internal KInode NewStaticControllerFile(IContext ctx, Credentials creds, ushort mode, string data)
     {
-        var f = new StaticControllerFile();
-        f.Init(ctx, creds, Linux.UNNAMED_MAJOR, DevMinor, NextIno(), new StaticData(ByteString.FromString(data)), new FileMode(mode));
+        var f = new StaticControllerFile(ByteString.FromString(data));
+        f.Init(ctx, creds, Linux.UNNAMED_MAJOR, DevMinor, NextIno(), f, new FileMode(mode));
         return f;
     }
 
@@ -451,13 +451,16 @@ public sealed class CgroupfsFilesystem : KFilesystem, ICgroupFS
 }
 
 /// <summary>A shared atomic control value of a stub control file.</summary>
-internal sealed class StrongBoxInt64(long v)
+internal sealed class StrongBoxInt64(V1Controller owner, long v)
 {
     public AtomicInt64 Value = new(v);
+
+    /// <summary>The controller whose field Go points to (a stub control file's data).</summary>
+    public readonly V1Controller Owner = owner;
 }
 
 /// <summary>A cgroup directory (Go: cgroupInode and dir).</summary>
-public sealed class CgroupInode : Kernfs.OrderedChildrenInode, ICgroupImpl
+public sealed partial class CgroupInode : Kernfs.OrderedChildrenInode, ICgroupImpl
 {
     private readonly FileLocks _locks = new();
     internal readonly CgroupfsFilesystem Fs;
@@ -794,9 +797,11 @@ internal interface IWritableControllerFileImpl : IControllerFileImpl
 }
 
 /// <summary>A control file (Go: controllerFile).</summary>
-internal class ControllerFile(bool allowBackgroundAccess) : Kernfs.DynamicBytesFile, IControllerFileImpl
+internal partial class ControllerFile(bool allowBackgroundAccess) : Kernfs.DynamicBytesFile, IControllerFileImpl
 {
-    public bool AllowBackgroundAccess() => allowBackgroundAccess;
+    internal readonly bool AllowBackground = allowBackgroundAccess;
+
+    public bool AllowBackgroundAccess() => AllowBackground;
 
     /// <inheritdoc/>
     public override Errno SetStat(IContext ctx, VfsFilesystem fs, Credentials creds, SetStatOptions opts) => SetStatAttrs(ctx, fs, creds, opts);
@@ -809,21 +814,33 @@ internal class ControllerFile(bool allowBackgroundAccess) : Kernfs.DynamicBytesF
     }
 }
 
-/// <summary>A control file with fixed contents (Go: staticControllerFile).</summary>
-internal sealed class StaticControllerFile : Kernfs.DynamicBytesFile, IControllerFileImpl
+/// <summary>A control file with fixed contents, which is its own data source (Go: staticControllerFile).</summary>
+internal sealed partial class StaticControllerFile(ByteString data) : Kernfs.DynamicBytesFile, IControllerFileImpl, IDynamicBytesSource
 {
+    internal readonly ByteString StaticDataField = data;
+
     public bool AllowBackgroundAccess() => true;
+
+    /// <inheritdoc/>
+    public Errno Generate(IContext ctx, System.Buffers.ArrayBufferWriter<byte> buf)
+    {
+        System.Buffers.BuffersExtensions.Write(buf, StaticDataField.Span);
+        return Errno.NOERRNO;
+    }
 
     /// <inheritdoc/>
     public override Errno SetStat(IContext ctx, VfsFilesystem fs, Credentials creds, SetStatOptions opts) => SetStatAttrs(ctx, fs, creds, opts);
 }
 
 /// <summary>A writable control file that remembers its value (Go: stubControllerFile).</summary>
-internal sealed class StubControllerFile(StrongBoxInt64 data, bool allowBackgroundAccess) : ControllerFile(allowBackgroundAccess), IWritableDynamicBytesSource, IWritableControllerFileImpl
+internal sealed partial class StubControllerFile(StrongBoxInt64 data, bool allowBackgroundAccess) : ControllerFile(allowBackgroundAccess), IWritableDynamicBytesSource, IWritableControllerFileImpl
 {
+    // The controller value; a restore sets it once the controllers exist.
+    internal StrongBoxInt64 DataBox = data;
+
     public Errno Generate(IContext ctx, System.Buffers.ArrayBufferWriter<byte> buf)
     {
-        W(buf, $"{data.Value.Load()}\n");
+        W(buf, $"{DataBox.Value.Load()}\n");
         return Errno.NOERRNO;
     }
 
@@ -837,7 +854,7 @@ internal sealed class StubControllerFile(StrongBoxInt64 data, bool allowBackgrou
             n = 0;
             return err;
         }
-        data.Value.Store(val);
+        DataBox.Value.Store(val);
         n = len;
         return Errno.NOERRNO;
     }
@@ -846,6 +863,8 @@ internal sealed class StubControllerFile(StrongBoxInt64 data, bool allowBackgrou
 /// <summary>cgroup.procs (Go: cgroupProcsData).</summary>
 internal sealed class CgroupProcsData(CgroupInode c) : IWritableDynamicBytesSource
 {
+    internal CgroupInode Cg => c;
+
     public Errno Generate(IContext ctx, System.Buffers.ArrayBufferWriter<byte> buf)
     {
         PIDNamespace currPidns = KernelT.TaskFromContext(ctx)!.ThreadGroup().PIDNamespace();
@@ -894,6 +913,8 @@ internal sealed class CgroupProcsData(CgroupInode c) : IWritableDynamicBytesSour
 /// <summary>tasks (Go: tasksData).</summary>
 internal sealed class TasksData(CgroupInode c) : IWritableDynamicBytesSource
 {
+    internal CgroupInode Cg => c;
+
     public Errno Generate(IContext ctx, System.Buffers.ArrayBufferWriter<byte> buf)
     {
         PIDNamespace currPidns = KernelT.TaskFromContext(ctx)!.ThreadGroup().PIDNamespace();

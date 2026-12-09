@@ -46,6 +46,10 @@ internal static class KernelSaveFs
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Ext4lite.FilesystemType(),
                     new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
                 break;
+            case Gvx.Sentry.Fsimpl.Cgroupfs.Cgroupfs.Name:
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Cgroupfs.FilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
             default:
                 throw new InvalidOperationException($"unknown file system type {name}");
         }
@@ -137,6 +141,64 @@ internal static class KernelSaveFs
                     finally
                     {
                         file!.DecRef(t);
+                    }
+                    break;
+                }
+                case "openat":
+                {
+                    PathOperation pop = At(1, out FileDescription dir, out VirtualDentry root);
+                    try
+                    {
+                        var opts = new OpenOptions { Flags = (uint)N(fs[3]) };
+                        Errors.Errno err = vfsObj.OpenAt(t, creds, ref pop, ref opts, out FileDescription? file);
+                        if (err != Errors.Errno.NOERRNO)
+                        {
+                            output = Errno(err);
+                            return;
+                        }
+                        try
+                        {
+                            err = t.NewFDFrom(0, file!, default, out int fd);
+                            if (err != Errors.Errno.NOERRNO)
+                            {
+                                throw new InvalidOperationException($"NewFDFrom: {err}");
+                            }
+                            output = fd.ToString(CultureInfo.InvariantCulture);
+                        }
+                        finally
+                        {
+                            file!.DecRef(t);
+                        }
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                        dir.DecRef(t);
+                    }
+                    break;
+                }
+                case "mkdir":
+                {
+                    // Go renumbers the control files of a new cgroup to the
+                    // port's creation order (kernelRenumberCgroup).
+                    VirtualDentry root = MountRoot(1);
+                    var pop = new PathOperation { Root = root, Start = root, Path = P(fs[2]) };
+                    var mopts = new MkdirOptions { Mode = new Abi.FileMode((ushort)N(fs[3])) };
+                    output = Errno(vfsObj.MkdirAt(t, creds, ref pop, ref mopts));
+                    break;
+                }
+                case "mkdirat":
+                {
+                    PathOperation pop = At(1, out FileDescription dir, out VirtualDentry root);
+                    try
+                    {
+                        var mopts = new MkdirOptions { Mode = new Abi.FileMode((ushort)N(fs[3])) };
+                        output = Errno(vfsObj.MkdirAt(t, creds, ref pop, ref mopts));
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                        dir.DecRef(t);
                     }
                     break;
                 }

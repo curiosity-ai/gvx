@@ -57,9 +57,11 @@ public sealed partial class CpuFile
 [Savable("pkg/sentry/fsimpl/sys.dir")]
 public sealed partial class Dir
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Sys.DirRefs dirRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Sys.DirRefs dirRefs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAlwaysValid InodeAlwaysValid;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeDirectoryNoNewChildren InodeDirectoryNoNewChildren;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotSymlink InodeNotSymlink;
@@ -74,9 +76,10 @@ public sealed partial class Dir
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.dirRefs.</summary>
 [Savable("pkg/sentry/fsimpl/sys.dirRefs")]
-public partial struct DirRefs
+public sealed partial class DirRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.filesystem.</summary>

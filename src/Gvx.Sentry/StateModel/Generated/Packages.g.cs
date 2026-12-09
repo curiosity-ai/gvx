@@ -15,6 +15,7 @@ using Gvx.State;
 [assembly: GoPackage("pkg/sentry/checkpoint", "z.gfire.dev/gvx/pkg/sentry/checkpoint")]
 [assembly: GoPackage("pkg/sentry/devices/nvproxy/nvconf", "z.gfire.dev/gvx/pkg/sentry/devices/nvproxy/nvconf")]
 [assembly: GoPackage("pkg/sentry/fsimpl/cgroup2fs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs")]
+[assembly: GoPackage("pkg/sentry/fsimpl/cgroupfs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroupfs")]
 [assembly: GoPackage("pkg/sentry/fsimpl/dev", "z.gfire.dev/gvx/pkg/sentry/fsimpl/dev")]
 [assembly: GoPackage("pkg/sentry/fsimpl/devpts", "z.gfire.dev/gvx/pkg/sentry/fsimpl/devpts")]
 [assembly: GoPackage("pkg/sentry/fsimpl/devtmpfs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/devtmpfs")]

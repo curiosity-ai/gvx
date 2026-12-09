@@ -1,0 +1,26 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> fs readlink 2 0
+= "pipe:[1]"
+> fs readlink 2 5
+= "/fifo"
+> fread 3 64
+= 23 09300a666c6167733a0930310a6d6e745f69643a09330a
+> fread 4 16
+= 2 3220
+> fread 5 1
+= 1 68
+> fwrite 5 6a
+= 1
+> fread 5 16
+= 2 696a
+> fs stat 2 0
+= mode=0120777 nlink=1 uid=0 gid=0 ino=62 size=0 rdev=0:0 dev=0:10
+> fs openat 2 1 0x1
+= -40
+> close 1 6
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> fs stat 2 0
+= mode=0120777 nlink=1 uid=0 gid=0 ino=62 size=0 rdev=0:0 dev=0:10

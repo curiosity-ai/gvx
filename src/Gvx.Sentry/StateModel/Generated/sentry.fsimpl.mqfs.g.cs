@@ -37,10 +37,12 @@ public sealed partial class Filesystem
 [Savable("pkg/sentry/fsimpl/mqfs.rootInode")]
 public sealed partial class RootInode
 {
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Mqfs.RootInodeRefs rootInodeRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Mqfs.RootInodeRefs rootInodeRefs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAlwaysValid InodeAlwaysValid;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAnonymous InodeAnonymous;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeDirectoryNoNewChildren InodeDirectoryNoNewChildren;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotSymlink InodeNotSymlink;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeTemporary InodeTemporary;
@@ -54,7 +56,8 @@ public sealed partial class RootInode
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/mqfs.rootInodeRefs.</summary>
 [Savable("pkg/sentry/fsimpl/mqfs.rootInodeRefs")]
-public partial struct RootInodeRefs
+public sealed partial class RootInodeRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
