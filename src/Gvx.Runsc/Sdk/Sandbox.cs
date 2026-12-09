@@ -2,9 +2,9 @@
 // platform opening of the host OS, the lockdown options, and the accessors;
 // plus enginefault.go and the event hub of control_server.go.
 //
-// Linux only. The control server, checkpoints and restore, extensions,
-// ServeMounts, Unix forwards, and the WireGuard mode are
-// not ported; a Config that needs them fails with GvxUnportedException.
+// Linux only. Checkpoints and restore, extensions, ServeMounts, and the
+// WireGuard mode are not ported; a Config that needs them fails with
+// GvxUnportedException. The control server is in Control*.cs.
 
 using System.Threading.Channels;
 using Gvx.GvxControl;
@@ -96,8 +96,8 @@ public sealed partial class Sandbox : IDisposable
     private List<byte[]>? _hostCARoots;
     private List<PortForward> _forwards = [];
 
-    // Lock order: _opMu, then _ckptMu, then _mu, then _execMu.
-    private readonly Lock _opMu = new();
+    // Lock order: _opMu, then _mountOpMu or _ckptMu, then _resourceMu, then _mu, then _execMu.
+    private Gvx.Sync.RWMutex _opMu;
     private readonly Lock _ckptMu = new();
     private readonly TaskCompletionSource _kernelReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _runDone = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -108,7 +108,10 @@ public sealed partial class Sandbox : IDisposable
     private System.Threading.Tasks.Task? _kernelStartDone;
     private readonly List<ISaveQuiescer> _stdioQuiescers = [];
     private Action? _detachDebugLog;
-    private DateTime _startedAt;
+    private Gvx.Time.GoTime _startedAt;
+    private bool _kernelExited;
+    private readonly Lock _mountOpMu = new();
+    private readonly Lock _resourceMu = new();
     private EventHub? _events;
     private bool _userPaused;
     private bool _userPauseQuiesced;
@@ -131,7 +134,7 @@ public sealed partial class Sandbox : IDisposable
     // Go: initControlState.
     private void InitControlState()
     {
-        _startedAt = DateTime.UtcNow;
+        _startedAt = Gvx.Time.GoTime.Now();
         _events = new EventHub();
         Volatile.Write(ref _liveMemoryBytes, _cfg.Resources.MemoryBytes);
         try
@@ -168,10 +171,6 @@ public sealed partial class Sandbox : IDisposable
             if (cfg.Extensions is { Count: > 0 })
             {
                 throw new GvxUnportedException("Config.Extensions");
-            }
-            if (cfg.EffectiveControlListener is not null)
-            {
-                throw new GvxUnportedException("the control server (Config.ControlListener, Config.CheckpointListener)");
             }
             if (cfg.CheckpointDir.Length != 0)
             {
@@ -353,6 +352,10 @@ public sealed partial class Sandbox : IDisposable
                 allowedBindAddrs = addrs;
                 dynamicListeners = _cfg.Tuning.Int(TuningKeys.ForwardMaxDynamicPorts);
             }
+        }
+        if (ControlListenerOf() is not null)
+        {
+            prebound++;
         }
         return new LockdownOptions
         {
@@ -547,6 +550,32 @@ public sealed partial class Sandbox : IDisposable
                 // that the guest created, in every network mode.
                 Gvx.Sentry.Socket.Netstack.Stack.RemoveRegisteredLinks(_netStack);
             }
+
+            Server? srv;
+            lock (_mu)
+            {
+                srv = _controlSrv;
+                _controlSrv = null;
+            }
+            try
+            {
+                srv?.Close();
+            }
+            catch (Gvx.Runsc.RunscException)
+            {
+            }
+            CloseUnixForwards();
+            if (_cfg.ControlListener is { } cl)
+            {
+                cl.Close();
+                if (ReferenceEquals(_cfg.CheckpointListener, cl))
+                {
+                    _cfg.CheckpointListener = null;
+                }
+                _cfg.ControlListener = null;
+            }
+            _cfg.CheckpointListener?.Close();
+            _cfg.CheckpointListener = null;
 
             _natPolicy?.Close();
             BandwidthShaper? bw = _bandwidth;

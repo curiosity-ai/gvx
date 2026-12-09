@@ -261,6 +261,7 @@ public sealed partial class Sandbox
         {
             _activeKernel = null;
             _activeWatchdog = null;
+            _kernelExited = true;
         }
     }
 
@@ -598,7 +599,8 @@ public sealed partial class Sandbox
         // Publish the active kernel before Start while holding _opMu, so guest
         // output never races ahead of the control state.
         string? startErr = null;
-        lock (_opMu)
+        _opMu.Lock();
+        try
         {
             var startDone = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             bool started = false;
@@ -606,7 +608,7 @@ public sealed partial class Sandbox
             {
                 lock (_mu)
                 {
-                    _startedAt = DateTime.UtcNow;
+                    _startedAt = Gvx.Time.GoTime.Now();
                     _kernelStartDone = startDone.Task;
                 }
                 SetActiveKernel(k, dog);
@@ -626,6 +628,10 @@ public sealed partial class Sandbox
                 }
                 startDone.TrySetResult();
             }
+        }
+        finally
+        {
+            _opMu.Unlock();
         }
         if (startErr is not null)
         {

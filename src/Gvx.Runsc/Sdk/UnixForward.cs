@@ -6,7 +6,7 @@
 //
 // The control protocol paths of the file (handleUnixForward,
 // handleUnixAccept, and the pending connections that a control client
-// claims) need the control server, which is not ported.
+// claims) are in ControlUnix.cs.
 
 using System.Net;
 using System.Net.Sockets;
@@ -332,7 +332,7 @@ internal sealed class UnixEndpointConn : INetConn
 internal sealed class ActiveUnixForward(string guestPath, IEndpoint ep, Action cancel)
 {
     public readonly string GuestPath = guestPath;
-    public readonly IEndpoint Ep = ep;
+    public IEndpoint Ep = ep;
     public readonly Action Cancel = cancel;
     public readonly ManualResetEventSlim Done = new();
 }
@@ -396,7 +396,8 @@ public sealed partial class Sandbox
             }
             System.Threading.Tasks.Task.WaitAny([_kernelReady.Task, _runDone.Task], 50);
         }
-        lock (_opMu)
+        _opMu.RLock();
+        try
         {
             lock (_unixFwdMu)
             {
@@ -472,6 +473,10 @@ public sealed partial class Sandbox
                 root.DecRef(sctx);
                 mntns.DecRef(sctx);
             }
+        }
+        finally
+        {
+            _opMu.RUnlock();
         }
     }
 
@@ -782,9 +787,11 @@ public sealed partial class Sandbox
     {
         List<ActiveUnixForward> fwds;
         List<UnixEndpointConn> dialed;
+        List<PendingUnixConn> pending;
         lock (_unixFwdMu)
         {
             _unixClosed = true;
+            pending = TakePendingUnixConnsLocked();
             fwds = [.. _unixForwards.Values];
             dialed = [.. _dialedUnixConns];
         }
@@ -792,6 +799,7 @@ public sealed partial class Sandbox
         {
             _ = c.Close();
         }
+        ClosePendingUnixConns(pending);
         foreach (ActiveUnixForward f in fwds)
         {
             f.Cancel();
