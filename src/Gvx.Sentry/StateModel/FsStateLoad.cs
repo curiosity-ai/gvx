@@ -462,6 +462,16 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
         });
     }
 
+    internal sealed partial class SocketFile
+    {
+        internal static SocketFile? Load(ModelLoader l, M.SocketFile? m) => l.Obj(m, m =>
+        {
+            var f = new SocketFile((global::Gvx.Sentry.Socket.Unix.Transport.IBoundEndpoint?)ModelLoad.Iface(l, m.ep));
+            f.AddInodeModel(l, m.inode);
+            return f;
+        }, (f, m) => f.FillInodeFromModel(l, m.inode));
+    }
+
     internal sealed partial class Directory
     {
         private Directory(ModelLoader l, M.Directory m)
@@ -478,7 +488,7 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             d.Dentry.FillFromModel(l, m.dentry);
             if (m.childMap is not null)
             {
-                d.ChildMap = [];
+                d.ChildMap = new Dictionary<ByteString, Dentry>(Kernfs.NameComparer.Instance);
                 foreach ((ByteString name, M.Dentry? child) in m.childMap)
                 {
                     d.ChildMap[name] = Dentry.Load(l, child)!;

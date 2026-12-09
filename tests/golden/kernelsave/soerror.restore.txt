@@ -1,0 +1,9 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:?]
+> ready 1
+= 0x215d
+> getopt 1 1 4 4
+= 68000000
+> getopt 1 1 4 4
+= 00000000
+> recv 1 0 16
+= 0 f=0x0 from=nil/0 d= c=

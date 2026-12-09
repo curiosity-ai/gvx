@@ -77,9 +77,13 @@ internal sealed partial class ScmCredentials(Dictionary<PIDNamespace, ThreadID> 
 /// The files of an SCM_RIGHTS message (Go: RightsFiles). Each holds a
 /// reference, released when an FD is made or by Release.
 /// </summary>
-public sealed class RightsFiles(List<FileDescription> files) : ISCMRights
+public sealed partial class RightsFiles(List<FileDescription> files) : ISCMRights
 {
     private List<FileDescription> _files = files;
+
+    // The capacity of Go's slice: the length of the backing array that the
+    // slice reaches. Checkpoints save it.
+    private int _cap = files.Count;
 
     /// <summary>The files still held.</summary>
     public int Count => _files.Count;
@@ -99,6 +103,7 @@ public sealed class RightsFiles(List<FileDescription> files) : ISCMRights
         }
         FileDescription[] rf = [.. _files.GetRange(0, (int)n)];
         _files.RemoveRange(0, (int)n);
+        _cap -= (int)n;
         return rf;
     }
 
@@ -109,14 +114,51 @@ public sealed class RightsFiles(List<FileDescription> files) : ISCMRights
         {
             nf.IncRef();
         }
-        return new RightsFiles(nfs);
+        // Go: append(RightsFiles(nil), *fs...), which rounds the capacity
+        // up to a malloc size class.
+        return new RightsFiles(nfs) { _cap = GoAppendCap(nfs.Count) };
+    }
+
+    // Go's malloc size classes (runtime/sizeclasses.go).
+    private static readonly int[] s_sizeClasses =
+    [
+        8, 16, 24, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512,
+        576, 640, 704, 768, 896, 1024, 1152, 1280, 1408, 1536, 1792, 2048, 2304, 2688, 3072, 3200, 3456, 4096, 4864, 5376, 6144,
+        6528, 6784, 6912, 8192, 9472, 9728, 10240, 10880, 12288, 13568, 14336, 16384, 18432, 19072, 20480, 21760, 24576, 27264,
+        28672, 32768,
+    ];
+
+    // The capacity of append(nil, n pointers...): runtime.growslice rounds
+    // the size up with roundupsize, which adds a malloc header to pointer
+    // objects above 512 bytes.
+    private static int GoAppendCap(int n)
+    {
+        if (n == 0)
+        {
+            return 0;
+        }
+        int size = n * 8;
+        int req = size > 512 ? size + 8 : size;
+        if (req <= 32768)
+        {
+            foreach (int c in s_sizeClasses)
+            {
+                if (c >= req)
+                {
+                    return (c - (req - size)) / 8;
+                }
+            }
+        }
+        return ((size + 8191) & ~8191) / 8;
     }
 
     public IRightsControlMessage TransferRights()
     {
         var nfs = _files;
+        int cap = _cap;
         _files = [];
-        return new RightsFiles(nfs);
+        _cap = 0;
+        return new RightsFiles(nfs) { _cap = cap };
     }
 
     public void Release(IContext ctx)
@@ -126,6 +168,7 @@ public sealed class RightsFiles(List<FileDescription> files) : ISCMRights
             f.DecRef(ctx);
         }
         _files = [];
+        _cap = 0;
     }
 }
 

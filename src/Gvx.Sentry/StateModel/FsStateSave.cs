@@ -383,6 +383,7 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             {
                 RegularFile f => f.ToModel(s).inode,
                 Directory d => d.ToModel(s).inode,
+                SocketFile f => f.ToModel(s).inode,
                 _ => throw new StateException($"tmpfs {GetType().Name} inodes are not saved by the port"),
             };
         }
@@ -433,6 +434,21 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             m.memfd = Memfd;
             m.huge = Huge;
             m.size = S.U64(Volatile.Read(ref _size));
+            return m;
+        }
+    }
+
+    internal sealed partial class SocketFile
+    {
+        internal M.SocketFile ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out M.SocketFile m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.SocketFile());
+            FillInodeModel(s, m.inode, m);
+            m.ep = s.Iface(Ep);
             return m;
         }
     }

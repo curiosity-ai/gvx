@@ -36,6 +36,19 @@ internal static class KernelSaveScenario
             "tcreate 1 3 0 14 0 8", "tset 1 1 0 20000000 5000000", "tcreate 1 3 0 14 0 9", "tset 1 2 0 20000000 0",
         ],
         "pidfd" => ["fork 1", "clone 2 0x50f00 1", "pidfd 1 2 0", "pidfd 1 2 0", "pidfd 1 3 0x80"],
+        "rights" =>
+        [
+            "sock pair 1 1 0", "pipe 1", "sock fwrite 3 6869", "sock rights 0 0 2 3", "close 1 3", "sock pair 1 2 0",
+            "sock rights 3 0 0", "sock rights 3 0 2 2", "close 1 2", "sock pair 1 1 0", "sock rights 2 0 4", "sock recv 5 2 1",
+        ],
+        "bound" =>
+        [
+            "sock socket 1 1 0", "sock bind 0 un:/s1", "sock listen 0 4", "sock socket 1 1 0", "sock connect 1 un:/s1",
+            "sock socket 1 2 0", "sock bind 2 un:@abs", "sock socket 1 2 0", "sock send 3 0 6162 un:@abs", "sock socket 1 5 0",
+            "sock bind 4 un:@seq", "sock listen 4 1", "sock socket 1 2 0", "sock bind 5 un:/d1", "sock send 3 0 63 un:/d1",
+            "sock socket 1 2 0", "sock bind 6 un:",
+        ],
+        "soerror" => ["sock socket 1 1 0", "sock bind 0 un:/s2", "sock listen 0 1", "sock socket 1 1 0", "sock connect 1 un:/s2", "sock close 0"],
         _ => throw new ArgumentException(name),
     };
 
@@ -53,6 +66,20 @@ internal static class KernelSaveScenario
             "sock name 6", "sock send 0 0 0102", "close 2 1", "sock recv 1 0 16", "sock close 1", "sock ready 0",
             "sock recv 0 0 16",
         ],
+        "rights" =>
+        [
+            "sock recv 1 0 16 64", "sock fread 6 16", "sock fwrite 7 6a6b", "sock fread 6 16", "sock recv 4 0 16 64",
+            "sock recv 4 0 16 20", "sock recv 5 0 16 64", "sock send 8 0 7a", "sock recv 1 0 16", "sock send 10 0 7b",
+            "sock recv 3 0 16", "close 1 7", "sock ready 6",
+        ],
+        "bound" =>
+        [
+            "sock accept 0 0", "sock send 1 0 7878", "sock recv 7 0 16", "sock recv 2 0 16", "sock socket 1 2 0",
+            "sock send 8 0 6d un:@abs", "sock recv 2 0 16", "sock recv 5 0 16", "sock send 8 0 6e un:/d1", "sock recv 5 0 16",
+            "sock bind 8 un:@abs", "sock name 6", "sock name 0", "sock socket 1 5 0", "sock connect 9 un:@seq", "sock accept 4 0",
+            "sock close 2", "sock bind 8 un:@abs", "sock send 6 0 6f un:@abs", "sock recv 8 0 16",
+        ],
+        "soerror" => ["sock ready 1", "sock getopt 1 1 4 4", "sock getopt 1 1 4 4", "sock recv 1 0 16"],
         _ => null,
     };
 

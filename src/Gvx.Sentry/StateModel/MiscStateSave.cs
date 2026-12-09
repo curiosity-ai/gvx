@@ -376,11 +376,24 @@ namespace Gvx.Sentry.Inet
     {
         internal M.AbstractSocketNamespace ToModel(ModelSaver s)
         {
-            if (_endpoints is { Count: > 0 })
+            if (s.TryGet(this, out M.AbstractSocketNamespace m))
             {
-                throw new StateException("abstract sockets are not saved by the port");
+                return m;
             }
-            return new M.AbstractSocketNamespace { endpoints = _endpoints is null ? null : [] };
+            m = s.Add(this, new M.AbstractSocketNamespace());
+            lock (_mu)
+            {
+                if (_endpoints is null)
+                {
+                    return m;
+                }
+                m.endpoints = [];
+                foreach ((ByteString name, AbstractEndpoint e) in _endpoints)
+                {
+                    m.endpoints[name] = new M.AbstractEndpoint { ep = s.Iface(e.Ep), socket = s.Iface(e.Socket), name = e.Name, ns = m };
+                }
+            }
+            return m;
         }
     }
 

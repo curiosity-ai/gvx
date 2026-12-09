@@ -22,6 +22,12 @@ public partial struct Address
     }
 }
 
+/// <summary>The saved fields of Go pkg/tcpip.ErrConnectionReset.</summary>
+[Savable("pkg/tcpip.ErrConnectionReset")]
+public sealed partial class ErrConnectionReset
+{
+}
+
 /// <summary>The saved fields of Go pkg/tcpip.FullAddress.</summary>
 [Savable("pkg/tcpip.FullAddress")]
 public partial struct FullAddress

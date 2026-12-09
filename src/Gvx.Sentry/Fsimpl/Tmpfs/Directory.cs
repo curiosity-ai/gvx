@@ -170,7 +170,7 @@ internal sealed class NamedPipe : Inode
 }
 
 /// <summary>A tmpfs socket file (Go tmpfs.socketFile).</summary>
-internal sealed class SocketFile(IBoundEndpoint? ep) : Inode
+internal sealed partial class SocketFile(IBoundEndpoint? ep) : Inode
 {
     public readonly IBoundEndpoint? Ep = ep;
 

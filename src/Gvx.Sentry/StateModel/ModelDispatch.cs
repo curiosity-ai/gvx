@@ -50,6 +50,7 @@ internal static class ModelDispatch
             global::Gvx.Sentry.Socket.Unix.Transport.QueueReceiver r => r.ToModel(s),
             global::Gvx.Sentry.Socket.Unix.Transport.QueueSender q => q.ToModel(s),
             global::Gvx.Sentry.Socket.Control.ScmCredentials c => c.ToModel(s),
+            global::Gvx.Sentry.Socket.Control.RightsFiles r => r.ToModel(s),
             Fsimpl.Sockfs.SockfsInode i => i.ToModel(s),
             Vfs.AnonFilesystemType t => s.Add(t, new MV.AnonFilesystemType()),
             // Go holds these filesystem types by value.
@@ -73,6 +74,7 @@ internal static class ModelDispatch
             Tmpfs.Dentry d => d.ToModel(s),
             Tmpfs.RegularFile f => f.ToModel(s),
             Tmpfs.Directory d => d.ToModel(s),
+            Tmpfs.SocketFile f => f.ToModel(s),
             Tmpfs.RegularFileFD fd => fd.ToModel(s),
             Cg2.FilesystemType t => t.ToModel(s),
             Cg2.Cgroup2Filesystem f => f.ToModel(s),
