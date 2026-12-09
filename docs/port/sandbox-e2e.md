@@ -43,6 +43,10 @@ The `lisafs-` variants pass `--directfs=false`. Each case lists the host program
 
 `idmap-mount` and `idmap-mount-lisafs` bind the kit's `rootfs/idmap` directory (files owned by 0:0 and 1001:1002) at `/idm` with `uidMappings` and `gidMappings`, and again at `/plain` without them. runsc opens `/idm` for the gofer through the gofer-to-host RPC: a helper user namespace, `open_tree`, and `mount_setattr(MOUNT_ATTR_IDMAP)`. `sandboxprobe stat` prints the owners the sandbox sees. Specs may name the bundle as `$BUNDLE`; both harnesses substitute it.
 
+## KVM Cases
+
+None yet. The harness can add `--platform=kvm` cases on a host with `/dev/kvm`. The Go runtime will run them; the C# `runsc` will fail at the first `Switch`, because the KVM port has the host side only (VM, vCPUs, memory slots, page tables) and no guest entry. Until guest entry exists, `KvmRealHostTests` checks the C# host side on such a host.
+
 ## Safety
 
 `runsc gofer` pivots the root of its mount namespace. The golden step and the C# test start every `runsc run` through `unshare -m --propagation private`, and `scripts/sandbox-e2e.sh` re-execs itself in a private mount namespace too. Never run `runsc` by hand in the session's own mount namespace.

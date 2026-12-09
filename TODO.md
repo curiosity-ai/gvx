@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
+Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 
 ### Level 0
 
@@ -352,7 +352,7 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 
 ### Level 14
 
-- [ ] `pkg/sentry/platform/kvm` (8858 lines)
+- [x] `pkg/sentry/platform/kvm` (8858 lines): `Gvx.Platform/Kvm/ (amd64 host side over IKvmHost; guest entry, arm64, TSC offset vDSO, and ioeventfd not ported)`
 - [x] `pkg/sentry/seccheck/sinks/null` (49 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/seccheck/sinks/remote` (298 lines): `Gvx.Sentry/Seccheck/`
 - [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/ (save through the state model; Landlock without the unused CheckAccessFS walk); remaining: restore, saving epoll, inotify, file locks, and mount promises`

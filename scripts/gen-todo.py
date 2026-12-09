@@ -269,6 +269,7 @@ PORTED = {
     "pkg/sentry/platform/ptrace": "Gvx.Platform/Ptrace/ (linux/amd64 engine; arm64 host pieces pending)",
     "pkg/sentry/platform/ptrace/stubfilter": "Gvx.Platform/Ptrace/Stubfilter.cs",
     "pkg/sentry/platform/kvm/mmapfilter": "Gvx.Platform/Kvm/Mmapfilter.cs",
+    "pkg/sentry/platform/kvm": "Gvx.Platform/Kvm/ (amd64 host side over IKvmHost; guest entry, arm64, TSC offset vDSO, and ioeventfd not ported)",
     "pkg/safecopy": "Gvx.Memory/Safecopy/ (fault recovery not portable)",
     "pkg/sentry/hostfd": "Gvx.Sentry/Hostfd/",
     "pkg/aio": "Gvx.Host/Aio/",
