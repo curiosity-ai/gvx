@@ -95,6 +95,10 @@ internal static class HostPaths
     /// <summary>filepath.EvalSymlinks: resolves every link of p; false when a component is missing.</summary>
     public static bool EvalSymlinks(string p, out string resolved)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            return EvalSymlinksWindows(p, out resolved);
+        }
         resolved = "";
         string abs = p;
         bool rooted = abs.StartsWith('/');
@@ -157,6 +161,32 @@ internal static class HostPaths
             resolved = ".";
         }
         return true;
+    }
+
+    // filepath.EvalSymlinks on Windows through the .NET link APIs: the final
+    // component's link chain resolves; intermediate links stay as written.
+    private static bool EvalSymlinksWindows(string p, out string resolved)
+    {
+        resolved = "";
+        try
+        {
+            string full = Path.GetFullPath(p);
+            FileSystemInfo fi = Directory.Exists(full) ? new DirectoryInfo(full) : new FileInfo(full);
+            if (!fi.Exists && fi.LinkTarget is null)
+            {
+                return false;
+            }
+            resolved = fi.LinkTarget is null ? full : fi.ResolveLinkTarget(true)?.FullName ?? full;
+            return true;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     /// <summary>evalSymlinksOrClean: resolves the longest existing prefix of p.</summary>
@@ -341,8 +371,8 @@ public sealed partial class Workspace
         {
             return $"hostfs: resolve {GoQuote(hostPath)}: lstat {hostPath}: no such file or directory";
         }
-        int i = resolved.LastIndexOf('/');
-        string d = GoPath.Clean(resolved[..(i + 1)]);
+        int i = OperatingSystem.IsWindows() ? resolved.LastIndexOfAny(['/', '\\']) : resolved.LastIndexOf('/');
+        string d = OperatingSystem.IsWindows() ? Path.GetDirectoryName(resolved) ?? resolved : GoPath.Clean(resolved[..(i + 1)]);
         string n = resolved[(i + 1)..];
         IEnumerable<string> names;
         try

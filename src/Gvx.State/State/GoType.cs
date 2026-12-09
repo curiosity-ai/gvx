@@ -402,6 +402,21 @@ public sealed class GoType
         return new GoType(GoKind.Struct, pkgPath, name, str, fields) { State = state, NoHooks = noHooks };
     }
 
+    /// <summary>A registered named type that is not a struct, with the shape of underlying.</summary>
+    internal static GoType ForNamed(StateType state, string pkgPath, GoType underlying)
+    {
+        string str = state.GoTypeString;
+        string name = str[(str.LastIndexOf('.') + 1)..];
+        return new GoType(underlying.Kind, pkgPath, name, str, underlying.Size, underlying.Align)
+        {
+            State = state,
+            Elem = underlying.Elem,
+            Key = underlying.Key,
+            Length = underlying.Length,
+            NumMethod = underlying.NumMethod,
+        };
+    }
+
     private GoType(GoKind kind, string pkgPath, string name, string str, Func<GoField[]> fields)
         : this(kind, pkgPath, name, str) => _fieldsFn = fields;
 

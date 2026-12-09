@@ -2,8 +2,9 @@
 // runs oracle/hostfsnativeshadow/driver.go over the real Go hostfs on this
 // machine): a workspace over the host's own backend and probed capabilities.
 // On macOS it pins the darwin HostRoot (stat layout, open flags, readdir,
-// renameatx_np, the fpathconf case probe, volume trust); on Linux the Linux
-// backend.
+// renameatx_np, the fpathconf case probe, volume trust); on Windows the
+// handle backend (NtCreateFile opens, POSIX rename and delete, the case
+// probe, file ids); on Linux the Linux backend.
 
 using System.Globalization;
 using System.Text;
@@ -255,10 +256,6 @@ public class HostfsNativeTests
     public void NativeScriptsMatchGo()
     {
         string[] want = HostGolden.Lines("hostfs");
-        if (OperatingSystem.IsWindows())
-        {
-            Assert.Skip("The Windows backend of hostfs is not ported yet.");
-        }
         var got = new List<string>();
         NativeState? s = null;
         foreach (string line in want)

@@ -16,7 +16,7 @@ func goldenKernelSave(dir string) error {
 	if err != nil {
 		return err
 	}
-	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenKernelSave$", "./kernelgolden")
+	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenKernelSave(Errors)?$", "./kernelgolden")
 	// Bound the wait for output pipes a stray grandchild may hold open.
 	cmd.WaitDelay = time.Minute
 	cmd.Env = append(os.Environ(), "GVX_GOLDEN_KERNELSAVE="+abs)

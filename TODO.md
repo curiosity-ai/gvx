@@ -104,7 +104,7 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 
 ### Level 1
 
-- [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service; Linux lifecycle, pinning, log, stop server, main); remaining: macOS socket bind and peer check, Windows platform, log, and named pipes`
+- [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service; Linux and macOS lifecycle, pinning, log, stop server, main; macOS LOCAL_PEERCRED and pthread_fchdir_np bind); remaining: Windows platform, log, and named pipes`
 - [ ] `internal/testelf/cmd/mkelf` (47 lines)
 - [x] `pkg/errors` (43 lines): `Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)`
 - [x] `pkg/fdchannel` (199 lines): `Gvx.Host/Fdchannel/`
@@ -402,7 +402,7 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 
 - [x] `pkg/sentry/fsimpl/dev` (267 lines): `Gvx.Sentry/Fsimpl/Dev/`
 - [ ] `pkg/sentry/fsimpl/ext4lite` (15207 lines)
-- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; macOS backend: stat, flags, readdir, renameatx_np, statfs, case probe, volume trust; name codec wired into every host boundary); Windows pure logic: name rules, FILETIME, reparse and directory buffers, error tables; remaining: Windows handle backend, macOS kqueue watcher, RENAME_EXCHANGE/WHITEOUT, save/restore`
+- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; macOS backend: stat, flags, readdir, renameatx_np, statfs, case probe, volume trust; name codec wired into every host boundary); Windows handle backend: NtCreateFile opens, file ids and OpenFileById, POSIX rename and delete, reparse points, LockFileEx meta lock, punch, statfs, allocate, file size, open-handle registry; remaining: Windows ReadDirectoryChangesW and macOS kqueue watchers (poll backend), directory link counts, RENAME_EXCHANGE/WHITEOUT, save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model; async page loading not ported)`
 - [x] `runsc/container` (4099 lines): `Gvx.Runsc/Container/`
@@ -421,7 +421,7 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 
 ### Level 19
 
-- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/); remaining: cgroup limit enforcement, kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, named pipes, and TTYs`
+- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/); remaining: kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, named pipes, and TTYs`
 - [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), bwrap launch, Forwardcmd metric-metadata and coverage symbolization`
 - [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
@@ -433,8 +433,8 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 - [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines)
 - [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines)
 - [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
-- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model); remaining: memory.max and cpu.max enforcement (memory enforcer, CPU bandwidth)`
-- [ ] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): partial, `Gvx.Sentry/Fsimpl/Cgroupfs/; remaining: memory and cpu limit enforcement, save/restore`
+- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model; memory.max enforcer and cpu.max budgets); remaining: the kernel log, reported memory, and task CPU meters of the saved root state, and pausing the enforcer before a save`
+- [ ] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): partial, `Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them); remaining: save/restore`
 - [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [x] `pkg/sentry/fsimpl/fuse` (6024 lines): `Gvx.Sentry/Fsimpl/Fuse/`
 - [x] `pkg/sentry/fsimpl/iouringfs` (1042 lines): `Gvx.Sentry/Fsimpl/Iouringfs/`
@@ -503,7 +503,7 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 ### Level 27
 
 - [ ] `pkg/gvx` (24901 lines)
-- [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/; remaining: Proc.Exec, StartContainer, Cgroups, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles`
+- [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/; remaining: StartContainer, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles`
 
 ### Level 28
 

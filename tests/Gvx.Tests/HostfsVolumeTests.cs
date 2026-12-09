@@ -21,6 +21,81 @@ public class HostfsVolumeTests
     {
         private string _base = "";
         private Workspace? _w;
+        private readonly Dictionary<string, HostHandle> _fds = [];
+
+        private static int Flags(string s) => s switch { "r" => HostRoot.O_RDONLY, "w" => HostRoot.O_WRONLY, _ => HostRoot.O_RDWR };
+
+        // The handle commands of the registry script; null when the command is not one.
+        private string? RunHandle(Workspace w, string[] f)
+        {
+            if (f[0] is "fwrite" or "fread" or "fsize" or "fsync" or "fclose" or "freg" && !_fds.ContainsKey(f[1]))
+            {
+                return "nofd";
+            }
+            switch (f[0])
+            {
+                case "fopen":
+                {
+                    Errno err = w.OpenHandle(f[2], Flags(f[3]), out HostHandle? h);
+                    if (err != Errno.NOERRNO)
+                    {
+                        return ErrText(err);
+                    }
+                    _fds[f[1]] = h!;
+                    return "ok";
+                }
+                case "fcreate":
+                {
+                    Errno err = w.CreateHandle(f[2], 0x1A4, 0, 0, out HostHandle? h, out _);
+                    if (err != Errno.NOERRNO)
+                    {
+                        return ErrText(err);
+                    }
+                    _fds[f[1]] = h!;
+                    return "ok";
+                }
+                case "fwrite":
+                {
+                    Errno err = _fds[f[1]].WriteAt(Encoding.Latin1.GetBytes(f[3]), long.Parse(f[2], CultureInfo.InvariantCulture), out int n);
+                    return $"n={n} {ErrText(err)}";
+                }
+                case "fread":
+                {
+                    byte[] b = new byte[int.Parse(f[3], CultureInfo.InvariantCulture)];
+                    Errno err = _fds[f[1]].ReadAt(b, long.Parse(f[2], CultureInfo.InvariantCulture), out int n);
+                    if (err == GoErr.EOF)
+                    {
+                        err = Errno.NOERRNO;
+                    }
+                    return $"{GoText.Quote(b.AsSpan(0, n))} {ErrText(err)}";
+                }
+                case "fsize":
+                {
+                    Errno err = _fds[f[1]].Fstat(out HostInfo info);
+                    return err != Errno.NOERRNO ? ErrText(err) : info.Size.ToString(CultureInfo.InvariantCulture);
+                }
+                case "fsync":
+                    return ErrText(_fds[f[1]].Sync());
+                case "fclose":
+                {
+                    HostHandle h = _fds[f[1]];
+                    _fds.Remove(f[1]);
+                    return ErrText(h.DecRef());
+                }
+                case "freg":
+                {
+                    if (w.Handles is not { } r)
+                    {
+                        return "none";
+                    }
+                    HostHandle h = _fds[f[1]];
+                    return $"{Q(r.PathOf(h))} {(r.Contains(h) ? "true" : "false")}";
+                }
+                case "nreg":
+                    return w.Handles is { } reg ? reg.Count.ToString(CultureInfo.InvariantCulture) : "none";
+            }
+            return null;
+        }
 
         private static string ErrText(Errno err) =>
             err == Errno.NOERRNO ? "ok" : "e" + ((uint)HostfsErrors.TranslateError(err)).ToString(CultureInfo.InvariantCulture);
@@ -75,6 +150,10 @@ public class HostfsVolumeTests
                 {
                     opts.PathKeys = true;
                 }
+                else if (o == "lock")
+                {
+                    caps.LocksOpenDirMove = true;
+                }
             }
             opts.Caps = caps;
             _w?.Close();
@@ -87,6 +166,10 @@ public class HostfsVolumeTests
             string[] raw = line.Split(' ');
             string[] f = [raw[0], .. raw.Skip(1).Select(a => Encoding.Latin1.GetString(Arg(a)))];
             Workspace w = _w!;
+            if (_w is not null && RunHandle(w, f) is { } hr)
+            {
+                return hr;
+            }
             switch (f[0])
             {
                 case "open":

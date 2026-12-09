@@ -22,7 +22,7 @@ public sealed partial class UserNamespace
     {
         _parent = Load(l, m.parent);
         _owner = new KUID(m.owner);
-        Keys.FromModel(m.Keys);
+        Keys.FromModel(l, m.Keys);
         _maxUserNamespaces.Store(m.maxUserNamespaces.value);
         _numUserNamespaces.Store(m.numUserNamespaces.value);
         ImportIdMap(_uidMapFromParent, m.uidMapFromParent);
@@ -49,14 +49,26 @@ public sealed partial class UserNamespace
 
 public sealed partial class KeySet
 {
-    internal void FromModel(M.KeySet m)
+    internal void FromModel(ModelLoader l, M.KeySet m)
     {
-        if (m.keys is { Count: > 0 })
+        if (m.keys is null)
         {
-            throw new StateException("user namespace keys are not restored by the port");
+            _keys = null;
+            return;
         }
-        _keys = m.keys is null ? null : [];
+        _keys = [];
+        foreach ((int id, M.Key? k) in m.keys)
+        {
+            _keys[new KeySerial(id)] = Key.Load(l, k)!;
+        }
     }
+}
+
+public sealed partial class Key
+{
+    internal static Key? Load(ModelLoader l, M.Key? m) => l.Obj(m, m =>
+        new Key(new KeySerial(m.ID), m.Description.Span.ToArray(), new KUID(m.kuid), new KGID(m.kgid), new KeyPermissions(m.perms)),
+        static (_, _) => { });
 }
 
 public sealed partial class Credentials

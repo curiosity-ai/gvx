@@ -242,5 +242,27 @@ public sealed partial class PidFD
 
 public sealed partial class TTY
 {
-    internal M.TTY ToModel(ModelSaver s) => throw new StateException("TTYs are not saved by the port");
+    internal M.TTY ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.TTY m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.TTY());
+        m.TTYOperations = s.Iface(Operations);
+        m.index = _index;
+        m.devID = S.U32(_devID.Load());
+        lock (Mu)
+        {
+            m.tg = Tg?.ToModel(s);
+        }
+        return m;
+    }
+
+    internal static TTY? Load(ModelLoader l, M.TTY? m) => l.Obj(m, m =>
+        new TTY(m.index, (ITTYOperations)ModelLoad.Iface(l, m.TTYOperations)!), (t, m) =>
+        {
+            t._devID.Store(m.devID.value);
+            t.Tg = Gvx.Sentry.Kernel.ThreadGroup.Load(l, m.tg);
+        });
 }

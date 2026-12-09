@@ -127,8 +127,9 @@ internal sealed class SyscallsTestFixture
                     case TaskGoroutineState.TaskGoroutineStopped:
                         break;
                     case TaskGoroutineState.TaskGoroutineBlockedInterruptible:
-                        // A task whose channel was signalled is about to wake.
-                        if (t.Interrupted() || t.WakeupPending())
+                        // A task whose channel was signalled, or whose CPU throttle
+                        // ended, is about to wake.
+                        if (t.Interrupted() || t.WakeupPending() || t.BandwidthWakePending())
                         {
                             ok = false;
                         }
@@ -215,6 +216,11 @@ internal sealed class SyscallsTestFixture
             throw new InvalidOperationException("NewMemoryFile failed");
         }
         K = new KernelT(Plat);
+        if (Sched is { } sched)
+        {
+            // Go's CPU meters and budgets read the bubble's clock.
+            K.BandwidthClock = BandwidthClock.FromScheduler(() => sched.Now, sched);
+        }
         SyscallsLinux.Bind();
         TestSyscallRouter.Use(K, SyscallsLinux.AMD64);
         K.SetMemoryFile(mf!);
@@ -410,6 +416,9 @@ internal sealed class SyscallsTestFixture
     private static string O(ulong v) => v == 0 ? "0" : "0" + Convert.ToString((long)v, 8);
 
     private readonly Dictionary<string, ulong> _vars = [];
+
+    /// <summary>The value of a load variable or a return token.</summary>
+    public ulong Var(string name) => _vars[name];
 
     // The name of the token whose value is v, made if needed (Go: token).
     private string Token(ulong v)

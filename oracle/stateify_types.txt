@@ -47,6 +47,16 @@ pkg/sentry/fsimpl/cgroup2fs.implStatFS
 pkg/sentry/fsimpl/cgroup2fs.oomGate
 pkg/sentry/fsimpl/cgroup2fs.oomState
 *pkg/sentry/fsimpl/cgroup2fs.pids
+*pkg/sentry/fsimpl/devpts.FilesystemType
+*pkg/sentry/fsimpl/devpts.Terminal
+*pkg/sentry/fsimpl/devpts.filesystem
+*pkg/sentry/fsimpl/devpts.inputQueueTransformer
+*pkg/sentry/fsimpl/devpts.masterFileDescription
+*pkg/sentry/fsimpl/devpts.masterInode
+*pkg/sentry/fsimpl/devpts.outputQueueTransformer
+*pkg/sentry/fsimpl/devpts.replicaFileDescription
+*pkg/sentry/fsimpl/devpts.replicaInode
+*pkg/sentry/fsimpl/devpts.rootInode
 *pkg/sentry/fsimpl/kernfs.Dentry
 pkg/sentry/fsimpl/kernfs.DynamicBytesFile
 pkg/sentry/fsimpl/kernfs.Filesystem
@@ -94,6 +104,7 @@ pkg/sentry/fsimpl/tmpfs.inode
 pkg/sentry/fsimpl/tmpfs.inodeRefs
 *pkg/sentry/fsimpl/tmpfs.regularFile
 *pkg/sentry/fsimpl/tmpfs.regularFileFD
+*pkg/sentry/fsimpl/tmpfs.socketFile
 pkg/sentry/fsutil.FileRangeFlatSegment
 pkg/sentry/fsutil.FileRangeSet
 pkg/sentry/inet.AbstractSocketNamespace
@@ -200,8 +211,9 @@ pkg/sentry/mm.pmaSet
 pkg/sentry/mm.vma
 pkg/sentry/mm.vmaFlatSegment
 pkg/sentry/mm.vmaSet
-pkg/sentry/socket/netlink/port.Manager
+*pkg/sentry/socket/control.RightsFiles
 *pkg/sentry/socket/control.scmCredentials
+pkg/sentry/socket/netlink/port.Manager
 *pkg/sentry/socket/unix.Socket
 *pkg/sentry/socket/unix/transport.connectionedEndpoint
 *pkg/sentry/socket/unix/transport.connectionlessEndpoint
@@ -242,5 +254,6 @@ pkg/sentry/vfs.mountLockFlags
 pkg/sentry/vfs.registeredDevice
 pkg/sentry/vfs.registeredFilesystemType
 pkg/sentry/vfs/memxattr.SimpleExtendedAttributes
+*pkg/tcpip.ErrConnectionReset
 pkg/waiter.Queue
 pkg/waiter.waiterList

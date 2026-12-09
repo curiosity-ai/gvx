@@ -9,7 +9,7 @@ using KernelT = Gvx.Sentry.Kernel.Kernel;
 namespace Gvx.Sentry.Fsimpl.Devpts;
 
 /// <summary>A pseudoterminal (Go Terminal). It implements the kernel TTY operations.</summary>
-public sealed class Terminal : ITTYOperations
+public sealed partial class Terminal : ITTYOperations
 {
     /// <summary>The terminal index. Immutable.</summary>
     internal readonly uint N;

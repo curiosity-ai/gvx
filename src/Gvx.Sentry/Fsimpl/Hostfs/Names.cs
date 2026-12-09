@@ -947,7 +947,7 @@ public sealed partial class Workspace
         }
         finally
         {
-            Interop.Posix.Close(fd);
+            HostRoot.Ignore(HostRoot.CloseFd(fd));
         }
     }
 

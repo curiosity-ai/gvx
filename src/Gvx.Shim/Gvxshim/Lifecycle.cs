@@ -49,7 +49,7 @@ public static class ShimLifecycle
 
     private static GoFile[] Pipe()
     {
-        int r = Posix.Pipe2(0x80000 /* O_CLOEXEC */, out int rfd, out int wfd);
+        int r = ShimAbi.Pipe(out int rfd, out int wfd);
         if (r < 0)
         {
             throw new GoSyscallError(Gvx.Host.HostErrno.FromResult(r));

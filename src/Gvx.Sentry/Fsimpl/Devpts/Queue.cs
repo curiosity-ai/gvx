@@ -21,14 +21,10 @@ namespace Gvx.Sentry.Fsimpl.Devpts;
 /// queue). Written bytes go to the wait buffer; they are processed into the
 /// read buffer as it has room.
 /// </summary>
-internal sealed class Queue(bool input)
+internal sealed partial class Queue(bool input)
 {
     /// <summary>The maximum size of the wait buffer, TTYB_DEFAULT_MEM_LIMIT (Go waitBufMaxBytes).</summary>
     public const long WaitBufMaxBytes = 131072;
-
-    // The read buffer can exceed canonMaxBytes by a few bytes of output
-    // expansion; 8 bytes of slack cover every case.
-    private const int ReadBufCap = LineDiscipline.CanonMaxBytes + 8;
 
     internal readonly System.Threading.Lock Mu = new();
 
@@ -36,10 +32,25 @@ internal sealed class Queue(bool input)
     // (Go queue.transformer).
     internal readonly bool Input = input;
 
-    // The processed bytes ready to read: ReadBufArr[ReadStart..ReadStart+ReadLen].
+    // The processed bytes ready to read: _readBufArr[_readStart.._readStart+ReadLen].
+    // The bytes lay out Go's readBuf slice, whose array is
+    // _readBufArr[_readStart.._readStart+_readCap]: appends grow the
+    // capacity as Go's append does, moving the bytes to the front and
+    // zeroing the new tail as Go's fresh array would be, and reads advance
+    // _readStart. The physical array is reused, so nothing allocates after
+    // the first append. Checkpoints save the bytes up to the capacity.
+    // _readBufSet is false while Go's slice is nil; _readZeroBase marks a
+    // restored empty slice, which Go points at its zero-sized allocation.
     private byte[]? _readBufArr;
     private int _readStart;
+    private int _readCap;
+    private bool _readBufSet;
+    private bool _readZeroBase;
     internal int ReadLen;
+
+    // The physical size of the read buffer: more than Go's capacity can
+    // reach, since the line discipline keeps the length near canonMaxBytes.
+    private const int ReadBufPhysical = 2 * LineDiscipline.CanonMaxBytes;
 
     // The unprocessed bytes: _waitArr[_waitStart.._waitEnd], split into
     // chunks whose lengths are in the ring _chunks[_chunkHead..].
@@ -49,6 +60,15 @@ internal sealed class Queue(bool input)
     private int[] _chunks = new int[4];
     private int _chunkHead;
     private int _chunkCount;
+
+    // Go's waitBuf slice header beyond its contents: whether it is not nil
+    // (set by the first append, cleared by Flush), its capacity, which
+    // grows as Go's append does, and whether it is Go's shared zero-sized
+    // allocation, which a restore gives an empty slice. Checkpoints save
+    // them.
+    private bool _waitBufSet;
+    private long _waitBufCap;
+    private bool _waitBufZeroBase;
 
     // The number of bytes in the wait buffer (Go waitBufLen).
     internal ulong WaitBufLen;
@@ -62,12 +82,12 @@ internal sealed class Queue(bool input)
     /// <summary>Appends bytes to the read buffer. Mu must be held.</summary>
     internal void ReadBufAppend(ReadOnlySpan<byte> b)
     {
-        _readBufArr ??= new byte[ReadBufCap];
-        if (_readStart + ReadLen + b.Length > _readBufArr.Length)
+        if (b.IsEmpty)
         {
-            _readBufArr.AsSpan(_readStart, ReadLen).CopyTo(_readBufArr);
-            _readStart = 0;
+            // Go's append of nothing leaves a nil read buffer nil.
+            return;
         }
+        ReadBufGrow(b.Length);
         b.CopyTo(_readBufArr.AsSpan(_readStart + ReadLen));
         ReadLen += b.Length;
     }
@@ -75,14 +95,41 @@ internal sealed class Queue(bool input)
     /// <summary>Appends one byte to the read buffer. Mu must be held.</summary>
     internal void ReadBufAppend(byte b)
     {
-        _readBufArr ??= new byte[ReadBufCap];
-        if (_readStart + ReadLen + 1 > _readBufArr.Length)
-        {
-            _readBufArr.AsSpan(_readStart, ReadLen).CopyTo(_readBufArr);
-            _readStart = 0;
-        }
+        ReadBufGrow(1);
         _readBufArr[_readStart + ReadLen] = b;
         ReadLen++;
+    }
+
+    // Makes room for n more bytes as Go's append does.
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_readBufArr))]
+    private void ReadBufGrow(int n)
+    {
+        if (_readBufArr is not null && ReadLen + n <= _readCap)
+        {
+            return;
+        }
+        ReadBufGrowSlow(n);
+    }
+
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_readBufArr))]
+    private void ReadBufGrowSlow(int n)
+    {
+        int newCap = (int)GoSliceGrowth.Cap(_readBufSet ? _readCap : 0, ReadLen + n, 1, noscan: true);
+        if (_readBufArr is null || _readBufArr.Length < newCap)
+        {
+            var arr = new byte[Math.Max(newCap, ReadBufPhysical)];
+            _readBufArr?.AsSpan(_readStart, ReadLen).CopyTo(arr);
+            _readBufArr = arr;
+        }
+        else
+        {
+            _readBufArr.AsSpan(_readStart, ReadLen).CopyTo(_readBufArr);
+        }
+        _readBufArr.AsSpan(ReadLen, newCap - ReadLen).Clear();
+        _readStart = 0;
+        _readCap = newCap;
+        _readBufSet = true;
+        _readZeroBase = false;
     }
 
     /// <summary>Drops the last n bytes of the read buffer. Mu must be held.</summary>
@@ -90,12 +137,10 @@ internal sealed class Queue(bool input)
 
     private void ReadBufConsume(int n)
     {
+        // Go: q.readBuf = q.readBuf[n:], which keeps the rest of the capacity.
         _readStart += n;
+        _readCap -= n;
         ReadLen -= n;
-        if (ReadLen == 0)
-        {
-            _readStart = 0;
-        }
     }
 
     /// <summary>Returns whether the queue is ready to be read from (Go readReadiness).</summary>
@@ -260,6 +305,8 @@ internal sealed class Queue(bool input)
             }
             _chunkHead = (_chunkHead + 1) % _chunks.Length;
             _chunkCount--;
+            // Go: q.waitBuf = q.waitBuf[i:].
+            _waitBufCap--;
         }
         WaitBufLen -= (ulong)total;
         if (_chunkCount == 0)
@@ -309,6 +356,12 @@ internal sealed class Queue(bool input)
         }
         _chunks[(_chunkHead + _chunkCount) % _chunks.Length] = n;
         _chunkCount++;
+        if (_chunkCount > _waitBufCap)
+        {
+            _waitBufCap = GoSliceGrowth.Cap(_waitBufCap, _chunkCount, 24, noscan: false);
+            _waitBufZeroBase = false;
+        }
+        _waitBufSet = true;
         _waitEnd += n;
         WaitBufLen += (ulong)n;
     }
@@ -320,6 +373,13 @@ internal sealed class Queue(bool input)
         {
             _readStart = 0;
             ReadLen = 0;
+            // Go sets both buffers to nil.
+            _readCap = 0;
+            _readBufSet = false;
+            _readZeroBase = false;
+            _waitBufSet = false;
+            _waitBufCap = 0;
+            _waitBufZeroBase = false;
             Readable = false;
             _waitStart = _waitEnd = 0;
             _chunkHead = 0;

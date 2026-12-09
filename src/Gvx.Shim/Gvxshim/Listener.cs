@@ -8,6 +8,7 @@
 // an event that Close signals.
 
 using System.Net.Sockets;
+using Gvx.Errors;
 using Gvx.Host;
 using Gvx.Interop;
 using Gvx.Runsc;
@@ -33,7 +34,7 @@ public sealed class PollListener : IListener
         if (e != 0)
         {
             Posix.Close(fd);
-            throw new GoSyscallError(HostErrno.FromHost(e));
+            throw new GoSyscallError((Errno)e);
         }
         // FD_CLOEXEC: the event must not leak into child processes.
         Posix.Fcntl(_eventRead, 2 /* F_SETFD */, 1);
@@ -63,7 +64,7 @@ public sealed class PollListener : IListener
                 }
                 if (e != 0 && e != 4 /* EINTR */)
                 {
-                    throw new GoSyscallError(HostErrno.FromHost(e));
+                    throw new GoSyscallError((Errno)e);
                 }
                 if (e != 0)
                 {

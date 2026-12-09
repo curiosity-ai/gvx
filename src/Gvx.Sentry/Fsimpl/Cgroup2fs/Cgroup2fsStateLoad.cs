@@ -33,13 +33,36 @@ public sealed partial class Cgroup2Filesystem : Vfs.IFilesystemImplSaveRestoreEx
         fs._nextMemCgroupID.Store(m.nextMemCgroupID.value);
     });
 
+    /// <summary>The restored budgets that CompleteRestore activates (Go: pendingRestore.cpuBandwidths).</summary>
+    internal readonly List<Kernel.CPUBandwidth> PendingBandwidths = [];
+
     /// <summary>
-    /// Rebinds the I/O accountant (Go: CompleteRestore). The port enforces no
-    /// memory or CPU limits, so there is no enforcer state to restore.
+    /// Rebinds the I/O accountant and activates the restored CPU budgets (Go:
+    /// CompleteRestore).
     /// </summary>
     public Errno CompleteRestore(IContext ctx)
     {
         BindIOAccountant(VFSFilesystem().VirtualFilesystem());
+        Kernel.Kernel? k = Kernel.Kernel.KernelFromContext(ctx) ?? SaveKernel();
+        long now = k?.BandwidthNow() ?? Kernel.BandwidthClock.Host.Now();
+        foreach (Kernel.CPUBandwidth node in PendingBandwidths)
+        {
+            node.ActivateRestored(k, now);
+        }
+        PendingBandwidths.Clear();
+        foreach (CpuCtrl cc in CpuCtrls(true))
+        {
+            cc.BandwidthNode().ActivateRestored(k, now);
+        }
+        if (k is not null)
+        {
+            k.ActivateRestoredSandboxCPUBandwidth(now);
+            SetSaveKernel(k);
+            if (LimitedMemory().Count > 0)
+            {
+                ArmMemoryEnforcer(k);
+            }
+        }
         return Errno.NOERRNO;
     }
 }
@@ -220,10 +243,7 @@ internal sealed partial class MemoryCtrl
     // Go: memoryStat.afterLoad copies the OOM state into the memory controller.
     private void OomFromModel(M.OomState o)
     {
-        if (o.pending is { Count: > 0 })
-        {
-            throw new StateException("pending OOM kills are not restored by the port");
-        }
+        Gate = new OomGate { Disarmed = o.gate.disarmed, OverChecks = o.gate.overChecks };
         _hitMax.Store(o.hitMax.value);
         _oom.Store(o.oom.value);
         _oomKill.Store(o.oomKill.value);
@@ -239,7 +259,31 @@ internal sealed partial class MemoryCtrl
         internal static MemoryStat? Load(ModelLoader l, M.MemoryStat? m) => l.Obj(m, m => new MemoryStat(MemoryCtrl.Load(l, m.m)!), (s, m) =>
         {
             M.OomState oom = m.oom;
+            if (oom.pending is { } pending)
+            {
+                s.SavedM.OomPending = new Dictionary<Kernel.ThreadGroup, bool>(ReferenceEqualityComparer.Instance);
+                foreach (StateModel.Sentry.Kernel.ThreadGroup tgm in pending.Keys)
+                {
+                    s.SavedM.OomPending[Kernel.ThreadGroup.Load(l, tgm)!] = true;
+                }
+            }
             l.AfterLoad(() => s.SavedM.OomFromModel(oom));
+            if (m.root?.cpuBandwidths is { } bws)
+            {
+                // Go: memoryStat.afterLoad stores the budgets and keeps them
+                // for CompleteRestore.
+                var fs = s.SavedM._c.Fs;
+                foreach ((M.Cpu cm, StateModel.Sentry.Kernel.CPUBandwidth? nm) in bws)
+                {
+                    CpuCtrl cc = CpuCtrl.Load(l, cm)!;
+                    Kernel.CPUBandwidth? node = Kernel.CPUBandwidth.Load(l, nm);
+                    cc.StoreBandwidthNode(node);
+                    if (node is not null)
+                    {
+                        fs.PendingBandwidths.Add(node);
+                    }
+                }
+            }
         });
     }
 

@@ -38,7 +38,7 @@ using VfsFns = Gvx.Sentry.Vfs.Vfs;
 namespace Gvx.Sentry.Fsimpl.Cgroup2fs;
 
 /// <summary>A cgroup2 directory inode (Go: cgroup).</summary>
-public sealed partial class CgroupNode : Kernfs.OrderedChildrenInode, ICgroup2, Kernfs.IInodeWithXattrs
+public sealed partial class CgroupNode : Kernfs.OrderedChildrenInode, ICgroup2, Kernfs.IInodeWithXattrs, ICPUBandwidthProvider
 {
     /// <summary>The value of cgroup.max.descendants and cgroup.max.depth for no limit.</summary>
     internal const long LimitMax = -1;
@@ -1568,11 +1568,22 @@ public sealed partial class CgroupNode : Kernfs.OrderedChildrenInode, ICgroup2, 
         }
     }
 
-    // Folds the usage of a removed cgroup's cpu controller into the parent
-    // (Go: releaseCPUBandwidth; the bandwidth nodes are not ported).
+    /// <summary>
+    /// The budget of the nearest controller at or above this cgroup (Go:
+    /// CPUBandwidth, kernel.CPUBandwidthProvider).
+    /// </summary>
+    public CPUBandwidth? CPUBandwidth() => ClosestCtrls?[(int)Cgroup2Ctrl.CPU] is CpuCtrl cc ? cc.BandwidthNode() : null;
+
+    // Removes the CPU limit of a removed cgroup and folds the usage of its cpu
+    // controller into the nearest one above (Go: releaseCPUBandwidth).
     private void ReleaseCPUBandwidth()
     {
-        if (Ctrls[(int)Cgroup2Ctrl.CPU] is not CpuCtrl cc || Parent is null)
+        if (Ctrls[(int)Cgroup2Ctrl.CPU] is not CpuCtrl cc)
+        {
+            return;
+        }
+        cc.ReleaseBandwidth();
+        if (Parent is null)
         {
             return;
         }

@@ -8,6 +8,14 @@ using Gvx.State;
 
 namespace Gvx.Sentry.StateModel.Sentry.Socket.Control;
 
+/// <summary>The saved value of Go pkg/sentry/socket/control.RightsFiles, a registered []*vfs.FileDescription.</summary>
+public sealed class RightsFiles : global::Gvx.State.GoNamed<global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription?>>
+{
+    /// <summary>The type metadata.</summary>
+    public static readonly global::Gvx.State.NamedStateType<RightsFiles, global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription?>> StateType =
+        new("pkg/sentry/socket/control.RightsFiles", "z.gfire.dev/gvx/pkg/sentry/socket/control", new global::Gvx.State.GoSliceCodec<global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription?>(global::Gvx.State.RefCodec<global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription>.Instance));
+}
+
 /// <summary>The saved fields of Go pkg/sentry/socket/control.scmCredentials.</summary>
 [Savable("pkg/sentry/socket/control.scmCredentials")]
 public sealed partial class ScmCredentials

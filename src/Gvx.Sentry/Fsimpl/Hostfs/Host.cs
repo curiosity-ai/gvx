@@ -232,6 +232,9 @@ internal partial class HostRoot
     [System.Runtime.Versioning.SupportedOSPlatformGuard("macos")]
     private static readonly bool s_darwin = HostSys.Darwin;
 
+    [System.Runtime.Versioning.SupportedOSPlatformGuard("windows")]
+    private static readonly bool s_windows = OperatingSystem.IsWindows();
+
     // The open flags of the host (Linux, or macOS through DarwinLayout).
     internal static readonly int O_CREAT = s_darwin ? DarwinLayout.O_CREAT : 0x40;
     internal static readonly int O_EXCL = s_darwin ? DarwinLayout.O_EXCL : 0x80;
@@ -281,7 +284,7 @@ internal partial class HostRoot
     {
         int fd = _dir;
         _dir = -1;
-        return fd >= 0 ? FromResult(Posix.Close(fd)) : Errno.NOERRNO;
+        return fd >= 0 ? CloseFd(fd) : Errno.NOERRNO;
     }
 
     internal static Errno FromResult(long r) => HostSys.Err(r);
@@ -513,6 +516,7 @@ internal partial class HostRoot
     };
 
     internal static Errno FstatInfo(int fd, out HostInfo info) =>
+        s_windows ? WinHost.StatHandle(WinFds.Get(fd), out info) :
         s_darwin ? DarwinStat(fd, default, false, out info) : StatxInfo(fd, "\0"u8, AT_EMPTY_PATH, out info);
 
     private static Errno FstatCreatedInfo(int fd, out HostInfo info) =>
@@ -675,7 +679,7 @@ internal partial class HostRoot
     public virtual Errno CloseDir(int dir) => CloseDirFd(dir);
 
     /// <summary>Closes a directory descriptor that no backend tracks.</summary>
-    internal static Errno CloseDirFd(int dir) => FromResult(Posix.Close(dir));
+    internal static Errno CloseDirFd(int dir) => CloseFd(dir);
 
     /// <summary>caseInsensitive: the volume resolves names that differ in case to one entry (Linux: never).</summary>
     public virtual bool CaseInsensitive() => _caseFold;
@@ -1417,17 +1421,51 @@ internal partial class HostRoot
     };
 
     /// <summary>allocateNative: fallocate on the descriptor.</summary>
-    public static Errno Fallocate(int fd, uint mode, long off, long length) => s_darwin ? HostSys.DarwinAllocate(fd, mode, off, length) :
+    public static Errno Fallocate(int fd, uint mode, long off, long length) => s_windows ? WinHost.Allocate(WinFds.Get(fd), mode, off, length) : s_darwin ? HostSys.DarwinAllocate(fd, mode, off, length) :
         FromResult(Retry((fd, mode, off, length), static s => Posix.Fallocate(s.fd, (int)s.mode, s.off, s.length)));
 
     /// <summary>setFileSize: ftruncate.</summary>
-    public static Errno Ftruncate(int fd, long size) => FromResult(Retry((fd, size), static s => Posix.Ftruncate(s.fd, s.size)));
+    /// <summary>Closes a descriptor that a host open returned.</summary>
+    internal static Errno CloseFd(int fd)
+    {
+        if (s_windows)
+        {
+            nint h = WinFds.Remove(fd);
+            return h == 0 ? Errno.EBADF : WinHost.Win(Win32.Close(h));
+        }
+        return FromResult(Posix.Close(fd));
+    }
 
-    public static Errno Fsync(int fd) => FromResult(Retry(fd, static s => HostSys.Fsync(s)));
+    /// <summary>existsByID: whether the host still holds a file with the identity key; unsupported on Unix hosts.</summary>
+    public virtual Errno ExistsByID(FileKey key, out bool found)
+    {
+        found = false;
+        return HostfsErrors.ErrHostUnsupported;
+    }
+
+    /// <summary>flushNeedsWrite: the host needs write access to flush a handle (Windows).</summary>
+    internal static readonly bool FlushNeedsWrite = OperatingSystem.IsWindows();
+
+    /// <summary>hostSeparatorIsBackslash: the host treats a backslash as a path separator (Windows).</summary>
+    internal static readonly bool SeparatorIsBackslash = OperatingSystem.IsWindows();
+
+    /// <summary>hostRenameReplacesDir: a host rename replaces an empty directory (not on Windows).</summary>
+    internal static readonly bool RenameReplacesDir = !OperatingSystem.IsWindows();
+
+    /// <summary>setFileSize (filesize_unix.go): truncates or extends the file.</summary>
+    public static Errno SetFileSize(int fd, long size) => s_windows ? WinHost.SetFileSize(WinFds.Get(fd), size) : Ftruncate(fd, size);
+
+    public static Errno Ftruncate(int fd, long size) => s_windows ? WinHost.SetFileSize(WinFds.Get(fd), size) : FromResult(Retry((fd, size), static s => Posix.Ftruncate(s.fd, s.size)));
+
+    public static Errno Fsync(int fd) => s_windows ? WinHost.Win(Win32Hostfs.FlushFileBuffers(WinFds.Get(fd))) : FromResult(Retry(fd, static s => HostSys.Fsync(s)));
 
     /// <summary>File.ReadAt: reads until p is full, the end of file (GoErr.EOF), or an error.</summary>
     public static Errno ReadAt(int fd, Span<byte> p, long off, out int n)
     {
+        if (s_windows)
+        {
+            return WinHost.ReadAt(WinFds.Get(fd), p, off, out n);
+        }
         n = 0;
         while (n < p.Length)
         {
@@ -1452,6 +1490,10 @@ internal partial class HostRoot
     /// <summary>File.WriteAt: writes all of p or fails.</summary>
     public static Errno WriteAt(int fd, ReadOnlySpan<byte> p, long off, out int n)
     {
+        if (s_windows)
+        {
+            return WinHost.WriteAt(WinFds.Get(fd), p, off, out n);
+        }
         n = 0;
         while (n < p.Length)
         {

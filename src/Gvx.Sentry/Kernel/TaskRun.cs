@@ -32,6 +32,11 @@ internal sealed class RunApp : TaskRunState
         {
             return RunInterrupt.Instance;
         }
+        // Hold the task back while its cgroup has no CPU quota left (cpu.max).
+        if (t.CpuBandwidthThrottled() && t.ThrottleCPUBandwidth())
+        {
+            return Instance;
+        }
         t.RunTaskWork();
         if (t.HaveSyscallReturn)
         {
@@ -604,9 +609,15 @@ public sealed partial class Task
             throw new InvalidOperationException($"Task goroutine switching from state {old} (expected {Kernel_TaskGoroutineRunningSys}) to {state}");
         }
         SetGostate(state);
+        if (state == Kernel_TaskGoroutineRunningApp && CpuMeterField.SkipToApp)
+        {
+            CpuMeterField.Restart(K.MeterNow());
+        }
         if (state != Kernel_TaskGoroutineRunningApp)
         {
+            // Task is blocking or stopping.
             K.DecRunningTasks();
+            CpuMeterField.Stop(K.MeterNow());
         }
         if (state == KernelTGS.TaskGoroutineBlockedUninterruptible)
         {
@@ -619,6 +630,7 @@ public sealed partial class Task
         if (state != Kernel_TaskGoroutineRunningApp)
         {
             K.IncRunningTasks();
+            CpuMeterField.Start(K.MeterNow());
         }
         if (state == KernelTGS.TaskGoroutineBlockedUninterruptible)
         {
