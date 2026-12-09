@@ -9,6 +9,7 @@
 //	go run . cpuid-cs <dir>         Generate the Gvx.Cpuid constant tables.
 //	go run . x86asm-cs <dir>        Generate the x86asm decoder tables.
 //	go run . hostfs-fold-cs <out.cs> Generate the hostfs name codec fold table.
+//	go run . webhook-types-cs <out.cs> Generate the Kubernetes type model of the admission webhook.
 //	go run . gorand-cs <out.cs>     Generate the seeding table of Go's math/rand source.
 //	go run . stateify-cs <dir> <types> Generate the Sentry checkpoint state model.
 //	go run . sandboxe2e-kit <dir>   Build the Go runsc and the probes for the sandbox harness.
@@ -52,6 +53,8 @@ func main() {
 		err = genX86asmCS(os.Args[2])
 	case "hostfs-fold-cs":
 		err = genHostfsFoldCS(os.Args[2])
+	case "webhook-types-cs":
+		err = genWebhookTypesCS(os.Args[2])
 	case "gorand-cs":
 		err = genGoRandCS(os.Args[2])
 	case "netstack-metrics-cs":

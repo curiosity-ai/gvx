@@ -356,6 +356,9 @@ PORTED = {
     "pkg/sentry/fsimpl/ext4lite": "Gvx.Sentry/Fsimpl/Ext4lite/ (engine, JBD2 journal and replay, fsckLite, compaction, hole punching, fallocate modes, VFS filesystem with mapped pages, Linux, macOS, and Windows storage backends, checkpoint save and restore)",
     "pkg/tcpip/transport/tcp": "Gvx.Tcpip/Transport/Tcp/ (save and restore through Gvx.Sentry/Socket/Netstack/TcpipTcpState*.cs)",
     "pkg/tcpip/network/internal/ip": "Gvx.Tcpip/Network/Internal/Ip/ (DAD and GMP Restore included)",
+    "webhook": "tools/Gvx.Webhook.Cli/ (WebhookCli.Main)",
+    "webhook/pkg/cli": "Gvx.Runsc/Webhook/Cli.cs (flags, in-cluster config, HTTPS server, ChooseHostInterface)",
+    "webhook/pkg/injector": "Gvx.Runsc/Webhook/ (admission handler over the generated k8s.io type model, resource.Quantity, metav1.Time, jsonpatch, CreateConfiguration through the client-go subset)",
 }
 PARTIAL = {
     "pkg/sentry/socket/netlink/genetlink/wireguard": "Gvx.Sentry/Socket/Netlink/Genetlink/Wireguard/ (constants, the attribute policies of policy.go, and the UAPI text and attribute codecs of config.go); remaining: the link kind, the family operations, the dump, and memory accounting (wireguard.go, netlink.go, dump.go, link.go, bind.go, memory.go, tun.go), which drive a wireguard-go device that is not ported",
@@ -419,9 +422,6 @@ OUT_OF_SCOPE = {
     "internal/lockdownprobe/cmd/lockdownprobe": "test-only: escape probe of the Go e2e suite; the report it prints is Gvx.Host/Hostlockdown/Report.cs",
     "pkg/gvx/exttest": "test-only: helpers that ext/ GPU tests import; the ext/ GPU extension is not ported",
     "tools/snapshotimage": "test-only: builds the Docker context of a pre-warmed image for the Go e2e suite",
-    "webhook": "test-only: Kubernetes admission webhook of upstream gVisor's Kubernetes e2e runs (namespace e2e); gvx never deploys it",
-    "webhook/pkg/cli": "test-only: serves the Kubernetes e2e admission webhook",
-    "webhook/pkg/injector": "test-only: Kubernetes e2e pod mutation (k8s.io API types, jsonpatch); no C# caller",
 }
 # Guest programs: inputs to the whole-system harness, not code to port.
 OUT_OF_SCOPE_PREFIXES = {"internal/acceptprog": "guest test program, run inside sandboxes"}
