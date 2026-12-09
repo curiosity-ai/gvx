@@ -44,6 +44,7 @@ internal static class ModelDispatch
             Vfs.EpollInstance ep => ep.ToModel(s),
             Vfs.EpollInterest epi => epi.ToModel(s),
             Vfs.Inotify i => i.ToModel(s),
+            Vfs.OPathFD o => o.ToModel(s),
             KernelPkg.FDTable t => t.ToModel(s),
             KernelPkg.Pipe.VFSPipeFD fd => fd.ToModel(s),
             KernelPkg.PidFD fd => fd.ToModel(s),
@@ -99,6 +100,7 @@ internal static class ModelDispatch
             Tmpfs.SocketFile f => f.ToModel(s),
             Tmpfs.Symlink f => f.ToModel(s),
             Tmpfs.DeviceFile f => f.ToModel(s),
+            Tmpfs.NamedPipe f => f.ToModel(s),
             Fsimpl.Devtmpfs.FilesystemType t => t.ToModel(s),
             Fsimpl.Dev.FilesystemType => s.IfaceByValue(live),
             Tmpfs.RegularFileFD fd => fd.ToModel(s),
@@ -211,6 +213,7 @@ internal static class ModelDispatch
         Fsimpl.Host.HostFileDescription f => f.ToModel(s).vfsfd,
         Vfs.EpollInstance ep => ep.ToModel(s).vfsfd,
         Vfs.Inotify i => i.ToModel(s).vfsfd,
+        Vfs.OPathFD o => o.ToModel(s).vfsfd,
         _ => throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

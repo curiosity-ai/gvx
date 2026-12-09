@@ -389,3 +389,9 @@ pkg/tcpip/transport/raw.EndpointFactory
 *pkg/sentry/fsimpl/cgroupfs.memoryUsageInBytesData
 *pkg/sentry/fsimpl/cgroupfs.pidsCurrentData
 *pkg/sentry/fsimpl/cgroupfs.pidsMaxData
+*pkg/sentry/fsimpl/proc.fdSymlink
+*pkg/sentry/fsimpl/proc.fdInfoInode
+*pkg/sentry/fsimpl/proc.fdInfoData
+*pkg/sentry/fsimpl/proc.childrenData
+*pkg/sentry/fsimpl/tmpfs.namedPipe
+*pkg/sentry/vfs.opathFD

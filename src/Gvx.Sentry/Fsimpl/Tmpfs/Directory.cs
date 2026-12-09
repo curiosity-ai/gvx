@@ -157,9 +157,17 @@ internal sealed partial class Symlink(ByteString target) : Inode
 }
 
 /// <summary>A tmpfs FIFO (Go tmpfs.namedPipe).</summary>
-internal sealed class NamedPipe : Inode
+internal sealed partial class NamedPipe : Inode
 {
-    public readonly VFSPipe Pipe = new(true, Kernel.Pipe.Pipe.DefaultPipeSize);
+    public readonly VFSPipe Pipe;
+
+    public NamedPipe()
+        : this(new VFSPipe(true, Kernel.Pipe.Pipe.DefaultPipeSize))
+    {
+    }
+
+    // A restored named pipe.
+    private NamedPipe(VFSPipe pipe) => Pipe = pipe;
 
     protected override void StatTypeTo(ref Statx stat)
     {

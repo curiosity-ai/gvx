@@ -390,7 +390,7 @@ Ported: 323 of 385 packages, 535141 of 926773 non-test Go lines (57.74%).
 - [x] `pkg/sentry/fsimpl/overlay` (7705 lines): `Gvx.Sentry/Fsimpl/Overlay/ (tar, save/restore, Landlock slots not ported)`
 - [x] `pkg/sentry/fsimpl/pipefs` (337 lines): `Gvx.Sentry/Fsimpl/Pipefs/`
 - [x] `pkg/sentry/fsimpl/sockfs` (237 lines): `Gvx.Sentry/Fsimpl/Sockfs/`
-- [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (save and restore of regular files, directories, symbolic links, and device files through the state model; named pipes, tar, and fscheckpoint deferred)`
+- [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (save and restore of regular files, directories, symbolic links, device files, and named pipes through the state model; tar and fscheckpoint deferred)`
 - [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/`
 - [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/`
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
@@ -479,7 +479,7 @@ Ported: 323 of 385 packages, 535141 of 926773 non-test Go lines (57.74%).
 ### Level 24
 
 - [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/ (save and restore of imported pipes and files through the state model, with host FDs remapped by restore key); remaining: save/restore of host TTYs, host file mappings, and partly read pipe buffers`
-- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys, and task directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of net directories, fd symlinks, fdinfo files, children files, and file descriptions other than kernfs ones`
+- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys, and task directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of net directories and file descriptions other than kernfs ones`
 - [x] `pkg/sentry/socket/netlink` (1947 lines): `Gvx.Sentry/Socket/Netlink/`
 - [x] `runsc/boot/filter` (162 lines): `Gvx.Runsc/Boot/Filter/`
 

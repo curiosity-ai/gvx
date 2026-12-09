@@ -153,6 +153,15 @@ public sealed partial class InodeRefs
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/tmpfs.namedPipe.</summary>
+[Savable("pkg/sentry/fsimpl/tmpfs.namedPipe")]
+public sealed partial class NamedPipe
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.Inode inode = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Pipe.VFSPipe? pipe;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/tmpfs.regularFile.</summary>
 [Savable("pkg/sentry/fsimpl/tmpfs.regularFile")]
 public sealed partial class RegularFile

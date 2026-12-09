@@ -42,6 +42,16 @@ public sealed partial class CheckpointInode
     public bool saveTriggerEnabled;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.childrenData.</summary>
+[Savable("pkg/sentry/fsimpl/proc.childrenData")]
+public sealed partial class ChildrenData
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? task;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.PIDNamespace? pidns;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.cmdLineData.</summary>
 [Savable("pkg/sentry/fsimpl/proc.cmdLineData")]
 public sealed partial class CmdLineData
@@ -200,6 +210,17 @@ public sealed partial class FdDirInodeRefs
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.fdInfoData.</summary>
+[Savable("pkg/sentry/fsimpl/proc.fdInfoData")]
+public sealed partial class FdInfoData
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.Filesystem? fs;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? task;
+    public int fd;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.fdInfoDirInode.</summary>
 [Savable("pkg/sentry/fsimpl/proc.fdInfoDirInode")]
 public sealed partial class FdInfoDirInode
@@ -228,6 +249,31 @@ public sealed partial class FdInfoDirInodeRefs
 {
     [Inline]
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.fdInfoInode.</summary>
+[Savable("pkg/sentry/fsimpl/proc.fdInfoInode")]
+public sealed partial class FdInfoInode
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.TaskOwnedInode taskOwnedInode = new();
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.fdSymlink.</summary>
+[Savable("pkg/sentry/fsimpl/proc.fdSymlink")]
+public sealed partial class FdSymlink
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.ImplStatFS implStatFS;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoopRefCount InodeNoopRefCount;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeSymlink InodeSymlink;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeWatches InodeWatches;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeFSOwned InodeFSOwned;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.Filesystem? fs;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? task;
+    public int fd;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.filesystem.</summary>

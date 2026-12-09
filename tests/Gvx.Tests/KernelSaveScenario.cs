@@ -91,6 +91,12 @@ internal static class KernelSaveScenario
             "vfs watch 7 0 f1 0x2", "fs mknod 0 n1 0o20666 1 3", "sock fwrite 1 61", "vfs flock 1 1 1", "vfs lock 1 1 1 0 10",
             "vfs lock 1 1 0 20 30", "fork 1",
         ],
+        "procfds" =>
+        [
+            "fork 1", "pipe 1", "fs mount proc", "fs open 0 1/fd 0x10000", "fs readlink 2 0", "fs open 0 1/fdinfo/1 0", "sock fread 3 4",
+            "fs open 0 1/task/1/children 0", "fs mount devtmpfs", "fs mknod 1 fifo 0o10644 0 0", "fs open 1 fifo 0x802", "sock fwrite 5 6869",
+            "fs readlink 2 5", "fs openat 2 0 0x220000",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -164,6 +170,11 @@ internal static class KernelSaveScenario
             "vfs wait 6 4", "sock fread 7 256", "fs openat 0 f2 0x42", "sock fread 7 256", "sock fwrite 5 78", "vfs wait 6 4",
             "sock fread 2 16", "vfs wait 6 4", "vfs lock 2 1 1 5 6", "vfs lock 2 1 0 25 26", "vfs flock 2 1 0", "vfs ctl 6 2 4 0 0",
             "vfs wait 6 4", "close 1 6", "close 1 7", "close 2 7", "sock fwrite 1 62",
+        ],
+        "procfds" =>
+        [
+            "fs readlink 2 0", "fs readlink 2 5", "sock fread 3 64", "sock fread 4 16", "sock fread 5 1", "sock fwrite 5 6a",
+            "sock fread 5 16", "fs stat 2 0", "fs openat 2 1 0x1", "close 1 6", "fs stat 2 0",
         ],
         _ => null,
     };

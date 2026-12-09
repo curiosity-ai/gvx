@@ -499,8 +499,21 @@ internal static partial class ProcModels
         ProcFilesystem f => f.ToModel(s),
         TasksInode i => i.ToModel(s),
         TaskInode i => i.ToModel(s),
+        FdInfoInode i => i.ToModel(s),
         TaskOwnedInode i => i.ToModel(s),
         SubtasksInode i => i.ToModel(s),
+        FdSymlink i => i.ToModel(s),
+        FdInfoData f => Dyn<M.FdInfoData>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.fs = f.SavedFs.ToModel(s);
+            m.task = f.SavedTask.ToModel(s);
+            m.fd = f.SavedFd;
+        }),
+        ChildrenData f => Dyn<M.ChildrenData>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.task = f.SavedTask.ToModel(s);
+            m.pidns = f.SavedPidns.ToModel(s);
+        }),
         FdDirInode i => i.ToModel(s),
         FdInfoDirInode i => i.ToModel(s),
         CommInode i => i.ToModel(s),
@@ -592,6 +605,10 @@ internal static partial class ProcModels
         M.TasksInode i => TasksInode.Load(l, i),
         M.TaskInode i => TaskInode.Load(l, i),
         M.TaskOwnedInode i => TaskOwnedInode.Load(l, i),
+        M.FdInfoInode i => FdInfoInode.Load(l, i),
+        M.FdSymlink i => FdSymlink.Load(l, i),
+        M.FdInfoData d => LoadDyn(l, d, m => new FdInfoData(ProcFilesystem.Load(l, m.fs)!, KTask.Load(l, m.task)!, m.fd), m => m.DynamicBytesFile),
+        M.ChildrenData d => LoadDyn(l, d, m => new ChildrenData(KTask.Load(l, m.task)!, PIDNamespace.Load(l, m.pidns)!), m => m.DynamicBytesFile),
         M.SubtasksInode i => SubtasksInode.Load(l, i),
         M.FdDirInode i => FdDirInode.Load(l, i),
         M.FdInfoDirInode i => FdInfoDirInode.Load(l, i),

@@ -308,6 +308,27 @@ namespace Gvx.Sentry.Vfs
         }
     }
 
+    internal sealed partial class OPathFD
+    {
+        internal M.OpathFD ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out M.OpathFD m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.OpathFD());
+            Vfsfd.FillModel(s, m.vfsfd);
+            return m;
+        }
+
+        internal static OPathFD? Load(ModelLoader l, M.OpathFD? m) => l.Obj(m, m =>
+        {
+            var fd = new OPathFD();
+            l.Add(m.vfsfd, fd.Vfsfd);
+            return fd;
+        }, (fd, m) => fd.Vfsfd.FromModel(l, m.vfsfd));
+    }
+
     /// <summary>Save and load helpers shared by the vfs objects.</summary>
     internal static class VfsObjectModels
     {

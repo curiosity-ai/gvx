@@ -24,6 +24,12 @@ public partial struct ACLUser
     public ushort Perms;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/vfs.BadLockFD.</summary>
+[Savable("pkg/sentry/vfs.BadLockFD")]
+public partial struct BadLockFD
+{
+}
+
 /// <summary>The saved fields of Go pkg/sentry/vfs.Dentry.</summary>
 [Savable("pkg/sentry/vfs.Dentry")]
 public sealed partial class Dentry
@@ -486,6 +492,16 @@ public sealed partial class MountPromise
     public global::Gvx.Sentry.StateModel.Waiter.Queue wq = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Bool resolved;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.MountPromiseOptions opts;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/vfs.opathFD.</summary>
+[Savable("pkg/sentry/vfs.opathFD")]
+public sealed partial class OpathFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.BadLockFD BadLockFD;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.registeredDevice.</summary>
