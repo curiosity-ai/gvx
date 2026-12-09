@@ -109,8 +109,8 @@ func runsccmdCases() []runsccmdCase {
 	add("list", "runsc", true, root, "list")
 	add("list-json", "runsc", true, root, "list", "--format=json")
 	add("list-quiet", "runsc", true, root, "list", "-quiet")
-	add("list-sandbox", "runsc", true, root, "list", "--sandbox")
-	add("list-sandbox-quiet", "runsc", true, root, "list", "--sandbox", "--quiet")
+	add("list-sandbox", "runsc", true, root, "list", "--sandbox").SortStdout = true
+	add("list-sandbox-quiet", "runsc", true, root, "list", "--sandbox", "--quiet").SortStdout = true
 	add("list-bad-format", "runsc", true, root, "list", "--format=yaml")
 	add("list-extra", "runsc", true, root, "list", "c1")
 	add("list-empty", "runsc", false, root, "list")
@@ -276,6 +276,16 @@ func runsccmdCases() []runsccmdCase {
 	add("statefile-output-new-missing-key", "runsc", false, root, "statefile", "--get", "nope", "--output=$CASE/out", sf).Capture = []string{"out"}
 	add("statefile-output-dir", "runsc", false, root, "statefile", "--get", "a", "--output=$CASE", sf)
 	add("statefile-output-noinput", "runsc", false, root, "statefile", "--get", "a", "--output=$CASE/out", "$CASE/nope").Capture = []string{"out"}
+
+	// The Sentry prints whole state files.
+	add("sentry-statefile-print", "gvisor_sentry", false, root, "statefile", "$STATEFILES/time-whole.bin")
+	add("sentry-statefile-print-html", "gvisor_sentry", false, root, "statefile", "--html", "$STATEFILES/time-whole.bin")
+	add("sentry-statefile-print-none", "gvisor_sentry", false, root, "statefile", "$STATEFILES/none-nokey.bin")
+	add("sentry-statefile-print-empty", "gvisor_sentry", false, root, "statefile", "$STATEFILES/empty-nokey.bin")
+	add("sentry-statefile-print-badkey", "gvisor_sentry", false, root, "statefile", "$STATEFILES/bad-key.bin")
+	add("sentry-statefile-print-badcomp", "gvisor_sentry", false, root, "statefile", "$STATEFILES/bad-compression.bin")
+	add("sentry-statefile-print-flate", "gvisor_sentry", false, root, "statefile", "$STATEFILES/flate-nokey.bin")
+	add("sentry-statefile-print-output", "gvisor_sentry", false, root, "statefile", "--output=$CASE/out", "$STATEFILES/time-whole.bin").Capture = []string{"out"}
 	return cs
 }
 
