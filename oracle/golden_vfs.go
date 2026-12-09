@@ -464,6 +464,12 @@ func (st *vtState) run(line string) (res string) {
 		if vtHas(f[3:], "noreplace") {
 			flags = linux.RENAME_NOREPLACE
 		}
+		if vtHas(f[3:], "exchange") {
+			flags |= linux.RENAME_EXCHANGE
+		}
+		if vtHas(f[3:], "whiteout") {
+			flags |= linux.RENAME_WHITEOUT
+		}
 		return vtErr(st.vfs.RenameAt(ctx, creds(), st.vtPop(f[1], false, f[3:]), st.vtPop(f[2], false, f[3:]), &vfs.RenameOptions{Flags: flags}))
 	case "chmod":
 		return vtErr(st.vfs.SetStatAt(ctx, creds(), st.vtPop(f[1], true, f[3:]), &vfs.SetStatOptions{Stat: linux.Statx{Mask: linux.STATX_MODE, Mode: uint16(vtOct(f[2]))}}))

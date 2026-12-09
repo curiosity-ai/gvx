@@ -2,7 +2,7 @@
 // file, kernel, network stack, and control server, and runs the root
 // container and subcontainers.
 //
-// Restore, filesystem checkpoints, autosave, nvproxy and tpuproxy checkpoints, the sysfs RDMA tree, the
+// Restore, filesystem checkpoints, autosave, nvproxy and tpuproxy checkpoints, the
 // plugin and host network stacks, and strace are not ported; the paths
 // that need them fail with a clear error. See docs/port/divergences.md.
 

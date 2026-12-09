@@ -867,4 +867,96 @@ public sealed class NvproxyGoldenTests
             DeviceProxyHost.Current = old;
         }
     }
+
+    /// <summary>
+    /// A checkpoint of open nvproxy files with a root client, a device, and
+    /// a subdevice encodes Go's graph; Go's checkpoint restores with GPU
+    /// minor 0 and device instance 0 remapped to 1, reopening the host files
+    /// and replaying NV_ESC_RM_ALLOC as Go does (nvproxysave.txt,
+    /// nvproxysave.state, nvproxysave.reload.state).
+    /// </summary>
+    [Fact]
+    public void SaveRestoreMatchesGo()
+    {
+        if (!Supported())
+        {
+            return;
+        }
+        IDeviceProxyHost old = DeviceProxyHost.Current;
+        using IDisposable zeros = Rand.UseLocalReader(new KernelSaveScenario.ZeroStream());
+        var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
+        var d = new NvproxyGoldenDriver(f);
+        DeviceProxyHost.Current = d.Host;
+        f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet() });
+        void HostLines()
+        {
+            List<string> l = d.Host.Drain();
+            l.Sort(StringComparer.Ordinal);
+            foreach (string h in l)
+            {
+                f.Out.Add("  h " + h);
+            }
+        }
+        try
+        {
+            string[] golden = Golden.Lines("nvproxy", "nvproxysave.txt");
+            d.Setup();
+            f.Dump();
+            int i = f.Out.Count;
+            Assert.Equal(golden[..i], f.Out);
+            while (golden[i] != "> save")
+            {
+                d.Op(golden[i][2..]);
+                for (; i < f.Out.Count; i++)
+                {
+                    Assert.Equal(golden[i], f.Out[i]);
+                }
+            }
+            f.Quiesce();
+            f.Out.Add("> save");
+            byte[] saved = KernelSaveScenario.Save(f, graphEngine: false);
+            HostLines();
+            // Host fd numbers come from the scripted host, parameter pointers
+            // from the sentry heap (Go nvHostMask).
+            Func<string, string, string, string?> mask = static (t, fld, text) => KernelSaveGoldenTests.ProcessGlobals(t, fld, text)
+                ?? ((t, fld) switch
+                {
+                    ("pkg/sentry/devices/nvproxy.frontendFD" or "pkg/sentry/devices/nvproxy.uvmFD" or "pkg/sentry/devices/nvproxy.frontendFDMemmapFile", "hostFD") => "*",
+                    ("pkg/sentry/fsutil.MmapPreciseFile", "fd") => "*",
+                    ("pkg/abi/nvgpu.NVOS64_PARAMETERS", "PAllocParms" or "PRightsRequested") => "*",
+                    _ => null,
+                });
+            byte[] goState = Golden.Bytes("nvproxy", "nvproxysave.state");
+            KernelSaveGoldenTests.AssertCanon(StateCanon.KernelText(new MemoryStream(goState), mask), StateCanon.KernelText(new MemoryStream(saved), mask));
+
+            DeviceRemapping remap = NvproxyPkg.MakeDeviceRemapping([new DeviceRemapID { Minor = 0, DeviceInstance = 0 }], [new DeviceRemapID { Minor = 1, DeviceInstance = 1 }])!;
+            Func<IContext, IContext> rctx = ctx => Context.WithValue(ctx, NvproxyPkg.CtxDeviceRemapping, remap);
+            f.Out.Add("> restore");
+            KernelTestFixture r = KernelTestFixture.Restore(goState, f, rctx);
+            HostLines();
+            f.Out.Add("> resave");
+            byte[] resaved = KernelSaveScenario.Save(r, graphEngine: false);
+            HostLines();
+            byte[] goReload = Golden.Bytes("nvproxy", "nvproxysave.reload.state");
+            KernelSaveGoldenTests.AssertCanon(StateCanon.KernelText(new MemoryStream(goReload), mask), StateCanon.KernelText(new MemoryStream(resaved), mask));
+            f.Out.Add("> killall");
+            f.K.Kill(Linux.WaitStatusExit(0));
+            f.K.WaitExited();
+            HostLines();
+            Assert.Equal(golden, f.Out);
+
+            // A C# checkpoint restores too, replaying the same allocations.
+            KernelTestFixture.Restore(saved, f, rctx);
+            Assert.Equal(5, d.Host.Drain().Count);
+        }
+        finally
+        {
+            if (f.K.TaskSet()!.Root.TaskWithID(1) is not null)
+            {
+                f.K.Kill(Linux.WaitStatusExit(0));
+                f.K.WaitExited();
+            }
+            DeviceProxyHost.Current = old;
+        }
+    }
 }

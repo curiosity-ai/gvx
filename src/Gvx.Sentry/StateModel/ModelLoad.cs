@@ -164,6 +164,8 @@ internal static class ModelLoad
                 ?? Fsimpl.Overlay.OverlayModels.Live(l, m)
                 ?? StateModelHooks.ExternalLive?.Invoke(l, m)
                 ?? Fsimpl.Cgroupfs.CgroupfsModels.Live(l, m)
+                ?? Devices.Tpuproxy.Vfio.VfioModels.Live(l, m)
+                ?? Devices.Nvproxy.NvproxyModels.Live(l, m)
                 ?? throw new StateException($"{m.GetType().FullName} is not restored by the port"),
         };
     }

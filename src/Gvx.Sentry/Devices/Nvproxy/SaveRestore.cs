@@ -1,6 +1,6 @@
 // Port of the device remapping parts of pkg/sentry/devices/nvproxy/
-// save_restore.go and save_restore_unsafe.go. Checkpointing nvproxy state
-// (the stateify hooks) is not ported; see docs/port/divergences.md.
+// save_restore.go and save_restore_unsafe.go. NvproxyState.cs holds the
+// stateify hooks.
 
 using System.Runtime.InteropServices;
 using System.Text;

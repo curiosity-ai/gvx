@@ -286,6 +286,9 @@ internal sealed class ProcfsScenario
 /// <summary>Prints file system trees as one task sees them (Go procfsDumper).</summary>
 internal sealed class ProcfsDumper(List<string> w)
 {
+    /// <summary>Leaves inode numbers out of walks, for trees Go builds in map order (Go noIno).</summary>
+    public bool NoIno;
+
     private static readonly Regex s_taskStat = new(@"^/proc/(self|thread-self|[0-9]+)(/task/[0-9]+)?/stat$", RegexOptions.CultureInvariant);
     private static readonly Regex s_digits = new("[0-9]+", RegexOptions.CultureInvariant);
     private static readonly Regex s_meminfo = new(@":\s*[0-9]+", RegexOptions.CultureInvariant);
@@ -573,7 +576,7 @@ internal sealed class ProcfsDumper(List<string> w)
             entries.Add((p, st));
         }
         inos.Sort();
-        w.Add($"d {path} n={D(names.Count)} inos={string.Join(',', inos)}");
+        w.Add(NoIno ? $"d {path} n={D(names.Count)}" : $"d {path} n={D(names.Count)} inos={string.Join(',', inos)}");
         w.AddRange(lines);
         foreach ((string p, Statx st) in entries)
         {
@@ -810,6 +813,7 @@ public sealed class SentryProcfsGoldenTests
                 w.Add("ls /proc " + string.Join(' ', names));
             });
             Topologies(f, d, w);
+            Rdma(f, d, w);
             f.Op("killall 0");
             return w;
         }
@@ -817,6 +821,118 @@ public sealed class SentryProcfsGoldenTests
         {
             Rand.Reader = saved;
         }
+    }
+
+    // Go: procfsRDMASnapshot.
+    private static Gvx.Rdma.Snapshot RdmaSnapshot() => new()
+    {
+        VerbsABIVersion = "6\n",
+        PCINodes =
+        [
+            new() { Path = "devices/pci0000:0c", Attrs = new() { ["power"] = "on\n", ["bad name"] = "x" } },
+            new()
+            {
+                Path = "devices/pci0000:0c/0000:0c:01.0",
+                Attrs = new() { ["vendor"] = "0x8086\n", ["class"] = "0x060400\n", ["numa_node"] = "1\n", ["local_cpus"] = "ff\n", ["local_cpulist"] = "0-7\n" },
+            },
+            new()
+            {
+                Path = "devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0",
+                Attrs = new()
+                {
+                    ["uevent"] = "DRIVER=mlx5_core\nPCI_CLASS=20000\n", ["vendor"] = "0x15b3\n", ["device"] = "0x1021\n",
+                    ["numa_node"] = "-1\n", ["local_cpus"] = "1\n", ["local_cpulist"] = "0\n",
+                },
+                Config = [0xb3, 0x15, 0x21, 0x10, 0x00, 0x7f],
+            },
+        ],
+        Devices =
+        [
+            new()
+            {
+                Uverbs = "uverbs0",
+                IBDev = "gvxtest_ib0",
+                LeafPCI = "devices/pci0000:0c/0000:0c:01.0/0000:0d:00.0",
+                Dev = "231:192\n",
+                ABIVersion = "1\n",
+                IBAttrs = new() { ["node_type"] = "1: CA\n", ["fw_ver"] = "28.39.1002\n" },
+                Ports = new()
+                {
+                    ["1"] = new()
+                    {
+                        StaticAttrs = new() { ["link_layer"] = "Ethernet\n", ["cap_mask"] = "0x00010000\n" },
+                        LiveAttrs = ["state", "rate"],
+                        GIDNames = ["0", "1"],
+                        PKeyNames = ["0"],
+                        CounterNames = ["port_rcv_data"],
+                        HWCounterNames = ["out_of_buffer"],
+                    },
+                },
+                NetDevs =
+                [
+                    new() { Name = "gvxeth9", Attrs = new() { ["address"] = "02:00:00:00:00:09\n", ["mtu"] = "9000\n" }, ErrAttrs = new() { ["speed"] = 22, ["duplex"] = 0 } },
+                    new() { Name = "bad/name" },
+                ],
+            },
+        ],
+        NUMA = new() { Aggregate = new() { ["has_cpu"] = "0-1\n" } },
+    };
+
+    // Go: procfsRDMA.
+    private static void Rdma(KernelTestFixture f, ProcfsDumper d, List<string> w)
+    {
+        w.Add("# sysfs rdma");
+        Gvx.Rdma.Snapshot[] snaps =
+        [
+            RdmaSnapshot(),
+            new() { PCINodes = [new() { Path = "sys/x" }] },
+            new() { PCINodes = [new() { Path = "devices/a b" }] },
+            new() { Devices = [new() { LeafPCI = "devices/pci0000:00", IBDev = "ib/0", Uverbs = "uverbs0" }] },
+            new() { Devices = [new() { LeafPCI = "class/x" }] },
+            new(),
+        ];
+        f.Run(1, t =>
+        {
+            VirtualFilesystem vfsObj = t.Kernel().VFS();
+            VirtualDentry root = t.FSContext().RootDirectory();
+            try
+            {
+                for (int i = 0; i < snaps.Length; i++)
+                {
+                    var pop = new PathOperation { Root = root, Start = root, Path = Fspath.Path.Parse(Encoding.ASCII.GetBytes("/sys")) };
+                    var opts = new MountOptions { GetFilesystemOptions = new GetFilesystemOptions { InternalData = new SysExt.InternalData { RDMASysfs = snaps[i] } } };
+                    try
+                    {
+                        Errno err = vfsObj.MountAt(t, t.Credentials(), "none", ref pop, SysPkg.Name, opts, out _);
+                        if (err != Errno.NOERRNO)
+                        {
+                            w.Add($"mount {i} err {err.Message()}");
+                            continue;
+                        }
+                    }
+                    catch (SysExt.RdmaSysfsException e)
+                    {
+                        w.Add($"mount {i} err {e.Message}");
+                        continue;
+                    }
+                    w.Add($"mount {i} ok");
+                    if (i != 0)
+                    {
+                        continue;
+                    }
+                    d.NoIno = true;
+                    foreach (string p in new[] { "/sys/devices/pci0000:0c", "/sys/class/infiniband", "/sys/class/infiniband_verbs", "/sys/class/net", "/sys/class/pci_bus", "/sys/bus" })
+                    {
+                        d.Walk(t, p, null);
+                    }
+                    d.NoIno = false;
+                }
+            }
+            finally
+            {
+                root.DecRef(t);
+            }
+        });
     }
 
     // Go: procfsTopologyCases.

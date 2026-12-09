@@ -72,7 +72,7 @@ internal sealed class FrontendDevice(NvidiaProxy nvp, uint minor) : IDevice
 }
 
 /// <summary>A file description of /dev/nvidia# or /dev/nvidiactl (Go: frontendFD).</summary>
-internal sealed class FrontendFD : FileDescriptionImpl, IMappable, IEventListener, INvidiaDeviceFD
+internal sealed partial class FrontendFD : FileDescriptionImpl, IMappable, IEventListener, INvidiaDeviceFD
 {
     public readonly FileDescription Vfsfd = new();
     public FrontendDevice Dev;
@@ -86,6 +86,13 @@ internal sealed class FrontendFD : FileDescriptionImpl, IMappable, IEventListene
     public readonly Queue InternalQueue = new();
     public readonly Entry InternalEntry = new();
     private Gvx.AtomicBitops.Uint64 _cachedEvents;
+
+    /// <summary>The cached events, for checkpoints.</summary>
+    internal ulong SavedCachedEvents
+    {
+        get => _cachedEvents.Load();
+        set => _cachedEvents.Store(value);
+    }
     public readonly Queue AppQueue = new();
 
     // Clients owned by this FD, protected by Dev.Nvp.ClientsMu.
@@ -260,6 +267,9 @@ internal sealed class FrontendFDMemmapFile : MmapFileRefs, IMmapFile
     public MemoryType MemType;
 
     public void SetFD(long fd) => _hostFD = (int)fd;
+
+    /// <summary>The host fd, for checkpoints.</summary>
+    internal int SavedHostFD => _hostFD;
 
     /// <summary>Implements io.Closer for MmapFileRefs.Closer (Go: Close).</summary>
     public Errno Close()

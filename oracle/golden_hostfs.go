@@ -1464,6 +1464,81 @@ irm i 1
 hostcreate sub/z.txt z
 hevents i
 end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmount /h
+rename /h/a.txt /h/exec.sh exchange noreplace
+rename /h/a.txt /h/exec.sh exchange whiteout
+rename /h/a.txt /h/missing exchange
+rename /h/missing /h/a.txt exchange
+rename /h/a.txt /h/a.txt exchange
+chmod /h/a.txt 640
+open f /h/a.txt rdonly 0
+rename /h/a.txt /h/exec.sh exchange
+hstat /h/a.txt
+hstat /h/exec.sh
+pread f 0 32
+close f
+hostread a.txt
+hostread exec.sh
+rename /h/sub /h/sub/deep exchange
+rename /h/sub/deep /h/sub exchange
+rename /h/sub /h/empty exchange
+hstat /h/sub
+hstat /h/empty/b.txt
+hstat /h/empty/deep/c.txt
+readlink /h/empty/up
+rename /h/big.bin /h/empty/deep exchange
+hstat /h/big.bin
+hstat /h/empty/deep
+hstat /h/empty/deep/c.txt nofollow
+hstat /h/empty/big.bin
+link /h/exec.sh /h/hard
+rename /h/exec.sh /h/hard exchange
+hstat /h/hard
+symlink target-one /h/v1
+symlink target-two /h/v2
+rename /h/v1 /h/v2 exchange
+readlink /h/v1
+readlink /h/v2
+rename /h/v1 /h/a.txt exchange
+readlink /h/a.txt
+hstat /h/v1
+hostread v1
+rename /h/link-in /h/sub2 exchange
+rename /h/link-in /h/empty exchange
+readlink /h/empty
+hstat /h/link-in
+as user
+rename /h/v2 /h/hard exchange
+rename /h/v2 /h/v3 whiteout
+as root
+rename /h/v2 /h/v3 whiteout
+hstat /h/v2 nofollow
+hstat /h/v3 nofollow
+readlink /h/v3
+rename /h/hard /h/sub-moved whiteout
+hstat /h/hard
+hstat /h/sub-moved
+rename /h/sub-moved /h/v3 whiteout
+hostls
+hsync
+readmeta
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmountopt /h perm=host,symlink=host
+rename /h/a.txt /h/exec.sh exchange
+hostread a.txt
+hostread exec.sh
+rename /h/link-in /h/sub/b.txt exchange
+readlink /h/sub/b.txt
+hstat /h/link-in
+rename /h/a.txt /h/a2.txt whiteout
+hostls
+end`,
 }
 
 func goldenHostfs(dir string) error {

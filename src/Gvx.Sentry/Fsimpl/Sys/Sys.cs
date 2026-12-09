@@ -122,6 +122,12 @@ public sealed class InternalData
 
     /// <summary>Declarative sysfs subtrees contributed by sandbox extensions.</summary>
     public List<TopologyAddition>? Topologies;
+
+    /// <summary>
+    /// The host sysfs snapshot of the RDMA device topology, served under
+    /// /sys/devices/pci..., /sys/class/infiniband*, and /sys/bus/pci, or null.
+    /// </summary>
+    public Gvx.Rdma.Snapshot? RDMASysfs;
 }
 
 /// <summary>The sysfs filesystem type (Go FilesystemType).</summary>
@@ -197,6 +203,28 @@ public sealed partial class FilesystemType : IFilesystemType
             if (idata.EnableTPUProxyPaths)
             {
                 throw new VfsException("sysfs: TPU proxy paths are not ported", Errno.EOPNOTSUPP);
+            }
+            if (idata.RDMASysfs is not null)
+            {
+                RdmaSysfsDirs rdmaDirs = fs.NewRDMASysfs(ctx, creds, idata.RDMASysfs);
+                foreach ((string name, KInode sub) in rdmaDirs.Devices)
+                {
+                    // TPU proxy paths are not ported, so no /sys/devices
+                    // root complex can clash here.
+                    devicesSub[name] = sub;
+                }
+                foreach ((string name, KInode sub) in rdmaDirs.Class)
+                {
+                    classSub[name] = sub;
+                }
+                foreach ((string name, KInode sub) in rdmaDirs.BusPCIDevices)
+                {
+                    pciDevices[name] = sub;
+                }
+                foreach ((string name, KInode sub) in rdmaDirs.BusPCIDrivers)
+                {
+                    pciDrivers[name] = sub;
+                }
             }
             if (idata.Topologies is { Count: > 0 })
             {
