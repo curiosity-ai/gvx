@@ -200,6 +200,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.FutexHost` | `syscall(2)` for futex wait and wake (private, with a timespec pointer), `sched_yield`, Windows `WaitOnAddress` and `WakeByAddressSingle`/`All`, and macOS `__ulock_wait` and `__ulock_wake`. |
 | `Gvx.Ring0.Pagetables.Amd64.PTEs`, `Arm64.PTEs` indexers | `Unsafe.Add` over `HostMemory.Ref`, bounded by the entry count. Pages come from `PinnedPageSlab` (pinned object heap, no `unsafe` keyword). |
 | `Gvx.Ring0.Amd64.PinnedPages` | `GC.AllocateArray(pinned: true)` and `Marshal.UnsafeAddrOfPinnedArrayElement` give stable guest-visible addresses. No `unsafe` keyword. |
+| `Gvx.Sync.Parker`, `Gvx.Sync.ParkerFutex` | The state word lives in a pinned array (`GC.AllocateArray(pinned: true)`); `Marshal.UnsafeAddrOfPinnedArrayElement` gives its address to `FutexHost.WaitPrivate` and `WakePrivate`. No `unsafe` keyword. |
 | `Gvx.Interop.HostBuffer` | Native buffers with stable addresses for host calls that keep a pointer. |
 | `Gvx.Interop.Posix.SyscallPtr2`, `SyscallPtr3` | `syscall(3)` with pointer arguments. |
 | `Gvx.Interop.Posix` `Preadv2`, `Pwritev2` (`PosixVec.cs`) | Vector I/O; one overload pins an array with `fixed` and turns array-relative iovecs into addresses. |
