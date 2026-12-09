@@ -480,7 +480,7 @@ Ported: 297 of 387 packages, 495972 of 928983 non-test Go lines (53.39%).
 
 ### Level 24
 
-- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/; remaining: host socket import (Host.SocketFileDescriptionFactory), save/restore wiring`
+- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/; remaining: save/restore wiring`
 - [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore`
 - [ ] `pkg/sentry/socket/netlink` (1947 lines): partial, `Gvx.Sentry/Socket/Netlink/; remaining: genetlink, netfilter families`
 - [x] `runsc/boot/filter` (162 lines): `Gvx.Runsc/Boot/Filter/`

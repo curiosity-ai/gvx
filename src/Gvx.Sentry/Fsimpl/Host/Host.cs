@@ -1,11 +1,8 @@
 // Port of pkg/sentry/fsimpl/host: host.go, inode_refs.go, and
 // save_restore.go. Host files imported as file descriptors: the container's
 // stdio, its console TTY, and fds passed in by the runtime.
-//
-// Host sockets need the unix socket file description of
-// pkg/sentry/socket/unix, which is not ported yet; importing one fails with
-// EOPNOTSUPP unless SocketFileDescriptionFactory is set
-// (docs/port/divergences.md).
+// Host Unix sockets become sockets of pkg/sentry/socket/unix over a
+// transport.HostSender (newEndpoint).
 
 using System.Globalization;
 using Gvx.Abi;
@@ -90,11 +87,21 @@ public static class Host
     });
 
     /// <summary>
-    /// Creates the file description of a host socket (Go
-    /// unixsocket.NewFileDescription over newEndpoint). The socket port sets
-    /// it; while null, importing a socket fails with EOPNOTSUPP.
+    /// Creates a host-backed Unix socket endpoint over hostFD and its
+    /// notification queue (Go newEndpoint).
     /// </summary>
-    public static Func<IContext, int, WaiterQueue, uint, Mount, VfsDentry, FileLocks, (Errno, FileDescription?)>? SocketFileDescriptionFactory;
+    internal static Errno NewEndpoint(IContext ctx, int hostFD, WaiterQueue queue, out Gvx.Sentry.Socket.Unix.Transport.IEndpoint? ep)
+    {
+        ep = null;
+        // An external endpoint over the host fd.
+        ByteString addr = ByteString.FromString(string.Create(CultureInfo.InvariantCulture, $"hostfd:[{hostFD}]"));
+        if (Gvx.Sentry.Socket.Unix.Transport.HostSender.NewHostSender(hostFD, addr, out var e) is { } err)
+        {
+            return err.ToError();
+        }
+        ep = Gvx.Sentry.Socket.Unix.Transport.Transport.NewExternal(e!.SockType(), Gvx.Sentry.UniqueId.UniqueId.GlobalProviderFromContext(ctx), queue, e, e);
+        return Errno.NOERRNO;
+    }
 
     /// <summary>Whether fd is a terminal (Go IsTTY).</summary>
     public static bool IsTTY(int fd) => HostSys.IsTTY(fd);
@@ -731,14 +738,13 @@ internal sealed class HostInode : KInode, IMappable, ITTYOperations, ICheckedObj
                         Log.Warningf($"cannot use host socket fd {HostFD} as TTY");
                         return Errno.ENOTTY;
                     }
-                    // Only Unix sockets can be imported.
-                    if (Host.SocketFileDescriptionFactory is not { } factory)
+                    Errno serr = Host.NewEndpoint(ctx, HostFD, Queue, out var ep);
+                    if (serr != Errno.NOERRNO)
                     {
-                        Log.Warningf($"cannot import host socket fd {HostFD}: unix sockets are not ported");
-                        return Errno.EOPNOTSUPP;
+                        return serr;
                     }
-                    (Errno serr, fd) = factory(ctx, HostFD, Queue, flags, mnt, d.VFSDentry(), Locks);
-                    return serr;
+                    // Only Unix sockets can be imported.
+                    return Gvx.Sentry.Socket.Unix.Socket.NewFileDescription(ep!, ep!.Type(), flags, null, mnt, d.VFSDentry(), Locks, AuthPkg.CredentialsFromContext(ctx), out fd);
                 }
             case Linux.S_IFREG:
             case Linux.S_IFIFO:

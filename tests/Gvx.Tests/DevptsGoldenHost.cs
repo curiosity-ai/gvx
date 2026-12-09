@@ -1,6 +1,6 @@
 // The hostfd.txt section of the devpts golden: host pipes and files
 // imported with pkg/sentry/fsimpl/host and pkg/sentry/fdimport (Go
-// setupHost and the hpipe, hfile, hwrite, hread, hclose, and fdimport
+// setupHost and the hpipe, hsock, hfile, hwrite, hread, hclose, and fdimport
 // operations in oracle/kernelgolden/devpts_golden_test.go).
 
 using System.Globalization;
@@ -84,6 +84,15 @@ internal sealed partial class DevptsGoldenDriver
                     F.Out.Add("> " + line);
                     Assert.True(Posix.Pipe2(0x80000 /* O_CLOEXEC */, out int r, out int w) >= 0);
                     (int imported, int kept) = fs[2] == "w" ? (w, r) : (r, w);
+                    Assert.True(Posix.Fcntl(kept, 4 /* F_SETFL */, Posix.Fcntl(kept, 3 /* F_GETFL */, 0) | 0x800) >= 0);
+                    _hosts[fs[1]] = kept;
+                    ImportHost(imported, "h" + fs[1]);
+                    break;
+                }
+            case "hsock":
+                {
+                    F.Out.Add("> " + line);
+                    Assert.True(Posix.Socketpair(1 /* AF_UNIX */, 1 /* SOCK_STREAM */ | 0x80000, 0, out int imported, out int kept) >= 0);
                     Assert.True(Posix.Fcntl(kept, 4 /* F_SETFL */, Posix.Fcntl(kept, 3 /* F_GETFL */, 0) | 0x800) >= 0);
                     _hosts[fs[1]] = kept;
                     ImportHost(imported, "h" + fs[1]);

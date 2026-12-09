@@ -329,7 +329,7 @@ PARTIAL = {
     "pkg/sentry/socket/netstack": "Gvx.Sentry/Socket/Netstack/; remaining: packet mmap rings, metric registration, save/restore",
     "pkg/sentry/socket/netlink": "Gvx.Sentry/Socket/Netlink/; remaining: genetlink, netfilter families",
     "pkg/sentry/devices/memdev": "Gvx.Sentry/Devices/Memdev/; remaining: /dev/kmsg (needs the kernel log)",
-    "pkg/sentry/fsimpl/host": "Gvx.Sentry/Fsimpl/Host/; remaining: host socket import (Host.SocketFileDescriptionFactory), save/restore wiring",
+    "pkg/sentry/fsimpl/host": "Gvx.Sentry/Fsimpl/Host/; remaining: save/restore wiring",
     "pkg/sentry/syscalls/linux": "Gvx.Sentry/Syscalls/Linux/; remaining: io_uring, aio, keyctl, landlock, bpf",
     "pkg/sentry/fsimpl/proc": "Gvx.Sentry/Fsimpl/Proc/; remaining: /proc/net socket tables (kernel socket records), cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore",
     "runsc/container": "Gvx.Runsc/Container/; remaining: ID-mapped OpenMount",
