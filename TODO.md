@@ -38,7 +38,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 2. **Whole-system validation.** Run the `internal/acceptprog` guest programs and real workloads under the Go and the C# `runsc` on the same bundles and compare their output. Cover ptrace and systrap.
 3. **Whole-system performance.** Compare container start time, syscall, file, pipe, and network benchmarks between the two runtimes. Close the package-level gaps (netbackend link, stateipc wake, aio hand-off, misaligned copies, systrap Switch). Run the full `bench-compare.sh` gate on a quiet machine.
 4. **macOS and Windows** (`pkg/gvx`, `pkg/rungvx`, `internal/gvxshim`, `pkg/shim/v1/runsc`, the hostfs, ext4lite, and pgalloc host backends, booting through WHPX and HVF), in parallel with **checkpoint and restore** (kernel `SaveTo`/`LoadFrom`, file system, socket, and cgroup state).
-5. **Remaining features** as needed: cgroup limit enforcement, kvm, slimvm, GPU and TPU proxies, WireGuard netlink.
+5. **Remaining features** as needed: cgroup limit enforcement, kvm and slimvm guest entry, GPU and TPU proxies, WireGuard netlink.
 
 ## 4. Package Checklist
 
