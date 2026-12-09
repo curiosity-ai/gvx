@@ -507,11 +507,19 @@ internal static class YamlLite
         {
             return -1;
         }
+        int depth = 0;
         for (; i < s.Length; i++)
         {
-            if (s[i] == ':' && (i + 1 == s.Length || s[i + 1] is ' ' or '\t'))
+            switch (s[i])
             {
-                return i;
+                case '[' or '{' when i == 0 || s[i - 1] is ' ' or '\t' or '[' or '{' or ',':
+                    depth++;
+                    break;
+                case ']' or '}' when depth > 0:
+                    depth--;
+                    break;
+                case ':' when depth == 0 && (i + 1 == s.Length || s[i + 1] is ' ' or '\t'):
+                    return i;
             }
         }
         return -1;

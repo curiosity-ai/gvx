@@ -154,7 +154,7 @@ internal sealed class HostRoot : IDisposable
         }
         UnixHostAbi abi = UnixHostAbi.Host;
         Span<byte> st = stackalloc byte[UnixHostAbi.StatBufferSize];
-        Check(follow ? "stat" : "lstat", name, abi.Fstatat(abi.AtFdcwd, Z(full), st, follow ? 0 : abi.AtSymlinkNofollow));
+        Check(op, name, abi.Fstatat(abi.AtFdcwd, Z(full), st, follow ? 0 : abi.AtSymlinkNofollow));
         uint m = abi.Mode(st);
         uint fmt = m & 0xF000;
         ulong dev = abi.Darwin ? (ulong)(long)MemoryMarshal.Read<int>(st) : MemoryMarshal.Read<ulong>(st);
@@ -201,7 +201,7 @@ internal sealed class HostRoot : IDisposable
     }
 
     /// <summary>Root.Lstat.</summary>
-    public HostStat Lstat(string rel) => StatPath("lstatat", rel, Resolve("lstatat", rel, false), false);
+    public HostStat Lstat(string rel) => StatPath("statat", rel, Resolve("statat", rel, false), false);
 
     /// <summary>Root.Readlink.</summary>
     public string Readlink(string rel) => ReadlinkPath("readlinkat", rel, Resolve("readlinkat", rel, false));
@@ -317,6 +317,27 @@ internal sealed class HostRoot : IDisposable
         {
             throw new GoPathError("openat", rel, Errno.ENOENT);
         }
+    }
+
+    /// <summary>Root.OpenFile(O_CREATE|O_WRONLY|O_TRUNC, perm).</summary>
+    public FileStream OpenTruncWrite(string rel, uint perm)
+    {
+        string full = Resolve("openat", rel, true);
+        FileStream f = OpenStream(rel, full, FileMode.OpenOrCreate, FileAccess.Write, perm);
+        f.SetLength(0);
+        return f;
+    }
+
+    /// <summary>Root.Link.</summary>
+    public void Link(string oldRel, string newRel)
+    {
+        string from = Resolve("linkat", oldRel, false);
+        string to = Resolve("linkat", newRel, false);
+        if (OperatingSystem.IsWindows())
+        {
+            throw new GoPathError("linkat", oldRel, Errno.EOPNOTSUPP);
+        }
+        Check("linkat", oldRel, OperatingSystem.IsMacOS() ? DarwinFs.Linkat(-2, Z(from), -2, Z(to), 0) : Posix.Linkat(-100, Z(from), -100, Z(to), 0));
     }
 
     /// <summary>Root.Mkdir.</summary>

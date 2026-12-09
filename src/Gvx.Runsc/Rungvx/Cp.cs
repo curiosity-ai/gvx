@@ -4,7 +4,6 @@
 // path component with lstat before it creates or follows it (see
 // docs/port/divergences.md).
 
-using System.Formats.Tar;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -400,7 +399,8 @@ public static partial class Rungvx
         uint m = abi.Mode(st);
         uint fmt = m & 0xF000;
         long size = MemoryMarshal.Read<long>(st[abi.SizeOffset..]);
-        long mtime = MemoryMarshal.Read<long>(st[abi.MtimOffset..]);
+        // tar.Writer rounds ModTime to the nearest second for an unspecified format.
+        long mtime = MemoryMarshal.Read<long>(st[abi.MtimOffset..]) + (MemoryMarshal.Read<long>(st[(abi.MtimOffset + 8)..]) >= 500_000_000 ? 1 : 0);
         return new HostEntry(fmt == 0x4000, fmt == 0xA000, fmt == 0x8000, m, abi.Uid(st), MemoryMarshal.Read<uint>(st[(abi.UidOffset + 4)..]), size, mtime, p);
     }
 
@@ -486,6 +486,8 @@ public static partial class Rungvx
             Mode = info.Mode & 0xFFF,
             Uid = info.Uid,
             Gid = info.Gid,
+            Uname = OperatingSystem.IsWindows() ? "" : HostAccountName("/etc/passwd", info.Uid),
+            Gname = OperatingSystem.IsWindows() ? "" : HostAccountName("/etc/group", info.Gid),
             ModSec = info.MtimeSec,
             Typeflag = info.IsDir ? GoTarHeader.TypeDir : info.IsSymlink ? GoTarHeader.TypeSymlink : info.IsRegular ? GoTarHeader.TypeReg : GoTarHeader.TypeFifo,
             Linkname = linkTarget,
@@ -506,6 +508,54 @@ public static partial class Rungvx
                 tw.Write(buf.AsSpan(0, n));
             }
         }
+    }
+
+    private static readonly Dictionary<(string, uint), string> s_accountNames = [];
+
+    /// <summary>
+    /// The name of a host user or group id from /etc/passwd or /etc/group,
+    /// as the pure-Go os/user lookup that tar.FileInfoHeader calls reads it;
+    /// empty when the id is missing.
+    /// </summary>
+    internal static string HostAccountName(string file, uint id)
+    {
+        lock (s_accountNames)
+        {
+            if (s_accountNames.TryGetValue((file, id), out string? cached))
+            {
+                return cached;
+            }
+        }
+        string name = "";
+        try
+        {
+            string want = id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            foreach (string raw in File.ReadLines(file))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line[0] is '#' or '+' or '-')
+                {
+                    continue;
+                }
+                string[] parts = line.Split(':');
+                if (parts.Length >= 3 && parts[2] == want)
+                {
+                    name = parts[0];
+                    break;
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+        if (name.Length != 0)
+        {
+            lock (s_accountNames)
+            {
+                s_accountNames[(file, id)] = name;
+            }
+        }
+        return name;
     }
 
     internal static void ValidateSafeSymlinkTarget(string rel, string linkTarget)
@@ -641,59 +691,7 @@ public static partial class Rungvx
         return (p, false);
     }
 
-    // Root-relative helpers: every component is checked with lstat, so no
-    // operation follows a symbolic link out of the destination (os.Root).
-    private static string InRoot(string root, string rel) => Path.Join(root, rel.Replace('/', Path.DirectorySeparatorChar));
-
-    private static bool LstatInRoot(string root, string rel, out bool isDir, out bool isLink, out bool isRegular)
-    {
-        string full = InRoot(root, rel);
-        var fi = new FileInfo(full);
-        isDir = isLink = isRegular = false;
-        if (fi.LinkTarget is not null)
-        {
-            isLink = true;
-            return true;
-        }
-        if (Directory.Exists(full))
-        {
-            isDir = true;
-            return true;
-        }
-        if (fi.Exists)
-        {
-            isRegular = true;
-            return true;
-        }
-        return false;
-    }
-
-    private static void VerifyExistingAncestorsInRoot(string root, string rel)
-    {
-        if (rel is "" or ".")
-        {
-            return;
-        }
-        string cur = "";
-        foreach (string part in rel.Split('/'))
-        {
-            if (part is "" or ".")
-            {
-                continue;
-            }
-            cur = cur.Length == 0 ? part : cur + "/" + part;
-            if (!LstatInRoot(root, cur, out bool isDir, out bool isLink, out _))
-            {
-                throw new RungvxException($"stat parent {GoText.Quote(cur)}: statat {cur}: no such file or directory");
-            }
-            if (isLink || !isDir)
-            {
-                throw new RungvxException($"refuse traversing non-directory component {GoText.Quote(cur)}");
-            }
-        }
-    }
-
-    private static void MkdirAllInRoot(string root, string rel)
+    private static void MkdirAllInRoot(HostRoot root, string rel)
     {
         string cur = "";
         foreach (string part in rel.Split('/'))
@@ -703,29 +701,29 @@ public static partial class Rungvx
                 continue;
             }
             cur = cur.Length == 0 ? part : cur + "/" + part;
-            if (LstatInRoot(root, cur, out bool isDir, out bool isLink, out _))
+            try
             {
-                if (isLink || !isDir)
+                root.Mkdir(cur, 0x1ED);
+            }
+            catch (IOException e)
+            {
+                if (HostErrors.HostErrorToLinuxErrno(e) != LinuxWire.EEXIST)
+                {
+                    throw new RungvxException($"mkdir {GoText.Quote(cur)}: {e.Message}", e);
+                }
+                HostStat fi;
+                try
+                {
+                    fi = root.Lstat(cur);
+                }
+                catch (IOException se)
+                {
+                    throw new RungvxException($"stat {GoText.Quote(cur)}: {se.Message}", se);
+                }
+                if (fi.IsSymlink || !fi.IsDir)
                 {
                     throw new RungvxException($"refuse traversing non-directory component {GoText.Quote(cur)}");
                 }
-                continue;
-            }
-            try
-            {
-                if (OperatingSystem.IsWindows())
-                {
-                    Directory.CreateDirectory(InRoot(root, cur));
-                }
-                else
-                {
-                    Directory.CreateDirectory(InRoot(root, cur), UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
-                        UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
-                }
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                throw new RungvxException($"mkdir {GoText.Quote(cur)}: {e.Message}", e);
             }
         }
     }
@@ -739,189 +737,228 @@ public static partial class Rungvx
         }
         try
         {
-            Directory.CreateDirectory(destDir);
+            if (OperatingSystem.IsWindows())
+            {
+                Directory.CreateDirectory(destDir);
+            }
+            else
+            {
+                Directory.CreateDirectory(destDir, (UnixFileMode)0x1ED);
+            }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             throw new RungvxException($"create destination directory {GoText.Quote(destDir)}: {e.Message}", e);
         }
-        string root = Path.GetFullPath(destDir);
-        using var tr = new TarReader(r);
-        int extracted = 0;
-        while (true)
+        HostRoot root;
+        try
         {
-            TarEntry? hdr;
-            try
+            root = HostRoot.Open(destDir);
+        }
+        catch (IOException e)
+        {
+            throw new RungvxException($"open destination root {GoText.Quote(destDir)}: {e.Message}", e);
+        }
+        using (root)
+        {
+            var tr = new Gvx.Oci.TarReader(new Gvx.Oci.StreamGoReader(r));
+            int extracted = 0;
+            while (true)
             {
-                hdr = tr.GetNextEntry();
-            }
-            catch (Exception e) when (e is InvalidDataException or IOException or FormatException)
-            {
-                throw new RungvxException("read tar entry: " + e.Message, e);
-            }
-            if (hdr is null)
-            {
-                return;
-            }
-            (string rel, bool skip) = SanitizeHostTarPath(hdr.Name, opts);
-            if (skip)
-            {
-                continue;
-            }
-            if (opts.RenameSingleTo.Length != 0 && extracted >= 1)
-            {
-                throw new RungvxException($"single-file copy received multiple tar entries (extra {GoText.Quote(hdr.Name)})");
-            }
-            ValidateHostFilename(rel);
-            string parent = GoPath.Dir(rel);
-            switch (hdr.EntryType)
-            {
-                case TarEntryType.Directory:
-                    if (opts.RenameSingleTo.Length != 0)
-                    {
-                        throw new RungvxException($"single-file copy refuses directory tar entry {GoText.Quote(hdr.Name)}");
-                    }
-                    MkdirAllInRoot(root, rel);
-                    extracted++;
-                    break;
-                case TarEntryType.RegularFile or TarEntryType.V7RegularFile:
+                Gvx.Oci.TarHeader? th = tr.Next(out Exception? terr);
+                if (th is null)
                 {
-                    if (parent is not "." and not "")
+                    if (ReferenceEquals(terr, Gvx.Oci.GoIO.EOF))
                     {
-                        MkdirAllInRoot(root, parent);
+                        return;
                     }
-                    else
+                    throw new RungvxException("read tar entry: " + terr?.Message, terr);
+                }
+                var hdr = new TarEntryView(Encoding.UTF8.GetString(th.Name), Encoding.UTF8.GetString(th.Linkname), th.Typeflag, th.Mode, th.ModSec, th.ModNsec);
+                (string rel, bool skip) = SanitizeHostTarPath(hdr.Name, opts);
+                if (skip)
+                {
+                    continue;
+                }
+                if (opts.RenameSingleTo.Length != 0 && extracted >= 1)
+                {
+                    throw new RungvxException($"single-file copy received multiple tar entries (extra {GoText.Quote(hdr.Name)})");
+                }
+                ValidateHostFilename(rel);
+                string parent = GoPath.Dir(rel);
+                switch (hdr.Typeflag)
+                {
+                    case Gvx.Oci.TarHeader.TypeDir:
+                        if (opts.RenameSingleTo.Length != 0)
+                        {
+                            throw new RungvxException($"single-file copy refuses directory tar entry {GoText.Quote(hdr.Name)}");
+                        }
+                        MkdirAllInRoot(root, rel);
+                        extracted++;
+                        break;
+                    case Gvx.Oci.TarHeader.TypeReg or Gvx.Oci.TarHeader.TypeRegA:
                     {
-                        VerifyExistingAncestorsInRoot(root, parent);
-                    }
-                    string full = InRoot(root, rel);
-                    if (LstatInRoot(root, rel, out _, out bool isLink, out _) && isLink)
-                    {
+                        if (parent is not "." and not "")
+                        {
+                            MkdirAllInRoot(root, parent);
+                        }
+                        bool isLink;
                         try
                         {
-                            File.Delete(full);
+                            isLink = root.Lstat(rel).IsSymlink;
+                        }
+                        catch (IOException)
+                        {
+                            isLink = false;
+                        }
+                        if (isLink)
+                        {
+                            try
+                            {
+                                root.Remove(rel);
+                            }
+                            catch (IOException e)
+                            {
+                                throw new RungvxException($"replace symlink {GoText.Quote(rel)}: {e.Message}", e);
+                            }
+                        }
+                        uint perm = (uint)hdr.Mode & 0x1FF;
+                        if (perm == 0)
+                        {
+                            perm = 0x1A4;
+                        }
+                        FileStream f;
+                        try
+                        {
+                            f = root.OpenTruncWrite(rel, perm);
                         }
                         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                         {
-                            throw new RungvxException($"replace symlink {GoText.Quote(rel)}: {e.Message}", e);
+                            throw new RungvxException($"create {GoText.Quote(rel)}: {e.Message}", e);
                         }
-                    }
-                    int perm = (int)hdr.Mode & 0x1FF;
-                    if (perm == 0)
-                    {
-                        perm = 0x1A4;
-                    }
-                    try
-                    {
-                        var fso = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write };
-                        if (!OperatingSystem.IsWindows())
+                        try
                         {
-                            fso.UnixCreateMode = (UnixFileMode)perm;
+                            using (f)
+                            {
+                                byte[] buf = new byte[1 << 16];
+                                while (true)
+                                {
+                                    int n = tr.Read(buf, out Exception? rerr);
+                                    f.Write(buf, 0, n);
+                                    if (rerr is not null)
+                                    {
+                                        if (ReferenceEquals(rerr, Gvx.Oci.GoIO.EOF))
+                                        {
+                                            break;
+                                        }
+                                        throw new RungvxException(rerr.Message, rerr);
+                                    }
+                                }
+                            }
                         }
-                        using (var f = new FileStream(full, fso))
+                        catch (Exception e) when (e is IOException or RungvxException)
                         {
-                            hdr.DataStream?.CopyTo(f);
+                            throw new RungvxException($"write {GoText.Quote(rel)}: {e.Message}", e);
                         }
-                        if (hdr.ModificationTime != default)
+                        if (hdr.ModSec != 0 || hdr.ModNsec != 0)
                         {
-                            File.SetLastWriteTimeUtc(full, hdr.ModificationTime.UtcDateTime);
+                            try
+                            {
+                                root.Chtimes(rel, Gvx.Time.GoTime.Now().UnixNano(), (hdr.ModSec * 1_000_000_000) + hdr.ModNsec);
+                            }
+                            catch (IOException)
+                            {
+                            }
                         }
+                        extracted++;
+                        break;
                     }
-                    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-                    {
-                        throw new RungvxException($"write {GoText.Quote(rel)}: {e.Message}", e);
-                    }
-                    extracted++;
-                    break;
-                }
-                case TarEntryType.SymbolicLink:
-                {
-                    ValidateSafeSymlinkTarget(rel, hdr.LinkName);
-                    if (parent is not "." and not "")
-                    {
-                        MkdirAllInRoot(root, parent);
-                    }
-                    string full = InRoot(root, rel);
-                    try
-                    {
-                        if (LstatInRoot(root, rel, out bool d, out _, out _) && !d)
+                    case Gvx.Oci.TarHeader.TypeSymlink:
+                        ValidateSafeSymlinkTarget(rel, hdr.Linkname);
+                        if (parent is not "." and not "")
                         {
-                            File.Delete(full);
+                            MkdirAllInRoot(root, parent);
                         }
-                        File.CreateSymbolicLink(full, hdr.LinkName);
-                    }
-                    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-                    {
-                        throw new RungvxException($"symlink {GoText.Quote(rel)}: {e.Message}", e);
-                    }
-                    extracted++;
-                    break;
-                }
-                case TarEntryType.HardLink:
-                {
-                    if (opts.RenameSingleTo.Length != 0)
-                    {
-                        throw new RungvxException($"single-file copy refuses hard link tar entry {GoText.Quote(hdr.Name)}");
-                    }
-                    string linkRel;
-                    bool linkSkip;
-                    try
-                    {
-                        (linkRel, linkSkip) = SanitizeHostTarPath(hdr.LinkName, new HostExtractOptions(StripTopDir: opts.StripTopDir));
-                    }
-                    catch (RungvxException)
-                    {
-                        throw new RungvxException($"invalid hard link target {GoText.Quote(hdr.LinkName)}");
-                    }
-                    if (linkSkip)
-                    {
-                        throw new RungvxException($"invalid hard link target {GoText.Quote(hdr.LinkName)}");
-                    }
-                    VerifyExistingAncestorsInRoot(root, GoPath.Dir(linkRel));
-                    if (!LstatInRoot(root, linkRel, out _, out _, out bool reg))
-                    {
-                        throw new RungvxException($"hardlink target {GoText.Quote(linkRel)}: lstatat {linkRel}: no such file or directory");
-                    }
-                    if (!reg)
-                    {
-                        throw new RungvxException($"refuse hardlink to non-regular target {GoText.Quote(linkRel)}");
-                    }
-                    if (parent is not "." and not "")
-                    {
-                        MkdirAllInRoot(root, parent);
-                    }
-                    string full = InRoot(root, rel);
-                    try
-                    {
-                        if (File.Exists(full))
+                        try
                         {
-                            File.Delete(full);
+                            root.Remove(rel);
                         }
-                        CreateHardLink(InRoot(root, linkRel), full);
-                    }
-                    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                        catch (IOException)
+                        {
+                        }
+                        try
+                        {
+                            root.Symlink(hdr.Linkname, rel);
+                        }
+                        catch (IOException e)
+                        {
+                            throw new RungvxException($"symlink {GoText.Quote(rel)}: {e.Message}", e);
+                        }
+                        extracted++;
+                        break;
+                    case Gvx.Oci.TarHeader.TypeLink:
                     {
-                        throw new RungvxException($"hardlink {GoText.Quote(rel)} -> {GoText.Quote(linkRel)}: {e.Message}", e);
+                        if (opts.RenameSingleTo.Length != 0)
+                        {
+                            throw new RungvxException($"single-file copy refuses hard link tar entry {GoText.Quote(hdr.Name)}");
+                        }
+                        string linkRel;
+                        bool linkSkip;
+                        try
+                        {
+                            (linkRel, linkSkip) = SanitizeHostTarPath(hdr.Linkname, new HostExtractOptions(StripTopDir: opts.StripTopDir));
+                        }
+                        catch (RungvxException)
+                        {
+                            linkRel = "";
+                            linkSkip = true;
+                        }
+                        if (linkSkip)
+                        {
+                            throw new RungvxException($"invalid hard link target {GoText.Quote(hdr.Linkname)}");
+                        }
+                        VerifyExistingAncestorsInRoot(root, GoPath.Dir(linkRel));
+                        HostStat linkFi;
+                        try
+                        {
+                            linkFi = root.Lstat(linkRel);
+                        }
+                        catch (IOException e)
+                        {
+                            throw new RungvxException($"hardlink target {GoText.Quote(linkRel)}: {e.Message}", e);
+                        }
+                        if (!linkFi.IsRegular)
+                        {
+                            throw new RungvxException($"refuse hardlink to non-regular target {GoText.Quote(linkRel)}");
+                        }
+                        if (parent is not "." and not "")
+                        {
+                            MkdirAllInRoot(root, parent);
+                        }
+                        try
+                        {
+                            root.Remove(rel);
+                        }
+                        catch (IOException)
+                        {
+                        }
+                        try
+                        {
+                            root.Link(linkRel, rel);
+                        }
+                        catch (IOException e)
+                        {
+                            throw new RungvxException($"hardlink {GoText.Quote(rel)} -> {GoText.Quote(linkRel)}: {e.Message}", e);
+                        }
+                        extracted++;
+                        break;
                     }
-                    extracted++;
-                    break;
                 }
             }
         }
     }
 
-    private static void CreateHardLink(string oldPath, string newPath)
-    {
-        if (OperatingSystem.IsWindows())
-        {
-            throw new IOException("hard links in copies are not supported on Windows hosts");
-        }
-        int r = Gvx.Interop.Posix.Linkat(-100, Encoding.UTF8.GetBytes(oldPath + "\0"), -100, Encoding.UTF8.GetBytes(newPath + "\0"), 0);
-        if (r < 0)
-        {
-            throw new IOException(Gvx.Host.HostErrno.FromResult(r).HostMessage());
-        }
-    }
+    private sealed record TarEntryView(string Name, string Linkname, byte Typeflag, long Mode, long ModSec, long ModNsec);
 
     private static int ExportSubcommand(CancellationToken ctx, string[] args, CliIO streams)
     {
