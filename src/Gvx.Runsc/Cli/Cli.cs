@@ -585,3 +585,11 @@ public static class Sentrycli
         Cli.Run(sentry, cmds, [new Cmd.Sentry.Sentrycmd.Syscalls()], osArgs);
     }
 }
+
+/// <summary>The netgofer binary's command set (Go: runsc/cmd/netgofer/main.go).</summary>
+public static class Netgofercli
+{
+    /// <summary>Runs the netgofer binary with the full command line and exits.</summary>
+    public static void Main(string[] osArgs) =>
+        Cli.Run(Gvisorbinaries.Gvisorbinaries.Netgofer, [(new Gofer.Net.Netgofer(), "")], [], osArgs);
+}

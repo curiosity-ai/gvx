@@ -38,6 +38,9 @@ public sealed class SandboxE2ETests
         string[] Flags,
         string Spec,
         bool Netns,
+        bool HostRoot,
+        bool ProxyNetns,
+        string[] Requires,
         Rule[] Rules,
         int Exit,
         string Stdout,
@@ -51,6 +54,7 @@ public sealed class SandboxE2ETests
             JsonElement e = doc.RootElement;
             static string? Str(JsonElement e, string name) => e.TryGetProperty(name, out JsonElement v) ? v.GetString() : null;
             string[] flags = e.TryGetProperty("flags", out JsonElement f) ? [.. f.EnumerateArray().Select(x => x.GetString()!)] : [];
+            string[] requires = e.TryGetProperty("requires", out JsonElement q) ? [.. q.EnumerateArray().Select(x => x.GetString()!)] : [];
             Rule[] rules = e.TryGetProperty("rules", out JsonElement r)
                 ? [.. r.EnumerateArray().Select(x => new Rule(Str(x, "regexp"), Str(x, "repl"), Str(x, "dropPrefix"), x.TryGetProperty("compat", out JsonElement c) && c.GetBoolean()))]
                 : [];
@@ -61,6 +65,9 @@ public sealed class SandboxE2ETests
                 flags,
                 Str(e, "spec")!,
                 e.TryGetProperty("netns", out JsonElement n) && n.GetBoolean(),
+                e.TryGetProperty("hostRoot", out JsonElement h) && h.GetBoolean(),
+                e.TryGetProperty("proxyNetns", out JsonElement pn) && pn.GetBoolean(),
+                requires,
                 rules,
                 e.GetProperty("exit").GetInt32(),
                 Str(e, "stdout")!,
@@ -152,8 +159,12 @@ public sealed class SandboxE2ETests
         string runsc = Path.Combine(kit, runtime, "runsc");
         Assert.True(File.Exists(runsc), $"{runsc} is missing; rerun scripts/sandbox-e2e.sh");
         Case c = Cases().Single(x => x.Name == name);
+        // Host-rootfs cases run the host's own programs.
+        string[] missing = [.. c.Requires.Where(p => !OnPath(p))];
+        Assert.SkipWhen(missing.Length > 0, $"the host lacks {string.Join(", ", missing)}");
 
         string caseDir = Directory.CreateTempSubdirectory("sandboxe2e_case_").FullName;
+        Process? proxyNetns = null;
         // Without directfs the sandbox runs as nobody and must reach the bundle.
         if (OperatingSystem.IsLinux())
         {
@@ -165,14 +176,37 @@ public sealed class SandboxE2ETests
             string root = Path.Combine(caseDir, "root");
             Directory.CreateDirectory(bundle);
             Directory.CreateDirectory(root);
-            Run("cp", ["-a", "--link", Path.Combine(kit, "rootfs"), Path.Combine(bundle, "rootfs")], TimeSpan.FromMinutes(1));
-            string spec = c.Spec;
+            if (!c.HostRoot)
+            {
+                Run("cp", ["-a", "--link", Path.Combine(kit, "rootfs"), Path.Combine(bundle, "rootfs")], TimeSpan.FromMinutes(1));
+            }
+            string spec = c.Spec.Replace("$BUNDLE", bundle, StringComparison.Ordinal);
             if (c.Netns)
             {
                 string netns = Path.Combine(caseDir, "netns");
                 File.WriteAllBytes(netns, []);
                 (int rc, string o, string e) = Run("unshare", ["--net=" + netns, Path.Combine(kit, "rootfs", "sandboxprobe"), "lo-up"], TimeSpan.FromMinutes(1));
                 Assert.True(rc == 0, $"making a network namespace: {o}{e}");
+                spec = spec.Replace("$NETNS", netns, StringComparison.Ordinal);
+            }
+            if (c.ProxyNetns)
+            {
+                // The netgofer cases: `sandboxprobe proxy-netns` makes the
+                // namespace and serves echo on 127.0.0.2 until stdin closes.
+                string netns = Path.Combine(caseDir, "netns");
+                File.WriteAllBytes(netns, []);
+                var psi = new ProcessStartInfo("unshare")
+                {
+                    RedirectStandardInput = true,
+                    RedirectStandardOutput = true,
+                    UseShellExecute = false,
+                };
+                psi.ArgumentList.Add("--net=" + netns);
+                psi.ArgumentList.Add(Path.Combine(kit, "rootfs", "sandboxprobe"));
+                psi.ArgumentList.Add("proxy-netns");
+                proxyNetns = Process.Start(psi)!;
+                string? ready = proxyNetns.StandardOutput.ReadLine();
+                Assert.True(ready == "ready", $"proxy-netns: {ready}");
                 spec = spec.Replace("$NETNS", netns, StringComparison.Ordinal);
             }
             File.WriteAllText(Path.Combine(bundle, "config.json"), spec);
@@ -186,7 +220,9 @@ public sealed class SandboxE2ETests
                 args.AddRange(["--debug", "--debug-log=" + logDir + "/"]);
             }
             args.AddRange(["run", "--bundle=" + bundle, "e2e-" + c.Name]);
-            (int exit, string stdout, string stderr) = Run(runsc, args, TimeSpan.FromMinutes(5), bundle);
+            // runsc gofer pivots the root of its mount namespace: run runsc in
+            // a fresh private mount namespace, never in this process's.
+            (int exit, string stdout, string stderr) = Run("unshare", ["-m", "--propagation", "private", "--", runsc, .. args], TimeSpan.FromMinutes(5), bundle);
 
             string Norm(string s)
             {
@@ -201,9 +237,18 @@ public sealed class SandboxE2ETests
         }
         finally
         {
+            if (proxyNetns is not null)
+            {
+                proxyNetns.StandardInput.Close();
+                proxyNetns.WaitForExit();
+                proxyNetns.Dispose();
+            }
             RemoveAll(caseDir);
         }
     }
+
+    private static bool OnPath(string program) =>
+        "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin".Split(':').Any(d => File.Exists(Path.Combine(d, program)));
 
     private static (int Exit, string Stdout, string Stderr) Run(string file, IEnumerable<string> args, TimeSpan timeout, string? dir = null)
     {

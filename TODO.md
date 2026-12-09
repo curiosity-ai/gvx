@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 306 of 387 packages, 503794 of 928983 non-test Go lines (54.23%).
+Ported: 311 of 387 packages, 509695 of 928983 non-test Go lines (54.87%).
 
 ### Level 0
 
@@ -296,7 +296,7 @@ Ported: 306 of 387 packages, 503794 of 928983 non-test Go lines (54.23%).
 - [x] `pkg/urpc` (749 lines): `Gvx.Urpc/`
 - [x] `runsc/cmd/alias` (58 lines): `Gvx.Runsc/Cmd/Alias/`
 - [x] `runsc/gofer/fs/filter/config` (837 lines): `Gvx.Runsc/Gofer/Fs/Filter/Config.cs`
-- [ ] `runsc/gofer/net/filter/config` (605 lines)
+- [x] `runsc/gofer/net/filter/config` (605 lines): `Gvx.Runsc/Gofer/Net/Filter/Config/`
 - [x] `runsc/hostsettings` (374 lines): `Gvx.Runsc/Hostsettings/`
 
 ### Level 12
@@ -327,7 +327,7 @@ Ported: 306 of 387 packages, 503794 of 928983 non-test Go lines (54.23%).
 - [x] `runsc/gofer/fs` (1580 lines): `Gvx.Runsc/Gofer/Fs/`
 - [x] `runsc/gofer/fs/extension` (124 lines): `Gvx.Runsc/Gofer/Fs/Extension/`
 - [x] `runsc/gofer/fs/filter` (103 lines): `Gvx.Runsc/Gofer/Fs/Filter/`
-- [ ] `runsc/gofer/net/filter` (95 lines)
+- [x] `runsc/gofer/net/filter` (95 lines): `Gvx.Runsc/Gofer/Net/Filter/`
 
 ### Level 13
 
@@ -397,7 +397,7 @@ Ported: 306 of 387 packages, 503794 of 928983 non-test Go lines (54.23%).
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
 - [x] `runsc/cmd/sandboxsetup` (1770 lines): `Gvx.Runsc/Cmd/Sandboxsetup/`
 - [x] `runsc/cmd/sentry/forwardcmd` (845 lines): `Gvx.Runsc/Cmd/Sentry/Forwardcmd/`
-- [ ] `runsc/sandbox` (5754 lines): partial, `Gvx.Runsc/Sandbox/; remaining: netgofer, XDP, RDMA netdevs, --reproduce-nat`
+- [ ] `runsc/sandbox` (5754 lines): partial, `Gvx.Runsc/Sandbox/ (netgofer proxy link); remaining: XDP, RDMA netdevs, --reproduce-nat`
 
 ### Level 17
 
@@ -406,8 +406,8 @@ Ported: 306 of 387 packages, 503794 of 928983 non-test Go lines (54.23%).
 - [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; name codec wired into every host boundary); remaining: Windows and Darwin backends, RENAME_EXCHANGE/WHITEOUT, save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model; async page loading not ported)`
-- [ ] `runsc/container` (4099 lines): partial, `Gvx.Runsc/Container/; remaining: ID-mapped OpenMount`
-- [ ] `runsc/gofer/net` (1071 lines)
+- [x] `runsc/container` (4099 lines): `Gvx.Runsc/Container/`
+- [x] `runsc/gofer/net` (1071 lines): `Gvx.Runsc/Gofer/Net/ (proxy and passt modes)`
 
 ### Level 18
 
@@ -415,7 +415,7 @@ Ported: 306 of 387 packages, 503794 of 928983 non-test Go lines (54.23%).
 - [x] `pkg/sentry/loader` (1905 lines): `Gvx.Sentry/Loader/ (save/restore not ported)`
 - [ ] `pkg/sentry/socket/plugin` (135 lines)
 - [x] `runsc/client` (130 lines): `Gvx.Runsc/Client/`
-- [ ] `runsc/cmd/netgofer` (31 lines)
+- [x] `runsc/cmd/netgofer` (31 lines): `tools/Gvx.Netgofer.Cli/, Gvx.Runsc/Cli/Cli.cs (Netgofercli)`
 - [x] `runsc/cmd/profile` (694 lines): `Gvx.Runsc/Cmd/Profile/`
 - [x] `runsc/cmd/trace` (557 lines): `Gvx.Runsc/Cmd/Trace/`
 - [ ] `runsc/metricserver/containermetrics` (101 lines)
