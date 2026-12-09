@@ -84,9 +84,13 @@ scripts/sandbox-e2e.sh                     # build the kit in /tmp/gvx-sandbox-e
 GVX_SANDBOX_E2E_DEBUG=1 scripts/sandbox-e2e.sh   # also keep C# runsc debug logs in KIT/logs/CASE
 GVX_SANDBOX_E2E=/tmp/gvx-sandbox-e2e GVX_SANDBOX_E2E_RUNTIME=go \
   dotnet test --project tests/Gvx.Tests -- --filter-trait "Category=Sandbox"   # check the harness with the Go runsc
-scripts/sandbox-e2e.sh bench               # start-to-exit and microbench timings for both runtimes
+scripts/sandbox-e2e.sh bench               # start-to-exit, microbench, and sysbench timings
+BENCH_PARTS=sysbench BENCH_PLATFORMS=ptrace BENCH_SYSBENCH_NAMES="getpid read1" \
+  scripts/sandbox-e2e.sh bench             # only some system call timings on one platform
 GVX_GOLDEN_ONLY=sandboxe2e scripts/gen.sh  # regenerate the goldens
 ```
+
+`sandboxprobe sysbench` times a null system call, one-byte reads and writes, a futex wake without waiters, `sched_yield`, and futex and pipe round trips between two threads. The bench runs it natively and under each runtime on systrap and ptrace. `BENCH_PARTS` picks the parts (`start`, `microbench`, `sysbench`), `BENCH_RUNTIMES` the runtimes (`native`, and any kit directory with a `runsc`, so a copy of `cs` gives an A/B pair), `BENCH_MICROBENCH_NAMES` and `BENCH_SYSBENCH_NAMES` the cases, and `-ms=N` in `BENCH_SYSBENCH_NAMES` the length of each run, for profiling.
 
 ## Normalization
 

@@ -15,7 +15,8 @@
 # Environment: GVX_SANDBOX_E2E_DEBUG=1 makes the C# runsc write debug logs to
 # KIT/logs/CASE; GVX_SANDBOX_E2E_RUNTIME=go runs the tests against the Go
 # runsc of the kit, which checks the harness itself; BENCH_RUNS sets the number of timed starts (default 10);
-# BENCH_FLAGS adds runsc flags to every bench run.
+# BENCH_FLAGS adds runsc flags to every bench run; BENCH_MICROBENCH_NAMES
+# picks the microbench cases.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 mode=test
@@ -115,7 +116,7 @@ EOF
 # run RUNTIME BUNDLE: runs the bundle; prints its output; returns runsc's status.
 run() {
   local b="$2"
-  env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin "$kit/$1/runsc" --root="$work/root-$1" --platform=systrap --network=none ${BENCH_FLAGS:-} \
+  env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin "$kit/$1/runsc" --root="$work/root-$1" --platform="${platform:-systrap}" --network=none ${BENCH_FLAGS:-} \
     run --bundle="$b" "bench-$(basename "$b" | tr -d .)" < /dev/null
 }
 mkdir -p "$work/root-go" "$work/root-cs"
@@ -131,6 +132,12 @@ time_cli() {
   t1=$(date +%s%N)
   echo "cli-start $label: $(((t1 - t0) / runs / 1000)) us mean over $runs runs"
 }
+# BENCH_RUNTIMES picks the runtimes of the microbench and sysbench runs
+# (default "native go cs"; any directory of the kit with a runsc works).
+rts="${BENCH_RUNTIMES:-native go cs}"
+# BENCH_PARTS picks the parts to run (default "start microbench sysbench").
+parts=" ${BENCH_PARTS:-start microbench sysbench} "
+if [[ "$parts" == *" start "* ]]; then
 for rt in go cs; do
   time_cli "$rt runsc --version" "$kit/$rt/runsc" --version
   time_cli "$rt runsc help" "$kit/$rt/runsc" help
@@ -155,11 +162,34 @@ for rt in go cs; do
     echo "start-to-exit $rt: failed (exit $status): $err"
   fi
 done
-for rt in go cs; do
-  b="$(bundle /microbench getpid open_close pipe_pingpong futex_pingpong)"
+fi
+if [[ "$parts" == *" microbench "* ]]; then
+for rt in ${rts/native/}; do
+  # shellcheck disable=SC2086
+  b="$(bundle /microbench ${BENCH_MICROBENCH_NAMES:-getpid open_close pipe_pingpong futex_pingpong})"
   if out="$(run "$rt" "$b" 2>&1)"; then
     echo "$out" | sed -n 's/^MICROBENCH {"name":"\([^"]*\)".*"ns_per_op":\([0-9.]*\).*/microbench '"$rt"' \1: \2 ns\/op/p'
   else
     echo "microbench $rt: failed: $(echo "$out" | tail -1)"
   fi
+done
+fi
+# Per-syscall costs: sandboxprobe sysbench natively, then under each
+# runtime on systrap and ptrace (BENCH_PLATFORMS). BENCH_SYSBENCH_NAMES
+# picks the benchmarks (default all).
+[[ "$parts" == *" sysbench "* ]] || exit 0
+if [[ " $rts " == *" native "* ]]; then
+  out="$("$kit/rootfs/sandboxprobe" sysbench ${BENCH_SYSBENCH_NAMES:-} 2>&1 || true)"
+  echo "$out" | sed -n 's/^SYSBENCH \([^ ]*\) \(.*\)/sysbench native \1: \2 ns\/op/p'
+fi
+for platform in ${BENCH_PLATFORMS:-systrap ptrace}; do
+  for rt in ${rts/native/}; do
+    # shellcheck disable=SC2086
+    b="$(bundle /sandboxprobe sysbench ${BENCH_SYSBENCH_NAMES:-})"
+    if out="$(run "$rt" "$b" 2>&1)"; then
+      echo "$out" | sed -n 's/^SYSBENCH \([^ ]*\) \(.*\)/sysbench '"$rt $platform"' \1: \2 ns\/op/p'
+    else
+      echo "sysbench $rt $platform: failed: $(echo "$out" | tail -1)"
+    fi
+  done
 done
