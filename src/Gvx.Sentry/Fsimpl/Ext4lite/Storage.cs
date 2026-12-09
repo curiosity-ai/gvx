@@ -1,11 +1,13 @@
 // Port of pkg/sentry/fsimpl/ext4lite/storage.go, storage_unix.go, and
-// storage_linux.go: the hostFile on top of an open host descriptor. The
-// macOS native tier is in StorageDarwin.cs (storage_darwin.go).
+// storage_linux.go: the hostFile on top of an open host handle. The macOS
+// native tier is in StorageDarwin.cs (storage_darwin.go), and the Windows
+// tier, locks, and removal are in StorageWindows.cs (storage_windows.go).
 //
-// Host errors carry Linux errno numbers on every host (macOS numbers are
-// translated). The text of a host error follows Go's *os.PathError ("op
-// name: message"); the port names the file "volume" because the handle
-// carries no path (docs/port/divergences.md).
+// Host errors carry Linux errno numbers on every host: macOS numbers are
+// translated, and Windows codes map through HostErrno.FromWindows, with both
+// disk-full codes as ENOSPC. The text of a host error follows Go's
+// *os.PathError ("op name: message"); the port names the file "volume"
+// because the handle carries no path (docs/port/divergences.md).
 
 using System.Buffers.Binary;
 using Gvx.Errors;
@@ -17,7 +19,7 @@ using Microsoft.Win32.SafeHandles;
 namespace Gvx.Sentry.Fsimpl.Ext4lite;
 
 /// <summary>The hostFile on top of an open host handle (Go: osHostFile).</summary>
-internal sealed partial class OsHostFile : IHostFile, IPunchInfo
+internal sealed class OsHostFile : IHostFile, IPunchInfo
 {
     /// <summary>The growth step of the fallback tier.</summary>
     internal const long FallbackStep = 4 << 20;
@@ -29,14 +31,21 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
     private const int FallocFlKeepSize = 1;
     private const int FallocFlPunchHole = 2;
     private const int DarwinEintr = 4;
+    private const int ErrorHandleEof = 38;
 
     private static readonly bool s_darwin = OperatingSystem.IsMacOS();
+    private static readonly bool s_windows = OperatingSystem.IsWindows();
 
     // Serializes in-process ProbeVolumeLock calls.
     private static readonly System.Threading.Lock s_probeMu = new();
 
     private readonly SafeFileHandle _f;
+
+    // The descriptor on Linux and macOS.
     private readonly int _fd;
+
+    // The handle on Windows.
+    private readonly nint _h;
 
     // Makes the size check and the grow step in EnsureSize one step. EnsureSize
     // and Truncate hold it for writing; WriteAt and PunchHole for reading.
@@ -50,7 +59,8 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
     private OsHostFile(SafeFileHandle f, StorageTier t)
     {
         _f = f;
-        _fd = (int)f.DangerousGetHandle();
+        _h = f.DangerousGetHandle();
+        _fd = (int)_h;
         _tier = (int)t;
     }
 
@@ -74,21 +84,21 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
         return OpenHostFile(f, t, false, out hf);
     }
 
-    /// <summary>
-    /// The error of every host call on an operating system whose storage
-    /// backend is not ported yet (Windows: storage_windows.go).
-    /// </summary>
-    internal static readonly Ext4Error ErrBackendNotPorted = Ext4Error.New("ext4lite: the storage backend of this operating system is not ported");
-
     private static Ext4Error? OpenHostFile(SafeFileHandle f, StorageTier t, bool readOnly, out IHostFile? hf)
     {
         hf = null;
-        if (OperatingSystem.IsWindows())
+        Ext4Error? err;
+        if (s_windows)
         {
-            return ErrBackendNotPorted;
+            var host = default(WindowsStorageHost);
+            nint h = f.DangerousGetHandle();
+            err = WinErr("lock", readOnly ? WindowsStorage.LockFileShared(ref host, h) : WindowsStorage.LockFile(ref host, h));
         }
-        int fd = (int)f.DangerousGetHandle();
-        Ext4Error? err = readOnly ? LockFileShared(fd) : LockFile(fd);
+        else
+        {
+            int fd = (int)f.DangerousGetHandle();
+            err = readOnly ? LockFileShared(fd) : LockFile(fd);
+        }
         if (err is not null)
         {
             return err;
@@ -97,12 +107,40 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
         return null;
     }
 
-    // A host error of a call that returned the negated host errno.
-    private static Ext4Error HostErr(string op, int negErrno)
+    // A host error of a call that returned the negated host errno (Linux and
+    // macOS) or a Windows code.
+    private static Ext4Error HostErr(string op, int r)
     {
-        Errno e = HostErrno.FromHost(-negErrno);
+        if (s_windows)
+        {
+            return WinHostErr(op, r);
+        }
+        Errno e = HostErrno.FromHost(-r);
         return Ext4Error.HostErr($"{op} volume: {e.HostMessage()}", e);
     }
+
+    // A Windows code as an error: a Win32 code (positive) or an NTSTATUS
+    // (negative as an int).
+    private static Ext4Error WinHostErr(string op, int code)
+    {
+        if (code < 0)
+        {
+            return Ext4Error.HostErr($"{op} volume: NTSTATUS 0x{(uint)code:x8}", Errno.EIO);
+        }
+        Errno e = code is WindowsStorage.ErrorDiskFull or WindowsStorage.ErrorHandleDiskFull ? Errno.ENOSPC : HostErrno.FromWindows(code);
+        string text = OperatingSystem.IsWindows() ? Win32.ErrorText((uint)code) : $"winapi error #{code}";
+        return Ext4Error.HostErr($"{op} volume: {text}", e);
+    }
+
+    // The error of a Windows lock or removal result, with the sentinels of
+    // errVolumeInUse and os.ErrNotExist.
+    private static Ext4Error? WinErr(string op, int code) => code switch
+    {
+        0 => null,
+        WindowsStorage.InUse => Ext4lite.ErrVolumeInUseInternal,
+        WindowsStorage.NotExist => Ext4Error.HostErr("file does not exist", Errno.ENOENT),
+        _ => WinHostErr(op, code),
+    };
 
     // flock(2) of this host. Returns 0 or the negated Linux errno.
     private static int Flock(int fd, int op)
@@ -197,12 +235,30 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
     }
 
     /// <summary>
-    /// Opens path read-only with open(2) (Go: os.Open). .NET's FileStream
-    /// opens take their own flock, which conflicts with the volume lock.
+    /// Opens path read-only (Go: os.Open). On Linux and macOS it calls open(2)
+    /// directly, because .NET's FileStream opens take their own flock, which
+    /// conflicts with the volume lock. On Windows it shares reads and writes,
+    /// as Go does.
     /// </summary>
     private static Ext4Error? OpenPath(string path, out SafeFileHandle? f)
     {
         f = null;
+        if (s_windows)
+        {
+            try
+            {
+                f = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                return null;
+            }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+            {
+                return Ext4Error.HostErr($"open {path}: {ex.Message}", Errno.ENOENT);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return Ext4Error.HostErr($"open {path}: {ex.Message}", Errno.EIO);
+            }
+        }
         byte[] p = System.Text.Encoding.UTF8.GetBytes(path + "\0");
         int fd = Posix.Open(p, s_darwin ? DarwinLayout.O_CLOEXEC : 0x80000 /* O_RDONLY|O_CLOEXEC */, 0);
         if (fd < 0)
@@ -214,14 +270,33 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
         return null;
     }
 
+    // tryLockExclusive and tryLockShared of this host on the handle f.
+    private static Ext4Error? TryLockHandle(SafeFileHandle f, bool exclusive)
+    {
+        if (s_windows)
+        {
+            var host = default(WindowsStorageHost);
+            nint h = f.DangerousGetHandle();
+            return WinErr("lock", exclusive ? WindowsStorage.TryLockExclusive(ref host, h) : WindowsStorage.TryLockShared(ref host, h));
+        }
+        return TryLock((int)f.DangerousGetHandle(), exclusive ? LockEx : LockSh);
+    }
+
+    // unlockFile of this host on the handle f.
+    private static Ext4Error? UnlockHandle(SafeFileHandle f)
+    {
+        if (s_windows)
+        {
+            var host = default(WindowsStorageHost);
+            return WinErr("unlock", WindowsStorage.UnlockFile(ref host, f.DangerousGetHandle()));
+        }
+        return UnlockFile((int)f.DangerousGetHandle());
+    }
+
     /// <summary>Inspects the advisory lock state on path without blocking.</summary>
     internal static Ext4Error? ProbeVolumeLock(string path, out VolumeLockMode mode)
     {
         mode = VolumeLockMode.None;
-        if (OperatingSystem.IsWindows())
-        {
-            return ErrBackendNotPorted;
-        }
         lock (s_probeMu)
         {
             Ext4Error? oerr = OpenPath(path, out SafeFileHandle? f);
@@ -231,23 +306,22 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
             }
             using (f)
             {
-                int fd = (int)f!.DangerousGetHandle();
                 for (int attempt = 0; attempt < 5; attempt++)
                 {
-                    Ext4Error? err = TryLock(fd, LockEx);
+                    Ext4Error? err = TryLockHandle(f!, true);
                     if (err is null)
                     {
-                        _ = UnlockFile(fd);
+                        _ = UnlockHandle(f!);
                         return null;
                     }
                     if (!err.Is(Ext4lite.ErrVolumeInUseInternal))
                     {
                         return err;
                     }
-                    err = TryLock(fd, LockSh);
+                    err = TryLockHandle(f!, false);
                     if (err is null)
                     {
-                        _ = UnlockFile(fd);
+                        _ = UnlockHandle(f!);
                         mode = VolumeLockMode.Shared;
                         return null;
                     }
@@ -266,12 +340,22 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
         }
     }
 
-    /// <summary>Acquires an exclusive lock on path, verifies the inode, and unlinks path.</summary>
+    /// <summary>
+    /// Removes the volume file at path. Linux and macOS take the exclusive
+    /// lock, verify the inode, and unlink path; Windows opens path without
+    /// sharing and sets its delete disposition.
+    /// </summary>
     internal static Ext4Error? RemoveVolumeFile(string path)
     {
-        if (OperatingSystem.IsWindows())
+        if (s_windows)
         {
-            return ErrBackendNotPorted;
+            var host = default(WindowsStorageHost);
+            int setErr = WindowsStorage.RemoveVolumeFile(ref host, path, out int closeErr);
+            if (setErr is WindowsStorage.InUse or WindowsStorage.NotExist)
+            {
+                return WinErr("remove", setErr);
+            }
+            return Ext4Error.Join(WinErr("remove", setErr), WinErr("close", closeErr));
         }
         Ext4Error? oerr = OpenPath(path, out SafeFileHandle? f);
         if (oerr is not null)
@@ -334,15 +418,36 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
         int done = 0;
         while (done < p.Length)
         {
-            long r = Posix.Pread(_fd, p[done..], off + done);
-            if (IsEintr(r))
+            long r;
+            if (s_windows)
             {
-                continue;
+                int err = WinReadAt(_h, p[done..], off + done, out int m);
+                if (err == ErrorHandleEof || (err == 0 && m == 0))
+                {
+                    r = 0;
+                }
+                else
+                {
+                    r = err != 0 ? err : m;
+                    if (err != 0)
+                    {
+                        n = done;
+                        return HostErr("read", err);
+                    }
+                }
             }
-            if (r < 0)
+            else
             {
-                n = done;
-                return HostErr("read", (int)r);
+                r = Posix.Pread(_fd, p[done..], off + done);
+                if (IsEintr(r))
+                {
+                    continue;
+                }
+                if (r < 0)
+                {
+                    n = done;
+                    return HostErr("read", (int)r);
+                }
             }
             if (r == 0)
             {
@@ -361,6 +466,12 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
         _mu.RLock();
         try
         {
+            if (s_windows)
+            {
+                int err = WinWriteAll(_h, p, off);
+                n = err == 0 ? p.Length : 0;
+                return err == 0 ? null : HostErr("write", err);
+            }
             int done = 0;
             while (done < p.Length)
             {
@@ -387,6 +498,11 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
 
     public Ext4Error? Sync()
     {
+        if (s_windows)
+        {
+            int err = OperatingSystem.IsWindows() ? Win32Hostfs.FlushFileBuffers(_h) : WindowsStorage.ErrorNotSupported;
+            return err == 0 ? null : HostErr("sync", err);
+        }
         // HostSys.Fsync does what os.File.Sync does: fsync on Linux, and
         // fcntl(F_FULLFSYNC) with an fsync fallback on macOS.
         int r;
@@ -400,6 +516,12 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
 
     public Ext4Error? Size(out long size)
     {
+        if (s_windows)
+        {
+            var host = default(WindowsStorageHost);
+            int err = host.GetFileInformation(_h, out _, out size);
+            return err == 0 ? null : HostErr("stat", err);
+        }
         int r = Posix.FstatSize(_fd, out size);
         return r == 0 ? null : HostErr("stat", r);
     }
@@ -436,8 +558,7 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
                 Volatile.Write(ref _tier, (int)StorageTier.Fallback);
             }
             long target = (size + FallbackStep - 1) & ~(FallbackStep - 1);
-            int tr = Posix.Ftruncate(_fd, target);
-            return tr == 0 ? null : HostErr("truncate", tr);
+            return TruncateLocked(target);
         }
         finally
         {
@@ -450,13 +571,30 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
         _mu.Lock();
         try
         {
-            int r = Posix.Ftruncate(_fd, size);
-            return r == 0 ? null : HostErr("truncate", r);
+            return TruncateLocked(size);
         }
         finally
         {
             _mu.Unlock();
         }
+    }
+
+    // os.File.Truncate: ftruncate, or FileEndOfFileInfo on Windows.
+    private Ext4Error? TruncateLocked(long size)
+    {
+        int r;
+        if (s_windows)
+        {
+            Span<byte> v = stackalloc byte[8];
+            BinaryPrimitives.WriteInt64LittleEndian(v, size);
+            var host = default(WindowsStorageHost);
+            r = host.SetFileInformation(_h, WindowsStorage.FileEndOfFileInfo, v);
+        }
+        else
+        {
+            r = Posix.Ftruncate(_fd, size);
+        }
+        return r == 0 ? null : HostErr("truncate", r);
     }
 
     public Ext4Error? PunchHole(long off, long length)
@@ -555,8 +693,9 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
         return null;
     }
 
-    // errHostDiskFull (storage_unix.go): unix.ENOSPC.
-    private static Ext4Error DiskFull() => Ext4Error.HostErr($"fallocate volume: {Errno.ENOSPC.HostMessage()}", Errno.ENOSPC);
+    // errHostDiskFull: unix.ENOSPC, or ERROR_DISK_FULL on Windows.
+    private static Ext4Error DiskFull() =>
+        s_windows ? WinHostErr("fallocate", WindowsStorage.ErrorDiskFull) : Ext4Error.HostErr($"fallocate volume: {Errno.ENOSPC.HostMessage()}", Errno.ENOSPC);
 
     public long PunchGranularity()
     {
@@ -573,23 +712,29 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
     public Ext4Error? AvailBytes(out ulong avail)
     {
         avail = 0;
+        if (s_windows)
+        {
+            var host = default(WindowsStorageHost);
+            int st = WindowsStorage.AvailBytes(ref host, _h, out avail);
+            return st == 0 ? null : HostErr("statfs", st);
+        }
         if (s_darwin)
         {
             int dr = DarwinAvailBytes(_fd, out avail);
             return dr == 0 ? null : HostErr("fstatfs", dr);
         }
-        Span<byte> st = stackalloc byte[120];
+        Span<byte> buf = stackalloc byte[120];
         int r;
         do
         {
-            r = Posix.Fstatfs(_fd, st);
+            r = Posix.Fstatfs(_fd, buf);
         }
         while (r == -(int)Errno.EINTR);
         if (r != 0)
         {
             return HostErr("fstatfs", r);
         }
-        avail = Ext4lite.U64(st, 32) * Ext4lite.U64(st, 8);
+        avail = Ext4lite.U64(buf, 32) * Ext4lite.U64(buf, 8);
         return null;
     }
 
@@ -599,7 +744,9 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
     {
         if (Interlocked.Exchange(ref _closed, 1) == 0)
         {
-            _ = UnlockFile(_fd);
+            // Closing the file also drops the lock. The explicit unlock covers
+            // a duplicated descriptor that shares the lock.
+            _ = UnlockHandle(_f);
             _f.Dispose();
             _closeErr = null;
         }
@@ -654,10 +801,44 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
         return 0;
     }
 
+    private static int WinReadAt(nint h, Span<byte> p, long off, out int n)
+    {
+        n = 0;
+        return OperatingSystem.IsWindows() ? Win32.ReadAt(h, p, off, out n) : WindowsStorage.ErrorNotSupported;
+    }
+
+    /// <summary>
+    /// WriteFile at off until all of p is written, as os.File.WriteAt does
+    /// on Windows. Returns 0 or the Win32 error.
+    /// </summary>
+    internal static int WinWriteAll(nint h, ReadOnlySpan<byte> p, long off)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return WindowsStorage.ErrorNotSupported;
+        }
+        int done = 0;
+        while (done < p.Length)
+        {
+            int err = Win32.WriteAt(h, p[done..], off + done, out int m);
+            if (err != 0)
+            {
+                return err;
+            }
+            done += m;
+        }
+        return 0;
+    }
+
     // nativeGrow. On Linux, fallocate in mode 0 allocates [off, off+n) and
     // moves the size to off+n.
     private int NativeGrow(long off, long n)
     {
+        if (s_windows)
+        {
+            var wh = default(WindowsStorageHost);
+            return WindowsStorage.NativeGrow(ref wh, _h, off, n);
+        }
         if (s_darwin)
         {
             var host = default(DarwinStorageHost);
@@ -675,6 +856,11 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
     // nativeAllocateRange. On Linux it is the same call as nativeGrow.
     private int NativeAllocateRange(long off, long n)
     {
+        if (s_windows)
+        {
+            var wh = default(WindowsStorageHost);
+            return WindowsStorage.NativeAllocateRange(ref wh, _h, off, n);
+        }
         if (s_darwin)
         {
             var host = default(DarwinStorageHost);
@@ -686,6 +872,11 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
     // nativePunch: releases backing in [off, off+n) while keeping the file size.
     private int NativePunch(long off, long n)
     {
+        if (s_windows)
+        {
+            var wh = default(WindowsStorageHost);
+            return WindowsStorage.NativePunch(ref wh, _h, off, n, out _, out _);
+        }
         if (s_darwin)
         {
             var host = default(DarwinStorageHost);
@@ -711,8 +902,11 @@ internal sealed partial class OsHostFile : IHostFile, IPunchInfo
 
     // nativeUnsupported: the host volume does not support preallocation.
     private static bool NativeUnsupported(int r) =>
-        s_darwin ? DarwinStorage.NativeUnsupported(r) : r == -(int)Errno.EOPNOTSUPP || r == -(int)Errno.EINVAL || r == -(int)Errno.ENOSYS;
+        s_windows ? WindowsStorage.NativeUnsupported(r) :
+        s_darwin ? DarwinStorage.NativeUnsupported(r) :
+        r == -(int)Errno.EOPNOTSUPP || r == -(int)Errno.EINVAL || r == -(int)Errno.ENOSYS;
 
     // punchUnsupported. On Linux it is nativeUnsupported.
-    private static bool PunchUnsupported(int r) => s_darwin ? DarwinStorage.PunchUnsupported(r) : NativeUnsupported(r);
+    private static bool PunchUnsupported(int r) =>
+        s_windows ? WindowsStorage.PunchUnsupported(r) : s_darwin ? DarwinStorage.PunchUnsupported(r) : NativeUnsupported(r);
 }

@@ -105,6 +105,22 @@ public static unsafe partial class Win32Hostfs
         return Err(UnlockFileExNative(h, 0, len, 0, ov) != 0);
     }
 
+    /// <summary>LockFileEx at offset 0 over a 64-bit length split into lenLow and lenHigh.</summary>
+    public static int LockFileRange(nint h, uint flags, uint lenLow, uint lenHigh)
+    {
+        byte* ov = stackalloc byte[32];
+        new Span<byte>(ov, 32).Clear();
+        return Err(LockFileExNative(h, flags, 0, lenLow, lenHigh, ov) != 0);
+    }
+
+    /// <summary>UnlockFileEx at offset 0 over a 64-bit length split into lenLow and lenHigh.</summary>
+    public static int UnlockFileRange(nint h, uint lenLow, uint lenHigh)
+    {
+        byte* ov = stackalloc byte[32];
+        new Span<byte>(ov, 32).Clear();
+        return Err(UnlockFileExNative(h, 0, lenLow, lenHigh, ov) != 0);
+    }
+
     /// <summary>FlushFileBuffers.</summary>
     public static int FlushFileBuffers(nint h) => Err(FlushFileBuffersNative(h) != 0);
 
