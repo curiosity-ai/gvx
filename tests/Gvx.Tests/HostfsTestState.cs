@@ -2,6 +2,12 @@
 // HostfsTestState mirrors hostfsState.run: it builds the same host tree in
 // a temporary directory, mounts it with Gvx.Sentry.Fsimpl.Hostfs, and runs
 // the commands the vfs interpreter (VfsTestState.cs) does not have.
+//
+// The commands of the host watcher script (porttree, hostmount, hevents,
+// hostcreate, hostmv, hostrm, newvfs, end, and the vfs commands) also run on
+// macOS and Windows, for the host golden of
+// oracle/hostfswatchshadow/driver.go (HostfsWatchHostTests.cs). The other
+// commands need Linux.
 
 using System.Globalization;
 using System.Runtime.Versioning;
@@ -27,7 +33,6 @@ using Workspace = Gvx.Sentry.Fsimpl.Hostfs.Workspace;
 
 namespace Gvx.Tests;
 
-[SupportedOSPlatform("linux")]
 internal sealed class HostfsTestState
 {
     private const long FixedTime = 1_000_000_000;
@@ -105,6 +110,7 @@ internal sealed class HostfsTestState
         Check(Posix.Utimensat(-100, Z(p), ts, nofollow ? 0x100 : 0));
     }
 
+    [SupportedOSPlatform("linux")]
     private static void MakeTree(string dir)
     {
         for (int i = 0; i < s_tree.Length; i++)
@@ -287,7 +293,18 @@ internal sealed class HostfsTestState
         _wss.Clear();
         if (_base.Length != 0)
         {
-            Directory.Delete(_base, true);
+            // Go ignores the error of os.RemoveAll; a Windows watcher may
+            // still hold a handle below the tree.
+            try
+            {
+                Directory.Delete(_base, true);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
             _base = "";
         }
     }
@@ -419,7 +436,11 @@ internal sealed class HostfsTestState
     {
         try
         {
-            return RunInner(line);
+            if (TryRunPortable(line, out string res))
+            {
+                return res;
+            }
+            return OperatingSystem.IsLinux() ? RunInner(line) : _vt.Run(line);
         }
         catch (KeyNotFoundException)
         {
@@ -427,13 +448,53 @@ internal sealed class HostfsTestState
         }
     }
 
-    private string RunInner(string line)
+    /// <summary>
+    /// Runs the commands that every host supports. False leaves the line to
+    /// RunInner on Linux and to the vfs interpreter elsewhere.
+    /// </summary>
+    private bool TryRunPortable(string line, out string res)
     {
         string[] f = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         IContext ctx = _vt.Ctx;
         Credentials creds = _vt.Creds;
+        res = "";
         switch (f[0])
         {
+            case "porttree":
+            {
+                // The tree of oracle/hostfswatchshadow/driver.go: no special
+                // modes, no links, and no fixed times.
+                _base = Directory.CreateTempSubdirectory("hostfs-watch-").FullName;
+                Directory.CreateDirectory(Path.Combine(_base, "ws"));
+                foreach (string e in s_portTree)
+                {
+                    if (e.EndsWith('/'))
+                    {
+                        Directory.CreateDirectory(Path.Combine(_base, "ws", e.TrimEnd('/')));
+                        continue;
+                    }
+                    int eq = e.IndexOf('=');
+                    WritePortable(Path.Combine(_base, "ws", e[..eq]), L1(e[(eq + 1)..]));
+                }
+                res = "ok";
+                return true;
+            }
+            case "hostcreate" when !OperatingSystem.IsLinux():
+            {
+                // As on Linux (RunInner): a new file is renamed into place.
+                string p = Path.Combine(_base, "ws", f[1]);
+                if (File.Exists(p))
+                {
+                    WritePortable(p, L1(f[2]));
+                    res = "ok";
+                    return true;
+                }
+                string tmp = Path.Combine(Path.GetDirectoryName(p)!, "~gvx~tmp.replay-create");
+                WritePortable(tmp, L1(f[2]));
+                File.Move(tmp, p);
+                res = "ok";
+                return true;
+            }
             case "newvfs":
             {
                 Close();
@@ -442,8 +503,77 @@ internal sealed class HostfsTestState
                 _maps = [];
                 string r = _vt.Run(line);
                 _vt.VfsObj.MustRegisterFilesystemType("hostfs", new HostfsType(), new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
-                return r;
+                res = r;
+                return true;
             }
+            case "hostmount":
+            {
+                bool ro = f.AsSpan(2).Contains("ro");
+                string? merr = Workspace.TryOpenWorkspace(Path.Combine(_base, "ws"), new WorkspaceOpenOptions { ReadOnly = ro }, out Workspace? ws);
+                if (merr is not null)
+                {
+                    res = Msg(merr);
+                    return true;
+                }
+                _wss.Add(ws!);
+                var opts = new MountOptions { ReadOnly = ro };
+                opts.GetFilesystemOptions.InternalData = new InternalFilesystemOptions { Workspace = ws };
+                PathOperation pop = Pop(f[1], true);
+                res = Err(_vt.VfsObj.MountAt(ctx, creds, "none", ref pop, "hostfs", opts, out _));
+                return true;
+            }
+            case "hostmv":
+                File.Move(Path.Combine(_base, "ws", f[1]), Path.Combine(_base, "ws", f[2]));
+                res = "ok";
+                return true;
+            case "hevents":
+            {
+                // The poll backend scans every 200 ms; three intervals let every pending scan run.
+                Thread.Sleep(700);
+                byte[] buf = new byte[4096];
+                Errno err = Fd(f[1]).Read(ctx, IOSequence.OfBytes(buf), default, out long n);
+                res = err != Errno.NOERRNO ? Err(err) : Events(buf.AsSpan(0, (int)n));
+                return true;
+            }
+            case "hostrm":
+                File.Delete(Path.Combine(_base, "ws", f[1]));
+                res = "ok";
+                return true;
+            case "end":
+            {
+                foreach (FileDescription fd in _vt._fds.Values)
+                {
+                    fd.DecRef(ctx);
+                }
+                _vt._fds.Clear();
+                Close();
+                res = "ok";
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static readonly string[] s_portTree = ["a.txt=hello world\n", "sub/", "sub/b.txt=bee", "empty/"];
+
+    // os.WriteFile(p, data, 0o644).
+    private static void WritePortable(string p, byte[] data)
+    {
+        File.WriteAllBytes(p, data);
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(p, (UnixFileMode)0x1A4);
+        }
+    }
+
+    [SupportedOSPlatform("linux")]
+    private string RunInner(string line)
+    {
+        string[] f = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        IContext ctx = _vt.Ctx;
+        Credentials creds = _vt.Creds;
+        switch (f[0])
+        {
             case "tree":
             {
                 _base = Directory.CreateTempSubdirectory("hostfs-golden-").FullName;
@@ -452,20 +582,6 @@ internal sealed class HostfsTestState
                 File.SetUnixFileMode(ws, (UnixFileMode)0x1C0);
                 MakeTree(ws);
                 return "ok";
-            }
-            case "hostmount":
-            {
-                bool ro = f.AsSpan(2).Contains("ro");
-                string? merr = Workspace.TryOpenWorkspace(Path.Combine(_base, "ws"), new WorkspaceOpenOptions { ReadOnly = ro }, out Workspace? ws);
-                if (merr is not null)
-                {
-                    return Msg(merr);
-                }
-                _wss.Add(ws!);
-                var opts = new MountOptions { ReadOnly = ro };
-                opts.GetFilesystemOptions.InternalData = new InternalFilesystemOptions { Workspace = ws };
-                PathOperation pop = Pop(f[1], true);
-                return Err(_vt.VfsObj.MountAt(ctx, creds, "none", ref pop, "hostfs", opts, out _));
             }
             case "hstat":
             {
@@ -484,17 +600,6 @@ internal sealed class HostfsTestState
                 return Directory.EnumerateFileSystemEntries(Path.Combine(_base, "ws"), "*", SearchOption.AllDirectories)
                     .Count(e => Path.GetFileName(e) is { } n && n.StartsWith("~gvx~tmp.", StringComparison.Ordinal) && n != "~gvx~tmp.stale")
                     .ToString(CultureInfo.InvariantCulture);
-            case "hostmv":
-                File.Move(Path.Combine(_base, "ws", f[1]), Path.Combine(_base, "ws", f[2]));
-                return "ok";
-            case "hevents":
-            {
-                // The poll backend scans every 200 ms; three intervals let every pending scan run.
-                Thread.Sleep(700);
-                byte[] buf = new byte[4096];
-                Errno err = Fd(f[1]).Read(ctx, IOSequence.OfBytes(buf), default, out long n);
-                return err != Errno.NOERRNO ? Err(err) : Events(buf.AsSpan(0, (int)n));
-            }
             case "hstatp":
             {
                 PathOperation pop = Pop(f[1], !f.AsSpan(2).Contains("nofollow"));
@@ -799,9 +904,6 @@ internal sealed class HostfsTestState
                 fs.Write(Encoding.UTF8.GetBytes(f[2]));
                 return "ok";
             }
-            case "hostrm":
-                File.Delete(Path.Combine(_base, "ws", f[1]));
-                return "ok";
             case "hostmountopt":
             {
                 var opts = new WorkspaceOpenOptions();
@@ -848,16 +950,6 @@ internal sealed class HostfsTestState
                 Errno err = _vt.VfsObj.MountAt(ctx, creds, "none", ref pop, "hostfs", mopts, out _);
                 return string.Create(CultureInfo.InvariantCulture,
                     $"mode={ws!.PermMode()}/{ws.SymlinkMode()} ro={B(ws.ReadOnly())} ignore={B(ws.IgnoreMeta())} single={B(ws.SingleFile())} metadir={B(ws.MetaDir().Length != 0)} {Err(err)}");
-            }
-            case "end":
-            {
-                foreach (FileDescription fd in _vt._fds.Values)
-                {
-                    fd.DecRef(ctx);
-                }
-                _vt._fds.Clear();
-                Close();
-                return "ok";
             }
         }
         return _vt.Run(line);
