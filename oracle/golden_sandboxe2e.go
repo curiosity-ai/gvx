@@ -74,9 +74,27 @@ type e2eCase struct {
 	ProxyNetns bool      `json:"proxyNetns,omitempty"`
 	Requires   []string  `json:"requires,omitempty"`
 	Rules      []e2eRule `json:"rules,omitempty"`
-	Exit       int       `json:"exit"`
-	Stdout     string    `json:"stdout"`
-	Stderr     string    `json:"stderr"`
+	// Spec2 is the bundle of a second container, at $BUNDLE2, with its own
+	// copy of the rootfs.
+	Spec2 string `json:"spec2,omitempty"`
+	// Steps replace `runsc run` with a sequence of runsc commands; each
+	// records its own results, and the case's are those of the last step.
+	Steps  []e2eStep `json:"steps,omitempty"`
+	Exit   int       `json:"exit"`
+	Stdout string    `json:"stdout"`
+	Stderr string    `json:"stderr"`
+}
+
+// e2eStep is one runsc command of a multi-step case: its arguments after the
+// global flags ($NAME is the case's container ID prefix), and its results.
+// A container keeps the stdout and stderr of the runsc command that started
+// it and may write to them after that command exits; the harness captures
+// them in files and reads them after the last step.
+type e2eStep struct {
+	Args   []string `json:"args"`
+	Exit   int      `json:"exit"`
+	Stdout string   `json:"stdout"`
+	Stderr string   `json:"stderr"`
 }
 
 // e2eHexRule hides addresses: hex numbers of eight digits or more.
@@ -201,7 +219,52 @@ func e2eCases() []e2eCase {
 	}
 	hostnet(add("hostnet-sandboxprobe", "systrap", "host", nil, "/sandboxprobe", "netif", "tcp", "udp"))
 	hostnet(add("hostnet-ptrace-sandboxprobe", "ptrace", "host", nil, "/sandboxprobe", "tcp", "udp"))
+	// Cgroup v2 limits inside the sandbox: a CPU burner under cpu.max and
+	// a memory hog under memory.max, in child cgroups of the cgroup2 mount.
+	cgroup2 := func(c *e2eCase) {
+		c.Spec = strings.Replace(c.Spec, `{"destination":"/tmp","type":"tmpfs","source":"tmpfs"}]`,
+			`{"destination":"/tmp","type":"tmpfs","source":"tmpfs"},{"destination":"/sys/fs/cgroup","type":"cgroup2","source":"cgroup"}]`, 1)
+	}
+	cgFlags := []string{"--in-sandbox-cgroup=v2"}
+	cgroup2(add("cgroup-cpu-max", "systrap", "none", cgFlags, "/sandboxprobe", "cgroup-cpu"))
+	cgroup2(add("cgroup-memory-max", "systrap", "none", cgFlags, "/sandboxprobe", "cgroup-memory"))
+	// Two containers in one sandbox, started with create and start, and
+	// processes started in the sandbox's container with runsc exec.
+	for _, v := range []struct {
+		name  string
+		flags []string
+	}{
+		{"multi-container", nil},
+		{"multi-container-lisafs", []string{"--directfs=false"}},
+	} {
+		c := add(v.name, "systrap", "none", v.flags, "/sandboxprobe", "child", "sleep", "120")
+		c.Spec = e2eAnnotate(c.Spec, `"io.kubernetes.cri.container-type":"sandbox"`)
+		c.Spec2 = e2eAnnotate(e2eSpec("/sandboxprobe", "identity", "rootfs-read", "signal"),
+			`"io.kubernetes.cri.container-type":"container","io.kubernetes.cri.sandbox-id":"e2e-`+v.name+`"`)
+		c.Steps = []e2eStep{
+			{Args: []string{"create", "--bundle=$BUNDLE", "$NAME"}},
+			{Args: []string{"start", "$NAME"}},
+			{Args: []string{"create", "--bundle=$BUNDLE2", "sub-$NAME"}},
+			{Args: []string{"start", "sub-$NAME"}},
+			{Args: []string{"wait", "sub-$NAME"}},
+			{Args: []string{"exec", "$NAME", "/sandboxprobe", "exit", "4", "from exec"}},
+			{Args: []string{"exec", "--user=1000:1000", "--cwd=/tmp", "$NAME", "/sandboxprobe", "identity", "tmpfs"}},
+			// Commands that reach a sandbox racing its exit (a wait or a
+			// delete after a kill) vary, so the exited container goes
+			// first and a forced delete stops the sandbox.
+			{Args: []string{"delete", "sub-$NAME"}},
+			{Args: []string{"delete", "--force", "$NAME"}},
+		}
+		// An exec'd process takes the next pid of the sandbox's PID
+		// namespace, after the threads the Go runtime of init started.
+		c.Rules = append(c.Rules, e2eRule{Regexp: `pid: [0-9]+ ppid`, Repl: "pid: N ppid"})
+	}
 	return cs
+}
+
+// e2eAnnotate adds the annotations to a spec of e2eSpec.
+func e2eAnnotate(spec, annotations string) string {
+	return strings.Replace(spec, `{"ociVersion":"1.0.0",`, `{"ociVersion":"1.0.0","annotations":{`+annotations+`},`, 1)
 }
 
 // e2eHostSpec is a bundle whose root is the host's root file system,
@@ -410,9 +473,9 @@ func goldenSandboxE2E(dir string) error {
 			out.Close()
 			return fmt.Errorf("%s: %w", c.Name, err)
 		}
-		if first.Exit != second.Exit || first.Stdout != second.Stdout || first.Stderr != second.Stderr {
+		if a, b := e2eResults(first), e2eResults(second); a != b {
 			out.Close()
-			return fmt.Errorf("%s: two runs differ:\n%d %q %q\n%d %q %q", c.Name, first.Exit, first.Stdout, first.Stderr, second.Exit, second.Stdout, second.Stderr)
+			return fmt.Errorf("%s: two runs differ:\n%s\n%s", c.Name, a, b)
 		}
 		b, err := json.Marshal(first)
 		if err != nil {
@@ -427,6 +490,17 @@ func goldenSandboxE2E(dir string) error {
 		return err
 	}
 	return out.Close()
+}
+
+// e2eResults is the outcome of a run, every step included, for comparing
+// two runs.
+func e2eResults(c e2eCase) string {
+	b, _ := json.Marshal(struct {
+		Steps          []e2eStep
+		Exit           int
+		Stdout, Stderr string
+	}{c.Steps, c.Exit, c.Stdout, c.Stderr})
+	return string(b)
 }
 
 // e2eHostBlocker returns why this host cannot run sandboxes, or "".
@@ -711,6 +785,25 @@ func e2eRun(c *e2eCase, runsc, kit, tmp string) error {
 	if err := os.WriteFile(filepath.Join(bundle, "config.json"), []byte(spec), 0o644); err != nil {
 		return err
 	}
+	norm := func(s string) (string, error) {
+		s = strings.ReplaceAll(s, bundle, "$BUNDLE")
+		s = strings.ReplaceAll(s, root, "$ROOT")
+		s = strings.ReplaceAll(s, kit, "$KIT")
+		s = strings.ReplaceAll(s, caseDir, "$CASE")
+		return e2eApplyRules(s, c.Rules)
+	}
+	if len(c.Steps) > 0 {
+		bundle2 := filepath.Join(caseDir, "bundle2")
+		if err := linkTree(filepath.Join(kit, "rootfs"), filepath.Join(bundle2, "rootfs")); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(bundle2, "config.json"), []byte(strings.ReplaceAll(c.Spec2, "$BUNDLE", bundle)), 0o644); err != nil {
+			return err
+		}
+		return e2eRunSteps(c, runsc, bundle, bundle2, root, caseDir, func(s string) (string, error) {
+			return norm(strings.ReplaceAll(s, bundle2, "$BUNDLE2"))
+		})
+	}
 	args := append([]string{"--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network}, c.Flags...)
 	args = append(args, "run", "--bundle="+bundle, "e2e-"+c.Name)
 	// runsc gofer pivots the root of its mount namespace: never run runsc
@@ -745,18 +838,87 @@ func e2eRun(c *e2eCase, runsc, kit, tmp string) error {
 	} else if err != nil {
 		return err
 	}
-	norm := func(s string) (string, error) {
-		s = strings.ReplaceAll(s, bundle, "$BUNDLE")
-		s = strings.ReplaceAll(s, root, "$ROOT")
-		s = strings.ReplaceAll(s, kit, "$KIT")
-		s = strings.ReplaceAll(s, caseDir, "$CASE")
-		return e2eApplyRules(s, c.Rules)
-	}
 	if c.Stdout, err = norm(stdout.String()); err != nil {
 		return err
 	}
 	c.Stderr, err = norm(stderr.String())
 	return err
+}
+
+// e2eRunSteps runs the runsc commands of a multi-step case in order, each
+// in a fresh private mount namespace, with stdout and stderr in files, and
+// records their normalized results once the last step has run. After a
+// failed step it still runs the cleanup steps (kill and delete), so no
+// sandbox outlives the case.
+func e2eRunSteps(c *e2eCase, runsc, bundle, bundle2, root, caseDir string, norm func(string) (string, error)) error {
+	steps := make([]e2eStep, len(c.Steps))
+	type files struct{ out, err *os.File }
+	fs := make([]files, len(c.Steps))
+	defer func() {
+		for _, f := range fs {
+			if f.out != nil {
+				f.out.Close()
+				f.err.Close()
+			}
+		}
+	}()
+	name := "e2e-" + c.Name
+	for i, st := range c.Steps {
+		var err error
+		if fs[i].out, err = os.Create(filepath.Join(caseDir, fmt.Sprintf("step%d.out", i))); err != nil {
+			return err
+		}
+		if fs[i].err, err = os.Create(filepath.Join(caseDir, fmt.Sprintf("step%d.err", i))); err != nil {
+			return err
+		}
+		args := append([]string{"--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network}, c.Flags...)
+		for _, a := range st.Args {
+			a = strings.ReplaceAll(a, "$NAME", name)
+			a = strings.ReplaceAll(a, "$BUNDLE2", bundle2)
+			args = append(args, strings.ReplaceAll(a, "$BUNDLE", bundle))
+		}
+		cmd := exec.Command("unshare", append([]string{"-m", "--propagation", "private", "--", runsc}, args...)...)
+		cmd.Dir = bundle
+		cmd.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin", "TZ=UTC"}
+		cmd.Stdout = fs[i].out
+		cmd.Stderr = fs[i].err
+		if err := cmd.Start(); err != nil {
+			return err
+		}
+		done := make(chan error, 1)
+		go func() { done <- cmd.Wait() }()
+		select {
+		case err = <-done:
+		case <-time.After(5 * time.Minute):
+			cmd.Process.Kill()
+			<-done
+			return fmt.Errorf("step %d (%v) timed out", i, st.Args)
+		}
+		steps[i] = e2eStep{Args: st.Args}
+		if ee, ok := err.(*exec.ExitError); ok {
+			steps[i].Exit = ee.ExitCode()
+		} else if err != nil {
+			return err
+		}
+	}
+	for i := range steps {
+		for _, p := range []struct {
+			f   *os.File
+			dst *string
+		}{{fs[i].out, &steps[i].Stdout}, {fs[i].err, &steps[i].Stderr}} {
+			b, err := os.ReadFile(p.f.Name())
+			if err != nil {
+				return err
+			}
+			if *p.dst, err = norm(string(b)); err != nil {
+				return err
+			}
+		}
+	}
+	c.Steps = steps
+	last := steps[len(steps)-1]
+	c.Exit, c.Stdout, c.Stderr = last.Exit, last.Stdout, last.Stderr
+	return nil
 }
 
 // e2eStartProxyNetns makes the network namespace of a netgofer case at

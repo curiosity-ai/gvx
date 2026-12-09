@@ -954,6 +954,19 @@ public sealed partial class Kernel : INamespaceInodeGetter
         }
     }
 
+    /// <summary>
+    /// The mount namespace of the global init task, or null if there is no
+    /// global init or it has exited (Go: GlobalInitMountNamespace). The
+    /// caller borrows the reference.
+    /// </summary>
+    public MountNamespace? GlobalInitMountNamespace()
+    {
+        lock (_extMu)
+        {
+            return GlobalInitMountNamespaceLocked();
+        }
+    }
+
     private MountNamespace? GlobalInitMountNamespaceLocked() => _globalInit?.Leader()?.MountNamespace();
 
     public ulong ApplicationCores() => _applicationCores;

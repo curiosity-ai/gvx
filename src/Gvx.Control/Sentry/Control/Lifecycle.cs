@@ -1,17 +1,23 @@
-// Port of pkg/sentry/control/lifecycle.go. The container state machine and
-// its queries (GetExitStatus, Reap, IsContainerRunning, SignalContainer),
-// Shutdown, Pause, and Resume are ported. StartContainer needs fsimpl/user
-// and the cgroup registry, and the external networking toggles need
-// stack.DisableAllNonLoopbackNICs; they throw.
+// Port of pkg/sentry/control/lifecycle.go. The external networking toggles
+// need stack.DisableAllNonLoopbackNICs; they throw.
 
 using System.Text.Json.Serialization;
 using Gvx.Abi;
+using Gvx.Sentry.Fdimport;
+using Gvx.Sentry.Fsimpl.User;
+using Gvx.Sentry.Limits;
+using Gvx.Time;
 using Gvx.Errors;
 using Gvx.Sentry.Kernel;
 using Gvx.Sentry.Kernel.Auth;
 using Gvx.Urpc;
 using ControlProto = Gvx.Sentry.Control.Proto;
 using EC = Gvx.Eventchannel.Eventchannel;
+using Timestamp = Google.Protobuf.WellKnownTypes.Timestamp;
+using FdimportPkg = Gvx.Sentry.Fdimport.Fdimport;
+using HostFD = Gvx.Fd.FD;
+using LimitsPkg = Gvx.Sentry.Limits.Limits;
+using UserPkg = Gvx.Sentry.Fsimpl.User.User;
 using KernelT = Gvx.Sentry.Kernel.Kernel;
 using LimitT = Gvx.Sentry.Limits.Limit;
 using ThreadGroupT = Gvx.Sentry.Kernel.ThreadGroup;
@@ -25,8 +31,7 @@ public sealed class ContainerNamespaces
 
     public PIDNamespace? PIDNamespace { get; set; }
 
-    /// <summary>Go: *kernel.CgroupNamespace, not ported.</summary>
-    public object? CgroupNamespace { get; set; }
+    public CgroupNamespace? CgroupNamespace { get; set; }
 }
 
 /// <summary>The arguments to start a container (Go: StartContainerArgs).</summary>
@@ -163,7 +168,7 @@ public sealed class Lifecycle
         }
     }
 
-    /// <summary>Adds a started container; the state machine tests use it until StartContainer is ported.</summary>
+    /// <summary>Adds a started container for the state machine tests.</summary>
     internal bool AddContainer(string containerID, ThreadGroupT tg)
     {
         lock (_mu)
@@ -205,23 +210,219 @@ public sealed class Lifecycle
     }
 
     /// <summary>
-    /// Starts a new container (Go: StartContainer). Not ported: it needs
-    /// fsimpl/user and the cgroup registry.
+    /// Starts a new container: creates its init process in the namespaces
+    /// recorded for it, starts it, and reaps it on a thread (Go:
+    /// StartContainer).
     /// </summary>
     public void StartContainer(StartContainerArgs args, UInt32Result _)
     {
+        GoTime timeRequested = GoTime.Now();
+        var timeRequestReceived = new Timestamp { Seconds = timeRequested.Unix(), Nanos = (int)timeRequested.Nanosecond() };
+        Log.Infof($"StartContainer: {StartContainerArgsString(args)}");
         if ((args.Files?.Length ?? 0) != (args.DonatedFDs?.Length ?? 0))
         {
             throw new InvalidOperationException($"FilePayload.Files and DonatedFDs must have same number of elements ({args.Files?.Length ?? 0} != {args.DonatedFDs?.Length ?? 0})");
         }
+        ContainerNamespaces? contNS;
         lock (_mu)
         {
-            if (!ContainerNamespacesMap.ContainsKey(args.ContainerID))
+            if (!ContainerNamespacesMap.TryGetValue(args.ContainerID, out contNS))
             {
                 throw new InvalidOperationException($"mount namespace is nil for {args.ContainerID}");
             }
         }
-        throw new NotSupportedException("control: Lifecycle.StartContainer is not ported (needs fsimpl/user and the cgroup registry)");
+
+        KUID uid = args.KUID;
+        KGID gid = args.KGID;
+        if (args.User.Length != 0)
+        {
+            if (uid.Value != 0 || gid.Value != 0)
+            {
+                throw new InvalidOperationException("container spec specified both an explicit UID/GID and a user name, only one or the other may be provided");
+            }
+            try
+            {
+                (uid, gid) = UserPkg.GetExecUIDGIDFromUser(Kernel.SupervisorContext(), contNS.MountNamespace!, args.User);
+            }
+            catch (UserException e)
+            {
+                throw new InvalidOperationException($"resolving user {GoText.Quote(args.User)}: {e.Message}", e);
+            }
+        }
+
+        Credentials creds = Credentials.NewUserCredentials(uid, gid, [], null, Kernel.RootUserNamespace()!);
+
+        LimitSet ls = LimitsPkg.NewLinuxDistroLimitSet();
+        // Go ranges over a map here and stops at the first unknown name.
+        foreach (var (name, limit) in args.Limits ?? [])
+        {
+            if (!LimitsPkg.FromLinuxResourceName.TryGetValue(name, out LimitType lt))
+            {
+                throw new InvalidOperationException($"unknown limit {GoText.Quote(name)}");
+            }
+            ls.SetUnchecked(lt, limit);
+        }
+
+        var initArgs = new CreateProcessArgs
+        {
+            Filename = args.Filename,
+            Argv = args.Argv ?? [],
+            // Order Envv before SecretEnvv.
+            Envv = [.. args.Envv ?? [], .. args.SecretEnvv ?? []],
+            WorkingDirectory = args.WorkingDirectory,
+            Credentials = creds,
+            Umask = 0x12 /* 0022 */,
+            Limits = ls,
+            MaxSymlinkTraversals = Linux.MaxSymlinkTraversals,
+            UTSNamespace = Kernel.RootUTSNamespace()!,
+            IPCNamespace = Kernel.RootIPCNamespace()!,
+            PIDNamespace = contNS.PIDNamespace!,
+            CgroupNamespace = contNS.CgroupNamespace,
+            ContainerID = args.ContainerID,
+        };
+
+        IContext ctx = initArgs.NewContext(Kernel);
+
+        // Import file descriptors.
+        FDTable fdTable = Kernel.NewFDTable();
+        HostFD[]? hostFDs = null;
+        HostFD[]? fds = null;
+        bool mntnsRef = false;
+        try
+        {
+            Errno ferr = HostFD.NewFromFiles(args.Files ?? [], out hostFDs);
+            if (ferr != Errno.NOERRNO)
+            {
+                throw new ControlException($"error donating host files: {ferr.Message()}", ferr);
+            }
+            var fdMap = new Dictionary<int, HostFD>(args.DonatedFDs?.Length ?? 0);
+            for (int i = 0; i < (args.DonatedFDs?.Length ?? 0); i++)
+            {
+                fdMap[(int)args.DonatedFDs![i]] = hostFDs![i];
+            }
+            // Use ContainerID since containers don't have names here.
+            var opts = new ImportOptions
+            {
+                Restorable = true,
+                UID = args.KUID,
+                GID = args.KGID,
+                ContainerName = initArgs.ContainerID,
+            };
+            Errno ierr = FdimportPkg.Import(ctx, fdTable, fdMap, opts, out var _ttyUnused);
+            if (ierr != Errno.NOERRNO)
+            {
+                throw new ControlException($"error importing host files: {ierr.Message()}", ierr);
+            }
+            initArgs.FDTable = fdTable;
+
+            initArgs.MountNamespace = contNS.MountNamespace;
+            initArgs.MountNamespace!.IncRef();
+            mntnsRef = true;
+
+            if (args.ResolveBinaryPath)
+            {
+                try
+                {
+                    initArgs.Filename = UserPkg.ResolveExecutablePath(ctx, initArgs);
+                }
+                catch (UserException e)
+                {
+                    throw new InvalidOperationException($"failed to resolve binary path: {e.Message}", e);
+                }
+            }
+
+            if (args.ResolveHome)
+            {
+                try
+                {
+                    initArgs.Envv = UserPkg.MaybeAddExecUserHome(ctx, initArgs.MountNamespace, creds.RealKUID, initArgs.Envv);
+                }
+                catch (UserException e)
+                {
+                    throw new InvalidOperationException($"failed to get user home dir: {e.Message}", e);
+                }
+            }
+
+            ferr = HostFD.NewFromFiles(args.Files ?? [], out fds);
+            if (ferr != Errno.NOERRNO)
+            {
+                throw new ControlException($"duplicating payload files: {ferr.Message()}", ferr);
+            }
+
+            var initialCgroups = new Dictionary<Cgroup, byte>(args.InitialCgroups?.Count ?? 0);
+            CgroupRegistry cgroupRegistry = Kernel.CgroupRegistry()!;
+            // The path is relative to the container's cgroup controller of the given type.
+            foreach (var (initialCgroupController, path) in args.InitialCgroups ?? [])
+            {
+                if (!cgroupRegistry.IsControllerBound(initialCgroupController) && Kernel.Cgroup2FS().EverMounted())
+                {
+                    // V2 mode with this controller not bound to v1: expected,
+                    // as v1 mounts are suppressed.
+                    continue;
+                }
+                if (cgroupRegistry.FindCgroup(ctx, initialCgroupController, path, out Cgroup cg) is { } cerr)
+                {
+                    throw new InvalidOperationException($"FindCgroup can't locate cgroup controller: {initialCgroupController} err: {cerr.Message}");
+                }
+                initialCgroups[cg] = 0;
+            }
+            initArgs.InitialCgroups = initialCgroups;
+
+            // The mount namespace reference moves to Kernel.CreateProcess.
+            mntnsRef = false;
+            if (Kernel.CreateProcess(initArgs, out ThreadGroupT? tg, out ThreadID _tid) is { } perr)
+            {
+                throw new InvalidOperationException(perr);
+            }
+
+            lock (_mu)
+            {
+                _containerMap ??= new Dictionary<string, Container>(StringComparer.Ordinal);
+                if (!_containerMap.TryAdd(initArgs.ContainerID, new Container(initArgs.ContainerID, tg!)))
+                {
+                    throw new InvalidOperationException($"container id: {initArgs.ContainerID} already exists");
+                }
+            }
+
+            // Start the newly created process.
+            GoTime timeContainerProcessStarting = GoTime.Now();
+            Kernel.StartProcess(tg!);
+            Log.Infof($"Started the new container {initArgs.ContainerID} ");
+
+            // Shouldn't fail at this point; Go panics.
+            UpdateContainerState(initArgs.ContainerID, ContainerState.Running);
+
+            GoTime timeRequestCompleted = GoTime.Now();
+            EC.LogEmit(new ControlProto.ContainerStartedEvent
+            {
+                Started = true,
+                ContainerId = initArgs.ContainerID,
+                RequestReceived = timeRequestReceived,
+                ContainerProcessStarting = new Timestamp { Seconds = timeContainerProcessStarting.Unix(), Nanos = (int)timeContainerProcessStarting.Nanosecond() },
+                RequestCompleted = new Timestamp { Seconds = timeRequestCompleted.Unix(), Nanos = (int)timeRequestCompleted.Nanosecond() },
+            });
+
+            string containerID = initArgs.ContainerID;
+            new Thread(() => Reap(containerID, tg!)) { IsBackground = true, Name = "control-reap" }.Start();
+        }
+        finally
+        {
+            if (mntnsRef)
+            {
+                initArgs.MountNamespace!.DecRef(ctx);
+            }
+            CloseAll(fds);
+            CloseAll(hostFDs);
+            fdTable.DecRef(ctx);
+        }
+    }
+
+    private static void CloseAll(HostFD[]? fds)
+    {
+        foreach (HostFD f in fds ?? [])
+        {
+            f.Close();
+        }
     }
 
     /// <summary>Marks the container stopped once its init exits, and emits the exit event (Go: reap).</summary>
