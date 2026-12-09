@@ -118,7 +118,7 @@ Performance, from `scripts/container-e2e.sh bench` on the same day: each case ra
 Findings:
 
 * `redis` takes twice as long under C# (14.8 s against 6.9 s). `redis-benchmark` dominates. The performance agent found that a third of the C# Sentry's CPU goes to garbage collection triggered by `epoll_wait`, which allocates an event array of `maxevents` entries (redis passes about 10 000) on every call.
-* `stress` takes 1.7 times as long under C# with the overlay (63.7 s against 36.6 s), and 1.1 to 1.3 times without it. The script runs about 1000 short processes (`mv`, `ln`, `rm`, `cat`, `seq`), so process creation and exec, and overlay copy-up, are the likely costs; not yet profiled.
+* `stress` takes 1.7 times as long under C# with the overlay (63.7 s against 36.6 s), and 1.1 to 1.3 times without it. The script runs about 1000 short processes (`mv`, `ln`, `rm`, `cat`, `seq`), and process creation is the cost: 300 runs of `/bin/true` from busybox sh take 0.8 s under runc, 6.4 s under Go, and 15.5 s under C# (one run each, `CT_SCRIPT` on the busybox case, on a loaded host), while 2000 shell-builtin file writes take 0.9 s under Go and 1.2 s under C#. Fork, exec, and process exit in the C# Sentry need profiling.
 * The C# Sentry uses 5 to 25 MiB more memory per container (cgroup peak) and 5 to 30 MiB more RSS: the .NET runtime and its heap. Java and Go builds use slightly less.
 * CPU-bound workloads (golang, gcc, java, postgres) run at Go's speed or faster; ptrace postgres runs 8 to 22% faster under C#.
 
