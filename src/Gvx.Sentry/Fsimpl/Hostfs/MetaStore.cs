@@ -65,7 +65,8 @@ internal sealed class MetaLockHandle
     // mapMetaLock: maps the first page read-only and shared once the file covers the header.
     private void Map()
     {
-        if (HostRoot.FstatInfo(Fd, out HostInfo info) != Errno.NOERRNO || info.Size < HeaderBytes)
+        // Windows reads the header through ReadFile (meta_lock_windows.go maps it with CreateFileMapping).
+        if (OperatingSystem.IsWindows() || HostRoot.FstatInfo(Fd, out HostInfo info) != Errno.NOERRNO || info.Size < HeaderBytes)
         {
             return;
         }
@@ -211,7 +212,7 @@ internal sealed class MetaLockHandle
         {
             Posix.Munmap(raw, len);
         }
-        return HostRoot.FromResult(Posix.Close(Fd));
+        return HostRoot.CloseFd(Fd);
     }
 }
 
@@ -380,22 +381,18 @@ public sealed partial class Workspace
         long off = 0;
         while (true)
         {
-            long r = Posix.Pread(fd, chunk, off);
-            if (r == -(long)Errno.EINTR)
-            {
-                continue;
-            }
-            if (r < 0)
-            {
-                data = [];
-                return HostSys.Err(r);
-            }
-            if (r == 0)
+            Errno err = HostRoot.ReadAt(fd, chunk, off, out int r);
+            buf.AddRange(chunk.AsSpan(0, r));
+            off += r;
+            if (err == GoErr.EOF)
             {
                 break;
             }
-            buf.AddRange(chunk.AsSpan(0, (int)r));
-            off += r;
+            if (err != Errno.NOERRNO)
+            {
+                data = [];
+                return err;
+            }
         }
         data = [.. buf];
         return Errno.NOERRNO;
@@ -412,7 +409,7 @@ public sealed partial class Workspace
         }
         Errno serr = HostRoot.FstatInfo(fd, out info);
         Errno rerr = ReadAll(fd, out raw);
-        Errno cerr = HostRoot.FromResult(Posix.Close(fd));
+        Errno cerr = HostRoot.CloseFd(fd);
         return serr != Errno.NOERRNO ? serr : rerr != Errno.NOERRNO ? rerr : cerr;
     }
 
@@ -768,7 +765,7 @@ public sealed partial class Workspace
         }
         byte[] tail = new byte[delta];
         err = HostRoot.ReadAt(fd, tail, j.Size, out int filled);
-        Errno cerr = HostRoot.FromResult(Posix.Close(fd));
+        Errno cerr = HostRoot.CloseFd(fd);
         if (err != Errno.NOERRNO && err != GoErr.EOF)
         {
             return err;
@@ -999,17 +996,17 @@ public sealed partial class Workspace
             Errno werr = HostRoot.WriteAt(fd, snap, 0, out _);
             if (werr != Errno.NOERRNO)
             {
-                Posix.Close(fd);
+                HostRoot.Ignore(HostRoot.CloseFd(fd));
                 return $"hostfs: write {tempName}: {GoErrText(werr)}";
             }
             Errno serr = HostRoot.Fsync(fd);
             if (serr != Errno.NOERRNO)
             {
-                Posix.Close(fd);
+                HostRoot.Ignore(HostRoot.CloseFd(fd));
                 return $"hostfs: sync {tempName}: {GoErrText(serr)}";
             }
             Errno statErr = HostRoot.FstatInfo(fd, out HostInfo fInfo);
-            Errno cerr = HostRoot.FromResult(Posix.Close(fd));
+            Errno cerr = HostRoot.CloseFd(fd);
             if (cerr != Errno.NOERRNO)
             {
                 return $"hostfs: close {tempName}: {GoErrText(cerr)}";
@@ -1086,7 +1083,7 @@ public sealed partial class Workspace
     {
         int fd = _journal.Fd;
         _journal.Fd = -1;
-        return fd < 0 ? Errno.NOERRNO : HostRoot.FromResult(Posix.Close(fd));
+        return fd < 0 ? Errno.NOERRNO : HostRoot.CloseFd(fd);
     }
 
     /// <summary>The text of a host error as Go's syscall.Errno prints it.</summary>

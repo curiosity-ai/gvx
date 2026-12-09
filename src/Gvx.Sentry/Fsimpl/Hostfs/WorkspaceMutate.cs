@@ -182,13 +182,21 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            h = new HostHandle(fd, flags);
+            h = WrapLocked(rel, fd, flags);
             return Errno.NOERRNO;
         }
         finally
         {
             Mu.RUnlock();
         }
+    }
+
+    /// <summary>wrapLocked (handle_open.go): wraps fd, opened for the guest path rel, and registers the handle. The caller holds Mu.</summary>
+    internal HostHandle WrapLocked(string rel, int fd, int flags)
+    {
+        var h = new HostHandle(fd, flags);
+        Handles?.Add(h, rel);
+        return h;
     }
 
     /// <summary>openHandle: openRegular that returns a handle.</summary>
@@ -212,7 +220,7 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            h = new HostHandle(fd, flags);
+            h = WrapLocked(".", fd, flags);
             return Errno.NOERRNO;
         }
         finally
@@ -241,7 +249,7 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            h = new HostHandle(fd, flags);
+            h = WrapLocked(rel, fd, flags);
             return Errno.NOERRNO;
         }
         finally
@@ -263,7 +271,7 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            h = new HostHandle(fd, HostRoot.O_RDWR);
+            h = WrapLocked(rel, fd, HostRoot.O_RDWR);
             return Errno.NOERRNO;
         }
         finally
@@ -414,7 +422,7 @@ public sealed partial class Workspace
                 }
                 if (err != Errno.NOERRNO)
                 {
-                    Interop.Posix.Close(fd);
+                    HostRoot.Ignore(HostRoot.CloseFd(fd));
                     fd = -1;
                     HostRoot.Ignore(Host.UnlinkAt(pin.H, leaf));
                     return err;
@@ -932,6 +940,10 @@ public sealed partial class Workspace
     /// <summary>validateSymlinkTarget (workspace_open.go).</summary>
     internal static Errno ValidateSymlinkTarget(string linkRel, string target)
     {
+        if (HostRoot.SeparatorIsBackslash)
+        {
+            target = target.Replace('\\', '/');
+        }
         if (target.StartsWith('/'))
         {
             return ErrPathTraversal;
@@ -1510,9 +1522,20 @@ public sealed partial class Workspace
                     }
                     try
                     {
+                        if (dstExists && dst.IsDir() && !dst.Virtual && !HostRoot.RenameReplacesDir)
+                        {
+                            err = Host.RmdirAt(newPin!.H, dstLeaf);
+                            if (err != Errno.NOERRNO)
+                            {
+                                demoted = RollbackDemotedLocked(demotedRecs);
+                                return err;
+                            }
+                        }
+                        QuiescedTree? quiesced = Handles?.Quiesce(oldRel);
                         err = Host.RenameAt(oldPin!.H, srcLeaf, newPin!.H, dstLeaf);
                         if (err != Errno.NOERRNO)
                         {
+                            quiesced?.Finish(false, "");
                             demoted = RollbackDemotedLocked(demotedRecs);
                             return err;
                         }
@@ -1527,6 +1550,7 @@ public sealed partial class Workspace
                         MoveAltTree(oldRel, newRel);
                         DropAlt(oldParent, oldName);
                         SetAlt(newParent, newName, dstLeaf);
+                        quiesced?.Finish(true, newRel);
                         MoveRecordLocked(src, dst, dstExists, oldRel, newRel, WallNow());
                         if (demotedRecs is { Count: > 0 })
                         {
@@ -1969,6 +1993,7 @@ public sealed partial class Workspace
                         return err;
                     }
                     RemoveDirNameLocked(newParent, newName, dstLeaf);
+                    Handles?.Detach(newRel);
                 }
                 if (dstExists && dst.Key != newKey)
                 {
@@ -2074,6 +2099,11 @@ public sealed partial class Workspace
         MoveAltTree(oldRel, newRel);
         DropAlt(oldParent, oldName);
         SetAlt(newParent, newName, dstLeaf);
+        if (dstExists)
+        {
+            Handles?.Detach(newRel);
+        }
+        Handles?.MoveFile(oldRel, newRel);
         MoveRecordLocked(src, dst, dstExists, oldRel, newRel, WallNow());
     }
 
@@ -2371,6 +2401,7 @@ public sealed partial class Workspace
                 return err;
             }
             last = e.Info.Nlink <= 1;
+            Handles?.Detach(rel);
             RemoveDirNameLocked(parent, name, leaf);
             DropAlt(parent, name);
             if (last || e.Key.IsPath)
@@ -2601,7 +2632,7 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            Errno cerr = HostRoot.FromResult(Interop.Posix.Close(fd));
+            Errno cerr = HostRoot.CloseFd(fd);
             if (cerr != Errno.NOERRNO)
             {
                 Host.Unlink(hostRel);
@@ -2891,7 +2922,7 @@ public sealed partial class Workspace
     {
         if (t.H is not null)
         {
-            return fn(t.H.FD);
+            return t.H.With(fn);
         }
         if (t.Rel.Length == 0)
         {
@@ -2941,7 +2972,7 @@ public sealed partial class Workspace
                     }
                     finally
                     {
-                        Interop.Posix.Close(fd);
+                        HostRoot.Ignore(HostRoot.CloseFd(fd));
                     }
                 }
                 finally

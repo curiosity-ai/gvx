@@ -314,7 +314,9 @@ public sealed partial class Workspace
         {
             return Errno.NOERRNO;
         }
-        return ErrHostUnsupported;
+        Errno err = Host.ExistsByID(RawID(k.Id), out bool found);
+        gone = !found && err == Errno.NOERRNO;
+        return err;
     }
 
     private void EndSearch(OrphanCollector c)

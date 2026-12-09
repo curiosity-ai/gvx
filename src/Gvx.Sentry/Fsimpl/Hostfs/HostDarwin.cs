@@ -258,7 +258,8 @@ internal static class HostSys
         return r == -DarwinLayout.ENOTSUP ? DarwinFs.Fsync(fd) : r;
     }
 
-    public static int Flock(int fd, int op) => Darwin ? DarwinFs.Flock(fd, op) : Posix.Flock(fd, op);
+    public static int Flock(int fd, int op) =>
+        OperatingSystem.IsWindows() ? WinHost.Flock(WinFds.Get(fd), op) : Darwin ? DarwinFs.Flock(fd, op) : Posix.Flock(fd, op);
 
     /// <summary>The f_type (Linux) of the volume of fd, or 0.</summary>
     public static long LinuxFsType(int fd)
@@ -290,6 +291,10 @@ internal static class HostSys
     public static Errno StatPath(ReadOnlySpan<byte> cpath, bool follow, out HostInfo info)
     {
         info = default;
+        if (OperatingSystem.IsWindows())
+        {
+            return WinHost.StatPath(System.Text.Encoding.UTF8.GetString(cpath[..^1]), follow, out info);
+        }
         if (Darwin)
         {
             Span<byte> st = stackalloc byte[DarwinLayout.StatBytes];
