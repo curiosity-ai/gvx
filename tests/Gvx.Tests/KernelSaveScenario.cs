@@ -126,6 +126,11 @@ internal static class KernelSaveScenario
             "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
         ],
         "whiteout" => ["fs mount devtmpfs", "fs mknod 0 wh1 0o20000 0 0", "fs mknod 0 wh2 0o20000 0 0", "fs open 0 / 0x10000"],
+        "overlaymf" =>
+        [
+            "fs mount tmpfs", "fs open 0 low 0x42", "sock fwrite 0 6c6f776572", "close 1 0", "fs pmount /", "fs overlay 1 0",
+            "fs open 2 low 0x2", "sock fwrite 0 4c", "fs open 2 new.txt 0x42", "sock fwrite 1 6e6577", "fs open 2 / 0x10000",
+        ],
         "overlay" =>
         [
             "fs mount tmpfs", "fs mkdir 0 dir 0o755", "fs open 0 dir/low 0x42", "sock fwrite 0 6c6f776572", "fs open 0 ro 0x42",
@@ -240,6 +245,11 @@ internal static class KernelSaveScenario
             "fs openat 1 ../new.txt 0", "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../new.txt", "fs stat 1 ../gone",
         ],
         "whiteout" => ["fs stat 0 wh1", "fs mknodat 0 wh3 0o20000 0 0", "fs stat 0 wh2", "fs stat 0 wh3"],
+        "overlaymf" =>
+        [
+            "sock fread 0 16", "fs stat 2 low", "fs stat 2 new.txt", "sock fwrite 1 2b", "fs openat 2 new.txt 0",
+            "sock fread 3 16", "fs openat 2 big 0x42", "sock fwrite 4 626967", "fs getdents 2",
+        ],
         "overlay" =>
         [
             "sock fread 1 16", "sock fread 2 16", "fs getdents 0", "fs getdents 4", "fs stat 0 ro", "fs stat 0 dir/low",
@@ -508,7 +518,7 @@ internal static class KernelSaveScenario
         // The gofer trees as the scenario's save leaves them; built now,
         // before the restore starts.
         Func<IContext, IContext> gofer = KernelSaveGofer.RestoreContext(name, Script(name));
-        return ctx => gofer(KernelSaveHost.RestoreContext(Script(name), KernelSaveExt4.RestoreContext(name, Script(name), ctx)));
+        return ctx => gofer(KernelSaveHost.RestoreContext(Script(name), KernelSaveFs.PrivateRestoreContext(Script(name), KernelSaveExt4.RestoreContext(name, Script(name), ctx))));
     }
 
     /// <summary>Builds the fixture of a scenario and runs its script; dispose the scope after use.</summary>

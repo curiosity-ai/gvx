@@ -334,13 +334,24 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
     {
         internal static Filesystem? Load(ModelLoader l, M.Filesystem? m) => l.Obj(m, m =>
         {
-            if (!m.mf.ContainerName.IsEmpty || !m.mf.Path.IsEmpty)
-            {
-                throw new StateException("tmpfs filesystems on private memory files are not restored by the port");
-            }
             // Go: loadMf.
+            var rid = new Checkpoint.ResourceID(L.Str(m.mf.ContainerName), L.Str(m.mf.Path));
+            Pgalloc.MemoryFile mf;
+            if (!rid.Ok())
+            {
+                mf = Pgalloc.MemoryFile.FromContext(l.Ctx)!;
+            }
+            else
+            {
+                Dictionary<Checkpoint.ResourceID, Pgalloc.MemoryFile> mfmap = Pgalloc.MemoryFile.MemoryFileMapFromContext(l.Ctx)
+                    ?? throw new StateException("CtxMemoryFileMap was not provided");
+                if (!mfmap.TryGetValue(rid, out mf!))
+                {
+                    throw new StateException($"Memory file for {GoText.Quote(rid.ToString())} not found in CtxMemoryFileMap");
+                }
+            }
             var fs = new Filesystem(
-                Pgalloc.MemoryFile.FromContext(l.Ctx)!,
+                mf,
                 Ktime.KtimeLoad.ClockFromModel(l, m.clock),
                 m.devMinor,
                 L.Str(m.mopts),

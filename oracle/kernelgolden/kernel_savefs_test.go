@@ -16,17 +16,22 @@ package kernelgolden
 //	fs unlink <mnt> <path>                    unlink a file below a mount's root
 //	fs mknodat <dirfd> <path> <mode> <maj> <min>  create a device file relative to a directory fd
 //	fs overlay <upper> <lower>...             mount an overlay of mounts' roots; print its index
+//	fs pmount <path>                          mount a tmpfs on a private MemoryFile; print its index
 
 import (
 	"fmt"
+	"os"
 	"reflect"
 	"sort"
 	"strconv"
 	"strings"
+	"z.gfire.dev/gvx/pkg/context"
 
 	"z.gfire.dev/gvx/pkg/abi/linux"
 	"z.gfire.dev/gvx/pkg/atomicbitops"
 	"z.gfire.dev/gvx/pkg/fspath"
+	"z.gfire.dev/gvx/pkg/memutil"
+	"z.gfire.dev/gvx/pkg/sentry/checkpoint"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroupfs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/devtmpfs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/ext4lite"
@@ -36,6 +41,7 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/sys"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/tmpfs"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
+	"z.gfire.dev/gvx/pkg/sentry/pgalloc"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
 )
 
@@ -79,6 +85,46 @@ func kernelRegisterFS(f *kernelFixture, name string) {
 	}
 }
 
+// kernelPrivateMFs holds the paths of each fixture's "fs pmount" lines.
+var kernelPrivateMFs = map[*kernelFixture][]string{}
+
+// kernelNewPrivateMF returns a private MemoryFile on a new memfd, with the
+// options of runsc's createPrivateMemoryFile and the resource ID of a
+// filestore of container "c1" mounted at path.
+func kernelNewPrivateMF(f *kernelFixture, path string) *pgalloc.MemoryFile {
+	fd, err := memutil.CreateMemFD("kernel-golden-private", 0)
+	if err != nil {
+		f.t.Fatalf("CreateMemFD: %v", err)
+	}
+	mf, err := pgalloc.NewMemoryFile(os.NewFile(uintptr(fd), "kernel-golden-private"), pgalloc.MemoryFileOpts{
+		DiskBackedFile:          true,
+		DecommitOnDestroy:       true,
+		DisableMemoryAccounting: true,
+		DisableIMAWorkAround:    true,
+		ResourceID:              checkpoint.ResourceID{ContainerName: "c1", Path: path},
+	})
+	if err != nil {
+		f.t.Fatalf("NewMemoryFile: %v", err)
+	}
+	return mf
+}
+
+// kernelPrivateRestoreContext returns ctx with the CtxMemoryFileMap of
+// f's private MemoryFiles: new empty ones that the restore loads, as
+// runsc's restore creates them before Kernel.LoadFrom.
+func kernelPrivateRestoreContext(f *kernelFixture, ctx context.Context) context.Context {
+	paths := kernelPrivateMFs[f]
+	if len(paths) == 0 {
+		return ctx
+	}
+	mfmap := make(map[checkpoint.ResourceID]*pgalloc.MemoryFile)
+	for _, p := range paths {
+		mf := kernelNewPrivateMF(f, p)
+		mfmap[mf.ResourceID()] = mf
+	}
+	return context.WithValue(ctx, pgalloc.CtxMemoryFileMap, mfmap)
+}
+
 // kernelFsOp runs one "fs" operation.
 func kernelFsOp(f *kernelFixture, line string) {
 	fmt.Fprintf(f.w, "> fs %s\n", line)
@@ -119,6 +165,24 @@ func kernelFsOp(f *kernelFixture, line string) {
 				data = fs[2]
 			}
 			mnt, err := vfsObj.MountDisconnected(t, creds, "", fs[1], &vfs.MountOptions{GetFilesystemOptions: vfs.GetFilesystemOptions{Data: data}})
+			if err != nil {
+				out = strconv.FormatInt(kernelErrno(err), 10)
+				return
+			}
+			kernelMounts[f] = append(kernelMounts[f], mnt)
+			out = strconv.Itoa(len(kernelMounts[f]) - 1)
+		case "pmount":
+			// As runsc's configureOverlay with a filestore: a tmpfs on a
+			// private MemoryFile named by the mount's path.
+			kernelPrivateMFs[f] = append(kernelPrivateMFs[f], fs[1])
+			mnt, err := vfsObj.MountDisconnected(t, creds, "", tmpfs.Name, &vfs.MountOptions{GetFilesystemOptions: vfs.GetFilesystemOptions{
+				InternalMount: true,
+				InternalData: tmpfs.FilesystemOpts{
+					RootFileType:            linux.S_IFDIR,
+					DisableDefaultSizeLimit: true,
+					MemoryFile:              kernelNewPrivateMF(f, fs[1]),
+				},
+			}})
 			if err != nil {
 				out = strconv.FormatInt(kernelErrno(err), 10)
 				return

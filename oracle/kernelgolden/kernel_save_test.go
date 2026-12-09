@@ -871,6 +871,33 @@ var kernelSaveScenarios = []struct {
 		"fs getdents 7",
 		"fs stat 4 low",
 	}},
+	// The overlay of runsc's root with a filestore: the upper tmpfs is on
+	// a private MemoryFile, which SaveTo writes after the main one and
+	// LoadFrom loads into the MemoryFile of the restore context. A copied
+	// up file and a new file hold pages of the private MemoryFile.
+	{"overlaymf", []string{
+		"fs mount tmpfs",
+		"fs open 0 low 0x42",
+		"sock fwrite 0 6c6f776572",
+		"close 1 0",
+		"fs pmount /",
+		"fs overlay 1 0",
+		"fs open 2 low 0x2",
+		"sock fwrite 0 4c",
+		"fs open 2 new.txt 0x42",
+		"sock fwrite 1 6e6577",
+		"fs open 2 / 0x10000",
+	}, []string{
+		"sock fread 0 16",
+		"fs stat 2 low",
+		"fs stat 2 new.txt",
+		"sock fwrite 1 2b",
+		"fs openat 2 new.txt 0",
+		"sock fread 3 16",
+		"fs openat 2 big 0x42",
+		"sock fwrite 4 626967",
+		"fs getdents 2",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a

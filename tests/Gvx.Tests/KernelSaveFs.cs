@@ -76,6 +76,48 @@ internal static class KernelSaveFs
         return st.Mounts.Count - 1;
     }
 
+    /// <summary>
+    /// A private MemoryFile on a new memfd, with the options of runsc's
+    /// createPrivateMemoryFile and the resource ID of a filestore of
+    /// container "c1" mounted at path (Go kernelNewPrivateMF).
+    /// </summary>
+    internal static Gvx.Sentry.Pgalloc.MemoryFile NewPrivateMF(string path)
+    {
+        Gvx.Memutil.Memutil.CreateMemFD("kernel-golden-private", 0, out long memfd);
+        var opts = new Gvx.Sentry.Pgalloc.MemoryFileOpts
+        {
+            DiskBackedFile = true,
+            DecommitOnDestroy = true,
+            DisableMemoryAccounting = true,
+            DisableIMAWorkAround = true,
+            ResourceID = new Gvx.Sentry.Checkpoint.ResourceID("c1", path),
+        };
+        if (Gvx.Sentry.Pgalloc.MemoryFile.NewMemoryFile(memfd, opts, out var mf) != Errors.Errno.NOERRNO)
+        {
+            throw new InvalidOperationException("NewMemoryFile failed");
+        }
+        return mf!;
+    }
+
+    /// <summary>
+    /// Returns ctx with the CtxMemoryFileMap of the script's "fs pmount"
+    /// lines: new empty private MemoryFiles that the restore loads (Go
+    /// kernelPrivateRestoreContext).
+    /// </summary>
+    public static IContext PrivateRestoreContext(string[]? script, IContext ctx)
+    {
+        var mfmap = new Dictionary<Gvx.Sentry.Checkpoint.ResourceID, Gvx.Sentry.Pgalloc.MemoryFile>();
+        foreach (string line in script ?? [])
+        {
+            if (line.StartsWith("fs pmount ", StringComparison.Ordinal))
+            {
+                Gvx.Sentry.Pgalloc.MemoryFile mf = NewPrivateMF(line["fs pmount ".Length..]);
+                mfmap[mf.ResourceID()] = mf;
+            }
+        }
+        return mfmap.Count == 0 ? ctx : Gvx.Sentry.Pgalloc.MemoryFile.WithMemoryFileMap(ctx, mfmap);
+    }
+
     private static long N(string s) => s.StartsWith("0o", StringComparison.Ordinal)
         ? Convert.ToInt64(s[2..], 8)
         : s.StartsWith("0x", StringComparison.Ordinal) ? Convert.ToInt64(s[2..], 16) : long.Parse(s, CultureInfo.InvariantCulture);
@@ -119,6 +161,33 @@ internal static class KernelSaveFs
                     Register(f, st, fs[1]);
                     var opts = new MountOptions { GetFilesystemOptions = new GetFilesystemOptions { Data = fs.Length > 2 ? fs[2] : "" } };
                     Errors.Errno err = vfsObj.MountDisconnected(t, creds, "", fs[1], opts, out Mount? mnt);
+                    if (err != Errors.Errno.NOERRNO)
+                    {
+                        output = Errno(err);
+                        return;
+                    }
+                    st.Mounts.Add(mnt!);
+                    output = (st.Mounts.Count - 1).ToString(CultureInfo.InvariantCulture);
+                    break;
+                }
+                case "pmount":
+                {
+                    // As runsc's configureOverlay with a filestore: a tmpfs on
+                    // a private MemoryFile named by the mount's path.
+                    var opts = new MountOptions
+                    {
+                        GetFilesystemOptions = new GetFilesystemOptions
+                        {
+                            InternalMount = true,
+                            InternalData = new Gvx.Sentry.Fsimpl.Tmpfs.FilesystemOpts
+                            {
+                                RootFileType = (ushort)Gvx.Abi.Linux.S_IFDIR,
+                                DisableDefaultSizeLimit = true,
+                                MemoryFile = NewPrivateMF(fs[1]),
+                            },
+                        },
+                    };
+                    Errors.Errno err = vfsObj.MountDisconnected(t, creds, "", "tmpfs", opts, out Mount? mnt);
                     if (err != Errors.Errno.NOERRNO)
                     {
                         output = Errno(err);
