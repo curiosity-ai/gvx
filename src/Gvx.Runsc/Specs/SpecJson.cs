@@ -904,7 +904,19 @@ public static class SpecJson
                     {
                         return tm;
                     }
-                    Error ??= $"parsing time {GoText.Quote(Encoding.UTF8.GetString(b[start..end]))} as \"\\\"2006-01-02T15:04:05Z07:00\\\"\": cannot parse";
+                    if (b[start] == 'n')
+                    {
+                        // Go: Time.UnmarshalJSON ignores null.
+                        return cur;
+                    }
+                    if (b[start] != '"')
+                    {
+                        // Go: encoding/json reports a type error for a non-string time.
+                        Fail(Kind(b, start, end), t);
+                        return cur;
+                    }
+                    Error ??= GoTimeParse.Rfc3339Error(GoJsonSyntax.Unquote(b[start..end]))
+                        ?? $"parsing time {GoText.Quote(Encoding.UTF8.GetString(b[start..end]))} as \"\\\"2006-01-02T15:04:05Z07:00\\\"\": cannot parse";
                     return cur;
                 }
                 default:

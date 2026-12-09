@@ -132,7 +132,7 @@ public sealed record ReturnTarget(NetworkProtocolNumber NetworkProtocol) : ITarg
 }
 
 /// <summary>Rewrites the destination address and port (stack.DNATTarget).</summary>
-public sealed record DNATTarget : ITarget
+public sealed partial record DNATTarget : ITarget
 {
     /// <summary>The new destination address.</summary>
     public Address Addr { get; init; }
