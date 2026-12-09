@@ -280,16 +280,10 @@ public static partial class Rungvx
         return 0;
     }
 
-    /// <summary>time.Now, or GVX_RUNGVX_NOW (RFC 3339) for deterministic tests.</summary>
-    internal static GoTime Now()
-    {
-        string? pinned = Environment.GetEnvironmentVariable("GVX_RUNGVX_NOW");
-        if (pinned is not null && GoTime.TryParseRfc3339(pinned, out GoTime t))
-        {
-            return t;
-        }
-        return GoTime.Now();
-    }
+    /// <summary>time.Now; tests pin it to replay goldens that run in a synctest bubble.</summary>
+    internal static Func<GoTime> NowFunc = GoTime.Now;
+
+    internal static GoTime Now() => NowFunc();
 
     internal static string FormatCreatedAt(GoTime created) =>
         created.IsZero() ? "" : GoTimeLayout.Format(created.UTC(), "2006-01-02 15:04:05 -0700 MST");

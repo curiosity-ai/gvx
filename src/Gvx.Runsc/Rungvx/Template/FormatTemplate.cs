@@ -651,13 +651,13 @@ internal sealed class FormatTemplate
             }
             if (v.Kind == GoKind.Ptr)
             {
-                (TV d, _) = Indirect(v);
-                if (v.V is null || !d.IsValid)
+                // fmt prints a nil pointer as <nil>.
+                if (v.V is null)
                 {
-                    wr.Append("<no value>");
+                    wr.Append("<nil>");
                     return;
                 }
-                v = d;
+                v = Indirect(v).Val;
             }
             wr.Append(GoFmt.Sprint([v]));
         }
