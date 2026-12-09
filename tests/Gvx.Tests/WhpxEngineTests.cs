@@ -139,7 +139,8 @@ public sealed class WhpxEngineTests
         }
         else
         {
-            Assert.Equal(["ptrace", "systrap"], Platforms.Names());
+            Assert.Equal(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64
+                ? ["ptrace", "systrap", "kvm"] : ["ptrace", "systrap"], Platforms.Names());
         }
     }
 

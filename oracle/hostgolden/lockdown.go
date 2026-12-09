@@ -47,6 +47,13 @@ func hostlockdownStep(w *bufio.Writer) error {
 // runs the result as a temporary module whose path sits under
 // z.gfire.dev/gvx, so the copy may import the tree's internal/ packages.
 func runModuleShadow(src, pkg, emitDir, emitter, module, out string) error {
+	return runModuleShadowFiles(src, pkg, []string{filepath.Join(emitDir, emitter)}, module, out)
+}
+
+// runModuleShadowFiles is runModuleShadow with several files of oracle/,
+// each named by its path below oracle/ and copied without its first build
+// line.
+func runModuleShadowFiles(src, pkg string, emitters []string, module, out string) error {
 	od, err := oracleDir()
 	if err != nil {
 		return err
@@ -102,13 +109,15 @@ func runModuleShadow(src, pkg, emitDir, emitter, module, out string) error {
 			return err
 		}
 	}
-	b, err := os.ReadFile(filepath.Join(od, emitDir, emitter))
-	if err != nil {
-		return err
-	}
-	s := buildLine.ReplaceAllString(string(b), "")
-	if err := os.WriteFile(filepath.Join(tmp, "zz_"+emitter), []byte(s), 0o644); err != nil {
-		return err
+	for _, emitter := range emitters {
+		b, err := os.ReadFile(filepath.Join(od, emitter))
+		if err != nil {
+			return err
+		}
+		s := buildLine.ReplaceAllString(string(b), "")
+		if err := os.WriteFile(filepath.Join(tmp, "zz_"+filepath.Base(emitter)), []byte(s), 0o644); err != nil {
+			return err
+		}
 	}
 	abs, err := filepath.Abs(out)
 	if err != nil {
