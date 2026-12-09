@@ -11,7 +11,7 @@ namespace Gvx.Tests;
 [Collection(KernelFixtureCollection.Name)]
 public sealed class KernelSaveGoldenTests
 {
-    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds", "gofer"];
+    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds", "gofer", "goferdirect"];
 
     /// <summary>
     /// The state model holds every field Go saves: a Go checkpoint loads into
@@ -50,8 +50,8 @@ public sealed class KernelSaveGoldenTests
         }
         byte[] golden = Golden.Bytes("kernelsave", name + ".state");
         byte[] saved = KernelSaveScenario.Save(name, graphEngine: false);
-        string want = StateCanon.KernelText(new MemoryStream(golden), ProcessGlobals);
-        string got = StateCanon.KernelText(new MemoryStream(saved), ProcessGlobals);
+        string want = StateCanon.KernelText(new MemoryStream(golden), MaskOf(name));
+        string got = StateCanon.KernelText(new MemoryStream(saved), MaskOf(name));
         AssertCanon(want, got);
     }
 
@@ -84,8 +84,8 @@ public sealed class KernelSaveGoldenTests
         long mfStart = r.Position;
         var rest = new MemoryStream();
         r.CopyTo(rest);
-        string want = StateCanon.KernelText(new MemoryStream(ThroughGraph(golden)), ProcessGlobals);
-        string got = StateCanon.KernelText(new MemoryStream([.. w.ToArray(), .. LegacyTail(rest.ToArray())]), ProcessGlobals);
+        string want = StateCanon.KernelText(new MemoryStream(ThroughGraph(golden)), MaskOf(name));
+        string got = StateCanon.KernelText(new MemoryStream([.. w.ToArray(), .. LegacyTail(rest.ToArray())]), MaskOf(name));
         AssertCanon(want, got);
         Assert.True(mfStart > 0);
     }
@@ -130,7 +130,7 @@ public sealed class KernelSaveGoldenTests
         byte[] want = Golden.Bytes("kernelsave", name + ".reload.state");
         KernelTestFixture f = KernelTestFixture.Restore(golden, null, KernelSaveScenario.RestoreContext(name));
         byte[] saved = KernelSaveScenario.Save(f, graphEngine: false);
-        AssertCanon(StateCanon.KernelText(new MemoryStream(want), ProcessGlobals), StateCanon.KernelText(new MemoryStream(saved), ProcessGlobals));
+        AssertCanon(StateCanon.KernelText(new MemoryStream(want), MaskOf(name)), StateCanon.KernelText(new MemoryStream(saved), MaskOf(name)));
     }
 
     /// <summary>
@@ -268,6 +268,24 @@ public sealed class KernelSaveGoldenTests
     /// kernel, and tmpfs size and inode limits follow the host memory size
     /// that runsc tests set (tmpfs.SetTotalHostMem).
     /// </summary>
+    /// <summary>
+    /// The mask of a scenario: ProcessGlobals, and for a directfs mount the
+    /// fields the host gives (Go kernelGoferHostMask): the host identity of
+    /// each file, its times, block size, size, and link count, and the host
+    /// FDs of the inodes and their mappable files.
+    /// </summary>
+    internal static Func<string, string, string, string?> MaskOf(string name) =>
+        name == "goferdirect" ? static (t, f, text) => ProcessGlobals(t, f, text) ?? GoferHost(t, f) : ProcessGlobals;
+
+    private static string? GoferHost(string type, string field) => (type, field) switch
+    {
+        ("pkg/sentry/fsimpl/gofer.inoKey", _) => "*",
+        ("pkg/sentry/fsimpl/gofer.inode", "atime" or "mtime" or "ctime" or "btime" or "btimeValid" or "blockSize" or "size" or "nlink") => "*",
+        ("pkg/sentry/fsimpl/gofer.directfsInode", "controlFD") => "*",
+        ("pkg/sentry/fsutil.MmapCachedFile", "fd") => "*",
+        _ => null,
+    };
+
     internal static string? ProcessGlobals(string type, string field, string text) => (type, field) switch
     {
         ("pkg/sentry/kernel.PIDNamespace", "id") => "*",

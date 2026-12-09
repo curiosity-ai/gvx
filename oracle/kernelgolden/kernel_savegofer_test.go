@@ -7,6 +7,10 @@ package kernelgolden
 //	              connection and mount the gofer client on it, disconnected,
 //	              with the unique ID "/gofer<n>"; print the index of the
 //	              mount among the fixture's "fs mount" mounts
+//	gofer dmount  serve a new host directory (kernelGoferHostTree) with the
+//	              real gofer server (runsc/gofer/fs), which donates the
+//	              mount point's host FD, and mount the client on it in
+//	              directfs mode with virtual inode numbers; print as mount
 //
 // The memfs fixture is lisafs_memfs_copy_test.go, which scripts/gen.sh
 // copies from oracle/lisafs_memfs_test.go; its C# twin is
@@ -26,6 +30,9 @@ import (
 	"strconv"
 	"sync"
 
+	"os"
+	"path/filepath"
+
 	"golang.org/x/sys/unix"
 
 	"z.gfire.dev/gvx/pkg/lisafs"
@@ -34,12 +41,44 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
 	"z.gfire.dev/gvx/pkg/unet"
+	"z.gfire.dev/gvx/runsc/config"
+	fsgofer "z.gfire.dev/gvx/runsc/gofer/fs"
 )
 
 // kernelGoferMount is one gofer mount of a fixture.
 type kernelGoferMount struct {
-	srv      *memFS
+	srv      kernelGoferSrv
 	uniqueID checkpoint.ResourceID
+}
+
+// kernelGoferSrv names the tree a connection serves: a memfs tree, or a
+// host directory.
+type kernelGoferSrv struct {
+	mem  *memFS
+	host string
+}
+
+// kernelGoferHostTree makes the host directory of a "gofer dmount" under
+// dir: hfile (0644, "hostdata"), hdir (0755), and hdir/inner (0600, "in").
+// tests/Gvx.Tests/KernelSaveGofer.cs makes the same tree.
+func kernelGoferHostTree(f *kernelFixture, dir string) string {
+	root := filepath.Join(dir, "goferhost")
+	mk := func(err error) {
+		if err != nil {
+			f.t.Fatalf("host tree: %v", err)
+		}
+	}
+	mk(os.Mkdir(root, 0o755))
+	mk(os.WriteFile(filepath.Join(root, "hfile"), []byte("hostdata"), 0o644))
+	mk(os.Mkdir(filepath.Join(root, "hdir"), 0o755))
+	mk(os.WriteFile(filepath.Join(root, "hdir", "inner"), []byte("in"), 0o600))
+	for _, c := range []struct {
+		path string
+		mode os.FileMode
+	}{{"", 0o755}, {"hfile", 0o644}, {"hdir", 0o755}, {"hdir/inner", 0o600}} {
+		mk(os.Chmod(filepath.Join(root, c.path), c.mode))
+	}
+	return root
 }
 
 // kernelGoferMounts holds the gofer mounts of each fixture, in "gofer
@@ -50,7 +89,7 @@ var kernelGoferMounts = map[*kernelFixture][]kernelGoferMount{}
 // bubbles, for a connection to a tree; kernelGoferFDs returns the client
 // fd. Both channels are made outside the bubbles too.
 var (
-	kernelGoferReqs chan *memFS
+	kernelGoferReqs chan kernelGoferSrv
 	kernelGoferFDs  chan int
 )
 
@@ -82,7 +121,7 @@ func kernelStartGoferServer() {
 	if kernelGoferReqs != nil {
 		return
 	}
-	kernelGoferReqs = make(chan *memFS)
+	kernelGoferReqs = make(chan kernelGoferSrv)
 	kernelGoferFDs = make(chan int)
 	go func() {
 		for srv := range kernelGoferReqs {
@@ -91,7 +130,22 @@ func kernelStartGoferServer() {
 			if err != nil {
 				panic(err)
 			}
-			conn, err := server.CreateConnection(serverSock, "/", lisafs.ConnectionOpts{}, &memConnImpl{fs: srv, maxSize: 1 << 20, supported: memAllMIDs()})
+			var conn *lisafs.Connection
+			if srv.mem != nil {
+				conn, err = server.CreateConnection(serverSock, "/", lisafs.ConnectionOpts{}, &memConnImpl{fs: srv.mem, maxSize: 1 << 20, supported: memAllMIDs()})
+			} else {
+				impl := fsgofer.NewConnectionImpl(&fsgofer.Config{
+					HostUDS:            config.HostUDSAll,
+					HostFifo:           config.HostFifoOpen,
+					RUID:               os.Getuid(),
+					EUID:               os.Geteuid(),
+					RGID:               os.Getgid(),
+					EGID:               os.Getegid(),
+					Groups:             []int{0},
+					DonateMountPointFD: true,
+				})
+				conn, err = server.CreateConnection(serverSock, srv.host, fsgofer.ConnectionOpts(false), impl)
+			}
 			if err != nil {
 				panic(err)
 			}
@@ -110,7 +164,7 @@ func kernelStartGoferServer() {
 
 // kernelGoferConnect returns a client fd, pinned at to, of a new
 // connection to srv.
-func kernelGoferConnect(f *kernelFixture, srv *memFS, to int) int {
+func kernelGoferConnect(f *kernelFixture, srv kernelGoferSrv, to int) int {
 	kernelGoferActive = true
 	kernelGoferReqs <- srv
 	return kernelHostPin(f, <-kernelGoferFDs, to)
@@ -119,7 +173,7 @@ func kernelGoferConnect(f *kernelFixture, srv *memFS, to int) int {
 // kernelGoferOp runs one "gofer" operation.
 func kernelGoferOp(f *kernelFixture, line string) {
 	fmt.Fprintf(f.w, "> gofer %s\n", line)
-	if line != "mount" {
+	if line != "mount" && line != "dmount" {
 		f.t.Fatalf("unknown gofer op %q", line)
 	}
 	vfsObj := f.k.VFS()
@@ -131,7 +185,20 @@ func kernelGoferOp(f *kernelFixture, line string) {
 		vfsObj.MustRegisterFilesystemType(gofer.Name, &gofer.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{})
 	}
 	n := len(kernelGoferMounts[f])
-	m := kernelGoferMount{srv: newMemServerFS(), uniqueID: checkpoint.ResourceID{Path: fmt.Sprintf("/gofer%d", n)}}
+	m := kernelGoferMount{uniqueID: checkpoint.ResourceID{Path: fmt.Sprintf("/gofer%d", n)}}
+	data := ""
+	if line == "mount" {
+		m.srv.mem = newMemServerFS()
+	} else {
+		m.srv.host = kernelGoferHostTree(f, f.t.TempDir())
+		if fsgofer.ProcSelfFD() < 0 {
+			if err := fsgofer.OpenProcSelfFD("/proc/self/fd"); err != nil {
+				f.t.Fatalf("OpenProcSelfFD: %v", err)
+			}
+		}
+		gofer.SetProcSelfFD(fsgofer.ProcSelfFD())
+		data = ",virtual_inode_numbers,directfs"
+	}
 	fd := kernelGoferConnect(f, m.srv, 4200+n)
 	kernelGoferMounts[f] = append(kernelGoferMounts[f], m)
 	var out string
@@ -139,7 +206,7 @@ func kernelGoferOp(f *kernelFixture, line string) {
 		mnt, err := vfsObj.MountDisconnected(t, t.Credentials(), "", gofer.Name, &vfs.MountOptions{
 			GetFilesystemOptions: vfs.GetFilesystemOptions{
 				InternalMount: true,
-				Data:          fmt.Sprintf("trans=fd,rfdno=%d,wfdno=%d", fd, fd),
+				Data:          fmt.Sprintf("trans=fd,rfdno=%d,wfdno=%d", fd, fd) + data,
 				InternalData:  gofer.InternalFilesystemOptions{UniqueID: m.uniqueID},
 			},
 		})
@@ -152,6 +219,28 @@ func kernelGoferOp(f *kernelFixture, line string) {
 		out = strconv.Itoa(len(kernelMounts[f]) - 1)
 	})
 	fmt.Fprintf(f.w, "= %s\n", out)
+}
+
+// kernelGoferHostMask names the saved fields of a directfs mount that the
+// host gives: the host identity of each file, its times, block size, size,
+// and link count (directories differ by host file system), and the host
+// FDs of the inodes and their mappable files.
+// A golden stream is kept while only these fields change.
+func kernelGoferHostMask(typ, field string) bool {
+	switch typ {
+	case "pkg/sentry/fsimpl/gofer.inoKey":
+		return true
+	case "pkg/sentry/fsimpl/gofer.inode":
+		switch field {
+		case "atime", "mtime", "ctime", "btime", "btimeValid", "blockSize", "size", "nlink":
+			return true
+		}
+	case "pkg/sentry/fsimpl/gofer.directfsInode":
+		return field == "controlFD"
+	case "pkg/sentry/fsutil.MmapCachedFile":
+		return field == "fd"
+	}
+	return false
 }
 
 // kernelGoferRestoreFDs adds a new connection to the tree of each of f's

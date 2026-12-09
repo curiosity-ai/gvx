@@ -775,6 +775,39 @@ var kernelSaveScenarios = []struct {
 		"fs stat 1 ../newdir",
 		"fs stat 1 ../gone",
 	}},
+	// A host directory served by the real gofer server and mounted in
+	// directfs mode: the gofer scenario's files and fds, with no directory
+	// listing (its order and offsets are the host file system's). The
+	// restore reopens every file on a new connection to the same
+	// directory.
+	{"goferdirect", []string{
+		"gofer dmount",
+		"fs open 0 hfile 0x2",
+		"sock fwrite 0 414243",
+		"fs open 0 hdir 0x10000",
+		"fs open 0 hdir/inner 0",
+		"sock fread 2 1",
+		"fs open 0 new.txt 0x42",
+		"sock fwrite 3 6869",
+		"fs symlink 0 sl hfile",
+		"fs mkdir 0 newdir 0o755",
+		"fs open 0 gone 0x42",
+		"sock fwrite 4 64656164",
+		"fs open 0 gone 0",
+		"fs unlink 0 gone",
+	}, []string{
+		"sock fread 0 32",
+		"sock fread 2 16",
+		"sock fread 5 16",
+		"fs stat 1 inner",
+		"fs readlink 1 ../sl",
+		"sock fwrite 3 21",
+		"fs openat 1 ../new.txt 0",
+		"sock fread 6 16",
+		"sock fwrite 4 21",
+		"fs stat 1 ../new.txt",
+		"fs stat 1 ../gone",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
@@ -888,7 +921,11 @@ func TestGoldenKernelSaveErrors(t *testing.T) {
 // order and object numbering differ.
 func kernelWriteState(t *testing.T, dir, name string, state []byte) []byte {
 	old, err := os.ReadFile(filepath.Join("..", "..", "tests", "golden", "kernelsave", name))
-	if err == nil && statecanon.SameGraph(old, state) {
+	var mask statecanon.Mask
+	if strings.HasPrefix(name, "goferdirect.") {
+		mask = kernelGoferHostMask
+	}
+	if err == nil && statecanon.SameGraphMasked(old, state, mask) {
 		state = old
 	}
 	if err := os.WriteFile(filepath.Join(dir, name), state, 0o644); err != nil {

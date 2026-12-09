@@ -119,6 +119,12 @@ internal static class KernelSaveScenario
             "sock fread 2 4", "fs open 0 new.txt 0x42", "sock fwrite 3 6869", "fs symlink 0 sl file", "fs mkdir 0 newdir 0o755",
             "fs open 0 gone 0x42", "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
         ],
+        "goferdirect" =>
+        [
+            "gofer dmount", "fs open 0 hfile 0x2", "sock fwrite 0 414243", "fs open 0 hdir 0x10000", "fs open 0 hdir/inner 0", "sock fread 2 1",
+            "fs open 0 new.txt 0x42", "sock fwrite 3 6869", "fs symlink 0 sl hfile", "fs mkdir 0 newdir 0o755", "fs open 0 gone 0x42",
+            "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -218,6 +224,11 @@ internal static class KernelSaveScenario
         [
             "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs getdents 1", "fs stat 1 f2", "fs readlink 1 ../sl", "sock fwrite 3 21",
             "fs openat 1 ../new.txt 0", "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../newdir", "fs stat 1 ../gone",
+        ],
+        "goferdirect" =>
+        [
+            "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs stat 1 inner", "fs readlink 1 ../sl", "sock fwrite 3 21",
+            "fs openat 1 ../new.txt 0", "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../new.txt", "fs stat 1 ../gone",
         ],
         _ => null,
     };

@@ -2,8 +2,10 @@
 // oracle/kernelgolden/kernel_savegofer_test.go, and the restore FD map of
 // their checkpoints.
 //
-// Each mount serves a new tree of the memfs fixture (LisafsMemFS.cs, the
-// twin of oracle/lisafs_memfs_test.go) over a lisafs connection. A restore
+// "mount" serves a new tree of the memfs fixture (LisafsMemFS.cs, the twin
+// of oracle/lisafs_memfs_test.go) over a lisafs connection; "dmount" serves
+// a new host directory with the real gofer server, mounted in directfs
+// mode. A restore
 // connects a new server to the tree as the scenario's save left it. Go
 // restores onto the tree of the fixture it saved; the C# restore context
 // builds and saves the scenario again, which leaves the same tree, so that
@@ -21,18 +23,72 @@ namespace Gvx.Tests;
 /// <summary>Runs the "gofer" lines of the kernelsave scenarios (Go kernelGoferOp).</summary>
 internal static class KernelSaveGofer
 {
-    // The trees each fixture serves, in "gofer mount" order.
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<KernelTestFixture, List<MemFS>> s_trees = new();
+    // The trees each fixture serves, in "gofer mount" order: a MemFS or a
+    // host directory path.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<KernelTestFixture, List<object>> s_trees = new();
+
+    private static readonly string s_dir = Path.Combine(Path.GetTempPath(), "gfr-kernelsave-" + Guid.NewGuid().ToString("N"));
+
+    static KernelSaveGofer() =>
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+        {
+            try
+            {
+                Directory.Delete(s_dir, true);
+            }
+            catch (IOException)
+            {
+            }
+        };
+
+    // Makes the host directory of a "gofer dmount" (Go kernelGoferHostTree):
+    // hfile (0644, "hostdata"), hdir (0755), and hdir/inner (0600, "in").
+    private static string HostTree()
+    {
+        string root = Path.Combine(s_dir, Guid.NewGuid().ToString("N"), "goferhost");
+        Directory.CreateDirectory(root);
+        File.WriteAllText(Path.Combine(root, "hfile"), "hostdata");
+        Directory.CreateDirectory(Path.Combine(root, "hdir"));
+        File.WriteAllText(Path.Combine(root, "hdir", "inner"), "in");
+        if (OperatingSystem.IsWindows())
+        {
+            return root;
+        }
+        File.SetUnixFileMode(root, (UnixFileMode)0x1ed);
+        File.SetUnixFileMode(Path.Combine(root, "hfile"), (UnixFileMode)0x1a4);
+        File.SetUnixFileMode(Path.Combine(root, "hdir"), (UnixFileMode)0x1ed);
+        File.SetUnixFileMode(Path.Combine(root, "hdir", "inner"), (UnixFileMode)0x180);
+        return root;
+    }
 
     // The unique ID of the n-th gofer mount of a fixture.
     private static ResourceID UniqueID(int n) => new("", "/gofer" + n.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
-    // Returns the client FD of a new lisafs connection to fs.
-    private static int Connect(MemFS fs)
+    // Returns the client FD of a new lisafs connection to tree.
+    private static int Connect(object tree)
     {
         var server = new Server();
         Assert.Equal(Errno.NOERRNO, UnetSocket.SocketPair(false, out UnetSocket? clientSock, out UnetSocket? serverSock));
-        Assert.Equal(Errno.NOERRNO, server.CreateConnection(serverSock!, "/", default, new MemConnImpl(fs, 1 << 20, MemConnImpl.AllMIDs()), out Connection? conn));
+        Connection? conn;
+        if (tree is MemFS fs)
+        {
+            Assert.Equal(Errno.NOERRNO, server.CreateConnection(serverSock!, "/", default, new MemConnImpl(fs, 1 << 20, MemConnImpl.AllMIDs()), out conn));
+        }
+        else
+        {
+            var config = new Gvx.Runsc.Gofer.Fs.Config
+            {
+                HostUDS = Gvx.Runsc.HostUDS.All,
+                HostFifo = Gvx.Runsc.HostFifo.Open,
+                RUID = Gvx.Interop.Posix.Getuid(),
+                EUID = Gvx.Interop.Posix.Geteuid(),
+                RGID = Gvx.Interop.Posix.Getgid(),
+                EGID = Gvx.Interop.Posix.Getegid(),
+                Groups = [0],
+                DonateMountPointFD = true,
+            };
+            Assert.Equal(Errno.NOERRNO, server.CreateConnection(serverSock!, (string)tree, Gvx.Runsc.Gofer.Fs.Fs.ConnectionOpts(false), Gvx.Runsc.Gofer.Fs.Fs.NewConnectionImpl(config), out conn));
+        }
         server.StartConnection(conn!);
         Assert.Equal(Errno.NOERRNO, clientSock!.Release(out int fd));
         return fd;
@@ -42,14 +98,29 @@ internal static class KernelSaveGofer
     public static void Op(KernelTestFixture f, string line)
     {
         f.Out.Add("> gofer " + line);
-        if (line != "mount")
+        if (line is not ("mount" or "dmount"))
         {
             throw new InvalidOperationException($"unknown gofer op {line}");
         }
         KernelSaveFs.RegisterType(f, GoferPkg.Name);
-        List<MemFS> trees = s_trees.GetOrCreateValue(f);
+        List<object> trees = s_trees.GetOrCreateValue(f);
         int n = trees.Count;
-        MemFS tree = MemFS.NewServerFS();
+        object tree;
+        string data = "";
+        if (line == "mount")
+        {
+            tree = MemFS.NewServerFS();
+        }
+        else
+        {
+            tree = HostTree();
+            if (Gvx.Runsc.Gofer.Fs.Fs.ProcSelfFD() < 0)
+            {
+                Gvx.Runsc.Gofer.Fs.Fs.OpenProcSelfFD("/proc/self/fd");
+            }
+            GoferPkg.SetProcSelfFD(Gvx.Runsc.Gofer.Fs.Fs.ProcSelfFD());
+            data = ",virtual_inode_numbers,directfs";
+        }
         trees.Add(tree);
         int fd = Connect(tree);
         string output = "";
@@ -60,7 +131,7 @@ internal static class KernelSaveGofer
                 GetFilesystemOptions = new GetFilesystemOptions
                 {
                     InternalMount = true,
-                    Data = $"trans=fd,rfdno={fd},wfdno={fd}",
+                    Data = $"trans=fd,rfdno={fd},wfdno={fd}" + data,
                     InternalData = new Gvx.Sentry.Fsimpl.Gofer.InternalFilesystemOptions { UniqueID = UniqueID(n) },
                 },
             };
@@ -79,12 +150,12 @@ internal static class KernelSaveGofer
     /// </summary>
     public static Func<IContext, IContext> RestoreContext(string name, string[] script)
     {
-        if (!script.Contains("gofer mount"))
+        if (!script.Any(static l => l.StartsWith("gofer ", StringComparison.Ordinal)))
         {
             return static ctx => ctx;
         }
         KernelTestFixture f = KernelSaveScenario.Build(name, out IDisposable scope);
-        List<MemFS> trees;
+        List<object> trees;
         using (scope)
         {
             KernelSaveScenario.Save(f, graphEngine: false);
