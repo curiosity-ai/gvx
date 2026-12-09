@@ -123,6 +123,7 @@ internal static class ModelDispatch
                 ?? Cg2.IoCtrl.SourceModel(s, live)
                 ?? Fsimpl.Sys.SysModels.Model(s, live)
                 ?? Fsimpl.Proc.ProcModels.Model(s, live)
+                ?? Fsimpl.Host.HostModels.Model(s, live)
                 ?? throw new StateException($"{live.GetType().FullName} is not saved by the port"),
         };
     }
@@ -139,6 +140,7 @@ internal static class ModelDispatch
             Cg2.FilesystemType => new StateModel.Sentry.Fsimpl.Cgroup2fs.FilesystemType(),
             Fsimpl.Mqfs.FilesystemType => new StateModel.Sentry.Fsimpl.Mqfs.FilesystemType(),
             Fsimpl.Dev.FilesystemType => new StateModel.Sentry.Fsimpl.Dev.FilesystemType(),
+            Fsimpl.Host.FilesystemType => new StateModel.Sentry.Fsimpl.Host.FilesystemType(),
             null => null,
             _ => throw new StateException($"{live.GetType().FullName} held by value is not saved by the port"),
         };
@@ -166,6 +168,7 @@ internal static class ModelDispatch
         Fsimpl.Devpts.DevptsFilesystem d => d.ToModel(s).Filesystem_,
         Fsimpl.Sys.SysFilesystem f => f.ToModel(s).Filesystem_,
         Fsimpl.Proc.ProcFilesystem f => f.ToModel(s).Filesystem_,
+        Fsimpl.Host.HostFilesystem f => f.ToModel(s).Filesystem_,
         _ => throw new StateException($"kernfs filesystem {fs.GetType().FullName} is not saved by the port"),
     };
 
@@ -191,6 +194,7 @@ internal static class ModelDispatch
         Kernfs.GenericDirectoryFD f => f.ToModel(s).vfsfd,
         Kernfs.PollableDynamicBytesFD f => f.ToModel(s).DynamicBytesFD.vfsfd,
         Kernfs.DynamicBytesFD f => f.ToModel(s).vfsfd,
+        Fsimpl.Host.HostFileDescription f => f.ToModel(s).vfsfd,
         _ => throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

@@ -336,3 +336,7 @@ pkg/sentry/fsimpl/dev.FilesystemType
 *pkg/sentry/fsimpl/proc.threadSelfSymlink
 *pkg/sentry/fsimpl/kernfs.StaticDirectory
 *pkg/sentry/fsimpl/kernfs.PollableDynamicBytesFD
+*pkg/sentry/fsimpl/host.inode
+*pkg/sentry/fsimpl/host.filesystem
+pkg/sentry/fsimpl/host.filesystemType
+*pkg/sentry/fsimpl/host.fileDescription

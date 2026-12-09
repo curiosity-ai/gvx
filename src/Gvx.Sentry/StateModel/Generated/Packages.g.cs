@@ -18,6 +18,7 @@ using Gvx.State;
 [assembly: GoPackage("pkg/sentry/fsimpl/dev", "z.gfire.dev/gvx/pkg/sentry/fsimpl/dev")]
 [assembly: GoPackage("pkg/sentry/fsimpl/devpts", "z.gfire.dev/gvx/pkg/sentry/fsimpl/devpts")]
 [assembly: GoPackage("pkg/sentry/fsimpl/devtmpfs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/devtmpfs")]
+[assembly: GoPackage("pkg/sentry/fsimpl/host", "z.gfire.dev/gvx/pkg/sentry/fsimpl/host")]
 [assembly: GoPackage("pkg/sentry/fsimpl/kernfs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/kernfs")]
 [assembly: GoPackage("pkg/sentry/fsimpl/lock", "z.gfire.dev/gvx/pkg/sentry/fsimpl/lock")]
 [assembly: GoPackage("pkg/sentry/fsimpl/mqfs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/mqfs")]

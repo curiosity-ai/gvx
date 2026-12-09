@@ -67,6 +67,7 @@ internal static class KernelSaveScenario
             "fork 1", "fs mount proc", "fs open 0 / 0x10000", "fs open 0 2 0x10000", "fs open 0 sys/kernel 0x10000",
             "fs open 0 sys/kernel/hostname 0", "sock fread 3 2", "fs open 0 self/stat 0", "fs readlink 0 self",
         ],
+        "host" => ["host setup", "host pipe 5 6869", "host file 6 616263", "sock fread 6 1", "fork 1"],
         _ => throw new ArgumentException(name),
     };
 
@@ -119,6 +120,7 @@ internal static class KernelSaveScenario
             "fs stat 0 class/net", "fs readlink 1 cpu0/subsystem",
         ],
         "procfs" => ["sock fread 3 16", "fs getdents 2", "fs stat 1 comm", "fs readlink 0 mounts", "fs stat 0 sys/net/core"],
+        "host" => ["sock fread 5 16", "sock fread 5 16", "sock fread 6 16", "sock fwrite 6 78", "close 2 5"],
         _ => null,
     };
 
@@ -141,6 +143,11 @@ internal static class KernelSaveScenario
         if (line.StartsWith("fs ", StringComparison.Ordinal))
         {
             KernelSaveFs.Op(f, line[3..]);
+            return;
+        }
+        if (line.StartsWith("host ", StringComparison.Ordinal))
+        {
+            KernelSaveHost.Op(f, line[5..]);
             return;
         }
         if (line.StartsWith("landlock ruleset ", StringComparison.Ordinal))
@@ -332,6 +339,9 @@ internal static class KernelSaveScenario
 
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
+
+    /// <summary>The context of a restore of a scenario's checkpoint (Go kernelRestoreContext).</summary>
+    public static Func<IContext, IContext> RestoreContext(string name) => ctx => KernelSaveHost.RestoreContext(Script(name), ctx);
 
     /// <summary>Builds the fixture of a scenario and runs its script; dispose the scope after use.</summary>
     public static KernelTestFixture Build(string name, out IDisposable randomScope)

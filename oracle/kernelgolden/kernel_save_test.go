@@ -425,6 +425,21 @@ var kernelSaveScenarios = []struct {
 		"fs readlink 0 mounts",
 		"fs stat 0 sys/net/core",
 	}},
+	// Imported host files: a pipe with unread data, which the save
+	// buffers, and a partly read memfd.
+	{"host", []string{
+		"host setup",
+		"host pipe 5 6869",
+		"host file 6 616263",
+		"sock fread 6 1",
+		"fork 1",
+	}, []string{
+		"sock fread 5 16",
+		"sock fread 5 16",
+		"sock fread 6 16",
+		"sock fwrite 6 78",
+		"close 2 5",
+	}},
 }
 
 func TestGoldenKernelSave(t *testing.T) {
@@ -435,6 +450,7 @@ func TestGoldenKernelSave(t *testing.T) {
 	oldReader := rand.Reader
 	rand.Reader = kernelZeroReader{}
 	defer func() { rand.Reader = oldReader }()
+	kernelStartFdnotifier(t)
 	for _, sc := range kernelSaveScenarios {
 		kernelBubble(t, func(t *testing.T) {
 			f, state := kernelSaveScenario(t, sc.script)
@@ -550,7 +566,7 @@ func kernelRestore(t *testing.T, f *kernelFixture, state []byte) *kernelFixture 
 		clocks: f.clocks,
 	}
 	kernelCur = r
-	if err := k.LoadFrom(k.SupervisorContext(), bytes.NewReader(state), nil, nil, nil, f.clocks, &vfs.CompleteRestoreOptions{}, nil); err != nil {
+	if err := k.LoadFrom(kernelRestoreContext(f, k.SupervisorContext()), bytes.NewReader(state), nil, nil, nil, f.clocks, &vfs.CompleteRestoreOptions{}, nil); err != nil {
 		t.Fatalf("LoadFrom: %v", err)
 	}
 	return r
@@ -584,6 +600,10 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 	}
 	if rest, ok := strings.CutPrefix(line, "fs "); ok {
 		kernelFsOp(f, rest)
+		return
+	}
+	if rest, ok := strings.CutPrefix(line, "host "); ok {
+		kernelHostOp(f, rest)
 		return
 	}
 	if rest, ok := strings.CutPrefix(line, "landlock ruleset "); ok {
