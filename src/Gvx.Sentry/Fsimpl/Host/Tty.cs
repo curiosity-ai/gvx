@@ -14,7 +14,7 @@ using UnimplPkg = Gvx.Sentry.Unimpl.Unimpl;
 namespace Gvx.Sentry.Fsimpl.Host;
 
 /// <summary>A file description of a host terminal (Go TTYFileDescription).</summary>
-public sealed class TTYFileDescription : HostFileDescription
+public sealed partial class TTYFileDescription : HostFileDescription
 {
     internal TTYFileDescription(HostInode inode)
         : base(inode)

@@ -243,11 +243,13 @@ public sealed partial class Kernel
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Mount? socketMount;
     public uint sysVShmDevID;
     public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Kernel.Task, global::Gvx.Sentry.StateModel.Sentry.Kernel.Task?>? ptraceExceptions;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 YAMAPtraceScope;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 YAMAPtraceScope = new();
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.CgroupRegistry? cgroupRegistry;
     public global::System.Collections.Generic.Dictionary<global::Gvx.ByteString, global::Gvx.Sentry.StateModel.Sentry.Kernel.CgroupMount?>? cgroupMountsMap;
     public global::System.Collections.Generic.Dictionary<uint, global::Gvx.Sentry.StateModel.Sentry.Kernel.UserCounters?>? userCountersMap;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 MaxFDLimit;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 MaxFDLimit = new();
     public global::System.Collections.Generic.Dictionary<global::Gvx.ByteString, global::Gvx.ByteString>? containerNames;
     public global::System.Collections.Generic.Dictionary<global::Gvx.ByteString, global::Gvx.State.GoSlice<global::Gvx.ByteString>>? containerEnvs;
     public global::System.Collections.Generic.Dictionary<object, object?>? additionalCheckpointState;
@@ -258,7 +260,8 @@ public sealed partial class Kernel
     public bool AllowSUID;
     public bool IOUringEnabled;
     public bool LandlockEnabled;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 MaxKeySetSize;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 MaxKeySetSize = new();
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.DynamicBytesPoller HostNamePoller = new();
     [Inline]
@@ -273,7 +276,8 @@ public sealed partial class KernelLog
     public long bufLen;
     [GoType("int")]
     public long maxRecords;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 devkmsg;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 devkmsg = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Bool dmesgRestrict;
     [Inline]
     public global::Gvx.Sentry.StateModel.Waiter.Queue queue = new();
@@ -434,7 +438,8 @@ public sealed partial class Task
 {
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.TaskNode taskNode;
     public object? runState;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 taskWorkCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 taskWorkCount = new();
     public global::Gvx.State.GoSlice<object?> taskWork;
     public bool haveSyscallReturn;
     public bool bypassSeccompRestartSyscall;
@@ -499,7 +504,8 @@ public sealed partial class Task
     [GoType("uintptr")]
     public ulong cleartid;
     public global::Gvx.State.GoSlice<byte> allowedCPUMask;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 cpu;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 cpu = new();
     [GoType("uint")]
     public ulong scheduler;
     [GoType("int")]
@@ -614,13 +620,15 @@ public sealed partial class ThreadGroup
     public bool execed;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.OldRSeqCriticalRegion? oldRSeqCritical;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.TTY? tty;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 oomScoreAdj;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 oomScoreAdj = new();
     public bool isChildSubreaper;
     public bool hasChildSubreaper;
     public bool containerInit;
     public bool execveCredsMutexLocked;
     public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Kernel.Task, global::Gvx.State.GoEmpty>? execveCredsMutexWaiters;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 sigsegvLockCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 sigsegvLockCount = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 coredumpFilter;
 }
 
@@ -963,7 +971,8 @@ public sealed partial class TaskSeccomp
 public sealed partial class ThreadGroupNode
 {
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.PIDNamespace? pidns;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 pidWithinNS;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 pidWithinNS = new();
     [Inline]
     public global::Gvx.Sentry.StateModel.Waiter.Queue eventQueue = new();
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? leader;

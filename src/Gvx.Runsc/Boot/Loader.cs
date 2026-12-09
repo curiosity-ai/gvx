@@ -2,7 +2,7 @@
 // file, kernel, network stack, and control server, and runs the root
 // container and subcontainers.
 //
-// Restore, filesystem checkpoints, autosave, nvproxy and tpuproxy checkpoints, the sysfs RDMA tree, the
+// Restore, filesystem checkpoints, autosave, nvproxy and tpuproxy checkpoints, the
 // plugin and host network stacks, and strace are not ported; the paths
 // that need them fail with a clear error. See docs/port/divergences.md.
 
@@ -952,8 +952,41 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
         }
     }
 
+    // The host network configuration that a restore reads before its
+    // seccomp filters go in, for ConfigureNetwork to hand to the restored
+    // host stack (Go: hostinetPortRange, hostinetNetDevFile, and
+    // hostinetNetSNMPFile).
+    internal (ushort Start, ushort End)? HostinetPortRange;
+    internal Microsoft.Win32.SafeHandles.SafeFileHandle? HostinetNetDevFile;
+    internal Microsoft.Win32.SafeHandles.SafeFileHandle? HostinetNetSNMPFile;
+
+    // Go: os.Open of a host file whose failure a restore only logs.
+    internal static Microsoft.Win32.SafeHandles.SafeFileHandle? OpenHostProcFile(string path)
+    {
+        try
+        {
+            return File.OpenHandle(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Warningf($"Failed to open {path} during restore: {e.Message}");
+            return null;
+        }
+    }
+
     internal void ConfigureNetwork(Gvx.Sentry.Inet.IStack s)
     {
+        if (s is Gvx.Sentry.Socket.Hostinet.Stack h)
+        {
+            if (HostinetPortRange is { } ports)
+            {
+                h.SetHostConfig(HostinetNetDevFile, HostinetNetSNMPFile, ports);
+                HostinetNetDevFile = null;
+                HostinetNetSNMPFile = null;
+                HostinetPortRange = null;
+            }
+            return;
+        }
         if (s is NetstackStack eps0)
         {
             // A stack restored from a checkpoint has the setting it was saved with.

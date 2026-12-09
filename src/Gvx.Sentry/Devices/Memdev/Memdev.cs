@@ -223,6 +223,9 @@ internal sealed class RandomDevice : IDevice
 /// <summary>A /dev/random file description (Go randomFD).</summary>
 internal sealed class RandomFD : MemFD
 {
+    // The file offset, for the state model.
+    internal long Off { get => _off.Load(); set => _off.Store(value); }
+
     // The "file offset".
     private AtomicInt64 _off;
 

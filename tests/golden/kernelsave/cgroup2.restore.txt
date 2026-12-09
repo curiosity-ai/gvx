@@ -1,0 +1,19 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:?]
+> fread 1 64
+= 16 6174656420300a66726f7a656e20300a
+> fread 2 64
+= 7 646f6d61696e0a
+> fread 3 64
+= 2 300a
+> fread 4 64
+= 4 6d61780a
+> fs getdents 0
+= .:4:1 ..:4:2 cgroup.procs:8:3 cgroup.controllers:8:4 cgroup.subtree_control:8:5 cgroup.max.descendants:8:6 cgroup.max.depth:8:7 cgroup.stat:8:8 cgroup.type:8:9 cgroup.kill:8:10 cgroup.freeze:8:11 cgroup.events:8:12
+> fs stat 0 cgroup.kill
+= mode=0100200 nlink=1 uid=0 gid=0 ino=21 size=0 rdev=0:0 dev=0:8
+> fs mkdirat 0 c2 0o755
+= 0
+> fs openat 0 c2/cgroup.events 0
+= 5
+> fread 5 64
+= 21 706f70756c6174656420300a66726f7a656e20300a

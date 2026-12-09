@@ -83,12 +83,33 @@ public sealed partial class CgroupControllers
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cgroupEvents.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cgroupEvents")]
+public sealed partial class CgroupEvents
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cgroupFreeze.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cgroupFreeze")]
+public sealed partial class CgroupFreeze
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cgroupInterfaceFile.</summary>
 [Savable("pkg/sentry/fsimpl/cgroup2fs.cgroupInterfaceFile")]
 public sealed partial class CgroupInterfaceFile
 {
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cgroupKill.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cgroupKill")]
+public sealed partial class CgroupKill
+{
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
 }
 
@@ -159,6 +180,13 @@ public sealed partial class CgroupSubtreeControl
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cgroupType.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cgroupType")]
+public sealed partial class CgroupType
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cpu.</summary>
 [Savable("pkg/sentry/fsimpl/cgroup2fs.cpu")]
 public sealed partial class Cpu
@@ -208,6 +236,17 @@ public sealed partial class CpusetMemsEffective
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cpuset? cs;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.eventFD.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.eventFD")]
+public sealed partial class EventFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFD DynamicBytesFD = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.EventFile? ep;
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Uint64 lastEventSeq;
+    public object? data;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.eventFile.</summary>
 [Savable("pkg/sentry/fsimpl/cgroup2fs.eventFile")]
 public sealed partial class EventFile
@@ -239,6 +278,15 @@ public sealed partial class Filesystem
 [Savable("pkg/sentry/fsimpl/cgroup2fs.implStatFS")]
 public partial struct ImplStatFS
 {
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.interfaceFD.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.interfaceFD")]
+public sealed partial class InterfaceFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFD DynamicBytesFD = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.CgroupNamespace? ns;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.ioCtrl.</summary>

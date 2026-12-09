@@ -38,6 +38,18 @@ public sealed partial class Namespace
     public global::Gvx.Sentry.StateModel.Sentry.Inet.McastTable? netlinkMcastTable;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/inet.TCPBufferSize.</summary>
+[Savable("pkg/sentry/inet.TCPBufferSize")]
+public partial struct TCPBufferSize
+{
+    [GoType("int")]
+    public long Min;
+    [GoType("int")]
+    public long Default;
+    [GoType("int")]
+    public long Max;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/inet.abstractEndpoint.</summary>
 [Savable("pkg/sentry/inet.abstractEndpoint")]
 public partial struct AbstractEndpoint

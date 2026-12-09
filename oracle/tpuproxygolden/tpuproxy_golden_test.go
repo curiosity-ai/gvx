@@ -11,12 +11,14 @@
 package kernelgolden
 
 import (
+	"bytes"
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 	"hash/fnv"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -34,6 +36,7 @@ import (
 	"z.gfire.dev/gvx/pkg/errors/linuxerr"
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/hostarch"
+	"z.gfire.dev/gvx/pkg/rand"
 	"z.gfire.dev/gvx/pkg/sentry/arch"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/eventfd"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
@@ -41,6 +44,7 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
 	"z.gfire.dev/gvx/pkg/usermem"
 
+	"gvx.oracle/statecanon"
 	"gvx.oracle/TPUTMP/tpuproxy/accel"
 	"gvx.oracle/TPUTMP/tpuproxy/util"
 	"gvx.oracle/TPUTMP/tpuproxy/vfio"
@@ -628,6 +632,35 @@ func (s *tpState) setup(t *testing.T) {
 	}
 }
 
+// setupVFIO registers the VFIO container and TPU group 7, and creates
+// their nodes in the tmpfs root.
+func (s *tpState) setupVFIO(t *testing.T) {
+	f := s.f
+	sctx := f.k.SupervisorContext()
+	vfsObj := f.k.VFS()
+	if err := vfio.Register(vfsObj, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := vfio.RegisterTPUDevice(vfsObj, 0, 7, false); err != nil {
+		t.Fatal(err)
+	}
+	major, _ := vfio.GetTPUDeviceMajor(vfsObj)
+	root := f.task(1).FSContext().RootDirectory()
+	defer root.DecRef(sctx)
+	for _, d := range []struct {
+		path         string
+		major, minor uint32
+	}{
+		{"/vfio", linux.MISC_MAJOR, vfio.VFIO_MINOR},
+		{"/tpu7", major, 0},
+	} {
+		if err := vfsObj.MknodAt(sctx, f.creds, &vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse(d.path)},
+			&vfs.MknodOptions{Mode: linux.ModeCharacterDevice | 0o666, DevMajor: d.major, DevMinor: d.minor}); err != nil {
+			t.Fatalf("MknodAt(%s): %v", d.path, err)
+		}
+	}
+}
+
 func tpHexOf(v interface {
 	SizeBytes() int
 	MarshalBytes([]byte) []byte
@@ -787,11 +820,9 @@ func tpScript() []string {
 	return l
 }
 
-func TestGoldenTpuproxy(t *testing.T) {
-	dir := os.Getenv("GVX_GOLDEN_TPUPROXY")
-	if dir == "" {
-		t.Skip("GVX_GOLDEN_TPUPROXY is not set")
-	}
+// tpInstall installs a scripted host in the shadow packages and returns the
+// golden's state.
+func tpInstall() *tpState {
 	host := &tpHost{names: make(map[int]string), opens: make(map[string]int)}
 	for _, hooks := range []*struct {
 		syscall  *func(trap, a1, a2, a3 uintptr) (uintptr, uintptr, unix.Errno)
@@ -811,12 +842,20 @@ func TestGoldenTpuproxy(t *testing.T) {
 	accel.HostGoferOpenAt = func(_ *devutil.GoferClient, ctx context.Context, name string, flags uint32) (int, error) {
 		return host.goferOpenAt(ctx, name, flags)
 	}
-	s := &tpState{
+	return &tpState{
 		host:    host,
 		pending: make(map[kernel.ThreadID]tpPending),
 		scratch: make(map[any]hostarch.Addr),
 		opens:   make(map[string]int),
 	}
+}
+
+func TestGoldenTpuproxy(t *testing.T) {
+	dir := os.Getenv("GVX_GOLDEN_TPUPROXY")
+	if dir == "" {
+		t.Skip("GVX_GOLDEN_TPUPROXY is not set")
+	}
+	s := tpInstall()
 	kernelExtraSyscalls = s.syscalls
 	defer func() { kernelExtraSyscalls = nil }()
 	file, err := os.Create(filepath.Join(dir, "tpuproxy.txt"))
@@ -834,4 +873,123 @@ func TestGoldenTpuproxy(t *testing.T) {
 		t.Fatal(err)
 	}
 	file.Close()
+}
+
+// tpSaveScript opens the VFIO container, TPU group 7, and a PCI device, and
+// maps DMA, before tpuproxysave's checkpoint. fds: 0 vfio, 1 tpu7, 2 the
+// PCI device.
+func tpSaveScript() []string {
+	var l []string
+	add := func(format string, args ...any) { l = append(l, fmt.Sprintf(format, args...)) }
+	add("topen 1 vfio 0x2")
+	add("topen 1 tpu7 0x2")
+	add("tioctlv 1 0 %#x %d", linux.VFIO_SET_IOMMU, linux.VFIO_TYPE1v2_IOMMU)
+	add("tioctl 1 1 %#x 00000000 4", linux.VFIO_GROUP_SET_CONTAINER)
+	add("tioctl 1 1 %#x %s 0", linux.VFIO_GROUP_GET_DEVICE_FD, hex.EncodeToString([]byte("0000:00:05.0\x00")))
+	dm := linux.VFIOIommuType1DmaMap{Argsz: 32, Flags: 3, IOVa: 0x100000, Size: 0x1000}
+	add("tioctl 1 0 %#x %s 32", linux.VFIO_IOMMU_MAP_DMA, tpPtr(tpHexOf(&dm), 8, 0))
+	add("fork 1")
+	return l
+}
+
+// tpHostMask names the saved host fd numbers of VFIO files, which the
+// scripted host's eventfds give.
+func tpHostMask(typ, field string) bool {
+	return field == "fd" && (typ == "pkg/sentry/fsutil.MmapNoInternalFile" || typ == "pkg/sentry/fsutil.MmapPreciseFile")
+}
+
+// tpWriteState writes state to dir/name, keeping the committed stream when
+// it encodes the same graphs.
+func tpWriteState(t *testing.T, dir, name string, state []byte) []byte {
+	old, err := os.ReadFile(filepath.Join("..", "..", "tests", "golden", "tpuproxy", name))
+	if err == nil && statecanon.SameGraphMasked(old, state, tpHostMask) {
+		state = old
+	}
+	if err := os.WriteFile(filepath.Join(dir, name), state, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return state
+}
+
+// TestGoldenTpuproxySave writes tpuproxysave.txt, the script and host calls
+// of a checkpoint of open VFIO files, with tpuproxysave.state, the SaveTo
+// output, and tpuproxysave.reload.state, the SaveTo output of its restore.
+// The save releases the host files (beforeSave); the restore remaps TPU
+// group 7 to group 9 and reopens the container and group files (afterLoad).
+// The PCI device file has no afterLoad and stays without a host file. Save
+// time host calls are sorted, because they follow the encoder's order.
+func TestGoldenTpuproxySave(t *testing.T) {
+	dir := os.Getenv("GVX_GOLDEN_TPUPROXY")
+	if dir == "" {
+		t.Skip("GVX_GOLDEN_TPUPROXY is not set")
+	}
+	s := tpInstall()
+	kernelExtraSyscalls = s.syscalls
+	defer func() { kernelExtraSyscalls = nil }()
+	kernelRestoreExtraContext = func(ctx context.Context) context.Context {
+		return context.WithValue(ctx, vfio.CtxTPUDeviceRemapping, &vfio.TPUDeviceRemapping{NewGroupByOldGroup: map[uint32]uint32{7: 9}})
+	}
+	defer func() { kernelRestoreExtraContext = nil }()
+	oldReader := rand.Reader
+	rand.Reader = kernelZeroReader{}
+	defer func() { rand.Reader = oldReader }()
+	kernelStartFdnotifier(t)
+	var out bytes.Buffer
+	w := bufio.NewWriter(&out)
+	hostLines := func(sorted bool) {
+		l := s.host.drain()
+		if sorted {
+			sort.Strings(l)
+		}
+		for _, h := range l {
+			fmt.Fprintf(w, "  h %s\n", h)
+		}
+	}
+	kernelBubble(t, func(t *testing.T) {
+		fs := procfsFeatureSet()
+		f := newKernelFixtureOpts(t, w, kernelFixtureOpts{bubble: true, featureSet: &fs})
+		s.setupVFIO(t)
+		f.dump()
+		for _, line := range tpSaveScript() {
+			s.op(t, line)
+		}
+		f.quiesce()
+		fmt.Fprintf(w, "> save\n")
+		state := kernelSave(t, f)
+		hostLines(true)
+		state = tpWriteState(t, dir, "tpuproxysave.state", state)
+		fmt.Fprintf(w, "> restore\n")
+		r := kernelRestore(t, f, state)
+		hostLines(false)
+		fmt.Fprintf(w, "> resave\n")
+		tpWriteState(t, dir, "tpuproxysave.reload.state", kernelSave(t, r))
+		hostLines(true)
+		// Go cannot save accel devices: accelDevice saves a sync.Mutex,
+		// which does not implement SaverLoader.
+		fmt.Fprintf(w, "> accel save\n")
+		if err := accel.RegisterTPUDevice(f.k.VFS(), 0, false); err != nil {
+			t.Fatal(err)
+		}
+		f.k.Pause()
+		f.k.ReceiveTaskStates()
+		var b bytes.Buffer
+		graph := false
+		err := f.k.SaveTo(f.k.SupervisorContext(), kernelNopWriteCloser{&b}, nil, nil, false, true, nil, vfs.PrepareSaveOptions{}, &graph)
+		f.k.Unpause()
+		if err == nil {
+			t.Fatal("SaveTo with an accel device succeeded")
+		}
+		fmt.Fprintf(w, "= error %s\n", strings.SplitN(err.Error(), "\n", 2)[0])
+		hostLines(true)
+		fmt.Fprintf(w, "> killall\n")
+		f.k.Kill(linux.WaitStatusExit(0))
+		f.k.WaitExited()
+		hostLines(false)
+	})
+	if err := w.Flush(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "tpuproxysave.txt"), out.Bytes(), 0o644); err != nil {
+		t.Fatal(err)
+	}
 }

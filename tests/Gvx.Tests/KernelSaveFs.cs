@@ -50,6 +50,10 @@ internal static class KernelSaveFs
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Cgroupfs.FilesystemType(),
                     new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
                 break;
+            case Gvx.Sentry.Fsimpl.Cgroup2fs.Cgroup2fs.Name:
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Cgroup2fs.FilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
             case "tmpfs":
                 // The fixture registers tmpfs.
                 break;
@@ -156,6 +160,11 @@ internal static class KernelSaveFs
             }
             switch (fs[0])
             {
+                case "memdev":
+                    // Register the memory devices (/dev/null and friends).
+                    Gvx.Sentry.Devices.Memdev.Memdev.Register(vfsObj);
+                    output = "0";
+                    break;
                 case "mount":
                 {
                     Register(f, st, fs[1]);

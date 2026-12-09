@@ -239,7 +239,7 @@ public sealed partial class Registry
 public record struct AttachOpts(bool Execute, bool Readonly, bool Remap);
 
 /// <summary>A SysV shared memory segment (Go shm.Shm).</summary>
-public sealed class Shm : Ipc.IMechanism, IMappable, IMappingIdentity, ICheckedObject
+public sealed partial class Shm : Ipc.IMechanism, IMappable, IMappingIdentity, ICheckedObject
 {
     private AtomicRefCount _refs;
     private readonly MemoryFile _mf;

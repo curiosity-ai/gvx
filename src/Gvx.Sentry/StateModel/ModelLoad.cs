@@ -78,6 +78,7 @@ internal static class ModelLoad
             Sentry.Fsimpl.Devpts.RootInode i => Fsimpl.Devpts.RootInode.Load(l, i),
             Sentry.Fsimpl.Devpts.MasterInode i => Fsimpl.Devpts.MasterInode.Load(l, i),
             Sentry.Fsimpl.Devpts.ReplicaInode i => Fsimpl.Devpts.ReplicaInode.Load(l, i),
+            Sentry.Fsimpl.Devpts.ExternalReplica i => Fsimpl.Devpts.ExternalReplica.Load(l, i),
             Sentry.Fsimpl.Devpts.MasterFileDescription fd => Fsimpl.Devpts.MasterFileDescription.Load(l, fd),
             Sentry.Fsimpl.Devpts.ReplicaFileDescription fd => Fsimpl.Devpts.ReplicaFileDescription.Load(l, fd),
             Sentry.Fsimpl.Devpts.Terminal t => Fsimpl.Devpts.Terminal.Load(l, t),
@@ -122,6 +123,13 @@ internal static class ModelLoad
             MCg2.Filesystem f => Cg2.Cgroup2Filesystem.Load(l, f),
             MCg2.Cgroup c => Cg2.CgroupNode.Load(l, c),
             MCg2.CgroupInterfaceFile f => Cg2.CgroupInterfaceFile.Load(l, f),
+            MCg2.EventFile f => Cg2.EventFile.Load(l, f),
+            MCg2.EventFD fd => Cg2.EventFD.Load(l, fd),
+            MCg2.InterfaceFD fd => Cg2.InterfaceFD.Load(l, fd),
+            MCg2.CgroupType x => Cg2.CgroupType.Load(l, x),
+            MCg2.CgroupKill x => Cg2.CgroupKill.Load(l, x),
+            MCg2.CgroupFreeze x => Cg2.CgroupFreeze.Load(l, x),
+            MCg2.CgroupEvents x => Cg2.CgroupEvents.Load(l, x),
             MCg2.CgroupSourceReadOnly x => Cg2.CgroupSourceReadOnly.Load(l, x),
             MCg2.CgroupSourceWritable x => Cg2.CgroupSourceWritable.Load(l, x),
             MCg2.CgroupProcs x => Cg2.CgroupProcs.Load(l, x),
@@ -144,12 +152,18 @@ internal static class ModelLoad
                 ?? Fsimpl.Sys.SysModels.Live(l, m)
                 ?? Fsimpl.Proc.ProcModels.Live(l, m)
                 ?? Fsimpl.Host.HostModels.Live(l, m)
+                ?? global::Gvx.Sentry.Socket.Hostinet.HostinetModels.Live(l, m)
+                ?? (m is Sentry.Fsimpl.Signalfd.SignalFileDescription sfd ? Fsimpl.Signalfd.SignalFileDescription.Load(l, sfd) : null)
+                ?? Devices.Memdev.MemdevModels.Live(l, m)
+                ?? global::Gvx.Sentry.Kernel.Shm.IpcModels.Live(l, m)
                 ?? Fsimpl.Ext4lite.Ext4Models.Live(l, m)
                 ?? Fsimpl.Erofs.ErofsModels.Live(l, m)
                 ?? Fsimpl.Gofer.GoferModels.Live(l, m)
                 ?? Fsimpl.Overlay.OverlayModels.Live(l, m)
                 ?? StateModelHooks.ExternalLive?.Invoke(l, m)
                 ?? Fsimpl.Cgroupfs.CgroupfsModels.Live(l, m)
+                ?? Devices.Tpuproxy.Vfio.VfioModels.Live(l, m)
+                ?? Devices.Nvproxy.NvproxyModels.Live(l, m)
                 ?? throw new StateException($"{m.GetType().FullName} is not restored by the port"),
         };
     }
@@ -165,6 +179,7 @@ internal static class ModelLoad
         Sentry.Fsimpl.Mqfs.FilesystemType => new Fsimpl.Mqfs.FilesystemType(),
         Sentry.Fsimpl.Dev.FilesystemType => new Fsimpl.Dev.FilesystemType(),
         Sentry.Fsimpl.Host.FilesystemType => new Fsimpl.Host.FilesystemType(),
+        Waiter.NoopListener => global::Gvx.Waiter.NoopListener.Instance,
         Sentry.Fsimpl.Ext4lite.FilesystemType => new Fsimpl.Ext4lite.FilesystemType(),
         Sentry.Fsimpl.Erofs.FilesystemType => new Fsimpl.Erofs.FilesystemType(),
         Sentry.Fsimpl.Overlay.FilesystemType => new Fsimpl.Overlay.FilesystemType(),

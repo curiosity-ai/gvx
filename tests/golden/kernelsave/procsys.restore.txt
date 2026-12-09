@@ -1,0 +1,45 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:? 8:? 9:?]
+> fread 6 16
+= 3 39360a
+> fs getdents 0
+= .:4:1 ..:4:2 max_map_count:8:3 mmap_min_addr:8:4 overcommit_memory:8:5 panic_on_oom:8:6
+> fs openat 1 nr_open 0
+= 10
+> fread 10 16
+= 5 323034380a
+> fs openat 4 ip_forward 0
+= 11
+> fread 11 16
+= 2 310a
+> fs openat 3 uuid 0
+= 12
+> fread 12 64
+= 37 30303030303030302d303030302d343030302d383030302d3030303030303030303030300a
+> fs openat 1 file-nr 0
+= 13
+> fread 13 64
+= 25 3135093009393232333337323033363835343737353830370a
+> fs openat 2 max_user_namespaces 0
+= 14
+> fread 14 16
+= 11 323134373438333634370a
+> fs openat 5 keep_addr_on_down 0
+= 15
+> fread 15 16
+= 2 300a
+> fs openat 1 mount-max 0
+= 16
+> fread 16 16
+= 6 31303030300a
+> fs openat 4 tcp_rmem 0
+= 17
+> fread 17 64
+= 21 34303936093130343835373609343139343330340a
+> fs openat 4 ip_local_port_range 0
+= 18
+> fread 18 64
+= 12 31363030302036353533350a
+> fs openat 0 ../net/ipv6/conf/default/forwarding 0
+= 19
+> fread 19 16
+= 2 310a

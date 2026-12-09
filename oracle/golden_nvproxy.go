@@ -140,11 +140,18 @@ func goldenNvproxy(dir string) error {
 	if err := os.WriteFile(filepath.Join(tmp, "nvproxy", "zz_hooks.go"), []byte(nvproxyShadowHooks), 0o644); err != nil {
 		return err
 	}
-	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenNvproxy$", "./"+tmpName)
-	// Bound the wait for output pipes a stray grandchild may hold open.
-	cmd.WaitDelay = time.Minute
-	cmd.Env = append(os.Environ(), "GVX_GOLDEN_NVPROXY="+abs)
-	cmd.Stdout = os.Stderr
-	cmd.Stderr = os.Stderr
-	return runNested(cmd)
+	// Each test runs in its own process: the kernel fixture registers its
+	// syscall table, with the test's handlers, once per process.
+	for _, test := range []string{"TestGoldenNvproxy", "TestGoldenNvproxySave"} {
+		cmd := exec.Command("go", "test", "-count=1", "-run", "^"+test+"$", "./"+tmpName)
+		// Bound the wait for output pipes a stray grandchild may hold open.
+		cmd.WaitDelay = time.Minute
+		cmd.Env = append(os.Environ(), "GVX_GOLDEN_NVPROXY="+abs)
+		cmd.Stdout = os.Stderr
+		cmd.Stderr = os.Stderr
+		if err := runNested(cmd); err != nil {
+			return err
+		}
+	}
+	return nil
 }

@@ -341,7 +341,21 @@ namespace Gvx.Sentry.Vfs
         {
             for (MWaiter.Entry? e = m.list.head; e is not null; e = e.waiterEntry.next)
             {
-                if (ModelLoad.Iface(l, e.eventListener) is not EpollInterest epi)
+                // An entry whose owner loaded it first (hostinet's
+                // persistent entries), or whose listener owns it and adds it
+                // when it loads (signalfds).
+                if (l.TryGet(e, out Gvx.Waiter.Entry live))
+                {
+                    q.EventRegister(live);
+                    continue;
+                }
+                object? listener = ModelLoad.Iface(l, e.eventListener);
+                if (l.TryGet(e, out live))
+                {
+                    q.EventRegister(live);
+                    continue;
+                }
+                if (listener is not EpollInterest epi)
                 {
                     throw new StateException("waiter queue entries other than epoll interests are not restored by the port");
                 }

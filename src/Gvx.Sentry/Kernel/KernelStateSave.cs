@@ -93,7 +93,7 @@ public sealed partial class Kernel
         {
             m.userCountersMap[uid.Value] = uc.ToModel(s);
         }
-        m.MaxFDLimit = S.I32(MaxFDLimit.Load());
+        m.MaxFDLimit.value = MaxFDLimit.Load();
         m.containerNames = [];
         foreach ((string k, string v) in _containerNames)
         {
@@ -388,7 +388,7 @@ public sealed partial class Task
         m.haveSavedSignalMask = HaveSavedSignalMask;
         m.savedSignalMask = SavedSignalMask.Value;
         m.signalStack = new MLinux.SignalStack { Addr = SignalStackField.Addr, Flags = SignalStackField.Flags, Size = SignalStackField.Size };
-        m.signalQueue = SignalQueue.ToModel();
+        m.signalQueue = KernelModelExtensions.ToModel(SignalQueue, s);
         m.groupStopPending = GroupStopPending;
         m.freezeOrdered = FreezeOrdered;
         m.hasFreezeCredit = HasFreezeCredit;
@@ -707,6 +707,16 @@ public sealed partial class FSContext
     }
 }
 
+/// <summary>
+/// A waiter listener that holds its own entry (Go: a waiter.Entry field of
+/// the listener, such as signalfd's). A queue save calls SaveEntryOwner
+/// before it links the entry, so the entry's model exists.
+/// </summary>
+internal interface IWaiterEntryOwner
+{
+    void SaveEntryOwner(ModelSaver s);
+}
+
 internal static class KernelModelExtensions
 {
     internal static MWaiter.Queue ToModel(this Waiter.Queue q)
@@ -730,16 +740,24 @@ internal static class KernelModelExtensions
             return s.Add(q, q.ToModel());
         }
         // The entries are the waiters of epoll interests, which Go holds inside
-        // the interests; the queue links them.
+        // the interests, and entries whose owners saved them before the queue
+        // (hostinet's persistent entries); the queue links them.
         m = s.Add(q, new MWaiter.Queue());
         MWaiter.Entry? prev = null;
         for (Waiter.Entry? e = q.Front(); e is not null; e = e.NextInQueue)
         {
-            if (e.Listener is not Vfs.EpollInterest epi)
+            if (e.Listener is Vfs.EpollInterest epi)
+            {
+                epi.ToModel(s);
+            }
+            else if (e.Listener is IWaiterEntryOwner owner)
+            {
+                owner.SaveEntryOwner(s);
+            }
+            if (!s.TryGet(e, out MWaiter.Entry _))
             {
                 throw new StateException("a waiter queue has waiters other than epoll interests; Go saves them, and the port cannot");
             }
-            epi.ToModel(s);
             MWaiter.Entry em = s.TryGet(e, out MWaiter.Entry x) ? x : throw new StateException("an epoll waiter has no model");
             em.waiterEntry = new MWaiter.WaiterEntry { prev = prev };
             if (prev is null)

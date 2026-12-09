@@ -63,9 +63,273 @@ public partial struct AddressWithPrefix
     public long PrefixLen;
 }
 
+/// <summary>The saved fields of Go pkg/tcpip.ErrAborted.</summary>
+[Savable("pkg/tcpip.ErrAborted")]
+public sealed partial class ErrAborted
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrAddressFamilyNotSupported.</summary>
+[Savable("pkg/tcpip.ErrAddressFamilyNotSupported")]
+public sealed partial class ErrAddressFamilyNotSupported
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrAlreadyBound.</summary>
+[Savable("pkg/tcpip.ErrAlreadyBound")]
+public sealed partial class ErrAlreadyBound
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrAlreadyConnected.</summary>
+[Savable("pkg/tcpip.ErrAlreadyConnected")]
+public sealed partial class ErrAlreadyConnected
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrAlreadyConnecting.</summary>
+[Savable("pkg/tcpip.ErrAlreadyConnecting")]
+public sealed partial class ErrAlreadyConnecting
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrBadAddress.</summary>
+[Savable("pkg/tcpip.ErrBadAddress")]
+public sealed partial class ErrBadAddress
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrBadBuffer.</summary>
+[Savable("pkg/tcpip.ErrBadBuffer")]
+public sealed partial class ErrBadBuffer
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrBadLocalAddress.</summary>
+[Savable("pkg/tcpip.ErrBadLocalAddress")]
+public sealed partial class ErrBadLocalAddress
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrBroadcastDisabled.</summary>
+[Savable("pkg/tcpip.ErrBroadcastDisabled")]
+public sealed partial class ErrBroadcastDisabled
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrClosedForReceive.</summary>
+[Savable("pkg/tcpip.ErrClosedForReceive")]
+public sealed partial class ErrClosedForReceive
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrClosedForSend.</summary>
+[Savable("pkg/tcpip.ErrClosedForSend")]
+public sealed partial class ErrClosedForSend
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrConnectStarted.</summary>
+[Savable("pkg/tcpip.ErrConnectStarted")]
+public sealed partial class ErrConnectStarted
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrConnectionAborted.</summary>
+[Savable("pkg/tcpip.ErrConnectionAborted")]
+public sealed partial class ErrConnectionAborted
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrConnectionRefused.</summary>
+[Savable("pkg/tcpip.ErrConnectionRefused")]
+public sealed partial class ErrConnectionRefused
+{
+}
+
 /// <summary>The saved fields of Go pkg/tcpip.ErrConnectionReset.</summary>
 [Savable("pkg/tcpip.ErrConnectionReset")]
 public sealed partial class ErrConnectionReset
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrDestinationRequired.</summary>
+[Savable("pkg/tcpip.ErrDestinationRequired")]
+public sealed partial class ErrDestinationRequired
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrDuplicateAddress.</summary>
+[Savable("pkg/tcpip.ErrDuplicateAddress")]
+public sealed partial class ErrDuplicateAddress
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrDuplicateNICID.</summary>
+[Savable("pkg/tcpip.ErrDuplicateNICID")]
+public sealed partial class ErrDuplicateNICID
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrEndpointBusy.</summary>
+[Savable("pkg/tcpip.ErrEndpointBusy")]
+public sealed partial class ErrEndpointBusy
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrHostDown.</summary>
+[Savable("pkg/tcpip.ErrHostDown")]
+public sealed partial class ErrHostDown
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrHostUnreachable.</summary>
+[Savable("pkg/tcpip.ErrHostUnreachable")]
+public sealed partial class ErrHostUnreachable
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrInvalidEndpointState.</summary>
+[Savable("pkg/tcpip.ErrInvalidEndpointState")]
+public sealed partial class ErrInvalidEndpointState
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrInvalidNICID.</summary>
+[Savable("pkg/tcpip.ErrInvalidNICID")]
+public sealed partial class ErrInvalidNICID
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrInvalidOptionValue.</summary>
+[Savable("pkg/tcpip.ErrInvalidOptionValue")]
+public sealed partial class ErrInvalidOptionValue
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrInvalidPortRange.</summary>
+[Savable("pkg/tcpip.ErrInvalidPortRange")]
+public sealed partial class ErrInvalidPortRange
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrMalformedHeader.</summary>
+[Savable("pkg/tcpip.ErrMalformedHeader")]
+public sealed partial class ErrMalformedHeader
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrMessageTooLong.</summary>
+[Savable("pkg/tcpip.ErrMessageTooLong")]
+public sealed partial class ErrMessageTooLong
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrMissingRequiredFields.</summary>
+[Savable("pkg/tcpip.ErrMissingRequiredFields")]
+public sealed partial class ErrMissingRequiredFields
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrMulticastInputCannotBeOutput.</summary>
+[Savable("pkg/tcpip.ErrMulticastInputCannotBeOutput")]
+public sealed partial class ErrMulticastInputCannotBeOutput
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrNetworkUnreachable.</summary>
+[Savable("pkg/tcpip.ErrNetworkUnreachable")]
+public sealed partial class ErrNetworkUnreachable
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrNoBufferSpace.</summary>
+[Savable("pkg/tcpip.ErrNoBufferSpace")]
+public sealed partial class ErrNoBufferSpace
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrNoNet.</summary>
+[Savable("pkg/tcpip.ErrNoNet")]
+public sealed partial class ErrNoNet
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrNoPortAvailable.</summary>
+[Savable("pkg/tcpip.ErrNoPortAvailable")]
+public sealed partial class ErrNoPortAvailable
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrNoSuchFile.</summary>
+[Savable("pkg/tcpip.ErrNoSuchFile")]
+public sealed partial class ErrNoSuchFile
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrNotConnected.</summary>
+[Savable("pkg/tcpip.ErrNotConnected")]
+public sealed partial class ErrNotConnected
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrNotPermitted.</summary>
+[Savable("pkg/tcpip.ErrNotPermitted")]
+public sealed partial class ErrNotPermitted
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrNotSupported.</summary>
+[Savable("pkg/tcpip.ErrNotSupported")]
+public sealed partial class ErrNotSupported
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrPortInUse.</summary>
+[Savable("pkg/tcpip.ErrPortInUse")]
+public sealed partial class ErrPortInUse
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrQueueSizeNotSupported.</summary>
+[Savable("pkg/tcpip.ErrQueueSizeNotSupported")]
+public sealed partial class ErrQueueSizeNotSupported
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrTimeout.</summary>
+[Savable("pkg/tcpip.ErrTimeout")]
+public sealed partial class ErrTimeout
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrUnknownDevice.</summary>
+[Savable("pkg/tcpip.ErrUnknownDevice")]
+public sealed partial class ErrUnknownDevice
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrUnknownNICID.</summary>
+[Savable("pkg/tcpip.ErrUnknownNICID")]
+public sealed partial class ErrUnknownNICID
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrUnknownProtocol.</summary>
+[Savable("pkg/tcpip.ErrUnknownProtocol")]
+public sealed partial class ErrUnknownProtocol
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrUnknownProtocolOption.</summary>
+[Savable("pkg/tcpip.ErrUnknownProtocolOption")]
+public sealed partial class ErrUnknownProtocolOption
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip.ErrWouldBlock.</summary>
+[Savable("pkg/tcpip.ErrWouldBlock")]
+public sealed partial class ErrWouldBlock
 {
 }
 
@@ -312,6 +576,13 @@ public partial struct LinkPacketInfo
     public byte PktType;
 }
 
+/// <summary>The saved fields of Go pkg/tcpip.LocalSockError.</summary>
+[Savable("pkg/tcpip.LocalSockError")]
+public sealed partial class LocalSockError
+{
+    public uint info;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip.MonotonicTime.</summary>
 [Savable("pkg/tcpip.MonotonicTime")]
 public partial struct MonotonicTime
@@ -501,12 +772,14 @@ public sealed partial class SocketOptions
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 ipv4RecvErrEnabled;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 ipv6RecvErrEnabled;
     public global::Gvx.Sentry.StateModel.Tcpip.SockErrorList errQueue;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 bindToDevice;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 bindToDevice = new();
     [Inline]
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 sendBufferSize = new();
     [Inline]
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 receiveBufferSize = new();
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 rcvlowat;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 rcvlowat = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 experimentOptionValue;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 mark;
     public global::Gvx.Sentry.StateModel.Tcpip.LingerOption linger;

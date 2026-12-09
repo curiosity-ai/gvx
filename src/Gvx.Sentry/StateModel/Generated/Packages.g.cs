@@ -3,6 +3,7 @@
 using Gvx.State;
 
 [assembly: GoPackage("pkg/abi/linux", "z.gfire.dev/gvx/pkg/abi/linux")]
+[assembly: GoPackage("pkg/abi/nvgpu", "z.gfire.dev/gvx/pkg/abi/nvgpu")]
 [assembly: GoPackage("pkg/atomicbitops", "z.gfire.dev/gvx/pkg/atomicbitops")]
 [assembly: GoPackage("pkg/bitmap", "z.gfire.dev/gvx/pkg/bitmap")]
 [assembly: GoPackage("pkg/bpf", "z.gfire.dev/gvx/pkg/bpf")]
@@ -16,7 +17,9 @@ using Gvx.State;
 [assembly: GoPackage("pkg/sentry/blockdev", "z.gfire.dev/gvx/pkg/sentry/blockdev")]
 [assembly: GoPackage("pkg/sentry/checkpoint", "z.gfire.dev/gvx/pkg/sentry/checkpoint")]
 [assembly: GoPackage("pkg/sentry/devices/memdev", "z.gfire.dev/gvx/pkg/sentry/devices/memdev")]
+[assembly: GoPackage("pkg/sentry/devices/nvproxy", "z.gfire.dev/gvx/pkg/sentry/devices/nvproxy")]
 [assembly: GoPackage("pkg/sentry/devices/nvproxy/nvconf", "z.gfire.dev/gvx/pkg/sentry/devices/nvproxy/nvconf")]
+[assembly: GoPackage("pkg/sentry/devices/tpuproxy/vfio", "z.gfire.dev/gvx/pkg/sentry/devices/tpuproxy/vfio")]
 [assembly: GoPackage("pkg/sentry/devices/ttydev", "z.gfire.dev/gvx/pkg/sentry/devices/ttydev")]
 [assembly: GoPackage("pkg/sentry/devices/tundev", "z.gfire.dev/gvx/pkg/sentry/devices/tundev")]
 [assembly: GoPackage("pkg/sentry/fsimpl/cgroup2fs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs")]
@@ -38,6 +41,7 @@ using Gvx.State;
 [assembly: GoPackage("pkg/sentry/fsimpl/overlay", "z.gfire.dev/gvx/pkg/sentry/fsimpl/overlay")]
 [assembly: GoPackage("pkg/sentry/fsimpl/pipefs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/pipefs")]
 [assembly: GoPackage("pkg/sentry/fsimpl/proc", "z.gfire.dev/gvx/pkg/sentry/fsimpl/proc")]
+[assembly: GoPackage("pkg/sentry/fsimpl/signalfd", "z.gfire.dev/gvx/pkg/sentry/fsimpl/signalfd")]
 [assembly: GoPackage("pkg/sentry/fsimpl/sockfs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/sockfs")]
 [assembly: GoPackage("pkg/sentry/fsimpl/sys", "z.gfire.dev/gvx/pkg/sentry/fsimpl/sys")]
 [assembly: GoPackage("pkg/sentry/fsimpl/tmpfs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/tmpfs")]
@@ -59,6 +63,7 @@ using Gvx.State;
 [assembly: GoPackage("pkg/sentry/mm", "z.gfire.dev/gvx/pkg/sentry/mm")]
 [assembly: GoPackage("pkg/sentry/socket", "z.gfire.dev/gvx/pkg/sentry/socket")]
 [assembly: GoPackage("pkg/sentry/socket/control", "z.gfire.dev/gvx/pkg/sentry/socket/control")]
+[assembly: GoPackage("pkg/sentry/socket/hostinet", "z.gfire.dev/gvx/pkg/sentry/socket/hostinet")]
 [assembly: GoPackage("pkg/sentry/socket/netlink/port", "z.gfire.dev/gvx/pkg/sentry/socket/netlink/port")]
 [assembly: GoPackage("pkg/sentry/socket/netstack", "z.gfire.dev/gvx/pkg/sentry/socket/netstack")]
 [assembly: GoPackage("pkg/sentry/socket/unix", "z.gfire.dev/gvx/pkg/sentry/socket/unix")]

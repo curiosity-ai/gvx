@@ -145,7 +145,8 @@ public sealed partial class Filesystem
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint64 lastIno;
     public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Gofer.Dentry, global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Gofer.SavedDentryRW>? savedDentryRW;
     public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Gofer.Dentry, global::Gvx.State.GoEmpty>? savedDeletedOpenDentries;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 released;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 released = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/gofer.filesystemOptions.</summary>
@@ -210,14 +211,16 @@ public sealed partial class Inode
     public global::Gvx.Sentry.StateModel.Sentry.Fsutil.FileRangeSet cache;
     public global::Gvx.Sentry.StateModel.Sentry.Fsutil.DirtySet dirty;
     public global::Gvx.State.GoSlice<byte> savedDeletedData;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.MmapCachedFile mmapFile;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.MmapCachedFile mmapFile = new();
     public bool haveTarget;
     public global::Gvx.ByteString target;
     public object? endpoint;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Pipe.VFSPipe? pipe;
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
-    public global::Gvx.Sentry.StateModel.Sentry.Vfs.WriteCount writeCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.WriteCount writeCount = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Watches watches;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.LandlockFileSlot landlock;
     [Inline]
@@ -289,5 +292,6 @@ public sealed partial class SpecialFileFD
     public long off;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 haveBuf;
     public global::Gvx.State.GoSlice<byte> buf;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.MmapCachedFile mmapFile;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.MmapCachedFile mmapFile = new();
 }
