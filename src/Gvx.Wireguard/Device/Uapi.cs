@@ -426,6 +426,19 @@ public sealed partial class Device
     }
 
     internal CookieChecker CookieCheckerForTest => _cookieChecker;
+
+    internal Peer LookupPeerForTest()
+    {
+        _peersMu.RLock();
+        try
+        {
+            return _keyMap.Values.Single();
+        }
+        finally
+        {
+            _peersMu.RUnlock();
+        }
+    }
 }
 
 public sealed partial class Peer
