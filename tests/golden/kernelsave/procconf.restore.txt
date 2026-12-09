@@ -1,0 +1,43 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:? 8:? 9:?]
+> fs getdents 0
+= .:4:1 ..:4:2 all:4:3 default:4:4 lo:4:5
+> fs openat 0 lo/route_localnet 0
+= 10
+> fread 10 16
+= 2 300a
+> fs openat 0 lo/rp_filter 0
+= 11
+> fread 11 16
+= 2 300a
+> fs openat 0 lo/forwarding 0
+= 12
+> fread 12 16
+= 2 300a
+> fs openat 0 lo/accept_local 0
+= 13
+> fread 13 16
+= 2 300a
+> fs openat 0 lo/arp_ignore 0
+= 14
+> fread 14 16
+= 2 300a
+> fs getdents 5
+= .:4:1 ..:4:2 default:4:3 lo:4:4
+> fs openat 5 lo 0x10000
+= 15
+> fs getdents 15
+= .:4:1 ..:4:2 anycast_delay:8:3 app_solicit:8:4 base_reachable_time:8:5 base_reachable_time_ms:8:6 delay_first_probe_time:8:7 gc_stale_time:8:8 locktime:8:9 mcast_resolicit:8:10 mcast_solicit:8:11 proxy_delay:8:12 proxy_qlen:8:13 retrans_time:8:14 retrans_time_ms:8:15 ucast_solicit:8:16 unres_qlen:8:17 unres_qlen_bytes:8:18
+> fs getdents 6
+= .:4:1 ..:4:2 accept_ra:8:3
+> fs getdents 7
+= .:4:1 ..:4:2 bridge-nf-call-iptables:8:3 bridge-nf-call-ip6tables:8:4 bridge-nf-call-arptables:8:5 bridge-nf-filter-pppoe-tagged:8:6 bridge-nf-filter-vlan-tagged:8:7 bridge-nf-pass-vlan-input-dev:8:8
+> fs openat 7 bridge-nf-call-arptables 0
+= 16
+> fread 16 16
+= 2 300a
+> fs openat 0 lo/rp_filter 0
+= 17
+> fread 17 16
+= 2 300a
+> fread 9 16
+= 2 300a

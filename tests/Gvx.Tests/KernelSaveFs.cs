@@ -387,6 +387,11 @@ internal static class KernelSaveFs
                     }
                     break;
                 }
+                case "renumber":
+                    // Go renumbers children it creates in map order; the port
+                    // already creates them in the listed order.
+                    output = "0";
+                    break;
                 case "getdents":
                 {
                     FileDescription file = t.GetFile((int)N(fs[1])) ?? throw new InvalidOperationException($"no fd {fs[1]} in {line}");

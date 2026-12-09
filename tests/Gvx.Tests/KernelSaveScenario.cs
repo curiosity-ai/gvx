@@ -221,6 +221,16 @@ internal static class KernelSaveScenario
             "ipc msgsnd 1 1 68656c6c6f", "ipc msgsnd 1 2 776f726c64", "ipc msgget 0 0x1b6", "ipc msgsnd 2 5 78",
             "ipc msgrcv 2 0 16", "ipc msgsnd 2 6 7a7a",
         ],
+        "procconf" =>
+        [
+            "fs mount proc", "fs open 0 sys/net/ipv4/conf 0x10000", "fs open 0 sys/net/ipv4/conf/lo/route_localnet 0x2",
+            "fs open 0 sys/net/ipv4/conf/lo/rp_filter 0x2",
+            "fs open 0 sys/net/ipv4/conf/lo/forwarding 0x2",
+            "fs open 0 sys/net/ipv4/conf/lo/accept_local 0x2", "fs open 0 sys/net/ipv4/neigh 0x10000",
+            "fs open 0 sys/net/ipv6/conf/lo 0x10000", "fs open 0 sys/net/bridge 0x10000",
+            "fs renumber 0 sys/net/bridge bridge-nf-call-arptables,bridge-nf-filter-pppoe-tagged,bridge-nf-filter-vlan-tagged,bridge-nf-pass-vlan-input-dev",
+            "fs open 0 sys/net/bridge/bridge-nf-call-arptables 0x2", "sock fwrite 8 30", "fs open 0 sys/net/ipv4/conf/default/rp_filter 0",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -418,6 +428,14 @@ internal static class KernelSaveScenario
             "ipc semget 4321 0 0", "ipc semget 4321 3 0x7b6", "ipc msgstat 1", "ipc msgrcv 1 2 16", "ipc msgrcv 1 0 16",
             "ipc msgrcv 1 0 16", "ipc msgstat 1", "ipc msgget 777 0", "ipc msgsnd 1 9 7a", "ipc msgstat 1", "ipc msgstat 2",
             "ipc msgrcv 2 0 16",
+        ],
+        "procconf" =>
+        [
+            "fs getdents 0", "fs openat 0 lo/route_localnet 0", "sock fread 10 16", "fs openat 0 lo/rp_filter 0",
+            "sock fread 11 16", "fs openat 0 lo/forwarding 0", "sock fread 12 16", "fs openat 0 lo/accept_local 0",
+            "sock fread 13 16", "fs openat 0 lo/arp_ignore 0", "sock fread 14 16", "fs getdents 5", "fs openat 5 lo 0x10000",
+            "fs getdents 15", "fs getdents 6", "fs getdents 7", "fs openat 7 bridge-nf-call-arptables 0", "sock fread 16 16",
+            "fs openat 0 lo/rp_filter 0", "sock fread 17 16", "sock fread 9 16",
         ],
         _ => null,
     };

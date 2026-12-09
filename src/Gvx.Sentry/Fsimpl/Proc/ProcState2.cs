@@ -747,6 +747,40 @@ internal static partial class ProcModels
             m.enabled = f.SavedEnabled;
         }),
         RouteLocalnetData f => Dyn<M.RouteLocalnetData>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
+        RouteLocalnetLinkData f => Dyn<M.RouteLocalnetLinkData>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.stack = s.Iface(f.SavedStack);
+            m.id = f.SavedId;
+        }),
+        LinkRPFilter f => Dyn<M.LinkRPFilter>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.stack = s.Iface(f.SavedStack);
+            m.id = f.SavedId;
+        }),
+        LinkForwarding f => Dyn<M.LinkForwarding>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.stack = s.Iface(f.SavedStack);
+            m.id = f.SavedId;
+        }),
+        LinkConfFile f => Dyn<M.LinkConfFile>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.stack = s.Iface(f.SavedStack);
+            m.id = f.SavedId;
+            m.dir = S.S(f.SavedDir);
+            m.conf = new M.ConfInt { name = S.S(f.SavedConf.Name), def = f.SavedConf.Def };
+        }),
+        NsRPFilter f => Dyn<M.NsRPFilter>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.stack = s.Iface(f.SavedStack);
+            m.isDefault = f.SavedIsDefault;
+        }),
+        NsBridgeNetfilter f => Dyn<M.NsBridgeNetfilter>(s, f, m => m.DynamicBytesFile, m =>
+        {
+            m.stack = s.Iface(f.SavedStack);
+            m.protocol = (uint)f.SavedProtocol;
+        }),
+        BoolSysctlFile f => Dyn<M.BoolSysctlFile>(s, f, m => m.DynamicBytesFile, m =>
+            m.val = s.TryGet(f.SavedVal, out StateModel.Atomicbitops.Int32 v) ? v : s.Add(f.SavedVal, S.I32(f.SavedVal.Load()))),
         PortRange f => Dyn<M.PortRange>(s, f, m => m.DynamicBytesFile, m => m.stack = s.Iface(f.SavedStack)),
         NsForwarding f => Dyn<M.NsForwarding>(s, f, m => m.DynamicBytesFile, m =>
         {
@@ -842,6 +876,13 @@ internal static partial class ProcModels
         M.IpForwarding d => LoadDyn(l, d, m => new IpForwarding(NetStack(l, m.stack), (Gvx.Tcpip.NetworkProtocolNumber)m.protocol), m => m.DynamicBytesFile,
             (f, m) => f.SavedEnabled = m.enabled),
         M.RouteLocalnetData d => LoadDyn(l, d, m => new RouteLocalnetData(NetStack(l, m.stack)), m => m.DynamicBytesFile),
+        M.RouteLocalnetLinkData d => LoadDyn(l, d, m => new RouteLocalnetLinkData(NetStack(l, m.stack), m.id), m => m.DynamicBytesFile),
+        M.LinkRPFilter d => LoadDyn(l, d, m => new LinkRPFilter(NetStack(l, m.stack), m.id), m => m.DynamicBytesFile),
+        M.LinkForwarding d => LoadDyn(l, d, m => new LinkForwarding(NetStack(l, m.stack), m.id), m => m.DynamicBytesFile),
+        M.LinkConfFile d => LoadDyn(l, d, m => new LinkConfFile(NetStack(l, m.stack), m.id, L.Str(m.dir), new ConfInt(L.Str(m.conf.name), m.conf.def)), m => m.DynamicBytesFile),
+        M.NsRPFilter d => LoadDyn(l, d, m => new NsRPFilter(m.stack is null ? null : NetStack(l, m.stack), m.isDefault), m => m.DynamicBytesFile),
+        M.NsBridgeNetfilter d => LoadDyn(l, d, m => new NsBridgeNetfilter(NetStack(l, m.stack), (Gvx.Tcpip.NetworkProtocolNumber)m.protocol), m => m.DynamicBytesFile),
+        M.BoolSysctlFile d => LoadDyn(l, d, m => new BoolSysctlFile(l.Obj(m.val, v => new StrongBoxInt32(v.value), static (_, _) => { })!), m => m.DynamicBytesFile),
         M.PortRange d => LoadDyn(l, d, m => new PortRange(NetStack(l, m.stack)), m => m.DynamicBytesFile),
         M.NsForwarding d => LoadDyn(l, d, m => new NsForwarding((Inet.IStack?)ModelLoad.Iface(l, m.stack), (Gvx.Tcpip.NetworkProtocolNumber)m.protocol, m.isDefault), m => m.DynamicBytesFile),
         M.Ifinet6 d => LoadDyn(l, d, m => new IfInet6(NetStack(l, m.stack)), m => m.DynamicBytesFile),

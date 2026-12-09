@@ -580,3 +580,10 @@ pkg/sentry/kernel.kernelLogEntry
 pkg/sentry/kernel/semaphore.sem
 *pkg/sentry/kernel/msgqueue.Queue
 pkg/sentry/kernel/msgqueue.Message
+*pkg/sentry/fsimpl/proc.routeLocalnetLinkData
+*pkg/sentry/fsimpl/proc.linkRPFilter
+*pkg/sentry/fsimpl/proc.linkConfFile
+*pkg/sentry/fsimpl/proc.linkForwarding
+*pkg/sentry/fsimpl/proc.boolSysctlFile
+*pkg/sentry/fsimpl/proc.nsBridgeNetfilter
+*pkg/sentry/fsimpl/proc.nsRPFilter
