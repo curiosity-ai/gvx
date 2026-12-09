@@ -43,6 +43,13 @@ The `lisafs-` variants pass `--directfs=false`. Each case lists the host program
 
 `idmap-mount` and `idmap-mount-lisafs` bind the kit's `rootfs/idmap` directory (files owned by 0:0 and 1001:1002) at `/idm` with `uidMappings` and `gidMappings`, and again at `/plain` without them. runsc opens `/idm` for the gofer through the gofer-to-host RPC: a helper user namespace, `open_tree`, and `mount_setattr(MOUNT_ATTR_IDMAP)`. `sandboxprobe stat` prints the owners the sandbox sees. Specs may name the bundle as `$BUNDLE`; both harnesses substitute it.
 
+## Cgroup Limit Cases
+
+`cgroup-cpu-max` and `cgroup-memory-max` run with `--in-sandbox-cgroup=v2` and a `cgroup2` mount at `/sys/fs/cgroup`. `sandboxprobe cgroup-cpu` enables the cpu and memory controllers, makes a child cgroup with `cpu.max` "10000 100000", and moves a burner into it that spins for 600 ms of wall time. It prints whether the burner got less than half a CPU and whether `cpu.stat` counts throttled periods. `sandboxprobe cgroup-memory` makes a child cgroup with `memory.max` of 32 MiB and runs two hogs in it: 4 MiB survives, and 128 MiB, which holds its memory, is killed with SIGKILL and counted in `memory.events`. The probes print verdicts, not timings, so the output does not follow the host's load.
+
+## Multi-Step Cases
+
+A case with `steps` runs a sequence of runsc commands instead of `runsc run`, each in a fresh private mount namespace. `multi-container` and `multi-container-lisafs` create and start a sandbox whose init sleeps, create and start a second container (`spec2`, bundle `$BUNDLE2`, annotated as a container of that sandbox), wait for it, run two processes in the sandbox with `runsc exec` (one exits with status 4, one runs as uid 1000 in `/tmp`), delete the exited container, and stop the sandbox with a forced delete (a wait or a delete after a kill races the sandbox's exit). Each step records its exit status, stdout, and stderr. A container keeps the streams of the runsc command that started it and may write to them after that command exits, so both harnesses capture every step in files and compare them after the last step. The pid of an exec'd process follows the threads that the Go runtime of init started, so a rule hides it.
 ## KVM Cases
 
 None yet. The harness can add `--platform=kvm` cases on a host with `/dev/kvm`. The Go runtime will run them; the C# `runsc` will fail at the first `Switch`, because the KVM port has the host side only (VM, vCPUs, memory slots, page tables) and no guest entry. Until guest entry exists, `KvmRealHostTests` checks the C# host side on such a host.

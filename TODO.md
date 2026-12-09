@@ -104,7 +104,7 @@ Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 
 ### Level 1
 
-- [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service; Linux and macOS lifecycle, pinning, log, stop server, main; macOS LOCAL_PEERCRED and pthread_fchdir_np bind; Windows DACL and owner checks, NtCreateFile opens, file identities, LockFileEx locks, protected named pipes behind the IShimListener seam, WaitNamedPipeW absence check, pipe log sink, CancelSynchronousIo bounded I/O); remaining: Windows path pinning through os.Root (HostPaths still holds POSIX descriptors) and the Windows start path`
+- [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service; Linux and macOS lifecycle, pinning, log, stop server, main; macOS LOCAL_PEERCRED and pthread_fchdir_np bind; Windows DACL and owner checks, NtCreateFile opens, file identities, LockFileEx locks, protected named pipes behind the IShimListener seam, WaitNamedPipeW absence check, pipe log sink, CancelSynchronousIo bounded I/O; Windows os.Root pinning (WinRoot), handle-relative rename, start path with a detached CreateProcessW child, delete path; start and delete flows pinned by the gvxshimwin host golden); remaining: a first pass of that host golden on a Windows runner`
 - [ ] `internal/testelf/cmd/mkelf` (47 lines)
 - [x] `pkg/errors` (43 lines): `Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)`
 - [x] `pkg/fdchannel` (199 lines): `Gvx.Host/Fdchannel/`
@@ -502,8 +502,8 @@ Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 
 ### Level 27
 
-- [ ] `pkg/gvx` (24901 lines)
-- [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/; remaining: StartContainer, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles`
+- [ ] `pkg/gvx` (24901 lines): partial, `Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy); remaining: Sandbox New/Run/Close, kernel runner and boot VFS, stdio and TTY, networking setup, mounts opening, volumes, ephemeral volumes, control handlers, checkpoint and restore, extensions, host lockdown wiring`
+- [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/; remaining: save/restore handlers, external networking toggles (Profile writes no profile data)`
 
 ### Level 28
 
@@ -515,7 +515,7 @@ Ported: 321 of 385 packages, 527658 of 926773 non-test Go lines (56.93%).
 ### Level 29
 
 - [ ] `cmd/rungvx` (26 lines)
-- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; remaining: nvproxy host probes, final and profiling metrics`
+- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; remaining: nvproxy host probes`
 
 ### Level 30
 

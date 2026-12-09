@@ -3,7 +3,9 @@
 // entry removal), platform_unix.go (identities, validation, Unix sockets,
 // peer checks), platform_linux.go (SO_PEERCRED and binding through
 // /proc/self/fd), and platform_darwin.go (LOCAL_PEERCRED and binding through
-// pthread_fchdir_np). platform_windows.go is not ported yet.
+// pthread_fchdir_np). On Windows the same functions dispatch to
+// WinPlatform.cs (platform_windows.go) and WinRoot.cs (os.Root on Windows);
+// PinnedDir keeps the handles in its int fields.
 
 using System.Buffers.Binary;
 using System.Net.Sockets;
@@ -143,6 +145,8 @@ public static class Platform
                 case GoSyscallError s when s.Err == errno:
                 case GoLinkError l when l.Err == errno:
                     return true;
+                case WinPathError w when (errno == Errno.ENOENT && w.IsNotExist) || (errno == Errno.EEXIST && w.IsExist):
+                    return true;
                 case JoinError j:
                     return j.Errors.Any(x => HasErrno(x, errno));
             }
@@ -162,7 +166,9 @@ public static class Platform
     public static uint Euid => (uint)Posix.Geteuid();
 
     /// <summary>Go: currentOwner.</summary>
-    public static string CurrentOwner() => Posix.Geteuid().ToString(System.Globalization.CultureInfo.InvariantCulture);
+    public static string CurrentOwner() => OperatingSystem.IsWindows()
+        ? WinShimPlatform.CurrentOwner()
+        : Posix.Geteuid().ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     internal static Exception? CloseFile(GoFile? f)
     {
@@ -179,6 +185,11 @@ public static class Platform
         if (fd < 0)
         {
             return null;
+        }
+        if (OperatingSystem.IsWindows())
+        {
+            int err = Win32.Close(fd);
+            return err != 0 ? new RunscException(Win32.ErrorText((uint)err)) : null;
         }
         int r = Posix.Close(fd);
         return r < 0 ? new GoSyscallError(Err(r)) : null;
@@ -238,6 +249,10 @@ public static class Platform
     /// <summary>Go: validateFile.</summary>
     public static FileIdentity ValidateFile(int fd, string name, byte kind, bool priv)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            return WinShimPlatform.ValidateFile(fd, kind, priv);
+        }
         HostStat st = Fstat(fd, name);
         ValidateInfo(st, kind, priv);
         return InfoIdentity(st);
@@ -246,6 +261,11 @@ public static class Platform
     /// <summary>Go: validateBundle.</summary>
     public static void ValidateBundle(int fd, string name)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            WinShimPlatform.ValidateBundle(fd);
+            return;
+        }
         HostStat st = Fstat(fd, name);
         if (st.Uid != Euid || (st.Perm & 0x12) != 0)
         {
@@ -263,6 +283,10 @@ public static class Platform
     /// <summary>Go: platformOpenInitial. Errors are bare errnos.</summary>
     public static int OpenInitial(string path)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            return (int)WinShimPlatform.OpenInitial(path);
+        }
         int fd = Posix.Open(GoOs.CString(path), ORdonly | LinuxAbi.O_CLOEXEC | LinuxAbi.O_NOFOLLOW | LinuxAbi.O_DIRECTORY, 0);
         if (fd < 0)
         {
@@ -277,6 +301,10 @@ public static class Platform
         if (!Gvxshim.ValidComponent(name))
         {
             throw ShimErrors.Wrap(ShimErrors.UnsafeEntry);
+        }
+        if (OperatingSystem.IsWindows())
+        {
+            return (int)WinShimPlatform.OpenRelative(dir.Handle, name, flags, directory);
         }
         flags |= LinuxAbi.O_CLOEXEC | LinuxAbi.O_NOFOLLOW | ONonblock;
         if (directory)
@@ -300,6 +328,11 @@ public static class Platform
     /// <summary>Go: platformMkdir.</summary>
     public static void Mkdir(PinnedDir dir, string name)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            WinShimPlatform.Mkdir(dir.Handle, name);
+            return;
+        }
         int r = ShimAbi.Mkdirat(dir.Handle, GoOs.CString(name), 0x1c0 /* 0700 */);
         if (r < 0)
         {
@@ -321,6 +354,10 @@ public static class Platform
     /// <summary>os.Root.Lstat that reports ENOENT as false.</summary>
     internal static bool RootExists(PinnedDir dir, string name)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            return WinRoot.Exists(dir.Root, name);
+        }
         int r = Fstatat(dir.Root, name, LinuxAbi.AT_SYMLINK_NOFOLLOW, out _);
         if (r >= 0)
         {
@@ -336,6 +373,10 @@ public static class Platform
     // os.Root.OpenRoot of one component.
     private static int RootOpenRoot(PinnedDir parent, string name)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            return WinRoot.OpenChild(parent.Root, name);
+        }
         while (true)
         {
             int fd = Posix.Openat(parent.Root, GoOs.CString(name), ORdonly | LinuxAbi.O_CLOEXEC | LinuxAbi.O_DIRECTORY | LinuxAbi.O_NOFOLLOW, 0);
@@ -408,6 +449,10 @@ public static class Platform
     /// <summary>Go: canonicalBundle.</summary>
     public static string CanonicalBundle(string path)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            return WinRoot.CanonicalBundle(path);
+        }
         string absolute = Gvx.GoPath.IsAbs(path) ? Gvx.GoPath.Clean(path) : Gvx.GoPath.Join(Directory.GetCurrentDirectory(), path);
         // Resolve only the parent. The bundle itself must not be a link.
         string parent = EvalSymlinks(Gvx.GoPath.Dir(absolute));
@@ -429,10 +474,25 @@ public static class Platform
         {
             throw ShimErrors.Join(e, CloseFd(h))!;
         }
-        int r = Posix.Open(GoOs.CString(path), ORdonly | LinuxAbi.O_CLOEXEC | LinuxAbi.O_DIRECTORY, 0);
-        if (r < 0)
+        int r;
+        if (OperatingSystem.IsWindows())
         {
-            throw ShimErrors.Join(new GoPathError("open", path, Err(r)), CloseFd(h))!;
+            try
+            {
+                r = WinRoot.OpenPath(path);
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                throw ShimErrors.Join(e, CloseFd(h))!;
+            }
+        }
+        else
+        {
+            r = Posix.Open(GoOs.CString(path), ORdonly | LinuxAbi.O_CLOEXEC | LinuxAbi.O_DIRECTORY, 0);
+            if (r < 0)
+            {
+                throw ShimErrors.Join(new GoPathError("open", path, Err(r)), CloseFd(h))!;
+            }
         }
         var p = new PinnedDir { Root = r, Handle = h, ID = id };
         try
@@ -459,7 +519,7 @@ public static class Platform
             {
                 Mkdir(parent, name);
             }
-            catch (GoPathError e) when (e.Err == Errno.EEXIST)
+            catch (Exception e) when (e is GoPathError { Err: Errno.EEXIST } or WinPathError { IsExist: true })
             {
             }
         }
@@ -478,7 +538,7 @@ public static class Platform
         {
             r = RootOpenRoot(parent, name);
         }
-        catch (GoPathError e)
+        catch (Exception e) when (e is RunscException or IOException)
         {
             throw ShimErrors.Join(e, CloseFd(h))!;
         }
@@ -502,7 +562,7 @@ public static class Platform
             throw ShimErrors.Wrap(ShimErrors.PathChanged);
         }
         FileIdentity id = ValidateFile(p.Handle, "", EntryKind.Directory, priv);
-        FileIdentity rootID = InfoIdentity(Fstat(p.Root, "."));
+        FileIdentity rootID = OperatingSystem.IsWindows() ? WinShimPlatform.Identity(p.Root) : InfoIdentity(Fstat(p.Root, "."));
         if (!Same(id, p.ID) || !Same(rootID, p.ID))
         {
             throw ShimErrors.Wrap(ShimErrors.PathChanged);
@@ -550,11 +610,14 @@ public static class Platform
     {
         ctx.ThrowIfDone();
         string owner = CurrentOwner();
-        if (id.Owner != owner || !Gvx.GoPath.IsAbs(id.Bundle) || Gvx.GoPath.Clean(id.Bundle) != id.Bundle)
+        bool absClean = OperatingSystem.IsWindows()
+            ? WinRoot.IsAbs(id.Bundle) && GoPathWindows.Clean(id.Bundle) == id.Bundle
+            : Gvx.GoPath.IsAbs(id.Bundle) && Gvx.GoPath.Clean(id.Bundle) == id.Bundle;
+        if (id.Owner != owner || !absClean)
         {
             throw ShimErrors.Wrap(ShimErrors.UnsafeEntry);
         }
-        var p = new HostPaths { Identity = id, BundleName = Gvx.GoPath.Base(id.Bundle) };
+        var p = new HostPaths { Identity = id, BundleName = OperatingSystem.IsWindows() ? WinRoot.Base(id.Bundle) : Gvx.GoPath.Base(id.Bundle) };
         try
         {
             OpenPathsInto(ctx, p, create);
@@ -569,9 +632,9 @@ public static class Platform
     private static void OpenPathsInto(ShimContext ctx, HostPaths p, bool create)
     {
         InstanceIdentity id = p.Identity;
-        p.BundleParent = PinInitial(Gvx.GoPath.Dir(id.Bundle), false);
+        p.BundleParent = PinInitial(OperatingSystem.IsWindows() ? GoPathWindows.Dir(id.Bundle) : Gvx.GoPath.Dir(id.Bundle), false);
         p.Snapshot.BundleParent = p.BundleParent.ID;
-        (p.TaskAddress, p.StopAddress) = Gvxshim.PlatformAddresses(id, Gvxshim.EndpointKey(id), false);
+        (p.TaskAddress, p.StopAddress) = Gvxshim.PlatformAddresses(id, Gvxshim.EndpointKey(id), Gvxshim.HostIsWindows);
         try
         {
             p.Bundle = PinChild(p.BundleParent, p.BundleName, false, false);
@@ -685,6 +748,11 @@ public static class Platform
         {
             throw ShimErrors.Wrap(ShimErrors.UnsafeEntry);
         }
+        if (OperatingSystem.IsWindows())
+        {
+            WinRoot.ValidateInfo(WinRoot.Lstat(dir.Root, name), kind);
+            return new OwnedEntry { Name = name, Kind = kind, Identity = WinShimPlatform.EntryIdentity(dir.Handle, name, kind) };
+        }
         HostStat st = RootLstat(dir, name);
         ValidateInfo(st, kind, true);
         FileIdentity id = EntryIdentity(dir, name, st, kind);
@@ -740,7 +808,19 @@ public static class Platform
             throw ShimErrors.Join(e, CloseFd(fd))!;
         }
         // Truncate only the validated handle, never an unvalidated existing entry.
-        if ((flags & OTrunc) != 0)
+        if ((flags & OTrunc) != 0 && OperatingSystem.IsWindows())
+        {
+            try
+            {
+                WinRoot.Truncate(fd, name);
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                f.Dispose();
+                throw;
+            }
+        }
+        else if ((flags & OTrunc) != 0)
         {
             int r = Posix.Ftruncate(fd, 0);
             if (r < 0)
@@ -902,6 +982,11 @@ public static class Platform
     /// <summary>Go: platformRemove.</summary>
     public static void PlatformRemove(PinnedDir dir, OwnedEntry entry)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            WinShimPlatform.Remove(dir.Handle, entry);
+            return;
+        }
         int flags = entry.Kind == EntryKind.Directory ? LinuxAbi.AT_REMOVEDIR : 0;
         int r = ShimAbi.Unlinkat(dir.Handle, GoOs.CString(entry.Name), flags);
         if (r < 0)
@@ -923,6 +1008,10 @@ public static class Platform
     public static void OpenEndpoints(ShimContext ctx, HostPaths p, bool create)
     {
         ctx.ThrowIfDone();
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
         PinnedDir tmp = PinSystemTemporary();
         try
         {
@@ -949,6 +1038,14 @@ public static class Platform
     /// <summary>Go: platformRevalidateEndpoints.</summary>
     public static void RevalidateEndpoints(HostPaths p, PathSnapshot expected)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            if (expected.UnixEndpointRoot is not null || expected.UnixEndpointDir is not null)
+            {
+                throw ShimErrors.Wrap(ShimErrors.PathChanged);
+            }
+            return;
+        }
         PinnedDir tmp = PinSystemTemporary();
         VerifyChild(tmp, "gvx-shim-" + p.Identity.Owner, p.UnixEndpointRoot, true);
         if (p.UnixEndpointRoot is null)
@@ -980,6 +1077,10 @@ public static class Platform
     public static void PrepareEndpointDir(ShimContext ctx, HostPaths p)
     {
         ctx.ThrowIfDone();
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
         if (p.UnixEndpointRoot is null || p.UnixEndpointDir is not null)
         {
             throw ShimErrors.Wrap(ShimErrors.UnsafeEntry);
@@ -994,6 +1095,10 @@ public static class Platform
     /// <summary>Go: removeEndpointDir.</summary>
     public static void RemoveEndpointDir(HostPaths p, FileIdentity expected)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            throw ShimErrors.Wrap(ShimErrors.UnsafeEntry);
+        }
         if (p.UnixEndpointRoot is null)
         {
             throw ShimErrors.Wrap(ShimErrors.PathChanged);

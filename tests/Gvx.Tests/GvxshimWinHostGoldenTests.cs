@@ -13,7 +13,7 @@ using Gvx.Runsc;
 namespace Gvx.Tests;
 
 [Trait("Category", HostGolden.Category)]
-public sealed class GvxshimWinHostGoldenTests
+public sealed partial class GvxshimWinHostGoldenTests
 {
     [Fact]
     public void GvxshimWindowsMatchesHostGo()
@@ -147,6 +147,7 @@ public sealed class GvxshimWinHostGoldenTests
             Pipes(got);
             Bounded(got, root);
             got.Add($"child flags 0x{WinShimPlatform.ChildCreationFlags:x}");
+            Proc(got);
         }
         finally
         {

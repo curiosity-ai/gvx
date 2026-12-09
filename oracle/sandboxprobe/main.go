@@ -21,6 +21,8 @@
 //	                            servers for the netgofer cases (proxy.go)
 //	sandboxprobe proxy-client   in the sandbox: the netgofer client checks
 //	sandboxprobe stat PATH...   print the owner and mode of each path
+//	sandboxprobe cgroup-cpu     a CPU burner under cgroup v2 cpu.max (cgroup.go)
+//	sandboxprobe cgroup-memory  a memory hog under cgroup v2 memory.max
 package main
 
 import (
@@ -90,6 +92,18 @@ func main() {
 	}
 	if len(args) >= 1 && args[0] == "stat" {
 		statPaths(args[1:])
+		return
+	}
+	if len(args) == 1 && (args[0] == "cgroup-cpu" || args[0] == "cgroup-memory") {
+		check := checkCgroupCPU
+		if args[0] == "cgroup-memory" {
+			check = checkCgroupMemory
+		}
+		if err := check(); err != nil {
+			fmt.Printf("FAIL %s: %v\n", args[0], describe(err))
+			os.Exit(1)
+		}
+		fmt.Println("DONE")
 		return
 	}
 	if len(args) == 1 && args[0] == "proxy-client" {
@@ -200,8 +214,24 @@ func checkProcfs() error {
 	if err != nil {
 		return err
 	}
+	// The State of /proc/self is that of the thread group leader, which
+	// may sleep while another thread runs this goroutine; the calling
+	// thread's own State is always running.
+	self, err := os.ReadFile("/proc/thread-self/status")
+	if err != nil {
+		return err
+	}
+	selfState := ""
+	for _, line := range strings.Split(string(self), "\n") {
+		if strings.HasPrefix(line, "State:") {
+			selfState = line
+		}
+	}
 	for _, line := range strings.Split(string(status), "\n") {
 		k, _, _ := strings.Cut(line, ":")
+		if k == "State" {
+			line = selfState
+		}
 		switch k {
 		case "Name", "State", "Tgid", "Pid", "PPid", "Uid", "Gid", "CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb", "NoNewPrivs", "Seccomp":
 			info("status", "%s", strings.Join(strings.Fields(line), " "))
@@ -820,6 +850,14 @@ func child(args []string) {
 	case "exit7":
 		fmt.Print("seven")
 		os.Exit(7)
+	case "sleep":
+		n, _ := strconv.Atoi(args[1])
+		time.Sleep(time.Duration(n) * time.Second)
+	case "cpuburn":
+		childCPUBurn()
+	case "memhog":
+		mib, _ := strconv.Atoi(args[1])
+		childMemHog(mib)
 	case "segv":
 		signal.Reset()
 		syscall.Kill(os.Getpid(), syscall.SIGSEGV)

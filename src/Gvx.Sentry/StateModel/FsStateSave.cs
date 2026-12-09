@@ -508,4 +508,23 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             return m;
         }
     }
+
+    internal sealed partial class DirectoryFD
+    {
+        internal M.DirectoryFD ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out M.DirectoryFD m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.DirectoryFD());
+            FillFdModel(s, m.fileDescription);
+            lock (((Directory)Inode).IterMu)
+            {
+                m.iter = _iter?.ToModel(s);
+                m.off = _off;
+            }
+            return m;
+        }
+    }
 }
