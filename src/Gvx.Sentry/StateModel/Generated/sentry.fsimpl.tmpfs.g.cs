@@ -181,3 +181,12 @@ public sealed partial class SocketFile
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.Inode inode = new();
     public object? ep;
 }
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/tmpfs.symlink.</summary>
+[Savable("pkg/sentry/fsimpl/tmpfs.symlink")]
+public sealed partial class Symlink
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.Inode inode = new();
+    public global::Gvx.ByteString target;
+}

@@ -27,7 +27,7 @@ namespace Gvx.Sentry.Fsimpl.Proc;
 /// It is only used for directories that have children, so HasChildren need
 /// not populate it.
 /// </summary>
-internal class LazySysDir : StaticDirectory
+internal partial class LazySysDir : StaticDirectory
 {
     internal readonly ProcFilesystem Fs;
     internal readonly KernelT K;
@@ -404,7 +404,7 @@ internal sealed class MmapMinAddrData(KernelT k) : DynamicInode
 }
 
 /// <summary>/proc/sys/kernel/hostname (Go hostnameData).</summary>
-internal sealed class HostnameData : DynamicInode, IPollableDynamicBytesSource
+internal sealed partial class HostnameData : DynamicInode, IPollableDynamicBytesSource
 {
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
@@ -427,7 +427,7 @@ internal sealed class HostnameData : DynamicInode, IPollableDynamicBytesSource
 }
 
 /// <summary>/proc/sys/kernel/domainname (Go domainnameData).</summary>
-internal sealed class DomainnameData : DynamicInode, IPollableDynamicBytesSource
+internal sealed partial class DomainnameData : DynamicInode, IPollableDynamicBytesSource
 {
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)

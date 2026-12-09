@@ -19,7 +19,7 @@ using VfsFileDescription = Gvx.Sentry.Vfs.FileDescription;
 namespace Gvx.Sentry.Fsimpl.Host;
 
 /// <summary>A file description of an imported host fd (Go fileDescription).</summary>
-public class HostFileDescription : FileDescriptionImpl
+public partial class HostFileDescription : FileDescriptionImpl
 {
     /// <summary>The file description in the VFS.</summary>
     public readonly VfsFileDescription Vfsfd = new();

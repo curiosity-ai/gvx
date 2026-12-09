@@ -52,6 +52,22 @@ internal static class KernelSaveScenario
         "keys" => ["key join 1 -", "fork 1", "key join 2 work", "key lookup 2 -3"],
         "landlock" => ["landlock ruleset 0x1", "landlock ruleset 0x3"],
         "pty" => ["pty open", "sock fwrite 0 68690a", "sock fwrite 1 6f7574", "pty open", "sock fwrite 2 78", "close 1 3", "fork 1"],
+        "devtmpfs" =>
+        [
+            "fs mount devtmpfs", "fs mknod 0 null2 0o20666 1 3", "fs mknod 0 sda9 0o60640 8 9", "fs symlink 0 link2 null2",
+            "fs open 0 / 0x10000", "fs open 0 pts 0x10000", "fs getdents 1",
+        ],
+        "sysfs" =>
+        [
+            "fs mount sysfs", "fs open 0 / 0x10000", "fs open 0 devices/system/cpu 0x10000", "fs open 0 devices/system/cpu/online 0",
+            "fs open 0 kernel 0x10000", "fs getdents 3", "sock fread 2 2", "fs open 0 fs/cgroup 0x10000",
+        ],
+        "procfs" =>
+        [
+            "fork 1", "fs mount proc", "fs open 0 / 0x10000", "fs open 0 2 0x10000", "fs open 0 sys/kernel 0x10000",
+            "fs open 0 sys/kernel/hostname 0", "sock fread 3 2", "fs open 0 self/stat 0", "fs readlink 0 self",
+        ],
+        "host" => ["host setup", "host pipe 5 6869", "host file 6 616263", "sock fread 6 1", "fork 1"],
         _ => throw new ArgumentException(name),
     };
 
@@ -93,6 +109,18 @@ internal static class KernelSaveScenario
             "sock fread 1 16", "sock fread 0 16", "sock fread 1 16", "sock fread 2 16", "sock fwrite 1 7a0a", "sock fread 0 16",
             "sock ready 0", "sock ready 1", "close 1 0", "sock ready 1", "sock fread 1 16",
         ],
+        "devtmpfs" =>
+        [
+            "fs getdents 0", "fs getdents 1", "fs readlink 0 fd", "fs readlink 0 ptmx", "fs readlink 0 link2", "fs stat 0 null2",
+            "fs stat 0 sda9", "fs stat 0 shm", "fs stat 0 stdin", "fs stat 0 link2/x", "fs stat 1 ..",
+        ],
+        "sysfs" =>
+        [
+            "sock fread 2 16", "fs getdents 0", "fs getdents 1", "fs getdents 3", "fs stat 4 .", "fs stat 1 cpu0",
+            "fs stat 0 class/net", "fs readlink 1 cpu0/subsystem",
+        ],
+        "procfs" => ["sock fread 3 16", "fs getdents 2", "fs stat 1 comm", "fs readlink 0 mounts", "fs stat 0 sys/net/core"],
+        "host" => ["sock fread 5 16", "sock fread 5 16", "sock fread 6 16", "sock fwrite 6 78", "close 2 5"],
         _ => null,
     };
 
@@ -110,6 +138,16 @@ internal static class KernelSaveScenario
         if (line == "pty open")
         {
             PtyOpen(f);
+            return;
+        }
+        if (line.StartsWith("fs ", StringComparison.Ordinal))
+        {
+            KernelSaveFs.Op(f, line[3..]);
+            return;
+        }
+        if (line.StartsWith("host ", StringComparison.Ordinal))
+        {
+            KernelSaveHost.Op(f, line[5..]);
             return;
         }
         if (line.StartsWith("landlock ruleset ", StringComparison.Ordinal))
@@ -301,6 +339,9 @@ internal static class KernelSaveScenario
 
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
+
+    /// <summary>The context of a restore of a scenario's checkpoint (Go kernelRestoreContext).</summary>
+    public static Func<IContext, IContext> RestoreContext(string name) => ctx => KernelSaveHost.RestoreContext(Script(name), ctx);
 
     /// <summary>Builds the fixture of a scenario and runs its script; dispose the scope after use.</summary>
     public static KernelTestFixture Build(string name, out IDisposable randomScope)

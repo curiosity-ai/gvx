@@ -68,7 +68,7 @@ public static class NetLinkKinds
 }
 
 /// <summary>/sys/class/net, which lists the links of the reader (Go netClassDir).</summary>
-internal sealed class NetClassDir : SysDir
+internal sealed partial class NetClassDir : SysDir
 {
     private SysFilesystem _fs = null!;
     private Credentials _creds = null!;
@@ -297,7 +297,7 @@ internal sealed class NetLinkFile : DynamicBytesFile, IDynamicBytesSource
 }
 
 /// <summary>/sys/module/nf_conntrack/parameters/hashsize (Go hashsizeFile).</summary>
-internal sealed class HashsizeFile : DynamicBytesFile, IWritableDynamicBytesSource
+internal sealed partial class HashsizeFile : DynamicBytesFile, IWritableDynamicBytesSource
 {
     private uint _size = (uint)Gvx.Tcpip.Stack.ConnTrack.ConntrackBucketCount;
 
@@ -339,7 +339,7 @@ internal sealed class HashsizeFile : DynamicBytesFile, IWritableDynamicBytesSour
 }
 
 /// <summary>/sys/module/ip_set/parameters/max_sets (Go maxSetsFile).</summary>
-internal sealed class MaxSetsFile : DynamicBytesFile, IWritableDynamicBytesSource
+internal sealed partial class MaxSetsFile : DynamicBytesFile, IWritableDynamicBytesSource
 {
     private static IpsetModule Module(IContext ctx) => IpsetRegistry.ModuleFor(KernelT.KernelFromContext(ctx));
 
@@ -387,8 +387,10 @@ internal enum XtRecentParamKind
 }
 
 /// <summary>/sys/module/xt_recent/parameters/* (Go xtRecentParam).</summary>
-internal sealed class XtRecentParam(XtRecentParamKind kind) : DynamicBytesFile, IWritableDynamicBytesSource
+internal sealed partial class XtRecentParam(XtRecentParamKind kind) : DynamicBytesFile, IWritableDynamicBytesSource
 {
+    internal XtRecentParamKind Kind => kind;
+
     // The defaults of netfilter.RecentModule: ip_list_tot 100, ip_pkt_list_tot 0.
     private uint Get() => kind == XtRecentParamKind.ListTot ? 100u : 0u;
 

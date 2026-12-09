@@ -5,6 +5,10 @@
 // K|name+offset, guest physical addresses of registered allocations as
 // P:name+offset, and the rest in hex.
 
+// The benchmark project links this file without KvmGoldenTests, which sets
+// the scenario fields, so the compiler there sees them as never assigned.
+#pragma warning disable CS0649
+
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;

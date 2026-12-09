@@ -297,7 +297,7 @@ public interface IWritableDynamicBytesSource : IDynamicBytesSource
 /// DynamicBytesFileDescriptionImpl). Content is regenerated when a read
 /// does not continue where the last one ended.
 /// </summary>
-public abstract class DynamicBytesFileDescriptionImpl : FileDescriptionImpl
+public abstract partial class DynamicBytesFileDescriptionImpl : FileDescriptionImpl
 {
     private FileDescription _vfsfd = null!;
     private IDynamicBytesSource _data = null!;
@@ -329,6 +329,7 @@ public abstract class DynamicBytesFileDescriptionImpl : FileDescriptionImpl
                 _lastRead = 0;
                 return gerr;
             }
+            NoteGenerated();
         }
         ReadOnlySpan<byte> bs = _buf.WrittenSpan;
         if (offset >= bs.Length)
@@ -389,6 +390,7 @@ public abstract class DynamicBytesFileDescriptionImpl : FileDescriptionImpl
                     _lastRead = 0;
                     return err;
                 }
+                NoteGenerated();
                 _lastRead = offset;
             }
             Volatile.Write(ref _off, offset);

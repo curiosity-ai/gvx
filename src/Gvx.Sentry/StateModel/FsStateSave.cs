@@ -43,9 +43,14 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
 
     public sealed partial class OrderedChildren
     {
+        /// <summary>The model, which the model of the inode holds inline; directory FDs point to it.</summary>
         internal M.OrderedChildren ToModel(ModelSaver s)
         {
-            var m = new M.OrderedChildren { writable = _writable };
+            if (s.TryGet(this, out M.OrderedChildren m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.OrderedChildren { writable = _writable });
             m.order = new M.SlotList { head = _head?.ToModel(s), tail = _tail?.ToModel(s) };
             if (_set is not null)
             {
@@ -389,6 +394,8 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
                 RegularFile f => f.ToModel(s).inode,
                 Directory d => d.ToModel(s).inode,
                 SocketFile f => f.ToModel(s).inode,
+                Symlink f => f.ToModel(s).inode,
+                DeviceFile f => f.ToModel(s).inode,
                 _ => throw new StateException($"tmpfs {GetType().Name} inodes are not saved by the port"),
             };
         }
@@ -454,6 +461,38 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             m = s.Add(this, new M.SocketFile());
             FillInodeModel(s, m.inode, m);
             m.ep = s.Iface(Ep);
+            return m;
+        }
+    }
+
+    internal sealed partial class Symlink
+    {
+        internal M.Symlink ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out M.Symlink m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.Symlink());
+            FillInodeModel(s, m.inode, m);
+            m.target = Target;
+            return m;
+        }
+    }
+
+    internal sealed partial class DeviceFile
+    {
+        internal M.DeviceFile ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out M.DeviceFile m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.DeviceFile());
+            FillInodeModel(s, m.inode, m);
+            m.kind = (uint)Kind;
+            m.major = Major;
+            m.minor = Minor;
             return m;
         }
     }

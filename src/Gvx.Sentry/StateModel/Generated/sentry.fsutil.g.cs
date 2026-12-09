@@ -23,3 +23,39 @@ public partial struct FileRangeSet
 {
     public global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Sentry.Fsutil.FileRangeFlatSegment> root;
 }
+
+/// <summary>The saved fields of Go pkg/sentry/fsutil.FrameRefFlatSegment.</summary>
+[Savable("pkg/sentry/fsutil.FrameRefFlatSegment")]
+public partial struct FrameRefFlatSegment
+{
+    public ulong Start;
+    public ulong End;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.FrameRefSegInfo Value;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsutil.FrameRefSegInfo.</summary>
+[Savable("pkg/sentry/fsutil.FrameRefSegInfo")]
+public partial struct FrameRefSegInfo
+{
+    public ulong refs;
+    public uint memCgID;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsutil.FrameRefSet.</summary>
+[Savable("pkg/sentry/fsutil.FrameRefSet")]
+public partial struct FrameRefSet
+{
+    public global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Sentry.Fsutil.FrameRefFlatSegment> root;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsutil.MmapCachedFile.</summary>
+[Savable("pkg/sentry/fsutil.MmapCachedFile")]
+public partial struct MmapCachedFile
+{
+    public global::Gvx.State.GoEmpty DefaultMemoryType;
+    public global::Gvx.State.GoEmpty NoBufferedIOFallback;
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 fd;
+    public bool mappableReleased;
+    public global::System.Collections.Generic.Dictionary<ulong, long>? refs;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.FrameRefSet memAcct;
+}

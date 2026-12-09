@@ -19,7 +19,7 @@ public sealed partial class Kernel
     {
         lock (_extMu)
         {
-            VFS().PrepareSave();
+            VFS().PrepareSave(ctx);
             PauseTimeLocked(ctx);
             var saver = new ModelSaver(ctx);
             try

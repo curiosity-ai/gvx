@@ -16,9 +16,10 @@ internal sealed partial class KernelTestFixture
     /// <summary>
     /// Loads state into a fresh kernel with Kernel.LoadFrom (Go: kernelRestore)
     /// and returns a fixture for it. The restored tasks do not run until
-    /// K.Start. from gives the alternate stack address and pipe count.
+    /// K.Start. from gives the alternate stack address and pipe count;
+    /// context adds values to the context of the load (host files).
     /// </summary>
-    public static KernelTestFixture Restore(byte[] state, KernelTestFixture? from)
+    public static KernelTestFixture Restore(byte[] state, KernelTestFixture? from, Func<IContext, IContext>? context = null)
     {
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
         if (from is not null)
@@ -46,7 +47,8 @@ internal sealed partial class KernelTestFixture
         TestSyscallRouter.Use(f.K, s_table);
         s_fixtures.Add(f.K, f);
         f.K.SetMemoryFile(mf!);
-        f.K.LoadFrom(f.K.SupervisorContext(), new MemoryStream(state), new BubbleClocks(f.Sched), f.Sched);
+        IContext ctx = f.K.SupervisorContext();
+        f.K.LoadFrom(context is null ? ctx : context(ctx), new MemoryStream(state), new BubbleClocks(f.Sched), f.Sched);
         return f;
     }
 }

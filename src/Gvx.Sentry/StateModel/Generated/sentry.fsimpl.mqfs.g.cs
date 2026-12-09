@@ -45,7 +45,8 @@ public sealed partial class RootInode
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotSymlink InodeNotSymlink;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeTemporary InodeTemporary;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeWatches InodeWatches;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.OrderedChildren OrderedChildren;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.OrderedChildren OrderedChildren = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeFSOwned InodeFSOwned;
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();

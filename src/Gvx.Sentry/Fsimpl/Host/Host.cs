@@ -221,7 +221,7 @@ internal sealed class FilesystemType : IFilesystemType
 }
 
 /// <summary>The host filesystem (Go filesystem).</summary>
-internal sealed class HostFilesystem(uint devMinor) : KFilesystem
+internal sealed partial class HostFilesystem(uint devMinor) : KFilesystem
 {
     public readonly uint DevMinor = devMinor;
 
@@ -246,7 +246,7 @@ internal sealed class HostFilesystem(uint devMinor) : KFilesystem
 /// An owner and mode that override the host file's (Go virtualOwner), so the
 /// application can change them without changing the host.
 /// </summary>
-internal sealed class VirtualOwner
+internal sealed partial class VirtualOwner
 {
     // Immutable after creation.
     public bool Enabled;
@@ -289,7 +289,7 @@ internal sealed class VirtualOwner
 }
 
 /// <summary>An imported host file (Go inode).</summary>
-internal sealed class HostInode : KInode, IMappable, ITTYOperations, ICheckedObject
+internal sealed partial class HostInode : KInode, IMappable, ITTYOperations, ICheckedObject
 {
     private AtomicRefCount _refs;
 
@@ -334,8 +334,12 @@ internal sealed class HostInode : KInode, IMappable, ITTYOperations, ICheckedObj
 
     private readonly System.Threading.Lock _bufMu = new();
     private AtomicUint32 _haveBuf;
+
+    // Go's buf slice: _buf[_bufOff:_bufEnd] of the backing array _buf, whose
+    // capacity follows Go's append growth (it is part of a checkpoint).
     private byte[]? _buf;
     private int _bufOff;
+    private int _bufEnd;
 
     /// <summary>The kernel TTY if this is a terminal. Immutable.</summary>
     internal TTY? Tty;
@@ -826,18 +830,19 @@ internal sealed class HostInode : KInode, IMappable, ITTYOperations, ICheckedObj
         }
         lock (_bufMu)
         {
-            if (_buf is null || _bufOff == _buf.Length)
+            if (_buf is null || _bufOff == _bufEnd)
             {
                 return Errno.NOERRNO;
             }
-            Errno err = dst.CopyOut(ctx, _buf.AsSpan(_bufOff), out int c);
+            Errno err = dst.CopyOut(ctx, _buf.AsSpan(_bufOff, _bufEnd - _bufOff), out int c);
             dst = dst.DropFirst(c);
             _bufOff += c;
-            if (_bufOff == _buf.Length)
+            if (_bufOff == _bufEnd)
             {
                 _haveBuf.Store(0);
                 _buf = null;
                 _bufOff = 0;
+                _bufEnd = 0;
             }
             n = c;
             return err;
@@ -862,17 +867,12 @@ internal sealed class HostInode : KInode, IMappable, ITTYOperations, ICheckedObj
         lock (_bufMu)
         {
             var buf = new byte[HostArch.PageSize];
-            var saved = new List<byte>();
-            if (_buf is not null)
-            {
-                saved.AddRange(_buf.AsSpan(_bufOff).ToArray());
-            }
             while (true)
             {
                 Errno err = HostfdPkg.Preadv2(HostFD, BlockSeq.Of(Block.FromSafeSlice(buf)), -1, 0, out ulong n);
                 if (n != 0)
                 {
-                    saved.AddRange(buf.AsSpan(0, (int)n).ToArray());
+                    AppendBufLocked(buf.AsSpan(0, (int)n));
                 }
                 if (err != Errno.NOERRNO)
                 {
@@ -883,13 +883,31 @@ internal sealed class HostInode : KInode, IMappable, ITTYOperations, ICheckedObj
                     throw new InvalidOperationException($"host.inode.beforeSave: buffering from pipe failed: {err}");
                 }
             }
-            if (saved.Count != 0)
+            if (_bufEnd != _bufOff)
             {
-                _buf = [.. saved];
-                _bufOff = 0;
                 _haveBuf.Store(1);
             }
         }
+    }
+
+    // Go: i.buf = append(i.buf, p...).
+    private void AppendBufLocked(ReadOnlySpan<byte> p)
+    {
+        int len = _bufEnd - _bufOff;
+        int cap = (_buf?.Length ?? 0) - _bufOff;
+        if (len + p.Length > cap)
+        {
+            var grown = new byte[GoSliceGrowth.Cap(cap, len + p.Length, 1, noscan: true)];
+            if (_buf is not null)
+            {
+                _buf.AsSpan(_bufOff, len).CopyTo(grown);
+            }
+            _buf = grown;
+            _bufOff = 0;
+            _bufEnd = len;
+        }
+        p.CopyTo(_buf.AsSpan(_bufEnd));
+        _bufEnd += p.Length;
     }
 
     /// <summary>

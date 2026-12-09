@@ -11,7 +11,7 @@ namespace Gvx.Tests;
 [Collection(KernelFixtureCollection.Name)]
 public sealed class KernelSaveGoldenTests
 {
-    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty"];
+    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host"];
 
     /// <summary>
     /// The state model holds every field Go saves: a Go checkpoint loads into
@@ -128,7 +128,7 @@ public sealed class KernelSaveGoldenTests
         }
         byte[] golden = Golden.Bytes("kernelsave", name + ".state");
         byte[] want = Golden.Bytes("kernelsave", name + ".reload.state");
-        KernelTestFixture f = KernelTestFixture.Restore(golden, null);
+        KernelTestFixture f = KernelTestFixture.Restore(golden, null, KernelSaveScenario.RestoreContext(name));
         byte[] saved = KernelSaveScenario.Save(f, graphEngine: false);
         AssertCanon(StateCanon.KernelText(new MemoryStream(want), ProcessGlobals), StateCanon.KernelText(new MemoryStream(saved), ProcessGlobals));
     }
@@ -150,7 +150,7 @@ public sealed class KernelSaveGoldenTests
         KernelTestFixture orig = KernelSaveScenario.Build(name, out IDisposable scope);
         using (scope)
         {
-            KernelTestFixture f = KernelTestFixture.Restore(Golden.Bytes("kernelsave", name + ".state"), orig);
+            KernelTestFixture f = KernelTestFixture.Restore(Golden.Bytes("kernelsave", name + ".state"), orig, KernelSaveScenario.RestoreContext(name));
             Assert.Null(f.K.Start());
             f.Dump();
             ReplayAfterDump(f, golden, KernelSaveScenario.RestoreScript(name));
@@ -174,7 +174,7 @@ public sealed class KernelSaveGoldenTests
         using (scope)
         {
             byte[] state = KernelSaveScenario.Save(orig, graphEngine: true);
-            KernelTestFixture f = KernelTestFixture.Restore(state, orig);
+            KernelTestFixture f = KernelTestFixture.Restore(state, orig, KernelSaveScenario.RestoreContext(name));
             Assert.Null(f.K.Start());
             f.Dump();
             ReplayAfterDump(f, golden, KernelSaveScenario.RestoreScript(name));

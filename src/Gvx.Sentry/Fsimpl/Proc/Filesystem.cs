@@ -47,7 +47,7 @@ public static class Proc
 }
 
 /// <summary>The factory class for procfs (Go FilesystemType).</summary>
-public sealed class FilesystemType : IFilesystemType
+public sealed partial class FilesystemType : IFilesystemType
 {
     /// <inheritdoc/>
     public string Name() => Proc.Name;
@@ -86,7 +86,8 @@ public sealed class FilesystemType : IFilesystemType
             MaxCachedDentries = maxCachedDentries,
             NoNegativeDentries = true,
         };
-        procfs.VFSFilesystem().Init(vfsObj, this, procfs);
+        // Go passes &ft, a pointer to a copy of the value receiver.
+        procfs.VFSFilesystem().Init(vfsObj, new FilesystemType(), procfs);
 
         InternalData internalData = opts.InternalData as InternalData ?? new InternalData();
         TasksInode inode;
@@ -139,7 +140,7 @@ public sealed class InternalData
 }
 
 /// <summary>The procfs filesystem (Go filesystem).</summary>
-internal sealed class ProcFilesystem(uint devMinor) : KFilesystem
+internal sealed partial class ProcFilesystem(uint devMinor) : KFilesystem
 {
     public readonly uint DevMinor = devMinor;
 
@@ -206,8 +207,10 @@ public abstract class DynamicInodeSetAttr : DynamicInode
 }
 
 /// <summary>A file with fixed content (Go staticFile).</summary>
-public sealed class StaticFile(ByteString data) : DynamicInode
+public sealed partial class StaticFile(ByteString data) : DynamicInode
 {
+    internal ByteString SavedData => data;
+
     /// <summary>Returns a static file holding data.</summary>
     public static StaticFile New(string data) => new(ByteString.FromString(data));
 
