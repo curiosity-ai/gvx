@@ -171,6 +171,14 @@ func gvxBootCases() []gvxBootCase {
 		{Name: "control-dial", Args: ctlArgs([]string{"-control", "$KIT/ctl5.sock", "-binary", probe},
 			`net.dial {"guest_port":8080,"retry":true}`,
 		)("fs", "tcpecho:8080:1")},
+		// The network mode "wg" against a host-side wireguard-go peer with the
+		// Go netstack (oracle/wgpeer): TCP and UDP echo and HTTP over the tunnel.
+		{Name: "wg-tunnel", Args: []string{"-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "netif"},
+			Then: [][]string{
+				{"-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "fs", "tcpdial:10.0.2.2@7:hello wireguard", "udpdial:10.0.2.2@7:udp over wg",
+					"httpget:10.0.2.2@80:/", "httpget:10.0.2.2@80:/bytes?n=300000"},
+			}},
+		{Name: "wg-lockdown", Args: []string{"-lockdown", "-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "fs", "tcpdial:10.0.2.2@7:locked tunnel", "httpget:10.0.2.2@80:/bytes?n=70000"}},
 	}
 }
 
@@ -353,6 +361,10 @@ func buildGvxBootKit(kit string) error {
 	}
 	probe := filepath.Join(kit, "sandboxprobe")
 	if err := goBuild(probe, "./sandboxprobe"); err != nil {
+		return err
+	}
+	// The host-side peer of the "wg" cases.
+	if err := goBuild(filepath.Join(kit, "wgpeer"), "./wgpeer"); err != nil {
 		return err
 	}
 	if err := os.Chmod(probe, 0o755); err != nil {

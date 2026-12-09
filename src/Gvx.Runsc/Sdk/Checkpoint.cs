@@ -625,6 +625,10 @@ public sealed partial class Sandbox
         {
             out_.Add((pl.QuiesceForSave, () => pl.ResumeAfterSave() is { } e ? new GvxException(e.Message) : null));
         }
+        if (_wgEndpoint is { } wg)
+        {
+            out_.Add((wg.QuiesceForSave, () => wg.ResumeAfterSave() is { } e ? new GvxException(e.Message) : null));
+        }
         return out_;
     }
 

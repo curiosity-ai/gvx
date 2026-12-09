@@ -102,6 +102,17 @@ public sealed partial class Sandbox
                     _netStack.Close();
                 }
                 break;
+            case NetworkMode.WireGuard:
+                if (_wgEndpoint is null)
+                {
+                    throw new GvxException("gvx: WireGuard endpoint is nil during restore");
+                }
+                if (_wgEndpoint.AttachRestoredStack(restored) is { } werr)
+                {
+                    throw new GvxException($"gvx: attach restored WireGuard stack: {werr.Message}");
+                }
+                Rebind();
+                break;
             case NetworkMode.Link:
                 if (_packetLink is null)
                 {
