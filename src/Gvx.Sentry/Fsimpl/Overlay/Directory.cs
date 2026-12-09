@@ -242,7 +242,7 @@ internal sealed partial class Dentry
 }
 
 /// <summary>The base of overlay file descriptions (Go overlay.fileDescription).</summary>
-internal abstract class OverlayFD : FileDescriptionImpl
+internal abstract partial class OverlayFD : FileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
 
@@ -316,7 +316,7 @@ internal abstract class OverlayFD : FileDescriptionImpl
 }
 
 /// <summary>An overlay directory description (Go overlay.directoryFD).</summary>
-internal sealed class DirectoryFD(Dentry d) : OverlayFD(d)
+internal sealed partial class DirectoryFD(Dentry d) : OverlayFD(d)
 {
     private readonly SyncLock _mu = new();
     private long _off;

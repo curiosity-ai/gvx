@@ -700,6 +700,7 @@ public sealed partial class Sandbox : IDisposable
         catch (Gvx.Runsc.RunscException)
         {
         }
+        CloseRPCMounts();
         CloseUnixForwards();
         if (_cfg.ControlListener is { } cl)
         {

@@ -821,6 +821,108 @@ var kernelSaveScenarios = []struct {
 		"fs stat 0 wh2",
 		"fs stat 0 wh3",
 	}},
+	// An overlay of a tmpfs upper layer on a tmpfs lower layer, as runsc
+	// builds over a container's root: a directory fd read to its end, a
+	// lower file partly read and not copied up, a lower file copied up by
+	// a write, a new file, a new directory, and a whiteout over a lower
+	// file. The restore copies a lower file up through a new fd.
+	{"overlay", []string{
+		"fs mount tmpfs",
+		"fs mkdir 0 dir 0o755",
+		"fs open 0 dir/low 0x42",
+		"sock fwrite 0 6c6f776572",
+		"fs open 0 ro 0x42",
+		"sock fwrite 1 726561646f6e6c79",
+		"fs open 0 gone 0x42",
+		"fs symlink 0 lnk dir/low",
+		"close 1 0",
+		"close 1 1",
+		"close 1 2",
+		"fs mount tmpfs",
+		"fs overlay 1 0",
+		"fs open 2 / 0x10000",
+		"fs getdents 0",
+		"fs open 2 ro 0",
+		"sock fread 1 2",
+		"fs open 2 dir/low 0x2",
+		"sock fwrite 2 4c",
+		"fs open 2 new.txt 0x42",
+		"sock fwrite 3 6e6577",
+		"fs mkdir 2 newdir 0o755",
+		"fs unlink 2 gone",
+		"fs open 2 dir 0x10000",
+		"fs getdents 4",
+	}, []string{
+		"sock fread 1 16",
+		"sock fread 2 16",
+		"fs getdents 0",
+		"fs getdents 4",
+		"fs stat 0 ro",
+		"fs stat 0 dir/low",
+		"fs stat 0 new.txt",
+		"fs stat 0 gone",
+		"fs stat 0 newdir",
+		"fs readlink 0 lnk",
+		"fs openat 0 ro 0x2",
+		"sock fwrite 5 58",
+		"fs openat 0 ro 0",
+		"sock fread 6 16",
+		"fs openat 0 . 0x10000",
+		"fs getdents 7",
+		"fs stat 4 low",
+	}},
+	// The overlay of runsc's root with a filestore: the upper tmpfs is on
+	// a private MemoryFile, which SaveTo writes after the main one and
+	// LoadFrom loads into the MemoryFile of the restore context. A copied
+	// up file and a new file hold pages of the private MemoryFile.
+	{"overlaymf", []string{
+		"fs mount tmpfs",
+		"fs open 0 low 0x42",
+		"sock fwrite 0 6c6f776572",
+		"close 1 0",
+		"fs pmount /",
+		"fs overlay 1 0",
+		"fs open 2 low 0x2",
+		"sock fwrite 0 4c",
+		"fs open 2 new.txt 0x42",
+		"sock fwrite 1 6e6577",
+		"fs open 2 / 0x10000",
+	}, []string{
+		"sock fread 0 16",
+		"fs stat 2 low",
+		"fs stat 2 new.txt",
+		"sock fwrite 1 2b",
+		"fs openat 2 new.txt 0",
+		"sock fread 3 16",
+		"fs openat 2 big 0x42",
+		"sock fwrite 4 626967",
+		"fs getdents 2",
+	}},
+	// eventfds, one in semaphore mode, with a counter, watched by an epoll
+	// instance with a Unix socket, whose queues hold the interests' waiters;
+	// and a handler for the last signal, 64.
+	{"eventfd", []string{
+		"sigaction 1 64 h 0x0 0x0",
+		"vfs eventfd 3 0",
+		"vfs eventfd 2 1",
+		"sock pair 1 1 0",
+		"vfs epoll",
+		"vfs ctl 4 1 0 0x1 7",
+		"vfs ctl 4 1 2 0x1 8",
+		"vfs ctl 4 1 3 0x4 9",
+		"sock fwrite 0 0500000000000000",
+	}, []string{
+		"vfs wait 4 4",
+		"sock fread 1 8",
+		"sock fread 1 8",
+		"sock fread 0 8",
+		"sock send 3 0 6869",
+		"vfs wait 4 4",
+		"sock fwrite 1 0100000000000000",
+		"sock fread 1 8",
+		"kill 1 1 64",
+		"sigreturn 1",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a

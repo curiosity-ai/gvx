@@ -130,6 +130,11 @@ public static class TcpipLoad
 
     internal static IClock Clock(ModelLoader l, object? m)
     {
+        if (m is StateModel.Sentry.Kernel.Timekeeper tkm)
+        {
+            // Go's runsc gives its stacks the Timekeeper as their clock.
+            return Kernel.TimekeeperTcpipClock.Of(Kernel.Timekeeper.Load(l, tkm, null)!);
+        }
         if (m is not MT.HostClock c)
         {
             throw new StateException($"netstack clock {m?.GetType().FullName ?? "nil"} is not restored by the port");

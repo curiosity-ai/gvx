@@ -446,6 +446,7 @@ public sealed partial class Sandbox
         {
             UnpauseForShutdown(k, dog);
             AbortExtensions();
+            CloseRPCMounts();
             CloseUnixForwards();
             foreach (ThreadGroup tg in k.TaskSet()!.Root.ThreadGroups())
             {

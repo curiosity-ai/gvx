@@ -1,0 +1,838 @@
+v 535.104.05 supported=false x86= arm= nopub=false,false
++ alloc 00000000 rmAllocRootClient 0x11
++ alloc 00000001 rmAllocRootClient 0x11
++ alloc 00000002 rmAllocContextDMA 0x20
++ alloc 0000003e rmAllocSimple[...] 0x11
++ alloc 00000040 rmAllocSimple[...] 0x11
++ alloc 00000041 rmAllocRootClient 0x11
++ alloc 00000070 rmAllocMemoryVirtual 0x24
++ alloc 00000073 rmAllocNoParams 0x4
++ alloc 00000079 rmAllocEventOSEvent 0x11
++ alloc 00000080 rmAllocSimple[...] 0x11
++ alloc 000000da rmAllocSimple[...] 0x4
++ alloc 000000de rmAllocSimple[...] 0x11
++ alloc 000000f8 rmAllocSimple[...] 0x11
++ alloc 000000fd rmAllocMulticastFabric[...] 0x11
++ alloc 000000fe rmAllocSimple[...] 0x4
++ alloc 00002080 rmAllocSimple[...] 0x11
++ alloc 00002081 rmAllocSimple[...] 0x11
++ alloc 0000208f rmAllocNoParams 0x11
++ alloc 0000503b rmAllocSimple[...] 0x11
++ alloc 0000503c rmAllocSimple[...] 0x11
++ alloc 000050a0 rmAllocSimple[...] 0x11
++ alloc 000083de rmAllocSMDebuggerSession 0x11
++ alloc 0000900e rmAllocNoParams 0x11
++ alloc 0000902d rmAllocSimple[...] 0x4
++ alloc 00009067 rmAllocContextShare 0x11
++ alloc 00009072 rmAllocSimple[...] 0x4
++ alloc 00009096 rmAllocNoParams 0x4
++ alloc 000090cc rmAllocNoParams 0x100
++ alloc 000090cd rmAllocEventBuffer 0x100
++ alloc 000090ce rmAllocSimple[...] 0x11
++ alloc 000090e6 rmAllocNoParams 0x11
++ alloc 000090e7 rmAllocNoParams 0x4
++ alloc 000090f1 rmAllocSimple[...] 0x11
++ alloc 0000a06c rmAllocChannelGroup 0x11
++ alloc 0000a140 rmAllocSimple[...] 0x4
++ alloc 0000b2cc rmAllocSimple[...] 0x100
++ alloc 0000b8b0 rmAllocSimple[...] 0x20
++ alloc 0000b8d1 rmAllocSimple[...] 0x20
++ alloc 0000b8fa rmAllocSimple[...] 0x20
++ alloc 0000c361 rmAllocNoParams 0x24
++ alloc 0000c461 rmAllocNoParams 0x11
++ alloc 0000c46f rmAllocChannel 0x11
++ alloc 0000c4b0 rmAllocSimple[...] 0x20
++ alloc 0000c4b7 rmAllocSimple[...] 0x20
++ alloc 0000c4d1 rmAllocSimple[...] 0x20
++ alloc 0000c56f rmAllocChannel 0x11
++ alloc 0000c597 rmAllocSimple[...] 0x4
++ alloc 0000c5b5 rmAllocSimple[...] 0x11
++ alloc 0000c5c0 rmAllocSimple[...] 0x11
++ alloc 0000c661 rmAllocSimple[...] 0x11
++ alloc 0000c697 rmAllocSimple[...] 0x4
++ alloc 0000c6b0 rmAllocSimple[...] 0x20
++ alloc 0000c6b5 rmAllocSimple[...] 0x11
++ alloc 0000c6c0 rmAllocSimple[...] 0x11
++ alloc 0000c6fa rmAllocSimple[...] 0x20
++ alloc 0000c797 rmAllocSimple[...] 0x4
++ alloc 0000c7b0 rmAllocSimple[...] 0x20
++ alloc 0000c7b5 rmAllocSimple[...] 0x11
++ alloc 0000c7b7 rmAllocSimple[...] 0x20
++ alloc 0000c7c0 rmAllocSimple[...] 0x11
++ alloc 0000c7fa rmAllocSimple[...] 0x20
++ alloc 0000c86f rmAllocChannel 0x11
++ alloc 0000c8b5 rmAllocSimple[...] 0x11
++ alloc 0000c997 rmAllocSimple[...] 0x4
++ alloc 0000c9b0 rmAllocSimple[...] 0x20
++ alloc 0000c9b7 rmAllocSimple[...] 0x20
++ alloc 0000c9c0 rmAllocSimple[...] 0x11
++ alloc 0000c9d1 rmAllocSimple[...] 0x20
++ alloc 0000c9fa rmAllocSimple[...] 0x20
++ alloc 0000cb33 rmAllocSimple[...] 0x11
++ alloc 0000cb97 rmAllocSimple[...] 0x4
++ alloc 0000cba2 rmAllocNoParams 0x11
++ alloc 0000cbc0 rmAllocSimple[...] 0x11
++ alloc 0000cbca rmAllocNoParams 0x100
++ ctrl 00000101 ctrlClientSystemGetBuildVersion 0x11
++ ctrl 00000102 rmControlSimple 0x15
++ ctrl 00000127 ctrlClientSystemGetP2PCaps 0x11
++ ctrl 0000012b rmControlSimple 0x11
++ ctrl 00000136 rmControlSimple 0x11
++ ctrl 0000013a rmControlSimple 0x11
++ ctrl 0000013e rmControlSimple 0x11
++ ctrl 000001f0 rmControlSimple 0x11
++ ctrl 00000201 rmControlSimple 0x11
++ ctrl 00000202 ctrlGpuGetIDInfo 0x11
++ ctrl 00000204 rmControlSimple 0x15
++ ctrl 00000205 rmControlSimple 0x11
++ ctrl 00000214 rmControlSimple 0x11
++ ctrl 00000215 rmControlSimple 0x11
++ ctrl 00000216 rmControlSimple 0x11
++ ctrl 0000021b rmControlSimple 0x11
++ ctrl 00000274 rmControlSimple 0x11
++ ctrl 00000275 rmControlSimple 0x15
++ ctrl 00000279 rmControlSimple 0x11
++ ctrl 0000027b rmControlSimple 0x11
++ ctrl 00000301 rmControlSimple 0x4
++ ctrl 00000501 rmControlSimple 0x11
++ ctrl 00000603 rmControlSimple 0x11
++ ctrl 00000a04 rmControlSimple 0x11
++ ctrl 00000b02 rmControlSimple 0x4
++ ctrl 00000d01 rmControlSimple 0x11
++ ctrl 00000d04 rmControlSimple 0x11
++ ctrl 00003d05 ctrlHasFrontendFD[...] 0x11
++ ctrl 00003d06 ctrlHasFrontendFD[...] 0x11
++ ctrl 00003d08 ctrlHasFrontendFD[...] 0x11
++ ctrl 00003d0b ctrlHasFrontendFD[...] 0x11
++ ctrl 00003d0c ctrlHasFrontendFD[...] 0x11
++ ctrl 00410110 ctrlIoctlHasInfoList[...] 0x11
++ ctrl 00410118 rmControlSimple 0x11
++ ctrl 00800201 ctrlGetNvU32List 0x11
++ ctrl 00800280 rmControlSimple 0x11
++ ctrl 00800288 rmControlSimple 0x11
++ ctrl 00800289 rmControlSimple 0x11
++ ctrl 0080028b rmControlSimple 0x11
++ ctrl 00800292 rmControlSimple 0x11
++ ctrl 00801102 ctrlDevGetCaps 0x4
++ ctrl 00801104 ctrlIoctlHasInfoList[...] 0x4
++ ctrl 00801108 rmControlSimple 0x11
++ ctrl 00801109 rmControlSimple 0x24
++ ctrl 00801301 ctrlDevGetCaps 0x4
++ ctrl 00801307 rmControlSimple 0x11
++ ctrl 00801402 rmControlSimple 0x11
++ ctrl 00801701 ctrlDevGetCaps 0x4
++ ctrl 00801707 rmControlSimple 0x4
++ ctrl 0080170d ctrlDevFIFOGetChannelList 0x11
++ ctrl 00801713 rmControlSimple 0x20
++ ctrl 00801806 rmControlSimple 0x15
++ ctrl 0080180d rmControlSimple 0x15
++ ctrl 00801b01 ctrlDevGetCaps 0x24
++ ctrl 00801c02 rmControlSimple 0x24
++ ctrl 00801f02 rmControlSimple 0x20
++ ctrl 00900107 rmControlSimple 0x11
++ ctrl 00da0002 rmControlSimple 0x4
++ ctrl 00f80101 rmControlSimple 0x11
++ ctrl 00f80102 rmControlSimple 0x80
++ ctrl 00f80103 rmControlSimple 0x11
++ ctrl 00f80104 rmControlSimple 0x11
++ ctrl 00fd0101 rmControlSimple 0x11
++ ctrl 00fd0102 rmControlSimple 0x11
++ ctrl 00fd0104 ctrlMemoryMulticastFabricAttachGPU 0x11
++ ctrl 00fd0105 rmControlSimple 0x11
++ ctrl 20800102 rmControlSimple 0x11
++ ctrl 20800110 rmControlSimple 0x11
++ ctrl 20800111 rmControlSimple 0x11
++ ctrl 20800119 rmControlSimple 0x11
++ ctrl 20800122 ctrlGpuExecRegOps 0x100
++ ctrl 20800123 ctrlGetNvU32List 0x4
++ ctrl 2080012f rmControlSimple 0x11
++ ctrl 20800131 rmControlSimple 0x11
++ ctrl 20800133 rmControlSimple 0x11
++ ctrl 2080013f rmControlSimple 0x11
++ ctrl 20800142 rmControlSimple 0x15
++ ctrl 20800145 rmControlSimple 0x11
++ ctrl 20800146 rmControlSimple 0x11
++ ctrl 20800147 rmControlSimple 0x4
++ ctrl 2080014a rmControlSimple 0x11
++ ctrl 2080014b rmControlSimple 0x11
++ ctrl 20800156 rmControlSimple 0x11
++ ctrl 20800157 rmControlSimple 0x11
++ ctrl 20800168 rmControlSimple 0x11
++ ctrl 2080016c rmControlSimple 0x20
++ ctrl 2080016d rmControlSimple 0x4
++ ctrl 20800170 rmControlSimple 0x11
++ ctrl 20800175 rmControlSimple 0x11
++ ctrl 2080017b rmControlSimple 0x4
++ ctrl 20800181 rmControlSimple 0x11
++ ctrl 20800185 rmControlSimple 0x11
++ ctrl 2080018b rmControlSimple 0x11
++ ctrl 2080018d rmControlSimple 0x11
++ ctrl 2080018e rmControlSimple 0x11
++ ctrl 20800195 rmControlSimple 0x11
++ ctrl 208001a3 rmControlSimple 0x11
++ ctrl 208001a4 rmControlSimple 0x4
++ ctrl 208001ab rmControlSimple 0x11
++ ctrl 208001ae rmControlSimple 0x11
++ ctrl 20800301 rmControlSimple 0x11
++ ctrl 20800309 rmControlSimple 0x100
++ ctrl 20800403 rmControlSimple 0x15
++ ctrl 20800406 rmControlSimple 0x11
++ ctrl 20800407 rmControlSimple 0x11
++ ctrl 20800802 ctrlIoctlHasInfoList[...] 0x11
++ ctrl 2080110b ctrlSubdevFIFODisableChannels 0x11
++ ctrl 20801201 ctrlIoctlHasInfoList[...] 0x11
++ ctrl 20801206 rmControlSimple 0x4
++ ctrl 20801208 rmControlSimple 0x4
++ ctrl 2080120f rmControlSimple 0x100
++ ctrl 20801210 rmControlSimple 0x11
++ ctrl 20801218 rmControlSimple 0x11
++ ctrl 2080121b rmControlSimple 0x11
++ ctrl 20801227 rmControlSimple 0x11
++ ctrl 20801228 rmControlSimple 0x11
++ ctrl 2080122a rmControlSimple 0x11
++ ctrl 2080122b rmControlSimple 0x11
++ ctrl 20801230 rmControlSimple 0x11
++ ctrl 20801231 rmControlSimple 0x100
++ ctrl 20801239 rmControlSimple 0x11
++ ctrl 20801301 ctrlIoctlHasInfoList[...] 0x4
++ ctrl 20801303 rmControlSimple 0x11
++ ctrl 2080130e rmControlSimple 0x100
++ ctrl 20801315 rmControlSimple 0x4
++ ctrl 20801320 rmControlSimple 0x4
++ ctrl 20801322 rmControlSimple 0x4
++ ctrl 20801344 rmControlSimple 0x11
++ ctrl 20801346 rmControlSimple 0x100
++ ctrl 20801347 rmControlSimple 0x11
++ ctrl 20801352 rmControlSimple 0x4
++ ctrl 20801701 rmControlSimple 0x11
++ ctrl 20801702 rmControlSimple 0x11
++ ctrl 20801801 rmControlSimple 0x11
++ ctrl 20801802 ctrlIoctlHasInfoList[...] 0x31
++ ctrl 20801803 rmControlSimple 0x11
++ ctrl 20801813 rmControlSimple 0x4
++ ctrl 20801816 rmControlSimple 0x11
++ ctrl 20801819 rmControlSimple 0x4
++ ctrl 20801823 rmControlSimple 0x11
++ ctrl 20801829 rmControlSimple 0x4
++ ctrl 2080182a rmControlSimple 0x11
++ ctrl 2080182b rmControlSimple 0x11
++ ctrl 2080200a rmControlSimple 0x11
++ ctrl 20802096 rmControlSimple 0x11
++ ctrl 20802209 rmControlSimple 0x11
++ ctrl 2080220c rmControlSimple 0x11
++ ctrl 20802210 rmControlSimple 0x11
++ ctrl 20802a02 rmControlSimple 0x15
++ ctrl 20802a03 rmControlSimple 0x15
++ ctrl 20802a0a rmControlSimple 0x11
++ ctrl 20803001 rmControlSimple 0x11
++ ctrl 20803002 rmControlSimple 0x11
++ ctrl 2080300e rmControlSimple 0x11
++ ctrl 2080303f rmControlSimple 0x11
++ ctrl 20803125 rmControlSimple 0x11
++ ctrl 20803400 rmControlSimple 0x11
++ ctrl 20803504 rmControlSimple 0x11
++ ctrl 20803601 rmControlSimple 0x11
++ ctrl 20803801 rmControlSimple 0x11
++ ctrl 20803d07 rmControlSimple 0x4
++ ctrl 208f1105 rmControlSimple 0x11
++ ctrl 503c0102 ctrlRegisterVASpace 0x11
++ ctrl 503c0103 rmControlSimple 0x11
++ ctrl 503c0104 rmControlSimple 0x11
++ ctrl 503c0105 rmControlSimple 0x11
++ ctrl 83de0307 rmControlSimple 0x11
++ ctrl 83de0309 rmControlSimple 0x11
++ ctrl 83de030b rmControlSimple 0x100
++ ctrl 83de030c rmControlSimple 0x11
++ ctrl 83de0310 rmControlSimple 0x11
++ ctrl 83de0315 ctrlDebugReadMemory 0x11
++ ctrl 83de0316 ctrlDebugWriteMemory 0x100
++ ctrl 83de0317 rmControlSimple 0x11
++ ctrl 83de0318 rmControlSimple 0x11
++ ctrl 83de031d rmControlSimple 0x100
++ ctrl 83de031f rmControlSimple 0x11
++ ctrl 83de0321 rmControlSimple 0x100
++ ctrl 83de0328 rmControlSimple 0x100
++ ctrl 906f0101 rmControlSimple 0x11
++ ctrl 906f0102 rmControlSimple 0x11
++ ctrl 906f0106 rmControlSimple 0x11
++ ctrl 90960101 rmControlSimple 0x4
++ ctrl 90960102 rmControlSimple 0x4
++ ctrl 90960105 rmControlSimple 0x4
++ ctrl 90960106 rmControlSimple 0x4
++ ctrl 90960107 rmControlSimple 0x4
++ ctrl 90cc0301 rmControlSimple 0x100
++ ctrl 90cc0302 rmControlSimple 0x100
++ ctrl 90cd0101 rmControlSimple 0x100
++ ctrl 90cd0102 rmControlSimple 0x100
++ ctrl 90cd0104 rmControlSimple 0x100
++ ctrl 90e60102 rmControlSimple 0x11
++ ctrl a06c0101 rmControlSimple 0x11
++ ctrl a06c0103 rmControlSimple 0x11
++ ctrl a06c0104 rmControlSimple 0x100
++ ctrl a06c0105 rmControlSimple 0x11
++ ctrl a06f0103 rmControlSimple 0x11
++ ctrl a06f0104 rmControlSimple 0x24
++ ctrl a06f0108 rmControlSimple 0x11
++ ctrl b0cc0101 rmControlSimple 0x100
++ ctrl b0cc0102 rmControlSimple 0x100
++ ctrl b0cc0103 rmControlSimple 0x100
++ ctrl b0cc0104 rmControlSimple 0x100
++ ctrl b0cc0105 rmControlSimple 0x100
++ ctrl b0cc0106 rmControlSimple 0x100
++ ctrl b0cc0107 rmControlSimple 0x100
++ ctrl b0cc0108 rmControlSimple 0x100
++ ctrl b0cc0109 rmControlSimple 0x100
++ ctrl b0cc010a rmControlSimple 0x100
++ ctrl b0cc010b rmControlSimple 0x100
++ ctrl b0cc010c rmControlSimple 0x100
++ ctrl b0cc010d rmControlSimple 0x100
++ ctrl b0cc010e rmControlSimple 0x100
++ ctrl b0cc0113 rmControlSimple 0x100
++ ctrl b0cc0301 rmControlSimple 0x100
++ ctrl b0cc0302 rmControlSimple 0x100
++ ctrl c36f0101 rmControlSimple 0x11
++ ctrl c36f0108 rmControlSimple 0x11
++ ctrl c36f010a rmControlSimple 0x24
++ ctrl c56f010b rmControlSimple 0x11
++ ctrl cb330101 rmControlSimple 0x11
++ ctrl cb330104 rmControlSimple 0x11
++ ctrl cb330106 rmControlSimple 0x11
++ ctrl cb33010b rmControlSimple 0x11
++ ctrl cbca0101 rmControlSimple 0x100
++ ctrl cbca0102 rmControlSimple 0x100
++ ctrl cbca0103 rmControlSimple 0x100
++ ctrl cbca0104 rmControlSimple 0x100
++ fe 00000027 rmAllocMemory 0x15
++ fe 00000029 rmFree 0x11
++ fe 0000002a rmControl 0x11
++ fe 0000002b rmAlloc 0x11
++ fe 00000034 rmDupObject 0x11
++ fe 00000035 frontendIoctlSimple[...] 0x11
++ fe 00000041 rmIdleChannels 0x4
++ fe 0000004a rmVidHeapControl 0x11
++ fe 0000004e rmMapMemory 0x11
++ fe 0000004f frontendIoctlSimple[...] 0x11
++ fe 00000052 rmGetEventData 0x11
++ fe 00000054 rmAllocContextDMA2 0x4
++ fe 00000057 frontendIoctlSimple[...] 0x24
++ fe 00000058 frontendIoctlSimple[...] 0x24
++ fe 0000005e frontendIoctlSimple[...] 0x11
++ fe 000000c8 frontendIoctlBytes 0x11
++ fe 000000c9 frontendRegisterFD 0x11
++ fe 000000ce frontendIoctlHasFD[...] 0x11
++ fe 000000cf frontendIoctlHasFD[...] 0x11
++ fe 000000d2 frontendIoctlSimpleNoStatus[...] 0x11
++ fe 000000d3 frontendIoctlXfer 0x3ff
++ fe 000000d4 frontendIoctlBytes 0x11
++ fe 000000d6 frontendIoctlSimpleNoStatus[...] 0x11
++ fe 000000d7 rmNumaInfo 0x11
++ fe 000000d9 frontendExportToDMABufFD[...] 0x200
++ uvm 00000017 uvmIoctlSimple[...] 0x11
++ uvm 00000018 uvmIoctlSimple[...] 0x11
++ uvm 00000019 uvmIoctlHasFrontendFD[...] 0x11
++ uvm 0000001a uvmIoctlSimple[...] 0x11
++ uvm 0000001b uvmIoctlHasFrontendFD[...] 0x11
++ uvm 0000001c uvmIoctlSimple[...] 0x11
++ uvm 0000001d uvmIoctlSimple[...] 0x11
++ uvm 0000001e uvmIoctlSimple[...] 0x11
++ uvm 0000001f uvmIoctlSimple[...] 0x11
++ uvm 00000021 uvmIoctlHasFrontendFD[...] 0x11
++ uvm 00000022 uvmIoctlSimple[...] 0x11
++ uvm 00000025 uvmIoctlHasFrontendFD[...] 0x11
++ uvm 00000026 uvmIoctlSimple[...] 0x11
++ uvm 00000027 uvmIoctlSimple[...] 0x11
++ uvm 0000002a uvmIoctlSimple[...] 0x11
++ uvm 0000002b uvmIoctlSimple[...] 0x11
++ uvm 0000002c uvmIoctlSimple[...] 0x11
++ uvm 0000002d uvmIoctlSimple[...] 0x11
++ uvm 0000002e uvmIoctlSimple[...] 0x11
++ uvm 0000002f uvmIoctlSimple[...] 0x11
++ uvm 00000033 uvmIoctlSimple[...] 0x11
++ uvm 00000035 uvmIoctlSimple[...] 0x11
++ uvm 00000041 uvmIoctlSimple[...] 0x11
++ uvm 00000042 uvmIoctlSimple[...] 0x11
++ uvm 00000044 uvmIoctlSimple[...] 0x11
++ uvm 00000046 uvmIoctlSimple[...] 0x20
++ uvm 00000048 uvmIoctlSimple[...] 0x11
++ uvm 00000049 uvmIoctlSimple[...] 0x11
++ uvm 0000004a uvmIoctlSimple[...] 0x11
++ uvm 0000004b uvmMMInitialize 0x11
++ uvm 30000001 uvmInitialize 0x11
++ uvm 30000002 uvmIoctlNoParams 0x11
+v 535.113.01 supported=false x86= arm= nopub=false,false
+v 535.129.03 supported=true x86=e6dca5626a2608c6bb2a046cfcb7c1af338b9e961a7dd90ac09bb8a126ff002e arm=8ba8d961457a241bcdf91b76d6fe2f36cb473c8bbdb02fb6650a622ce2e85b33 nopub=false,false
+v 535.183.06 supported=true x86=c7bb0a0569c5347845479ed4e3e4d885c6ee3b8adf068c3401cdf754d5ba3d3b arm=NO_DRIVER nopub=false,false
+v 535.247.01 supported=true x86=c250e686494cb0c1b5eeea58ba2003707510b2766df05b06ba20b11b3445466b arm=bd8ea5c3747a588ff1a29b4f59300d2eba69402a605cb95fce10a30f535993d0 nopub=false,false
+v 535.261.03 supported=true x86=d74b61d11e9c9b9052f4042d6ec4437f13d1def30e964e232d47e5d659d11d68 arm=9a412d3ac01c99d2ca02100a7139597fce8804c52bf533d11b60437286834a93 nopub=false,false
+v 535.274.02 supported=true x86=3b4ef54f06991e6dfff7868dde797fad9a451fee68d5267df87ca2be8e7f293b arm=3e01dcaea19fe04fadb67a61a3e37c48ab0c4319d99f6f5f7df1d719b780c51c nopub=false,false
+v 535.288.01 supported=true x86=f20c32fd6ecd1f705c6df2797c0c084253ecf7ff48f2c347f82a39619882ece1 arm=d9ddd163353e5b8b92ea652fa423427e855c00903f69eacdc26ed76e0d18241a nopub=false,false
+v 535.309.01 supported=true x86=288b4902ea79b017b49a9226a84f7eaa3e6b49ca0146ae50277c2fe19dd39803 arm=2b69c9699e42681ebea96d013d151163c1a8983ed8c17d27473abcd9f67d48b1 nopub=false,false
+v 545.23.06 supported=false x86= arm= nopub=false,false
++ alloc 000000e0 rmAllocSimple[...] 0x80
++ ctrl 00000288 rmControlSimple 0x11
++ ctrl 00de0001 rmControlSimple 0x11
+v 550.40.07 supported=false x86= arm= nopub=false,false
++ alloc 000000f1 rmAllocIMEXSession 0x80
++ alloc 000000fb rmAllocSimple[...] 0x80
++ alloc 000000fe rmAllocSimple[...] 0x20
++ alloc 0000a0bc rmAllocSimple[...] 0x20
++ ctrl 00000127 ctrlClientSystemGetP2PCapsV550 0x11
++ ctrl 00000289 rmControlSimple 0x11
++ ctrl 00000290 rmControlSimple 0x11
++ ctrl 00801909 rmControlSimple 0x11
++ ctrl 00e00102 rmControlSimple 0x80
++ ctrl 00f10001 rmControlSimple 0x80
++ ctrl 00f10002 rmControlSimple 0x80
++ ctrl 00f10003 rmControlSimple 0x80
++ ctrl 00fb0101 rmControlSimple 0x80
++ ctrl 00fd0106 rmControlSimple 0x80
++ ctrl 00fd0107 rmControlSimple 0x80
++ ctrl 00fe0101 rmControlSimple 0x11
++ ctrl 20802068 rmControlSimple 0x11
++ ctrl 20802087 rmControlSimple 0x11
++ ctrl 20803401 rmControlSimple 0x11
++ ctrl a0bc0101 ctrlNvencSwSessionUpdateInfo 0x20
++ fe 000000da frontendIoctlSimple[...] 0x11
+v 550.54.14 supported=false x86= arm= nopub=false,false
+v 550.90.07 supported=false x86= arm= nopub=false,false
++ ctrl cb33010c rmControlSimple 0x11
+v 550.90.12 supported=true x86=391883846713b9e700af2ae87f8ac671f5527508ce3f9f60058deb363e05162a arm=NO_DRIVER nopub=false,false
+v 555.42.02 supported=false x86= arm= nopub=false,false
++ ctrl 00fe0102 rmControlSimple 0x11
++ ctrl 20803050 rmControlSimple 0x11
++ ctrl 90e70113 rmControlSimple 0x4
+- ctrl c36f0101
+v 560.28.03 supported=false x86= arm= nopub=false,false
++ alloc 0000c96f rmAllocChannel 0x11
++ alloc 0000c9b5 rmAllocSimple[...] 0x11
++ alloc 0000cd40 rmAllocSimple[...] 0x4
++ alloc 0000cd97 rmAllocSimple[...] 0x4
++ alloc 0000cdb0 rmAllocSimple[...] 0x20
++ alloc 0000cdc0 rmAllocSimple[...] 0x11
++ alloc 0000cdd1 rmAllocSimple[...] 0x20
++ alloc 0000cdfa rmAllocSimple[...] 0x20
++ ctrl 00da0006 rmControlSimple 0x4
++ ctrl 20801830 rmControlSimple 0x4
++ ctrl 20802a0c rmControlSimple 0x11
++ ctrl 20803074 rmControlSimple 0x11
++ ctrl 20803083 rmControlSimple 0x84
++ ctrl b0cc0115 rmControlSimple 0x100
++ ctrl b0cc0116 rmControlSimple 0x100
+v 565.57.01 supported=false x86= arm= nopub=false,false
++ alloc 0000b1cc rmAllocSimple[...] 0x100
++ ctrl 208001b2 rmControlSimple 0x4
++ uvm 00000038 uvmToolsInitEventTracker 0x100
++ uvm 00000039 uvmIoctlSimple[...] 0x100
++ uvm 0000003a uvmIoctlSimple[...] 0x100
++ uvm 0000003b uvmIoctlSimple[...] 0x100
++ uvm 0000003c uvmIoctlSimple[...] 0x100
++ uvm 0000003d uvmIoctlSimple[...] 0x100
++ uvm 00000040 uvmToolsGetProcessorUUIDTable 0x100
++ uvm 00000043 uvmIoctlSimple[...] 0x100
++ uvm 0000004c uvmToolsInitEventTracker 0x100
++ uvm 0000004d uvmToolsGetProcessorUUIDTable 0x100
+v 570.86.15 supported=false x86= arm= nopub=false,false
++ alloc 0000c46f rmAllocChannelV570 0x11
++ alloc 0000c56f rmAllocChannelV570 0x11
++ alloc 0000c761 rmAllocSimple[...] 0x11
++ alloc 0000c86f rmAllocChannelV570 0x11
++ alloc 0000c96f rmAllocChannelV570 0x11
++ alloc 0000ca6f rmAllocChannelV570 0x11
++ alloc 0000cab5 rmAllocSimple[...] 0x11
++ alloc 0000ce97 rmAllocSimple[...] 0x4
++ alloc 0000cec0 rmAllocSimple[...] 0x11
++ alloc 0000cfb0 rmAllocSimple[...] 0x20
++ alloc 0000cfb7 rmAllocSimple[...] 0x20
++ alloc 0000cfd1 rmAllocSimple[...] 0x20
++ alloc 0000cffa rmAllocSimple[...] 0x20
++ ctrl 0090010b rmControlSimple 0x11
++ ctrl 208001e5 rmControlSimple 0x11
++ ctrl 20800308 rmControlSimple 0x11
++ ctrl 20801355 rmControlSimple 0x4
++ ctrl 20801358 rmControlSimple 0x11
++ ctrl 20801359 rmControlSimple 0x11
++ ctrl 20803087 rmControlSimple 0x11
++ ctrl 2080308f rmControlSimple 0x11
++ ctrl 83de032a rmControlSimple 0x100
++ ctrl b0cc0119 rmControlSimple 0x100
+v 570.124.06 supported=true x86=1818c90657d17e510de9fa032385ff7e99063e848e901cb4636ee71c8b339313 arm=NO_DRIVER nopub=false,false
+v 570.133.20 supported=true x86=1253d17b1528e8a24bf1f34a8ac6591c924b98ad7a32344bde253aa622ac1605 arm=NO_DRIVER nopub=false,false
+v 570.172.08 supported=true x86=0256867e082caf93d7b25fa7c8e69b316062a9c6c72c6e228fad7b238c6fa17d arm=15547216f2b514ace7724a5ab4c3327669904a41cafb8d4d9048d3c9b60963d8 nopub=false,false
+v 570.195.03 supported=true x86=d47de81d9a513496a60adc9cfa72fe9e162c65f2722fb960c4f531bd7ac5dc1e arm=a38ae007abe8f82bfdd25272c28bc8c950114464b7475e73610523f9fd67cd64 nopub=false,false
+v 575.51.02 supported=false x86= arm= nopub=false,false
++ ctrl 20800513 rmControlSimple 0x11
++ ctrl 2080123c rmControlSimple 0x11
++ ctrl 20801357 rmControlSimple 0x11
+- ctrl 20801359
+v 580.65.06 supported=true x86=04b10867af585e765cfbfdcf39ed5f4bd112375bebab0172eaa187c6aa5024ff arm=e02acdc0d20d4a541aa5026bfddb1b9b4fc6bc64ae3b04ff9cb9c892700cf9c4 nopub=false,false
++ alloc 0000ceb0 rmAllocSimple[...] 0x20
++ alloc 0000ceb7 rmAllocSimple[...] 0x20
++ alloc 0000cefa rmAllocSimple[...] 0x20
++ alloc 0000d1b0 rmAllocSimple[...] 0x20
++ alloc 0000d1b7 rmAllocSimple[...] 0x20
++ alloc 0000d1fa rmAllocSimple[...] 0x20
++ ctrl 2080019f rmControlSimple 0x15
++ ctrl 2080123d rmControlSimple 0x100
++ ctrl 20803091 rmControlSimple 0x11
++ ctrl 20803404 rmControlSimple 0x4
+v 580.95.05 supported=true x86=849ef0ef8e842b9806b2cde9f11c1303d54f1a9a769467e4e5d961b2fe1182a7 arm=ccb4426e98a29367c60daf9df34c2a577655d54d5be25463ccd409b0b2e52029 nopub=false,false
+v 580.105.08 supported=true x86=d9c6e8188672f3eb74dd04cfa69dd58479fa1d0162c8c28c8d17625763293475 arm=NO_DRIVER nopub=false,false
+v 580.126.09 supported=true x86=4cac53e48f8adff661d47c8788ed24059a248c9fd8098ceafd088a498986ec26 arm=7393c42b112fd6f0a498e1d2a33127b821be58b7570dc9f8d5589a51688da4ad nopub=false,false
+v 580.126.20 supported=true x86=a055dbeae72438f20335b41929a060148c82c69d2147c0d922660e8c5a265eb1 arm=NO_DRIVER nopub=false,false
+v 580.159.03 supported=true x86=32c85d99b0f640c9501f61b39ddad208fd0288d015c4fbc5fd0435c07783fa77 arm=545445863f84183f4d4769bd35cc00dde269d97f7923d6dff2031b7b52a907d8 nopub=false,false
++ ctrl 20803406 rmControlSimple 0x11
+v 580.159.04 supported=true x86=c1e66761b088d17b3adf6cb6979de9af38be2684d102b001a176dcfafabdca1e arm=8912f2623bc7c839765f36fcee3db4a3531834a2caff3aa5d49c1259b2372aeb nopub=false,false
+v 580.167.08 supported=true x86=eeaf59b4939aa7283e7883e208fb874a3f71f5a3479df324d500d1abf1bc9cef arm=NO_DRIVER nopub=false,false
+v 580.173.02 supported=true x86=8d8eb9001e05a9a8a663d3d5d304feb64ef2844ee185ccdfd952786820f46e1b arm=d65bd56087ef4d78f04a808da7883c35a5901c5fd37e95d150a7602eba97aa80 nopub=false,false
+v 580.173.10 supported=true x86=NO_DRIVER arm=01756a4a5a239e07be1a042ef423829fc0dd66f3688e72060f97ae527f353000 nopub=false,true
+v 580.178.04 supported=true x86=5975a86ee45bffcb626f51ae33d1169b108186a2ea47ad651e72f13fa4b6d6f9 arm=ef59ec5d24850e12d6f7550ec1f7cf84db53a84ce9c63eb3ba55ef5ed0c4f049 nopub=false,false
++ fe 0000004a rmVidHeapControlWithOSDescriptor 0x11
+v 580.196.07 supported=true x86=0aab0518db53cf73c412dc7f32bbc850ca95e839d8923d0de4bff42c1c9169ce arm=5b7d2319a1e5228cb47a67e07733a5abfb614cd8d4350a750211022343d27eed nopub=false,false
++ ctrl 2080183c rmControlSimple 0x11
+v 590.44.01 supported=false x86= arm= nopub=false,false
++ ctrl 20801362 rmControlSimple 0x11
+- ctrl 2080183c
++ fe 0000004a rmVidHeapControl 0x11
+v 590.48.01 supported=true x86=b9e2f80693781431cc87f4cd29109e133dcecb50a50d6b68d4b3bf2d696bd689 arm=14ecfb7faa56d4d18cd9fef891b3fa2db3628f12a3e59b59d3c6e6d1a0befd80 nopub=false,false
+v 595.44.02 supported=false x86= arm= nopub=false,false
++ ctrl 20801361 rmControlSimple 0x11
++ ctrl 90e70102 rmControlSimple 0x4
+v 595.71.05 supported=false x86= arm= nopub=false,false
+v 595.112.07 supported=true x86=1a38ecd538a2da6232a7330184063af59e9fc946c908cca555bd07909848b9f0 arm=eea42e38a5fdc52ff0a4a6be6c43aab12d9eb898c9bb5f36be5fba514e9bc51d nopub=false,false
++ fe 0000004a rmVidHeapControlWithOSDescriptor 0x11
+v 610.43.02 supported=false x86= arm= nopub=false,false
++ alloc 0000c46f rmAllocChannelV610 0x11
++ alloc 0000c56f rmAllocChannelV610 0x11
++ alloc 0000c86f rmAllocChannelV610 0x11
++ alloc 0000c96f rmAllocChannelV610 0x11
++ alloc 0000ca6f rmAllocChannelV610 0x11
++ alloc 0000d2b0 rmAllocSimple[...] 0x20
++ alloc 0000d2d1 rmAllocSimple[...] 0x20
++ alloc 0000d2fa rmAllocSimple[...] 0x20
++ ctrl 00003d0e ctrlOsUnixMemacctGetLimits 0x11
++ fe 0000004a rmVidHeapControl 0x11
+- uvm 00000017
+- uvm 00000018
+- uvm 0000001f
+- uvm 00000035
+v 610.57.04 supported=true x86=b2e935c66b83bb00c0c857bc8e0ee0fd52de9286b40c9cc1eec29a7ce7eb116d arm=40279facc0429a93b0b8ec97bf59391a3d2207609894f8271b7253a14c3f8f9e nopub=false,false
++ fe 0000004a rmVidHeapControlWithOSDescriptor 0x11
+v 615.15.00 supported=true x86=NO_DRIVER arm=d5a40daa72e011395721f2a3de8598b77c3271eec057948de9b3d1755d8d02bc nopub=false,true
+v 615.62.00 supported=true x86=NO_DRIVER arm=2f59d8a7b8901269e8df57e9ab968d4749959bf0a90a8637f248b1df8c4a2fdc nopub=false,true
+v 615.71.09 supported=true x86=cdceed22bbeb61248d1a6deabc2596673e3a6501698ee71ac8d2fdc28f3b70fe arm=21b7a442113b7057e69cf65a2d8f4d0d8705ec2a0d67ed906fbb1177810e8163 nopub=false,false
++ alloc 0000a06c rmAllocChannelGroupV615 0x11
++ ctrl 00003d0f rmControlSimple 0x11
++ ctrl 2080183c rmControlSimple 0x11
+v 615.71.10 supported=true x86=fbaa4207968510e9c80b19a3388d1332b033054be7fcdc99ecf9ccfc8a25e67e arm=7821a5a7fe4f4eaaedb3d5d63bb97055177dbdbb48bafe6b5a6876f7470e5aa5 nopub=false,true
+v 615.78.08 supported=true x86=3e3f6dddc2ee767a08185300af7be3cb286ece76698d2dde3524599782d07ffe arm=5076011350181e81a031f0fd012fe35fe4be37c7820d651fb7aaa894af447a37 nopub=true,false
+v 620.06.00 supported=true x86=NO_DRIVER arm=95b94e43fd0cb0fb409fd523be491ac7248fec6d1cf82543fa4119cdcbad05b3 nopub=false,true
++ ctrl 2080309d rmControlSimple 0x80
++ ctrl 208030a0 rmControlSimple 0x80
++ ctrl 208030a1 rmControlSimple 0x80
++ ctrl 208030a2 rmControlSimple 0x80
++ ctrl 208030a3 rmControlSimple 0x80
+v 620.30.00 supported=true x86=NO_DRIVER arm=d7f6cad7861c3b4faea8b539af72da98a5a72c60665f4779ca0c6f1e1660856d nopub=false,true
++ ctrl 208030a5 rmControlSimple 0x80
+v 620.32.00 supported=true x86=NO_DRIVER arm=48b576150f3d25219162912a4a1e457c678ab13761350ef770f6ef6e8c44483b nopub=false,true
+v 620.47.00 supported=true x86=NO_DRIVER arm=866b5775ee3bb95c07b90252fa238b538aeabda038a0566590c16b13e16193cc nopub=false,true
+v 620.51.00 supported=true x86=NO_DRIVER arm=cf761f39bffc561f6529171e342b5ecfdb4fabcc8dff4159f9400432bf7dc2e8 nopub=false,true
++ alloc 000077cc rmAllocMNCCSession 0x80
+v 620.51.03 supported=true x86=NO_DRIVER arm=7c7f4e71ec27a6c050ed3d074eda4bd3c10a0c2d3f330cd1bf9485e5265a569e nopub=false,true
+v 620.70.06 supported=true x86=29118e3abd08c07559bcca3d9c76238d039490af0362a2e5bcfcbe7204afd4b1 arm=3fa65a9271e0dde2a4e58c4965c38885a02a3a42accdcb26fc817410607f3e03 nopub=false,false
++ alloc 00009067 rmAllocContextShareV620 0x11
++ alloc 0000a06c rmAllocChannelGroupV620 0x11
+- ctrl 208030a1
+v 620.70.10 supported=true x86=bbb776fd040c92504af9dfd286f1f7c4dca50740ce1b60042985b7251a099154 arm=69f650a209aa0358b63691875b58e2f98d00843c6ee1be57b64020758b08488c nopub=false,false
+t 535.104.05
+t+ alloc 00000000 Handle
+t+ alloc 00000001 Handle
+t+ alloc 00000002 NV_CONTEXT_DMA_ALLOCATION_PARAMS
+t+ alloc 0000003e NV_MEMORY_ALLOCATION_PARAMS
+t+ alloc 00000040 NV_MEMORY_ALLOCATION_PARAMS
+t+ alloc 00000041 Handle
+t+ alloc 00000070 NV_MEMORY_VIRTUAL_ALLOCATION_PARAMS
+t+ alloc 00000079 NV0005_ALLOC_PARAMETERS
+t+ alloc 00000080 NV0080_ALLOC_PARAMETERS
+t+ alloc 000000da NV_SEMAPHORE_SURFACE_ALLOC_PARAMETERS
+t+ alloc 000000de NV00DE_ALLOC_PARAMETERS
+t+ alloc 000000f8 NV00F8_ALLOCATION_PARAMETERS
+t+ alloc 000000fd NV00FD_ALLOCATION_PARAMETERS
+t+ alloc 000000fe NV_MEMORY_MAPPER_ALLOCATION_PARAMS
+t+ alloc 00002080 NV2080_ALLOC_PARAMETERS
+t+ alloc 00002081 NV2081_ALLOC_PARAMETERS
+t+ alloc 0000503b NV503B_ALLOC_PARAMETERS
+t+ alloc 0000503c NV503C_ALLOC_PARAMETERS
+t+ alloc 000050a0 NV_MEMORY_ALLOCATION_PARAMS
+t+ alloc 000083de NV83DE_ALLOC_PARAMETERS
+t+ alloc 0000902d NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 00009067 NV_CTXSHARE_ALLOCATION_PARAMETERS
+t+ alloc 00009072 NV9072_ALLOCATION_PARAMETERS
+t+ alloc 000090cd NV_EVENT_BUFFER_ALLOC_PARAMETERS
+t+ alloc 000090ce NV_MEMORY_ALLOCATION_PARAMS
+t+ alloc 000090f1 NV_VASPACE_ALLOCATION_PARAMETERS
+t+ alloc 0000a06c NV_CHANNEL_GROUP_ALLOCATION_PARAMETERS
+t+ alloc 0000a140 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000b2cc NVB2CC_ALLOC_PARAMETERS
+t+ alloc 0000b8b0 NV_BSP_ALLOCATION_PARAMETERS
+t+ alloc 0000b8d1 NV_NVJPG_ALLOCATION_PARAMETERS
+t+ alloc 0000b8fa NV_OFA_ALLOCATION_PARAMETERS
+t+ alloc 0000c46f NV_CHANNEL_ALLOC_PARAMS
+t+ alloc 0000c4b0 NV_BSP_ALLOCATION_PARAMETERS
+t+ alloc 0000c4b7 NV_MSENC_ALLOCATION_PARAMETERS
+t+ alloc 0000c4d1 NV_NVJPG_ALLOCATION_PARAMETERS
+t+ alloc 0000c56f NV_CHANNEL_ALLOC_PARAMS
+t+ alloc 0000c597 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000c5b5 NVB0B5_ALLOCATION_PARAMETERS
+t+ alloc 0000c5c0 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000c661 NV_HOPPER_USERMODE_A_PARAMS
+t+ alloc 0000c697 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000c6b0 NV_BSP_ALLOCATION_PARAMETERS
+t+ alloc 0000c6b5 NVB0B5_ALLOCATION_PARAMETERS
+t+ alloc 0000c6c0 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000c6fa NV_OFA_ALLOCATION_PARAMETERS
+t+ alloc 0000c797 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000c7b0 NV_BSP_ALLOCATION_PARAMETERS
+t+ alloc 0000c7b5 NVB0B5_ALLOCATION_PARAMETERS
+t+ alloc 0000c7b7 NV_MSENC_ALLOCATION_PARAMETERS
+t+ alloc 0000c7c0 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000c7fa NV_OFA_ALLOCATION_PARAMETERS
+t+ alloc 0000c86f NV_CHANNEL_ALLOC_PARAMS
+t+ alloc 0000c8b5 NVB0B5_ALLOCATION_PARAMETERS
+t+ alloc 0000c997 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000c9b0 NV_BSP_ALLOCATION_PARAMETERS
+t+ alloc 0000c9b7 NV_MSENC_ALLOCATION_PARAMETERS
+t+ alloc 0000c9c0 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000c9d1 NV_NVJPG_ALLOCATION_PARAMETERS
+t+ alloc 0000c9fa NV_OFA_ALLOCATION_PARAMETERS
+t+ alloc 0000cb33 NV_CONFIDENTIAL_COMPUTE_ALLOC_PARAMS
+t+ alloc 0000cb97 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000cbc0 NV_GR_ALLOCATION_PARAMETERS
+t+ ctrl 00000101 NV0000_CTRL_SYSTEM_GET_BUILD_VERSION_PARAMS
+t+ ctrl 00000127 NV0000_CTRL_SYSTEM_GET_P2P_CAPS_PARAMS
+t+ ctrl 00000202 NV0000_CTRL_GPU_GET_ID_INFO_PARAMS
+t+ ctrl 00000215 NV0000_CTRL_GPU_ATTACH_IDS_PARAMS
+t+ ctrl 00000275 NV0000_CTRL_GPU_GET_UUID_FROM_GPU_ID_PARAMS
+t+ ctrl 00003d05 NV0000_CTRL_OS_UNIX_EXPORT_OBJECT_TO_FD_PARAMS
+t+ ctrl 00003d06 NV0000_CTRL_OS_UNIX_IMPORT_OBJECT_FROM_FD_PARAMS
+t+ ctrl 00003d08 NV0000_CTRL_OS_UNIX_GET_EXPORT_OBJECT_INFO_PARAMS
+t+ ctrl 00003d0b NV0000_CTRL_OS_UNIX_EXPORT_OBJECTS_TO_FD_PARAMS
+t+ ctrl 00003d0c NV0000_CTRL_OS_UNIX_IMPORT_OBJECTS_FROM_FD_PARAMS
+t+ ctrl 00410110 NvxxxCtrlXxxGetInfoParams
+t+ ctrl 00800201 RmapiParamNvU32List
+t+ ctrl 00801102 NV0080_CTRL_GET_CAPS_PARAMS
+t+ ctrl 00801104 NvxxxCtrlXxxGetInfoParams
+t+ ctrl 00801301 NV0080_CTRL_GET_CAPS_PARAMS
+t+ ctrl 00801701 NV0080_CTRL_GET_CAPS_PARAMS
+t+ ctrl 0080170d NV0080_CTRL_FIFO_GET_CHANNELLIST_PARAMS
+t+ ctrl 00801b01 NV0080_CTRL_GET_CAPS_PARAMS
+t+ ctrl 00fd0104 NV00FD_CTRL_ATTACH_GPU_PARAMS
+t+ ctrl 20800122 NV2080_CTRL_GPU_EXEC_REG_OPS_PARAMS
+t+ ctrl 20800123 RmapiParamNvU32List
+t+ ctrl 20800802 NvxxxCtrlXxxGetInfoParams
+t+ ctrl 2080110b NV2080_CTRL_FIFO_DISABLE_CHANNELS_PARAMS
+t+ ctrl 20801201 NV2080_CTRL_GR_GET_INFO_PARAMS
+t+ ctrl 20801301 NvxxxCtrlXxxGetInfoParams
+t+ ctrl 20801802 NvxxxCtrlXxxGetInfoParams
+t+ ctrl 208f1105 NV208F_CTRL_GPU_VERIFY_INFOROM_PARAMS
+t+ ctrl 503c0102 NV503C_CTRL_REGISTER_VA_SPACE_PARAMS
+t+ ctrl 83de0315 NV83DE_CTRL_DEBUG_READ_MEMORY_PARAMS
+t+ ctrl 83de0316 NV83DE_CTRL_DEBUG_WRITE_MEMORY_PARAMS
+t+ fe 00000027 IoctlNVOS02ParametersWithFD
+t+ fe 00000029 NVOS00_PARAMETERS
+t+ fe 0000002a NVOS54_PARAMETERS
+t+ fe 0000002b NVOS21_PARAMETERS,NVOS64_PARAMETERS
+t+ fe 00000034 NVOS55_PARAMETERS
+t+ fe 00000035 NVOS57_PARAMETERS
+t+ fe 00000041 NVOS30_PARAMETERS
+t+ fe 0000004a NVOS32_PARAMETERS
+t+ fe 0000004e IoctlNVOS33ParametersWithFD
+t+ fe 0000004f NVOS34_PARAMETERS
+t+ fe 00000052 NVOS41_PARAMETERS,NvUnixEvent
+t+ fe 00000054 NVOS39_PARAMETERS
+t+ fe 00000057 NVOS46_PARAMETERS
+t+ fe 00000058 NVOS47_PARAMETERS
+t+ fe 0000005e NVOS56_PARAMETERS
+t+ fe 000000c8 IoctlCardInfo
+t+ fe 000000c9 IoctlRegisterFD
+t+ fe 000000ce IoctlAllocOSEvent
+t+ fe 000000cf IoctlFreeOSEvent
+t+ fe 000000d2 RMAPIVersion
+t+ fe 000000d3 IoctlXfer
+t+ fe 000000d6 IoctlSysParams
+t+ fe 000000d9 IoctlExportToDMABufFD
+t+ uvm 00000017 UVM_CREATE_RANGE_GROUP_PARAMS
+t+ uvm 00000018 UVM_DESTROY_RANGE_GROUP_PARAMS
+t+ uvm 00000019 UVM_REGISTER_GPU_VASPACE_PARAMS
+t+ uvm 0000001a UVM_UNREGISTER_GPU_VASPACE_PARAMS
+t+ uvm 0000001b UVM_REGISTER_CHANNEL_PARAMS
+t+ uvm 0000001c UVM_UNREGISTER_CHANNEL_PARAMS
+t+ uvm 0000001d UVM_ENABLE_PEER_ACCESS_PARAMS
+t+ uvm 0000001e UVM_DISABLE_PEER_ACCESS_PARAMS
+t+ uvm 0000001f UVM_SET_RANGE_GROUP_PARAMS
+t+ uvm 00000021 UVM_MAP_EXTERNAL_ALLOCATION_PARAMS
+t+ uvm 00000022 UVM_FREE_PARAMS
+t+ uvm 00000025 UVM_REGISTER_GPU_PARAMS
+t+ uvm 00000026 UVM_UNREGISTER_GPU_PARAMS
+t+ uvm 00000027 UVM_PAGEABLE_MEM_ACCESS_PARAMS
+t+ uvm 0000002a UVM_SET_PREFERRED_LOCATION_PARAMS
+t+ uvm 0000002b UVM_UNSET_PREFERRED_LOCATION_PARAMS
+t+ uvm 0000002c UVM_ENABLE_READ_DUPLICATION_PARAMS
+t+ uvm 0000002d UVM_DISABLE_READ_DUPLICATION_PARAMS
+t+ uvm 0000002e UVM_SET_ACCESSED_BY_PARAMS
+t+ uvm 0000002f UVM_UNSET_ACCESSED_BY_PARAMS
+t+ uvm 00000033 UVM_MIGRATE_PARAMS
+t+ uvm 00000035 UVM_MIGRATE_RANGE_GROUP_PARAMS
+t+ uvm 00000041 UVM_MAP_DYNAMIC_PARALLELISM_REGION_PARAMS
+t+ uvm 00000042 UVM_UNMAP_EXTERNAL_PARAMS
+t+ uvm 00000044 UVM_ALLOC_SEMAPHORE_POOL_PARAMS
+t+ uvm 00000046 UVM_PAGEABLE_MEM_ACCESS_ON_GPU_PARAMS
+t+ uvm 00000048 UVM_VALIDATE_VA_RANGE_PARAMS
+t+ uvm 00000049 UVM_CREATE_EXTERNAL_RANGE_PARAMS
+t+ uvm 0000004a UVM_MAP_EXTERNAL_SPARSE_PARAMS
+t+ uvm 0000004b UVM_MM_INITIALIZE_PARAMS
+t+ uvm 30000001 UVM_INITIALIZE_PARAMS
+t 535.113.01
+t 535.129.03
+t 535.183.06
+t 535.247.01
+t 535.261.03
+t 535.274.02
+t 535.288.01
+t 535.309.01
+t 545.23.06
+t+ alloc 0000003e NV_MEMORY_ALLOCATION_PARAMS_V545
+t+ alloc 00000040 NV_MEMORY_ALLOCATION_PARAMS_V545
+t+ alloc 000000de NV00DE_ALLOC_PARAMETERS_V545
+t+ alloc 000000e0 NV00E0_ALLOCATION_PARAMETERS
+t+ alloc 000000fd NV00FD_ALLOCATION_PARAMETERS_V545
+t+ alloc 000050a0 NV_MEMORY_ALLOCATION_PARAMS_V545
+t+ alloc 000090ce NV_MEMORY_ALLOCATION_PARAMS_V545
+t+ alloc 0000b8fa NV_OFA_ALLOCATION_PARAMETERS_V545
+t+ alloc 0000c6fa NV_OFA_ALLOCATION_PARAMETERS_V545
+t+ alloc 0000c7fa NV_OFA_ALLOCATION_PARAMETERS_V545
+t+ alloc 0000c9fa NV_OFA_ALLOCATION_PARAMETERS_V545
+t+ ctrl 00003d08 NV0000_CTRL_OS_UNIX_GET_EXPORT_OBJECT_INFO_PARAMS_V545
+t 550.40.07
+t+ alloc 000000f1 NV00F1_ALLOCATION_PARAMETERS
+t+ alloc 000000fb NV00FB_ALLOCATION_PARAMETERS
+t+ alloc 000000fe NV_MEMORY_MAPPER_ALLOCATION_PARAMS_V550
+t+ alloc 0000a0bc NVA0BC_ALLOC_PARAMETERS
+t+ ctrl 00000127 NV0000_CTRL_SYSTEM_GET_P2P_CAPS_PARAMS_V550
+t+ ctrl a0bc0101 NVA0BC_CTRL_NVENC_SW_SESSION_UPDATE_INFO_PARAMS,NVA0BC_CTRL_NVENC_TIMESTAMP
+t+ fe 00000058 NVOS47_PARAMETERS_V550
+t+ fe 000000da IoctlWaitOpenComplete
+t+ uvm 0000002a UVM_SET_PREFERRED_LOCATION_PARAMS_V550
+t+ uvm 00000033 UVM_MIGRATE_PARAMS_V550
+t 550.54.14
+t+ uvm 00000021 UVM_MAP_EXTERNAL_ALLOCATION_PARAMS_V550
+t+ uvm 00000044 UVM_ALLOC_SEMAPHORE_POOL_PARAMS_V550
+t 550.90.07
+t 550.90.12
+t 555.42.02
+t+ alloc 000000fe NV_MEMORY_MAPPER_ALLOCATION_PARAMS_V555
+t 560.28.03
+t+ alloc 0000c96f NV_CHANNEL_ALLOC_PARAMS
+t+ alloc 0000c9b5 NVB0B5_ALLOCATION_PARAMETERS
+t+ alloc 0000cd40 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000cd97 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000cdb0 NV_BSP_ALLOCATION_PARAMETERS
+t+ alloc 0000cdc0 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000cdd1 NV_NVJPG_ALLOCATION_PARAMETERS
+t+ alloc 0000cdfa NV_OFA_ALLOCATION_PARAMETERS_V545
+t 565.57.01
+t+ alloc 0000b1cc NVB1CC_ALLOC_PARAMETERS
+t+ uvm 00000038 UVM_TOOLS_INIT_EVENT_TRACKER_PARAMS,UvmEventEntry,UvmToolsEventControlData
+t+ uvm 00000039 UVM_TOOLS_SET_NOTIFICATION_THRESHOLD_PARAMS
+t+ uvm 0000003a UVM_TOOLS_TYPE_FLAGS_PARAMS
+t+ uvm 0000003b UVM_TOOLS_TYPE_FLAGS_PARAMS
+t+ uvm 0000003c UVM_TOOLS_TYPE_FLAGS_PARAMS
+t+ uvm 0000003d UVM_TOOLS_TYPE_FLAGS_PARAMS
+t+ uvm 00000040 UVM_TOOLS_GET_PROCESSOR_UUID_TABLE_PARAMS
+t+ uvm 00000043 UVM_TOOLS_FLUSH_EVENTS_PARAMS
+t+ uvm 0000004c UVM_TOOLS_INIT_EVENT_TRACKER_PARAMS,UvmEventEntry_V2,UvmToolsEventControlData
+t+ uvm 0000004d UVM_TOOLS_GET_PROCESSOR_UUID_TABLE_PARAMS
+t 570.86.15
+t+ alloc 0000c46f NV_CHANNEL_ALLOC_PARAMS_V570
+t+ alloc 0000c56f NV_CHANNEL_ALLOC_PARAMS_V570
+t+ alloc 0000c761 NV_HOPPER_USERMODE_A_PARAMS
+t+ alloc 0000c86f NV_CHANNEL_ALLOC_PARAMS_V570
+t+ alloc 0000c96f NV_CHANNEL_ALLOC_PARAMS_V570
+t+ alloc 0000ca6f NV_CHANNEL_ALLOC_PARAMS_V570
+t+ alloc 0000cab5 NVB0B5_ALLOCATION_PARAMETERS
+t+ alloc 0000ce97 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000cec0 NV_GR_ALLOCATION_PARAMETERS
+t+ alloc 0000cfb0 NV_BSP_ALLOCATION_PARAMETERS
+t+ alloc 0000cfb7 NV_MSENC_ALLOCATION_PARAMETERS
+t+ alloc 0000cfd1 NV_NVJPG_ALLOCATION_PARAMETERS
+t+ alloc 0000cffa NV_OFA_ALLOCATION_PARAMETERS_V545
+t+ fe 000000d9 IoctlExportToDMABufFD_V570
+t 570.124.06
+t 570.133.20
+t 570.172.08
+t 570.195.03
+t 575.51.02
+t 580.65.06
+t+ alloc 000090f1 NV_VASPACE_ALLOCATION_PARAMETERS_V580
+t+ alloc 0000ceb0 NV_BSP_ALLOCATION_PARAMETERS
+t+ alloc 0000ceb7 NV_MSENC_ALLOCATION_PARAMETERS
+t+ alloc 0000cefa NV_OFA_ALLOCATION_PARAMETERS_V545
+t+ alloc 0000d1b0 NV_BSP_ALLOCATION_PARAMETERS
+t+ alloc 0000d1b7 NV_MSENC_ALLOCATION_PARAMETERS
+t+ alloc 0000d1fa NV_OFA_ALLOCATION_PARAMETERS_V545
+t+ fe 00000057 NVOS46_PARAMETERS_V580
+t+ fe 000000d9 IoctlExportToDMABufFD_V580
+t 580.95.05
+t 580.105.08
+t 580.126.09
+t 580.126.20
+t 580.159.03
+t 580.159.04
+t 580.167.08
+t 580.173.02
+t 580.173.10
+t 580.178.04
+t 580.196.07
+t 590.44.01
+t+ alloc 000000fd NV00FD_ALLOCATION_PARAMETERS_V590
+t+ alloc 0000503b NV503B_ALLOC_PARAMETERS_V590
+t+ uvm 0000001c UVM_UNREGISTER_CHANNEL_PARAMS_V590
+t+ uvm 00000022 UVM_FREE_PARAMS_V590
+t 590.48.01
+t 595.44.02
+t 595.71.05
+t 595.112.07
+t 610.43.02
+t+ alloc 0000c46f NV_CHANNEL_ALLOC_PARAMS_V610
+t+ alloc 0000c56f NV_CHANNEL_ALLOC_PARAMS_V610
+t+ alloc 0000c86f NV_CHANNEL_ALLOC_PARAMS_V610
+t+ alloc 0000c96f NV_CHANNEL_ALLOC_PARAMS_V610
+t+ alloc 0000ca6f NV_CHANNEL_ALLOC_PARAMS_V610
+t+ alloc 0000d2b0 NV_BSP_ALLOCATION_PARAMETERS
+t+ alloc 0000d2d1 NV_NVJPG_ALLOCATION_PARAMETERS
+t+ alloc 0000d2fa NV_OFA_ALLOCATION_PARAMETERS_V545
+t+ ctrl 00003d0e NV0000_CTRL_OS_UNIX_MEMACCT_GET_LIMITS_PARAMS
+t- uvm 00000017
+t- uvm 00000018
+t- uvm 0000001f
+t- uvm 00000035
+t 610.57.04
+t 615.15.00
+t 615.62.00
+t 615.71.09
+t+ alloc 0000a06c NV_CHANNEL_GROUP_ALLOCATION_PARAMETERS_V615
+t 615.71.10
+t 615.78.08
+t 620.06.00
+t+ ctrl 208030a1 NV2080_CTRL_NVLINK_GET_REMAP_TABLE_INFO_V2_PARAMS
+t 620.30.00
+t 620.32.00
+t 620.47.00
+t 620.51.00
+t+ alloc 000077cc NV77CC_ALLOC_PARAMETERS
+t 620.51.03
+t 620.70.06
+t+ alloc 00009067 NV_CTXSHARE_ALLOCATION_PARAMETERS_V620
+t+ alloc 0000a06c NV_CHANNEL_GROUP_ALLOCATION_PARAMETERS_V620
+t- ctrl 208030a1
+t+ ctrl 208030a2 NV2080_CTRL_NVLINK_GET_REMAP_TABLE_INFO_V2_PARAMS
+t 620.70.10

@@ -1,53 +1,16 @@
 // Port of runsc/cmd/alias/bwrap/bwrap.go and the argument parser of cli.go:
-// the bubblewrap command line of runsc's bwrap personality, and the sandbox
-// preparation up to the launch. The launch itself (sandbox.New and Exec of
-// sandboxexec/sandbox) is not ported.
+// the bubblewrap command line of runsc's bwrap personality, the sandbox
+// options it prepares, and the launch through sandboxexec/sandbox (Do).
 
 using System.Text;
 using Gvx.Errors;
 using Gvx.Interop;
 using Gvx.Sandboxexec.Sandbox;
 using LinuxCapabilities = Gvx.Specs.LinuxCapabilities;
+using Gvx.Runsc.Subcommands;
+using RunscUtil = Gvx.Runsc.Cmd.Util.Util;
+using SandboxPkg = Gvx.Sandboxexec.Sandbox.Sandbox;
 using SU = Gvx.Runsc.Specutils.Specutils;
-
-namespace Gvx.Sandboxexec.Sandbox
-{
-    /// <summary>The type of a mount inside the sandbox (Go: sandbox.MountType).</summary>
-    public enum MountType
-    {
-        Bind,
-        Tmpfs,
-        Proc,
-        Sysfs,
-        Devtmpfs,
-        Devpts,
-        Cgroup,
-    }
-
-    /// <summary>A host bind directory or an in-memory mount (Go: sandbox.Mount).</summary>
-    public sealed class Mount
-    {
-        public string Source = "";
-        public string Destination = "";
-        public MountType Type;
-
-        /// <summary>Whether a bind mount is read-only.</summary>
-        public bool ReadOnly;
-
-        /// <summary>Whether a bind mount includes its submounts.</summary>
-        public bool Recursive;
-
-        /// <summary>Whether a bind mount has private propagation.</summary>
-        public bool Private;
-
-        public bool NoSuid;
-
-        public bool NoDev;
-
-        /// <summary>The mode of a tmpfs mount, or null for the default.</summary>
-        public uint? Mode;
-    }
-}
 
 namespace Gvx.Runsc.Cmd.Alias.Bwrap
 {
@@ -739,12 +702,39 @@ namespace Gvx.Runsc.Cmd.Alias.Bwrap
             return (uint)v;
         }
 
+        // Go: generateUID.
+        private static string GenerateUID() => "runsc-bwrap-" + Random.Shared.Next(1000000).ToString("D6", System.Globalization.CultureInfo.InvariantCulture);
+
+        // Go: userNamespace.
+        private Option[] UserNamespace(uint sudoUID, uint sudoGID)
+        {
+            int hostUID = Posix.Getuid();
+            long targetUID = UID != -1 ? UID : hostUID;
+            int hostGID = Posix.Getgid();
+            long targetGID = GID != -1 ? GID : hostGID;
+            List<Gvx.Specs.LinuxIDMapping> uidMappings = [new() { ContainerID = (uint)targetUID, HostID = sudoUID, Size = 1 }];
+            List<Gvx.Specs.LinuxIDMapping> gidMappings = [new() { ContainerID = (uint)targetGID, HostID = sudoGID, Size = 1 }];
+            // As root, the gofer needs container 0:0 mapped to host 0:0 to
+            // setuid(0) and setgid(0).
+            if (hostUID == 0)
+            {
+                if (targetUID != 0)
+                {
+                    uidMappings.Add(new() { ContainerID = 0, HostID = 0, Size = 1 });
+                }
+                if (targetGID != 0)
+                {
+                    gidMappings.Add(new() { ContainerID = 0, HostID = 0, Size = 1 });
+                }
+            }
+            return [SandboxPkg.WithUser((uint)targetUID, (uint)targetGID), SandboxPkg.WithIDMappings(uidMappings, gidMappings)];
+        }
+
         /// <summary>
-        /// Checks the configuration, works out the capabilities, and makes the
-        /// host directories of --dir (Go: prepareSandbox, without the sandbox
-        /// options it returns). Returns the capabilities.
+        /// Checks the configuration, builds the sandbox options, and makes the
+        /// host directories of --dir (Go: prepareSandbox).
         /// </summary>
-        internal LinuxCapabilities PrepareSandbox()
+        internal List<Option> PrepareSandbox()
         {
             if (UID != -1 && !UnshareUser)
             {
@@ -754,13 +744,55 @@ namespace Gvx.Runsc.Cmd.Alias.Bwrap
             {
                 throw new BwrapException("bwrap: Specifying --gid requires --unshare-user");
             }
-            _ = MapCWD();
+            string cwd = MapCWD();
+            NetworkMode network = UnshareNet ? NetworkMode.None : NetworkMode.Host;
+            var opts = new List<Option>
+            {
+                SandboxPkg.WithID(GenerateUID()),
+                SandboxPkg.WithWorkingDir(cwd),
+                // A bubblewrap sandbox holds only what the command line asks for.
+                SandboxPkg.WithoutLinuxSystemMounts(),
+                SandboxPkg.WithoutHostBinaryMounts(),
+                SandboxPkg.WithoutBaseEnv(),
+                SandboxPkg.WithEnv([.. Env ?? []]),
+                SandboxPkg.WithNetwork(network),
+                SandboxPkg.WithStateDir(RunscConfig?.RootDir ?? ""),
+            };
+            if (RunscConfig?.Debug == true)
+            {
+                opts.Add(SandboxPkg.WithDebug(RunscConfig.DebugLog));
+            }
+            if (Hostname.Length != 0)
+            {
+                opts.Add(SandboxPkg.WithHostname(Hostname));
+            }
+            var mounts = new List<Mount>();
+            if (Mounts?.FirstOrDefault(m => m.Destination == "/") is { } rootMount)
+            {
+                opts.Add(SandboxPkg.WithRootfs(rootMount.Source, rootMount.ReadOnly));
+            }
+            else
+            {
+                mounts.Add(new Mount { Destination = "/", Type = MountType.Tmpfs });
+            }
+            mounts.AddRange(DefaultMounts());
+            mounts.AddRange(Mounts ?? []);
+            opts.Add(SandboxPkg.WithMount([.. mounts]));
+
+            var namespaces = new List<Gvx.Specs.LinuxNamespace>();
+            // Leave ownership unchanged without a user namespace. Otherwise the
+            // mapped user must own new host directories to enter them.
             int dirUID = -1, dirGID = -1;
             if (UnshareUser)
             {
-                dirUID = (int)GetEnvID("SUDO_UID", (uint)Posix.Getuid());
-                dirGID = (int)GetEnvID("SUDO_GID", (uint)Posix.Getgid());
+                uint sudoUID = GetEnvID("SUDO_UID", (uint)Posix.Getuid());
+                uint sudoGID = GetEnvID("SUDO_GID", (uint)Posix.Getgid());
+                namespaces.Add(new Gvx.Specs.LinuxNamespace { Type = "user" });
+                opts.AddRange(UserNamespace(sudoUID, sudoGID));
+                (dirUID, dirGID) = ((int)sudoUID, (int)sudoGID);
             }
+            opts.Add(SandboxPkg.WithNamespaces([.. namespaces]));
+
             LinuxCapabilities caps = SU.AllCapabilities();
             foreach (CapOp op in CapOps ?? [])
             {
@@ -774,6 +806,8 @@ namespace Gvx.Runsc.Cmd.Alias.Bwrap
                     DropCapability(caps, normCap);
                 }
             }
+            opts.Add(SandboxPkg.WithCapabilities(caps));
+
             foreach (HostDir d in HostDirs ?? [])
             {
                 Errno e = d.Make(dirUID, dirGID);
@@ -782,7 +816,74 @@ namespace Gvx.Runsc.Cmd.Alias.Bwrap
                     throw new BwrapException($"bwrap: Can't mkdir {d.Dest}: {e.HostMessage()}");
                 }
             }
-            return caps;
+            return opts;
+        }
+
+        /// <summary>
+        /// Runs the command in a gVisor sandbox and returns its exit code
+        /// (Go: do). Errors are printed; they return ExitFailure.
+        /// </summary>
+        internal ExitStatus Do(CancellationToken ctx, out int exitCode)
+        {
+            exitCode = 0;
+            List<Option> opts;
+            try
+            {
+                opts = PrepareSandbox();
+            }
+            catch (RunscException e)
+            {
+                return RunscUtil.Errorf(e.Message);
+            }
+            // Configure the sandbox to invoke the current runsc executable.
+            Environment.SetEnvironmentVariable(SandboxPkg.RunscPathEnvVar, SU.ExePath);
+            SandboxPkg sb;
+            try
+            {
+                sb = SandboxPkg.New(ctx, [.. opts]);
+            }
+            catch (Exception e) when (e is IOException or RunscException)
+            {
+                return RunscUtil.Errorf($"bwrap: {e.Message}");
+            }
+            try
+            {
+                var execOpts = new List<ExecOption>
+                {
+                    SandboxPkg.WithExecStdio(GoFile.Stdio(0), GoFile.Stdio(1), GoFile.Stdio(2)),
+                    SandboxPkg.WithExecSignalRelay(),
+                };
+                if (AsPID1)
+                {
+                    execOpts.Add(SandboxPkg.WithExecNewPIDNamespace());
+                }
+                List<string> argv = Args!;
+                if (_hasArgv0)
+                {
+                    // bwrap names the program with COMMAND and lets --argv0
+                    // replace argv[0], so the program path goes separately.
+                    execOpts.Add(SandboxPkg.WithExecPath(argv[0]));
+                    argv = [Argv0, .. argv.Skip(1)];
+                }
+                ExecResult res;
+                try
+                {
+                    res = sb.Exec(ctx, argv, [.. execOpts]);
+                }
+                catch (Exception e) when (e is IOException or RunscException)
+                {
+                    return RunscUtil.Errorf($"bwrap: {e.Message}");
+                }
+                exitCode = res.ExitCode;
+                return ExitStatus.ExitSuccess;
+            }
+            finally
+            {
+                if (sb.Close(ctx) is { } err)
+                {
+                    Log.Warningf($"bwrap: failed to clean up sandbox: {err}");
+                }
+            }
         }
     }
 }

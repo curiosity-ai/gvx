@@ -1,0 +1,406 @@
+newvfs => ok
+mkdir /m 0755 => ok
+rpcmount /m p label=/host/p => ok
+rpclog p => ok notifyhandler p#1 set
+rpchandle p => ok target="/m" label="/host/p" ro=false backing_ro=false single=false detached=false source=rpcfs:/host/p
+rpchost p mkdir d => ok
+rpchost p write d/hello.txt hello rpcfs => ok
+rpchost p write zfile synthetic inode => ok
+rpchost p symlink lnk d/hello.txt => ok
+rpchost p symlink elnk d/hello.txt => ok
+rpchost p symlink zabs /d => ok
+rpchost p fifo d/fifo => ok
+rpcstat /m => ok ino=101 mode=40755 nlink=2 uid=0 gid=0 size=4096 mnt=0 dev=0:3 attr=2000/2000 mask=7ff blocks=8 blksize=4096 atime=1700000000.1000 mtime=1700000000.1000 ctime=1700000000.1000
+rpclog p => ok stat . = ok ino=101 mode=40755 size=4096 link=""
+rpcstat /m/d => ok ino=102 mode=40755 nlink=2 uid=0 gid=0 size=4096 mnt=0 dev=0:3 attr=0/2000 mask=7ff blocks=8 blksize=4096 atime=1700000000.2000 mtime=1700000000.2000 ctime=1700000000.2000
+rpcstat /m/d/hello.txt => ok ino=103 mode=100644 nlink=1 uid=0 gid=0 size=11 mnt=0 dev=0:3 attr=0/2000 mask=7ff blocks=1 blksize=4096 atime=1700000000.3000 mtime=1700000000.4000 ctime=1700000000.4000
+rpclog p => ok stat d = ok ino=102 mode=40755 size=4096 link=""; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""
+rpcstat /m/zfile => ok ino=15668003627169520331 mode=100644 nlink=1 uid=0 gid=0 size=15 mnt=0 dev=0:3 attr=0/2000 mask=7ff blocks=1 blksize=4096 atime=1700000000.5000 mtime=1700000000.6000 ctime=1700000000.6000
+rpcstat /m/nope => err=2
+rpclog p => ok stat zfile = ok ino=0 mode=100644 size=15 link=""; stat nope = err=2
+stat /m/lnk => ok ino=103 mode=100644 nlink=1 uid=0 gid=0 size=11 mnt=3 dev=0:3 attr=0/2000 mask=17ff
+rpclog p => ok stat lnk = ok ino=105 mode=120777 size=11 link=""; readlink lnk = ok d/hello.txt; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""
+stat /m/elnk => ok ino=103 mode=100644 nlink=1 uid=0 gid=0 size=11 mnt=3 dev=0:3 attr=0/2000 mask=17ff
+rpclog p => ok stat elnk = ok ino=106 mode=120777 size=11 link="d/hello.txt"; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""
+readlink /m/lnk => ok d/hello.txt
+readlink /m/elnk => ok d/hello.txt
+readlink /m/d => err=22
+rpclog p => ok stat lnk = ok ino=105 mode=120777 size=11 link=""; readlink lnk = ok d/hello.txt; stat elnk = ok ino=106 mode=120777 size=11 link="d/hello.txt"; stat d = ok ino=102 mode=40755 size=4096 link=""
+stat /m/zabs => err=2
+rpclog p => ok stat zabs = ok ino=0 mode=120777 size=2 link=""; readlink zabs = ok /d
+open f /m/d/hello.txt rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m/d/hello.txt
+rpclog p => ok stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""
+read f 5 => ok n=5 data=68656c6c6f
+read f 100 => ok n=6 data=207270636673
+read f 10 => EOF n=0 data=-
+rpclog p => ok read d/hello.txt 0 5 = ok n=5; read d/hello.txt 5 100 = ok n=6; read d/hello.txt 11 10 = EOF n=0
+pread f 6 3 => ok n=3 data=727063
+pread f 50 3 => EOF n=0 data=-
+rpclog p => ok read d/hello.txt 6 3 = ok n=3; read d/hello.txt 50 3 = EOF n=0
+fstat f => ok ino=103 mode=100644 nlink=1 uid=0 gid=0 size=11 mnt=3 dev=0:3 attr=0/2000 mask=17ff
+rpcfstat f => ok ino=103 mode=100644 nlink=1 uid=0 gid=0 size=11 mnt=0 dev=0:3 attr=0/2000 mask=7ff blocks=1
+rpclog p => ok stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""
+seek f 0 2 => ok off=11
+seek f -3 1 => ok off=8
+seek f 0 5 => err=22 off=0
+seek f -100 0 => err=22 off=0
+rpclog p => ok stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""
+close f => ok
+open dd /m/d rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/m/d
+rpclog p => ok stat d = ok ino=102 mode=40755 size=4096 link=""
+dirents dd => ok .:4:102:1,..:4:101:2,fifo:1:108:3,hello.txt:8:103:4
+rpclog p => ok readdir d = ok 2
+dirents dd => ok 
+seek dd 0 0 => ok off=0
+dirents dd 2 => err=22 .:4:102:1,..:4:101:2
+dirents dd => ok ..:4:101:2,fifo:1:108:3,hello.txt:8:103:4
+rpclog p => ok readdir d = ok 2
+seek dd 3 0 => ok off=3
+dirents dd => ok hello.txt:8:103:4
+seek dd -1 1 => ok off=3
+seek dd 0 2 => err=22 off=0
+close dd => ok
+open r /m rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m
+dirents r => ok .:4:101:1,..:4:101:2,d:4:102:3,elnk:10:106:4,lnk:10:105:5,zabs:10:4789983241824370291:6,zfile:8:15668003627169520331:7
+rpclog p => ok stat . = ok ino=101 mode=40755 size=4096 link=""; readdir . = ok 5
+close r => ok
+rpchost p rawname d a/b => ok
+rpchost p rawname d . => ok
+open dd /m/d rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m/d
+dirents dd => ok .:4:102:1,..:4:101:2,fifo:1:108:3,hello.txt:8:103:4
+close dd => ok
+rpclog p => ok stat d = ok ino=102 mode=40755 size=4096 link=""; readdir d = ok 4
+open x /m/d/fifo rdonly 0 => err=6 follow=true
+open x /m/d/hello.txt rdonly|directory 0 => err=20 follow=true
+open x /m/d/hello.txt/ rdonly 0 => err=20 follow=true
+open x /m/lnk rdonly|nofollow 0 => err=40 follow=false
+open x /m/d rdwr 0 => err=21 follow=true
+open x /m/d/nope rdonly 0 => err=2 follow=true
+rpclog p => ok stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/fifo = ok ino=108 mode=10644 size=0 link=""; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""; stat lnk = ok ino=105 mode=120777 size=11 link=""; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/nope = err=2
+statfs /m => ok type=72706366 flags=0 namelen=255
+rpcstatfs /m => ok type=72706366 bsize=4096 frsize=4096 blocks=1048576 bfree=524288 bavail=524288 namelen=255
+xattr /m/d => get=err=95 list=ok/0 set=err=95 rm=err=95 acl=err=95/true bep=err=111
+rpclog p => ok -
+link /m/d/hello.txt /m/l2 => err=95
+mknod /m/node 0644 => err=95
+open t /m/tmpf tmpfile|rdwr 0644 => err=22 follow=true
+rpclog p => ok stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""
+rpcpath /m/d/hello.txt => ok /m/d/hello.txt
+rpcpath /m/lnk => ok /m/d/hello.txt
+pathname /m/d/hello.txt => wd=/m/d/hello.txt/ok r=/m/d/hello.txt/ok cwd=/m/d/hello.txt/ok fs=/d/hello.txt/ok
+access /m/d/hello.txt 4 => ok
+access /m/d/hello.txt 2 => ok
+rpclog p => ok stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""; stat lnk = ok ino=105 mode=120777 size=11 link=""; readlink lnk = ok d/hello.txt; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/hello.txt = ok ino=103 mode=100644 size=11 link=""
+umount /m => ok
+rpclog p => ok notifyhandler p#1 nil; close p#1
+newvfs => ok
+mkdir /m 0755 => ok
+rpcmount /m w chunk=4 => ok
+rpclog w => ok notifyhandler w#1 set
+open f /m/new.txt creat|rdwr 0640 => ok created=false r=true w=true flags=2 mnt=3 anon path=/m/new.txt
+rpclog w => ok stat new.txt = err=2; create new.txt 640 0x42 = ok ino=102 mode=100640
+write f hello-world => ok n=11
+rpclog w => ok write new.txt 0 "hello-world" = ok n=11
+pread f 0 100 => ok n=11 data=68656c6c6f2d776f726c64
+rpclog w => ok read new.txt 0 100 = ok n=11
+fstat f => ok ino=102 mode=100640 nlink=1 uid=0 gid=0 size=11 mnt=3 dev=0:3 attr=0/2000 mask=17ff
+rpclog w => ok stat new.txt = ok ino=102 mode=100640 size=11 link=""
+seek f 2 0 => ok off=2
+write f XY => ok n=2
+pread f 0 11 => ok n=11 data=686558596f2d776f726c64
+rpclog w => ok write new.txt 2 "XY" = ok n=2; read new.txt 0 11 = ok n=11
+close f => ok
+open f /m/new.txt creat|excl|rdwr 0640 => err=17 follow=true
+open a /m/new.txt wronly|append 0 => ok created=false r=false w=true flags=401 mnt=3 anon path=/m/new.txt
+write a tail => ok n=4
+rpclog w => ok stat new.txt = ok ino=102 mode=100640 size=11 link=""; stat new.txt = ok ino=102 mode=100640 size=11 link=""; stat new.txt = ok ino=102 mode=100640 size=11 link=""; write new.txt 11 "tail" = ok n=4
+close a => ok
+open g /m/new.txt rdwr|trunc 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/m/new.txt
+rpclog w => ok stat new.txt = ok ino=102 mode=100640 size=15 link=""; truncate new.txt 0 = ok
+rpcstat /m/new.txt => ok ino=102 mode=100640 nlink=1 uid=0 gid=0 size=0 mnt=0 dev=0:3 attr=0/2000 mask=7ff blocks=0 blksize=4096 atime=1700000000.2000 mtime=1700000000.7000 ctime=1700000000.7000
+close g => ok
+open mf /m/mfile creat|wronly 0600 => ok created=false r=false w=true flags=1 mnt=3 anon path=/m/mfile
+rpclog w => ok stat new.txt = ok ino=102 mode=100640 size=0 link=""; stat mfile = err=2; create mfile 600 0x41 = ok ino=103 mode=0
+rpcstat /m/mfile => ok ino=103 mode=100600 nlink=1 uid=0 gid=0 size=0 mnt=0 dev=0:3 attr=0/2000 mask=7ff blocks=0 blksize=4096 atime=1700000000.8000 mtime=1700000000.8000 ctime=1700000000.8000
+close mf => ok
+open nf /m/sub/x creat|rdwr 0600 => err=2 follow=true
+rpclog w => ok stat mfile = ok ino=103 mode=100600 size=0 link=""; stat sub = err=2
+mkdir /m/sub 0750 => ok
+mkdir /m/sub 0750 => err=17
+mkdir /m/. 0750 => err=17
+rpclog w => ok mkdir sub 750 = ok; mkdir sub 750 = err=17
+open nf /m/sub/./x creat|rdwr 0600 => ok created=false r=true w=true flags=2 mnt=3 anon path=/m/sub/x
+rpclog w => ok stat sub = ok ino=104 mode=40750 size=4096 link=""; stat sub/x = err=2; create sub/x 600 0x42 = ok ino=105 mode=100600
+close nf => ok
+open dd /m/sub/.. creat|rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m
+open dd /m/sub/.. creat|excl|rdonly 0 => err=17 follow=true
+rpclog w => ok stat sub = ok ino=104 mode=40750 size=4096 link=""; stat sub = ok ino=104 mode=40750 size=4096 link=""
+close dd => ok
+symlink new.txt /m/sym => ok
+symlink x /m/sym => err=17
+symlink y /m/.. => err=17
+rpclog w => ok symlink new.txt sym = ok; symlink x sym = err=17
+open sf /m/sym creat|rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m/new.txt
+rpclog w => ok stat sym = ok ino=106 mode=120777 size=7 link=""; readlink sym = ok new.txt; stat new.txt = ok ino=102 mode=100640 size=0 link=""
+close sf => ok
+rpchost w symlink dangle missing.txt => ok
+open df /m/dangle creat|rdwr 0644 => ok created=false r=true w=true flags=2 mnt=3 anon path=/m/missing.txt
+rpclog w => ok stat dangle = ok ino=107 mode=120777 size=11 link=""; readlink dangle = ok missing.txt; stat missing.txt = err=2; create missing.txt 644 0x42 = ok ino=108 mode=0
+close df => ok
+rename /m/new.txt /m/renamed.txt => ok
+rpclog w => ok rename new.txt renamed.txt = ok
+stat /m/new.txt => err=2
+rpcstat /m/renamed.txt => ok ino=102 mode=100640 nlink=1 uid=0 gid=0 size=0 mnt=0 dev=0:3 attr=0/2000 mask=7ff blocks=0 blksize=4096 atime=1700000000.2000 mtime=1700000000.7000 ctime=1700000000.7000
+rpclog w => ok stat new.txt = err=2; stat renamed.txt = ok ino=102 mode=100640 size=0 link=""
+rename /m/sub /m/sub2 => ok
+rename /m/sub2 /m/sub2/inner => err=22
+rename /m/sub2/x /m/sub2/x => ok
+rename /m/renamed.txt /m/sub2 noreplace => err=22
+rename /m/renamed.txt /m/.. => err=16
+rpclog w => ok rename sub sub2 = ok; stat sub2 = ok ino=104 mode=40750 size=4096 link=""; stat sub2 = ok ino=104 mode=40750 size=4096 link=""; stat sub2 = ok ino=104 mode=40750 size=4096 link=""
+unlink /m/sub2 => err=21
+rmdir /m/renamed.txt => err=20
+rmdir /m/sub2 => err=39
+rmdir /m/sub2/. => err=22
+rmdir /m/sub2/.. => err=39
+unlink /m/sub2/. => err=21
+rpclog w => ok stat sub2 = ok ino=104 mode=40750 size=4096 link=""; stat renamed.txt = ok ino=102 mode=100640 size=0 link=""; stat sub2 = ok ino=104 mode=40750 size=4096 link=""; rmdir sub2 = err=39; stat sub2 = ok ino=104 mode=40750 size=4096 link=""; stat sub2 = ok ino=104 mode=40750 size=4096 link=""; stat sub2 = ok ino=104 mode=40750 size=4096 link=""
+unlink /m/sub2/x => ok
+rmdir /m/sub2 => ok
+rpclog w => ok stat sub2 = ok ino=104 mode=40750 size=4096 link=""; stat sub2/x = ok ino=105 mode=100600 size=0 link=""; unlink sub2/x = ok; stat sub2 = ok ino=104 mode=40750 size=4096 link=""; rmdir sub2 = ok
+rpctrunc /m/renamed.txt 3 => ok
+rpcstat /m/renamed.txt => ok ino=102 mode=100640 nlink=1 uid=0 gid=0 size=3 mnt=0 dev=0:3 attr=0/2000 mask=7ff blocks=1 blksize=4096 atime=1700000000.2000 mtime=1700000000.25000 ctime=1700000000.25000
+chmod /m/renamed.txt 0600 => ok
+rpcstat /m/renamed.txt => ok ino=102 mode=100600 nlink=1 uid=0 gid=0 size=3 mnt=0 dev=0:3 attr=0/2000 mask=7ff blocks=1 blksize=4096 atime=1700000000.2000 mtime=1700000000.25000 ctime=1700000000.26000
+rpcutimes /m/renamed.txt 5000000001 - => ok
+rpcutimes /m/renamed.txt - 7000000003 => ok
+rpcutimes /m/renamed.txt 11 22 => ok
+rpclog w => ok stat renamed.txt = ok ino=102 mode=100640 size=0 link=""; truncate renamed.txt 3 = ok; stat renamed.txt = ok ino=102 mode=100640 size=3 link=""; stat renamed.txt = ok ino=102 mode=100640 size=3 link=""; chmod renamed.txt 600 = ok; stat renamed.txt = ok ino=102 mode=100600 size=3 link=""; stat renamed.txt = ok ino=102 mode=100600 size=3 link=""; utimens renamed.txt 5000000001 0 true false = ok; stat renamed.txt = ok ino=102 mode=100600 size=3 link=""; utimens renamed.txt 0 7000000003 false true = ok; stat renamed.txt = ok ino=102 mode=100600 size=3 link=""; utimens renamed.txt 11 22 true true = ok
+open h /m/renamed.txt rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/m/renamed.txt
+rpcftrunc h 1 => ok
+fchmod h 0644 => ok
+rpclog w => ok stat renamed.txt = ok ino=102 mode=100600 size=3 link=""; truncate renamed.txt 1 = ok; chmod renamed.txt 644 = ok
+close h => ok
+chown /m/renamed.txt 5 5 => ok
+rpclog w => ok stat renamed.txt = ok ino=102 mode=100644 size=1 link=""
+umount /m => ok
+rpclog w => ok notifyhandler w#1 nil; close w#1
+newvfs => ok
+mkdir /m 0755 => ok
+rpcmount /m e => ok
+rpchost e write f.txt 0123456789abcdef => ok
+rpclog e => ok notifyhandler e#1 set
+rpcfail e stat 13 => ok
+stat /m/f.txt => err=13
+rpclog e => ok stat f.txt = err=13
+open f /m/f.txt rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/m/f.txt
+rpcshort e read 4 => ok
+pread f 0 10 => ok n=4 data=30313233
+rpcfail e read 5 => ok
+pread f 0 10 => err=5 n=0 data=-
+rpcfail e read 28 => ok
+pread f 2 3 => err=28 n=0 data=-
+rpclog e => ok stat f.txt = ok ino=102 mode=100644 size=16 link=""; read f.txt 0 10 = ok n=4; read f.txt 0 10 = err=5 n=0; read f.txt 2 3 = err=28 n=0
+rpcshort e write 2 => ok
+pwrite f 0 abcd => ok n=2
+rpcfail e write 28 => ok
+pwrite f 0 abcd => err=28 n=0
+rpclog e => ok write f.txt 0 "abcd" = ok n=2; write f.txt 0 "abcd" = err=28 n=0
+pread f 0 16 => ok n=16 data=61623233343536373839616263646566
+rpclog e => ok read f.txt 0 16 = ok n=16
+rpcfail e create 28 => ok
+open g /m/g.txt creat|rdwr 0644 => err=28 follow=true
+rpcfail e mkdir 17 => ok
+mkdir /m/dd 0755 => err=17
+rpcfail e unlink 1 => ok
+unlink /m/f.txt => err=1
+rpcfail e rename 18 => ok
+rename /m/f.txt /m/f2 => err=18
+rpcfail e readlink 5 => ok
+rpchost e symlink sl f.txt => ok
+stat /m/sl => err=5
+rpcfail e readdir 13 => ok
+open d /m rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m
+dirents d => err=13 
+dirents d => ok .:4:101:1,..:4:101:2,f.txt:8:102:3,sl:10:103:4
+rpclog e => ok stat g.txt = err=2; create g.txt 644 0x42 = err=28; mkdir dd 755 = err=17; stat f.txt = ok ino=102 mode=100644 size=16 link=""; unlink f.txt = err=1; rename f.txt f2 = err=18; stat sl = ok ino=103 mode=120777 size=5 link=""; readlink sl = err=5; stat . = ok ino=101 mode=40755 size=4096 link=""; readdir . = err=13; readdir . = ok 2
+close d => ok
+close f => ok
+mkdir /r 0755 => ok
+rpcmount /r rd ro => ok
+rpchost rd write a.txt a => ok
+rpchost rd mkdir dir => ok
+open f /r/a.txt rdonly 0 => ok created=false r=true w=false flags=0 mnt=4 anon path=/r/a.txt
+read f 10 => ok n=1 data=61
+open g /r/a.txt rdwr 0 => err=30 follow=true
+open g /r/b.txt creat|rdwr 0644 => err=30 follow=true
+mkdir /r/x 0755 => err=30
+symlink a /r/y => err=30
+unlink /r/a.txt => err=30
+rmdir /r/dir => err=30
+rename /r/a.txt /r/b.txt => err=30
+chmod /r/a.txt 0600 => err=30
+access /r/a.txt 2 => err=30
+rpclog rd => ok notifyhandler rd#1 set; stat a.txt = ok ino=102 mode=100644 size=1 link=""; read a.txt 0 10 = ok n=1; stat a.txt = ok ino=102 mode=100644 size=1 link=""; stat b.txt = err=2; stat a.txt = ok ino=102 mode=100644 size=1 link=""; stat a.txt = ok ino=102 mode=100644 size=1 link=""
+rpchandle rd => ok target="/r" label="" ro=true backing_ro=true single=false detached=false source=rpcfs
+close f => ok
+mkdir /s 0755 => ok
+rpcmount /s s => ok
+rpchost s write f x => ok
+remount /s ro => ok
+open g /s/f rdwr 0 => err=30 follow=true
+open g /s/f rdonly 0 => ok created=false r=true w=false flags=0 mnt=5 anon path=/s/f
+write g y => err=9 n=0
+rpclog s => ok notifyhandler s#1 set; stat f = ok ino=102 mode=100644 size=1 link=""; stat f = ok ino=102 mode=100644 size=1 link=""
+close g => ok
+newvfs => ok
+mkdir /m 0755 => ok
+rpcmount /m u => ok
+rpchost u mkdir priv => ok
+rpchost u owner priv 0 0 700 => ok
+rpchost u write priv/secret s => ok
+rpchost u mkdir pub => ok
+rpchost u owner pub 0 0 755 => ok
+rpchost u write pub/r r => ok
+rpchost u owner pub/r 0 0 644 => ok
+rpchost u write own => ok
+rpchost u owner own 1000 1000 600 => ok
+rpclog u => ok notifyhandler u#1 set
+as user => ok
+stat /m/priv/secret => err=13
+open f /m/pub/r rdwr 0 => err=13 follow=true
+open f /m/pub/r rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/m/pub/r
+close f => ok
+open f /m/pub/new creat|rdwr 0644 => err=13 follow=true
+mkdir /m/pub/d 0755 => err=13
+chmod /m/pub/r 0666 => err=1
+rpcutimes /m/pub/r 1 1 => err=1
+rpctrunc /m/pub/r 0 => err=13
+chmod /m/own 0640 => ok
+rpcutimes /m/own 1 1 => ok
+rpclog u => ok stat priv = ok ino=102 mode=40700 size=4096 link=""; stat pub = ok ino=104 mode=40755 size=4096 link=""; stat pub/r = ok ino=105 mode=100644 size=1 link=""; stat pub = ok ino=104 mode=40755 size=4096 link=""; stat pub/r = ok ino=105 mode=100644 size=1 link=""; stat pub = ok ino=104 mode=40755 size=4096 link=""; stat pub/new = err=2; stat pub = ok ino=104 mode=40755 size=4096 link=""; stat pub = ok ino=104 mode=40755 size=4096 link=""; stat pub/r = ok ino=105 mode=100644 size=1 link=""; stat pub = ok ino=104 mode=40755 size=4096 link=""; stat pub/r = ok ino=105 mode=100644 size=1 link=""; stat pub = ok ino=104 mode=40755 size=4096 link=""; stat pub/r = ok ino=105 mode=100644 size=1 link=""; stat own = ok ino=106 mode=100600 size=0 link=""; chmod own 640 = ok; stat own = ok ino=106 mode=100640 size=0 link=""; utimens own 1 1 true true = ok
+as root => ok
+chmod /m/pub/r 0600 => ok
+rpclog u => ok stat pub = ok ino=104 mode=40755 size=4096 link=""; stat pub/r = ok ino=105 mode=100644 size=1 link=""; chmod pub/r 600 = ok
+newvfs => ok
+mkdir /m 0755 => ok
+rpcmount /m n => ok
+rpchost n mkdir d => ok
+rpchost n write d/f x => ok
+rpclog n => ok notifyhandler n#1 set
+inotify in => ok mnt=1 anon path=anon_inode:[inotifyfd:1]
+iwatch in /m/d 0xfff => ok wd=1
+rpcwatches n => ok d
+rpclog n => ok stat d = ok ino=102 mode=40755 size=4096 link=""
+open f /m/d/g creat|rdwr 0644 => ok created=false r=true w=true flags=2 mnt=3 anon path=/m/d/g
+close f => ok
+mkdir /m/d/sub 0755 => ok
+iread in 4096 => ok n=128 data=0100000000010000000000001000000067000000000000000000000000000000010000002000000000000000100000006700000000000000000000000000000001000000080000000000000010000000670000000000000000000000000000000100000000010040000000001000000073756200000000000000000000000000
+rpcnotify n d f 0x2 0 => ok
+rpcnotify n ./d/ f 0x100 0 => ok
+rpcnotify n x f 0x2 0 => ok
+iread in 4096 => ok n=64 data=01000000020000000000000010000000660000000000000000000000000000000100000000010000000000001000000066000000000000000000000000000000
+rename /m/d/g /m/d/h => ok
+iread in 4096 => ok n=64 data=01000000400000000100000010000000670000000000000000000000000000000100000080000000010000001000000068000000000000000000000000000000
+unlink /m/d/h => ok
+rmdir /m/d/sub => ok
+iread in 4096 => ok n=64 data=01000000000200000000000010000000680000000000000000000000000000000100000000020040000000001000000073756200000000000000000000000000
+rpctrunc /m/d/f 0 => ok
+iread in 4096 => ok n=32 data=0100000002000000000000001000000066000000000000000000000000000000
+iwatch in /m/d/f 0xfff => ok wd=2
+rpcwatches n => ok d,d/f
+rpcnotify n d/f - 0x2 0 => ok
+iread in 4096 => ok n=16 data=02000000020000000000000000000000
+rpcnotify n d/f - 0x400 0 => ok
+iread in 4096 => ok n=16 data=02000000000400000000000000000000
+irm in 1 => ok
+rpcwatches n => ok d/f
+iread in 4096 => ok n=16 data=01000000008000000000000000000000
+rpclog n => ok stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/g = err=2; create d/g 644 0x42 = ok ino=104 mode=100644; stat d = ok ino=102 mode=40755 size=4096 link=""; mkdir d/sub 755 = ok; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d = ok ino=102 mode=40755 size=4096 link=""; rename d/g d/h = ok; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/h = ok ino=104 mode=100644 size=0 link=""; unlink d/h = ok; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/sub = ok ino=105 mode=40755 size=4096 link=""; rmdir d/sub = ok; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/f = ok ino=103 mode=100644 size=1 link=""; truncate d/f 0 = ok; stat d = ok ino=102 mode=40755 size=4096 link=""; stat d/f = ok ino=103 mode=100644 size=0 link=""
+rpcwatchfail n 28 => ok
+rpcadmit /m => err=28
+rpcwatches n => ok d/f
+rpcwatchfail n 2 => ok
+rpcadmit /m => ok
+rpcwatchfail n 0 => ok
+rpcadmit /m => ok
+rpcwatches n => ok .,d/f
+rpcadmit /m => ok
+rpclog n => ok -
+rpcdetach n => ok
+rpclog n => ok notifyhandler n#1 nil; close n#1
+rpcwatches n => ok .,d/f
+stat /m/d => err=5
+rpcnotify n d f 0x2 0 => nohandler
+rpcattach n label=again => ok
+rpclog n => ok notifyhandler n#2 set
+rpcwatches n => ok .,d/f
+rpchandle n => ok target="/m" label="again" ro=false backing_ro=false single=false detached=false source=rpcfs:again
+stat /m/d => ok ino=102 mode=40755 nlink=2 uid=0 gid=0 size=4096 mnt=3 dev=0:3 attr=0/2000 mask=17ff
+rpclog n => ok stat d = ok ino=102 mode=40755 size=4096 link=""
+close in => ok
+rpcwatches n => ok .
+newvfs => ok
+rpcmkfile /one => ok
+rpcmount /one sf single plain label=/host/one.txt => ok
+rpclog sf => ok -
+rpchandle sf => ok target="/one" label="/host/one.txt" ro=false backing_ro=false single=true detached=false source=rpcfs:/host/one.txt
+rpcstat /one => ok ino=101 mode=100640 nlink=1 uid=0 gid=0 size=12 mnt=0 dev=0:3 attr=2000/2000 mask=7ff blocks=1 blksize=4096 atime=1700000000.1000 mtime=1700000000.1000 ctime=1700000000.1000
+open f /one rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/one
+read f 100 => ok n=12 data=73696e676c652066696c650a
+rpclog sf => ok stat . = ok ino=101 mode=100640 size=12 link=""; stat . = ok ino=101 mode=100640 size=12 link=""; read . 0 100 = ok n=12
+write f X => ok n=1
+rpclog sf => ok write . 12 "X" = ok n=1
+open d /one rdonly|directory 0 => err=20 follow=true
+close f => ok
+mkdir /m 0755 => ok
+rpcmount /m lc plain ro label=first => ok
+rpchost lc write a.txt alpha => ok
+rpchandle lc => ok target="/m" label="first" ro=true backing_ro=true single=false detached=false source=rpcfs:first
+rpcattach lc label=second => err=30
+rpcattach lc ro label=second => ok
+rpchandle lc => ok target="/m" label="second" ro=true backing_ro=true single=false detached=false source=rpcfs:second
+rpclog lc => ok close lc#1; notifyhandler lc#3 set
+rpcdetach lc => ok
+rpchandle lc => ok target="/m" label="second" ro=true backing_ro=true single=false detached=true source=rpcfs:second
+stat /m/a.txt => err=5
+stat /m => err=5
+rpclog lc => ok notifyhandler lc#3 nil; close lc#3
+rpcattach lc ro plain => ok
+stat /m/a.txt => ok ino=102 mode=100644 nlink=1 uid=0 gid=0 size=5 mnt=4 dev=0:4 attr=0/2000 mask=17ff
+rpclog lc => ok stat a.txt = ok ino=102 mode=100644 size=5 link=""
+rpcquiesce lc => ok
+rpchandle lc => ok target="/m" label="second" ro=true backing_ro=true single=false detached=false source=rpcfs:second
+rpcresume lc => ok
+stat /m/a.txt => ok ino=102 mode=100644 nlink=1 uid=0 gid=0 size=5 mnt=4 dev=0:4 attr=0/2000 mask=17ff
+rpcquiesce lc => ok
+rpcdetach lc => ok
+rpchandle lc => ok target="/m" label="second" ro=true backing_ro=true single=false detached=true source=rpcfs:second
+rpcattach lc ro => ok
+stat /m/a.txt => ok ino=102 mode=100644 nlink=1 uid=0 gid=0 size=5 mnt=4 dev=0:4 attr=0/2000 mask=17ff
+rpcattach lc nil => ok
+rpchandle lc => ok target="/m" label="second" ro=true backing_ro=true single=false detached=true source=rpcfs:second
+rpclog lc => ok stat a.txt = ok ino=102 mode=100644 size=5 link=""; close lc#4; notifyhandler lc#5 set; stat a.txt = ok ino=102 mode=100644 size=5 link=""; notifyhandler lc#5 nil; close lc#5
+rpccomplete lc client ro => ok restored=1
+rpchandle lc => ok target="/m" label="second" ro=true backing_ro=true single=false detached=false source=rpcfs:second
+rpccomplete lc none => ok restored=0
+rpccomplete lc empty => ok restored=1
+rpccomplete lc client ro single => error: rpcfs: restore target "/m" singleFile=true does not match saved singleFile=false restored=0
+rpccomplete lc client => error: rpcfs: restore target "/m" is read-only in checkpoint and cannot attach read-write restored=0
+rpcmarkun lc => ok
+rpchandle lc => ok target="" label="second" ro=true backing_ro=true single=false detached=false source=rpcfs:second
+rpccomplete lc client ro => ok restored=0
+rpclog lc => ok notifyhandler lc#6 set
+mkdir /k 0755 => ok
+rpcmount /k cr => ok
+rpccomplete cr client ro label=restored => ok restored=1
+rpchandle cr => ok target="/k" label="restored" ro=true backing_ro=true single=false detached=false source=rpcfs:restored
+rpccomplete cr empty dup => error: rpcfs: duplicate restored filesystem claiming target "/k" restored=1
+rpclog cr => ok notifyhandler cr#1 set; notifyhandler cr#1 nil; close cr#1; notifyhandler cr#2 set
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /k [] 0:5 / rw rpcfs rpcfs:restored rw ; 2 0 /m [] 0:4 / ro rpcfs rpcfs:second ro ; 3 0 /one [] 0:3 / rw rpcfs rpcfs:/host/one.txt rw
+umount /k => ok
+rpclog cr => ok stat . = ok ino=101 mode=40755 size=4096 link=""; notifyhandler cr#2 nil; close cr#2
+rpcattach cr => err=30
+rpclog cr => ok -
+umount /m => ok
+rpclog lc => ok stat . = ok ino=101 mode=40755 size=4096 link=""; notifyhandler lc#6 nil; close lc#6

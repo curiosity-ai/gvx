@@ -497,7 +497,7 @@ public sealed partial class SignalHandlers
         }
         m = s.Add(this, new M.SignalHandlers());
         m.actions = [];
-        for (int i = 0; i < Actions.Length; i++)
+        for (int i = 0; i < Actions.Length - 1; i++)
         {
             if ((Present & (1UL << i)) != 0)
             {

@@ -19,6 +19,8 @@ package main
 //	serve:PATH:N      listen on the Unix socket PATH and answer N connections
 //	                  with "guest echo: " and what each sent
 //	mode:PATH         print the type and permission bits of PATH
+//	tcpecho:PORT:N    listen on 127.0.0.1:PORT and answer N connections
+//	                  with "guest tcp echo: " and what each sent
 //
 // Each line names its operation; errors print as errno numbers.
 
@@ -157,6 +159,32 @@ func fsOps(ops []string) {
 						_ = c.Close()
 						if err == nil {
 							fmt.Printf("serve %s: got %q\n", path, got)
+						}
+					}
+					_ = ln.Close()
+				}
+			}
+		case "tcpecho":
+			var n int
+			n, err = strconv.Atoi(text)
+			if err == nil {
+				var ln net.Listener
+				ln, err = net.Listen("tcp", "127.0.0.1:"+path)
+				if err == nil {
+					for i := 0; i < n && err == nil; i++ {
+						var c net.Conn
+						c, err = ln.Accept()
+						if err != nil {
+							break
+						}
+						var got []byte
+						got, err = io.ReadAll(c)
+						if err == nil {
+							_, err = c.Write(append([]byte("guest tcp echo: "), got...))
+						}
+						_ = c.Close()
+						if err == nil {
+							fmt.Printf("tcpecho %s: got %q\n", path, got)
 						}
 					}
 					_ = ln.Close()

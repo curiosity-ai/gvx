@@ -1,0 +1,293 @@
+= drv register tpu=254 any=false
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> topen 1 vfio 0x2
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1]
+  h open /dev/vfio/vfio flags=0x20002 = vfio#1
+> topen 1 tpu7 0x2
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1]
+  h open /dev/vfio/7 flags=0x20002 = 7#1
+> topen 1 accel0 0x2
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1]
+  h gofer open accel0 flags=0x2 = accel0#1
+> topen 1 accel1 0x0
+= 1 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1]
+  h gofer open accel1 flags=0x0 = accel1#1
+> topen 1 efd 0x2
+= 1 4
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+> hopenfail 13
+> topen 1 accel0 0x2
+= 1 -13
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+  h gofer open accel0 flags=0x2 = -13
+> tioctlv 1 0 0x3b65 3
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+  h ioctl vfio#1 0x3b65 arg=0x3 = 0
+> hreply 0 r=1
+> tioctlv 1 0 0x3b65 1
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+  h ioctl vfio#1 0x3b65 arg=0x1 = 1
+> tioctlv 1 0 0x3b65 99
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+> hreply 22
+> tioctlv 1 0 0x3b65 1
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+  h ioctl vfio#1 0x3b65 arg=0x1 = -22
+> tioctlv 1 0 0x3b66 3
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+  h ioctl vfio#1 0x3b66 arg=0x3 = 0
+> tioctlv 1 0 0x3b66 5
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+> tioctlv 1 0 0x3b99 0
+= 1 -38
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+> tioctl 1 1 0x3b68 00000000 4
+= 1 0 out=00000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+  h ioctl 7#1 0x3b68 fd0=vfio#1 = 0
+> tioctl 1 1 0x3b68 02000000 4
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+> tioctl 1 1 0x3b68 09000000 4
+= 1 -9
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1]
+> tioctl 1 1 0x3b6a 303030303a30303a30342e3000 0
+= 1 5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl 7#1 0x3b6a "0000:00:04.0" = pcidev#1
+> hreply 19
+> tioctl 1 1 0x3b6a 303030303a30303a30352e3000 0
+= 1 -19
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl 7#1 0x3b6a "0000:00:05.0" = -19
+> tioctlv 1 1 0x3b69 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl 7#1 0x3b69 arg=0x0 = 0
+> tioctlv 1 1 0x3b99 0
+= 1 -38
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> hreply 0 8:06000000 12:05000000
+> tioctl 1 5 0x3b6b 20000000020000000000000000000000 32
+= 1 0 out=2000000002000000060000000500000000000000000000000000000000000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl pcidev#1 0x3b6b 2000000002000000000000000000000000000000000000000000000000000000 = 0
+> tioctl 1 5 0x3b6b 20000000008000000000000000000000 32
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 5 0x3b6b 08000000000000000000000000000000 32
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> hreply 0 0:00050000 4:80000000
+> hreply 0 16:20000000
+> tioctl 1 5 0x3b6b d0070000800000000000000000000000 64
+= 1 0 out=00050000800000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl pcidev#1 0x3b6b len=1024,fnv=8c5799d1 = 0
+  h ioctl pcidev#1 0x3b6b len=1280,fnv=cd66e79e = 0
+> hreply 0 24:00100000
+> tioctl 1 5 0x3b6c 2000000000000000000000000000000000000000000000000000000000000000 32
+= 1 0 out=2000000000000000000000000000000000000000000000000010000000000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl pcidev#1 0x3b6c 2000000000000000000000000000000000000000000000000000000000000000 = 0
+> hreply 0 0:80040000 4:08000000
+> hreply 0 12:20000000 24:00200000
+> tioctl 1 5 0x3b6c d007000000000000010000000000000000000000000000000000000000000000 64
+= 1 0 out=80040000080000000100000020000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl pcidev#1 0x3b6c len=1024,fnv=1896c43e = 0
+  h ioctl pcidev#1 0x3b6c len=1152,fnv=e6a7cefe = 0
+> tioctl 1 5 0x3b6c 1000000000000000010000000000000000000000000000000000000000000000 32
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> hreply 0 12:08000000
+> tioctl 1 5 0x3b6d 10000000000000000200000000000000 16
+= 1 0 out=10000000000000000200000008000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl pcidev#1 0x3b6d 10000000000000000200000000000000 = 0
+> tioctl 1 5 0x3b6d 00000000000000000200000000000000 16
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 5 0x3b6e 1400000021000000020000000000000001000000 20
+= 1 0 out=1400000021000000020000000000000001000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl pcidev#1 0x3b6e 1400000021000000020000000000000001000000 = 0
+> tioctl 1 5 0x3b6e 1700000022000000020000000000000003000000010001 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl pcidev#1 0x3b6e 1700000022000000020000000000000003000000010001 = 0
+> tioctl 1 5 0x3b6e 1c0000002400000002000000000000000200000004000000ffffffff 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl pcidev#1 0x3b6e 1c00000024000000020000000000000002000000 fds=hostfd,-1 = 0
+> tioctl 1 5 0x3b6e 1c000000240000000200000000000000020000000000000004000000 0
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 5 0x3b6e 160000002400000002000000000000000200000004000000ffffffff 0
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 5 0x3b6e 1400000000000100020000000000000002000000 0
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctlv 1 5 0x3b6f 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl pcidev#1 0x3b6f arg=0x0 = 0
+> tpread 1 5 16 8
+= 1 8 data=101316191c1f2225
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h pread pcidev#1 off=16 len=8
+> tpread 1 5 -1 8
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tpwrite 1 5 32 a1b2c3
+= 1 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h pwrite pcidev#1 off=32 data=a1b2c3
+> tioctl 1 0 0x3b71 2000000003000000[+0]00001000000000000020000000000000 32
+= 1 0 out=2000000003000000[+0]00001000000000000020000000000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h mmap len=0x2000 prot=0x0 flags=0x22 fd=-1
+  h mremap len=0x2000 flags=0x3
+  h ioctl vfio#1 0x3b71 2000000003000000000000000000000000001000000000000020000000000000 p8=len=8192,fnv=2c962024 = 0
+  h munmap len=0x2000
+> tioctl 1 0 0x3b71 2000000003000000[+0]00001000000000000110000000000000 32
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 0 0x3b71 2000000003000000[+8]00001000000000000010000000000000 32
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> hreply 0 16:0010000000000000
+> tioctl 1 0 0x3b72 180000000000000000001000000000000010000000000000 24
+= 1 0 out=180000000000000000001000000000000010000000000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl vfio#1 0x3b72 180000000000000000001000000000000010000000000000 = 0
+> hreply 1
+> tioctl 1 0 0x3b72 180000000000000000001000000000000010000000000000 24
+= 1 0 out=180000000000000000001000000000000010000000000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl vfio#1 0x3b72 180000000000000000001000000000000010000000000000 = -1
+> tioctl 1 0 0x3b72 180000000100000000001000000000000010000000000000 24
+= 1 -38
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctlv 1 2 0x4008dc00 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl accel0#1 0x4008dc00 arg=0x1 = 0
+> tioctlv 1 2 0x8008dc04 0
+= 1 -38
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctlv 1 2 0xdc0a 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl accel0#1 0xdc0a arg=0x0 = 0
+> tioctlv 1 2 0x4008dc0c 3
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl accel0#1 0x4008dc0c arg=0x3 = 0
+> tioctlv 1 2 0xdc99 0
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 2 0x4020dc08 00000000000000000020000000000000[+0]0000010000000000 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h mmap len=0x2000 prot=0x0 flags=0x22 fd=-1
+  h mremap len=0x2000 flags=0x3
+  h ioctl accel0#1 0x4020dc08 0000000000000000002000000000000000000000000000000000010000000000 p16=len=8192,fnv=f45fcfc9 = 0
+  h munmap len=0x2000
+> tioctl 1 2 0x4020dc08 01000000000000000020000000000000[+0]0000010000000000 0
+= 1 -14
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 2 0x4020dc08 00000000000000000008000000000000[+0]0000010000000000 0
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> hreply 16
+> tioctl 1 2 0x4020dc08 00000000000000000010000000000000[+4096]0000010000000000 0
+= 1 -16
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h mmap len=0x1000 prot=0x0 flags=0x22 fd=-1
+  h mremap len=0x1000 flags=0x3
+  h ioctl accel0#1 0x4020dc08 0000000000000000001000000000000000000000000000000000010000000000 p16=len=4096,fnv=fa431dc5 = -16
+  h munmap len=0x1000
+> tioctl 1 2 0x4020dc09 00000000000000000010000000000000[+0]0000010000000000 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl accel0#1 0x4020dc09 0000000000000000001000000000000000000000000000000000010000000000 p16=nil = 0
+> tioctl 1 2 0x4020dc0b 03000000000000000400000000000000020000000000000008005b0100000000 32
+= 1 0 out=03000000000000000400000000000000020000000000000008005b0100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl accel0#1 0x4020dc0b 0300000000000000ffffffffffffffff020000000000000008005b0100000000 fd8=hostfd = 0
+> tioctl 1 2 0x4020dc0b 63000000000000000400000000000000020000000000000008005b0100000000 32
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 2 0x4020dc0b 00000000000000000400000000000000090000000000000008005b0100000000 32
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 2 0x4020dc0b 0000000000000000040000000000000002000000000000001868040000000000 32
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 2 0x4020dc0b 00000000000000000000000000000000020000000000000008005b0100000000 32
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 2 0x4020dc0b 00000000000000000900000000000000020000000000000008005b0100000000 32
+= 1 -9
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctl 1 3 0x4020dc0b 00000000000000000400000000000000020000000000000008005b0100000000 32
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> hreply 5
+> tioctl 1 3 0x4020dc0b 24000000000000000400000000000000020000000000000020009b0100000000 32
+= 1 -5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl accel1#1 0x4020dc0b 2400000000000000ffffffffffffffff020000000000000020009b0100000000 fd8=hostfd = -5
+> tioctl 1 3 0x4020dc0b 25000000000000000400000000000000020000000000000020009b0100000000 32
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> fork 1
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctlv 2 2 0x4008dc00 1
+= 2 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> exitgroup 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 2 0x0
+= 1 2 status=0x0 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+> tioctlv 1 3 0x4008dc00 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 2:accel0#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl accel1#1 0x4008dc00 arg=0x1 = 0
+> close 1 2
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 3:accel1#1 4:efd#1 5:pci#1]
+  h ioctl accel0#1 0x4020dc09 0000000000000000001000000000000000000000000000000010010000000000 p16=nil = 0
+> close 1 3
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 4:efd#1 5:pci#1]
+> close 1 5
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 1:tpu7#1 4:efd#1]
+> close 1 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:vfio#1 4:efd#1]
+> close 1 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[4:efd#1]
+> close 1 4
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> killall 0

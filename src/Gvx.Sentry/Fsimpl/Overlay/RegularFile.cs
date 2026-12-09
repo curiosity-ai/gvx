@@ -297,7 +297,7 @@ internal sealed partial class Filesystem
 }
 
 /// <summary>An overlay regular file description (Go overlay.regularFileFD).</summary>
-internal class RegularFileFD(Dentry d, bool copiedUp, FileDescription cachedFD, uint cachedFlags) : OverlayFD(d)
+internal partial class RegularFileFD(Dentry d, bool copiedUp, FileDescription cachedFD, uint cachedFlags) : OverlayFD(d)
 {
     protected readonly SyncLock Mu = new();
 
@@ -822,7 +822,7 @@ internal class RegularFileFD(Dentry d, bool copiedUp, FileDescription cachedFD, 
 /// A regular file description that charges upper layer reads and writes of
 /// a block-backed rootfs overlay to its device (Go ioRegularFileFD).
 /// </summary>
-internal sealed class IORegularFileFD(Dentry d, bool copiedUp, FileDescription cachedFD, uint cachedFlags) : RegularFileFD(d, copiedUp, cachedFD, cachedFlags)
+internal sealed partial class IORegularFileFD(Dentry d, bool copiedUp, FileDescription cachedFD, uint cachedFlags) : RegularFileFD(d, copiedUp, cachedFD, cachedFlags)
 {
     private void AccountIO(IContext ctx, BlockdevOp op, ulong n)
     {

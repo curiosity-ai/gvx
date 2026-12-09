@@ -1127,7 +1127,13 @@ public sealed class FixedArrayCodec<T>(Codec<T> elem, int length) : Codec<T[]>
 
     internal override void Walk(T[] value, Walker w)
     {
-        if (value is null || !elem.CanReach)
+        if (value is null)
+        {
+            return;
+        }
+        // Go slices may point into the array, as into any field.
+        w.InlineArray(value);
+        if (!elem.CanReach)
         {
             return;
         }

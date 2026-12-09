@@ -380,13 +380,24 @@ func ctWatchMemcg(id string, stop <-chan struct{}) <-chan int64 {
 	out := make(chan int64, 1)
 	go func() {
 		var peak int64
-		p := filepath.Join("/sys/fs/cgroup/memory", id, "memory.max_usage_in_bytes")
+		// runsc makes the cgroup at the root of the hierarchy, runc under
+		// the caller's cgroup.
+		paths := []string{filepath.Join("/sys/fs/cgroup/memory", id, "memory.max_usage_in_bytes")}
+		if b, err := os.ReadFile("/proc/self/cgroup"); err == nil {
+			for _, line := range strings.Split(string(b), "\n") {
+				if f := strings.SplitN(line, ":", 3); len(f) == 3 && f[1] == "memory" && f[2] != "/" {
+					paths = append(paths, filepath.Join("/sys/fs/cgroup/memory", f[2], id, "memory.max_usage_in_bytes"))
+				}
+			}
+		}
 		t := time.NewTicker(50 * time.Millisecond)
 		defer t.Stop()
 		for {
-			if b, err := os.ReadFile(p); err == nil {
-				if n, err := strconv.ParseInt(strings.TrimSpace(string(b)), 10, 64); err == nil && n>>10 > peak {
-					peak = n >> 10
+			for _, p := range paths {
+				if b, err := os.ReadFile(p); err == nil {
+					if n, err := strconv.ParseInt(strings.TrimSpace(string(b)), 10, 64); err == nil && n>>10 > peak {
+						peak = n >> 10
+					}
 				}
 			}
 			select {
@@ -416,7 +427,13 @@ func ctRun(c *ctCase, runsc, kit, images, tmp string) (ctUsage, error) {
 	if err := os.MkdirAll(bundle, 0o755); err != nil {
 		return ctUsage{}, err
 	}
-	if err := ctMakeRootfs(c, kit, images, filepath.Join(bundle, "rootfs")); err != nil {
+	if runsc == ctRunc {
+		// runc writes straight to its root: give it an overlayfs over the
+		// prepared tree, as Docker does, in this process's mount namespace.
+		if err := ctOverlayRootfs(c, kit, images, caseDir, filepath.Join(bundle, "rootfs")); err != nil {
+			return ctUsage{}, err
+		}
+	} else if err := ctMakeRootfs(c, kit, images, filepath.Join(bundle, "rootfs")); err != nil {
 		return ctUsage{}, err
 	}
 	netns := filepath.Join(caseDir, "netns")
@@ -429,6 +446,17 @@ func ctRun(c *ctCase, runsc, kit, images, tmp string) (ctUsage, error) {
 		return ctUsage{}, fmt.Errorf("making a network namespace: %v: %s", err, out)
 	}
 	spec := strings.ReplaceAll(strings.ReplaceAll(c.Spec, "$NETNS", netns), "$BUNDLE", bundle)
+	if runsc == ctRunc {
+		// The host's hard RLIMIT_NOFILE may be below the spec's, which runc
+		// cannot raise; keep runc's own limits.
+		var s specs.Spec
+		if err := json.Unmarshal([]byte(spec), &s); err != nil {
+			return ctUsage{}, err
+		}
+		s.Process.Rlimits = nil
+		b, _ := json.Marshal(s)
+		spec = string(b)
+	}
 	if err := os.WriteFile(filepath.Join(bundle, "config.json"), []byte(spec), 0o644); err != nil {
 		return ctUsage{}, err
 	}
@@ -449,10 +477,14 @@ func ctRun(c *ctCase, runsc, kit, images, tmp string) (ctUsage, error) {
 		return ctUsage{Wall: time.Since(start)}, nil
 	}
 	args := append([]string{"--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network}, c.Flags...)
-	if d := os.Getenv("GVX_CONTAINER_E2E_DEBUG"); d != "" {
+	native := runsc == ctRunc
+	if native {
+		args = []string{"--root=" + root}
+	}
+	if d := os.Getenv("GVX_CONTAINER_E2E_DEBUG"); d != "" && !native {
 		args = append(args, "--debug", "--debug-log="+filepath.Join(d, c.Name)+"/")
 	}
-	if f := os.Getenv("CT_FLAGS"); f != "" {
+	if f := os.Getenv("CT_FLAGS"); f != "" && !native {
 		args = append(args, strings.Fields(f)...)
 	}
 	args = append(args, "run", "--bundle="+bundle, "ct-"+c.Name)
@@ -530,6 +562,44 @@ func ctMakeRootfs(c *ctCase, kit, images, dst string) error {
 	return nil
 }
 
+// ctRunc is the host's runc, the native baseline of the benchmark.
+const ctRunc = "/usr/bin/runc"
+
+// ctOverlayRootfs mounts an overlayfs whose lower layer is the prepared
+// tree at dst. It refuses to mount unless it runs in a private mount
+// namespace of its own or of scripts/container-e2e.sh.
+func ctOverlayRootfs(c *ctCase, kit, images, caseDir, dst string) error {
+	self, err := os.Readlink("/proc/self/ns/mnt")
+	if err != nil {
+		return err
+	}
+	// Accept the namespace scripts/container-e2e.sh made, or one that
+	// unshare made for this process alone.
+	parent, err := os.Readlink(fmt.Sprintf("/proc/%d/ns/mnt", os.Getppid()))
+	if os.Getenv("GVX_CONTAINER_E2E_MNTNS") != self && (err != nil || parent == self) {
+		return fmt.Errorf("native runs mount an overlayfs; run in a private mount namespace (unshare -m --propagation private)")
+	}
+	src := filepath.Join(images, "rootfs", c.Image)
+	if _, err := os.Stat(src + ".done"); err != nil {
+		return fmt.Errorf("image %s is not prepared in %s", c.Image, images)
+	}
+	upper, work := filepath.Join(caseDir, "upper"), filepath.Join(caseDir, "work")
+	for _, d := range []string{upper, work, dst} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			return err
+		}
+	}
+	if c.Probe {
+		if err := os.MkdirAll(filepath.Join(upper, ".e2e"), 0o755); err != nil {
+			return err
+		}
+		if err := os.Link(filepath.Join(kit, "rootfs", "sandboxprobe"), filepath.Join(upper, ".e2e", "sandboxprobe")); err != nil {
+			return err
+		}
+	}
+	return syscall.Mount("overlay", dst, "overlay", 0, "lowerdir="+src+",upperdir="+upper+",workdir="+work)
+}
+
 // genContainerE2ERun is `go run . containere2e-run KIT IMAGES RUNTIME
 // [CASE...]`: it runs the committed cases (all, or the named ones) with
 // KIT/RUNTIME/runsc, prints whether each matches the golden data, its wall
@@ -579,57 +649,91 @@ func genContainerE2ERun(kit, images, runtime string, names []string) error {
 	if err := os.Chmod(tmp, 0o755); err != nil {
 		return err
 	}
-	runsc := filepath.Join(kit, runtime, "runsc")
+	// RUNTIME may list several runtimes (native,go,cs); their runs of a
+	// case interleave, so a change in host load hits them alike.
+	runtimes := strings.Split(runtime, ",")
 	os.Setenv("CT_MEMCG", "1")
 	failed := 0
 	for _, want := range cases {
 		if len(names) > 0 && !ctMatch(names, want.Name) {
 			continue
 		}
-		var walls []time.Duration
-		var rss, peak []int64
-		verdict := "pass"
+		// A benchmark (several runtimes) leaves out the checkpoint cases
+		// unless BENCH_STEPS is set: they time the pauses between steps.
+		if len(runtimes) > 1 && len(want.Steps) > 0 && os.Getenv("BENCH_STEPS") == "" {
+			continue
+		}
+		type stats struct {
+			walls     []time.Duration
+			rss, peak []int64
+			verdict   string
+		}
+		st := map[string]*stats{}
+		for _, rt := range runtimes {
+			st[rt] = &stats{verdict: "pass"}
+		}
 		for i := 0; i < runs; i++ {
-			got := want
-			got.Steps = nil
-			for _, st := range want.Steps {
-				got.Steps = append(got.Steps, e2eStep{Args: st.Args})
-			}
-			u, err := ctRun(&got, runsc, kit, images, tmp)
-			if err != nil {
-				return fmt.Errorf("%s: %w", want.Name, err)
-			}
-			if show {
-				fmt.Printf("=== %s exit %d\n--- stdout\n%s--- stderr\n%s", got.Name, got.Exit, got.Stdout, got.Stderr)
-				for j, st := range got.Steps {
-					fmt.Printf("--- step %d %v exit %d\n%s%s", j, st.Args, st.Exit, st.Stdout, st.Stderr)
+			for _, rt := range runtimes {
+				if rt == "native" && len(want.Steps) > 0 {
+					st[rt].verdict = "skip"
+					continue
 				}
-				want = got
-			}
-			walls = append(walls, u.Wall)
-			rss = append(rss, u.MaxRSS)
-			peak = append(peak, u.Peak)
-			if a, b := ctResults(want), ctResults(got); a != b {
-				verdict = "FAIL"
-				fmt.Printf("--- %s differs (exit want %d got %d)\n", want.Name, want.Exit, got.Exit)
-				ctDiff("stdout", want.Stdout, got.Stdout)
-				ctDiff("stderr", want.Stderr, got.Stderr)
-				for j := range want.Steps {
-					if j < len(got.Steps) && ctResults(ctCase{Steps: want.Steps[j : j+1]}) != ctResults(ctCase{Steps: got.Steps[j : j+1]}) {
-						fmt.Printf("step %d %v: exit want %d got %d\n", j, want.Steps[j].Args, want.Steps[j].Exit, got.Steps[j].Exit)
-						ctDiff("step stdout", want.Steps[j].Stdout, got.Steps[j].Stdout)
-						ctDiff("step stderr", want.Steps[j].Stderr, got.Steps[j].Stderr)
+				runsc := filepath.Join(kit, rt, "runsc")
+				if rt == "native" {
+					runsc = ctRunc
+				}
+				got := want
+				got.Steps = nil
+				for _, step := range want.Steps {
+					got.Steps = append(got.Steps, e2eStep{Args: step.Args})
+				}
+				u, err := ctRun(&got, runsc, kit, images, tmp)
+				if err != nil {
+					return fmt.Errorf("%s (%s): %w", want.Name, rt, err)
+				}
+				if show {
+					fmt.Printf("=== %s %s exit %d\n--- stdout\n%s--- stderr\n%s", got.Name, rt, got.Exit, got.Stdout, got.Stderr)
+					for j, step := range got.Steps {
+						fmt.Printf("--- step %d %v exit %d\n%s%s", j, step.Args, step.Exit, step.Stdout, step.Stderr)
+					}
+					want = got
+				}
+				s := st[rt]
+				s.walls = append(s.walls, u.Wall)
+				s.rss = append(s.rss, u.MaxRSS)
+				s.peak = append(s.peak, u.Peak)
+				if a, b := ctResults(want), ctResults(got); a != b {
+					s.verdict = "FAIL"
+					fmt.Printf("--- %s (%s) differs (exit want %d got %d)\n", want.Name, rt, want.Exit, got.Exit)
+					ctDiff("stdout", want.Stdout, got.Stdout)
+					ctDiff("stderr", want.Stderr, got.Stderr)
+					for j := range want.Steps {
+						if j < len(got.Steps) && ctResults(ctCase{Steps: want.Steps[j : j+1]}) != ctResults(ctCase{Steps: got.Steps[j : j+1]}) {
+							fmt.Printf("step %d %v: exit want %d got %d\n", j, want.Steps[j].Args, want.Steps[j].Exit, got.Steps[j].Exit)
+							ctDiff("step stdout", want.Steps[j].Stdout, got.Steps[j].Stdout)
+							ctDiff("step stderr", want.Steps[j].Stderr, got.Steps[j].Stderr)
+						}
 					}
 				}
 			}
 		}
-		if verdict != "pass" {
-			failed++
+		for _, rt := range runtimes {
+			s := st[rt]
+			if len(s.walls) == 0 {
+				fmt.Printf("RESULT\t%s\t%s\t%s\t0\t0\t0\t0\n", want.Name, rt, s.verdict)
+				continue
+			}
+			// A native run is compared too, but its differences (runc is
+			// not gVisor: /proc, cgroups, and kernel versions differ) do
+			// not fail the run.
+			if s.verdict == "FAIL" && rt != "native" {
+				failed++
+			}
+			sort.Slice(s.walls, func(i, j int) bool { return s.walls[i] < s.walls[j] })
+			sort.Slice(s.rss, func(i, j int) bool { return s.rss[i] < s.rss[j] })
+			sort.Slice(s.peak, func(i, j int) bool { return s.peak[i] < s.peak[j] })
+			fmt.Printf("RESULT\t%s\t%s\t%s\t%d\t%d\t%d\t%d\n", want.Name, rt, s.verdict, s.walls[len(s.walls)/2].Milliseconds(), s.rss[len(s.rss)/2], s.peak[len(s.peak)/2], len(s.walls))
 		}
-		sort.Slice(walls, func(i, j int) bool { return walls[i] < walls[j] })
-		sort.Slice(rss, func(i, j int) bool { return rss[i] < rss[j] })
-		sort.Slice(peak, func(i, j int) bool { return peak[i] < peak[j] })
-		fmt.Printf("RESULT\t%s\t%s\t%s\t%d\t%d\t%d\n", want.Name, runtime, verdict, walls[len(walls)/2].Milliseconds(), rss[len(rss)/2], peak[len(peak)/2])
 	}
 	if failed > 0 {
 		return fmt.Errorf("%d cases differ", failed)

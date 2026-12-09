@@ -1,10 +1,10 @@
 // Port of pkg/gvx/control_mount.go: mount.list, mount.add (tmpfs, an
 // ext4lite volume passed by descriptor, and a host bind mount by path),
-// mount.remount, and mount.remove.
-//
-// Not ported: rpcfs mounts (mount.serve and the stream rpcfs client) and the
-// bind attachment of a directory descriptor, which needs a hostfs workspace
-// over a descriptor; mount.add answers UNSUPPORTED for it.
+// mount.remount, and mount.remove. The rpcfs half (mount.serve and the
+// stream rpcfs client) is in ControlRpcfs.cs.
+// A bind of a directory descriptor opens a hostfs workspace over it
+// (Workspace.TryOpenWorkspaceFromDirFD); under macOS Seatbelt lockdown it
+// answers UNSUPPORTED, because sandbox file extensions are not ported.
 
 using Gvx.Errors;
 using Gvx.GvxControl;
@@ -74,6 +74,7 @@ public sealed partial class Sandbox
             }
             out_.Add(info);
         }
+        AppendRPCMountInfos(out_);
         return out_;
 
         static string Or(string a, string b) => a.Length != 0 ? a : b;
@@ -261,7 +262,69 @@ public sealed partial class Sandbox
                             {
                                 throw ControlErrors.New(ErrorCode.InvalidArgument, "bind attach requires exactly one SCM_RIGHTS directory file descriptor");
                             }
-                            throw ControlErrors.New(ErrorCode.Unsupported, "gvx: hostfs bind attachment by descriptor is not ported to C#");
+                            if (HostFiles.Goos == "darwin" && locked)
+                            {
+                                // Seatbelt file extensions are not ported (hostlockdown on macOS).
+                                throw ControlErrors.New(ErrorCode.Unsupported, "gvx: hostfs bind attachment under macOS Seatbelt lockdown is not ported to C#");
+                            }
+                            int dirFD = fds[0];
+                            fds = null; // TryOpenWorkspaceFromDirFD owns it now.
+                            string label = GoText.TrimSpace(req.Source);
+                            if (label.Length == 0)
+                            {
+                                label = target;
+                            }
+                            string? werr = HostfsWorkspace.TryOpenWorkspaceFromDirFD(dirFD, label, req.SingleFileName, req.ReadOnly, out HostfsWorkspace? aws);
+                            if (werr is not null)
+                            {
+                                throw ControlErrors.New(ErrorCode.InvalidArgument, $"open attached hostfs bind {GoText.Quote(label)}: {werr}");
+                            }
+                            if (mf is not null)
+                            {
+                                aws!.SetChunkMemory(new MemoryFileChunks(mf));
+                            }
+                            bool aIsFile = aws!.SingleFile();
+                            try
+                            {
+                                if (aIsFile)
+                                {
+                                    EnsureFileOrThrow(sctxWithRoot, vfsObj, creds, root, target, "create guest file");
+                                }
+                                else
+                                {
+                                    EnsureDirOrThrow(sctxWithRoot, vfsObj, creds, root, target, 0x1ED, "create guest dir");
+                                }
+                                MountOrThrow(sctxWithRoot, vfsObj, creds, root, target, HostfsWorkspace.Name, new MountOptions
+                                {
+                                    ReadOnly = aws.ReadOnly(),
+                                    GetFilesystemOptions = new GetFilesystemOptions
+                                    {
+                                        InternalMount = true,
+                                        Data = "",
+                                        InternalData = new Gvx.Sentry.Fsimpl.Hostfs.InternalFilesystemOptions { Workspace = aws },
+                                    },
+                                }, $"mount hostfs at {GoText.Quote(target)}");
+                            }
+                            catch
+                            {
+                                _ = aws.Close();
+                                throw;
+                            }
+                            lock (_mu)
+                            {
+                                _workspaces.Add(aws);
+                            }
+                            AddDynamicMount(new SandboxMount(new Mount { Kind = MountKind.Bind, HostPath = label, GuestPath = target, ReadOnly = req.ReadOnly })
+                            {
+                                HostPath = label,
+                                HostFile = aIsFile,
+                                BackingReadOnly = aws.ReadOnly(),
+                                Dynamic = true,
+                                Workspace = aws,
+                            });
+                            EmitEvent("mount", "add", new Dictionary<string, string> { ["type"] = "hostfs", ["target"] = target });
+                            stream.Reply(new MountInfo { Target = target, Type = "hostfs", Source = label, ReadOnly = req.ReadOnly, Mutable = !req.ReadOnly });
+                            return;
                         }
                         if (locked)
                         {
@@ -489,6 +552,7 @@ public sealed partial class Sandbox
                         }
                     }
                 }
+                SetRPCMountReadOnly(target, req.ReadOnly);
                 string ro = req.ReadOnly ? "true" : "false";
                 EmitEvent("mount", "remount", new Dictionary<string, string> { ["target"] = target, ["read_only"] = ro });
                 stream.Reply(new Dictionary<string, object?> { ["target"] = target, ["read_only"] = req.ReadOnly });
@@ -573,6 +637,7 @@ public sealed partial class Sandbox
                 }
                 _ = closeVol?.Close();
                 _ = closeWS?.Close();
+                RemoveRPCMount(target);
 
                 EmitEvent("mount", "remove", new Dictionary<string, string> { ["target"] = target });
                 stream.Reply(new Dictionary<string, object?> { ["removed"] = target });

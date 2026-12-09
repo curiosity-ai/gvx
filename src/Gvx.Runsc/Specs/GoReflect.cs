@@ -94,6 +94,10 @@ internal enum GoKind : byte
     Raw,
     Time,
     ByteArray,
+
+    // Kinds that only the rungvx template engine creates (template literals).
+    Float,
+    Complex,
 }
 
 /// <summary>A Go type as the codec sees it.</summary>

@@ -254,6 +254,9 @@ internal sealed class RunExecveAfterExecveCredsLock : TaskRunState
 /// <summary>Installs the new image once siblings have exited (Go: runExecveAfterSiblingExitStop).</summary>
 internal sealed class RunExecveAfterSiblingExitStop(TaskImage image, Credentials newCreds, bool secureExec) : TaskRunState
 {
+    // The image the execve installs (Go: image).
+    internal TaskImage Image => image;
+
     public override TaskRunState? Execute(Task t)
     {
         try

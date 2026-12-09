@@ -1,0 +1,106 @@
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  default: allow\n"},"out":{"err":"","policy":"{\"egress\":{\"default\":\"deny\",\"rules\":[{\"action\":\"allow\",\"cidr\":\"203.0.113.0/24\",\"protocol\":\"tcp\",\"ports\":\"443\"}]},\"ingress\":{\"default\":\"allow\"}}"}}
+{"step":"yaml","args":{"in":"# comment\n---\negress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  default: allow\n...\n"},"out":{"err":"","policy":"{\"egress\":{\"default\":\"deny\",\"rules\":[{\"action\":\"allow\",\"cidr\":\"203.0.113.0/24\",\"protocol\":\"tcp\",\"ports\":\"443\"}]},\"ingress\":{\"default\":\"allow\"}}"}}
+{"step":"yaml","args":{"in":"egress: {default: deny, rules: [{action: allow, cidr: '10.0.0.0/8', ports: \"80,443\"}]}\ningress: {default: allow}\n"},"out":{"err":"","policy":"{\"egress\":{\"default\":\"deny\",\"rules\":[{\"action\":\"allow\",\"cidr\":\"10.0.0.0/8\",\"ports\":\"80,443\"}]},\"ingress\":{\"default\":\"allow\"}}"}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n  - action: allow\n    protocol: udp\n    ports: '53'\ningress:\n  default: \"allow\"  # trailing\n"},"out":{"err":"","policy":"{\"egress\":{\"default\":\"deny\",\"rules\":[{\"action\":\"allow\",\"protocol\":\"udp\",\"ports\":\"53\"}]},\"ingress\":{\"default\":\"allow\"}}"}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  default: allow\nextra: deny\n"},"out":{"err":"parse NAT policy: unknown field \"extra\"","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  extra: deny\n  default: allow\n"},"out":{"err":"parse NAT policy: ingress: unknown field \"extra\"","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  default: allow\ningress:\n  default: allow\n"},"out":{"err":"YAML line 10: duplicate field \"ingress\"","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  default: allow\n"},"out":{"err":"YAML line 3: duplicate field \"default\"","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  default: allow\n---\negress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  default: allow\n"},"out":{"err":"NAT policy must contain one YAML document","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: null\ningress:\n  default: allow\n"},"out":{"err":"YAML line 7: expected a mapping, sequence, or string","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: 443\ningress:\n  default: allow\n"},"out":{"err":"YAML line 7: expected a mapping, sequence, or string","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: true\ningress:\n  default: allow\n"},"out":{"err":"YAML line 7: expected a mapping, sequence, or string","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: 2001-12-14\ningress:\n  default: allow\n"},"out":{"err":"YAML line 7: expected a mapping, sequence, or string","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: 0x1BB\ningress:\n  default: allow\n"},"out":{"err":"YAML line 7: expected a mapping, sequence, or string","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: 1.5\ningress:\n  default: allow\n"},"out":{"err":"YAML line 7: expected a mapping, sequence, or string","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: 443-445\ningress:\n  default: allow\n"},"out":{"err":"","policy":"{\"egress\":{\"default\":\"deny\",\"rules\":[{\"action\":\"allow\",\"cidr\":\"203.0.113.0/24\",\"protocol\":\"tcp\",\"ports\":\"443-445\"}]},\"ingress\":{\"default\":\"allow\"}}"}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: !!str 443\ningress:\n  default: allow\n"},"out":{"err":"","policy":"{\"egress\":{\"default\":\"deny\",\"rules\":[{\"action\":\"allow\",\"cidr\":\"203.0.113.0/24\",\"protocol\":\"tcp\",\"ports\":\"443\"}]},\"ingress\":{\"default\":\"allow\"}}"}}
+{"step":"yaml","args":{"in":"egress: &direction {default: deny}\ningress: *direction\n"},"out":{"err":"YAML line 2: expected a mapping, sequence, or string","policy":null}}
+{"step":"yaml","args":{"in":"egress: {<<: {default: deny}}\ningress: {default: allow}\n"},"out":{"err":"YAML line 1: expected a string field name","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default:\n    deeper:\n      deepest:\n        x: y\n"},"out":{"err":"YAML line 5: policy nesting exceeds four levels","policy":null}}
+{"step":"yaml","args":{"in":"\"egress\": {'default': 'deny'}\n'ingress': {\"default\": \"all\\x6fw\"}\n"},"out":{"err":"","policy":"{\"egress\":{\"default\":\"deny\"},\"ingress\":{\"default\":\"allow\"}}"}}
+{"step":"yaml","args":{"in":""},"out":{"err":"parse YAML policy: EOF","policy":null}}
+{"step":"yaml","args":{"in":"# only a comment\n"},"out":{"err":"parse YAML policy: EOF","policy":null}}
+{"step":"yaml","args":{"in":"- a\n- b\n"},"out":{"err":"parse NAT policy: expected \"{\"","policy":null}}
+{"step":"yaml","args":{"in":"egress: [deny]\ningress: {default: allow}\n"},"out":{"err":"parse NAT policy: egress: expected \"{\"","policy":null}}
+{"step":"yaml","args":{"in":"egress:\n  default: deny\n  rules: []\ningress:\n  default: allow\n"},"out":{"err":"","policy":"{\"egress\":{\"default\":\"deny\"},\"ingress\":{\"default\":\"allow\"}}"}}
+{"step":"policyFile","args":{"in":{"data":"{\"egress\":{\"default\":\"deny\"},\"ingress\":{\"default\":\"allow\"}}","name":"p.json"}},"out":{"err":"","policy":"{\"egress\":{\"default\":\"deny\"},\"ingress\":{\"default\":\"allow\"}}"}}
+{"step":"policyFile","args":{"in":{"data":"{\"egress\":{\"default\":\"deny\"},\"ingress\":{\"default\":\"allow\"}}","name":"p.JSON"}},"out":{"err":"","policy":"{\"egress\":{\"default\":\"deny\"},\"ingress\":{\"default\":\"allow\"}}"}}
+{"step":"policyFile","args":{"in":{"data":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  default: allow\n","name":"p.yml"}},"out":{"err":"","policy":"{\"egress\":{\"default\":\"deny\",\"rules\":[{\"action\":\"allow\",\"cidr\":\"203.0.113.0/24\",\"protocol\":\"tcp\",\"ports\":\"443\"}]},\"ingress\":{\"default\":\"allow\"}}"}}
+{"step":"policyFile","args":{"in":{"data":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  default: allow\n","name":"p.txt"}},"out":{"err":"unsupported policy file extension \".txt\"; expected .json, .yaml, or .yml","policy":null}}
+{"step":"policyFile","args":{"in":{"data":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  default: allow\n","name":"noext"}},"out":{"err":"policy file \"$DIR/noext\" has no extension; expected .json, .yaml, or .yml","policy":null}}
+{"step":"policyFile","args":{"in":{"data":"egress:\n  default: deny\n  rules:\n    - action: allow\n      cidr: 203.0.113.0/24\n      protocol: tcp\n      ports: \"443\"\ningress:\n  default: allow\n","name":"bad.json"}},"out":{"err":"read \"$DIR/bad.json\": parse NAT policy: invalid character 'e' looking for beginning of value","policy":null}}
+{"step":"policyFile","args":{"in":{"name":"missing.json"}},"out":{"err":"open $DIR/missing.json: no such file or directory","policy":null}}
+{"step":"cpEndpoint","args":{"in":"-"},"out":{"guest":false,"name":"","path":"-","pipe":true}}
+{"step":"cpEndpoint","args":{"in":":/a"},"out":{"guest":true,"name":"","path":"/a","pipe":false}}
+{"step":"cpEndpoint","args":{"in":"box:/a/b"},"out":{"guest":true,"name":"box","path":"/a/b","pipe":false}}
+{"step":"cpEndpoint","args":{"in":"C:\\x"},"out":{"guest":false,"name":"","path":"C:\\x","pipe":false}}
+{"step":"cpEndpoint","args":{"in":"c:/y"},"out":{"guest":false,"name":"","path":"c:/y","pipe":false}}
+{"step":"cpEndpoint","args":{"in":"./a:b"},"out":{"guest":false,"name":"","path":"./a:b","pipe":false}}
+{"step":"cpEndpoint","args":{"in":"a/b:c"},"out":{"guest":false,"name":"","path":"a/b:c","pipe":false}}
+{"step":"cpEndpoint","args":{"in":"name:"},"out":{"guest":true,"name":"name","path":"","pipe":false}}
+{"step":"cpEndpoint","args":{"in":"plain"},"out":{"guest":false,"name":"","path":"plain","pipe":false}}
+{"step":"cpEndpoint","args":{"in":":"},"out":{"guest":true,"name":"","path":"","pipe":false}}
+{"step":"sanitize","args":{"in":{"raw":"a/b","rename":"","strip":false}},"out":{"err":"","rel":"a/b","skip":false}}
+{"step":"sanitize","args":{"in":{"raw":"/a/b","rename":"","strip":false}},"out":{"err":"","rel":"a/b","skip":false}}
+{"step":"sanitize","args":{"in":{"raw":"./","rename":"","strip":false}},"out":{"err":"","rel":"","skip":true}}
+{"step":"sanitize","args":{"in":{"raw":"a/../b","rename":"","strip":false}},"out":{"err":"unsafe tar path \"a/../b\" escapes destination","rel":"","skip":false}}
+{"step":"sanitize","args":{"in":{"raw":"C:/x","rename":"","strip":false}},"out":{"err":"unsafe tar path \"C:/x\" contains drive prefix","rel":"","skip":false}}
+{"step":"sanitize","args":{"in":{"raw":"a\\b","rename":"","strip":false}},"out":{"err":"","rel":"a/b","skip":false}}
+{"step":"sanitize","args":{"in":{"raw":"x\u0000y","rename":"","strip":false}},"out":{"err":"unsafe tar path \"x\\x00y\" contains NUL","rel":"","skip":false}}
+{"step":"sanitize","args":{"in":{"raw":"top","rename":"","strip":true}},"out":{"err":"","rel":"","skip":true}}
+{"step":"sanitize","args":{"in":{"raw":"top/sub/f","rename":"","strip":true}},"out":{"err":"","rel":"sub/f","skip":false}}
+{"step":"sanitize","args":{"in":{"raw":"top/","rename":"","strip":true}},"out":{"err":"","rel":"","skip":true}}
+{"step":"sanitize","args":{"in":{"raw":"one","rename":"renamed","strip":false}},"out":{"err":"","rel":"renamed","skip":false}}
+{"step":"sanitize","args":{"in":{"raw":".","rename":"","strip":false}},"out":{"err":"","rel":"","skip":true}}
+{"step":"symlinkTarget","args":{"in":["a","b"]},"out":""}
+{"step":"symlinkTarget","args":{"in":["a","../b"]},"out":"refuse symlink escaping destination root: \"a\" -> \"../b\""}
+{"step":"symlinkTarget","args":{"in":["d/a","../b"]},"out":""}
+{"step":"symlinkTarget","args":{"in":["d/a","../../b"]},"out":"refuse symlink escaping destination root: \"d/a\" -> \"../../b\""}
+{"step":"symlinkTarget","args":{"in":["a","/etc"]},"out":"refuse absolute or drive-prefixed symlink target \"a\" -> \"/etc\""}
+{"step":"symlinkTarget","args":{"in":["a","C:x"]},"out":"refuse absolute or drive-prefixed symlink target \"a\" -> \"C:x\""}
+{"step":"symlinkTarget","args":{"in":["a","x\\y"]},"out":"refuse symlink target with backslash \"a\" -> \"x\\\\y\""}
+{"step":"symlinkTarget","args":{"in":["a",""]},"out":"refuse invalid symlink target \"a\" -> \"\""}
+{"step":"symlinkTarget","args":{"in":["d/e/a","../x/../y"]},"out":"refuse symlink with non-leading '..' component: \"d/e/a\" -> \"../x/../y\""}
+{"step":"symlinkTarget","args":{"in":["d/a","./../b"]},"out":""}
+{"step":"symlinkTarget","args":{"in":["a","x\u0000"]},"out":"refuse invalid symlink target \"a\" -> \"x\\x00\""}
+{"step":"renameSegment","args":{"in":"ok"},"out":""}
+{"step":"renameSegment","args":{"in":""},"out":"invalid destination filename \"\""}
+{"step":"renameSegment","args":{"in":"."},"out":"invalid destination filename \".\""}
+{"step":"renameSegment","args":{"in":".."},"out":"invalid destination filename \"..\""}
+{"step":"renameSegment","args":{"in":"a/b"},"out":"invalid destination filename \"a/b\""}
+{"step":"renameSegment","args":{"in":"a\\b"},"out":"invalid destination filename \"a\\\\b\""}
+{"step":"renameSegment","args":{"in":"c:"},"out":"invalid destination filename \"c:\""}
+{"step":"renameSegment","args":{"in":"x\u0000"},"out":"invalid destination filename \"x\\x00\""}
+{"step":"cleanRel","args":{"in":""},"out":{"ok":true,"rel":"."}}
+{"step":"cleanRel","args":{"in":"."},"out":{"ok":true,"rel":"."}}
+{"step":"cleanRel","args":{"in":"/"},"out":{"ok":true,"rel":"."}}
+{"step":"cleanRel","args":{"in":"a/b/"},"out":{"ok":true,"rel":"a/b"}}
+{"step":"cleanRel","args":{"in":"/a//b/./c"},"out":{"ok":true,"rel":"a/b/c"}}
+{"step":"cleanRel","args":{"in":"a/../b"},"out":{"ok":false,"rel":""}}
+{"step":"cleanRel","args":{"in":".."},"out":{"ok":false,"rel":""}}
+{"step":"cleanRel","args":{"in":"C:/x"},"out":{"ok":false,"rel":""}}
+{"step":"cleanRel","args":{"in":"a\\b"},"out":{"ok":true,"rel":"a/b"}}
+{"step":"cleanRel","args":{"in":"x\u0000"},"out":{"ok":false,"rel":""}}
+{"step":"serveSpec","args":{"in":"/h:/g"},"out":{"err":"","guest":"/g","host":"/h"}}
+{"step":"serveSpec","args":{"in":" /h : /g "},"out":{"err":"","guest":"/g","host":"/h"}}
+{"step":"serveSpec","args":{"in":"C:\\h:/g"},"out":{"err":"","guest":"/g","host":"C:\\h"}}
+{"step":"serveSpec","args":{"in":"nocolon"},"out":{"err":"invalid mount spec \"nocolon\" (want HOST_PATH:GUEST_PATH)","guest":"","host":""}}
+{"step":"serveSpec","args":{"in":":/g"},"out":{"err":"invalid mount spec \":/g\" (want HOST_PATH:GUEST_PATH)","guest":"","host":""}}
+{"step":"serveSpec","args":{"in":"/h:"},"out":{"err":"invalid mount spec \"/h:\" (want HOST_PATH:GUEST_PATH)","guest":"","host":""}}
+{"step":"serveSpec","args":{"in":""},"out":{"err":"empty mount specification (want HOST_PATH:GUEST_PATH)","guest":"","host":""}}
+{"step":"ino","args":{"in":"."},"out":"1"}
+{"step":"ino","args":{"in":""},"out":"1"}
+{"step":"ino","args":{"in":"a"},"out":"12638187200555641996"}
+{"step":"ino","args":{"in":"a/b"},"out":"16582468340193742689"}
+{"step":"ino","args":{"in":"long/path/name.txt"},"out":"9350987988500123769"}
+{"step":"modeWin","args":{"in":420},"out":{"linux":33188,"windows":33261}}
+{"step":"modeWin","args":{"in":292},"out":{"linux":33060,"windows":33133}}
+{"step":"modeWin","args":{"in":2147484141},"out":{"linux":16877,"windows":16877}}
+{"step":"modeWin","args":{"in":2147484013},"out":{"linux":16749,"windows":16749}}
+{"step":"modeWin","args":{"in":134218239},"out":{"linux":41471,"windows":41471}}
+{"step":"modeWin","args":{"in":13631936},"out":{"linux":36800,"windows":36845}}
+{"step":"affected","args":{"in":{"rels":["a"],"single":true}},"out":["."]}
+{"step":"affected","args":{"in":{"rels":["a/b","a"],"single":false}},"out":["a/b","a","."]}
+{"step":"affected","args":{"in":{"rels":[".",""],"single":false}},"out":["."]}
+{"step":"affected","args":{"in":{"rels":["x","y/z"],"single":false}},"out":["x",".","y/z","y"]}

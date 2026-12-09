@@ -33,12 +33,53 @@ public static class GoErr
     /// <summary>memmap.BufferedIOFallbackErr.</summary>
     public const Errno BufferedIOFallback = (Errno)(Base + 7);
 
+    /// <summary>context.Canceled.</summary>
+    public const Errno ContextCanceled = (Errno)(Base + 8);
+
+    /// <summary>The first value <see cref="FromMessage"/> hands out.</summary>
+    private const uint DynamicBase = Base + 0x8000;
+
+    /// <summary>The most distinct messages <see cref="FromMessage"/> keeps.</summary>
+    private const int DynamicMax = 4096;
+
+    private static readonly System.Threading.Lock s_dynamicMu = new();
+    private static readonly Dictionary<string, Errno> s_dynamicByMessage = [];
+    private static readonly List<string> s_dynamic = [];
+
     private static readonly string[] s_messages =
     [
         "", "EOF", "unexpected EOF", "short write", "write beyond end of BlockSeq", "write beyond end of IOSequence",
         "reached limit",
         "memmap.File.MapInternal() is unsupported, fall back to buffered R/W for internally-mapped I/O",
+        "context canceled",
     ];
+
+    /// <summary>
+    /// Returns a sentinel whose message is message, for a Go error that is
+    /// neither an errno nor a known sentinel but must keep its text on a
+    /// path that returns Errno (stateio implementations whose Close and
+    /// Finalize errors cross urpc as strings). Equal messages share a value.
+    /// Past 4096 distinct messages, the last value is reused with its first
+    /// message.
+    /// </summary>
+    public static Errno FromMessage(string message)
+    {
+        lock (s_dynamicMu)
+        {
+            if (s_dynamicByMessage.TryGetValue(message, out Errno e))
+            {
+                return e;
+            }
+            if (s_dynamic.Count == DynamicMax)
+            {
+                return (Errno)(DynamicBase + DynamicMax - 1);
+            }
+            e = (Errno)(DynamicBase + (uint)s_dynamic.Count);
+            s_dynamic.Add(message);
+            s_dynamicByMessage[message] = e;
+            return e;
+        }
+    }
 
     /// <summary>Reports whether e is a Go sentinel rather than a Linux errno.</summary>
     public static bool IsSentinel(this Errno e) => (uint)e > Base;
@@ -46,6 +87,18 @@ public static class GoErr
     internal static string? MessageOf(Errno e)
     {
         uint i = (uint)e - Base;
-        return (uint)e > Base && i < (uint)s_messages.Length ? s_messages[i] : null;
+        if ((uint)e > Base && i < (uint)s_messages.Length)
+        {
+            return s_messages[i];
+        }
+        uint d = (uint)e - DynamicBase;
+        if ((uint)e >= DynamicBase && d < DynamicMax)
+        {
+            lock (s_dynamicMu)
+            {
+                return d < (uint)s_dynamic.Count ? s_dynamic[(int)d] : null;
+            }
+        }
+        return null;
     }
 }
