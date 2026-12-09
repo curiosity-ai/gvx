@@ -50,7 +50,24 @@ func BenchmarkPgalloc(b *testing.B) {
 		}
 		f.DecRef(fr)
 	})
+	// One eviction round: mark a range, start the eviction goroutine, and
+	// wait for it to call Evict.
+	b.Run("EvictOne", func(b *testing.B) {
+		u := &benchEvictUser{}
+		for b.Loop() {
+			f.MarkEvictable(u, pgalloc.EvictableRange{Start: 0, End: hostarch.PageSize})
+			f.StartEvictions()
+			f.WaitForEvictions()
+		}
+		if u.n == 0 {
+			b.Fatal("no evictions")
+		}
+	})
 }
+
+type benchEvictUser struct{ n int }
+
+func (u *benchEvictUser) Evict(ctx gctx.Context, er pgalloc.EvictableRange) { u.n++ }
 
 func BenchmarkFutex(b *testing.B) {
 	t := &fxTarget{Context: gctx.Background(), mem: map[hostarch.Addr]uint32{0x1000: 0}}

@@ -156,7 +156,14 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
     // Save is not ported, so a save is never in progress (Go: isSaving).
     private static bool IsSaving() => false;
     private readonly Dictionary<IEvictableMemoryUser, EvictableUserInfo> _evictable = new(ReferenceEqualityComparer.Instance);
-    private readonly CountdownEvent _evictionWG = new(1);
+    // Evictions that started and have not finished (Go: evictionWG), and
+    // the queue of those not yet claimed by a thread, with its lock.
+    private readonly object _evictQueueMu = new();
+    private int _evictionsActive;
+    private EvictableUserInfo? _pendingHead;
+    private EvictableUserInfo? _pendingTail;
+    private bool _evictDrainQueued;
+    private EvictionDrainer? _evictDrainer;
     private readonly MemoryFileOpts _opts;
     private bool _destroyed;
     // Test hook, protected by _mu: while set, the releaser leaves waste alone.
@@ -179,6 +186,11 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
     {
         public readonly SegmentSet<ulong, EvictableRangeSetValue, EvictableRangeSetFunctions> Ranges = new();
         public bool Evicting;
+
+        // The user, and the link of the queue of users whose eviction has
+        // started but not yet been claimed (protected by _evictQueueMu).
+        public IEvictableMemoryUser User = null!;
+        public EvictableUserInfo? NextPending;
     }
 
     private struct AllocState
@@ -1474,7 +1486,7 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
         {
             if (!_evictable.TryGetValue(user, out EvictableUserInfo? info))
             {
-                info = new EvictableUserInfo();
+                info = new EvictableUserInfo { User = user };
                 _evictable[user] = info;
             }
             var gap = info.Ranges.LowerBoundGap(er.Start);
@@ -1493,7 +1505,7 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
                 switch (_opts.DelayedEviction)
                 {
                     case DelayedEvictionType.DelayedEvictionDisabled:
-                        StartEvictionThreadLocked(user, info);
+                        StartEvictionThreadLocked(info);
                         break;
                     case DelayedEvictionType.DelayedEvictionEnabled:
                         if (!_opts.UseHostMemcgPressure)
@@ -1555,64 +1567,135 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
     private bool StartEvictionsLocked()
     {
         bool startedAny = false;
-        foreach ((IEvictableMemoryUser user, EvictableUserInfo info) in _evictable.ToArray())
+        // Starting an eviction changes no key, so the walk needs no copy.
+        foreach (EvictableUserInfo info in _evictable.Values)
         {
             if (!info.Evicting)
             {
-                StartEvictionThreadLocked(user, info);
+                StartEvictionThreadLocked(info);
                 startedAny = true;
             }
         }
         return startedAny;
     }
 
-    private void StartEvictionThreadLocked(IEvictableMemoryUser user, EvictableUserInfo info)
+    // Go starts a goroutine per user. The port queues the user and has a
+    // thread pool work item drain the queue; WaitForEvictions also claims
+    // queued users and evicts them itself. A new thread per eviction cost
+    // about 8% of the Sentry's CPU in fork-heavy workloads.
+    private void StartEvictionThreadLocked(EvictableUserInfo info)
     {
         info.Evicting = true;
-        _evictionWG.AddCount();
-        var t = new Thread(() =>
+        bool queueDrain;
+        lock (_evictQueueMu)
         {
-            try
+            _evictionsActive++;
+            info.NextPending = null;
+            if (_pendingTail is null)
             {
-                while (true)
-                {
-                    EvictableRange er;
-                    using (Locked())
-                    {
-                        if (!_evictable.TryGetValue(user, out EvictableUserInfo? cur))
-                        {
-                            throw new InvalidOperationException($"evictableMemoryUserInfo for EvictableMemoryUser {user} deleted while eviction goroutine running");
-                        }
-                        if (cur.Ranges.IsEmpty())
-                        {
-                            _evictable.Remove(user);
-                            return;
-                        }
-                        // Evict from the end, as Go does.
-                        var seg = cur.Ranges.LastSegment();
-                        er = seg.Range;
-                        cur.Ranges.Remove(seg);
-                    }
-                    user.Evict(Context.Background(), er);
-                }
+                _pendingHead = info;
             }
-            finally
+            else
             {
-                _evictionWG.Signal();
+                _pendingTail.NextPending = info;
             }
-        })
-        { IsBackground = true, Name = "pgalloc-evict" };
-        t.Start();
+            _pendingTail = info;
+            queueDrain = !_evictDrainQueued;
+            _evictDrainQueued = true;
+        }
+        if (queueDrain)
+        {
+            ThreadPool.UnsafeQueueUserWorkItem(_evictDrainer ??= new EvictionDrainer(this), preferLocal: false);
+        }
     }
 
-    /// <summary>Waits for eviction threads to finish.</summary>
+    /// <summary>The thread pool work item that drains the eviction queue.</summary>
+    private sealed class EvictionDrainer(MemoryFile f) : IThreadPoolWorkItem
+    {
+        public void Execute()
+        {
+            lock (f._evictQueueMu)
+            {
+                f._evictDrainQueued = false;
+            }
+            while (f.TryClaimEviction(out EvictableUserInfo? info))
+            {
+                f.EvictUser(info.User);
+            }
+        }
+    }
+
+    private bool TryClaimEviction([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out EvictableUserInfo? info)
+    {
+        lock (_evictQueueMu)
+        {
+            info = _pendingHead;
+            if (info is null)
+            {
+                return false;
+            }
+            _pendingHead = info.NextPending;
+            if (_pendingHead is null)
+            {
+                _pendingTail = null;
+            }
+            info.NextPending = null;
+            return true;
+        }
+    }
+
+    // The body of Go's eviction goroutine.
+    private void EvictUser(IEvictableMemoryUser user)
+    {
+        try
+        {
+            while (true)
+            {
+                EvictableRange er;
+                using (Locked())
+                {
+                    if (!_evictable.TryGetValue(user, out EvictableUserInfo? cur))
+                    {
+                        throw new InvalidOperationException($"evictableMemoryUserInfo for EvictableMemoryUser {user} deleted while eviction goroutine running");
+                    }
+                    if (cur.Ranges.IsEmpty())
+                    {
+                        _evictable.Remove(user);
+                        return;
+                    }
+                    // Evict from the end, as Go does.
+                    var seg = cur.Ranges.LastSegment();
+                    er = seg.Range;
+                    cur.Ranges.Remove(seg);
+                }
+                user.Evict(Context.Background(), er);
+            }
+        }
+        finally
+        {
+            lock (_evictQueueMu)
+            {
+                if (--_evictionsActive == 0)
+                {
+                    Monitor.PulseAll(_evictQueueMu);
+                }
+            }
+        }
+    }
+
+    /// <summary>Waits for started evictions to finish, running queued ones on this thread.</summary>
     public void WaitForEvictions()
     {
-        // The count starts at 1 so that AddCount works; wait for it to drain back.
-        SpinWait sw = default;
-        while (_evictionWG.CurrentCount > 1)
+        while (TryClaimEviction(out EvictableUserInfo? info))
         {
-            sw.SpinOnce();
+            EvictUser(info.User);
+        }
+        lock (_evictQueueMu)
+        {
+            while (_evictionsActive != 0)
+            {
+                Monitor.Wait(_evictQueueMu);
+            }
         }
     }
 
