@@ -616,7 +616,7 @@ func buildSandboxE2EKit(kit string) error {
 	}
 	modDir := filepath.Join(work, "mod")
 	goBuild := func(dir, out, pkg string) error {
-		cmd := exec.Command("go", "build", "-trimpath", "-o", out, pkg)
+		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", out, pkg)
 		cmd.WaitDelay = time.Minute
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "CGO_ENABLED=0", "GOOS=linux", "GOARCH=amd64")
