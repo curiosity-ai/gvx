@@ -153,7 +153,7 @@ public sealed partial class UTSNamespace : INamespace
 }
 
 /// <summary>An IPC namespace (Go: IPCNamespace).</summary>
-public sealed partial class IPCNamespace : INamespace
+public sealed partial class IPCNamespace : INamespace, Gvx.Sentry.Fsimpl.Mqfs.IIpcNamespace
 {
     private NsfsInode? _inode;
     private UserNamespace _userNS = null!;

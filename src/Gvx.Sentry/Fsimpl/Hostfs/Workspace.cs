@@ -82,6 +82,18 @@ public sealed partial class Workspace
     /// <summary>The VFS filesystem type name.</summary>
     public const string Name = "hostfs";
 
+    // Go: chunkMem.
+    private readonly Gvx.Sentry.Fsimpl.Chunkcache.ChunkMemoryHolder _chunkMem = new();
+
+    /// <summary>
+    /// Makes mem back the chunks that files create from now on. Call it once
+    /// before the first mapping, with memory that outlives every mapping (Go: SetChunkMemory).
+    /// </summary>
+    public void SetChunkMemory(Gvx.Sentry.Fsimpl.Chunkcache.IChunkMemory? mem) => _chunkMem.Set(mem);
+
+    /// <summary>The shared chunk memory, or null (Go: chunkMemory).</summary>
+    internal Gvx.Sentry.Fsimpl.Chunkcache.IChunkMemory? ChunkMemory() => _chunkMem.Get();
+
     /// <summary>The hidden metadata file in the workspace root.</summary>
     public const string MetaFileName = ".gvx_meta";
 

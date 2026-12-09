@@ -55,6 +55,24 @@ public static class Cgroup2fs
     }
 
     /// <summary>
+    /// NewFilesystem with the time limits of the checks of memory.max, which
+    /// the enforcer of the new filesystem reads (Go: NewFilesystemWithMemoryOptions).
+    /// </summary>
+    public static Cgroup2FSInitFunc NewFilesystemWithMemoryOptions(MemoryEnforcerOptions opts) =>
+        (IContext ctx, KernelT k, VirtualFilesystem vfsObj, out VfsFilesystem? result) =>
+        {
+            Errno err = NewFilesystem(ctx, k, vfsObj, out result);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            var fs = (Cgroup2Filesystem)result!.Impl();
+            fs.MemEnforcer.Opts = opts;
+            fs.SetSaveKernel(k);
+            return Errno.NOERRNO;
+        };
+
+    /// <summary>
     /// Returns a disconnected mount of the singleton at the true root of
     /// the hierarchy, for the sentry control plane (Go: NewInternalMount).
     /// </summary>

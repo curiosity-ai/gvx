@@ -265,7 +265,7 @@ internal sealed class FileData : Cache, ICacheBackend
         Init(this);
     }
 
-    public IChunkMemory? ChunkMemory() => null;
+    public IChunkMemory? ChunkMemory() => _ino.Fs.Ws.ChunkMemory();
 
     public ulong FileSizeLocked() => (ulong)_size;
 
