@@ -4,7 +4,9 @@
 // Never run it outside a fresh mount namespace (unshare -m --propagation
 // private): it boots a sandbox.
 
+using System.Net.Sockets;
 using System.Text;
+using Gvx;
 using Gvx.Sdk;
 
 var cfg = new Config
@@ -16,12 +18,17 @@ var cfg = new Config
     Envv = [],
 };
 bool stdin = false;
+bool resetVolumeDir = false;
 string memory = "";
 var layers = new List<string>();
 var mounts = new List<string>();
 var volumes = new List<string>();
 var tmpfs = new List<string>();
 var envs = new List<string>();
+var unixFwds = new List<string>();
+var hostEchos = new List<string>();
+var publishUnix = new List<string>();
+var hostDials = new List<string>();
 
 Stream stderr = Console.OpenStandardError();
 
@@ -56,7 +63,7 @@ while (i < args.Length)
         name = name[..eq];
     }
     i++;
-    bool isBool = name is "lockdown" or "readonly-root" or "stdin";
+    bool isBool = name is "lockdown" or "readonly-root" or "stdin" or "reset-volume-dir";
     if (isBool)
     {
         bool b = value is null || value == "true";
@@ -67,6 +74,9 @@ while (i < args.Length)
                 break;
             case "readonly-root":
                 cfg.ReadOnlyRoot = b;
+                break;
+            case "reset-volume-dir":
+                resetVolumeDir = b;
                 break;
             default:
                 stdin = b;
@@ -96,6 +106,12 @@ while (i < args.Length)
         case "volume": volumes.Add(value); break;
         case "tmpfs": tmpfs.Add(value); break;
         case "env": envs.Add(value); break;
+        case "volume-dir": cfg.VolumeDir = value; break;
+        case "unix-forward": unixFwds.Add(value); break;
+        case "host-echo": hostEchos.Add(value); break;
+        case "publish-unix": publishUnix.Add(value); break;
+        case "host-dial": hostDials.Add(value); break;
+        case "root-volume": cfg.RootVolume = value; break;
         default: Fail("flags", $"flag provided but not defined: -{name}"); break;
     }
 }
@@ -106,6 +122,10 @@ cfg.Stderr = stderr;
 if (stdin)
 {
     cfg.Stdin = Console.OpenStandardInput();
+}
+if (resetVolumeDir && cfg.VolumeDir.Length != 0 && Directory.Exists(cfg.VolumeDir))
+{
+    Directory.Delete(cfg.VolumeDir, recursive: true);
 }
 try
 {
@@ -149,6 +169,31 @@ foreach ((List<string> specs, string stage, Func<string, Mount> parse) in new (L
     }
 }
 
+foreach (string s in unixFwds)
+{
+    try
+    {
+        (cfg.UnixForwards ??= []).Add(GvxSdk.ParseUnixForward(s));
+    }
+    catch (GvxException e)
+    {
+        Fail("unix-forward", e.Message);
+    }
+}
+foreach (string s in publishUnix)
+{
+    int eqi = s.IndexOf('=', StringComparison.Ordinal);
+    (cfg.PortForwards ??= []).Add(new PortForward { Protocol = "unix", HostSocket = eqi < 0 ? s : s[..eqi], GuestSocket = eqi < 0 ? "" : s[(eqi + 1)..] });
+}
+foreach (string p in hostEchos)
+{
+    File.Delete(p);
+    var ln = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+    ln.Bind(new UnixDomainSocketEndPoint(p));
+    ln.Listen(16);
+    new Thread(() => ServeHostEcho(ln)) { IsBackground = true }.Start();
+}
+
 Sandbox sb;
 try
 {
@@ -159,10 +204,19 @@ catch (Exception e) when (e is GvxException or IOException or InvalidOperationEx
     Fail("new", e.Message);
     return 125;
 }
+var dialResults = new List<Task<string>>();
+foreach (string d in hostDials)
+{
+    dialResults.Add(Task.Factory.StartNew(() => HostDial(d), TaskCreationOptions.LongRunning));
+}
 (int code, Exception? err) = sb.Run(CancellationToken.None);
 if (err is not null)
 {
     stderr.Write(Encoding.UTF8.GetBytes($"gvxbootdriver: run: {err.Message}\n"));
+}
+for (int di = 0; di < hostDials.Count; di++)
+{
+    stderr.Write(Encoding.UTF8.GetBytes($"gvxbootdriver: host-dial {hostDials[di]}: {dialResults[di].Result}\n"));
 }
 if (sb.Close() is { } cerr)
 {
@@ -177,3 +231,89 @@ if (Environment.GetEnvironmentVariable("GVXBOOT_ALLOC_REPORT") == "1")
 stderr.Flush();
 Environment.Exit(code);
 return code;
+
+// Answers each connection with "host echo: " and the bytes it sent before it
+// half-closed (Go: serveHostEcho).
+static void ServeHostEcho(Socket ln)
+{
+    while (true)
+    {
+        Socket c;
+        try
+        {
+            c = ln.Accept();
+        }
+        catch (SocketException)
+        {
+            return;
+        }
+        new Thread(() =>
+        {
+            using (c)
+            {
+                try
+                {
+                    byte[] got = ReadAll(c);
+                    c.Send([.. "host echo: "u8, .. got]);
+                }
+                catch (SocketException)
+                {
+                }
+            }
+        }) { IsBackground = true }.Start();
+    }
+}
+
+static byte[] ReadAll(Socket c)
+{
+    var ms = new MemoryStream();
+    byte[] buf = new byte[4096];
+    int n;
+    while ((n = c.Receive(buf)) > 0)
+    {
+        ms.Write(buf, 0, n);
+    }
+    return ms.ToArray();
+}
+
+// Sends TEXT to the host socket PATH of spec PATH:TEXT once it accepts and
+// reports the reply (Go: hostDial).
+static string HostDial(string spec)
+{
+    int colon = spec.IndexOf(':', StringComparison.Ordinal);
+    string path = colon < 0 ? spec : spec[..colon];
+    string text = colon < 0 ? "" : spec[(colon + 1)..];
+    bool lastErr = false;
+    for (int i = 0; i < 300; i++)
+    {
+        using var c = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        try
+        {
+            c.Connect(new UnixDomainSocketEndPoint(path));
+        }
+        catch (SocketException)
+        {
+            lastErr = true;
+            Thread.Sleep(100);
+            continue;
+        }
+        try
+        {
+            c.Send(Encoding.UTF8.GetBytes(text));
+        }
+        catch (SocketException)
+        {
+            return "write failed";
+        }
+        c.Shutdown(SocketShutdown.Send);
+        try
+        {
+            return GoText.Quote(ReadAll(c));
+        }
+        catch (SocketException)
+        {
+            return "read failed";
+        }
+    }
+    return $"dial failed: {(lastErr ? "true" : "false")}";
+}

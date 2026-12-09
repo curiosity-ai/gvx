@@ -21,6 +21,7 @@
 //	                            servers for the netgofer cases (proxy.go)
 //	sandboxprobe proxy-client   in the sandbox: the netgofer client checks
 //	sandboxprobe stat PATH...   print the owner and mode of each path
+//	sandboxprobe fs OP...       file operations for volume cases (fsops.go)
 //	sandboxprobe cgroup-cpu     a CPU burner under cgroup v2 cpu.max (cgroup.go)
 //	sandboxprobe cgroup-memory  a memory hog under cgroup v2 memory.max
 package main
@@ -88,6 +89,10 @@ func main() {
 			fmt.Fprintln(os.Stderr, "proxy-netns:", err)
 			os.Exit(1)
 		}
+		return
+	}
+	if len(args) >= 1 && args[0] == "fs" {
+		fsOps(args[1:])
 		return
 	}
 	if len(args) >= 1 && args[0] == "stat" {

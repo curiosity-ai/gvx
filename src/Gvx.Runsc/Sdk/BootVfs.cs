@@ -2,8 +2,9 @@
 // overlay, /proc, /sys, /dev, and the user mounts) and guestfile.go
 // (readGuestFile).
 //
-// ext4lite is not ported: the guest cannot mount it, and the sandbox refuses
-// ext4lite volumes before boot (Sandbox.OpenMounts).
+// ext4lite volumes mount through Gvx.Sentry.Fsimpl.Ext4lite: a user volume,
+// a read-only volume shared by several mounts, an overlay lower or upper
+// volume, and the persistent upper layer of RootVolume.
 
 using System.Text;
 using Gvx.Abi;
@@ -15,6 +16,8 @@ using BlockdevPkg = Gvx.Sentry.Blockdev.Blockdev;
 using Cgroup2fsPkg = Gvx.Sentry.Fsimpl.Cgroup2fs.Cgroup2fs;
 using ErofsPkg = Gvx.Sentry.Fsimpl.Erofs.Erofs;
 using FileMode = Gvx.Abi.FileMode;
+using Ext4Pkg = Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite;
+using Ext4Volume = Gvx.Sentry.Fsimpl.Ext4lite.Volume;
 using FusePkg = Gvx.Sentry.Fsimpl.Fuse.Fuse;
 using HostfsWorkspace = Gvx.Sentry.Fsimpl.Hostfs.Workspace;
 using InetNamespace = Gvx.Sentry.Inet.Namespace;
@@ -71,6 +74,11 @@ public static partial class GvxSdk
         vfsObj.MustRegisterFilesystemType(MqfsPkg.Name, new Gvx.Sentry.Fsimpl.Mqfs.FilesystemType(), user);
         vfsObj.MustRegisterFilesystemType(FusePkg.Name, new Gvx.Sentry.Fsimpl.Fuse.FilesystemType(), user);
         vfsObj.MustRegisterFilesystemType(HostfsWorkspace.Name, new Gvx.Sentry.Fsimpl.Hostfs.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserList = true });
+        vfsObj.MustRegisterFilesystemType(Ext4Pkg.Name, new Gvx.Sentry.Fsimpl.Ext4lite.FilesystemType(), user);
+        if (Ext4Pkg.Name != "ext4lite")
+        {
+            vfsObj.MustRegisterFilesystemType("ext4lite", new Gvx.Sentry.Fsimpl.Ext4lite.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserMount = true });
+        }
 
         Gvx.Sentry.Devices.Memdev.Memdev.Register(vfsObj);
         Gvx.Sentry.Devices.Memdev.Memdev.RegisterKmsg(vfsObj);
@@ -580,6 +588,10 @@ public sealed partial class Sandbox
         Errno err;
         if (_layerHandles.Count == 0)
         {
+            if (_rootVolume is not null)
+            {
+                throw GvxSdk.InvalidConfig("RootVolume requires OCI image layers");
+            }
             err = vfsObj.MountDisconnected(sctx, creds, "", "tmpfs", new MountOptions { GetFilesystemOptions = GvxSdk.RootUpperOptions() }, out VfsMount? tmnt);
             if (err != Errno.NOERRNO)
             {
@@ -607,14 +619,23 @@ public sealed partial class Sandbox
             List<VirtualDentry> lowerRoots = MountEROFSLowerLayers(sctx, vfsObj, creds, rootStats);
             try
             {
-                err = new Gvx.Sentry.Fsimpl.Tmpfs.FilesystemType().GetFilesystem(sctx, vfsObj, creds, "", GvxSdk.RootUpperOptions(), out Filesystem? upperFS, out Dentry? upperRootDentry);
-                if (err != Errno.NOERRNO)
+                VirtualDentry upperRoot;
+                if (_rootVolume is not null)
                 {
-                    throw new GuestVfsException($"gvx: create tmpfs upper layer: {err.Message()}", err);
+                    upperRoot = GvxSdk.PrepareExt4UpperOverlay(sctx, vfsObj, creds, _rootVolume, GvxSdk.RootVolumeUniqueID, out bool upperExisting);
+                    _rootUpperExisting = upperExisting;
                 }
-                VfsMount upperMnt = vfsObj.NewDisconnectedMount(upperFS!, upperRootDentry, default);
-                upperFS!.DecRef(sctx);
-                var upperRoot = new VirtualDentry(upperMnt, upperRootDentry);
+                else
+                {
+                    err = new Gvx.Sentry.Fsimpl.Tmpfs.FilesystemType().GetFilesystem(sctx, vfsObj, creds, "", GvxSdk.RootUpperOptions(), out Filesystem? upperFS, out Dentry? upperRootDentry);
+                    if (err != Errno.NOERRNO)
+                    {
+                        throw new GuestVfsException($"gvx: create tmpfs upper layer: {err.Message()}", err);
+                    }
+                    VfsMount upperMnt = vfsObj.NewDisconnectedMount(upperFS!, upperRootDentry, default);
+                    upperFS!.DecRef(sctx);
+                    upperRoot = new VirtualDentry(upperMnt, upperRootDentry);
+                }
                 try
                 {
                     err = vfsObj.MountDisconnected(sctx, creds, "overlay", "overlay", new MountOptions
@@ -730,10 +751,22 @@ public sealed partial class Sandbox
         InstallHostCACerts(sctx, vfsObj, creds, root);
         MountImageVolumes(sctx, vfsObj, creds, root);
 
-        // _mounts is ordered by increasing path depth.
-        foreach (SandboxMount m in _mounts)
+        var sharedRO = new Dictionary<Ext4Volume, SharedExt4FS>(ReferenceEqualityComparer.Instance);
+        try
         {
-            MountUserMount(sctx, vfsObj, creds, root, m, MountSub);
+            // _mounts is ordered by increasing path depth.
+            foreach (SandboxMount m in _mounts)
+            {
+                MountUserMount(sctx, vfsObj, creds, root, m, MountSub, sharedRO);
+            }
+        }
+        finally
+        {
+            foreach (SharedExt4FS entry in sharedRO.Values)
+            {
+                entry.Root.DecRef(sctx);
+                entry.Fs.DecRef(sctx);
+            }
         }
 
         if (_cfg.ReadOnlyRoot)
@@ -790,7 +823,7 @@ public sealed partial class Sandbox
     /// mount or a hostfs volume, the Sentry tmpfs for a tmpfs mount (Go:
     /// mountUserMount).
     /// </summary>
-    private void MountUserMount(IContext sctx, VirtualFilesystem vfsObj, Credentials creds, VirtualDentry root, SandboxMount m, MountSubfs mountSubfs)
+    private void MountUserMount(IContext sctx, VirtualFilesystem vfsObj, Credentials creds, VirtualDentry root, SandboxMount m, MountSubfs mountSubfs, Dictionary<Ext4Volume, SharedExt4FS> sharedRO)
     {
         ushort dirMode = m.Mount.Kind == MountKind.Tmpfs ? (ushort)0x3FF : (ushort)0x1ED;
         if (m.HostFile)
@@ -826,7 +859,47 @@ public sealed partial class Sandbox
         }
         if (m.Mount.Kind == MountKind.Overlay)
         {
-            MountOverlayUserMount(sctx, vfsObj, creds, m, mountSubfs);
+            MountOverlayUserMount(sctx, vfsObj, creds, m, mountSubfs, sharedRO);
+            return;
+        }
+        if (m.Volume is not null)
+        {
+            if (m.Mount.ReadOnly)
+            {
+                SharedExt4FS entry;
+                try
+                {
+                    entry = GvxSdk.EnsureSharedExt4ReadOnly(sctx, vfsObj, creds, m.Volume, m.Mount.GuestPath, sharedRO);
+                }
+                catch (GuestVfsException e)
+                {
+                    throw new GuestVfsException($"gvx: mount read-only volume at {m.Mount.GuestPath}: {e.Errno.Message()}", e.Errno);
+                }
+                VfsMount mnt = vfsObj.NewDisconnectedMount(entry.Fs, entry.Root, new MountOptions { ReadOnly = true });
+                try
+                {
+                    PathOperation pop = GvxSdk.Pop(root, m.Mount.GuestPath);
+                    Errno cerr = vfsObj.ConnectMountAt(sctx, creds, mnt, ref pop);
+                    if (cerr != Errno.NOERRNO)
+                    {
+                        throw new GuestVfsException($"gvx: connect read-only volume at {m.Mount.GuestPath}: {cerr.Message()}", cerr);
+                    }
+                }
+                finally
+                {
+                    mnt.DecRef(sctx);
+                }
+                return;
+            }
+            mountSubfs(m.Mount.GuestPath, Ext4Pkg.Name, new MountOptions
+            {
+                ReadOnly = false,
+                GetFilesystemOptions = new GetFilesystemOptions
+                {
+                    Data = "",
+                    InternalData = new Gvx.Sentry.Fsimpl.Ext4lite.InternalFilesystemOptions { Volume = m.Volume, UniqueID = m.Mount.GuestPath },
+                },
+            });
             return;
         }
         mountSubfs(m.Mount.GuestPath, HostfsWorkspace.Name, new MountOptions
@@ -840,36 +913,68 @@ public sealed partial class Sandbox
         });
     }
 
-    // Go: mountOverlayUserMount, for a read-only host lower with a tmpfs upper.
-    private void MountOverlayUserMount(IContext sctx, VirtualFilesystem vfsObj, Credentials creds, SandboxMount m, MountSubfs mountSubfs)
+    // Go: mountOverlayUserMount. The lower is a read-only host directory or
+    // ext4lite volume; the upper is a tmpfs or a persistent ext4lite volume.
+    private void MountOverlayUserMount(IContext sctx, VirtualFilesystem vfsObj, Credentials creds, SandboxMount m, MountSubfs mountSubfs, Dictionary<Ext4Volume, SharedExt4FS> sharedRO)
     {
-        Errno err = new Gvx.Sentry.Fsimpl.Hostfs.FilesystemType().GetFilesystem(sctx, vfsObj, creds, "", new GetFilesystemOptions
+        Errno err;
+        VirtualDentry lowerVD;
+        if (m.Workspace is not null)
         {
-            InternalMount = true,
-            Data = "",
-            InternalData = new Gvx.Sentry.Fsimpl.Hostfs.InternalFilesystemOptions { Workspace = m.Workspace },
-        }, out Filesystem? lowerFS, out Dentry? lowerRootDentry);
-        if (err != Errno.NOERRNO)
-        {
-            throw new GuestVfsException($"gvx: mount overlay lower host directory for {m.Mount.GuestPath}: {err.Message()}", err);
-        }
-        VfsMount lowerMnt = vfsObj.NewDisconnectedMount(lowerFS!, lowerRootDentry, new MountOptions { ReadOnly = true });
-        lowerFS!.DecRef(sctx);
-        var lowerVD = new VirtualDentry(lowerMnt, lowerRootDentry);
-        try
-        {
-            err = new Gvx.Sentry.Fsimpl.Tmpfs.FilesystemType().GetFilesystem(sctx, vfsObj, creds, "", new GetFilesystemOptions { Data = GvxSdk.TmpfsMountData(m.Mount.TmpfsSizeBytes) }, out Filesystem? upperFS, out Dentry? upperRootDentry);
+            err = new Gvx.Sentry.Fsimpl.Hostfs.FilesystemType().GetFilesystem(sctx, vfsObj, creds, "", new GetFilesystemOptions
+            {
+                InternalMount = true,
+                Data = "",
+                InternalData = new Gvx.Sentry.Fsimpl.Hostfs.InternalFilesystemOptions { Workspace = m.Workspace },
+            }, out Filesystem? lowerFS, out Dentry? lowerRootDentry);
             if (err != Errno.NOERRNO)
             {
-                throw new GuestVfsException($"gvx: create overlay tmpfs upper for {m.Mount.GuestPath}: {err.Message()}", err);
+                throw new GuestVfsException($"gvx: mount overlay lower host directory for {m.Mount.GuestPath}: {err.Message()}", err);
             }
-            VfsMount upperMnt = vfsObj.NewDisconnectedMount(upperFS!, upperRootDentry, default);
-            upperFS!.DecRef(sctx);
-            var upperVD = new VirtualDentry(upperMnt, upperRootDentry);
+            VfsMount lowerMnt = vfsObj.NewDisconnectedMount(lowerFS!, lowerRootDentry, new MountOptions { ReadOnly = true });
+            lowerFS!.DecRef(sctx);
+            lowerVD = new VirtualDentry(lowerMnt, lowerRootDentry);
+        }
+        else
+        {
+            SharedExt4FS lowerEntry;
+            try
+            {
+                lowerEntry = GvxSdk.EnsureSharedExt4ReadOnly(sctx, vfsObj, creds, m.Volume!, GvxSdk.OverlayLowerUniqueID(m.Mount.GuestPath), sharedRO);
+            }
+            catch (GuestVfsException e)
+            {
+                throw new GuestVfsException($"gvx: mount overlay lower volume for {m.Mount.GuestPath}: {e.Errno.Message()}", e.Errno);
+            }
+            VfsMount lowerMnt = vfsObj.NewDisconnectedMount(lowerEntry.Fs, lowerEntry.Root, new MountOptions { ReadOnly = true });
+            lowerEntry.Root.IncRef();
+            lowerVD = new VirtualDentry(lowerMnt, lowerEntry.Root);
+        }
+        try
+        {
+            VirtualDentry upperVD;
+            bool initFromLower;
+            if (m.UpperVolume is not null)
+            {
+                upperVD = GvxSdk.PrepareExt4UpperOverlay(sctx, vfsObj, creds, m.UpperVolume, GvxSdk.OverlayUpperUniqueID(m.Mount.GuestPath), out bool upperExisting);
+                initFromLower = !upperExisting;
+            }
+            else
+            {
+                err = new Gvx.Sentry.Fsimpl.Tmpfs.FilesystemType().GetFilesystem(sctx, vfsObj, creds, "", new GetFilesystemOptions { Data = GvxSdk.TmpfsMountData(m.Mount.TmpfsSizeBytes) }, out Filesystem? upperFS, out Dentry? upperRootDentry);
+                if (err != Errno.NOERRNO)
+                {
+                    throw new GuestVfsException($"gvx: create overlay tmpfs upper for {m.Mount.GuestPath}: {err.Message()}", err);
+                }
+                VfsMount upperMnt = vfsObj.NewDisconnectedMount(upperFS!, upperRootDentry, default);
+                upperFS!.DecRef(sctx);
+                upperVD = new VirtualDentry(upperMnt, upperRootDentry);
+                initFromLower = true;
+            }
             try
             {
                 PathOperation lowerPop = GvxSdk.Pop(lowerVD, "/");
-                if (vfsObj.StatAt(sctx, creds, ref lowerPop, new StatOptions { Mask = Linux.STATX_MODE | Linux.STATX_UID | Linux.STATX_GID }, out Statx st) == Errno.NOERRNO)
+                if (initFromLower && vfsObj.StatAt(sctx, creds, ref lowerPop, new StatOptions { Mask = Linux.STATX_MODE | Linux.STATX_UID | Linux.STATX_GID }, out Statx st) == Errno.NOERRNO)
                 {
                     PathOperation upperPop = GvxSdk.Pop(upperVD, "/");
                     _ = vfsObj.SetStatAt(sctx, creds, ref upperPop, new SetStatOptions
@@ -910,7 +1015,96 @@ public sealed partial class Sandbox
     }
 }
 
+/// <summary>A read-only ext4lite file system that several mounts share (Go: sharedExt4FS).</summary>
+internal readonly record struct SharedExt4FS(Filesystem Fs, Dentry Root);
+
 public static partial class GvxSdk
 {
+    // Go: ensureSharedExt4ReadOnly. Throws a GuestVfsException with the bare errno text.
+    internal static SharedExt4FS EnsureSharedExt4ReadOnly(IContext sctx, VirtualFilesystem vfsObj, Credentials creds, Ext4Volume vol, string uniqueID, Dictionary<Ext4Volume, SharedExt4FS> shared)
+    {
+        if (shared.TryGetValue(vol, out SharedExt4FS entry))
+        {
+            return entry;
+        }
+        Errno err = new Gvx.Sentry.Fsimpl.Ext4lite.FilesystemType().GetFilesystem(sctx, vfsObj, creds, "", new GetFilesystemOptions
+        {
+            Data = "",
+            InternalData = new Gvx.Sentry.Fsimpl.Ext4lite.InternalFilesystemOptions { Volume = vol, UniqueID = uniqueID },
+        }, out Filesystem? fs, out Dentry? rootDentry);
+        if (err != Errno.NOERRNO)
+        {
+            throw new GuestVfsException(err.Message(), err);
+        }
+        entry = new SharedExt4FS(fs!, rootDentry!);
+        shared[vol] = entry;
+        return entry;
+    }
+
+    /// <summary>
+    /// Mounts vol, prepares the upper directory and an empty work directory
+    /// in it, and returns a disconnected mount rooted at the upper directory
+    /// (Go: prepareExt4UpperOverlay).
+    /// </summary>
+    internal static VirtualDentry PrepareExt4UpperOverlay(IContext sctx, VirtualFilesystem vfsObj, Credentials creds, Ext4Volume vol, string uniqueID, out bool upperExisting)
+    {
+        Errno err = new Gvx.Sentry.Fsimpl.Ext4lite.FilesystemType().GetFilesystem(sctx, vfsObj, creds, "", new GetFilesystemOptions
+        {
+            Data = "",
+            InternalData = new Gvx.Sentry.Fsimpl.Ext4lite.InternalFilesystemOptions { Volume = vol, UniqueID = uniqueID },
+        }, out Filesystem? ext4FS, out Dentry? ext4RootDentry);
+        if (err != Errno.NOERRNO)
+        {
+            throw new GuestVfsException($"gvx: mount overlay upper volume {GoText.Quote(uniqueID)}: {err.Message()}", err);
+        }
+        VfsMount ext4Mnt = vfsObj.NewDisconnectedMount(ext4FS!, ext4RootDentry, default);
+        ext4FS!.DecRef(sctx);
+        var ext4Root = new VirtualDentry(ext4Mnt, ext4RootDentry);
+        try
+        {
+            PathOperation upperPop = Pop(ext4Root, "/upper");
+            var gopts = new GetDentryOptions { CheckSearchable = true };
+            err = vfsObj.GetDentryAt(sctx, creds, ref upperPop, gopts, out VirtualDentry upperVD);
+            upperExisting = true;
+            if (err == Errno.ENOENT)
+            {
+                upperExisting = false;
+                var mopts = new MkdirOptions { Mode = new FileMode(0x1ED) };
+                upperPop = Pop(ext4Root, "/upper");
+                Errno mkErr = vfsObj.MkdirAt(sctx, creds, ref upperPop, ref mopts);
+                if (mkErr != Errno.NOERRNO)
+                {
+                    throw new GuestVfsException($"gvx: create overlay upper directory: {mkErr.Message()}", mkErr);
+                }
+                upperPop = Pop(ext4Root, "/upper");
+                err = vfsObj.GetDentryAt(sctx, creds, ref upperPop, gopts, out upperVD);
+            }
+            if (err != Errno.NOERRNO)
+            {
+                throw new GuestVfsException($"gvx: open overlay upper directory: {err.Message()}", err);
+            }
+            try
+            {
+                Errno werr = EnsureEmptyDir(sctx, vfsObj, creds, ext4Root, "/work");
+                if (werr != Errno.NOERRNO)
+                {
+                    throw new GuestVfsException($"gvx: prepare overlay work directory: {werr.Message()}", werr);
+                }
+                Dentry upperDentry = upperVD.Dentry!;
+                VfsMount upperMnt = vfsObj.NewDisconnectedMount(ext4FS, upperDentry, default);
+                upperDentry.IncRef();
+                return new VirtualDentry(upperMnt, upperDentry);
+            }
+            finally
+            {
+                upperVD.DecRef(sctx);
+            }
+        }
+        finally
+        {
+            ext4Root.DecRef(sctx);
+        }
+    }
+
     internal static void ReleaseVirtualDentriesPublic(IContext sctx, List<VirtualDentry> dentries) => ReleaseVirtualDentries(sctx, dentries);
 }

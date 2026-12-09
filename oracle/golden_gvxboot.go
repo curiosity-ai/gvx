@@ -15,7 +15,10 @@ package main
 // and a host directory for bind mounts (DIR/hostdir).
 //
 // cases.jsonl holds one case per line: its driver arguments ($KIT names the
-// kit directory), the outputs, and the exit status. Each case runs twice; the
+// kit directory), the outputs, and the exit status. A case with "then" boots
+// the driver again with each further argument list after the first exits;
+// its outputs concatenate and its exit status is the last one. Volume cases
+// use it to check that data persists across boots. Each case runs twice; the
 // step fails when the two runs differ.
 
 import (
@@ -37,6 +40,8 @@ func init() { registerGolden("gvxboot", goldenGvxBoot) }
 type gvxBootCase struct {
 	Name string   `json:"name"`
 	Args []string `json:"args"`
+	// Then lists the arguments of further boots, run in order after Args.
+	Then [][]string `json:"then,omitempty"`
 	// Stdin is written to the driver; empty means /dev/null.
 	Stdin  string `json:"stdin,omitempty"`
 	Exit   int    `json:"exit"`
@@ -65,6 +70,31 @@ func gvxBootCases() []gvxBootCase {
 		{Name: "exit-signal", Args: []string{"-binary", probe, "--", "child", "sigterm"}},
 		{Name: "nat-loopback", Args: []string{"-network", "nat", "-binary", probe, "--", "tcp", "udp", "netif"}},
 		{Name: "lockdown-none", Args: []string{"-lockdown", "-binary", probe, "--", "exit", "0", "locked"}},
+		{Name: "volume-persist", Args: []string{"-volume-dir", "$KIT/vol-persist", "-reset-volume-dir", "-layer", "$KIT/rootfs.tar", "-mount", "type=volume,src=data,dst=/data", "--", "/sandboxprobe", "fs", "statfs:/data", "ls:/data", "write:/data/note.txt:hello volume", "mkdir:/data/dir", "big:/data/dir/big.bin:200000"},
+			Then: [][]string{
+				{"-volume-dir", "$KIT/vol-persist", "-layer", "$KIT/rootfs.tar", "-mount", "type=volume,src=data,dst=/data", "--", "/sandboxprobe", "fs", "ls:/data", "cat:/data/note.txt", "append:/data/note.txt: again", "rm:/data/dir/big.bin"},
+				{"-volume-dir", "$KIT/vol-persist", "-layer", "$KIT/rootfs.tar", "-volume", "data:/data:ro", "--", "/sandboxprobe", "fs", "cat:/data/note.txt", "ls:/data/dir", "write:/data/ro.txt:x"},
+			}},
+		{Name: "volume-ephemeral", Args: []string{"-volume-dir", "$KIT/vol-eph", "-reset-volume-dir", "-binary", probe, "-mount", "type=volume,dst=/scratch,ephemeral,size=32m", "--", "fs", "statfs:/scratch", "ls:/scratch", "write:/scratch/a:ephemeral", "cat:/scratch/a", "big:/scratch/b:1000000"},
+			Then: [][]string{
+				{"-volume-dir", "$KIT/vol-eph", "-binary", probe, "-mount", "type=volume,dst=/scratch,ephemeral", "--", "fs", "ls:/scratch"},
+			}},
+		{Name: "root-volume", Args: []string{"-volume-dir", "$KIT/vol-root", "-reset-volume-dir", "-root-volume", "rootvol", "-layer", "$KIT/rootfs.tar", "--", "/sandboxprobe", "fs", "cat:/data/hello.txt", "write:/data/hello.txt:changed", "write:/marker:root volume", "rm:/data/link"},
+			Then: [][]string{
+				{"-volume-dir", "$KIT/vol-root", "-root-volume", "rootvol", "-layer", "$KIT/rootfs.tar", "--", "/sandboxprobe", "fs", "cat:/data/hello.txt", "cat:/marker", "ls:/data"},
+				{"-volume-dir", "$KIT/vol-root", "-layer", "$KIT/rootfs.tar", "--", "/sandboxprobe", "fs", "cat:/data/hello.txt", "ls:/data"},
+			}},
+		{Name: "overlay-volume-upper", Args: []string{"-volume-dir", "$KIT/vol-ov", "-reset-volume-dir", "-layer", "$KIT/rootfs.tar", "-mount", "type=overlay,src=$KIT/hostdir/,dst=/ov,upper=ovup", "--", "/sandboxprobe", "fs", "ls:/ov", "cat:/ov/file.txt", "write:/ov/file.txt:overlaid", "write:/ov/new.txt:new"},
+			Then: [][]string{
+				{"-volume-dir", "$KIT/vol-ov", "-layer", "$KIT/rootfs.tar", "-mount", "type=overlay,src=$KIT/hostdir/,dst=/ov,upper=ovup", "--", "/sandboxprobe", "fs", "ls:/ov", "cat:/ov/file.txt", "cat:/ov/new.txt"},
+				{"-volume-dir", "$KIT/vol-ov", "-layer", "$KIT/rootfs.tar", "-mount", "type=bind,src=$KIT/hostdir,dst=/host,ro", "--", "/sandboxprobe", "fs", "cat:/host/file.txt"},
+			}},
+		{Name: "volume-lockdown", Args: []string{"-lockdown", "-volume-dir", "$KIT/vol-lock", "-reset-volume-dir", "-binary", probe, "-mount", "type=volume,src=locked,dst=/v", "--", "fs", "write:/v/f:locked", "big:/v/g:300000"},
+			Then: [][]string{
+				{"-lockdown", "-volume-dir", "$KIT/vol-lock", "-binary", probe, "-mount", "type=volume,src=locked,dst=/v", "--", "fs", "cat:/v/f", "ls:/v"},
+			}},
+		{Name: "unix-forward", Args: []string{"-host-echo", "$KIT/uf-host.sock", "-unix-forward", "/run/host.sock=$KIT/uf-host.sock,mode=0600", "-unix-forward", "/var/x/y.sock=$KIT/uf-host.sock,uid=1000,gid=1000", "-binary", probe, "--", "fs", "mode:/run/host.sock", "mode:/var/x/y.sock", "dial:/run/host.sock:ping", "dial:/var/x/y.sock:second"}},
+		{Name: "publish-unix", Args: []string{"-publish-unix", "$KIT/pub.sock=/tmp/guest.sock", "-host-dial", "$KIT/pub.sock:hello guest", "-binary", probe, "--", "fs", "serve:/tmp/guest.sock:1"}},
 	}
 }
 
@@ -137,8 +167,29 @@ func goldenGvxBoot(dir string) error {
 // gvxBootRun runs one case through the driver in a private mount namespace
 // and fills its outputs. Kit paths in the outputs become $KIT.
 func gvxBootRun(c *gvxBootCase, driver, kit string) error {
+	var stdout, stderr strings.Builder
+	for i, runArgs := range append([][]string{c.Args}, c.Then...) {
+		stdin := ""
+		if i == 0 {
+			stdin = c.Stdin
+		}
+		exit, out, errOut, err := gvxBootRunOnce(runArgs, stdin, driver, kit)
+		if err != nil {
+			return err
+		}
+		c.Exit = exit
+		stdout.WriteString(out)
+		stderr.WriteString(errOut)
+	}
+	c.Stdout = stdout.String()
+	c.Stderr = stderr.String()
+	return nil
+}
+
+// gvxBootRunOnce boots the driver once with runArgs.
+func gvxBootRunOnce(runArgs []string, stdinText, driver, kit string) (int, string, string, error) {
 	args := []string{"-m", "--propagation", "private", "--", driver}
-	for _, a := range c.Args {
+	for _, a := range runArgs {
 		args = append(args, strings.ReplaceAll(a, "$KIT", kit))
 	}
 	cmd := exec.Command("unshare", args...)
@@ -148,12 +199,12 @@ func gvxBootRun(c *gvxBootCase, driver, kit string) error {
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
-	if c.Stdin != "" {
-		cmd.Stdin = strings.NewReader(c.Stdin)
+	if stdinText != "" {
+		cmd.Stdin = strings.NewReader(stdinText)
 	}
 	done := make(chan error, 1)
 	if err := cmd.Start(); err != nil {
-		return err
+		return 0, "", "", err
 	}
 	go func() { done <- cmd.Wait() }()
 	var err error
@@ -162,18 +213,16 @@ func gvxBootRun(c *gvxBootCase, driver, kit string) error {
 	case <-time.After(2 * time.Minute):
 		_ = cmd.Process.Kill()
 		<-done
-		return fmt.Errorf("timed out; stderr: %s", stderr.String())
+		return 0, "", "", fmt.Errorf("timed out; stderr: %s", stderr.String())
 	}
-	c.Exit = 0
+	exit := 0
 	var ee *exec.ExitError
 	if errors.As(err, &ee) {
-		c.Exit = ee.ExitCode()
+		exit = ee.ExitCode()
 	} else if err != nil {
-		return err
+		return 0, "", "", err
 	}
-	c.Stdout = strings.ReplaceAll(stdout.String(), kit, "$KIT")
-	c.Stderr = strings.ReplaceAll(stderr.String(), kit, "$KIT")
-	return nil
+	return exit, strings.ReplaceAll(stdout.String(), kit, "$KIT"), strings.ReplaceAll(stderr.String(), kit, "$KIT"), nil
 }
 
 // genGvxBootKit is `go run . gvxboot-kit DIR`.
