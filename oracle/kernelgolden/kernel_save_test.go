@@ -821,6 +821,56 @@ var kernelSaveScenarios = []struct {
 		"fs stat 0 wh2",
 		"fs stat 0 wh3",
 	}},
+	// An overlay of a tmpfs upper layer on a tmpfs lower layer, as runsc
+	// builds over a container's root: a directory fd read to its end, a
+	// lower file partly read and not copied up, a lower file copied up by
+	// a write, a new file, a new directory, and a whiteout over a lower
+	// file. The restore copies a lower file up through a new fd.
+	{"overlay", []string{
+		"fs mount tmpfs",
+		"fs mkdir 0 dir 0o755",
+		"fs open 0 dir/low 0x42",
+		"sock fwrite 0 6c6f776572",
+		"fs open 0 ro 0x42",
+		"sock fwrite 1 726561646f6e6c79",
+		"fs open 0 gone 0x42",
+		"fs symlink 0 lnk dir/low",
+		"close 1 0",
+		"close 1 1",
+		"close 1 2",
+		"fs mount tmpfs",
+		"fs overlay 1 0",
+		"fs open 2 / 0x10000",
+		"fs getdents 0",
+		"fs open 2 ro 0",
+		"sock fread 1 2",
+		"fs open 2 dir/low 0x2",
+		"sock fwrite 2 4c",
+		"fs open 2 new.txt 0x42",
+		"sock fwrite 3 6e6577",
+		"fs mkdir 2 newdir 0o755",
+		"fs unlink 2 gone",
+		"fs open 2 dir 0x10000",
+		"fs getdents 4",
+	}, []string{
+		"sock fread 1 16",
+		"sock fread 2 16",
+		"fs getdents 0",
+		"fs getdents 4",
+		"fs stat 0 ro",
+		"fs stat 0 dir/low",
+		"fs stat 0 new.txt",
+		"fs stat 0 gone",
+		"fs stat 0 newdir",
+		"fs readlink 0 lnk",
+		"fs openat 0 ro 0x2",
+		"sock fwrite 5 58",
+		"fs openat 0 ro 0",
+		"sock fread 6 16",
+		"fs openat 0 . 0x10000",
+		"fs getdents 7",
+		"fs stat 4 low",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a

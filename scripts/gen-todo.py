@@ -243,7 +243,7 @@ PORTED = {
     "runsc/gofer/net/filter": "Gvx.Runsc/Gofer/Net/Filter/",
     "runsc/gofer/net/filter/config": "Gvx.Runsc/Gofer/Net/Filter/Config/",
     "pkg/gvx/control": "Gvx.Runsc/Control/ (Linux, macOS, Windows)",
-    "pkg/sentry/fsimpl/overlay": "Gvx.Sentry/Fsimpl/Overlay/ (tar, save/restore, Landlock slots not ported)",
+    "pkg/sentry/fsimpl/overlay": "Gvx.Sentry/Fsimpl/Overlay/ (tar, save and restore through the state model, Landlock slots not ported)",
     "pkg/sentry/state/stateio": "Gvx.Sentry/State/Stateio/",
     "pkg/gvx/shm": "Gvx.Runsc/Shm/ (Linux, Darwin, Windows)",
     "pkg/sentry/platform/whpx": "Gvx.Platform/Whpx/ (real-hypervisor runs only on WHPX hosts)",

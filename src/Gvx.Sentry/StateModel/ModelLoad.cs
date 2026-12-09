@@ -142,6 +142,7 @@ internal static class ModelLoad
                 ?? Fsimpl.Host.HostModels.Live(l, m)
                 ?? Fsimpl.Ext4lite.Ext4Models.Live(l, m)
                 ?? Fsimpl.Gofer.GoferModels.Live(l, m)
+                ?? Fsimpl.Overlay.OverlayModels.Live(l, m)
                 ?? Fsimpl.Cgroupfs.CgroupfsModels.Live(l, m)
                 ?? throw new StateException($"{m.GetType().FullName} is not restored by the port"),
         };

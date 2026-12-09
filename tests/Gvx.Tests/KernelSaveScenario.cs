@@ -126,6 +126,14 @@ internal static class KernelSaveScenario
             "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
         ],
         "whiteout" => ["fs mount devtmpfs", "fs mknod 0 wh1 0o20000 0 0", "fs mknod 0 wh2 0o20000 0 0", "fs open 0 / 0x10000"],
+        "overlay" =>
+        [
+            "fs mount tmpfs", "fs mkdir 0 dir 0o755", "fs open 0 dir/low 0x42", "sock fwrite 0 6c6f776572", "fs open 0 ro 0x42",
+            "sock fwrite 1 726561646f6e6c79", "fs open 0 gone 0x42", "fs symlink 0 lnk dir/low", "close 1 0", "close 1 1",
+            "close 1 2", "fs mount tmpfs", "fs overlay 1 0", "fs open 2 / 0x10000", "fs getdents 0", "fs open 2 ro 0",
+            "sock fread 1 2", "fs open 2 dir/low 0x2", "sock fwrite 2 4c", "fs open 2 new.txt 0x42", "sock fwrite 3 6e6577",
+            "fs mkdir 2 newdir 0o755", "fs unlink 2 gone", "fs open 2 dir 0x10000", "fs getdents 4",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -232,6 +240,12 @@ internal static class KernelSaveScenario
             "fs openat 1 ../new.txt 0", "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../new.txt", "fs stat 1 ../gone",
         ],
         "whiteout" => ["fs stat 0 wh1", "fs mknodat 0 wh3 0o20000 0 0", "fs stat 0 wh2", "fs stat 0 wh3"],
+        "overlay" =>
+        [
+            "sock fread 1 16", "sock fread 2 16", "fs getdents 0", "fs getdents 4", "fs stat 0 ro", "fs stat 0 dir/low",
+            "fs stat 0 new.txt", "fs stat 0 gone", "fs stat 0 newdir", "fs readlink 0 lnk", "fs openat 0 ro 0x2",
+            "sock fwrite 5 58", "fs openat 0 ro 0", "sock fread 6 16", "fs openat 0 . 0x10000", "fs getdents 7", "fs stat 4 low",
+        ],
         _ => null,
     };
 

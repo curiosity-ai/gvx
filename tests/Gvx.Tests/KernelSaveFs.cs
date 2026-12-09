@@ -50,6 +50,13 @@ internal static class KernelSaveFs
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Cgroupfs.FilesystemType(),
                     new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
                 break;
+            case "tmpfs":
+                // The fixture registers tmpfs.
+                break;
+            case Gvx.Sentry.Fsimpl.Overlay.Overlay.Name:
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Overlay.FilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
             case Gvx.Sentry.Fsimpl.Gofer.Gofer.Name:
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Gofer.FilesystemType(), new RegisterFilesystemTypeOptions());
                 break;
@@ -112,6 +119,34 @@ internal static class KernelSaveFs
                     Register(f, st, fs[1]);
                     var opts = new MountOptions { GetFilesystemOptions = new GetFilesystemOptions { Data = fs.Length > 2 ? fs[2] : "" } };
                     Errors.Errno err = vfsObj.MountDisconnected(t, creds, "", fs[1], opts, out Mount? mnt);
+                    if (err != Errors.Errno.NOERRNO)
+                    {
+                        output = Errno(err);
+                        return;
+                    }
+                    st.Mounts.Add(mnt!);
+                    output = (st.Mounts.Count - 1).ToString(CultureInfo.InvariantCulture);
+                    break;
+                }
+                case "overlay":
+                {
+                    // As runsc's configureOverlay: an internal mount whose
+                    // layers are disconnected mounts.
+                    Register(f, st, Gvx.Sentry.Fsimpl.Overlay.Overlay.Name);
+                    var lowers = new VirtualDentry[fs.Length - 2];
+                    for (int i = 2; i < fs.Length; i++)
+                    {
+                        lowers[i - 2] = MountRoot(i);
+                    }
+                    var opts = new MountOptions
+                    {
+                        GetFilesystemOptions = new GetFilesystemOptions
+                        {
+                            InternalMount = true,
+                            InternalData = new Gvx.Sentry.Fsimpl.Overlay.FilesystemOptions { UpperRoot = MountRoot(1), LowerRoots = lowers },
+                        },
+                    };
+                    Errors.Errno err = vfsObj.MountDisconnected(t, creds, "", Gvx.Sentry.Fsimpl.Overlay.Overlay.Name, opts, out Mount? mnt);
                     if (err != Errors.Errno.NOERRNO)
                     {
                         output = Errno(err);

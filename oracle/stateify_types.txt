@@ -415,3 +415,9 @@ pkg/sentry/fsimpl/ext4lite.inode
 *pkg/sentry/fsimpl/gofer.regularFileFD
 *pkg/sentry/fsimpl/gofer.specialFileFD
 *pkg/sentry/fsimpl/gofer.endpoint
+*pkg/sentry/fsimpl/overlay.FilesystemType
+*pkg/sentry/fsimpl/overlay.filesystem
+*pkg/sentry/fsimpl/overlay.dentry
+*pkg/sentry/fsimpl/overlay.directoryFD
+*pkg/sentry/fsimpl/overlay.regularFileFD
+*pkg/sentry/fsimpl/overlay.ioRegularFileFD
