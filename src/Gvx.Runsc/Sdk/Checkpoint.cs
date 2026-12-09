@@ -274,10 +274,11 @@ public static partial class GvxSdk
     /// <summary>
     /// The checkpoint bundle as a tar stream of manifest.json, state.img,
     /// pages.meta, and pages.img, each with mode 0600 (Go: writeCheckpointTar).
+    /// now, if given, replaces the clock (tests).
     /// </summary>
-    internal static void WriteCheckpointTar(Stream dst, byte[] manifest, byte[] state, byte[] pagesMeta, byte[] pages)
+    internal static void WriteCheckpointTar(Stream dst, byte[] manifest, byte[] state, byte[] pagesMeta, byte[] pages, GoTime? now = null)
     {
-        GoTime now = GoTime.Now().UTC();
+        GoTime mtime = (now ?? GoTime.Now()).UTC();
         var tw = new Gvx.GoTarWriter(dst);
         foreach ((string name, byte[] data) in new[]
         {
@@ -296,7 +297,7 @@ public static partial class GvxSdk
                     Size = data.Length,
                     Typeflag = Gvx.GoTarHeader.TypeReg,
                 };
-                hdr.SetModTimeUnixNano(now.UnixNano());
+                hdr.SetModTimeUnixNano(mtime.UnixNano());
                 tw.WriteHeader(hdr);
             }
             catch (Exception e) when (e is IOException or InvalidOperationException)
