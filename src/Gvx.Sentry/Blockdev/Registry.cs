@@ -46,7 +46,7 @@ public struct Options
 }
 
 /// <summary>A disk (Go: blockdev.Device). Its name and numbers never change.</summary>
-public sealed class Device
+public sealed partial class Device
 {
     /// <summary>The kernel name of the disk, such as vda.</summary>
     public string Name = "";

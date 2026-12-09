@@ -41,9 +41,25 @@ internal static class KernelSaveFs
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Sys.FilesystemType(),
                     new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
                 break;
+            case Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite.Name:
+                // By value, as pkg/gvx's boot code registers it.
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Ext4lite.FilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
             default:
                 throw new InvalidOperationException($"unknown file system type {name}");
         }
+    }
+
+    /// <summary>Registers the type name on first use (Go kernelRegisterFS).</summary>
+    internal static void RegisterType(KernelTestFixture f, string name) => Register(f, s_state.GetOrCreateValue(f), name);
+
+    /// <summary>Appends a disconnected mount and returns its index (Go: append to kernelMounts).</summary>
+    internal static int AddMount(KernelTestFixture f, Mount mnt)
+    {
+        State st = s_state.GetOrCreateValue(f);
+        st.Mounts.Add(mnt);
+        return st.Mounts.Count - 1;
     }
 
     private static long N(string s) => s.StartsWith("0o", StringComparison.Ordinal)

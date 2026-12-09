@@ -128,6 +128,38 @@ public sealed partial class VirtualFilesystem
     }
 }
 
+public sealed partial class VirtualFilesystem
+{
+    /// <summary>
+    /// Lets every filesystem that needs it resume after a save (Go:
+    /// BeforeResume, pkg/sentry/vfs/save_restore.go).
+    /// </summary>
+    public void BeforeResume(IContext ctx)
+    {
+        foreach (Filesystem fs in GetFilesystems())
+        {
+            try
+            {
+                if (fs.Impl() is IFilesystemImplBeforeResume ext)
+                {
+                    ext.BeforeResume(ctx);
+                }
+            }
+            finally
+            {
+                fs.DecRef(ctx);
+            }
+        }
+    }
+}
+
+/// <summary>A filesystem implementation that resumes after a save (Go: FilesystemImplSaveRestoreExtension.BeforeResume).</summary>
+public interface IFilesystemImplBeforeResume
+{
+    /// <summary>Runs before the kernel resumes after a save (Go: BeforeResume).</summary>
+    void BeforeResume(IContext ctx);
+}
+
 /// <summary>A filesystem implementation that prepares for a save (Go: FilesystemImplSaveRestoreExtension.PrepareSave).</summary>
 public interface IFilesystemImplPrepareSave
 {

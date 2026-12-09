@@ -362,3 +362,9 @@ pkg/tcpip/transport/raw.EndpointFactory
 *pkg/tcpip/transport/udp.endpoint
 *pkg/tcpip/transport/raw.endpoint
 *pkg/tcpip/transport/packet.endpoint
+pkg/sentry/fsimpl/ext4lite.FilesystemType
+*pkg/sentry/fsimpl/ext4lite.filesystem
+*pkg/sentry/fsimpl/ext4lite.dentry
+pkg/sentry/fsimpl/ext4lite.inode
+*pkg/sentry/fsimpl/ext4lite.dirFD
+*pkg/sentry/fsimpl/ext4lite.regularFD

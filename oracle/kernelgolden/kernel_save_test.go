@@ -494,6 +494,35 @@ var kernelSaveScenarios = []struct {
 		"sock send 4 0 79 in:127.0.0.1:2000",
 		"sock recv 0 0 16",
 	}},
+	// An ext4lite volume: a directory fd read to its end and one not read,
+	// a written file, a file partly read through a second fd, a symbolic
+	// link, and a device node. PrepareSave checkpoints the volume; the
+	// restore rebinds the inodes on a copy of the image.
+	{"ext4lite", []string{
+		"ext4 mount",
+		"fs open 0 / 0x10000",
+		"fs open 0 a.txt 0x42",
+		"sock fwrite 1 68656c6c6f20776f726c64",
+		"fs symlink 0 link a.txt",
+		"fs mknod 0 dev 0o20644 1 3",
+		"fs open 0 b.txt 0x42",
+		"sock fwrite 2 0102030405",
+		"fs open 0 a.txt 0",
+		"sock fread 3 5",
+		"fs getdents 0",
+		"fs open 0 / 0x10000",
+	}, []string{
+		"sock fread 3 16",
+		"fs getdents 4",
+		"fs getdents 0",
+		"fs stat 0 a.txt",
+		"fs stat 0 b.txt",
+		"fs stat 0 dev",
+		"fs readlink 0 link",
+		"sock fwrite 1 21",
+		"sock fread 3 16",
+		"fs stat 4 a.txt",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
@@ -518,6 +547,7 @@ func TestGoldenKernelSave(t *testing.T) {
 		kernelBubble(t, func(t *testing.T) {
 			f, state := kernelSaveScenario(t, sc.script, kernelSaveNet[sc.name])
 			state = kernelWriteState(t, dir, sc.name+".state", state)
+			kernelExt4WriteImages(f, dir, sc.name)
 			// Restore the committed stream, which the C# tests load too.
 			r := kernelRestore(t, f, state)
 			kernelWriteState(t, dir, sc.name+".reload.state", kernelSave(t, r))
@@ -671,6 +701,10 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 	}
 	if rest, ok := strings.CutPrefix(line, "host "); ok {
 		kernelHostOp(f, rest)
+		return
+	}
+	if rest, ok := strings.CutPrefix(line, "ext4 "); ok {
+		kernelExt4Op(f, rest)
 		return
 	}
 	if rest, ok := strings.CutPrefix(line, "landlock ruleset "); ok {

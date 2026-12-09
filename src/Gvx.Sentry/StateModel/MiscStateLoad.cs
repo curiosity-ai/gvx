@@ -404,10 +404,40 @@ namespace Gvx.Sentry.Blockdev
             {
                 r._vfs = new WeakReference<Vfs.VirtualFilesystem>(l.Inline<Vfs.VirtualFilesystem>(m.vfs));
             }
-            if (m.devices.Length != 0)
+            foreach (M.Device? dm in m.devices.Span)
             {
-                throw new StateException("block devices are not restored by the port");
+                r._devices.Add(Device.Load(l, dm)!);
             }
+            // Go: afterLoad.
+            l.AfterLoad(r.AfterLoad);
+        });
+    }
+
+    public sealed partial class Device
+    {
+        internal static Device? Load(ModelLoader l, M.Device? m) => l.Obj(m, m => new Device(m.sectors, new SectorsHandlerID(m.sectorsHandler))
+        {
+            Name = L.Str(m.Name),
+            Major = m.Major,
+            Minor = m.Minor,
+            ReadOnly = m.ReadOnly,
+            Index = m.index,
+        }, (d, m) => d.Stats = Stats.Load(l, m.Stats));
+    }
+
+    public sealed partial class Stats
+    {
+        internal static Stats? Load(ModelLoader l, M.Stats? m) => l.Obj(m, _ => NewStats(null), (st, m) =>
+        {
+            for (int i = 0; i < st._ops.Length; i++)
+            {
+                st._ops[i] = new OpCounters { Completed = m.ops[i].completed, Sectors = m.ops[i].sectors, Ticks = m.ops[i].ticks };
+            }
+            st._inFlight = m.inFlight;
+            st._ioTicks = m.ioTicks;
+            st._weighted = m.weighted;
+            // Go: afterLoad.
+            st.SetClock(null);
         });
     }
 }

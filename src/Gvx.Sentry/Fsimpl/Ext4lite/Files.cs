@@ -26,7 +26,7 @@ using VfsPkg = Gvx.Sentry.Vfs.Vfs;
 namespace Gvx.Sentry.Fsimpl.Ext4lite;
 
 /// <summary>The mapped-page cache of a regular file (Go: fileData).</summary>
-internal sealed class FileData : Cache, ICacheBackend
+internal sealed partial class FileData : Cache, ICacheBackend
 {
     private readonly Ext4Inode _ino;
 
@@ -926,7 +926,7 @@ internal static class Ext4DentryOpen
 }
 
 /// <summary>The description of an open regular file (Go: regularFD).</summary>
-internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
+internal sealed partial class RegularFD : FileDescriptionImpl, IFallocateModeServer
 {
     public readonly FileDescription Vfsfd = new();
     private readonly Ext4Dentry _d;
@@ -1434,7 +1434,7 @@ internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
 }
 
 /// <summary>The description of an open directory (Go: dirFD).</summary>
-internal sealed class DirFD : DirectoryFileDescriptionImpl
+internal sealed partial class DirFD : DirectoryFileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
     private readonly Ext4Dentry _d;

@@ -126,7 +126,7 @@ public record struct Snapshot
 /// The counters of one disk (Go: blockdev.Stats). All methods are safe for
 /// concurrent use and take no lock: each counter is an atomic word.
 /// </summary>
-public sealed class Stats
+public sealed partial class Stats
 {
     private struct OpCounters
     {

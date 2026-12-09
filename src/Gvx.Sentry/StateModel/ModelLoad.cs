@@ -134,6 +134,7 @@ internal static class ModelLoad
                 ?? Fsimpl.Sys.SysModels.Live(l, m)
                 ?? Fsimpl.Proc.ProcModels.Live(l, m)
                 ?? Fsimpl.Host.HostModels.Live(l, m)
+                ?? Fsimpl.Ext4lite.Ext4Models.Live(l, m)
                 ?? throw new StateException($"{m.GetType().FullName} is not restored by the port"),
         };
     }
@@ -149,6 +150,7 @@ internal static class ModelLoad
         Sentry.Fsimpl.Mqfs.FilesystemType => new Fsimpl.Mqfs.FilesystemType(),
         Sentry.Fsimpl.Dev.FilesystemType => new Fsimpl.Dev.FilesystemType(),
         Sentry.Fsimpl.Host.FilesystemType => new Fsimpl.Host.FilesystemType(),
+        Sentry.Fsimpl.Ext4lite.FilesystemType => new Fsimpl.Ext4lite.FilesystemType(),
         _ => throw new StateException($"{m.GetType().FullName} held by value is not restored by the port"),
     };
 }

@@ -20,6 +20,7 @@ import (
 	"z.gfire.dev/gvx/pkg/abi/linux"
 	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/devtmpfs"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/ext4lite"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/kernfs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/proc"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/sys"
@@ -53,6 +54,9 @@ func kernelRegisterFS(f *kernelFixture, name string) {
 		vfsObj.MustRegisterFilesystemType(name, &proc.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	case sys.Name:
 		vfsObj.MustRegisterFilesystemType(name, &sys.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
+	case ext4lite.Name:
+		// By value, as pkg/gvx's boot code registers it.
+		vfsObj.MustRegisterFilesystemType(name, ext4lite.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	default:
 		f.t.Fatalf("unknown file system type %q", name)
 	}

@@ -76,6 +76,12 @@ internal static class KernelSaveScenario
             "sock setopt 4 1 7 00400000", "sock socket 10 2 0", "sock bind 5 in6:00000000000000000000000000000001:2001:0",
             "sock send 5 0 7a in6:00000000000000000000000000000001:2001:0",
         ],
+        "ext4lite" =>
+        [
+            "ext4 mount", "fs open 0 / 0x10000", "fs open 0 a.txt 0x42", "sock fwrite 1 68656c6c6f20776f726c64", "fs symlink 0 link a.txt",
+            "fs mknod 0 dev 0o20644 1 3", "fs open 0 b.txt 0x42", "sock fwrite 2 0102030405", "fs open 0 a.txt 0", "sock fread 3 5",
+            "fs getdents 0", "fs open 0 / 0x10000",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -117,6 +123,11 @@ internal static class KernelSaveScenario
             "sock recv 0 0 16", "sock name 1", "sock peer 1", "sock recvraw 2 0 64", "sock recvraw 2 0 64", "sock recvx 3 0 64",
             "sock recvx 3 0 64", "sock recv 0 0 16", "sock recv 0 0 16", "sock getopt 4 1 7 4", "sock recv 5 0 16",
             "sock send 1 0 7778", "sock recv 0 0 16", "sock send 4 0 79 in:127.0.0.1:2000", "sock recv 0 0 16",
+        ],
+        "ext4lite" =>
+        [
+            "sock fread 3 16", "fs getdents 4", "fs getdents 0", "fs stat 0 a.txt", "fs stat 0 b.txt", "fs stat 0 dev", "fs readlink 0 link",
+            "sock fwrite 1 21", "sock fread 3 16", "fs stat 4 a.txt",
         ],
         "pty" =>
         [
@@ -162,6 +173,11 @@ internal static class KernelSaveScenario
         if (line.StartsWith("host ", StringComparison.Ordinal))
         {
             KernelSaveHost.Op(f, line[5..]);
+            return;
+        }
+        if (line.StartsWith("ext4 ", StringComparison.Ordinal))
+        {
+            KernelSaveExt4.Op(f, line[5..]);
             return;
         }
         if (line.StartsWith("landlock ruleset ", StringComparison.Ordinal))
@@ -355,7 +371,8 @@ internal static class KernelSaveScenario
     }
 
     /// <summary>The context of a restore of a scenario's checkpoint (Go kernelRestoreContext).</summary>
-    public static Func<IContext, IContext> RestoreContext(string name) => ctx => KernelSaveHost.RestoreContext(Script(name), ctx);
+    public static Func<IContext, IContext> RestoreContext(string name) =>
+        ctx => KernelSaveHost.RestoreContext(Script(name), KernelSaveExt4.RestoreContext(name, Script(name), ctx));
 
     /// <summary>Builds the fixture of a scenario and runs its script; dispose the scope after use.</summary>
     public static KernelTestFixture Build(string name, out IDisposable randomScope)
@@ -380,6 +397,7 @@ internal static class KernelSaveScenario
         try
         {
             var w = new MemoryStream();
+            KernelSaveExt4.FreezeDiskClocks(f);
             f.K.SaveTo(f.K.SupervisorContext(), w, graphEngine);
             return w.ToArray();
         }

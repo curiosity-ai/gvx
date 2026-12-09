@@ -16,6 +16,10 @@ public static partial class Ext4lite
     /// <summary>The random source of the UUID and the hash seed (Go: crypto/rand.Read). Tests pin it.</summary>
     internal static Action<Span<byte>> RandRead = RandomNumberGenerator.Fill;
 
+    /// <summary>A random source for formats on this thread only, ahead of RandRead. Tests pin it.</summary>
+    [ThreadStatic]
+    internal static Action<Span<byte>>? ThreadRandRead;
+
     /// <summary>Reports whether hf holds the remains of a format that did not finish.</summary>
     internal static Ext4Error? UnfinishedFormat(IHostFile hf, out bool unfinished)
     {
@@ -137,8 +141,8 @@ internal sealed partial class VolumeEngine
         Ext4lite.Put32(sb, Ext4lite.SbFeatureCompat, Ext4lite.FeatCompat);
         Ext4lite.Put32(sb, Ext4lite.SbFeatureIncompat, Ext4lite.FeatIncompat);
         Ext4lite.Put32(sb, Ext4lite.SbFeatureRoCompat, Ext4lite.FeatRoCompat);
-        Ext4lite.RandRead(sb.Slice(Ext4lite.SbUUID, 16));
-        Ext4lite.RandRead(sb.Slice(Ext4lite.SbHashSeed, 16));
+        (Ext4lite.ThreadRandRead ?? Ext4lite.RandRead)(sb.Slice(Ext4lite.SbUUID, 16));
+        (Ext4lite.ThreadRandRead ?? Ext4lite.RandRead)(sb.Slice(Ext4lite.SbHashSeed, 16));
         sb[Ext4lite.SbDefHashVersion] = 1;
         Ext4lite.Put16(sb, Ext4lite.SbDescSize, Ext4lite.DescSize);
         Ext4lite.Put32(sb, Ext4lite.SbDefaultMountOpt, 0xC);

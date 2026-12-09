@@ -439,9 +439,20 @@ internal sealed partial class IoCtrl
         m.c = Cgroup.ToModel(s);
         m.parent = _parent?.ToModel(s);
         m.detached = S.B(_detached.Load());
-        if (_stats is { Count: > 0 } || _maxRules is { Count: > 0 })
+        if (_maxRules is { Count: > 0 })
         {
-            throw new StateException("cgroup io statistics and limits are not saved by the port");
+            throw new StateException("cgroup io limits are not saved by the port");
+        }
+        if (_stats is not null)
+        {
+            m.stats = [];
+            lock (_mu)
+            {
+                foreach ((ulong key, DevStats st) in _stats)
+                {
+                    m.stats[key] = new M.IoDevStats { rbytes = st.Rbytes, wbytes = st.Wbytes, rios = st.Rios, wios = st.Wios, dbytes = st.Dbytes, dios = st.Dios };
+                }
+            }
         }
         m.defaultWeight = _defaultWeight;
         if (_weights is not null)
