@@ -192,6 +192,7 @@ PORTED = {
     "pkg/sentry/socket/netlink/rdma": "Gvx.Sentry/Socket/Netlink/Rdma/",
     "pkg/sentry/socket/netlink/netfilter": "Gvx.Sentry/Socket/Netlink/Netfilter/",
     "pkg/sentry/socket/netstack/packetmmap": "Gvx.Sentry/Socket/Netstack/Packetmmap/",
+    "pkg/sentry/socket/plugin": "Gvx.Sentry/Socket/Plugin/",
     "pkg/sentry/socket/netlink": "Gvx.Sentry/Socket/Netlink/",
     "pkg/sentry/socket/netlink/route": "Gvx.Sentry/Socket/Netlink/Route/",
     "pkg/sentry/socket/netlink/uevent": "Gvx.Sentry/Socket/Netlink/Uevent/",
@@ -356,6 +357,8 @@ PARTIAL = {
 # Packages the port does not cover. They stay listed but count toward no total.
 OUT_OF_SCOPE = {
     "tools/androidprobe": "Android is out of scope",
+    "pkg/sentry/socket/plugin/cgo": "cgo bindings to a third-party C network stack (network_plugins build tag)",
+    "pkg/sentry/socket/plugin/stack": "links only with network_plugins, which needs cgo (plugin/cgo)",
     "tools/checklocks": "Go lock-annotation checker",
     "tools/checklocks/cmd/checklocks": "Go lock-annotation checker",
     "tools/gvisorlint": "Go linter",

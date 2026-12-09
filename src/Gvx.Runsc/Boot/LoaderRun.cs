@@ -914,7 +914,11 @@ public sealed partial class Loader
                     return InetNamespace.NewRootNamespace(s, creator, userns);
                 }
             case NetworkType.Plugin:
-                throw new InvalidOperationException("network=plugin is not ported");
+                // Go passes GetPluginStack() even when it is nil; without the
+                // network_plugins build no stack registers.
+                return InetNamespace.NewRootNamespace(
+                    Gvx.Sentry.Socket.Plugin.Plugin.GetPluginStack() ?? throw new InvalidOperationException("network=plugin: no plugin stack is registered (Go needs the network_plugins build)"),
+                    null, userns);
             default:
                 throw new InvalidOperationException($"invalid network configuration: {(long)conf.Network}");
         }

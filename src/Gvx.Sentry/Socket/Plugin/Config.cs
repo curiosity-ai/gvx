@@ -1,5 +1,4 @@
-// Port of pkg/sentry/socket/plugin/config.go. The plugin network stack is
-// not ported yet.
+// Port of pkg/sentry/socket/plugin/config.go.
 
 using Gvx.Seccomp;
 using Sysno = Gvx.Host.Sysno;
@@ -7,7 +6,7 @@ using Sysno = Gvx.Host.Sysno;
 namespace Gvx.Sentry.Socket.Plugin;
 
 /// <summary>Package-level declarations of pkg/sentry/socket/plugin.</summary>
-public static class Plugin
+public static partial class Plugin
 {
     private const ulong MAP_SHARED = 0x1, MAP_FIXED = 0x10, MAP_ANONYMOUS = 0x20;
 

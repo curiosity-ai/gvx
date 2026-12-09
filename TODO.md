@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 303 of 387 packages, 505400 of 928983 non-test Go lines (54.40%).
+Ported: 304 of 385 packages, 505535 of 926773 non-test Go lines (54.55%).
 
 ### Level 0
 
@@ -85,7 +85,6 @@ Ported: 303 of 387 packages, 505400 of 928983 non-test Go lines (54.40%).
 - [x] `pkg/sentry/platform/systrap/rseqarea` (91 lines): `Gvx.Sentry/Platform/Systrap/Rseqarea/`
 - [x] `pkg/sentry/seccheck/points/points_go_proto` (5142 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/sentry/socket/netstack/events_go_proto` (124 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
-- [ ] `pkg/sentry/socket/plugin/cgo` (731 lines)
 - [x] `pkg/sentry/state/checkpointfiles` (61 lines): `Gvx.Sentry/State/CheckpointFiles.cs`
 - [x] `pkg/sentry/strace/strace_go_proto` (318 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
 - [x] `pkg/sentry/vfs/events_go_proto` (122 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
@@ -413,7 +412,7 @@ Ported: 303 of 387 packages, 505400 of 928983 non-test Go lines (54.40%).
 
 - [x] `pkg/sentry/fsimpl/devtmpfs` (147 lines): `Gvx.Sentry/Fsimpl/Devtmpfs/`
 - [x] `pkg/sentry/loader` (1905 lines): `Gvx.Sentry/Loader/ (save/restore not ported)`
-- [ ] `pkg/sentry/socket/plugin` (135 lines)
+- [x] `pkg/sentry/socket/plugin` (135 lines): `Gvx.Sentry/Socket/Plugin/`
 - [x] `runsc/client` (130 lines): `Gvx.Runsc/Client/`
 - [ ] `runsc/cmd/netgofer` (31 lines)
 - [x] `runsc/cmd/profile` (694 lines): `Gvx.Runsc/Cmd/Profile/`
@@ -460,7 +459,6 @@ Ported: 303 of 387 packages, 505400 of 928983 non-test Go lines (54.40%).
 - [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI`
 - [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
 - [x] `pkg/sentry/socket/netstack/packetmmap` (885 lines): `Gvx.Sentry/Socket/Netstack/Packetmmap/`
-- [ ] `pkg/sentry/socket/plugin/stack` (1479 lines)
 - [ ] `pkg/sentry/state` (398 lines): partial, `Gvx.Control/Sentry/State/State.cs; remaining: kernel SaveTo (State.SaveKernel hook), SetSaveSuccess/SetSaveError, BeforeResume`
 - [ ] `runsc` (68 lines)
 
@@ -549,6 +547,7 @@ Ported: 303 of 387 packages, 505400 of 928983 non-test Go lines (54.40%).
 - `internal/acceptprog/statprobe` (226 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/svcprobe` (238 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/warmhttp` (82 lines): guest test program, run inside sandboxes
+- `pkg/sentry/socket/plugin/cgo` (731 lines): cgo bindings to a third-party C network stack (network_plugins build tag)
 - `tools/checklocks` (3383 lines): Go lock-annotation checker
 - `tools/gostateify/stateify` (2565 lines): replaced by Gvx.State.Generators
 - `tools/gvisorlint/checkconst` (524 lines): Go linter
@@ -567,3 +566,4 @@ Ported: 303 of 387 packages, 505400 of 928983 non-test Go lines (54.40%).
 - `tools/upstream` (6651 lines): Go repository tool
 - `tools/gostateify/internal/testfixture` (339 lines): replaced by Gvx.State.Generators
 - `tools/androidprobe` (422 lines): Android is out of scope
+- `pkg/sentry/socket/plugin/stack` (1479 lines): links only with network_plugins, which needs cgo (plugin/cgo)
