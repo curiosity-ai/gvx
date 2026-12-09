@@ -505,7 +505,7 @@ Ported: 311 of 387 packages, 509695 of 928983 non-test Go lines (54.87%).
 ### Level 27
 
 - [ ] `pkg/gvx` (24901 lines)
-- [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/; remaining: Proc.Exec, StartContainer, Cgroups, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles`
+- [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/; remaining: StartContainer, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles`
 
 ### Level 28
 

@@ -85,4 +85,9 @@ cpu 50 49 0 100 99
 cpu 100 100 0 100 99
 cpu 7 0 0 1000 0
 cpu 1000000000 2000000000 0 10000000000 30
+call Cgroups.ReadControlFiles {"results":[{"value":"controller not active","is_error":true},{"value":"no such cgroup controller","is_error":true},{"value":"path must be absolute","is_error":true}]} "-"
+call Cgroups.WriteControlFiles {"results":[{"value":"controller not active","is_error":true}]} "-"
+call Cgroups.ReadControlFiles {"results":[{"value":"cpu memory pids cpuset io","is_error":false},{"value":"","is_error":false},{"value":"no such control file","is_error":true},{"value":"no such cgroup controller","is_error":true}]} "-"
+call Cgroups.WriteControlFiles {"results":[{"value":"","is_error":false},{"value":"invalid argument","is_error":true},{"value":"no such control file","is_error":true}]} "-"
+call Cgroups.ReadControlFiles {"results":[{"value":"cpu memory","is_error":false},{"value":"max","is_error":false},{"value":"no such control file","is_error":true}]} "-"
 > killall 0

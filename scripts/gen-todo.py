@@ -335,7 +335,7 @@ PARTIAL = {
     "pkg/sentry/fsimpl/cgroupfs": "Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them); remaining: save/restore",
     "pkg/sentry/fsimpl/cgroup2fs": "Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model; memory.max enforcer and cpu.max budgets); remaining: the kernel log, reported memory, and task CPU meters of the saved root state, and pausing the enforcer before a save",
     "pkg/sentry/state": "Gvx.Control/Sentry/State/State.cs; remaining: kernel SaveTo (State.SaveKernel hook), SetSaveSuccess/SetSaveError, BeforeResume",
-    "pkg/sentry/control": "Gvx.Control/Sentry/Control/; remaining: Proc.Exec, StartContainer, Cgroups, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles",
+    "pkg/sentry/control": "Gvx.Control/Sentry/Control/; remaining: StartContainer, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles",
     "runsc/cmd": "Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), install sidecar download, bwrap parsing, Forwardcmd metric-metadata/statefile output/coverage",
     "runsc/cmd/sentry/sentrycmd": "Gvx.Runsc/Cmd/Sentry/Sentrycmd/; remaining: nvproxy host probes, final and profiling metrics",
     "runsc/cmd/alias/bwrap": "Gvx.Runsc/Cmd/Alias/; command surface only",
