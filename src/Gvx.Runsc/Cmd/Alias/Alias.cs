@@ -1,6 +1,6 @@
 // Port of runsc/cmd/alias/aliases.go and the command of
-// runsc/cmd/alias/bwrap/cli.go. The parser and the sandbox preparation are
-// in Bwrap.cs; the sandbox launch (sandboxexec/sandbox) is not ported.
+// runsc/cmd/alias/bwrap/cli.go. The parser, the sandbox preparation, and the
+// launch are in Bwrap.cs.
 
 using Gvx.Runsc.Cmd.Util;
 using RunscUtil = Gvx.Runsc.Cmd.Util.Util;
@@ -134,16 +134,11 @@ namespace Bwrap
                 return ExitStatus.ExitSuccess;
             }
             cfg.RunscConfig = (Config)args[0]!;
-            // Go: do. The checks and host directories come first.
-            try
-            {
-                cfg.PrepareSandbox();
-            }
-            catch (BwrapException e)
-            {
-                return RunscUtil.Errorf(e.Message);
-            }
-            throw CmdFuncs.Unported("bwrap sandbox launch (sandboxexec/sandbox: New and Exec)");
+            var waitStatus = (WaitStatusRef)args[1]!;
+            ExitStatus st = cfg.Do(CancellationToken.None, out int exitCode);
+            // Go: unix.WaitStatus(res.ExitCode << 8).
+            waitStatus.Value = new GoWaitStatus((uint)(exitCode << 8));
+            return st;
         }
     }
 }

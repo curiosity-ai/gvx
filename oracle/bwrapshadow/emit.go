@@ -11,6 +11,9 @@
 //	parse ARGS        then the parsed configuration as JSON, or err TEXT
 //	prepare ARGS      then err TEXT or ok, and the directories made under $TMP
 //	cap OPS           then the capability sets after the operations, sorted
+//	euid N            the effective uid, which the specs depend on
+//	spec ARGS         then " JSON" lines of the spec of the prepared
+//	                  sandbox options (sandbox.DebugSpec), or err TEXT
 
 package main
 
@@ -29,6 +32,7 @@ import (
 	"z.gfire.dev/gvx/pkg/log"
 	"z.gfire.dev/gvx/runsc/config"
 	"z.gfire.dev/gvx/runsc/specutils"
+	"z.gfire.dev/gvx/sandboxexec/sandbox"
 )
 
 var bwTmp string
@@ -217,6 +221,48 @@ func main() {
 			fmt.Fprintf(w, "norm %q err %s\n", n, err)
 		} else {
 			fmt.Fprintf(w, "norm %q %s\n", n, normCap)
+		}
+	}
+
+	fmt.Fprintf(w, "euid %d\n", os.Geteuid())
+	for _, a := range [][]string{
+		{"true"},
+		{"--bind", "$TMP/host", "/", "--ro-bind", "$TMP/ro", "/ro", "--tmpfs", "/t", "--perms", "0700", "--tmpfs", "/p",
+			"--proc", "/proc", "--dev", "/dev", "--chdir", "/ro", "--setenv", "X", "1", "--unsetenv", "A", "--hostname", "hh",
+			"--unshare-net", "--cap-drop", "ALL", "--cap-add", "CAP_KILL", "sh"},
+		{"--ro-bind", "/", "/", "--unshare-all", "--die-with-parent", "--new-session", "--as-pid-1", "true"},
+		{"--unshare-user", "--uid", "5", "--gid", "6", "--bind", "$TMP/cwd", "/c", "true"},
+		{"--unshare-user", "true"},
+		{"--clearenv", "--argv0", "x", "/bin/sh"},
+		{"--uid", "1", "true"},
+	} {
+		fmt.Fprintf(w, "spec %s\n", bwArgs(a))
+		cfg, err := parseBwrapArgs(bwExpand(a))
+		var opts []sandbox.Option
+		if err == nil {
+			cfg.runscConfig = conf
+			opts, err = cfg.prepareSandbox()
+		}
+		var b []byte
+		if err == nil {
+			spec, serr := sandbox.DebugSpec(opts...)
+			err = serr
+			if err == nil {
+				// specutils.AllCapabilities lists names in map order.
+				if c := spec.Process.Capabilities; c != nil {
+					for _, set := range [][]string{c.Bounding, c.Effective, c.Inheritable, c.Permitted, c.Ambient} {
+						sort.Strings(set)
+					}
+				}
+				b, err = json.MarshalIndent(spec, "", "  ")
+			}
+		}
+		if err != nil {
+			fmt.Fprintf(w, "err %s\n", bwNorm(err.Error()))
+			continue
+		}
+		for _, l := range strings.Split(bwNorm(string(b)), "\n") {
+			fmt.Fprintf(w, " %s\n", l)
 		}
 	}
 }
