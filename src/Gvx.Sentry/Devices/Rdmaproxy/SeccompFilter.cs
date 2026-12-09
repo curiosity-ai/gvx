@@ -1,5 +1,4 @@
-// Port of pkg/sentry/devices/rdmaproxy/seccomp_filter.go. The rest of the
-// RDMA device proxy is not ported yet.
+// Port of pkg/sentry/devices/rdmaproxy/seccomp_filter.go.
 
 using Gvx.Abi;
 using Gvx.Seccomp;
@@ -10,7 +9,7 @@ using Sysno = Gvx.Host.Sysno;
 namespace Gvx.Sentry.Devices.Rdmaproxy;
 
 /// <summary>Package-level declarations of pkg/sentry/devices/rdmaproxy.</summary>
-public static class Rdmaproxy
+public static partial class Rdmaproxy
 {
     // x/sys/unix values for the host architecture.
     private const ulong O_CREAT = 0x40;

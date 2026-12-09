@@ -2,7 +2,7 @@
 // file, kernel, network stack, and control server, and runs the root
 // container and subcontainers.
 //
-// Restore, filesystem checkpoints, autosave, nvproxy checkpoints, tpuproxy, RDMA, the
+// Restore, filesystem checkpoints, autosave, nvproxy and tpuproxy checkpoints, the sysfs RDMA tree, the
 // plugin and host network stacks, and strace are not ported; the paths
 // that need them fail with a clear error. See docs/port/divergences.md.
 
@@ -268,6 +268,9 @@ public sealed class LoaderArgs
     /// <summary>The --pod-init-config descriptor, or -1.</summary>
     public int PodInitConfigFD { get; set; } = -1;
 
+    /// <summary>The host sysfs snapshot of the RDMA device topology, or null.</summary>
+    public Gvx.Rdma.Snapshot? RDMASysfs { get; set; }
+
     /// <summary>The descriptors of the seccheck sinks of the pod init config.</summary>
     public int[] SinkFDs { get; set; } = [];
 
@@ -323,6 +326,10 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
 
     internal KernelT K = null!;
     private Controller _ctrl = null!;
+
+    // The host sysfs snapshot of the RDMA device topology, or null (Go:
+    // rdmaSysfs).
+    internal Gvx.Rdma.Snapshot? RdmaSysfs;
     internal ContainerInfo Root = new();
     private Gvx.Sentry.Watchdog _watchdog = null!;
     private Action? _stopSignalForwarding;
@@ -369,6 +376,7 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
     internal Loader(LoaderArgs args, Action stopProfiling)
     {
         SandboxID = args.ID;
+        RdmaSysfs = args.RDMASysfs;
         _noRootContainer = new NoRootContainer(args.NoRootContainer);
         _stopProfiling = stopProfiling;
         _startupTimer = args.StartupTimer;
@@ -422,7 +430,19 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
         }
         if (SpecUtil.RDMAEnabled(args.Spec, args.Conf))
         {
-            throw new InvalidOperationException("the RDMA proxy is not ported");
+            Gvx.Sentry.Devices.Rdmaproxy.Cxproxy.Cxproxy.Init();
+            Gvx.Sentry.Devices.Rdmaproxy.Efaproxy.Efaproxy.Init();
+            Gvx.Sentry.Devices.Rdmaproxy.Genericproxy.Genericproxy.Init();
+            Gvx.Sentry.Kernel.Version.UseRDMARelease();
+            args.StartupTimer.Reached("RDMA proxy initialized");
+        }
+
+        // Publish the RDMA sysfs snapshot to the NETLINK_RDMA nldev shim
+        // before any application socket can exist; without one the protocol
+        // fails as on a host without RDMA.
+        if (args.RDMASysfs is not null)
+        {
+            Gvx.Sentry.Socket.Netlink.Rdma.Rdma.Init(args.RDMASysfs);
         }
 
         var l = new Loader(args, stopProfilingRuntime);
@@ -603,7 +623,7 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
 
         try
         {
-            RegisterFilesystems(l.K, l.Root);
+            RegisterFilesystems(l.K, l.Root, l.RdmaSysfs);
         }
         catch (InvalidOperationException e)
         {

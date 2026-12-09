@@ -648,9 +648,25 @@ public sealed class Boot : InternalSubCommand
             }
         }
 
+        Gvx.Rdma.Snapshot? rdmaSnap = null;
+        if (SpecUtil.RDMAEnabled(spec, conf))
+        {
+            // Load the RDMA sysfs snapshot serialized by the chroot stage.
+            try
+            {
+                rdmaSnap = Gvx.Rdma.Snapshot.Load(Gvx.Rdma.Snapshot.SnapshotPath);
+            }
+            catch (IOException e)
+            {
+                RunscUtil.Fatalf($"loading RDMA sysfs snapshot: {e.Message}");
+            }
+            timer.Reached("RDMA snapshot loaded");
+        }
+
         var bootArgs = new LoaderArgs
         {
             ID = (string)f.Arg(0),
+            RDMASysfs = rdmaSnap,
             Spec = spec,
             Conf = conf,
             ControllerFD = (int)_controllerFD.Value,

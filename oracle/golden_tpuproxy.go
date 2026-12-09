@@ -1,0 +1,128 @@
+package main
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+func init() { registerGolden("tpuproxy", goldenTpuproxy) }
+
+// tpuproxyShadowHooks is added to each shadow package of
+// pkg/sentry/devices/tpuproxy: the host calls the package makes, which the
+// golden test replaces with a scripted host.
+const tpuproxyShadowHooks = `package PKG
+
+import (
+	"golang.org/x/sys/unix"
+
+	"z.gfire.dev/gvx/pkg/context"
+	"z.gfire.dev/gvx/pkg/devutil"
+)
+
+var (
+	HostSyscall     = unix.RawSyscall
+	HostSyscall6    = unix.RawSyscall6
+	HostOpenat      = unix.Openat
+	HostClose       = unix.Close
+	HostPread       = unix.Pread
+	HostPwrite      = unix.Pwrite
+	HostGoferClient = func(ctx context.Context) *devutil.GoferClient {
+		return devutil.GoferClientFromContext(ctx)
+	}
+	HostGoferOpenAt = func(c *devutil.GoferClient, ctx context.Context, name string, flags uint32) (int, error) {
+		return c.OpenAt(ctx, name, flags)
+	}
+)
+`
+
+// goldenTpuproxy writes tests/golden/tpuproxy. It copies the kernel fixture
+// and oracle/tpuproxygolden into a temporary package, writes shadow copies of
+// the tpuproxy util, accel, and vfio packages beside it whose host calls go
+// through replaceable functions, and runs the test there.
+func goldenTpuproxy(dir string) error {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return err
+	}
+	const tmpName = "tpuproxygolden_tmp"
+	tmp := filepath.Join(".", tmpName)
+	os.RemoveAll(tmp)
+	defer os.RemoveAll(tmp)
+	srcs, err := filepath.Glob("kernelgolden/kernel_*_test.go")
+	if err != nil {
+		return err
+	}
+	srcs = append(srcs, "kernelgolden/sock_golden_test.go", "kernelgolden/procfs_golden_test.go", "kernelgolden/lisafs_memfs_copy_test.go", "tpuproxygolden/tpuproxy_golden_test.go")
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		return err
+	}
+	for _, src := range srcs {
+		b, err := os.ReadFile(src)
+		if err != nil {
+			return err
+		}
+		s := buildLine.ReplaceAllString(string(b), "")
+		s = strings.Replace(s, "package kernelgolden\n", "package tpuproxygolden\n", 1)
+		s = strings.ReplaceAll(s, "gvx.oracle/TPUTMP/", "gvx.oracle/"+tmpName+"/")
+		if err := os.WriteFile(filepath.Join(tmp, filepath.Base(src)), []byte(s), 0o644); err != nil {
+			return err
+		}
+	}
+	repl := strings.NewReplacer(
+		`"z.gfire.dev/gvx/internal/xsys/unix"`, `"golang.org/x/sys/unix"`,
+		`"z.gfire.dev/gvx/pkg/sentry/devices/tpuproxy/util"`, `"gvx.oracle/`+tmpName+`/tpuproxy/util"`,
+		"unix.Syscall6(", "HostSyscall6(",
+		"unix.RawSyscall6(", "HostSyscall6(",
+		"unix.Syscall(", "HostSyscall(",
+		"unix.RawSyscall(", "HostSyscall(",
+		"unix.Openat(", "HostOpenat(",
+		"unix.Close(", "HostClose(",
+		"unix.Pread(", "HostPread(",
+		"unix.Pwrite(", "HostPwrite(",
+		"devutil.GoferClientFromContext(", "HostGoferClient(",
+		"devClient.OpenAt(", "HostGoferOpenAt(devClient, ",
+	)
+	for _, pkg := range []string{"util", "accel", "vfio"} {
+		out := filepath.Join(tmp, "tpuproxy", pkg)
+		if err := os.MkdirAll(out, 0o755); err != nil {
+			return err
+		}
+		files, err := filepath.Glob(filepath.Join("../.references/pkg/sentry/devices/tpuproxy", pkg, "*.go"))
+		if err != nil {
+			return err
+		}
+		for _, f := range files {
+			if strings.HasSuffix(f, "_test.go") {
+				continue
+			}
+			b, err := os.ReadFile(f)
+			if err != nil {
+				return err
+			}
+			s := buildLine.ReplaceAllString(repl.Replace(string(b)), "")
+			// Keep imports whose only uses were rewritten.
+			if strings.Contains(s, `"golang.org/x/sys/unix"`) {
+				s += "\nvar _ = unix.EINVAL\n"
+			}
+			if strings.Contains(s, `"z.gfire.dev/gvx/pkg/devutil"`) {
+				s += "\nvar _ = devutil.GoferClientFromContext\n"
+			}
+			if err := os.WriteFile(filepath.Join(out, filepath.Base(f)), []byte(s), 0o644); err != nil {
+				return err
+			}
+		}
+		if err := os.WriteFile(filepath.Join(out, "zz_hooks.go"), []byte(strings.Replace(tpuproxyShadowHooks, "PKG", pkg, 1)), 0o644); err != nil {
+			return err
+		}
+	}
+	cmd := exec.Command("go", "test", "-count=1", "-run", "^TestGoldenTpuproxy$", "./"+tmpName)
+	// Bound the wait for output pipes a stray grandchild may hold open.
+	cmd.WaitDelay = time.Minute
+	cmd.Env = append(os.Environ(), "GVX_GOLDEN_TPUPROXY="+abs)
+	cmd.Stdout = os.Stderr
+	cmd.Stderr = os.Stderr
+	return runNested(cmd)
+}

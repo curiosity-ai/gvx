@@ -48,6 +48,27 @@ public interface IDeviceProxyHost
 
     /// <summary>eventfd2(2).</summary>
     int Eventfd(uint initval, int flags);
+
+    /// <summary>read(2) into a host address range.</summary>
+    long Read(int fd, ulong buf, ulong count) => Posix.Syscall6(Sysno.Read, (ulong)fd, buf, count, 0, 0, 0);
+
+    /// <summary>
+    /// Opens /dev/relpath through the device gofer client of ctx, returning
+    /// the host fd and the container name (Go: devutil.GoferClient.OpenAt).
+    /// </summary>
+    Errno GoferOpenAt(IContext ctx, string relpath, uint flags, out int fd, out string containerName)
+    {
+        fd = -1;
+        containerName = "";
+        var client = Gvx.Devutil.Devutil.GoferClientFromContext(ctx);
+        if (client is null)
+        {
+            Log.Warningf($"devutil.CtxDevGoferClient is not set");
+            return Errno.ENOENT;
+        }
+        containerName = client.ContainerName();
+        return client.OpenAt(ctx, relpath, flags, out fd);
+    }
 }
 
 /// <summary>The real host.</summary>
