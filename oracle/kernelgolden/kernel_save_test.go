@@ -1586,12 +1586,14 @@ func TestGoldenKernelSaveErrors(t *testing.T) {
 
 // kernelWriteState writes state to dir/name and returns what it wrote. It
 // keeps the committed stream when state encodes the same graphs: only map
-// order and object numbering differ.
+// order, object numbering, and process-global counters differ.
 func kernelWriteState(t *testing.T, dir, name string, state []byte) []byte {
 	old, err := os.ReadFile(filepath.Join("..", "..", "tests", "golden", "kernelsave", name))
-	var mask statecanon.Mask
+	mask := statecanon.Mask(kernelProcessGlobalsMask)
 	if strings.HasPrefix(name, "goferdirect.") {
-		mask = kernelGoferHostMask
+		mask = func(typ, field string) bool {
+			return kernelProcessGlobalsMask(typ, field) || kernelGoferHostMask(typ, field)
+		}
 	}
 	if err == nil && statecanon.SameGraphMasked(old, state, mask) {
 		state = old
@@ -1996,4 +1998,24 @@ func (kernelLoNetworkArgs) ConfigureNetwork(st inet.Stack) error {
 		kernelLoConfigure(ns.Stack)
 	}
 	return nil
+}
+
+// kernelProcessGlobalsMask names the saved fields whose values come from
+// process-global counters that earlier scenarios advance: the ID of a PID
+// namespace (kernel.lastPIDNSID), the tmpfs size limits derived from host
+// memory, and the host FD of a gofer connection. Which scenarios run before
+// a save, and in what order their kernels make PID namespaces, varies with
+// the host and the run, so a golden stream is kept while only these change.
+// tests/Gvx.Tests/KernelSaveGoldenTests.cs (ProcessGlobals) masks the same
+// fields.
+func kernelProcessGlobalsMask(typ, field string) bool {
+	switch typ {
+	case "pkg/sentry/kernel.PIDNamespace":
+		return field == "id"
+	case "pkg/sentry/fsimpl/tmpfs.filesystem":
+		return field == "maxSizeInPages" || field == "maxInodes"
+	case "pkg/sentry/fsimpl/gofer.filesystemOptions":
+		return field == "fd"
+	}
+	return false
 }
