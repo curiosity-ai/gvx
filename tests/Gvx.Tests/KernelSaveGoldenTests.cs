@@ -155,6 +155,30 @@ public sealed class KernelSaveGoldenTests
         }
     }
 
+    /// <summary>
+    /// SaveTo fails as Go's does after the scripts of the save error
+    /// scenarios (errors.txt).
+    /// </summary>
+    [Fact]
+    public void SaveErrorsMatchGo()
+    {
+        if (!KernelSaveScenario.Supported())
+        {
+            return;
+        }
+        foreach (string line in Golden.Lines("kernelsave", "errors.txt"))
+        {
+            int colon = line.IndexOf(": ", StringComparison.Ordinal);
+            string name = line[..colon];
+            KernelTestFixture f = KernelSaveScenario.Build(name, out IDisposable scope);
+            using (scope)
+            {
+                var e = Assert.Throws<StateException>(() => KernelSaveScenario.Save(f, graphEngine: false));
+                Assert.Equal(line[(colon + 2)..], e.Message);
+            }
+        }
+    }
+
     // Checks the dump f printed, then replays the operations of golden.
     private static void ReplayAfterDump(KernelTestFixture f, string[] golden, string[]? script)
     {

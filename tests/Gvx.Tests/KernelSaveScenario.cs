@@ -50,6 +50,7 @@ internal static class KernelSaveScenario
         ],
         "soerror" => ["sock socket 1 1 0", "sock bind 0 un:/s2", "sock listen 0 1", "sock socket 1 1 0", "sock connect 1 un:/s2", "sock close 0"],
         "keys" => ["key join 1 -", "fork 1", "key join 2 work", "key lookup 2 -3"],
+        "landlock" => ["landlock ruleset 0x1", "landlock ruleset 0x3"],
         _ => throw new ArgumentException(name),
     };
 
@@ -98,6 +99,12 @@ internal static class KernelSaveScenario
         if (line.StartsWith("key ", StringComparison.Ordinal))
         {
             KeyOp(f, line[4..]);
+            return;
+        }
+        if (line.StartsWith("landlock ruleset ", StringComparison.Ordinal))
+        {
+            // A live ruleset that nothing releases.
+            f.K.VFS().NewLandlockRuleset(Convert.ToUInt64(line["landlock ruleset ".Length..], 16));
             return;
         }
         if (!line.StartsWith("sock ", StringComparison.Ordinal))

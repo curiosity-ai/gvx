@@ -368,6 +368,53 @@ func TestGoldenKernelSave(t *testing.T) {
 	}
 }
 
+// kernelSaveErrorScenarios lists scripts after which SaveTo fails. Their
+// errors go to errors.txt, one "<name>: <error>" line each.
+var kernelSaveErrorScenarios = []struct {
+	name   string
+	script []string
+}{
+	// Go cannot save Landlock rulesets and domains yet (vfs.PrepareSave).
+	{"landlock", []string{"landlock ruleset 0x1", "landlock ruleset 0x3"}},
+}
+
+// TestGoldenKernelSaveErrors writes the errors of the save error scenarios
+// to $GVX_GOLDEN_KERNELSAVE/errors.txt.
+func TestGoldenKernelSaveErrors(t *testing.T) {
+	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")
+	if dir == "" {
+		t.Skip("GVX_GOLDEN_KERNELSAVE is not set")
+	}
+	oldReader := rand.Reader
+	rand.Reader = kernelZeroReader{}
+	defer func() { rand.Reader = oldReader }()
+	var out bytes.Buffer
+	for _, sc := range kernelSaveErrorScenarios {
+		kernelBubble(t, func(t *testing.T) {
+			fs := procfsFeatureSet()
+			f := newKernelFixtureOpts(t, bufio.NewWriter(io.Discard), kernelFixtureOpts{bubble: true, featureSet: &fs})
+			var sf *sockFixture
+			for _, line := range sc.script {
+				kernelSaveOp(f, &sf, line)
+			}
+			f.quiesce()
+			f.k.Pause()
+			defer f.k.Unpause()
+			f.k.ReceiveTaskStates()
+			var b bytes.Buffer
+			graph := false
+			err := f.k.SaveTo(f.k.SupervisorContext(), kernelNopWriteCloser{&b}, nil, nil, false, true, nil, vfs.PrepareSaveOptions{}, &graph)
+			if err == nil {
+				t.Fatalf("%s: SaveTo succeeded", sc.name)
+			}
+			fmt.Fprintf(&out, "%s: %v\n", sc.name, err)
+		})
+	}
+	if err := os.WriteFile(filepath.Join(dir, "errors.txt"), out.Bytes(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // kernelWriteState writes state to dir/name and returns what it wrote. It
 // keeps the committed stream when state encodes the same graphs: only map
 // order and object numbering differ.
@@ -437,6 +484,15 @@ func kernelSaveScenario(t *testing.T, script []string) (*kernelFixture, []byte) 
 func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 	if rest, ok := strings.CutPrefix(line, "key "); ok {
 		kernelKeyOp(f, rest)
+		return
+	}
+	if rest, ok := strings.CutPrefix(line, "landlock ruleset "); ok {
+		// A live ruleset that nothing releases.
+		handled, err := strconv.ParseUint(rest, 0, 64)
+		if err != nil {
+			f.t.Fatalf("bad line %q", line)
+		}
+		f.k.VFS().NewLandlockRuleset(handled)
 		return
 	}
 	rest, ok := strings.CutPrefix(line, "sock ")
