@@ -293,7 +293,7 @@ public interface ISender
 }
 
 /// <summary>A queued message (Go message).</summary>
-internal sealed class Message
+internal sealed partial class Message
 {
     public Memory<byte> Data;
     public ControlMessages Control;
@@ -307,7 +307,7 @@ internal sealed class Message
 }
 
 /// <summary>A reference-counted message queue (Go queue).</summary>
-internal sealed class MessageQueue : ICheckedObject
+internal sealed partial class MessageQueue : ICheckedObject
 {
     private AtomicRefCount _refs;
     private readonly HostLock _mu = new();
@@ -527,7 +527,7 @@ internal sealed class MessageQueue : ICheckedObject
 }
 
 /// <summary>A receiver over a message queue (Go queueReceiver).</summary>
-internal class QueueReceiver : IReceiver
+internal partial class QueueReceiver : IReceiver
 {
     public QueueReceiver(MessageQueue readQueue)
     {
@@ -590,10 +590,13 @@ internal class QueueReceiver : IReceiver
 }
 
 /// <summary>A stream receiver that coalesces messages (Go streamQueueReceiver).</summary>
-internal sealed class StreamQueueReceiver(MessageQueue readQueue) : QueueReceiver(readQueue)
+internal sealed partial class StreamQueueReceiver(MessageQueue readQueue) : QueueReceiver(readQueue)
 {
     private readonly HostLock _mu = new();
     private Memory<byte> _buffer;
+
+    // Go's buffer is nil until the first message loads; it stays non-nil after.
+    private bool _bufferSet;
     private ControlMessages _control;
     private Address _addr;
 
@@ -648,6 +651,7 @@ internal sealed class StreamQueueReceiver(MessageQueue readQueue) : QueueReceive
                 }
                 notify = n;
                 _buffer = m!.Data;
+                _bufferSet = true;
                 _control = m.Control;
                 _addr = m.Address;
             }
@@ -686,6 +690,7 @@ internal sealed class StreamQueueReceiver(MessageQueue readQueue) : QueueReceive
                 }
                 notify = notify || n;
                 _buffer = m!.Data;
+                _bufferSet = true;
                 _control = m.Control;
                 _addr = m.Address;
                 if (args.Creds)
@@ -751,7 +756,7 @@ internal interface ISenderEndpoint
 }
 
 /// <summary>A sender over a message queue (Go queueSender).</summary>
-internal sealed class QueueSender : ISender
+internal sealed partial class QueueSender : ISender
 {
     public QueueSender(ISenderEndpoint endpoint, MessageQueue writeQueue)
     {
@@ -819,7 +824,7 @@ internal sealed class StackHandler : IStackHandler
 }
 
 /// <summary>State and behavior shared by Unix socket endpoints (Go baseEndpoint).</summary>
-public abstract class BaseEndpoint : DefaultSocketOptionsHandler, ISenderEndpoint
+public abstract partial class BaseEndpoint : DefaultSocketOptionsHandler, ISenderEndpoint
 {
     internal const long MinimumBufferSize = 4 << 10;
     internal const long DefaultBufferSize = 208 << 10;
@@ -855,9 +860,13 @@ public abstract class BaseEndpoint : DefaultSocketOptionsHandler, ISenderEndpoin
     /// <summary>Releases a nested endpoint lock.</summary>
     public void NestedUnlock() => _mu.Exit();
 
+    // Go: the ops.InitHandler call of NewConnectioned and of the afterLoad hooks.
+    private protected void InitHandler() =>
+        _ops.InitHandler(this, StackHandler.Instance, static _ => s_sendLimits, static _ => s_receiveLimits);
+
     private protected void InitOptions(long sendBufferSize)
     {
-        _ops.InitHandler(this, StackHandler.Instance, static _ => s_sendLimits, static _ => s_receiveLimits);
+        InitHandler();
         _ops.SetSendBufferSize(sendBufferSize, notify: false);
         _ops.SetReceiveBufferSize(DefaultBufferSize, notify: false);
     }

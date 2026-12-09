@@ -39,7 +39,7 @@ public interface ISCMRights : IRightsControlMessage
 }
 
 /// <summary>An SCM_CREDENTIALS control message (Go: scmCredentials).</summary>
-internal sealed class ScmCredentials(Dictionary<PIDNamespace, ThreadID> pids, KUID kuid, KGID kgid) : ISCMCredentials
+internal sealed partial class ScmCredentials(Dictionary<PIDNamespace, ThreadID> pids, KUID kuid, KGID kgid) : ISCMCredentials
 {
     // The peer's PID in every PID namespace in which it is visible.
     private readonly Dictionary<PIDNamespace, ThreadID> _pids = pids;

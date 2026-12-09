@@ -40,6 +40,12 @@ public sealed partial class Task
         return CanTraceWithMM(target, attach, targetMM, targetUserDumpable);
     }
 
+    /// <summary>
+    /// Whether the task's Landlock domain allows it to access target in the
+    /// ptrace sense, that is, whether it has no domain (Go: landlockMayTrace).
+    /// </summary>
+    internal bool LandlockMayTrace(Task target) => LandlockDomain() is null;
+
     private bool CanTraceWithMM(Task target, bool attach, MemoryManager? targetMM, bool targetUserDumpable)
     {
         if (Tg == target.Tg)
@@ -50,7 +56,7 @@ public sealed partial class Task
         {
             return false;
         }
-        if (!Auth.Auth.LandlockCanPtrace(Credentials().LandlockDomain, target.Credentials().LandlockDomain))
+        if (!LandlockMayTrace(target))
         {
             return false;
         }

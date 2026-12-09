@@ -30,6 +30,7 @@ internal static class ModelDispatch
             KernelPkg.Kernel k => k.ToModel(s),
             KernelPkg.IntervalTimer it => it.ToModel(s),
             Ktime.SampledTimer st => st.ToModel(s),
+            Ktime.SyntheticTimer st => st.ToModel(s),
             KernelPkg.Auth.UserNamespace u => u.ToModel(s),
             KernelPkg.UserNamespaceAdapter a => a.UserNamespace().ToModel(s),
             KernelPkg.PIDNamespace p => p.ToModel(s),
@@ -43,6 +44,13 @@ internal static class ModelDispatch
             KernelPkg.PidFD fd => fd.ToModel(s),
             KernelPkg.Pipe.VFSPipe p => p.ToModel(s),
             Fsimpl.Pipefs.PipefsInode i => i.ToModel(s),
+            global::Gvx.Sentry.Socket.Unix.Socket u => u.ToModel(s),
+            global::Gvx.Sentry.Socket.Unix.Transport.ConnectionedEndpoint e => e.ToModel(s),
+            global::Gvx.Sentry.Socket.Unix.Transport.ConnectionlessEndpoint e => e.ToModel(s),
+            global::Gvx.Sentry.Socket.Unix.Transport.QueueReceiver r => r.ToModel(s),
+            global::Gvx.Sentry.Socket.Unix.Transport.QueueSender q => q.ToModel(s),
+            global::Gvx.Sentry.Socket.Control.ScmCredentials c => c.ToModel(s),
+            Fsimpl.Sockfs.SockfsInode i => i.ToModel(s),
             Vfs.AnonFilesystemType t => s.Add(t, new MV.AnonFilesystemType()),
             // Go holds these filesystem types by value.
             Fsimpl.Nsfs.NsfsFilesystemType or Fsimpl.Pipefs.PipefsFilesystemType or Fsimpl.Sockfs.SockfsFilesystemType => s.IfaceByValue(live),
@@ -146,6 +154,7 @@ internal static class ModelDispatch
         Tmpfs.RegularFileFD f => f.ToModel(s).fileDescription.vfsfd,
         KernelPkg.Pipe.VFSPipeFD f => f.ToModel(s).vfsfd,
         KernelPkg.PidFD f => f.ToModel(s).vfsFD,
+        global::Gvx.Sentry.Socket.Unix.Socket u => u.ToModel(s).vfsfd,
         _ => throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

@@ -161,7 +161,7 @@ public sealed partial class Task
         {
             return false;
         }
-        if (!Auth.Auth.LandlockCanPtrace(Credentials().LandlockDomain, target.Credentials().LandlockDomain))
+        if (!LandlockMayTrace(target))
         {
             return false;
         }
@@ -329,7 +329,7 @@ public sealed partial class Task
                 // immediately detached by an invisible ancestor.
                 return Errno.NOERRNO;
             }
-            if (ParentField.Credentials().LandlockDomain is not null)
+            if (!ParentField.LandlockMayTrace(this))
             {
                 return Errno.EPERM;
             }

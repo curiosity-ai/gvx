@@ -67,7 +67,9 @@ internal sealed class Controller
         Srv.Register(new Proc { Kernel = l.K });
         Srv.Register(new Usage { Kernel = l.K });
         Srv.Register(new Metrics());
-        Srv.Register<Empty, string>("debug.Stacks", _ => Log.Stacks(true), SentryapiJson.Default.Empty, SentryapiJson.Default.String, () => new Empty());
+        // The contracts resolve on the first call; building the network
+        // contract's type info costs milliseconds at start-up.
+        Srv.Register<Empty, string>("debug.Stacks", _ => Log.Stacks(true), () => SentryapiJson.Default.Empty, () => SentryapiJson.Default.String, () => new Empty());
         if (l.K.RootNetworkNamespace()?.Stack() is NetstackStack eps)
         {
             var n = new Network { Stack = eps.TcpipStack, Kernel = l.K };
@@ -75,7 +77,7 @@ internal sealed class Controller
             {
                 n.CreateLinksAndRoutes(a);
                 return new Empty();
-            }, SentryapiJson.Default.CreateLinksAndRoutesArgs, SentryapiJson.Default.Empty, () => new CreateLinksAndRoutesArgs());
+            }, () => SentryapiJson.Default.CreateLinksAndRoutesArgs, () => SentryapiJson.Default.Empty, () => new CreateLinksAndRoutesArgs());
         }
         if (l.Root.Conf.ProfileEnable)
         {

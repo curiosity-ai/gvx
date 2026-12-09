@@ -25,13 +25,16 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"testing/synctest"
 	"time"
+	"unsafe"
 
 	"z.gfire.dev/gvx/pkg/abi"
 	"z.gfire.dev/gvx/pkg/abi/linux"
@@ -41,6 +44,7 @@ import (
 	"z.gfire.dev/gvx/pkg/hostarch"
 	"z.gfire.dev/gvx/pkg/memutil"
 	"z.gfire.dev/gvx/pkg/sentry/arch"
+	"z.gfire.dev/gvx/pkg/sentry/devices/memdev"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/tmpfs"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
@@ -207,6 +211,8 @@ type sysFixture struct {
 	// (strace_golden_test.go): quiesce is synctest.Wait, and the
 	// Timekeeper reads the bubble's fake clock.
 	bubble bool
+	// vars holds the values of load lines.
+	vars map[string]uint64
 }
 
 type sysWorkFunc func(*kernel.Task)
@@ -255,12 +261,30 @@ func (f *sysFixture) syscall(tid int, sysno uint64, args []uint64) {
 }
 
 // quiesce waits until every task is idle in Switch, stopped, blocked, or
-// gone, three polls in a row.
+// gone, three polls in a row. If AIO callbacks are still running then, it
+// waits for them and polls again, because a callback can wake a task.
 func (f *sysFixture) quiesce() {
 	if f.bubble {
 		synctest.Wait()
 		return
 	}
+	f.pollIdle()
+	if wg, state := f.aioGoroutines(); state.Load()>>32 != 0 {
+		wg.Wait()
+		f.pollIdle()
+	}
+}
+
+// aioGoroutines returns the unexported TaskSet.aioGoroutines wait group and
+// its state word (high 32 bits are the counter).
+func (f *sysFixture) aioGoroutines() (*sync.WaitGroup, *atomic.Uint64) {
+	v := reflect.ValueOf(f.k.TaskSet()).Elem().FieldByName("aioGoroutines")
+	wg := (*sync.WaitGroup)(unsafe.Pointer(v.UnsafeAddr()))
+	st := reflect.ValueOf(wg).Elem().FieldByName("state")
+	return wg, (*atomic.Uint64)(unsafe.Pointer(st.UnsafeAddr()))
+}
+
+func (f *sysFixture) pollIdle() {
 	deadline := time.Now().Add(20 * time.Second)
 	stable := 0
 	for stable < 3 {
@@ -297,14 +321,44 @@ func (f *sysFixture) sortedTasks() []*kernel.Task {
 
 // returns prints the syscall returns that arrived, in TID order.
 func (f *sysFixture) returns() {
+	f.printReturns(false)
+}
+
+// printReturns prints the syscall returns that arrived, in TID order. With
+// tok, it prints each positive return as a token $k1, $k2, ... numbered in
+// order of first appearance, and later lines can pass the token.
+func (f *sysFixture) printReturns(tok bool) {
 	f.quiesce()
 	root := f.k.TaskSet().Root
 	for _, t := range f.sortedTasks() {
 		c := f.plat.ctx(t)
 		select {
 		case r := <-c.ret:
-			fmt.Fprintf(f.w, "= %d %d\n", root.IDOfTask(t), int64(r))
+			if tok && int64(r) > 0 {
+				fmt.Fprintf(f.w, "= %d $%s\n", root.IDOfTask(t), f.token(r))
+			} else {
+				fmt.Fprintf(f.w, "= %d %d\n", root.IDOfTask(t), int64(r))
+			}
 		default:
+		}
+	}
+}
+
+// token returns the name of the token whose value is v, making one if
+// needed.
+func (f *sysFixture) token(v uint64) string {
+	if f.vars == nil {
+		f.vars = make(map[string]uint64)
+	}
+	for i := 1; ; i++ {
+		name := fmt.Sprintf("k%d", i)
+		old, ok := f.vars[name]
+		if !ok {
+			f.vars[name] = v
+			return name
+		}
+		if old == v {
+			return name
 		}
 	}
 }
@@ -492,6 +546,9 @@ func (f *sysFixture) copyOut(tid int, addr uint64, b []byte) {
 //	statx <tid> <addr>              print struct statx without its times
 //	fds <tid>                       print the descriptors of tid: fd:status flags, * for close-on-exec
 //	tasks                           print each task: tid, thread group, parent, exit state
+//	load <name> <tid> <addr>        read a u64 that later lines pass as $name (prints nothing)
+//	sysv <tid> <sysno> <args...>    like sys, but prints positive returns as tokens $k1, $k2, ...
+//	enable <feature>                set Kernel.IOUringEnabled (iouring) or LandlockEnabled (landlock), or register cgroup2 or kmsg (with the log clock at 0)
 func (f *sysFixture) op(line string) {
 	fmt.Fprintf(f.w, "> %s\n", line)
 	f.exec(line)
@@ -501,6 +558,13 @@ func (f *sysFixture) op(line string) {
 func (f *sysFixture) exec(line string) {
 	fs := strings.Fields(line)
 	n := func(i int) uint64 {
+		if strings.HasPrefix(fs[i], "$") {
+			v, ok := f.vars[fs[i][1:]]
+			if !ok {
+				f.t.Fatalf("unknown variable %q in %q", fs[i], line)
+			}
+			return v
+		}
 		v, err := strconv.ParseInt(fs[i], 0, 64)
 		if err != nil {
 			u, err2 := strconv.ParseUint(fs[i], 0, 64)
@@ -514,13 +578,13 @@ func (f *sysFixture) exec(line string) {
 	tid := func() int { return int(n(1)) }
 	le := binary.LittleEndian
 	switch fs[0] {
-	case "sys":
+	case "sys", "sysv":
 		var args []uint64
 		for i := 3; i < len(fs); i++ {
 			args = append(args, n(i))
 		}
 		f.syscall(tid(), n(2), args)
-		f.returns()
+		f.printReturns(fs[0] == "sysv")
 	case "str":
 		rest := strings.SplitN(line, " ", 4)
 		text := ""
@@ -583,6 +647,31 @@ func (f *sysFixture) exec(line string) {
 			return true
 		})
 		fmt.Fprintf(f.w, "fds [%s]\n", strings.Join(out, " "))
+	case "enable":
+		// enable <feature>: turn on a kernel feature flag.
+		switch fs[1] {
+		case "iouring":
+			f.k.IOUringEnabled = true
+		case "landlock":
+			f.k.LandlockEnabled = true
+		case "kmsg":
+			// Register /dev/kmsg and pin the kernel log's clock at 0.
+			if err := memdev.RegisterKmsg(f.k.VFS()); err != nil {
+				f.t.Fatalf("RegisterKmsg: %v", err)
+			}
+			v := reflect.ValueOf(f.k.KernelLog()).Elem().FieldByName("now")
+			*(*func() time.Duration)(unsafe.Pointer(v.UnsafeAddr())) = func() time.Duration { return 0 }
+		case "cgroup2":
+			f.k.VFS().MustRegisterFilesystemType(cgroup2fs.Name, &cgroup2fs.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
+		default:
+			f.t.Fatalf("unknown feature in %q", line)
+		}
+	case "load":
+		// load <name> <tid> <addr>: a later argument $name is the u64 at addr.
+		if f.vars == nil {
+			f.vars = make(map[string]uint64)
+		}
+		f.vars[fs[1]] = le.Uint64(f.copyIn(int(n(2)), n(3), 8))
 	case "tasks":
 		f.quiesce()
 		root := f.k.TaskSet().Root

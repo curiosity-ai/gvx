@@ -203,7 +203,8 @@ public sealed partial class EventFile
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
-    public global::Gvx.Sentry.StateModel.Waiter.Queue notifyQueue;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue notifyQueue = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint64 eventSeq;
 }
 

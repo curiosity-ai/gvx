@@ -35,10 +35,11 @@ public sealed partial class LockSet
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/lock.Locks.</summary>
 [Savable("pkg/sentry/fsimpl/lock.Locks")]
-public partial struct Locks
+public sealed partial class Locks
 {
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Lock.LockSet? locks;
-    public global::Gvx.Sentry.StateModel.Waiter.Queue blockedQueue;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue blockedQueue = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/lock.OwnerInfo.</summary>

@@ -73,8 +73,17 @@ public sealed class FilesystemType : IFilesystemType
 }
 
 /// <summary>The identity of a host file (Go: inode).</summary>
-internal sealed class Inode
+internal sealed class Inode : ILandlockSlot
 {
+    // The Landlock object of the file (Go: landlock).
+    private LandlockFileSlot _landlock;
+
+    public LandlockObject? LandlockLookup() => _landlock.Lookup();
+
+    public void LandlockStoreLocked(LandlockObject obj) => _landlock.Store(obj);
+
+    public void LandlockRemoveLocked(LandlockObject obj) => _landlock.Remove(obj);
+
     public readonly HostfsFilesystem Fs;
     private HostID _id;
     private bool _virtual;
@@ -685,6 +694,8 @@ internal sealed class HostfsDentry : IDentryImpl
     }
 
     public void OnZeroWatches(IContext ctx) => Fs.Ws.UnwatchDentry(this);
+
+    public ILandlockSlot? LandlockSlot() => Inode;
 
     /// <summary>openHost: opens the host file for this name.</summary>
     public Errno OpenHost(int flags, out HostHandle? h)
