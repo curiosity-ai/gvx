@@ -189,6 +189,11 @@ internal static class KernelSaveScenario
         [
             "ipc shmget 1234 8192 0x3b6", "ipc shmat", "ipc poke 0 68656c6c6f", "ipc shmget 0 4096 0x1b6", "ipc shmat", "fork 1",
         ],
+        "cgroup2" =>
+        [
+            "fs mount cgroup2", "fs mkdir 0 c1 0o755", "fs open 0 c1 0x10000", "fs open 0 c1/cgroup.events 0", "sock fread 1 5",
+            "fs open 0 c1/cgroup.type 0", "fs open 0 c1/cgroup.freeze 0", "fs open 0 c1/cgroup.max.depth 0",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -350,6 +355,11 @@ internal static class KernelSaveScenario
         [
             "ipc peek 1 5", "ipc poke 1 4a", "ipc peek 0 5", "ipc shmget 1234 0 0", "ipc shmget 1234 8192 0x7b6", "ipc shmat",
             "ipc peek 2 2", "exit 2 0", "wait 1 2 0x0",
+        ],
+        "cgroup2" =>
+        [
+            "sock fread 1 64", "sock fread 2 64", "sock fread 3 64", "sock fread 4 64", "fs getdents 0", "fs stat 0 cgroup.kill",
+            "fs mkdirat 0 c2 0o755", "fs openat 0 c2/cgroup.events 0", "sock fread 5 64",
         ],
         _ => null,
     };

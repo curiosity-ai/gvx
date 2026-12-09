@@ -34,6 +34,7 @@ import (
 	"z.gfire.dev/gvx/pkg/memutil"
 	"z.gfire.dev/gvx/pkg/sentry/checkpoint"
 	"z.gfire.dev/gvx/pkg/sentry/devices/memdev"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroupfs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/devtmpfs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/ext4lite"
@@ -78,6 +79,8 @@ func kernelRegisterFS(f *kernelFixture, name string) {
 		vfsObj.MustRegisterFilesystemType(name, ext4lite.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	case cgroupfs.Name:
 		vfsObj.MustRegisterFilesystemType(name, &cgroupfs.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
+	case cgroup2fs.Name:
+		vfsObj.MustRegisterFilesystemType(name, &cgroup2fs.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	case tmpfs.Name:
 		// The fixture registers tmpfs.
 	case overlay.Name:

@@ -62,7 +62,7 @@ internal sealed partial class CgroupInterfaceFile(CgroupNode c) : Kernfs.Dynamic
 /// A control file description that remembers the cgroup namespace of the
 /// opener, for nsdelegate checks (Go: interfaceFD).
 /// </summary>
-internal sealed class InterfaceFD : Kernfs.DynamicBytesFD
+internal sealed partial class InterfaceFD : Kernfs.DynamicBytesFD
 {
     public CgroupNamespace? Ns;
 
@@ -344,8 +344,10 @@ internal sealed partial class CgroupStat(CgroupNode c) : IDynamicBytesSource
 }
 
 /// <summary>cgroup.type (Go: cgroupType).</summary>
-internal sealed class CgroupType(CgroupNode c) : IDynamicBytesSource
+internal sealed partial class CgroupType(CgroupNode c) : IDynamicBytesSource
 {
+    internal CgroupNode SavedC => c;
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         if (c.Deleted())
@@ -422,8 +424,10 @@ internal sealed partial class CgroupMaxDepth(CgroupNode c) : CgroupLimitFile(c)
 }
 
 /// <summary>cgroup.kill (Go: cgroupKill).</summary>
-internal sealed class CgroupKill(CgroupNode c) : IWritableDynamicBytesSource
+internal sealed partial class CgroupKill(CgroupNode c) : IWritableDynamicBytesSource
 {
+    internal CgroupNode SavedC => c;
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf) => c.Deleted() ? Errno.ENODEV : Errno.NOERRNO;
 
     public Errno Write(IContext ctx, FileDescription fd, IOSequence src, long offset, out long n)
@@ -457,8 +461,10 @@ internal sealed class CgroupKill(CgroupNode c) : IWritableDynamicBytesSource
 }
 
 /// <summary>cgroup.freeze (Go: cgroupFreeze).</summary>
-internal sealed class CgroupFreeze(CgroupNode c) : IWritableDynamicBytesSource
+internal sealed partial class CgroupFreeze(CgroupNode c) : IWritableDynamicBytesSource
 {
+    internal CgroupNode SavedC => c;
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         if (c.Deleted())
@@ -500,8 +506,10 @@ internal sealed class CgroupFreeze(CgroupNode c) : IWritableDynamicBytesSource
 }
 
 /// <summary>cgroup.events (Go: cgroupEvents).</summary>
-internal sealed class CgroupEvents(CgroupNode c) : IDynamicBytesSource
+internal sealed partial class CgroupEvents(CgroupNode c) : IDynamicBytesSource
 {
+    internal CgroupNode SavedC => c;
+
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         if (c.Deleted())
@@ -570,9 +578,13 @@ public sealed partial class EventFile : Kernfs.DynamicBytesFile
 }
 
 /// <summary>A description of an event file (Go: eventFD).</summary>
-internal sealed class EventFD(EventFile ep, IDynamicBytesSource data) : Kernfs.DynamicBytesFD, IDynamicBytesSource
+internal sealed partial class EventFD(EventFile ep, IDynamicBytesSource data) : Kernfs.DynamicBytesFD, IDynamicBytesSource
 {
     private AtomicUint64 _lastEventSeq;
+
+    internal EventFile SavedEp => ep;
+
+    internal IDynamicBytesSource SavedData => data;
 
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {

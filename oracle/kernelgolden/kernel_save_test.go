@@ -1169,6 +1169,28 @@ var kernelSaveScenarios = []struct {
 		"exit 2 0",
 		"wait 1 2 0x0",
 	}},
+	// A cgroup2 mount with a child cgroup: its event file, partly read,
+	// and the control files of a non-root cgroup.
+	{"cgroup2", []string{
+		"fs mount cgroup2",
+		"fs mkdir 0 c1 0o755",
+		"fs open 0 c1 0x10000",
+		"fs open 0 c1/cgroup.events 0",
+		"sock fread 1 5",
+		"fs open 0 c1/cgroup.type 0",
+		"fs open 0 c1/cgroup.freeze 0",
+		"fs open 0 c1/cgroup.max.depth 0",
+	}, []string{
+		"sock fread 1 64",
+		"sock fread 2 64",
+		"sock fread 3 64",
+		"sock fread 4 64",
+		"fs getdents 0",
+		"fs stat 0 cgroup.kill",
+		"fs mkdirat 0 c2 0o755",
+		"fs openat 0 c2/cgroup.events 0",
+		"sock fread 5 64",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a

@@ -430,7 +430,7 @@ Ported: 336 of 382 packages, 578085 of 914722 non-test Go lines (63.20%).
 - [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines): partial, `Gvx.Sentry/Devices/Tpuproxy/Accel/ (gasket device files, buffer pinning, interrupts, mmap); remaining: checkpoint and restore of open files`
 - [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines): partial, `Gvx.Sentry/Devices/Tpuproxy/Vfio/ (container, TPU group, and PCI device files, DMA pinning, mmap, device remapping types); remaining: checkpoint and restore of open files`
 - [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
-- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model; memory.max enforcer and cpu.max budgets); remaining: the kernel log, reported memory, and task CPU meters of the saved root state, and pausing the enforcer before a save`
+- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model, child cgroups with their base control files, event files, and open control files included; memory.max enforcer and cpu.max budgets); remaining: the control file sources of the cpu, cpuset, io, memory, and pids controllers, the kernel log, reported memory, and task CPU meters of the saved root state, and pausing the enforcer before a save`
 - [x] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): `Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them; save and restore through the state model)`
 - [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [x] `pkg/sentry/fsimpl/fuse` (6024 lines): `Gvx.Sentry/Fsimpl/Fuse/`

@@ -98,9 +98,9 @@ internal sealed partial class RegisteredFilesystemType
         }
         m = s.Add(this, new M.RegisteredFilesystemType());
         // Unless the registration says, Go registers devpts, procfs,
-        // devtmpfs, sysfs, cgroupfs, gofer, overlay, erofs, and fuse by
+        // devtmpfs, sysfs, cgroupfs, cgroup2fs, gofer, overlay, erofs, and fuse by
         // pointer and the other types by value.
-        m.fsType = Opts.GoByPointer ?? FsType is Fsimpl.Erofs.FilesystemType or Fsimpl.Fuse.FilesystemType or Fsimpl.Devpts.FilesystemType or Fsimpl.Proc.FilesystemType or Fsimpl.Devtmpfs.FilesystemType or Fsimpl.Sys.FilesystemType or Fsimpl.Cgroupfs.FilesystemType or Fsimpl.Gofer.FilesystemType or Fsimpl.Overlay.FilesystemType ? s.FsTypePointer(FsType) : s.IfaceByValue(FsType);
+        m.fsType = Opts.GoByPointer ?? FsType is Fsimpl.Erofs.FilesystemType or Fsimpl.Fuse.FilesystemType or Fsimpl.Devpts.FilesystemType or Fsimpl.Proc.FilesystemType or Fsimpl.Devtmpfs.FilesystemType or Fsimpl.Sys.FilesystemType or Fsimpl.Cgroupfs.FilesystemType or Fsimpl.Cgroup2fs.FilesystemType or Fsimpl.Gofer.FilesystemType or Fsimpl.Overlay.FilesystemType ? s.FsTypePointer(FsType) : s.IfaceByValue(FsType);
         m.opts = new M.RegisterFilesystemTypeOptions { AllowUserMount = Opts.AllowUserMount, AllowUserList = Opts.AllowUserList, RequiresDevice = Opts.RequiresDevice };
         return m;
     }

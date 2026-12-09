@@ -529,3 +529,10 @@ pkg/waiter.NoopListener
 *pkg/sentry/devices/memdev.randomFD
 *pkg/sentry/kernel/shm.Shm
 pkg/sentry/kernel/ipc.Object
+*pkg/sentry/fsimpl/cgroup2fs.cgroupType
+*pkg/sentry/fsimpl/cgroup2fs.cgroupKill
+*pkg/sentry/fsimpl/cgroup2fs.cgroupFreeze
+*pkg/sentry/fsimpl/cgroup2fs.cgroupEvents
+*pkg/sentry/fsimpl/cgroup2fs.eventFile
+*pkg/sentry/fsimpl/cgroup2fs.eventFD
+*pkg/sentry/fsimpl/cgroup2fs.interfaceFD
