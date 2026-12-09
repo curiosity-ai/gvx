@@ -16,6 +16,7 @@ using Gvx.Sentry.Fsimpl.Ext4lite;
 using Gvx.Time;
 using Ext4 = Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite;
 using Ext4Volume = Gvx.Sentry.Fsimpl.Ext4lite.Volume;
+using HostErrno = Gvx.Host.HostErrno;
 using LinuxAbi = Gvx.Abi.Linux;
 
 namespace Gvx.Sdk;
@@ -429,7 +430,11 @@ internal readonly record struct VolumeFileStat(uint Mode, long Size, long Blocks
 
     public bool IsDir => (Mode & 0xF000) == 0x4000;
 
-    /// <summary>os.Stat (follow) or os.Lstat into the fields of a Linux struct stat.</summary>
+    /// <summary>
+    /// os.Stat (follow) or os.Lstat: the struct stat of a Unix host
+    /// (UnixHostAbi), or the file attributes of Windows, whose os.FileInfo
+    /// reports the type, the size, and the last write time.
+    /// </summary>
     public static Errno Try(string path, bool follow, out VolumeFileStat st)
     {
         st = default;
@@ -437,21 +442,71 @@ internal readonly record struct VolumeFileStat(uint Mode, long Size, long Blocks
         {
             return Errno.ENOENT;
         }
-        Span<byte> buf = stackalloc byte[256];
-        int r = Posix.Fstatat(LinuxAbi.AT_FDCWD, GoOs.CString(path), buf, follow ? 0 : LinuxAbi.AT_SYMLINK_NOFOLLOW);
+        if (OperatingSystem.IsWindows())
+        {
+            return TryWindows(path, follow, out st);
+        }
+        UnixHostAbi abi = UnixHostAbi.Host;
+        Span<byte> buf = stackalloc byte[UnixHostAbi.StatBufferSize];
+        int r = abi.Fstatat(abi.AtFdcwd, GoOs.CString(path), buf, follow ? 0 : abi.AtSymlinkNofollow);
         if (r < 0)
         {
-            return (Errno)(-r);
+            return HostErrno.FromResult(r);
         }
-        // linux/amd64 and linux/arm64: st_size at 48, st_blocks at 64,
-        // st_mtim at 88; st_mode at 24 (amd64) or 16 (arm64).
-        int modeOff = RuntimeInformation.ProcessArchitecture == Architecture.X64 ? 24 : 16;
-        st = new VolumeFileStat(
-            MemoryMarshal.Read<uint>(buf[modeOff..]),
-            MemoryMarshal.Read<long>(buf[48..]),
-            MemoryMarshal.Read<long>(buf[64..]),
-            MemoryMarshal.Read<long>(buf[88..]),
-            MemoryMarshal.Read<long>(buf[96..]));
+        st = FromUnix(abi, buf);
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>The fields of a struct stat in the layout of abi.</summary>
+    internal static VolumeFileStat FromUnix(UnixHostAbi abi, ReadOnlySpan<byte> buf) => new(
+        abi.Mode(buf),
+        MemoryMarshal.Read<long>(buf[abi.SizeOffset..]),
+        MemoryMarshal.Read<long>(buf[abi.BlocksOffset..]),
+        MemoryMarshal.Read<long>(buf[abi.MtimOffset..]),
+        MemoryMarshal.Read<long>(buf[(abi.MtimOffset + 8)..]));
+
+    // os.Stat on Windows: a directory, a reparse point that Lstat does not
+    // follow (reported as a symbolic link), or a regular file. Go converts
+    // the FILETIME of the last write, which has 100 ns ticks.
+    private static Errno TryWindows(string path, bool follow, out VolumeFileStat st)
+    {
+        st = default;
+        FileSystemInfo fi = Directory.Exists(path) ? new DirectoryInfo(path) : new FileInfo(path);
+        if (!fi.Exists)
+        {
+            return Errno.ENOENT;
+        }
+        if (follow && fi.LinkTarget is not null)
+        {
+            FileSystemInfo? t = fi.ResolveLinkTarget(true);
+            if (t is null || !t.Exists)
+            {
+                return Errno.ENOENT;
+            }
+            fi = t;
+        }
+        uint mode;
+        if (!follow && (fi.Attributes & FileAttributes.ReparsePoint) != 0)
+        {
+            mode = 0xA000;
+        }
+        else if ((fi.Attributes & FileAttributes.Directory) != 0)
+        {
+            mode = 0x4000;
+        }
+        else
+        {
+            mode = 0x8000;
+        }
+        long size = fi is FileInfo f && mode == 0x8000 ? f.Length : 0;
+        long ticks = fi.LastWriteTimeUtc.Ticks - DateTime.UnixEpoch.Ticks;
+        long sec = Math.DivRem(ticks, TimeSpan.TicksPerSecond, out long rem);
+        if (rem < 0)
+        {
+            sec--;
+            rem += TimeSpan.TicksPerSecond;
+        }
+        st = new VolumeFileStat(mode, size, 0, sec, rem * 100);
         return Errno.NOERRNO;
     }
 }
@@ -497,7 +552,7 @@ public static partial class GvxSdk
     /// <summary>os.ReadDir: the entries of dir sorted by name, with whether each is a directory (no symlink follow).</summary>
     internal static List<(string Name, bool IsDir)> ReadDirSorted(string dir)
     {
-        if (GoOs.TryStat(dir, out GoFileInfo di) is var e && e != Errno.NOERRNO)
+        if (HostFiles.TryStat(dir, out HostStat di) is var e && e != Errno.NOERRNO)
         {
             throw new GoPathError("open", dir, e);
         }

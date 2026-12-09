@@ -1,7 +1,10 @@
-// Port of pkg/gvx/ephemeral_volume.go, ephemeral_volume_unix.go, and
-// ephemeral_volume_linux.go: the private scratch images of ephemeral ext4lite
-// volumes. Linux opens an unnamed O_TMPFILE image; when the file system
-// cannot, it creates a staging file and unlinks it under a directory lock.
+// Port of pkg/gvx/ephemeral_volume.go, ephemeral_volume_unix.go,
+// ephemeral_volume_linux.go, ephemeral_volume_darwin.go, and
+// ephemeral_volume_windows.go: the private scratch images of ephemeral
+// ext4lite volumes. Linux opens an unnamed O_TMPFILE image; when the file
+// system cannot, and always on macOS, it creates a staging file and unlinks
+// it under a directory lock (with the flags and stat layout of UnixHostAbi).
+// Windows creates a file that it deletes when the last handle closes.
 
 using System.Security.Cryptography;
 using Gvx.Errors;
@@ -11,6 +14,7 @@ using Gvx.Sentry.Fsimpl.Ext4lite;
 using Microsoft.Win32.SafeHandles;
 using Ext4 = Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite;
 using Ext4Volume = Gvx.Sentry.Fsimpl.Ext4lite.Volume;
+using HostErrno = Gvx.Host.HostErrno;
 using LinuxAbi = Gvx.Abi.Linux;
 
 namespace Gvx.Sdk;
@@ -129,38 +133,43 @@ public static partial class GvxSdk
     /// </summary>
     internal static SafeFileHandle OpenEphemeralStagingFile(string dir)
     {
+        UnixHostAbi abi = UnixHostAbi.Host;
         GoOs.MkdirAll(dir, 0x1C0 /* 0o700 */);
-        int dirFd = GoOs.Open(dir, LinuxAbi.O_RDONLY | LinuxAbi.O_DIRECTORY, 0);
+        int dirFd = Posix.Open(GoOs.CString(dir), abi.ORdonly | abi.ODirectory | abi.OCloexec, 0);
+        if (dirFd < 0)
+        {
+            throw new GoPathError("open", dir, HostErrno.FromResult(dirFd));
+        }
         try
         {
-            int lockFd = OpenAt(dirFd, dir, EphemeralLockFileName, LinuxAbi.O_CREAT | LinuxAbi.O_RDWR, 0x180);
+            int lockFd = OpenAt(abi, dirFd, EphemeralLockFileName, abi.OCreat | abi.ORdwr, 0x180);
             try
             {
-                Errno le = FlockRetry(lockFd, LockEx);
+                Errno le = FlockRetry(abi, lockFd, LockEx);
                 if (le != Errno.NOERRNO)
                 {
                     throw new GvxException(le.HostMessage());
                 }
                 try
                 {
-                    SweepOwnedEphemeralStagingLocked(dir, dirFd);
+                    SweepOwnedEphemeralStagingLocked(abi, dir, dirFd);
                     for (int i = 0; i < 8; i++)
                     {
                         string name = EphemeralStagingPrefix + RandomEphemeralToken() + EphemeralStagingSuffix;
                         int fd;
                         try
                         {
-                            fd = OpenAt(dirFd, dir, name, LinuxAbi.O_RDWR | LinuxAbi.O_CREAT | LinuxAbi.O_EXCL, 0x180);
+                            fd = OpenAt(abi, dirFd, name, abi.ORdwr | abi.OCreat | abi.OExcl, 0x180);
                         }
                         catch (GoPathError e) when (e.Err == Errno.EEXIST)
                         {
                             continue;
                         }
-                        int r = Posix.Unlinkat(dirFd, GoOs.CString(name), 0);
+                        int r = abi.Unlinkat(dirFd, GoOs.CString(name), 0);
                         if (r < 0)
                         {
                             Posix.Close(fd);
-                            throw new GoPathError("unlinkat", name, (Errno)(-r));
+                            throw new GoPathError("unlinkat", name, HostErrno.FromResult(r));
                         }
                         return new SafeFileHandle(fd, ownsHandle: true);
                     }
@@ -168,7 +177,7 @@ public static partial class GvxSdk
                 }
                 finally
                 {
-                    _ = Posix.Flock(lockFd, LockUn);
+                    _ = abi.Flock(lockFd, LockUn);
                 }
             }
             finally
@@ -183,26 +192,27 @@ public static partial class GvxSdk
     }
 
     // os.Root.OpenFile: a name below the root, never through a symbolic link.
-    private static int OpenAt(int dirFd, string dir, string name, int flags, uint mode)
+    private static int OpenAt(UnixHostAbi abi, int dirFd, string name, int flags, uint mode)
     {
         byte[] p = GoOs.CString(name);
         while (true)
         {
-            int fd = Posix.Openat(dirFd, p, flags | LinuxAbi.O_CLOEXEC | LinuxAbi.O_NOFOLLOW, mode);
+            int fd = Posix.Openat(dirFd, p, flags | abi.OCloexec | abi.ONofollow, mode);
             if (fd >= 0)
             {
                 return fd;
             }
-            if (fd == -(int)Errno.EINTR)
+            Errno e = HostErrno.FromResult(fd);
+            if (e == Errno.EINTR)
             {
                 continue;
             }
-            throw new GoPathError("openat", name, (Errno)(-fd));
+            throw new GoPathError("openat", name, e);
         }
     }
 
     // Go: sweepOwnedEphemeralStagingLocked.
-    private static void SweepOwnedEphemeralStagingLocked(string dir, int dirFd)
+    private static void SweepOwnedEphemeralStagingLocked(UnixHostAbi abi, string dir, int dirFd)
     {
         List<(string Name, bool IsDir)> entries;
         try
@@ -214,9 +224,7 @@ public static partial class GvxSdk
             return;
         }
         uint euid = (uint)Posix.Geteuid();
-        Span<byte> st = stackalloc byte[256];
-        int uidOff = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64 ? 28 : 24;
-        int modeOff = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64 ? 24 : 16;
+        Span<byte> st = stackalloc byte[UnixHostAbi.StatBufferSize];
         foreach ((string name, _) in entries)
         {
             if (!IsEphemeralStagingName(name))
@@ -224,38 +232,36 @@ public static partial class GvxSdk
                 continue;
             }
             byte[] cname = GoOs.CString(name);
-            if (Posix.Fstatat(dirFd, cname, st, LinuxAbi.AT_SYMLINK_NOFOLLOW) < 0)
+            if (abi.Fstatat(dirFd, cname, st, abi.AtSymlinkNofollow) < 0)
             {
                 continue;
             }
-            uint mode = System.Runtime.InteropServices.MemoryMarshal.Read<uint>(st[modeOff..]);
-            uint uid = System.Runtime.InteropServices.MemoryMarshal.Read<uint>(st[uidOff..]);
-            if ((mode & 0xF000) != 0x8000 || uid != euid)
+            if ((abi.Mode(st) & 0xF000) != 0x8000 || abi.Uid(st) != euid)
             {
                 continue;
             }
-            int probe = Posix.Openat(dirFd, cname, LinuxAbi.O_RDONLY | LinuxAbi.O_CLOEXEC | LinuxAbi.O_NOFOLLOW, 0);
+            int probe = Posix.Openat(dirFd, cname, abi.ORdonly | abi.OCloexec | abi.ONofollow, 0);
             if (probe < 0)
             {
                 continue;
             }
-            if (FlockRetry(probe, LockEx | LockNb) == Errno.NOERRNO)
+            if (FlockRetry(abi, probe, LockEx | LockNb) == Errno.NOERRNO)
             {
-                _ = Posix.Unlinkat(dirFd, cname, 0);
-                _ = Posix.Flock(probe, LockUn);
+                _ = abi.Unlinkat(dirFd, cname, 0);
+                _ = abi.Flock(probe, LockUn);
             }
             Posix.Close(probe);
         }
     }
 
-    private static Errno FlockRetry(int fd, int op)
+    private static Errno FlockRetry(UnixHostAbi abi, int fd, int op)
     {
         while (true)
         {
-            int r = Posix.Flock(fd, op);
-            if (r != -(int)Errno.EINTR)
+            Errno e = HostErrno.FromResult(abi.Flock(fd, op));
+            if (e != Errno.EINTR)
             {
-                return r < 0 ? (Errno)(-r) : Errno.NOERRNO;
+                return e;
             }
         }
     }

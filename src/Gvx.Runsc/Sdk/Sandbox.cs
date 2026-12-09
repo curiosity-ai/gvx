@@ -281,26 +281,30 @@ public sealed partial class Sandbox : IDisposable
     /// systrap on Linux. The lockdown argument binds Windows vCPU threads to
     /// the restricted token.
     /// </summary>
-    internal static OpenedPlatform OpenPlatform(string requested, bool lockdown, bool allowUnconfinedSystrap)
+    internal static OpenedPlatform OpenPlatform(string requested, bool lockdown, bool allowUnconfinedSystrap) =>
+        OpenPlatform(HostFiles.Goos, requested, lockdown, allowUnconfinedSystrap, BackendHost.Real);
+
+    /// <summary>openPlatform for goos over the backends of host (tests: golden gvxhost).</summary>
+    internal static OpenedPlatform OpenPlatform(string goos, string requested, bool lockdown, bool allowUnconfinedSystrap, IBackendHost host)
     {
-        Opener hardware = HostFiles.Goos switch
+        Opener hardware = goos switch
         {
-            "windows" => (out object? p, out string n) => OpenWHPX(lockdown, out p, out n),
-            "darwin" => OpenHVF,
-            _ => NoHardware,
+            "windows" => (out object? p, out string n) => OpenWHPX(host, lockdown, out p, out n),
+            "darwin" => (out object? p, out string n) => OpenHVF(host, out p, out n),
+            _ => (out object? p, out string n) => NoHardware(goos, out p, out n),
         };
         switch (requested)
         {
             case PlatformType.WHPX:
-                return Single((out object? p, out string n) => OpenWHPX(lockdown, out p, out n));
+                return Single((out object? p, out string n) => OpenWHPX(host, lockdown, out p, out n));
             case PlatformType.HVF:
-                return Single(OpenHVF);
+                return Single((out object? p, out string n) => OpenHVF(host, out p, out n));
             case PlatformType.Systrap:
                 {
-                    Exception? err = GvxSdk.OpenSystrap(out object? p, out string name);
+                    Exception? err = host.OpenSystrap(out object? p, out string name);
                     if (err is not null)
                     {
-                        string hint = GvxSdk.PlatformFailureHint(HostFiles.Goos, err);
+                        string hint = host.Hint(goos, err);
                         if (hint.Length != 0)
                         {
                             throw GvxErrors.Errorf($"{err.Message} ({hint})", err);
@@ -310,9 +314,9 @@ public sealed partial class Sandbox : IDisposable
                     return new OpenedPlatform(p, name, null);
                 }
             case PlatformType.KVM:
-                throw new GvxUnportedException("the kvm platform of pkg/gvx");
+                return Single((out object? p, out string n) => host.OpenKVM(lockdown, out p, out n));
             case PlatformType.Auto:
-                return GvxSdk.OpenPlatformAuto(HostFiles.Goos, hardware, GvxSdk.OpenSystrap, allowUnconfinedSystrap, GvxSdk.PlatformFailureHint);
+                return GvxSdk.OpenPlatformAuto(goos, hardware, host.OpenSystrap, allowUnconfinedSystrap, host.Hint);
             default:
                 throw GvxErrors.Errorf($"{GvxErrors.ErrInvalidConfig.Message}: unknown platform {GoText.Quote(requested)}", GvxErrors.ErrInvalidConfig);
         }
@@ -321,23 +325,29 @@ public sealed partial class Sandbox : IDisposable
     /// <summary>
     /// Routes Windows hostfs opens through the file broker of the lockdown and
     /// binds the restricted token on threads that open host paths (Go:
-    /// lockdown_bridge_windows.go); no effect elsewhere.
+    /// lockdown_bridge_windows.go); no effect elsewhere
+    /// (lockdown_bridge_other.go).
     /// </summary>
     private static void InstallHostLockdownBridges()
     {
-        if (!OperatingSystem.IsWindows())
+        if (OperatingSystem.IsWindows())
         {
-            return;
+            InstallHostLockdownBridges(WindowsBridgeHost.Instance);
         }
-        if (OperatingSystem.IsWindows() && HostlockdownPkg.ActiveWindowsFileBroker() is { } b)
+    }
+
+    /// <summary>installHostLockdownBridges of lockdown_bridge_windows.go over host.</summary>
+    internal static void InstallHostLockdownBridges(IBridgeHost host)
+    {
+        if (host.ActiveWindowsFileBroker() is { } b)
         {
-            Gvx.Fd.WindowsFileBroker.Install(new Gvx.Sentry.Fsimpl.Hostfs.WindowsFileBrokerBridge(b));
+            host.InstallWindowsFileBroker(b);
         }
-        Gvx.Fd.WindowsFileBroker.RegisterThreadBinder(HostlockdownPkg.BindThread);
+        host.RegisterThreadBinder();
     }
 
     // hostlockdown.BindThread as an error-returning thread init.
-    private static Exception? BindThreadError()
+    internal static Exception? BindThreadError()
     {
         try
         {
@@ -366,45 +376,40 @@ public sealed partial class Sandbox : IDisposable
     /// lockdown on, every vCPU thread binds the restricted token of the host
     /// lockdown before it runs guest code.
     /// </summary>
-    private static Exception? OpenWHPX(bool lockdown, out object? plat, out string name)
+    private static Exception? OpenWHPX(IBackendHost host, bool lockdown, out object? plat, out string name)
     {
         plat = null;
         name = "";
-        var opts = new Gvx.Sentry.Platform.Whpx.WhpxOptions();
-        if (lockdown)
-        {
-            opts.ThreadInit = BindThreadError;
-        }
-        Exception? err = Gvx.Sentry.Platform.Whpx.Whpx.NewWithOptions(opts, out Gvx.Sentry.Platform.Whpx.WhpxPlatform? p);
+        Exception? err = host.NewWHPX(lockdown, out object? p);
         if (err is not null)
         {
-            return GvxErrors.Errorf($"gvx: open {Gvx.Sentry.Platform.Whpx.Whpx.PlatformName} backend: {err.Message}", err);
+            return GvxErrors.Errorf($"gvx: open {BackendHost.WHPXName} backend: {err.Message}", err);
         }
         plat = p;
-        name = Gvx.Sentry.Platform.Whpx.Whpx.PlatformName;
+        name = BackendHost.WHPXName;
         return null;
     }
 
     // Go: openHVF.
-    private static Exception? OpenHVF(out object? plat, out string name)
+    private static Exception? OpenHVF(IBackendHost host, out object? plat, out string name)
     {
         plat = null;
         name = "";
-        Exception? err = Gvx.Sentry.Platform.Hvf.Hvf.New(out Gvx.Sentry.Platform.Hvf.HvfPlatform? p);
+        Exception? err = host.NewHVF(out object? p);
         if (err is not null)
         {
-            return GvxErrors.Errorf($"gvx: open {Gvx.Sentry.Platform.Hvf.Hvf.PlatformName} backend: {err.Message}", err);
+            return GvxErrors.Errorf($"gvx: open {BackendHost.HVFName} backend: {err.Message}", err);
         }
         plat = p;
-        name = Gvx.Sentry.Platform.Hvf.Hvf.PlatformName;
+        name = BackendHost.HVFName;
         return null;
     }
 
-    private static Exception? NoHardware(out object? plat, out string name)
+    private static Exception? NoHardware(string goos, out object? plat, out string name)
     {
         plat = null;
         name = "";
-        return GvxErrors.Errorf($"{GvxErrors.ErrPlatformUnavailable.Message}: no hypervisor backend for {HostFiles.Goos}", GvxErrors.ErrPlatformUnavailable);
+        return GvxErrors.Errorf($"{GvxErrors.ErrPlatformUnavailable.Message}: no hypervisor backend for {goos}", GvxErrors.ErrPlatformUnavailable);
     }
 
     /// <summary>
@@ -413,6 +418,11 @@ public sealed partial class Sandbox : IDisposable
     /// </summary>
     internal LockdownOptions LockdownOptions(Action? installSyscallFilter)
     {
+        string ttyPath = "";
+        if (_cfg.TTY || GvxSdk.IsHostTerminal(_cfg.Stdin))
+        {
+            ttyPath = GvxSdk.HostTerminalPath(_cfg.Stdin, _cfg.Stdout);
+        }
         long prebound = 0;
         if (_portForwarder is not null)
         {
@@ -459,7 +469,7 @@ public sealed partial class Sandbox : IDisposable
             AllowOutboundNet = _cfg.NetworkMode == NetworkMode.NAT,
             PrewarmNetwork = _cfg.NetworkMode == NetworkMode.Link,
             AllowBindAttach = _cfg.AllowBindAttach,
-            TTYPath = "",
+            TTYPath = ttyPath,
             InstallSyscallFilter = installSyscallFilter,
             PreboundListeners = prebound,
             AllowLoopbackBind = allowLoopback,

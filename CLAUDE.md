@@ -230,7 +230,8 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.SeccompHost` | Passes a `sock_fprog` pointer to `prctl` and `seccomp(2)`. |
 | `Gvx.Interop.Posix` (`PosixGoferCmd.cs`) | `Chroot` and `Getgroups` through `syscall(2)`, and `SetgroupsAllThreads` through libc `setgroups`, which applies to every thread; spans pinned for the call. |
 | `Gvx.Interop.Win32Oci` | kernel32 `GetFileInformationByHandleEx` (FileIdInfo, FileBasicInfo), `CreateHardLinkW`, and `SetFileInformationByHandle` (FileRenameInfoEx) over stack and pinned buffers, for the pkg/oci layer cache. |
-| `Gvx.Interop.Win32Gvx` | kernel32 `GlobalMemoryStatusEx` (host RAM) and `GetCompressedFileSizeW` (allocated size of a volume image) for pkg/gvx on Windows, over locals. |
+| `Gvx.Interop.Win32Gvx` | kernel32 `GlobalMemoryStatusEx` (host RAM), `GetCompressedFileSizeW` (allocated size of a volume image), `GetConsoleMode`, `SetConsoleMode`, and `GetConsoleScreenBufferInfo` (host terminal), and `MoveFileExW` (publishes a staged directory junction) for pkg/gvx on Windows, over locals. |
+| `Gvx.Interop.Posix.FcntlBuffer` (`PosixTty.cs`) | fcntl(2) whose argument points to a fixed span (F_GETPATH of the macOS host terminal). |
 | `Gvx.Interop.Win32Mem` | kernel32 `VirtualAlloc`, `VirtualFree`, `VirtualLock`, `VirtualUnlock`, and `DiscardVirtualMemory` in this process, for the Windows pgalloc backing. |
 | `Gvx.Interop.Win32Hostfs.LockFileRange`, `UnlockFileRange` | `LockFileEx` and `UnlockFileEx` over a 64-bit length with a stack OVERLAPPED, for the ext4lite volume locks on Windows. |
 | `Gvx.Interop.Posix` (`PosixDarwinMm.cs`) | `DarwinFallocate`, the macOS fallocate emulation of internal/xsys/unix (`ftruncate`, `fcntl(F_PUNCHHOLE)` over a stack struct); `FstatBlocks` reads the Darwin `struct stat`. |

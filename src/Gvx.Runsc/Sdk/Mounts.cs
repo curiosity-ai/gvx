@@ -1163,14 +1163,12 @@ public static partial class GvxSdk
         return legacy;
     }
 
-    // createLegacyVolumeLink: a symbolic link on Unix, a directory junction
-    // on Windows (volume_dir_link_windows.go). .NET creates a symbolic link on
-    // both; a missing link costs only an earlier release the volumes.
+    // Go: _ = createLegacyVolumeLink(legacy, root) (VolumeLink.cs).
     private static void TryCreateLegacyVolumeLink(string legacy, string root)
     {
         try
         {
-            Directory.CreateSymbolicLink(legacy, root);
+            CreateLegacyVolumeLink(legacy, root);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

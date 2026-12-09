@@ -1,0 +1,166 @@
+field darwin amd64 Termios Iflag 0 8
+field darwin amd64 Termios Oflag 8 8
+field darwin amd64 Termios Cflag 16 8
+field darwin amd64 Termios Lflag 24 8
+field darwin amd64 Termios Cc 32 20
+field darwin amd64 Termios Ispeed 56 8
+field darwin amd64 Termios Ospeed 64 8
+size darwin amd64 Termios 72
+field darwin amd64 Winsize Row 0 2
+field darwin amd64 Winsize Col 2 2
+field darwin amd64 Winsize Xpixel 4 2
+field darwin amd64 Winsize Ypixel 6 2
+size darwin amd64 Winsize 8
+field darwin amd64 darwinRawStat_t Dev 0 4
+field darwin amd64 darwinRawStat_t Mode 4 2
+field darwin amd64 darwinRawStat_t Nlink 6 2
+field darwin amd64 darwinRawStat_t Ino 8 8
+field darwin amd64 darwinRawStat_t Uid 16 4
+field darwin amd64 darwinRawStat_t Gid 20 4
+field darwin amd64 darwinRawStat_t Rdev 24 4
+field darwin amd64 darwinRawStat_t Atim 32 16
+field darwin amd64 darwinRawStat_t Mtim 48 16
+field darwin amd64 darwinRawStat_t Ctim 64 16
+field darwin amd64 darwinRawStat_t Btim 80 16
+field darwin amd64 darwinRawStat_t Size 96 8
+field darwin amd64 darwinRawStat_t Blocks 104 8
+field darwin amd64 darwinRawStat_t Blksize 112 4
+field darwin amd64 darwinRawStat_t Flags 116 4
+field darwin amd64 darwinRawStat_t Gen 120 4
+field darwin amd64 darwinRawStat_t Lspare 124 4
+field darwin amd64 darwinRawStat_t Qspare 128 16
+size darwin amd64 darwinRawStat_t 144
+const darwin amd64 TIOCGETA 1078490131
+const darwin amd64 TIOCSETA 2152231956
+const darwin amd64 TIOCGWINSZ 1074295912
+const darwin amd64 F_GETPATH 50
+const darwin amd64 SYS_FCNTL 92
+const darwin amd64 PathMax 1024
+const darwin amd64 IGNBRK 1
+const darwin amd64 BRKINT 2
+const darwin amd64 PARMRK 8
+const darwin amd64 ISTRIP 32
+const darwin amd64 INLCR 64
+const darwin amd64 IGNCR 128
+const darwin amd64 ICRNL 256
+const darwin amd64 IXON 512
+const darwin amd64 OPOST 1
+const darwin amd64 ECHO 8
+const darwin amd64 ECHONL 16
+const darwin amd64 ICANON 256
+const darwin amd64 ISIG 128
+const darwin amd64 IEXTEN 1024
+const darwin amd64 CSIZE 768
+const darwin amd64 PARENB 4096
+const darwin amd64 CS8 768
+const darwin amd64 VMIN 16
+const darwin amd64 VTIME 17
+const darwin amd64 O_RDONLY 0
+const darwin amd64 O_RDWR 2
+const darwin amd64 O_CREAT 512
+const darwin amd64 O_EXCL 2048
+const darwin amd64 O_DIRECTORY 1048576
+const darwin amd64 O_CLOEXEC 16777216
+const darwin amd64 O_NOFOLLOW 256
+const darwin amd64 AT_FDCWD -2
+const darwin amd64 AT_SYMLINK_NOFOLLOW 32
+const darwin amd64 LOCK_EX 2
+const darwin amd64 LOCK_NB 4
+const darwin amd64 LOCK_UN 8
+const darwin amd64 EINTR 4
+const darwin amd64 EEXIST 17
+const darwin amd64 EWOULDBLOCK 35
+field darwin arm64 Termios Iflag 0 8
+field darwin arm64 Termios Oflag 8 8
+field darwin arm64 Termios Cflag 16 8
+field darwin arm64 Termios Lflag 24 8
+field darwin arm64 Termios Cc 32 20
+field darwin arm64 Termios Ispeed 56 8
+field darwin arm64 Termios Ospeed 64 8
+size darwin arm64 Termios 72
+field darwin arm64 Winsize Row 0 2
+field darwin arm64 Winsize Col 2 2
+field darwin arm64 Winsize Xpixel 4 2
+field darwin arm64 Winsize Ypixel 6 2
+size darwin arm64 Winsize 8
+field darwin arm64 darwinRawStat_t Dev 0 4
+field darwin arm64 darwinRawStat_t Mode 4 2
+field darwin arm64 darwinRawStat_t Nlink 6 2
+field darwin arm64 darwinRawStat_t Ino 8 8
+field darwin arm64 darwinRawStat_t Uid 16 4
+field darwin arm64 darwinRawStat_t Gid 20 4
+field darwin arm64 darwinRawStat_t Rdev 24 4
+field darwin arm64 darwinRawStat_t Atim 32 16
+field darwin arm64 darwinRawStat_t Mtim 48 16
+field darwin arm64 darwinRawStat_t Ctim 64 16
+field darwin arm64 darwinRawStat_t Btim 80 16
+field darwin arm64 darwinRawStat_t Size 96 8
+field darwin arm64 darwinRawStat_t Blocks 104 8
+field darwin arm64 darwinRawStat_t Blksize 112 4
+field darwin arm64 darwinRawStat_t Flags 116 4
+field darwin arm64 darwinRawStat_t Gen 120 4
+field darwin arm64 darwinRawStat_t Lspare 124 4
+field darwin arm64 darwinRawStat_t Qspare 128 16
+size darwin arm64 darwinRawStat_t 144
+const darwin arm64 TIOCGETA 1078490131
+const darwin arm64 TIOCSETA 2152231956
+const darwin arm64 TIOCGWINSZ 1074295912
+const darwin arm64 F_GETPATH 50
+const darwin arm64 SYS_FCNTL 92
+const darwin arm64 PathMax 1024
+const darwin arm64 IGNBRK 1
+const darwin arm64 BRKINT 2
+const darwin arm64 PARMRK 8
+const darwin arm64 ISTRIP 32
+const darwin arm64 INLCR 64
+const darwin arm64 IGNCR 128
+const darwin arm64 ICRNL 256
+const darwin arm64 IXON 512
+const darwin arm64 OPOST 1
+const darwin arm64 ECHO 8
+const darwin arm64 ECHONL 16
+const darwin arm64 ICANON 256
+const darwin arm64 ISIG 128
+const darwin arm64 IEXTEN 1024
+const darwin arm64 CSIZE 768
+const darwin arm64 PARENB 4096
+const darwin arm64 CS8 768
+const darwin arm64 VMIN 16
+const darwin arm64 VTIME 17
+const darwin arm64 O_RDONLY 0
+const darwin arm64 O_RDWR 2
+const darwin arm64 O_CREAT 512
+const darwin arm64 O_EXCL 2048
+const darwin arm64 O_DIRECTORY 1048576
+const darwin arm64 O_CLOEXEC 16777216
+const darwin arm64 O_NOFOLLOW 256
+const darwin arm64 AT_FDCWD -2
+const darwin arm64 AT_SYMLINK_NOFOLLOW 32
+const darwin arm64 LOCK_EX 2
+const darwin arm64 LOCK_NB 4
+const darwin arm64 LOCK_UN 8
+const darwin arm64 EINTR 4
+const darwin arm64 EEXIST 17
+const darwin arm64 EWOULDBLOCK 35
+const windows amd64 ENABLE_ECHO_INPUT 4
+const windows amd64 ENABLE_LINE_INPUT 2
+const windows amd64 ENABLE_PROCESSED_INPUT 1
+const windows amd64 ENABLE_VIRTUAL_TERMINAL_INPUT 512
+const windows amd64 ENABLE_PROCESSED_OUTPUT 1
+const windows amd64 ENABLE_VIRTUAL_TERMINAL_PROCESSING 4
+const windows amd64 IO_REPARSE_TAG_MOUNT_POINT 2684354563
+const windows amd64 MAXIMUM_REPARSE_DATA_BUFFER_SIZE 16384
+const windows amd64 FSCTL_SET_REPARSE_POINT 589988
+const windows amd64 GENERIC_READ 2147483648
+const windows amd64 GENERIC_WRITE 1073741824
+const windows amd64 DELETE 65536
+const windows amd64 FILE_SHARE_READ 1
+const windows amd64 FILE_SHARE_WRITE 2
+const windows amd64 FILE_SHARE_DELETE 4
+const windows amd64 OPEN_EXISTING 3
+const windows amd64 CREATE_NEW 1
+const windows amd64 FILE_ATTRIBUTE_NORMAL 128
+const windows amd64 FILE_FLAG_DELETE_ON_CLOSE 67108864
+const windows amd64 FILE_FLAG_BACKUP_SEMANTICS 33554432
+const windows amd64 FILE_FLAG_OPEN_REPARSE_POINT 2097152
+const windows amd64 ERROR_FILE_EXISTS 80
