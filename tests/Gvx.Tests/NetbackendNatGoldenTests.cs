@@ -110,6 +110,20 @@ internal sealed class NatTestInternet : IDisposable
 
     public void Dispose()
     {
+        // Disposing a .NET Socket does not reliably wake a thread blocked in
+        // Accept or ReceiveFrom, and Dispose then waits for that call forever.
+        // shutdown(2) wakes both on Linux: accept fails and recvfrom returns 0.
+        foreach (Socket s in (ReadOnlySpan<Socket>)[Tcp, DnsTcp, Udp, DnsUdp])
+        {
+            try
+            {
+                s.Shutdown(SocketShutdown.Both);
+            }
+            catch (SocketException)
+            {
+                // ENOTCONN on unconnected sockets; Linux still wakes the waiters.
+            }
+        }
         Tcp.Dispose();
         DnsTcp.Dispose();
         Udp.Dispose();
@@ -326,6 +340,11 @@ public sealed class NetbackendNatGoldenTests
                 }
                 catch (Exception e) when (e is SocketException or ObjectDisposedException)
                 {
+                    return;
+                }
+                if (n == 0)
+                {
+                    // Dispose shut the socket down; DNS queries are never empty.
                     return;
                 }
                 byte[] q = buf.AsSpan(0, n).ToArray();
