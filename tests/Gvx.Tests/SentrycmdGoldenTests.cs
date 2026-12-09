@@ -391,9 +391,18 @@ public sealed class SentrycmdGoldenTests
             o.Add($"exit {code}");
             o.Add("stderr " + GoText.Quote(stderr.ToString()));
             o.Add("end");
+            // Boot takes ownership of the spec and umounter descriptors: it
+            // closes them, or wraps them in files whose finalizers close them.
+            // Run those finalizers, then close only what is still open. This
+            // runs alone in a child process, so no other test reuses a number.
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
             foreach (int fd in (ReadOnlySpan<int>)[specFD, umounterFD, usernsR, usernsW])
             {
-                Gvx.Interop.Posix.Close(fd);
+                if (Gvx.Interop.Posix.Fcntl(fd, 1 /* F_GETFD */, 0) >= 0)
+                {
+                    Gvx.Interop.Posix.Close(fd);
+                }
             }
         }
         return o;

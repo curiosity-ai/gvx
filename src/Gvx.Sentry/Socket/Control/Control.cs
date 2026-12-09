@@ -77,9 +77,13 @@ internal sealed partial class ScmCredentials(Dictionary<PIDNamespace, ThreadID> 
 /// The files of an SCM_RIGHTS message (Go: RightsFiles). Each holds a
 /// reference, released when an FD is made or by Release.
 /// </summary>
-public sealed class RightsFiles(List<FileDescription> files) : ISCMRights
+public sealed partial class RightsFiles(List<FileDescription> files) : ISCMRights
 {
     private List<FileDescription> _files = files;
+
+    // The capacity of Go's slice: the length of the backing array that the
+    // slice reaches. Checkpoints save it.
+    private int _cap = files.Count;
 
     /// <summary>The files still held.</summary>
     public int Count => _files.Count;
@@ -99,6 +103,7 @@ public sealed class RightsFiles(List<FileDescription> files) : ISCMRights
         }
         FileDescription[] rf = [.. _files.GetRange(0, (int)n)];
         _files.RemoveRange(0, (int)n);
+        _cap -= (int)n;
         return rf;
     }
 
@@ -109,14 +114,21 @@ public sealed class RightsFiles(List<FileDescription> files) : ISCMRights
         {
             nf.IncRef();
         }
-        return new RightsFiles(nfs);
+        // Go: append(RightsFiles(nil), *fs...), which rounds the capacity
+        // up to a malloc size class.
+        return new RightsFiles(nfs) { _cap = GoAppendCap(nfs.Count) };
     }
+
+    // The capacity of append(nil, n pointers...).
+    private static int GoAppendCap(int n) => (int)GoSliceGrowth.Cap(0, n, 8, noscan: false);
 
     public IRightsControlMessage TransferRights()
     {
         var nfs = _files;
+        int cap = _cap;
         _files = [];
-        return new RightsFiles(nfs);
+        _cap = 0;
+        return new RightsFiles(nfs) { _cap = cap };
     }
 
     public void Release(IContext ctx)
@@ -126,6 +138,7 @@ public sealed class RightsFiles(List<FileDescription> files) : ISCMRights
             f.DecRef(ctx);
         }
         _files = [];
+        _cap = 0;
     }
 }
 

@@ -163,6 +163,11 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
         internal void FillKernfsFromModel(ModelLoader l, M.Filesystem m)
         {
             _vfsfs.FromModel(l, m.vfsfs);
+            if (m.deferredDecRefs.Length != 0)
+            {
+                throw new StateException("kernfs deferred reference drops are not restored by the port");
+            }
+            _deferredDecRefsUsed = m.deferredDecRefs.Array is not null;
             Volatile.Write(ref _nextInoMinusOne, m.nextInoMinusOne.value);
             // The dentries link themselves; the list holds the ends.
             CachedDentries.SetEnds(Dentry.Load(l, m.cachedDentries.head), Dentry.Load(l, m.cachedDentries.tail));
@@ -462,6 +467,16 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
         });
     }
 
+    internal sealed partial class SocketFile
+    {
+        internal static SocketFile? Load(ModelLoader l, M.SocketFile? m) => l.Obj(m, m =>
+        {
+            var f = new SocketFile((global::Gvx.Sentry.Socket.Unix.Transport.IBoundEndpoint?)ModelLoad.Iface(l, m.ep));
+            f.AddInodeModel(l, m.inode);
+            return f;
+        }, (f, m) => f.FillInodeFromModel(l, m.inode));
+    }
+
     internal sealed partial class Directory
     {
         private Directory(ModelLoader l, M.Directory m)
@@ -478,7 +493,7 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             d.Dentry.FillFromModel(l, m.dentry);
             if (m.childMap is not null)
             {
-                d.ChildMap = [];
+                d.ChildMap = new Dictionary<ByteString, Dentry>(Kernfs.NameComparer.Instance);
                 foreach ((ByteString name, M.Dentry? child) in m.childMap)
                 {
                     d.ChildMap[name] = Dentry.Load(l, child)!;

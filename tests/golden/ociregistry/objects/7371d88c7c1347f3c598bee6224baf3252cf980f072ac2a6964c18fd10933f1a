@@ -1,0 +1,1 @@
+{"architecture":"amd64","config":{"Cmd":["/bin/true"],"Env":["C=1"],"Labels":{"env":"C=1"},"WorkingDir":"/w"},"os":"linux","rootfs":{"diff_ids":["sha256:bc8f6ea53153e550ace4f354cd786f6fac5e30a8a1350c387b82e4bf80227623"],"type":"layers"}}

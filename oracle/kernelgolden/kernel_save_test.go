@@ -20,18 +20,25 @@ package kernelgolden
 import (
 	"bufio"
 	"bytes"
+	"encoding/binary"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"unsafe"
 
+	"z.gfire.dev/gvx/pkg/abi/linux"
+	"z.gfire.dev/gvx/pkg/fspath"
 	"z.gfire.dev/gvx/pkg/memutil"
 	"z.gfire.dev/gvx/pkg/rand"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/devpts"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
+	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
 	"z.gfire.dev/gvx/pkg/sentry/pgalloc"
 	"z.gfire.dev/gvx/pkg/sentry/usage"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
@@ -224,6 +231,135 @@ var kernelSaveScenarios = []struct {
 		"wait 1 2 0x0",
 		"pidfdkill 1 0 15 0 0",
 	}},
+	// SCM_RIGHTS messages in flight: pipe ends whose descriptors are
+	// closed, a socket sent over another socket, one file twice in a
+	// message, and rights held by a stream receiver after a peek.
+	{"rights", []string{
+		"sock pair 1 1 0",
+		"pipe 1",
+		"sock fwrite 3 6869",
+		"sock rights 0 0 2 3",
+		"close 1 3",
+		"sock pair 1 2 0",
+		"sock rights 3 0 0",
+		"sock rights 3 0 2 2",
+		"close 1 2",
+		"sock pair 1 1 0",
+		"sock rights 2 0 4",
+		"sock recv 5 2 1",
+	}, []string{
+		"sock recv 1 0 16 64",
+		"sock fread 6 16",
+		"sock fwrite 7 6a6b",
+		"sock fread 6 16",
+		"sock recv 4 0 16 64",
+		"sock recv 4 0 16 20",
+		"sock recv 5 0 16 64",
+		"sock send 8 0 7a",
+		"sock recv 1 0 16",
+		"sock send 10 0 7b",
+		"sock recv 3 0 16",
+		"close 1 7",
+		"sock ready 6",
+	}},
+	// Unix sockets bound to paths and abstract names: a listener with a
+	// pending connection, datagram sockets with queued messages, a
+	// seqpacket listener, and an autobound socket.
+	{"bound", []string{
+		"sock socket 1 1 0",
+		"sock bind 0 un:/s1",
+		"sock listen 0 4",
+		"sock socket 1 1 0",
+		"sock connect 1 un:/s1",
+		"sock socket 1 2 0",
+		"sock bind 2 un:@abs",
+		"sock socket 1 2 0",
+		"sock send 3 0 6162 un:@abs",
+		"sock socket 1 5 0",
+		"sock bind 4 un:@seq",
+		"sock listen 4 1",
+		"sock socket 1 2 0",
+		"sock bind 5 un:/d1",
+		"sock send 3 0 63 un:/d1",
+		"sock socket 1 2 0",
+		"sock bind 6 un:",
+	}, []string{
+		"sock accept 0 0",
+		"sock send 1 0 7878",
+		"sock recv 7 0 16",
+		"sock recv 2 0 16",
+		"sock socket 1 2 0",
+		"sock send 8 0 6d un:@abs",
+		"sock recv 2 0 16",
+		"sock recv 5 0 16",
+		"sock send 8 0 6e un:/d1",
+		"sock recv 5 0 16",
+		"sock bind 8 un:@abs",
+		"sock name 6",
+		"sock name 0",
+		"sock socket 1 5 0",
+		"sock connect 9 un:@seq",
+		"sock accept 4 0",
+		"sock close 2",
+		"sock bind 8 un:@abs",
+		"sock send 6 0 6f un:@abs",
+		"sock recv 8 0 16",
+	}},
+	// A pending SO_ERROR: closing a listener resets its pending
+	// connection.
+	{"soerror", []string{
+		"sock socket 1 1 0",
+		"sock bind 0 un:/s2",
+		"sock listen 0 1",
+		"sock socket 1 1 0",
+		"sock connect 1 un:/s2",
+		"sock close 0",
+	}, []string{
+		"sock ready 1",
+		"sock getopt 1 1 4 4",
+		"sock getopt 1 1 4 4",
+		"sock recv 1 0 16",
+	}},
+	// Session keyrings: an anonymous one shared with a forked child, and a
+	// named one.
+	{"keys", []string{
+		"key join 1 -",
+		"fork 1",
+		"key join 2 work",
+		"key lookup 2 -3",
+	}, []string{
+		"key lookup 1 -3",
+		"key lookup 2 -3",
+		"key join 1 work",
+		"key lookup 1 -3",
+		"key join 2 -",
+		"key lookup 2 -3",
+		"key lookup 1 256",
+	}},
+	// Pseudoterminals: the controlling terminal of task 1's session, with
+	// unread input and output, and a second terminal whose replica is
+	// closed.
+	{"pty", []string{
+		"pty open",
+		"sock fwrite 0 68690a",
+		"sock fwrite 1 6f7574",
+		"pty open",
+		"sock fwrite 2 78",
+		"close 1 3",
+		"fork 1",
+	}, []string{
+		"sock fread 1 16",
+		"sock fread 0 16",
+		"sock fread 1 16",
+		"sock fread 2 16",
+		"sock fwrite 1 7a0a",
+		"sock fread 0 16",
+		"sock ready 0",
+		"sock ready 1",
+		"close 1 0",
+		"sock ready 1",
+		"sock fread 1 16",
+	}},
 }
 
 func TestGoldenKernelSave(t *testing.T) {
@@ -256,6 +392,53 @@ func TestGoldenKernelSave(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+// kernelSaveErrorScenarios lists scripts after which SaveTo fails. Their
+// errors go to errors.txt, one "<name>: <error>" line each.
+var kernelSaveErrorScenarios = []struct {
+	name   string
+	script []string
+}{
+	// Go cannot save Landlock rulesets and domains yet (vfs.PrepareSave).
+	{"landlock", []string{"landlock ruleset 0x1", "landlock ruleset 0x3"}},
+}
+
+// TestGoldenKernelSaveErrors writes the errors of the save error scenarios
+// to $GVX_GOLDEN_KERNELSAVE/errors.txt.
+func TestGoldenKernelSaveErrors(t *testing.T) {
+	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")
+	if dir == "" {
+		t.Skip("GVX_GOLDEN_KERNELSAVE is not set")
+	}
+	oldReader := rand.Reader
+	rand.Reader = kernelZeroReader{}
+	defer func() { rand.Reader = oldReader }()
+	var out bytes.Buffer
+	for _, sc := range kernelSaveErrorScenarios {
+		kernelBubble(t, func(t *testing.T) {
+			fs := procfsFeatureSet()
+			f := newKernelFixtureOpts(t, bufio.NewWriter(io.Discard), kernelFixtureOpts{bubble: true, featureSet: &fs})
+			var sf *sockFixture
+			for _, line := range sc.script {
+				kernelSaveOp(f, &sf, line)
+			}
+			f.quiesce()
+			f.k.Pause()
+			defer f.k.Unpause()
+			f.k.ReceiveTaskStates()
+			var b bytes.Buffer
+			graph := false
+			err := f.k.SaveTo(f.k.SupervisorContext(), kernelNopWriteCloser{&b}, nil, nil, false, true, nil, vfs.PrepareSaveOptions{}, &graph)
+			if err == nil {
+				t.Fatalf("%s: SaveTo succeeded", sc.name)
+			}
+			fmt.Fprintf(&out, "%s: %v\n", sc.name, err)
+		})
+	}
+	if err := os.WriteFile(filepath.Join(dir, "errors.txt"), out.Bytes(), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -311,6 +494,7 @@ func kernelRestore(t *testing.T, f *kernelFixture, state []byte) *kernelFixture 
 // kernelSaveScenario runs script on a fresh fixture kernel and returns the
 // fixture and its SaveTo output.
 func kernelSaveScenario(t *testing.T, script []string) (*kernelFixture, []byte) {
+	kernelKeyNext = 0x100
 	fs := procfsFeatureSet()
 	f := newKernelFixtureOpts(t, bufio.NewWriter(io.Discard), kernelFixtureOpts{bubble: true, featureSet: &fs})
 	var sf *sockFixture
@@ -325,6 +509,23 @@ func kernelSaveScenario(t *testing.T, script []string) (*kernelFixture, []byte) 
 // operation of sock_golden_test.go on task 1; the first one maps the
 // fixture's scratch buffer.
 func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
+	if rest, ok := strings.CutPrefix(line, "key "); ok {
+		kernelKeyOp(f, rest)
+		return
+	}
+	if line == "pty open" {
+		kernelPtyOpen(f)
+		return
+	}
+	if rest, ok := strings.CutPrefix(line, "landlock ruleset "); ok {
+		// A live ruleset that nothing releases.
+		handled, err := strconv.ParseUint(rest, 0, 64)
+		if err != nil {
+			f.t.Fatalf("bad line %q", line)
+		}
+		f.k.VFS().NewLandlockRuleset(handled)
+		return
+	}
 	rest, ok := strings.CutPrefix(line, "sock ")
 	if !ok {
 		f.op(line)
@@ -335,6 +536,106 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 		(*sf).scratch = f.mmap(1)
 	}
 	(*sf).sockOp(rest)
+}
+
+// kernelPts holds the devpts mount of each fixture, and kernelPtys the
+// number of terminals each has opened.
+var (
+	kernelPts  = map[*kernelFixture]*vfs.Mount{}
+	kernelPtys = map[*kernelFixture]int{}
+)
+
+// kernelPtyOpen opens a new pseudoterminal on a disconnected devpts mount
+// for task 1: the master (ptmx) and then the replica, which becomes the
+// controlling terminal of task 1's session. It prints both descriptors.
+func kernelPtyOpen(f *kernelFixture) {
+	fmt.Fprintf(f.w, "> pty open\n")
+	vfsObj := f.k.VFS()
+	mnt := kernelPts[f]
+	if mnt == nil {
+		vfsObj.MustRegisterFilesystemType(devpts.Name, &devpts.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true})
+		var err error
+		mnt, err = vfsObj.MountDisconnected(f.k.SupervisorContext(), f.creds, "", devpts.Name, &vfs.MountOptions{})
+		if err != nil {
+			f.t.Fatalf("MountDisconnected: %v", err)
+		}
+		kernelPts[f] = mnt
+	}
+	idx := kernelPtys[f]
+	kernelPtys[f]++
+	var out string
+	f.run(1, func(t *kernel.Task) {
+		root := vfs.MakeVirtualDentry(mnt, mnt.Root())
+		open := func(path string) int32 {
+			pop := vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse(path)}
+			file, err := vfsObj.OpenAt(t, t.Credentials(), &pop, &vfs.OpenOptions{Flags: linux.O_RDWR | linux.O_NONBLOCK})
+			if err != nil {
+				f.t.Fatalf("OpenAt(%q): %v", path, err)
+			}
+			defer file.DecRef(t)
+			fd, err := t.NewFDFrom(0, file, kernel.FDFlags{})
+			if err != nil {
+				f.t.Fatalf("NewFDFrom: %v", err)
+			}
+			return fd
+		}
+		m := open("ptmx")
+		r := open(strconv.Itoa(idx))
+		out = fmt.Sprintf("%d %d", m, r)
+	})
+	fmt.Fprintf(f.w, "= %s\n", out)
+}
+
+// kernelKeyNext is the next key ID that kernelKeyReader returns. Each
+// scenario starts it at 0x100.
+var kernelKeyNext uint32
+
+// kernelKeyReader returns kernelKeyNext as a little-endian int32 for each
+// 4 bytes read, then increments it, so key IDs do not depend on the run.
+type kernelKeyReader struct{}
+
+func (kernelKeyReader) Read(p []byte) (int, error) {
+	for i := 0; i+4 <= len(p); i += 4 {
+		binary.LittleEndian.PutUint32(p[i:], kernelKeyNext)
+		kernelKeyNext++
+	}
+	return len(p), nil
+}
+
+// kernelKeyOp runs one key operation on a task and prints the key:
+// "join <tid> <desc>" joins a session keyring ("-" for an anonymous one)
+// and "lookup <tid> <id>" looks a key up (-3 is the session keyring).
+func kernelKeyOp(f *kernelFixture, line string) {
+	fmt.Fprintf(f.w, "> key %s\n", line)
+	fs := strings.Fields(line)
+	tid, _ := strconv.Atoi(fs[1])
+	var out string
+	f.run(tid, func(t *kernel.Task) {
+		old := rand.Reader
+		rand.Reader = kernelKeyReader{}
+		defer func() { rand.Reader = old }()
+		var key *auth.Key
+		var err error
+		switch fs[0] {
+		case "join":
+			var desc *string
+			if fs[2] != "-" {
+				desc = &fs[2]
+			}
+			key, err = t.JoinSessionKeyring(desc)
+		case "lookup":
+			id, _ := strconv.Atoi(fs[2])
+			key, err = t.LookupKey(auth.KeySerial(id))
+		default:
+			f.t.Fatalf("unknown key op %q", line)
+		}
+		if err != nil {
+			out = strconv.FormatInt(kernelErrno(err), 10)
+			return
+		}
+		out = fmt.Sprintf("%d %#x %q %d %d", key.ID, uint64(key.Permissions()), key.Description, key.KUID(), key.KGID())
+	})
+	fmt.Fprintf(f.w, "= %s\n", out)
 }
 
 // kernelSave pauses the fixture's kernel and saves it with the wire engine.

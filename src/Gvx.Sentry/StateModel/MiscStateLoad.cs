@@ -267,7 +267,7 @@ namespace Gvx.Sentry.Inet
             n._root = Load(l, m.root);
             n._isRoot = m.isRoot;
             n._userNS = AuthNS.Load(l, m.userNS)!;
-            n._abstractSockets.FromModel(m.abstractSockets);
+            n._abstractSockets.FromModel(l, m.abstractSockets);
             n._netlinkMcastTable = McastTable.Load(l, m.netlinkMcastTable);
             // Go: afterLoad.
             l.AfterLoad(n.RestoreAfterLoad);
@@ -276,15 +276,24 @@ namespace Gvx.Sentry.Inet
 
     public sealed partial class AbstractSocketNamespace
     {
-        internal void FromModel(M.AbstractSocketNamespace? m)
+        internal void FromModel(ModelLoader l, M.AbstractSocketNamespace? m)
         {
-            if (m?.endpoints is { Count: > 0 })
+            if (m is null)
             {
-                throw new StateException("abstract sockets are not restored by the port");
+                return;
             }
-            if (m?.endpoints is not null)
+            l.Add(m, this);
+            if (m.endpoints is null)
             {
-                Init();
+                return;
+            }
+            Init();
+            foreach ((ByteString name, M.AbstractEndpoint e) in m.endpoints)
+            {
+                _endpoints![name] = new AbstractEndpoint(
+                    (global::Gvx.Sentry.Socket.Unix.Transport.IBoundEndpoint)ModelLoad.Iface(l, e.ep)!,
+                    (Refs.ITryRefCounter)ModelLoad.Iface(l, e.socket)!,
+                    e.name);
             }
         }
     }

@@ -21,30 +21,232 @@ using VfsPkg = Gvx.Sentry.Vfs.Vfs;
 namespace Gvx.Sentry.Fsimpl.Hostfs;
 
 /// <summary>
-/// A reference-counted host file descriptor (Go: hostHandle). Linux never
-/// closes handles for a directory rename, so the handle needs no lock.
+/// A reference-counted host file descriptor (Go: hostHandle). On a host that
+/// locks an open directory against a move, a directory rename closes and
+/// reopens the handles below the directory (HandleRegistry); it holds Mu for
+/// writing from the close to the reopen, so no caller uses a closed file.
+/// Lock order: Workspace.Mu, FileData.DataMu, then HostHandle.Mu.
 /// </summary>
-internal sealed class HostHandle(int fd, int flags)
+internal sealed class HostHandle
 {
     private int _refs = 1;
 
-    public int FD { get; } = fd;
+    // Mu protects _fd and Err. A mutable struct: never readonly.
+    internal Gvx.Sync.RWMutex Mu;
+    private int _fd;
 
-    /// <summary>The access mode of the host open.</summary>
-    public int Flags { get; } = flags & HostRoot.O_ACCMODE;
+    /// <summary>The cause when the handle did not reopen after a directory rename; the descriptor is closed then.</summary>
+    internal Errno Err;
+
+    /// <summary>The last reference dropped and the descriptor closed.</summary>
+    internal bool Dead;
+
+    /// <summary>The mapped-page cache that writes back through the handle (Go: owner).</summary>
+    internal FileData? Owner;
+
+    // reg never changes after the registry adds the handle; Reg.Mu protects Path and Seq.
+    internal HandleRegistry? Reg;
+    internal string Path = "";
+    internal ulong Seq;
+
+    /// <summary>Replaces the host sync when set; tests inject failures through it (Go: syncFn).</summary>
+    internal Func<Errno>? SyncFn;
+
+    public HostHandle(int fd, int flags)
+    {
+        _fd = fd;
+        Flags = flags & HostRoot.O_ACCMODE;
+    }
+
+    /// <summary>The descriptor. Callers outside a quiesce use Acquire instead.</summary>
+    public int FD => _fd;
+
+    /// <summary>The access mode of the host open; a reopen uses it again.</summary>
+    public int Flags { get; }
+
+    /// <summary>Replaces the descriptor after a reopen; the caller holds Mu for writing.</summary>
+    internal void SetFD(int fd) => _fd = fd;
 
     public void IncRef() => Interlocked.Increment(ref _refs);
 
-    /// <summary>Drops a reference; the last one closes the host file.</summary>
-    public Errno DecRef() => Interlocked.Decrement(ref _refs) != 0 ? Errno.NOERRNO : HostRoot.FromResult(Interop.Posix.Close(FD));
+    /// <summary>
+    /// Drops a reference; the last one closes the host file. It waits for a
+    /// directory rename that holds the handle.
+    /// </summary>
+    public Errno DecRef()
+    {
+        if (Interlocked.Decrement(ref _refs) != 0)
+        {
+            return Errno.NOERRNO;
+        }
+        Reg?.Remove(this);
+        Mu.Lock();
+        try
+        {
+            Dead = true;
+            return Err != Errno.NOERRNO ? Errno.NOERRNO : HostRoot.CloseFd(_fd);
+        }
+        finally
+        {
+            Mu.Unlock();
+        }
+    }
 
-    public Errno ReadAt(Span<byte> p, long off, out int n) => HostRoot.ReadAt(FD, p, off, out n);
+    /// <summary>
+    /// acquire: the descriptor with Mu held for reading. On success the caller
+    /// calls Release after the host call. It fails when a directory rename
+    /// could not reopen the file. A handle without a registry is never closed
+    /// under a user, so it skips the lock.
+    /// </summary>
+    public Errno Acquire(out int fd)
+    {
+        if (Reg is null)
+        {
+            fd = _fd;
+            return Errno.NOERRNO;
+        }
+        Mu.RLock();
+        if (Err != Errno.NOERRNO)
+        {
+            Errno err = Err;
+            Mu.RUnlock();
+            fd = -1;
+            return err;
+        }
+        fd = _fd;
+        return Errno.NOERRNO;
+    }
 
-    public Errno WriteAt(ReadOnlySpan<byte> p, long off, out int n) => HostRoot.WriteAt(FD, p, off, out n);
+    /// <summary>release: ends a use that a successful Acquire began.</summary>
+    public void Release()
+    {
+        if (Reg is not null)
+        {
+            Mu.RUnlock();
+        }
+    }
 
-    public Errno Fstat(out HostInfo info) => HostRoot.FstatInfo(FD, out info);
+    public Errno ReadAt(Span<byte> p, long off, out int n)
+    {
+        Errno err = Acquire(out int fd);
+        if (err != Errno.NOERRNO)
+        {
+            n = 0;
+            return err;
+        }
+        err = HostRoot.ReadAt(fd, p, off, out n);
+        Release();
+        return err;
+    }
 
-    public Errno Sync() => HostRoot.Fsync(FD);
+    public Errno WriteAt(ReadOnlySpan<byte> p, long off, out int n)
+    {
+        Errno err = Acquire(out int fd);
+        if (err != Errno.NOERRNO)
+        {
+            n = 0;
+            return err;
+        }
+        err = HostRoot.WriteAt(fd, p, off, out n);
+        Release();
+        return err;
+    }
+
+    public Errno Fstat(out HostInfo info)
+    {
+        Errno err = Acquire(out int fd);
+        if (err != Errno.NOERRNO)
+        {
+            info = default;
+            return err;
+        }
+        err = HostRoot.FstatInfo(fd, out info);
+        Release();
+        return err;
+    }
+
+    /// <summary>
+    /// sync: flushes the host file. A host that needs write access to flush
+    /// (Windows) skips a read-only handle, which never wrote the file.
+    /// </summary>
+    public Errno Sync()
+    {
+        Errno err = Acquire(out int fd);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            if (SyncFn is { } f)
+            {
+                return f();
+            }
+            if (HostRoot.FlushNeedsWrite && Flags == HostRoot.O_RDONLY)
+            {
+                return Errno.NOERRNO;
+            }
+            return HostRoot.Fsync(fd);
+        }
+        finally
+        {
+            Release();
+        }
+    }
+
+    public Errno Ftruncate(long size)
+    {
+        Errno err = Acquire(out int fd);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = HostRoot.SetFileSize(fd, size);
+        Release();
+        return err;
+    }
+
+    public Errno Fallocate(uint mode, long off, long length)
+    {
+        Errno err = Acquire(out int fd);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = HostRoot.Fallocate(fd, mode, off, length);
+        Release();
+        return err;
+    }
+
+    /// <summary>Runs fn on the live descriptor.</summary>
+    public Errno With(Func<int, Errno> fn)
+    {
+        Errno err = Acquire(out int fd);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            return fn(fd);
+        }
+        finally
+        {
+            Release();
+        }
+    }
+
+    /// <summary>guestEnd: ends a guest mutation of ino that went through this handle.</summary>
+    public void GuestEnd(Inode ino)
+    {
+        if (Acquire(out int fd) != Errno.NOERRNO)
+        {
+            ino.GuestEnd(default, false);
+            return;
+        }
+        ino.GuestEndFd(fd);
+        Release();
+    }
 }
 
 /// <summary>The mapped-page cache of a regular file (Go: fileData).</summary>
@@ -116,6 +318,7 @@ internal sealed class FileData : Cache, ICacheBackend
             _size = info.Size;
             Chunks = [];
         }
+        Volatile.Write(ref h.Owner, this);
         h.IncRef();
         HostHandle? old = _mh;
         _mh = h;
@@ -192,7 +395,7 @@ internal sealed class FileData : Cache, ICacheBackend
         {
             if (began)
             {
-                _ino.GuestEndFd(_mh.FD);
+                _mh.GuestEnd(_ino);
             }
         }
         return first;
@@ -748,7 +951,7 @@ internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
             }
             finally
             {
-                ino.GuestEndFd(_h!.FD);
+                _h!.GuestEnd(ino);
             }
         }
     }
@@ -980,7 +1183,7 @@ internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
                 }
                 ino.GuestBegin();
                 err = AllocateFile(_h!, _d.Fs.Ws.Caps.NativeFallocate, mode, (long)offset, (long)length);
-                ino.GuestEndFd(_h!.FD);
+                _h!.GuestEnd(ino);
                 if (err != Errno.NOERRNO)
                 {
                     return TranslateHostError(err);
@@ -1007,7 +1210,7 @@ internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
     {
         if (native)
         {
-            Errno err = HostRoot.Fallocate(h.FD, (uint)mode, off, length);
+            Errno err = h.Fallocate((uint)mode, off, length);
             bool unsupported = err != Errno.NOERRNO && (err == ErrHostUnsupported || (HostErrors(err, out Errno m) && m == Errno.EOPNOTSUPP));
             if (!unsupported)
             {
@@ -1045,7 +1248,7 @@ internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
         {
             return Errno.NOERRNO;
         }
-        return off + length > size ? HostRoot.Ftruncate(h.FD, off + length) : Errno.NOERRNO;
+        return off + length > size ? h.Ftruncate(off + length) : Errno.NOERRNO;
     }
 
     private static bool HostErrors(Errno e, out Errno mapped) => HostfsErrors.HostErrno(e, out mapped);

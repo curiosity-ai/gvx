@@ -204,7 +204,14 @@ public static unsafe partial class Posix
     public static long WriteRaw(int fd, nint addr, ulong len) => Ret(write(fd, (byte*)addr, (nuint)len));
 
     /// <summary>close(2).</summary>
-    public static int Close(int fd) => (int)Ret(close(fd));
+    public static int Close(int fd)
+    {
+        if (FdTrace.Path != null)
+        {
+            FdTrace.BeforeClose(fd);
+        }
+        return (int)Ret(close(fd));
+    }
 
     /// <summary>dup(2).</summary>
     public static int Dup(int fd) => (int)Ret(dup(fd));

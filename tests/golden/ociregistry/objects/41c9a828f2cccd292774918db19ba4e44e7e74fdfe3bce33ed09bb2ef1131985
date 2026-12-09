@@ -1,0 +1,1 @@
+{"schemaVersion":2,"config":{"mediaType":"application/vnd.oci.image.config.v1+json","digest":"sha256:d3f359c04f0f57eb011600decc2bba7c1947944c707ad80b7d5e9dd2c099de26","size":344},"layers":[{"mediaType":"application/vnd.docker.image.rootfs.foreign.diff.tar.gzip","digest":"sha256:e944ebba0bf98b2fdc250da420a7fce61c0113e9955e4aefb252ed2271d48cd6","size":1}]}

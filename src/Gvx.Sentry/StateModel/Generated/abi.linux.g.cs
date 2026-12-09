@@ -18,6 +18,25 @@ public partial struct EBPFInstruction
     public int Immediate;
 }
 
+/// <summary>The saved fields of Go pkg/abi/linux.KernelTermios.</summary>
+[Savable("pkg/abi/linux.KernelTermios")]
+public partial struct KernelTermios
+{
+    public uint InputFlags;
+    public uint OutputFlags;
+    public uint ControlFlags;
+    public uint LocalFlags;
+    public byte LineDiscipline;
+    [GoArray(19)]
+    public byte[] ControlCharacters = new byte[19];
+    public uint InputSpeed;
+    public uint OutputSpeed;
+
+    public KernelTermios()
+    {
+    }
+}
+
 /// <summary>The saved fields of Go pkg/abi/linux.PtraceRegs.</summary>
 [Savable("pkg/abi/linux.PtraceRegs")]
 public partial struct PtraceRegs
@@ -79,4 +98,14 @@ public partial struct SignalStack
     public ulong Addr;
     public uint Flags;
     public ulong Size;
+}
+
+/// <summary>The saved fields of Go pkg/abi/linux.Winsize.</summary>
+[Savable("pkg/abi/linux.Winsize")]
+public partial struct Winsize
+{
+    public ushort Row;
+    public ushort Col;
+    public ushort Xpixel;
+    public ushort Ypixel;
 }

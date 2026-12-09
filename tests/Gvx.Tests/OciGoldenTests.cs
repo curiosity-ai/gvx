@@ -2,6 +2,7 @@ using System.Text;
 using Gvx.Erofs;
 using Gvx.Errors;
 using Gvx.Oci;
+using Image = Gvx.Erofs.Image;
 
 namespace Gvx.Tests;
 

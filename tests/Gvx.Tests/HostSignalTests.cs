@@ -151,7 +151,9 @@ public sealed class HostSignalTests
         Assert.Equal(3UL, v);
         Assert.Equal(Errno.NOERRNO, ev.Close());
         Assert.Equal(1, ctrl.Closed);
-        Assert.Equal(Errno.EBADF, Eventfd.Wrap(ev.FD).Close());
+        // A closed descriptor reports EBADF. Close -1 rather than ev.FD: another
+        // test may have reused that number, and closing it would close theirs.
+        Assert.Equal(Errno.EBADF, Eventfd.Wrap(-1).Close());
         var on = new Ctrl(true);
         Eventfd m = Eventfd.Wrap(-1);
         m.EnableMMIO(System.Runtime.InteropServices.Marshal.UnsafeAddrOfPinnedArrayElement(page, 0), on);

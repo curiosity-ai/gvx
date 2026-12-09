@@ -96,7 +96,11 @@ public static class Oci
     /// the decompressed bytes of every layer of an image. A non-null diff ID
     /// (lowercase hex sha256) verifies the whole decompressed stream.
     /// </summary>
-    internal static CompileStats CompileLayer(Stream src, IImageFile dst, Limits lim, int bs, ByteBudget? image, string? diffID)
+    internal static CompileStats CompileLayer(Stream src, IImageFile dst, Limits lim, int bs, ByteBudget? image, string? diffID) =>
+        CompileLayer(new StreamGoReader(src), dst, lim, bs, image, diffID);
+
+    /// <summary>compileLayer over a Go reader.</summary>
+    internal static CompileStats CompileLayer(IGoReader src, IImageFile dst, Limits lim, int bs, ByteBudget? image, string? diffID)
     {
         IGoReader dec = Decompress.Open(src, lim, out IDisposable? owned);
         try

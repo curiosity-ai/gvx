@@ -1,7 +1,6 @@
 // Port of pkg/sentry/kernel/auth/key.go.
 
 using System.Buffers.Binary;
-using System.Security.Cryptography;
 using System.Text;
 using Gvx.Errors;
 using Gvx.Sync;
@@ -55,7 +54,7 @@ public readonly record struct KeyPermissions(ulong Value)
 }
 
 /// <summary>A keyring key (Go: auth.Key). Only keyrings exist so far.</summary>
-public sealed class Key
+public sealed partial class Key
 {
     public const int MaxKeyDescSize = 4096;
     public const int MaxSetSize = 200;
@@ -193,7 +192,8 @@ public sealed partial class KeySet
         int newID = 0;
         while (newID == 0)
         {
-            RandomNumberGenerator.Fill(b);
+            // Go reads pkg/rand.Reader, which tests replace.
+            Rand.Read(b);
             newID = BinaryPrimitives.ReadInt32LittleEndian(b);
         }
         if (newID < 0)

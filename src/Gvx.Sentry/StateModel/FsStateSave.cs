@@ -127,9 +127,14 @@ namespace Gvx.Sentry.Fsimpl.Kernfs
         internal void FillKernfsModel(ModelSaver s, M.Filesystem m)
         {
             _vfsfs.FillModel(s, m.vfsfs);
-            if (_deferredDecRefs.Count > 0)
+            lock (_deferredDecRefsMu)
             {
-                throw new StateException("kernfs has deferred reference drops; the port cannot save them");
+                if (_deferredDecRefs.Count > 0)
+                {
+                    throw new StateException("kernfs has deferred reference drops; the port cannot save them");
+                }
+                // Go keeps an empty, non-nil slice after the first drop.
+                m.deferredDecRefs = _deferredDecRefsUsed ? new GoSlice<object?>(new object?[1], 0) : default;
             }
             m.nextInoMinusOne = S.U64(Volatile.Read(ref _nextInoMinusOne));
             m.cachedDentries = new M.DentryList { head = CachedDentries.Front()?.ToModel(s), tail = CachedDentries.Back()?.ToModel(s) };
@@ -383,6 +388,7 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             {
                 RegularFile f => f.ToModel(s).inode,
                 Directory d => d.ToModel(s).inode,
+                SocketFile f => f.ToModel(s).inode,
                 _ => throw new StateException($"tmpfs {GetType().Name} inodes are not saved by the port"),
             };
         }
@@ -433,6 +439,21 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             m.memfd = Memfd;
             m.huge = Huge;
             m.size = S.U64(Volatile.Read(ref _size));
+            return m;
+        }
+    }
+
+    internal sealed partial class SocketFile
+    {
+        internal M.SocketFile ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out M.SocketFile m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.SocketFile());
+            FillInodeModel(s, m.inode, m);
+            m.ep = s.Iface(Ep);
             return m;
         }
     }

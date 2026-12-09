@@ -161,3 +161,12 @@ public sealed partial class RegularFileFD
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.FileDescription fileDescription = new();
     public long off;
 }
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/tmpfs.socketFile.</summary>
+[Savable("pkg/sentry/fsimpl/tmpfs.socketFile")]
+public sealed partial class SocketFile
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.Inode inode = new();
+    public object? ep;
+}

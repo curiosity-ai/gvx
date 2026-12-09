@@ -766,8 +766,17 @@ public static unsafe partial class UnixSocket
     [LibraryImport("libc", SetLastError = true)]
     private static partial int accept4(int fd, byte* addr, uint* len, int flags);
 
-    [LibraryImport("libc", SetLastError = true)]
-    private static partial int close(int fd);
+    [LibraryImport("libc", EntryPoint = "close", SetLastError = true)]
+    private static partial int close_libc(int fd);
+
+    private static int close(int fd)
+    {
+        if (FdTrace.Path != null)
+        {
+            FdTrace.BeforeClose(fd);
+        }
+        return close_libc(fd);
+    }
 
     [LibraryImport("libc", SetLastError = true)]
     private static partial int shutdown(int fd, int how);

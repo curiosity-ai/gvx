@@ -86,7 +86,7 @@ public sealed partial class Workspace
         var attr = new POSIXAttr { Mode = Linux.S_IFREG | (perm & 0xFFF), UID = uid, GID = gid };
         Errno err;
         HostInfo info;
-        if (!linkable)
+        if (!linkable && Handles is null)
         {
             err = Host.OpenAnonAt(pin.H, out int afd);
             if (err == Errno.NOERRNO)
@@ -96,21 +96,21 @@ public sealed partial class Workspace
                     err = Host.ChmodAt(-1, "", SanitizeHostMode(perm, false), afd);
                     if (err != Errno.NOERRNO)
                     {
-                        Posix.Close(afd);
+                        HostRoot.Ignore(HostRoot.CloseFd(afd));
                         return err;
                     }
                 }
                 err = HostRoot.FstatInfo(afd, out info);
                 if (err != Errno.NOERRNO)
                 {
-                    Posix.Close(afd);
+                    HostRoot.Ignore(HostRoot.CloseFd(afd));
                     return err;
                 }
                 if (PermModeValue == PermHost)
                 {
                     attr = new POSIXAttr { Mode = Linux.S_IFREG | DefaultPerm(info), UID = info.Uid, GID = info.Gid };
                 }
-                h = new HostHandle(afd, HostRoot.O_RDWR);
+                h = WrapLocked("", afd, HostRoot.O_RDWR);
                 e = new Entry { Attr = attr, Info = info };
                 return Errno.NOERRNO;
             }
@@ -137,7 +137,7 @@ public sealed partial class Workspace
             err = Host.UnlinkAt(pin.H, leaf);
             if (err != Errno.NOERRNO)
             {
-                Posix.Close(fd);
+                HostRoot.Ignore(HostRoot.CloseFd(fd));
                 HostRoot.Ignore(Host.UnlinkAt(pin.H, leaf));
                 leaf = "";
                 return err;
@@ -148,7 +148,7 @@ public sealed partial class Workspace
                 err = Host.ChmodAt(-1, "", SanitizeHostMode(perm, false), fd);
                 if (err != Errno.NOERRNO)
                 {
-                    Posix.Close(fd);
+                    HostRoot.Ignore(HostRoot.CloseFd(fd));
                     return err;
                 }
             }
@@ -156,7 +156,7 @@ public sealed partial class Workspace
         err = HostRoot.FstatInfo(fd, out info);
         if (err != Errno.NOERRNO)
         {
-            Posix.Close(fd);
+            HostRoot.Ignore(HostRoot.CloseFd(fd));
             if (leaf.Length != 0)
             {
                 HostRoot.Ignore(Host.UnlinkAt(pin.H, leaf));
@@ -170,7 +170,7 @@ public sealed partial class Workspace
                 ? new POSIXAttr { Mode = Linux.S_IFREG | DefaultPerm(info), UID = info.Uid, GID = info.Gid }
                 : new POSIXAttr { Mode = Linux.S_IFREG | SanitizeHostMode(perm, false), UID = info.Uid, GID = info.Gid };
         }
-        h = new HostHandle(fd, HostRoot.O_RDWR);
+        h = WrapLocked(leaf.Length != 0 ? JoinRelPath(parentRel, leaf) : "", fd, HostRoot.O_RDWR);
         e = new Entry { Attr = attr, Info = info };
         return Errno.NOERRNO;
     }
@@ -200,7 +200,7 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            h = new HostHandle(fd, flags);
+            h = WrapLocked(JoinRelPath(t.Parent!.Path(), t.Leaf), fd, flags);
             return Errno.NOERRNO;
         }
         finally
@@ -297,6 +297,7 @@ public sealed partial class Workspace
             {
                 ReleasePin(oldPin!);
             }
+            Handles?.MoveFile(JoinRelPath(oldDir, t.Leaf), rel);
             PutRec(KeyOf(rel, info), attr, rel);
             (string parent, string name) = SplitParent(rel);
             SetAlt(parent, name, leaf);
@@ -321,6 +322,7 @@ public sealed partial class Workspace
             }
             if (TmpHostPath(t, out string hostPath) == Errno.NOERRNO)
             {
+                Handles?.Detach(JoinRelPath(t.Parent!.Path(), t.Leaf));
                 HostRoot.Ignore(Host.Unlink(hostPath));
             }
         }

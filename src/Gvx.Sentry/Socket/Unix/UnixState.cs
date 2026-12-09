@@ -4,8 +4,8 @@
 // scmCredentials, and sockfs's inode: live Unix sockets to the state model
 // and back.
 //
-// The port does not save SCM_RIGHTS messages, sockets bound to a host
-// socket, endpoints with a pending SO_ERROR, or socket error queues.
+// The port does not save sockets bound to a host socket or socket error
+// queues (Unix sockets never queue errors).
 
 using Gvx.Sentry.StateModel;
 using Gvx.State;
@@ -68,21 +68,39 @@ namespace Gvx.Sentry.Socket.Unix.Transport
     {
         internal static MT.ControlMessages ToModel(this ControlMessages c, ModelSaver s)
         {
-            if (c.Rights is not null)
-            {
-                throw new StateException("SCM_RIGHTS messages are not saved by the port");
-            }
-            return new MT.ControlMessages { Credentials = s.Iface(c.Credentials) };
+            return new MT.ControlMessages { Rights = s.Iface(c.Rights), Credentials = s.Iface(c.Credentials) };
         }
 
         internal static ControlMessages ControlFromModel(ModelLoader l, MT.ControlMessages m)
         {
-            if (m.Rights is not null)
+            return new ControlMessages
             {
-                throw new StateException("SCM_RIGHTS messages are not restored by the port");
-            }
-            return new ControlMessages { Credentials = (ICredentialsControlMessage?)ModelLoad.Iface(l, m.Credentials) };
+                Rights = (IRightsControlMessage?)ModelLoad.Iface(l, m.Rights),
+                Credentials = (ICredentialsControlMessage?)ModelLoad.Iface(l, m.Credentials),
+            };
         }
+
+        /// <summary>
+        /// The model of a tcpip.Error. Go's errors are pointers to empty
+        /// structs; the port's are singletons.
+        /// </summary>
+        internal static object? ErrorModel(Tcpip.Error? err) => err switch
+        {
+            null => null,
+            Tcpip.ErrConnectionReset => s_connectionReset,
+            _ => throw new StateException($"socket error {err.GetType().Name} is not saved by the port"),
+        };
+
+        // Go's pointers to empty structs share one address: one model each.
+        private static readonly MTcpip.ErrConnectionReset s_connectionReset = new();
+
+        /// <summary>The live tcpip.Error of a model.</summary>
+        internal static Tcpip.Error? ErrorFromModel(object? m) => m switch
+        {
+            null => null,
+            MTcpip.ErrConnectionReset => Tcpip.ErrConnectionReset.Instance,
+            _ => throw new StateException($"socket error {m.GetType().Name} is not restored by the port"),
+        };
 
         /// <summary>The live waiter queue of a model that Go points to, shared by every pointer to it.</summary>
         internal static WaiterQueue LoadWaiterQueue(ModelLoader l, StateModel.Waiter.Queue? m)
@@ -264,10 +282,7 @@ namespace Gvx.Sentry.Socket.Unix.Transport
             m.ops = OptionsModel(_ops.SaveState(), handler);
             lock (_lastErrorMu)
             {
-                if (_lastError is not null)
-                {
-                    throw new StateException("a pending socket error is not saved by the port");
-                }
+                m.lastError = TransportState.ErrorModel(_lastError);
             }
         }
 
@@ -318,10 +333,7 @@ namespace Gvx.Sentry.Socket.Unix.Transport
             PeerField = (ISender?)ModelLoad.Iface(l, m.peer);
             PathField = m.path;
             SendShutdown = m.sendShutdown;
-            if (m.lastError is not null)
-            {
-                throw new StateException("a pending socket error is not restored by the port");
-            }
+            _lastError = TransportState.ErrorFromModel(m.lastError);
             MTcpip.SocketOptions o = m.ops;
             if (o.errQueue.head is not null)
             {
@@ -495,6 +507,39 @@ namespace Gvx.Sentry.Socket.Control
             }
             return new ScmCredentials(pids, new Kernel.Auth.KUID(m.kuid), new Kernel.Auth.KGID(m.kgid));
         }, static (_, _) => { });
+    }
+
+    public sealed partial class RightsFiles
+    {
+        // Go saves the slice: as long as the files held, as large as the
+        // backing array the slice still reaches.
+        internal M.RightsFiles ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out M.RightsFiles m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.RightsFiles());
+            if (_files.Count != 0 || _cap != 0)
+            {
+                var arr = new StateModel.Sentry.Vfs.FileDescription?[Math.Max(_cap, _files.Count)];
+                for (int i = 0; i < _files.Count; i++)
+                {
+                    arr[i] = _files[i].ToModel(s);
+                }
+                m.Value = new GoSlice<StateModel.Sentry.Vfs.FileDescription?>(arr, _files.Count);
+            }
+            return m;
+        }
+
+        internal static RightsFiles? Load(ModelLoader l, M.RightsFiles? m) => l.Obj(m, _ => new RightsFiles([]), (r, m) =>
+        {
+            foreach (StateModel.Sentry.Vfs.FileDescription? fd in m.Value.Span)
+            {
+                r._files.Add(Vfs.FileDescription.Load(l, fd)!);
+            }
+            r._cap = m.Value.Array?.Length ?? 0;
+        });
     }
 }
 

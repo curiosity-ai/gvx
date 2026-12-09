@@ -6,7 +6,7 @@ using Gvx.Errors;
 using Gvx.Host;
 using Gvx.Interop;
 using Gvx.Runsc;
-using LinuxAbi = Gvx.Abi.Linux;
+using LinuxAbi = Gvx.Internal.Gvxshim.ShimAbi;
 
 namespace Gvx.Internal.Gvxshim;
 
@@ -318,7 +318,7 @@ internal sealed class BoundedStream(int fd, string name, ShimContext ctx) : Stre
         var owned = new BoundedStream(duplicate, name, ctx);
         try
         {
-            int r = Posix.Fcntl(duplicate, LinuxAbi.F_SETFL, originalFlags | 0x800 /* O_NONBLOCK */);
+            int r = Posix.Fcntl(duplicate, LinuxAbi.F_SETFL, originalFlags | LinuxAbi.O_NONBLOCK);
             if (r < 0)
             {
                 throw new GoSyscallError(HostErrno.FromResult(r));

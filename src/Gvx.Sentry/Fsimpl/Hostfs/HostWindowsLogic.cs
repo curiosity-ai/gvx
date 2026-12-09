@@ -75,7 +75,7 @@ internal static class WinLogic
     }
 
     // windows.UTF16ToString: stops at a NUL; unpaired surrogates become U+FFFD.
-    private static string Utf16ToWorkspace(ReadOnlySpan<byte> data, int units)
+    internal static string Utf16ToWorkspace(ReadOnlySpan<byte> data, int units)
     {
         var sb = new StringBuilder(units);
         for (int i = 0; i < units; i++)
