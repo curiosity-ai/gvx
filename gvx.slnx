@@ -36,6 +36,7 @@
     <Project Path="tools/Gvx.ShimRunsc.Cli/Gvx.ShimRunsc.Cli.csproj" />
     <Project Path="tools/Gvx.SdkBoot.Cli/Gvx.SdkBoot.Cli.csproj" />
     <Project Path="tools/Gvx.Rungvx.Cli/Gvx.Rungvx.Cli.csproj" />
+    <Project Path="tools/Gvx.SafecopyProbe.Cli/Gvx.SafecopyProbe.Cli.csproj" />
   </Folder>
   <Folder Name="/bench/">
     <Project Path="bench/Gvx.Benchmarks/Gvx.Benchmarks.csproj" />

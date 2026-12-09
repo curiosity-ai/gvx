@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A test executable for Gvx.Interop.SafecopyHost: SafecopyProbeTests runs
+       it under the JIT (the test build) and published with Native AOT, and
+       checks that the safecopy signal handler leaves the runtime's own fault
+       handling unchanged. Not a port of a Go program. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>safecopy-probe</AssemblyName>
+    <RootNamespace>Gvx.SafecopyProbe</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Interop\Gvx.Interop.csproj" />
+  </ItemGroup>
+
+</Project>

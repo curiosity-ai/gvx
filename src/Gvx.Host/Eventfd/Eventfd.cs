@@ -1,8 +1,9 @@
 // Port of pkg/eventfd/eventfd.go and eventfd_unsafe.go. Linux only.
 //
-// The memory-mapped write path writes straight to the address, as the
-// port's safecopy does on every host (see Gvx.Interop.HostMemory); it does
-// not recover from a fault.
+// The memory-mapped write path copies with Gvx.Interop.SafecopyHost where it
+// is installed (linux/amd64), so a fault returns GoErr.SafecopySegv or
+// GoErr.SafecopyBus as Go's safecopy.CopyOut does. Elsewhere it writes
+// straight to the address and does not recover from a fault.
 
 using System.Buffers.Binary;
 using Gvx.Errors;
@@ -120,6 +121,13 @@ public struct Eventfd
         if (!_mmioCtrl!.Enabled())
         {
             throw new EventfdException("MMIO is temporarily disabled");
+        }
+        if (SafecopyHost.Enabled)
+        {
+            Span<byte> buf = stackalloc byte[SizeofUint64];
+            BinaryPrimitives.WriteUInt64LittleEndian(buf, val);
+            SafecopyHost.CopyOut(_mmioAddr, buf, out SafecopyResult f);
+            return f.Signal == 0 ? Errno.NOERRNO : f.Signal == 7 ? GoErr.SafecopyBus : GoErr.SafecopySegv;
         }
         BinaryPrimitives.WriteUInt64LittleEndian(HostMemory.Span(_mmioAddr, SizeofUint64), val);
         return Errno.NOERRNO;

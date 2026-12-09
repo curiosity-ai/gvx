@@ -46,12 +46,25 @@ public static class GoErr
     private static readonly Dictionary<string, Errno> s_dynamicByMessage = [];
     private static readonly List<string> s_dynamic = [];
 
+    /// <summary>
+    /// safecopy.SegvError: a safecopy routine faulted with SIGSEGV. Syscalls
+    /// report EFAULT, as Go's linuxerr unwrapper does.
+    /// </summary>
+    public const Errno SafecopySegv = (Errno)(Base + 9);
+
+    /// <summary>safecopy.BusError: a safecopy routine faulted with SIGBUS. Syscalls report EFAULT.</summary>
+    public const Errno SafecopyBus = (Errno)(Base + 10);
+
+    /// <summary>Reports whether e is a safecopy fault (SafecopySegv or SafecopyBus).</summary>
+    public static bool IsSafecopyFault(this Errno e) => e is SafecopySegv or SafecopyBus;
+
     private static readonly string[] s_messages =
     [
         "", "EOF", "unexpected EOF", "short write", "write beyond end of BlockSeq", "write beyond end of IOSequence",
         "reached limit",
         "memmap.File.MapInternal() is unsupported, fall back to buffered R/W for internally-mapped I/O",
         "context canceled",
+        "SIGSEGV", "SIGBUS",
     ];
 
     /// <summary>

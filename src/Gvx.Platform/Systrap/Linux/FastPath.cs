@@ -6,6 +6,7 @@
 
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Gvx.Interop;
 
 namespace Gvx.Sentry.Platform.Systrap;
 
@@ -127,11 +128,15 @@ internal sealed class FastPath
     private PaddedFlag _usedStubFastPath;
     private PaddedFlag _usedSentryFastPath;
     private PaddedFlag _recentActivity;
-    private PaddedFlag _monitorParked;
-    // A one-slot signal, as Go's buffered channel: a send to a full slot is
-    // dropped without allocating (SemaphoreSlim.Release threw there, and the
-    // exception allocated on the Switch path).
-    private readonly Gvx.Sync.Notification _monitorWakeup = new();
+
+    // The parked flag of the monitor (Go: monitorParked) is also the futex
+    // word it sleeps on, so it lives in pinned memory, alone on its cache
+    // line. Go parks the monitor goroutine on a one-slot channel; a waker
+    // clears the flag and wakes the futex instead. The monitor does not
+    // spin before it sleeps: the wakeup comes from new guest work after an
+    // idle recording period, not from a partner thread about to answer.
+    private readonly int[] _monitorParkedWord = GC.AllocateArray<int>(32, pinned: true);
+    private const int ParkedIndex = 16;
 
     private Action<FastPath> _curState = SentryOffStubOff;
 
@@ -177,14 +182,25 @@ internal sealed class FastPath
         {
             Interlocked.Exchange(ref _recentActivity.Value, 1);
         }
-        if (Volatile.Read(ref _monitorParked.Value) != 0)
+        if (Volatile.Read(ref _monitorParkedWord[ParkedIndex]) != 0)
         {
             WakeMonitor();
         }
     }
 
+    // Only the waker that clears the flag makes the system call, as only one
+    // send fits Go's channel.
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private void WakeMonitor() => _monitorWakeup.Notify();
+    private void WakeMonitor()
+    {
+        // The engine runs on Linux only.
+        if (Interlocked.CompareExchange(ref _monitorParkedWord[ParkedIndex], 0, 1) == 1 && OperatingSystem.IsLinux())
+        {
+            FutexHost.WakePrivate(ParkedAddr(), 1);
+        }
+    }
+
+    private nint ParkedAddr() => Marshal.UnsafeAddrOfPinnedArrayElement(_monitorParkedWord, ParkedIndex);
 
     /// <summary>Blocks the monitor until RecordActivity signals (Go: park).</summary>
     private void Park()
@@ -201,15 +217,16 @@ internal sealed class FastPath
         }
         _curState = SentryOffStubOff;
 
-        // Drop a wakeup of an earlier park cycle.
-        _monitorWakeup.TryReceive();
-        Interlocked.Exchange(ref _monitorParked.Value, 1);
-        // Recheck after announcing the park, against a concurrent RecordActivity.
-        if (Volatile.Read(ref _recentActivity.Value) == 0)
+        // Announce the park, then recheck against a concurrent
+        // RecordActivity: either it sees the flag and wakes the futex, or
+        // this load sees its activity. A waker that cleared the flag makes
+        // the wait return at once (EAGAIN).
+        Interlocked.Exchange(ref _monitorParkedWord[ParkedIndex], 1);
+        while (OperatingSystem.IsLinux() && Volatile.Read(ref _recentActivity.Value) == 0 && Volatile.Read(ref _monitorParkedWord[ParkedIndex]) != 0)
         {
-            _monitorWakeup.Receive();
+            FutexHost.WaitPrivate(ParkedAddr(), 1, -1);
         }
-        Volatile.Write(ref _monitorParked.Value, 0);
+        Volatile.Write(ref _monitorParkedWord[ParkedIndex], 0);
     }
 
     /// <summary>The monitor loop (Go: controlFastPath).</summary>

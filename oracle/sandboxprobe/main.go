@@ -24,6 +24,7 @@
 //	sandboxprobe fs OP...       file operations for volume cases (fsops.go)
 //	sandboxprobe cgroup-cpu     a CPU burner under cgroup v2 cpu.max (cgroup.go)
 //	sandboxprobe cgroup-memory  a memory hog under cgroup v2 memory.max
+//	sandboxprobe sysbench [NAME...]  time system calls (sysbench.go)
 package main
 
 import (
@@ -97,6 +98,10 @@ func main() {
 	}
 	if len(args) >= 1 && args[0] == "ckp" {
 		ckpProbe(args[1:])
+		return
+	}
+	if len(args) >= 1 && args[0] == "sysbench" {
+		sysbench(args[1:])
 		return
 	}
 	if len(args) >= 1 && args[0] == "fs" {

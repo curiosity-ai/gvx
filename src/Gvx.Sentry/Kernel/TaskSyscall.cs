@@ -404,6 +404,11 @@ public sealed partial class Task
         {
             return (int)Errno.EFAULT;
         }
+        if (err.IsSafecopyFault())
+        {
+            // Go: the linuxerr unwrapper that pkg/safecopy registers.
+            return (int)Errno.EFAULT;
+        }
         if (err == GoErr.BufferedIOFallback)
         {
             return (int)Errno.ENODEV;

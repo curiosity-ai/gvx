@@ -907,6 +907,32 @@ internal sealed partial class Dentry
     public Errno CopyMapping(IContext ctx, IMappingSpace ms, AddrRange srcAR, AddrRange dstAR, ulong offset, bool writable) =>
         AddMapping(ctx, ms, dstAR, offset, writable);
 
+    // A host-FD translation stopped at the page-rounded cached size, for hosts
+    // where safecopy cannot recover from SIGBUS. A required range past it is
+    // a bus error (GoErr.EOF), with the part before the end still translated.
+    private Errno TranslateHostFDToEOF(MappableRange required, MappableRange mr, out Translation[] ts, out bool busError)
+    {
+        busError = false;
+        ulong hostEnd = HostArch.PageRoundUp(Inode.Size, out _);
+        if (required.Start >= hostEnd)
+        {
+            ts = [];
+            busError = true;
+            return GoErr.EOF;
+        }
+        if (mr.End > hostEnd)
+        {
+            mr.End = hostEnd;
+        }
+        ts = [new Translation(mr, Inode.MmapFile, mr.Start, AccessType.AnyAccess)];
+        if (required.End > hostEnd)
+        {
+            busError = true;
+            return GoErr.EOF;
+        }
+        return Errno.NOERRNO;
+    }
+
     /// <inheritdoc/>
     public Errno Translate(IContext ctx, MappableRange required, MappableRange optional, AccessType at, out Translation[] ts, out bool busError)
     {
@@ -922,28 +948,16 @@ internal sealed partial class Dentry
                 {
                     mr = RegularFileOps.MaxFillRange(required, optional);
                 }
-                // Go translates past the end of the host file and relies on
-                // safecopy to stop a copy-on-write copy at the first page that
-                // raises SIGBUS. The port cannot recover from a fault in the
-                // sentry, so it stops at the page-rounded size, as the page
+                // The translation runs past the end of the host file; a
+                // copy-on-write copy stops at the first page that raises
+                // SIGBUS, which safecopy recovers from. Hosts without fault
+                // recovery stop at the page-rounded size instead, as the page
                 // cache path below does (docs/port/divergences.md).
-                ulong hostEnd = HostArch.PageRoundUp(i.Size, out _);
-                if (required.Start >= hostEnd)
+                if (!Gvx.Interop.SafecopyHost.Enabled)
                 {
-                    ts = [];
-                    busError = true;
-                    return GoErr.EOF;
-                }
-                if (mr.End > hostEnd)
-                {
-                    mr.End = hostEnd;
+                    return TranslateHostFDToEOF(required, mr, out ts, out busError);
                 }
                 ts = [new Translation(mr, i.MmapFile, mr.Start, AccessType.AnyAccess)];
-                if (required.End > hostEnd)
-                {
-                    busError = true;
-                    return GoErr.EOF;
-                }
                 return Errno.NOERRNO;
             }
 
