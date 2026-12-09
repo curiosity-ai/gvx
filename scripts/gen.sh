@@ -49,6 +49,8 @@ go run . cpuid-cs "$root/src/Gvx.Base/Cpuid/Generated"
 go run . x86asm-cs "$root/src/Gvx.Platform/X86asm/Generated"
 go run . hostfs-fold-cs "$root/src/Gvx.Sentry/Fsimpl/Hostfs/Generated/FoldTable.g.cs"
 go run . gorand-cs "$root/src/Gvx.Base/MathRand/RngCooked.g.cs"
+# The completion scripts of pkg/rungvx (oracle/rungvxgen.go).
+go run . rungvx-cs "$root/src/Gvx.Runsc/Rungvx/Generated/CompletionScripts.g.cs"
 # The custom metrics of netstack.Metrics (oracle/netstackmetricgolden).
 go run . netstack-metrics-cs "$root/src/Gvx.Sentry/Socket/Netstack/Generated/NetstackMetrics.g.cs"
 # The C# state model of Sentry checkpoints (oracle/stateifycs.go).

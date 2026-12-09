@@ -13,7 +13,7 @@ This file tracks the C# port of `.references/` (about 929,000 in-scope non-test 
 - [x] Code generator replacing `tools/gostateify` (`*_state_autogen.go`): a Roslyn source generator that emits checkpoint save and load code.
 - [x] Replace `go_marshal` (`*_abi_autogen_unsafe.go`): `oracle/abigen.go` emits blittable structs; `Marshaller` generics replace per-type methods.
 - [ ] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist`, `segment` sets, `refs`.
-- [ ] Native AOT publishing for `rungvx` with trimming warnings as errors.
+- [x] Native AOT publishing for `rungvx` with trimming warnings as errors (`tools/Gvx.Rungvx.Cli`, `IlcTreatWarningsAsErrors`). `rungvx --version` takes 12 to 15 ms, against 26 to 29 ms in Go; `--help` 15 ms against 23 ms (`scripts/rungvx-e2e.sh bench`).
 - [x] Native AOT publishing for `runsc` and `gvisor_sentry` (`tools/Directory.Build.props`: non-PIE, no dehydration). `runsc --version` takes 3.5 ms, as Go does.
 - [x] Source-generate the `Gvx.Specs` type model (`SpecGenerator` in `Gvx.State.Generators`). Reading the spec cost 5 ms per process under Native AOT, against 0.7 ms in Go; the timeline step now takes 0.3 ms.
 
@@ -35,14 +35,14 @@ Each phase ends with its subsystem passing differential tests against the Go ora
 Agreed with the owner: Linux first, then macOS and Windows. Android is out of scope.
 
 1. **Linux boot.** Finish the `boot` command gaps (chroot setup, `--apply-caps`, rootless, OCI seccomp profiles, tundev) and strace, then run a container end to end with the C# `runsc`. Done: the C# `runsc` matches Go on all 43 `sandbox-e2e` cases (ptrace and systrap, directfs on and off), including gcc, python3, and an HTTP server run from the host root file system, the netgofer, and ID-mapped mounts.
-2. **Whole-system validation.** Run the `internal/acceptprog` guest programs and real workloads under the Go and the C# `runsc` on the same bundles and compare their output. Cover ptrace and systrap.
+2. **Whole-system validation.** Run the `internal/acceptprog` guest programs and real workloads under the Go and the C# `runsc` on the same bundles and compare their output. Cover ptrace and systrap. Real images: `scripts/container-e2e.sh` runs 30 cases in 10 pinned images (busybox, alpine, debian, python, node, golang with gcc, temurin, redis, postgres, nginx) under both runtimes (`docs/port/container-validation.md`); the checkpoint cases wait for whole-container checkpoint.
 3. **Whole-system performance.** Compare container start time, syscall, file, pipe, and network benchmarks between the two runtimes. Close the package-level gaps (netbackend link, stateipc wake, aio hand-off, misaligned copies, systrap Switch). Run the full `bench-compare.sh` gate on a quiet machine.
 4. **macOS and Windows** (`pkg/gvx`, `pkg/rungvx`, `internal/gvxshim`, `pkg/shim/v1/runsc`, the hostfs, ext4lite, and pgalloc host backends, booting through WHPX and HVF), in parallel with **checkpoint and restore** (kernel `SaveTo`/`LoadFrom`, file system, socket, and cgroup state).
 5. **Remaining features** as needed: cgroup limit enforcement, GPU and TPU proxies, WireGuard netlink.
 
 ## 4. Package Checklist
 
-Ported: 328 of 382 packages, 575612 of 914722 non-test Go lines (62.93%).
+Ported: 329 of 382 packages, 575638 of 914722 non-test Go lines (62.93%).
 
 ### Level 0
 
@@ -506,12 +506,12 @@ Ported: 328 of 382 packages, 575612 of 914722 non-test Go lines (62.93%).
 
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
-- [ ] `pkg/rungvx` (12888 lines)
+- [ ] `pkg/rungvx` (12888 lines): partial, `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine); remaining: push (OCI push is not ported), and running restore (gvx.Restore is not ported)`
 - [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of overlay filestores, host networking, and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log`
 
 ### Level 29
 
-- [ ] `cmd/rungvx` (26 lines)
+- [x] `cmd/rungvx` (26 lines): `tools/Gvx.Rungvx.Cli/ (Native AOT)`
 - [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; remaining: nvproxy host probes`
 
 ### Level 30

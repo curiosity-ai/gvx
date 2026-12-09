@@ -13,6 +13,11 @@
 //	go run . stateify-cs <dir> <types> Generate the Sentry checkpoint state model.
 //	go run . sandboxe2e-kit <dir>   Build the Go runsc and the probes for the sandbox harness.
 //	go run . gvxboot-kit <dir>      Build the pkg/gvx driver and the probe for the gvx boot harness.
+//	go run . rungvx-kit <dir>       Build the Go rungvx, the probe, and an image archive for the rungvx harness.
+//	go run . rungvx-cs <out.cs>     Generate the rungvx completion scripts.
+//	go run . container-images <cache> [name...]  Fetch and unpack the pinned images of the container harness.
+//	go run . container-images-resolve <list>     Pin the tags of an image list to their current digests.
+//	go run . containere2e-run <kit> <images> <go|cs> [case...]  Run container harness cases and time them.
 package main
 
 import (
@@ -53,14 +58,28 @@ func main() {
 		err = genNetstackMetricsCS(os.Args[2])
 	case "sandboxe2e-kit":
 		err = genSandboxE2EKit(os.Args[2])
+	case "container-images":
+		err = genContainerImages(os.Args[2], os.Args[3:])
+	case "containere2e-run":
+		if len(os.Args) < 5 {
+			err = fmt.Errorf("usage: oracle containere2e-run <kit> <images> <go|cs> [case...]")
+			break
+		}
+		err = genContainerE2ERun(os.Args[2], os.Args[3], os.Args[4], os.Args[5:])
+	case "container-images-resolve":
+		err = genContainerImagesResolve(os.Args[2])
 	case "gvxboot-kit":
 		err = genGvxBootKit(os.Args[2])
+	case "rungvx-kit":
+		err = genRungvxKit(os.Args[2])
 	case "stateify-cs":
 		if len(os.Args) < 4 {
 			err = fmt.Errorf("usage: oracle stateify-cs <cs-out-dir> <types-file>")
 			break
 		}
 		err = genStateifyCS(os.Args[2], os.Args[3])
+	case "rungvx-cs":
+		err = genRungvxCS(os.Args[2])
 	case "proto-descriptors":
 		err = genProtoDescriptors(os.Args[2])
 	default:

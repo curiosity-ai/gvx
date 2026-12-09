@@ -42,7 +42,7 @@ public sealed class ServerConfig
 public sealed class Server
 {
     private readonly ServerConfig _cfg;
-    private readonly NetListener _listener;
+    private readonly NetListener? _listener;
     private readonly SemaphoreSlim _sem;
     private readonly Lock _mu = new();
     private readonly HashSet<Conn> _conns = [];
@@ -52,6 +52,13 @@ public sealed class Server
 
     /// <summary>NewServer.</summary>
     public Server(NetListener ln, ServerConfig cfg)
+        : this(cfg)
+    {
+        _listener = ln;
+    }
+
+    /// <summary>A server without a listener, for ServeConnection (Go: a listener that yields one connection).</summary>
+    public Server(ServerConfig cfg)
     {
         if (cfg.MaxConnections <= 0)
         {
@@ -66,7 +73,6 @@ public sealed class Server
             cfg.HandshakeTimeout = 10_000_000_000;
         }
         _cfg = cfg;
-        _listener = ln;
         _sem = new SemaphoreSlim(cfg.MaxConnections, cfg.MaxConnections);
     }
 
@@ -83,13 +89,14 @@ public sealed class Server
     /// </summary>
     public void Serve(CancellationToken ctx)
     {
-        using CancellationTokenRegistration reg = ctx.UnsafeRegister(static l => ((NetListener)l!).Close(), _listener);
+        NetListener listener = _listener ?? throw new InvalidOperationException("control: server has no listener");
+        using CancellationTokenRegistration reg = ctx.UnsafeRegister(static l => ((NetListener)l!).Close(), listener);
         while (true)
         {
             NetConn conn;
             try
             {
-                conn = _listener.Accept();
+                conn = listener.Accept();
             }
             catch (RunscException)
             {
@@ -98,7 +105,7 @@ public sealed class Server
                 {
                     closed = _closed;
                 }
-                if (closed || ctx.IsCancellationRequested || _listener.Closed)
+                if (closed || ctx.IsCancellationRequested || listener.Closed)
                 {
                     return;
                 }
@@ -141,6 +148,9 @@ public sealed class Server
         }
     }
 
+    /// <summary>Serves one established connection until it ends (rungvx's unix-forward helper).</summary>
+    public void ServeConnection(CancellationToken ctx, NetConn conn) => ServeConn(ctx, conn);
+
     /// <summary>
     /// Shutdown stops accepting, sends GOAWAY to every connection, and waits
     /// for them to drain until ctx ends; then it closes them and throws the
@@ -156,7 +166,7 @@ public sealed class Server
             conns = [.. _conns];
             raws = [.. _rawConn];
         }
-        _listener.Close();
+        _listener?.Close();
         foreach (Conn c in conns)
         {
             try

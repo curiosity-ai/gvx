@@ -1,0 +1,113 @@
+{"in":["-it","-e","A=1","img","cmd","-x"],"kind":"expandShortClusters","out":["-it","-e","A=1","img","cmd","-x"]}
+{"in":["-itv","/a:/b","img"],"kind":"expandShortClusters","out":["-i","-t","-v","/a:/b","img"]}
+{"in":["-p8080:80","-P","img"],"kind":"expandShortClusters","out":["-p","8080:80","-P","img"]}
+{"in":["-m512m","--cpus","2","img"],"kind":"expandShortClusters","out":["-m","512m","--cpus","2","img"]}
+{"in":["-e=A=1","-tie","B","img"],"kind":"expandShortClusters","out":["-e=A=1","-t","-i","-e","B","img"]}
+{"in":["--memory","1g","--","img","--flag"],"kind":"expandShortClusters","out":["--memory","1g","--","img","--flag"]}
+{"in":["-w","--","img"],"kind":"expandShortClusters","out":["-w"]}
+{"in":["-image"],"kind":"expandShortClusters","out":["-image"]}
+{"in":["-h","host","img"],"kind":"expandShortClusters","out":["-h","host","img"]}
+{"in":["-help"],"kind":"expandShortClusters","out":["-help"]}
+{"in":["-xyz","img"],"kind":"expandShortClusters","out":["-xyz","img"]}
+{"in":["-","img"],"kind":"expandShortClusters","out":["-","img"]}
+{"in":["-t=false","-i","img"],"kind":"expandShortClusters","out":["-t=false","-i","img"]}
+{"in":["--env","X","-v=/a:/b","img"],"kind":"expandShortClusters","out":["--env","X","-v=/a:/b","img"]}
+{"in":"A=1\nB=2\n","kind":"parseEnvFile","out":{"env":["A=1","B=2"],"err":""}}
+{"in":"# comment\n\n  C=3\r\nHOSTVAR\nMISSING\nEMPTY\n\tD = 4\n","kind":"parseEnvFile","out":{"env":null,"err":"line 7: invalid environment variable \"D = 4\": the name contains white space"}}
+{"in":"=bad\n","kind":"parseEnvFile","out":{"env":null,"err":"line 1: invalid environment variable \"=bad\": the name is empty"}}
+{"in":"A B=1\n","kind":"parseEnvFile","out":{"env":null,"err":"line 1: invalid environment variable \"A B=1\": the name contains white space"}}
+{"in":"X=1\nY\n=z\n","kind":"parseEnvFile","out":{"env":null,"err":"line 3: invalid environment variable \"=z\": the name is empty"}}
+{"in":"no newline at end","kind":"parseEnvFile","out":{"env":null,"err":"line 1: invalid environment variable \"no newline at end\": the name contains white space"}}
+{"in":0,"kind":"humanSize","out":"0B"}
+{"in":1,"kind":"humanSize","out":"1B"}
+{"in":999,"kind":"humanSize","out":"999B"}
+{"in":1000,"kind":"humanSize","out":"1kB"}
+{"in":1001,"kind":"humanSize","out":"1.001kB"}
+{"in":12345,"kind":"humanSize","out":"12.35kB"}
+{"in":999999,"kind":"humanSize","out":"1000kB"}
+{"in":1000000,"kind":"humanSize","out":"1MB"}
+{"in":1234567890,"kind":"humanSize","out":"1.235GB"}
+{"in":99999999999,"kind":"humanSize","out":"100GB"}
+{"in":4611686018427387904,"kind":"humanSize","out":"4612PB"}
+{"in":0,"kind":"humanDuration","out":"Less than a second"}
+{"in":500000000,"kind":"humanDuration","out":"Less than a second"}
+{"in":1000000000,"kind":"humanDuration","out":"1 second"}
+{"in":59000000000,"kind":"humanDuration","out":"59 seconds"}
+{"in":60000000000,"kind":"humanDuration","out":"About a minute"}
+{"in":119000000000,"kind":"humanDuration","out":"About a minute"}
+{"in":3540000000000,"kind":"humanDuration","out":"59 minutes"}
+{"in":5400000000000,"kind":"humanDuration","out":"2 hours"}
+{"in":7200000000000,"kind":"humanDuration","out":"2 hours"}
+{"in":169200000000000,"kind":"humanDuration","out":"47 hours"}
+{"in":172800000000000,"kind":"humanDuration","out":"2 days"}
+{"in":1123200000000000,"kind":"humanDuration","out":"13 days"}
+{"in":1209600000000000,"kind":"humanDuration","out":"2 weeks"}
+{"in":5097600000000000,"kind":"humanDuration","out":"8 weeks"}
+{"in":5184000000000000,"kind":"humanDuration","out":"2 months"}
+{"in":62985600000000000,"kind":"humanDuration","out":"24 months"}
+{"in":63072000000000000,"kind":"humanDuration","out":"2 years"}
+{"in":259200000000000000,"kind":"humanDuration","out":"8 years"}
+{"in":-3600000000000,"kind":"humanDuration","out":"Less than a second"}
+{"in":0,"kind":"humanBytes","out":"0B"}
+{"in":1023,"kind":"humanBytes","out":"1023B"}
+{"in":1024,"kind":"humanBytes","out":"1.0KiB"}
+{"in":1536,"kind":"humanBytes","out":"1.5KiB"}
+{"in":1048576,"kind":"humanBytes","out":"1.0MiB"}
+{"in":5368709121,"kind":"humanBytes","out":"5.0GiB"}
+{"in":1099511627776,"kind":"humanBytes","out":"1.0TiB"}
+{"in":1125899906842624,"kind":"humanBytes","out":"1.0PiB"}
+{"in":1152921504606846976,"kind":"humanBytes","out":"1024.0PiB"}
+{"in":18446744073709551615,"kind":"humanBytes","out":"16384.0PiB"}
+{"in":0,"kind":"formatUptime","out":"0ms"}
+{"in":999000000,"kind":"formatUptime","out":"999ms"}
+{"in":1000000000,"kind":"formatUptime","out":"1s"}
+{"in":1500000000,"kind":"formatUptime","out":"1s"}
+{"in":3690000000000,"kind":"formatUptime","out":"1h1m30s"}
+{"in":"ctrl-p,ctrl-q","kind":"parseDetachKeys","out":{"err":"","seq":"EBE="}}
+{"in":"ctrl-@,ctrl-[,ctrl-\\,ctrl-],ctrl-^,ctrl-_","kind":"parseDetachKeys","out":{"err":"","seq":"ABscHR4f"}}
+{"in":"a,b","kind":"parseDetachKeys","out":{"err":"","seq":"YWI="}}
+{"in":" , ctrl-a ","kind":"parseDetachKeys","out":{"err":"","seq":"AQ=="}}
+{"in":"ctrl-1","kind":"parseDetachKeys","out":{"err":"unsupported detach key \"ctrl-1\"","seq":null}}
+{"in":"ab","kind":"parseDetachKeys","out":{"err":"unsupported detach key \"ab\"","seq":null}}
+{"in":"CTRL-P","kind":"parseDetachKeys","out":{"err":"","seq":"EA=="}}
+{"in":"ctrl-pp","kind":"parseDetachKeys","out":{"err":"unsupported detach key \"ctrl-pp\"","seq":null}}
+{"in":"é","kind":"parseDetachKeys","out":{"err":"unsupported detach key \"é\"","seq":null}}
+{"in":["hello\u0010\u0011world","\u0010\u0011"],"kind":"copyWithDetach","out":{"detached":true,"out":"hello"}}
+{"in":["ab\u0010x\u0010\u0010\u0011tail","\u0010\u0011"],"kind":"copyWithDetach","out":{"detached":true,"out":"ab\u0010x\u0010"}}
+{"in":["aaab","aab"],"kind":"copyWithDetach","out":{"detached":true,"out":"a"}}
+{"in":["no detach here","\u0010\u0011"],"kind":"copyWithDetach","out":{"detached":false,"out":"no detach here"}}
+{"in":["partial\u0010","\u0010\u0011"],"kind":"copyWithDetach","out":{"detached":false,"out":"partial\u0010"}}
+{"in":["abababc","ababc"],"kind":"copyWithDetach","out":{"detached":true,"out":"ab"}}
+{"in":"x\nComponents (name version SPDX-id):\na 1 MIT\nb 2 BSD\n\nrest\n","kind":"componentIndex","out":{"lines":["a 1 MIT","b 2 BSD"],"ok":true}}
+{"in":"Components (name version SPDX-id):\r\nc 3 X\r\n","kind":"componentIndex","out":{"lines":["c 3 X"],"ok":true}}
+{"in":"no index\n","kind":"componentIndex","out":{"lines":null,"ok":false}}
+{"in":"","kind":"formatBuildTags","out":"none"}
+{"in":" ","kind":"formatBuildTags","out":"none"}
+{"in":"b,a,b","kind":"formatBuildTags","out":"a,b"}
+{"in":"x, ,y","kind":"formatBuildTags","out":"x,y"}
+{"in":",","kind":"formatBuildTags","out":"none"}
+{"in":"auto","kind":"splitPlatform","out":{"arch":"","backend":"auto","err":""}}
+{"in":"WHPX","kind":"splitPlatform","out":{"arch":"","backend":"whpx","err":""}}
+{"in":" systrap ","kind":"splitPlatform","out":{"arch":"","backend":"systrap","err":""}}
+{"in":"linux/amd64","kind":"splitPlatform","out":{"arch":"amd64","backend":"auto","err":""}}
+{"in":"linux/arm64/v8","kind":"splitPlatform","out":{"arch":"arm64","backend":"auto","err":""}}
+{"in":"linux/386","kind":"splitPlatform","out":{"arch":"","backend":"","err":"unsupported image platform \"linux/386\" (want linux/amd64 or linux/arm64)"}}
+{"in":"windows/amd64","kind":"splitPlatform","out":{"arch":"","backend":"","err":"unsupported image platform \"windows/amd64\" (want linux/amd64 or linux/arm64)"}}
+{"in":"qemu","kind":"splitPlatform","out":{"arch":"","backend":"","err":"unsupported execution backend \"qemu\" (want auto, whpx, hvf, kvm, or systrap)"}}
+{"in":"","kind":"splitPlatform","out":{"arch":"","backend":"","err":"unsupported execution backend \"\" (want auto, whpx, hvf, kvm, or systrap)"}}
+{"in":"bridge","kind":"networkFor","out":{"err":"","net":"nat"}}
+{"in":"default","kind":"networkFor","out":{"err":"","net":"nat"}}
+{"in":"nat","kind":"networkFor","out":{"err":"","net":"nat"}}
+{"in":"NONE","kind":"networkFor","out":{"err":"","net":"none"}}
+{"in":"wg","kind":"networkFor","out":{"err":"","net":"wg"}}
+{"in":"host","kind":"networkFor","out":{"err":"network \"host\" is not available: the guest has its own network stack","net":""}}
+{"in":"container","kind":"networkFor","out":{"err":"network \"container\" is not available: the guest has its own network stack","net":""}}
+{"in":"x","kind":"networkFor","out":{"err":"","net":"x"}}
+{"in":"Name:\tx\nUmask:\t0022\n","kind":"parseProcStatusUmask","out":{"mask":18,"ok":true}}
+{"in":"Umask: 0777","kind":"parseProcStatusUmask","out":{"mask":511,"ok":true}}
+{"in":"Umask:\tbad\n","kind":"parseProcStatusUmask","out":{"mask":0,"ok":false}}
+{"in":"nothing\n","kind":"parseProcStatusUmask","out":{"mask":0,"ok":false}}
+{"in":"nil","kind":"formatVersion","out":"rungvx (unknown)\ngo $GOVERSION linux/amd64\nbuild options: cgo=0 tags=none extensions=none\n"}
+{"in":"plain","kind":"formatVersion","out":"rungvx v1.2.3\ngo go1.27.4 linux/amd64\nbuild options: cgo=0 tags=none extensions=none\n"}
+{"in":"vcs","kind":"formatVersion","out":"rungvx (devel)\ncommit abc123 (2026-01-02T03:04:05Z) modified\ngo go1.27.4 windows/amd64 GOAMD64=v3\nbuild options: cgo=1 tags=a,b,ext_gpu extensions=aaa,gpu\ncompiler: gc\nbuildmode: pie\ntrimpath: true\nspi: 1\nextension aaa: enabled\nextension gpu: modes=venus\n"}
+{"in":"arm","kind":"formatVersion","out":"rungvx (unknown)\ncommit r\ngo go1.27.4 darwin/arm64 GOARM64=v8.0\nbuild options: cgo=0 tags=none extensions=none\ncompiler: gc\nbuildmode: exe\ntrimpath: false\nspi: 1\n"}
