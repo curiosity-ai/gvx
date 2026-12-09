@@ -1,5 +1,6 @@
 // The C# twin of oracle/gvxbootdriver/control.go: the scripted control
-// client of the driver. It prints the same text as the Go client.
+// client of the driver. It prints the same text as the Go client. The rpcfs
+// steps are in Rpcfs.cs.
 
 using System.Globalization;
 using System.Security.Cryptography;
@@ -166,6 +167,21 @@ internal sealed partial class CtlScript(NetConn conn, List<string> calls)
                 return;
             case Method.UnixForward:
                 UnixForward(ctx, c, @params);
+                return;
+            case Method.MountServe:
+                MountServe(ctx, c, @params);
+                return;
+            case "rpcfs.log":
+                RpcfsLog();
+                return;
+            case Method.NetDial:
+                NetDial(ctx, c, @params);
+                return;
+            case "mount.attach":
+                MountAttach(ctx, c, @params);
+                return;
+            case "mount.unserve":
+                MountUnserve(ctx, c, Encoding.UTF8.GetString(@params ?? []));
                 return;
         }
         try

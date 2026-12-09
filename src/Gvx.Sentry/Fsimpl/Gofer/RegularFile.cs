@@ -922,7 +922,28 @@ internal sealed partial class Dentry
                 {
                     mr = RegularFileOps.MaxFillRange(required, optional);
                 }
+                // Go translates past the end of the host file and relies on
+                // safecopy to stop a copy-on-write copy at the first page that
+                // raises SIGBUS. The port cannot recover from a fault in the
+                // sentry, so it stops at the page-rounded size, as the page
+                // cache path below does (docs/port/divergences.md).
+                ulong hostEnd = HostArch.PageRoundUp(i.Size, out _);
+                if (required.Start >= hostEnd)
+                {
+                    ts = [];
+                    busError = true;
+                    return GoErr.EOF;
+                }
+                if (mr.End > hostEnd)
+                {
+                    mr.End = hostEnd;
+                }
                 ts = [new Translation(mr, i.MmapFile, mr.Start, AccessType.AnyAccess)];
+                if (required.End > hostEnd)
+                {
+                    busError = true;
+                    return GoErr.EOF;
+                }
                 return Errno.NOERRNO;
             }
 

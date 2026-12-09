@@ -79,19 +79,7 @@ func ckpProbe(args []string) {
 	fmt.Println("before")
 	os.Stdout.Sync()
 
-	gap := ckpClockGap()
-	deadline := time.Now().Add(2 * time.Minute)
-	for {
-		time.Sleep(50 * time.Millisecond)
-		if g := ckpClockGap(); g-gap > int64(time.Second) {
-			break
-		}
-		if time.Now().After(deadline) {
-			fmt.Println("FAIL no restore")
-			os.Exit(1)
-		}
-	}
-	fmt.Println("restored")
+	ckpWait()
 	ok := true
 	for i := range heap {
 		if heap[i] != byte(i*7+3) {
@@ -118,4 +106,23 @@ func ckpProbe(args []string) {
 		n, err := peer.Read(buf)
 		fmt.Printf("tcp eof %d %v\n", n, err)
 	}
+}
+
+// ckpWait waits until the sandbox has been restored, prints "restored", and
+// returns. `sandboxprobe ckp-wait` runs it alone for the container harness,
+// whose shell workloads wait for their restore with it.
+func ckpWait() {
+	gap := ckpClockGap()
+	deadline := time.Now().Add(2 * time.Minute)
+	for {
+		time.Sleep(50 * time.Millisecond)
+		if g := ckpClockGap(); g-gap > int64(time.Second) {
+			break
+		}
+		if time.Now().After(deadline) {
+			fmt.Println("FAIL no restore")
+			os.Exit(1)
+		}
+	}
+	fmt.Println("restored")
 }
