@@ -1,11 +1,13 @@
 // Port of runsc/cmd/sentry/sentrycmd: the commands of the Sentry binary.
 // boot.go runs the sandbox through runsc/boot after the sandbox-side setup:
 // the chroot (Chroot.cs), the capability and credential re-exec, and the
-// rootless user namespace sync. nvproxy host settings and the metrics files
-// are not ported. syscalls.go needs the Sentry syscall tables, and
+// rootless user namespace sync, and the final and profiling metrics files.
+// nvproxy host settings are not ported. syscalls.go needs the Sentry syscall tables, and
 // nvproxy.go the nvproxy driver ABI table.
 
 using Gvx.Errors;
+using Gvx.Metric;
+using Microsoft.Win32.SafeHandles;
 using Gvx.Runsc.Donation;
 using Gvx.Runsc.Boot;
 using Gvx.Runsc.Cmd.Sandboxsetup;
@@ -20,6 +22,7 @@ using ProfileFDArgs = Gvx.Runsc.Profile.FDArgs;
 using RunscUtil = Gvx.Runsc.Cmd.Util.Util;
 using SpecUtil = Gvx.Runsc.Specutils.Specutils;
 using TimingTimer = Gvx.Timing.Timer;
+using MetricPkg = Gvx.Metric.Metric;
 
 namespace Gvx.Runsc.Cmd.Sentry.Sentrycmd;
 
@@ -650,6 +653,34 @@ public sealed class Boot : InternalSubCommand
             }
         };
 
+        // Prepare metrics. This runs after the kernel is initialized, so all
+        // metrics are registered, and before the control server starts, as
+        // runsc queries the registered metrics before the start signal.
+        _ = MetricPkg.Initialize();
+        timer.Reached("metrics initialized");
+        SafeFileHandle? finalMetricsFile = null;
+        if (_finalMetricsFD.Value != -1)
+        {
+            finalMetricsFile = new SafeFileHandle((nint)_finalMetricsFD.Value, ownsHandle: true);
+        }
+        bool profilingMetrics = false;
+        if (_profilingMetricsFD.Value != -1)
+        {
+            GoError? pmerr = MetricPkg.StartProfilingMetrics(new ProfilingMetricsOptions
+            {
+                Sink = new FdProfilingMetricsWriter((int)_profilingMetricsFD.Value),
+                Lossy = _profilingMetricsLossy.Value,
+                Metrics = conf.ProfilingMetrics,
+                RateNs = conf.ProfilingMetricsRate * 1000,
+            });
+            if (pmerr is not null)
+            {
+                l.Destroy();
+                RunscUtil.Fatalf($"unable to start profiling metrics: {pmerr.Message}");
+            }
+            profilingMetrics = true;
+        }
+
         l.StartControlServer();
         // Wait for the start signal from runsc.
         l.WaitForStartSignal();
@@ -688,8 +719,51 @@ public sealed class Boot : InternalSubCommand
         {
             waitStatus.Value = new GoWaitStatus(ws.Value);
         }
+
+        if (finalMetricsFile is not null && ExportFinalMetrics(MetricSet.Default, finalMetricsFile) is { } ferr)
+        {
+            l.Destroy();
+            RunscUtil.Fatalf($"unable to export final metrics: {ferr}");
+        }
+
         l.Destroy();
+        // Go: defer metric.StopProfilingMetrics().
+        if (profilingMetrics)
+        {
+            MetricPkg.StopProfilingMetrics();
+        }
         return ExitStatus.ExitSuccess;
+    }
+
+    /// <summary>
+    /// Writes every metric of set to f in Prometheus format with the runsc_
+    /// prefix, then closes f (Go: exportFinalMetrics). Returns Go's error
+    /// text, or null.
+    /// </summary>
+    internal static string? ExportFinalMetrics(MetricSet set, SafeFileHandle f)
+    {
+        Gvx.Prometheus.Snapshot snapshot;
+        try
+        {
+            snapshot = Gvx.Sentry.Control.SnapshotConverter.GetSnapshot(set, null);
+        }
+        catch (InvalidOperationException e)
+        {
+            f.Dispose();
+            return $"getting metrics snapshot: {e.Message}";
+        }
+        using (var w = new FileStream(f, FileAccess.Write, bufferSize: 0))
+        {
+            GoError? err = Gvx.Prometheus.Prometheus.Write(w, default, new Dictionary<Gvx.Prometheus.Snapshot, Gvx.Prometheus.SnapshotExportOptions>
+            {
+                [snapshot] = new Gvx.Prometheus.SnapshotExportOptions { ExporterPrefix = "runsc_" },
+            }, out _);
+            if (err is not null)
+            {
+                return $"writing metrics snapshot: {err.Message}";
+            }
+        }
+        return null;
     }
 }
 

@@ -503,7 +503,7 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 ### Level 27
 
 - [ ] `pkg/gvx` (24901 lines)
-- [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/; remaining: StartContainer, Fs, Profile, Metrics.Export, save/restore handlers, strace toggles`
+- [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/; remaining: save/restore handlers, external networking toggles (Profile writes no profile data)`
 
 ### Level 28
 
@@ -515,7 +515,7 @@ Ported: 320 of 385 packages, 518800 of 926773 non-test Go lines (55.98%).
 ### Level 29
 
 - [ ] `cmd/rungvx` (26 lines)
-- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; remaining: nvproxy host probes, final and profiling metrics`
+- [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; remaining: nvproxy host probes`
 
 ### Level 30
 
