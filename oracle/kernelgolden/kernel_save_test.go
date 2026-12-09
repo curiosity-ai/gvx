@@ -1424,6 +1424,32 @@ var kernelSaveScenarios = []struct {
 		"fs stat 5 sub",
 		"fs getdents 5",
 	}},
+	// POSIX ACLs of tmpfs inodes (an access ACL, a default ACL, and files
+	// that inherit it) and of an overlay dentry.
+	{"acl", []string{
+		"fs mount tmpfs",
+		"fs open 0 . 0x10000",
+		"fs mkdirat 0 d 0o755",
+		"fs mknodat 0 d/f 0o100644 0 0",
+		"fs setxattr 0 d/f system.posix_acl_access 0200000001000600ffffffff02000400e803000002000200e903000004000400ffffffff10000600ffffffff20000400ffffffff",
+		"fs setxattr 0 d system.posix_acl_default 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff",
+		"fs mknodat 0 d/g 0o100640 0 0",
+		"fs mount tmpfs",
+		"fs mount tmpfs",
+		"fs mknod 2 lf 0o100644 0 0",
+		"fs overlay 1 2",
+		"fs open 3 . 0x10000",
+		"fs setxattr 1 lf system.posix_acl_access 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff",
+	}, []string{
+		"fs getxattr 0 d/f system.posix_acl_access",
+		"fs getxattr 0 d system.posix_acl_default",
+		"fs getxattr 0 d/g system.posix_acl_access",
+		"fs stat 0 d/g",
+		"fs mknodat 0 d/h 0o100600 0 0",
+		"fs getxattr 0 d/h system.posix_acl_access",
+		"fs getxattr 1 lf system.posix_acl_access",
+		"fs stat 1 lf",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a

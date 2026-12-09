@@ -377,6 +377,36 @@ internal static class KernelSaveFs
                     }
                     break;
                 }
+                case "setxattr":
+                {
+                    PathOperation pop = At(1, out FileDescription file, out VirtualDentry root);
+                    try
+                    {
+                        Errors.Errno err = vfsObj.SetXattrAt(t, creds, ref pop, new SetXattrOptions { Name = fs[3], Value = Convert.FromHexString(fs[4]) });
+                        output = err != Errors.Errno.NOERRNO ? Errno(err) : "0";
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                        file.DecRef(t);
+                    }
+                    break;
+                }
+                case "getxattr":
+                {
+                    PathOperation pop = At(1, out FileDescription file, out VirtualDentry root);
+                    try
+                    {
+                        Errors.Errno err = vfsObj.GetXattrAt(t, creds, ref pop, new GetXattrOptions { Name = fs[3], Size = 4096 }, out ByteString v);
+                        output = err != Errors.Errno.NOERRNO ? Errno(err) : Convert.ToHexStringLower(v.Span);
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                        file.DecRef(t);
+                    }
+                    break;
+                }
                 case "readlink":
                 {
                     PathOperation pop = At(1, out FileDescription file, out VirtualDentry root);

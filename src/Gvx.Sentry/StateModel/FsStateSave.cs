@@ -423,10 +423,8 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             m.refs = new M.InodeRefs { refCount = S.I64(_refs.ReadRefs()) };
             m.xattrs = Xattrs.ToModel();
             m.mode = S.U32(Volatile.Read(ref _mode));
-            if (_accessACL is not null || _defaultACL is not null)
-            {
-                throw new StateException("POSIX ACLs are not saved by the port");
-            }
+            m.accessACL = Vfs.PosixACLModels.ToModel(_accessACL, s);
+            m.defaultACL = Vfs.PosixACLModels.ToModel(_defaultACL, s);
             m.nlink = S.U32(Volatile.Read(ref _nlink));
             m.uid = S.U32(Volatile.Read(ref _uid));
             m.gid = S.U32(Volatile.Read(ref _gid));

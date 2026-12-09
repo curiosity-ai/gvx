@@ -11,7 +11,7 @@ namespace Gvx.Tests;
 [Collection(KernelFixtureCollection.Name)]
 public sealed class KernelSaveGoldenTests
 {
-    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds", "gofer", "goferdirect", "whiteout", "overlay", "overlaymf", "eventfd", "hosttty", "procnet", "neterrq", "hostinet", "signalfd", "procsys", "memdev", "sysvshm", "cgroup2", "cgroup2ctl", "cgroup2klog", "sysvsem", "procconf", "sysdev"];
+    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds", "gofer", "goferdirect", "whiteout", "overlay", "overlaymf", "eventfd", "hosttty", "procnet", "neterrq", "hostinet", "signalfd", "procsys", "memdev", "sysvshm", "cgroup2", "cgroup2ctl", "cgroup2klog", "sysvsem", "procconf", "sysdev", "acl"];
 
     /// <summary>
     /// The state model holds every field Go saves: a Go checkpoint loads into

@@ -20,6 +20,7 @@ package kernelgolden
 //	fs pmount <path>                          mount a tmpfs on a private MemoryFile; print its index
 
 import (
+	"encoding/hex"
 	"fmt"
 	"os"
 	"reflect"
@@ -298,6 +299,23 @@ func kernelFsOp(f *kernelFixture, line string) {
 			}
 			out = fmt.Sprintf("mode=%#o nlink=%d uid=%d gid=%d ino=%d size=%d rdev=%d:%d dev=%d:%d",
 				st.Mode, st.Nlink, st.UID, st.GID, st.Ino, st.Size, st.RdevMajor, st.RdevMinor, st.DevMajor, st.DevMinor)
+		case "setxattr":
+			// "setxattr <fd> <path> <name> <hex>" sets an extended attribute.
+			pop, done := at(1)
+			defer done()
+			v, _ := hex.DecodeString(fs[4])
+			err := vfsObj.SetXattrAt(t, creds, pop, &vfs.SetXattrOptions{Name: fs[3], Value: string(v)})
+			out = strconv.FormatInt(kernelErrno(err), 10)
+		case "getxattr":
+			// "getxattr <fd> <path> <name>" prints an extended attribute.
+			pop, done := at(1)
+			defer done()
+			v, err := vfsObj.GetXattrAt(t, creds, pop, &vfs.GetXattrOptions{Name: fs[3], Size: 4096})
+			if err != nil {
+				out = strconv.FormatInt(kernelErrno(err), 10)
+				return
+			}
+			out = hex.EncodeToString([]byte(v))
 		case "readlink":
 			pop, done := at(1)
 			defer done()

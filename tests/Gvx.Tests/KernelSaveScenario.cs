@@ -237,6 +237,15 @@ internal static class KernelSaveScenario
             "sock fread 1 2", "fs open 0 block/vda 0x10000", "fs open 0 block/vda/size 0", "fs open 0 block/vda/ro 0",
             "fs mount bpf", "fs mkdir 1 maps 0o700", "fs open 1 maps 0x10000",
         ],
+        "acl" =>
+        [
+            "fs mount tmpfs", "fs open 0 . 0x10000", "fs mkdirat 0 d 0o755", "fs mknodat 0 d/f 0o100644 0 0",
+            "fs setxattr 0 d/f system.posix_acl_access 0200000001000600ffffffff02000400e803000002000200e903000004000400ffffffff10000600ffffffff20000400ffffffff",
+            "fs setxattr 0 d system.posix_acl_default 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff",
+            "fs mknodat 0 d/g 0o100640 0 0", "fs mount tmpfs", "fs mount tmpfs", "fs mknod 2 lf 0o100644 0 0", "fs overlay 1 2",
+            "fs open 3 . 0x10000",
+            "fs setxattr 1 lf system.posix_acl_access 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -449,6 +458,12 @@ internal static class KernelSaveScenario
             "fs openat 0 statistics/rx_bytes 0", "sock fread 7 16", "fs openat 0 ifindex 0", "sock fread 8 16",
             "sock fread 3 32", "sock fread 4 8", "fs getdents 2", "fs openat 2 queue/scheduler 0", "sock fread 9 16", "fs getdents 5", "fs mkdirat 5 sub 0o755", "fs stat 5 sub",
             "fs getdents 5",
+        ],
+        "acl" =>
+        [
+            "fs getxattr 0 d/f system.posix_acl_access", "fs getxattr 0 d system.posix_acl_default",
+            "fs getxattr 0 d/g system.posix_acl_access", "fs stat 0 d/g", "fs mknodat 0 d/h 0o100600 0 0",
+            "fs getxattr 0 d/h system.posix_acl_access", "fs getxattr 1 lf system.posix_acl_access", "fs stat 1 lf",
         ],
         _ => null,
     };
