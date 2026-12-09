@@ -1,12 +1,9 @@
 // Port of pkg/shim/v1/extension/extension.go.
 //
-// The Go package builds on containerd's task API (task.CreateTaskRequest,
-// task.StartRequest, task.TTRPCTaskService), which the port does not
-// generate yet. Requests carry those messages as Google.Protobuf IMessage
-// values, and ITaskServiceExt declares only the two methods the extension
-// adds. stdio.Stdio and console.WinSize are ported as plain value types.
+// The task API types come from the generated containerd task v3 protos.
 
-using Google.Protobuf;
+using Gvx.Containerd.Runtime.Task.V3.Proto;
+using Empty = Google.Protobuf.WellKnownTypes.Empty;
 using Gvx.Internal.Gvxshim;
 using Gvx.Time;
 
@@ -75,31 +72,64 @@ public interface IProcess
 }
 
 /// <summary>A request to create a container and restore its filesystem (Go: CreateWithFSRestoreRequest).</summary>
-/// <param name="Create">The containerd task.CreateTaskRequest.</param>
-/// <param name="Conf">The filesystem restore configuration.</param>
-public sealed record CreateWithFSRestoreRequest(IMessage? Create, FSRestoreConfig Conf);
+public sealed record CreateWithFSRestoreRequest(CreateTaskRequest Create, FSRestoreConfig Conf);
 
 /// <summary>A request to restore a container (Go: RestoreRequest).</summary>
-/// <param name="Start">The containerd task.StartRequest.</param>
-/// <param name="Conf">The restore configuration.</param>
-public sealed record RestoreRequest(IMessage? Start, RestoreConfig Conf);
+public sealed record RestoreRequest(StartRequest Start, RestoreConfig Conf);
 
 /// <summary>
-/// The extra task service methods the shim needs (Go: TaskServiceExt). Go
-/// also embeds task.TTRPCTaskService; implementers add those methods once the
-/// containerd task API is ported.
+/// The containerd task service (Go: task.TTRPCTaskService). Methods throw
+/// Go's errors; an RpcException carries a gRPC status.
 /// </summary>
-public interface ITaskServiceExt
+public interface ITaskService
 {
-    /// <summary>Creates a container and restores its filesystem. Returns a task.CreateTaskResponse.</summary>
-    IMessage CreateWithFSRestore(CancellationToken ct, CreateWithFSRestoreRequest req);
+    StateResponse State(ShimContext ctx, StateRequest req);
 
-    /// <summary>Restores a container. Returns a task.StartResponse.</summary>
-    IMessage Restore(CancellationToken ct, RestoreRequest req);
+    CreateTaskResponse Create(ShimContext ctx, CreateTaskRequest req);
+
+    StartResponse Start(ShimContext ctx, StartRequest req);
+
+    DeleteResponse Delete(ShimContext ctx, DeleteRequest req);
+
+    PidsResponse Pids(ShimContext ctx, PidsRequest req);
+
+    Empty Pause(ShimContext ctx, PauseRequest req);
+
+    Empty Resume(ShimContext ctx, ResumeRequest req);
+
+    Empty Checkpoint(ShimContext ctx, CheckpointTaskRequest req);
+
+    Empty Kill(ShimContext ctx, KillRequest req);
+
+    Empty Exec(ShimContext ctx, ExecProcessRequest req);
+
+    Empty ResizePty(ShimContext ctx, ResizePtyRequest req);
+
+    Empty CloseIO(ShimContext ctx, CloseIORequest req);
+
+    Empty Update(ShimContext ctx, UpdateTaskRequest req);
+
+    WaitResponse Wait(ShimContext ctx, WaitRequest req);
+
+    StatsResponse Stats(ShimContext ctx, StatsRequest req);
+
+    ConnectResponse Connect(ShimContext ctx, ConnectRequest req);
+
+    Empty Shutdown(ShimContext ctx, ShutdownRequest req);
+}
+
+/// <summary>The task service plus the shim's extensions (Go: TaskServiceExt).</summary>
+public interface ITaskServiceExt : ITaskService
+{
+    /// <summary>Creates a container and restores its filesystem.</summary>
+    CreateTaskResponse CreateWithFSRestore(ShimContext ctx, CreateWithFSRestoreRequest req);
+
+    /// <summary>Restores a container.</summary>
+    StartResponse Restore(ShimContext ctx, RestoreRequest req);
 }
 
 /// <summary>Extension constructor hook. Returns null when the extension does not handle the request.</summary>
-public delegate ITaskServiceExt? ExtensionFactory(CancellationToken ct, ITaskServiceExt next, IMessage req);
+public delegate ITaskServiceExt? ExtensionFactory(ShimContext ctx, ITaskServiceExt next, CreateTaskRequest req);
 
 /// <summary>Package-level registration points (Go: NewExtension, NewPodExtension).</summary>
 public static class Extension
@@ -112,4 +142,29 @@ public static class Extension
 
     /// <summary>Like <see cref="NewExtension"/>, but used when grouping is enabled.</summary>
     public static ExtensionFactory? NewPodExtension { get; set; }
+}
+
+/// <summary>
+/// The containerd sandbox service (Go: api.TTRPCSandboxService). Methods
+/// throw Go's errors; an RpcException carries a gRPC status.
+/// </summary>
+public interface ISandboxService
+{
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.CreateSandboxResponse CreateSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.CreateSandboxRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.StartSandboxResponse StartSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.StartSandboxRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.PlatformResponse Platform(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.PlatformRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.StopSandboxResponse StopSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.StopSandboxRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.WaitSandboxResponse WaitSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.WaitSandboxRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.SandboxStatusResponse SandboxStatus(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.SandboxStatusRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.PingResponse PingSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.PingRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.ShutdownSandboxResponse ShutdownSandbox(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.ShutdownSandboxRequest req);
+
+    Gvx.Containerd.Runtime.Sandbox.V1.Proto.SandboxMetricsResponse SandboxMetrics(ShimContext ctx, Gvx.Containerd.Runtime.Sandbox.V1.Proto.SandboxMetricsRequest req);
 }

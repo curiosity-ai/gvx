@@ -109,10 +109,14 @@ namespace Gvx.Sentry.Ktime
             m.setting = SettingValue.ToModel();
             if (HeapIndex >= 0)
             {
-                throw new StateException("armed synthetic timers are not saved by the port");
+                _clock.LinkTimerModels(s);
             }
             return m;
         }
+
+        /// <summary>The model of a timer that Go holds by pointer (an interval timer's).</summary>
+        internal M.SyntheticTimer ToModel(ModelSaver s) =>
+            s.TryGet(this, out M.SyntheticTimer m) ? m : ToModel(s, new M.SyntheticTimer());
     }
 
     public sealed partial class SyntheticClock
@@ -124,10 +128,61 @@ namespace Gvx.Sentry.Ktime
         internal void FillModel(ModelSaver s, M.SyntheticClock m)
         {
             m.now = S.I64(_now.Load());
-            if (_count != 0)
+            lock (Mu)
             {
-                throw new StateException("armed synthetic timers are not saved by the port");
+                // Go's timers set: one segment [t, t+1) per expiration time,
+                // holding its timers in the order they were armed.
+                var order = new SyntheticTimer[_count];
+                Array.Copy(_heap, order, _count);
+                Array.Sort(order, static (a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Seq.CompareTo(b.Seq));
+                _saveOrder = order;
             }
+            LinkTimerModels(s);
+        }
+
+        // The armed timers in Go's set order, while a save runs.
+        private SyntheticTimer[]? _saveOrder;
+
+        /// <summary>
+        /// Builds the timers set of this clock's model from the models of
+        /// its armed timers saved so far. Each armed timer's save calls it,
+        /// since its owner holds the timer's model.
+        /// </summary>
+        internal void LinkTimerModels(ModelSaver s)
+        {
+            if (_saveOrder is null || !s.TryGet(this, out M.SyntheticClock m))
+            {
+                return;
+            }
+            var segs = new List<M.SyntheticTimerFlatSegment>();
+            M.SyntheticTimer? prev = null;
+            foreach (SyntheticTimer t in _saveOrder)
+            {
+                if (!s.TryGet(t, out M.SyntheticTimer tm))
+                {
+                    continue;
+                }
+                tm.syntheticTimerEntry = default;
+                if (segs.Count == 0 || segs[^1].Start != t.Key)
+                {
+                    segs.Add(new M.SyntheticTimerFlatSegment { Start = t.Key, End = t.Key + 1 });
+                    prev = null;
+                }
+                M.SyntheticTimerFlatSegment seg = segs[^1];
+                if (prev is null)
+                {
+                    seg.Value.timers.head = tm;
+                }
+                else
+                {
+                    prev.syntheticTimerEntry.next = tm;
+                    tm.syntheticTimerEntry.prev = prev;
+                }
+                seg.Value.timers.tail = tm;
+                segs[^1] = seg;
+                prev = tm;
+            }
+            m.timers.root = segs.Count == 0 ? default : segs.ToArray();
         }
     }
 }

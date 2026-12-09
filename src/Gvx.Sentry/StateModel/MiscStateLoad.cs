@@ -103,10 +103,7 @@ namespace Gvx.Sentry.Ktime
             }
             var clock = (SyntheticClock)KtimeLoad.ClockFromModel(l, m.clock);
             t = l.Add(m, new SyntheticTimer(clock, (IListener)ModelLoad.Iface(l, m.listener)!));
-            if (m.setting.Enabled)
-            {
-                throw new StateException("armed synthetic timers are not restored by the port");
-            }
+            // The clock's model enqueues the armed timers.
             t.SettingValue = m.setting.FromModel();
             return t;
         }
@@ -115,7 +112,27 @@ namespace Gvx.Sentry.Ktime
     public sealed partial class SyntheticClock
     {
         /// <summary>Fills this clock, which its owner holds inline, from m.</summary>
-        internal void FromModel(M.SyntheticClock m) => _now.RacyStore(m.now.value);
+        internal void FromModel(ModelLoader l, M.SyntheticClock m)
+        {
+            _now.RacyStore(m.now.value);
+            // Go: loadRoot. Timers enqueue in Go's set order, which keeps
+            // the order of timers that expire together.
+            foreach (M.SyntheticTimerFlatSegment seg in m.timers.root.Span)
+            {
+                for (M.SyntheticTimer? tm = seg.Value.timers.head; tm is not null; tm = tm.syntheticTimerEntry.next)
+                {
+                    SyntheticTimer t = SyntheticTimer.Load(l, tm);
+                    if (t.Clock() != this || !t.SettingValue.Enabled || (ulong)t.SettingValue.Next.Nanoseconds() != seg.Start)
+                    {
+                        throw new StateException("a synthetic timer set entry does not match its timer");
+                    }
+                    lock (Mu)
+                    {
+                        AddTimerLocked(t);
+                    }
+                }
+            }
+        }
     }
 }
 

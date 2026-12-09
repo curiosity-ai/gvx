@@ -77,9 +77,9 @@ public sealed partial class Kernel
         {
             throw new StateException("dangling TCP endpoints are not restored by the port");
         }
-        if (m.sockets is { Count: > 0 })
+        foreach ((MVfs.FileDescription fd, M.SocketRecord? rec) in m.sockets ?? [])
         {
-            throw new StateException("sockets are not restored by the port");
+            _sockets[Vfs.FileDescription.Load(l, fd)!] = SocketRecord.Load(l, rec)!;
         }
         _nextSocketRecord = m.nextSocketRecord;
         _vfs.FromModel(l, m.vfs);
@@ -130,6 +130,8 @@ public sealed partial class Kernel
             throw new StateException("save/restore exec configurations are not restored by the port");
         }
         AllowSUID = m.AllowSUID;
+        IOUringEnabled = m.IOUringEnabled;
+        LandlockEnabled = m.LandlockEnabled;
         MaxKeySetSize.Store(m.MaxKeySetSize.value);
         HostNamePoller.FromModel(m.HostNamePoller);
     }
@@ -327,9 +329,9 @@ public sealed partial class ThreadGroup
         }
         NextTimerID = m.nextTimerID;
         AppCPUClockLast = Task.Load(l, m.appCPUClockLast);
-        AppCPUClock.FromModel(m.appCPUClock);
+        AppCPUClock.FromModel(l, m.appCPUClock);
         AppSysCPUClockLast = Task.Load(l, m.appSysCPUClockLast);
-        AppSysCPUClock.FromModel(m.appSysCPUClock);
+        AppSysCPUClock.FromModel(l, m.appSysCPUClock);
         YieldCount.Store(m.yieldCount.value);
         ChildCPUStats = m.childCPUStats.FromModel();
         IOUsageField.FromModel(l, m.ioUsage);
@@ -404,8 +406,8 @@ public sealed partial class Task
         }
         HaveSyscallReturn = m.haveSyscallReturn;
         BypassSeccompRestartSyscall = m.bypassSeccompRestartSyscall;
-        AppCPUClock.FromModel(m.appCPUClock);
-        AppSysCPUClock.FromModel(m.appSysCPUClock);
+        AppCPUClock.FromModel(l, m.appCPUClock);
+        AppSysCPUClock.FromModel(l, m.appSysCPUClock);
         YieldCountField.Store(m.yieldCount.value);
         PendingSignalsField.FromModel(l, m.pendingSignals);
         SignalMaskField.Store(m.signalMask.value);
@@ -815,6 +817,7 @@ internal static class KernelLoadExtensions
     {
         null => null,
         StateModel.Sentry.Ktime.SampledTimer st => Ktime.SampledTimer.Load(l, st),
+        StateModel.Sentry.Ktime.SyntheticTimer st => Ktime.SyntheticTimer.Load(l, st),
         _ => throw new StateException($"timer {m.GetType().FullName} is not restored by the port"),
     };
 

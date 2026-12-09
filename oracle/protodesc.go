@@ -17,6 +17,8 @@ import (
 	_ "github.com/containerd/containerd/api/runtime/sandbox/v1"
 	_ "github.com/containerd/containerd/api/runtime/task/v2"
 	_ "github.com/containerd/containerd/api/runtime/task/v3"
+	_ "github.com/containerd/containerd/api/services/ttrpc/events/v1"
+	_ "github.com/containerd/containerd/api/types"
 	_ "github.com/containerd/containerd/api/types/runc/options"
 	_ "z.gfire.dev/gvx/pkg/eventchannel/eventchannel_go_proto"
 	_ "z.gfire.dev/gvx/pkg/metric/metric_go_proto"
@@ -103,15 +105,18 @@ const containerdProtoPrefix = "github.com/containerd/containerd/api/"
 const cgroupsProtoPrefix = "github.com/containerd/cgroups/"
 
 // containerdProtoRoots are the containerd APIs that internal/gvxshim serves,
-// and the events, runc options, and cgroup metrics that pkg/shim/v1 sends.
+// the events, runc options, and cgroup metrics that pkg/shim/v1 sends, the
+// events service the shim publishes to, and the runtime info it prints.
 var containerdProtoRoots = map[string]bool{
-	containerdProtoPrefix + "runtime/task/v2/shim.proto":       true,
-	containerdProtoPrefix + "runtime/task/v3/shim.proto":       true,
-	containerdProtoPrefix + "runtime/sandbox/v1/sandbox.proto": true,
-	containerdProtoPrefix + "events/task.proto":                true,
-	containerdProtoPrefix + "types/runc/options/oci.proto":     true,
-	cgroupsProtoPrefix + "cgroup1/stats/metrics.proto":         true,
-	cgroupsProtoPrefix + "cgroup2/stats/metrics.proto":         true,
+	containerdProtoPrefix + "runtime/task/v2/shim.proto":            true,
+	containerdProtoPrefix + "runtime/task/v3/shim.proto":            true,
+	containerdProtoPrefix + "runtime/sandbox/v1/sandbox.proto":      true,
+	containerdProtoPrefix + "events/task.proto":                     true,
+	containerdProtoPrefix + "types/runc/options/oci.proto":          true,
+	containerdProtoPrefix + "services/ttrpc/events/v1/events.proto": true,
+	containerdProtoPrefix + "types/introspection.proto":             true,
+	cgroupsProtoPrefix + "cgroup1/stats/metrics.proto":              true,
+	cgroupsProtoPrefix + "cgroup2/stats/metrics.proto":              true,
 }
 
 // protoCSharpNamespace maps a .proto path to its C# namespace: the directory

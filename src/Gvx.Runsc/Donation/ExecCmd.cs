@@ -49,6 +49,9 @@ public sealed class SysProcAttr
     public Credential? Credential { get; set; }
 
     public List<ulong> AmbientCaps { get; set; } = [];
+
+    /// <summary>Stops the child at exec under ptrace (Go: SysProcAttr.Ptrace).</summary>
+    public bool Ptrace { get; set; }
 }
 
 /// <summary>Thrown when a process cannot start (Go: the error of exec.Cmd.Start).</summary>
@@ -176,6 +179,7 @@ public sealed partial class ExecCmd
                 Groups = sys.Credential?.Groups ?? [],
                 NoSetGroups = sys.Credential?.NoSetGroups ?? false,
                 AmbientCaps = sys.AmbientCaps,
+                Ptrace = sys.Ptrace,
             };
             int pid = a.Pdeathsig != 0 ? PdeathsigThread.Fork(() => ForkExec.Start(a)) : ForkExec.Start(a);
             if (pid < 0)

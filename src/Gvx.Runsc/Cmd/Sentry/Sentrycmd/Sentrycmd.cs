@@ -150,6 +150,12 @@ public sealed class Boot : InternalSubCommand
     /// </summary>
     internal bool WillReexec() => HasUnreachableThreads || !_applyCaps.Value || _syncUsernsFD.Value >= 0;
 
+    // Reports whether Execute re-executes itself before it creates the
+    // loader: to apply capabilities, or to drop to nobody after setting up
+    // the root.
+    private bool ReexecsBeforeLoader(Config conf) =>
+        WillReexec() && (_applyCaps.Value || (_setUpRoot.Value && !conf.Rootless));
+
     // Go: config.CgoEnabled in willReexec. True: .NET threads cannot be reached.
     private const bool HasUnreachableThreads = true;
 
@@ -261,22 +267,28 @@ public sealed class Boot : InternalSubCommand
         {
             RunscUtil.Fatalf(perr);
         }
-        // Initialize CPUID information.
-        if (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64)
+        // A process that re-executes below never builds a kernel, so it
+        // skips the CPUID probe (CPUID traps in some VMs and costs
+        // milliseconds) and the registries; the re-executed boot does both.
+        if (!ReexecsBeforeLoader(conf))
         {
-            Gvx.Cpuid.Arm64.Cpuid.Initialize();
+            // Initialize CPUID information.
+            if (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64)
+            {
+                Gvx.Cpuid.Arm64.Cpuid.Initialize();
+            }
+            else
+            {
+                Gvx.Cpuid.Amd64.Cpuid.Initialize();
+            }
+            timer.Reached("CPUID initialized");
+            // Go registers the syscall tables, platforms, and socket providers in
+            // package init functions.
+            BootRegistry.Register();
+            // Go reads vm.mmap_min_addr in pkg/sentry/platform's init, while
+            // /proc is mounted; the port reads it lazily, so force it here.
+            _ = Gvx.Sentry.Platform.Platform.SystemMMapMinAddr();
         }
-        else
-        {
-            Gvx.Cpuid.Amd64.Cpuid.Initialize();
-        }
-        timer.Reached("CPUID initialized");
-        // Go registers the syscall tables, platforms, and socket providers in
-        // package init functions.
-        BootRegistry.Register();
-        // Go reads vm.mmap_min_addr in pkg/sentry/platform's init, while
-        // /proc is mounted; the port reads it lazily, so force it here.
-        _ = Gvx.Sentry.Platform.Platform.SystemMMapMinAddr();
 
         var argOverride = new Dictionary<string, string>();
 

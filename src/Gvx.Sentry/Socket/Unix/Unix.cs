@@ -38,7 +38,7 @@ using WriteOptions = Gvx.Sentry.Vfs.WriteOptions;
 namespace Gvx.Sentry.Socket.Unix;
 
 /// <summary>A Unix domain socket over a transport endpoint (Go: unix.Socket).</summary>
-public sealed class Socket : FileDescriptionImpl, ISocket, ICredentialer, ITryRefCounter, ICheckedObject
+public sealed partial class Socket : FileDescriptionImpl, ISocket, ICredentialer, ITryRefCounter, ICheckedObject
 {
     /// <summary>The file description.</summary>
     public readonly FileDescription Vfsfd = new();

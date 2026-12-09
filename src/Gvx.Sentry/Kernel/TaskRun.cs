@@ -430,6 +430,8 @@ public sealed partial class Task
         {
             return Errno.NOERRNO;
         }
+        _blockChan = c;
+        _blockTimerChan = timerChan;
         PrepareSleep();
         try
         {
@@ -451,8 +453,22 @@ public sealed partial class Task
         finally
         {
             CompleteSleep();
+            _blockChan = null;
+            _blockTimerChan = null;
         }
     }
+
+    // The channels BlockImpl waits on, for WakeupPending.
+    private Notification? _blockChan;
+    private Notification? _blockTimerChan;
+
+    /// <summary>
+    /// Whether a channel this blocked task waits on already holds a signal,
+    /// so the task is about to wake. Test harnesses that wait for quiescence
+    /// use it the way Go's synctest.Wait sees a runnable goroutine. Racy.
+    /// </summary>
+    internal bool WakeupPending() =>
+        Volatile.Read(ref _blockChan)?.Pending == true || Volatile.Read(ref _blockTimerChan)?.Pending == true;
 
     private void PrepareSleep()
     {

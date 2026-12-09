@@ -25,6 +25,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"sort"
+	"strings"
 	"testing"
 	"unsafe"
 
@@ -144,6 +145,70 @@ var kernelSaveScenarios = []struct {
 		"wait 1 2 0x0",
 	}},
 	// pidfds of a process and of a thread, sharing the task's pid struct.
+	// Unix socket pairs of each type with queued data, a partly read
+	// stream message, options, a shutdown, and an unbound datagram socket,
+	// shared by a forked child.
+	{"sockets", []string{
+		"sock pair 1 1 0",
+		"sock send 0 0 616263",
+		"sock send 0 0 646566",
+		"sock recv 1 0 2",
+		"sock send 1 0 7879",
+		"sock pair 1 5 0",
+		"sock send 2 0 01020304",
+		"sock send 2 0 05",
+		"sock setopt 3 1 16 01000000",
+		"sock shutdown 2 1",
+		"sock pair 1 2 0",
+		"sock send 4 0 aabb",
+		"sock setopt 5 1 7 00400000",
+		"sock socket 1 2 0",
+		"fork 1",
+	}, []string{
+		"sock recv 1 0 16",
+		"sock recv 1 0 16",
+		"sock recv 0 0 16",
+		"sock recv 3 0 16",
+		"sock recv 3 0 16",
+		"sock recv 3 0 16",
+		"sock send 3 0 01",
+		"sock recv 2 0 16",
+		"sock send 2 0 99",
+		"sock getopt 3 1 16 4",
+		"sock recv 5 0 16",
+		"sock getopt 5 1 7 4",
+		"sock send 4 0 cc",
+		"sock recv 5 0 16",
+		"sock type 6",
+		"sock name 6",
+		"sock send 0 0 0102",
+		"close 2 1",
+		"sock recv 1 0 16",
+		"sock close 1",
+		"sock ready 0",
+		"sock recv 0 0 16",
+	}},
+	// Armed CPU-time interval timers and POSIX timers on the process and
+	// thread CPU clocks.
+	{"cputimers", []string{
+		"setitimer 1 1 50000 0",
+		"setitimer 1 2 70000 10000",
+		"tcreate 1 2 0 12 0 7",
+		"tset 1 0 0 30000000 0",
+		"tcreate 1 3 0 14 0 8",
+		"tset 1 1 0 20000000 5000000",
+		"tcreate 1 3 0 14 0 9",
+		"tset 1 2 0 20000000 0",
+	}, []string{
+		"getitimer 1 1",
+		"getitimer 1 2",
+		"tget 1 0",
+		"tget 1 1",
+		"tget 1 2",
+		"tdel 1 1",
+		"setitimer 1 1 0 0",
+		"tget 1 2",
+	}},
 	{"pidfd", []string{
 		"fork 1",
 		"clone 2 0x50f00 1",
@@ -182,8 +247,9 @@ func TestGoldenKernelSave(t *testing.T) {
 				t.Fatalf("Start: %v", err)
 			}
 			r.dump()
+			var sf *sockFixture
 			for _, line := range sc.restore {
-				r.op(line)
+				kernelSaveOp(r, &sf, line)
 			}
 			r.w.Flush()
 			if err := os.WriteFile(filepath.Join(dir, sc.name+".restore.txt"), out.Bytes(), 0o644); err != nil {
@@ -247,11 +313,28 @@ func kernelRestore(t *testing.T, f *kernelFixture, state []byte) *kernelFixture 
 func kernelSaveScenario(t *testing.T, script []string) (*kernelFixture, []byte) {
 	fs := procfsFeatureSet()
 	f := newKernelFixtureOpts(t, bufio.NewWriter(io.Discard), kernelFixtureOpts{bubble: true, featureSet: &fs})
+	var sf *sockFixture
 	for _, line := range script {
-		f.op(line)
+		kernelSaveOp(f, &sf, line)
 	}
 	f.quiesce()
 	return f, kernelSave(t, f)
+}
+
+// kernelSaveOp runs one script line. "sock <op>" lines run a socket
+// operation of sock_golden_test.go on task 1; the first one maps the
+// fixture's scratch buffer.
+func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
+	rest, ok := strings.CutPrefix(line, "sock ")
+	if !ok {
+		f.op(line)
+		return
+	}
+	if *sf == nil {
+		*sf = &sockFixture{kernelFixture: f, ports: make(map[uint16]int)}
+		(*sf).scratch = f.mmap(1)
+	}
+	(*sf).sockOp(rest)
 }
 
 // kernelSave pauses the fixture's kernel and saves it with the wire engine.

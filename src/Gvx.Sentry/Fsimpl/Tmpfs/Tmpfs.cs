@@ -817,6 +817,9 @@ internal sealed partial class Dentry : IDentryImpl, IWriteCounter
     public Watches? Watches() => Inode!.Watches();
 
     /// <inheritdoc/>
+    public ILandlockSlot? LandlockSlot() => Inode;
+
+    /// <inheritdoc/>
     public void OnZeroWatches(IContext ctx)
     {
     }
@@ -847,8 +850,17 @@ internal sealed partial class Dentry : IDentryImpl, IWriteCounter
 }
 
 /// <summary>A tmpfs filesystem object (Go tmpfs.inode). Subclasses are the file types.</summary>
-internal abstract partial class Inode : ICheckedObject
+internal abstract partial class Inode : ICheckedObject, ILandlockSlot
 {
+    // The Landlock object of the file (Go: landlock).
+    private LandlockFileSlot _landlock;
+
+    public LandlockObject? LandlockLookup() => _landlock.Lookup();
+
+    public void LandlockStoreLocked(LandlockObject obj) => _landlock.Store(obj);
+
+    public void LandlockRemoveLocked(LandlockObject obj) => _landlock.Remove(obj);
+
     // Fs is the owning filesystem. Immutable after Init.
     public Filesystem Fs = null!;
 

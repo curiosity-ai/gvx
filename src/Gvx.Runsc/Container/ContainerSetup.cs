@@ -766,9 +766,7 @@ public sealed partial class Container
             Mount m = args.Mount ?? throw new RunscException("missing mount");
             if (SU.IsIDMappedMount(m))
             {
-                // Go creates a helper process in a new user namespace with the
-                // mapping and uses it with mount_setattr(MOUNT_ATTR_IDMAP).
-                throw new RunscException($"open_tree({GoText.Quote(m.Source)}) failed: ID-mapped mounts are not supported by this port yet");
+                return OpenIDMappedMount(args);
             }
             int fd = Posix.Open(GoOs.CString(m.Source), LinuxAbi.O_PATH | LinuxAbi.O_CLOEXEC, 0);
             if (fd < 0)
@@ -776,6 +774,94 @@ public sealed partial class Container
                 throw new GoPathError("open", m.Source, Gvx.Host.HostErrno.FromResult(fd));
             }
             return new Microsoft.Win32.SafeHandles.SafeFileHandle(fd, ownsHandle: true);
+        }
+
+        // Go: createIDMappedUserNS. Starts a helper in a new user namespace
+        // with the mappings, stopped at exec under ptrace, and opens its
+        // user namespace. The helper is killed and reaped before returning;
+        // its PID cannot be reused while it is an unreaped child.
+        private static int CreateIDMappedUserNS(List<LinuxIDMapping>? uidMappings, List<LinuxIDMapping>? gidMappings)
+        {
+            static List<IdMap> Maps(List<LinuxIDMapping>? l) => [.. (l ?? []).Select(x => new IdMap(x.ContainerID, x.HostID, x.Size))];
+            ExecCmd cmd = ExecCmd.Command("/proc/self/exe");
+            cmd.Args[0] = "runsc[getUsernsFD]";
+            cmd.SysProcAttr = new SysProcAttr
+            {
+                Cloneflags = 0x10000000, // CLONE_NEWUSER
+                UidMappings = Maps(uidMappings),
+                GidMappings = Maps(gidMappings),
+                Ptrace = true,
+                Pdeathsig = 9, // SIGKILL
+            };
+            try
+            {
+                cmd.Start();
+            }
+            catch (RunscException e)
+            {
+                throw new RunscException($"failed to start helper process for userns unshare: {e.Message}", e);
+            }
+            try
+            {
+                string path = $"/proc/{cmd.Pid}/ns/user";
+                int fd = Posix.Open(GoOs.CString(path), LinuxAbi.O_RDONLY | LinuxAbi.O_CLOEXEC, 0);
+                if (fd < 0)
+                {
+                    throw new RunscException($"failed to open user namespace descriptor for child PID {cmd.Pid}: open {path}: {Gvx.Host.HostErrno.FromResult(fd).HostMessage()}");
+                }
+                return fd;
+            }
+            finally
+            {
+                Posix.Kill(cmd.Pid, 9);
+                try
+                {
+                    cmd.Wait();
+                }
+                catch (ExecException)
+                {
+                }
+            }
+        }
+
+        // Go: openIDMappedMount.
+        private static Microsoft.Win32.SafeHandles.SafeFileHandle OpenIDMappedMount(OpenMountArgs req)
+        {
+            Mount m = req.Mount!;
+            int usernsFD = CreateIDMappedUserNS(m.UIDMappings, m.GIDMappings);
+            try
+            {
+                const uint OPEN_TREE_CLONE = 1, OPEN_TREE_CLOEXEC = 0x80000, AT_RECURSIVE = 0x8000, AT_EMPTY_PATH = 0x1000;
+                const ulong MOUNT_ATTR_IDMAP = 0x100000;
+                const long NrOpenTree = 428;
+                uint openTreeFlags = OPEN_TREE_CLONE | OPEN_TREE_CLOEXEC;
+                if ((req.Flags & 0x4000 /* MS_REC */) != 0)
+                {
+                    openTreeFlags |= AT_RECURSIVE;
+                }
+                byte[] src = GoOs.CString(m.Source);
+                long fd = Posix.SyscallPtr2(NrOpenTree, unchecked((ulong)(long)LinuxAbi.AT_FDCWD), src, openTreeFlags);
+                if (fd < 0)
+                {
+                    throw new RunscException($"open_tree({GoText.Quote(m.Source)}) failed: {Gvx.Host.HostErrno.FromResult(fd).HostMessage()}");
+                }
+                uint setattrFlags = AT_EMPTY_PATH;
+                if (m.Options?.Contains("ridmap") == true)
+                {
+                    setattrFlags |= AT_RECURSIVE;
+                }
+                int r = Posix.MountSetattr((int)fd, [0], setattrFlags, MOUNT_ATTR_IDMAP, 0, 0, (ulong)usernsFD);
+                if (r < 0)
+                {
+                    Posix.Close((int)fd);
+                    throw new RunscException($"mount_setattr({GoText.Quote(m.Source)}) failed: {Gvx.Host.HostErrno.FromResult(r).HostMessage()}");
+                }
+                return new Microsoft.Win32.SafeHandles.SafeFileHandle((nint)fd, ownsHandle: true);
+            }
+            finally
+            {
+                Posix.Close(usernsFD);
+            }
         }
     }
 }

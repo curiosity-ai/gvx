@@ -119,7 +119,11 @@ public sealed partial class IntervalTimer
 
 public sealed partial class SocketRecord
 {
-    internal M.SocketRecord ToModel(ModelSaver s) => throw new StateException("sockets are not saved by the port");
+    internal M.SocketRecord ToModel(ModelSaver s) =>
+        s.TryGet(this, out M.SocketRecord m) ? m : s.Add(this, new M.SocketRecord { k = K?.ToModel(s), Sock = Sock.ToModel(s), ID = ID });
+
+    internal static SocketRecord? Load(ModelLoader l, M.SocketRecord? m) => l.Obj(m, m => new SocketRecord { K = l.Kernel, ID = m.ID }, (r, m) =>
+        r.Sock = Vfs.FileDescription.Load(l, m.Sock)!);
 }
 
 public sealed partial class CgroupMount

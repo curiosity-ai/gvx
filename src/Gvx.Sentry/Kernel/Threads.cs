@@ -90,6 +90,18 @@ internal sealed class WaitGroup
 
     public void Done() => Add(-1);
 
+    /// <summary>The counter, for tests.</summary>
+    public long Count
+    {
+        get
+        {
+            lock (_mu)
+            {
+                return _n;
+            }
+        }
+    }
+
     public void Wait()
     {
         lock (_mu)

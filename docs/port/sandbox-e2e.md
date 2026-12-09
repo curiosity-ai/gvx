@@ -17,11 +17,35 @@ The package goldens check each layer of the boot path alone. This harness checks
 | Path | Contents |
 | :--- | :--- |
 | `rootfs/` | The acceptprog probes (static, `-trimpath`), `cstatic` (gcc `-static -no-pie`), `sandboxprobe`, and `data/` files that `sandboxprobe` reads. Each case hard-links it into a fresh bundle. |
-| `go/runsc`, `go/gvisor-bin/` | The Go runsc, `gvisor_sentry`, and the C sidecars. |
+| `go/runsc`, `go/gvisor-bin/` | The Go runsc, `gvisor_sentry`, `runsc-netgofer`, and the C sidecars. |
 | `sidecars/` | The C sidecars (`gvisor-sentry-prewarmer`, `runsc-fd-parking`, `gvisor-proc-umounter`). The tree has no build rule for them; they build freestanding with `cc -O2 -static -nostdlib -fno-stack-protector -fno-builtin`. |
-| `cs/runsc`, `cs/gvisor-bin/` | The C# runsc and Sentry, published self-contained, plus the C sidecars. |
+| `cs/runsc`, `cs/gvisor-bin/` | The C# runsc, Sentry, and `runsc-netgofer` (`tools/Gvx.Netgofer.Cli`), published self-contained, plus the C sidecars. |
 
 The C# executables must be self-contained. The Sentry starts with an empty environment (only `TMPDIR`), so a framework-dependent app host cannot find the .NET runtime.
+
+## Host-Rootfs Cases
+
+Cases marked `hostRoot` run real distribution programs. Their bundle holds only `config.json`, whose root is the host's `/`, read-only, with `/proc` and a tmpfs `/tmp`. The process is `/bin/sh -c SCRIPT`:
+
+| Case | Workload |
+| :--- | :--- |
+| `host-shell`, `ptrace-host-shell`, `lisafs-host-shell` | `uname`, `/etc/os-release`, counting `/usr/bin` with `ls` and with python3, python3 printing its version and pid, `grep` of `/proc/self/status`, `id`. |
+| `host-build`, `ptrace-host-build`, `lisafs-host-build` | gcc compiles and runs an 8-thread pthreads program written to `/tmp`; python3 runs a `ThreadPoolExecutor`, `sha256sum` in a subprocess, and `hashlib` over `/usr/bin/gcc`. |
+| `netstack-host-http` | `python3 -m http.server` on 127.0.0.1 and a python3 client in a second process, on the sandbox netstack with loopback up. |
+
+The `lisafs-` variants pass `--directfs=false`. Each case lists the host programs it needs in `requires`; the C# test skips a case whose programs are missing, and the golden step keeps the committed data on a host without gcc, python3, or sha256sum.
+
+## Netgofer Cases
+
+`netgofer-proxy`, `netgofer-proxy-ptrace`, and `netgofer-proxy-lisafs` run with `--network=sandbox --netgofer=proxy-loopback`. The harness makes their network namespace with `unshare --net=FILE sandboxprobe proxy-netns`, which adds loopback, an `eth0` (one end of a veth pair) with 10.0.2.15/24 and a default route, and serves TCP and UDP echo on 127.0.0.2 until the case ends. Inside the sandbox, `sandboxprobe proxy-client` reaches those servers through `runsc-netgofer`, then dials a closed port and a link-local address, which the netgofer refuses.
+
+## ID-Mapped Mount Cases
+
+`idmap-mount` and `idmap-mount-lisafs` bind the kit's `rootfs/idmap` directory (files owned by 0:0 and 1001:1002) at `/idm` with `uidMappings` and `gidMappings`, and again at `/plain` without them. runsc opens `/idm` for the gofer through the gofer-to-host RPC: a helper user namespace, `open_tree`, and `mount_setattr(MOUNT_ATTR_IDMAP)`. `sandboxprobe stat` prints the owners the sandbox sees. Specs may name the bundle as `$BUNDLE`; both harnesses substitute it.
+
+## Safety
+
+`runsc gofer` pivots the root of its mount namespace. The golden step and the C# test start every `runsc run` through `unshare -m --propagation private`, and `scripts/sandbox-e2e.sh` re-execs itself in a private mount namespace too. Never run `runsc` by hand in the session's own mount namespace.
 
 ## Host Setup
 
@@ -30,7 +54,7 @@ The Go runsc runs every case on a Linux amd64 host where the harness runs as roo
 * Platforms `systrap` and `ptrace` both work. Yama is absent (`/proc/sys/kernel/yama` does not exist), so ptrace needs no change.
 * Cgroups are v1 with a v2 `unified` mount; runsc creates its cgroups under them. `--ignore-cgroups` is not needed.
 * Namespaces: runsc creates user, PID, mount, IPC, UTS, and network namespaces as root. No sysctl gates them.
-* runsc looks for its sidecars in `gvisor-bin/` next to its executable (or in `GVISOR_SIDECAR_BINARIES_DIR`). `gvisor_sentry`, `gvisor-sentry-prewarmer`, and `gvisor-proc-umounter` are required. Without `runsc-fd-parking` runsc only logs a warning; the netgofer and metric server are not used here.
+* runsc looks for its sidecars in `gvisor-bin/` next to its executable (or in `GVISOR_SIDECAR_BINARIES_DIR`). `gvisor_sentry`, `gvisor-sentry-prewarmer`, and `gvisor-proc-umounter` are required. Without `runsc-fd-parking` runsc only logs a warning; the metric server is not used here. The `netgofer-proxy*` cases start `runsc-netgofer`.
 * With `--directfs=false` the Sentry runs as `nobody` in a new user namespace. Every directory above the kit and the bundle must then be searchable by others. Use a kit under `/tmp`, not under a mode 0700 directory.
 * `--network=sandbox` copies the interfaces of the container's network namespace. A fresh namespace has no interface that is up, so the sandbox gets no loopback (case `netstack-empty-netns`). The other netstack cases bind a namespace made with `unshare --net=FILE sandboxprobe lo-up`.
 * runsc binds a network namespace file into its `--root` directory (`null-netns`). Unmount it before removing the directory.
@@ -51,4 +75,4 @@ GVX_GOLDEN_ONLY=sandboxe2e scripts/gen.sh  # regenerate the goldens
 
 ## Normalization
 
-Each case lists its rules in `cases.jsonl`; both sides apply them in order. Paths of the bundle, the root directory, the kit, and the case directory become `$BUNDLE`, `$ROOT`, `$KIT`, and `$CASE`. Hex numbers of eight digits or more become `0xADDR`. `regprobe` reports the vector register size of the host CPU, which becomes `N`. `codewrite` timing lines (`INFO code-`) are dropped. The `compatprobe` JSON report becomes one line per probe (name, verdict, digest), the benchmark names, and the overall verdict; its fingerprint and timings are dropped. `microbench` is timed, not compared.
+Each case lists its rules in `cases.jsonl`; both sides apply them in order. Paths of the bundle, the root directory, the kit, and the case directory become `$BUNDLE`, `$ROOT`, `$KIT`, and `$CASE`. Hex numbers of eight digits or more become `0xADDR`. `regprobe` reports the vector register size of the host CPU, which becomes `N`. `codewrite` timing lines (`INFO code-`) are dropped. The `compatprobe` JSON report becomes one line per probe (name, verdict, digest), the benchmark names, and the overall verdict; its fingerprint and timings are dropped. `microbench` is timed, not compared. The host-rootfs cases hide what follows the host's installed packages: the `PRETTY_NAME` of `/etc/os-release`, the number of entries in `/usr/bin`, the python3 version, and the sha256 of gcc. The count and the hash are each also computed a second way inside the sandbox, and the case prints whether the two agree. The pids and the kernel release are the sandbox's own and are kept.
