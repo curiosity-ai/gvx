@@ -100,20 +100,19 @@ public static class Filter
                 }
             }
         }
+        BuildProgram(opt, seccompOpts).Install();
+    }
+
+    /// <summary>
+    /// The program Install builds when no precompiled one matches: opt's
+    /// rules plus the .NET runtime's own calls, which Go's runtime does not
+    /// need (<see cref="DotnetFilters.Program"/>).
+    /// </summary>
+    public static SeccompProgram BuildProgram<TOpts>(TOpts opt, ProgramOptions seccompOpts)
+        where TOpts : IConfigOptions
+    {
         var (rules, denyRules) = opt.Rules();
-        // The .NET runtime's own calls; Go's runtime needs none beyond the rules.
-        rules.Merge(DotnetFilters.Rules());
-        var program = new SeccompProgram
-        {
-            RuleSets =
-            [
-                new RuleSet { Rules = denyRules },
-                new RuleSet { Rules = rules, Action = SeccompAction.Allow },
-                DotnetFilters.ErrnoRuleSet(),
-            ],
-            Options = seccompOpts,
-        };
-        program.Install();
+        return DotnetFilters.Program(rules, denyRules, seccompOpts);
     }
 
     /// <summary>The extra rules a cgo build needs (Go: CgoFilters).</summary>
