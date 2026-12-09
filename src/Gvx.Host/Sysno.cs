@@ -32,6 +32,7 @@ public static class Sysno
     public static readonly long Membarrier = s_x64 ? 324 : 283;
     public static readonly long Flock = s_x64 ? 73 : 32;
     public static readonly long Setns = s_x64 ? 308 : 268;
+    public static readonly long Unshare = s_x64 ? 272 : 97;
     public static readonly long Mprotect = s_x64 ? 10 : 226;
     public static readonly long RtSigprocmask = s_x64 ? 14 : 135;
     public static readonly long Clone = s_x64 ? 56 : 220;
