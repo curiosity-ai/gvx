@@ -21,6 +21,8 @@
     <Compile Include="..\..\tests\Gvx.Tests\LisafsMemFS.cs" Link="LisafsMemFS.cs" />
     <!-- The ptrace platform fakes shared with the ptrace golden tests. -->
     <Compile Include="..\..\tests\Gvx.Tests\PtraceTestEnv.cs" Link="PtraceTestEnv.cs" />
+    <!-- The scripted /dev/kvm shared with the kvm golden tests. -->
+    <Compile Include="..\..\tests\Gvx.Tests\KvmEmHost.cs" Link="KvmEmHost.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Gvx.Base\Gvx.Base.csproj" />
