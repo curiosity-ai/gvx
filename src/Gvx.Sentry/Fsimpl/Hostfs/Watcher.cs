@@ -352,6 +352,15 @@ internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, Hostfs
     public readonly HostLock ScanMu = new();
     private DirPin? _pin;
 
+    /// <summary>
+    /// suspectGone: set by a backend that lost its handle in a way that means
+    /// a removed directory; a scan whose lookup fails then reports the removal.
+    /// </summary>
+    public volatile bool SuspectGone;
+
+    /// <summary>The backend's state of the entry (Go: backendData). Guarded by the backend.</summary>
+    public object? BackendData;
+
     public readonly HostLock Mu = new();
     public ulong Gen;
     private Dictionary<string, NameStat> _snap = new(StringComparer.Ordinal);
@@ -368,12 +377,28 @@ internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, Hostfs
         return p is null ? ("", "", false) : (p.Path(), D.Name, true);
     }
 
+    /// <summary>
+    /// watchedDirectory: the guest path of the directory that the entry
+    /// needs, the directory itself or the parent of a file.
+    /// </summary>
+    public Errno WatchedDirectory(out string rel)
+    {
+        if (IsDir)
+        {
+            rel = DirPath();
+            return Errno.NOERRNO;
+        }
+        (string parent, _, bool ok) = SelfNames();
+        rel = parent;
+        return ok ? Errno.NOERRNO : Errno.EINVAL;
+    }
+
     /// <summary>attach: registers the entry and reads the baseline. Callers hold ScanMu.</summary>
-    public Errno Attach(PollBackend be)
+    public Errno Attach(IWatchBackend be)
     {
         // On Windows a pinned handle would block a rename of an ancestor, so
-        // the entry pins per scan, as winBackend.holdsPins reports.
-        if (IsDir && !OperatingSystem.IsWindows())
+        // the Windows backend holds no pins and the entry pins per scan.
+        if (IsDir && be.HoldsPins)
         {
             Errno perr = Ws.AcquirePin(DirPath(), out _pin);
             if (perr != Errno.NOERRNO)
@@ -381,7 +406,12 @@ internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, Hostfs
                 return perr;
             }
         }
-        be.Add(this);
+        Errno aerr = be.Add(this);
+        if (aerr != Errno.NOERRNO)
+        {
+            ReleaseLocked();
+            return aerr;
+        }
         ScanResult res = ScanHost();
         if (res.Err == Errno.NOERRNO && !res.Exists)
         {
@@ -504,6 +534,12 @@ internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, Hostfs
     {
         var res = new ScanResult { Snap = new Dictionary<string, NameStat>(StringComparer.Ordinal) };
         res.Err = StatSelf(out NameStat st, out bool exists);
+        if (res.Err != Errno.NOERRNO && SuspectGone)
+        {
+            // The backend lost its handle for a reason that means a removed
+            // directory, and the lookup fails too. Take that as the removal.
+            (st, exists, res.Err) = (default, false, Errno.NOERRNO);
+        }
         if (res.Err != Errno.NOERRNO)
         {
             return res;
@@ -1003,11 +1039,37 @@ internal sealed class WatchEntry(HostWatcher hw, Workspace ws, Inode ino, Hostfs
     }
 }
 
+/// <summary>A source of host change triggers (Go: watchBackend).</summary>
+internal interface IWatchBackend
+{
+    /// <summary>Whether directory entries keep a pinned handle for their lifetime.</summary>
+    bool HoldsPins { get; }
+
+    /// <summary>Starts the delivery of triggers for e. The caller holds e.ScanMu.</summary>
+    Errno Add(WatchEntry e);
+
+    /// <summary>Stops the delivery for e and releases its backend resources.</summary>
+    void Remove(WatchEntry e);
+
+    /// <summary>Stops every thread of the backend, waits for them, and releases every resource.</summary>
+    void Close();
+
+    /// <summary>Whether the backend holds no thread and no handle.</summary>
+    bool Idle { get; }
+}
+
+/// <summary>A backend whose handles block a rename or removal of their directory (Go: quiescer).</summary>
+internal interface IWatchQuiescer
+{
+    /// <summary>Closes every host handle of watched objects at or below rel and schedules their reopening.</summary>
+    void Quiesce(string rel);
+}
+
 /// <summary>
 /// The revalidator (Go: pollBackend): one thread scans every watched object
 /// at a fixed interval, and exists only while an object is watched.
 /// </summary>
-internal sealed class PollBackend(HostWatcher hw)
+internal sealed class PollBackend(HostWatcher hw) : IWatchBackend
 {
     private const int PollDutyFactor = 3;
     private readonly HostLock _mu = new();
@@ -1015,7 +1077,20 @@ internal sealed class PollBackend(HostWatcher hw)
     private ManualResetEventSlim? _stop;
     private readonly List<Thread> _threads = [];
 
-    public void Add(WatchEntry e)
+    public bool HoldsPins => true;
+
+    public bool Idle
+    {
+        get
+        {
+            lock (_mu)
+            {
+                return _entries.Count == 0 && _threads.All(t => !t.IsAlive);
+            }
+        }
+    }
+
+    public Errno Add(WatchEntry e)
     {
         long interval = hw.PollInterval();
         lock (_mu)
@@ -1030,6 +1105,7 @@ internal sealed class PollBackend(HostWatcher hw)
                 t.Start();
             }
         }
+        return Errno.NOERRNO;
     }
 
     public void Remove(WatchEntry e)
@@ -1103,7 +1179,7 @@ internal sealed class HostWatcher
     public readonly HashSet<WatchEntry> Dirs = [];
     public int Limit;
     public long Interval;
-    public PollBackend? Backend;
+    public IWatchBackend? Backend;
     public bool Closed;
     private ulong _seq;
     public bool Warned;
@@ -1146,8 +1222,8 @@ internal sealed class HostWatcher
     /// <summary>remove: ends the watch of e; reports whether this call ended it.</summary>
     public bool Remove(WatchEntry e)
     {
-        PollBackend? be;
-        PollBackend? unused = null;
+        IWatchBackend? be;
+        IWatchBackend? unused = null;
         lock (Mu)
         {
             if (!Entries.TryGetValue(e.Ino, out WatchEntry? cur) || !ReferenceEquals(cur, e))
@@ -1245,7 +1321,7 @@ public sealed partial class Workspace
         }
         HostWatcher hw = Watch;
         WatchEntry e;
-        PollBackend be;
+        IWatchBackend be;
         lock (hw.Mu)
         {
             if (hw.Closed || hw.Entries.ContainsKey(ino))
@@ -1257,8 +1333,16 @@ public sealed partial class Workspace
                 hw.Rejected++;
                 return Errno.ENOSPC;
             }
-            hw.Backend ??= new PollBackend(hw);
-            be = hw.Backend;
+            if (hw.Backend is null)
+            {
+                Errno berr = NewWatchBackend(hw, out IWatchBackend? created);
+                if (berr != Errno.NOERRNO)
+                {
+                    return berr;
+                }
+                hw.Backend = created;
+            }
+            be = hw.Backend!;
             if (!ProcessWatches.Acquire())
             {
                 hw.Rejected++;
@@ -1388,7 +1472,7 @@ public sealed partial class Workspace
     {
         HostWatcher hw = Watch;
         List<WatchEntry> list;
-        PollBackend? be;
+        IWatchBackend? be;
         lock (hw.Mu)
         {
             hw.Closed = true;
@@ -1414,6 +1498,42 @@ public sealed partial class Workspace
                 e.ReleaseLocked();
             }
         }
+    }
+
+    /// <summary>
+    /// newWatchBackend: the ReadDirectoryChangesW backend on Windows, the
+    /// revalidator elsewhere (watcher_other.go; the macOS kqueue backend is
+    /// not ported, so macOS polls too).
+    /// </summary>
+    private static Errno NewWatchBackend(HostWatcher hw, out IWatchBackend? be)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Errno err = WinWatchBackend.New(hw, out WinWatchBackend? win);
+            be = win;
+            return err;
+        }
+        be = new PollBackend(hw);
+        return Errno.NOERRNO;
+    }
+
+    /// <summary>
+    /// watchQuiesce: releases the host handles that would block a rename or a
+    /// removal of the directory rel. Windows refuses to rename a directory
+    /// with an open handle below it; Unix backends do not implement it.
+    /// </summary>
+    internal void WatchQuiesce(string rel)
+    {
+        if (Volatile.Read(ref Watch.Active) == 0)
+        {
+            return;
+        }
+        IWatchBackend? be;
+        lock (Watch.Mu)
+        {
+            be = Watch.Backend;
+        }
+        (be as IWatchQuiescer)?.Quiesce(rel);
     }
 
     /// <summary>logWatchRefusal: logs the first watch that gets no host events.</summary>

@@ -1216,6 +1216,7 @@ public sealed partial class Workspace
     /// <summary>closeSubtreeHandlesLocked: retires the pins of rel and below.</summary>
     internal void CloseSubtreeHandlesLocked(string rel)
     {
+        WatchQuiesce(rel);
         lock (_pinMu)
         {
             RetireSubtreeLocked(rel);
