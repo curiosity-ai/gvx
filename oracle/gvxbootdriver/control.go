@@ -16,7 +16,7 @@ package main
 // response and the tar entries with a digest of the stream. fs.import sends
 // a fixed tar. net.unix_forward keeps its stream open and answers each
 // accepted connection with "fwd echo: " and the bytes it read; the relays
-// print at the end, in connection order.
+// print at the end, in connection order. The rpcfs steps are in rpcfs.go.
 
 import (
 	"archive/tar"
@@ -56,6 +56,8 @@ type ctlScript struct {
 
 	evMu   sync.Mutex
 	events []string
+
+	rpc rpcfsState
 }
 
 func (s *ctlScript) printf(format string, args ...any) {
@@ -158,6 +160,21 @@ func (s *ctlScript) step(ctx context.Context, c *control.Client, method string, 
 		return
 	case control.MethodUnixForward:
 		s.unixForward(ctx, c, params)
+		return
+	case control.MethodMountServe:
+		s.mountServe(ctx, c, params)
+		return
+	case "rpcfs.log":
+		s.rpcfsLog()
+		return
+	case control.MethodNetDial:
+		s.netDial(ctx, c, params)
+		return
+	case "mount.attach":
+		s.mountAttach(ctx, c, params)
+		return
+	case "mount.unserve":
+		s.mountUnserve(ctx, c, string(params))
 		return
 	}
 	var resp json.RawMessage

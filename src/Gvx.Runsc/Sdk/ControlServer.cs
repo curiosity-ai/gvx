@@ -4,8 +4,7 @@
 // withGuestVFS live in UnixForward.cs.
 //
 // The checkpoint methods answer UNSUPPORTED because checkpoints are not
-// ported (docs/port/divergences.md); mount.serve answers UNSUPPORTED because
-// rpcfs is not ported.
+// ported (docs/port/divergences.md). mount.serve lives in ControlRpcfs.cs.
 
 using Gvx.GvxControl;
 using Gvx.Runsc;
@@ -286,7 +285,7 @@ public sealed partial class Sandbox : IHandler
                 HandleMountRemove(ctx, stream, p);
                 break;
             case Method.MountServe:
-                HandleMountServe(p);
+                HandleMountServe(ctx, stream, p);
                 break;
             case Method.ProcList:
                 HandleProcList(ctx, stream);
@@ -466,13 +465,6 @@ public sealed partial class Sandbox : IHandler
     {
         _ = DecodeParams<CheckpointStreamRequest>(raw);
         throw ControlErrors.New(ErrorCode.Unsupported, "gvx: checkpoints are not ported to C#");
-    }
-
-    // Go: handleMountServe. rpcfs is not ported.
-    private static void HandleMountServe(byte[]? raw)
-    {
-        _ = DecodeParams<MountServeRequest>(raw);
-        throw ControlErrors.New(ErrorCode.Unsupported, "gvx: rpcfs mounts (mount.serve) are not ported to C#");
     }
 }
 

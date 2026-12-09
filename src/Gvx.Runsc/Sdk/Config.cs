@@ -104,8 +104,8 @@ public sealed record ServeMount
 
     public bool SingleFile { get; init; }
 
-    /// <summary>The rpcfs client. pkg/sentry/fsimpl/rpcfs is not ported, so this stays opaque.</summary>
-    public object? Client { get; init; }
+    /// <summary>A pre-opened rpcfs client; when null, Restore opens HostPath.</summary>
+    public Gvx.Sentry.Fsimpl.Rpcfs.IClient? Client { get; init; }
 }
 
 

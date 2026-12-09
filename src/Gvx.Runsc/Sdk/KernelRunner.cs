@@ -660,6 +660,7 @@ public sealed partial class Sandbox
                     return;
                 }
                 UnpauseForShutdown(k, dog);
+                CloseRPCMounts();
                 _ = k.SendExternalSignalThreadGroup(tg, new SignalInfo { Signo = (int)Linux.SIGKILL });
             });
             int memoryExceeded = 0;
@@ -667,6 +668,7 @@ public sealed partial class Sandbox
             try
             {
                 tg.WaitExited();
+                CloseRPCMounts();
                 lock (_ckptMu)
                 {
                     ClearActiveKernel();
