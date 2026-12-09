@@ -362,6 +362,10 @@ internal sealed partial class TransportDemuxer
     // HandlePacket (queuedProtocols).
     private readonly Dictionary<ProtocolIDs, IQueuedTransportProtocol> _queuedProtocols = [];
 
+    /// <summary>The endpoints of one protocol pair, or null when the stack lacks it.</summary>
+    internal TransportEndpoints? Endpoints(NetworkProtocolNumber net, TransportProtocolNumber trans) =>
+        _protocol.TryGetValue(new ProtocolIDs(net, trans), out TransportEndpoints? eps) ? eps : null;
+
     internal TransportDemuxer(Stack stack)
     {
         _stack = stack;

@@ -7,6 +7,8 @@
 // adds. stdio.Stdio and console.WinSize are ported as plain value types.
 
 using Google.Protobuf;
+using Gvx.Internal.Gvxshim;
+using Gvx.Time;
 
 namespace Gvx.Shim.V1.Extension;
 
@@ -26,7 +28,7 @@ public record struct Stdio(string Stdin, string Stdout, string Stderr, bool Term
 /// <summary>Console window size (containerd console.WinSize).</summary>
 public record struct WinSize(ushort Height, ushort Width, ushort X, ushort Y);
 
-/// <summary>A process inside the container (Go: Process).</summary>
+/// <summary>A process inside the container (Go: Process). Methods throw Go's error text.</summary>
 public interface IProcess
 {
     /// <summary>The id of the process.</summary>
@@ -38,17 +40,17 @@ public interface IProcess
     /// <summary>The exit status.</summary>
     long ExitStatus { get; }
 
-    /// <summary>The time the process exited.</summary>
-    DateTimeOffset ExitedAt { get; }
+    /// <summary>The time the process exited; zero while it runs.</summary>
+    GoTime ExitedAt { get; }
 
-    /// <summary>The process stdin.</summary>
-    IDisposable? Stdin { get; }
+    /// <summary>The process stdin, or null.</summary>
+    Stream? Stdin { get; }
 
     /// <summary>I/O information for the container.</summary>
     Stdio Stdio { get; }
 
     /// <summary>Returns the process status.</summary>
-    string Status(CancellationToken ct);
+    string Status(ShimContext ctx);
 
     /// <summary>Blocks until the process has exited.</summary>
     void Wait();
@@ -57,19 +59,19 @@ public interface IProcess
     void Resize(WinSize ws);
 
     /// <summary>Starts execution of the process.</summary>
-    void Start(CancellationToken ct);
+    void Start(ShimContext ctx);
 
     /// <summary>Deletes the process and its resources.</summary>
-    void Delete(CancellationToken ct);
+    void Delete(ShimContext ctx);
 
     /// <summary>Kills the process.</summary>
-    void Kill(CancellationToken ct, uint signal, bool all);
+    void Kill(ShimContext ctx, uint signal, bool all);
 
     /// <summary>Sets the exit status for the process.</summary>
     void SetExited(long status);
 
-    /// <summary>Restores the container from a snapshot.</summary>
-    void Restore(CancellationToken ct, RestoreConfig conf);
+    /// <summary>Restores the container from a snapshot (Go: a *RestoreConfig, so null is allowed).</summary>
+    void Restore(ShimContext ctx, RestoreConfig? conf);
 }
 
 /// <summary>A request to create a container and restore its filesystem (Go: CreateWithFSRestoreRequest).</summary>

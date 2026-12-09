@@ -11,9 +11,13 @@ import (
 	"google.golang.org/protobuf/reflect/protoregistry"
 	"google.golang.org/protobuf/types/descriptorpb"
 
+	_ "github.com/containerd/cgroups/v3/cgroup1/stats"
+	_ "github.com/containerd/cgroups/v3/cgroup2/stats"
+	_ "github.com/containerd/containerd/api/events"
 	_ "github.com/containerd/containerd/api/runtime/sandbox/v1"
 	_ "github.com/containerd/containerd/api/runtime/task/v2"
 	_ "github.com/containerd/containerd/api/runtime/task/v3"
+	_ "github.com/containerd/containerd/api/types/runc/options"
 	_ "z.gfire.dev/gvx/pkg/eventchannel/eventchannel_go_proto"
 	_ "z.gfire.dev/gvx/pkg/metric/metric_go_proto"
 	_ "z.gfire.dev/gvx/pkg/sentry/arch/registers_go_proto"
@@ -86,7 +90,7 @@ func genProtoDescriptors(out string) error {
 	// types, which Google.Protobuf ships.
 	var extra []string
 	for _, f := range set.File {
-		if strings.HasPrefix(f.GetName(), containerdProtoPrefix) {
+		if strings.HasPrefix(f.GetName(), containerdProtoPrefix) || strings.HasPrefix(f.GetName(), cgroupsProtoPrefix) {
 			extra = append(extra, f.GetName())
 		}
 	}
@@ -96,11 +100,18 @@ func genProtoDescriptors(out string) error {
 
 const containerdProtoPrefix = "github.com/containerd/containerd/api/"
 
-// containerdProtoRoots are the containerd APIs that internal/gvxshim serves.
+const cgroupsProtoPrefix = "github.com/containerd/cgroups/"
+
+// containerdProtoRoots are the containerd APIs that internal/gvxshim serves,
+// and the events, runc options, and cgroup metrics that pkg/shim/v1 sends.
 var containerdProtoRoots = map[string]bool{
 	containerdProtoPrefix + "runtime/task/v2/shim.proto":       true,
 	containerdProtoPrefix + "runtime/task/v3/shim.proto":       true,
 	containerdProtoPrefix + "runtime/sandbox/v1/sandbox.proto": true,
+	containerdProtoPrefix + "events/task.proto":                true,
+	containerdProtoPrefix + "types/runc/options/oci.proto":     true,
+	cgroupsProtoPrefix + "cgroup1/stats/metrics.proto":         true,
+	cgroupsProtoPrefix + "cgroup2/stats/metrics.proto":         true,
 }
 
 // protoCSharpNamespace maps a .proto path to its C# namespace: the directory
@@ -111,22 +122,29 @@ var containerdProtoRoots = map[string]bool{
 // github.com/containerd/containerd/api/runtime/task/v3/shim.proto becomes
 // Gvx.Containerd.Runtime.Task.V3.Proto.
 func protoCSharpNamespace(path string) string {
-	if rel, ok := strings.CutPrefix(path, containerdProtoPrefix); ok {
+	rel, ok := strings.CutPrefix(path, containerdProtoPrefix)
+	ns := "Gvx.Containerd"
+	if !ok {
+		// github.com/containerd/cgroups/cgroup1/stats/metrics.proto becomes
+		// Gvx.Containerd.Cgroups.Cgroup1.Stats.Proto.
+		rel, ok = strings.CutPrefix(path, cgroupsProtoPrefix)
+		ns = "Gvx.Containerd.Cgroups"
+	}
+	if ok {
 		parts := strings.Split(rel, "/")
-		ns := "Gvx.Containerd"
 		for _, p := range parts[:len(parts)-1] {
 			ns += "." + strings.ToUpper(p[:1]) + p[1:]
 		}
 		return ns + ".Proto"
 	}
-	dir, _, ok := strings.Cut(path, "/")
-	if !ok || (dir != "pkg" && dir != "sandboxexec") {
+	dir, _, ok2 := strings.Cut(path, "/")
+	if !ok2 || (dir != "pkg" && dir != "sandboxexec") {
 		return ""
 	}
-	rel := strings.TrimPrefix(path, "pkg/")
+	rel = strings.TrimPrefix(path, "pkg/")
 	parts := strings.Split(rel, "/")
 	parts = parts[:len(parts)-1]
-	ns := "Gvx"
+	ns = "Gvx"
 	for _, p := range parts {
 		for _, w := range strings.Split(p, "_") {
 			ns += "." + strings.ToUpper(w[:1]) + w[1:]
