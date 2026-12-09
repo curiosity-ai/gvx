@@ -620,9 +620,35 @@ public sealed class GonetGoldenTests
         t.Start();
         TcpConn client = Gonet.DialTCP(ss[0], new FullAddress { Addr = s_addrs[1], Port = 80 }, H.IPv4ProtocolNumber);
         t.Join();
-        client.SetWriteDeadline(DateTime.UtcNow.AddMilliseconds(200));
+        // Block the writer first, then arm the deadline. A deadline armed
+        // before the write can expire before any byte is queued when the
+        // host is loaded (a blocking GC or a descheduled thread), and the
+        // write then fails at its first check with nothing transferred.
         byte[] big = new byte[1 << 20];
-        GonetException e = Assert.Throws<GonetException>(() => client.Write(big.AsMemory()));
+        Exception? thrown = null;
+        var writer = new Thread(() =>
+        {
+            try
+            {
+                client.Write(big.AsMemory());
+            }
+            catch (Exception ex)
+            {
+                thrown = ex;
+            }
+        });
+        writer.Start();
+        var parkedBy = DateTime.UtcNow.AddSeconds(60);
+        while (!IsParked(client.WriteWaker))
+        {
+            Assert.True(DateTime.UtcNow < parkedBy, "the writer did not block");
+            Thread.Sleep(1);
+        }
+        // The blocked write waits on the current cancel channel, which a
+        // deadline set from no deadline keeps and closes, as in Go.
+        client.SetWriteDeadline(DateTime.UtcNow.AddMilliseconds(50));
+        writer.Join();
+        GonetException e = Assert.IsType<GonetException>(thrown);
         Assert.True(e.Timeout);
         Assert.InRange(e.BytesTransferred, 1, big.Length - 1);
         Assert.Equal($"write tcp {client.LocalAddrString()}->10.0.0.2:80: i/o timeout", e.Message);
