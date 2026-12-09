@@ -13,8 +13,8 @@ public sealed class InstalledRoute
     /// <summary>The embedded Go MulticastRoute.</summary>
     public MulticastRoute MulticastRoute;
 
-    private RWMutex _lastUsedTimestampMu;
-    private MonotonicTime _lastUsedTimestamp;
+    internal RWMutex _lastUsedTimestampMu;
+    internal MonotonicTime _lastUsedTimestamp;
 
     internal InstalledRoute(MulticastRoute route, MonotonicTime now)
     {
@@ -117,13 +117,13 @@ public sealed class RouteTable
     public static readonly GoError ErrMissingClock = new("clock must not be nil");
     public static readonly GoError ErrAlreadyInitialized = new("table is already initialized");
 
-    private RWMutex _installedMu;
-    private Dictionary<UnicastSourceAndMulticastDestination, InstalledRoute>? _installedRoutes;
-    private RWMutex _pendingMu;
-    private Dictionary<UnicastSourceAndMulticastDestination, PendingRoute>? _pendingRoutes;
-    private ITimer? _cleanupPendingRoutesTimer;
-    private bool _isCleanupRoutineRunning;
-    private Config _config;
+    internal RWMutex _installedMu;
+    internal Dictionary<UnicastSourceAndMulticastDestination, InstalledRoute>? _installedRoutes;
+    internal RWMutex _pendingMu;
+    internal Dictionary<UnicastSourceAndMulticastDestination, PendingRoute>? _pendingRoutes;
+    internal ITimer? _cleanupPendingRoutesTimer;
+    internal bool _isCleanupRoutineRunning;
+    internal Config _config;
 
     /// <summary>The default settings with clock (DefaultConfig).</summary>
     public static Config DefaultConfig(IClock clock) => new() { MaxPendingQueueSize = DefaultMaxPendingQueueSize, Clock = clock };

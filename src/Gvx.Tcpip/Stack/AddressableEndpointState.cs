@@ -17,9 +17,9 @@ public sealed class AddressableEndpointState : IAddressableEndpoint
 {
     internal INetworkEndpoint NetworkEndpoint = null!;
     internal AddressableEndpointStateOptions Options;
-    private RWMutex _mu;
-    private Dictionary<Address, AddressState> _endpoints = [];
-    private readonly List<AddressState> _primary = [];
+    internal RWMutex _mu;
+    internal Dictionary<Address, AddressState> _endpoints = [];
+    internal readonly List<AddressState> _primary = [];
 
     /// <summary>Initializes the state for networkEndpoint (Init).</summary>
     public void Init(INetworkEndpoint networkEndpoint, AddressableEndpointStateOptions options)
@@ -678,8 +678,8 @@ internal sealed class AddressState(AddressableEndpointState owner, AddressWithPr
 {
     internal readonly AddressableEndpointState Owner = owner;
     internal readonly AddressWithPrefix Addr = addr;
-    private readonly Subnet _subnet = addr.Subnet();
-    private readonly bool _temporary = temporary;
+    internal readonly Subnet _subnet = addr.Subnet();
+    internal readonly bool _temporary = temporary;
     internal RWMutex Mu;
     internal AtomicRefCount Refs;
 

@@ -56,7 +56,7 @@ public sealed class DAD
 {
     // The DAD state of an address (dadState). Go copies a struct in and out of
     // the map; this class lives in the map and is only reached through it.
-    private sealed class DadState
+    internal sealed class DadState
     {
         internal byte[]? Nonce;
         internal ExtendRequest ExtendRequest;
@@ -67,10 +67,10 @@ public sealed class DAD
         internal readonly List<DADCompletionHandler> CompletionHandlers = [];
     }
 
-    private DADOptions _opts;
-    private DADConfigurations _configs;
-    private Lock _protocolMU = null!;
-    private Dictionary<Address, DadState>? _addresses;
+    internal DADOptions _opts;
+    internal DADConfigurations _configs;
+    internal Lock _protocolMU = null!;
+    internal Dictionary<Address, DadState>? _addresses;
 
     /// <summary>Initializes the DAD state; protocolMU guards it (Init).</summary>
     public void Init(Lock protocolMU, DADConfigurations configs, DADOptions opts)
@@ -114,7 +114,7 @@ public sealed class DAD
     private sealed class TimerClosure(DAD d, Address addr, byte remaining)
     {
         internal readonly StrongBox<bool> Done = new(false);
-        private byte _remaining = remaining;
+        internal byte _remaining = remaining;
 
         internal void Fire() => d.OnTimer(addr, Done, ref _remaining);
     }

@@ -88,26 +88,26 @@ public sealed partial class Stack
     internal readonly List<INetworkProtocol> NetworkProtocolsInOrder = [];
     internal TransportDemuxer Demux = null!;
     internal Stats StatsValue;
-    private RWMutex _routeMu;
-    private RouteList _routeTable;
-    private RWMutex _mu;
-    private readonly Dictionary<NICID, Nic> _nics = [];
-    private Nic? _loopbackNIC;
-    private readonly HashSet<NetworkProtocolNumber> _defaultForwardingEnabled = [];
-    private readonly HashSet<NetworkProtocolNumber> _defaultDisabledNetworkProtocols = [];
-    private int _nicIDGen;
-    private readonly Lock _cleanupEndpointsMu = new();
-    private readonly HashSet<ITransportEndpoint> _cleanupEndpoints = new(ReferenceEqualityComparer.Instance);
-    private readonly IClock _clock;
-    private readonly bool _handleLocal;
-    internal readonly uint SeedValue;
-    private readonly NUDConfigurations _nudConfigs;
-    private readonly INUDDispatcher? _nudDisp;
-    private readonly GoRand _insecureRNG;
-    private readonly Rand.RNG _secureRNG;
-    private readonly uint _tsOffsetSecret;
-    private readonly Duration _clockResolution;
-    private readonly bool _packetEndpointWriteSupported;
+    internal RWMutex _routeMu;
+    internal RouteList _routeTable;
+    internal RWMutex _mu;
+    internal readonly Dictionary<NICID, Nic> _nics = [];
+    internal Nic? _loopbackNIC;
+    internal readonly HashSet<NetworkProtocolNumber> _defaultForwardingEnabled = [];
+    internal readonly HashSet<NetworkProtocolNumber> _defaultDisabledNetworkProtocols = [];
+    internal int _nicIDGen;
+    internal readonly Lock _cleanupEndpointsMu = new();
+    internal readonly HashSet<ITransportEndpoint> _cleanupEndpoints = new(ReferenceEqualityComparer.Instance);
+    internal readonly IClock _clock;
+    internal readonly bool _handleLocal;
+    internal uint SeedValue;
+    internal readonly NUDConfigurations _nudConfigs;
+    internal readonly INUDDispatcher? _nudDisp;
+    internal GoRand _insecureRNG;
+    internal readonly Rand.RNG _secureRNG;
+    internal uint _tsOffsetSecret;
+    internal readonly Duration _clockResolution;
+    internal readonly bool _packetEndpointWriteSupported;
 
     /// <summary>The port manager (embedded *ports.PortManager in Go).</summary>
     public readonly PortManager PortManager = PortManager.NewPortManager();
@@ -119,7 +119,7 @@ public sealed partial class Stack
         _icmpRateLimiter = ICMPRateLimiter.NewICMPRateLimiter(_clock);
         Stream secure = opts.SecureRNG ?? Rand.Reader;
         _secureRNG = new Rand.RNG(secure);
-        ISource randSrc = opts.RandSource ?? new SystemSource((long)new Rand.RNG(secure).Uint64());
+        ISource randSrc = opts.RandSource ?? new LockedSource(new GoSource((long)new Rand.RNG(secure).Uint64()));
         _insecureRNG = new GoRand(randSrc);
         _tables = opts.IPTables ?? (opts.DefaultIPTables ?? Gvx.Tcpip.Stack.IPTables.DefaultTables)(_clock, _insecureRNG);
         _nftables = opts.NFTables;
@@ -263,13 +263,20 @@ public sealed partial class Stack
             {
                 return ErrInvalidNICID.Instance;
             }
-            if (_nics.ContainsKey(id))
+            if (_nics.ContainsKey(id) || PreservedNICs.ContainsKey(id))
             {
                 return ErrDuplicateNICID.Instance;
             }
             if (!string.IsNullOrEmpty(opts.Name))
             {
                 foreach (Nic x in _nics.Values)
+                {
+                    if (x.Name() == opts.Name)
+                    {
+                        return ErrDuplicateNICID.Instance;
+                    }
+                }
+                foreach (Nic x in PreservedNICs.Values)
                 {
                     if (x.Name() == opts.Name)
                     {
@@ -293,7 +300,8 @@ public sealed partial class Stack
                 }
             }
             _nics[id] = n;
-            InvalidateHostAddrs();
+            NicsChanged();
+            MaybePreserveNICLocked(id, n);
             if (n.IsLoopback())
             {
                 _loopbackNIC = n;
@@ -366,12 +374,14 @@ public sealed partial class Stack
             {
                 return ErrUnknownNICID.Instance;
             }
-            InvalidateHostAddrs();
+            NicsChanged();
+            PreservedNICs.Remove(id);
             if (n.Primary is not null && ((ICoordinatorNIC)n.Primary.Link).DelNIC(n) is { } delErr)
             {
                 return delErr;
             }
             _routeMu.Lock();
+            RoutesChanged();
             for (TcpipRoute? r = _routeTable.Front(); r is not null;)
             {
                 TcpipRoute? next = r.Next();
@@ -718,6 +728,7 @@ public sealed partial class Stack
         _routeMu.Lock();
         try
         {
+            RoutesChanged();
             _routeTable.Reset();
             foreach (TcpipRoute r in table)
             {
@@ -766,6 +777,7 @@ public sealed partial class Stack
 
     private void AddRouteLocked(TcpipRoute route)
     {
+        RoutesChanged();
         route.RouteEntry = default;
         int routePrefix = route.Destination.Prefix();
         for (TcpipRoute? n = _routeTable.Front(); n is not null; n = n.Next())
@@ -786,6 +798,7 @@ public sealed partial class Stack
         _routeMu.Lock();
         try
         {
+            RoutesChanged();
             long count = 0;
             for (TcpipRoute? r = _routeTable.Front(); r is not null;)
             {

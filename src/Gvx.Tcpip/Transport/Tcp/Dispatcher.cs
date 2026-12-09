@@ -18,9 +18,9 @@ namespace Gvx.Tcpip.Transport.Tcp;
 /// <summary>A queue of endpoints with pending segments (epQueue).</summary>
 internal sealed class EpQueue
 {
-    private readonly Lock _mu = new();
-    private Endpoint? _head;
-    private Endpoint? _tail;
+    internal readonly Lock _mu = new();
+    internal Endpoint? _head;
+    internal Endpoint? _tail;
 
     /// <summary>Adds e unless it is already queued (enqueue).</summary>
     internal bool Enqueue(Endpoint e)
@@ -91,18 +91,18 @@ internal sealed class EpQueue
 internal sealed class Processor
 {
     internal readonly EpQueue EpQ = new();
-    private readonly Sleeper _sleeper = new();
-    private readonly Waker _newEndpointWaker = new();
-    private readonly Waker _closeWaker = new();
-    private readonly Waker _pauseWaker = new();
-    private readonly SemaphoreSlim _pauseChan = new(0);
-    private readonly SemaphoreSlim _resumeChan = new(0);
+    internal readonly Sleeper _sleeper = new();
+    internal readonly Waker _newEndpointWaker = new();
+    internal readonly Waker _closeWaker = new();
+    internal readonly Waker _pauseWaker = new();
+    internal readonly SemaphoreSlim _pauseChan = new(0);
+    internal readonly SemaphoreSlim _resumeChan = new(0);
 
     // _idle is set while the processor waits for work; _quickPaused marks a
     // pause that did not need to wake it.
-    private readonly object _stateMu = new();
-    private bool _idle;
-    private bool _quickPaused;
+    internal readonly object _stateMu = new();
+    internal bool _idle;
+    internal bool _quickPaused;
 
     internal Processor()
     {
@@ -269,12 +269,12 @@ internal sealed class Processor
 /// <summary>Hashes endpoints to processors (dispatcher).</summary>
 internal sealed class Dispatcher
 {
-    private Processor[] _processors = [];
-    private CountdownEvent _wg = new(0);
-    private uint _hasherSeed;
-    private readonly Lock _mu = new();
-    private bool _paused;
-    private bool _closed;
+    internal Processor[] _processors = [];
+    internal CountdownEvent _wg = new(0);
+    internal uint _hasherSeed;
+    internal readonly Lock _mu = new();
+    internal bool _paused;
+    internal bool _closed;
 
     internal void Init(GoRand rng, int nProcessors)
     {
@@ -305,6 +305,29 @@ internal sealed class Dispatcher
         {
             var t = new Thread(() => p.Start(_wg)) { IsBackground = true, Name = "tcp-processor" };
             t.Start();
+        }
+    }
+
+    /// <summary>
+    /// Replaces the running processors with nProcessors stopped ones and the
+    /// saved hasher seed and flags, as a loaded dispatcher holds them before
+    /// the stack's Restore starts it (Go: dispatcher's stateify load).
+    /// </summary>
+    internal void LoadState(int nProcessors, uint seed, bool paused, bool closed)
+    {
+        Close();
+        Wait();
+        lock (_mu)
+        {
+            _processors = new Processor[nProcessors];
+            for (int i = 0; i < nProcessors; i++)
+            {
+                _processors[i] = new Processor();
+            }
+            _hasherSeed = seed;
+            _paused = paused;
+            _closed = closed;
+            _wg = new CountdownEvent(0);
         }
     }
 

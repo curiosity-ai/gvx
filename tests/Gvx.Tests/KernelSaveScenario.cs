@@ -52,6 +52,7 @@ internal static class KernelSaveScenario
         "keys" => ["key join 1 -", "fork 1", "key join 2 work", "key lookup 2 -3"],
         "landlock" => ["landlock ruleset 0x1", "landlock ruleset 0x3"],
         "pty" => ["pty open", "sock fwrite 0 68690a", "sock fwrite 1 6f7574", "pty open", "sock fwrite 2 78", "close 1 3", "fork 1"],
+        "netlo" => [],
         _ => throw new ArgumentException(name),
     };
 
@@ -308,7 +309,7 @@ internal static class KernelSaveScenario
         randomScope = Rand.UseLocalReader(new ZeroStream());
         s_keyNext = 0x100;
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
-        f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet() });
+        f.Init(new KernelTestOptions { FeatureSet = ProcfsScenario.FeatureSet(), NetNS = KernelSaveNet.HasNet(name) ? KernelSaveNet.LoNetNS : null });
         SockTestFixture? sf = null;
         foreach (string line in Script(name))
         {

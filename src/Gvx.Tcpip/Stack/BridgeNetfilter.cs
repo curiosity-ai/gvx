@@ -368,8 +368,11 @@ public sealed partial class Stack
     // value Linux has after "modprobe br_netfilter" (bridgeNetfilterDefault).
     private const bool BridgeNetfilterDefault = true;
 
-    private volatile bool _bridgeNetfilterIPv4 = BridgeNetfilterDefault;
-    private volatile bool _bridgeNetfilterIPv6 = BridgeNetfilterDefault;
+    // Whether a write set the switches (Go: extState records them on write).
+    internal bool BridgeNetfilterSet;
+
+    internal volatile bool _bridgeNetfilterIPv4 = BridgeNetfilterDefault;
+    internal volatile bool _bridgeNetfilterIPv6 = BridgeNetfilterDefault;
 
     /// <summary>
     /// Reports whether an IP frame of the protocol that a bridge of the stack
@@ -384,6 +387,7 @@ public sealed partial class Stack
     /// </summary>
     public void SetBridgeNetfilter(NetworkProtocolNumber protocol, bool enable)
     {
+        BridgeNetfilterSet = true;
         if (protocol == IPv6ProtocolNumber)
         {
             _bridgeNetfilterIPv6 = enable;

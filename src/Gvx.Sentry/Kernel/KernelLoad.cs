@@ -12,12 +12,13 @@ public sealed partial class Kernel
     /// <summary>
     /// Loads a checkpoint that SaveTo (Go or C#) wrote into this kernel, which
     /// holds only its platform and main MemoryFile (Go: LoadFrom without an
-    /// async MemoryFile loader, network arguments, or filesystem bundles).
-    /// scheduler, if not null, schedules the restored Timekeeper's timers, as
-    /// Timekeeper.TimerScheduler does for a booted kernel.
+    /// async MemoryFile loader or filesystem bundles). scheduler, if not
+    /// null, schedules the restored Timekeeper's timers, as
+    /// Timekeeper.TimerScheduler does for a booted kernel. networkArgs
+    /// configures a restored root network stack after its NICs are reset.
     /// </summary>
     /// <remarks>Precondition: the kernel is not in use. Start runs the restored tasks.</remarks>
-    public void LoadFrom(IContext ctx, Stream r, Time.IClocks clocks, Ktime.ITimerScheduler? scheduler = null)
+    public void LoadFrom(IContext ctx, Stream r, Time.IClocks clocks, Ktime.ITimerScheduler? scheduler = null, Inet.INetworkArgs? networkArgs = null)
     {
         // Load the saved CPUID feature set, and check it before the kernel,
         // so that a CPUID mismatch error has priority over floating point
@@ -41,9 +42,19 @@ public sealed partial class Kernel
 
         TimekeeperField!.SetClocks(clocks, _vdsoParams!);
 
-        if (_rootNetworkNamespace?.Stack() is not null)
+        if (_rootNetworkNamespace?.Stack() is { } s)
         {
-            throw new StateException("network stacks are not restored by the port");
+            if (networkArgs is null)
+            {
+                throw new StateException("network configuration cannot be nil during restore");
+            }
+            s.ResetConfig();
+            Errors.Errno nerr = networkArgs.ConfigureNetwork(s);
+            if (nerr != Errors.Errno.NOERRNO)
+            {
+                throw new StateException($"configuring network: {nerr}");
+            }
+            s.Restore();
         }
 
         Errors.Errno err = _vfs.CompleteRestore(ctx);

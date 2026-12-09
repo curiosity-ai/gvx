@@ -31,9 +31,9 @@ public sealed partial class Stack
     /// </summary>
     public bool IsLoopbackNIC(NICID id) => GetNIC(id) is { } nic && nic.IsLoopback();
 
-    private INFTablesInterface? _nftables;
-    private readonly Lock _nftablesUpdateMu = new();
-    private Gvx.AtomicBitops.Bool _nftablesConfigured;
+    internal INFTablesInterface? _nftables;
+    internal readonly Lock _nftablesUpdateMu = new();
+    internal Gvx.AtomicBitops.Bool _nftablesConfigured;
 
     /// <summary>The stack's nftables, or null (NFTables).</summary>
     public INFTablesInterface? NFTables() => Volatile.Read(ref _nftables);

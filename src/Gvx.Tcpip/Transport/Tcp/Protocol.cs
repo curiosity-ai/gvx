@@ -143,29 +143,29 @@ public static partial class Tcp
 /// <summary>The TCP transport protocol (protocol).</summary>
 internal sealed class TcpProtocol : ITransportProtocol, IQueuedTransportProtocol, ISendBufSizeProto
 {
-    private readonly StackT _stack;
-    private RWMutex _mu;
-    private bool _sackEnabled;
-    private int _recovery;
-    private bool _delayEnabled;
-    private bool _alwaysUseSynCookies;
-    private (long Min, long Default, long Max) _sendBufferSize;
-    private (long Min, long Default, long Max) _recvBufferSize;
-    private string _congestionControl;
-    private readonly string[] _availableCongestionControl;
-    private bool _moderateReceiveBuffer;
-    private bool _delayedACK;
-    private Duration _lingerTimeout;
-    private Duration _timeWaitTimeout;
-    private byte _timeWaitReuse;
-    private Duration _minRTO;
-    private Duration _maxRTO;
-    private uint _maxRetries;
-    private byte _synRetries;
+    internal readonly StackT _stack;
+    internal RWMutex _mu;
+    internal bool _sackEnabled;
+    internal int _recovery;
+    internal bool _delayEnabled;
+    internal bool _alwaysUseSynCookies;
+    internal (long Min, long Default, long Max) _sendBufferSize;
+    internal (long Min, long Default, long Max) _recvBufferSize;
+    internal string _congestionControl;
+    internal readonly string[] _availableCongestionControl;
+    internal bool _moderateReceiveBuffer;
+    internal bool _delayedACK;
+    internal Duration _lingerTimeout;
+    internal Duration _timeWaitTimeout;
+    internal byte _timeWaitReuse;
+    internal Duration _minRTO;
+    internal Duration _maxRTO;
+    internal uint _maxRetries;
+    internal byte _synRetries;
     internal readonly Dispatcher Dispatcher = new();
     internal readonly TCPProbeFunc? ProbeFunc;
     internal readonly byte[] SeqnumSecret = new byte[16];
-    private readonly byte[] _tsOffsetSecret = new byte[16];
+    internal readonly byte[] _tsOffsetSecret = new byte[16];
 
     private TcpProtocol(StackT s, string cc, TCPProbeFunc? probe)
     {

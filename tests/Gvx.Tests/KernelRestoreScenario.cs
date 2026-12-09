@@ -46,7 +46,19 @@ internal sealed partial class KernelTestFixture
         TestSyscallRouter.Use(f.K, s_table);
         s_fixtures.Add(f.K, f);
         f.K.SetMemoryFile(mf!);
-        f.K.LoadFrom(f.K.SupervisorContext(), new MemoryStream(state), new BubbleClocks(f.Sched), f.Sched);
+        Func<Gvx.Tcpip.MonotonicTime, Gvx.Tcpip.IClock>? oldClock = Gvx.Sentry.Socket.Netstack.TcpipLoad.ClockFactory;
+        Gvx.Sentry.Socket.Netstack.TcpipLoad.ClockFactory = KernelSaveNet.RestoredClock;
+        // Go restores inside the golden step's random source of zeros, which
+        // seeds the restored netstack's random source.
+        using IDisposable zeros = Rand.UseLocalReader(new KernelSaveScenario.ZeroStream());
+        try
+        {
+            f.K.LoadFrom(f.K.SupervisorContext(), new MemoryStream(state), new BubbleClocks(f.Sched), f.Sched, new KernelSaveNet.LoNetworkArgs());
+        }
+        finally
+        {
+            Gvx.Sentry.Socket.Netstack.TcpipLoad.ClockFactory = oldClock;
+        }
         return f;
     }
 }

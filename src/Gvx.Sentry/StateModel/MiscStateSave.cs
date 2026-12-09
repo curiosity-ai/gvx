@@ -359,10 +359,12 @@ namespace Gvx.Sentry.Inet
             }
             m = s.Add(this, new M.Namespace());
             m.inode = _inode?.ToModel(s);
-            if (_stack is not null)
+            m.stack = _stack switch
             {
-                throw new StateException("network stacks are not saved by the port");
-            }
+                null => null,
+                Socket.Netstack.Stack ns => ns.ToModel(s),
+                _ => throw new StateException($"network stack {_stack.GetType().FullName} is not saved by the port"),
+            };
             m.creator = s.Iface(_creator);
             m.root = _root?.ToModel(s);
             m.isRoot = _isRoot;

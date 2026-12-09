@@ -842,7 +842,7 @@ internal sealed class NeighborTable
 
     internal readonly Lock AllocMu = new();
     internal NeighborGCThresholds? Thresholds;
-    private MonotonicTime _lastFlush;
+    internal MonotonicTime _lastFlush;
     private readonly Lock _regMu = new();
     private readonly List<NeighborCacheSlot> _caches = [];
 
@@ -985,8 +985,8 @@ internal sealed class NeighborTable
 /// <summary>The IPv4 and IPv6 neighbor tables of a stack (stack.neighborTables).</summary>
 internal sealed class NeighborTables
 {
-    private readonly NeighborTable _ipv4 = new();
-    private readonly NeighborTable _ipv6 = new();
+    internal readonly NeighborTable _ipv4 = new();
+    internal readonly NeighborTable _ipv6 = new();
 
     internal NeighborTable? Of(NetworkProtocolNumber protocol) => protocol switch
     {

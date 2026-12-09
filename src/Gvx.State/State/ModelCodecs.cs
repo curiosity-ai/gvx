@@ -132,11 +132,15 @@ internal sealed class BoxObjectCodec<T>(Codec<T> elem) : ObjectCodec
 
     internal override object? Child(object obj, IDot dot) => null;
 
-    internal override void Walk(object obj, Walker w)
-    {
-    }
+    internal override void Walk(object obj, Walker w) => elem.Walk(((GoBox<T>)obj).Value, w);
 
     internal override string GoTypeString(object obj) => elem.GoType.ToString();
+
+    internal override void EncodeValue(GraphEncoder e, object obj) => elem.GraphEncode(e, ((GoBox<T>)obj).Value);
+
+    internal override void DecodeValue(GraphDecoder d, object obj) => elem.GraphDecode(d, ref ((GoBox<T>)obj).Value);
+
+    internal override void Print(GraphPrinter p, object obj) => elem.GraphPrint(p, ((GoBox<T>)obj).Value, 0);
 }
 
 /// <summary>Codec of a Go pointer to a primitive object (*T).</summary>
@@ -185,11 +189,42 @@ public sealed class BoxRefCodec<T> : Codec<GoBox<T>?>
 
     internal override ITypeSpec FindType(Encoder e) => new TypeSpecPointer { Type = _elem.FindType(e) };
 
+    internal override void Walk(GoBox<T>? value, Walker w)
+    {
+        if (value is not null)
+        {
+            w.Reach(value, _object);
+        }
+    }
+
+    internal override bool CanReach => true;
+
     internal override string GoKind => "ptr";
 
     private GoType? _goType;
 
     public override GoType GoType => _goType ??= GoType.PointerTo(_elem.GoType);
+
+    internal override void GraphEncode(GraphEncoder e, GoBox<T>? value) => e.EncodePointer(value, GoType.Elem!, _object);
+
+    internal override void GraphDecode(GraphDecoder d, ref GoBox<T>? target)
+    {
+        ulong v = d.In.Uvarint();
+        if (v == 0)
+        {
+            if (!d.KeepZero)
+            {
+                target = null;
+            }
+            return;
+        }
+        if (d.PtrRef(GoType.Elem!, GoType, v, _object, 0) is not GoBox<T> box)
+        {
+            State.Failf($"{GoType} refers to an incompatible object");
+            return;
+        }
+        target = box;
+    }
 }
 
 /// <summary>Codec of a Go pointer to an array object (*[N]T), held as a C# array of length N.</summary>

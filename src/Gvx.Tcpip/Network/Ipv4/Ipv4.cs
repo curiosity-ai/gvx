@@ -208,17 +208,17 @@ internal sealed partial class Endpoint :
     private static readonly ILogger MartianPacketLogger = Log.BasicRateLimitedLogger(Duration.MinuteNs);
 
     internal readonly INetworkInterface Nic;
-    private readonly ITransportDispatcher _dispatcher;
+    internal readonly ITransportDispatcher _dispatcher;
     internal readonly Protocol Proto;
     internal readonly SharedStats Stats_ = new();
-    private Uint32 _enabled;
-    private Uint32 _forwarding;
-    private Uint32 _multicastForwarding;
+    internal Uint32 _enabled;
+    internal Uint32 _forwarding;
+    internal Uint32 _multicastForwarding;
 
     // mu is an RWMutex in Go. The generic multicast protocol and its jobs take
     // a Lock, so reads take it exclusively here.
     internal readonly Lock Mu = new();
-    private readonly AddressableEndpointState _addressableEndpointState = new();
+    internal readonly AddressableEndpointState _addressableEndpointState = new();
     internal readonly IgmpState Igmp;
 
     internal Endpoint(Protocol p, INetworkInterface nic, ITransportDispatcher dispatcher)
@@ -1783,15 +1783,15 @@ internal sealed partial class Endpoint :
 internal sealed partial class Protocol : IMulticastForwardingNetworkProtocol, IRejectIPv4WithHandler, ITimeoutHandler
 {
     internal readonly StackT Stack;
-    private readonly Lock _mu = new();
-    private readonly Dictionary<NICID, Endpoint> _eps = [];
-    private readonly HashSet<ICMPv4Type> _icmpRateLimitedTypes;
-    private Uint32 _defaultTTL;
+    internal readonly Lock _mu = new();
+    internal readonly Dictionary<NICID, Endpoint> _eps = [];
+    internal readonly HashSet<ICMPv4Type> _icmpRateLimitedTypes;
+    internal Uint32 _defaultTTL;
     internal readonly Fragmentation Fragmentation;
     internal readonly Options Options;
     internal Bool AllowExternalLoopbackTraffic;
     internal readonly RouteTable MulticastRouteTable = new();
-    private IMulticastForwardingEventDispatcher? _multicastForwardingDisp;
+    internal IMulticastForwardingEventDispatcher? _multicastForwardingDisp;
 
     internal Protocol(StackT s, Options opts)
     {

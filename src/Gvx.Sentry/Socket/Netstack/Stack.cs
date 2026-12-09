@@ -45,6 +45,9 @@ public sealed partial class Stack : InetStack, IInterfaceEventPublisher
     // A unique identifier used for a deterministic lock order.
     private readonly ulong _id;
 
+    /// <summary>The unique identifier of the stack.</summary>
+    internal ulong Id => _id;
+
     private int _ipv6KeepAddrOnDown;
 
     private const uint DefaultMTU = 1500;
@@ -1279,11 +1282,9 @@ public sealed partial class Stack : InetStack, IInterfaceEventPublisher
 
     public void Pause() => TcpipStack.Pause();
 
-    /// <summary>Save and restore of the tcpip stack are not ported.</summary>
-    public void Restore() => throw new NotSupportedException("netstack restore is not ported");
+    public void Restore() => TcpipStack.Restore();
 
-    /// <summary>Save and restore of the tcpip stack are not ported.</summary>
-    public void ResetConfig() => throw new NotSupportedException("netstack ResetConfig is not ported");
+    public void ResetConfig() => TcpipStack.ResetConfig();
 
     public void Resume() => TcpipStack.Resume();
 
