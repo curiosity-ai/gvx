@@ -202,6 +202,42 @@ public sealed class SentryControlGoldenTests
                 var stats = new UsageCPUStats { UserTime = p[0], SysTime = p[1] };
                 o.Add($"cpu {p[0]} {p[1]} {p[2]} {p[3]} {Proc.PercentCPU(stats, KTime.FromNanoseconds(p[2]), KTime.FromNanoseconds(p[3]))}");
             }
+
+            // Cgroup control files through urpc: no cgroupfs hierarchy is
+            // mounted, then cgroup2fs once its internal mount exists.
+            {
+                var cgServer = new UrpcServer();
+                cgServer.Register(new Cgroups { Kernel = k });
+                Assert.Equal(Errno.NOERRNO, UnetSocket.SocketPair(false, out var cgc, out var cgs));
+                cgServer.StartHandling(cgs!);
+                var cgClient = new UrpcClient(cgc!);
+                void CgCall<TArg>(string method, TArg arg)
+                {
+                    var res = new CgroupsResults();
+                    string err = Err(() => cgClient.Call(method, arg, ref res));
+                    o.Add($"call {method} {Json(res)} {GoText.Quote(err)}");
+                }
+                static CgroupControlFile File(string ctl, string path, string name) => new() { Controller = ctl, Path = path, Name = name };
+                void Read(params CgroupControlFile[] files) =>
+                    CgCall("Cgroups.ReadControlFiles", new CgroupsReadArgs { Args = [.. files.Select(f => new CgroupsReadArg { File = f })] });
+                Read(File("memory", "/", "memory.limit_in_bytes"), File("bogus", "/", "x"), File("cpu", "rel", "cpu.shares"));
+                CgCall("Cgroups.WriteControlFiles", new CgroupsWriteArgs { Args = [new CgroupsWriteArg { File = File("cpu", "/", "cpu.shares"), Value = "512" }] });
+                var mnt = Gvx.Sentry.Fsimpl.Cgroup2fs.Cgroup2fs.NewInternalMount(k);
+                Read(File("cpu", "/", "cgroup.controllers"), File("", "/", "cgroup.subtree_control"), File("", "/", "nope"), File("", "/missing", "cgroup.procs"));
+                CgCall("Cgroups.WriteControlFiles", new CgroupsWriteArgs
+                {
+                    Args =
+                    [
+                        new CgroupsWriteArg { File = File("", "/", "cgroup.subtree_control"), Value = "+cpu +memory" },
+                        new CgroupsWriteArg { File = File("", "/", "cgroup.subtree_control"), Value = "+bogus" },
+                        new CgroupsWriteArg { File = File("", "/", "cpu.max"), Value = "50000 100000" },
+                    ],
+                });
+                Read(File("", "/", "cgroup.subtree_control"), File("", "/", "cgroup.max.depth"), File("memory", "/", "memory.limit_in_bytes"));
+                mnt.DecRef(k.SupervisorContext());
+                cgClient.Close();
+                cgServer.Stop(0);
+            }
             f.Op("killall 0");
 
             string[] want = Golden.Lines("sentrycontrol", "control.txt");

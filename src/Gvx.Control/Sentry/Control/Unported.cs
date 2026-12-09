@@ -1,7 +1,6 @@
 // Ports of pkg/sentry/control/metrics.go, and the handler surface of
-// cgroups.go, fs.go, pprof.go, and state.go. GetRegisteredMetrics is
-// ported. The others need subsystems the port lacks (the cgroup registry,
-// tar and mount support, the Go profiler, the kernel save, the conversion
+// fs.go, pprof.go, and state.go. GetRegisteredMetrics is ported. The others
+// need subsystems the port lacks (tar and mount support, the Go profiler, the kernel save, the conversion
 // of metric snapshots to Prometheus snapshots); they throw
 // NotSupportedException with the missing piece named.
 
@@ -39,18 +38,6 @@ public sealed class Metrics
 
 /// <summary>The options of Metrics.GetRegisteredMetrics (Go: GetRegisteredMetricsOpts).</summary>
 public sealed class GetRegisteredMetricsOpts;
-
-/// <summary>Cgroup control file access (Go: Cgroups). Not ported: it needs the cgroup registry.</summary>
-public sealed class Cgroups
-{
-    public KernelT Kernel { get; set; } = null!;
-
-    public void ReadControlFiles(CgroupsReadArgs args, CgroupsResults output) =>
-        throw Metrics.Unported("Cgroups.ReadControlFiles", "the cgroup registry");
-
-    public void WriteControlFiles(CgroupsWriteArgs args, CgroupsResults output) =>
-        throw Metrics.Unported("Cgroups.WriteControlFiles", "the cgroup registry");
-}
 
 /// <summary>The options of Fs.Cat (Go: CatOpts).</summary>
 public sealed class CatOpts : Gvx.Urpc.FilePayload

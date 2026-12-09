@@ -1,8 +1,7 @@
 // Port of pkg/sentry/fsimpl/cgroup2fs/filesystem.go, the io accountant
 // binding of io_xplat.go, and pids_xplat.go.
 //
-// The memory.max enforcer of memory_xplat.go and the cpu.max bandwidth
-// nodes of cpu_xplat.go are not ported (see docs/port/divergences.md).
+// The memory.max enforcer of memory_xplat.go is in MemoryEnforcer.cs.
 
 using System.Text;
 using Gvx.Abi;
@@ -44,6 +43,7 @@ public static class Cgroup2fs
             return err;
         }
         var fs = new Cgroup2Filesystem(Credentials.NewRootCredentials(k.RootUserNamespace()!), devMinor);
+        fs._clockKernel = new WeakReference<KernelT>(k);
         fs.VFSFilesystem().Init(vfsObj, new FilesystemType(), fs);
         CgroupNode rootInode = fs.NewRootInode(ctx, new FileMode((ushort)(0x1ED /* 0755 */ | Linux.ModeDirectory)));
         var rootD = new KDentry();
@@ -484,7 +484,68 @@ public sealed partial class Cgroup2Filesystem : KFilesystem, ICgroup2FS, IMountR
     }
 
     // Go: releaseXplat. The enforcer and bandwidth nodes are not ported.
-    private void ReleaseXplat() => UnbindIOAccountant();
+    // The Kernel whose clock the CPU budgets read. Go reads one host clock per
+    // process; the port reads the clock of the Kernel that made the
+    // filesystem, so tests can replace it.
+    internal WeakReference<KernelT>? _clockKernel;
+
+    // The Kernel that save and the enforcers use (Go: memEnforcer.saveKernel).
+    private WeakReference<KernelT>? _saveKernel;
+
+    /// <summary>The Kernel known from save, restore, or the memory enforcer, or null.</summary>
+    internal KernelT? SaveKernel() => _saveKernel is not null && _saveKernel.TryGetTarget(out var k) ? k : null;
+
+    /// <summary>Records the Kernel that owns the filesystem (Go: memEnforcer.saveKernel = weak.Make(k)).</summary>
+    internal void SetSaveKernel(KernelT k) => _saveKernel = new WeakReference<KernelT>(k);
+
+    /// <summary>The clock of new CPU budgets.</summary>
+    internal BandwidthClock BandwidthClock() =>
+        _clockKernel is not null && _clockKernel.TryGetTarget(out var k) ? k.BandwidthClock : Gvx.Sentry.Kernel.BandwidthClock.Host;
+
+    // Collects every cpu controller of the tree. TreeMu is held.
+    private void CollectCpuCtrlsLocked(CgroupNode c, List<CpuCtrl> output, bool limitedOnly)
+    {
+        if (c.Ctrls[(int)Cgroup2Ctrl.CPU] is CpuCtrl cc && (!limitedOnly || (cc.IsActive() && cc.HasFiniteMax)))
+        {
+            output.Add(cc);
+        }
+        foreach (CgroupNode child in c.ChildrenSet)
+        {
+            CollectCpuCtrlsLocked(child, output, limitedOnly);
+        }
+    }
+
+    /// <summary>The cpu controllers of the tree, root first.</summary>
+    internal List<CpuCtrl> CpuCtrls(bool limitedOnly)
+    {
+        var ctrls = new List<CpuCtrl>();
+        if (Root?.Inode() is not CgroupNode root)
+        {
+            return ctrls;
+        }
+        TreeMu.RLock();
+        try
+        {
+            CollectCpuCtrlsLocked(root, ctrls, limitedOnly);
+        }
+        finally
+        {
+            TreeMu.RUnlock();
+        }
+        return ctrls;
+    }
+
+    // Stops the memory enforcer and removes the CPU limits when the filesystem
+    // releases its tree (Go: releaseXplat).
+    private void ReleaseXplat()
+    {
+        UnbindIOAccountant();
+        StopMemoryEnforcer();
+        foreach (CpuCtrl cc in CpuCtrls(false))
+        {
+            cc.ReleaseBandwidth();
+        }
+    }
 
     /// <summary>Charges block I/O to the io controller of the cgroup of the calling task (Go: AccountIO).</summary>
     public void AccountIO(IContext? ctx, uint major, uint minor, Blockdev.Op op, ulong nbytes, ulong ios)

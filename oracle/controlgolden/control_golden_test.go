@@ -31,6 +31,7 @@ import (
 
 	"z.gfire.dev/gvx/pkg/log"
 	"z.gfire.dev/gvx/pkg/sentry/control"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
 	"z.gfire.dev/gvx/pkg/sentry/control/controlapi"
 	"z.gfire.dev/gvx/pkg/sentry/fsmetric"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
@@ -271,6 +272,53 @@ func TestGoldenSentryControl(t *testing.T) {
 	} {
 		stats := usage.CPUStats{UserTime: time.Duration(c.user), SysTime: time.Duration(c.sys)}
 		fmt.Fprintf(w, "cpu %d %d %d %d %d\n", c.user, c.sys, c.start, c.now, controlPercentCPU(stats, ktime.FromNanoseconds(c.start), ktime.FromNanoseconds(c.now)))
+	}
+
+	// Cgroup control files through urpc: the cgroupfs hierarchies (none is
+	// mounted), then cgroup2fs once its internal mount exists.
+	{
+		cgServer := urpc.NewServer()
+		cgServer.Register(&control.Cgroups{Kernel: k})
+		cgc, cgs, err := unet.SocketPair(false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cgServer.StartHandling(cgs)
+		cgClient := urpc.NewClient(cgc)
+		cgCall := func(method string, arg any) {
+			var out controlapi.CgroupsResults
+			err := cgClient.Call(method, arg, &out)
+			b, merr := json.Marshal(&out)
+			if merr != nil {
+				t.Fatal(merr)
+			}
+			fmt.Fprintf(w, "call %s %s %q\n", method, b, controlErr(err))
+		}
+		file := func(ctl, path, name string) controlapi.CgroupControlFile {
+			return controlapi.CgroupControlFile{Controller: ctl, Path: path, Name: name}
+		}
+		read := func(files ...controlapi.CgroupControlFile) {
+			var args controlapi.CgroupsReadArgs
+			for _, f := range files {
+				args.Args = append(args.Args, controlapi.CgroupsReadArg{File: f})
+			}
+			cgCall("Cgroups.ReadControlFiles", &args)
+		}
+		read(file("memory", "/", "memory.limit_in_bytes"), file("bogus", "/", "x"), file("cpu", "rel", "cpu.shares"))
+		cgCall("Cgroups.WriteControlFiles", &controlapi.CgroupsWriteArgs{Args: []controlapi.CgroupsWriteArg{
+			{File: file("cpu", "/", "cpu.shares"), Value: "512"},
+		}})
+		mnt := cgroup2fs.NewInternalMount(k)
+		read(file("cpu", "/", "cgroup.controllers"), file("", "/", "cgroup.subtree_control"), file("", "/", "nope"), file("", "/missing", "cgroup.procs"))
+		cgCall("Cgroups.WriteControlFiles", &controlapi.CgroupsWriteArgs{Args: []controlapi.CgroupsWriteArg{
+			{File: file("", "/", "cgroup.subtree_control"), Value: "+cpu +memory"},
+			{File: file("", "/", "cgroup.subtree_control"), Value: "+bogus"},
+			{File: file("", "/", "cpu.max"), Value: "50000 100000"},
+		}})
+		read(file("", "/", "cgroup.subtree_control"), file("", "/", "cgroup.max.depth"), file("memory", "/", "memory.limit_in_bytes"))
+		mnt.DecRef(k.SupervisorContext())
+		cgClient.Close()
+		cgServer.Stop(0)
 	}
 
 	f.op("killall 0")

@@ -19,6 +19,24 @@ internal static class CgText
         buf.Advance(w);
     }
 
+    /// <summary>Appends UTF-8 bytes.</summary>
+    public static void W(ArrayBufferWriter<byte> buf, ReadOnlySpan<byte> s)
+    {
+        s.CopyTo(buf.GetSpan(s.Length));
+        buf.Advance(s.Length);
+    }
+
+    /// <summary>Appends key, a space, v in decimal, and a newline, without allocating.</summary>
+    public static void WKV(ArrayBufferWriter<byte> buf, ReadOnlySpan<byte> key, long v)
+    {
+        Span<byte> span = buf.GetSpan(key.Length + 22);
+        key.CopyTo(span);
+        span[key.Length] = (byte)' ';
+        v.TryFormat(span[(key.Length + 1)..], out int n, default, CultureInfo.InvariantCulture);
+        span[key.Length + 1 + n] = (byte)'\n';
+        buf.Advance(key.Length + n + 2);
+    }
+
     /// <summary>Appends v in decimal.</summary>
     public static void W(ArrayBufferWriter<byte> buf, long v) => W(buf, v.ToString(CultureInfo.InvariantCulture));
 
