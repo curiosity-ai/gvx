@@ -3,6 +3,8 @@ package main
 // Scripts for the tmpfs golden step (golden_tmpfs.go). Each script starts
 // with "newtf <total host memory>". Lines starting with # are comments.
 
+import "strings"
+
 var tmpfsScripts = []string{
 	// Mount options and statfs.
 	`newtf 8589934592
@@ -907,5 +909,70 @@ close d
 open f /dev/null rdwr 0
 tstatfs /dev
 umount /dev
+`,
+	// TarUpperLayer (tar.go). Each directory creates its children in
+	// ascending name order, the order the ttar command requires.
+	`newtf 8589934592
+mkdir /t 0755
+tmount /t ''
+ttar /t
+tick 1500000000
+mkdir /t/a 0750
+open f /t/a/b creat|rdwr 0640
+wbytes f 700 x
+close f
+setx /t/a/b user.k hex:00ff0a3d 0
+setx /t/a/b user.e - 0
+link /t/a/b /t/a/c
+symlink target /t/a/d
+mknod /t/a/e 010644
+mknoddev /t/a/f 020644 1 3
+mknoddev /t/a/g 060600 8 1
+bindsock /t/a/h ep
+setstat /t/a uid=3000000 gid=5
+setx /t/a system.posix_acl_access hex:0200000001000700ffffffff02000600e803000004000500ffffffff10000700ffffffff20000400ffffffff 0
+setx /t/a system.posix_acl_default hex:0200000001000700ffffffff04000500ffffffff20000500ffffffff 0
+mkdir /t/` + strings.Repeat("l", 120) + ` 0755
+open f /t/` + strings.Repeat("l", 120) + `/` + strings.Repeat("m", 90) + ` creat|rdwr 0600
+close f
+mkdir /t/` + strings.Repeat("l", 120) + `/` + strings.Repeat("n", 200) + ` 0755
+symlink ` + strings.Repeat("s", 150) + ` /t/` + strings.Repeat("l", 120) + `/` + strings.Repeat("n", 200) + `/z
+mkdir /t/u` + "\xc3\xa9" + ` 0755
+setstat /t/u` + "\xc3\xa9" + ` mtime=-1700000000500000000
+open f /t/v creat|rdwr 0644
+close f
+setstat /t/v mtime=7300000000000000000
+mknoddev /t/w 020000 0 0
+mknoddev /t/x 020000 0 0
+ttar /t
+umount /t
+tmount /t '' tarns
+ttar /t
+tick 1
+mkdir /t/a 0755
+tick 250000000
+open f /t/a/b creat|rdwr 0644
+wbytes f 5 q
+close f
+open f /t/a/c creat|rdwr 0644
+close f
+setstat /t/a/c mtime=-1700000000500000000
+mkdir /t/c 0755
+setstat /t/c mtime=-1700000000000000000
+open f /t/e creat|rdwr 0644
+close f
+setx /t/e user.bad hex:6100 0
+ttar /t
+mknoddev /t/f 020644 3000000 1
+ttar /t
+setx /t/f trusted.x y 0
+ttar /t
+umount /t
+tmount /t '' tarns
+mknoddev /t/.gvisor.filestore.s 020000 0 0
+mknoddev /t/w 020000 0 0
+mknoddev /t/x 060644 3000000 2097152
+ttar /t
+umount /t
 `,
 }

@@ -99,6 +99,11 @@ internal sealed class WinWatchBackend : IWatchBackend, IWatchQuiescer
 
     public bool HoldsPins => false;
 
+    /// <summary>noSync: a directory handle covers every name of the directory.</summary>
+    public void Synced(WatchEntry e, Dictionary<string, NameStat> snap)
+    {
+    }
+
     public bool Idle
     {
         get

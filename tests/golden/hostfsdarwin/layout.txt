@@ -52,6 +52,13 @@ size amd64 Fstore_t 32
 field amd64 Timespec Sec 0 8
 field amd64 Timespec Nsec 8 8
 size amd64 Timespec 16
+field amd64 Kevent_t Ident 0 8
+field amd64 Kevent_t Filter 8 2
+field amd64 Kevent_t Flags 10 2
+field amd64 Kevent_t Fflags 12 4
+field amd64 Kevent_t Data 16 8
+field amd64 Kevent_t Udata 24 8
+size amd64 Kevent_t 32
 const amd64 O_RDONLY 0
 const amd64 O_WRONLY 1
 const amd64 O_RDWR 2
@@ -98,11 +105,31 @@ const amd64 EOPNOTSUPP 102
 const amd64 ELOOP 62
 const amd64 ENOTDIR 20
 const amd64 EINVAL 22
+const amd64 EVFILT_VNODE -4
+const amd64 EVFILT_USER -10
+const amd64 EV_ADD 1
+const amd64 EV_ENABLE 4
+const amd64 EV_CLEAR 32
+const amd64 NOTE_TRIGGER 16777216
+const amd64 NOTE_DELETE 1
+const amd64 NOTE_WRITE 2
+const amd64 NOTE_EXTEND 4
+const amd64 NOTE_ATTRIB 8
+const amd64 NOTE_LINK 16
+const amd64 NOTE_RENAME 32
+const amd64 NOTE_REVOKE 64
+const amd64 F_SETFD 2
+const amd64 FD_CLOEXEC 1
 const amd64 hostfs.pcCaseSensitive 11
 const amd64 hostfs.darwinMaxSymlinkTargetLen 1023
 const amd64 hostfs.direntBufferSize 65536
 const amd64 hostfs.keysCarryBirthTime false
 const amd64 hostfs.tmpfileUnlinkAtOnce false
+const amd64 hostfs.kqueueMaxChildren 256
+const amd64 hostfs.kqueueMaxRegistrations 4096
+const amd64 hostfs.watchBackendDescriptors 4096
+const amd64 hostfs.vnodeNotes 127
+const amd64 hostfs.wakeIdent 1
 field arm64 darwinRawStat_t Dev 0 4
 field arm64 darwinRawStat_t Mode 4 2
 field arm64 darwinRawStat_t Nlink 6 2
@@ -157,6 +184,13 @@ size arm64 Fstore_t 32
 field arm64 Timespec Sec 0 8
 field arm64 Timespec Nsec 8 8
 size arm64 Timespec 16
+field arm64 Kevent_t Ident 0 8
+field arm64 Kevent_t Filter 8 2
+field arm64 Kevent_t Flags 10 2
+field arm64 Kevent_t Fflags 12 4
+field arm64 Kevent_t Data 16 8
+field arm64 Kevent_t Udata 24 8
+size arm64 Kevent_t 32
 const arm64 O_RDONLY 0
 const arm64 O_WRONLY 1
 const arm64 O_RDWR 2
@@ -203,8 +237,28 @@ const arm64 EOPNOTSUPP 102
 const arm64 ELOOP 62
 const arm64 ENOTDIR 20
 const arm64 EINVAL 22
+const arm64 EVFILT_VNODE -4
+const arm64 EVFILT_USER -10
+const arm64 EV_ADD 1
+const arm64 EV_ENABLE 4
+const arm64 EV_CLEAR 32
+const arm64 NOTE_TRIGGER 16777216
+const arm64 NOTE_DELETE 1
+const arm64 NOTE_WRITE 2
+const arm64 NOTE_EXTEND 4
+const arm64 NOTE_ATTRIB 8
+const arm64 NOTE_LINK 16
+const arm64 NOTE_RENAME 32
+const arm64 NOTE_REVOKE 64
+const arm64 F_SETFD 2
+const arm64 FD_CLOEXEC 1
 const arm64 hostfs.pcCaseSensitive 11
 const arm64 hostfs.darwinMaxSymlinkTargetLen 1023
 const arm64 hostfs.direntBufferSize 65536
 const arm64 hostfs.keysCarryBirthTime false
 const arm64 hostfs.tmpfileUnlinkAtOnce false
+const arm64 hostfs.kqueueMaxChildren 256
+const arm64 hostfs.kqueueMaxRegistrations 4096
+const arm64 hostfs.watchBackendDescriptors 4096
+const arm64 hostfs.vnodeNotes 127
+const arm64 hostfs.wakeIdent 1

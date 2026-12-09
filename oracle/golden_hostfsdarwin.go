@@ -4,8 +4,8 @@ package main
 // cannot run darwin code, so it type-checks internal/xsys/unix and the hostfs
 // package for darwin/amd64 and darwin/arm64 and records what the backend
 // relies on: the layouts of the raw stat record (darwinRawStat_t, which
-// libSystem fills), of Statfs_t, Dirent, and Fstore_t, the constants of the
-// calls, and the hostfs constants of the darwin files.
+// libSystem fills), of Statfs_t, Dirent, Fstore_t, and Kevent_t, the
+// constants of the calls, and the hostfs constants of the darwin files.
 // tests/Gvx.Tests/HostfsDarwinTests.cs compares Gvx's DarwinLayout with it.
 //
 //	field <goarch> <type> <field> <offset> <size>
@@ -25,7 +25,7 @@ import (
 
 func init() { registerGolden("hostfsdarwin", goldenHostfsDarwin) }
 
-var hostfsDarwinTypes = []string{"darwinRawStat_t", "Statfs_t", "Dirent", "Fstore_t", "Timespec"}
+var hostfsDarwinTypes = []string{"darwinRawStat_t", "Statfs_t", "Dirent", "Fstore_t", "Timespec", "Kevent_t"}
 
 var hostfsDarwinUnixConsts = []string{
 	"O_RDONLY", "O_WRONLY", "O_RDWR", "O_ACCMODE", "O_NONBLOCK", "O_APPEND", "O_CREAT", "O_TRUNC", "O_EXCL",
@@ -35,9 +35,13 @@ var hostfsDarwinUnixConsts = []string{
 	"RLIMIT_NOFILE", "LOCK_SH", "LOCK_EX", "LOCK_NB", "LOCK_UN",
 	"DT_UNKNOWN", "DT_REG", "DT_DIR", "DT_LNK", "S_IFMT", "S_IFREG", "S_IFDIR", "S_IFLNK",
 	"EINTR", "ENOTSUP", "EOPNOTSUPP", "ELOOP", "ENOTDIR", "EINVAL",
+	"EVFILT_VNODE", "EVFILT_USER", "EV_ADD", "EV_ENABLE", "EV_CLEAR", "NOTE_TRIGGER",
+	"NOTE_DELETE", "NOTE_WRITE", "NOTE_EXTEND", "NOTE_ATTRIB", "NOTE_LINK", "NOTE_RENAME", "NOTE_REVOKE",
+	"F_SETFD", "FD_CLOEXEC",
 }
 
-var hostfsDarwinPkgConsts = []string{"pcCaseSensitive", "darwinMaxSymlinkTargetLen", "direntBufferSize", "keysCarryBirthTime", "tmpfileUnlinkAtOnce"}
+var hostfsDarwinPkgConsts = []string{"pcCaseSensitive", "darwinMaxSymlinkTargetLen", "direntBufferSize", "keysCarryBirthTime", "tmpfileUnlinkAtOnce",
+	"kqueueMaxChildren", "kqueueMaxRegistrations", "watchBackendDescriptors", "vnodeNotes", "wakeIdent"}
 
 func hostfsDarwinLoad(ref, pattern, goarch string) (*types.Package, error) {
 	cfg := &packages.Config{

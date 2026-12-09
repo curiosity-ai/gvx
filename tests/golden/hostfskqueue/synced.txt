@@ -1,0 +1,269 @@
+== basic
+  kqueue -> kq
+  cloexec kq
+add d1 => ok
+  openat d1 "." 0x1108100 -> f1
+  kevent kq [f1/-4/0x25/0x7f] -> 0
+  state regs=1 fallback=[] idle=false d1=f1[]
+synced d1 first
+  openat d1 "a" 0x1008100 -> f2
+  fstat f2 -> ok
+  kevent kq [f2/-4/0x25/0x7f] -> 0
+  openat d1 "b" 0x1008100 -> f3
+  fstat f3 -> ok
+  kevent kq [f3/-4/0x25/0x7f] -> 0
+  state regs=3 fallback=[] idle=false d1=f1[a:f2,b:f3]
+synced d1 again
+  state regs=3 fallback=[] idle=false d1=f1[a:f2,b:f3]
+synced d1 changes
+  openat d1 "b" 0x1008100 -> f4
+  fstat f4 -> ok
+  kevent kq [f4/-4/0x25/0x7f] -> 0
+  openat d1 "c" 0x1008100 -> f5
+  fstat f5 -> ok
+  kevent kq [f5/-4/0x25/0x7f] -> 0
+  openat d1 "d" 0x1008100 -> f6
+  fstat f6 -> ok
+  kevent kq [f6/-4/0x25/0x7f] -> 0
+  openat d1 "e" 0x1008100 -> errno 2
+  openat d1 "f" 0x1008100 -> f7
+  fstat f7 -> ok
+  retry d1
+  kevent kq [1/-10/0x0/0x1000000] -> 0
+  close f2 f3 f7
+  state regs=4 fallback=[d1] idle=false d1=f1[b:f4,c:f5,d:f6]
+synced d1 complete
+  openat d1 "e" 0x1008100 -> f8
+  fstat f8 -> ok
+  kevent kq [f8/-4/0x25/0x7f] -> 0
+  openat d1 "f" 0x1008100 -> f9
+  fstat f9 -> ok
+  kevent kq [f9/-4/0x25/0x7f] -> 0
+  state regs=6 fallback=[] idle=false d1=f1[b:f4,c:f5,d:f6,e:f8,f:f9]
+synced d1 failures
+  openat d1 "g" 0x1008100 -> f10
+  fstat f10 -> ok
+  kevent kq [f10/-4/0x25/0x7f] -> errno 12
+  openat d1 "h" 0x1008100 -> f11
+  fstat f11 -> errno 5
+  kevent kq [1/-10/0x0/0x1000000] -> 0
+  close f10 f11
+  state regs=6 fallback=[d1] idle=false d1=f1[b:f4,c:f5,d:f6,e:f8,f:f9]
+synced d1 kinds
+  openat d1 "g" 0x1008100 -> f12
+  fstat f12 -> ok
+  kevent kq [f12/-4/0x25/0x7f] -> errno 4
+  kevent kq [f12/-4/0x25/0x7f] -> 0
+  openat d1 "h" 0x1008100 -> f13
+  fstat f13 -> ok
+  kevent kq [f13/-4/0x25/0x7f] -> 0
+  close f4
+  state regs=7 fallback=[] idle=false d1=f1[c:f5,d:f6,e:f8,f:f9,g:f12,h:f13]
+synced d1 dead
+  state regs=7 fallback=[] idle=false d1=f1[c:f5,d:f6,e:f8,f:f9,g:f12,h:f13]
+synced d1 nopin
+  state regs=7 fallback=[] idle=false d1=f1[c:f5,d:f6,e:f8,f:f9,g:f12,h:f13]
+remove d1
+  close f1 f12 f13 f5 f6 f8 f9
+  state regs=0 fallback=[] idle=true d1=-
+synced d1 removed
+  state regs=0 fallback=[] idle=true d1=-
+remove d1
+  state regs=0 fallback=[] idle=true d1=-
+== children bound
+  kqueue -> kq
+  cloexec kq
+add d1 => ok
+  openat d1 "." 0x1108100 -> f1
+  kevent kq [f1/-4/0x25/0x7f] -> 0
+  state regs=1 fallback=[] idle=false d1=f1[]
+synced d1 300 files
+  counts fstat=256 kevent=257 openat=256
+  state regs=257 fallback=[d1] idle=false d1=f1[256 children]
+synced d1 300 files again
+  counts kevent=1
+  state regs=257 fallback=[d1] idle=false d1=f1[256 children]
+synced d1 250 files
+  counts close=50 fstat=44 kevent=44 openat=44
+  state regs=251 fallback=[] idle=false d1=f1[250 children]
+remove d1
+  close 251 descriptors
+  state regs=0 fallback=[] idle=true d1=-
+== registration bound
+  kqueue -> kq
+  cloexec kq
+add d00 => ok
+  counts kevent=1 openat=1
+  state regs=1 fallback=[] idle=false d00=f1[]
+synced d00 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=251 fallback=[] idle=false d00=f1[250 children]
+add d01 => ok
+  counts kevent=1 openat=1
+  state regs=252 fallback=[] idle=false d00=f1[250 children] d01=f252[]
+synced d01 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=502 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children]
+add d02 => ok
+  counts kevent=1 openat=1
+  state regs=503 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[]
+synced d02 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=753 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children]
+add d03 => ok
+  counts kevent=1 openat=1
+  state regs=754 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[]
+synced d03 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=1004 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children]
+add d04 => ok
+  counts kevent=1 openat=1
+  state regs=1005 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[]
+synced d04 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=1255 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children]
+add d05 => ok
+  counts kevent=1 openat=1
+  state regs=1256 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[]
+synced d05 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=1506 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children]
+add d06 => ok
+  counts kevent=1 openat=1
+  state regs=1507 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[]
+synced d06 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=1757 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children]
+add d07 => ok
+  counts kevent=1 openat=1
+  state regs=1758 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[]
+synced d07 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=2008 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children]
+add d08 => ok
+  counts kevent=1 openat=1
+  state regs=2009 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[]
+synced d08 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=2259 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children]
+add d09 => ok
+  counts kevent=1 openat=1
+  state regs=2260 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[]
+synced d09 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=2510 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children]
+add d10 => ok
+  counts kevent=1 openat=1
+  state regs=2511 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[]
+synced d10 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=2761 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children]
+add d11 => ok
+  counts kevent=1 openat=1
+  state regs=2762 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[]
+synced d11 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=3012 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children]
+add d12 => ok
+  counts kevent=1 openat=1
+  state regs=3013 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[]
+synced d12 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=3263 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children]
+add d13 => ok
+  counts kevent=1 openat=1
+  state regs=3264 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children] d13=f3264[]
+synced d13 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=3514 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children] d13=f3264[250 children]
+add d14 => ok
+  counts kevent=1 openat=1
+  state regs=3515 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children] d13=f3264[250 children] d14=f3515[]
+synced d14 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=3765 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children] d13=f3264[250 children] d14=f3515[250 children]
+add d15 => ok
+  counts kevent=1 openat=1
+  state regs=3766 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children] d13=f3264[250 children] d14=f3515[250 children] d15=f3766[]
+synced d15 250 files
+  counts fstat=250 kevent=250 openat=250
+  state regs=4016 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children] d13=f3264[250 children] d14=f3515[250 children] d15=f3766[250 children]
+add d16 => ok
+  counts kevent=1 openat=1
+  state regs=4017 fallback=[] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children] d13=f3264[250 children] d14=f3515[250 children] d15=f3766[250 children] d16=f4017[]
+synced d16 250 files
+  counts fstat=79 kevent=80 openat=79
+  state regs=4096 fallback=[d16] idle=false d00=f1[250 children] d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children] d13=f3264[250 children] d14=f3515[250 children] d15=f3766[250 children] d16=f4017[79 children]
+remove d00
+  close 251 descriptors
+  state regs=3845 fallback=[d16] idle=false d00=- d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children] d13=f3264[250 children] d14=f3515[250 children] d15=f3766[250 children] d16=f4017[79 children]
+synced d16 after a removal
+  counts fstat=171 kevent=171 openat=171
+  state regs=4016 fallback=[] idle=false d00=- d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children] d13=f3264[250 children] d14=f3515[250 children] d15=f3766[250 children] d16=f4017[250 children]
+close
+  kevent kq [1/-10/0x0/0x1000000] -> 0
+  close 4017 descriptors
+  state regs=0 fallback=[] idle=true d00=- d01=f252[250 children] d02=f503[250 children] d03=f754[250 children] d04=f1005[250 children] d05=f1256[250 children] d06=f1507[250 children] d07=f1758[250 children] d08=f2009[250 children] d09=f2260[250 children] d10=f2511[250 children] d11=f2762[250 children] d12=f3013[250 children] d13=f3264[250 children] d14=f3515[250 children] d15=f3766[250 children] d16=f4017[250 children]
+== files
+  kqueue -> kq
+  cloexec kq
+add x => ok
+  lookupIn . x -> ok
+  kevent kq [file:x/-4/0x25/0x7f] -> 0
+  state regs=1 fallback=[] idle=false x=file:x[]
+add y => ok
+  lookupIn . y -> enoent
+  kevent kq [1/-10/0x0/0x1000000] -> 0
+  state regs=1 fallback=[y] idle=false x=file:x[] y=-[]
+add root => ok
+  kevent kq [1/-10/0x0/0x1000000] -> 0
+  state regs=1 fallback=[root,y] idle=false root=-[] x=file:x[] y=-[]
+synced x file
+  state regs=1 fallback=[root,y] idle=false root=-[] x=file:x[] y=-[]
+remove y
+  state regs=1 fallback=[root] idle=false root=-[] x=file:x[] y=-
+remove x
+  state regs=0 fallback=[root] idle=false root=-[] x=- y=-
+  file x closed=true
+remove root
+  state regs=0 fallback=[] idle=true root=- x=- y=-
+== errors
+  kqueue -> kq
+  cloexec kq
+add d1 => errno 13
+  openat d1 "." 0x1108100 -> errno 13
+  state regs=0 fallback=[] idle=true d1=-
+add d2 => errno 9
+  openat d2 "." 0x1108100 -> f1
+  kevent kq [f1/-4/0x25/0x7f] -> errno 9
+  close f1
+  state regs=0 fallback=[] idle=true d1=- d2=-
+add d2 => ok
+  openat d2 "." 0x1108100 -> f2
+  kevent kq [f2/-4/0x25/0x7f] -> errno 4
+  kevent kq [f2/-4/0x25/0x7f] -> errno 4
+  kevent kq [f2/-4/0x25/0x7f] -> 0
+  state regs=1 fallback=[] idle=false d1=- d2=f2[]
+add d3 => ok
+  openat d3 "." 0x1108100 -> f3
+  kevent kq [f3/-4/0x25/0x7f] -> 0
+  state regs=2 fallback=[] idle=false d1=- d2=f2[] d3=f3[]
+synced d3 one
+  openat d3 "a" 0x1008100 -> f4
+  fstat f4 -> ok
+  kevent kq [f4/-4/0x25/0x7f] -> 0
+  state regs=3 fallback=[] idle=false d1=- d2=f2[] d3=f3[a:f4]
+close
+  kevent kq [1/-10/0x0/0x1000000] -> 0
+  close f2 f3 f4 kq
+  state regs=0 fallback=[] idle=true d1=- d2=f2[] d3=f3[a:f4]
+add d4 => closed
+  openat d4 "." 0x1108100 -> f5
+  close f5
+  state regs=0 fallback=[] idle=true d1=- d2=f2[] d3=f3[a:f4] d4=-
+synced d3 closed
+  state regs=0 fallback=[] idle=true d1=- d2=f2[] d3=f3[a:f4] d4=-
+close again
+  kevent kq [1/-10/0x0/0x1000000] -> 0
+  close kq
+  state regs=0 fallback=[] idle=true d1=- d2=f2[] d3=f3[a:f4] d4=-

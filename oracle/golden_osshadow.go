@@ -44,6 +44,10 @@ type osShadow struct {
 	// it only to point a call that the oracle host's GOARCH lacks at an
 	// emitter copy of the other architecture's function.
 	rewrite map[string][][2]string
+	// replaceAll holds edits applied to every occurrence in every file,
+	// before rewrite. It points host calls at an emitter seam, such as
+	// hostsyscall.RawSyscall at a scripted fake (oracle/golden_kvm.go).
+	replaceAll [][2]string
 	// module, when set, builds the copy as a nested module of that path
 	// under z.gfire.dev/gvx, so it may import the tree's internal packages.
 	module string
@@ -70,6 +74,9 @@ func runOSShadow(sh osShadow, out string) error {
 			return err
 		}
 		src := string(b)
+		for _, e := range sh.replaceAll {
+			src = strings.ReplaceAll(src, e[0], e[1])
+		}
 		for _, e := range sh.rewrite[name] {
 			if strings.Count(src, e[0]) != 1 {
 				return fmt.Errorf("%s: rewrite %q does not apply exactly once", name, e[0])
