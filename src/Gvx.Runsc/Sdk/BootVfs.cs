@@ -784,7 +784,15 @@ public sealed partial class Sandbox
     {
         static MountOptions DataOpts(string data) => new() { GetFilesystemOptions = new GetFilesystemOptions { Data = data } };
         mountSubfs("/proc", "proc", DataOpts(""));
-        mountSubfs("/sys", "sysfs", DataOpts(""));
+        MountOptions sysOpts = DataOpts("");
+        if (ExtSysfsInternalData() is { } idata)
+        {
+            sysOpts.GetFilesystemOptions.InternalData = idata;
+        }
+        mountSubfs("/sys", "sysfs", sysOpts);
+        // Attach extensions once per kernel right before devtmpfs mounts, so
+        // character devices registered in AttachKernel appear in /dev.
+        AttachKernelExtensions(CancellationToken.None, vfsObj);
         mountSubfs("/dev", "devtmpfs", DataOpts(""));
         try
         {

@@ -29,7 +29,7 @@ public sealed class SandboxE2ETests
     /// <summary>The variable that names the kit directory.</summary>
     public const string Variable = "GVX_SANDBOX_E2E";
 
-    private sealed record Rule(string? Regexp, string? Repl, string? DropPrefix, bool Compat);
+    internal sealed record Rule(string? Regexp, string? Repl, string? DropPrefix, bool Compat);
 
     // Runtime "go" runs the step with the kit's Go runsc (a cross restore).
     private sealed record Step(string[] Args, int Exit, string Stdout, string Stderr, string? Runtime);
@@ -97,7 +97,7 @@ public sealed class SandboxE2ETests
     }
 
     /// <summary>Applies the case's normalization rules in order, as oracle/golden_sandboxe2e.go does.</summary>
-    private static string ApplyRules(string s, Rule[] rules)
+    internal static string ApplyRules(string s, Rule[] rules)
     {
         foreach (Rule r in rules)
         {
@@ -162,7 +162,7 @@ public sealed class SandboxE2ETests
     /// Cases the C# runsc cannot pass yet, with the blocker. Drop an entry
     /// when its blocker lands.
     /// </summary>
-    private static readonly Dictionary<string, string> Pending = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, string> Pending = new(StringComparer.Ordinal)
     {
     };
 
@@ -346,7 +346,7 @@ public sealed class SandboxE2ETests
     private static bool OnPath(string program) =>
         "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin".Split(':').Any(d => File.Exists(Path.Combine(d, program)));
 
-    private static (int Exit, string Stdout, string Stderr) Run(string file, IEnumerable<string> args, TimeSpan timeout, string? dir = null)
+    internal static (int Exit, string Stdout, string Stderr) Run(string file, IEnumerable<string> args, TimeSpan timeout, string? dir = null)
     {
         var psi = new ProcessStartInfo(file)
         {
@@ -378,7 +378,7 @@ public sealed class SandboxE2ETests
     }
 
     /// <summary>Detaches mounts under dir (runsc binds network namespace files there), then removes it.</summary>
-    private static void RemoveAll(string dir)
+    internal static void RemoveAll(string dir)
     {
         var points = new List<string>();
         foreach (string line in File.ReadAllLines("/proc/self/mountinfo"))

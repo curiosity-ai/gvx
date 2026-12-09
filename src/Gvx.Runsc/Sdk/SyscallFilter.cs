@@ -5,8 +5,8 @@
 // The C# process runs the .NET runtime instead of the Go runtime, so the
 // allow list adds the runtime rules that the C# runsc Sentry uses
 // (DotnetFilters.Rules) and drops the cgo and Go-runtime-only rules. The
-// kvm deferred mmap trap is absent because the kvm platform of pkg/gvx is
-// not ported. Extension and helper process rules are absent because
+// kvm deferred mmap trap is absent because the kvm backend is not part of
+// the port. Extension and helper process rules are absent because
 // extensions are not ported.
 
 using Gvx.Runsc;
@@ -61,6 +61,14 @@ public sealed partial class Sandbox
         (SyscallRules rules, SyscallRules denyRules) = FilterConfig.Rules(opt);
         rules.Merge(GvxSdk.EmbedderRules(_cfg, hostDirs, _volumes.Count > 0 || _rootVolume is not null));
         rules.Merge(DotnetFilters.Rules());
+        if (_extRecvMsgFDs.Count > 0)
+        {
+            rules.Merge(GvxSdk.ExtensionSeccompRules(_extRecvMsgFDs));
+        }
+        if (ExtensionHelperPIDs() is { Count: > 0 } helperPIDs)
+        {
+            rules.Merge(GvxSdk.HelperChildSeccompRules(helperPIDs));
+        }
         if (ControlListenerOf() is not null)
         {
             rules.Merge(GvxSdk.DotnetControlSocketRules());
@@ -261,6 +269,25 @@ public static partial class GvxSdk
         [Nr(45, 207)] = new PerArg(new NonNegativeFD(), new AnyValue(), new AnyValue(), new AnyValue(), new EqualTo(0), new EqualTo(0)),
         [Nr(47, 212)] = new PerArg(new NonNegativeFD()),
     });
+
+    /// <summary>
+    /// recvmsg pinned to each pre-opened extension socketpair descriptor
+    /// (Go: extensionSeccompRules); never sendmsg, because seccomp cannot
+    /// inspect SCM_RIGHTS payloads.
+    /// </summary>
+    internal static SyscallRules ExtensionSeccompRules(IReadOnlyList<long> recvMsgFDs)
+    {
+        var rules = new SyscallRules(new Dictionary<ulong, ISyscallRule>());
+        foreach (long fd in recvMsgFDs)
+        {
+            if (fd < 0)
+            {
+                continue;
+            }
+            rules.Add(Nr(47, 212), new PerArg(new EqualTo((ulong)fd)));
+        }
+        return rules;
+    }
 
     /// <summary>
     /// The child reaping and forced-kill calls of helper processes that

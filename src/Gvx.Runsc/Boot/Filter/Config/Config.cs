@@ -782,8 +782,7 @@ public static class Config
 
     /// <summary>
     /// The options to precompile for the given platforms, in Go's order.
-    /// Go reads the platforms from its registry, which holds engines the
-    /// port lacks (kvm, slimvm), so callers can name them.
+    /// Go reads the platforms from its registry; callers can name the list.
     /// </summary>
     public static List<Options> OptionsToPrecompile(IReadOnlyList<ISeccompInfo> platforms)
     {

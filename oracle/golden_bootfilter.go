@@ -6,9 +6,10 @@ package main
 //   - amd64.txt comes from the real config package on the linux/amd64
 //     oracle host. It holds every component rule set in the rule text
 //     format of golden_seccomp.go, then one entry per option combination
-//     that optionsToPrecompile expands: the config key, the warnings, the
-//     variable names, and either the panic text or hashes of the merged
-//     rules and of the compiled BPF program. A few combinations also print
+//     that optionsToPrecompile expands (without kvm and slimvm, which the
+//     port lacks): the config key, the warnings, the variable names, and
+//     either the panic text or hashes of the merged rules and of the
+//     compiled BPF program. A few combinations also print
 //     their merged rules in full.
 //   - arm64.txt comes from bootfiltershadow, a copy of the config sources
 //     with the arm64 build files, built on the amd64 host against the arm64
@@ -229,10 +230,18 @@ func bootFilterAmd64(path string) error {
 		fmt.Fprintf(w, "precompiled %d %v\n", len(filter.ListPrecompiled()), filter.PrecompilationDisabledAtBuildTime)
 		fmt.Fprintf(w, "vendor %q\n", filter.HostVendorSyscalls().Key())
 
-		opts, err := bfOptionsToPrecompile()
+		all, err := bfOptionsToPrecompile()
 		if err != nil {
 			ferr = err
 			return
+		}
+		// The port does not have the kvm and slimvm engines (CLAUDE.md,
+		// docs/port/divergences.md), so their combinations are left out.
+		var opts []config.Options
+		for _, opt := range all {
+			if k := opt.Platform.ConfigKey(); k != "kvm" && k != "slimvm" {
+				opts = append(opts, opt)
+			}
 		}
 		for i, opt := range opts {
 			warnings := "-"

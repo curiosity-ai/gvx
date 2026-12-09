@@ -1,9 +1,9 @@
 // Port of pkg/sentry/fsimpl/sys/sys.go, sys_amd64.go, numa_xplat.go,
 // dir_refs.go, and save_restore.go (the save hooks are not ported).
 //
-// The host mirrors (TPU proxy PCI devices, IOMMU groups, the RDMA snapshot,
-// and declarative topologies) and kcov are not ported: GetFilesystem fails
-// with ENOTSUP when InternalData asks for them.
+// The host mirrors (TPU proxy PCI devices, IOMMU groups, the RDMA snapshot)
+// and kcov are not ported: GetFilesystem fails with ENOTSUP when
+// InternalData asks for them. ExtXplat.cs ports the declarative topologies.
 
 using System.Buffers;
 using System.Text;
@@ -119,6 +119,9 @@ public sealed class InternalData
 
     /// <summary>A prefix for the sysfs paths, for unit testing.</summary>
     public string TestSysfsPathPrefix = "";
+
+    /// <summary>Declarative sysfs subtrees contributed by sandbox extensions.</summary>
+    public List<TopologyAddition>? Topologies;
 }
 
 /// <summary>The sysfs filesystem type (Go FilesystemType).</summary>
@@ -184,6 +187,8 @@ public sealed partial class FilesystemType : IFilesystemType
         };
 
         var busSub = new Dictionary<string, KInode>(); // /sys/bus
+        var pciDevices = new Dictionary<string, KInode>(); // /sys/bus/pci/devices
+        var pciDrivers = new Dictionary<string, KInode>(); // /sys/bus/pci/drivers
         var charSub = new Dictionary<string, KInode>(); // /sys/dev/char
         Dictionary<string, KInode> kernelSub = fs.KernelDir(ctx, creds); // /sys/kernel
         if (opts.InternalData is InternalData idata)
@@ -193,6 +198,23 @@ public sealed partial class FilesystemType : IFilesystemType
             {
                 throw new VfsException("sysfs: TPU proxy paths are not ported", Errno.EOPNOTSUPP);
             }
+            if (idata.Topologies is { Count: > 0 })
+            {
+                fs.ApplyTopologies(ctx, creds, idata.Topologies, devicesSub, classSub, busSub, pciDevices, pciDrivers, charSub);
+            }
+        }
+        if (pciDevices.Count > 0 || pciDrivers.Count > 0)
+        {
+            var pciSub = new Dictionary<string, KInode>();
+            if (pciDevices.Count > 0)
+            {
+                pciSub["devices"] = fs.NewDir(ctx, creds, pciDevices);
+            }
+            if (pciDrivers.Count > 0)
+            {
+                pciSub["drivers"] = fs.NewDir(ctx, creds, pciDrivers);
+            }
+            busSub["pci"] = fs.NewDir(ctx, creds, pciSub);
         }
         devicesSub["system"] = fs.NewDir(ctx, creds, systemSub);
 
@@ -269,9 +291,13 @@ internal partial class SysFilesystem(uint devMinor) : KFilesystem
     public KInode NewBPFMountDir(IContext ctx, Credentials creds) => InitDir(ctx, creds, new BPFMountDir(), null);
 
     /// <summary>Returns a file with fixed contents (Go filesystem.newStaticFile).</summary>
-    public KInode NewStaticFile(IContext ctx, Credentials creds, uint mode, string data)
+    public KInode NewStaticFile(IContext ctx, Credentials creds, uint mode, string data) =>
+        NewStaticFile(ctx, creds, mode, ByteString.FromString(data));
+
+    /// <summary>Returns a file with fixed byte contents.</summary>
+    public KInode NewStaticFile(IContext ctx, Credentials creds, uint mode, ByteString data)
     {
-        var s = new SysStaticFile(ByteString.FromString(data));
+        var s = new SysStaticFile(data);
         s.Init(ctx, creds, Linux.UNNAMED_MAJOR, DevMinor, NextIno(), s, new FileMode((ushort)mode));
         return s;
     }

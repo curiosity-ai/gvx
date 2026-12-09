@@ -1,6 +1,6 @@
 // Port of pkg/gvx/boot_stdio.go (the guest terminal, the stdio file
 // descriptions, and setupKernelStdio), stdio_device.go, stdin_pump.go, the
-// stdio types of state_bridge.go, and tty_linux.go with tty_export.go.
+// stdio types of state_bridge.go. HostTty.cs ports the tty_GOOS.go files.
 //
 // Checkpoint save and restore of these types is not ported.
 
@@ -1537,119 +1537,6 @@ public static partial class GvxSdk
         }
     }
 
-    // The termios layout of the TCGETS ioctl: four flag words, the line
-    // discipline, and NCCS control characters.
-    private const int KernelTermiosBytes = 36;
-    private const ulong IoctlTCGETS = 0x5401;
-    private const ulong IoctlTCSETS = 0x5402;
-    private const ulong IoctlTIOCGWINSZ = 0x5413;
-
-    // Go: isHostTerminal. A FileStream over a descriptor that answers TCGETS.
-    internal static bool IsHostTerminal(object? stream)
-    {
-        if (HostTerminalFD(stream) is not int fd)
-        {
-            return false;
-        }
-        byte[] t = new byte[KernelTermiosBytes];
-        return Gvx.Interop.Posix.Ioctl(fd, IoctlTCGETS, t) >= 0;
-    }
-
-    private static int? HostTerminalFD(object? stream)
-    {
-        if (stream is FileStream fs && !fs.SafeFileHandle.IsInvalid)
-        {
-            return (int)fs.SafeFileHandle.DangerousGetHandle();
-        }
-        return null;
-    }
-
-    /// <summary>Reports whether stream is an interactive host terminal (Go: IsHostTerminal).</summary>
-    public static bool IsHostTerminalStream(object? stream) => IsHostTerminal(stream);
-
-    /// <summary>The rows and columns of a host terminal (Go: hostTerminalSize).</summary>
-    internal static (ushort Rows, ushort Cols, bool Ok) HostTerminalSize(Stream? input, Stream? output)
-    {
-        foreach (Stream? s in (Stream?[])[output, input])
-        {
-            if (HostTerminalFD(s) is not int fd)
-            {
-                continue;
-            }
-            byte[] ws = new byte[8];
-            if (Gvx.Interop.Posix.Ioctl(fd, IoctlTIOCGWINSZ, ws) >= 0)
-            {
-                ushort rows = BinaryPrimitives.ReadUInt16LittleEndian(ws);
-                ushort cols = BinaryPrimitives.ReadUInt16LittleEndian(ws.AsSpan(2));
-                if (rows > 0 && cols > 0)
-                {
-                    return (rows, cols, true);
-                }
-            }
-        }
-        return (0, 0, false);
-    }
-
-    /// <summary>
-    /// Switches the host terminal to raw mode and returns the restore function
-    /// and whether raw mode is on (Go: enterHostRawMode).
-    /// </summary>
-    internal static (Action Restore, bool Active) EnterHostRawMode(Stream? input)
-    {
-        if (HostTerminalFD(input) is not int fd)
-        {
-            return (static () => { }, false);
-        }
-        byte[] orig = new byte[KernelTermiosBytes];
-        if (Gvx.Interop.Posix.Ioctl(fd, IoctlTCGETS, orig) < 0)
-        {
-            return (static () => { }, false);
-        }
-        byte[] raw = (byte[])orig.Clone();
-        Span<byte> r = raw;
-        uint iflag = BinaryPrimitives.ReadUInt32LittleEndian(r);
-        uint oflag = BinaryPrimitives.ReadUInt32LittleEndian(r[4..]);
-        uint cflag = BinaryPrimitives.ReadUInt32LittleEndian(r[8..]);
-        uint lflag = BinaryPrimitives.ReadUInt32LittleEndian(r[12..]);
-        iflag &= ~(uint)(Linux.IGNBRK | Linux.BRKINT | Linux.PARMRK | Linux.ISTRIP | Linux.INLCR | Linux.IGNCR | Linux.ICRNL | Linux.IXON);
-        oflag &= ~(uint)Linux.OPOST;
-        lflag &= ~(uint)(Linux.ECHO | Linux.ECHONL | Linux.ICANON | Linux.ISIG | Linux.IEXTEN);
-        cflag &= ~(uint)(Linux.CSIZE | Linux.PARENB);
-        cflag |= Linux.CS8;
-        BinaryPrimitives.WriteUInt32LittleEndian(r, iflag);
-        BinaryPrimitives.WriteUInt32LittleEndian(r[4..], oflag);
-        BinaryPrimitives.WriteUInt32LittleEndian(r[8..], cflag);
-        BinaryPrimitives.WriteUInt32LittleEndian(r[12..], lflag);
-        r[17 + Linux.VMIN] = 1;
-        r[17 + Linux.VTIME] = 0;
-        if (Gvx.Interop.Posix.Ioctl(fd, IoctlTCSETS, raw) < 0)
-        {
-            return (static () => { }, false);
-        }
-        return (() => Gvx.Interop.Posix.Ioctl(fd, IoctlTCSETS, orig), true);
-    }
-
-    /// <summary>
-    /// Calls onResize when the host terminal size changes, until the returned
-    /// function runs (Go: watchHostWinch).
-    /// </summary>
-    internal static Action WatchHostWinch(Stream? input, Stream? output, Action<ushort, ushort> onResize)
-    {
-        if (OperatingSystem.IsWindows() || (!IsHostTerminal(input) && !IsHostTerminal(output)))
-        {
-            return static () => { };
-        }
-        var reg = System.Runtime.InteropServices.PosixSignalRegistration.Create(System.Runtime.InteropServices.PosixSignal.SIGWINCH, _ =>
-        {
-            (ushort rows, ushort cols, bool ok) = HostTerminalSize(input, output);
-            if (ok)
-            {
-                onResize(rows, cols);
-            }
-        });
-        return reg.Dispose;
-    }
-
     /// <summary>
     /// Sets up the guest terminal or the stdin pump and binds descriptors 0
     /// to 2 (Go: setupKernelStdio).
@@ -1667,7 +1554,7 @@ public static partial class GvxSdk
         TtyState? tty = null;
         if (cfg.TTY || IsHostTerminal(cfg.Stdin))
         {
-            (Action restoreTerm, bool rawHost) = EnterHostRawMode(cfg.Stdin);
+            (Action restoreTerm, bool rawHost) = EnterHostRawMode(cfg.Stdin, cfg.Stdout);
             cleanups.Add(restoreTerm);
             (ushort rows, ushort cols, _) = HostTerminalSize(cfg.Stdin, cfg.Stdout);
             tty = new TtyState(cfg.Stdin, cfg.Stdout, rawHost, rows, cols);

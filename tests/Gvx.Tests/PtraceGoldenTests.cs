@@ -1,8 +1,8 @@
 // Replays tests/golden/ptrace (oracle/golden_ptrace.go) for
-// pkg/sentry/platform/ptrace, its stubfilter package, and
-// pkg/sentry/platform/kvm/mmapfilter: the seccomp programs, the stub
-// machine code, the register helpers of both architectures, and an
-// end-to-end run of guest code through the engine with real ptrace.
+// pkg/sentry/platform/ptrace and its stubfilter package: the seccomp
+// programs, the stub machine code, the register helpers of both
+// architectures, and an end-to-end run of guest code through the engine
+// with real ptrace.
 
 using System.Collections.Concurrent;
 using System.Globalization;
@@ -17,7 +17,6 @@ using Gvx.Seccomp.PrecompiledSeccomp;
 using Gvx.Sentry.Arch;
 using Gvx.Sentry.Memmap;
 using Gvx.Sentry.Platform;
-using Gvx.Sentry.Platform.Kvm.Mmapfilter;
 using Gvx.Sentry.Platform.Ptrace;
 using Gvx.Sentry.Platform.Ptrace.Stubfilter;
 using Gvx.Usermem;
@@ -157,14 +156,6 @@ public sealed class PtraceGoldenTests
         foreach (PcsProgram p in Stubfilter.PrecompiledPrograms())
         {
             o.Add($"stubpre {p.Name} {Words(p.Bytecode32)}");
-        }
-        o.Add($"mmapname {Mmapfilter.ProgramName}");
-        o.Add($"build {Mmapfilter.ProgramName} {Insns(Mmapfilter.Program(null))}");
-        PcsProgram mp = PrecompiledSeccomp.Precompile(Mmapfilter.ProgramName, [], Mmapfilter.Program);
-        o.Add($"pre {mp.Name} {mp.VarOffsets.Count} {Words(mp.Bytecode32)}");
-        foreach (PcsProgram p in Mmapfilter.PrecompiledPrograms())
-        {
-            o.Add($"mmappre {p.Name} {Words(p.Bytecode32)}");
         }
         Assert.Equal(lines, o);
     }

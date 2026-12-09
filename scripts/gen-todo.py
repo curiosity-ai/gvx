@@ -211,7 +211,7 @@ PORTED = {
     "pkg/sentry/watchdog": "Gvx.Sentry/Watchdog/",
     "pkg/sentry/syscalls": "Gvx.Sentry/Syscalls/",
     "pkg/sentry/kernel/fasync": "Gvx.Sentry/Kernel/Fasync/",
-    "pkg/sentry/fsimpl/sys": "Gvx.Sentry/Fsimpl/Sys/ (save and restore through the state model; disk, net link, host, error, kcov, and bpffs inodes not saved yet)",
+    "pkg/sentry/fsimpl/sys": "Gvx.Sentry/Fsimpl/Sys/ (extension topologies of ext_xplat.go; save and restore through the state model; disk, net link, host, error, kcov, and bpffs inodes not saved yet)",
     "pkg/sentry/fsimpl/cgroupfs": "Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them; save and restore through the state model)",
     "runsc/profile": "Gvx.Runsc/Profile/ (no pprof data)",
     "runsc/hostsettings": "Gvx.Runsc/Hostsettings/",
@@ -270,9 +270,6 @@ PORTED = {
     "pkg/sentry/fsimpl/tmpfs": "Gvx.Sentry/Fsimpl/Tmpfs/ (save and restore of regular files, directories, symbolic links, device files, and named pipes through the state model; tar and fscheckpoint deferred)",
     "pkg/sentry/platform/ptrace": "Gvx.Platform/Ptrace/ (linux/amd64 engine; arm64 host pieces pending)",
     "pkg/sentry/platform/ptrace/stubfilter": "Gvx.Platform/Ptrace/Stubfilter.cs",
-    "pkg/sentry/platform/kvm/mmapfilter": "Gvx.Platform/Kvm/Mmapfilter.cs",
-    "pkg/sentry/platform/kvm": "Gvx.Platform/Kvm/ (amd64 host side over IKvmHost; guest entry, arm64, TSC offset vDSO, and ioeventfd not ported)",
-    "pkg/sentry/platform/slimvm": "Gvx.Platform/Slimvm/ (amd64 host side over ISlimvmHost; guest entry not ported)",
     "pkg/safecopy": "Gvx.Memory/Safecopy/ (fault recovery not portable)",
     "pkg/sentry/hostfd": "Gvx.Sentry/Hostfd/",
     "pkg/aio": "Gvx.Host/Aio/",
@@ -344,7 +341,8 @@ PORTED = {
     "pkg/tcpip/network/internal/ip": "Gvx.Tcpip/Network/Internal/Ip/ (DAD and GMP Restore included)",
 }
 PARTIAL = {
-    "pkg/gvx": "Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files); remaining: checkpoint and restore (with the checkpoint control methods), rpcfs mounts (mount.serve), hostfs bind attachment by descriptor, extensions, WireGuard mode, kvm platform, the Windows and macOS terminal, helper process, volume directory link, and volume store host files, the macOS ephemeral staging file",
+    "pkg/sentry/fsimpl/rpcfs": "Gvx.Sentry/Fsimpl/Rpcfs/ (filesystem, file descriptions, watch reconciler, lifecycle Handle, quiesce, attach and detach, CompleteRestore); remaining: the checkpoint state model of its stateify types",
+    "pkg/gvx": "Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files, the Windows and macOS terminal, the Windows volume directory junction, the macOS and Windows volume store stat, the macOS ephemeral staging file, the extension SPI and runner with helper processes on Linux, macOS, and Windows, rpcfs mounts through mount.serve with the stream rpcfs client, hostfs bind attachment by directory descriptor); remaining: checkpoint and restore (with the checkpoint control methods and the local rpcfs client of ServeMounts), the macOS Seatbelt file extensions of bind attachment, WireGuard mode",
     "pkg/sentry/socket/hostinet": "Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore",
     "runsc/boot": "Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints, host networking, and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log",
     "pkg/sentry/fsimpl/cgroup2fs": "Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model; memory.max enforcer and cpu.max budgets); remaining: the kernel log, reported memory, and task CPU meters of the saved root state, and pausing the enforcer before a save",
@@ -376,6 +374,9 @@ PARTIAL = {
 # Packages the port does not cover. They stay listed but count toward no total.
 OUT_OF_SCOPE = {
     "tools/androidprobe": "Android is out of scope",
+    "pkg/sentry/platform/kvm": "guest entry runs the Go runtime in guest ring 0, which .NET cannot do; removed by decision",
+    "pkg/sentry/platform/kvm/mmapfilter": "serves only the kvm platform",
+    "pkg/sentry/platform/slimvm": "guest entry runs the Go runtime in guest ring 0, which .NET cannot do; removed by decision",
     "pkg/sentry/socket/plugin/cgo": "cgo bindings to a third-party C network stack (network_plugins build tag)",
     "pkg/sentry/socket/plugin/stack": "links only with network_plugins, which needs cgo (plugin/cgo)",
     "tools/checklocks": "Go lock-annotation checker",

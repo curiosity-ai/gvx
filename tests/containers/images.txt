@@ -1,0 +1,15 @@
+# Images of the container harness (scripts/container-e2e.sh, golden step
+# containere2e), pinned by digest. Fields: name, registry, repository, tag,
+# index digest, linux/amd64 manifest digest. `go run . container-images-resolve
+# ../tests/containers/images.txt` (in oracle/) repins the tags; regenerate the
+# containere2e goldens after that. mirror.gcr.io mirrors Docker Hub.
+busybox mirror.gcr.io library/busybox 1.37.0 sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4
+alpine mirror.gcr.io library/alpine 3.21 sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab sha256:2d8a11041a92082ba21e364dec73559ce44f1de69b60fa68315f6d3774e59117
+debian mirror.gcr.io library/debian bookworm-slim sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e sha256:311f7a192fd9a92b165a86b32fa3aae9005b11849bfb1db2d4fd784559ee464f
+python mirror.gcr.io library/python 3.12-slim-bookworm sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
+node mirror.gcr.io library/node 22-bookworm-slim sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb sha256:d20a7b8b4184bf74fe77499b5460a3d69e582bc733d50287e40c3fe791764851
+golang mirror.gcr.io library/golang 1.23-bookworm sha256:167053a2bb901972bf2c1611f8f52c44d5fe7e762e5cab213708d82c421614db sha256:e87b2a5f6df2dff71ea330d55d54f4979eb380ae58a7e3aabc9d53121243e689
+temurin mirror.gcr.io library/eclipse-temurin 21-jdk-alpine sha256:c07bb82e004a166b5d3d63b84ad70e2e822f228505e2e0c0b8dfdc2890d22f13 sha256:2537ea1d5dea808ac260397dccf99d1c98b386677bb316a7c8554c504d232645
+redis mirror.gcr.io library/redis 7.4-alpine sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe sha256:e4ee3e03ce8f75471f40937a7c6b2b0e500390b6812fcdf5cb32c01295ded446
+postgres mirror.gcr.io library/postgres 17-alpine sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0 sha256:a47ffc115cc828d446c940effea9911ff81d845434449b821e260fbeab6bbf11
+nginx mirror.gcr.io library/nginx 1.27-alpine sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 sha256:62223d644fa234c3a1cc785ee14242ec47a77364226f1c811d2f669f96dc2ac8

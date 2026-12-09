@@ -1,0 +1,434 @@
+open linux auto ok false false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open linux auto ok false true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open linux auto ok true false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open linux auto ok true true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open linux auto down false false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open linux auto down false true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open linux auto down true false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open linux auto down true true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open linux auto hinted false false calls=systrap name="" fb="" err="systrap down hinted (fix linux)" unavail=false invalid=false
+open linux auto hinted false true calls=systrap name="" fb="" err="systrap down hinted (fix linux)" unavail=false invalid=false
+open linux auto hinted true false calls=systrap name="" fb="" err="systrap down hinted (fix linux)" unavail=false invalid=false
+open linux auto hinted true true calls=systrap name="" fb="" err="systrap down hinted (fix linux)" unavail=false invalid=false
+open linux whpx ok false false calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open linux whpx ok false true calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open linux whpx ok true false calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open linux whpx ok true true calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open linux whpx down false false calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open linux whpx down false true calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open linux whpx down true false calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open linux whpx down true true calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open linux whpx hinted false false calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open linux whpx hinted false true calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open linux whpx hinted true false calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open linux whpx hinted true true calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open linux hvf ok false false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open linux hvf ok false true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open linux hvf ok true false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open linux hvf ok true true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open linux hvf down false false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open linux hvf down false true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open linux hvf down true false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open linux hvf down true true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open linux hvf hinted false false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open linux hvf hinted false true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open linux hvf hinted true false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open linux hvf hinted true true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open linux systrap ok false false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open linux systrap ok false true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open linux systrap ok true false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open linux systrap ok true true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open linux systrap down false false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open linux systrap down false true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open linux systrap down true false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open linux systrap down true true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open linux systrap hinted false false calls=systrap name="" fb="" err="systrap down hinted (fix linux)" unavail=false invalid=false
+open linux systrap hinted false true calls=systrap name="" fb="" err="systrap down hinted (fix linux)" unavail=false invalid=false
+open linux systrap hinted true false calls=systrap name="" fb="" err="systrap down hinted (fix linux)" unavail=false invalid=false
+open linux systrap hinted true true calls=systrap name="" fb="" err="systrap down hinted (fix linux)" unavail=false invalid=false
+open linux kvm ok false false calls=kvm(lockdown=false) name="kvm" fb="" err="" unavail=false invalid=false
+open linux kvm ok false true calls=kvm(lockdown=false) name="kvm" fb="" err="" unavail=false invalid=false
+open linux kvm ok true false calls=kvm(lockdown=true) name="kvm" fb="" err="" unavail=false invalid=false
+open linux kvm ok true true calls=kvm(lockdown=true) name="kvm" fb="" err="" unavail=false invalid=false
+open linux kvm down false false calls=kvm(lockdown=false) name="" fb="" err="kvm down" unavail=false invalid=false
+open linux kvm down false true calls=kvm(lockdown=false) name="" fb="" err="kvm down" unavail=false invalid=false
+open linux kvm down true false calls=kvm(lockdown=true) name="" fb="" err="kvm down" unavail=false invalid=false
+open linux kvm down true true calls=kvm(lockdown=true) name="" fb="" err="kvm down" unavail=false invalid=false
+open linux kvm hinted false false calls=kvm(lockdown=false) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open linux kvm hinted false true calls=kvm(lockdown=false) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open linux kvm hinted true false calls=kvm(lockdown=true) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open linux kvm hinted true true calls=kvm(lockdown=true) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open linux bogus ok false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open linux bogus ok false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open linux bogus ok true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open linux bogus ok true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open linux bogus down false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open linux bogus down false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open linux bogus down true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open linux bogus down true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open linux bogus hinted false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open linux bogus hinted false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open linux bogus hinted true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open linux bogus hinted true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows auto ok false false calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open windows auto ok false true calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open windows auto ok true false calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open windows auto ok true true calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open windows auto down false false calls=whpx(threadinit=false) name="" fb="" err="gvx: Windows Hypervisor Platform (whpx) is unavailable and Windows systrap lacks hardware or kernel syscall isolation; enable whpx or set Config.AllowUnconfinedSystrap (-allow-unconfined-systrap): gvx: execution platform unavailable\ngvx: open whpx backend: whpx down" unavail=true invalid=false
+open windows auto down false true calls=whpx(threadinit=false),systrap name="" fb="" err="gvx: no execution backend available: gvx: open whpx backend: whpx down\nsystrap down" unavail=false invalid=false
+open windows auto down true false calls=whpx(threadinit=true) name="" fb="" err="gvx: Windows Hypervisor Platform (whpx) is unavailable and Windows systrap lacks hardware or kernel syscall isolation; enable whpx or set Config.AllowUnconfinedSystrap (-allow-unconfined-systrap): gvx: execution platform unavailable\ngvx: open whpx backend: whpx down" unavail=true invalid=false
+open windows auto down true true calls=whpx(threadinit=true),systrap name="" fb="" err="gvx: no execution backend available: gvx: open whpx backend: whpx down\nsystrap down" unavail=false invalid=false
+open windows auto hinted false false calls=whpx(threadinit=false) name="" fb="" err="gvx: Windows Hypervisor Platform (whpx) is unavailable and Windows systrap lacks hardware or kernel syscall isolation; enable whpx or set Config.AllowUnconfinedSystrap (-allow-unconfined-systrap) (fix windows): gvx: execution platform unavailable\ngvx: open whpx backend: whpx down hinted" unavail=true invalid=false
+open windows auto hinted false true calls=whpx(threadinit=false),systrap name="" fb="" err="gvx: no execution backend available (fix windows): gvx: open whpx backend: whpx down hinted\nsystrap down hinted" unavail=false invalid=false
+open windows auto hinted true false calls=whpx(threadinit=true) name="" fb="" err="gvx: Windows Hypervisor Platform (whpx) is unavailable and Windows systrap lacks hardware or kernel syscall isolation; enable whpx or set Config.AllowUnconfinedSystrap (-allow-unconfined-systrap) (fix windows): gvx: execution platform unavailable\ngvx: open whpx backend: whpx down hinted" unavail=true invalid=false
+open windows auto hinted true true calls=whpx(threadinit=true),systrap name="" fb="" err="gvx: no execution backend available (fix windows): gvx: open whpx backend: whpx down hinted\nsystrap down hinted" unavail=false invalid=false
+open windows whpx ok false false calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open windows whpx ok false true calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open windows whpx ok true false calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open windows whpx ok true true calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open windows whpx down false false calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open windows whpx down false true calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open windows whpx down true false calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open windows whpx down true true calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open windows whpx hinted false false calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open windows whpx hinted false true calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open windows whpx hinted true false calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open windows whpx hinted true true calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open windows hvf ok false false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open windows hvf ok false true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open windows hvf ok true false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open windows hvf ok true true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open windows hvf down false false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open windows hvf down false true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open windows hvf down true false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open windows hvf down true true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open windows hvf hinted false false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open windows hvf hinted false true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open windows hvf hinted true false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open windows hvf hinted true true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open windows systrap ok false false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open windows systrap ok false true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open windows systrap ok true false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open windows systrap ok true true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open windows systrap down false false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open windows systrap down false true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open windows systrap down true false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open windows systrap down true true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open windows systrap hinted false false calls=systrap name="" fb="" err="systrap down hinted (fix windows)" unavail=false invalid=false
+open windows systrap hinted false true calls=systrap name="" fb="" err="systrap down hinted (fix windows)" unavail=false invalid=false
+open windows systrap hinted true false calls=systrap name="" fb="" err="systrap down hinted (fix windows)" unavail=false invalid=false
+open windows systrap hinted true true calls=systrap name="" fb="" err="systrap down hinted (fix windows)" unavail=false invalid=false
+open windows kvm ok false false calls=kvm(lockdown=false) name="kvm" fb="" err="" unavail=false invalid=false
+open windows kvm ok false true calls=kvm(lockdown=false) name="kvm" fb="" err="" unavail=false invalid=false
+open windows kvm ok true false calls=kvm(lockdown=true) name="kvm" fb="" err="" unavail=false invalid=false
+open windows kvm ok true true calls=kvm(lockdown=true) name="kvm" fb="" err="" unavail=false invalid=false
+open windows kvm down false false calls=kvm(lockdown=false) name="" fb="" err="kvm down" unavail=false invalid=false
+open windows kvm down false true calls=kvm(lockdown=false) name="" fb="" err="kvm down" unavail=false invalid=false
+open windows kvm down true false calls=kvm(lockdown=true) name="" fb="" err="kvm down" unavail=false invalid=false
+open windows kvm down true true calls=kvm(lockdown=true) name="" fb="" err="kvm down" unavail=false invalid=false
+open windows kvm hinted false false calls=kvm(lockdown=false) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open windows kvm hinted false true calls=kvm(lockdown=false) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open windows kvm hinted true false calls=kvm(lockdown=true) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open windows kvm hinted true true calls=kvm(lockdown=true) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open windows bogus ok false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows bogus ok false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows bogus ok true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows bogus ok true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows bogus down false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows bogus down false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows bogus down true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows bogus down true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows bogus hinted false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows bogus hinted false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows bogus hinted true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open windows bogus hinted true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin auto ok false false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open darwin auto ok false true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open darwin auto ok true false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open darwin auto ok true true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open darwin auto down false false calls=hvf,systrap name="" fb="" err="gvx: no execution backend available: gvx: open hvf backend: hvf down\nsystrap down" unavail=false invalid=false
+open darwin auto down false true calls=hvf,systrap name="" fb="" err="gvx: no execution backend available: gvx: open hvf backend: hvf down\nsystrap down" unavail=false invalid=false
+open darwin auto down true false calls=hvf,systrap name="" fb="" err="gvx: no execution backend available: gvx: open hvf backend: hvf down\nsystrap down" unavail=false invalid=false
+open darwin auto down true true calls=hvf,systrap name="" fb="" err="gvx: no execution backend available: gvx: open hvf backend: hvf down\nsystrap down" unavail=false invalid=false
+open darwin auto hinted false false calls=hvf,systrap name="" fb="" err="gvx: no execution backend available (fix darwin): gvx: open hvf backend: hvf down hinted\nsystrap down hinted" unavail=false invalid=false
+open darwin auto hinted false true calls=hvf,systrap name="" fb="" err="gvx: no execution backend available (fix darwin): gvx: open hvf backend: hvf down hinted\nsystrap down hinted" unavail=false invalid=false
+open darwin auto hinted true false calls=hvf,systrap name="" fb="" err="gvx: no execution backend available (fix darwin): gvx: open hvf backend: hvf down hinted\nsystrap down hinted" unavail=false invalid=false
+open darwin auto hinted true true calls=hvf,systrap name="" fb="" err="gvx: no execution backend available (fix darwin): gvx: open hvf backend: hvf down hinted\nsystrap down hinted" unavail=false invalid=false
+open darwin whpx ok false false calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open darwin whpx ok false true calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open darwin whpx ok true false calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open darwin whpx ok true true calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open darwin whpx down false false calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open darwin whpx down false true calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open darwin whpx down true false calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open darwin whpx down true true calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open darwin whpx hinted false false calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open darwin whpx hinted false true calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open darwin whpx hinted true false calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open darwin whpx hinted true true calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open darwin hvf ok false false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open darwin hvf ok false true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open darwin hvf ok true false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open darwin hvf ok true true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open darwin hvf down false false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open darwin hvf down false true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open darwin hvf down true false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open darwin hvf down true true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open darwin hvf hinted false false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open darwin hvf hinted false true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open darwin hvf hinted true false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open darwin hvf hinted true true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open darwin systrap ok false false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open darwin systrap ok false true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open darwin systrap ok true false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open darwin systrap ok true true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open darwin systrap down false false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open darwin systrap down false true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open darwin systrap down true false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open darwin systrap down true true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open darwin systrap hinted false false calls=systrap name="" fb="" err="systrap down hinted (fix darwin)" unavail=false invalid=false
+open darwin systrap hinted false true calls=systrap name="" fb="" err="systrap down hinted (fix darwin)" unavail=false invalid=false
+open darwin systrap hinted true false calls=systrap name="" fb="" err="systrap down hinted (fix darwin)" unavail=false invalid=false
+open darwin systrap hinted true true calls=systrap name="" fb="" err="systrap down hinted (fix darwin)" unavail=false invalid=false
+open darwin kvm ok false false calls=kvm(lockdown=false) name="kvm" fb="" err="" unavail=false invalid=false
+open darwin kvm ok false true calls=kvm(lockdown=false) name="kvm" fb="" err="" unavail=false invalid=false
+open darwin kvm ok true false calls=kvm(lockdown=true) name="kvm" fb="" err="" unavail=false invalid=false
+open darwin kvm ok true true calls=kvm(lockdown=true) name="kvm" fb="" err="" unavail=false invalid=false
+open darwin kvm down false false calls=kvm(lockdown=false) name="" fb="" err="kvm down" unavail=false invalid=false
+open darwin kvm down false true calls=kvm(lockdown=false) name="" fb="" err="kvm down" unavail=false invalid=false
+open darwin kvm down true false calls=kvm(lockdown=true) name="" fb="" err="kvm down" unavail=false invalid=false
+open darwin kvm down true true calls=kvm(lockdown=true) name="" fb="" err="kvm down" unavail=false invalid=false
+open darwin kvm hinted false false calls=kvm(lockdown=false) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open darwin kvm hinted false true calls=kvm(lockdown=false) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open darwin kvm hinted true false calls=kvm(lockdown=true) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open darwin kvm hinted true true calls=kvm(lockdown=true) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open darwin bogus ok false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin bogus ok false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin bogus ok true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin bogus ok true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin bogus down false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin bogus down false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin bogus down true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin bogus down true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin bogus hinted false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin bogus hinted false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin bogus hinted true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open darwin bogus hinted true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android auto ok false false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open android auto ok false true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open android auto ok true false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open android auto ok true true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open android auto down false false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open android auto down false true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open android auto down true false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open android auto down true true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open android auto hinted false false calls=systrap name="" fb="" err="systrap down hinted (fix android)" unavail=false invalid=false
+open android auto hinted false true calls=systrap name="" fb="" err="systrap down hinted (fix android)" unavail=false invalid=false
+open android auto hinted true false calls=systrap name="" fb="" err="systrap down hinted (fix android)" unavail=false invalid=false
+open android auto hinted true true calls=systrap name="" fb="" err="systrap down hinted (fix android)" unavail=false invalid=false
+open android whpx ok false false calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open android whpx ok false true calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open android whpx ok true false calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open android whpx ok true true calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open android whpx down false false calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open android whpx down false true calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open android whpx down true false calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open android whpx down true true calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open android whpx hinted false false calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open android whpx hinted false true calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open android whpx hinted true false calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open android whpx hinted true true calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open android hvf ok false false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open android hvf ok false true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open android hvf ok true false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open android hvf ok true true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open android hvf down false false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open android hvf down false true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open android hvf down true false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open android hvf down true true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open android hvf hinted false false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open android hvf hinted false true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open android hvf hinted true false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open android hvf hinted true true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open android systrap ok false false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open android systrap ok false true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open android systrap ok true false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open android systrap ok true true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open android systrap down false false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open android systrap down false true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open android systrap down true false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open android systrap down true true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open android systrap hinted false false calls=systrap name="" fb="" err="systrap down hinted (fix android)" unavail=false invalid=false
+open android systrap hinted false true calls=systrap name="" fb="" err="systrap down hinted (fix android)" unavail=false invalid=false
+open android systrap hinted true false calls=systrap name="" fb="" err="systrap down hinted (fix android)" unavail=false invalid=false
+open android systrap hinted true true calls=systrap name="" fb="" err="systrap down hinted (fix android)" unavail=false invalid=false
+open android kvm ok false false calls=kvm(lockdown=false) name="kvm" fb="" err="" unavail=false invalid=false
+open android kvm ok false true calls=kvm(lockdown=false) name="kvm" fb="" err="" unavail=false invalid=false
+open android kvm ok true false calls=kvm(lockdown=true) name="kvm" fb="" err="" unavail=false invalid=false
+open android kvm ok true true calls=kvm(lockdown=true) name="kvm" fb="" err="" unavail=false invalid=false
+open android kvm down false false calls=kvm(lockdown=false) name="" fb="" err="kvm down" unavail=false invalid=false
+open android kvm down false true calls=kvm(lockdown=false) name="" fb="" err="kvm down" unavail=false invalid=false
+open android kvm down true false calls=kvm(lockdown=true) name="" fb="" err="kvm down" unavail=false invalid=false
+open android kvm down true true calls=kvm(lockdown=true) name="" fb="" err="kvm down" unavail=false invalid=false
+open android kvm hinted false false calls=kvm(lockdown=false) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open android kvm hinted false true calls=kvm(lockdown=false) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open android kvm hinted true false calls=kvm(lockdown=true) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open android kvm hinted true true calls=kvm(lockdown=true) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open android bogus ok false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android bogus ok false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android bogus ok true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android bogus ok true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android bogus down false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android bogus down false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android bogus down true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android bogus down true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android bogus hinted false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android bogus hinted false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android bogus hinted true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open android bogus hinted true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd auto ok false false calls=systrap name="systrap" fb="gvx: execution platform unavailable: no hypervisor backend for freebsd" err="" unavail=false invalid=false
+open freebsd auto ok false true calls=systrap name="systrap" fb="gvx: execution platform unavailable: no hypervisor backend for freebsd" err="" unavail=false invalid=false
+open freebsd auto ok true false calls=systrap name="systrap" fb="gvx: execution platform unavailable: no hypervisor backend for freebsd" err="" unavail=false invalid=false
+open freebsd auto ok true true calls=systrap name="systrap" fb="gvx: execution platform unavailable: no hypervisor backend for freebsd" err="" unavail=false invalid=false
+open freebsd auto down false false calls=systrap name="" fb="" err="gvx: no execution backend available: gvx: execution platform unavailable: no hypervisor backend for freebsd\nsystrap down" unavail=true invalid=false
+open freebsd auto down false true calls=systrap name="" fb="" err="gvx: no execution backend available: gvx: execution platform unavailable: no hypervisor backend for freebsd\nsystrap down" unavail=true invalid=false
+open freebsd auto down true false calls=systrap name="" fb="" err="gvx: no execution backend available: gvx: execution platform unavailable: no hypervisor backend for freebsd\nsystrap down" unavail=true invalid=false
+open freebsd auto down true true calls=systrap name="" fb="" err="gvx: no execution backend available: gvx: execution platform unavailable: no hypervisor backend for freebsd\nsystrap down" unavail=true invalid=false
+open freebsd auto hinted false false calls=systrap name="" fb="" err="gvx: no execution backend available (fix freebsd): gvx: execution platform unavailable: no hypervisor backend for freebsd\nsystrap down hinted" unavail=true invalid=false
+open freebsd auto hinted false true calls=systrap name="" fb="" err="gvx: no execution backend available (fix freebsd): gvx: execution platform unavailable: no hypervisor backend for freebsd\nsystrap down hinted" unavail=true invalid=false
+open freebsd auto hinted true false calls=systrap name="" fb="" err="gvx: no execution backend available (fix freebsd): gvx: execution platform unavailable: no hypervisor backend for freebsd\nsystrap down hinted" unavail=true invalid=false
+open freebsd auto hinted true true calls=systrap name="" fb="" err="gvx: no execution backend available (fix freebsd): gvx: execution platform unavailable: no hypervisor backend for freebsd\nsystrap down hinted" unavail=true invalid=false
+open freebsd whpx ok false false calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open freebsd whpx ok false true calls=whpx(threadinit=false) name="whpx" fb="" err="" unavail=false invalid=false
+open freebsd whpx ok true false calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open freebsd whpx ok true true calls=whpx(threadinit=true) name="whpx" fb="" err="" unavail=false invalid=false
+open freebsd whpx down false false calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open freebsd whpx down false true calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open freebsd whpx down true false calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open freebsd whpx down true true calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down" unavail=false invalid=false
+open freebsd whpx hinted false false calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open freebsd whpx hinted false true calls=whpx(threadinit=false) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open freebsd whpx hinted true false calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open freebsd whpx hinted true true calls=whpx(threadinit=true) name="" fb="" err="gvx: open whpx backend: whpx down hinted" unavail=false invalid=false
+open freebsd hvf ok false false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open freebsd hvf ok false true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open freebsd hvf ok true false calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open freebsd hvf ok true true calls=hvf name="hvf" fb="" err="" unavail=false invalid=false
+open freebsd hvf down false false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open freebsd hvf down false true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open freebsd hvf down true false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open freebsd hvf down true true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down" unavail=false invalid=false
+open freebsd hvf hinted false false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open freebsd hvf hinted false true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open freebsd hvf hinted true false calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open freebsd hvf hinted true true calls=hvf name="" fb="" err="gvx: open hvf backend: hvf down hinted" unavail=false invalid=false
+open freebsd systrap ok false false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open freebsd systrap ok false true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open freebsd systrap ok true false calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open freebsd systrap ok true true calls=systrap name="systrap" fb="" err="" unavail=false invalid=false
+open freebsd systrap down false false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open freebsd systrap down false true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open freebsd systrap down true false calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open freebsd systrap down true true calls=systrap name="" fb="" err="systrap down" unavail=false invalid=false
+open freebsd systrap hinted false false calls=systrap name="" fb="" err="systrap down hinted (fix freebsd)" unavail=false invalid=false
+open freebsd systrap hinted false true calls=systrap name="" fb="" err="systrap down hinted (fix freebsd)" unavail=false invalid=false
+open freebsd systrap hinted true false calls=systrap name="" fb="" err="systrap down hinted (fix freebsd)" unavail=false invalid=false
+open freebsd systrap hinted true true calls=systrap name="" fb="" err="systrap down hinted (fix freebsd)" unavail=false invalid=false
+open freebsd kvm ok false false calls=kvm(lockdown=false) name="kvm" fb="" err="" unavail=false invalid=false
+open freebsd kvm ok false true calls=kvm(lockdown=false) name="kvm" fb="" err="" unavail=false invalid=false
+open freebsd kvm ok true false calls=kvm(lockdown=true) name="kvm" fb="" err="" unavail=false invalid=false
+open freebsd kvm ok true true calls=kvm(lockdown=true) name="kvm" fb="" err="" unavail=false invalid=false
+open freebsd kvm down false false calls=kvm(lockdown=false) name="" fb="" err="kvm down" unavail=false invalid=false
+open freebsd kvm down false true calls=kvm(lockdown=false) name="" fb="" err="kvm down" unavail=false invalid=false
+open freebsd kvm down true false calls=kvm(lockdown=true) name="" fb="" err="kvm down" unavail=false invalid=false
+open freebsd kvm down true true calls=kvm(lockdown=true) name="" fb="" err="kvm down" unavail=false invalid=false
+open freebsd kvm hinted false false calls=kvm(lockdown=false) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open freebsd kvm hinted false true calls=kvm(lockdown=false) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open freebsd kvm hinted true false calls=kvm(lockdown=true) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open freebsd kvm hinted true true calls=kvm(lockdown=true) name="" fb="" err="kvm down hinted" unavail=false invalid=false
+open freebsd bogus ok false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd bogus ok false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd bogus ok true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd bogus ok true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd bogus down false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd bogus down false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd bogus down true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd bogus down true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd bogus hinted false false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd bogus hinted false true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd bogus hinted true false calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+open freebsd bogus hinted true true calls= name="" fb="" err="gvx: invalid configuration: unknown platform \"bogus\"" unavail=false invalid=true
+probe windows ok ok false calls=whpx(threadinit=false),close whpx,probestub default="whpx" avail=whpx,systrap warn= details=systrap="available (usermode-patch)";whpx="available" nildetails=false
+probe windows ok ok true calls=whpx(threadinit=false),close whpx,probestub default="whpx" avail=whpx,systrap warn= details=systrap="available (usermode-patch)";whpx="available" nildetails=false
+probe windows ok down false calls=whpx(threadinit=false),close whpx,probestub default="whpx" avail=whpx warn= details=systrap="stub down";whpx="available" nildetails=false
+probe windows ok down true calls=whpx(threadinit=false),close whpx,probestub default="whpx" avail=whpx warn= details=systrap="stub down";whpx="available" nildetails=false
+probe windows ok hinted false calls=whpx(threadinit=false),close whpx,probestub default="whpx" avail=whpx warn= details=systrap="stub down hinted";whpx="available" nildetails=false
+probe windows ok hinted true calls=whpx(threadinit=false),close whpx,probestub default="whpx" avail=whpx warn= details=systrap="stub down hinted";whpx="available" nildetails=false
+probe windows down ok false calls=whpx(threadinit=false),probestub default="unavailable" avail=systrap warn= details=systrap="available (usermode-patch)";whpx="whpx down" nildetails=false
+probe windows down ok true calls=whpx(threadinit=false),probestub default="unavailable" avail=systrap warn= details=systrap="available (usermode-patch)";whpx="whpx down" nildetails=false
+probe windows down down false calls=whpx(threadinit=false),probestub default="unavailable" avail= warn= details=systrap="stub down";whpx="whpx down" nildetails=false
+probe windows down down true calls=whpx(threadinit=false),probestub default="unavailable" avail= warn= details=systrap="stub down";whpx="whpx down" nildetails=false
+probe windows down hinted false calls=whpx(threadinit=false),probestub default="unavailable" avail= warn= details=systrap="stub down hinted";whpx="whpx down" nildetails=false
+probe windows down hinted true calls=whpx(threadinit=false),probestub default="unavailable" avail= warn= details=systrap="stub down hinted";whpx="whpx down" nildetails=false
+probe windows hinted ok false calls=whpx(threadinit=false),probestub default="unavailable" avail=systrap warn="fix windows" details=systrap="available (usermode-patch)";whpx="whpx down hinted" nildetails=false
+probe windows hinted ok true calls=whpx(threadinit=false),probestub default="unavailable" avail=systrap warn="fix windows" details=systrap="available (usermode-patch)";whpx="whpx down hinted" nildetails=false
+probe windows hinted down false calls=whpx(threadinit=false),probestub default="unavailable" avail= warn="fix windows" details=systrap="stub down";whpx="whpx down hinted" nildetails=false
+probe windows hinted down true calls=whpx(threadinit=false),probestub default="unavailable" avail= warn="fix windows" details=systrap="stub down";whpx="whpx down hinted" nildetails=false
+probe windows hinted hinted false calls=whpx(threadinit=false),probestub default="unavailable" avail= warn="fix windows" details=systrap="stub down hinted";whpx="whpx down hinted" nildetails=false
+probe windows hinted hinted true calls=whpx(threadinit=false),probestub default="unavailable" avail= warn="fix windows" details=systrap="stub down hinted";whpx="whpx down hinted" nildetails=false
+probe darwin ok ok false calls=hvf,close hvf default="hvf" avail=hvf warn= details=hvf="available" nildetails=false
+probe darwin ok ok true calls=hvf,close hvf default="hvf" avail=hvf warn= details=hvf="available" nildetails=false
+probe darwin ok down false calls=hvf,close hvf default="hvf" avail=hvf warn= details=hvf="available" nildetails=false
+probe darwin ok down true calls=hvf,close hvf default="hvf" avail=hvf warn= details=hvf="available" nildetails=false
+probe darwin ok hinted false calls=hvf,close hvf default="hvf" avail=hvf warn= details=hvf="available" nildetails=false
+probe darwin ok hinted true calls=hvf,close hvf default="hvf" avail=hvf warn= details=hvf="available" nildetails=false
+probe darwin down ok false calls=hvf default="unavailable" avail= warn= details=hvf="hvf down" nildetails=false
+probe darwin down ok true calls=hvf default="unavailable" avail= warn= details=hvf="hvf down" nildetails=false
+probe darwin down down false calls=hvf default="unavailable" avail= warn= details=hvf="hvf down" nildetails=false
+probe darwin down down true calls=hvf default="unavailable" avail= warn= details=hvf="hvf down" nildetails=false
+probe darwin down hinted false calls=hvf default="unavailable" avail= warn= details=hvf="hvf down" nildetails=false
+probe darwin down hinted true calls=hvf default="unavailable" avail= warn= details=hvf="hvf down" nildetails=false
+probe darwin hinted ok false calls=hvf default="unavailable" avail= warn="fix darwin" details=hvf="hvf down hinted" nildetails=false
+probe darwin hinted ok true calls=hvf default="unavailable" avail= warn="fix darwin" details=hvf="hvf down hinted" nildetails=false
+probe darwin hinted down false calls=hvf default="unavailable" avail= warn="fix darwin" details=hvf="hvf down hinted" nildetails=false
+probe darwin hinted down true calls=hvf default="unavailable" avail= warn="fix darwin" details=hvf="hvf down hinted" nildetails=false
+probe darwin hinted hinted false calls=hvf default="unavailable" avail= warn="fix darwin" details=hvf="hvf down hinted" nildetails=false
+probe darwin hinted hinted true calls=hvf default="unavailable" avail= warn="fix darwin" details=hvf="hvf down hinted" nildetails=false
+probe linux ok ok false calls=probestub,probekvm default="systrap" avail=systrap warn= details=kvm="open /dev/kvm: no such file or directory";systrap="available" nildetails=false
+probe linux ok ok true calls=probestub,probekvm default="systrap" avail=systrap,kvm warn= details=kvm="available";systrap="available" nildetails=false
+probe linux ok down false calls=probestub,probekvm default="unavailable" avail= warn= details=kvm="open /dev/kvm: no such file or directory";systrap="stub down" nildetails=false
+probe linux ok down true calls=probestub,probekvm default="unavailable" avail=kvm warn= details=kvm="available";systrap="stub down" nildetails=false
+probe linux ok hinted false calls=probestub,probekvm default="unavailable" avail= warn="fix linux" details=kvm="open /dev/kvm: no such file or directory";systrap="stub down hinted" nildetails=false
+probe linux ok hinted true calls=probestub,probekvm default="unavailable" avail=kvm warn="fix linux" details=kvm="available";systrap="stub down hinted" nildetails=false
+probe linux down ok false calls=probestub,probekvm default="systrap" avail=systrap warn= details=kvm="open /dev/kvm: no such file or directory";systrap="available" nildetails=false
+probe linux down ok true calls=probestub,probekvm default="systrap" avail=systrap,kvm warn= details=kvm="available";systrap="available" nildetails=false
+probe linux down down false calls=probestub,probekvm default="unavailable" avail= warn= details=kvm="open /dev/kvm: no such file or directory";systrap="stub down" nildetails=false
+probe linux down down true calls=probestub,probekvm default="unavailable" avail=kvm warn= details=kvm="available";systrap="stub down" nildetails=false
+probe linux down hinted false calls=probestub,probekvm default="unavailable" avail= warn="fix linux" details=kvm="open /dev/kvm: no such file or directory";systrap="stub down hinted" nildetails=false
+probe linux down hinted true calls=probestub,probekvm default="unavailable" avail=kvm warn="fix linux" details=kvm="available";systrap="stub down hinted" nildetails=false
+probe linux hinted ok false calls=probestub,probekvm default="systrap" avail=systrap warn= details=kvm="open /dev/kvm: no such file or directory";systrap="available" nildetails=false
+probe linux hinted ok true calls=probestub,probekvm default="systrap" avail=systrap,kvm warn= details=kvm="available";systrap="available" nildetails=false
+probe linux hinted down false calls=probestub,probekvm default="unavailable" avail= warn= details=kvm="open /dev/kvm: no such file or directory";systrap="stub down" nildetails=false
+probe linux hinted down true calls=probestub,probekvm default="unavailable" avail=kvm warn= details=kvm="available";systrap="stub down" nildetails=false
+probe linux hinted hinted false calls=probestub,probekvm default="unavailable" avail= warn="fix linux" details=kvm="open /dev/kvm: no such file or directory";systrap="stub down hinted" nildetails=false
+probe linux hinted hinted true calls=probestub,probekvm default="unavailable" avail=kvm warn="fix linux" details=kvm="available";systrap="stub down hinted" nildetails=false
+probe freebsd ok ok false calls=probestub default="systrap" avail=systrap warn= details=systrap="available" nildetails=false
+probe freebsd ok ok true calls=probestub default="systrap" avail=systrap warn= details=systrap="available" nildetails=false
+probe freebsd ok down false calls=probestub default="unavailable" avail= warn= details=systrap="stub down" nildetails=false
+probe freebsd ok down true calls=probestub default="unavailable" avail= warn= details=systrap="stub down" nildetails=false
+probe freebsd ok hinted false calls=probestub default="unavailable" avail= warn="fix freebsd" details=systrap="stub down hinted" nildetails=false
+probe freebsd ok hinted true calls=probestub default="unavailable" avail= warn="fix freebsd" details=systrap="stub down hinted" nildetails=false
+probe freebsd down ok false calls=probestub default="systrap" avail=systrap warn= details=systrap="available" nildetails=false
+probe freebsd down ok true calls=probestub default="systrap" avail=systrap warn= details=systrap="available" nildetails=false
+probe freebsd down down false calls=probestub default="unavailable" avail= warn= details=systrap="stub down" nildetails=false
+probe freebsd down down true calls=probestub default="unavailable" avail= warn= details=systrap="stub down" nildetails=false
+probe freebsd down hinted false calls=probestub default="unavailable" avail= warn="fix freebsd" details=systrap="stub down hinted" nildetails=false
+probe freebsd down hinted true calls=probestub default="unavailable" avail= warn="fix freebsd" details=systrap="stub down hinted" nildetails=false
+probe freebsd hinted ok false calls=probestub default="systrap" avail=systrap warn= details=systrap="available" nildetails=false
+probe freebsd hinted ok true calls=probestub default="systrap" avail=systrap warn= details=systrap="available" nildetails=false
+probe freebsd hinted down false calls=probestub default="unavailable" avail= warn= details=systrap="stub down" nildetails=false
+probe freebsd hinted down true calls=probestub default="unavailable" avail= warn= details=systrap="stub down" nildetails=false
+probe freebsd hinted hinted false calls=probestub default="unavailable" avail= warn="fix freebsd" details=systrap="stub down hinted" nildetails=false
+probe freebsd hinted hinted true calls=probestub default="unavailable" avail= warn="fix freebsd" details=systrap="stub down hinted" nildetails=false
+bridge false calls=activebroker,registerbinder(true)
+bridge true calls=activebroker,installbroker,registerbinder(true)

@@ -104,16 +104,10 @@ public sealed record ServeMount
 
     public bool SingleFile { get; init; }
 
-    /// <summary>The rpcfs client. pkg/sentry/fsimpl/rpcfs is not ported, so this stays opaque.</summary>
-    public object? Client { get; init; }
+    /// <summary>A pre-opened rpcfs client; when null, Restore opens HostPath.</summary>
+    public Gvx.Sentry.Fsimpl.Rpcfs.IClient? Client { get; init; }
 }
 
-/// <summary>An optional host-backed sandbox extension (Go: Extension).</summary>
-public interface IExtension
-{
-    /// <summary>The extension name.</summary>
-    string Name();
-}
 
 /// <summary>Configures a gvx Sandbox (Go: Config).</summary>
 public sealed partial class Config

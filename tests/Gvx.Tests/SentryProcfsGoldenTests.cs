@@ -23,6 +23,7 @@ using KTask = Gvx.Sentry.Kernel.Task;
 using ProcFilesystemType = Gvx.Sentry.Fsimpl.Proc.FilesystemType;
 using ProcPkg = Gvx.Sentry.Fsimpl.Proc.Proc;
 using SysFilesystemType = Gvx.Sentry.Fsimpl.Sys.FilesystemType;
+using SysExt = Gvx.Sentry.Fsimpl.Sys;
 using SysPkg = Gvx.Sentry.Fsimpl.Sys.Sys;
 using TaskContext = Gvx.IContext;
 
@@ -808,6 +809,7 @@ public sealed class SentryProcfsGoldenTests
                 }
                 w.Add("ls /proc " + string.Join(' ', names));
             });
+            Topologies(f, d, w);
             f.Op("killall 0");
             return w;
         }
@@ -815,6 +817,128 @@ public sealed class SentryProcfsGoldenTests
         {
             Rand.Reader = saved;
         }
+    }
+
+    // Go: procfsTopologyCases.
+    private static (List<List<SysExt.TopologyAddition>> Cases, List<string> Errs) TopologyCases()
+    {
+        static SysExt.NodeSpec File(string name, string content) => new() { Name = name, Kind = SysExt.NodeKind.NodeFile, Content = content };
+        static SysExt.NodeSpec Dir(string name, params SysExt.NodeSpec[] children) => new() { Name = name, Kind = SysExt.NodeKind.NodeDir, Children = [.. children] };
+        var cases = new List<List<SysExt.TopologyAddition>>
+        {
+            new() { new() { Class = [Dir("ext", File("dup", "1\n"))] }, new() { Class = [Dir("ext", File("dup", "2\n"))] } },
+            new() { new() { Class = [File("ext", "x"), Dir("ext")] } },
+            new() { new() { Bus = [File("a/b", "")] } },
+            new() { new() { DevChar = [new() { Name = "1:1", Kind = SysExt.NodeKind.NodeSymlink, Target = "/abs" }] } },
+            new() { new() { Devices = [new() { Name = "f", Kind = SysExt.NodeKind.NodeFile, Children = [File("c", "")] }] } },
+            new() { new() { Devices = [new() { Name = "k", Kind = (SysExt.NodeKind)9 }] } },
+            new() { new() { Class = [Dir("net")] } },
+        };
+        var errs = new List<string>();
+        var alloc = new SysExt.SlotAllocator();
+        var adds = new List<SysExt.TopologyAddition>();
+        string[] classes = ["drm", "drm", "misc"];
+        string[] drivers = ["virtio_gpu", "", "virtio_misc"];
+        string[] types = ["drm_minor", "", ""];
+        for (int i = 0; i < classes.Length; i++)
+        {
+            string slot = alloc.AllocatePCISlot();
+            adds.Add(SysExt.Topology.VirtioPCIDeviceTopology(new SysExt.VirtioPCIDeviceSpec
+            {
+                PCISlot = slot,
+                VirtioName = alloc.AllocateVirtioIndex(),
+                VendorID = 0x1af4,
+                DeviceID = (ushort)(0x1050 + i),
+                SubVendorID = 0x1af4,
+                SubDeviceID = 0x1100,
+                Revision = (byte)(i + 1),
+                ClassCode = 0x030000u + (uint)i,
+                VirtioDeviceID = 0x10,
+                VirtioDriver = drivers[i],
+                ClassName = classes[i],
+                NodeName = $"renderD{128 + i}",
+                DevType = types[i],
+                Major = 226,
+                Minor = (uint)(128 + i),
+                ExtraFiles = [new() { Name = "mode", Kind = SysExt.NodeKind.NodeFile, Mode = 0x180, Content = "secret\n" }],
+            }));
+        }
+        adds.Add(new() { BusPCIDrivers = [Dir("virtio-pci", File("bind", ""))] });
+        foreach (SysExt.VirtioPCIDeviceSpec bad in new SysExt.VirtioPCIDeviceSpec[] { new() { PCISlot = "", VirtioName = "v" }, new() { PCISlot = "s", VirtioName = ".." }, new() { PCISlot = "s", VirtioName = "v", ClassName = "c" } })
+        {
+            try
+            {
+                SysExt.Topology.VirtioPCIDeviceTopology(bad);
+            }
+            catch (SysExt.TopologyException e)
+            {
+                errs.Add($"{e.Message} conflict={(e.Conflict ? "true" : "false")}");
+            }
+        }
+        for (int i = 0; i < 32; i++)
+        {
+            try
+            {
+                alloc.AllocatePCISlot();
+            }
+            catch (SysExt.TopologyException e)
+            {
+                errs.Add($"slot {i}: {e.Message}");
+                break;
+            }
+        }
+        cases.Add(adds);
+        return (cases, errs);
+    }
+
+    // Go: procfsTopologies.
+    private static void Topologies(KernelTestFixture f, ProcfsDumper d, List<string> w)
+    {
+        w.Add("# sysfs topologies");
+        (List<List<SysExt.TopologyAddition>> cases, List<string> errs) = TopologyCases();
+        foreach (string e in errs)
+        {
+            w.Add("spec err " + e);
+        }
+        f.Run(1, t =>
+        {
+            VirtualFilesystem vfsObj = t.Kernel().VFS();
+            VirtualDentry root = t.FSContext().RootDirectory();
+            try
+            {
+                for (int i = 0; i < cases.Count; i++)
+                {
+                    try
+                    {
+                        SysExt.Topology.ValidateTopologyAdditions(cases[i]);
+                        w.Add($"validate {i} ok");
+                    }
+                    catch (SysExt.TopologyException e)
+                    {
+                        w.Add($"validate {i} err {e.Message} conflict={(e.Conflict ? "true" : "false")}");
+                    }
+                    var pop = new PathOperation { Root = root, Start = root, Path = Fspath.Path.Parse(Encoding.ASCII.GetBytes("/sys")) };
+                    var opts = new MountOptions { GetFilesystemOptions = new GetFilesystemOptions { InternalData = new SysExt.InternalData { Topologies = cases[i] } } };
+                    try
+                    {
+                        Errno err = vfsObj.MountAt(t, t.Credentials(), "none", ref pop, SysPkg.Name, opts, out _);
+                        w.Add(err == Errno.NOERRNO ? $"mount {i} ok" : $"mount {i} err {err.Message()}");
+                    }
+                    catch (SysExt.TopologyException e)
+                    {
+                        w.Add($"mount {i} err {e.Message}");
+                    }
+                }
+                foreach (string p in new[] { "/sys/devices/pci0000:00", "/sys/class/drm", "/sys/class/misc", "/sys/bus", "/sys/dev/char" })
+                {
+                    d.Walk(t, p, null);
+                }
+            }
+            finally
+            {
+                root.DecRef(t);
+            }
+        });
     }
 
     [Fact]

@@ -139,8 +139,8 @@ public sealed class WhpxEngineTests
         }
         else
         {
-            Assert.Equal(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64
-                ? ["ptrace", "systrap", "kvm", "slimvm"] : ["ptrace", "systrap"], Platforms.Names());
+            // kvm and slimvm are not ported (PlatformRemovalTests).
+            Assert.Equal(["ptrace", "systrap"], Platforms.Names());
         }
     }
 

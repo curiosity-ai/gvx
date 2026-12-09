@@ -5,14 +5,12 @@
 // Sentry calls Register once at startup.
 //
 // Linux imports kvm, ptrace, and systrap (and slimvm on amd64,
-// platforms_amd64.go). The kvm port covers amd64 only, so arm64 hosts
-// register ptrace and systrap.
+// platforms_amd64.go). The port registers ptrace and systrap only: the kvm
+// and slimvm engines run the Sentry in guest ring 0, which .NET cannot do,
+// so they are not ported (docs/port/divergences.md).
 
-using System.Runtime.InteropServices;
 using Gvx.Sentry.Platform.Hvf;
-using Gvx.Sentry.Platform.Kvm;
 using Gvx.Sentry.Platform.Ptrace;
-using Gvx.Sentry.Platform.Slimvm;
 using Gvx.Sentry.Platform.Systrap;
 using Gvx.Sentry.Platform.Whpx;
 
@@ -21,8 +19,6 @@ namespace Gvx.Sentry.Platform;
 /// <summary>Registers the platform engines of the host OS (Go: package platforms).</summary>
 public static class Platforms
 {
-    private static bool HostAmd64 => RuntimeInformation.ProcessArchitecture == Architecture.X64;
-
     /// <summary>The registration names that Register adds on this host.</summary>
     public static string[] Names()
     {
@@ -36,7 +32,7 @@ public static class Platforms
         }
         if (OperatingSystem.IsLinux() || OperatingSystem.IsAndroid())
         {
-            return HostAmd64 ? [PTrace.Name, SystrapPlatform.Name, Kvm.Kvm.PlatformName, Slimvm.Slimvm.PlatformName] : [PTrace.Name, SystrapPlatform.Name];
+            return [PTrace.Name, SystrapPlatform.Name];
         }
         return [];
     }
@@ -56,11 +52,6 @@ public static class Platforms
         {
             PTrace.Register();
             SystrapPlatform.Register();
-            if (HostAmd64)
-            {
-                Kvm.Kvm.Register();
-                Slimvm.Slimvm.Register();
-            }
         }
     }
 }
