@@ -12,6 +12,35 @@ namespace Gvx.Sentry.Mm
 {
     public sealed partial class MemoryManager
     {
+        /// <summary>
+        /// Invalidates the mappings of every mappable that cannot be saved,
+        /// such as one backed by a host FD (Go: InvalidateUnsavable,
+        /// save_restore.go).
+        /// </summary>
+        public Errors.Errno InvalidateUnsavable(IContext ctx)
+        {
+            _mappingMu.RLock();
+            try
+            {
+                for (var vseg = _vmas.FirstSegment(); vseg.Ok; vseg = vseg.NextSegment())
+                {
+                    if (vseg.Value.Mappable is { } mappable)
+                    {
+                        Errors.Errno err = mappable.InvalidateUnsavable(ctx);
+                        if (err != Errors.Errno.NOERRNO)
+                        {
+                            return err;
+                        }
+                    }
+                }
+                return Errors.Errno.NOERRNO;
+            }
+            finally
+            {
+                _mappingMu.RUnlock();
+            }
+        }
+
         // The flags of vma.saveRealPerms.
         private const long VmaRealPermsRead = 1 << 0;
         private const long VmaRealPermsWrite = 1 << 1;

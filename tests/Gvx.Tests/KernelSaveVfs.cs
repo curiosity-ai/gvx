@@ -112,6 +112,12 @@ internal static class KernelSaveVfs
                     NewFD(err, fd);
                     break;
                 }
+                case "eventfd":
+                {
+                    Errors.Errno err = Gvx.Sentry.Fsimpl.Eventfd.Eventfd.New(t, vfsObj, (ulong)N(fs[1]), N(fs[2]) == 1, (uint)(Abi.Linux.O_RDWR | Abi.Linux.O_NONBLOCK), out FileDescription? fd);
+                    NewFD(err, fd);
+                    break;
+                }
                 case "watch":
                 {
                     FileDescription ifd = File(1);

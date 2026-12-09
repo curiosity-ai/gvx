@@ -184,13 +184,8 @@ namespace Gvx.Sentry.Socket.Unix.Transport
             {
                 throw new StateException("a nil waiter queue is not restored by the port");
             }
-            return l.Obj(m, _ => new WaiterQueue(), (_, m) =>
-            {
-                if (m.list.head is not null)
-                {
-                    throw new StateException("waiter queue entries are not restored by the port");
-                }
-            })!;
+            // The entries are the waiters of epoll interests.
+            return l.Obj(m, _ => new WaiterQueue(), (q, m) => Vfs.VfsObjectModels.LoadQueue(l, m, q))!;
         }
     }
 

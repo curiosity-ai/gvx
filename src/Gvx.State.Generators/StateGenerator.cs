@@ -227,7 +227,8 @@ public sealed class StateGenerator : IIncrementalGenerator
                 saveAs is not null,
                 inline && saveAs is null,
                 IsWalkable(saved),
-                f.Type.IsReferenceType || f.Type.NullableAnnotation == NullableAnnotation.Annotated));
+                f.Type.IsReferenceType || f.Type.NullableAnnotation == NullableAnnotation.Annotated,
+                goArray >= 0 && saveAs is null && !noSave));
         }
 
         bool hasBeforeSave = type.GetMembers("BeforeSave").OfType<IMethodSymbol>().Any(m => m.Parameters.Length == 0 && !m.IsStatic);
@@ -487,8 +488,9 @@ public sealed class StateGenerator : IIncrementalGenerator
             sb.AppendLine();
             sb.Append("    private static object __StateChild(").Append(t.Name).AppendLine(" value, string field) => field switch");
             sb.AppendLine("    {");
-            foreach (FieldModel f in fields.Where(f => f.InlineClass))
+            foreach (FieldModel f in fields.Where(f => f.InlineClass || f.InlineArray))
             {
+                // A [GoArray] field is the target of slices into it.
                 sb.Append("        ").Append(Literal(f.GoName)).Append(" => value.").Append(f.Name).AppendLine(",");
             }
             sb.AppendLine("        _ => null,");
@@ -557,7 +559,8 @@ internal sealed record FieldModel(
     bool SaveAs,
     bool InlineClass,
     bool Walkable,
-    bool Nullable);
+    bool Nullable,
+    bool InlineArray);
 
 /// <summary>A diagnostic to report.</summary>
 internal sealed record DiagnosticInfo(DiagnosticDescriptor Descriptor, Location? Location, EquatableArray<string> Args);

@@ -59,11 +59,13 @@ build_kit() {
   "$dotnet" publish "$root/tools/Gvx.Runsc.Cli" -c Release -r "$rid" -o "$pub/runsc" -v quiet -nologo
   "$dotnet" publish "$root/tools/Gvx.Sentry.Cli" -c Release -r "$rid" -o "$pub/sentry" -v quiet -nologo
   "$dotnet" publish "$root/tools/Gvx.Netgofer.Cli" -c Release -r "$rid" -o "$pub/netgofer" -v quiet -nologo
+  "$dotnet" publish "$root/tools/Gvx.CheckpointGofer.Cli" -c Release -r "$rid" -o "$pub/checkpointgofer" -v quiet -nologo
   rm -rf "$kit/cs"
   mkdir -p "$kit/cs/gvisor-bin"
   cp "$pub/runsc/runsc" "$pub/runsc/runsc.dbg" "$pub/sentry/gvisor_sentry" "$pub/sentry/gvisor_sentry.dbg" "$kit/cs/"
   cp "$pub/runsc/runsc" "$pub/runsc/runsc.dbg" "$pub/sentry/gvisor_sentry" "$pub/sentry/gvisor_sentry.dbg" "$kit/cs/gvisor-bin/"
   cp "$pub/netgofer/runsc-netgofer" "$pub/netgofer/runsc-netgofer.dbg" "$kit/cs/gvisor-bin/"
+  cp "$pub/checkpointgofer/checkpointgofer" "$pub/checkpointgofer/checkpointgofer.dbg" "$kit/cs/gvisor-bin/"
   rm -rf "$pub"
   cp "$kit"/sidecars/* "$kit/cs/gvisor-bin/"
   # Without directfs the sandbox runs as nobody; it must reach the sidecars.

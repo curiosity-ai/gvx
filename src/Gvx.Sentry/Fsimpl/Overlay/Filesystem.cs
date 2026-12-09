@@ -543,6 +543,7 @@ internal sealed partial class Filesystem
             child.DevMajor = stat.DevMajor;
             child.DevMinor = stat.DevMinor;
             child.Ino = stat.Ino;
+            child.LandlockLinked = (statMask & Linux.STATX_NLINK) != 0 && !isDir && (stat.Mask & Linux.STATX_NLINK) != 0 && stat.Nlink > 1;
             if (immutableLower && !isDir)
             {
                 Statx cached = stat;

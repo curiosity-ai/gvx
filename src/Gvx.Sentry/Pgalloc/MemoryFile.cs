@@ -2073,6 +2073,10 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
     public static Dictionary<Checkpoint.ResourceID, MemoryFile>? MemoryFileMapFromContext(IContext ctx) =>
         ctx.Value(s_ctxMemoryFileMap) as Dictionary<Checkpoint.ResourceID, MemoryFile>;
 
+    /// <summary>Returns ctx with the MemoryFile map m (Go: context.WithValue(ctx, CtxMemoryFileMap, m)).</summary>
+    public static IContext WithMemoryFileMap(IContext ctx, Dictionary<Checkpoint.ResourceID, MemoryFile> m) =>
+        Context.WithValue(ctx, s_ctxMemoryFileMap, m);
+
     private static readonly object s_ctxMemoryFile = ContextID.CtxMemoryFile;
     private static readonly object s_ctxMemoryCgroupID = ContextID.CtxMemoryCgroupID;
     private static readonly object s_ctxMemoryFileMap = ContextID.CtxMemoryFileMap;

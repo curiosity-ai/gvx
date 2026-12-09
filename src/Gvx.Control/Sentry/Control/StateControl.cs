@@ -2,9 +2,9 @@
 // PostResume, PostRestore, SaveRestoreExec, and ConfigureSaveRestoreExec,
 // with the guard of state_cuda.go. The cuda-checkpoint hook needs nvproxy,
 // which is not ported; a save that would run it throws
-// NotSupportedException. The TPU hooks of tpu_control.go act only on tasks
-// that hold tpuproxy device files, which the port cannot open, so they find
-// no tasks and do nothing.
+// NotSupportedException. The TPU hooks of tpu_control.go are not ported: a
+// save or resume that would drive libtpu threads throws
+// NotSupportedException, and other kernels find no TPU tasks, as in Go.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -235,7 +235,11 @@ public static class StateControl
     // Go: preSave.
     private static void PreSave(KernelT k, State.SaveOpts o, SaveRestoreExecOpts execOpts)
     {
-        // Go: preSaveTPU finds no TPU tasks (see the header).
+        // Go: preSaveTPU.
+        if (HasTPUTasks(k))
+        {
+            throw Metrics.Unported("TPU checkpoint", "tpu_control");
+        }
         if (execOpts.Argv != "")
         {
             string[] argv = execOpts.Argv.Split(' ');
@@ -302,7 +306,53 @@ public static class StateControl
         {
             throw new InvalidOperationException($"failed to wait for save/restore binary: {e.Message}", e);
         }
-        // Go: postResumeTPU finds no TPU tasks (see the header).
+        // Go: postResumeTPU. The port never stores TPU tasks in the
+        // checkpoint state, so it looks for them as Go does without it.
+        if (HasTPUTasks(k))
+        {
+            throw Metrics.Unported("TPU restore", "tpu_control");
+        }
+    }
+
+    // Reports whether Go's findTPUTasks could find a task: a thread named
+    // with the libtpu prefix in a thread group whose leader holds a VFIO
+    // file. Go also parses the name; a name that does not parse counts here,
+    // so the guard errs toward refusing.
+    private static bool HasTPUTasks(KernelT k)
+    {
+        bool found = false;
+        var sctx = k.SupervisorContext();
+        k.TaskSet()!.ForEachThreadGroup((tg, leader) =>
+        {
+            if (found || leader is null)
+            {
+                return;
+            }
+            bool hasTPU = false;
+            leader.WithMuLocked(t => t.FDTable()?.ForEach(sctx, (_, file, _) =>
+            {
+                if (Gvx.Sentry.Devices.Tpuproxy.Vfio.Vfio.IsVFIOFD(file.Impl()))
+                {
+                    hasTPU = true;
+                    return false;
+                }
+                return true;
+            }));
+            if (!hasTPU)
+            {
+                return;
+            }
+            tg.ForEachTaskLocked(t =>
+            {
+                if (t.Name().StartsWith("libtpu", StringComparison.Ordinal))
+                {
+                    found = true;
+                    return false;
+                }
+                return true;
+            });
+        });
+        return found;
     }
 
     /// <summary>
