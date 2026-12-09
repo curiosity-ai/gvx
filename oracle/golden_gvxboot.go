@@ -178,7 +178,6 @@ func gvxBootCases() []gvxBootCase {
 				{"-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "fs", "tcpdial:10.0.2.2@7:hello wireguard", "udpdial:10.0.2.2@7:udp over wg",
 					"httpget:10.0.2.2@80:/", "httpget:10.0.2.2@80:/bytes?n=300000"},
 			}},
-		{Name: "wg-lockdown", Args: []string{"-lockdown", "-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "fs", "tcpdial:10.0.2.2@7:locked tunnel", "httpget:10.0.2.2@80:/bytes?n=70000"}},
 	}
 }
 

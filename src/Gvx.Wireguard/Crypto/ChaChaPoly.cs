@@ -3,14 +3,16 @@
 // chacha20 (chacha_generic.go, xor.go, HChaCha20), and golang.org/x/crypto/
 // internal/poly1305 (sum_generic.go). RFC 8439 and draft-irtf-cfrg-xchacha.
 //
-// This managed AEAD serves the handshake and cookie messages, whose keys are
-// used once, and the transport when the platform lacks a native
-// ChaCha20Poly1305 (see TransportAead). Poly1305 uses 26-bit limbs and runs in
-// constant time; the tag check uses CryptographicOperations.FixedTimeEquals.
+// The keystream runs two blocks at a time in Vector256 rows when the
+// hardware accelerates them, one block in Vector128 rows otherwise, and
+// scalar code as the last resort. Poly1305 uses Go's 64-bit limbs with
+// Math.BigMul. Every path runs in constant time; the tag check uses
+// CryptographicOperations.FixedTimeEquals.
 
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
 using System.Security.Cryptography;
 
 namespace Gvx.Wireguard.Crypto;
@@ -30,6 +32,9 @@ public static class ChaChaPoly
     /// <summary>The tag size (Overhead, poly1305.TagSize).</summary>
     public const int TagSize = 16;
 
+    // Tests force the scalar keystream to check it against the vector ones.
+    internal static bool ForceScalarForTest;
+
     /// <summary>
     /// Encrypts plaintext into dst[..plaintext.Length] and writes the tag
     /// after it (Seal). dst may be the plaintext buffer itself.
@@ -43,10 +48,10 @@ public static class ChaChaPoly
         Span<uint> state = stackalloc uint[16];
         Init(state, key, nonce);
         Span<byte> polyKey = stackalloc byte[64];
-        Block(state, polyKey);
+        BlockScalar(state, polyKey);
         state[12] = 1;
         XorStream(state, plaintext, dst[..plaintext.Length]);
-        Tag(polyKey[..32], ad, dst[..plaintext.Length], dst.Slice(plaintext.Length, TagSize));
+        Tag(polyKey, ad, dst[..plaintext.Length], dst.Slice(plaintext.Length, TagSize));
         CryptographicOperations.ZeroMemory(polyKey);
         state.Clear();
     }
@@ -54,25 +59,25 @@ public static class ChaChaPoly
     /// <summary>
     /// Authenticates ciphertext (with its tag) and decrypts it into
     /// dst[..ciphertext.Length-16] (Open). Returns false on a bad tag, with dst
-    /// left untouched.
+    /// left untouched. dst may be the ciphertext buffer itself.
     /// </summary>
     public static bool Open(ReadOnlySpan<byte> key, ReadOnlySpan<byte> nonce, ReadOnlySpan<byte> ciphertext, ReadOnlySpan<byte> ad, Span<byte> dst)
     {
-        if (key.Length != KeySize || nonce.Length != NonceSize || ciphertext.Length < TagSize || dst.Length < ciphertext.Length - TagSize)
+        if (ciphertext.Length < TagSize)
         {
-            if (ciphertext.Length < TagSize)
-            {
-                return false;
-            }
+            return false;
+        }
+        if (key.Length != KeySize || nonce.Length != NonceSize || dst.Length < ciphertext.Length - TagSize)
+        {
             ThrowArgs();
         }
         int n = ciphertext.Length - TagSize;
         Span<uint> state = stackalloc uint[16];
         Init(state, key, nonce);
         Span<byte> polyKey = stackalloc byte[64];
-        Block(state, polyKey);
+        BlockScalar(state, polyKey);
         Span<byte> tag = stackalloc byte[TagSize];
-        Tag(polyKey[..32], ad, ciphertext[..n], tag);
+        Tag(polyKey, ad, ciphertext[..n], tag);
         CryptographicOperations.ZeroMemory(polyKey);
         bool ok = CryptographicOperations.FixedTimeEquals(tag, ciphertext[n..]);
         if (ok)
@@ -212,7 +217,7 @@ public static class ChaChaPoly
     }
 
     // Writes one 64-byte keystream block for the state's counter.
-    private static void Block(ReadOnlySpan<uint> s, Span<byte> output)
+    private static void BlockScalar(ReadOnlySpan<uint> s, Span<byte> output)
     {
         Span<uint> x = stackalloc uint[16];
         s.CopyTo(x);
@@ -224,13 +229,30 @@ public static class ChaChaPoly
         x.Clear();
     }
 
+    // Encrypts or decrypts src into dst (which may alias src) from the
+    // state's counter, advancing it.
     private static void XorStream(Span<uint> s, ReadOnlySpan<byte> src, Span<byte> dst)
     {
-        Span<byte> ks = stackalloc byte[64];
         int off = 0;
+        if (!ForceScalarForTest)
+        {
+            if (Vector256.IsHardwareAccelerated && src.Length >= 128)
+            {
+                off = Xor256(s, src, dst);
+            }
+            if (Vector128.IsHardwareAccelerated && src.Length - off >= 64)
+            {
+                off += Xor128(s, src[off..], dst[off..]);
+            }
+        }
+        if (off == src.Length)
+        {
+            return;
+        }
+        Span<byte> ks = stackalloc byte[64];
         while (off < src.Length)
         {
-            Block(s, ks);
+            BlockScalar(s, ks);
             s[12]++;
             int n = Math.Min(64, src.Length - off);
             for (int i = 0; i < n; i++)
@@ -242,14 +264,144 @@ public static class ChaChaPoly
         CryptographicOperations.ZeroMemory(ks);
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector256<uint> Rot(Vector256<uint> v, [System.Diagnostics.CodeAnalysis.ConstantExpected] int n) =>
+        Vector256.ShiftLeft(v, n) | Vector256.ShiftRightLogical(v, 32 - n);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector128<uint> Rot(Vector128<uint> v, [System.Diagnostics.CodeAnalysis.ConstantExpected] int n) =>
+        Vector128.ShiftLeft(v, n) | Vector128.ShiftRightLogical(v, 32 - n);
+
+    // Two blocks per step: each row vector holds that row of block n in its
+    // low half and of block n+1 in its high half. Returns the bytes done.
+    private static int Xor256(Span<uint> s, ReadOnlySpan<byte> src, Span<byte> dst)
+    {
+        Vector256<uint> a0 = Vector256.Create(Vector128.Create(s[0], s[1], s[2], s[3]), Vector128.Create(s[0], s[1], s[2], s[3]));
+        Vector256<uint> b0 = Vector256.Create(Vector128.Create(s[4], s[5], s[6], s[7]), Vector128.Create(s[4], s[5], s[6], s[7]));
+        Vector256<uint> c0 = Vector256.Create(Vector128.Create(s[8], s[9], s[10], s[11]), Vector128.Create(s[8], s[9], s[10], s[11]));
+        Vector256<uint> d0 = Vector256.Create(Vector128.Create(s[12], s[13], s[14], s[15]), Vector128.Create(s[12] + 1, s[13], s[14], s[15]));
+        Vector256<uint> step = Vector256.Create(2u, 0, 0, 0, 2, 0, 0, 0);
+        Vector256<uint> rot1 = Vector256.Create(1u, 2, 3, 0, 5, 6, 7, 4);
+        Vector256<uint> rot2 = Vector256.Create(2u, 3, 0, 1, 6, 7, 4, 5);
+        Vector256<uint> rot3 = Vector256.Create(3u, 0, 1, 2, 7, 4, 5, 6);
+        int off = 0;
+        while (src.Length - off >= 128)
+        {
+            Vector256<uint> a = a0, b = b0, c = c0, d = d0;
+            for (int i = 0; i < 10; i++)
+            {
+                a += b;
+                d = Rot(d ^ a, 16);
+                c += d;
+                b = Rot(b ^ c, 12);
+                a += b;
+                d = Rot(d ^ a, 8);
+                c += d;
+                b = Rot(b ^ c, 7);
+                b = Vector256.Shuffle(b, rot1);
+                c = Vector256.Shuffle(c, rot2);
+                d = Vector256.Shuffle(d, rot3);
+                a += b;
+                d = Rot(d ^ a, 16);
+                c += d;
+                b = Rot(b ^ c, 12);
+                a += b;
+                d = Rot(d ^ a, 8);
+                c += d;
+                b = Rot(b ^ c, 7);
+                b = Vector256.Shuffle(b, rot3);
+                c = Vector256.Shuffle(c, rot2);
+                d = Vector256.Shuffle(d, rot1);
+            }
+            a += a0;
+            b += b0;
+            c += c0;
+            d += d0;
+            Vector256<byte> k0 = Vector256.Create(a.GetLower(), b.GetLower()).AsByte();
+            Vector256<byte> k1 = Vector256.Create(c.GetLower(), d.GetLower()).AsByte();
+            Vector256<byte> k2 = Vector256.Create(a.GetUpper(), b.GetUpper()).AsByte();
+            Vector256<byte> k3 = Vector256.Create(c.GetUpper(), d.GetUpper()).AsByte();
+            (Vector256.Create(src.Slice(off, 32)) ^ k0).CopyTo(dst.Slice(off, 32));
+            (Vector256.Create(src.Slice(off + 32, 32)) ^ k1).CopyTo(dst.Slice(off + 32, 32));
+            (Vector256.Create(src.Slice(off + 64, 32)) ^ k2).CopyTo(dst.Slice(off + 64, 32));
+            (Vector256.Create(src.Slice(off + 96, 32)) ^ k3).CopyTo(dst.Slice(off + 96, 32));
+            d0 += step;
+            off += 128;
+        }
+        s[12] = d0.GetElement(0);
+        return off;
+    }
+
+    // One block per step in Vector128 rows. Returns the bytes done.
+    private static int Xor128(Span<uint> s, ReadOnlySpan<byte> src, Span<byte> dst)
+    {
+        Vector128<uint> a0 = Vector128.Create(s[0], s[1], s[2], s[3]);
+        Vector128<uint> b0 = Vector128.Create(s[4], s[5], s[6], s[7]);
+        Vector128<uint> c0 = Vector128.Create(s[8], s[9], s[10], s[11]);
+        Vector128<uint> d0 = Vector128.Create(s[12], s[13], s[14], s[15]);
+        Vector128<uint> rot1 = Vector128.Create(1u, 2, 3, 0);
+        Vector128<uint> rot2 = Vector128.Create(2u, 3, 0, 1);
+        Vector128<uint> rot3 = Vector128.Create(3u, 0, 1, 2);
+        int off = 0;
+        while (src.Length - off >= 64)
+        {
+            Vector128<uint> a = a0, b = b0, c = c0, d = d0;
+            for (int i = 0; i < 10; i++)
+            {
+                a += b;
+                d = Rot(d ^ a, 16);
+                c += d;
+                b = Rot(b ^ c, 12);
+                a += b;
+                d = Rot(d ^ a, 8);
+                c += d;
+                b = Rot(b ^ c, 7);
+                b = Vector128.Shuffle(b, rot1);
+                c = Vector128.Shuffle(c, rot2);
+                d = Vector128.Shuffle(d, rot3);
+                a += b;
+                d = Rot(d ^ a, 16);
+                c += d;
+                b = Rot(b ^ c, 12);
+                a += b;
+                d = Rot(d ^ a, 8);
+                c += d;
+                b = Rot(b ^ c, 7);
+                b = Vector128.Shuffle(b, rot3);
+                c = Vector128.Shuffle(c, rot2);
+                d = Vector128.Shuffle(d, rot1);
+            }
+            (Vector128.Create(src.Slice(off, 16)) ^ (a + a0).AsByte()).CopyTo(dst.Slice(off, 16));
+            (Vector128.Create(src.Slice(off + 16, 16)) ^ (b + b0).AsByte()).CopyTo(dst.Slice(off + 16, 16));
+            (Vector128.Create(src.Slice(off + 32, 16)) ^ (c + c0).AsByte()).CopyTo(dst.Slice(off + 32, 16));
+            (Vector128.Create(src.Slice(off + 48, 16)) ^ (d + d0).AsByte()).CopyTo(dst.Slice(off + 48, 16));
+            d0 = d0.WithElement(0, d0.GetElement(0) + 1);
+            off += 64;
+        }
+        s[12] = d0.GetElement(0);
+        return off;
+    }
+
+    // Absorbs data zero-padded to a multiple of 16 bytes, as RFC 8439 does.
+    private static void UpdatePadded(ref Poly1305 p, ReadOnlySpan<byte> data, Span<byte> pad)
+    {
+        int full = data.Length & ~15;
+        p.Update(data[..full]);
+        if (full != data.Length)
+        {
+            pad.Clear();
+            data[full..].CopyTo(pad);
+            p.Update(pad);
+        }
+    }
+
     private static void Tag(ReadOnlySpan<byte> polyKey, ReadOnlySpan<byte> ad, ReadOnlySpan<byte> ct, Span<byte> tag)
     {
         Poly1305 p = default;
         p.Init(polyKey);
-        p.Update(ad);
-        p.PadTo16(ad.Length);
-        p.Update(ct);
-        p.PadTo16(ct.Length);
+        Span<byte> pad = stackalloc byte[16];
+        UpdatePadded(ref p, ad, pad);
+        UpdatePadded(ref p, ct, pad);
         Span<byte> lens = stackalloc byte[16];
         BinaryPrimitives.WriteUInt64LittleEndian(lens, (ulong)ad.Length);
         BinaryPrimitives.WriteUInt64LittleEndian(lens[8..], (ulong)ct.Length);
@@ -257,225 +409,131 @@ public static class ChaChaPoly
         p.Final(tag);
     }
 
-    // Poly1305 with 26-bit limbs (poly1305-donna-32).
+    // Poly1305 with Go's 64-bit limbs (sum_generic.go). Callers feed whole
+    // 16-byte blocks except for the last Update before Final.
     private struct Poly1305
     {
-        private uint _r0, _r1, _r2, _r3, _r4;
-        private uint _s1, _s2, _s3, _s4;
-        private uint _h0, _h1, _h2, _h3, _h4;
-        private uint _p0, _p1, _p2, _p3;
-        private Bytes16 _buf;
-        private int _n;
+        private ulong _h0, _h1, _h2;
+        private ulong _r0, _r1;
+        private ulong _s0, _s1;
 
         public void Init(ReadOnlySpan<byte> key)
         {
-            _r0 = BinaryPrimitives.ReadUInt32LittleEndian(key) & 0x3ffffff;
-            _r1 = (BinaryPrimitives.ReadUInt32LittleEndian(key[3..]) >> 2) & 0x3ffff03;
-            _r2 = (BinaryPrimitives.ReadUInt32LittleEndian(key[6..]) >> 4) & 0x3ffc0ff;
-            _r3 = (BinaryPrimitives.ReadUInt32LittleEndian(key[9..]) >> 6) & 0x3f03fff;
-            _r4 = (BinaryPrimitives.ReadUInt32LittleEndian(key[12..]) >> 8) & 0x00fffff;
-            _s1 = _r1 * 5;
-            _s2 = _r2 * 5;
-            _s3 = _r3 * 5;
-            _s4 = _r4 * 5;
-            _h0 = _h1 = _h2 = _h3 = _h4 = 0;
-            _p0 = BinaryPrimitives.ReadUInt32LittleEndian(key[16..]);
-            _p1 = BinaryPrimitives.ReadUInt32LittleEndian(key[20..]);
-            _p2 = BinaryPrimitives.ReadUInt32LittleEndian(key[24..]);
-            _p3 = BinaryPrimitives.ReadUInt32LittleEndian(key[28..]);
-            _n = 0;
+            _r0 = BinaryPrimitives.ReadUInt64LittleEndian(key) & 0x0FFFFFFC0FFFFFFFUL;
+            _r1 = BinaryPrimitives.ReadUInt64LittleEndian(key[8..]) & 0x0FFFFFFC0FFFFFFCUL;
+            _s0 = BinaryPrimitives.ReadUInt64LittleEndian(key[16..]);
+            _s1 = BinaryPrimitives.ReadUInt64LittleEndian(key[24..]);
+            _h0 = _h1 = _h2 = 0;
         }
 
-        public void PadTo16(int len)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static ulong Add(ulong a, ulong b, ulong cin, out ulong cout)
         {
-            int rem = len & 15;
-            if (rem != 0)
-            {
-                Span<byte> zeros = stackalloc byte[16];
-                zeros.Clear();
-                Update(zeros[..(16 - rem)]);
-            }
+            ulong sum = a + b + cin;
+            cout = ((a & b) | ((a | b) & ~sum)) >> 63;
+            return sum;
         }
 
-        public void Update(ReadOnlySpan<byte> m)
+        public void Update(ReadOnlySpan<byte> msg)
         {
-            Span<byte> buf = _buf;
-            if (_n > 0)
+            ulong h0 = _h0, h1 = _h1, h2 = _h2;
+            ulong r0 = _r0, r1 = _r1;
+            Span<byte> buf = stackalloc byte[16];
+            while (msg.Length > 0)
             {
-                int take = Math.Min(16 - _n, m.Length);
-                m[..take].CopyTo(buf[_n..]);
-                _n += take;
-                m = m[take..];
-                if (_n < 16)
+                ulong m0, m1, hibit;
+                if (msg.Length >= 16)
                 {
-                    return;
+                    m0 = BinaryPrimitives.ReadUInt64LittleEndian(msg);
+                    m1 = BinaryPrimitives.ReadUInt64LittleEndian(msg[8..]);
+                    hibit = 1;
+                    msg = msg[16..];
                 }
-                Blocks(buf, 1u << 24);
-                _n = 0;
+                else
+                {
+                    buf.Clear();
+                    msg.CopyTo(buf);
+                    buf[msg.Length] = 1;
+                    m0 = BinaryPrimitives.ReadUInt64LittleEndian(buf);
+                    m1 = BinaryPrimitives.ReadUInt64LittleEndian(buf[8..]);
+                    hibit = 0;
+                    msg = default;
+                }
+                h0 = Add(h0, m0, 0, out ulong c);
+                h1 = Add(h1, m1, c, out c);
+                h2 += c + hibit;
+
+                ulong h0r0hi = Math.BigMul(h0, r0, out ulong h0r0lo);
+                ulong h1r0hi = Math.BigMul(h1, r0, out ulong h1r0lo);
+                ulong h2r0lo = h2 * r0;
+                ulong h0r1hi = Math.BigMul(h0, r1, out ulong h0r1lo);
+                ulong h1r1hi = Math.BigMul(h1, r1, out ulong h1r1lo);
+                ulong h2r1lo = h2 * r1;
+
+                // m1 = h1r0 + h0r1 and m2 = h2r0 + h1r1 cannot overflow 128 bits.
+                ulong m1lo = Add(h1r0lo, h0r1lo, 0, out c);
+                ulong m1hi = h1r0hi + h0r1hi + c;
+                ulong m2lo = Add(h2r0lo, h1r1lo, 0, out c);
+                ulong m2hi = h1r1hi + c;
+                ulong m3lo = h2r1lo;
+
+                ulong t0 = h0r0lo;
+                ulong t1 = Add(m1lo, h0r0hi, 0, out c);
+                ulong t2 = Add(m2lo, m1hi, c, out c);
+                ulong t3 = m3lo + m2hi + c;
+
+                h0 = t0;
+                h1 = t1;
+                h2 = t2 & 3;
+                ulong cclo = t2 & ~3UL, cchi = t3;
+                h0 = Add(h0, cclo, 0, out c);
+                h1 = Add(h1, cchi, c, out c);
+                h2 += c;
+                cclo = (cclo >> 2) | (cchi << 62);
+                cchi >>= 2;
+                h0 = Add(h0, cclo, 0, out c);
+                h1 = Add(h1, cchi, c, out c);
+                h2 += c;
             }
-            while (m.Length >= 16)
-            {
-                Blocks(m[..16], 1u << 24);
-                m = m[16..];
-            }
-            if (m.Length > 0)
-            {
-                m.CopyTo(buf);
-                _n = m.Length;
-            }
-        }
-
-        private void Blocks(ReadOnlySpan<byte> m, uint hibit)
-        {
-            uint r0 = _r0, r1 = _r1, r2 = _r2, r3 = _r3, r4 = _r4;
-            uint s1 = _s1, s2 = _s2, s3 = _s3, s4 = _s4;
-            uint h0 = _h0, h1 = _h1, h2 = _h2, h3 = _h3, h4 = _h4;
-
-            h0 += BinaryPrimitives.ReadUInt32LittleEndian(m) & 0x3ffffff;
-            h1 += (BinaryPrimitives.ReadUInt32LittleEndian(m[3..]) >> 2) & 0x3ffffff;
-            h2 += (BinaryPrimitives.ReadUInt32LittleEndian(m[6..]) >> 4) & 0x3ffffff;
-            h3 += (BinaryPrimitives.ReadUInt32LittleEndian(m[9..]) >> 6) & 0x3ffffff;
-            h4 += (BinaryPrimitives.ReadUInt32LittleEndian(m[12..]) >> 8) | hibit;
-
-            ulong d0 = ((ulong)h0 * r0) + ((ulong)h1 * s4) + ((ulong)h2 * s3) + ((ulong)h3 * s2) + ((ulong)h4 * s1);
-            ulong d1 = ((ulong)h0 * r1) + ((ulong)h1 * r0) + ((ulong)h2 * s4) + ((ulong)h3 * s3) + ((ulong)h4 * s2);
-            ulong d2 = ((ulong)h0 * r2) + ((ulong)h1 * r1) + ((ulong)h2 * r0) + ((ulong)h3 * s4) + ((ulong)h4 * s3);
-            ulong d3 = ((ulong)h0 * r3) + ((ulong)h1 * r2) + ((ulong)h2 * r1) + ((ulong)h3 * r0) + ((ulong)h4 * s4);
-            ulong d4 = ((ulong)h0 * r4) + ((ulong)h1 * r3) + ((ulong)h2 * r2) + ((ulong)h3 * r1) + ((ulong)h4 * r0);
-
-            uint c = (uint)(d0 >> 26);
-            h0 = (uint)d0 & 0x3ffffff;
-            d1 += c;
-            c = (uint)(d1 >> 26);
-            h1 = (uint)d1 & 0x3ffffff;
-            d2 += c;
-            c = (uint)(d2 >> 26);
-            h2 = (uint)d2 & 0x3ffffff;
-            d3 += c;
-            c = (uint)(d3 >> 26);
-            h3 = (uint)d3 & 0x3ffffff;
-            d4 += c;
-            c = (uint)(d4 >> 26);
-            h4 = (uint)d4 & 0x3ffffff;
-            h0 += c * 5;
-            c = h0 >> 26;
-            h0 &= 0x3ffffff;
-            h1 += c;
-
             _h0 = h0;
             _h1 = h1;
             _h2 = h2;
-            _h3 = h3;
-            _h4 = h4;
         }
 
         public void Final(Span<byte> tag)
         {
-            if (_n > 0)
-            {
-                Span<byte> buf = _buf;
-                buf[_n] = 1;
-                buf[(_n + 1)..].Clear();
-                Blocks(buf, 0);
-                _n = 0;
-            }
-            uint h0 = _h0, h1 = _h1, h2 = _h2, h3 = _h3, h4 = _h4;
-            uint c = h1 >> 26;
-            h1 &= 0x3ffffff;
-            h2 += c;
-            c = h2 >> 26;
-            h2 &= 0x3ffffff;
-            h3 += c;
-            c = h3 >> 26;
-            h3 &= 0x3ffffff;
-            h4 += c;
-            c = h4 >> 26;
-            h4 &= 0x3ffffff;
-            h0 += c * 5;
-            c = h0 >> 26;
-            h0 &= 0x3ffffff;
-            h1 += c;
-
-            uint g0 = h0 + 5;
-            c = g0 >> 26;
-            g0 &= 0x3ffffff;
-            uint g1 = h1 + c;
-            c = g1 >> 26;
-            g1 &= 0x3ffffff;
-            uint g2 = h2 + c;
-            c = g2 >> 26;
-            g2 &= 0x3ffffff;
-            uint g3 = h3 + c;
-            c = g3 >> 26;
-            g3 &= 0x3ffffff;
-            uint g4 = h4 + c - (1u << 26);
-
-            uint mask = (g4 >> 31) - 1;
-            g0 &= mask;
-            g1 &= mask;
-            g2 &= mask;
-            g3 &= mask;
-            g4 &= mask;
-            mask = ~mask;
-            h0 = (h0 & mask) | g0;
-            h1 = (h1 & mask) | g1;
-            h2 = (h2 & mask) | g2;
-            h3 = (h3 & mask) | g3;
-            h4 = (h4 & mask) | g4;
-
-            h0 = h0 | (h1 << 26);
-            h1 = (h1 >> 6) | (h2 << 20);
-            h2 = (h2 >> 12) | (h3 << 14);
-            h3 = (h3 >> 18) | (h4 << 8);
-
-            ulong f = (ulong)h0 + _p0;
-            h0 = (uint)f;
-            f = (ulong)h1 + _p1 + (f >> 32);
-            h1 = (uint)f;
-            f = (ulong)h2 + _p2 + (f >> 32);
-            h2 = (uint)f;
-            f = (ulong)h3 + _p3 + (f >> 32);
-            h3 = (uint)f;
-
-            BinaryPrimitives.WriteUInt32LittleEndian(tag, h0);
-            BinaryPrimitives.WriteUInt32LittleEndian(tag[4..], h1);
-            BinaryPrimitives.WriteUInt32LittleEndian(tag[8..], h2);
-            BinaryPrimitives.WriteUInt32LittleEndian(tag[12..], h3);
+            ulong h0 = _h0, h1 = _h1, h2 = _h2;
+            // t = h - (2^130 - 5); keep h when the subtraction borrows.
+            ulong t0 = h0 - 0xFFFFFFFFFFFFFFFBUL;
+            ulong b = ((~h0 & 0xFFFFFFFFFFFFFFFBUL) | ((~h0 | 0xFFFFFFFFFFFFFFFBUL) & t0)) >> 63;
+            ulong t1 = h1 - 0xFFFFFFFFFFFFFFFFUL - b;
+            b = ((~h1 & 0xFFFFFFFFFFFFFFFFUL) | ((~h1 | 0xFFFFFFFFFFFFFFFFUL) & t1)) >> 63;
+            ulong t2 = h2 - 3 - b;
+            b = ((~h2 & 3) | ((~h2 | 3) & t2)) >> 63;
+            ulong keep = ~(b - 1);
+            h0 = (keep & h0) | (~keep & t0);
+            h1 = (keep & h1) | (~keep & t1);
+            h0 = Add(h0, _s0, 0, out ulong c);
+            h1 = h1 + _s1 + c;
+            BinaryPrimitives.WriteUInt64LittleEndian(tag, h0);
+            BinaryPrimitives.WriteUInt64LittleEndian(tag[8..], h1);
             this = default;
         }
     }
 }
 
 /// <summary>
-/// A transport-key AEAD (a keypair's send or receive cipher.AEAD). It uses
-/// the platform's ChaCha20Poly1305 when supported and the managed one
-/// otherwise. The platform object is not thread-safe, so each caller rents an
-/// instance; Dispose zeroes the key and frees every idle instance.
+/// A transport-key AEAD (a keypair's send or receive cipher.AEAD) over the
+/// managed ChaCha20-Poly1305. It is safe for concurrent use; Dispose zeroes
+/// the key, after which Seal and Open fail.
 /// </summary>
 public sealed class TransportAead : IDisposable
 {
-    private const int Slots = 8;
-
-    // UseNative is false on platforms without ChaCha20Poly1305; tests force
-    // the managed path through ForceManagedForTest.
-    private static readonly bool NativeSupported = ChaCha20Poly1305.IsSupported;
-
-    internal static bool ForceManagedForTest;
-
     private readonly byte[] _key = new byte[ChaChaPoly.KeySize];
-    private readonly ChaCha20Poly1305?[] _slots = new ChaCha20Poly1305?[Slots];
-    private readonly bool _native;
     private int _disposed;
 
     /// <summary>Copies key; the caller zeroes its copy.</summary>
-    public TransportAead(ReadOnlySpan<byte> key)
-    {
-        key.CopyTo(_key);
-        _native = NativeSupported && !ForceManagedForTest;
-    }
-
-    /// <summary>Whether the platform AEAD serves this key.</summary>
-    public bool IsNative => _native;
+    public TransportAead(ReadOnlySpan<byte> key) => key.CopyTo(_key);
 
     /// <summary>
     /// Encrypts plaintext into dst and appends the tag (Seal). dst may equal
@@ -483,119 +541,30 @@ public sealed class TransportAead : IDisposable
     /// </summary>
     public bool Seal(ReadOnlySpan<byte> nonce, ReadOnlySpan<byte> plaintext, Span<byte> dst)
     {
-        if (!_native)
-        {
-            if (Volatile.Read(ref _disposed) != 0)
-            {
-                return false;
-            }
-            ChaChaPoly.Seal(_key, nonce, plaintext, default, dst);
-            return true;
-        }
-        ChaCha20Poly1305? c = Rent();
-        if (c is null)
+        if (Volatile.Read(ref _disposed) != 0)
         {
             return false;
         }
-        c.Encrypt(nonce, plaintext, dst[..plaintext.Length], dst.Slice(plaintext.Length, ChaChaPoly.TagSize));
-        Return(c);
+        ChaChaPoly.Seal(_key, nonce, plaintext, default, dst);
         return true;
     }
 
     /// <summary>Authenticates and decrypts ciphertext into dst (Open); false on failure.</summary>
     public bool Open(ReadOnlySpan<byte> nonce, ReadOnlySpan<byte> ciphertext, Span<byte> dst)
     {
-        if (ciphertext.Length < ChaChaPoly.TagSize)
+        if (Volatile.Read(ref _disposed) != 0)
         {
             return false;
         }
-        if (!_native)
-        {
-            if (Volatile.Read(ref _disposed) != 0)
-            {
-                return false;
-            }
-            return ChaChaPoly.Open(_key, nonce, ciphertext, default, dst);
-        }
-        ChaCha20Poly1305? c = Rent();
-        if (c is null)
-        {
-            return false;
-        }
-        int n = ciphertext.Length - ChaChaPoly.TagSize;
-        bool ok = true;
-        try
-        {
-            c.Decrypt(nonce, ciphertext[..n], ciphertext[n..], dst[..n]);
-        }
-        catch (AuthenticationTagMismatchException)
-        {
-            ok = false;
-        }
-        Return(c);
-        return ok;
+        return ChaChaPoly.Open(_key, nonce, ciphertext, default, dst);
     }
 
-    private ChaCha20Poly1305? Rent()
-    {
-        for (int i = 0; i < Slots; i++)
-        {
-            ChaCha20Poly1305? c = Interlocked.Exchange(ref _slots[i], null);
-            if (c is not null)
-            {
-                return c;
-            }
-        }
-        return Create();
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private ChaCha20Poly1305? Create()
-    {
-        lock (_key)
-        {
-            if (_disposed != 0)
-            {
-                return null;
-            }
-            return new ChaCha20Poly1305(_key);
-        }
-    }
-
-    private void Return(ChaCha20Poly1305 c)
-    {
-        if (Volatile.Read(ref _disposed) == 0)
-        {
-            for (int i = 0; i < Slots; i++)
-            {
-                if (Interlocked.CompareExchange(ref _slots[i], c, null) is null)
-                {
-                    if (Volatile.Read(ref _disposed) == 0 || Interlocked.Exchange(ref _slots[i], null) is null)
-                    {
-                        return;
-                    }
-                    break;
-                }
-            }
-        }
-        c.Dispose();
-    }
-
-    /// <summary>Zeroes the key and frees idle instances; rented ones are freed on return.</summary>
+    /// <summary>Zeroes the key. The keypair's reference count makes this the last use.</summary>
     public void Dispose()
     {
-        lock (_key)
+        if (Interlocked.Exchange(ref _disposed, 1) == 0)
         {
-            if (_disposed != 0)
-            {
-                return;
-            }
-            Volatile.Write(ref _disposed, 1);
             CryptographicOperations.ZeroMemory(_key);
-        }
-        for (int i = 0; i < Slots; i++)
-        {
-            Interlocked.Exchange(ref _slots[i], null)?.Dispose();
         }
     }
 }

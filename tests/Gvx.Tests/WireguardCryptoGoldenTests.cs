@@ -73,9 +73,9 @@ public class WireguardCryptoGoldenTests
                     if (f[3] == "-")
                     {
                         // The transport AEAD has no additional data: check it too.
-                        TransportAead.ForceManagedForTest = forceManaged;
+                        ChaChaPoly.ForceScalarForTest = forceManaged;
                         using var t = new TransportAead(H(f[1]));
-                        TransportAead.ForceManagedForTest = false;
+                        ChaChaPoly.ForceScalarForTest = false;
                         byte[] ct2 = new byte[pt.Length + 16];
                         Assert.True(t.Seal(H(f[2]), pt, ct2));
                         byte[] back = new byte[pt.Length];
@@ -98,9 +98,9 @@ public class WireguardCryptoGoldenTests
                         : ChaChaPoly.OpenX(H(f[1]), H(f[2]), ct, H(f[3]), pt);
                     if (f[0] == "open" && f[3] == "-")
                     {
-                        TransportAead.ForceManagedForTest = forceManaged;
+                        ChaChaPoly.ForceScalarForTest = forceManaged;
                         using var t = new TransportAead(H(f[1]));
-                        TransportAead.ForceManagedForTest = false;
+                        ChaChaPoly.ForceScalarForTest = false;
                         byte[] pt2 = new byte[pt.Length];
                         Assert.Equal(ok, t.Open(H(f[2]), ct, pt2));
                     }
