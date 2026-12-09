@@ -186,6 +186,7 @@ PORTED = {
     "runsc/cli": "Gvx.Runsc/Cli/",
     "runsc/cli/maincli": "Gvx.Runsc/Cli/",
     "runsc/cli/sentrycli": "Gvx.Runsc/Cli/",
+    "cmd/rungvx": "tools/Gvx.Rungvx.Cli/ (Native AOT)",
     "runsc/cmd/profile": "Gvx.Runsc/Cmd/Profile/",
     "runsc/cmd/trace": "Gvx.Runsc/Cmd/Trace/",
     "runsc/cmd/nvproxy": "Gvx.Runsc/Cmd/Nvproxy/",
@@ -341,6 +342,7 @@ PORTED = {
     "pkg/tcpip/network/internal/ip": "Gvx.Tcpip/Network/Internal/Ip/ (DAD and GMP Restore included)",
 }
 PARTIAL = {
+    "pkg/rungvx": "Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine); remaining: push (OCI push is not ported), and running restore (gvx.Restore is not ported)",
     "pkg/gvx": "Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files, the Windows and macOS terminal, the Windows volume directory junction, the macOS and Windows volume store stat, the macOS ephemeral staging file, the extension SPI and runner with helper processes on Linux, macOS, and Windows); remaining: checkpoint and restore (with the checkpoint control methods), rpcfs mounts (mount.serve), hostfs bind attachment by descriptor, WireGuard mode",
     "pkg/sentry/socket/hostinet": "Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore",
     "runsc/boot": "Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of overlay filestores, host networking, and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log",

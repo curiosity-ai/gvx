@@ -13,6 +13,7 @@
 //	go run . stateify-cs <dir> <types> Generate the Sentry checkpoint state model.
 //	go run . sandboxe2e-kit <dir>   Build the Go runsc and the probes for the sandbox harness.
 //	go run . gvxboot-kit <dir>      Build the pkg/gvx driver and the probe for the gvx boot harness.
+//	go run . rungvx-kit <dir>       Build the Go rungvx, the probe, and an image archive for the rungvx harness.
 //	go run . rungvx-cs <out.cs>     Generate the rungvx completion scripts.
 package main
 
@@ -56,6 +57,8 @@ func main() {
 		err = genSandboxE2EKit(os.Args[2])
 	case "gvxboot-kit":
 		err = genGvxBootKit(os.Args[2])
+	case "rungvx-kit":
+		err = genRungvxKit(os.Args[2])
 	case "stateify-cs":
 		if len(os.Args) < 4 {
 			err = fmt.Errorf("usage: oracle stateify-cs <cs-out-dir> <types-file>")

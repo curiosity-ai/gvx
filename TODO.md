@@ -13,7 +13,7 @@ This file tracks the C# port of `.references/` (about 929,000 in-scope non-test 
 - [x] Code generator replacing `tools/gostateify` (`*_state_autogen.go`): a Roslyn source generator that emits checkpoint save and load code.
 - [x] Replace `go_marshal` (`*_abi_autogen_unsafe.go`): `oracle/abigen.go` emits blittable structs; `Marshaller` generics replace per-type methods.
 - [ ] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist`, `segment` sets, `refs`.
-- [ ] Native AOT publishing for `rungvx` with trimming warnings as errors.
+- [x] Native AOT publishing for `rungvx` with trimming warnings as errors (`tools/Gvx.Rungvx.Cli`, `IlcTreatWarningsAsErrors`).
 - [x] Native AOT publishing for `runsc` and `gvisor_sentry` (`tools/Directory.Build.props`: non-PIE, no dehydration). `runsc --version` takes 3.5 ms, as Go does.
 - [x] Source-generate the `Gvx.Specs` type model (`SpecGenerator` in `Gvx.State.Generators`). Reading the spec cost 5 ms per process under Native AOT, against 0.7 ms in Go; the timeline step now takes 0.3 ms.
 
@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 324 of 382 packages, 570859 of 914722 non-test Go lines (62.41%).
+Ported: 325 of 382 packages, 570885 of 914722 non-test Go lines (62.41%).
 
 ### Level 0
 
@@ -506,12 +506,12 @@ Ported: 324 of 382 packages, 570859 of 914722 non-test Go lines (62.41%).
 
 - [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
 - [ ] `pkg/gvx/exttest` (222 lines)
-- [ ] `pkg/rungvx` (12888 lines)
+- [ ] `pkg/rungvx` (12888 lines): partial, `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine); remaining: push (OCI push is not ported), and running restore (gvx.Restore is not ported)`
 - [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of overlay filestores, host networking, and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy, tpuproxy, RDMA, plugin networks, NAT blob, compat log`
 
 ### Level 29
 
-- [ ] `cmd/rungvx` (26 lines)
+- [x] `cmd/rungvx` (26 lines): `tools/Gvx.Rungvx.Cli/ (Native AOT)`
 - [ ] `runsc/cmd/sentry/sentrycmd` (1631 lines): partial, `Gvx.Runsc/Cmd/Sentry/Sentrycmd/; remaining: nvproxy host probes`
 
 ### Level 30
