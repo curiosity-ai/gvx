@@ -509,6 +509,21 @@ func (s *devptsState) op(t *testing.T, line string) {
 		if err := s.importHost(imported, "h"+fs[1], true); err != nil {
 			fmt.Fprintf(f.w, "= drv %d\n", kernelErrno(err))
 		}
+	case "hsock":
+		// hsock NAME: imports one end of a host Unix stream socket pair; the
+		// driver keeps the other.
+		fmt.Fprintf(f.w, "> %s\n", line)
+		sp, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, 0)
+		if err != nil {
+			t.Fatalf("Socketpair: %v", err)
+		}
+		if err := unix.SetNonblock(sp[1], true); err != nil {
+			t.Fatalf("SetNonblock: %v", err)
+		}
+		s.hosts[fs[1]] = &devptsHost{fd: sp[1]}
+		if err := s.importHost(sp[0], "h"+fs[1], true); err != nil {
+			fmt.Fprintf(f.w, "= drv %d\n", kernelErrno(err))
+		}
 	case "hfile":
 		// hfile NAME SIZE: imports a temporary file of SIZE pattern bytes.
 		fmt.Fprintf(f.w, "> %s\n", line)
@@ -973,6 +988,22 @@ var devptsHostScript = []string{
 	"fdimport 7 c",
 	"write 1 7 s:imp",
 	"read 1 0 8",
+	// A host Unix socket imports as a sentry Unix socket over the host fd.
+	"hsock s",
+	"hwrite s s:ping",
+	"poll 1 3",
+	"ioctl 1 3 0x541b - 4",
+	"read 1 3 64",
+	"write 1 3 s:pong",
+	"hread s 64",
+	"fl 1 3 0x800",
+	"read 1 3 64",
+	"hwrite s s:tail",
+	"hclose s",
+	"read 1 3 64",
+	"read 1 3 64",
+	"poll 1 3",
+	"close 1 3",
 	"killall 0",
 }
 

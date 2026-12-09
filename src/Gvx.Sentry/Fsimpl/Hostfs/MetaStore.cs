@@ -173,7 +173,7 @@ internal sealed class MetaLockHandle
     {
         while (true)
         {
-            int r = Posix.Flock(fd, op);
+            int r = HostSys.Flock(fd, op);
             if (r != -(int)Errno.EINTR)
             {
                 return HostRoot.FromResult(r);
@@ -388,7 +388,7 @@ public sealed partial class Workspace
             if (r < 0)
             {
                 data = [];
-                return (Errno)(-r);
+                return HostSys.Err(r);
             }
             if (r == 0)
             {

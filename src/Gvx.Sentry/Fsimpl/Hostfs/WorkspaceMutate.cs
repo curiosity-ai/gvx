@@ -825,9 +825,14 @@ public sealed partial class Workspace
     private static bool IsSymlinkFallbackError(Errno err) =>
         err == ErrHostUnsupported || err is Errno.ENAMETOOLONG or Errno.EILSEQ or Errno.EOPNOTSUPP;
 
-    /// <summary>canMaterializeSymlinkLocked: only SymlinkContained and SymlinkHost materialize, never on Windows.</summary>
+    /// <summary>
+    /// canMaterializeSymlinkLocked: only SymlinkContained and SymlinkHost
+    /// materialize, never on Windows, and on macOS only targets that APFS
+    /// stores (at most darwinMaxSymlinkTargetLen bytes).
+    /// </summary>
     private bool CanMaterializeSymlinkLocked(string rel, string leaf, string target) =>
         (SymlinkModeValue == SymlinkContained || SymlinkModeValue == SymlinkHost) && !OperatingSystem.IsWindows() &&
+        !(HostSys.Darwin && target.Length > DarwinLayout.MaxSymlinkTargetLen) &&
         HostSymlinkSafeAtLocked(rel, leaf, target, null, null);
 
     /// <summary>hostSymlinkVerbatimLocked: PermHost with SymlinkHost writes the target unchanged.</summary>

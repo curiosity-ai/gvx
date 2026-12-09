@@ -276,6 +276,29 @@ public sealed class StateFile
         return dev == System.Runtime.InteropServices.MemoryMarshal.Read<ulong>(st) && ino == System.Runtime.InteropServices.MemoryMarshal.Read<ulong>(st[8..]);
     }
 
+    /// <summary>
+    /// Stats the state file (Go: Stat). Returns the error number and, on
+    /// success, the fields that the metric server compares.
+    /// </summary>
+    public Errno Stat(out StateFileStat info)
+    {
+        Span<byte> st = stackalloc byte[256];
+        int r = Posix.Fstatat(LinuxAbi.AT_FDCWD, GoOs.CString(StatePath()), st, 0);
+        if (r < 0)
+        {
+            info = default;
+            return Gvx.Host.HostErrno.FromResult(r);
+        }
+        // struct stat puts these fields at the same offsets on amd64 and arm64.
+        info = new StateFileStat(
+            System.Runtime.InteropServices.MemoryMarshal.Read<ulong>(st),
+            System.Runtime.InteropServices.MemoryMarshal.Read<ulong>(st[8..]),
+            System.Runtime.InteropServices.MemoryMarshal.Read<long>(st[48..]),
+            System.Runtime.InteropServices.MemoryMarshal.Read<long>(st[88..]),
+            System.Runtime.InteropServices.MemoryMarshal.Read<long>(st[96..]));
+        return Errno.NOERRNO;
+    }
+
     internal void SetLoaded(GoFile? f)
     {
         _loaded?.Dispose();
@@ -435,3 +458,6 @@ public sealed class StateFile
 
 /// <summary>os.ErrNotExist.</summary>
 public sealed class GoNotExistException() : RunscException("file does not exist");
+
+/// <summary>What <see cref="StateFile.Stat"/> reports: the device, inode, size, and modification time.</summary>
+public readonly record struct StateFileStat(ulong Dev, ulong Ino, long Size, long MtimeSec, long MtimeNsec);

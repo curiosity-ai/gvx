@@ -80,12 +80,17 @@ public sealed partial class Workspace
             return null;
         }
         bool externalMeta = !HostPaths.SameHostPath(HostPaths.Dir(metaPath), workspaceDir);
-        int fd = Posix.Openat(-100, HostPaths.CPath(workspaceDir), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
+        int fd = Posix.Openat(HostRoot.AT_FDCWD, HostPaths.CPath(workspaceDir), HostRoot.O_RDONLY | HostRoot.O_DIRECTORY | HostRoot.O_CLOEXEC, 0);
         if (fd < 0)
         {
-            return $"hostfs: resolve the records of {metaPath}: open {workspaceDir}: {GoErrText((Errno)(-fd))}";
+            return $"hostfs: resolve the records of {metaPath}: open {workspaceDir}: {GoErrText(HostSys.Err(fd))}";
         }
         var host = new HostRoot(fd, "");
+        if (host.ProbeVolume() is { } perr)
+        {
+            host.Close();
+            return $"hostfs: resolve the records of {metaPath}: {perr}";
+        }
         try
         {
             Errno serr = host.Lstat(".", out HostInfo info);

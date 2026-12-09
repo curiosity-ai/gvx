@@ -1,9 +1,16 @@
 // Replays oracle/golden_hostinet.go (tests/golden/hostinet/sockopt.txt): the
 // real GetSockOpt and SetSockOpt of pkg/sentry/socket/hostinet on sockets
 // whose descriptor is /dev/null (options that pass the checks fail on the
-// host with ENOTSOCK) or absent, and isOversizedPing.
+// host with ENOTSOCK) or absent, and isOversizedPing. parse.txt pins the
+// parsers of the host Stack (readTCPBufferSizeFile, readPortRangeFile,
+// Statistics, extractRoutes) and parseUnixControlMessages.
 
 using System.Buffers.Binary;
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Text;
+using Gvx.Marshalling;
+using Gvx.Sentry.Inet;
 using Gvx.Abi;
 using Gvx.Errors;
 using Gvx.Interop;
@@ -111,5 +118,217 @@ public sealed class HostinetGoldenTests
             }
         });
         Assert.Equal(0, bytes);
+    }
+
+    private static string Hex(ReadOnlySpan<byte> b) => Convert.ToHexStringLower(b);
+
+    private static string Hex(IMarshallable m)
+    {
+        var b = new byte[m.SizeBytes()];
+        m.MarshalBytes(b);
+        return Hex(b);
+    }
+
+    private static string List(ReadOnlySpan<ulong> v)
+    {
+        var parts = new string[v.Length];
+        for (int i = 0; i < v.Length; i++)
+        {
+            parts[i] = v[i].ToString(CultureInfo.InvariantCulture);
+        }
+        return "[" + string.Join(' ', parts) + "]";
+    }
+
+    private static string Stat(string kind, string arg, string devFile, string snmpFile)
+    {
+        bool dev = kind == "dev";
+        using var fh = File.OpenHandle(dev ? devFile : snmpFile);
+        string raw = Stack.GetLine(fh, arg, !dev);
+        string? err;
+        string ok;
+        switch (kind)
+        {
+            case "dev":
+                {
+                    var v = new StatDev();
+                    err = Stack.StatisticsError(v, raw, false);
+                    ok = List(v);
+                    break;
+                }
+            case "ip":
+                {
+                    var v = new StatSNMPIP();
+                    err = Stack.StatisticsError(v, raw, false);
+                    ok = List(v);
+                    break;
+                }
+            case "icmp":
+                {
+                    var v = new StatSNMPICMP();
+                    err = Stack.StatisticsError(v, raw, false);
+                    ok = List(v);
+                    break;
+                }
+            case "tcp":
+                {
+                    var v = new StatSNMPTCP();
+                    err = Stack.StatisticsError(v, raw, true);
+                    ok = List(v);
+                    break;
+                }
+            case "udp":
+                {
+                    var v = new StatSNMPUDP();
+                    err = Stack.StatisticsError(v, raw, false);
+                    ok = List(v);
+                    break;
+                }
+            default:
+                {
+                    var v = new StatSNMPUDPLite();
+                    err = Stack.StatisticsError(v, raw, false);
+                    ok = List(v);
+                    break;
+                }
+        }
+        return err is null ? "ok " + ok : "err " + err;
+    }
+
+    [Fact]
+    public void ParsersMatchGo()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+        string[] golden = Golden.Lines("hostinet", "parse.txt");
+        string dir = Directory.CreateTempSubdirectory("sock-hostinet-").FullName;
+        try
+        {
+            string file = Path.Combine(dir, "f");
+            string devFile = Path.Combine(dir, "dev"), snmpFile = Path.Combine(dir, "snmp");
+            var got = new List<string>();
+            foreach (string line in golden)
+            {
+                string[] f = line.Split(' ');
+                switch (f[0])
+                {
+                    case "tcpbuf":
+                        {
+                            File.WriteAllBytes(file, Convert.FromHexString(f[1]));
+                            string? err = Stack.ReadTCPBufferSizeFile(file, out TCPBufferSize v);
+                            got.Add(err is null ? $"tcpbuf {f[1]} ok {v.Min} {v.Default} {v.Max}" : $"tcpbuf {f[1]} err {err.Replace(file, "FILE", StringComparison.Ordinal)}");
+                            break;
+                        }
+                    case "ports" when f[1] == "missing":
+                        {
+                            string? err = Stack.ReadPortRangeFile(Path.Combine(dir, "missing"), out _);
+                            got.Add($"ports missing err {err!.Replace(dir, "DIR", StringComparison.Ordinal)}");
+                            break;
+                        }
+                    case "ports":
+                        {
+                            File.WriteAllBytes(file, Convert.FromHexString(f[1]));
+                            string? err = Stack.ReadPortRangeFile(file, out var v);
+                            got.Add(err is null ? $"ports {f[1]} ok {v.Start} {v.End}" : $"ports {f[1]} err {err.Replace(file, "FILE", StringComparison.Ordinal)}");
+                            break;
+                        }
+                    case "statfile":
+                        File.WriteAllBytes(f[1] == "dev" ? devFile : snmpFile, Convert.FromHexString(f[2]));
+                        got.Add(line);
+                        break;
+                    case "stat":
+                        got.Add($"stat {f[1]} {f[2]} {Stat(f[1], f[2], devFile, snmpFile)}");
+                        break;
+                    case "routes":
+                        Routes(f[1], got);
+                        break;
+                    case "route":
+                        // Printed by the routes line before it.
+                        break;
+                    case "cmsg":
+                        got.Add(Cmsg(f[1]));
+                        break;
+                    default:
+                        throw new InvalidOperationException(line);
+                }
+            }
+            Assert.Equal(golden, got);
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    private static void Routes(string hex, List<string> got)
+    {
+        string line = "routes " + hex;
+        if (HostNetlink.ParseNetlinkMessage(Convert.FromHexString(hex), out List<NetlinkMessage> msgs) is var perr && perr != Errno.NOERRNO)
+        {
+            got.Add($"{line} perr {perr.Message()}");
+            return;
+        }
+        Route[]? routes = HostNetlink.ExtractRoutes(msgs, out string? err);
+        if (routes is null)
+        {
+            got.Add($"{line} err {err}");
+            return;
+        }
+        got.Add($"{line} ok {routes.Length}");
+        foreach (Route r in routes)
+        {
+            got.Add($"route {r.Family} {r.DstLen} {r.SrcLen} {r.TOS} {r.Table} {r.Protocol} {r.Scope} {r.Type} 0x{r.Flags:x} dst={Hex(r.DstAddr)} src={Hex(r.SrcAddr)} gw={Hex(r.GatewayAddr)} oif={r.OutputInterface}");
+        }
+    }
+
+    private static string Cmsg(string hex)
+    {
+        if (!Hostinet.ParseControlMessages(Convert.FromHexString(hex), out Sentry.Socket.IPControlMessages c))
+        {
+            return $"cmsg {hex} err {(int)Errno.EINVAL}";
+        }
+        var o = new List<string>();
+        if (c.HasTimestamp)
+        {
+            o.Add($"ts={(c.Timestamp - DateTime.UnixEpoch).Ticks * 100}");
+        }
+        if (c.HasInq)
+        {
+            o.Add($"inq={c.Inq}");
+        }
+        if (c.HasTOS)
+        {
+            o.Add($"tos={c.TOS}");
+        }
+        if (c.HasTTL)
+        {
+            o.Add($"ttl={c.TTL}");
+        }
+        if (c.HasHopLimit)
+        {
+            o.Add($"hop={c.HopLimit}");
+        }
+        if (c.HasTClass)
+        {
+            o.Add($"tclass={c.TClass}");
+        }
+        if (c.HasIPPacketInfo)
+        {
+            o.Add($"pktinfo={Hex(Marshaller.Marshal(c.PacketInfo))}");
+        }
+        if (c.HasIPv6PacketInfo)
+        {
+            o.Add($"pktinfo6={Hex(Marshaller.Marshal(c.IPv6PacketInfo))}");
+        }
+        if (c.OriginalDstAddress is { } a)
+        {
+            o.Add($"origdst={Hex(a)}");
+        }
+        if (c.SockErr is { } e)
+        {
+            o.Add($"sockerr={Hex(e)}");
+        }
+        return $"cmsg {hex} ok {string.Join(' ', o)}";
     }
 }
