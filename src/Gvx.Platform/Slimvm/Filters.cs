@@ -1,5 +1,5 @@
-// Port of pkg/sentry/platform/slimvm/filters_amd64.go. The SlimVM engine is
-// not ported; runsc/boot/filter precompiles its seccomp rules on amd64.
+// Port of pkg/sentry/platform/slimvm/filters_amd64.go: the seccomp rules of
+// the SlimVM platform, which runsc/boot/filter precompiles on amd64.
 
 using Gvx.Abi;
 using Gvx.Seccomp;
