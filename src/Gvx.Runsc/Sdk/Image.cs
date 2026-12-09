@@ -357,8 +357,19 @@ public static partial class GvxSdk
         }
         if (HostFiles.TryStat(image, out HostStat st) == Errors.Errno.NOERRNO && !st.IsDir)
         {
-            // oci.LoadArchiveTar (pkg/oci/archive.go) is not ported yet.
-            throw new GvxException($"gvx: image archive {GoText.Quote(image)}: OCI archive loading is not ported to C# yet");
+            FileStream f;
+            try
+            {
+                f = new FileStream(image, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1, FileOptions.None);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                throw GvxErrors.Errorf($"gvx: open image archive {GoText.Quote(image)}: {OciErrors.PathError("open", image, e).Message}", e);
+            }
+            using (f)
+            {
+                return LayerCache.LoadArchiveTar(f, cache, arch);
+            }
         }
         bool explicitRegistry = baseURL.Length != 0;
         Reference reference;

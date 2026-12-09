@@ -20,6 +20,8 @@
     <!-- Go: runsc/sandbox/bpf embeds these prebuilt eBPF objects. -->
     <EmbeddedResource Include="..\..\.references\runsc\sandbox\bpf\af_xdp_ebpf.o" LogicalName="af_xdp_ebpf.o" />
     <EmbeddedResource Include="..\..\.references\runsc\sandbox\bpf\tunnel_veth_ebpf.o" LogicalName="tunnel_veth_ebpf.o" />
+    <!-- Go: pkg/rungvx embeds licenses/THIRD_PARTY_LICENSES.txt for `rungvx license`. -->
+    <EmbeddedResource Include="..\..\.references\pkg\rungvx\licenses\THIRD_PARTY_LICENSES.txt" LogicalName="THIRD_PARTY_LICENSES.txt" />
   </ItemGroup>
 
 </Project>

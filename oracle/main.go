@@ -13,6 +13,7 @@
 //	go run . stateify-cs <dir> <types> Generate the Sentry checkpoint state model.
 //	go run . sandboxe2e-kit <dir>   Build the Go runsc and the probes for the sandbox harness.
 //	go run . gvxboot-kit <dir>      Build the pkg/gvx driver and the probe for the gvx boot harness.
+//	go run . rungvx-cs <out.cs>     Generate the rungvx completion scripts.
 package main
 
 import (
@@ -61,6 +62,8 @@ func main() {
 			break
 		}
 		err = genStateifyCS(os.Args[2], os.Args[3])
+	case "rungvx-cs":
+		err = genRungvxCS(os.Args[2])
 	case "proto-descriptors":
 		err = genProtoDescriptors(os.Args[2])
 	default:

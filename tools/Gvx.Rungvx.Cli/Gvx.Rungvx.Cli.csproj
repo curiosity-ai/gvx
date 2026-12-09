@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The rungvx executable (Go: cmd/rungvx/main.go). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>rungvx</AssemblyName>
+    <RootNamespace>Gvx.Rungvx.CliMain</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- Trimming warnings are errors for the shipped CLI (TODO.md section 1). -->
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Runsc\Gvx.Runsc.csproj" />
+  </ItemGroup>
+
+</Project>
