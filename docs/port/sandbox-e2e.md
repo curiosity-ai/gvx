@@ -97,3 +97,7 @@ GVX_BOOT_E2E_RUNTIME=go scripts/gvx-boot-e2e.sh   # check the harness with the G
 scripts/gvx-boot-e2e.sh bench           # boot-to-exit time and the bytes each driver allocates
 GVX_GOLDEN_ONLY=gvxboot scripts/gen.sh  # regenerate the goldens
 ```
+
+### Boot-to-exit results
+
+Measured on 2026-12-09 with `scripts/gvx-boot-e2e.sh bench`'s workload (`-binary sandboxprobe -- exit 0`), 60 interleaved runs per driver on a 4-core host under a load average near 27, so the spread is wide: Go median 136 ms (p25 120, p75 167), C# median 161 ms (p25 142, p75 190). One boot allocates 13.6 MB in Go (18.6k objects) and 12.9 MB in .NET. Of the C# `New`, about 30 ms is the compile of the single-binary layer into the EROFS cache (Go compiles it on every boot too, because the layer has no digest), and the rest of the gap is in `New`; `Run` takes 17 to 40 ms and `Close` under 1 ms. The gap is open: compare the layer compile with the `BenchmarkOci` twins before tuning the boot path.
