@@ -151,10 +151,11 @@ func kernelHostOp(f *kernelFixture, line string) {
 func kernelRestoreContext(f *kernelFixture, ctx context.Context) context.Context {
 	ctx = kernelExt4RestoreContext(f, ctx)
 	imports := kernelHostImports[f]
-	if len(imports) == 0 {
+	if len(imports) == 0 && len(kernelGoferMounts[f]) == 0 {
 		return ctx
 	}
 	fdmap := make(map[checkpoint.ResourceID]int)
+	kernelGoferRestoreFDs(f, fdmap)
 	for _, im := range imports {
 		data := im.data
 		if im.kind == "pipe" {

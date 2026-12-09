@@ -13,6 +13,8 @@ package kernelgolden
 //	fs mkdir <mnt> <path> <mode>              create a directory below a mount's root
 //	fs openat <dirfd> <path> <flags>          open a path relative to a directory fd; print the fd
 //	fs mkdirat <dirfd> <path> <mode>          create a directory relative to a directory fd
+//	fs unlink <mnt> <path>                    unlink a file below a mount's root
+//	fs mknodat <dirfd> <path> <mode> <maj> <min>  create a device file relative to a directory fd
 
 import (
 	"fmt"
@@ -130,10 +132,22 @@ func kernelFsOp(f *kernelFixture, line string) {
 				f.t.Fatalf("NewFDFrom: %v", err)
 			}
 			out = strconv.Itoa(int(fd))
-		case "mknod":
+		case "mknod", "mknodat":
+			var pop *vfs.PathOperation
+			if fs[0] == "mknod" {
+				root := mountRoot(1)
+				pop = &vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse(fs[2])}
+			} else {
+				var done func()
+				pop, done = at(1)
+				defer done()
+			}
+			err := vfsObj.MknodAt(t, creds, pop, &vfs.MknodOptions{Mode: linux.FileMode(n(3)), DevMajor: uint32(n(4)), DevMinor: uint32(n(5))})
+			out = strconv.FormatInt(kernelErrno(err), 10)
+		case "unlink":
 			root := mountRoot(1)
 			pop := vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse(fs[2])}
-			err := vfsObj.MknodAt(t, creds, &pop, &vfs.MknodOptions{Mode: linux.FileMode(n(3)), DevMajor: uint32(n(4)), DevMinor: uint32(n(5))})
+			err := vfsObj.UnlinkAt(t, creds, &pop)
 			out = strconv.FormatInt(kernelErrno(err), 10)
 		case "mkdir", "mkdirat":
 			var pop *vfs.PathOperation

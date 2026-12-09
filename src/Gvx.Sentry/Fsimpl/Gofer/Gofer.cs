@@ -143,7 +143,7 @@ internal enum CharDevicePolicy
 public struct InternalFilesystemOptions
 {
     /// <summary>Reassociates the filesystem with a new server FD on restore.</summary>
-    public string UniqueID;
+    public Gvx.Sentry.Checkpoint.ResourceID UniqueID;
 
     /// <summary>Do not close the server connection when the filesystem is released.</summary>
     public bool LeakConnection;
@@ -209,7 +209,7 @@ internal sealed class StringFixedCache
 }
 
 /// <summary>An LRU cache of unreferenced dentries (Go dentryCache).</summary>
-internal sealed class DentryCache
+internal sealed partial class DentryCache
 {
     // IsGlobal indicates that the cache is shared across filesystems.
     public bool IsGlobal;
@@ -227,7 +227,7 @@ internal sealed class DentryCache
 }
 
 /// <summary>The gofer filesystem type (Go gofer.FilesystemType).</summary>
-public sealed class FilesystemType : IFilesystemType
+public sealed partial class FilesystemType : IFilesystemType
 {
     /// <inheritdoc/>
     public string Name() => Gofer.Name;
@@ -515,10 +515,10 @@ internal sealed partial class Filesystem : IFilesystemImpl
     public readonly VfsFilesystem Vfsfs = new();
 
     // Mf caches regular file contents. Immutable.
-    public readonly MemoryFile Mf;
+    public MemoryFile Mf;
 
     // Immutable options.
-    public readonly FilesystemOptions Opts;
+    public FilesystemOptions Opts;
     public readonly InternalFilesystemOptions Iopts;
 
     // Client is the lisafs client. Immutable once set.

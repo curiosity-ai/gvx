@@ -61,7 +61,7 @@ public delegate Errno WriteAtFunc(IContext ctx, BlockSeq srcs, ulong offset, out
 /// Maps offsets into a Mappable to DirtyInfo, for Mappables that cache data
 /// from another source (Go: fsutil.DirtySet).
 /// </summary>
-public class DirtySet : SegmentSet<ulong, DirtyInfo, DirtySetFunctions>
+public partial class DirtySet : SegmentSet<ulong, DirtyInfo, DirtySetFunctions>
 {
     /// <summary>Removes every segment and subtracts each from the dirty memory accounting.</summary>
     public void RemoveAllAndAccount()

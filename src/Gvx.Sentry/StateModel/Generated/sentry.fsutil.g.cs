@@ -8,6 +8,29 @@ using Gvx.State;
 
 namespace Gvx.Sentry.StateModel.Sentry.Fsutil;
 
+/// <summary>The saved fields of Go pkg/sentry/fsutil.DirtyFlatSegment.</summary>
+[Savable("pkg/sentry/fsutil.DirtyFlatSegment")]
+public partial struct DirtyFlatSegment
+{
+    public ulong Start;
+    public ulong End;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsutil.DirtyInfo Value;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsutil.DirtyInfo.</summary>
+[Savable("pkg/sentry/fsutil.DirtyInfo")]
+public partial struct DirtyInfo
+{
+    public bool Keep;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsutil.DirtySet.</summary>
+[Savable("pkg/sentry/fsutil.DirtySet")]
+public partial struct DirtySet
+{
+    public global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Sentry.Fsutil.DirtyFlatSegment> root;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsutil.FileRangeFlatSegment.</summary>
 [Savable("pkg/sentry/fsutil.FileRangeFlatSegment")]
 public partial struct FileRangeFlatSegment

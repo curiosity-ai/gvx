@@ -344,10 +344,7 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
             m.inodesUsed = S.U64(Volatile.Read(ref _inodesUsed));
             m.allowXattrPrefix = S.Set(_allowXattrPrefix, p => S.S(p));
             m.tarNanosecondTimestamps = TarNanosecondTimestamps;
-            if (OvlWhiteout is not null)
-            {
-                throw new StateException("overlay whiteout files are not saved by the port");
-            }
+            m.ovlWhiteout = OvlWhiteout?.ToModel(s);
             return m;
         }
     }

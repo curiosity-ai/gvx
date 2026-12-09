@@ -122,7 +122,7 @@ public sealed partial class RunscBootGoldenTests
         null => "nil",
         Gvx.Sentry.Fsimpl.Proc.InternalData d => $"proc{{marker={B(d.GVisorMarkerFile)} overrides={V(d.OverrideProcs)} save={B(d.SaveTriggerEnabled)} fscp={B(d.FSCheckpointEnabled)} name={Q(d.ContainerName)} uid={d.ContainerUID.Value} gid={d.ContainerGID.Value}}}",
         Gvx.Sentry.Fsimpl.Sys.InternalData d => $"sys{{product={Q(d.ProductName)} tpu={B(d.EnableTPUProxyPaths)}}}",
-        Gvx.Sentry.Fsimpl.Gofer.InternalFilesystemOptions d => $"gofer{{{d.UniqueID}}}",
+        Gvx.Sentry.Fsimpl.Gofer.InternalFilesystemOptions d => $"gofer{{{d.UniqueID.Path}}}",
         Gvx.Sentry.Fsimpl.Erofs.InternalFilesystemOptions d => $"erofs{{{d.UniqueID.ContainerName}:{d.UniqueID.Path}}}",
         Gvx.Sentry.Fsimpl.Tmpfs.FilesystemOpts => "tmpfs{}",
         _ => v.GetType().Name,

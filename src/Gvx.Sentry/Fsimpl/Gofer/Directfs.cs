@@ -189,7 +189,7 @@ internal sealed partial class Filesystem
 /// sockets and for xattr syscalls on sockets and symlinks, which reject their
 /// O_PATH control FDs.
 /// </summary>
-internal sealed class DirectfsInode(Filesystem fs, int controlFD) : Inode(fs)
+internal sealed partial class DirectfsInode(Filesystem fs, int controlFD) : Inode(fs)
 {
     // Go hostOpenFlags.
     private static readonly int s_hostOpenFlags = Linux.O_NOFOLLOW | Linux.O_CLOEXEC | Linux.O_NOCTTY;

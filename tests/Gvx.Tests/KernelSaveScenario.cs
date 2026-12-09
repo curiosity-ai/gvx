@@ -113,6 +113,19 @@ internal static class KernelSaveScenario
             "fs open 0 1/task/1/children 0", "fs mount devtmpfs", "fs mknod 1 fifo 0o10644 0 0", "fs open 1 fifo 0x802", "sock fwrite 5 6869",
             "fs readlink 2 5", "fs openat 2 0 0x220000",
         ],
+        "gofer" =>
+        [
+            "gofer mount", "fs open 0 file 0x2", "sock fwrite 0 414243", "fs open 0 dir 0x10000", "fs getdents 1", "fs open 0 dir/f2 0",
+            "sock fread 2 4", "fs open 0 new.txt 0x42", "sock fwrite 3 6869", "fs symlink 0 sl file", "fs mkdir 0 newdir 0o755",
+            "fs open 0 gone 0x42", "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
+        ],
+        "goferdirect" =>
+        [
+            "gofer dmount", "fs open 0 hfile 0x2", "sock fwrite 0 414243", "fs open 0 hdir 0x10000", "fs open 0 hdir/inner 0", "sock fread 2 1",
+            "fs open 0 new.txt 0x42", "sock fwrite 3 6869", "fs symlink 0 sl hfile", "fs mkdir 0 newdir 0o755", "fs open 0 gone 0x42",
+            "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
+        ],
+        "whiteout" => ["fs mount devtmpfs", "fs mknod 0 wh1 0o20000 0 0", "fs mknod 0 wh2 0o20000 0 0", "fs open 0 / 0x10000"],
         _ => throw new ArgumentException(name),
     };
 
@@ -208,6 +221,17 @@ internal static class KernelSaveScenario
             "fs readlink 2 0", "fs readlink 2 5", "sock fread 3 64", "sock fread 4 16", "sock fread 5 1", "sock fwrite 5 6a",
             "sock fread 5 16", "fs stat 2 0", "fs openat 2 1 0x1", "close 1 6", "fs stat 2 0",
         ],
+        "gofer" =>
+        [
+            "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs getdents 1", "fs stat 1 f2", "fs readlink 1 ../sl", "sock fwrite 3 21",
+            "fs openat 1 ../new.txt 0", "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../newdir", "fs stat 1 ../gone",
+        ],
+        "goferdirect" =>
+        [
+            "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs stat 1 inner", "fs readlink 1 ../sl", "sock fwrite 3 21",
+            "fs openat 1 ../new.txt 0", "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../new.txt", "fs stat 1 ../gone",
+        ],
+        "whiteout" => ["fs stat 0 wh1", "fs mknodat 0 wh3 0o20000 0 0", "fs stat 0 wh2", "fs stat 0 wh3"],
         _ => null,
     };
 
@@ -245,6 +269,11 @@ internal static class KernelSaveScenario
         if (line.StartsWith("ext4 ", StringComparison.Ordinal))
         {
             KernelSaveExt4.Op(f, line[5..]);
+            return;
+        }
+        if (line.StartsWith("gofer ", StringComparison.Ordinal))
+        {
+            KernelSaveGofer.Op(f, line[6..]);
             return;
         }
         if (line.StartsWith("vfs ", StringComparison.Ordinal))
@@ -460,8 +489,13 @@ internal static class KernelSaveScenario
     }
 
     /// <summary>The context of a restore of a scenario's checkpoint (Go kernelRestoreContext).</summary>
-    public static Func<IContext, IContext> RestoreContext(string name) =>
-        ctx => KernelSaveHost.RestoreContext(Script(name), KernelSaveExt4.RestoreContext(name, Script(name), ctx));
+    public static Func<IContext, IContext> RestoreContext(string name)
+    {
+        // The gofer trees as the scenario's save leaves them; built now,
+        // before the restore starts.
+        Func<IContext, IContext> gofer = KernelSaveGofer.RestoreContext(name, Script(name));
+        return ctx => gofer(KernelSaveHost.RestoreContext(Script(name), KernelSaveExt4.RestoreContext(name, Script(name), ctx)));
+    }
 
     /// <summary>Builds the fixture of a scenario and runs its script; dispose the scope after use.</summary>
     public static KernelTestFixture Build(string name, out IDisposable randomScope)

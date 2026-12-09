@@ -406,3 +406,12 @@ pkg/sentry/fsimpl/ext4lite.inode
 *pkg/sentry/fsimpl/proc.childrenData
 *pkg/sentry/fsimpl/tmpfs.namedPipe
 *pkg/sentry/vfs.opathFD
+*pkg/sentry/fsimpl/gofer.FilesystemType
+*pkg/sentry/fsimpl/gofer.filesystem
+*pkg/sentry/fsimpl/gofer.dentry
+*pkg/sentry/fsimpl/gofer.lisafsInode
+*pkg/sentry/fsimpl/gofer.directfsInode
+*pkg/sentry/fsimpl/gofer.directoryFD
+*pkg/sentry/fsimpl/gofer.regularFileFD
+*pkg/sentry/fsimpl/gofer.specialFileFD
+*pkg/sentry/fsimpl/gofer.endpoint

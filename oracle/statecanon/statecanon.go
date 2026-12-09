@@ -30,9 +30,21 @@ import (
 type canonGraph struct {
 	types   []*wire.Type
 	objects map[uint64]wire.Object
+	// mask, when set, reports struct fields whose text is replaced by "*".
+	mask func(typ, field string) bool
 }
 
+// Mask reports struct fields whose values a canonical text replaces by "*":
+// values that the host gives and that no run can pin, such as host inode
+// numbers. tests/Gvx.Tests/KernelSaveGoldenTests.cs masks the same fields.
+type Mask func(typ, field string) bool
+
 func Text(b []byte, streams int) (string, []byte, error) {
+	return TextMasked(b, streams, nil)
+}
+
+// TextMasked is Text with the fields mask names replaced by "*".
+func TextMasked(b []byte, streams int, mask Mask) (string, []byte, error) {
 	r := bytes.NewReader(b)
 	wr := &wire.Reader{Reader: r}
 	var sb strings.Builder
@@ -44,7 +56,7 @@ func Text(b []byte, streams int) (string, []byte, error) {
 		if !hdr.Object || hdr.Graph {
 			return "", nil, fmt.Errorf("stream %d is not a wire-engine object stream", i)
 		}
-		g := &canonGraph{objects: map[uint64]wire.Object{}}
+		g := &canonGraph{objects: map[uint64]wire.Object{}, mask: mask}
 		for n := uint64(0); n < hdr.Length; {
 			switch x := wire.Load(wr).(type) {
 			case *wire.Type:
@@ -65,11 +77,16 @@ func Text(b []byte, streams int) (string, []byte, error) {
 // SameGraph reports whether two SaveTo outputs encode the same graphs
 // and the same data.
 func SameGraph(a, b []byte) bool {
-	ta, ra, err := Text(a, 2)
+	return SameGraphMasked(a, b, nil)
+}
+
+// SameGraphMasked is SameGraph with the fields mask names left out.
+func SameGraphMasked(a, b []byte, mask Mask) bool {
+	ta, ra, err := TextMasked(a, 2, mask)
 	if err != nil {
 		return false
 	}
-	tb, rb, err := Text(b, 2)
+	tb, rb, err := TextMasked(b, 2, mask)
 	return err == nil && ta == tb && bytes.Equal(ra, rb)
 }
 
@@ -243,8 +260,13 @@ func (r *canonRenderer) render(o wire.Object) {
 			if i > 0 {
 				r.out.WriteString(", ")
 			}
-			r.out.WriteString(r.g.fieldName(uint64(x.TypeID), i))
+			fn := r.g.fieldName(uint64(x.TypeID), i)
+			r.out.WriteString(fn)
 			r.out.WriteString(": ")
+			if r.g.mask != nil && r.g.mask(r.g.typeName(uint64(x.TypeID)), fn) {
+				r.out.WriteString("*")
+				continue
+			}
 			r.render(*x.Field(i))
 		}
 		r.out.WriteString("}")

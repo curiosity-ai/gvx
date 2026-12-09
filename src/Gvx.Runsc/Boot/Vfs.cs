@@ -551,7 +551,7 @@ public sealed partial class Loader
                 {
                     InternalMount = true,
                     Data = string.Join(',', data),
-                    InternalData = new Gvx.Sentry.Fsimpl.Gofer.InternalFilesystemOptions { UniqueID = "/" },
+                    InternalData = new Gvx.Sentry.Fsimpl.Gofer.InternalFilesystemOptions { UniqueID = new Gvx.Sentry.Checkpoint.ResourceID(c.ContainerName, "/") },
                 },
             };
         }
@@ -1204,7 +1204,7 @@ public sealed partial class Loader
                 (mopts, data) = ConsumeMountOptions(mopts, GoferPkg.SupportedMountOptions);
                 data ??= [];
                 data.AddRange(GoferMountData((int)m.GoferFD.Release(), GetMountAccessType(conf, m.Hint), conf, m.Hint is not null && m.Hint.SuppressDirectFS));
-                internalData = new Gvx.Sentry.Fsimpl.Gofer.InternalFilesystemOptions { UniqueID = m.Mount.Destination };
+                internalData = new Gvx.Sentry.Fsimpl.Gofer.InternalFilesystemOptions { UniqueID = new Gvx.Sentry.Checkpoint.ResourceID(containerName, m.Mount.Destination) };
                 break;
             case CgroupfsPkg.Name:
                 (mopts, data) = ConsumeMountOptions(mopts, CgroupfsPkg.SupportedMountOptions);

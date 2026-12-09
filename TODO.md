@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 323 of 382 packages, 558240 of 914722 non-test Go lines (61.03%).
+Ported: 324 of 382 packages, 570859 of 914722 non-test Go lines (62.41%).
 
 ### Level 0
 
@@ -483,7 +483,7 @@ Ported: 323 of 382 packages, 558240 of 914722 non-test Go lines (61.03%).
 ### Level 25
 
 - [x] `pkg/sentry/fdimport` (259 lines): `Gvx.Sentry/Fdimport/`
-- [ ] `pkg/sentry/fsimpl/gofer` (12619 lines): partial, `Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes); remaining: save/restore`
+- [x] `pkg/sentry/fsimpl/gofer` (12619 lines): `Gvx.Sentry/Fsimpl/Gofer/ (lisafs and directfs modes, save and restore through the state model)`
 - [x] `pkg/sentry/socket/netlink/genetlink` (724 lines): `Gvx.Sentry/Socket/Netlink/Genetlink/`
 - [x] `pkg/sentry/socket/netlink/netfilter` (3336 lines): `Gvx.Sentry/Socket/Netlink/Netfilter/`
 - [x] `pkg/sentry/socket/netlink/rdma` (322 lines): `Gvx.Sentry/Socket/Netlink/Rdma/`

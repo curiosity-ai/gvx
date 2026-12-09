@@ -138,6 +138,7 @@ internal static class ModelDispatch
                 ?? Fsimpl.Proc.ProcModels.Model(s, live)
                 ?? Fsimpl.Host.HostModels.Model(s, live)
                 ?? Fsimpl.Ext4lite.Ext4Models.Model(s, live)
+                ?? Fsimpl.Gofer.GoferModels.Model(s, live)
                 ?? Fsimpl.Cgroupfs.CgroupfsModels.Model(s, live)
                 ?? throw new StateException($"{live.GetType().FullName} is not saved by the port"),
         };
@@ -171,6 +172,7 @@ internal static class ModelDispatch
         Vfs.AnonFilesystem a => a.ToModel(s).vfsfs,
         Kernfs.Filesystem k => s.KernfsFilesystemModel(k).vfsfs,
         Fsimpl.Ext4lite.Ext4Filesystem e => e.ToModel(s).vfsfs,
+        Fsimpl.Gofer.Filesystem g => g.ToModel(s).vfsfs,
         _ => throw new StateException($"filesystem {impl.GetType().FullName} is not saved by the port"),
     };
 
@@ -197,6 +199,7 @@ internal static class ModelDispatch
         Kernfs.Dentry k => k.ToModel(s).vfsd,
         Vfs.AnonDentry a => a.ToModel(s).vfsd,
         Fsimpl.Ext4lite.Ext4Dentry e => e.ToModel(s).vfsd,
+        Fsimpl.Gofer.Dentry g => g.ToModel(s).vfsd,
         _ => throw new StateException($"dentry {impl.GetType().FullName} is not saved by the port"),
     };
 
@@ -217,6 +220,9 @@ internal static class ModelDispatch
         Fsimpl.Host.HostFileDescription f => f.ToModel(s).vfsfd,
         Fsimpl.Ext4lite.RegularFD f => f.ToModel(s).fileDescription.vfsfd,
         Fsimpl.Ext4lite.DirFD f => f.ToModel(s).fileDescription.vfsfd,
+        Fsimpl.Gofer.RegularFileFD f => f.ToModel(s).fileDescription.vfsfd,
+        Fsimpl.Gofer.DirectoryFD f => f.ToModel(s).fileDescription.vfsfd,
+        Fsimpl.Gofer.SpecialFileFD f => f.ToModel(s).fileDescription.vfsfd,
         Vfs.EpollInstance ep => ep.ToModel(s).vfsfd,
         Vfs.Inotify i => i.ToModel(s).vfsfd,
         Vfs.OPathFD o => o.ToModel(s).vfsfd,

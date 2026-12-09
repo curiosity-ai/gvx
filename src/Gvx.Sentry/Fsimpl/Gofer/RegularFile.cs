@@ -21,7 +21,7 @@ using static Gvx.Sentry.Fsutil.FileRangeIteratorExtensions;
 namespace Gvx.Sentry.Fsimpl.Gofer;
 
 /// <summary>A regular file description with shared dentry handles (Go regularFileFD).</summary>
-internal sealed class RegularFileFD(FileLocks locks) : GoferFD(locks)
+internal sealed partial class RegularFileFD(FileLocks locks) : GoferFD(locks)
 {
     // The file offset, protected by _mu.
     private readonly SyncLock _mu = new();
