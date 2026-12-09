@@ -102,11 +102,11 @@ public static class ProxyTrust
             }
         }
         bool hadBundle = res.SystemBundle is not null;
-        if (!hadBundle && fs.IsDir("/etc/ssl/certs") && fs.Create(Bundles[0], pemBytes))
+        if (!hadBundle && fs.IsDir("/etc") && fs.Create(Bundles[0], pemBytes))
         {
-            // Images without ca-certificates (debian-slim) still have the
-            // directory; tools that default to the Debian path (apt, curl,
-            // OpenSSL) then trust the proxy, which sees all HTTPS anyway.
+            // Images without ca-certificates (debian-slim, node-slim): tools
+            // that default to the Debian path (apt, curl, OpenSSL) then trust
+            // the proxy, which sees all intercepted HTTPS anyway.
             res.Updated.Add(Bundles[0]);
             res.SystemBundle = Bundles[0];
         }

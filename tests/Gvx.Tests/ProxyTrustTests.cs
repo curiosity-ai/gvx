@@ -255,10 +255,9 @@ public sealed class ProxyTrustTests
         Assert.Contains(new KeyValuePair<string, string>("SSL_CERT_FILE", ProxyTrust.CAPath), res.Env);
         Assert.Equal([ProxyTrust.CAPath], res.Updated);
 
-        // debian-slim: no ca-certificates, but the directory exists.
+        // debian-slim: no ca-certificates and no /etc/ssl.
         var slim = new MemTrustFS();
-        slim.Dirs.Add("/etc/ssl");
-        slim.Dirs.Add("/etc/ssl/certs");
+        slim.Dirs.Add("/etc");
         res = ProxyTrust.Install(slim, s_ca.Value.Der, null);
         Assert.Equal(s_ca.Value.Pem, Encoding.ASCII.GetString(slim.Files["/etc/ssl/certs/ca-certificates.crt"]));
         Assert.Equal("/etc/ssl/certs/ca-certificates.crt", res.SystemBundle);

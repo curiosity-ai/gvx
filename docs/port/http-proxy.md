@@ -148,7 +148,7 @@ The CA is trusted automatically in whatever image runs. At container start, afte
 | OpenSSL CApath | `/etc/ssl/certs/<subject hash>.N` (OpenSSL's `X509_NAME_hash`, checked against `openssl x509 -hash`) |
 | Python | `certifi/cacert.pem` and `pip/_vendor/certifi/cacert.pem` under `site-packages` and `dist-packages` of `/usr/lib`, `/usr/local/lib`, `/usr/lib64`, `/opt/conda/lib`, and `/root/.local/lib` (at most 32 directories) |
 | Java | `cacerts` under `$JAVA_HOME` (image environment), `/opt/java/openjdk`, `/usr/lib/jvm/*` (`lib/security` and `jre/lib/security`), and `/etc/ssl/certs/java/cacerts`. JKS, JCEKS, and PKCS#12 with the default password `changeit` or none. The editor (`JavaKeystore`) appends one trusted entry and recomputes the JKS digest or the PKCS#12 MAC (PKCS#12 entries carry Oracle's trusted key usage attribute, without which Java ignores them). |
-| Standalone | `/etc/gvx/http-proxy-ca.pem` (the CA alone). When the image has no PEM bundle but has `/etc/ssl/certs` (debian-slim without `ca-certificates`), the installer also creates `/etc/ssl/certs/ca-certificates.crt` with the CA, so apt, curl, and OpenSSL find it at their default path. |
+| Standalone | `/etc/gvx/http-proxy-ca.pem` (the CA alone). When the image has no PEM bundle (debian-slim without `ca-certificates`), the installer also creates `/etc/ssl/certs/ca-certificates.crt` with the CA, so apt, curl, and OpenSSL find it at their default path. |
 
 The sandbox then adds environment variables that neither the image nor the user set:
 
