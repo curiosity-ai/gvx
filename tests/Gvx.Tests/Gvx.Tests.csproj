@@ -42,6 +42,8 @@
     <ProjectReference Include="..\..\src\Gvx.Host\Gvx.Host.csproj" />
     <!-- GvxshimProcGoldenTests runs the shim executable. -->
     <ProjectReference Include="..\..\tools\Gvx.Gvxshim.Cli\Gvx.Gvxshim.Cli.csproj" ReferenceOutputAssembly="false" />
+    <!-- MetricserverGoldenTests runs the metric server executable. -->
+    <ProjectReference Include="..\..\tools\Gvx.MetricServer.Cli\Gvx.MetricServer.Cli.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

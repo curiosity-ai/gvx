@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 299 of 387 packages, 500726 of 928983 non-test Go lines (53.90%).
+Ported: 302 of 387 packages, 502482 of 928983 non-test Go lines (54.09%).
 
 ### Level 0
 
@@ -418,13 +418,13 @@ Ported: 299 of 387 packages, 500726 of 928983 non-test Go lines (53.90%).
 - [ ] `runsc/cmd/netgofer` (31 lines)
 - [x] `runsc/cmd/profile` (694 lines): `Gvx.Runsc/Cmd/Profile/`
 - [x] `runsc/cmd/trace` (557 lines): `Gvx.Runsc/Cmd/Trace/`
-- [ ] `runsc/metricserver/containermetrics` (101 lines)
+- [x] `runsc/metricserver/containermetrics` (101 lines): `Gvx.Runsc/Metricserver/Containermetrics/`
 
 ### Level 19
 
 - [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, SaveTo through the state model in Gvx.Sentry/StateModel/); remaining: cgroup limit enforcement, kcov, keyrings, seccomp user-notify, vsyscall, LoadFrom, saving queued signals, interval timers, sockets, pipes, TTYs, and seccomp filters`
 - [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), install sidecar download, bwrap parsing, Forwardcmd metric-metadata/statefile output/coverage`
-- [ ] `runsc/metricserver` (1581 lines)
+- [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
 ### Level 20
 
@@ -449,7 +449,7 @@ Ported: 299 of 387 packages, 500726 of 928983 non-test Go lines (53.90%).
 - [x] `pkg/sentry/syscalls` (131 lines): `Gvx.Sentry/Syscalls/`
 - [x] `pkg/sentry/watchdog` (496 lines): `Gvx.Sentry/Watchdog/`
 - [x] `runsc/cli/maincli` (117 lines): `Gvx.Runsc/Cli/`
-- [ ] `runsc/cmd/metricserver` (74 lines)
+- [x] `runsc/cmd/metricserver` (74 lines): `Gvx.Runsc/Cmd/Metricserver/, tools/Gvx.MetricServer.Cli`
 
 ### Level 21
 

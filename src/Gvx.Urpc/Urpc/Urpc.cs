@@ -350,7 +350,11 @@ public static class Urpc
                 }
                 continue;
             }
-            JsonTypeInfo pinfo = info.Options.GetTypeInfo(prop.PropertyType);
+            // A member with its own converter ([JsonConverter] on the member)
+            // decodes through it, as the serializer does.
+            JsonTypeInfo pinfo = prop.CustomConverter is { } conv
+                ? WithConverter(info.Options, conv).GetTypeInfo(prop.PropertyType)
+                : info.Options.GetTypeInfo(prop.PropertyType);
             if (r.TokenType == JsonTokenType.StartObject && pinfo.Kind == JsonTypeInfoKind.Object && !prop.PropertyType.IsValueType &&
                 prop.Get?.Invoke(target) is { } current)
             {
@@ -360,6 +364,17 @@ public static class Urpc
             prop.Set(target, JsonSerializer.Deserialize(ref r, pinfo));
         }
     }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(JsonSerializerOptions, JsonConverter), JsonSerializerOptions> s_withConverter = new();
+
+    // Options that decode with conv first, cached per options and converter.
+    private static JsonSerializerOptions WithConverter(JsonSerializerOptions options, JsonConverter conv) =>
+        s_withConverter.GetOrAdd((options, conv), static k =>
+        {
+            var o = new JsonSerializerOptions(k.Item1);
+            o.Converters.Insert(0, k.Item2);
+            return o;
+        });
 
     private static bool NameIs(ref Utf8JsonReader r, ReadOnlySpan<byte> lower)
     {

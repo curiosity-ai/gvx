@@ -16,7 +16,7 @@ This repository ports `gvx` (a Go fork of gVisor for Windows, macOS, Linux, and 
 | `bench/Gvx.Benchmarks/` | BenchmarkDotNet twins of the Go benchmarks in `oracle/bench_test.go`. |
 | `oracle/` | Go module (replaces `z.gfire.dev/gvx` with `../.references`) that emits golden data, generated C# tables, and Go benchmarks. |
 | `scripts/` | `gen.sh` (regenerate oracle outputs), `bench-compare.sh` (performance gate), `sandbox-e2e.sh` (whole-system Go vs C# runsc harness). |
-| `tools/` | Executables `runsc`, `gvisor_sentry`, and `containerd-shim-gvx-v2` (`Gvx.Runsc.Cli`, `Gvx.Sentry.Cli`, `Gvx.Gvxshim.Cli`; the test project builds the shim for `GvxshimProcGoldenTests`). Publish them self-contained: the Sentry starts with an empty environment. `tools/Directory.Build.props` publishes them with Native AOT, non-PIE, and without dehydration, for start-up time. |
+| `tools/` | Executables `runsc`, `gvisor_sentry`, `containerd-shim-gvx-v2`, and `runsc-metric-server` (`Gvx.Runsc.Cli`, `Gvx.Sentry.Cli`, `Gvx.Gvxshim.Cli`, `Gvx.MetricServer.Cli`; the test project builds the shim and the metric server for `GvxshimProcGoldenTests` and `MetricserverGoldenTests`). Publish them self-contained: the Sentry starts with an empty environment. `tools/Directory.Build.props` publishes them with Native AOT, non-PIE, and without dehydration, for start-up time. |
 
 ### 1.1 Assemblies
 
