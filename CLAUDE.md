@@ -207,7 +207,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.PtraceHost` | ptrace register sets through iovecs over pinned spans, `PTRACE_GETSIGINFO`, `PTRACE_GETEVENTMSG`, raw ptrace and tgkill, and `ForkStub`, which calls the machine-code fork trampoline through an unmanaged function pointer. |
 | `Gvx.Sentry.Platform.Ptrace.Stub.Init` | Copies `StubCode` machine code into a fresh mapping through `Posix.SpanAt`, then makes it executable. No `unsafe` keyword. |
 | `Gvx.Interop.PosixHostfs` | LibraryImport wrappers for statx, linkat, symlinkat, readlinkat, flistxattr, fremovexattr, fchmod, fchmodat2, fchownat, and fsync over fixed spans. |
-| `Gvx.Interop.Posix` (`PosixDarwin.cs`) | macOS `sysctlbyname`, `pthread_cpu_number_np`, `task_self_trap`, and `mach_vm_remap`. |
+| `Gvx.Interop.Posix` (`PosixDarwin.cs`) | macOS `sysctlbyname` (uint32 and uint64 reads), `pthread_cpu_number_np`, `task_self_trap`, and `mach_vm_remap`. |
 | `Gvx.Interop.LandlockHost` | mmap and mprotect of a machine-code signal handler; libc `sigaction`, `sigfillset`, and `__libc_current_sigrtmin`/`max`; `syscall` for gettid, tgkill, futex, getdents64, lseek, and landlock_restrict_self over a raw 16-byte state block. |
 | `Gvx.Interop.Win32Lockdown` | advapi32 token, ACL, and privilege calls; kernel32 thread, TLS, job object, mitigation policy, and file-identity calls; ntdll `NtGetNextThread`, `NtCreateFile`, `NtSetInformationFile`, `RtlNtStatusToDosError`; ws2_32 `WSAStartup`, `WSASocketW`, `closesocket`. |
 | `Gvx.Interop.DarwinSandbox` | libSystem `sandbox_init_with_parameters`, `sandbox_free_error`, `sandbox_extension_issue_file`/`consume`/`release`, and `free`. |
@@ -230,6 +230,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.SeccompHost` | Passes a `sock_fprog` pointer to `prctl` and `seccomp(2)`. |
 | `Gvx.Interop.Posix` (`PosixGoferCmd.cs`) | `Chroot` and `Getgroups` through `syscall(2)`, and `SetgroupsAllThreads` through libc `setgroups`, which applies to every thread; spans pinned for the call. |
 | `Gvx.Interop.Win32Oci` | kernel32 `GetFileInformationByHandleEx` (FileIdInfo, FileBasicInfo), `CreateHardLinkW`, and `SetFileInformationByHandle` (FileRenameInfoEx) over stack and pinned buffers, for the pkg/oci layer cache. |
+| `Gvx.Interop.Win32Gvx` | kernel32 `GlobalMemoryStatusEx` (host RAM) and `GetCompressedFileSizeW` (allocated size of a volume image) for pkg/gvx on Windows, over locals. |
 | `Gvx.Interop.Win32Mem` | kernel32 `VirtualAlloc`, `VirtualFree`, `VirtualLock`, `VirtualUnlock`, and `DiscardVirtualMemory` in this process, for the Windows pgalloc backing. |
 | `Gvx.Interop.Posix` (`PosixDarwinMm.cs`) | `DarwinFallocate`, the macOS fallocate emulation of internal/xsys/unix (`ftruncate`, `fcntl(F_PUNCHHOLE)` over a stack struct); `FstatBlocks` reads the Darwin `struct stat`. |
 | `Gvx.Interop.DarwinFs` (`PosixDarwinFs.cs`) | libSystem calls of the macOS hostfs backend over fixed spans: `fstatat`, `fstat`, `fstatfs` (the `64` symbols on x64), the `*at` calls, `renameatx_np`, `fpathconf`, `flock`, `utimensat`, `fcntl(F_PREALLOCATE)` over a stack `fstore_t`, and directory reads through `fdopendir` and `readdir_r` into a stack dirent; `pthread_fchdir_np` for the gvxshim socket bind. |

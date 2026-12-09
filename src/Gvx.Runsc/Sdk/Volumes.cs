@@ -603,7 +603,16 @@ public static partial class GvxSdk
     /// <summary>The bytes the host file system allocates for a file (Go: fileAllocatedBytes).</summary>
     internal static long FileAllocatedBytes(string path, VolumeFileStat st)
     {
-        _ = path;
+        if (OperatingSystem.IsWindows())
+        {
+            // Go: volumes_windows.go. A failed call falls back to the logical size.
+            int err = Gvx.Interop.Win32Gvx.CompressedFileSize(path, out uint low, out uint high);
+            if (err != 0)
+            {
+                return st.Size;
+            }
+            return (long)(((ulong)high << 32) | low);
+        }
         return st.Blocks * 512;
     }
 }

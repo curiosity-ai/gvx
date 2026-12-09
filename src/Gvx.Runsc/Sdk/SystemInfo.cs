@@ -134,8 +134,25 @@ public static partial class GvxSdk
         _ => "none",
     };
 
-    // Go: probeExecutionBackends. Windows and macOS have no ported hypervisor
-    // backend; their entries report that the backend is unavailable.
+    // The hardware branch of probeExecutionBackends.
+    private static void ProbeHardware(SystemInfo info, string goos, string name, Exception? err, Func<Exception?> close)
+    {
+        if (err is null)
+        {
+            _ = close();
+            info.AvailableBackends.Add(name);
+            info.DefaultBackend = name;
+            info.BackendDetails![name] = "available";
+            return;
+        }
+        info.BackendDetails![name] = err.Message;
+        if (PlatformFailureHint(goos, err) is { Length: > 0 } hint)
+        {
+            (info.BackendWarnings ??= []).Add(hint);
+        }
+    }
+
+    // Go: probeExecutionBackends.
     internal static void ProbeExecutionBackends(SystemInfo info)
     {
         info.BackendDetails = [];
@@ -143,15 +160,25 @@ public static partial class GvxSdk
         switch (goos)
         {
             case "windows":
+                {
+                    Exception? err = Gvx.Sentry.Platform.Whpx.Whpx.NewWithOptions(new Gvx.Sentry.Platform.Whpx.WhpxOptions(), out Gvx.Sentry.Platform.Whpx.WhpxPlatform? p);
+                    ProbeHardware(info, goos, PlatformType.WHPX, err, () => p!.Close());
+                    try
+                    {
+                        _ = ProbeStub(CancellationToken.None);
+                        info.AvailableBackends.Add(PlatformType.Systrap);
+                        info.BackendDetails[PlatformType.Systrap] = "available (usermode-patch)";
+                    }
+                    catch (GvxException e)
+                    {
+                        info.BackendDetails[PlatformType.Systrap] = e.Message;
+                    }
+                    break;
+                }
             case "darwin":
                 {
-                    string name = goos == "windows" ? PlatformType.WHPX : PlatformType.HVF;
-                    var err = GvxErrors.Errorf($"{GvxErrors.ErrPlatformUnavailable.Message}: no hypervisor backend for {goos}", GvxErrors.ErrPlatformUnavailable);
-                    info.BackendDetails[name] = err.Message;
-                    if (PlatformFailureHint(goos, err) is { Length: > 0 } hint)
-                    {
-                        (info.BackendWarnings ??= []).Add(hint);
-                    }
+                    Exception? err = Gvx.Sentry.Platform.Hvf.Hvf.New(out Gvx.Sentry.Platform.Hvf.HvfPlatform? p);
+                    ProbeHardware(info, goos, PlatformType.HVF, err, () => p!.Close());
                     break;
                 }
             case "linux":
