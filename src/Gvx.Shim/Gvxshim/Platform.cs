@@ -808,6 +808,11 @@ public static class Platform
     /// <summary>Go: tryLock.</summary>
     public static void TryLock(OwnedLock l)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            WinShimPlatform.TryLock(l.File.Fd);
+            return;
+        }
         int r;
         do
         {
@@ -828,6 +833,10 @@ public static class Platform
     /// <summary>Go: unlock.</summary>
     public static Exception? Unlock(OwnedLock l)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            return WinShimPlatform.Unlock(l.File.Fd);
+        }
         int r = ShimAbi.Flock(l.File.Fd, ShimAbi.LOCK_UN);
         return r < 0 ? new GoSyscallError(Err(r)) : null;
     }
@@ -999,6 +1008,11 @@ public static class Platform
     /// <summary>Go: absentEndpoints.</summary>
     public static void AbsentEndpoints(HostPaths paths)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            WinShimPlatform.AbsentEndpoints(paths.TaskAddress, paths.StopAddress);
+            return;
+        }
         RevalidateEndpoints(paths, paths.Snapshot);
         if (paths.UnixEndpointDir is not null)
         {
@@ -1171,6 +1185,10 @@ public static class Platform
     /// <summary>Go: listenLocal. stop selects the stop endpoint.</summary>
     public static OwnedEndpoint ListenLocal(ShimContext ctx, HostPaths paths, bool stop)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            return WinShimPlatform.ListenLocal(ctx, paths, stop);
+        }
         ctx.ThrowIfDone();
         paths.Revalidate(paths.Snapshot);
         (string name, string address) = stop ? ("stop", paths.StopAddress) : ("task", paths.TaskAddress);
@@ -1197,8 +1215,12 @@ public static class Platform
     }
 
     /// <summary>Go: dialLocal.</summary>
-    public static Socket DialLocal(ShimContext ctx, string address)
+    public static ShimConn DialLocal(ShimContext ctx, string address)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            return WinShimPlatform.DialLocal(ctx, address);
+        }
         if (!address.StartsWith("unix:///", StringComparison.Ordinal))
         {
             throw ShimErrors.Wrap(ShimErrors.UnsafeEntry);
@@ -1231,7 +1253,7 @@ public static class Platform
             s.Dispose();
             throw;
         }
-        return s;
+        return new SocketShimConn(s);
     }
 }
 

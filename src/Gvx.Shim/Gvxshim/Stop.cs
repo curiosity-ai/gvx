@@ -12,12 +12,12 @@ namespace Gvx.Internal.Gvxshim;
 /// A socket with a deadline that another thread may move, as Go's
 /// SetDeadline does: blocking calls wait in slices and recheck it.
 /// </summary>
-public sealed class DeadlineSocket(Socket socket)
+public sealed class DeadlineSocket(ShimConn socket)
 {
     private long _deadline = long.MaxValue;
 
-    /// <summary>The socket.</summary>
-    public Socket Socket { get; } = socket;
+    /// <summary>The connection.</summary>
+    public ShimConn Socket { get; } = socket;
 
     /// <summary>Sets the deadline as a Stopwatch timestamp (Go: SetDeadline).</summary>
     public void SetDeadline(long timestamp) => Volatile.Write(ref _deadline, timestamp);
@@ -80,13 +80,13 @@ public sealed class DeadlineSocket(Socket socket)
     }
 
     /// <summary>Closes the socket.</summary>
-    public void Close() => ShimSockets.CloseSocket(Socket);
+    public void Close() => Socket.Close();
 }
 
 /// <summary>The stop endpoint server (Go: stopServer).</summary>
 public sealed class StopServer
 {
-    private readonly OwnerListener _listener;
+    private readonly IShimListener _listener;
     private readonly ControlState _state;
     private readonly TimeSpan _timeout;
     private readonly byte[] _token;
@@ -100,7 +100,7 @@ public sealed class StopServer
     internal TimeSpan ExitGrace = ShimLifecycle.ListenerExitGrace;
 
     /// <summary>Go: newStopServer. Starts the accept and drain threads.</summary>
-    public StopServer(OwnerListener listener, ControlState state, byte[] token, TimeSpan timeout)
+    public StopServer(IShimListener listener, ControlState state, byte[] token, TimeSpan timeout)
     {
         _listener = listener;
         _state = state;
@@ -138,10 +138,10 @@ public sealed class StopServer
         {
             while (true)
             {
-                Socket raw;
+                ShimConn raw;
                 try
                 {
-                    raw = _listener.AcceptSocket();
+                    raw = _listener.AcceptConn();
                 }
                 catch (Exception e) when (e is SocketException or ObjectDisposedException or IOException or RunscException)
                 {

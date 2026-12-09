@@ -21,14 +21,14 @@ public sealed class TaskTransport : IListener
     /// <summary>The text of net.ErrClosed.</summary>
     public const string ErrClosedText = "use of closed network connection";
 
-    private readonly OwnerListener _listener;
+    private readonly IShimListener _listener;
     private readonly object _mu = new();
     private readonly HashSet<TaskConnection> _connections = [];
     private bool _listenerClosed;
     private bool _connectionsClosed;
 
     /// <summary>Go: newTaskTransport.</summary>
-    public TaskTransport(OwnerListener listener, ControlState state)
+    public TaskTransport(IShimListener listener, ControlState state)
     {
         _listener = listener;
         State = state;
@@ -52,13 +52,13 @@ public sealed class TaskTransport : IListener
     {
         while (true)
         {
-            Socket raw = _listener.AcceptSocket();
+            ShimConn raw = _listener.AcceptConn();
             lock (_mu)
             {
                 bool closed = _listenerClosed || _connectionsClosed;
                 if (closed || _connections.Count >= MaxTaskConnections)
                 {
-                    raw.Dispose();
+                    raw.Close();
                     if (closed)
                     {
                         throw new ObjectDisposedException(null, ErrClosedText);
@@ -125,14 +125,14 @@ public sealed class TaskTransport : IListener
 /// <summary>A task connection (Go: taskConnection).</summary>
 public sealed class TaskConnection : IConnection
 {
-    private readonly Socket _conn;
+    private readonly ShimConn _conn;
     private readonly TaskTransport _owner;
     private readonly TaskFrameObserver _observer;
     private readonly Lock _mu = new();
     private int _closed;
     private int _wrote;
 
-    internal TaskConnection(Socket conn, TaskTransport owner)
+    internal TaskConnection(ShimConn conn, TaskTransport owner)
     {
         _conn = conn;
         _owner = owner;
@@ -156,7 +156,7 @@ public sealed class TaskConnection : IConnection
                 n += _conn.Send(p[n..]);
             }
         }
-        catch (Exception e) when (e is SocketException or ObjectDisposedException)
+        catch (Exception e) when (e is SocketException or ObjectDisposedException or IOException)
         {
             err = e;
         }
@@ -217,7 +217,7 @@ public sealed class TaskConnection : IConnection
                 }
             }
         }
-        catch (Exception e) when (e is SocketException or ObjectDisposedException)
+        catch (Exception e) when (e is SocketException or ObjectDisposedException or IOException)
         {
         }
     }
@@ -230,7 +230,7 @@ public sealed class TaskConnection : IConnection
             return;
         }
         // The raw close must interrupt writes without the parser lock.
-        ShimSockets.CloseSocket(_conn);
+        _conn.Close();
         _owner.Remove(this);
     }
 }

@@ -17,7 +17,7 @@ using Gvx.Shim.Ttrpc;
 namespace Gvx.Internal.Gvxshim;
 
 /// <summary>A listening Unix socket whose Accept Close interrupts.</summary>
-public sealed class PollListener : IListener
+public sealed class PollListener : IShimListener
 {
     private readonly Lock _mu = new();
     private readonly int _fd;
@@ -98,6 +98,8 @@ public sealed class PollListener : IListener
 
     public IConnection Accept() => new SocketConnection(AcceptRaw());
 
+    public ShimConn AcceptConn() => new SocketShimConn(AcceptRaw());
+
     /// <summary>Closes the listener and interrupts Accept. Safe to call twice.</summary>
     public void Close()
     {
@@ -147,9 +149,11 @@ public static class ShimSockets
 }
 
 /// <summary>A listener that drops connections from other users (Go: ownerListener).</summary>
-public sealed class OwnerListener(PollListener listener) : IListener
+public sealed class OwnerListener(PollListener listener) : IShimListener
 {
     public IConnection Accept() => new SocketConnection(AcceptSocket());
+
+    public ShimConn AcceptConn() => new SocketShimConn(AcceptSocket());
 
     /// <summary>Accepts the next connection from the owner.</summary>
     public Socket AcceptSocket()

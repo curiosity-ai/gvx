@@ -303,6 +303,11 @@ internal sealed class BoundedStream(int fd, string name, ShimContext ctx) : Stre
     /// </summary>
     public static void Run(ShimContext ctx, int fd, string name, Action<Stream> operation)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            WinBoundedStream.Run(ctx, fd, operation);
+            return;
+        }
         ctx.ThrowIfDone();
         int originalFlags = Posix.Fcntl(fd, LinuxAbi.F_GETFL, 0);
         if (originalFlags < 0)
