@@ -17,7 +17,12 @@ package main
 // Determinism: every operation waits for its effect (a guest connect
 // result, the bytes or the EOF on the other end, the guest's DNS reply). The
 // pipe between the stacks is synchronous, so a UDP dial and an ICMP echo
-// reply happen before the guest's send returns. Inputs are drawn from a
+// reply happen before the guest's send returns. A DNS exchange prints every
+// upstream query the relay dialed for before the guest's reply, even when a
+// stalled server helper reports the query after the relay gave up on it.
+// The upstream timeout is 10 s, so a loaded host cannot turn an answer the
+// driver gives into a relay timeout; only a "drop" waits for it, and two
+// drops fit in the guest's 30 s reply wait. Inputs are drawn from a
 // seeded source and printed. tests/Gvx.Tests/NetbackendNatGoldenTests.cs
 // replays the lines.
 
@@ -81,6 +86,8 @@ type natInternet struct {
 
 	mu    sync.Mutex
 	dials []string
+	// dnsDials counts the dials of the upstream DNS servers.
+	dnsDials int
 }
 
 func (in *natInternet) dial(ctx context.Context, network, addr string) (net.Conn, error) {
@@ -100,6 +107,9 @@ func (in *natInternet) dial(ctx context.Context, network, addr string) (net.Conn
 	var d net.Dialer
 	switch {
 	case ap.Port() == 53 && strings.HasPrefix(ap.Addr().String(), "192.0.2."):
+		in.mu.Lock()
+		in.dnsDials++
+		in.mu.Unlock()
 		if network == "tcp" {
 			return d.DialContext(ctx, "tcp", in.dnsTCP.Addr().String())
 		}
@@ -125,6 +135,12 @@ func (in *natInternet) lookup(ctx context.Context, host string) ([]netip.Addr, e
 		return nil, &net.DNSError{Err: "no such host", Name: host, IsNotFound: true}
 	}
 	return nil, errors.New("scripted lookup failure")
+}
+
+func (in *natInternet) dnsDialCount() int {
+	in.mu.Lock()
+	defer in.mu.Unlock()
+	return in.dnsDials
 }
 
 func (in *natInternet) takeDials() []string {
@@ -345,7 +361,7 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 		}
 		policy = netbackend.NewNATPolicy(compiled, controlAP)
 	}
-	t, _ := tuning.Values{}.Set("net.dns.upstream_timeout", "2s")
+	t, _ := tuning.Values{}.Set("net.dns.upstream_timeout", "10s")
 	if sessions != "" {
 		t, _ = t.Set("net.nat.udp_sessions", sessions)
 	}
@@ -429,6 +445,8 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 	// returns the guest's reply. It answers upstream queries until the guest
 	// gets its reply.
 	dnsExchange := func(send func() error, read func() ([]byte, error)) {
+		// recorded counts the upstream dials whose queries are printed.
+		recorded := in.dnsDialCount()
 		if err := send(); err != nil {
 			fmt.Fprintf(w, "send -> %s\n", netbeErr(err))
 			return
@@ -442,25 +460,41 @@ func goldenNatScenario(w *bufio.Writer, r *rand.Rand, scenario int, lookup bool)
 			b, err := read()
 			got <- result{b, err}
 		}()
+		answer := func(uq upstreamQuery) {
+			recorded++
+			action := netbePick(r, natDNSActions)
+			printDials()
+			fmt.Fprintf(w, "upstream %s %s -> %s\n", uq.proto, natZeroID(uq.q), action)
+			switch action {
+			case "drop":
+				uq.reply(nil)
+			case "badid":
+				uq.reply(natDNSAnswer(uq.q, "badid"))
+				if uq.proto == "udp" {
+					// The relay drops the mismatched answer and waits for this one.
+					uq.reply(natDNSAnswer(uq.q, "answer"))
+				}
+			default:
+				uq.reply(natDNSAnswer(uq.q, action))
+			}
+		}
 		for {
 			select {
 			case uq := <-upstream:
-				action := netbePick(r, natDNSActions)
-				printDials()
-				fmt.Fprintf(w, "upstream %s %s -> %s\n", uq.proto, natZeroID(uq.q), action)
-				switch action {
-				case "drop":
-					uq.reply(nil)
-				case "badid":
-					uq.reply(natDNSAnswer(uq.q, "badid"))
-					if uq.proto == "udp" {
-						// The relay drops the mismatched answer and waits for this one.
-						uq.reply(natDNSAnswer(uq.q, "answer"))
-					}
-				default:
-					uq.reply(natDNSAnswer(uq.q, action))
-				}
+				answer(uq)
 			case res := <-got:
+				// Each upstream dial carries one query. A server helper can
+				// report its query after the reply, if the relay timed out
+				// first; record the query before the reply all the same.
+				for recorded < in.dnsDialCount() {
+					select {
+					case uq := <-upstream:
+						answer(uq)
+					case <-time.After(30 * time.Second):
+						w.Flush()
+						panic(fmt.Sprintf("netbe_nat: the relay dialed an upstream DNS server, but no query arrived: recorded=%d dials=%d %q", recorded, in.dnsDialCount(), in.takeDials()))
+					}
+				}
 				printDials()
 				if res.err != nil {
 					fmt.Fprintf(w, "reply none\n")
