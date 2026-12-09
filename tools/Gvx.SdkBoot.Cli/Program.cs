@@ -69,7 +69,7 @@ while (i < args.Length)
         name = name[..eq];
     }
     i++;
-    bool isBool = name is "lockdown" or "readonly-root" or "stdin" or "reset-volume-dir";
+    bool isBool = name is "lockdown" or "readonly-root" or "stdin" or "reset-volume-dir" or "tty";
     if (isBool)
     {
         bool b = value is null || value == "true";
@@ -83,6 +83,9 @@ while (i < args.Length)
                 break;
             case "reset-volume-dir":
                 resetVolumeDir = b;
+                break;
+            case "tty":
+                cfg.TTY = b;
                 break;
             default:
                 stdin = b;

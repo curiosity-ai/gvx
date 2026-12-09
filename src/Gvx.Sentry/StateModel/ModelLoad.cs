@@ -164,6 +164,7 @@ internal static class ModelLoad
                 ?? Fsimpl.Cgroupfs.CgroupfsModels.Live(l, m)
                 ?? Devices.Tpuproxy.Vfio.VfioModels.Live(l, m)
                 ?? Devices.Nvproxy.NvproxyModels.Live(l, m)
+                ?? Fsimpl.Rpcfs.RpcfsModels.Live(l, m)
                 ?? throw new StateException($"{m.GetType().FullName} is not restored by the port"),
         };
     }
@@ -195,6 +196,7 @@ internal static class ModelLoad
         Sentry.Devices.Ttydev.TtyDevice => new Devices.Ttydev.TtyDevice(),
         Sentry.Devices.Tundev.TunDevice => new Devices.Tundev.TunDevice(),
         Sentry.Fsimpl.Fuse.FuseDevice => new Fsimpl.Fuse.FuseDevice(),
+        Sentry.Fsimpl.Rpcfs.FilesystemType => new Fsimpl.Rpcfs.FilesystemType(),
         _ => throw new StateException($"{m.GetType().FullName} held by value is not restored by the port"),
     };
 }

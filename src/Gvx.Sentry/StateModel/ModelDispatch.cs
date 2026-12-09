@@ -164,6 +164,7 @@ internal static class ModelDispatch
                 ?? Fsimpl.Cgroupfs.CgroupfsModels.Model(s, live)
                 ?? Devices.Tpuproxy.Vfio.VfioModels.Model(s, live)
                 ?? Devices.Nvproxy.NvproxyModels.Model(s, live)
+                ?? Fsimpl.Rpcfs.RpcfsModels.Model(s, live)
                 ?? throw new StateException($"{live.GetType().FullName} is not saved by the port"),
         };
     }
@@ -209,6 +210,7 @@ internal static class ModelDispatch
             Devices.Ttydev.TtyDevice => new StateModel.Sentry.Devices.Ttydev.TtyDevice(),
             Devices.Tundev.TunDevice => new StateModel.Sentry.Devices.Tundev.TunDevice(),
             Fsimpl.Fuse.FuseDevice => new StateModel.Sentry.Fsimpl.Fuse.FuseDevice(),
+            Fsimpl.Rpcfs.FilesystemType => new StateModel.Sentry.Fsimpl.Rpcfs.FilesystemType(),
             null => null,
             _ => throw new StateException($"{live.GetType().FullName} held by value is not saved by the port"),
         };
@@ -226,6 +228,7 @@ internal static class ModelDispatch
         Fsimpl.Erofs.Filesystem e => e.ToModel(s).vfsfs,
         Fsimpl.Gofer.Filesystem g => g.ToModel(s).vfsfs,
         Fsimpl.Overlay.Filesystem o => o.ToModel(s).vfsfs,
+        Fsimpl.Rpcfs.RpcfsFilesystem r => r.ToModel(s).vfsfs,
         _ => throw new StateException($"filesystem {impl.GetType().FullName} is not saved by the port"),
     };
 
@@ -255,6 +258,7 @@ internal static class ModelDispatch
         Fsimpl.Erofs.Dentry e => e.ToModel(s).vfsd,
         Fsimpl.Gofer.Dentry g => g.ToModel(s).vfsd,
         Fsimpl.Overlay.Dentry o => o.ToModel(s).vfsd,
+        Fsimpl.Rpcfs.RpcfsDentry r => r.ToModel(s).vfsd,
         _ => throw new StateException($"dentry {impl.GetType().FullName} is not saved by the port"),
     };
 
@@ -294,6 +298,7 @@ internal static class ModelDispatch
             ?? StateModelHooks.ExternalFileDescription?.Invoke(s, impl)
             ?? Devices.Tpuproxy.Vfio.VfioModels.VfsfdModel(s, impl)
             ?? Devices.Nvproxy.NvproxyModels.VfsfdModel(s, impl)
+            ?? Fsimpl.Rpcfs.RpcfsModels.VfsfdModel(s, impl)
             ?? throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

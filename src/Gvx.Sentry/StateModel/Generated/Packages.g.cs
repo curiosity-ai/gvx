@@ -41,6 +41,7 @@ using Gvx.State;
 [assembly: GoPackage("pkg/sentry/fsimpl/overlay", "z.gfire.dev/gvx/pkg/sentry/fsimpl/overlay")]
 [assembly: GoPackage("pkg/sentry/fsimpl/pipefs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/pipefs")]
 [assembly: GoPackage("pkg/sentry/fsimpl/proc", "z.gfire.dev/gvx/pkg/sentry/fsimpl/proc")]
+[assembly: GoPackage("pkg/sentry/fsimpl/rpcfs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/rpcfs")]
 [assembly: GoPackage("pkg/sentry/fsimpl/signalfd", "z.gfire.dev/gvx/pkg/sentry/fsimpl/signalfd")]
 [assembly: GoPackage("pkg/sentry/fsimpl/sockfs", "z.gfire.dev/gvx/pkg/sentry/fsimpl/sockfs")]
 [assembly: GoPackage("pkg/sentry/fsimpl/sys", "z.gfire.dev/gvx/pkg/sentry/fsimpl/sys")]

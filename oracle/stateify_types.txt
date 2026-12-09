@@ -564,3 +564,8 @@ pkg/sentry/kernel/ipc.Object
 *pkg/sentry/devices/nvproxy.uvmFD
 *pkg/sentry/devices/nvproxy.uvmToolsDevice
 *pkg/sentry/devices/nvproxy.uvmToolsFD
+*pkg/sentry/fsimpl/rpcfs.FilesystemType
+*pkg/sentry/fsimpl/rpcfs.filesystem
+*pkg/sentry/fsimpl/rpcfs.dentry
+*pkg/sentry/fsimpl/rpcfs.regularFD
+*pkg/sentry/fsimpl/rpcfs.dirFD

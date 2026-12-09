@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 343 of 368 packages, 630532 of 911046 non-test Go lines (69.21%).
+Ported: 344 of 368 packages, 633274 of 911046 non-test Go lines (69.51%).
 
 ### Level 0
 
@@ -357,7 +357,7 @@ Ported: 343 of 368 packages, 630532 of 911046 non-test Go lines (69.21%).
 - [x] `pkg/sentry/fsimpl/fsutilx` (489 lines): `Gvx.Sentry/Fsimpl/Fsutilx/`
 - [x] `pkg/sentry/fsimpl/kernfs` (6326 lines): `Gvx.Sentry/Fsimpl/Kernfs/ (save and restore of dentries, ordered children, static symlinks, generic directory FDs, and dynamic bytes FDs through the state model)`
 - [x] `pkg/sentry/fsimpl/mountfd` (125 lines): `Gvx.Sentry/Fsimpl/Mountfd/`
-- [ ] `pkg/sentry/fsimpl/rpcfs` (2742 lines): partial, `Gvx.Sentry/Fsimpl/Rpcfs/ (filesystem, file descriptions, watch reconciler, lifecycle Handle, quiesce, attach and detach, CompleteRestore); remaining: the checkpoint state model of its stateify types`
+- [x] `pkg/sentry/fsimpl/rpcfs` (2742 lines): `Gvx.Sentry/Fsimpl/Rpcfs/ (filesystem, file descriptions, watch reconciler, lifecycle Handle, quiesce, attach and detach, CompleteRestore, save and restore through the state model)`
 - [x] `pkg/sentry/fsimpl/timerfd` (213 lines): `Gvx.Sentry/Fsimpl/Timerfd/`
 - [x] `pkg/sentry/kernel/ipc` (521 lines): `Gvx.Sentry/Kernel/Ipc/`
 - [x] `pkg/sentry/kernel/mq` (957 lines): `Gvx.Sentry/Kernel/Mq/`
@@ -487,7 +487,7 @@ Ported: 343 of 368 packages, 630532 of 911046 non-test Go lines (69.21%).
 
 ### Level 27
 
-- [ ] `pkg/gvx` (24901 lines): partial, `Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files, the Windows and macOS terminal, the Windows volume directory junction, the macOS and Windows volume store stat, the macOS ephemeral staging file, the extension SPI and runner with helper processes on Linux, macOS, and Windows, rpcfs mounts through mount.serve with the stream rpcfs client, hostfs bind attachment by directory descriptor); Checkpoint and CheckpointStream with the checkpoint control methods, Restore of bundles that the port saved (no TTYs, hostfs, or rpcfs); remaining: ServeMounts with the local rpcfs client, the macOS Seatbelt file extensions of bind attachment, WireGuard mode`
+- [ ] `pkg/gvx` (24901 lines): partial, `Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files, the Windows and macOS terminal, the Windows volume directory junction, the macOS and Windows volume store stat, the macOS ephemeral staging file, the extension SPI and runner with helper processes on Linux, macOS, and Windows, rpcfs mounts through mount.serve with the stream rpcfs client, hostfs bind attachment by directory descriptor); Checkpoint and CheckpointStream with the checkpoint control methods, Restore of bundles that the port saved, with terminals, rpcfs mounts, and ServeMounts with a client (no hostfs); remaining: the hang of a checkpoint that detaches a served rpcfs mount, ServeMounts that name a host path (the local rpcfs client), the macOS Seatbelt file extensions of bind attachment, WireGuard mode`
 - [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/ (StateControl: Save, ConvertToStateSaveOpts, PostResume, PostRestore, the save/restore exec hooks); remaining: cuda-checkpoint (needs nvproxy), the TPU checkpoint hooks of tpu_control.go, split filesystem checkpoints, external networking toggles (Profile writes no profile data)`
 
 ### Level 28

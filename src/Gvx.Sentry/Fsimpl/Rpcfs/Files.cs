@@ -34,7 +34,7 @@ internal static class FdCommon
 }
 
 /// <summary>A regular file description (Go: regularFD).</summary>
-internal sealed class RegularFD : FileDescriptionImpl
+internal sealed partial class RegularFD : FileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
     private readonly RpcfsDentry _d;
@@ -267,7 +267,7 @@ internal sealed class RegularFD : FileDescriptionImpl
 }
 
 /// <summary>A directory file description (Go: dirFD).</summary>
-internal sealed class DirFD : DirectoryFileDescriptionImpl
+internal sealed partial class DirFD : DirectoryFileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
     private readonly RpcfsDentry _d;

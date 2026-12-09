@@ -34,7 +34,7 @@ internal enum StdioStreamKind : byte
 }
 
 /// <summary>A guest console or host terminal (Go: ttyState). It implements kernel.TTYOperations.</summary>
-internal sealed class TtyState : ITTYOperations, ISaveQuiescer
+internal sealed partial class TtyState : ITTYOperations, ISaveQuiescer
 {
     // Lock order: _deliveryMu before Mu, then Wq.
     private readonly Lock _deliveryMu = new();
@@ -44,7 +44,7 @@ internal sealed class TtyState : ITTYOperations, ISaveQuiescer
     internal Winsize Winsize;
     private int _fgPgrp;
     private int _session;
-    private readonly bool _rawHost;
+    private bool _rawHost;
     private readonly List<byte> _lineBuf = [];
     private readonly List<byte> _readBuf = [];
     private bool _pendingEOF;
@@ -52,10 +52,10 @@ internal sealed class TtyState : ITTYOperations, ISaveQuiescer
     private Exception? _hostErr;
     private bool _stopped;
     private bool _pumpStarted;
-    private readonly Stream? _in;
-    private readonly Stream? _out;
+    private Stream? _in;
+    private Stream? _out;
     internal readonly Lock OutMu = new();
-    internal readonly TTY KTTY;
+    internal TTY KTTY;
     internal readonly WaiterQueue Wq = new();
 
     // Go: newTTYState.

@@ -168,6 +168,14 @@ func gvxBootCases() []gvxBootCase {
 				{"-restore", "$KIT/ckr"},
 				{"-lockdown", "-binary", probe, "-restore", "$KIT/ckr"},
 			}},
+		// A guest console survives a checkpoint: the restored terminal
+		// writes the probe's later output to the new process.
+		{Name: "checkpoint-tty", Args: ctlArgs([]string{"-tty", "-control", "$KIT/ckt.sock", "-checkpoint-dir", "$KIT/ckt", "-binary", probe},
+			`system.ping`, `sleep 2000`, `lifecycle.checkpoint {"dir":"$KIT/ckt"}`,
+		)("ckp"),
+			Then: [][]string{
+				{"-delay", "1500", "-tty", "-binary", probe, "-restore", "$KIT/ckt"},
+			}},
 		{Name: "control-dial", Args: ctlArgs([]string{"-control", "$KIT/ctl5.sock", "-binary", probe},
 			`net.dial {"guest_port":8080,"retry":true}`,
 		)("fs", "tcpecho:8080:1")},
