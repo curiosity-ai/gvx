@@ -560,6 +560,19 @@ public sealed class SentryControlGoldenTests
                 Assert.True(DateTime.UtcNow < deadline, "container c2 did not stop");
                 Thread.Sleep(1);
             }
+            // As the oracle: IsContainerRunning turns false once the tasks
+            // exit, which can be before the reap thread records the stopped
+            // state. With no event emitters, a failed GetExitStatus has no
+            // side effect.
+            while (Err(() =>
+            {
+                var st = new UInt32Result();
+                client.Call("Lifecycle.GetExitStatus", new ContainerArgs { ContainerID = "c2" }, ref st);
+            }) != "-")
+            {
+                Assert.True(DateTime.UtcNow < deadline, "container c2 was not reaped");
+                Thread.Sleep(1);
+            }
             Call("Lifecycle.GetExitStatus", new ContainerArgs { ContainerID = "c2" }, new UInt32Result());
             Call("Lifecycle.SignalContainer", new SignalContainerArgs { ContainerID = "c2", Signo = (int)Linux.SIGKILL }, new Empty());
             f.Dump();
