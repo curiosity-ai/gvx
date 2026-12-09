@@ -576,3 +576,7 @@ pkg/sentry/kernel/ipc.Object
 *pkg/sentry/fsimpl/cgroup2fs.memoryEventsLocal
 *pkg/sentry/kernel.kernelExtState
 pkg/sentry/kernel.kernelLogEntry
+*pkg/sentry/kernel/semaphore.Set
+pkg/sentry/kernel/semaphore.sem
+*pkg/sentry/kernel/msgqueue.Queue
+pkg/sentry/kernel/msgqueue.Message

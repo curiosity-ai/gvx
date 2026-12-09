@@ -15,3 +15,23 @@ public sealed partial class Registry
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Ipc.Registry? reg;
     public global::System.Collections.Generic.Dictionary<int, int>? indexes;
 }
+
+/// <summary>The saved fields of Go pkg/sentry/kernel/semaphore.Set.</summary>
+[Savable("pkg/sentry/kernel/semaphore.Set")]
+public sealed partial class Set
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Semaphore.Registry? registry;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Ipc.Object? obj;
+    public global::Gvx.Sentry.StateModel.Sentry.Ktime.Time opTime;
+    public global::Gvx.Sentry.StateModel.Sentry.Ktime.Time changeTime;
+    public global::Gvx.State.GoSlice<global::Gvx.Sentry.StateModel.Sentry.Kernel.Semaphore.Sem> sems;
+    public bool dead;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel/semaphore.sem.</summary>
+[Savable("pkg/sentry/kernel/semaphore.sem")]
+public partial struct Sem
+{
+    public short value;
+    public int pid;
+}

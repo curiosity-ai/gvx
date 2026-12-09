@@ -215,6 +215,12 @@ internal static class KernelSaveScenario
             "fs mount cgroup2", "klog emit 6 68656c6c6f206b65726e656c", "klog emit 3 6c696e652074776f0a6c696e65207468726565",
             "klog mem 0x40000000",
         ],
+        "sysvsem" =>
+        [
+            "ipc semget 4321 3 0x3b6", "ipc semset 1 0 5", "ipc semop 1 1 2", "ipc semget 0 2 0x1b6", "ipc msgget 777 0x3b6",
+            "ipc msgsnd 1 1 68656c6c6f", "ipc msgsnd 1 2 776f726c64", "ipc msgget 0 0x1b6", "ipc msgsnd 2 5 78",
+            "ipc msgrcv 2 0 16", "ipc msgsnd 2 6 7a7a",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -405,6 +411,13 @@ internal static class KernelSaveScenario
         "cgroup2klog" =>
         [
             "klog dump", "klog emit 4 616674657220726573746f7265", "klog dump",
+        ],
+        "sysvsem" =>
+        [
+            "ipc semget1 1 0", "ipc semget1 1 1", "ipc semget1 1 2", "ipc semop 1 0 -5", "ipc semop 1 0 -1", "ipc semget1 1 0",
+            "ipc semget 4321 0 0", "ipc semget 4321 3 0x7b6", "ipc msgstat 1", "ipc msgrcv 1 2 16", "ipc msgrcv 1 0 16",
+            "ipc msgrcv 1 0 16", "ipc msgstat 1", "ipc msgget 777 0", "ipc msgsnd 1 9 7a", "ipc msgstat 1", "ipc msgstat 2",
+            "ipc msgrcv 2 0 16",
         ],
         _ => null,
     };
