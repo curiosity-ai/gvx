@@ -23,6 +23,7 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Text;
 
 namespace Gvx.Specs;
 
@@ -209,6 +210,9 @@ internal sealed class GoField(string goName, string jsonName, bool omitEmpty, bo
     public string GoName { get; } = goName;
 
     public string JsonName { get; } = jsonName;
+
+    /// <summary>JsonName in UTF-8, for matching keys without a string.</summary>
+    public byte[] JsonNameUtf8 { get; } = Encoding.UTF8.GetBytes(jsonName);
 
     public bool OmitEmpty { get; } = omitEmpty;
 
