@@ -16,9 +16,13 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"io"
+	"net"
 	"os"
 	"runtime"
+	"strconv"
 	"strings"
+	"time"
 
 	"z.gfire.dev/gvx/pkg/gvx"
 )
@@ -40,17 +44,28 @@ func main() {
 		memory       = flag.String("memory", "", "memory limit")
 		readOnlyRoot = flag.Bool("readonly-root", false, "read-only root")
 		stdin        = flag.Bool("stdin", false, "pass the driver stdin to the guest")
+		volumeDir    = flag.String("volume-dir", "", "directory of named volumes (Config.VolumeDir)")
+		resetVolDir  = flag.Bool("reset-volume-dir", false, "remove -volume-dir before booting")
+		rootVolume   = flag.String("root-volume", "", "persistent root volume (Config.RootVolume)")
 		layers       listFlag
 		mounts       listFlag
 		volumes      listFlag
 		tmpfs        listFlag
 		envs         listFlag
+		unixFwds     listFlag
+		hostEchos    listFlag
+		publishUnix  listFlag
+		hostDials    listFlag
 	)
 	flag.Var(&layers, "layer", "OCI layer tar file (repeatable)")
 	flag.Var(&mounts, "mount", "mount spec (repeatable)")
 	flag.Var(&volumes, "volume", "volume spec (repeatable)")
 	flag.Var(&tmpfs, "tmpfs", "tmpfs spec (repeatable)")
 	flag.Var(&envs, "env", "KEY=VALUE (repeatable)")
+	flag.Var(&unixFwds, "unix-forward", "GUEST_PATH=HOST_SOCKET[,uid=N][,gid=N][,mode=0600] (repeatable)")
+	flag.Var(&hostEchos, "host-echo", "host Unix socket path the driver serves: it answers each connection with \"host echo: \" and the request (repeatable)")
+	flag.Var(&publishUnix, "publish-unix", "HOST_SOCKET=GUEST_SOCKET port forward (repeatable)")
+	flag.Var(&hostDials, "host-dial", "PATH:TEXT: after New, dial the host socket PATH, send TEXT, and print the reply after Run (repeatable)")
 	flag.Parse()
 
 	cfg := gvx.Config{
@@ -66,6 +81,8 @@ func main() {
 		Stdout:              os.Stdout,
 		Stderr:              os.Stderr,
 		DisableHostLockdown: !*lockdown,
+		VolumeDir:           *volumeDir,
+		RootVolume:          *rootVolume,
 	}
 	if *stdin {
 		cfg.Stdin = os.Stdin
@@ -73,6 +90,11 @@ func main() {
 	fail := func(stage string, err error) {
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: %s: %v\n", stage, err)
 		os.Exit(125)
+	}
+	if *resetVolDir && *volumeDir != "" {
+		if err := os.RemoveAll(*volumeDir); err != nil {
+			fail("reset-volume-dir", err)
+		}
 	}
 	if *memory != "" {
 		n, err := gvx.ParseMemory(*memory)
@@ -102,6 +124,25 @@ func main() {
 		}
 		cfg.Mounts = append(cfg.Mounts, m)
 	}
+	for _, s := range unixFwds {
+		uf, err := gvx.ParseUnixForward(s)
+		if err != nil {
+			fail("unix-forward", err)
+		}
+		cfg.UnixForwards = append(cfg.UnixForwards, uf)
+	}
+	for _, s := range publishUnix {
+		host, guest, _ := strings.Cut(s, "=")
+		cfg.PortForwards = append(cfg.PortForwards, gvx.PortForward{Protocol: "unix", HostSocket: host, GuestSocket: guest})
+	}
+	for _, p := range hostEchos {
+		_ = os.Remove(p)
+		ln, err := net.Listen("unix", p)
+		if err != nil {
+			fail("host-echo", err)
+		}
+		go serveHostEcho(ln)
+	}
 	for _, s := range tmpfs {
 		m, err := gvx.ParseTmpfs(s)
 		if err != nil {
@@ -115,9 +156,17 @@ func main() {
 	if err != nil {
 		fail("new", err)
 	}
+	dialResults := make([]chan string, len(hostDials))
+	for i, d := range hostDials {
+		dialResults[i] = make(chan string, 1)
+		go hostDial(d, dialResults[i])
+	}
 	code, err := sb.Run(ctx)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: run: %v\n", err)
+	}
+	for i, d := range hostDials {
+		fmt.Fprintf(os.Stderr, "gvxbootdriver: host-dial %s: %s\n", d, <-dialResults[i])
 	}
 	if err := sb.Close(); err != nil {
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: close: %v\n", err)
@@ -130,4 +179,53 @@ func main() {
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: allocated %d bytes in %d objects\n", ms.TotalAlloc, ms.Mallocs)
 	}
 	os.Exit(code)
+}
+
+// serveHostEcho answers each connection with "host echo: " and the bytes the
+// connection sent before it half-closed.
+func serveHostEcho(ln net.Listener) {
+	for {
+		c, err := ln.Accept()
+		if err != nil {
+			return
+		}
+		go func() {
+			defer c.Close()
+			b, err := io.ReadAll(c)
+			if err != nil {
+				return
+			}
+			_, _ = c.Write(append([]byte("host echo: "), b...))
+		}()
+	}
+}
+
+// hostDial sends TEXT to the host socket PATH of spec PATH:TEXT once the
+// socket accepts, half-closes, and reports the reply or the last error.
+func hostDial(spec string, out chan<- string) {
+	path, text, _ := strings.Cut(spec, ":")
+	var lastErr error
+	for i := 0; i < 300; i++ {
+		c, err := net.Dial("unix", path)
+		if err != nil {
+			lastErr = err
+			time.Sleep(100 * time.Millisecond)
+			continue
+		}
+		if _, err := c.Write([]byte(text)); err != nil {
+			c.Close()
+			out <- "write failed"
+			return
+		}
+		_ = c.(*net.UnixConn).CloseWrite()
+		b, err := io.ReadAll(c)
+		c.Close()
+		if err != nil {
+			out <- "read failed"
+			return
+		}
+		out <- strconv.Quote(string(b))
+		return
+	}
+	out <- fmt.Sprintf("dial failed: %v", lastErr != nil)
 }

@@ -342,6 +342,7 @@ public sealed partial class Sandbox
             {
                 IContext sctxWithRoot = VfsPkg.WithRoot(sctx, root);
                 SetupKernelSubmountsAndFiles(sctxWithRoot, k.VFS(), creds, root);
+                StartBootUnixForwards(ct, k, creds, root, mntns);
                 ThreadGroup tg;
                 (tg, cleanupStdio) = CreateInitialGuestProcess(ct, sctx, sctxWithRoot, k, creds, mntns, root, argv);
                 // Drop the setup references so only the guest tasks own the
@@ -355,6 +356,7 @@ public sealed partial class Sandbox
             finally
             {
                 cleanupStdio?.Invoke();
+                CloseUnixForwards();
                 if (rootOwned)
                 {
                     root.DecRef(sctx);

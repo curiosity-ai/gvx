@@ -74,6 +74,12 @@ public static class GvxErrors
     /// <summary>errNoCommand.</summary>
     internal static readonly GvxSentinel ErrNoCommand = new("gvx: no command: the image has no Entrypoint or Cmd, and the caller gave none");
 
+    /// <summary>ErrVolumeNotFound: a named volume does not exist in the local store.</summary>
+    public static readonly GvxSentinel ErrVolumeNotFound = new("gvx: volume not found");
+
+    /// <summary>ErrVolumeInUse (ext4lite.ErrVolumeInUse): another sandbox holds a lock on a volume.</summary>
+    public static readonly Ext4ErrorException ErrVolumeInUse = new(Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite.ErrVolumeInUse);
+
     /// <summary>errUnknownUser.</summary>
     internal static readonly GvxSentinel ErrUnknownUser = new("unable to find user");
 
@@ -104,6 +110,8 @@ public static class GvxErrors
                 return false;
             case OciException:
                 return OciErrors.Is(e, target);
+            case Ext4ErrorException x:
+                return target is Ext4ErrorException t && x.Error.Is(t.Error);
             case Gvx.Sentry.Platform.Hvcommon.WrappedError w:
                 foreach (Exception x in w.Wrapped)
                 {

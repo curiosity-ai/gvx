@@ -2,11 +2,16 @@
 // openMountsWithMode, prepareHostPath, sortMountsByDepth, hostMounts,
 // usesHostDirs, closeMounts) and of chunkmemory.go.
 //
-// ext4lite is not ported: a mount that would open an ext4lite volume image
-// fails with GvxUnportedException at the point where Go opens the image.
+// It also ports openVolumeImageWithMode, checkNoLegacyHostfsVolume, and the
+// ext4lite volume paths of openMountsWithMode (restore mode is not ported).
 
 using Gvx.Errors;
+using Gvx.Runsc;
 using Gvx.Sentry.Fsimpl.Chunkcache;
+using Gvx.Sentry.Fsimpl.Ext4lite;
+using Ext4 = Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite;
+using Ext4Volume = Gvx.Sentry.Fsimpl.Ext4lite.Volume;
+using LinuxAbi = Gvx.Abi.Linux;
 using Gvx.Sentry.Memmap;
 using Gvx.Sentry.Pgalloc;
 using Gvx.Safemem;
@@ -19,7 +24,8 @@ namespace Gvx.Sdk;
 
 /// <summary>
 /// A Mount that New has prepared (Go: sandboxMount). A bind mount or a hostfs
-/// volume holds its absolute host path and its open hostfs workspace.
+/// volume holds its absolute host path and its open hostfs workspace. An
+/// ext4lite volume holds its open volume.
 /// </summary>
 internal sealed class SandboxMount(Mount m)
 {
@@ -28,7 +34,12 @@ internal sealed class SandboxMount(Mount m)
     public bool HostFile;
     public bool BackingReadOnly;
     public HostfsWorkspace? Workspace;
+    public Ext4Volume? Volume;
+    public Ext4Volume? UpperVolume;
 }
+
+/// <summary>A size-capped ext4lite volume and its guest path (Go: cappedVolumeBinding).</summary>
+internal readonly record struct CappedVolumeBinding(string GuestPath, Ext4Volume Volume, long MaxBytes);
 
 /// <summary>The identity of a hostfs workspace (Go: workspaceKey).</summary>
 internal readonly record struct WorkspaceKey(string Path, bool File, bool ReadOnly, bool IgnoreMeta, string PermMode, string SymlinkMode);
@@ -75,6 +86,11 @@ public sealed partial class Sandbox
         {
             ws.SetChunkMemory(chunks);
         }
+        foreach (Ext4Volume vol in _volumes)
+        {
+            vol.SetChunkMemory(chunks);
+        }
+        _rootVolume?.SetChunkMemory(chunks);
     }
 
     // The placement record of validateHostMountPlacements.
@@ -316,6 +332,51 @@ public sealed partial class Sandbox
         var shared = new Dictionary<WorkspaceKey, HostfsWorkspace>();
         List<Mount> mountList = _cfg.MountList();
         Dictionary<int, string> normMeta = ValidateHostMountPlacements(mountList);
+        var rwVolumes = new HashSet<string>(StringComparer.Ordinal);
+        var roVolumes = new Dictionary<string, Ext4Volume>(StringComparer.Ordinal);
+        var roLimits = new Dictionary<string, long>(StringComparer.Ordinal);
+
+        Ext4Volume OpenRW(Mount vm)
+        {
+            string image = _cfg.VolumeImagePath(vm);
+            if (rwVolumes.Contains(image) || roVolumes.ContainsKey(image))
+            {
+                throw Invalid($"gvx: volume {vm.VolumeLabel()} is mounted twice");
+            }
+            rwVolumes.Add(image);
+            return OpenVolumeImage(vm, image);
+        }
+        Ext4Volume OpenRO(Mount vm)
+        {
+            vm = vm with { ReadOnly = true };
+            string image = _cfg.VolumeImagePath(vm);
+            if (rwVolumes.Contains(image))
+            {
+                throw Invalid($"gvx: volume {vm.VolumeLabel()} is mounted twice");
+            }
+            if (roLimits.TryGetValue(image, out long lim) && lim != vm.SizeBytes)
+            {
+                throw Invalid($"gvx: shared read-only volume {vm.VolumeLabel()} has conflicting size limits ({lim} vs {vm.SizeBytes})");
+            }
+            if (roVolumes.TryGetValue(image, out Ext4Volume? existing))
+            {
+                return existing;
+            }
+            Ext4Volume vol = OpenVolumeImage(vm, image);
+            roVolumes[image] = vol;
+            roLimits[image] = vm.SizeBytes;
+            _volumes.Add(vol);
+            return vol;
+        }
+
+        if (_cfg.RootVolume.Length != 0)
+        {
+            Mount rm = Config.ParseRootVolumeMount(_cfg.RootVolume);
+            string image = _cfg.VolumeImagePath(rm);
+            CheckNoLegacyHostfsVolume(rm, image);
+            rwVolumes.Add(image);
+            _rootVolume = OpenVolumeImage(rm, image);
+        }
         for (int idx = 0; idx < mountList.Count; idx++)
         {
             Mount m = mountList[idx];
@@ -350,7 +411,9 @@ public sealed partial class Sandbox
                 sm.BackingReadOnly = m.ReadOnly;
                 if (!m.IsOverlayHostLower)
                 {
-                    throw new GvxUnportedException($"ext4lite volumes (overlay {m.GuestPath} with a volume lower)");
+                    OpenOverlayVolumeLower(sm, m, OpenRW, OpenRO);
+                    _mounts.Add(sm);
+                    continue;
                 }
                 (string hostPath, bool isFile) = PrepareHostPath(m);
                 if (isFile)
@@ -388,12 +451,48 @@ public sealed partial class Sandbox
                 sm.Workspace = ws;
                 if (m.HasOverlayUpper)
                 {
-                    throw new GvxUnportedException($"ext4lite volumes (overlay {m.GuestPath} with an upper volume)");
+                    Mount upperMount = m.OverlayUpperMount();
+                    string upperImg = _cfg.VolumeImagePath(upperMount);
+                    if (GvxSdk.SameHostPath(hostPath, upperImg) || GvxSdk.HostPathContainsStrict(hostPath, upperImg))
+                    {
+                        throw Invalid($"gvx: overlay upper {upperMount.VolumeLabel()} must not lie inside read-only host lower {GoText.Quote(hostPath)}");
+                    }
+                    CheckNoLegacyHostfsVolume(upperMount, upperImg);
+                    Ext4Volume upperVol = OpenRW(upperMount);
+                    _volumes.Add(upperVol);
+                    sm.UpperVolume = upperVol;
                 }
             }
             else if (m.Kind == MountKind.Volume && m.Driver == MountDriver.Ext4lite)
             {
-                throw new GvxUnportedException($"ext4lite volumes (volume {m.VolumeLabel()} at {m.GuestPath})");
+                if (m.Ephemeral)
+                {
+                    _hasEphemeralVolume = true;
+                    Ext4Volume vol = OpenEphemeralVolume(m);
+                    _volumes.Add(vol);
+                    sm.Volume = vol;
+                    sm.BackingReadOnly = false;
+                }
+                else
+                {
+                    bool backingRO = m.ReadOnly;
+                    sm.BackingReadOnly = backingRO;
+                    Mount openMount = m with { ReadOnly = backingRO };
+                    if (backingRO)
+                    {
+                        sm.Volume = OpenRO(openMount);
+                    }
+                    else
+                    {
+                        Ext4Volume vol = OpenRW(openMount);
+                        _volumes.Add(vol);
+                        sm.Volume = vol;
+                    }
+                    if (m.SizeBytes > 0)
+                    {
+                        _cappedVolumes.Add(new CappedVolumeBinding(m.GuestPath, sm.Volume, m.SizeBytes));
+                    }
+                }
             }
             else
             {
@@ -462,6 +561,101 @@ public sealed partial class Sandbox
         }
         SortMountsByDepth(_mounts);
     }
+
+    // The volume-lower branch of an overlay mount in Go's openMountsWithMode.
+    private void OpenOverlayVolumeLower(SandboxMount sm, Mount m, Func<Mount, Ext4Volume> openRW, Func<Mount, Ext4Volume> openRO)
+    {
+        string lowerImg = _cfg.VolumeImagePath(m);
+        CheckNoLegacyHostfsVolume(m, lowerImg);
+        if (m.HasOverlayUpper)
+        {
+            Mount upperMount = m.OverlayUpperMount();
+            string upperImg = _cfg.VolumeImagePath(upperMount);
+            if (lowerImg == upperImg)
+            {
+                throw Invalid($"gvx: overlay volume {upperMount.VolumeLabel()} is mounted twice");
+            }
+            CheckNoLegacyHostfsVolume(upperMount, upperImg);
+            Ext4Volume upperVol = openRW(upperMount);
+            _volumes.Add(upperVol);
+            sm.UpperVolume = upperVol;
+        }
+        sm.Volume = openRO(m with { SizeBytes = 0 });
+    }
+
+    // Go: checkNoLegacyHostfsVolume.
+    private static void CheckNoLegacyHostfsVolume(Mount m, string image)
+    {
+        if (m.ImagePath.Length != 0)
+        {
+            return;
+        }
+        if (HostFiles.TryStat(image, out _) == Errno.ENOENT)
+        {
+            string legacyDir = HostFiles.Join(HostFiles.Dir(image), m.VolumeName);
+            if (HostFiles.TryStat(legacyDir, out HostStat st) == Errno.NOERRNO && st.IsDir)
+            {
+                throw GvxSdk.InvalidConfig($"volume {GoText.Quote(m.VolumeName)} already exists with driver {GoText.Quote(MountDriver.Hostfs)}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Opens the image file of an ext4lite volume and creates it when it does
+    /// not exist; a read-only mount never creates it (Go: openVolumeImage).
+    /// </summary>
+    private static Ext4Volume OpenVolumeImage(Mount m, string image)
+    {
+        if (VolumeFileStat.Try(image, true, out VolumeFileStat st) == Errno.NOERRNO && !st.IsRegular)
+        {
+            string typ = HostFiles.TryStat(image, out HostStat hs) == Errno.NOERRNO ? hs.TypeString() : "?---------";
+            throw Invalid($"gvx: volume {m.VolumeLabel()}: {GoText.Quote(image)} is not a regular file (mode {typ})");
+        }
+        int flags = LinuxAbi.O_RDWR | LinuxAbi.O_CREAT;
+        if (m.ReadOnly)
+        {
+            flags = LinuxAbi.O_RDONLY;
+        }
+        else if (m.ImagePath.Length == 0)
+        {
+            try
+            {
+                GoOs.MkdirAll(HostFiles.Dir(image), 0x1C0 /* 0o700 */);
+            }
+            catch (GoPathError e)
+            {
+                throw GvxErrors.Errorf($"gvx: create the volume directory: {e.Message}", e);
+            }
+        }
+        int fd;
+        try
+        {
+            fd = GoOs.Open(image, flags, 0x180 /* 0o600 */);
+        }
+        catch (GoPathError e)
+        {
+            throw GvxErrors.Errorf($"gvx: open volume {m.VolumeLabel()}: {e.Message}", e);
+        }
+        Ext4Error? err = Ext4Volume.Open(new Microsoft.Win32.SafeHandles.SafeFileHandle(fd, ownsHandle: true), new VolumeOptions
+        {
+            ReadOnly = m.ReadOnly,
+            MaxBytes = m.SizeBytes,
+        }, out Ext4Volume? vol);
+        if (err is null)
+        {
+            return vol!;
+        }
+        if (err.Is(Ext4.ErrVolumeInUse))
+        {
+            throw GvxErrors.Errorf($"gvx: volume {m.VolumeLabel()} is in use by another sandbox: {err.Message}", new Ext4ErrorException(err));
+        }
+        if (err.Is(Ext4.ErrInvalidVolumeSize) || err.Is(Ext4.ErrVolumeExceedsMaxBytes))
+        {
+            throw GvxErrors.Errorf($"gvx: mount volume {m.VolumeLabel()} from {GoText.Quote(image)}: {GvxErrors.ErrInvalidConfig.Message}: {err.Message}", GvxErrors.ErrInvalidConfig, new Ext4ErrorException(err));
+        }
+        throw GvxErrors.Errorf($"gvx: mount volume {m.VolumeLabel()} from {GoText.Quote(image)}: {err.Message}", new Ext4ErrorException(err));
+    }
+
 
     private static HostfsWorkspace OpenWorkspace(string hostPath, WorkspaceOpenOptions opts, string prefix)
     {
@@ -583,7 +777,7 @@ public sealed partial class Sandbox
                 }
                 continue;
             }
-            if (m.Mount.Kind != MountKind.Tmpfs)
+            if (m.Mount.Kind != MountKind.Tmpfs && m.Volume is null)
             {
                 list.Add(new HostMount { Path = m.HostPath, ReadOnly = m.Mount.ReadOnly, File = m.HostFile });
                 if (m.Workspace is not null)
@@ -618,7 +812,7 @@ public sealed partial class Sandbox
     {
         foreach (SandboxMount m in _mounts)
         {
-            if (m.Workspace is not null || (m.Mount.Kind != MountKind.Tmpfs && m.Mount.Kind != MountKind.Overlay))
+            if (m.Workspace is not null || (m.Mount.Kind != MountKind.Tmpfs && m.Mount.Kind != MountKind.Overlay && m.Volume is null))
             {
                 return true;
             }
@@ -626,7 +820,7 @@ public sealed partial class Sandbox
         return false;
     }
 
-    /// <summary>Closes every hostfs workspace once (Go: closeMounts).</summary>
+    /// <summary>Closes every hostfs workspace and every ext4lite volume once (Go: closeMounts).</summary>
     internal Exception? CloseMounts()
     {
         var errs = new List<Exception>();
@@ -638,7 +832,26 @@ public sealed partial class Sandbox
                 errs.Add(new LinuxErrorException(err));
             }
         }
+        foreach (Ext4Volume vol in _volumes)
+        {
+            Ext4Error? err = vol.Close();
+            if (err is not null)
+            {
+                errs.Add(GvxErrors.Errorf($"gvx: close volume: {err.Message}", new Ext4ErrorException(err)));
+            }
+        }
+        if (_rootVolume is not null)
+        {
+            Ext4Error? err = _rootVolume.Close();
+            if (err is not null)
+            {
+                errs.Add(GvxErrors.Errorf($"gvx: close root volume: {err.Message}", new Ext4ErrorException(err)));
+            }
+            _rootVolume = null;
+        }
         _workspaces = [];
+        _volumes = [];
+        _cappedVolumes = [];
         _mounts = [];
         _workspace = null;
         _rootUpperExisting = false;
