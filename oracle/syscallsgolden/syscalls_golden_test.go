@@ -217,6 +217,9 @@ type sysFixture struct {
 	lastRet map[int]int64
 	// vars holds the values of load lines.
 	vars map[string]uint64
+	// clocks are the Timekeeper's clocks; a restored kernel reads them too
+	// (restart_save_golden_test.go).
+	clocks sentrytime.Clocks
 }
 
 type sysWorkFunc func(*kernel.Task)
@@ -413,10 +416,15 @@ func newSysFixtureOpts(t *testing.T, w *bufio.Writer, bubble bool) *sysFixture {
 		clocks = &sysBubbleClocks{start: time.Now()}
 	}
 	tk.SetClocks(clocks, params)
+	f.clocks = clocks
 	userNS := auth.NewRootUserNamespace()
 	creds := auth.NewRootCredentials(userNS)
+	featureSet := cpuid.HostFeatureSet()
+	if sysFeatureSet != nil {
+		featureSet = *sysFeatureSet
+	}
 	if err := k.Init(kernel.InitKernelArgs{
-		FeatureSet:           cpuid.HostFeatureSet(),
+		FeatureSet:           featureSet,
 		Timekeeper:           tk,
 		RootUserNamespace:    userNS,
 		ApplicationCores:     4,
@@ -523,6 +531,11 @@ func newSysFixtureOpts(t *testing.T, w *bufio.Writer, bubble bool) *sysFixture {
 // sysNetStack, when set, backs the root network namespace of new fixtures
 // (hostinet_golden_test.go). Other scripts run without a network stack.
 var sysNetStack inet.Stack
+
+// sysFeatureSet, when set, is the feature set of new fixtures, so that
+// checkpoints do not depend on the host (restart_save_golden_test.go).
+// Other scripts use the host's.
+var sysFeatureSet *cpuid.FeatureSet
 
 func sysRootNetworkNamespace(userNS *auth.UserNamespace) *inet.Namespace {
 	if sysNetStack == nil {

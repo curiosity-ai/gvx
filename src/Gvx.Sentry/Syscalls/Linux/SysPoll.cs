@@ -388,8 +388,15 @@ public static partial class Linux
         return t.CopyOut(timevalAddr, NsecToTimeval(TimeoutRemaining(t, startNs, timeout)));
     }
 
-    private sealed class PollRestartBlock(Addr pfdAddr, ulong nfds, long timeout) : ISyscallRestartBlock
+    // Go: pollRestartBlock. LinuxStateSave.cs saves and restores it.
+    internal sealed class PollRestartBlock(Addr pfdAddr, ulong nfds, long timeout) : ISyscallRestartBlock
     {
+        internal Addr PfdAddr => pfdAddr;
+
+        internal ulong Nfds => nfds;
+
+        internal long Timeout => timeout;
+
         public Errno Restart(KTask t, out ulong rval) => PollImpl(t, pfdAddr, nfds, timeout, out rval);
     }
 

@@ -29,7 +29,7 @@ using VDSO = Gvx.Sentry.Loader.VDSO;
 namespace Gvx.Tests;
 
 /// <summary>The kernel under test and the script driver of the Go golden (sysFixture).</summary>
-internal sealed class SyscallsTestFixture
+internal sealed partial class SyscallsTestFixture
 {
     public const ulong ScratchAddr = 0x10000000;
     private const ulong PageSize = 4096;
@@ -47,6 +47,9 @@ internal sealed class SyscallsTestFixture
 
     /// <summary>The stack of the root network namespace, or null for none (Go: sysNetStack).</summary>
     public Gvx.Sentry.Inet.IStack? NetStack;
+
+    /// <summary>Replaces the host feature set, or null for the host's (Go: sysFeatureSet).</summary>
+    public Gvx.Cpuid.Amd64.FeatureSet? FeatureSet;
 
     private sealed class Work(Action<KTask> fn) : ITaskWorker
     {
@@ -169,7 +172,7 @@ internal sealed class SyscallsTestFixture
 
     // Prints the returns that arrived in TID order. With tok, positive
     // returns print as tokens $k1, $k2, ... (Go: printReturns).
-    private void Returns(bool tok = false)
+    public void Returns(bool tok = false)
     {
         Quiesce();
         var deadline = DateTime.UtcNow.AddSeconds(20);
@@ -243,7 +246,7 @@ internal sealed class SyscallsTestFixture
         var creds = Credentials.NewRootCredentials(userNS);
         string? ierr = K.Init(new InitKernelArgs
         {
-            FeatureSetAmd64 = Gvx.Cpuid.Amd64.Cpuid.HostFeatureSet(),
+            FeatureSetAmd64 = FeatureSet ?? Gvx.Cpuid.Amd64.Cpuid.HostFeatureSet(),
             Timekeeper = tk,
             RootUserNamespace = userNS,
             ApplicationCores = 4,

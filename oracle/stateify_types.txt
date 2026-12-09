@@ -90,6 +90,7 @@ pkg/sentry/fsimpl/nsfs.inodeRefs
 *pkg/sentry/fsimpl/pipefs.filesystem
 pkg/sentry/fsimpl/pipefs.filesystemType
 *pkg/sentry/fsimpl/pipefs.inode
+*pkg/sentry/fsimpl/proc.FilesystemType
 *pkg/sentry/fsimpl/sockfs.filesystem
 pkg/sentry/fsimpl/sockfs.filesystemType
 *pkg/sentry/fsimpl/sockfs.inode
@@ -98,6 +99,7 @@ pkg/sentry/fsimpl/sockfs.filesystemType
 pkg/sentry/fsimpl/tmpfs.dentryEntry
 pkg/sentry/fsimpl/tmpfs.dentryList
 *pkg/sentry/fsimpl/tmpfs.directory
+*pkg/sentry/fsimpl/tmpfs.directoryFD
 pkg/sentry/fsimpl/tmpfs.fileDescription
 *pkg/sentry/fsimpl/tmpfs.filesystem
 pkg/sentry/fsimpl/tmpfs.inode
@@ -221,6 +223,9 @@ pkg/sentry/socket/netlink/port.Manager
 *pkg/sentry/socket/unix/transport.queueSender
 *pkg/sentry/socket/unix/transport.stackHandler
 *pkg/sentry/socket/unix/transport.streamQueueReceiver
+*pkg/sentry/syscalls/linux.clockNanosleepRestartBlock
+*pkg/sentry/syscalls/linux.futexWaitRestartBlock
+*pkg/sentry/syscalls/linux.pollRestartBlock
 pkg/sentry/usage.CPUStats
 pkg/sentry/usage.IO
 pkg/sentry/vfs.Dentry

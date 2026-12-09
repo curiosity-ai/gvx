@@ -890,6 +890,11 @@ internal sealed partial class KernelTestFixture
             throw new InvalidOperationException("NewMemoryFile failed");
         }
         K = new KernelT(Plat);
+        if (Sched is { } sched)
+        {
+            // Go's CPU meters and budgets read the bubble's clock.
+            K.BandwidthClock = BandwidthClock.FromScheduler(() => sched.Now, sched);
+        }
         lock (s_tableMu)
         {
             s_table ??= BuildTable();

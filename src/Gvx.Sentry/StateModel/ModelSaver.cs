@@ -11,7 +11,14 @@ namespace Gvx.Sentry.StateModel;
 /// <summary>The save side of the state model: one per checkpoint.</summary>
 public sealed class ModelSaver(IContext ctx)
 {
-    private readonly Dictionary<object, object> _models = new(ReferenceEqualityComparer.Instance);
+    // The identity maps of the last finished save on this thread, kept with
+    // their capacity so repeated checkpoints do not regrow them.
+    [ThreadStatic]
+    private static Dictionary<object, object>? t_models;
+    [ThreadStatic]
+    private static Dictionary<object, object>? t_bases;
+
+    private readonly Dictionary<object, object> _models = Take(ref t_models);
 
     /// <summary>The model of the kernel being saved, which Go's MemoryManagers hold as their platform.</summary>
     internal object? Kernel { get; set; }
@@ -40,7 +47,31 @@ public sealed class ModelSaver(IContext ctx)
         return model;
     }
 
-    private readonly Dictionary<object, object> _bases = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<object, object> _bases = Take(ref t_bases);
+
+    private static Dictionary<object, object> Take(ref Dictionary<object, object>? cached)
+    {
+        Dictionary<object, object>? m = cached;
+        cached = null;
+        return m ?? new(ReferenceEqualityComparer.Instance);
+    }
+
+    /// <summary>
+    /// Ends the save: drops the identity maps' references and keeps the maps
+    /// for this thread's next save unless they grew large.
+    /// </summary>
+    internal void Release()
+    {
+        const int maxPooled = 1 << 16;
+        if (_models.Count > maxPooled || _bases.Count > maxPooled)
+        {
+            return;
+        }
+        _models.Clear();
+        _bases.Clear();
+        t_models = _models;
+        t_bases = _bases;
+    }
 
     /// <summary>
     /// Returns the model of live's base class, where Go embeds a struct that

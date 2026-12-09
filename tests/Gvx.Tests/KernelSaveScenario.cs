@@ -267,7 +267,7 @@ internal static class KernelSaveScenario
     }
 
     /// <summary>A random source of zeros (Go kernelZeroReader).</summary>
-    private sealed class ZeroStream : Stream
+    internal sealed class ZeroStream : Stream
     {
         public override bool CanRead => true;
 

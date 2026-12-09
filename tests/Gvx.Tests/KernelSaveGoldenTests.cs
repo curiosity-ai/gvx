@@ -92,7 +92,7 @@ public sealed class KernelSaveGoldenTests
 
     // Passes the object streams of a wire-engine SaveTo output through the
     // graph engine and back; the memory file sections stay as they are.
-    private static byte[] ThroughGraph(byte[] wire)
+    internal static byte[] ThroughGraph(byte[] wire)
     {
         var r = new MemoryStream(wire);
         var fs = new SmCpuid.FeatureSet();
@@ -237,7 +237,7 @@ public sealed class KernelSaveGoldenTests
 
     // Rewrites the graph-engine private memory file list at the end of a
     // SaveTo tail with the wire engine, so StateCanon can read it.
-    private static byte[] LegacyTail(byte[] tail)
+    internal static byte[] LegacyTail(byte[] tail)
     {
         var r = new MemoryStream(tail);
         var reader = new Gvx.State.Wire.Reader(r);

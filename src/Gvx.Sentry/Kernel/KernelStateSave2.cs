@@ -41,8 +41,10 @@ internal static class KernelSaveExtensions
         _ => throw new StateException($"task stop {stop.GetType().Name} is not saved by the port"),
     };
 
+    /// <summary>The model of a restart block; the blocks live in syscalls/linux.</summary>
     internal static object ToModel(this ISyscallRestartBlock b, ModelSaver s) =>
-        throw new StateException($"syscall restart block {b.GetType().Name} is not saved by the port");
+        Syscalls.Linux.Linux.RestartBlockModel(b, s)
+        ?? throw new StateException($"syscall restart block {b.GetType().Name} is not saved by the port");
 
     internal static object? ToModel(this ICgroup2 c, ModelSaver s) => s.Iface(c);
 
