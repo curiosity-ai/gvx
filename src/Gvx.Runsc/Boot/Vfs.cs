@@ -328,6 +328,7 @@ public sealed partial class Loader
                 throw new InvalidOperationException($"failed to create device files: {e.Message}", e);
             }
             info.StartupTimeline.Reached("device files created");
+            InstallHttpProxyTrust(rootCtx, rootCreds, info, mnsRoot, procArgs);
 
             var mkdirOpts = new MkdirOptions { Mode = new FileMode(0x1ED) }; // 0755
             if (K.VFS().MkdirAllAt(ctx, procArgs.WorkingDirectory, mnsRoot, rootCreds, ref mkdirOpts, true) is var merr && merr != Errno.NOERRNO)

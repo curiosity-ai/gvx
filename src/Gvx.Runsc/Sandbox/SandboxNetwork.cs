@@ -865,6 +865,11 @@ public sealed partial class Sandbox
                 cmd.Args.Add("--allow-loopback");
             }
             donations.Donate("uds-fd", udsHost);
+            if (Gvx.Runsc.Gofer.Net.RunscHttpProxy.ConfigFile() is { } httpCfg)
+            {
+                // C#-only HTTP egress proxy (docs/port/http-proxy.md).
+                donations.DonateAndClose("http-proxy-fd", httpCfg);
+            }
             Wrap(() => Profile.Profile.DonateProfileFDs(conf, donations, true, lfOpts), "donating netgofer profile fds");
             _ = donations.Transfer(cmd, nextFD);
             cmd.Args.Add(ID);

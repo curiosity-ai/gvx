@@ -49,8 +49,8 @@ public sealed partial class Netgofer : InternalSubCommand
     public const int DefaultMTU = 1500;
 
     // The TCP keepalive interval applied to proxied host connections.
-    private const long KeepAlivePeriodNs = 30 * Gvx.Time.Duration.SecondNs;
-    private const long DefaultDialTimeoutNs = 30 * Gvx.Time.Duration.SecondNs;
+    internal const long KeepAlivePeriodNs = 30 * Gvx.Time.Duration.SecondNs;
+    internal const long DefaultDialTimeoutNs = 30 * Gvx.Time.Duration.SecondNs;
     private const long DefaultUDPIdleTimeoutNs = 30 * Gvx.Time.Duration.SecondNs;
     private const int MaxUDPDatagramSize = 65535;
     private const long DefaultMaxActiveConns = 4096;
@@ -64,6 +64,8 @@ public sealed partial class Netgofer : InternalSubCommand
     private readonly BoolValue _allowLoopback = new();
     private readonly IntValue _maxActiveConns = new();
     private readonly ProfileFDArgs _profileFDs = new();
+    private readonly IntValue _httpProxyFD = new();
+    private NetgoferHttpProxy? _httpProxy;
     private bool _profileEnabled;
 
     // Go: activeConns, a channel used as a counting semaphore.
@@ -100,6 +102,8 @@ public sealed partial class Netgofer : InternalSubCommand
         f.IntVar(_maxActiveConns, "max-active-conns", DefaultMaxActiveConns, "maximum number of concurrent active connections");
         _profileFDs.SetFromFlags(f);
         f.BoolVar(_allowLoopback, "allow-loopback", false, "if true, allow forwarding traffic destined to loopback addresses in the netgofer network namespace");
+        f.IntVar(_httpProxyFD, "http-proxy-fd", -1, "FD of the C#-only HTTP egress proxy configuration (docs/port/http-proxy.md)");
+        f.Lookup("http-proxy-fd")!.Hidden = true;
     }
 
     public override ExitStatus Execute(FlagSet f, params object?[] args)
@@ -386,6 +390,20 @@ public sealed partial class Netgofer : InternalSubCommand
             return ExitStatus.ExitFailure;
         }
 
+        if (_httpProxyFD.Value >= 0 && _httpProxy is null)
+        {
+            // C#-only: build the HTTP proxy before seccomp (docs/port/http-proxy.md).
+            try
+            {
+                using var cfgFile = new FileStream(new Microsoft.Win32.SafeHandles.SafeFileHandle((nint)_httpProxyFD.Value, true), FileAccess.Read, 1);
+                _httpProxy = NetgoferHttpProxy.Load(cfgFile, EgressFilterOverride, DialContext);
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                Log.Warningf($"Failed to start the HTTP egress proxy: {e.Message}");
+                return ExitStatus.ExitFailure;
+            }
+        }
         if (!DisableSeccomp)
         {
             try
@@ -482,6 +500,29 @@ public sealed partial class Netgofer : InternalSubCommand
             Log.Warningf($"Rejecting connection to {GoText.Quote(originalDst)}: max active connections ({_activeCap}) reached");
             r.Complete(true);
             return;
+        }
+        if (_httpProxy is { } px)
+        {
+            // C#-only HTTP egress proxy (docs/port/http-proxy.md).
+            EgressTcpVerdict verdict = px.Engine.ClassifyTcp(GoNetip.ParseAddr(id.LocalAddress.ToString()), id.LocalPort, false);
+            if (verdict != EgressTcpVerdict.Relay)
+            {
+                try
+                {
+                    if (verdict == EgressTcpVerdict.Deny)
+                    {
+                        Log.Warningf($"Rejecting connection to {GoText.Quote(originalDst)}: HTTP egress proxy policy");
+                        r.Complete(true);
+                        return;
+                    }
+                    px.Serve(st, ct, r);
+                    return;
+                }
+                finally
+                {
+                    ReleaseConn();
+                }
+            }
         }
         try
         {
