@@ -13,7 +13,7 @@
 {"out":"[]","spec":"{{.Empty}}","table":false}
 {"out":"map[k0:{n0 9 []} k1:{n1 0 []}]","spec":"{{.Nested}}","table":false}
 {"out":"héllo wörld \"quoted\" 'single' =tab\there","spec":"{{.Text}}","table":false}
-{"out":"{web<1>&co 1234567 3 18446744073709551615 true [b a c] map[alpha:a mid:m=1 zeta:z] {inner 2 [x]} 0x395fa3806060 <nil> [{l0 0 []} {l1 1 [t]}] 2024-02-29 13:04:05.123456789 +0000 UTC [] map[k0:{n0 9 []} k1:{n1 0 []}] héllo wörld \"quoted\" 'single' =tab\there}","spec":"{{.}}","table":false}
+{"out":"{web<1>&co 1234567 3 18446744073709551615 true [b a c] map[alpha:a mid:m=1 zeta:z] {inner 2 [x]} 0xADDR <nil> [{l0 0 []} {l1 1 [t]}] 2024-02-29 13:04:05.123456789 +0000 UTC [] map[k0:{n0 9 []} k1:{n1 0 []}] héllo wörld \"quoted\" 'single' =tab\there}","spec":"{{.}}","table":false}
 {"out":"inner-2","spec":"{{.Inner.Name}}-{{.Inner.Count}}","table":false}
 {"out":"ptr","spec":"{{.Ptr.Name}}","table":false}
 {"out":"a","spec":"{{.Labels.alpha}}","table":false}
@@ -66,7 +66,7 @@
 {"out":"bc","spec":"{{range .Tags}}{{if eq . \"a\"}}{{continue}}{{end}}{{.}}{{end}}","table":false}
 {"out":"web<1>&co","spec":"{{$n := .Name}}{{$n}}","table":false}
 {"out":"2","spec":"{{$n := 1}}{{$n = 2}}{{$n}}","table":false}
-{"out":"{web<1>&co 1234567 3 18446744073709551615 true [b a c] map[alpha:a mid:m=1 zeta:z] {inner 2 [x]} 0x395fa3806060 <nil> [{l0 0 []} {l1 1 [t]}] 2024-02-29 13:04:05.123456789 +0000 UTC [] map[k0:{n0 9 []} k1:{n1 0 []}] héllo wörld \"quoted\" 'single' =tab\there}","spec":"{{$}}","table":false}
+{"out":"{web<1>&co 1234567 3 18446744073709551615 true [b a c] map[alpha:a mid:m=1 zeta:z] {inner 2 [x]} 0xADDR <nil> [{l0 0 []} {l1 1 [t]}] 2024-02-29 13:04:05.123456789 +0000 UTC [] map[k0:{n0 9 []} k1:{n1 0 []}] héllo wörld \"quoted\" 'single' =tab\there}","spec":"{{$}}","table":false}
 {"out":"3","spec":"{{$.Count}}","table":false}
 {"out":"web<1>&co","spec":"{{and .Flag .Name}}","table":false}
 {"out":"[]","spec":"{{and .Empty .Name}}","table":false}
@@ -97,7 +97,7 @@
 {"out":"%!s(MISSING)","spec":"{{printf \"%s\"}}","table":false}
 {"out":"%!s(int=1)%!(EXTRA int=2)","spec":"{{printf \"%s\" 1 2}}","table":false}
 {"out":"string []string rungvxgolden.tInner","spec":"{{printf \"%T %T %T\" .Name .Tags .Inner}}","table":false}
-{"out":"7765623c313e26636f 77 65 62 3c 31 3e 26 63 6f 0x7765623c313e26636f","spec":"{{printf \"%x % x %#x\" .Name .Name .Name}}","table":false}
+{"out":"7765623c313e26636f 77 65 62 3c 31 3e 26 63 6f 0xADDR","spec":"{{printf \"%x % x %#x\" .Name .Name .Name}}","table":false}
 {"out":"     web|","spec":"{{printf \"%8.3s|\" .Name}}","table":false}
 {"out":"map[alpha:a mid:m=1 zeta:z]","spec":"{{printf \"%v\" .Labels}}","table":false}
 {"out":"&{ptr -7 []}","spec":"{{printf \"%v\" .Ptr}}","table":false}

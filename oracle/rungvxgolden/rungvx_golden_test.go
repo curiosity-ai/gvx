@@ -23,6 +23,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"sort"
 	"runtime/debug"
@@ -643,6 +644,8 @@ var templateSpecs = []string{
 	"{{.Labels.alpha.x}}", "{{$.Missing}}", "{{printf 3}}",
 }
 
+var heapAddr = regexp.MustCompile(`0x[0-9a-f]{8,}`)
+
 func TestGoldenRungvxTemplates(t *testing.T) {
 	dir := goldenDir(t)
 	data := templateData()
@@ -660,7 +663,8 @@ func TestGoldenRungvxTemplates(t *testing.T) {
 			if err := formatTemplateExecute(tmpl, &buf, data); err != nil {
 				entry["exec_error"] = err.Error()
 			}
-			entry["out"] = buf.String()
+			// Heap addresses differ per run.
+			entry["out"] = heapAddr.ReplaceAllString(buf.String(), "0xADDR")
 		}
 		lines = append(lines, jsonLine(entry))
 	}
