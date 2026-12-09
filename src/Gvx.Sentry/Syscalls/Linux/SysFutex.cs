@@ -14,9 +14,19 @@ namespace Gvx.Sentry.Syscalls.Linux;
 
 public static partial class Linux
 {
-    // Go: futexWaitRestartBlock.
-    private sealed class FutexWaitRestartBlock(long duration, ulong addr, bool priv, uint val, uint mask) : ISyscallRestartBlock
+    // Go: futexWaitRestartBlock. LinuxStateSave.cs saves and restores it.
+    internal sealed class FutexWaitRestartBlock(long duration, ulong addr, bool priv, uint val, uint mask) : ISyscallRestartBlock
     {
+        internal long Duration => duration;
+
+        internal ulong FutexAddr => addr;
+
+        internal bool Private => priv;
+
+        internal uint Val => val;
+
+        internal uint Mask => mask;
+
         public Errno Restart(KTask t, out ulong rval)
         {
             rval = 0;

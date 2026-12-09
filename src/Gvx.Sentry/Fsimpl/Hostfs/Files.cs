@@ -1305,7 +1305,12 @@ internal sealed class DirFD : DirectoryFileDescriptionImpl
         {
             return err;
         }
-        stat = _d.Inode.StatxFor(_d.Inode.Snapshot(), _d.Fs.DevMinor);
+        Entry e = _d.Inode.Snapshot();
+        stat = _d.Inode.StatxFor(e, _d.Fs.DevMinor);
+        if (_d.Fs.Ws.CountsDirLinks)
+        {
+            _d.ApplyDirLinks(e, opts.Mask, ref stat);
+        }
         return Errno.NOERRNO;
     }
 

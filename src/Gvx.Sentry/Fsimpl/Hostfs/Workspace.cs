@@ -141,6 +141,9 @@ public sealed partial class Workspace
     private bool _closing;
     internal readonly MetaTable Meta = new();
     internal readonly bool PathKeys;
+
+    /// <summary>countsDirLinks: hostfs counts the subdirectories of a directory for its link count (dirlinks.go).</summary>
+    internal readonly bool CountsDirLinks;
     private readonly ulong _rootDev;
     internal readonly RecKey RootKey;
     private readonly HostLock _pinMu = new();
@@ -181,6 +184,8 @@ public sealed partial class Workspace
         Stateful = !caps.CaseSensitive || caps.UnicodeNormalized;
         Clutter = ClutterRules.For(opts.HostOS.Length != 0 ? opts.HostOS : CurrentHostOS());
         PathKeys = opts.PathKeys || !caps.StableIDs || single.Length != 0;
+        // NTFS reports one link for every directory (hostCountsDirLinks is false on Windows).
+        CountsDirLinks = OperatingSystem.IsWindows() || opts.CountDirLinks;
         RootPin = new DirPin { H = host.RootFD, Root = true };
         if (PathKeys)
         {
@@ -1211,6 +1216,7 @@ public sealed partial class Workspace
     /// <summary>closeSubtreeHandlesLocked: retires the pins of rel and below.</summary>
     internal void CloseSubtreeHandlesLocked(string rel)
     {
+        WatchQuiesce(rel);
         lock (_pinMu)
         {
             RetireSubtreeLocked(rel);

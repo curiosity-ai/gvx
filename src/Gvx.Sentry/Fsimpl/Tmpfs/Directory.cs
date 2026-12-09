@@ -373,7 +373,7 @@ internal abstract partial class TmpfsFD : FileDescriptionImpl
 }
 
 /// <summary>A directory file description (Go tmpfs.directoryFD), with the directory defaults.</summary>
-internal sealed class DirectoryFD(Dentry d, FileLocks locks) : TmpfsFD(d, locks)
+internal sealed partial class DirectoryFD(Dentry d, FileLocks locks) : TmpfsFD(d, locks)
 {
     // Iter is this description's position in the child list, and Off its
     // offset. Protected by Directory.IterMu.

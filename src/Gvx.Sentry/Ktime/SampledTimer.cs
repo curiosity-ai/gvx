@@ -305,7 +305,12 @@ public sealed partial class SampledTimer : ITimer, ITimerTickTarget
             }
             _pauseState = PauseState.Unpaused;
             Init();
-            _kicker!.Reset(0);
+            // Go ticks at once; a tick of a disabled timer changes nothing,
+            // so skip the wakeup (a checkpoint resumes every timer).
+            if (_setting.Enabled)
+            {
+                _kicker!.Reset(0);
+            }
         }
     }
 

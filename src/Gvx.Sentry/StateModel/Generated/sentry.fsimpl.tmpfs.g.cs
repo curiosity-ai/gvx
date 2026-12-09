@@ -66,6 +66,17 @@ public sealed partial class Directory
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.DentryList childList;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/tmpfs.directoryFD.</summary>
+[Savable("pkg/sentry/fsimpl/tmpfs.directoryFD")]
+public sealed partial class DirectoryFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.FileDescription fileDescription = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DirectoryFileDescriptionDefaultImpl DirectoryFileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.Dentry? iter;
+    public long off;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/tmpfs.fileDescription.</summary>
 [Savable("pkg/sentry/fsimpl/tmpfs.fileDescription")]
 public sealed partial class FileDescription

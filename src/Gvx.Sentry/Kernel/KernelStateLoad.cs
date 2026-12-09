@@ -423,7 +423,8 @@ public sealed partial class Task
         ExitStatusField = new WaitStatus(m.exitStatus);
         if (m.syscallRestartBlock is not null)
         {
-            throw new StateException("syscall restart blocks are not restored by the port");
+            _syscallRestartBlock = Syscalls.Linux.Linux.RestartBlockFromModel(l, m.syscallRestartBlock)
+                ?? throw new StateException($"syscall restart block {m.syscallRestartBlock.GetType().Name} is not restored by the port");
         }
         K = l.Kernel!;
         _containerID = L.Str(m.containerID);

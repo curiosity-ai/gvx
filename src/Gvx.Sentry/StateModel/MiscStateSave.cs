@@ -37,8 +37,9 @@ namespace Gvx.Sentry.Arch.Amd64
                 Rip = r.Rip, Cs = r.Cs, Eflags = r.Eflags, Rsp = r.Rsp, Ss = r.Ss, Fs_base = r.Fs_base, Gs_base = r.Gs_base,
                 Ds = r.Ds, Es = r.Es, Fs = r.Fs, Gs = r.Gs,
             };
-            byte[]? buf = fpState.IsNil ? null : fpState.CapacityBytes.ToArray();
-            return new M.State { Regs = new M.Registers { PtraceRegs = regs }, fpState = new GoSlice<byte>(buf, fpState.Length) };
+            // The tasks are stopped while the model is encoded, so it shares
+            // the buffer (Go's encoder reads the slice in place).
+            return new M.State { Regs = new M.Registers { PtraceRegs = regs }, fpState = new GoSlice<byte>(fpState.Buffer, fpState.Length) };
         }
     }
 }

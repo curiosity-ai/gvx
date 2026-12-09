@@ -61,6 +61,8 @@ internal static class ModelDispatch
             Fsimpl.Devpts.Terminal t => t.ToModel(s),
             Fsimpl.Sockfs.SockfsInode i => i.ToModel(s),
             Vfs.AnonFilesystemType t => s.Add(t, new MV.AnonFilesystemType()),
+            // A registered procfs type; mounted procfs instances are not saved yet.
+            Fsimpl.Proc.FilesystemType t => s.Add(t, new StateModel.Sentry.Fsimpl.Proc.FilesystemType()),
             // Go holds these filesystem types by value.
             Fsimpl.Nsfs.NsfsFilesystemType or Fsimpl.Pipefs.PipefsFilesystemType or Fsimpl.Sockfs.SockfsFilesystemType => s.IfaceByValue(live),
             Vfs.AnonFilesystem a => a.ToModel(s),
@@ -84,6 +86,7 @@ internal static class ModelDispatch
             Tmpfs.Directory d => d.ToModel(s),
             Tmpfs.SocketFile f => f.ToModel(s),
             Tmpfs.RegularFileFD fd => fd.ToModel(s),
+            Tmpfs.DirectoryFD fd => fd.ToModel(s),
             Cg2.FilesystemType t => t.ToModel(s),
             Cg2.Cgroup2Filesystem f => f.ToModel(s),
             Cg2.CgroupNode c => c.ToModel(s),
@@ -163,6 +166,7 @@ internal static class ModelDispatch
     internal static MV.FileDescription FileDescriptionImplModel(this ModelSaver s, Vfs.FileDescriptionImpl impl) => impl switch
     {
         Tmpfs.RegularFileFD f => f.ToModel(s).fileDescription.vfsfd,
+        Tmpfs.DirectoryFD f => f.ToModel(s).fileDescription.vfsfd,
         KernelPkg.Pipe.VFSPipeFD f => f.ToModel(s).vfsfd,
         KernelPkg.PidFD f => f.ToModel(s).vfsFD,
         global::Gvx.Sentry.Socket.Unix.Socket u => u.ToModel(s).vfsfd,

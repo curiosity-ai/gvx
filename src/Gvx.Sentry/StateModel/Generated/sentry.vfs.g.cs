@@ -40,6 +40,12 @@ public partial struct DentryMetadataFileDescriptionImpl
 {
 }
 
+/// <summary>The saved fields of Go pkg/sentry/vfs.DirectoryFileDescriptionDefaultImpl.</summary>
+[Savable("pkg/sentry/vfs.DirectoryFileDescriptionDefaultImpl")]
+public partial struct DirectoryFileDescriptionDefaultImpl
+{
+}
+
 /// <summary>The saved fields of Go pkg/sentry/vfs.DynamicBytesPoller.</summary>
 [Savable("pkg/sentry/vfs.DynamicBytesPoller")]
 public sealed partial class DynamicBytesPoller

@@ -487,8 +487,15 @@ public static partial class Linux
         return Errno.ERESTARTNOHAND;
     }
 
-    private sealed class ClockNanosleepRestartBlock(IClock c, KTime end, Addr rem) : ISyscallRestartBlock
+    // Go: clockNanosleepRestartBlock. LinuxStateSave.cs saves and restores it.
+    internal sealed class ClockNanosleepRestartBlock(IClock c, KTime end, Addr rem) : ISyscallRestartBlock
     {
+        internal IClock Clock => c;
+
+        internal KTime End => end;
+
+        internal Addr Rem => rem;
+
         public Errno Restart(KTask t, out ulong rval)
         {
             rval = 0;

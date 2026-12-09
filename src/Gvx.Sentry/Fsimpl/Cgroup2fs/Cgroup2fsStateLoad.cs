@@ -268,6 +268,20 @@ internal sealed partial class MemoryCtrl
                 }
             }
             l.AfterLoad(() => s.SavedM.OomFromModel(oom));
+            if (m.root?.taskCPUMeters is { } meters)
+            {
+                // Go: Kernel.LoadTaskCPUMeters, from afterLoad and CompleteRestore.
+                l.AfterLoad(() =>
+                {
+                    foreach ((StateModel.Sentry.Kernel.Task tm, long ns) in meters)
+                    {
+                        if (ns > 0)
+                        {
+                            Kernel.Task.Load(l, tm)!.SetCPUTimeMeasured(ns);
+                        }
+                    }
+                });
+            }
             if (m.root?.cpuBandwidths is { } bws)
             {
                 // Go: memoryStat.afterLoad stores the budgets and keeps them

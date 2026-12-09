@@ -117,6 +117,9 @@ internal sealed class Inode : ILandlockSlot
     public readonly WriteCount WriteCount = new();
     private volatile bool _unlinked;
 
+    /// <summary>The counted link count of a directory (dirlinks.go).</summary>
+    public readonly DirLinkCache DirLinks = new();
+
     // special_node.go.
     public VFSPipe? Pipe;
     public IBoundEndpoint? Ep;
@@ -3062,7 +3065,12 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
                 return err;
             }
             d = found!;
-            stat = d.Inode.StatxFor(d.Inode.Snapshot(), DevMinor);
+            Entry e = d.Inode.Snapshot();
+            stat = d.Inode.StatxFor(e, DevMinor);
+            if (e.IsDir() && Ws.CountsDirLinks)
+            {
+                d.ApplyDirLinks(e, opts.Mask, ref stat);
+            }
         }
         finally
         {
