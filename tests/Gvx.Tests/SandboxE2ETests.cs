@@ -53,7 +53,9 @@ public sealed class SandboxE2ETests
 
     private static IEnumerable<Case> Cases()
     {
-        foreach (string line in Golden.Lines("sandboxe2e", "cases.jsonl"))
+        // bwrape2e holds the cases of runsc's bubblewrap personality
+        // (oracle/golden_bwrape2e.go).
+        foreach (string line in Golden.Lines("sandboxe2e", "cases.jsonl").Concat(Golden.Lines("bwrape2e", "cases.jsonl")))
         {
             using JsonDocument doc = JsonDocument.Parse(line);
             JsonElement e = doc.RootElement;
