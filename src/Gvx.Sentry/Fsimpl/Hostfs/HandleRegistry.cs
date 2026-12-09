@@ -107,6 +107,25 @@ internal sealed class HandleRegistry(IHandleOps ops)
         }
     }
 
+    /// <summary>swapFiles (rename_flags.go): swaps the paths of the open handles of the files aRel and bRel.</summary>
+    public void SwapFiles(string aRel, string bRel)
+    {
+        lock (Mu)
+        {
+            foreach (HostHandle h in _handles)
+            {
+                if (h.Path == aRel)
+                {
+                    h.Path = bRel;
+                }
+                else if (h.Path == bRel)
+                {
+                    h.Path = aRel;
+                }
+            }
+        }
+    }
+
     /// <summary>pathOf: the registered path of h.</summary>
     public string PathOf(HostHandle h)
     {

@@ -1173,6 +1173,49 @@ internal sealed class WinHostRoot : HostRoot
         }
     }
 
+    /// <summary>rename (posix_rename_windows.go): POSIX rename between the two parents.</summary>
+    public override Errno Rename(string oldRel, string newRel)
+    {
+        if (oldRel == "." || newRel == ".")
+        {
+            return WinHost.Win(WinHost.ERROR_SHARING_VIOLATION);
+        }
+        Errno err = WalkParent(oldRel, out nint oldDir, out string oldName, out bool oldOwned);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        try
+        {
+            err = WalkParent(newRel, out nint newDir, out string newName, out bool newOwned);
+            if (err != Errno.NOERRNO)
+            {
+                return err;
+            }
+            try
+            {
+                return WinHost.SetTargetNameIn(oldDir, oldName, newDir, newName, false);
+            }
+            finally
+            {
+                if (newOwned)
+                {
+                    WinHost.Close(newDir);
+                }
+            }
+        }
+        finally
+        {
+            if (oldOwned)
+            {
+                WinHost.Close(oldDir);
+            }
+        }
+    }
+
+    /// <summary>exchange (rename_flags_windows.go): Windows has no exchange call.</summary>
+    public override Errno Exchange(string oldRel, string newRel) => HostfsErrors.ErrHostUnsupported;
+
     public override Errno RenameAt(int oldDir, string oldName, int newDir, string newName) => TargetAt(oldDir, oldName, newDir, newName, false);
 
     /// <summary>exchange (rename_flags_windows.go): Windows has no exchange; other flags are not Linux's.</summary>

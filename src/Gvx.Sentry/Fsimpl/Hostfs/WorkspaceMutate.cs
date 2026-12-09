@@ -1291,7 +1291,9 @@ public sealed partial class Workspace
         }
     }
 
-    private Errno RenameLocked(string oldRel, string newRel, long extraMetaBytes, out List<DemotedSymlink>? demoted)
+    // renameLocked: haveLock tells that the caller holds the metadata locks
+    // on lockedLf already.
+    private Errno RenameLocked(string oldRel, string newRel, long extraMetaBytes, out List<DemotedSymlink>? demoted, bool haveLock = false, int lockedLf = -1)
     {
         demoted = null;
         Errno err = CheckWritableLocked(oldRel, newRel);
@@ -1308,7 +1310,7 @@ public sealed partial class Workspace
             return LookupLocked(oldRel, out _);
         }
         List<DemotedSymlink>? moved = null;
-        err = WithMetaExclusiveLocked(lf =>
+        err = WithMetaExclusiveOrReuseLocked(haveLock, lockedLf, lf =>
         {
             Errno serr = SyncMetaIfChangedLocked(lf);
             if (serr != Errno.NOERRNO)
@@ -2600,54 +2602,60 @@ public sealed partial class Workspace
         Mu.Lock();
         try
         {
-            Errno err = CheckWritableLocked(rel);
-            if (err != Errno.NOERRNO)
-            {
-                return err;
-            }
-            if (PermModeValue == PermHost)
-            {
-                return ErrHostUnsupported;
-            }
-            if (SpecialFileType(mode) == 0)
-            {
-                return ErrInvalid;
-            }
-            if (rel == ".")
-            {
-                return ErrExist;
-            }
-            err = CheckMetaRoom(default);
-            if (err != Errno.NOERRNO)
-            {
-                return err;
-            }
-            err = CreateTargetLocked(rel, out string hostRel, out string leaf);
-            if (err != Errno.NOERRNO)
-            {
-                return err;
-            }
-            err = Host.Open(hostRel, HostRoot.O_WRONLY | HostRoot.O_CREAT | HostRoot.O_EXCL, 0x180, out int fd, out HostInfo info);
-            if (err != Errno.NOERRNO)
-            {
-                return err;
-            }
-            Errno cerr = HostRoot.CloseFd(fd);
-            if (cerr != Errno.NOERRNO)
-            {
-                Host.Unlink(hostRel);
-                return cerr;
-            }
-            PutRec(KeyOf(rel, info), new POSIXAttr { Mode = (mode & Linux.S_IFMT) | (mode & 0xFFF), UID = uid, GID = gid, Rdev = rdev }, rel);
-            (string parent, string name) = SplitParent(rel);
-            SetAlt(parent, name, leaf);
-            AddDirNameLocked(parent, name, leaf);
-            return Errno.NOERRNO;
+            return MknodLocked(rel, mode, uid, gid, rdev);
         }
         finally
         {
             Mu.Unlock();
         }
+    }
+
+    /// <summary>mknodLocked: Mknod for a caller that holds Mu for writing.</summary>
+    internal Errno MknodLocked(string rel, uint mode, uint uid, uint gid, ulong rdev)
+    {
+        Errno err = CheckWritableLocked(rel);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        if (PermModeValue == PermHost)
+        {
+            return ErrHostUnsupported;
+        }
+        if (SpecialFileType(mode) == 0)
+        {
+            return ErrInvalid;
+        }
+        if (rel == ".")
+        {
+            return ErrExist;
+        }
+        err = CheckMetaRoom(default);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = CreateTargetLocked(rel, out string hostRel, out string leaf);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        err = Host.Open(hostRel, HostRoot.O_WRONLY | HostRoot.O_CREAT | HostRoot.O_EXCL, 0x180, out int fd, out HostInfo info);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        Errno cerr = HostRoot.CloseFd(fd);
+        if (cerr != Errno.NOERRNO)
+        {
+            Host.Unlink(hostRel);
+            return cerr;
+        }
+        PutRec(KeyOf(rel, info), new POSIXAttr { Mode = (mode & Linux.S_IFMT) | (mode & 0xFFF), UID = uid, GID = gid, Rdev = rdev }, rel);
+        (string parent, string name) = SplitParent(rel);
+        SetAlt(parent, name, leaf);
+        AddDirNameLocked(parent, name, leaf);
+        return Errno.NOERRNO;
     }
 
     // --- Xattrs (xattr.go and xattr_linux.go) ---
