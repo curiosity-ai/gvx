@@ -294,7 +294,7 @@ public sealed class LoaderArgs
 }
 
 /// <summary>Keeps the state needed to start the kernel and run containers (Go: boot.Loader).</summary>
-public sealed partial class Loader
+public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
 {
     // Go: startingStdioFD. It must be above the highest FD number that
     // donation can assign at boot.
@@ -689,6 +689,9 @@ public sealed partial class Loader
         }
 
         l.K.RegisterContainerName(args.ID, l.Root.ContainerName);
+        l._saveFDs = args.SaveFDs;
+        l._saveCheckpointGofer = args.SaveCheckpointGofer;
+        l.K.SetSaver(l);
 
         // We don't care about child signals; some platforms can generate a
         // tremendous number of useless ones (I'm looking at you, ptrace).
@@ -900,6 +903,20 @@ public sealed partial class Loader
     /// Configures the root network stack from the network arguments (Go:
     /// ConfigureNetwork). Callers hold Mu.
     /// </summary>
+    Errno Gvx.Sentry.Inet.INetworkArgs.ConfigureNetwork(Gvx.Sentry.Inet.IStack s)
+    {
+        try
+        {
+            ConfigureNetwork(s);
+            return Errno.NOERRNO;
+        }
+        catch (InvalidOperationException e)
+        {
+            Log.Warningf($"configuring network: {e.Message}");
+            return Errno.EINVAL;
+        }
+    }
+
     internal void ConfigureNetwork(Gvx.Sentry.Inet.IStack s)
     {
         if (s is NetstackStack eps0)
