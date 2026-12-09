@@ -133,7 +133,8 @@ public sealed partial class Kernel
         IOUringEnabled = m.IOUringEnabled;
         LandlockEnabled = m.LandlockEnabled;
         MaxKeySetSize.Store(m.MaxKeySetSize.value);
-        HostNamePoller.FromModel(m.HostNamePoller);
+        HostNamePoller.FromModel(l, m.HostNamePoller);
+        DomainNamePoller.FromModel(l, m.DomainNamePoller);
     }
 }
 
@@ -503,11 +504,11 @@ public sealed partial class Task
         _sessionKeyring = Auth.Key.Load(l, m.sessionKeyring);
         _personality.Store(m.personality.value);
         Origin = (TaskOrigin)m.Origin;
-        if (m.onDestroyAction is { Count: > 0 })
-        {
-            throw new StateException("task destroy actions are not restored by the port");
-        }
         _onDestroyAction = m.onDestroyAction is null ? null : new(ReferenceEqualityComparer.Instance);
+        foreach (object a in m.onDestroyAction?.Keys ?? (IEnumerable<object>)[])
+        {
+            _onDestroyAction![(ITaskDestroyAction)ModelLoad.Iface(l, a)!] = 0;
+        }
         ExecveCredsMutexOwner = ThreadGroupT.Load(l, m.execveCredsMutexOwner);
         Pid = PidStruct.Load(l, m.pid);
         l.AfterLoad(AfterLoad);

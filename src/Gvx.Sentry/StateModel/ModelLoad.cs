@@ -88,12 +88,20 @@ internal static class ModelLoad
             Sentry.Fsimpl.Pipefs.Filesystem f => Fsimpl.Pipefs.PipefsFilesystem.Load(l, f),
             Sentry.Fsimpl.Sockfs.Filesystem f => Fsimpl.Sockfs.SockfsFilesystem.Load(l, f),
             MK.Dentry d => Fsimpl.Kernfs.Dentry.Load(l, d),
+            MK.GenericDirectoryFD fd => Fsimpl.Kernfs.GenericDirectoryFD.Load(l, fd),
+            MK.DynamicBytesFD fd => Fsimpl.Kernfs.DynamicBytesFD.Load(l, fd),
+            MK.PollableDynamicBytesFD fd => Fsimpl.Kernfs.PollableDynamicBytesFD.Load(l, fd),
+            MK.StaticDirectory d => Fsimpl.Kernfs.StaticDirectory.Load(l, d),
+            MK.StaticSymlink i => Fsimpl.Kernfs.StaticSymlink.Load(l, i),
             MTmpfs.FilesystemType t => Tmpfs.FilesystemType.Load(l, t),
             MTmpfs.Filesystem f => Tmpfs.Filesystem.Load(l, f),
             MTmpfs.Dentry d => Tmpfs.Dentry.Load(l, d),
             MTmpfs.RegularFile f => Tmpfs.RegularFile.Load(l, f),
             MTmpfs.Directory d => Tmpfs.Directory.Load(l, d),
             MTmpfs.SocketFile f => Tmpfs.SocketFile.Load(l, f),
+            MTmpfs.Symlink f => Tmpfs.Symlink.Load(l, f),
+            MTmpfs.DeviceFile f => Tmpfs.DeviceFile.Load(l, f),
+            Sentry.Fsimpl.Devtmpfs.FilesystemType t => Fsimpl.Devtmpfs.FilesystemType.Load(l, t),
             MTmpfs.RegularFileFD fd => Tmpfs.RegularFileFD.Load(l, fd),
             MTmpfs.DirectoryFD fd => Tmpfs.DirectoryFD.Load(l, fd),
             MCg2.FilesystemType t => Cg2.FilesystemType.Load(l, t),
@@ -118,6 +126,9 @@ internal static class ModelLoad
             _ => Cg2.CpuCtrl.SourceFromModel(l, m)
                 ?? Cg2.MemoryCtrl.SourceFromModel(l, m)
                 ?? Cg2.IoCtrl.SourceFromModel(l, m)
+                ?? Fsimpl.Sys.SysModels.Live(l, m)
+                ?? Fsimpl.Proc.ProcModels.Live(l, m)
+                ?? Fsimpl.Host.HostModels.Live(l, m)
                 ?? throw new StateException($"{m.GetType().FullName} is not restored by the port"),
         };
     }
@@ -131,6 +142,8 @@ internal static class ModelLoad
         MTmpfs.FilesystemType => new Tmpfs.FilesystemType(),
         MCg2.FilesystemType => new Cg2.FilesystemType(),
         Sentry.Fsimpl.Mqfs.FilesystemType => new Fsimpl.Mqfs.FilesystemType(),
+        Sentry.Fsimpl.Dev.FilesystemType => new Fsimpl.Dev.FilesystemType(),
+        Sentry.Fsimpl.Host.FilesystemType => new Fsimpl.Host.FilesystemType(),
         _ => throw new StateException($"{m.GetType().FullName} held by value is not restored by the port"),
     };
 }

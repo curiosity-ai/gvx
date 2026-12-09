@@ -122,7 +122,7 @@ public sealed class InternalData
 }
 
 /// <summary>The sysfs filesystem type (Go FilesystemType).</summary>
-public sealed class FilesystemType : IFilesystemType
+public sealed partial class FilesystemType : IFilesystemType
 {
     /// <inheritdoc/>
     public string Name() => Sys.Name;
@@ -155,7 +155,8 @@ public sealed class FilesystemType : IFilesystemType
         }
 
         var fs = new SysFilesystem(devMinor) { MaxCachedDentries = maxCachedDentries };
-        fs.VFSFilesystem().Init(vfsObj, this, fs);
+        // Go passes &fsType, a pointer to a copy of the value receiver.
+        fs.VFSFilesystem().Init(vfsObj, new FilesystemType(), fs);
 
         KernelT k = KernelT.KernelFromContext(ctx)!;
         var fsDirChildren = new Dictionary<string, KInode>();
@@ -223,7 +224,7 @@ public sealed class FilesystemType : IFilesystemType
 }
 
 /// <summary>The sysfs filesystem (Go filesystem).</summary>
-internal class SysFilesystem(uint devMinor) : KFilesystem
+internal partial class SysFilesystem(uint devMinor) : KFilesystem
 {
     public readonly uint DevMinor = devMinor;
 
@@ -364,7 +365,7 @@ internal class SysFilesystem(uint devMinor) : KFilesystem
 }
 
 /// <summary>A sysfs directory (Go dir).</summary>
-internal class SysDir : OrderedChildrenInode, ICheckedObject
+internal partial class SysDir : OrderedChildrenInode, ICheckedObject
 {
     private AtomicRefCount _refs;
     private readonly FileLocks _locks = new();
@@ -453,7 +454,7 @@ internal class SysDir : OrderedChildrenInode, ICheckedObject
 /// first use (Go lazyDir). Most workloads never access the per-CPU
 /// directories.
 /// </summary>
-internal sealed class LazyDir : SysDir
+internal sealed partial class LazyDir : SysDir
 {
     // The value of cpu for /sys/devices/system/cpu itself.
     private const int CpuRootDir = -1;
@@ -464,6 +465,21 @@ internal sealed class LazyDir : SysDir
 
     // The CPU index for /sys/devices/system/cpu/cpuN, or CpuRootDir.
     private readonly int _cpu;
+
+    // The saved fields.
+    internal SysFilesystem Fs => _fs;
+
+    internal Credentials Creds => _creds;
+
+    internal uint Cores => _cores;
+
+    internal int Cpu => _cpu;
+
+    internal bool Populated
+    {
+        get => _populated;
+        set => _populated = value;
+    }
 
     private readonly System.Threading.Lock _populateMu = new();
     private volatile bool _populated;
@@ -603,7 +619,7 @@ internal sealed class LazyDir : SysDir
 }
 
 /// <summary>The cgroupfs mount point (Go cgroupDir).</summary>
-internal sealed class CgroupDir : SysDir, IEmptyDirInode
+internal sealed partial class CgroupDir : SysDir, IEmptyDirInode
 {
     /// <inheritdoc/>
     public override Errno StatFS(IContext ctx, VfsFilesystem fs, out Statfs statfs)
@@ -631,8 +647,10 @@ internal abstract class SysDynamicFile : DynamicBytesFile, IDynamicBytesSource
 }
 
 /// <summary>A CPU list file (Go cpuFile).</summary>
-internal sealed class CpuFile(uint maxCores) : SysDynamicFile
+internal sealed partial class CpuFile(uint maxCores) : SysDynamicFile
 {
+    internal uint MaxCores => maxCores;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -642,8 +660,10 @@ internal sealed class CpuFile(uint maxCores) : SysDynamicFile
 }
 
 /// <summary>A file with fixed contents (Go staticFile).</summary>
-internal sealed class SysStaticFile(ByteString data) : DynamicBytesFile, IDynamicBytesSource
+internal sealed partial class SysStaticFile(ByteString data) : DynamicBytesFile, IDynamicBytesSource
 {
+    internal ByteString StaticData => data;
+
     /// <inheritdoc/>
     public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {

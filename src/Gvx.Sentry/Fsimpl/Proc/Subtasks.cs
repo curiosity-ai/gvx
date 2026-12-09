@@ -16,7 +16,7 @@ using VfsFilesystem = Gvx.Sentry.Vfs.Filesystem;
 namespace Gvx.Sentry.Fsimpl.Proc;
 
 /// <summary>The inode of a /proc/[pid]/task directory (Go subtasksInode).</summary>
-internal sealed class SubtasksInode : OrderedChildrenInode, ICheckedObject
+internal sealed partial class SubtasksInode : OrderedChildrenInode, ICheckedObject
 {
     private AtomicRefCount _refs;
     private readonly FileLocks _locks = new();

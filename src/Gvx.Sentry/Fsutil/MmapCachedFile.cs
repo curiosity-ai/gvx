@@ -18,7 +18,7 @@ namespace Gvx.Sentry.Fsutil;
 /// RemoveMapping count references without accounting. Call SetFD before
 /// first use.
 /// </summary>
-public sealed class MmapCachedFile : IMmapFile
+public sealed partial class MmapCachedFile : IMmapFile
 {
     private Gvx.AtomicBitops.Int32 _fd;
 

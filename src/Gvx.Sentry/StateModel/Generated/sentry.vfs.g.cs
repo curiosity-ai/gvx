@@ -46,6 +46,17 @@ public partial struct DirectoryFileDescriptionDefaultImpl
 {
 }
 
+/// <summary>The saved fields of Go pkg/sentry/vfs.DynamicBytesFileDescriptionImpl.</summary>
+[Savable("pkg/sentry/vfs.DynamicBytesFileDescriptionImpl")]
+public partial struct DynamicBytesFileDescriptionImpl
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription? vfsfd;
+    public object? data;
+    public global::Gvx.State.GoSlice<byte> buf;
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 off;
+    public long lastRead;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/vfs.DynamicBytesPoller.</summary>
 [Savable("pkg/sentry/vfs.DynamicBytesPoller")]
 public sealed partial class DynamicBytesPoller
@@ -275,6 +286,13 @@ public partial struct RegisterFilesystemTypeOptions
     public bool AllowUserMount;
     public bool AllowUserList;
     public bool RequiresDevice;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/vfs.StaticData.</summary>
+[Savable("pkg/sentry/vfs.StaticData")]
+public partial struct StaticData
+{
+    public global::Gvx.ByteString Data;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/vfs.VirtualDentry.</summary>

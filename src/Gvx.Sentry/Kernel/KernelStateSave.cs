@@ -105,7 +105,8 @@ public sealed partial class Kernel
         m.IOUringEnabled = IOUringEnabled;
         m.LandlockEnabled = LandlockEnabled;
         m.MaxKeySetSize = S.I32(MaxKeySetSize.Load());
-        m.HostNamePoller = HostNamePoller.ToModel();
+        m.HostNamePoller = HostNamePoller.ToModel(s);
+        m.DomainNamePoller = DomainNamePoller.ToModel(s);
         // The port has no domain name poller; Go's starts at zero.
         return m;
     }
@@ -443,11 +444,12 @@ public sealed partial class Task
         {
             return null;
         }
-        if (_onDestroyAction.Count > 0)
+        var m = new Dictionary<object, GoEmpty>(ReferenceEqualityComparer.Instance);
+        foreach (ITaskDestroyAction a in _onDestroyAction.Keys)
         {
-            throw new StateException("task destroy actions are pending; the port cannot save them");
+            m[s.Iface(a)!] = default;
         }
-        return [];
+        return m;
     }
 }
 
@@ -714,6 +716,4 @@ internal static class KernelModelExtensions
         TraceVfork = o.TraceVfork,
         TraceVforkDone = o.TraceVforkDone,
     };
-
-    internal static MVfs.DynamicBytesPoller ToModel(this DynamicBytesPoller p) => p.ToModelValue();
 }

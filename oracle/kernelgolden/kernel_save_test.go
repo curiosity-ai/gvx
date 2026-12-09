@@ -362,6 +362,84 @@ var kernelSaveScenarios = []struct {
 		"sock ready 1",
 		"sock fread 1 16",
 	}},
+	// A devtmpfs mount: the dev filesystem's tmpfs with its symbolic
+	// links and directories, device files, and directory fds.
+	{"devtmpfs", []string{
+		"fs mount devtmpfs",
+		"fs mknod 0 null2 0o20666 1 3",
+		"fs mknod 0 sda9 0o60640 8 9",
+		"fs symlink 0 link2 null2",
+		"fs open 0 / 0x10000",
+		"fs open 0 pts 0x10000",
+		"fs getdents 1",
+	}, []string{
+		"fs getdents 0",
+		"fs getdents 1",
+		"fs readlink 0 fd",
+		"fs readlink 0 ptmx",
+		"fs readlink 0 link2",
+		"fs stat 0 null2",
+		"fs stat 0 sda9",
+		"fs stat 0 shm",
+		"fs stat 0 stdin",
+		"fs stat 0 link2/x",
+		"fs stat 1 ..",
+	}},
+	// A sysfs mount: kernfs directories, the lazily populated CPU
+	// directory, a partly read file, and directory fds.
+	{"sysfs", []string{
+		"fs mount sysfs",
+		"fs open 0 / 0x10000",
+		"fs open 0 devices/system/cpu 0x10000",
+		"fs open 0 devices/system/cpu/online 0",
+		"fs open 0 kernel 0x10000",
+		"fs getdents 3",
+		"sock fread 2 2",
+		"fs open 0 fs/cgroup 0x10000",
+	}, []string{
+		"sock fread 2 16",
+		"fs getdents 0",
+		"fs getdents 1",
+		"fs getdents 3",
+		"fs stat 4 .",
+		"fs stat 1 cpu0",
+		"fs stat 0 class/net",
+		"fs readlink 1 cpu0/subsystem",
+	}},
+	// A procfs mount: the static tree, a task directory, a partly read
+	// file, and directory fds.
+	{"procfs", []string{
+		"fork 1",
+		"fs mount proc",
+		"fs open 0 / 0x10000",
+		"fs open 0 2 0x10000",
+		"fs open 0 sys/kernel 0x10000",
+		"fs open 0 sys/kernel/hostname 0",
+		"sock fread 3 2",
+		"fs open 0 self/stat 0",
+		"fs readlink 0 self",
+	}, []string{
+		"sock fread 3 16",
+		"fs getdents 2",
+		"fs stat 1 comm",
+		"fs readlink 0 mounts",
+		"fs stat 0 sys/net/core",
+	}},
+	// Imported host files: a pipe with unread data, which the save
+	// buffers, and a partly read memfd.
+	{"host", []string{
+		"host setup",
+		"host pipe 5 6869",
+		"host file 6 616263",
+		"sock fread 6 1",
+		"fork 1",
+	}, []string{
+		"sock fread 5 16",
+		"sock fread 5 16",
+		"sock fread 6 16",
+		"sock fwrite 6 78",
+		"close 2 5",
+	}},
 }
 
 func TestGoldenKernelSave(t *testing.T) {
@@ -372,6 +450,7 @@ func TestGoldenKernelSave(t *testing.T) {
 	oldReader := rand.Reader
 	rand.Reader = kernelZeroReader{}
 	defer func() { rand.Reader = oldReader }()
+	kernelStartFdnotifier(t)
 	for _, sc := range kernelSaveScenarios {
 		kernelBubble(t, func(t *testing.T) {
 			f, state := kernelSaveScenario(t, sc.script)
@@ -487,7 +566,7 @@ func kernelRestore(t *testing.T, f *kernelFixture, state []byte) *kernelFixture 
 		clocks: f.clocks,
 	}
 	kernelCur = r
-	if err := k.LoadFrom(k.SupervisorContext(), bytes.NewReader(state), nil, nil, nil, f.clocks, &vfs.CompleteRestoreOptions{}, nil); err != nil {
+	if err := k.LoadFrom(kernelRestoreContext(f, k.SupervisorContext()), bytes.NewReader(state), nil, nil, nil, f.clocks, &vfs.CompleteRestoreOptions{}, nil); err != nil {
 		t.Fatalf("LoadFrom: %v", err)
 	}
 	return r
@@ -517,6 +596,14 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 	}
 	if line == "pty open" {
 		kernelPtyOpen(f)
+		return
+	}
+	if rest, ok := strings.CutPrefix(line, "fs "); ok {
+		kernelFsOp(f, rest)
+		return
+	}
+	if rest, ok := strings.CutPrefix(line, "host "); ok {
+		kernelHostOp(f, rest)
 		return
 	}
 	if rest, ok := strings.CutPrefix(line, "landlock ruleset "); ok {
@@ -688,7 +775,14 @@ func kernelSortSlots(oc reflect.Value) {
 		slots = append(slots, c)
 	}
 	ino := func(s reflect.Value) uint64 {
-		return kernelField(s.Elem(), "inode").Interface().(interface{ Ino() uint64 }).Ino()
+		i := kernelField(s.Elem(), "inode").Interface()
+		// procfs's taskOwnedInode wraps the inode that has the number.
+		for {
+			if n, ok := i.(interface{ Ino() uint64 }); ok {
+				return n.Ino()
+			}
+			i = kernelField(reflect.ValueOf(i).Elem(), "Inode").Interface()
+		}
 	}
 	sort.SliceStable(slots, func(i, j int) bool { return ino(slots[i]) < ino(slots[j]) })
 	for i, s := range slots {

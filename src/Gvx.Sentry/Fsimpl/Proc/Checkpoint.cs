@@ -56,7 +56,7 @@ internal static class GvisorDir
 /// checkpointInode and fsCheckpointInode): character devices whose reads
 /// report the outcome of a checkpoint.
 /// </summary>
-internal sealed class CheckpointInode : KInode
+internal sealed partial class CheckpointInode : KInode
 {
     private uint _rdevMajor;
     private bool _saveTriggerEnabled;
@@ -181,8 +181,10 @@ internal sealed class CheckpointFD(CheckpointInode inode) : FileDescriptionImpl
 }
 
 /// <summary>/proc/gvisor/spec_environ (Go specEnvironData).</summary>
-internal sealed class SpecEnvironData(KernelT k, string containerName) : DynamicInodeSetAttr
+internal sealed partial class SpecEnvironData(KernelT k, string containerName) : DynamicInodeSetAttr
 {
+    internal string SavedContainerName => containerName;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {

@@ -1,0 +1,23 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:?]
+> fs getdents 0
+= .:4:1 ..:4:2 fd:10:3 stdin:10:4 stdout:10:5 stderr:10:6 ptmx:10:7 shm:4:8 pts:4:9 null2:2:10 sda9:6:11 link2:10:12
+> fs getdents 1
+= 
+> fs readlink 0 fd
+= "/proc/self/fd"
+> fs readlink 0 ptmx
+= "pts/ptmx"
+> fs readlink 0 link2
+= "null2"
+> fs stat 0 null2
+= mode=020666 nlink=1 uid=0 gid=0 ino=9 size=0 rdev=1:3 dev=0:10
+> fs stat 0 sda9
+= mode=060640 nlink=1 uid=0 gid=0 ino=10 size=0 rdev=8:9 dev=0:10
+> fs stat 0 shm
+= mode=040755 nlink=2 uid=0 gid=0 ino=7 size=40 rdev=0:0 dev=0:10
+> fs stat 0 stdin
+= mode=0120777 nlink=1 uid=0 gid=0 ino=3 size=15 rdev=0:0 dev=0:10
+> fs stat 0 link2/x
+= -20
+> fs stat 1 ..
+= mode=040755 nlink=4 uid=0 gid=0 ino=1 size=240 rdev=0:0 dev=0:10

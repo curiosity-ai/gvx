@@ -77,7 +77,7 @@ internal static class TaskHelpers
 }
 
 /// <summary>The inode of a /proc/[pid] directory (Go taskInode).</summary>
-internal sealed class TaskInode : OrderedChildrenInode, ICheckedObject, ITaskDestroyAction
+internal sealed partial class TaskInode : OrderedChildrenInode, ICheckedObject, ITaskDestroyAction
 {
     private AtomicRefCount _refs;
     private readonly FileLocks _locks = new();
@@ -327,7 +327,7 @@ internal sealed class TaskInode : OrderedChildrenInode, ICheckedObject, ITaskDes
 /// (Go taskOwnedInode). Go embeds the wrapped kernfs.Inode interface; the
 /// port forwards every member to it.
 /// </summary>
-internal class TaskOwnedInode : KInode
+internal partial class TaskOwnedInode : KInode
 {
     /// <summary>The wrapped inode.</summary>
     internal readonly KInode Inner;

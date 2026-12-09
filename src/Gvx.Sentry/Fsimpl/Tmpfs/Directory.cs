@@ -139,7 +139,7 @@ internal sealed partial class Directory : Inode
 }
 
 /// <summary>A tmpfs symbolic link (Go tmpfs.symlink).</summary>
-internal sealed class Symlink(ByteString target) : Inode
+internal sealed partial class Symlink(ByteString target) : Inode
 {
     public readonly ByteString Target = target;
 
@@ -183,7 +183,7 @@ internal sealed partial class SocketFile(IBoundEndpoint? ep) : Inode
 }
 
 /// <summary>A tmpfs block or character device file (Go tmpfs.deviceFile).</summary>
-internal sealed class DeviceFile(DeviceKind kind, uint major, uint minor) : Inode
+internal sealed partial class DeviceFile(DeviceKind kind, uint major, uint minor) : Inode
 {
     public readonly DeviceKind Kind = kind;
     public readonly uint Major = major;
