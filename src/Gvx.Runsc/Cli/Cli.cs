@@ -508,6 +508,8 @@ public static class Maincli
     public static void Main(string[] osArgs)
     {
         Gvx.Host.HostRandom.Install();
+        // Go installs the safecopy signal handlers in init, before any filter.
+        Gvx.Interop.SafecopyHost.EnsureInstalled();
         osArgs = Cmd.Alias.AliasFuncs.HandleAlias(osArgs);
         (List<(ISubCommand, string)> cmds, List<ICommand> helpCmds) = Commands();
         Cli.Run(null, cmds, helpCmds, osArgs);
@@ -573,6 +575,8 @@ public static class Sentrycli
     public static void Main(SidecarBinary sentry, string[] osArgs)
     {
         Gvx.Host.HostRandom.Install();
+        // Go installs the safecopy signal handlers in init, before any filter.
+        Gvx.Interop.SafecopyHost.EnsureInstalled();
         const string internalGroup = "internal use only";
         var cmds = new List<(ISubCommand, string)>
         {

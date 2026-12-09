@@ -753,4 +753,22 @@ close f
 hcat t hfile
 umount /h
 `,
+	// Host-FD translations of a directfs file run past its end; safecopy
+	// stops a copy-on-write copy at the first page that raises SIGBUS.
+	`newgc 8589934592
+mkdir /h 0755
+dmount /h t -
+open f /h/hfile rdwr 0
+pwbytes f 8192 5 e
+mmap m1 f ms1 0x10000 0x4000 0 0
+translate m1 0 0x1000 0 0x4000
+translate m1 0x2000 0x3000 0x2000 0x4000
+translate m1 0x2000 0x4000 0x0 0x4000
+translate m1 0x3000 0x4000 0x0 0x4000
+pwbytes f 12288 1 x
+translate m1 0 0x1000 0 0x4000
+munmap m1
+close f
+umount /h
+`,
 }

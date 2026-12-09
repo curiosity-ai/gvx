@@ -571,6 +571,14 @@ public sealed partial class MemoryManager
                             Dir = allocDir,
                             ReaderFunc = reader.ReadToBlocks,
                         }, out FileRange fr);
+                        if (cerr == GoErr.SafecopyBus)
+                        {
+                            // If we got SIGBUS during the copy, deliver
+                            // SIGBUS to userspace (instead of SIGSEGV) if we're
+                            // breaking copy-on-write due to an application
+                            // page fault.
+                            cerr = MemmapPkg.WrapBusError(cerr);
+                        }
                         if (fr.Length() == 0)
                         {
                             pgapOut = pseg.PrevGap();

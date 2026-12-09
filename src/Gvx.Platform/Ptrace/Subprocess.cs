@@ -73,13 +73,71 @@ internal sealed class TracedThread : Interrupt.IReceiver
     public long SetRegs(in Registers regs) =>
         PtraceHost.SetRegSet(Tid, LinuxAbi.NT_PRSTATUS, MemoryMarshal.AsBytes(new ReadOnlySpan<Registers>(in regs)));
 
-    /// <summary>Gets the floating point state. Returns 0 or the negated errno.</summary>
-    public long GetFPRegs(FpuState fpState, ArchContext ac) =>
-        PtraceHost.GetRegSet(Tid, ac.FloatingPointRegSet(), ac.FloatingPointBytes(fpState));
+    // The floating point state the thread holds, as the last successful
+    // PTRACE_GETREGSET returned it or the last successful PTRACE_SETREGSET
+    // gave it, in register set _fpShadowSet; valid only while
+    // _fpShadowValid. Only the tracer thread that owns this thread uses it.
+    private byte[]? _fpShadow;
+    private ulong _fpShadowSet;
+    private bool _fpShadowValid;
 
-    /// <summary>Sets the floating point state. Returns 0 or the negated errno.</summary>
-    public long SetFPRegs(FpuState fpState, ArchContext ac) =>
-        PtraceHost.SetRegSet(Tid, ac.FloatingPointRegSet(), ac.FloatingPointBytes(fpState));
+    /// <summary>
+    /// Gets the floating point state and remembers it. Returns 0 or the
+    /// negated errno.
+    /// </summary>
+    public long GetFPRegs(FpuState fpState, ArchContext ac)
+    {
+        _fpShadowValid = false;
+        Span<byte> b = ac.FloatingPointBytes(fpState);
+        long r = PtraceHost.GetRegSet(Tid, ac.FloatingPointRegSet(), b);
+        if (r == 0)
+        {
+            RememberFP(b, ac.FloatingPointRegSet());
+        }
+        return r;
+    }
+
+    /// <summary>
+    /// Sets the floating point state, unless the thread already holds these
+    /// bytes. Returns 0 or the negated errno.
+    /// </summary>
+    /// <remarks>
+    /// Go sets the state before every resume. PTRACE_SETREGSET of
+    /// NT_X86_XSTATE copies the buffer through a vmalloc'ed kernel buffer,
+    /// and its vfree costs TLB flushes, about an eighth of a ptrace system
+    /// call. The bytes the thread holds are those of the last get or set, so
+    /// skipping a set of equal bytes leaves the guest state unchanged.
+    /// </remarks>
+    public long SetFPRegs(FpuState fpState, ArchContext ac)
+    {
+        Span<byte> b = ac.FloatingPointBytes(fpState);
+        ulong set = ac.FloatingPointRegSet();
+        if (_fpShadowValid && _fpShadowSet == set && b.SequenceEqual(_fpShadow.AsSpan(0, b.Length)))
+        {
+            return 0;
+        }
+        _fpShadowValid = false;
+        long r = PtraceHost.SetRegSet(Tid, set, b);
+        if (r == 0)
+        {
+            RememberFP(b, set);
+        }
+        return r;
+    }
+
+    /// <summary>Forgets the remembered floating point state, so the next set happens.</summary>
+    public void ForgetFPRegs() => _fpShadowValid = false;
+
+    private void RememberFP(ReadOnlySpan<byte> b, ulong set)
+    {
+        if (_fpShadow is null || _fpShadow.Length != b.Length)
+        {
+            _fpShadow = new byte[b.Length];
+        }
+        b.CopyTo(_fpShadow);
+        _fpShadowSet = set;
+        _fpShadowValid = true;
+    }
 
     /// <summary>Gets the information of the signal that caused the stop. Returns 0 or the negated errno.</summary>
     public long GetSignalInfo(ref SignalInfo si) =>
@@ -287,6 +345,8 @@ internal sealed class TracedThread : Interrupt.IReceiver
             {
                 throw new InvalidOperationException($"ptrace syscall-enter failed: {ErrText(r)}");
             }
+            // The thread runs: its floating point state is no longer known.
+            ForgetFPRegs();
             int sig = Wait(WaitOutcome.Stopped);
             if (sig == SIGTRAP)
             {
@@ -791,6 +851,9 @@ internal sealed class Subprocess : IAddressSpace
                     err = new InvalidOperationException($"ptrace sysemu failed: {TracedThread.ErrText(r)}");
                     return false;
                 }
+                // The guest runs: its floating point state is unknown until
+                // the get below.
+                t.ForgetFPRegs();
 
                 // Wait for the syscall-enter stop.
                 int sig = t.Wait(WaitOutcome.Stopped);

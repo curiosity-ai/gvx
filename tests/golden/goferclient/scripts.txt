@@ -715,3 +715,18 @@ gtree /h => ok /=3:1:40755:S:N:L /hfile=1:2:100644:9000:1:-
 close f => ok
 hcat t hfile => ok len=9000 data=53x1,68x3,58x1,59x1,68x8184,65x4,00x806
 umount /h => ok
+newgc 8589934592 => ok
+mkdir /h 0755 => ok
+dmount /h t - => ok
+open f /h/hfile rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/h/hfile
+pwbytes f 8192 5 e => ok n=5
+mmap m1 f ms1 0x10000 0x4000 0 0 => ok sentryowned=false namemut=0 huge=false
+translate m1 0 0x1000 0 0x4000 => ok [0x0-0x4000@0x0:rwx]
+translate m1 0x2000 0x3000 0x2000 0x4000 => ok [0x2000-0x4000@0x2000:rwx]
+translate m1 0x2000 0x4000 0x0 0x4000 => ok [0x0-0x4000@0x0:rwx]
+translate m1 0x3000 0x4000 0x0 0x4000 => ok [0x0-0x4000@0x0:rwx]
+pwbytes f 12288 1 x => ok n=1
+translate m1 0 0x1000 0 0x4000 => ok [0x0-0x4000@0x0:rwx]
+munmap m1 => ok
+close f => ok
+umount /h => ok

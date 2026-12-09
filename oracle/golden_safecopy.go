@@ -2,7 +2,7 @@ package main
 
 // Golden data for pkg/safecopy. The oracle runs the real Linux build, which
 // installs the SIGSEGV and SIGBUS handlers. Only fault-free calls are
-// recorded: the C# port cannot recover from a fault (docs/port/divergences.md).
+// recorded here; golden_safecopyfault.go records faults.
 //
 //	msg segv|bus <addr> <text>          SegvError and BusError messages
 //	msg align <addr> <alignment> <text> AlignmentError messages

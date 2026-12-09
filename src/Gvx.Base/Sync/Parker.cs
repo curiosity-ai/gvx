@@ -3,8 +3,39 @@
 // on its own Parker; a waker that obtained the Parker unparks it.
 
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace Gvx.Sync;
+
+/// <summary>
+/// A host wait on a 32-bit word (a futex), installed by host glue through
+/// <see cref="ParkerHost.Install"/>. Gvx.Base has no host calls of its own.
+/// </summary>
+public interface IParkWord
+{
+    /// <summary>
+    /// Blocks while the word at addr holds expected, until a wake, a spurious
+    /// return, or timeoutNs nanoseconds (negative means no limit).
+    /// </summary>
+    void Wait(nint addr, int expected, long timeoutNs);
+
+    /// <summary>Wakes one thread waiting on the word at addr.</summary>
+    void Wake(nint addr);
+}
+
+/// <summary>Installs the host wait that Parkers use to block.</summary>
+public static class ParkerHost
+{
+    internal static IParkWord? Word;
+
+    /// <summary>
+    /// Makes Parkers created from now on block on the host word instead of a
+    /// monitor. A monitor wakeup takes several kernel round trips: the waker
+    /// signals a condition variable while it holds the monitor, and the woken
+    /// thread then contends for the monitor.
+    /// </summary>
+    public static void Install(IParkWord word) => Word ??= word;
+}
 
 /// <summary>
 /// A per-thread park and unpark permit (Go: a parked G). Unpark before Park
@@ -19,7 +50,9 @@ namespace Gvx.Sync;
 /// arrives within the budget costs no kernel round trip and no scheduling
 /// latency. The budget covers a guest pipe round trip (about 20 to 30 us
 /// under systrap); a 20 us budget expired just before most pipe wakeups, so
-/// each one paid a futex wake and a reschedule.
+/// each one paid a futex wake and a reschedule. A parked thread blocks on a
+/// futex when the host glue installed one (<see cref="ParkerHost"/>), so a
+/// wake costs one system call on each side.
 /// </remarks>
 internal sealed class Parker
 {
@@ -53,7 +86,27 @@ internal sealed class Parker
 
     private static int s_spinners;
 
-    private int _state;
+    // The state word. With a host word it lives in a pinned array so that
+    // its address is stable for the futex.
+    private readonly int[] _cell;
+    private readonly IParkWord? _word;
+    private readonly nint _addr;
+
+    internal Parker()
+    {
+        _word = ParkerHost.Word;
+        if (_word is null)
+        {
+            _cell = new int[1];
+        }
+        else
+        {
+            _cell = GC.AllocateArray<int>(1, pinned: true);
+            _addr = Marshal.UnsafeAddrOfPinnedArrayElement(_cell, 0);
+        }
+    }
+
+    private ref int State => ref _cell[0];
 
     /// <summary>The calling thread's Parker.</summary>
     internal static Parker Current => t_current ??= new Parker();
@@ -78,7 +131,7 @@ internal sealed class Parker
     /// </summary>
     internal bool Park(int timeoutMs)
     {
-        if (Interlocked.Exchange(ref _state, Empty) == Permit)
+        if (Interlocked.Exchange(ref State, Empty) == Permit)
         {
             return true;
         }
@@ -86,7 +139,7 @@ internal sealed class Parker
         {
             return true;
         }
-        return ParkSlow(timeoutMs);
+        return _word is null ? ParkSlow(timeoutMs) : ParkWord(timeoutMs);
     }
 
     // Spins for up to the budget unless enough threads spin already; true
@@ -119,11 +172,11 @@ internal sealed class Parker
         {
             for (int i = 0; i < ChecksPerClockRead; i++)
             {
-                if (Volatile.Read(ref _state) == Permit)
+                if (Volatile.Read(ref State) == Permit)
                 {
                     // Only Unpark writes besides the owner, and it only stores
                     // Permit, so a concurrent second permit merges with this one.
-                    Volatile.Write(ref _state, Empty);
+                    Volatile.Write(ref State, Empty);
                     return true;
                 }
                 Thread.SpinWait(1);
@@ -135,17 +188,46 @@ internal sealed class Parker
         }
     }
 
+    // Blocks on the host word: Unpark stores Permit and wakes the word only
+    // when it replaced Parked.
+    private bool ParkWord(int timeoutMs)
+    {
+        if (Interlocked.CompareExchange(ref State, Parked, Empty) == Permit)
+        {
+            Volatile.Write(ref State, Empty);
+            return true;
+        }
+        long deadline = timeoutMs < 0 ? long.MaxValue : Stopwatch.GetTimestamp() + (long)(timeoutMs * (Stopwatch.Frequency / 1000.0));
+        while (Volatile.Read(ref State) == Parked)
+        {
+            long timeoutNs = -1;
+            if (deadline != long.MaxValue)
+            {
+                long left = deadline - Stopwatch.GetTimestamp();
+                if (left <= 0)
+                {
+                    // Withdraw; a racing Unpark may have left a permit.
+                    return Interlocked.Exchange(ref State, Empty) == Permit;
+                }
+                timeoutNs = (long)(left * (1e9 / Stopwatch.Frequency));
+            }
+            _word!.Wait(_addr, Parked, timeoutNs);
+        }
+        Volatile.Write(ref State, Empty);
+        return true;
+    }
+
     private bool ParkSlow(int timeoutMs)
     {
         long deadline = timeoutMs < 0 ? long.MaxValue : Environment.TickCount64 + timeoutMs;
         lock (this)
         {
-            if (Interlocked.CompareExchange(ref _state, Parked, Empty) == Permit)
+            if (Interlocked.CompareExchange(ref State, Parked, Empty) == Permit)
             {
-                _state = Empty;
+                State = Empty;
                 return true;
             }
-            while (Volatile.Read(ref _state) == Parked)
+            while (Volatile.Read(ref State) == Parked)
             {
                 if (deadline == long.MaxValue)
                 {
@@ -156,11 +238,11 @@ internal sealed class Parker
                 if (left <= 0)
                 {
                     // Withdraw; a racing Unpark may have left a permit.
-                    return Interlocked.Exchange(ref _state, Empty) == Permit;
+                    return Interlocked.Exchange(ref State, Empty) == Permit;
                 }
                 Monitor.Wait(this, left > int.MaxValue ? int.MaxValue : (int)left);
             }
-            _state = Empty;
+            State = Empty;
             return true;
         }
     }
@@ -168,8 +250,13 @@ internal sealed class Parker
     /// <summary>Wakes the owner, or leaves a permit for its next Park.</summary>
     internal void Unpark()
     {
-        if (Interlocked.Exchange(ref _state, Permit) == Parked)
+        if (Interlocked.Exchange(ref State, Permit) == Parked)
         {
+            if (_word is not null)
+            {
+                _word.Wake(_addr);
+                return;
+            }
             lock (this)
             {
                 Monitor.Pulse(this);

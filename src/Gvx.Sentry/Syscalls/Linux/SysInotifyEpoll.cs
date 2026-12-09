@@ -19,9 +19,6 @@ public static partial class Linux
 {
     private const int InotifyAllFlags = IN_NONBLOCK | IN_CLOEXEC;
 
-    // epoll_wait reads at most this many events per call; Go grows a slice to maxEvents.
-    private const int MaxEpollEventsPerCall = 1 << 16;
-
     /// <summary>inotify_init1(2).</summary>
     public static Errno InotifyInit1(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) =>
         InotifyInit1Impl(t, args[0].Int(), out rval, out ctrl);
@@ -328,17 +325,26 @@ public static partial class Linux
             Ktime.Time deadline = default;
             while (true)
             {
-                var buf = maxEvents <= eventsArr.Length ? eventsArr : new EpollEvent[Math.Min(maxEvents, MaxEpollEventsPerCall)];
-                int n = ep.ReadEvents(buf, maxEvents);
-                if (n != 0)
+                // Go appends to the 16-event stack array; more ready events
+                // grow it, here into an array from the pool.
+                var buf = new EpollEventBuffer(eventsArr);
+                try
                 {
-                    var err = CopyOutEpollEvents(t, eventsAddr, buf[..n], size, out int copiedEvents);
-                    if (copiedEvents != 0)
+                    int n = ep.ReadEvents(ref buf, maxEvents);
+                    if (n != 0)
                     {
-                        rval = (ulong)copiedEvents;
-                        return Errno.NOERRNO;
+                        var err = CopyOutEpollEvents(t, eventsAddr, buf.Span[..n], size, out int copiedEvents);
+                        if (copiedEvents != 0)
+                        {
+                            rval = (ulong)copiedEvents;
+                            return Errno.NOERRNO;
+                        }
+                        return err;
                     }
-                    return err;
+                }
+                finally
+                {
+                    buf.Dispose();
                 }
                 if (timeoutInNanos == 0)
                 {
