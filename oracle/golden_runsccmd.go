@@ -264,6 +264,18 @@ func runsccmdCases() []runsccmdCase {
 	add("sentry-statefile-list", "gvisor_sentry", false, root, "statefile", "--list", sf).SortStdout = true
 	add("sentry-symbolize", "gvisor_sentry", false, root, "symbolize")
 	add("sentry-symbolize-args", "gvisor_sentry", false, root, "symbolize", "x")
+
+	// statefile --output writes the metadata result through a staged file.
+	add("statefile-output", "runsc", false, root, "statefile", "--get", "a", "--output=$CASE/out", sf).Capture = []string{"out"}
+	c = add("statefile-output-existing", "runsc", false, root, "statefile", "--get", "compression", "--html", "--output=$CASE/out", "$STATEFILES/time.bin")
+	c.Files = map[string]string{"out": "old"}
+	c.Capture = []string{"out"}
+	c = add("statefile-output-missing-key", "runsc", false, root, "statefile", "--get", "nope", "--output=$CASE/out", sf)
+	c.Files = map[string]string{"out": "old"}
+	c.Capture = []string{"out"}
+	add("statefile-output-new-missing-key", "runsc", false, root, "statefile", "--get", "nope", "--output=$CASE/out", sf).Capture = []string{"out"}
+	add("statefile-output-dir", "runsc", false, root, "statefile", "--get", "a", "--output=$CASE", sf)
+	add("statefile-output-noinput", "runsc", false, root, "statefile", "--get", "a", "--output=$CASE/out", "$CASE/nope").Capture = []string{"out"}
 	return cs
 }
 

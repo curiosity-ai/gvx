@@ -101,7 +101,34 @@ public class Statefile : ISubCommand
             }
             return ExitStatus.ExitSuccess;
         }
-        throw CmdFuncs.Unported("statefile --output (runsc/cmd/sentry/forwardcmd/statefile.go: writeOutputFile)");
+        Errno se = StatefileOutput.Stat(f.Arg(0), out StatefileStat inStat);
+        if (se != Errno.NOERRNO)
+        {
+            return RunscUtil.Errorf($"error statting input: {se.HostMessage()}");
+        }
+        string? err = StatefileOutput.Write(_output.Value, inStat, outFile =>
+        {
+            string text;
+            string? failure = null;
+            try
+            {
+                text = WriteTo(input);
+            }
+            catch (StatefileOutputException e)
+            {
+                (text, failure) = (e.Partial, e.Message);
+            }
+            try
+            {
+                outFile.Write(Encoding.UTF8.GetBytes(text));
+            }
+            catch (IOException e)
+            {
+                return $"error writing output: {e.Message}";
+            }
+            return failure;
+        });
+        return err is null ? ExitStatus.ExitSuccess : RunscUtil.Errorf(err);
     }
 
     private sealed class StatefileOutputException(string message, string partial) : Exception(message)
