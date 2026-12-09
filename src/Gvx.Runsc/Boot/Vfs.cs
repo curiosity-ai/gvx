@@ -3,7 +3,7 @@
 // getMountNameAndOptions), and the rootfs, submount, /tmp, cgroup, shared,
 // and overlay mounts of each container.
 //
-// The sysfs RDMA tree and filesystem checkpoints are not
+// Filesystem checkpoints are not
 // ported; specs that need them fail with a clear error.
 
 using System.Globalization;
@@ -1160,7 +1160,7 @@ public sealed partial class Loader
         MountOptions opts;
         try
         {
-            (fsName, opts) = GetMountNameAndOptions(spec, conf, submount, ProductName, c.ContainerName, c.ContainerID);
+            (fsName, opts) = GetMountNameAndOptions(spec, conf, submount, ProductName, c.ContainerName, c.ContainerID, RdmaSysfs);
         }
         catch (InvalidOperationException e)
         {
@@ -1251,7 +1251,7 @@ public sealed partial class Loader
     /// The filesystem name and mount options of a mount (Go:
     /// getMountNameAndOptions). An empty name skips the mount.
     /// </summary>
-    internal static (string FsName, MountOptions Opts) GetMountNameAndOptions(Spec spec, Config conf, MountInfo m, string productName, string containerName, string containerID)
+    internal static (string FsName, MountOptions Opts) GetMountNameAndOptions(Spec spec, Config conf, MountInfo m, string productName, string containerName, string containerID, Gvx.Rdma.Snapshot? rdmaSysfs = null)
     {
         _ = containerID;
         string fsName = m.Mount.Type;
@@ -1273,7 +1273,7 @@ public sealed partial class Loader
                 break;
             case SysPkg.Name:
                 {
-                    var sysData = new Gvx.Sentry.Fsimpl.Sys.InternalData { EnableTPUProxyPaths = SpecUtil.TPUProxyEnabled(spec, conf) };
+                    var sysData = new Gvx.Sentry.Fsimpl.Sys.InternalData { EnableTPUProxyPaths = SpecUtil.TPUProxyEnabled(spec, conf), RDMASysfs = rdmaSysfs };
                     if (productName.Length > 0)
                     {
                         sysData.ProductName = productName;
@@ -1774,7 +1774,7 @@ public sealed partial class Loader
         MountOptions opts;
         try
         {
-            (fsName, opts) = GetMountNameAndOptions(spec, conf, mntInfo, ProductName, c.ContainerName, c.ContainerID);
+            (fsName, opts) = GetMountNameAndOptions(spec, conf, mntInfo, ProductName, c.ContainerName, c.ContainerID, RdmaSysfs);
         }
         finally
         {
