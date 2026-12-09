@@ -35,15 +35,15 @@ public partial class StaticSymlink
     }
 
     /// <summary>Loads m, the kernfs.StaticSymlink of this symlink's model.</summary>
-    internal void FillStaticSymlinkFromModel(M.StaticSymlink m)
+    internal void FillStaticSymlinkFromModel(ModelLoader l, M.StaticSymlink m)
     {
         AttrsFromModel(m.InodeAttrs);
-        WatchesFromModel(m.InodeWatches);
+        WatchesFromModel(l, m.InodeWatches);
         _target = m.target;
     }
 
     internal static StaticSymlink? Load(ModelLoader l, M.StaticSymlink? m) =>
-        l.Obj(m, _ => new StaticSymlink(), (i, m) => i.FillStaticSymlinkFromModel(m));
+        l.Obj(m, _ => new StaticSymlink(), (i, m) => i.FillStaticSymlinkFromModel(l, m));
 }
 
 public partial class StaticDirectory
@@ -75,14 +75,14 @@ public partial class StaticDirectory
     }
 
     /// <summary>Registers the inline models of m that file descriptions point to.</summary>
-    internal void AddStaticDirectoryModel(ModelLoader l, M.StaticDirectory m) => l.Add(m.locks, _locks);
+    internal void AddStaticDirectoryModel(ModelLoader l, M.StaticDirectory m) => global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, _locks);
 
     /// <summary>Loads m, the kernfs.StaticDirectory of this directory's model.</summary>
     internal void FillStaticDirectoryFromModel(ModelLoader l, M.StaticDirectory m)
     {
         _refs.LoadRefs(this, m.StaticDirectoryRefs.refCount.value);
         AttrsFromModel(m.InodeAttrs);
-        WatchesFromModel(m.InodeWatches);
+        WatchesFromModel(l, m.InodeWatches);
         ChildrenFromModel(l, m.OrderedChildren);
         _fdOpts = new GenericDirectoryFDOptions { SeekEnd = (SeekEndConfig)m.fdOpts.SeekEnd };
     }

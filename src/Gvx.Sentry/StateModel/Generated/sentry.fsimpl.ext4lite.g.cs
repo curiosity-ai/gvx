@@ -20,7 +20,8 @@ public sealed partial class Dentry
 {
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Dentry vfsd = new();
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Ext4lite.Filesystem? fs;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Ext4lite.Dentry? parent;
     public global::Gvx.ByteString name;

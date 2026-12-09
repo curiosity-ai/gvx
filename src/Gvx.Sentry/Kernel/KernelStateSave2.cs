@@ -49,7 +49,7 @@ internal static class KernelSaveExtensions
     internal static object? ToModel(this ICgroup2 c, ModelSaver s) => s.Iface(c);
 
     internal static M.Cgroup ToModel(this Cgroup c, ModelSaver s) =>
-        throw new StateException("cgroup v1 membership is not saved by the port");
+        new() { Dentry = c.Dentry.ToModel(s), CgroupImpl = s.Iface(c.Impl) };
 
     /// <summary>The model of a queued signal's information; Go points to it from the pending signal.</summary>
     internal static MLinux.SignalInfo ToModel(this SignalInfo info, ModelSaver s)
@@ -83,14 +83,44 @@ public sealed partial class CgroupRegistry
         m.v2fs = V2fs?.ToModel(s);
         m.lastHierarchyID = S.U32(_lastHierarchyID.Load());
         m.lastCgroupID = S.U32(_lastCgroupID.Load());
-        if (_controllers.Count > 0 || _hierarchies.Count > 0 || _cgroups.Count > 0)
+        lock (_mu)
         {
-            throw new StateException("cgroup v1 hierarchies are not saved by the port");
+            m.controllers = [];
+            foreach ((string ty, ICgroupController c) in _controllers)
+            {
+                m.controllers[S.S(ty)] = s.Iface(c);
+            }
+            // Go copies a hierarchy into both maps; the copies share the controller map.
+            var hs = new Dictionary<CgroupHierarchy, M.Hierarchy>(ReferenceEqualityComparer.Instance);
+            M.Hierarchy H(CgroupHierarchy h)
+            {
+                if (!hs.TryGetValue(h, out M.Hierarchy hm))
+                {
+                    hm = new M.Hierarchy { id = h.Id, name = S.S(h.Name), controllers = [], fs = h.Fs.ToModel(s) };
+                    foreach ((string ty, ICgroupController c) in h.Controllers)
+                    {
+                        hm.controllers[S.S(ty)] = s.Iface(c);
+                    }
+                    hs[h] = hm;
+                }
+                return hm;
+            }
+            m.hierarchies = [];
+            foreach ((uint id, CgroupHierarchy h) in _hierarchies)
+            {
+                m.hierarchies[id] = H(h);
+            }
+            m.hierarchiesByName = [];
+            foreach ((string name, CgroupHierarchy h) in _hierarchiesByName)
+            {
+                m.hierarchiesByName[S.S(name)] = H(h);
+            }
+            m.cgroups = [];
+            foreach ((uint id, ICgroupImpl c) in _cgroups)
+            {
+                m.cgroups[id] = s.Iface(c);
+            }
         }
-        m.controllers = [];
-        m.hierarchies = [];
-        m.hierarchiesByName = [];
-        m.cgroups = [];
         return m;
     }
 }

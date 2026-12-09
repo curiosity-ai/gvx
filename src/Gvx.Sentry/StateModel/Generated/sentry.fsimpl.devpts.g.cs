@@ -13,7 +13,8 @@ namespace Gvx.Sentry.StateModel.Sentry.Fsimpl.Devpts;
 public sealed partial class ExternalReplica
 {
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Devpts.ImplStatFS implStatFS;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoopRefCount InodeNoopRefCount;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotDirectory InodeNotDirectory;
@@ -118,7 +119,8 @@ public sealed partial class MasterFileDescription
 public sealed partial class MasterInode
 {
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Devpts.ImplStatFS implStatFS;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoopRefCount InodeNoopRefCount;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotDirectory InodeNotDirectory;
@@ -163,7 +165,8 @@ public sealed partial class ReplicaFileDescription
 public sealed partial class ReplicaInode
 {
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Devpts.ImplStatFS implStatFS;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoopRefCount InodeNoopRefCount;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotDirectory InodeNotDirectory;
@@ -182,7 +185,8 @@ public sealed partial class RootInode
 {
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Devpts.ImplStatFS implStatFS;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAlwaysValid InodeAlwaysValid;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeDirectoryNoNewChildren InodeDirectoryNoNewChildren;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotSymlink InodeNotSymlink;
@@ -191,7 +195,8 @@ public sealed partial class RootInode
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.OrderedChildren OrderedChildren = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeFSOwned InodeFSOwned;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Devpts.RootInodeRefs rootInodeRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Devpts.RootInodeRefs rootInodeRefs = new();
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Devpts.MasterInode? master;
@@ -203,7 +208,8 @@ public sealed partial class RootInode
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/devpts.rootInodeRefs.</summary>
 [Savable("pkg/sentry/fsimpl/devpts.rootInodeRefs")]
-public partial struct RootInodeRefs
+public sealed partial class RootInodeRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }

@@ -10,15 +10,21 @@ package kernelgolden
 //	fs stat <dirfd> <path>                    stat a path relative to a directory fd (no follow)
 //	fs readlink <dirfd> <path>                read a symbolic link relative to a directory fd
 //	fs getdents <fd>                          list a directory fd from its offset
+//	fs mkdir <mnt> <path> <mode>              create a directory below a mount's root
+//	fs openat <dirfd> <path> <flags>          open a path relative to a directory fd; print the fd
+//	fs mkdirat <dirfd> <path> <mode>          create a directory relative to a directory fd
 
 import (
 	"fmt"
 	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 
 	"z.gfire.dev/gvx/pkg/abi/linux"
+	"z.gfire.dev/gvx/pkg/atomicbitops"
 	"z.gfire.dev/gvx/pkg/fspath"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroupfs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/devtmpfs"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/ext4lite"
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/kernfs"
@@ -57,6 +63,8 @@ func kernelRegisterFS(f *kernelFixture, name string) {
 	case ext4lite.Name:
 		// By value, as pkg/gvx's boot code registers it.
 		vfsObj.MustRegisterFilesystemType(name, ext4lite.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
+	case cgroupfs.Name:
+		vfsObj.MustRegisterFilesystemType(name, &cgroupfs.FilesystemType{}, &vfs.RegisterFilesystemTypeOptions{AllowUserMount: true, AllowUserList: true})
 	default:
 		f.t.Fatalf("unknown file system type %q", name)
 	}
@@ -127,6 +135,35 @@ func kernelFsOp(f *kernelFixture, line string) {
 			pop := vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse(fs[2])}
 			err := vfsObj.MknodAt(t, creds, &pop, &vfs.MknodOptions{Mode: linux.FileMode(n(3)), DevMajor: uint32(n(4)), DevMinor: uint32(n(5))})
 			out = strconv.FormatInt(kernelErrno(err), 10)
+		case "mkdir", "mkdirat":
+			var pop *vfs.PathOperation
+			if fs[0] == "mkdir" {
+				root := mountRoot(1)
+				pop = &vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse(fs[2])}
+			} else {
+				var done func()
+				pop, done = at(1)
+				defer done()
+			}
+			err := vfsObj.MkdirAt(t, creds, pop, &vfs.MkdirOptions{Mode: linux.FileMode(n(3))})
+			out = strconv.FormatInt(kernelErrno(err), 10)
+			if err == nil {
+				kernelRenumberCgroup(f, t, pop.Start, fs[2])
+			}
+		case "openat":
+			pop, done := at(1)
+			defer done()
+			file, err := vfsObj.OpenAt(t, creds, pop, &vfs.OpenOptions{Flags: uint32(n(3))})
+			if err != nil {
+				out = strconv.FormatInt(kernelErrno(err), 10)
+				return
+			}
+			defer file.DecRef(t)
+			fd, err := t.NewFDFrom(0, file, kernel.FDFlags{})
+			if err != nil {
+				f.t.Fatalf("NewFDFrom: %v", err)
+			}
+			out = strconv.Itoa(int(fd))
 		case "symlink":
 			root := mountRoot(1)
 			pop := vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse(fs[2])}
@@ -222,6 +259,10 @@ func kernelSortKernfs(f *kernelFixture, t *kernel.Task) {
 		}
 	}
 	root := func(mnt *vfs.Mount) {
+		// Anonymous mounts (pipefs, anonfs) have no root dentry.
+		if mnt.Root() == nil {
+			return
+		}
 		if d, ok := mnt.Root().Impl().(*kernfs.Dentry); ok {
 			walkDentry(d)
 		}
@@ -236,4 +277,57 @@ func kernelSortKernfs(f *kernelFixture, t *kernel.Task) {
 		}
 		return true
 	})
+}
+
+// kernelRenumberCgroup gives the control files of a new cgroup v1 directory
+// the inode numbers of the port's creation order. Go's newCgroupInode
+// clones the parent's controllers in map order, so each controller's block
+// of control files takes a random place in the inode number range. The
+// port creates the blocks in controller type order, which is one of Go's
+// orders: the files of each controller keep their numbers' order, and the
+// blocks are ordered by controller (the name before the first '.', with
+// cgroup.procs and tasks first). Other directories are left alone.
+func kernelRenumberCgroup(f *kernelFixture, t *kernel.Task, start vfs.VirtualDentry, path string) {
+	sd, ok := start.Dentry().Impl().(*kernfs.Dentry)
+	if !ok {
+		return
+	}
+	d, err := sd.WalkDentryTree(t, f.k.VFS(), fspath.Parse("/"+path))
+	if err != nil {
+		f.t.Fatalf("WalkDentryTree(%q): %v", path, err)
+	}
+	defer d.DecRef(t)
+	if reflect.TypeOf(d.Inode()).String() != "*cgroupfs.cgroupInode" {
+		return
+	}
+	oc := kernelField(reflect.ValueOf(d.Inode()).Elem(), "OrderedChildren")
+	type file struct {
+		group string
+		ino   *atomicbitops.Uint64
+	}
+	var files []file
+	var inos []uint64
+	for s := kernelField(kernelField(oc, "order"), "head"); !s.IsNil(); s = kernelField(kernelField(s.Elem(), "slotEntry"), "next") {
+		name := kernelField(s.Elem(), "name").String()
+		group := ""
+		if name != "cgroup.procs" && name != "tasks" {
+			group, _, _ = strings.Cut(name, ".")
+		}
+		attrs := kernelField(reflect.ValueOf(kernelField(s.Elem(), "inode").Interface()).Elem(), "InodeAttrs")
+		ino := kernelField(attrs, "ino").Addr().Interface().(*atomicbitops.Uint64)
+		files = append(files, file{group, ino})
+		inos = append(inos, ino.Load())
+	}
+	sort.Slice(inos, func(i, j int) bool { return inos[i] < inos[j] })
+	sort.SliceStable(files, func(i, j int) bool {
+		if files[i].group != files[j].group {
+			return files[i].group < files[j].group
+		}
+		return files[i].ino.Load() < files[j].ino.Load()
+	})
+	want := make([]uint64, len(files))
+	copy(want, inos)
+	for i, fl := range files {
+		fl.ino.Store(want[i])
+	}
 }

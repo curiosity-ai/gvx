@@ -396,6 +396,7 @@ namespace Gvx.Sentry.Fsimpl.Tmpfs
                 SocketFile f => f.ToModel(s).inode,
                 Symlink f => f.ToModel(s).inode,
                 DeviceFile f => f.ToModel(s).inode,
+                NamedPipe f => f.ToModel(s).inode,
                 _ => throw new StateException($"tmpfs {GetType().Name} inodes are not saved by the port"),
             };
         }

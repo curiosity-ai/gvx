@@ -31,7 +31,7 @@ namespace Gvx.Sentry.Kernel.Pipe
         internal void FillModel(ModelSaver s, M.Pipe m)
         {
             s.Add(this, m);
-            m.queue = Queue.ToModel();
+            m.queue = Queue.ToModel(s);
             m.isNamed = IsNamed;
             m.readers = S.I32(_readers.Load());
             m.totalReaders = S.I32(_totalReaders.Load());
@@ -53,6 +53,7 @@ namespace Gvx.Sentry.Kernel.Pipe
             _off = m.off;
             Size = m.size;
             Max = m.max;
+            Vfs.VfsObjectModels.LoadQueue(l, m.queue, Queue);
             AfterLoad();
         }
     }
@@ -147,7 +148,7 @@ namespace Gvx.Sentry.Fsimpl.Pipefs
 
         private PipefsInode(ModelLoader l, M.Inode m)
         {
-            l.Add(m.locks, _locks);
+            global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, _locks);
             Pipe = Kernel.Pipe.VFSPipe.Load(l, m.pipe)!;
             PipeIno = m.ino;
             _uid = new Kernel.Auth.KUID(m.uid);
@@ -156,6 +157,6 @@ namespace Gvx.Sentry.Fsimpl.Pipefs
         }
 
         internal static PipefsInode? Load(ModelLoader l, M.Inode? m) =>
-            l.Obj(m, m => new PipefsInode(l, m), (i, m) => i.WatchesFromModel(m.InodeWatches));
+            l.Obj(m, m => new PipefsInode(l, m), (i, m) => i.WatchesFromModel(l, m.InodeWatches));
     }
 }

@@ -156,7 +156,8 @@ public partial struct NetworkPacketInfo
 [Savable("pkg/tcpip/stack.PacketBuffer")]
 public sealed partial class PacketBuffer
 {
-    public global::Gvx.Sentry.StateModel.Tcpip.Stack.PacketBufferRefs packetBufferRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.Stack.PacketBufferRefs packetBufferRefs = new();
     public global::Gvx.Sentry.StateModel.Buffer.Buffer buf;
     [GoType("int")]
     public long reserved;
@@ -295,7 +296,8 @@ public sealed partial class AddressState
     public global::Gvx.Sentry.StateModel.Tcpip.AddressWithPrefix addr;
     public global::Gvx.Sentry.StateModel.Tcpip.Subnet subnet;
     public bool temporary;
-    public global::Gvx.Sentry.StateModel.Tcpip.Stack.AddressStateRefs refs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.Stack.AddressStateRefs refs = new();
     [GoType("int")]
     public long kind;
     [GoType("int")]
@@ -305,9 +307,10 @@ public sealed partial class AddressState
 
 /// <summary>The saved fields of Go pkg/tcpip/stack.addressStateRefs.</summary>
 [Savable("pkg/tcpip/stack.addressStateRefs")]
-public partial struct AddressStateRefs
+public sealed partial class AddressStateRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/tcpip/stack.bucket.</summary>
@@ -600,9 +603,10 @@ public partial struct NudStateMu
 
 /// <summary>The saved fields of Go pkg/tcpip/stack.packetBufferRefs.</summary>
 [Savable("pkg/tcpip/stack.packetBufferRefs")]
-public partial struct PacketBufferRefs
+public sealed partial class PacketBufferRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/tcpip/stack.packetEndpointList.</summary>

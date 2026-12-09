@@ -64,7 +64,8 @@ public sealed partial class Sock
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.DentryMetadataFileDescriptionImpl DentryMetadataFileDescriptionImpl;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.LockFD LockFD;
-    public global::Gvx.Sentry.StateModel.Sentry.Socket.SendReceiveTimeout SendReceiveTimeout;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Socket.SendReceiveTimeout SendReceiveTimeout = new();
     public global::Gvx.Sentry.StateModel.Waiter.Queue? Queue;
     [GoType("int")]
     public long family;

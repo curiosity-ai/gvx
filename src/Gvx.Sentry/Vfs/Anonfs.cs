@@ -234,7 +234,7 @@ internal sealed partial class AnonFilesystem(uint devMinor) : IFilesystemImpl
 }
 
 /// <summary>A file opened with O_PATH (Go opathFD).</summary>
-internal sealed class OPathFD : FileDescriptionImpl
+internal sealed partial class OPathFD : FileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
 

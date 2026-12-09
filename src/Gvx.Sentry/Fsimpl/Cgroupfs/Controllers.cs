@@ -18,7 +18,7 @@ using static Gvx.Sentry.Fsimpl.Cgroup2fs.CgText;
 namespace Gvx.Sentry.Fsimpl.Cgroupfs;
 
 /// <summary>A cgroup v1 controller (Go: controller and controllerCommon).</summary>
-public abstract class V1Controller : ICgroupController
+public abstract partial class V1Controller : ICgroupController
 {
     private readonly string _ty;
     internal readonly CgroupfsFilesystem Fs;
@@ -36,6 +36,14 @@ public abstract class V1Controller : ICgroupController
     {
         _ty = parent._ty;
         Fs = parent.Fs;
+        Parent = parent;
+    }
+
+    // A restored controller (Go: the fields of controllerCommon).
+    private protected V1Controller(string ty, CgroupfsFilesystem fs, V1Controller? parent)
+    {
+        _ty = ty;
+        Fs = fs;
         Parent = parent;
     }
 
@@ -83,7 +91,7 @@ public abstract class V1Controller : ICgroupController
 }
 
 /// <summary>The cpu controller: stub CFS values (Go: cpuController).</summary>
-internal sealed class CpuController : V1Controller
+internal sealed partial class CpuController : V1Controller
 {
     private readonly StrongBoxInt64 _cfsPeriod;
     private readonly StrongBoxInt64 _cfsQuota;
@@ -91,16 +99,16 @@ internal sealed class CpuController : V1Controller
 
     internal CpuController(CgroupfsFilesystem fs, Dictionary<string, long>? defaults) : base(CgroupControllerType.CPU, fs)
     {
-        _cfsPeriod = new StrongBoxInt64(Consume(defaults, "cpu.cfs_period_us", 100000));
-        _cfsQuota = new StrongBoxInt64(Consume(defaults, "cpu.cfs_quota_us", -1));
-        _shares = new StrongBoxInt64(Consume(defaults, "cpu.shares", 1024));
+        _cfsPeriod = new StrongBoxInt64(this, Consume(defaults, "cpu.cfs_period_us", 100000));
+        _cfsQuota = new StrongBoxInt64(this, Consume(defaults, "cpu.cfs_quota_us", -1));
+        _shares = new StrongBoxInt64(this, Consume(defaults, "cpu.shares", 1024));
     }
 
     private CpuController(CpuController c) : base(c)
     {
-        _cfsPeriod = new StrongBoxInt64(c._cfsPeriod.Value.Load());
-        _cfsQuota = new StrongBoxInt64(c._cfsQuota.Value.Load());
-        _shares = new StrongBoxInt64(c._shares.Value.Load());
+        _cfsPeriod = new StrongBoxInt64(this, c._cfsPeriod.Value.Load());
+        _cfsQuota = new StrongBoxInt64(this, c._cfsQuota.Value.Load());
+        _shares = new StrongBoxInt64(this, c._shares.Value.Load());
     }
 
     internal static long Consume(Dictionary<string, long>? defaults, string name, long dflt) =>
@@ -117,13 +125,13 @@ internal sealed class CpuController : V1Controller
 }
 
 /// <summary>The job controller (Go: jobController).</summary>
-internal sealed class JobController : V1Controller
+internal sealed partial class JobController : V1Controller
 {
     private readonly StrongBoxInt64 _id;
 
-    internal JobController(CgroupfsFilesystem fs) : base(CgroupControllerType.Job, fs) => _id = new StrongBoxInt64(0);
+    internal JobController(CgroupfsFilesystem fs) : base(CgroupControllerType.Job, fs) => _id = new StrongBoxInt64(this, 0);
 
-    private JobController(JobController c) : base(c) => _id = new StrongBoxInt64(c._id.Value.Load());
+    private JobController(JobController c) : base(c) => _id = new StrongBoxInt64(this, c._id.Value.Load());
 
     internal override V1Controller Clone() => new JobController(this);
 
@@ -132,46 +140,46 @@ internal sealed class JobController : V1Controller
 }
 
 /// <summary>The memory controller (Go: memoryController).</summary>
-internal sealed class MemoryController : V1Controller
+internal sealed partial class MemoryController : V1Controller
 {
     private readonly StrongBoxInt64 _limitBytes;
     private readonly StrongBoxInt64 _softLimitBytes;
     private readonly StrongBoxInt64 _moveChargeAtImmigrate;
     // Go never sets pressureLevel; memory.pressure_level always reads 0.
     private const long PressureLevel = 0;
-    private CgroupInode? _memCg;
+    private MemoryCgroup? _memCg;
 
     internal MemoryController(CgroupfsFilesystem fs, Dictionary<string, long>? defaults) : base(CgroupControllerType.Memory, fs)
     {
-        _limitBytes = new StrongBoxInt64(CpuController.Consume(defaults, "memory.limit_in_bytes", long.MaxValue));
-        _softLimitBytes = new StrongBoxInt64(CpuController.Consume(defaults, "memory.soft_limit_in_bytes", long.MaxValue));
-        _moveChargeAtImmigrate = new StrongBoxInt64(CpuController.Consume(defaults, "memory.move_charge_at_immigrate", 0));
+        _limitBytes = new StrongBoxInt64(this, CpuController.Consume(defaults, "memory.limit_in_bytes", long.MaxValue));
+        _softLimitBytes = new StrongBoxInt64(this, CpuController.Consume(defaults, "memory.soft_limit_in_bytes", long.MaxValue));
+        _moveChargeAtImmigrate = new StrongBoxInt64(this, CpuController.Consume(defaults, "memory.move_charge_at_immigrate", 0));
     }
 
     private MemoryController(MemoryController c) : base(c)
     {
-        _limitBytes = new StrongBoxInt64(c._limitBytes.Value.Load());
-        _softLimitBytes = new StrongBoxInt64(c._softLimitBytes.Value.Load());
-        _moveChargeAtImmigrate = new StrongBoxInt64(c._moveChargeAtImmigrate.Value.Load());
+        _limitBytes = new StrongBoxInt64(this, c._limitBytes.Value.Load());
+        _softLimitBytes = new StrongBoxInt64(this, c._softLimitBytes.Value.Load());
+        _moveChargeAtImmigrate = new StrongBoxInt64(this, c._moveChargeAtImmigrate.Value.Load());
     }
 
     internal override V1Controller Clone() => new MemoryController(this);
 
     internal override void AddControlFiles(IContext ctx, Credentials creds, CgroupInode c, List<KeyValuePair<string, KInode>> contents)
     {
-        _memCg = c;
-        contents.Add(new("memory.usage_in_bytes", Fs.NewControllerFile(ctx, creds, new UsageInBytes(c), true)));
+        _memCg = new MemoryCgroup(c);
+        contents.Add(new("memory.usage_in_bytes", Fs.NewControllerFile(ctx, creds, new UsageInBytes(new MemoryCgroup(c)), true)));
         contents.Add(new("memory.limit_in_bytes", Fs.NewStubControllerFile(ctx, creds, _limitBytes, true)));
         contents.Add(new("memory.soft_limit_in_bytes", Fs.NewStubControllerFile(ctx, creds, _softLimitBytes, true)));
         contents.Add(new("memory.move_charge_at_immigrate", Fs.NewStubControllerFile(ctx, creds, _moveChargeAtImmigrate, true)));
         contents.Add(new("memory.pressure_level", Fs.NewStaticControllerFile(ctx, creds, 0x1A4, $"{PressureLevel}\n")));
     }
 
-    internal override void Enter(KTask t) => t.SetMemCgID(_memCg!.ID());
+    internal override void Enter(KTask t) => t.SetMemCgID(_memCg!.Cg.ID());
 
     internal override void Leave(KTask t) => t.SetMemCgID(0);
 
-    internal override void CommitMigrate(KTask t, V1Controller src) => t.SetMemCgID(_memCg!.ID());
+    internal override void CommitMigrate(KTask t, V1Controller src) => t.SetMemCgID(_memCg!.Cg.ID());
 
     // Collects the IDs of c and its descendants (Go: collectMemCgIDs).
     private static void CollectMemCgIDs(CgroupInode c, HashSet<uint> ids)
@@ -181,13 +189,15 @@ internal sealed class MemoryController : V1Controller
     }
 
     // memory.usage_in_bytes.
-    private sealed class UsageInBytes(CgroupInode c) : IDynamicBytesSource
+    internal sealed class UsageInBytes(MemoryCgroup memCg) : IDynamicBytesSource
     {
+        internal readonly MemoryCgroup MemCg = memCg;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             KernelT k = KernelT.KernelFromContext(ctx)!;
             var ids = new HashSet<uint>();
-            CollectMemCgIDs(c, ids);
+            CollectMemCgIDs(MemCg.Cg, ids);
             k.MemoryFile()!.UpdateUsage(ids);
             ulong total = 0;
             foreach (uint id in ids)
@@ -201,7 +211,7 @@ internal sealed class MemoryController : V1Controller
 }
 
 /// <summary>The cpuacct controller (Go: cpuacctController).</summary>
-internal sealed class CpuacctController : V1Controller
+internal sealed partial class CpuacctController : V1Controller
 {
     private readonly System.Threading.Lock _mu = new();
     private readonly Dictionary<KTask, CPUStats> _taskCommittedCharges = new(ReferenceEqualityComparer.Instance);
@@ -219,10 +229,11 @@ internal sealed class CpuacctController : V1Controller
 
     internal override void AddControlFiles(IContext ctx, Credentials creds, CgroupInode c, List<KeyValuePair<string, KInode>> contents)
     {
-        contents.Add(new("cpuacct.stat", Fs.NewControllerFile(ctx, creds, new UsageData(c, UsageData.Kind.Stat), true)));
-        contents.Add(new("cpuacct.usage", Fs.NewControllerFile(ctx, creds, new UsageData(c, UsageData.Kind.Total), true)));
-        contents.Add(new("cpuacct.usage_user", Fs.NewControllerFile(ctx, creds, new UsageData(c, UsageData.Kind.User), true)));
-        contents.Add(new("cpuacct.usage_sys", Fs.NewControllerFile(ctx, creds, new UsageData(c, UsageData.Kind.Sys), true)));
+        var cg = new CpuacctCgroup(c);
+        contents.Add(new("cpuacct.stat", Fs.NewControllerFile(ctx, creds, new UsageData(cg, UsageData.Kind.Stat), true)));
+        contents.Add(new("cpuacct.usage", Fs.NewControllerFile(ctx, creds, new UsageData(cg, UsageData.Kind.Total), true)));
+        contents.Add(new("cpuacct.usage_user", Fs.NewControllerFile(ctx, creds, new UsageData(cg, UsageData.Kind.User), true)));
+        contents.Add(new("cpuacct.usage_sys", Fs.NewControllerFile(ctx, creds, new UsageData(cg, UsageData.Kind.Sys), true)));
     }
 
     internal override void Enter(KTask t)
@@ -296,8 +307,11 @@ internal sealed class CpuacctController : V1Controller
     }
 
     // cpuacct.stat, cpuacct.usage, cpuacct.usage_user, cpuacct.usage_sys.
-    private sealed class UsageData(CgroupInode c, UsageData.Kind kind) : IDynamicBytesSource
+    internal sealed class UsageData(CpuacctCgroup cg, UsageData.Kind kind) : IDynamicBytesSource
     {
+        internal readonly CpuacctCgroup Cg = cg;
+        internal readonly Kind DataKind = kind;
+
         public enum Kind
         {
             Stat,
@@ -308,8 +322,8 @@ internal sealed class CpuacctController : V1Controller
 
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
-            CPUStats cs = CollectCPUStats(c);
-            switch (kind)
+            CPUStats cs = CollectCPUStats(Cg.Cg);
+            switch (DataKind)
             {
                 case Kind.Stat:
                     W(buf, $"user {Linux.ClockTFromDuration(cs.UserTime).Value}\n");
@@ -331,7 +345,7 @@ internal sealed class CpuacctController : V1Controller
 }
 
 /// <summary>The cpuset controller (Go: cpusetController).</summary>
-internal sealed class CpusetController : V1Controller
+internal sealed partial class CpusetController : V1Controller
 {
     private readonly uint _maxCpus;
     private readonly uint _maxMems;
@@ -371,8 +385,12 @@ internal sealed class CpusetController : V1Controller
     }
 
     // cpuset.cpus and cpuset.mems.
-    private sealed class ListData(CpusetController c, bool cpus) : IWritableDynamicBytesSource
+    internal sealed class ListData(CpusetController c, bool cpus) : IWritableDynamicBytesSource
     {
+        internal CpusetController Controller => c;
+
+        internal bool Cpus => cpus;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             lock (c._mu)
@@ -419,7 +437,7 @@ internal sealed class CpusetController : V1Controller
 }
 
 /// <summary>The pids controller (Go: pidsController).</summary>
-internal sealed class PidsController : V1Controller
+internal sealed partial class PidsController : V1Controller
 {
     private const long PidMaxLimit = 4 * 1024 * 1024;
     private const long PidLimitUnlimited = PidMaxLimit + 1;
@@ -566,8 +584,10 @@ internal sealed class PidsController : V1Controller
     }
 
     // pids.current.
-    private sealed class Current(PidsController c) : IDynamicBytesSource
+    internal sealed class Current(PidsController c) : IDynamicBytesSource
     {
+        internal PidsController Controller => c;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             lock (c._mu)
@@ -579,8 +599,10 @@ internal sealed class PidsController : V1Controller
     }
 
     // pids.max.
-    private sealed class Max(PidsController c) : IWritableDynamicBytesSource
+    internal sealed class Max(PidsController c) : IWritableDynamicBytesSource
     {
+        internal PidsController Controller => c;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             lock (c._mu)
@@ -628,14 +650,14 @@ internal sealed class PidsController : V1Controller
 }
 
 /// <summary>The devices controller (Go: devicesController).</summary>
-internal sealed class DevicesController : V1Controller
+internal sealed partial class DevicesController : V1Controller
 {
     private const int CanRead = 1;
     private const int CanWrite = 2;
     private const int CanMknod = 4;
     private const long WildcardDeviceNumber = -1;
 
-    private readonly record struct DeviceID(string ControllerType, long Major, long Minor);
+    internal readonly record struct DeviceID(string ControllerType, long Major, long Minor);
 
     private readonly System.Threading.Lock _mu = new();
     private bool _defaultAllow;
@@ -843,16 +865,22 @@ internal sealed class DevicesController : V1Controller
     }
 
     // devices.allow and devices.deny: write-only.
-    private sealed class RuleData(DevicesController c, bool allow) : IWritableDynamicBytesSource
+    internal sealed class RuleData(DevicesController c, bool allow) : IWritableDynamicBytesSource
     {
+        internal DevicesController Controller => c;
+
+        internal bool Allow => allow;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf) => Errno.NOERRNO;
 
         public Errno Write(IContext ctx, FileDescription fd, IOSequence src, long offset, out long n) => c.Write(ctx, src, allow, out n);
     }
 
     // devices.list.
-    private sealed class ListData(DevicesController c) : IDynamicBytesSource
+    internal sealed class ListData(DevicesController c) : IDynamicBytesSource
     {
+        internal DevicesController Controller => c;
+
         public Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
         {
             lock (c._mu)
@@ -872,4 +900,16 @@ internal sealed class DevicesController : V1Controller
             return Errno.NOERRNO;
         }
     }
+}
+
+/// <summary>A cgroup seen by the cpuacct files (Go: cpuacctCgroup).</summary>
+internal sealed partial class CpuacctCgroup(CgroupInode c)
+{
+    internal readonly CgroupInode Cg = c;
+}
+
+/// <summary>A cgroup seen by the memory controller (Go: memoryCgroup).</summary>
+internal sealed partial class MemoryCgroup(CgroupInode c)
+{
+    internal readonly CgroupInode Cg = c;
 }

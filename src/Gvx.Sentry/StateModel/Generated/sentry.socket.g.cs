@@ -10,8 +10,10 @@ namespace Gvx.Sentry.StateModel.Sentry.Socket;
 
 /// <summary>The saved fields of Go pkg/sentry/socket.SendReceiveTimeout.</summary>
 [Savable("pkg/sentry/socket.SendReceiveTimeout")]
-public partial struct SendReceiveTimeout
+public sealed partial class SendReceiveTimeout
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 send;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 recv;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 send = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 recv = new();
 }

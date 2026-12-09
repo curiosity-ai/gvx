@@ -62,7 +62,8 @@ public sealed partial class Directory
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.Inode inode = new();
     public global::System.Collections.Generic.Dictionary<global::Gvx.ByteString, global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.Dentry?>? childMap;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 numChildren;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 numChildren = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.DentryList childList;
 }
 
@@ -118,7 +119,8 @@ public sealed partial class Filesystem
 public sealed partial class Inode
 {
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.Filesystem? fs;
-    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.InodeRefs refs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.InodeRefs refs = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.Memxattr.SimpleExtendedAttributes xattrs;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 mode;
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.PosixACL? accessACL;
@@ -127,10 +129,14 @@ public sealed partial class Inode
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 uid;
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 gid;
     public ulong ino;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 atime;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 btime;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 ctime;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 mtime;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 atime = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 btime = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 ctime = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 mtime = new();
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
     public global::Gvx.Sentry.StateModel.Sentry.Vfs.WriteCount writeCount;
@@ -141,9 +147,19 @@ public sealed partial class Inode
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/tmpfs.inodeRefs.</summary>
 [Savable("pkg/sentry/fsimpl/tmpfs.inodeRefs")]
-public partial struct InodeRefs
+public sealed partial class InodeRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/tmpfs.namedPipe.</summary>
+[Savable("pkg/sentry/fsimpl/tmpfs.namedPipe")]
+public sealed partial class NamedPipe
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Tmpfs.Inode inode = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Pipe.VFSPipe? pipe;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/tmpfs.regularFile.</summary>

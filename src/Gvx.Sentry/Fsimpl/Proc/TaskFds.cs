@@ -201,7 +201,7 @@ internal sealed partial class FdDirInode : FdDirBase
 }
 
 /// <summary>A /proc/[pid]/fd/[fd] symlink (Go fdSymlink).</summary>
-internal sealed class FdSymlink : ProcSymlinkInode
+internal sealed partial class FdSymlink : ProcSymlinkInode
 {
     private readonly ProcFilesystem _fs;
     private readonly KTask _task;
@@ -324,7 +324,7 @@ internal sealed partial class FdInfoDirInode : FdDirBase
 }
 
 /// <summary>The inode of a file in /proc/[pid]/fdinfo (Go fdInfoInode).</summary>
-internal sealed class FdInfoInode : TaskOwnedInode
+internal sealed partial class FdInfoInode : TaskOwnedInode
 {
     private FdInfoInode(KInode inner, KTask owner)
         : base(inner, owner)
@@ -354,6 +354,12 @@ internal sealed class FdInfoInode : TaskOwnedInode
 /// <summary>/proc/[pid]/fdinfo/[fd] (Go fdInfoData).</summary>
 internal sealed class FdInfoData(ProcFilesystem fs, KTask task, int fd) : DynamicInode
 {
+    internal ProcFilesystem SavedFs => fs;
+
+    internal KTask SavedTask => task;
+
+    internal int SavedFd => fd;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {

@@ -260,10 +260,9 @@ public sealed class LockSet : SegmentSet<ulong, Lock, LockSetFunctions>
 }
 
 /// <summary>
-/// The file locks of one file (Go lock.Locks). Save and restore are not
-/// ported.
+/// The file locks of one file (Go lock.Locks).
 /// </summary>
-public sealed class Locks
+public sealed partial class Locks
 {
     private readonly HostLock _mu = new();
     private LockSet? _locks;

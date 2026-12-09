@@ -21,7 +21,8 @@ public sealed partial class Endpoint
     public object? hardError;
     public object? lastError;
     public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.TCPRcvBufState TCPRcvBufState;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 rcvMemUsed;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 rcvMemUsed = new();
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 ownedByUser;
     public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SegmentList rcvQueue;
     public byte state;
@@ -514,7 +515,8 @@ public sealed partial class SackRecovery
 public sealed partial class Segment
 {
     public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SegmentEntry segmentEntry;
-    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SegmentRefs segmentRefs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.SegmentRefs segmentRefs = new();
     public global::Gvx.Sentry.StateModel.Tcpip.Transport.Tcp.Endpoint? ep;
     public byte qFlags;
     public global::Gvx.Sentry.StateModel.Tcpip.Stack.PacketBuffer? pkt;
@@ -564,9 +566,10 @@ public partial struct SegmentQueue
 
 /// <summary>The saved fields of Go pkg/tcpip/transport/tcp.segmentRefs.</summary>
 [Savable("pkg/tcpip/transport/tcp.segmentRefs")]
-public partial struct SegmentRefs
+public sealed partial class SegmentRefs
 {
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }
 
 /// <summary>The saved fields of Go pkg/tcpip/transport/tcp.sender.</summary>

@@ -159,14 +159,15 @@ internal sealed partial class Ext4Inode
     internal static Ext4Inode? Load(ModelLoader l, M.Inode? m) => l.Obj(m, m =>
     {
         var ino = new Ext4Inode(Ext4Filesystem.Load(l, m.fs)!, m.ino, m.kind, VFSPipe.Load(l, m.pipe));
-        l.Add(m.locks, ino.Locks);
+        Vfs.FileLocks.AddInline(l, m.locks, ino.Locks);
         return ino;
     }, (ino, m) =>
     {
         ino.Refs = (int)m.refs;
         ino.TmpLinkable = m.tmpLinkable;
         ino.WriteCount.FromModel(m.writeCount);
-        Vfs.Watches.CheckModel(m.watches);
+        // The inode holds its watches inline, so the loaded set fills it.
+        ino.Watches.Ws = Vfs.Watches.Load(l, m.watches)?.Ws;
         ino.Data.FromModel(l, m.data);
         ino.Ep = (IBoundEndpoint?)ModelLoad.Iface(l, m.ep);
     });
