@@ -146,6 +146,51 @@ public sealed class SynceventGoldenTests
     }
 
     [Fact]
+    public void WaiterWithoutSpinBlocksUntilNotified()
+    {
+        var a = new EventWaiter();
+        var b = new EventWaiter();
+        const int n = 2000;
+        var t = new Thread(() =>
+        {
+            for (int i = 0; i < n; i++)
+            {
+                Assert.Equal((Set)(1UL << (i % 64)), b.WaitAndAckAll(spin: false));
+                a.Notify((Set)1);
+            }
+        });
+        t.Start();
+        for (int i = 0; i < n; i++)
+        {
+            if (i % 100 == 0)
+            {
+                // Let the other thread block before the notification.
+                Thread.Sleep(1);
+            }
+            b.Notify((Set)(1UL << (i % 64)));
+            Assert.Equal((Set)1, a.WaitAndAckAll(spin: false));
+        }
+        t.Join();
+        Assert.Equal(Set.NoEvents, a.Receiver().Pending());
+        Assert.Equal(Set.NoEvents, b.Receiver().Pending());
+    }
+
+    [Fact]
+    public void WaiterWithoutSpinDoesNotAllocate()
+    {
+        var w = new EventWaiter();
+        long bytes = Alloc.Min(() =>
+        {
+            for (int i = 0; i < 1000; i++)
+            {
+                w.Notify((Set)1);
+                w.WaitAndAckAll(spin: false);
+            }
+        });
+        Assert.Equal(0, bytes);
+    }
+
+    [Fact]
     public void WaitForIgnoresOtherEvents()
     {
         var w = new EventWaiter();
