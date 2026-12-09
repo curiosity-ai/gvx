@@ -174,6 +174,12 @@ internal sealed partial class CtlScript(NetConn conn, List<string> calls)
             case "rpcfs.log":
                 RpcfsLog();
                 return;
+            case Method.NetDial:
+                NetDial(ctx, c, @params);
+                return;
+            case "mount.attach":
+                MountAttach(ctx, c, @params);
+                return;
             case "mount.unserve":
                 MountUnserve(ctx, c, Encoding.UTF8.GetString(@params ?? []));
                 return;

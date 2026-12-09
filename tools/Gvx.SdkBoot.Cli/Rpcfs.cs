@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text;
 using Gvx;
+using Gvx.Errors;
 using Gvx.GvxControl;
 using Gvx.Runsc;
 using CtlStream = Gvx.GvxControl.Stream;
@@ -426,5 +427,108 @@ internal sealed partial class CtlScript
             Thread.Sleep(10);
         }
         _out.Append(CultureInfo.InvariantCulture, $"ctl mount.unserve: {target} still mounted\n");
+    }
+
+    // Go: mountAttach.
+    private void MountAttach(CancellationToken ctx, ControlClient c, byte[]? @params)
+    {
+        var req = new MountAddRequest();
+        _ = ControlJson.Unmarshal(@params ?? [], req);
+        int fd = Gvx.Interop.Posix.Openat(-100 /* AT_FDCWD */, Encoding.UTF8.GetBytes(req.Source + "\0"), 0x90000 /* O_RDONLY|O_DIRECTORY|O_CLOEXEC */, 0);
+        if (fd < 0)
+        {
+            _out.Append(CultureInfo.InvariantCulture, $"ctl mount.attach: open: {LinuxErr.HostMessage((Errno)(-fd))}\n");
+            return;
+        }
+        try
+        {
+            CtlStream st = c.OpenStream(ctx, Method.MountAdd, @params, fd);
+            byte[]? resp;
+            try
+            {
+                resp = st.WaitResponse(ctx);
+            }
+            finally
+            {
+                st.Close();
+            }
+            _out.Append(CultureInfo.InvariantCulture, $"ctl mount.attach: ok {NormJSON(resp)}\n");
+        }
+        catch (RunscException e)
+        {
+            _out.Append(CultureInfo.InvariantCulture, $"ctl mount.attach: {ErrText(e)}\n");
+        }
+        finally
+        {
+            _ = Gvx.Interop.Posix.Close(fd);
+        }
+    }
+
+    // Go: netDial.
+    private void NetDial(CancellationToken ctx, ControlClient c, byte[]? @params)
+    {
+        CtlStream? st = null;
+        byte[]? resp = null;
+        RunscException? err = null;
+        bool retry = Encoding.UTF8.GetString(@params ?? []).Contains("retry", StringComparison.Ordinal);
+        for (int i = 0; i < 100; i++)
+        {
+            err = null;
+            try
+            {
+                st = c.OpenStream(ctx, Method.NetDial, @params);
+                try
+                {
+                    resp = st.WaitResponse(ctx);
+                }
+                catch (RunscException)
+                {
+                    st.Close();
+                    throw;
+                }
+            }
+            catch (RunscException e)
+            {
+                err = e;
+            }
+            if (err is null || !err.Message.Contains("refused", StringComparison.Ordinal) || !retry)
+            {
+                break;
+            }
+            Thread.Sleep(50);
+        }
+        if (err is not null)
+        {
+            _out.Append(CultureInfo.InvariantCulture, $"ctl net.dial: {ErrText(err)}\n");
+            return;
+        }
+        try
+        {
+            bool readOK = true;
+            byte[] got;
+            try
+            {
+                st!.WriteData(ctx, Channel.Generic, "host dial\n"u8.ToArray(), false);
+                st.CloseChannel(Channel.Generic);
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+            }
+            var ms = new MemoryStream();
+            try
+            {
+                st!.ChannelReader(ctx, Channel.Generic).CopyTo(ms);
+            }
+            catch (Exception e) when (e is RunscException or IOException)
+            {
+                readOK = false;
+            }
+            got = ms.ToArray();
+            _out.Append(CultureInfo.InvariantCulture, $"ctl net.dial: ok {NormJSON(resp)} got={GoText.Quote(got)} read={(readOK ? "true" : "false")}\n");
+        }
+        finally
+        {
+            st!.Close();
+        }
     }
 }

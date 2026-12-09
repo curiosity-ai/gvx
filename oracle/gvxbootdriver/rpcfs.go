@@ -4,16 +4,21 @@ package main
 // stream open and answers rpcfs requests from a small in-memory tree;
 // rpcfs.log prints the requests answered since the last rpcfs.log, with the
 // request JSON as the sandbox sent it; "mount.unserve TARGET" closes the
-// stream (FrameCancel) and waits until the sandbox drops the mount. The C# twin is
+// stream (FrameCancel) and waits until the sandbox drops the mount.
+// mount.attach sends a mount.add bind request with the source directory
+// as an SCM_RIGHTS descriptor. net.dial relays one exchange over the stream;
+// with \"retry\" in its parameters it retries a refused dial. The C# twin is
 // tools/Gvx.SdkBoot.Cli/Rpcfs.cs.
 
 import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"sort"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"z.gfire.dev/gvx/pkg/gvx/control"
@@ -331,4 +336,57 @@ func (s *ctlScript) mountUnserve(ctx context.Context, c *control.Client, target 
 		time.Sleep(10 * time.Millisecond)
 	}
 	s.printf("ctl mount.unserve: %s still mounted\n", target)
+}
+
+// mountAttach opens the source directory of a mount.add bind request and
+// passes it over SCM_RIGHTS, as rungvx does for a locked-down sandbox.
+func (s *ctlScript) mountAttach(ctx context.Context, c *control.Client, params json.RawMessage) {
+	var req control.MountAddRequest
+	_ = json.Unmarshal(params, &req)
+	fd, err := syscall.Open(req.Source, syscall.O_RDONLY|syscall.O_DIRECTORY|syscall.O_CLOEXEC, 0)
+	if err != nil {
+		s.printf("ctl mount.attach: open: %v\n", err)
+		return
+	}
+	var resp json.RawMessage
+	err = c.Call(ctx, control.MethodMountAdd, params, &resp, fd)
+	_ = syscall.Close(fd)
+	if err != nil {
+		s.printf("ctl mount.attach: %s\n", errText(err))
+		return
+	}
+	s.printf("ctl mount.attach: ok %s\n", normJSON(resp))
+}
+
+// netDial opens a net.dial stream, retrying while the guest listener is not
+// up yet; on success it sends "host dial\n", half-closes, and prints the
+// reply. A refused dial prints its error as other RPC errors do.
+func (s *ctlScript) netDial(ctx context.Context, c *control.Client, params json.RawMessage) {
+	var (
+		st   *control.Stream
+		resp json.RawMessage
+		err  error
+	)
+	for i := 0; i < 100; i++ {
+		st, err = c.OpenStream(ctx, control.MethodNetDial, params)
+		if err == nil {
+			err = st.WaitResponse(ctx, &resp)
+			if err != nil {
+				st.Close()
+			}
+		}
+		if err == nil || !strings.Contains(err.Error(), "refused") || !strings.Contains(string(params), "retry") {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if err != nil {
+		s.printf("ctl net.dial: %s\n", errText(err))
+		return
+	}
+	defer st.Close()
+	_ = st.WriteData(ctx, control.ChannelGeneric, []byte("host dial\n"), false)
+	_ = st.CloseChannel(control.ChannelGeneric)
+	got, rerr := io.ReadAll(st.ChannelReader(ctx, control.ChannelGeneric))
+	s.printf("ctl net.dial: ok %s got=%q read=%v\n", normJSON(resp), got, rerr == nil)
 }

@@ -134,17 +134,31 @@ func gvxBootCases() []gvxBootCase {
 		{Name: "ext-lockdown-helper", Args: []string{"-lockdown", "-ext", "h:helper", "-binary", probe, "--", "exit", "0", "locked"}},
 		{Name: "ext-duplicate", Args: []string{"-ext", "d", "-ext", "d", "-binary", probe, "--", "exit", "0", "x"}},
 		{Name: "ext-validate-fail", Args: []string{"-ext", "ok", "-ext", "v:validatefail", "-binary", probe, "--", "exit", "0", "x"}},
+		// The guest probe runs without async preemption: a SIGURG that
+		// interrupts a task blocked on an rpcfs RPC restarts the syscall, which
+		// repeats the request and makes the request log differ between runs.
+		// Go lists rpcfs mounts in map order, so mount.list runs while at most
+		// one is served.
 		{Name: "control-rpcfs", Args: ctlArgs([]string{"-control", "$KIT/ctl4.sock", "-layer", "$KIT/rootfs.tar"},
 			`sandbox.events {"filters":["type=mount"]}`,
 			`mount.serve {"target":"/mnt/rpc","label":"/host/rpc"}`, `mount.serve {"target":"/mnt/rpc"}`, `mount.serve {"target":"rel"}`, `mount.list`,
-			`exec.start {"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/hello.txt","cat:/mnt/rpc/link","mode:/mnt/rpc/sub/a.txt","statfs:/mnt/rpc"]}`, `rpcfs.log`,
-			`exec.start {"argv":["/sandboxprobe","fs","write:/mnt/rpc/new.txt:written by guest","append:/mnt/rpc/new.txt: more","cat:/mnt/rpc/new.txt","mkdir:/mnt/rpc/d","rm:/mnt/rpc/sub/a.txt","ls:/mnt/rpc/sub","rm:/mnt/rpc/d","cat:/mnt/rpc/nope"]}`, `rpcfs.log`,
-			`mount.remount {"target":"/mnt/rpc","read_only":true}`, `exec.start {"argv":["/sandboxprobe","fs","write:/mnt/rpc/x:y","cat:/mnt/rpc/new.txt"]}`, `rpcfs.log`,
-			`mount.serve {"target":"/mnt/one","single_file":true,"read_only":true,"label":"one"}`, `mount.list`,
-			`exec.start {"argv":["/sandboxprobe","fs","cat:/mnt/one","write:/mnt/one:z","mode:/mnt/one"]}`, `rpcfs.log`,
-			`mount.remove {"target":"/mnt/one"}`, `mount.unserve /mnt/rpc`, `mount.list`, `rpcfs.log`, `events.wait 5`,
+			`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/hello.txt","cat:/mnt/rpc/link","mode:/mnt/rpc/sub/a.txt","statfs:/mnt/rpc"]}`, `rpcfs.log`,
+			`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","write:/mnt/rpc/new.txt:written by guest","append:/mnt/rpc/new.txt: more","cat:/mnt/rpc/new.txt","mkdir:/mnt/rpc/d","rm:/mnt/rpc/sub/a.txt","ls:/mnt/rpc/sub","rm:/mnt/rpc/d","cat:/mnt/rpc/nope"]}`, `rpcfs.log`,
+			`mount.remount {"target":"/mnt/rpc","read_only":true}`, `exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","write:/mnt/rpc/x:y","cat:/mnt/rpc/new.txt"]}`, `rpcfs.log`,
+			`mount.serve {"target":"/mnt/one","single_file":true,"read_only":true,"label":"one"}`,
+			`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","cat:/mnt/one","write:/mnt/one:z","mode:/mnt/one"]}`, `rpcfs.log`,
+			`mount.remove {"target":"/mnt/one"}`,
+			`mount.attach {"type":"bind","source":"$KIT/hostdir","target":"/attach","read_only":true}`,
+			`mount.attach {"type":"bind","source":"$KIT/hostdir","single_file_name":"file.txt","target":"/attach1.txt"}`,
+			`mount.attach {"type":"bind","source":"$KIT/hostdir","single_file_name":"nope","target":"/attach2"}`,
+			`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/attach","cat:/attach/file.txt","cat:/attach1.txt","write:/attach/x:y"]}`, `mount.list`,
+			`mount.remove {"target":"/attach"}`, `mount.remove {"target":"/attach1.txt"}`,
+			`mount.unserve /mnt/rpc`, `mount.list`, `rpcfs.log`, `events.wait 9`,
 			`lifecycle.stop {"signal":"SIGKILL"}`,
 		)("/sandboxprobe", "child", "sleep", "30")},
+		{Name: "control-dial", Args: ctlArgs([]string{"-control", "$KIT/ctl5.sock", "-binary", probe},
+			`net.dial {"guest_port":8080,"retry":true}`,
+		)("fs", "tcpecho:8080:1")},
 	}
 }
 

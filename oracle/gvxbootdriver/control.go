@@ -167,6 +167,12 @@ func (s *ctlScript) step(ctx context.Context, c *control.Client, method string, 
 	case "rpcfs.log":
 		s.rpcfsLog()
 		return
+	case control.MethodNetDial:
+		s.netDial(ctx, c, params)
+		return
+	case "mount.attach":
+		s.mountAttach(ctx, c, params)
+		return
 	case "mount.unserve":
 		s.mountUnserve(ctx, c, string(params))
 		return
