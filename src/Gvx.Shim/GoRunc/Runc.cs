@@ -4,6 +4,7 @@
 // (container.go, events.go), and ParsePSOutput (utils.go, runc.go).
 
 using System.Threading.Channels;
+using Gvx.Runsc;
 using Gvx.Specs;
 
 namespace Gvx.Shim.GoRunc;
@@ -36,7 +37,18 @@ public sealed class DefaultMonitor : IProcessMonitor
         var ch = Channel.CreateBounded<Exit>(1);
         var t = new Thread(() =>
         {
-            ExecWaitResult r = cmd.Wait(out int ws);
+            ExecWaitResult r;
+            int ws;
+            try
+            {
+                r = cmd.Wait(out ws);
+            }
+            catch (RunscException)
+            {
+                // Go: a Wait error other than an exit error gives 255.
+                r = ExecWaitResult.Other;
+                ws = 0;
+            }
             long status = r switch
             {
                 ExecWaitResult.Ok => 0,

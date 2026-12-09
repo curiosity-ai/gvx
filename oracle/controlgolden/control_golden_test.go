@@ -21,25 +21,38 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 	_ "unsafe" // for go:linkname
 
+	"z.gfire.dev/gvx/pkg/abi"
+	"z.gfire.dev/gvx/pkg/abi/linux"
+	"z.gfire.dev/gvx/pkg/fspath"
+	"z.gfire.dev/gvx/pkg/hostarch"
 	"z.gfire.dev/gvx/pkg/log"
+	"z.gfire.dev/gvx/pkg/metric"
+	metricpb "z.gfire.dev/gvx/pkg/metric/metric_go_proto"
+	"z.gfire.dev/gvx/pkg/sentry/arch"
 	"z.gfire.dev/gvx/pkg/sentry/control"
-	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
 	"z.gfire.dev/gvx/pkg/sentry/control/controlapi"
+	"z.gfire.dev/gvx/pkg/sentry/fsimpl/cgroup2fs"
 	"z.gfire.dev/gvx/pkg/sentry/fsmetric"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
+	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
 	"z.gfire.dev/gvx/pkg/sentry/ktime"
+	"z.gfire.dev/gvx/pkg/sentry/limits"
 	sentrytime "z.gfire.dev/gvx/pkg/sentry/time"
 	"z.gfire.dev/gvx/pkg/sentry/usage"
+	"z.gfire.dev/gvx/pkg/sentry/vfs"
 	"z.gfire.dev/gvx/pkg/unet"
 	"z.gfire.dev/gvx/pkg/urpc"
+	"z.gfire.dev/gvx/pkg/usermem"
 )
 
 //go:linkname controlFormatStartTime z.gfire.dev/gvx/pkg/sentry/control.formatStartTime
@@ -321,7 +334,382 @@ func TestGoldenSentryControl(t *testing.T) {
 		cgServer.Stop(0)
 	}
 
+	controlExtra(t, w, f, dir)
+
 	f.op("killall 0")
+	if err := w.Flush(); err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// controlWriteFile creates path, and its parent directories, in the root
+// mount namespace and writes data to it.
+func controlWriteFile(t *testing.T, k *kernel.Kernel, mntns *vfs.MountNamespace, p, data string) {
+	ctx := k.SupervisorContext()
+	creds := auth.NewRootCredentials(k.RootUserNamespace())
+	root := mntns.Root(ctx)
+	defer root.DecRef(ctx)
+	if dir := path.Dir(p); dir != "/" {
+		if err := k.VFS().MkdirAllAt(ctx, dir, root, creds, &vfs.MkdirOptions{Mode: 0o755}, true); err != nil {
+			t.Fatalf("MkdirAllAt(%s): %v", dir, err)
+		}
+	}
+	fd, err := k.VFS().OpenAt(ctx, creds, &vfs.PathOperation{Root: root, Start: root, Path: fspath.Parse(p)}, &vfs.OpenOptions{Flags: linux.O_CREAT | linux.O_WRONLY | linux.O_TRUNC, Mode: 0o644})
+	if err != nil {
+		t.Fatalf("OpenAt(%s): %v", p, err)
+	}
+	defer fd.DecRef(ctx)
+	if _, err := fd.Write(ctx, usermem.BytesIOSequence([]byte(data)), vfs.WriteOptions{}); err != nil {
+		t.Fatalf("Write(%s): %v", p, err)
+	}
+}
+
+// controlFloat formats f as strconv does with 'g' and the shortest precision.
+func controlFloat(f float64) string { return strconv.FormatFloat(f, 'g', -1, 64) }
+
+// controlSnapshot prints the data of an exported snapshot, one sorted line
+// per data point: Go exports metrics in map order.
+func controlSnapshot(w *bufio.Writer, data *controlapi.MetricsExportData) {
+	if data.Snapshot == nil {
+		fmt.Fprintf(w, "snapshot nil\n")
+		return
+	}
+	var lines []string
+	for _, d := range data.Snapshot.Data {
+		var keys []string
+		for k := range d.Labels {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		var labels []string
+		for _, k := range keys {
+			labels = append(labels, k+"="+d.Labels[k])
+		}
+		line := fmt.Sprintf("data %s %d %q {%s}", d.Metric.Name, d.Metric.Type, d.Metric.Help, strings.Join(labels, ","))
+		if d.Number != nil {
+			line += fmt.Sprintf(" n=%d/%s", d.Number.Int, controlFloat(d.Number.Float))
+		}
+		if h := d.HistogramValue; h != nil {
+			line += fmt.Sprintf(" h=%d/%s ssd=%d/%s min=%d max=%d", h.Total.Int, controlFloat(h.Total.Float), h.SumOfSquaredDeviations.Int, controlFloat(h.SumOfSquaredDeviations.Float), h.Min.Int, h.Max.Int)
+			for _, b := range h.Buckets {
+				line += fmt.Sprintf(" %d@%d/%s", b.Samples, b.UpperBound.Int, controlFloat(b.UpperBound.Float))
+			}
+		}
+		lines = append(lines, line)
+	}
+	sort.Strings(lines)
+	fmt.Fprintf(w, "snapshot %d\n", len(lines))
+	for _, l := range lines {
+		fmt.Fprintln(w, l)
+	}
+}
+
+// controlExtra drives the handlers added after the first version of
+// control.txt: Lifecycle.StartContainer and the container it starts, Fs,
+// Profile, and Metrics.Export through urpc, then the strace toggles of
+// Logging.Change into strace.txt.
+func controlExtra(t *testing.T, w *bufio.Writer, f *kernelFixture, dir string) {
+	k := f.k
+	ctx := k.SupervisorContext()
+	mntns := k.GlobalInitMountNamespace()
+	controlWriteFile(t, k, mntns, "/etc/passwd", "root:x:0:0:root:/root:/bin/sh\nalice:x:1000:1001::/home/alice:/bin/sh\n")
+	controlWriteFile(t, k, mntns, "/ctl.txt", "hello control\n")
+
+	server := urpc.NewServer()
+	life := &control.Lifecycle{Kernel: k}
+	life.ContainerNamespacesMap = map[string]control.ContainerNamespaces{
+		"c2": {MountNamespace: mntns, PIDNamespace: k.RootPIDNamespace()},
+	}
+	server.Register(life)
+	server.Register(&control.Fs{Kernel: k})
+	server.Register(control.NewProfile(k))
+	server.Register(&control.Metrics{})
+	cs, ss, err := unet.SocketPair(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server.StartHandling(ss)
+	client := urpc.NewClient(cs)
+	call := func(method string, arg, result any) {
+		err := client.Call(method, arg, result)
+		b, merr := json.Marshal(result)
+		if merr != nil {
+			t.Fatal(merr)
+		}
+		fmt.Fprintf(w, "call %s %s %q\n", method, b, controlErr(err))
+	}
+	// tmp returns a temporary file to receive output, and a function that
+	// reads what it holds.
+	tmp := func() (*os.File, func() string) {
+		file, err := os.CreateTemp("", "ctlgolden-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		os.Remove(file.Name())
+		return file, func() string {
+			defer file.Close()
+			b := make([]byte, 4096)
+			n, _ := file.ReadAt(b, 0)
+			return string(b[:n])
+		}
+	}
+
+	// StartContainer: the argument checks, then a container that runs.
+	{
+		var st uint32
+		call("Lifecycle.StartContainer", &control.StartContainerArgs{ContainerID: "c3"}, &st)
+		call("Lifecycle.StartContainer", &control.StartContainerArgs{ContainerID: "c2", User: "root", KUID: 1}, &st)
+		call("Lifecycle.StartContainer", &control.StartContainerArgs{ContainerID: "c2", User: "nobody"}, &st)
+		call("Lifecycle.StartContainer", &control.StartContainerArgs{ContainerID: "c2", Limits: map[string]limits.Limit{"RLIMIT_BOGUS": {Cur: 1, Max: 1}}}, &st)
+		call("Lifecycle.StartContainer", &control.StartContainerArgs{ContainerID: "c2", ResolveBinaryPath: true, Argv: []string{"nope"}, Envv: []string{"PATH=/bin"}, WorkingDirectory: "/"}, &st)
+		call("Lifecycle.StartContainer", &control.StartContainerArgs{ContainerID: "c2", ResolveBinaryPath: true, Envv: []string{"PATH=/bin"}}, &st)
+		call("Lifecycle.StartContainer", &control.StartContainerArgs{
+			ContainerID:       "c2",
+			Argv:              []string{"init", "x"},
+			Envv:              []string{"PATH=/", "A=1"},
+			SecretEnvv:        []string{"S=2"},
+			WorkingDirectory:  "/",
+			User:              "alice",
+			InitialCgroups:    map[kernel.CgroupControllerType]string{"cpu": "/"},
+			Limits:            map[string]limits.Limit{"RLIMIT_NOFILE": {Cur: 32, Max: 64}},
+			ResolveHome:       true,
+			ResolveBinaryPath: true,
+		}, &st)
+	}
+	f.dump()
+	{
+		var tg *kernel.ThreadGroup
+		for _, g := range k.RootPIDNamespace().ThreadGroups() {
+			if g.Leader() != nil && g.Leader().ContainerID() == "c2" {
+				tg = g
+			}
+		}
+		if tg == nil {
+			t.Fatal("container c2 has no thread group")
+		}
+		leader := tg.Leader()
+		creds := leader.Credentials()
+		nofile := tg.Limits().Get(limits.NumberOfFiles)
+		fmt.Fprintf(w, "c2 tid=%d uid=%d gid=%d init=%t nofile=%d/%d\n", k.RootPIDNamespace().IDOfTask(leader), creds.RealKUID, creds.RealKGID, tg.IsContainerInit(), nofile.Cur, nofile.Max)
+		mm := leader.MemoryManager()
+		for _, r := range []struct {
+			name       string
+			start, end hostarch.Addr
+		}{{"argv", mm.ArgvStart(), mm.ArgvEnd()}, {"envv", mm.EnvvStart(), mm.EnvvEnd()}} {
+			b := make([]byte, r.end-r.start)
+			if _, err := mm.CopyIn(ctx, r.start, b, usermem.IOOpts{IgnorePermissions: true}); err != nil {
+				t.Fatalf("CopyIn %s: %v", r.name, err)
+			}
+			fmt.Fprintf(w, "c2 %s %q\n", r.name, b)
+		}
+	}
+	{
+		var running bool
+		call("Lifecycle.IsContainerRunning", &control.ContainerArgs{ContainerID: "c2"}, &running)
+		var st uint32
+		call("Lifecycle.GetExitStatus", &control.ContainerArgs{ContainerID: "c2"}, &st)
+	}
+
+	// Fs, with c2 running.
+	{
+		out, read := tmp()
+		call("Fs.Cat", &control.CatOpts{Files: []string{"/ctl.txt", "/nope"}, FilePayload: urpc.FilePayload{Files: []*os.File{out}}}, &struct{}{})
+		fmt.Fprintf(w, "out %q\n", read())
+		call("Fs.Cat", &control.CatOpts{Files: []string{"/ctl.txt"}}, &struct{}{})
+		for _, o := range []control.ReadOpts{
+			{Path: "/ctl.txt"},
+			{Path: "/ctl.txt", Offset: 6, Size: 4},
+			{ContainerID: "c2", Path: "/etc/passwd", Size: 5},
+			{ContainerID: "zz", Path: "/ctl.txt"},
+			{Path: "/nope"},
+		} {
+			out, read := tmp()
+			o.FilePayload = urpc.FilePayload{Files: []*os.File{out}}
+			call("Fs.Read", &o, &struct{}{})
+			fmt.Fprintf(w, "out %q\n", read())
+		}
+		call("Fs.Read", &control.ReadOpts{Path: "/ctl.txt"}, &struct{}{})
+		for _, o := range []control.MountOpts{
+			{Target: "rel", FSType: "tmpfs"},
+			{Target: "/mnt", FSType: "tmpfs", Flags: linux.MS_BIND},
+			{Target: "/mnt", FSType: "gofer", Data: "directfs"},
+			{Target: "/a/b", FSType: "tmpfs"},
+			{Target: "/ctl.txt/x", FSType: "tmpfs"},
+			{ContainerID: "zz", Target: "/mnt", FSType: "tmpfs"},
+			{Target: "/mnt", FSType: "bogusfs"},
+			{Target: "/mnt", FSType: "tmpfs", Flags: linux.MS_RDONLY | linux.MS_NOEXEC},
+			{ContainerID: "c2", Target: "/m2/", FSType: "tmpfs"},
+		} {
+			call("Fs.Mount", &o, &struct{}{})
+		}
+		controlWriteFile(t, k, mntns, "/m2/f", "mounted data")
+		{
+			out, read := tmp()
+			call("Fs.Read", &control.ReadOpts{Path: "/m2/f", Offset: 2, Size: 4, FilePayload: urpc.FilePayload{Files: []*os.File{out}}}, &struct{}{})
+			fmt.Fprintf(w, "out %q\n", read())
+		}
+		for _, o := range []control.UmountOpts{
+			{Target: "m2"},
+			{Target: "/m2"},
+			{Target: "/m2"},
+			{Target: "/mnt", Flags: linux.MNT_DETACH},
+			{ContainerID: "zz", Target: "/mnt"},
+		} {
+			call("Fs.Umount", &o, &struct{}{})
+		}
+		{
+			out, read := tmp()
+			call("Fs.Read", &control.ReadOpts{Path: "/m2/f", FilePayload: urpc.FilePayload{Files: []*os.File{out}}}, &struct{}{})
+			fmt.Fprintf(w, "out %q\n", read())
+		}
+		// The tar of a tmpfs rootfs is not compared: the port has no tmpfs
+		// tar writer (docs/port/divergences.md).
+		call("Fs.TarRootfsUpperLayer", &controlapi.TarRootfsUpperLayerOpts{}, &struct{}{})
+		out3, _ := tmp()
+		call("Fs.TarRootfsUpperLayer", &controlapi.TarRootfsUpperLayerOpts{ContainerID: "zz", FilePayload: urpc.FilePayload{Files: []*os.File{out3}}}, &struct{}{})
+	}
+
+	// Stop c2 and wait for the reaper to mark it stopped.
+	{
+		call("Lifecycle.SignalContainer", &control.SignalContainerArgs{ContainerID: "c2", Signo: int32(linux.SIGKILL)}, &struct{}{})
+		deadline := time.Now().Add(20 * time.Second)
+		for {
+			var running bool
+			if err := client.Call("Lifecycle.IsContainerRunning", &control.ContainerArgs{ContainerID: "c2"}, &running); err != nil {
+				t.Fatal(err)
+			}
+			if !running {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Fatal("container c2 did not stop")
+			}
+			time.Sleep(time.Millisecond)
+		}
+		var st uint32
+		call("Lifecycle.GetExitStatus", &control.ContainerArgs{ContainerID: "c2"}, &st)
+		call("Lifecycle.SignalContainer", &control.SignalContainerArgs{ContainerID: "c2", Signo: int32(linux.SIGKILL)}, &struct{}{})
+	}
+	f.dump()
+
+	// Profile: without a file, each call returns at once; with one, it
+	// runs for its duration. The profile data is not compared.
+	devnull := func() []*os.File {
+		file, err := os.OpenFile("/dev/null", os.O_WRONLY, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return []*os.File{file}
+	}
+	call("Profile.CPU", &controlapi.CPUProfileOpts{Duration: time.Hour}, &struct{}{})
+	call("Profile.Heap", &controlapi.HeapProfileOpts{Delay: time.Hour}, &struct{}{})
+	call("Profile.Goroutine", &controlapi.GoroutineProfileOpts{}, &struct{}{})
+	call("Profile.Block", &controlapi.BlockProfileOpts{Duration: time.Hour}, &struct{}{})
+	call("Profile.Mutex", &controlapi.MutexProfileOpts{Duration: time.Hour}, &struct{}{})
+	call("Profile.Trace", &controlapi.TraceProfileOpts{Duration: time.Hour}, &struct{}{})
+	call("Profile.CPU", &controlapi.CPUProfileOpts{FilePayload: urpc.FilePayload{Files: devnull()}, Duration: time.Millisecond}, &struct{}{})
+	call("Profile.Heap", &controlapi.HeapProfileOpts{FilePayload: urpc.FilePayload{Files: devnull()}}, &struct{}{})
+	call("Profile.Goroutine", &controlapi.GoroutineProfileOpts{FilePayload: urpc.FilePayload{Files: devnull()}}, &struct{}{})
+	call("Profile.Block", &controlapi.BlockProfileOpts{FilePayload: urpc.FilePayload{Files: devnull()}, Duration: time.Millisecond, Rate: 5}, &struct{}{})
+	call("Profile.Mutex", &controlapi.MutexProfileOpts{FilePayload: urpc.FilePayload{Files: devnull()}, Duration: time.Millisecond}, &struct{}{})
+	call("Profile.Trace", &controlapi.TraceProfileOpts{FilePayload: urpc.FilePayload{Files: devnull()}, Duration: time.Millisecond}, &struct{}{})
+
+	// Metrics.Export: before and after metric.Initialize, filtered to the
+	// metrics this test registers.
+	opA := &metric.FieldValue{Value: "a"}
+	opB := &metric.FieldValue{Value: "b"}
+	ops := metric.MustCreateNewUint64Metric("/ctl/ops", metric.Uint64Metadata{Cumulative: true, Description: "Control golden operations.", Fields: []metric.Field{metric.NewField("op", opA, opB)}})
+	level := metric.MustCreateNewUint64Metric("/ctl/level", metric.Uint64Metadata{Description: "Control golden level."})
+	metric.MustCreateNewUint64Metric("/ctl/idle", metric.Uint64Metadata{Cumulative: true, Description: "Control golden idle counter."})
+	lat := metric.MustCreateNewDistributionMetric("/ctl/latency", false, metric.NewExponentialBucketer(3, 10, 1, 2), metricpb.MetricMetadata_UNITS_NANOSECONDS, "Control golden latency.", metric.NewField("op", opA, opB))
+	export := func(only string) {
+		var out controlapi.MetricsExportData
+		err := client.Call("Metrics.Export", &controlapi.MetricsExportOpts{OnlyMetrics: only}, &out)
+		fmt.Fprintf(w, "call Metrics.Export %q %q\n", only, controlErr(err))
+		if err == nil {
+			controlSnapshot(w, &out)
+		}
+	}
+	// A bad expression is not exported: Go's RE2 and .NET word their
+	// errors differently (docs/port/divergences.md).
+	export("ctl_.*")
+	// direct calls the handler without urpc: Go's encoding/json cannot
+	// encode the +Inf bound of a histogram's overflow bucket.
+	direct := func(only string) {
+		var out controlapi.MetricsExportData
+		err := (&control.Metrics{}).Export(&controlapi.MetricsExportOpts{OnlyMetrics: only}, &out)
+		fmt.Fprintf(w, "direct Metrics.Export %q %q\n", only, controlErr(err))
+		if err == nil {
+			controlSnapshot(w, &out)
+		}
+	}
+	if err := metric.Initialize(); err != nil {
+		t.Fatal(err)
+	}
+	ops.Increment(opA)
+	ops.Increment(opA)
+	ops.IncrementBy(5, opB)
+	level.IncrementBy(7)
+	lat.AddSample(15, opB)
+	lat.AddSample(1000, opB)
+	lat.AddSample(-3, opB)
+	direct("ctl_.*")
+	direct("nothing")
+	export("ctl_(ops|level|idle)")
+	export("ctl_level")
+	// The histogram fails the encoding, and the server drops the client.
+	export("ctl_.*")
+	client.Close()
+	server.Stop(0)
+
+	controlStrace(t, dir)
+}
+
+// controlStrace writes strace.txt: the strace toggles of Logging.Change
+// through urpc and the strace bits they leave in the syscall table. No
+// syscall runs meanwhile: the fixture table has no Stracer.
+func controlStrace(t *testing.T, dir string) {
+	file, err := os.Create(filepath.Join(dir, "strace.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := bufio.NewWriter(file)
+	table, ok := kernel.LookupSyscallTable(abi.Linux, arch.AMD64)
+	if !ok {
+		t.Fatal("no amd64 syscall table")
+	}
+	server := urpc.NewServer()
+	server.Register(&control.Logging{})
+	cs, ss, err := unet.SocketPair(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server.StartHandling(ss)
+	client := urpc.NewClient(cs)
+	change := func(args *controlapi.LoggingArgs) {
+		var code int
+		err := client.Call("Logging.Change", args, &code)
+		fmt.Fprintf(w, "call Logging.Change %d %q\n", code, controlErr(err))
+		fmt.Fprintf(w, "bits")
+		// Only syscalls the fixture table has: the others follow the
+		// missing syscalls' bits.
+		for _, s := range []uintptr{3, 13, 56, 59, 60, 62, 231, 100000} {
+			fmt.Fprintf(w, " %d=%#x", s, table.FeatureEnable.Word(s)&kernel.StraceEnableBits)
+		}
+		fmt.Fprintln(w)
+	}
+	change(&controlapi.LoggingArgs{SetStrace: true, EnableStrace: true, StraceAllowlist: []string{"close", "bogus"}})
+	change(&controlapi.LoggingArgs{SetStrace: true, EnableStrace: true, StraceAllowlist: []string{"close", "kill"}})
+	change(&controlapi.LoggingArgs{SetEventStrace: true, StraceEventAllowlist: []string{"clone", "close"}})
+	change(&controlapi.LoggingArgs{SetEventStrace: true, StraceEventAllowlist: []string{"nope"}})
+	change(&controlapi.LoggingArgs{SetStrace: true, EnableStrace: true})
+	change(&controlapi.LoggingArgs{SetStrace: true})
+	change(&controlapi.LoggingArgs{SetEventStrace: true})
+	client.Close()
+	server.Stop(0)
 	if err := w.Flush(); err != nil {
 		t.Fatal(err)
 	}

@@ -68,6 +68,57 @@ public sealed partial class ExecCmd
     /// </summary>
     internal static Func<ExecCmd, int>? TestStarter { get; set; }
 
+    // Children that an ExecCmd started and has not reaped yet, with a count
+    // per pid: a reaped pid can be reused by the next fork before its first
+    // waiter drops it. Forks hold the read side of s_forkLock until the pid
+    // is registered, so OwnsChild sees every child forked before it.
+    private static readonly ReaderWriterLockSlim s_forkLock = new();
+    private static readonly Lock s_childMu = new();
+    private static readonly Dictionary<int, int> s_children = [];
+    private bool _registered;
+
+    /// <summary>
+    /// Whether pid is a child that an ExecCmd started and has not reaped.
+    /// Waits for forks in flight, so a pid listed as a child before the call
+    /// is either registered or not an ExecCmd child. Orphan reapers must skip
+    /// these pids, or Wait fails with ECHILD.
+    /// </summary>
+    public static bool OwnsChild(int pid)
+    {
+        s_forkLock.EnterWriteLock();
+        s_forkLock.ExitWriteLock();
+        lock (s_childMu)
+        {
+            return s_children.ContainsKey(pid);
+        }
+    }
+
+    private static void AddChild(int pid)
+    {
+        lock (s_childMu)
+        {
+            s_children[pid] = s_children.GetValueOrDefault(pid) + 1;
+        }
+    }
+
+    private static void RemoveChild(int pid)
+    {
+        lock (s_childMu)
+        {
+            if (s_children.TryGetValue(pid, out int n))
+            {
+                if (n <= 1)
+                {
+                    s_children.Remove(pid);
+                }
+                else
+                {
+                    s_children[pid] = n - 1;
+                }
+            }
+        }
+    }
+
     /// <summary>The environment; null inherits the current one (Go: Cmd.Env).</summary>
     public List<string>? Env { get; set; }
 
@@ -181,7 +232,21 @@ public sealed partial class ExecCmd
                 AmbientCaps = sys.AmbientCaps,
                 Ptrace = sys.Ptrace,
             };
-            int pid = a.Pdeathsig != 0 ? PdeathsigThread.Fork(() => ForkExec.Start(a)) : ForkExec.Start(a);
+            int pid;
+            s_forkLock.EnterReadLock();
+            try
+            {
+                pid = a.Pdeathsig != 0 ? PdeathsigThread.Fork(() => ForkExec.Start(a)) : ForkExec.Start(a);
+                if (pid > 0)
+                {
+                    AddChild(pid);
+                    _registered = true;
+                }
+            }
+            finally
+            {
+                s_forkLock.ExitReadLock();
+            }
             if (pid < 0)
             {
                 Errno e = Gvx.Host.HostErrno.FromResult(pid);
@@ -211,6 +276,11 @@ public sealed partial class ExecCmd
             if (r == -(long)Errno.EINTR)
             {
                 continue;
+            }
+            if (_registered)
+            {
+                _registered = false;
+                RemoveChild(Pid);
             }
             if (r < 0)
             {
