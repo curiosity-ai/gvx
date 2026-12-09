@@ -189,6 +189,7 @@ PORTED = {
     "pkg/sentry/socket/control": "Gvx.Sentry/Socket/Control/",
     "pkg/sentry/socket/unix": "Gvx.Sentry/Socket/Unix/",
     "pkg/sentry/socket/netlink/genetlink": "Gvx.Sentry/Socket/Netlink/Genetlink/",
+    "pkg/sentry/socket/netlink/rdma": "Gvx.Sentry/Socket/Netlink/Rdma/",
     "pkg/sentry/socket/netlink/route": "Gvx.Sentry/Socket/Netlink/Route/",
     "pkg/sentry/socket/netlink/uevent": "Gvx.Sentry/Socket/Netlink/Uevent/",
     "pkg/sentry/fsimpl/devpts": "Gvx.Sentry/Fsimpl/Devpts/",

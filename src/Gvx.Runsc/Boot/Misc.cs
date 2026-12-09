@@ -135,6 +135,7 @@ public static class BootRegistry
             Gvx.Sentry.Socket.Unix.Unix.Register();
             Gvx.Sentry.Socket.Netstack.Netstack.Register();
             Gvx.Sentry.Socket.Netlink.Netlink.Register();
+            Gvx.Sentry.Socket.Netlink.Rdma.Rdma.Register();
             Gvx.Sentry.Strace.Strace.Register();
             s_done = true;
         }
