@@ -3,7 +3,7 @@
 // plus enginefault.go and the event hub of control_server.go.
 //
 // Linux only. The control server, checkpoints and restore, extensions,
-// ServeMounts, Unix forwards, ext4lite volumes, and the WireGuard mode are
+// ServeMounts, Unix forwards, and the WireGuard mode are
 // not ported; a Config that needs them fails with GvxUnportedException.
 
 using System.Threading.Channels;
@@ -77,6 +77,13 @@ public sealed partial class Sandbox : IDisposable
     private List<Workspace> _workspaces = [];
     private HostIdentity? _hostIdent;
     private bool _rootUpperExisting;
+    private List<Gvx.Sentry.Fsimpl.Ext4lite.Volume> _volumes = [];
+    private Gvx.Sentry.Fsimpl.Ext4lite.Volume? _rootVolume;
+    private bool _hasEphemeralVolume;
+
+    // Checkpoints refuse sandboxes with ephemeral volumes (Go: hasEphemeralVolume).
+    internal bool HasEphemeralVolume => _hasEphemeralVolume;
+    private List<CappedVolumeBinding> _cappedVolumes = [];
     private List<SandboxMount> _mounts = [];
     private NetStack? _netStack;
     private NatForwarder? _natForwarder;
@@ -169,14 +176,6 @@ public sealed partial class Sandbox : IDisposable
             if (cfg.CheckpointDir.Length != 0)
             {
                 throw new GvxUnportedException("Config.CheckpointDir");
-            }
-            if (cfg.UnixForwards is { Count: > 0 })
-            {
-                throw new GvxUnportedException("Config.UnixForwards");
-            }
-            if (cfg.RootVolume.Length != 0)
-            {
-                throw new GvxUnportedException("ext4lite volumes (Config.RootVolume)");
             }
             GvxSdk.ApplyHostMemoryDefaults();
         }

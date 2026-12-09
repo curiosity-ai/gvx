@@ -59,7 +59,7 @@ public sealed partial class Sandbox
             ProcSelfFD = uint.MaxValue,
         };
         (SyscallRules rules, SyscallRules denyRules) = FilterConfig.Rules(opt);
-        rules.Merge(GvxSdk.EmbedderRules(_cfg, hostDirs));
+        rules.Merge(GvxSdk.EmbedderRules(_cfg, hostDirs, _volumes.Count > 0 || _rootVolume is not null));
         rules.Merge(DotnetFilters.Rules());
         // .NET takes an advisory lock on every FileStream it opens and drops
         // it with flock(LOCK_UN) on close; the layer handles close after the
@@ -152,7 +152,7 @@ public static partial class GvxSdk
     });
 
     /// <summary>The host calls that gvx makes beyond the runsc Sentry (Go: embedderRules).</summary>
-    internal static SyscallRules EmbedderRules(Config cfg, bool hostDirs)
+    internal static SyscallRules EmbedderRules(Config cfg, bool hostDirs, bool volumes = false)
     {
         var rules = new SyscallRules(new Dictionary<ulong, ISyscallRule>
         {
@@ -175,6 +175,13 @@ public static partial class GvxSdk
             rules.Add(SysUtimensat, new PerArg(new NonNegativeFD(), new AnyValue(), new AnyValue(), new EqualTo(AtSymlinkNofollow)));
             rules.Add(SysFchmodat2, new PerArg(new NonNegativeFD(), new AnyValue(), new MaskedEqualMatcher(SIsuid, 0), new EqualTo(AtSymlinkNofollow)));
             rules.Add(SysStatx, new PerArg(new NonNegativeFD(), new AnyValue(), new EqualTo(AtSymlinkNofollow | AtNoAutomount | AtStatxDontSync), new EqualTo(StatxBasicStatsBtime)));
+        }
+        if (volumes && !hostDirs)
+        {
+            // An ext4lite volume holds a lock on its image file. Its close
+            // releases the lock with flock(LOCK_UN) before it closes the
+            // descriptor.
+            rules.Add(SysFlock, new PerArg(new NonNegativeFD(), new EqualTo(LockUN)));
         }
         bool hasStreamForwards = false;
         foreach (PortForward pf in cfg.PortForwards ?? [])
@@ -208,6 +215,42 @@ public static partial class GvxSdk
                     rules.Add(SysSocket, new PerArg(new EqualTo(family), new EqualTo(typ | SockNonblock | SockCloexec), new EqualTo(0)));
                 }
             }
+        }
+        if (cfg.UnixForwards is { Count: > 0 })
+        {
+            // Boot-time Unix forward helpers start before the lockdown and are
+            // reaped or killed after it.
+            rules.Merge(HelperChildSeccompRules(null));
+        }
+        return rules;
+    }
+
+    /// <summary>
+    /// The child reaping and forced-kill calls of helper processes that
+    /// start before the lockdown (Go: helperChildSeccompRules).
+    /// </summary>
+    internal static SyscallRules HelperChildSeccompRules(IReadOnlyList<long>? helperPIDs)
+    {
+        const ulong PPid = 1, PPidfd = 3, WExited = 4, WNowait = 0x1000000, SigKill = 9;
+        var rules = new SyscallRules(new Dictionary<ulong, ISyscallRule>
+        {
+            [Nr(247, 95)] = new Or(
+                new PerArg(new EqualTo(PPidfd), new NonNegativeFD(), new AnyValue(), new EqualTo(WExited)),
+                new And(
+                    new PerArg(new EqualTo(PPid), new NonNegativeFD(), new AnyValue(), new EqualTo(WExited | WNowait), new EqualTo(0)),
+                    new PerArg(new AnyValue(), new GreaterThan(0)))),
+            [Nr(61, 260)] = new And(
+                new PerArg(new NonNegativeFD(), new AnyValue(), new EqualTo(0)),
+                new PerArg(new GreaterThan(0))),
+            [Nr(424, 424)] = new PerArg(new NonNegativeFD(), new EqualTo(SigKill), new EqualTo(0), new EqualTo(0)),
+        });
+        foreach (long pid in helperPIDs ?? [])
+        {
+            if (pid <= 0)
+            {
+                continue;
+            }
+            rules.Add(Nr(62, 129), new PerArg(new EqualTo((ulong)pid), new EqualTo(SigKill)));
         }
         return rules;
     }
