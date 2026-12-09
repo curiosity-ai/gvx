@@ -1,14 +1,16 @@
 // Port of pkg/sentry/fsimpl/proc/checkpoint.go: the /proc/gvisor directory.
 //
-// The kernel does not port checkpointing yet (Kernel.CheckpointGen,
-// CheckpointWait, and Saver). Reads of /proc/gvisor/checkpoint therefore
-// wait forever (EAGAIN), as they do in Go before any save, and writes fail
-// with ENXIO, the error Go returns when no saver is installed.
+// /proc/gvisor/checkpoint waits for the kernel's next checkpoint generation
+// and its writes start a save through the kernel's Saver. The port saves no
+// open checkpoint file descriptions, and /proc/gvisor/fscheckpoint keeps the
+// behavior of a kernel without filesystem checkpoints: reads would block and
+// writes fail with ENXIO.
 
 using System.Buffers;
 using Gvx.Abi;
 using Gvx.Errors;
 using Gvx.Sentry.Fsimpl.Kernfs;
+using Gvx.Sentry.Kernel;
 using Gvx.Sentry.Kernel.Auth;
 using Gvx.Sentry.Vfs;
 using Gvx.Usermem;
@@ -60,6 +62,11 @@ internal sealed partial class CheckpointInode : KInode
 {
     private uint _rdevMajor;
     private bool _saveTriggerEnabled;
+
+    // The kernel, and whether this is /proc/gvisor/checkpoint rather than
+    // /proc/gvisor/fscheckpoint.
+    internal KernelT? K;
+    internal bool IsCheckpoint;
     internal readonly FileLocks Locks = new();
 
     public static CheckpointInode New(IContext ctx, KernelT k, Credentials creds, uint devMajor, uint devMinor, ulong ino, bool saveTriggerEnabled, SharedDynamicCharDevMajorKey key, string name)
@@ -70,7 +77,7 @@ internal sealed partial class CheckpointInode : KInode
             throw new VfsException($"failed to allocate device number for /proc/gvisor/{name}: {err}", err);
         }
         uint perm = saveTriggerEnabled ? 0x1B6u /* 0666 */ : 0x124u /* 0444 */;
-        var f = new CheckpointInode { _rdevMajor = rdevMajor, _saveTriggerEnabled = saveTriggerEnabled };
+        var f = new CheckpointInode { _rdevMajor = rdevMajor, _saveTriggerEnabled = saveTriggerEnabled, K = k, IsCheckpoint = name == "checkpoint" };
         f.InitAttrs(ctx, creds, devMajor, devMinor, ino, new FileMode((ushort)(Linux.ModeCharacterDevice | perm)));
         return f;
     }
@@ -98,6 +105,10 @@ internal sealed partial class CheckpointInode : KInode
     public override Errno Open(IContext ctx, ResolvingPath rp, KDentry d, OpenOptions opts, out FileDescription? fd)
     {
         var cfd = new CheckpointFD(this);
+        if (IsCheckpoint && K is not null)
+        {
+            cfd.InitKey(K, K.CheckpointGen().Count + 1);
+        }
         cfd.VFSFileDescription().Init(cfd, opts.Flags, rp.Credentials(), rp.Mount(), d.VFSDentry(), default);
         fd = cfd.VFSFileDescription();
         return Errno.NOERRNO;
@@ -109,23 +120,81 @@ internal sealed class CheckpointFD(CheckpointInode inode) : FileDescriptionImpl
 {
     private readonly FileDescription _vfsfd = new();
     private readonly Queue _waiters = new();
+    private readonly System.Threading.Lock _mu = new();
+    private KernelT? _k;
+    private object? _key;
+    private string _result = "";
+    private long _off;
 
     public FileDescription VFSFileDescription() => _vfsfd;
 
-    /// <inheritdoc/>
+    // Go: initKey. Waits for the checkpoint generation count.
+    internal void InitKey(KernelT k, uint count)
+    {
+        _k = k;
+        _key = k.CheckpointWait.Register(OnRestoreOrResume, count);
+    }
+
+    /// <summary>Stops waiting for the checkpoint (Go: Release).</summary>
     public override void Release(IContext ctx)
     {
+        if (_key is not null)
+        {
+            _k!.CheckpointWait.Unregister(_key);
+        }
     }
 
-    /// <summary>No checkpoint completes yet, so reads would block.</summary>
+    // Go: onRestoreOrResume.
+    private void OnRestoreOrResume(CheckpointGeneration gen, Exception? err)
+    {
+        lock (_mu)
+        {
+            if (_result.Length > 0)
+            {
+                return;
+            }
+            _result = err is not null ? "error\n" : gen.Restore ? "restore\n" : "resume\n";
+        }
+        _waiters.Notify(EventMask.ReadableEvents);
+    }
+
+    /// <summary>Blocks (EWOULDBLOCK) until the awaited checkpoint completes, then reads its result.</summary>
     public override Errno PRead(IContext ctx, IOSequence dst, long offset, ReadOptions opts, out long n)
     {
-        n = 0;
-        return Errno.EWOULDBLOCK;
+        lock (_mu)
+        {
+            return PReadLocked(ctx, dst, offset, out n);
+        }
     }
 
     /// <inheritdoc/>
-    public override Errno Read(IContext ctx, IOSequence dst, ReadOptions opts, out long n) => PRead(ctx, dst, 0, opts, out n);
+    public override Errno Read(IContext ctx, IOSequence dst, ReadOptions opts, out long n)
+    {
+        lock (_mu)
+        {
+            Errno err = PReadLocked(ctx, dst, _off, out n);
+            _off += n;
+            return err;
+        }
+    }
+
+    // Go: preadLocked.
+    private Errno PReadLocked(IContext ctx, IOSequence dst, long offset, out long n)
+    {
+        n = 0;
+        if (_result.Length == 0)
+        {
+            return Errno.EWOULDBLOCK;
+        }
+        if (offset >= _result.Length)
+        {
+            return GoErr.EOF;
+        }
+        byte[] b = System.Text.Encoding.ASCII.GetBytes(_result[(int)offset..]);
+        Errno err = dst.CopyOut(ctx, b, out int c);
+        n = c;
+        return err;
+    }
 
     /// <inheritdoc/>
     public override Errno PWrite(IContext ctx, IOSequence src, long offset, WriteOptions opts, out long n) => WriteImpl(ctx, src, offset, out n);
@@ -133,7 +202,8 @@ internal sealed class CheckpointFD(CheckpointInode inode) : FileDescriptionImpl
     /// <inheritdoc/>
     public override Errno Write(IContext ctx, IOSequence src, WriteOptions opts, out long n) => WriteImpl(ctx, src, 0, out n);
 
-    private static Errno WriteImpl(IContext ctx, IOSequence src, long offset, out long n)
+    // Go: write. Starts a checkpoint when "1" is written.
+    private Errno WriteImpl(IContext ctx, IOSequence src, long offset, out long n)
     {
         n = 0;
         if (offset != 0 || src.NumBytes > 2)
@@ -155,8 +225,47 @@ internal sealed class CheckpointFD(CheckpointInode inode) : FileDescriptionImpl
         {
             return Errno.EINVAL;
         }
-        // No saver is installed.
-        return Errno.ENXIO;
+        if (_k?.Saver() is not { } saver)
+        {
+            // No saver is installed.
+            return Errno.ENXIO;
+        }
+        Log.Infof($"Checkpoint triggered by user");
+        if (saver.SaveAsync() is { } serr)
+        {
+            return serr is LinuxErrorException le ? le.Errno : Errno.EIO;
+        }
+        n = src.NumBytes;
+        return Errno.NOERRNO;
+    }
+
+    /// <inheritdoc/>
+    public override Errno Seek(IContext ctx, long offset, int whence, out long result)
+    {
+        lock (_mu)
+        {
+            result = 0;
+            switch (whence)
+            {
+                case Linux.SEEK_SET:
+                    break;
+                case Linux.SEEK_CUR:
+                    offset += _off;
+                    break;
+                case Linux.SEEK_END:
+                    offset += _result.Length;
+                    break;
+                default:
+                    return Errno.EINVAL;
+            }
+            if (offset < 0)
+            {
+                return Errno.EINVAL;
+            }
+            _off = offset;
+            result = offset;
+            return Errno.NOERRNO;
+        }
     }
 
     /// <inheritdoc/>
@@ -167,7 +276,17 @@ internal sealed class CheckpointFD(CheckpointInode inode) : FileDescriptionImpl
     public override Errno SetStat(IContext ctx, SetStatOptions opts) => Errno.EPERM;
 
     /// <inheritdoc/>
-    public override EventMask Readiness(EventMask mask) => 0;
+    public override EventMask Readiness(EventMask mask)
+    {
+        if ((mask & EventMask.ReadableEvents) == 0)
+        {
+            return 0;
+        }
+        lock (_mu)
+        {
+            return _result.Length > 0 ? EventMask.ReadableEvents : 0;
+        }
+    }
 
     /// <inheritdoc/>
     public override Errno EventRegister(Entry e)

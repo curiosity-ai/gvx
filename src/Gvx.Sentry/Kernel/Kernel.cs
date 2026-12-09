@@ -502,6 +502,10 @@ public sealed partial class Kernel : INamespaceInodeGetter
                                 return $"setting controlling tty: {terr.Message()}";
                             }
                         }
+                        if (args.Origin != TaskOrigin.OriginExec)
+                        {
+                            _containerEnvs[args.ContainerID] = [.. args.Envv];
+                        }
                         tgid = Tasks.Root.IDOfThreadGroup(tg);
                         if (_globalInit is null && !Tasks.Root.NoInit)
                         {

@@ -99,9 +99,29 @@ public sealed partial class Kernel
         {
             m.containerNames[S.S(k)] = S.S(v);
         }
-        // The port keeps no container environments (Go containerEnvs).
         m.containerEnvs = [];
+        foreach ((string cid, string[] env) in ContainerEnvsForSave())
+        {
+            m.containerEnvs[S.S(cid)] = Array.ConvertAll(env, S.S);
+        }
         m.CheckpointWait = new M.CheckpointWaitable { k = m };
+        if (AdditionalCheckpointStateCount() != 0)
+        {
+            // Go saves the values the cuda and TPU hooks store, which the
+            // port never stores.
+            throw new StateException("additional checkpoint state is not saved by the port");
+        }
+        CheckpointGeneration gen = CheckpointGen();
+        m.checkpointGen = new M.CheckpointGeneration { Count = gen.Count, Restore = gen.Restore };
+        if (SaveRestoreExecConfig is { } sre)
+        {
+            m.SaveRestoreExecConfig = new M.SaveRestoreExecConfig
+            {
+                Argv = Array.ConvertAll(sre.Argv, S.S),
+                Timeout = sre.Timeout,
+                LeaderTask = sre.LeaderTask?.ToModel(s),
+            };
+        }
         m.AllowSUID = AllowSUID;
         m.IOUringEnabled = IOUringEnabled;
         m.LandlockEnabled = LandlockEnabled;

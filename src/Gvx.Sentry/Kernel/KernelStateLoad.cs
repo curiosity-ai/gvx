@@ -128,13 +128,28 @@ public sealed partial class Kernel
                 }
             }
         }
+        var envs = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        if (m.containerEnvs is not null)
+        {
+            foreach ((ByteString cid, GoSlice<ByteString> env) in m.containerEnvs)
+            {
+                envs[L.Str(cid)] = Array.ConvertAll(env.Span.ToArray(), L.Str);
+            }
+        }
+        SetContainerEnvsForLoad(envs);
         if (m.additionalCheckpointState is { Count: > 0 })
         {
             throw new StateException("additional checkpoint state is not restored by the port");
         }
-        if (m.SaveRestoreExecConfig is not null)
+        SetCheckpointGenForLoad(new CheckpointGeneration(m.checkpointGen.Count, m.checkpointGen.Restore));
+        if (m.SaveRestoreExecConfig is { } sre)
         {
-            throw new StateException("save/restore exec configurations are not restored by the port");
+            SaveRestoreExecConfig = new SaveRestoreExecConfig
+            {
+                Argv = Array.ConvertAll(sre.Argv.Span.ToArray(), L.Str),
+                Timeout = sre.Timeout,
+                LeaderTask = Task.Load(l, sre.LeaderTask),
+            };
         }
         AllowSUID = m.AllowSUID;
         IOUringEnabled = m.IOUringEnabled;

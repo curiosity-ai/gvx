@@ -213,7 +213,7 @@ internal sealed partial class CheckpointInode
 
     internal static CheckpointInode? Load(ModelLoader l, M.CheckpointInode? m) => l.Obj(m, m =>
     {
-        var i = new CheckpointInode { _rdevMajor = m.rdevMajor, _saveTriggerEnabled = m.saveTriggerEnabled };
+        var i = new CheckpointInode { _rdevMajor = m.rdevMajor, _saveTriggerEnabled = m.saveTriggerEnabled, K = l.Kernel, IsCheckpoint = true };
         global::Gvx.Sentry.Vfs.FileLocks.AddInline(l, m.locks, i.Locks);
         return i;
     }, (i, m) =>

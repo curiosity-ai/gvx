@@ -19,7 +19,15 @@ internal sealed partial class KernelTestFixture
     /// K.Start. from gives the alternate stack address and pipe count;
     /// context adds values to the context of the load (host files).
     /// </summary>
-    public static KernelTestFixture Restore(byte[] state, KernelTestFixture? from, Func<IContext, IContext>? context = null)
+    public static KernelTestFixture Restore(byte[] state, KernelTestFixture? from, Func<IContext, IContext>? context = null) =>
+        Restore(new MemoryStream(state), from, context, null);
+
+    /// <summary>
+    /// Loads the object streams of r into a fresh kernel. With makeLoader,
+    /// the memory files come from the AsyncMFLoader it returns for the new
+    /// main MemoryFile, as runsc's restore of split pages files does.
+    /// </summary>
+    public static KernelTestFixture Restore(Stream r, KernelTestFixture? from, Func<IContext, IContext>? context, Func<MemoryFile, AsyncMFLoader>? makeLoader)
     {
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
         if (from is not null)
@@ -55,7 +63,17 @@ internal sealed partial class KernelTestFixture
         try
         {
             IContext ctx = f.K.SupervisorContext();
-            f.K.LoadFrom(context is null ? ctx : context(ctx), new MemoryStream(state), new BubbleClocks(f.Sched), f.Sched, new KernelSaveNet.LoNetworkArgs());
+            ctx = context is null ? ctx : context(ctx);
+            AsyncMFLoader? loader = makeLoader?.Invoke(mf!);
+            f.K.LoadFrom(ctx, r, loader, new BubbleClocks(f.Sched), f.Sched, new KernelSaveNet.LoNetworkArgs());
+            if (loader is not null)
+            {
+                loader.KickoffPrivate(ctx);
+                if (loader.Wait() is { } lerr)
+                {
+                    throw lerr;
+                }
+            }
         }
         finally
         {

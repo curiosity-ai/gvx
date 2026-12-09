@@ -206,7 +206,7 @@ public sealed class KernelSaveGoldenTests
     }
 
     // Checks the dump f printed, then replays the operations of golden.
-    private static void ReplayAfterDump(KernelTestFixture f, string[] golden, string[]? script)
+    internal static void ReplayAfterDump(KernelTestFixture f, string[] golden, string[]? script)
     {
         int i = f.Out.Count;
         Assert.Equal(golden[..i], f.Out);

@@ -1,0 +1,35 @@
+saveopts
+err <nil>
+status saved=true autosaved=false err=<nil>
+exiting false
+meta _timestamp=*
+meta compression=none
+meta container_name=saveopts
+meta cpu_usage=*
+meta gvisor_cpu_usage=*
+meta timestamp=*
+restored gen {Count:1 Restore:true}
+saveoptsexit
+err <nil>
+status saved=true autosaved=true err=<nil>
+exiting true
+meta _timestamp=*
+meta compression=none
+meta container_name=saveopts
+meta cpu_usage=*
+meta gvisor_cpu_usage=*
+meta timestamp=*
+saveoptserr
+err cannot save 2 Landlock rulesets and domains
+status saved=false autosaved=false err=cannot save 2 Landlock rulesets and domains
+exiting false
+gen count=0 restore=false
+gen cb a count=1 restore=false err=<nil>
+gen count=1 restore=false
+gen cb b count=2 restore=false err=attempt failed
+gen count=2 restore=false
+gen cb c count=2 restore=false err=<nil>
+gen count=3 restore=true
+gen cb d count=3 restore=true err=<nil>
+gen cb e count=4294967295 restore=false err=Loader destroyed
+status saved=false autosaved=false err=first error
