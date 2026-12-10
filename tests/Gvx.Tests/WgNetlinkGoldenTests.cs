@@ -52,7 +52,7 @@ public sealed class WgNetlinkGoldenTests
     }
 
     // wgOp's "wgrecv <fd>": one datagram with the family ID replaced by ffff.
-    private static void WgRecv(SockTestFixture f, string line)
+    internal static void WgRecv(SockTestFixture f, string line)
     {
         f.Out.Add("> " + line);
         int fd = int.Parse(line.Split(' ')[1], CultureInfo.InvariantCulture);

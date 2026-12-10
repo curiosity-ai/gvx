@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -30,9 +31,10 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
 	ktime "z.gfire.dev/gvx/pkg/sentry/ktime"
+	"z.gfire.dev/gvx/pkg/sentry/socket/netstack"
 	"z.gfire.dev/gvx/pkg/usermem"
 
-	_ "unsafe" // for go:linkname
+	"unsafe" // also for go:linkname
 
 	"z.gfire.dev/gvx/pkg/sentry/socket/netlink/genetlink"
 	_ "z.gfire.dev/gvx/pkg/sentry/socket/netlink/genetlink/wireguard"
@@ -366,4 +368,102 @@ func wgScript() []string {
 	route(linux.RTM_DELLINK, linux.NLM_F_ACK, wgIfinfo(0, 0, 0, nlaStr(linux.IFLA_IFNAME, "wgnamed")))
 	get(1, wgIfname("wgnamed"))
 	return lines
+}
+
+// The kernelsave scenario netwg: a guest wireguard link, configured through
+// NETLINK_GENERIC and given an address, in the loopback netstack of
+// kernel_save_test.go. No peer has a keepalive, so bringing the link up
+// sends nothing. The link is down at the save, so its NIC is
+// disabled and no packet or timer runs. The restore dumps the device,
+// brings the link up, which binds the saved port again, and dumps it.
+// Its "wg <op>" lines run wgOp on the socket fixture.
+func init() {
+	kernelSaveScenarios = append(kernelSaveScenarios, kernelSaveWgScenario())
+	kernelSaveNet["netwg"] = true
+	kernelSaveHook = kernelSaveWgKeepPeers
+	kernelSaveExtraOp = func(f *kernelFixture, sf **sockFixture, line string) bool {
+		rest, ok := strings.CutPrefix(line, "wg ")
+		if !ok {
+			return false
+		}
+		if rest == "keep" {
+			kernelSaveWgKeepPeers(f)
+			return true
+		}
+		s := kernelSaveSockFixture(f, sf)
+		s.wgFamily = wgLookupFamily("wireguard").ID()
+		s.wgOp(rest)
+		return true
+	}
+}
+
+// kernelSaveWgPeers holds the peers of the scenario's wireguard device.
+// wireguard-go sets a finalizer on the inbound queue of each peer, which
+// receives on a channel of the bubble, and the save removes the peers. A
+// finalizer that runs outside the bubble is fatal, so the peers stay
+// reachable.
+var kernelSaveWgPeers []unsafe.Pointer
+
+// kernelSaveWgKeepPeers adds the peers of wg0 in f's root network
+// namespace to kernelSaveWgPeers. The scripts run it before a save and at
+// the end of a restore, and kernelSaveHook after a save (whose resume adds
+// peers) and before the save of a restored kernel.
+func kernelSaveWgKeepPeers(f *kernelFixture) {
+	ns := f.k.RootNetworkNamespace()
+	if ns == nil {
+		return
+	}
+	nst, ok := ns.Stack().(*netstack.Stack)
+	if !ok {
+		return
+	}
+	ep := nst.Stack.GetLinkEndpointByName("wg0")
+	if ep == nil {
+		return
+	}
+	dev := kernelField(reflect.ValueOf(ep).Elem(), "dev")
+	keyMap := kernelField(kernelField(dev.Elem(), "peers"), "keyMap")
+	for it := keyMap.MapRange(); it.Next(); {
+		kernelSaveWgPeers = append(kernelSaveWgPeers, it.Value().UnsafePointer())
+	}
+}
+
+func kernelSaveWgScenario() kernelSaveCase {
+	wg0 := wgIfname("wg0")
+	linkInfo := nla(linux.IFLA_LINKINFO|linux.NLA_F_NESTED, nlaStr(linux.IFLA_INFO_KIND, "wireguard"))
+	open := []string{"sock socket 16 3 0", "sock bind 0 nl:0:0", "sock socket 16 3 16", "sock bind 1 nl:0:0"}
+	route := func(seq int, typ, flags uint16, body string) []string {
+		return []string{fmt.Sprintf("sock nl 0 %d %d %d %s", typ, flags|linux.NLM_F_REQUEST, seq, body), "sock recvx 0 0 8192"}
+	}
+	set := func(seq int, attrs ...[]byte) []string {
+		return []string{fmt.Sprintf("wg nl 1 WG %d %d %s", linux.NLM_F_REQUEST|linux.NLM_F_ACK, seq, wgGenl(1, attrs...)), "wg wgrecv 1"}
+	}
+	get := func(seq int) []string {
+		return []string{fmt.Sprintf("wg nl 1 WG %d %d %s", linux.NLM_F_REQUEST|linux.NLM_F_DUMP, seq, wgGenl(0, wg0)), "wg wgrecv 1", "wg wgrecv 1"}
+	}
+	// RTM_NEWADDR of 10.9.0.1/24 on link 2: struct ifaddrmsg, IFA_LOCAL,
+	// and IFA_ADDRESS.
+	ifaddr := hex.EncodeToString(cat([]byte{linux.AF_INET, 24, 0, 0}, wgLE32(2), nla(2, []byte{10, 9, 0, 1}), nla(1, []byte{10, 9, 0, 1})))
+	var script []string
+	script = append(script, open...)
+	script = append(script, route(1, linux.RTM_NEWLINK, linux.NLM_F_CREATE|linux.NLM_F_EXCL|linux.NLM_F_ACK, wgIfinfo(0, 0, 0, nlaStr(linux.IFLA_IFNAME, "wg0"), linkInfo))...)
+	script = append(script, set(2, wg0, nla(6, wgLE16(51820)), nla(7, wgLE32(7)), nla(3, wgKeyOf(1)), wgPeers(
+		wgPeer(wgPublic(2), nla(2, wgKeyOf(9)), nla(4, wgSockaddr4([4]byte{127, 0, 0, 1}, 51821)),
+			wgAllowedList(wgAllowed(linux.AF_INET, []byte{10, 9, 0, 0}, 24, -1), wgAllowed(linux.AF_INET6, append([]byte{0xfd}, make([]byte, 15)...), 64, 0))),
+		wgPeer(wgPublic(3), nla(4, wgSockaddr6([16]byte{15: 1}, 51822)), wgAllowedList(wgAllowed(linux.AF_INET, []byte{10, 9, 1, 1}, 32, -1))),
+	))...)
+	script = append(script, route(3, linux.RTM_NEWADDR, linux.NLM_F_CREATE|linux.NLM_F_ACK, ifaddr)...)
+	script = append(script, "sock close 0", "sock close 1", "wg keep")
+	var restore []string
+	restore = append(restore, open...)
+	restore = append(restore, get(1)...)
+	restore = append(restore, route(2, linux.RTM_GETLINK, 0, wgIfinfo(2, 0, 0))...)
+	restore = append(restore, route(3, linux.RTM_NEWLINK, linux.NLM_F_ACK, wgIfinfo(2, linux.IFF_UP, linux.IFF_UP))...)
+	restore = append(restore, "sock socket 2 2 0", "sock bind 2 in:0.0.0.0:51820")
+	restore = append(restore, get(4)...)
+	restore = append(restore, "wg keep")
+	if os.Getenv("GVX_KERNELSAVE_PRINT") != "" {
+		fmt.Fprintf(os.Stderr, "SCRIPT %q\nRESTORE %q\n", script, restore)
+	}
+	return kernelSaveCase{"netwg", script, restore}
 }

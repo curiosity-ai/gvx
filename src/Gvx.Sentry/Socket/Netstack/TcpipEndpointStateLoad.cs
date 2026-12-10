@@ -329,10 +329,12 @@ internal static class TcpipEndpointLoad
         {
             e._lastError = TransportState.ErrorFromModel(m.lastError);
         }
-        if (m.packetMMapEp is not null)
+        e._packetMMapEp = m.packetMMapEp switch
         {
-            throw new StateException("packet mmap rings are not restored by the port");
-        }
+            null => null,
+            Gvx.Sentry.StateModel.Sentry.Socket.Netstack.Packetmmap.Endpoint pe => Packetmmap.Endpoint.Load(l, pe),
+            _ => throw new StateException($"packet mmap endpoint {m.packetMMapEp.GetType().FullName} is not restored by the port"),
+        };
         e._packetMMapVersion = m.packetMMapVersion;
         e._packetMMapReserve = m.packetMMapReserve;
     });

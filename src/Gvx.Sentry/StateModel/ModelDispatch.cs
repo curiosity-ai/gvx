@@ -79,6 +79,7 @@ internal static class ModelDispatch
             Vfs.AnonDentry d => d.ToModel(s),
             Mm.MemoryManager mm => mm.ToModel(s),
             Mm.SpecialMappable sm => sm.ToModel(s),
+            global::Gvx.Sentry.Socket.Netstack.Packetmmap.Endpoint pe => pe.ToModel(s),
             Blockdev.Registry r => r.ToModel(s),
             Fsimpl.Nsfs.Inode i => i.ToModel(s),
             Fsimpl.Nsfs.NsfsFilesystem f => f.ToModel(s),
