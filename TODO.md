@@ -379,7 +379,7 @@ Ported: 348 of 371 packages, 644645 of 911460 non-test Go lines (70.73%).
 - [x] `pkg/sentry/fsimpl/overlay` (7705 lines): `Gvx.Sentry/Fsimpl/Overlay/ (tar, save and restore through the state model, Landlock slots not ported)`
 - [x] `pkg/sentry/fsimpl/pipefs` (337 lines): `Gvx.Sentry/Fsimpl/Pipefs/`
 - [x] `pkg/sentry/fsimpl/sockfs` (237 lines): `Gvx.Sentry/Fsimpl/Sockfs/`
-- [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (save and restore of regular files, directories, symbolic links, device files, and named pipes through the state model; tar and fscheckpoint deferred)`
+- [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (save and restore of regular files, directories, symbolic links, device files, and named pipes through the state model; the tar writer and reader (TarUpperLayer, SourceTar) and filesystem checkpoints (FSCheckpoint.cs))`
 - [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/ (save and restore through the state model)`
 - [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/ (save and restore through the state model)`
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
@@ -410,7 +410,7 @@ Ported: 348 of 371 packages, 644645 of 911460 non-test Go lines (70.73%).
 
 ### Level 19
 
-- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status); remaining: kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, and named pipes`
+- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status, filesystem checkpoints (FSSave) and split checkpoints); remaining: kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, and named pipes`
 - [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/ (gofer process body in Gofer.cs and GoferHost.cs; symbolize gives the default build's no-coverage error); remaining: Forwardcmd metric-metadata`
 - [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
@@ -448,7 +448,7 @@ Ported: 348 of 371 packages, 644645 of 911460 non-test Go lines (70.73%).
 - [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine with usertrap State, Windows host engine, pure logic); remaining: arm64 engine paths, Switch benchmark gate, engine runs on Windows CI`
 - [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
 - [x] `pkg/sentry/socket/netstack/packetmmap` (885 lines): `Gvx.Sentry/Socket/Netstack/Packetmmap/`
-- [ ] `pkg/sentry/state` (398 lines): partial, `Gvx.Control/Sentry/State/State.cs (SaveOpts.Save with pages files, save status, and BeforeResume); remaining: filesystem bundles (kernel.FSSave)`
+- [ ] `pkg/sentry/state` (398 lines): partial, `Gvx.Control/Sentry/State/State.cs (SaveOpts.Save with pages files and filesystem bundles, save status, and BeforeResume)`
 - [x] `runsc` (68 lines): `tools/Gvx.Runsc.Cli/ (Maincli.Main after Coretagprime.Prime)`
 
 ### Level 22
@@ -491,7 +491,7 @@ Ported: 348 of 371 packages, 644645 of 911460 non-test Go lines (70.73%).
 ### Level 27
 
 - [ ] `pkg/gvx` (24901 lines): partial, `Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files, the Windows and macOS terminal, the Windows volume directory junction, the macOS and Windows volume store stat, the macOS ephemeral staging file, the extension SPI and runner with helper processes on Linux, macOS, and Windows, rpcfs mounts through mount.serve with the stream rpcfs client, hostfs bind attachment by directory descriptor); Checkpoint and CheckpointStream with the checkpoint control methods, Restore of bundles that the port saved (no TTYs, hostfs, or rpcfs); remaining: ServeMounts with the local rpcfs client, the macOS Seatbelt file extensions of bind attachment, WireGuard mode`
-- [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/ (StateControl: Save, ConvertToStateSaveOpts, PostResume, PostRestore, the save/restore exec hooks); remaining: cuda-checkpoint (needs nvproxy), the TPU checkpoint hooks of tpu_control.go, split filesystem checkpoints, external networking toggles (Profile writes no profile data)`
+- [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/ (StateControl: Save, ConvertToStateSaveOpts, PostResume, PostRestore, the save/restore exec hooks); remaining: cuda-checkpoint (needs nvproxy), the TPU checkpoint hooks of tpu_control.go, external networking toggles (Profile writes no profile data)`
 
 ### Level 28
 

@@ -33,11 +33,13 @@ public sealed partial class Kernel
     /// (and pagesFile), the MemoryFile metadata goes to pagesMetadata and the
     /// page contents to pagesFile; otherwise both follow the kernel in
     /// stateFile. graphEngine, when set, overrides the process-wide engine.
-    /// Filesystem bundles (Go: fsOpts) are not ported.
+    /// With fsOpts, the private MemoryFiles of the tmpfs filesystems that its
+    /// bundles name go to filesystem checkpoints instead (a split checkpoint);
+    /// it owns fsOpts too.
     /// </summary>
     /// <remarks>Precondition: the kernel is paused (Pause).</remarks>
-    public void SaveTo(IContext ctx, Stream stateFile, Stream? pagesMetadata, IAsyncWriter? pagesFile, bool appMFExcludeCommittedZeroPages, bool resume, bool? graphEngine) =>
-        SaveCore(ctx, stateFile, ownsStateFile: true, pagesMetadata, pagesFile, appMFExcludeCommittedZeroPages, resume, graphEngine ?? StateT.GraphEngineEnabled);
+    public void SaveTo(IContext ctx, Stream stateFile, Stream? pagesMetadata, IAsyncWriter? pagesFile, bool appMFExcludeCommittedZeroPages, bool resume, bool? graphEngine, FSSaveOpts? fsOpts = null) =>
+        SaveCore(ctx, stateFile, ownsStateFile: true, pagesMetadata, pagesFile, appMFExcludeCommittedZeroPages, resume, graphEngine ?? StateT.GraphEngineEnabled, fsOpts);
 
     // The pages files a save owns until it closes or hands them on.
     private sealed class PagesFiles
@@ -57,7 +59,7 @@ public sealed partial class Kernel
         }
     }
 
-    private void SaveCore(IContext ctx, Stream stateFile, bool ownsStateFile, Stream? pagesMetadata, IAsyncWriter? pagesFile, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine)
+    private void SaveCore(IContext ctx, Stream stateFile, bool ownsStateFile, Stream? pagesMetadata, IAsyncWriter? pagesFile, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine, FSSaveOpts? fsOpts = null)
     {
         var pages = new PagesFiles { Metadata = pagesMetadata, File = pagesFile };
         // The bypass is part of the saved task state, so it is armed before
@@ -68,7 +70,7 @@ public sealed partial class Kernel
         {
             QuiescePausedAnd(ctx, () =>
             {
-                SaveToLocked(ctx, stateFile, pages, appMFExcludeCommittedZeroPages, resume, graphEngine);
+                SaveToLocked(ctx, stateFile, pages, appMFExcludeCommittedZeroPages, resume, graphEngine, fsOpts);
                 if (stateFileOpen)
                 {
                     stateFileOpen = false;
@@ -90,6 +92,7 @@ public sealed partial class Kernel
                 CloseQuietly(stateFile);
             }
             pages.Close();
+            fsOpts?.Dispose();
         }
     }
 
@@ -133,7 +136,7 @@ public sealed partial class Kernel
     }
 
     // Go: saveToLocked.
-    private void SaveToLocked(IContext ctx, Stream stateFile, PagesFiles pages, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine)
+    private void SaveToLocked(IContext ctx, Stream stateFile, PagesFiles pages, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine, FSSaveOpts? fsOpts)
     {
         // Discard unsavable mappings, such as those of host file descriptors.
         Errors.Errno ierr = InvalidateUnsavableMappings(ctx);
@@ -145,6 +148,17 @@ public sealed partial class Kernel
         // them in the map as they prepare.
         var mfsToSave = new Dictionary<Checkpoint.ResourceID, MemoryFileT>();
         VFS().PrepareSave(MemoryFileT.WithMemoryFileMap(ctx, mfsToSave));
+        Dictionary<Checkpoint.ResourceID, MemoryFileT> mfsToSaveActual = mfsToSave;
+        List<FSCheckpointMatchContext>? matchCtxs = null;
+        if (fsOpts is not null)
+        {
+            matchCtxs = [];
+            foreach (FSSaveBundle b in fsOpts.Bundles)
+            {
+                matchCtxs.Add(NewFSCheckpointMatchContext(ctx, b.Paths));
+            }
+            mfsToSaveActual = FilterMFsToSave(mfsToSave, matchCtxs) ?? [];
+        }
         var saver = new ModelSaver(ctx);
         Inet.IStack? netStack = _rootNetworkNamespace?.Stack();
         bool netPaused = false;
@@ -166,9 +180,24 @@ public sealed partial class Kernel
             StateModel.Sentry.Kernel.Kernel km = ToModel(saver);
             Save(stateFile, km, saver, graphEngine);
 
+            if (fsOpts is not null)
+            {
+                for (int i = 0; i < fsOpts.Bundles.Count; i++)
+                {
+                    try
+                    {
+                        FSSaveLocked(ctx, fsOpts.Bundles[i], fsOpts.RunscVersion, mfsToSave, matchCtxs![i]);
+                    }
+                    catch (Exception e) when (e is IOException or StateException)
+                    {
+                        throw new IOException($"failed to save split filesystem bundle {i}: {e.Message}", e);
+                    }
+                }
+            }
+
             // Go saves the memory files in parallel with the kernel when it
             // has a pages metadata file; the port saves them after it.
-            SaveMemoryFiles(ctx, pages.Metadata is null ? stateFile : null, pages, appMFExcludeCommittedZeroPages, resume, mfsToSave, saver, graphEngine);
+            SaveMemoryFiles(ctx, pages.Metadata is null ? stateFile : null, pages, appMFExcludeCommittedZeroPages, resume, mfsToSaveActual, saver, graphEngine);
         }
         finally
         {

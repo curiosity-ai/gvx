@@ -247,6 +247,15 @@ internal static class KernelSaveScenario
             "fs setxattr 1 lf system.posix_acl_access 0200000001000600ffffffff02000400e803000004000400ffffffff10000600ffffffff20000400ffffffff",
         ],
         "hostpart" => ["host setup", "host pipe 8 686921", "presave", "sock fread 8 1", "fork 1"],
+        // KernelFSCheckpointGoldenTests (Go kernelFSCkptScript).
+        "fsckpt" => ["fs pmount /", "fs open 0 a 0x42", "sock fwrite 0 68656c6c6f", "fs mkdir 0 d 0o750", "fs symlink 0 d/l ../a", "fs mknod 0 p 0o10640 0 0", "fs mknod 0 n 0o20600 1 3"],
+        "empty" => [],
+        // KernelFSCheckpointGoldenTests (Go kernelFSSplitScript).
+        "fssplit" =>
+        [
+            "fs pmount /", "fs open 0 a 0x42", "sock fwrite 0 6869", "fs pmount /data", "fs open 1 b 0x42", "sock fwrite 1 6a6b6c",
+            "fs open 0 / 0x10000", "fs open 1 / 0x10000",
+        ],
         _ => throw new ArgumentException(name),
     };
 

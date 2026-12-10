@@ -439,6 +439,25 @@ public sealed partial class FilesystemType : IFilesystemType
                 throw new VfsException($"invalid tmpfs root file type: 0{Convert.ToString(rootFileType, 8)}", Errno.EINVAL);
         }
         fs.Root = rootD;
+        if (tmpfsOpts?.SourceTar is { } sourceTar)
+        {
+            ITarReaderCallbacks cb = tmpfsOpts.SourceTarFSCheckpoint ? new FsckptTarReaderCallbacks(fs) : TarDefaultReaderCallbacks.Instance;
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
+            try
+            {
+                fs.TarRead(ctx, sourceTar, cb);
+            }
+            catch (IOException e)
+            {
+                fs.Vfsfs.DecRef(ctx);
+                throw new VfsException(e.Message, Errno.EIO);
+            }
+            finally
+            {
+                sourceTar.Dispose();
+            }
+            Log.Infof($"tmpfs.filesystem: loaded SourceTar in {System.Diagnostics.Stopwatch.GetElapsedTime(start)}");
+        }
         vfsfs = fs.Vfsfs;
         root = rootD.Vfsd;
         return Errno.NOERRNO;
@@ -447,7 +466,7 @@ public sealed partial class FilesystemType : IFilesystemType
 
 /// <summary>
 /// Configuration passed to tmpfs through GetFilesystemOptions.InternalData
-/// (Go tmpfs.FilesystemOpts). SourceTar is not ported.
+/// (Go tmpfs.FilesystemOpts).
 /// </summary>
 public sealed class FilesystemOpts
 {
@@ -477,6 +496,18 @@ public sealed class FilesystemOpts
 
     /// <summary>Keeps nanosecond modification times in tar archives.</summary>
     public bool TarNanosecondTimestamps;
+
+    /// <summary>
+    /// A tar archive to untar into the new filesystem, which closes it. A
+    /// bad archive fails the mount.
+    /// </summary>
+    public Stream? SourceTar;
+
+    /// <summary>
+    /// Whether SourceTar comes from FSCheckpoint.Write rather than
+    /// TarUpperLayer; then MemoryFile already holds the file contents.
+    /// </summary>
+    public bool SourceTarFSCheckpoint;
 }
 
 /// <summary>The tmpfs FilesystemImpl (Go tmpfs.filesystem).</summary>
