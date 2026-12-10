@@ -339,8 +339,9 @@ public sealed partial class Stack
         _mu.RLock();
         try
         {
-            // External networking cannot be paused yet, so paused is false.
-            return _nics.TryGetValue(id, out Nic? n) ? n.SetAdminState(up: true, paused: false) : ErrUnknownNICID.Instance;
+            // While external networking is paused, a non-loopback NIC stays
+            // disabled until EnableAllNonLoopbackNICs.
+            return _nics.TryGetValue(id, out Nic? n) ? n.SetAdminState(up: true, paused: ExternalNetworkingDisabled && !n.IsLoopback()) : ErrUnknownNICID.Instance;
         }
         finally
         {

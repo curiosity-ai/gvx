@@ -1,5 +1,4 @@
-// Port of pkg/sentry/control/lifecycle.go. The external networking toggles
-// need stack.DisableAllNonLoopbackNICs; they throw.
+// Port of pkg/sentry/control/lifecycle.go.
 
 using System.Text.Json.Serialization;
 using Gvx.Abi;
@@ -559,13 +558,16 @@ public sealed class Lifecycle
         }
     }
 
-    /// <summary>Pauses external networking (Go: PauseExternalNetworking). Not ported.</summary>
-    public void PauseExternalNetworking(ContainerArgs a, Empty b) =>
-        throw new NotSupportedException("control: Lifecycle.PauseExternalNetworking is not ported (needs stack.DisableAllNonLoopbackNICs)");
+    /// <summary>Pauses external networking for the container (Go: PauseExternalNetworking).</summary>
+    public void PauseExternalNetworking(ContainerArgs? a, Empty? b) => NetstackOf().DisableAllNonLoopbackNICs();
 
-    /// <summary>Resumes external networking (Go: ResumeExternalNetworking). Not ported.</summary>
-    public void ResumeExternalNetworking(ContainerArgs a, Empty b) =>
-        throw new NotSupportedException("control: Lifecycle.ResumeExternalNetworking is not ported (needs stack.EnableAllNonLoopbackNICs)");
+    /// <summary>Resumes external networking for the container (Go: ResumeExternalNetworking).</summary>
+    public void ResumeExternalNetworking(ContainerArgs? a, Empty? b) => NetstackOf().EnableAllNonLoopbackNICs();
+
+    private Gvx.Tcpip.Stack.Stack NetstackOf() =>
+        Kernel.RootNetworkNamespace()?.Stack() is Gvx.Sentry.Socket.Netstack.Stack st
+            ? st.TcpipStack
+            : throw new InvalidOperationException("stack is not a netstack.Stack");
 
     /// <summary>Pauses the container (Go: Pause).</summary>
     public void Pause(ContainerArgs a, Empty b) => Kernel.Pause();

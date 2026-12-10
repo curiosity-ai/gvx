@@ -71,6 +71,29 @@ func goldenTpuproxy(dir string) error {
 			return err
 		}
 	}
+	if err := writeTpuproxyShadow(tmp, tmpName); err != nil {
+		return err
+	}
+	// Each test runs in its own process: the kernel fixture registers its
+	// syscall table, with the test's handlers, once per process.
+	for _, test := range []string{"TestGoldenTpuproxy", "TestGoldenTpuproxySave"} {
+		cmd := exec.Command("go", "test", "-count=1", "-run", "^"+test+"$", "./"+tmpName)
+		// Bound the wait for output pipes a stray grandchild may hold open.
+		cmd.WaitDelay = time.Minute
+		cmd.Env = append(os.Environ(), "GVX_GOLDEN_TPUPROXY="+abs)
+		cmd.Stdout = os.Stderr
+		cmd.Stderr = os.Stderr
+		if err := runNested(cmd); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// writeTpuproxyShadow writes shadow copies of the tpuproxy util, accel, and
+// vfio packages into tmp/tpuproxy, whose host calls go through replaceable
+// functions. tmpName is the import path element of tmp.
+func writeTpuproxyShadow(tmp, tmpName string) error {
 	repl := strings.NewReplacer(
 		`"z.gfire.dev/gvx/internal/xsys/unix"`, `"golang.org/x/sys/unix"`,
 		`"z.gfire.dev/gvx/pkg/sentry/devices/tpuproxy/util"`, `"gvx.oracle/`+tmpName+`/tpuproxy/util"`,
@@ -115,19 +138,6 @@ func goldenTpuproxy(dir string) error {
 			}
 		}
 		if err := os.WriteFile(filepath.Join(out, "zz_hooks.go"), []byte(strings.Replace(tpuproxyShadowHooks, "PKG", pkg, 1)), 0o644); err != nil {
-			return err
-		}
-	}
-	// Each test runs in its own process: the kernel fixture registers its
-	// syscall table, with the test's handlers, once per process.
-	for _, test := range []string{"TestGoldenTpuproxy", "TestGoldenTpuproxySave"} {
-		cmd := exec.Command("go", "test", "-count=1", "-run", "^"+test+"$", "./"+tmpName)
-		// Bound the wait for output pipes a stray grandchild may hold open.
-		cmd.WaitDelay = time.Minute
-		cmd.Env = append(os.Environ(), "GVX_GOLDEN_TPUPROXY="+abs)
-		cmd.Stdout = os.Stderr
-		cmd.Stderr = os.Stderr
-		if err := runNested(cmd); err != nil {
 			return err
 		}
 	}
