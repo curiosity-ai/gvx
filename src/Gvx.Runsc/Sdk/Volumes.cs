@@ -147,7 +147,14 @@ public readonly record struct VolumeStore(string OCICacheDir = "", string Volume
             Ext4Error? err = Ext4Volume.Open(new Microsoft.Win32.SafeHandles.SafeFileHandle(fd, ownsHandle: true), default, out Ext4Volume? vol);
             if (err is not null)
             {
-                _ = Posix.Unlinkat(LinuxAbi.AT_FDCWD, GoOs.CString(imgPath), 0);
+                // Go: os.Remove(imgPath), on every host.
+                try
+                {
+                    File.Delete(imgPath);
+                }
+                catch (Exception de) when (de is IOException or UnauthorizedAccessException)
+                {
+                }
                 throw GvxErrors.Errorf($"gvx: format volume {GoText.Quote(name)}: {err.Message}", new Ext4ErrorException(err));
             }
             Ext4Error? closeErr = vol!.Close();

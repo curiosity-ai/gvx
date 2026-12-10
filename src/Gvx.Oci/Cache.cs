@@ -309,7 +309,14 @@ public sealed partial class LayerCache
         DefaultCacheDirFor(Pull.HostOS, Environment.GetEnvironmentVariable, UserCacheDir);
 
     /// <summary>defaultCacheDirFor: DefaultCacheDir for goos.</summary>
-    internal static string DefaultCacheDirFor(string goos, Func<string, string?> getenv, Func<string> userCacheDir)
+    internal static string DefaultCacheDirFor(string goos, Func<string, string?> getenv, Func<string> userCacheDir) =>
+        DefaultCacheDirFor(goos, getenv, userCacheDir, JoinFor);
+
+    /// <summary>
+    /// defaultCacheDirFor with filepath.Join given: goldens recorded on Linux
+    /// pass the Unix join, which the Go oracle's filepath used.
+    /// </summary>
+    internal static string DefaultCacheDirFor(string goos, Func<string, string?> getenv, Func<string> userCacheDir, Func<string[], string> join)
     {
         if (goos == "windows")
         {
@@ -318,7 +325,7 @@ public sealed partial class LayerCache
             {
                 throw new OciException("oci: %LOCALAPPDATA% is not set, so the layer cache directory is unknown");
             }
-            return JoinFor(goos, local, "gvx", "cache", "layers");
+            return join([local, "gvx", "cache", "layers"]);
         }
         string bas;
         try
@@ -329,13 +336,12 @@ public sealed partial class LayerCache
         {
             throw new OciException("oci: locate the user cache directory: " + e.Message, e);
         }
-        return JoinFor(goos, bas, "gvx", "layers");
+        return join([bas, "gvx", "layers"]);
     }
 
     /// <summary>filepath.Join of the host, whatever goos the caller names.</summary>
-    private static string JoinFor(string goos, params string[] parts)
+    private static string JoinFor(string[] parts)
     {
-        _ = goos;
         return OperatingSystem.IsWindows() ? GoPathWindows.Join(parts) : GoPath.Join(parts);
     }
 

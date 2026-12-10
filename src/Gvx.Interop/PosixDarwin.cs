@@ -1,5 +1,6 @@
 // libSystem calls that only macOS has (Go: unix.SysctlUint32 and the
-// pthread_cpu_number_np trampoline of pkg/sentry/hostcpu/getcpu_darwin.go).
+// pthread_cpu_number_np trampoline of pkg/sentry/hostcpu/getcpu_darwin.go),
+// and _NSGetArgv for Go's os.Args[0].
 //
 // Why unsafe: sysctlbyname and pthread_cpu_number_np write through pointers
 // to locals.
@@ -83,6 +84,24 @@ public static unsafe partial class Posix
     [LibraryImport(Libc)]
     private static partial int mach_vm_remap(uint targetTask, ulong* targetAddress, ulong size, ulong mask, int flags,
         uint srcTask, ulong srcAddress, int copy, int* curProtection, int* maxProtection, uint inheritance);
+
+    /// <summary>
+    /// argv[0] as the process was started (Go's os.Args[0] on darwin), read
+    /// through _NSGetArgv. Null when it is unavailable.
+    /// </summary>
+    [SupportedOSPlatform("macos")]
+    public static string? DarwinArgv0()
+    {
+        byte*** argvp = _NSGetArgv();
+        if (argvp == null || *argvp == null || **argvp == null)
+        {
+            return null;
+        }
+        return Marshal.PtrToStringUTF8((nint)(**argvp));
+    }
+
+    [LibraryImport(Libc)]
+    private static partial byte*** _NSGetArgv();
 
     [LibraryImport(Libc, SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
     private static partial int sysctlbyname(string name, void* oldp, nuint* oldlenp, void* newp, nuint newlen);

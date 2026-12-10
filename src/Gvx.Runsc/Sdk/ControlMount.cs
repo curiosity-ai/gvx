@@ -462,15 +462,15 @@ public sealed partial class Sandbox
     // Reports whether fd is a regular file (Go: f.Stat().Mode().IsRegular()).
     private static bool IsRegularFD(int fd)
     {
-        Span<byte> st = stackalloc byte[256];
-        if (Gvx.Interop.Posix.Fstatat(fd, ""u8, st, 0x1000 /* AT_EMPTY_PATH */) < 0)
+        if (OperatingSystem.IsWindows())
         {
+            // Windows passes no descriptors over SCM_RIGHTS.
             return false;
         }
-        // st_mode is at offset 24 in the linux/amd64 struct stat and 16 in the arm64 one.
-        int off = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64 ? 24 : 16;
-        uint mode = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(st[off..]);
-        return (mode & 0xF000) == 0x8000;
+        UnixHostAbi abi = UnixHostAbi.Host;
+        Span<byte> st = stackalloc byte[UnixHostAbi.StatBufferSize];
+        int r = abi.Darwin ? Gvx.Interop.DarwinFs.Fstat(fd, st) : Gvx.Interop.Posix.Fstatat(fd, ""u8, st, 0x1000 /* AT_EMPTY_PATH */);
+        return r >= 0 && (abi.Mode(st) & 0xF000) == 0x8000;
     }
 
     private static void EnsureDirOrThrow(IContext sctx, VirtualFilesystem vfsObj, Credentials creds, VirtualDentry root, string target, ushort mode, string what)
