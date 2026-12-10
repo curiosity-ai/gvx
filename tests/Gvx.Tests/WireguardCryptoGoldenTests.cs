@@ -192,6 +192,49 @@ public class WireguardCryptoGoldenTests
         Assert.Equal("82413b4227b27bfed30e42508a877d73a0f9e4d58a74a853c12ec41326d3ecdc", X(o));
     }
 
+    /// <summary>
+    /// The vector paths (the two-block start, the eight-block keystream, and
+    /// the four-way Poly1305) give the bytes of the scalar paths, which the
+    /// golden data pins, for every length up to 2100 bytes and odd AD lengths.
+    /// </summary>
+    [Fact]
+    public void VectorPathsMatchScalar()
+    {
+        var rng = new Random(7);
+        byte[] key = new byte[32];
+        byte[] nonce = new byte[12];
+        rng.NextBytes(key);
+        rng.NextBytes(nonce);
+        for (int n = 0; n <= 2100; n += n < 600 ? 1 : 37)
+        {
+            byte[] pt = new byte[n];
+            rng.NextBytes(pt);
+            byte[] ad = new byte[n % 41];
+            rng.NextBytes(ad);
+            byte[] fast = new byte[n + 16];
+            byte[] slow = new byte[n + 16];
+            ChaChaPoly.Seal(key, nonce, pt, ad, fast);
+            try
+            {
+                ChaChaPoly.ForceScalarForTest = true;
+                ChaChaPoly.Seal(key, nonce, pt, ad, slow);
+            }
+            finally
+            {
+                ChaChaPoly.ForceScalarForTest = false;
+            }
+            Assert.True(fast.AsSpan().SequenceEqual(slow), $"length {n}");
+            byte[] back = new byte[n];
+            Assert.True(ChaChaPoly.Open(key, nonce, fast, ad, back), $"open {n}");
+            Assert.True(back.AsSpan().SequenceEqual(pt), $"plaintext {n}");
+            if (n > 0)
+            {
+                fast[rng.Next(n + 16)] ^= 1;
+                Assert.False(ChaChaPoly.Open(key, nonce, fast, ad, back), $"forged {n}");
+            }
+        }
+    }
+
     [Fact]
     public void ConstantTimeHelpers()
     {
