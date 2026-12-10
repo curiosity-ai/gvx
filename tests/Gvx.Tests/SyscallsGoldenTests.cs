@@ -127,7 +127,15 @@ internal sealed partial class SyscallsTestFixture
                 switch (t.TaskGoroutineState())
                 {
                     case TaskGoroutineState.TaskGoroutineNonexistent:
+                        break;
                     case TaskGoroutineState.TaskGoroutineStopped:
+                        // A task whose stops all ended (SIGCONT ended its
+                        // group stop) is about to wake; synctest.Wait sees
+                        // that goroutine as runnable.
+                        if (t.StopCount.Load() == 0)
+                        {
+                            ok = false;
+                        }
                         break;
                     case TaskGoroutineState.TaskGoroutineBlockedInterruptible:
                         // A task whose channel was signalled, or whose CPU throttle
