@@ -1,0 +1,13 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?]
+> host mread 0x7ffbf7fcb000 8
+= 0100000041424344
+> host mread 0x7ffbf7fcb800 5
+= 0000000058
+> host mwrite 0x7ffbf7fcb000 00000000
+= 4
+> host mread 0x7ffbf7fcb000 8
+= 0000000041424344
+> getopt 0 263 6 8
+= 0000000000000000
+> close 0
+= 0

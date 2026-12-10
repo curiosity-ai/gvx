@@ -399,7 +399,7 @@ public sealed partial class Task
         m.trapNotifyPending = TrapNotifyPending;
         m.stop = Stop?.ToModel(s);
         m.exitStatus = ExitStatusField.Value;
-        m.syscallRestartBlock = _syscallRestartBlock?.ToModel(s);
+        m.syscallRestartBlock = _syscallRestartBlock?.ToModel(s, this);
         m.k = K.ToModel(s);
         m.containerID = S.S(_containerID);
         m.image = Image.ToModel(s);
@@ -446,6 +446,7 @@ public sealed partial class Task
         m.rseqAddr = RseqAddr.Value;
         m.rseqSignature = RseqSignature;
         m.robustList = _robustList.Value;
+        m.kcov = _kcov?.ToModel(s);
         m.startTime = new MKtime.Time { ns = _startTime.Nanoseconds() };
         m.cgroups = S.Set(CgroupsField?.Keys, c => c.ToModel(s));
         m.cgroup2 = _cgroup2?.ToModel(s);

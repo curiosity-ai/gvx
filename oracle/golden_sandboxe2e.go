@@ -271,21 +271,30 @@ func e2eCases() []e2eCase {
 	// The cross variants checkpoint with the Go runsc and the wire engine
 	// (the graph engine's streams load only into the binary that saved
 	// them), and the C# test restores with the C# runsc.
+	// The ipc variants keep descriptors passed over Unix sockets,
+	// credentials, a named pipe, pending connections, and a child asleep
+	// in nanosleep (sandboxprobe/ckpipc.go).
 	for _, v := range []struct {
 		name  string
 		tcp   bool
 		cross bool
+		ipc   bool
 	}{
-		{"checkpoint-restore", false, false},
-		{"checkpoint-restore-tcp", true, false},
-		{"checkpoint-restore-cross", false, true},
-		{"checkpoint-restore-tcp-cross", true, true},
+		{"checkpoint-restore", false, false, false},
+		{"checkpoint-restore-tcp", true, false, false},
+		{"checkpoint-restore-cross", false, true, false},
+		{"checkpoint-restore-tcp-cross", true, true, false},
+		{"checkpoint-restore-ipc", false, false, true},
+		{"checkpoint-restore-ipc-cross", false, true, true},
 	} {
 		args := []string{"/sandboxprobe", "ckp"}
 		network := "none"
 		if v.tcp {
 			args = append(args, "tcp")
 			network = "sandbox"
+		}
+		if v.ipc {
+			args = append(args, "ipc")
 		}
 		c := add(v.name, "systrap", network, nil, args...)
 		if v.tcp {
@@ -347,6 +356,10 @@ func e2eCases() []e2eCase {
 			{Args: []string{"restore", "--bundle=$BUNDLE", "--image-path=$BUNDLE-img", "--fs-restore-image-path=$BUNDLE-img", "r-$NAME"}},
 		}
 	}
+	// Keyrings, seccomp without user notification, pidfd fdinfo, and the
+	// absent kcov file (sandboxprobe/kernfeat.go).
+	add("kernfeat", "systrap", "none", nil, "/sandboxprobe", "kernfeat")
+	add("ptrace-kernfeat", "ptrace", "none", nil, "/sandboxprobe", "kernfeat")
 	// Autosave: `sandboxprobe autosave` calls init_module, after which a
 	// sandbox created with --TESTONLY-autosave-image-path saves itself into
 	// that directory (here the bundle). With --TESTONLY-autosave-resume the

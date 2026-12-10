@@ -92,6 +92,7 @@ internal static class ModelLoad
             MV.AnonDentry d => Vfs.AnonDentry.Load(l, d),
             Sentry.Mm.MemoryManager mm => Mm.MemoryManager.Load(l, mm),
             Sentry.Mm.SpecialMappable sm => Mm.SpecialMappable.Load(l, sm),
+            Sentry.Socket.Netstack.Packetmmap.Endpoint pe => global::Gvx.Sentry.Socket.Netstack.Packetmmap.Endpoint.Load(l, pe),
             Sentry.Blockdev.Registry r => Blockdev.Registry.Load(l, r),
             Sentry.Fsimpl.Nsfs.Inode i => Fsimpl.Nsfs.Inode.Load(l, i),
             Sentry.Fsimpl.Nsfs.Filesystem f => Fsimpl.Nsfs.NsfsFilesystem.Load(l, f),

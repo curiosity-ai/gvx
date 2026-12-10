@@ -257,6 +257,48 @@ internal static class KernelSaveScenario
             "fs open 0 new.txt 0x42", "sock fwrite 3 6869", "fs symlink 0 sl hfile", "fs mkdir 0 newdir 0o755", "fs open 0 gone 0x42",
             "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
         ],
+        "hostmmap" =>
+        [
+            "host setup", "host file 6 6162636465", "host mmap 6 1 shared", "host mmap 6 1 private", "host mwrite 0x7ffbf7fda000 7a7a", "fork 1",
+        ],
+        "netring" =>
+        [
+            "sock socket 17 3 768", "sock setopt 0 263 10 01000000", "sock setopt 0 263 5 00100000010000000008000002000000", "host mmap 0 1 shared",
+            "host mwrite 0x7ffbf7fcb000 0100000041424344", "host mwrite 0x7ffbf7fcb800 0000000058",
+        ],
+        // Go saves and restores a guest wireguard link (wgnetlink_golden_test.go);
+        // the port cannot yet, so KernelSaveGoldenTests does not list netwg
+        // (TODO.md, genetlink/wireguard and tcpip/stack).
+        "netwg" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock socket 16 3 16",
+            "sock bind 1 nl:0:0",
+            "sock nl 0 16 1541 1 000000000000000000000000000000000800030077673000140012800e000100776972656775617264000000",
+            "sock recvx 0 0 8192",
+            "wg nl 1 WG 5 2 010100000800020077673000060006006cca000008000700070000002400030001010101010101010101010101010101010101010101010101010101010101011c010880b000008024000100ce8d3ad1ccb633ec7b70c17814a5c76ecd029685050d344745ba05870e587d59240002000909090909090909090909090909090909090909090909090909090909090909140004000200ca6d7f0000010000000000000000500009801c0000800600010002000000080002000a090000050003001800000030000080060001000a00000014000200fd0000000000000000000000000000000500030040000000080004000000000068000080240001005dfedd3b6bd47f6fa28ee15d969d5bb0ea53774d488bdaf9df1c6e0124b3ef22200004000a00ca6e000000000000000000000000000000000000000100000000200009801c0000800600010002000000080002000a0901010500030020000000",
+            "wg wgrecv 1",
+            "sock nl 0 20 1029 3 0218000002000000080002000a090001080001000a090001",
+            "sock recvx 0 0 8192",
+            "sock close 0",
+            "sock close 1",
+            "wg keep",
+        ],
+        "creds" =>
+        [
+            "sock pair 1 1 0", "sock setopt 1 1 16 01000000", "sock creds 0 0 1 0 0", "sock send 0 0 6162", "sock pair 1 2 0",
+            "sock creds 2 0 1 0 0", "sock setopt 3 1 16 01000000", "sock send 2 0 63", "sock pair 1 5 0", "sock creds 4 0 1 0 0",
+            "sock send 4 0 64", "sock socket 1 1 0", "sock setopt 6 1 16 01000000", "sock bind 6 un:@cl", "sock listen 6 2",
+            "sock socket 1 1 0", "sock connect 7 un:@cl", "sock send 7 0 65", "fork 1",
+        ],
+        "fifo" =>
+        [
+            "fs mount tmpfs", "fs open 0 / 0x10000", "fs mknod 0 f1 0o10644 0 0", "fs open 0 f1 0x800", "fs open 0 f1 0x801",
+            "sock fwrite 2 616263", "sock fread 1 1", "sock fwrite 2 6465", "fs mknod 0 f2 0o10600 0 0", "fs open 0 f2 0x800",
+            "fs open 0 f2 0x801", "sock fwrite 4 78", "close 1 4", "fs mknod 0 f3 0o10600 0 0", "fs open 0 f3 0x800",
+            "fs mknod 0 f4 0o10600 0 0", "fs open 0 f4 0x801", "fork 1",
+        ],
         "procckptfds" =>
         [
             "fork 1", "fs mountprocckpt", "fs open 0 gvisor/checkpoint 0", "fs open 0 gvisor/fscheckpoint 0", "fs open 0 1/status 0",
@@ -497,6 +539,49 @@ internal static class KernelSaveScenario
             "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs readlink 1 ../sl", "sock fwrite 3 21", "fs openat 1 ../new.txt 0",
             "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../gone", "fs openat 1 inner 0", "sock fread 7 16", "fs openat 1 ../newdir 0x10000",
         ],
+        "hostmmap" =>
+        [
+            "host mread 0x7ffbf7fdb000 5", "host mread 0x7ffbf7fda000 5", "host mwrite 0x7ffbf7fdb000 5959", "host mread 0x7ffbf7fdb000 5", "sock fread 6 16",
+        ],
+        "netring" =>
+        [
+            "host mread 0x7ffbf7fcb000 8", "host mread 0x7ffbf7fcb800 5", "host mwrite 0x7ffbf7fcb000 00000000", "host mread 0x7ffbf7fcb000 8",
+            "sock getopt 0 263 6 8", "sock close 0",
+        ],
+        "netwg" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock socket 16 3 16",
+            "sock bind 1 nl:0:0",
+            "wg nl 1 WG 769 1 000100000800020077673000",
+            "wg wgrecv 1",
+            "wg wgrecv 1",
+            "sock nl 0 18 1 2 00000000020000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 3 00000000020000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock socket 2 2 0",
+            "sock bind 2 in:0.0.0.0:51820",
+            "wg nl 1 WG 769 4 000100000800020077673000",
+            "wg wgrecv 1",
+            "wg wgrecv 1",
+            "wg keep",
+        ],
+        "creds" =>
+        [
+            "sock recv 1 0 16 64", "sock recv 1 0 16 64", "sock recv 3 0 16 64", "sock recv 3 0 16 64", "sock recv 5 0 16 64",
+            "sock setopt 5 1 16 01000000", "sock send 4 0 66", "sock recv 5 0 16 64", "sock accept 6 0", "sock recv 8 0 16 64",
+            "sock getopt 8 1 16 4", "sock peercred 8", "sock peercred 7", "sock send 0 0 67", "sock recv 1 0 16 64", "exit 2 0",
+            "wait 1 2 0x0",
+        ],
+        "fifo" =>
+        [
+            "sock ready 1", "sock ready 2", "sock fread 1 16", "sock fread 1 16", "sock ready 3", "sock fread 3 16",
+            "sock ready 4", "fs openat 0 f3 0x801", "sock ready 4", "sock fwrite 5 7a", "sock fread 4 16", "fs openat 0 f1 0x800",
+            "sock fwrite 2 7071", "sock fread 6 1", "sock fread 1 16", "close 1 2", "sock ready 1", "exit 2 0", "wait 1 2 0x0",
+            "sock ready 1", "fs stat 0 f1", "fs stat 0 f3",
+        ],
         "procckptfds" => ["sock fread 0 16", "sock fread 1 16", "sock fread 2 8", "sock fread 3 8", "sock fread 4 8", "close 1 0"],
         _ => null,
     };
@@ -507,6 +592,10 @@ internal static class KernelSaveScenario
     /// </summary>
     public static void Op(KernelTestFixture f, ref SockTestFixture? sf, string line)
     {
+        // Go's kernelgolden binary registers the generic netlink families
+        // in init.
+        Gvx.Sentry.Socket.Netlink.Genetlink.Genetlink.Register();
+        Gvx.Sentry.Socket.Netlink.Genetlink.Wireguard.Wireguard.Register();
         if (line.StartsWith("key ", StringComparison.Ordinal))
         {
             KeyOp(f, line[4..]);
@@ -576,6 +665,11 @@ internal static class KernelSaveScenario
             f.K.VFS().NewLandlockRuleset(Convert.ToUInt64(line["landlock ruleset ".Length..], 16));
             return;
         }
+        if (line.StartsWith("wg ", StringComparison.Ordinal))
+        {
+            WgOp(f, ref sf, line[3..]);
+            return;
+        }
         if (!line.StartsWith("sock ", StringComparison.Ordinal))
         {
             f.Op(line);
@@ -583,6 +677,27 @@ internal static class KernelSaveScenario
         }
         sf ??= new SockTestFixture(f);
         sf.Op(line[5..]);
+    }
+
+    /// <summary>
+    /// Runs a "wg" line of the netwg scenario (Go: the kernelSaveExtraOp of
+    /// wgnetlink_golden_test.go). "keep" holds the device's peers alive in
+    /// Go, against finalizers outside the bubble; the port needs nothing.
+    /// </summary>
+    private static void WgOp(KernelTestFixture f, ref SockTestFixture? sf, string line)
+    {
+        if (line == "keep")
+        {
+            return;
+        }
+        sf ??= new SockTestFixture(f);
+        sf.WgFamily = Gvx.Sentry.Socket.Netlink.Genetlink.Wireguard.Wireguard.Family.ID();
+        if (line.StartsWith("wgrecv ", StringComparison.Ordinal))
+        {
+            WgNetlinkGoldenTests.WgRecv(sf, line);
+            return;
+        }
+        sf.Op(line);
     }
 
     /// <summary>

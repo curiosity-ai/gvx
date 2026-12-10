@@ -2,7 +2,7 @@
 // dir_refs.go, and save_restore.go (the save hooks are not ported).
 //
 // The host mirrors (TPU proxy PCI devices, IOMMU groups, the RDMA snapshot)
-// and kcov are not ported: GetFilesystem fails with ENOTSUP when
+// are not ported: GetFilesystem fails with ENOTSUP when
 // InternalData asks for them. ExtXplat.cs ports the declarative topologies.
 
 using System.Buffers;
@@ -381,17 +381,32 @@ internal partial class SysFilesystem(uint devMinor) : KFilesystem
         return entries;
     }
 
-    /// <summary>The children of /sys/kernel (Go kernelDir). kcov is not supported, so there is no debug directory.</summary>
-    public Dictionary<string, KInode> KernelDir(IContext ctx, Credentials creds) => new()
+    /// <summary>The children of /sys/kernel (Go kernelDir).</summary>
+    public Dictionary<string, KInode> KernelDir(IContext ctx, Credentials creds)
     {
-        ["mm"] = NewDir(ctx, creds, new Dictionary<string, KInode>
+        // Set up /sys/kernel/debug/kcov. Technically, debugfs should be
+        // mounted at debug/, but for our purposes, it is sufficient to keep it
+        // in sys.
+        var children = new Dictionary<string, KInode>
         {
-            ["transparent_hugepage"] = NewDir(ctx, creds, new Dictionary<string, KInode>
+            ["mm"] = NewDir(ctx, creds, new Dictionary<string, KInode>
             {
-                ["hpage_pmd_size"] = NewStaticFile(ctx, creds, Sys.DefaultSysMode, $"{HostArch.HugePageSize}\n"),
+                ["transparent_hugepage"] = NewDir(ctx, creds, new Dictionary<string, KInode>
+                {
+                    ["hpage_pmd_size"] = NewStaticFile(ctx, creds, Sys.DefaultSysMode, $"{HostArch.HugePageSize}\n"),
+                }),
             }),
-        }),
-    };
+        };
+        if (Coverage.KcovSupported())
+        {
+            Log.Debugf($"Set up /sys/kernel/debug/kcov");
+            children["debug"] = InitDir(ctx, creds, new SysDir(), new Dictionary<string, KInode>
+            {
+                ["kcov"] = NewKcovFile(ctx, creds),
+            }, 0x1C0 /* 0700 */);
+        }
+        return children;
+    }
 
     /// <summary>Adds the DMI entries if ProductName is set (Go filesystem.addDMIDirs).</summary>
     public void AddDMIDirs(IContext ctx, Credentials creds, Dictionary<string, KInode> classSub, Dictionary<string, KInode> devicesSub)

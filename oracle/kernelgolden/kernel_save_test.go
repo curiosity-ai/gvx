@@ -87,13 +87,16 @@ type kernelNopWriteCloser struct{ io.Writer }
 
 func (kernelNopWriteCloser) Close() error { return nil }
 
-// kernelSaveScenarios lists the scripts that run before each save.
-var kernelSaveScenarios = []struct {
+// kernelSaveCase is a script that runs before a save.
+type kernelSaveCase struct {
 	name   string
 	script []string
 	// restore runs on the restored kernel.
 	restore []string
-}{
+}
+
+// kernelSaveScenarios lists the scripts that run before each save.
+var kernelSaveScenarios = []kernelSaveCase{
 	{"init", nil, []string{
 		"fork 1",
 		"sigaction 1 17 h 0x0 0x0",
@@ -1506,6 +1509,135 @@ var kernelSaveScenarios = []struct {
 		"sock fread 7 16",
 		"fs openat 1 ../newdir 0x10000",
 	}},
+	// Shared and private mappings of an imported host file. The write to
+	// the private mapping breaks copy-on-write into the MemoryFile before
+	// the save, so no pma of the host file remains (Go cannot save one);
+	// the save keeps the vmas, the inode's mappings, and the page counts of
+	// its fsutil.MmapCachedFile. The restore maps the new host file.
+	{"hostmmap", []string{
+		"host setup",
+		"host file 6 6162636465",
+		"host mmap 6 1 shared",
+		"host mmap 6 1 private",
+		"host mwrite 0x7ffbf7fda000 7a7a",
+		"fork 1",
+	}, []string{
+		"host mread 0x7ffbf7fdb000 5",
+		"host mread 0x7ffbf7fda000 5",
+		"host mwrite 0x7ffbf7fdb000 5959",
+		"host mread 0x7ffbf7fdb000 5",
+		"sock fread 6 16",
+	}},
+	// A packet socket with a TPACKET_V2 receive ring (PACKET_RX_RING) that
+	// task 1 maps. The fixture's loopback NIC hands no packets to packet
+	// sockets, so task 1 writes the frames itself. The restore reads them
+	// through the mapping and closes the socket, which releases the ring's
+	// MemoryFile range.
+	{"netring", []string{
+		"sock socket 17 3 768",
+		"sock setopt 0 263 10 01000000",
+		"sock setopt 0 263 5 00100000010000000008000002000000",
+		"host mmap 0 1 shared",
+		"host mwrite 0x7ffbf7fcb000 0100000041424344",
+		"host mwrite 0x7ffbf7fcb800 0000000058",
+	}, []string{
+		"host mread 0x7ffbf7fcb000 8",
+		"host mread 0x7ffbf7fcb800 5",
+		"host mwrite 0x7ffbf7fcb000 00000000",
+		"host mread 0x7ffbf7fcb000 8",
+		"sock getopt 0 263 6 8",
+		"sock close 0",
+	}},
+	// SCM_CREDENTIALS messages in flight: explicit credentials on a
+	// stream, a datagram, and a seqpacket pair, implicit ones that
+	// SO_PASSCRED on the receiver adds, and a pending connection of a
+	// listener with SO_PASSCRED, held by a forked child.
+	{"creds", []string{
+		"sock pair 1 1 0",
+		"sock setopt 1 1 16 01000000",
+		"sock creds 0 0 1 0 0",
+		"sock send 0 0 6162",
+		"sock pair 1 2 0",
+		"sock creds 2 0 1 0 0",
+		"sock setopt 3 1 16 01000000",
+		"sock send 2 0 63",
+		"sock pair 1 5 0",
+		"sock creds 4 0 1 0 0",
+		"sock send 4 0 64",
+		"sock socket 1 1 0",
+		"sock setopt 6 1 16 01000000",
+		"sock bind 6 un:@cl",
+		"sock listen 6 2",
+		"sock socket 1 1 0",
+		"sock connect 7 un:@cl",
+		"sock send 7 0 65",
+		"fork 1",
+	}, []string{
+		"sock recv 1 0 16 64",
+		"sock recv 1 0 16 64",
+		"sock recv 3 0 16 64",
+		"sock recv 3 0 16 64",
+		"sock recv 5 0 16 64",
+		"sock setopt 5 1 16 01000000",
+		"sock send 4 0 66",
+		"sock recv 5 0 16 64",
+		"sock accept 6 0",
+		"sock recv 8 0 16 64",
+		"sock getopt 8 1 16 4",
+		"sock peercred 8",
+		"sock peercred 7",
+		"sock send 0 0 67",
+		"sock recv 1 0 16 64",
+		"exit 2 0",
+		"wait 1 2 0x0",
+	}},
+	// Named pipes in tmpfs: one with a reader and a writer and unread
+	// data, one whose writer closed after writing, and one with only a
+	// reader, all shared by a forked child. The restore reads them, opens
+	// new readers and writers by path, and closes the last writers.
+	{"fifo", []string{
+		"fs mount tmpfs",
+		"fs open 0 / 0x10000",
+		"fs mknod 0 f1 0o10644 0 0",
+		"fs open 0 f1 0x800",
+		"fs open 0 f1 0x801",
+		"sock fwrite 2 616263",
+		"sock fread 1 1",
+		"sock fwrite 2 6465",
+		"fs mknod 0 f2 0o10600 0 0",
+		"fs open 0 f2 0x800",
+		"fs open 0 f2 0x801",
+		"sock fwrite 4 78",
+		"close 1 4",
+		"fs mknod 0 f3 0o10600 0 0",
+		"fs open 0 f3 0x800",
+		"fs mknod 0 f4 0o10600 0 0",
+		"fs open 0 f4 0x801",
+		"fork 1",
+	}, []string{
+		"sock ready 1",
+		"sock ready 2",
+		"sock fread 1 16",
+		"sock fread 1 16",
+		"sock ready 3",
+		"sock fread 3 16",
+		"sock ready 4",
+		"fs openat 0 f3 0x801",
+		"sock ready 4",
+		"sock fwrite 5 7a",
+		"sock fread 4 16",
+		"fs openat 0 f1 0x800",
+		"sock fwrite 2 7071",
+		"sock fread 6 1",
+		"sock fread 1 16",
+		"close 1 2",
+		"sock ready 1",
+		"exit 2 0",
+		"wait 1 2 0x0",
+		"sock ready 1",
+		"fs stat 0 f1",
+		"fs stat 0 f3",
+	}},
 	// procfs file descriptions that are not kernfs ones: the checkpoint
 	// files of /proc/gvisor (the checkpoint one waits for the next
 	// checkpoint again after the restore), a partly read /proc/[pid]/mem
@@ -1531,7 +1663,7 @@ var kernelSaveScenarios = []struct {
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
 // netstack (kernelLoNetNS); the others have none.
-var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true, "procconf": true, "sysdev": true, "procsysconf": true}
+var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true, "procconf": true, "sysdev": true, "procsysconf": true, "netring": true}
 
 func TestGoldenKernelSave(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")
@@ -1566,6 +1698,9 @@ func TestGoldenKernelSave(t *testing.T) {
 		kernelShmLastID = 0
 		kernelBubble(t, func(t *testing.T) {
 			f, state := kernelSaveScenario(t, sc.script, kernelSaveNet[sc.name])
+			if kernelSaveHook != nil {
+				kernelSaveHook(f)
+			}
 			saved := state
 			state = kernelWriteState(t, dir, sc.name+".state", state)
 			kernelHostfsAfterSave(f, saved, state)
@@ -1575,6 +1710,9 @@ func TestGoldenKernelSave(t *testing.T) {
 			kernelDropDangling()
 			// Restore the committed stream, which the C# tests load too.
 			r := kernelRestore(t, f, state)
+			if kernelSaveHook != nil {
+				kernelSaveHook(r)
+			}
 			kernelWriteState(t, dir, sc.name+".reload.state", kernelSave(t, r))
 			var out bytes.Buffer
 			r.w = bufio.NewWriter(&out)
@@ -1738,6 +1876,9 @@ func kernelSaveScenario(t *testing.T, script []string, net bool) (*kernelFixture
 // operation of sock_golden_test.go on task 1; the first one maps the
 // fixture's scratch buffer.
 func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
+	if kernelSaveExtraOp != nil && kernelSaveExtraOp(f, sf, line) {
+		return
+	}
 	if rest, ok := strings.CutPrefix(line, "key "); ok {
 		kernelKeyOp(f, rest)
 		return
@@ -1803,11 +1944,26 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 		f.op(line)
 		return
 	}
+	kernelSaveSockFixture(f, sf).sockOp(rest)
+}
+
+// kernelSaveExtraOp, if set, runs the script lines that sibling files of
+// this test binary add (wgnetlink_golden_test.go: "wg" lines), and reports
+// whether it ran line.
+var kernelSaveExtraOp func(f *kernelFixture, sf **sockFixture, line string) bool
+
+// kernelSaveHook, if set, runs on each scenario's kernel after its save and
+// on the restored kernel before its save.
+var kernelSaveHook func(f *kernelFixture)
+
+// kernelSaveSockFixture returns the socket fixture of a kernelsave script,
+// which the first socket line creates with the scratch buffer.
+func kernelSaveSockFixture(f *kernelFixture, sf **sockFixture) *sockFixture {
 	if *sf == nil {
 		*sf = &sockFixture{kernelFixture: f, ports: make(map[uint16]int)}
 		(*sf).scratch = f.mmap(1)
 	}
-	(*sf).sockOp(rest)
+	return *sf
 }
 
 // kernelKlogOp runs one kernel log or reported memory operation: "emit

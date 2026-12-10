@@ -6,6 +6,7 @@
 using Gvx.Sentry.Kernel;
 using Gvx.Sentry.StateModel;
 using Gvx.State;
+using KTask = Gvx.Sentry.Kernel.Task;
 using KtimeLoad = Gvx.Sentry.Ktime.KtimeLoad;
 using M = Gvx.Sentry.StateModel.Sentry.Syscalls.Linux;
 using MKtime = Gvx.Sentry.StateModel.Sentry.Ktime;
@@ -16,9 +17,10 @@ public static partial class Linux
 {
     /// <summary>
     /// The model of a restart block of this package, or null if b is not
-    /// one. Go saves the block by pointer.
+    /// one. Go saves the block by pointer. owner is the task that holds the
+    /// block.
     /// </summary>
-    internal static object? RestartBlockModel(ISyscallRestartBlock b, ModelSaver s)
+    internal static object? RestartBlockModel(ISyscallRestartBlock b, ModelSaver s, KTask? owner)
     {
         if (s.TryGet(b, out object model))
         {
@@ -39,6 +41,13 @@ public static partial class Linux
                 return s.Add(p, new M.PollRestartBlock { pfdAddr = p.PfdAddr.Value, nfds = p.Nfds, timeout = p.Timeout });
             case ClockNanosleepRestartBlock n:
             {
+                // Go's CPU clocks are fields of their task or thread group,
+                // whose model must hold the clock's model before it is
+                // referenced.
+                if (n.Clock is Ktime.SyntheticClock sc && !s.TryGet(sc, out MKtime.SyntheticClock _))
+                {
+                    owner?.Kernel().SaveCPUClockOwner(sc, s);
+                }
                 var m = s.Add(n, new M.ClockNanosleepRestartBlock
                 {
                     end = new MKtime.Time { ns = n.End.Nanoseconds() },

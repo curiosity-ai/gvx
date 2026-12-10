@@ -50,7 +50,7 @@ public readonly struct FrameRefSetFunctions : ISetFunctions<ulong, FrameRefSegIn
 }
 
 /// <summary>Reference counts of File ranges with memory accounting (Go: fsutil.FrameRefSet).</summary>
-public class FrameRefSet : SegmentSet<ulong, FrameRefSegInfo, FrameRefSetFunctions>
+public partial class FrameRefSet : SegmentSet<ulong, FrameRefSegInfo, FrameRefSetFunctions>
 {
     /// <summary>
     /// Adds a reference on fr. Newly inserted segments are accounted as

@@ -28,6 +28,14 @@ public partial struct MappableNoTrackMappings
 {
 }
 
+/// <summary>The saved fields of Go pkg/sentry/memmap.MappableRange.</summary>
+[Savable("pkg/sentry/memmap.MappableRange")]
+public partial struct MappableRange
+{
+    public ulong Start;
+    public ulong End;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/memmap.MappingFlatSegment.</summary>
 [Savable("pkg/sentry/memmap.MappingFlatSegment")]
 public partial struct MappingFlatSegment

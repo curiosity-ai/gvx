@@ -85,6 +85,20 @@ internal sealed class KernelTestCtx : PlatformContext
     private bool _awaitingRet;
     private ulong? _ret;
 
+    // A user fault that the next Switch reports instead of a syscall: the
+    // address of a vsyscall and its two arguments (Go: sysCtx.fault).
+    private ulong[]? _fault;
+
+    /// <summary>Makes the next Switch report an execute fault at addr with rdi and rsi set (KernfeatGoldenTests).</summary>
+    public void QueueFault(ulong addr, ulong rdi, ulong rsi)
+    {
+        lock (_mu)
+        {
+            _fault = [addr, rdi, rsi];
+        }
+        Interrupt();
+    }
+
     public void Queue(ulong[] p)
     {
         lock (_mu)
@@ -121,7 +135,7 @@ internal sealed class KernelTestCtx : PlatformContext
     {
         lock (_mu)
         {
-            return _waiting && !_kicked && _pending is null;
+            return _waiting && !_kicked && _pending is null && _fault is null;
         }
     }
 
@@ -136,6 +150,20 @@ internal sealed class KernelTestCtx : PlatformContext
             {
                 _awaitingRet = false;
                 _ret = ac.Return();
+            }
+            if (_fault is { } fl)
+            {
+                _fault = null;
+                _awaitingRet = true;
+                c.Regs.Rax = 0x5a5a;
+                c.Regs.Rdi = fl[1];
+                c.Regs.Rsi = fl[2];
+                c.Regs.Rip = fl[0];
+                var si = new SignalInfo { Signo = (int)Linux.SIGSEGV, Code = 1 };
+                si.SetAddr(fl[0]);
+                info = si;
+                at = AccessType.ExecuteOnly;
+                return PlatformPkg.ErrContextSignal;
             }
             if (_pending is { } p)
             {

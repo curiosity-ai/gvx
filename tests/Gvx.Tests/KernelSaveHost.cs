@@ -264,6 +264,65 @@ internal static class KernelSaveHost
                 f.Out.Add("= " + Convert.ToHexStringLower(b));
                 break;
             }
+            case "mmap":
+            {
+                // A pma of a host file accounts its pages in the global memory
+                // accounting, which runsc sets up at boot.
+                Gvx.Sentry.Usage.Usage.MemoryAccounting ??= Gvx.Sentry.Usage.MemoryLocked.NewMemoryLocked();
+                int app = int.Parse(fs[1], CultureInfo.InvariantCulture);
+                ulong pages = ulong.Parse(fs[2], CultureInfo.InvariantCulture);
+                string output = "";
+                f.Run(1, t =>
+                {
+                    FileDescription file = t.GetFile(app) ?? throw new InvalidOperationException($"no fd {app}");
+                    try
+                    {
+                        var opts = new Gvx.Sentry.Memmap.MMapOpts
+                        {
+                            Length = pages * HostArch.PageSize,
+                            Private = fs[3] == "private",
+                            Perms = AccessType.ReadWrite,
+                            MaxPerms = AccessType.AnyAccess,
+                        };
+                        Errno err = file.ConfigureMMap(t, opts);
+                        if (err == Errno.NOERRNO)
+                        {
+                            err = t.MemoryManager()!.MMap(t, opts, out Gvx.Addr addr);
+                            output = string.Create(CultureInfo.InvariantCulture, $"0x{addr.Value:x}");
+                        }
+                        if (err != Errno.NOERRNO)
+                        {
+                            output = ErrnoText(err);
+                        }
+                    }
+                    finally
+                    {
+                        file.DecRef(t);
+                    }
+                });
+                f.Out.Add("= " + output);
+                break;
+            }
+            case "mread":
+            case "mwrite":
+            {
+                var addr = new Gvx.Addr(Convert.ToUInt64(fs[1], 16));
+                string output = "";
+                f.Run(1, t =>
+                {
+                    if (fs[0] == "mread")
+                    {
+                        byte[] b = new byte[int.Parse(fs[2], CultureInfo.InvariantCulture)];
+                        Errno err = t.CopyInBytes(addr, b, out _);
+                        output = err == Errno.NOERRNO ? Convert.ToHexStringLower(b) : ErrnoText(err);
+                        return;
+                    }
+                    Errno werr = t.CopyOutBytes(addr, Convert.FromHexString(fs[2]), out int n);
+                    output = werr == Errno.NOERRNO ? n.ToString(CultureInfo.InvariantCulture) : ErrnoText(werr);
+                });
+                f.Out.Add("= " + output);
+                break;
+            }
             default:
                 throw new InvalidOperationException($"unknown host op {line}");
         }
