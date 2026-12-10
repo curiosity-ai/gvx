@@ -11,6 +11,15 @@ internal static class KernelSaveScenario
         OperatingSystem.IsLinux() && System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
         System.Runtime.InteropServices.Architecture.X64 && Environment.SystemPageSize == 4096;
 
+    /// <summary>
+    /// Skips the scenarios whose host files root made and owns in the
+    /// goldens (goferdirect and hostfs): another user gets other owners and
+    /// fails to give new files to the sandbox's root, as Go does.
+    /// </summary>
+    public static void SkipUnlessRecordingUser(string name) =>
+        Assert.SkipWhen(name is "goferdirect" or "hostfs" && Gvx.Interop.Posix.Geteuid() != 0,
+            $"the {name} scenario was recorded as root: its host files belong to root");
+
     /// <summary>The operations of each scenario (Go kernelSaveScenarios).</summary>
     public static string[] Script(string name) => name switch
     {

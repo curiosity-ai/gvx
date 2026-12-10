@@ -10,8 +10,13 @@ using Gvx.Sentry.State.Stateio;
 namespace Gvx.Tests;
 
 [Collection(KernelFixtureCollection.Name)]
-public sealed class KernelFSCheckpointGoldenTests
+public sealed class KernelFSCheckpointGoldenTests : IDisposable
 {
+    // The checkpoints hold the recording host's floating point state.
+    private readonly FpuHostPin _fpu = FpuHostPin.Recorded("kernelsave");
+
+    public void Dispose() => _fpu.Dispose();
+
     private static readonly string[] Exts = ["manifest", "multitar", "pagesmeta", "pages"];
 
     [Fact]

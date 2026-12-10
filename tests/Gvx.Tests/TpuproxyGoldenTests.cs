@@ -827,6 +827,8 @@ public sealed class TpuproxyGoldenTests
         {
             return;
         }
+        // The checkpoints hold the recording host's floating point state.
+        using FpuHostPin fpu = FpuHostPin.Recorded("tpuproxy");
         IDeviceProxyHost old = DeviceProxyHost.Current;
         using IDisposable zeros = Rand.UseLocalReader(new KernelSaveScenario.ZeroStream());
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -76,7 +77,23 @@ func goldenTpuproxy(dir string) error {
 	}
 	// Each test runs in its own process: the kernel fixture registers its
 	// syscall table, with the test's handlers, once per process.
-	for _, test := range []string{"TestGoldenTpuproxy", "TestGoldenTpuproxySave"} {
+	tests := []string{"TestGoldenTpuproxy", "TestGoldenTpuproxySave"}
+	// The save golden holds host floating point state (golden_fpuhost.go).
+	ok, why, err := fpuHostMatches("tpuproxy")
+	if err != nil {
+		return err
+	}
+	if ok {
+		err = writeFPUHost(dir)
+	} else {
+		fmt.Fprintf(os.Stderr, "tpuproxy: save golden skipped, keeping the committed data: %s\n", why)
+		tests = tests[:1]
+		err = keepCommitted("tpuproxy", dir, "tpuproxysave.state", "tpuproxysave.reload.state", "tpuproxysave.txt", "fpuhost.txt")
+	}
+	if err != nil {
+		return err
+	}
+	for _, test := range tests {
 		cmd := exec.Command("go", "test", "-count=1", "-run", "^"+test+"$", "./"+tmpName)
 		// Bound the wait for output pipes a stray grandchild may hold open.
 		cmd.WaitDelay = time.Minute
