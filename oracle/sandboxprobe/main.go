@@ -25,6 +25,7 @@
 //	sandboxprobe cgroup-cpu     a CPU burner under cgroup v2 cpu.max (cgroup.go)
 //	sandboxprobe cgroup-memory  a memory hog under cgroup v2 memory.max
 //	sandboxprobe sysbench [NAME...]  time system calls (sysbench.go)
+//	sandboxprobe kernfeat       keyrings, seccomp, pidfd fdinfo, kcov (kernfeat.go)
 package main
 
 import (
@@ -114,6 +115,10 @@ func main() {
 	}
 	if len(args) >= 1 && args[0] == "fs" {
 		fsOps(args[1:])
+		return
+	}
+	if len(args) == 1 && args[0] == "kernfeat" {
+		kernfeat()
 		return
 	}
 	if len(args) >= 1 && args[0] == "wglink" {
