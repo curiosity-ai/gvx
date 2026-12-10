@@ -588,8 +588,10 @@ internal sealed partial class MemInode : KInode
 }
 
 /// <summary>The file description of /proc/[pid]/mem (Go memFD).</summary>
-internal sealed class MemFD(MemoryManager? mm) : FileDescriptionImpl
+internal sealed partial class MemFD(MemoryManager? mm) : FileDescriptionImpl
 {
+    internal MemoryManager? MM => mm;
+
     private readonly FileDescription _vfsfd = new();
     private MemInode _inode = null!;
     private readonly System.Threading.Lock _mu = new();
@@ -1062,8 +1064,12 @@ internal sealed partial class StatusInode : KInode
 /// (Go statusFD). The user namespace is that of the opener
 /// (struct file::f_cred::user_ns).
 /// </summary>
-internal sealed class StatusFD(StatusInode inode, UserNamespace userns) : DynamicBytesFileDescriptionImpl, IDynamicBytesSource
+internal sealed partial class StatusFD(StatusInode inode, UserNamespace userns) : DynamicBytesFileDescriptionImpl, IDynamicBytesSource, IGoLineWrites
 {
+    internal StatusInode Inode => inode;
+
+    internal UserNamespace UserNS => userns;
+
     private readonly FileDescription _vfsfd = new();
 
     public Errno Init(ResolvingPath rp, KDentry d, uint flags)
@@ -1745,7 +1751,7 @@ internal sealed partial class NamespaceSymlink : StaticSymlink
 }
 
 /// <summary>A synthetic inode for a namespace in /proc/[pid]/ns/* (Go namespaceInode).</summary>
-internal sealed class NamespaceInode : KInode
+internal sealed partial class NamespaceInode : KInode
 {
     internal readonly FileLocks Locks = new();
 
@@ -1773,8 +1779,10 @@ internal sealed class NamespaceInode : KInode
 }
 
 /// <summary>A synthetic file for a namespace in /proc/[pid]/ns/* (Go namespaceFD).</summary>
-internal sealed class NamespaceFD(NamespaceInode inode) : FileDescriptionImpl
+internal sealed partial class NamespaceFD(NamespaceInode inode) : FileDescriptionImpl
 {
+    internal NamespaceInode Inode => inode;
+
     private readonly FileDescription _vfsfd = new();
 
     public FileDescription Init(ResolvingPath rp, KDentry d, uint flags)

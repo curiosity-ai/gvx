@@ -165,7 +165,7 @@ public sealed partial class MemoryManager : IMappingSpace, IMemoryManager, IExec
     }
 
     /// <summary>The mapping unit for files that load pages asynchronously.</summary>
-    private const ulong AsyncLoadMapUnit = 32 << 20;
+    internal const ulong AsyncLoadMapUnit = 32 << 20;
 
     /// <summary>
     /// Maps pmas from pseg for ar into the AddressSpace.
@@ -271,8 +271,8 @@ public sealed partial class MemoryManager : IMappingSpace, IMemoryManager, IExec
         _ => Errno.EFAULT,
     };
 
-    /// <summary>Reports whether mf loads pages asynchronously. Async page loading is not ported.</summary>
-    private static bool IsAsyncLoading(MemoryFile mf) => false;
+    /// <summary>Reports whether mf loads pages asynchronously.</summary>
+    private static bool IsAsyncLoading(MemoryFile mf) => mf.IsAsyncLoading();
 
     /// <summary>Unmaps ar from the AddressSpace. ar may include addresses the application cannot map.</summary>
     internal void UnmapASLocked(AddrRange ar)

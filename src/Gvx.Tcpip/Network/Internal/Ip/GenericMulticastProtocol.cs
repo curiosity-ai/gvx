@@ -329,7 +329,7 @@ public sealed class GenericMulticastProtocolState
         }
     }
 
-    private Job NewDelayedReportJob(Address groupAddress) => Job.NewJob(_opts.Clock, _protocolMU, () =>
+    internal Job NewDelayedReportJob(Address groupAddress) => Job.NewJob(_opts.Clock, _protocolMU, () =>
     {
         if (!_opts.Protocol.Enabled())
         {

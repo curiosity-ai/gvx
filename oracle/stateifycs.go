@@ -407,6 +407,14 @@ func (g *smGen) emitType(b *bytes.Buffer, t *smType) error {
 			init = fmt.Sprintf(" = new %s[%d];", strings.TrimSuffix(elem, "?"), at.Len())
 			if strings.HasSuffix(elem, "?") {
 				init = fmt.Sprintf(" = new %s?[%d];", strings.TrimSuffix(elem, "?"), at.Len())
+			} else if containsAttr(attrs, "InlineElements") {
+				// Inline objects exist before the decoder reaches the
+				// array, so pointers into it (veth's endpoints) find them.
+				news := make([]string, at.Len())
+				for i := range news {
+					news[i] = "new()"
+				}
+				init = " = [" + strings.Join(news, ", ") + "];"
 			}
 		} else if strings.Contains(strings.Join(attrs, ","), "Inline]") || containsAttr(attrs, "Inline") {
 			init = " = new();"
@@ -587,8 +595,23 @@ func (g *smGen) csType(t types.Type, attrs *[]string, top bool) (string, string,
 		return "global::Gvx.State.GoSlice<" + cs + ">", goType, nil
 	case *types.Map:
 		var inner []string
-		kcs, kgt, err := g.csType(u.Key(), &inner, false)
-		if err != nil {
+		var kcs, kgt string
+		var err error
+		if ka, ok := types.Unalias(u.Key()).Underlying().(*types.Array); ok {
+			// An array key (wireguard.peerSet.seq): a C# array that the map
+			// holds by reference, with its Go length in the map's [GoType].
+			ecs, egt, err := g.csType(ka.Elem(), &inner, false)
+			if err != nil {
+				return "", "", err
+			}
+			if len(inner) != 0 {
+				return "", "", fmt.Errorf("map key %s holds classes", u.Key())
+			}
+			if egt == "" {
+				egt = smGoName(ka.Elem())
+			}
+			kcs, kgt = ecs+"[]", fmt.Sprintf("[%d]%s", ka.Len(), egt)
+		} else if kcs, kgt, err = g.csType(u.Key(), &inner, false); err != nil {
 			return "", "", err
 		}
 		vcs, vgt, err := g.csType(u.Elem(), &inner, false)

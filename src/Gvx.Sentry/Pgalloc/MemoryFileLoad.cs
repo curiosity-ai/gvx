@@ -1,9 +1,12 @@
 // Port of MemoryFile.LoadFrom, importMetadataProto, validateMetadataProto,
-// and readBoundedBytes (pkg/sentry/pgalloc/save_restore.go and
-// save_restore_xplat.go). Pages files are read synchronously (PagesFile.cs).
+// readBoundedBytes, IsAsyncLoading, AwaitLoadAll, and
+// getClientFileRangeSettings (pkg/sentry/pgalloc/save_restore.go and
+// save_restore_xplat.go). Pages files load asynchronously (AsyncPageLoad.cs).
 
 using Gvx.Errors;
+using Gvx.Interop;
 using Gvx.Sentry.Memmap;
+using Gvx.Sentry.State.Stateio;
 using Gvx.Sentry.Usage;
 using Gvx.State;
 using Gvx.State.Wire;
@@ -28,29 +31,32 @@ public sealed partial class MemoryFile
     public void LoadFrom(IContext ctx, Stream r, LoadOpts? opts = null)
     {
         opts ??= new LoadOpts();
-        if (opts.DoneCallback is not { } done)
-        {
-            LoadFromImpl(r, opts);
-            return;
-        }
+        // LoadFromImpl hands the callback to the page loader once it
+        // registers this file, and clears opts.DoneCallback.
         try
         {
             LoadFromImpl(r, opts);
         }
         catch (Exception e)
         {
-            done(e);
+            opts.DoneCallback?.Invoke(e);
             throw;
         }
-        done(null);
+        opts.DoneCallback?.Invoke(null);
     }
 
     /// <summary>
-    /// Reports whether asynchronous page loading runs or failed (Go:
-    /// IsAsyncLoading). The port loads pages inside LoadFrom, so it is
-    /// always false.
+    /// Reports whether asynchronous page loading runs or failed for good
+    /// (Go: IsAsyncLoading).
     /// </summary>
-    public bool IsAsyncLoading() => false;
+    public bool IsAsyncLoading() => Volatile.Read(ref _asyncPageLoad) is not null;
+
+    /// <summary>
+    /// Blocks until asynchronous page loading has loaded every page (Go:
+    /// AwaitLoadAll). Returns at once when no loading runs.
+    /// </summary>
+    public Errno AwaitLoadAll() =>
+        Volatile.Read(ref _asyncPageLoad) is { } amfl ? amfl.AwaitLoad(new FileRange(0, HostArch.PageRoundDown(ulong.MaxValue))) : Errno.NOERRNO;
 
     private void LoadFromImpl(Stream r, LoadOpts opts)
     {
@@ -78,12 +84,13 @@ public sealed partial class MemoryFile
         {
             throw new StateException($"invalid metadata: {verr}");
         }
+        ulong fileSize;
         _mu.Lock();
         try
         {
             ImportMetadataProto(pb);
             ChunkInfo[] chunks = ChunksLoad();
-            ulong fileSize = (ulong)chunks.Length * ChunkSize;
+            fileSize = (ulong)chunks.Length * ChunkSize;
             if (chunks.Length == 0)
             {
                 if (TruncateHostFile(_file, 0) is var terr && terr != Errors.Errno.NOERRNO)
@@ -111,27 +118,75 @@ public sealed partial class MemoryFile
                     MadviseChunkMapping(chunks[i].Mapping, ChunkSize, chunks[i].Huge);
                 }
             }
+        }
+        finally
+        {
+            _mu.Unlock();
+        }
 
-            AsyncPagesFileLoad? pf = opts.PagesFile;
+        // Register this MemoryFile with async page loading if a pages file
+        // has been provided. The loader thread takes the pages file's locks
+        // before _mu, so registration happens with _mu unlocked.
+        AsyncMemoryFileLoad? amfl = null;
+        if (opts.PagesFile is { } pf)
+        {
             object? df = null;
-            if (pf is not null)
+            if (pf.NeedRegisterDestinationFD())
+            {
+                Errno rerr = pf.RegisterDestinationFD((int)_file, fileSize, GetClientFileRangeSettings(fileSize), out df);
+                if (rerr != Errno.NOERRNO)
+                {
+                    throw new StateException($"failed to register MemoryFile with pages file: {rerr.Message()}");
+                }
+            }
+            amfl = new AsyncMemoryFileLoad(this, pf, df, opts.DoneCallback);
+            lock (pf.AmflsMu)
             {
                 if (pf.Err() is { } perr)
                 {
                     throw new StateException(perr.Message);
                 }
-                if (pf.NeedRegisterDestinationFD())
+                pf.Amfls.Add(amfl);
+            }
+            Volatile.Write(ref _asyncPageLoad, amfl);
+            opts.DoneCallback = null;
+        }
+        try
+        {
+            LoadPages(r, opts, amfl);
+        }
+        finally
+        {
+            if (amfl is not null)
+            {
+                lock (amfl.Pf.AmflsMu)
                 {
-                    Errno rerr = pf.RegisterDestinationFD((int)_file, fileSize, out df);
-                    if (rerr != Errno.NOERRNO)
+                    lock (amfl.Pf.Mu)
                     {
-                        throw new StateException($"failed to register MemoryFile with pages file: {rerr.Message()}");
+                        amfl.LfDone = true;
+                        if (amfl.Unloaded.IsEmpty())
+                        {
+                            // The loader thread does this when Unloaded becomes
+                            // empty with LfDone set; it is already empty here,
+                            // possibly because the MemoryFile was empty.
+                            amfl.Pf.FinishLocked(amfl);
+                        }
                     }
                 }
             }
+        }
+    }
 
-            // Load committed pages and reconstruct memory accounting state.
-            var wr = new Reader(r);
+    // Loads committed pages and reconstructs memory accounting state. With
+    // amfl, it records where the loader thread reads each range.
+    private void LoadPages(Stream r, LoadOpts opts, AsyncMemoryFileLoad? amfl)
+    {
+        ChunkInfo[] chunks = ChunksLoad();
+        var wr = new Reader(r);
+        bool minUnloadedInit = false;
+        _mu.Lock();
+        try
+        {
             for (var maseg = _memAcct.FirstSegment(); maseg.Ok; maseg = maseg.NextSegment())
             {
                 MemAcctInfo ma = maseg.Value;
@@ -141,47 +196,45 @@ public sealed partial class MemoryFile
                 }
                 var maFR = new FileRange(maseg.Start, maseg.End);
                 ulong amount = maFR.Length();
-                if (pf is not null)
+                if (amfl is not null)
                 {
-                    ulong pfOff = opts.PagesFileOffset;
+                    // Record where to read data.
+                    if (!minUnloadedInit)
+                    {
+                        minUnloadedInit = true;
+                        amfl.MinUnloaded = maFR.Start;
+                    }
+                    lock (amfl.Pf.Mu)
+                    {
+                        amfl.Unloaded.InsertRange(maFR, new AplUnloadedInfo { Off = opts.PagesFileOffset });
+                    }
+                    opts.PagesFileOffset += amount;
+                    amfl.Pf.NotifyPending();
+                }
+                else
+                {
+                    (ulong hlen, bool obj) = StateT.ReadHeader(wr);
+                    if (obj)
+                    {
+                        throw new StateException("unexpected object");
+                    }
+                    if (hlen != amount)
+                    {
+                        throw new StateException($"mismatched segment: expected {amount}, got {hlen}");
+                    }
                     for (ulong off = maFR.Start; off < maFR.End;)
                     {
                         ChunkInfo c = chunks[(int)(off / ChunkSize)];
                         ulong end = Math.Min(maFR.End, (off & ~ChunkMask) + ChunkSize);
-                        pf.Read(df, new FileRange(off, end), pfOff + (off - maFR.Start), c.Mapping + (nint)(off & ChunkMask));
+                        if (!ReadFull(r, SliceAt(c, new FileRange(off, end))))
+                        {
+                            throw new StateException("failed to read pages: unexpected EOF");
+                        }
                         off = end;
                     }
-                    opts.PagesFileOffset += amount;
-                    if (pf.Err() is { } lerr)
-                    {
-                        throw new StateException(lerr.Message);
-                    }
-                    _knownCommittedBytes += amount;
-                    if (!_opts.DisableMemoryAccounting)
-                    {
-                        Accounting().Inc(amount, ma.Kind, ma.MemCgID);
-                    }
-                    continue;
                 }
-                (ulong hlen, bool obj) = StateT.ReadHeader(wr);
-                if (obj)
-                {
-                    throw new StateException("unexpected object");
-                }
-                if (hlen != amount)
-                {
-                    throw new StateException($"mismatched segment: expected {amount}, got {hlen}");
-                }
-                for (ulong off = maFR.Start; off < maFR.End;)
-                {
-                    ChunkInfo c = chunks[(int)(off / ChunkSize)];
-                    ulong end = Math.Min(maFR.End, (off & ~ChunkMask) + ChunkSize);
-                    if (!ReadFull(r, SliceAt(c, new FileRange(off, end))))
-                    {
-                        throw new StateException("failed to read pages: unexpected EOF");
-                    }
-                    off = end;
-                }
+                // Restored pages are known committed, which accounting scans
+                // skip, so account for them here.
                 _knownCommittedBytes += amount;
                 if (!_opts.DisableMemoryAccounting)
                 {
@@ -193,6 +246,73 @@ public sealed partial class MemoryFile
         {
             _mu.Unlock();
         }
+    }
+
+    // Go: getClientFileRangeSettings.
+    private ClientFileRangeSetting[]? GetClientFileRangeSettings(ulong fileSize)
+    {
+        if (!_opts.AdviseHugepage && !_opts.AdviseNoHugepage)
+        {
+            return null;
+        }
+        var cfrs = new List<ClientFileRangeSetting>();
+        ForEachChunk(new FileRange(0, fileSize), (in ChunkInfo chunk, FileRange chunkFR) =>
+        {
+            if (chunk.Huge)
+            {
+                if (_opts.AdviseHugepage)
+                {
+                    cfrs.Add(new ClientFileRangeSetting(chunkFR, ClientFileRangeProperty.PropertyHugepage));
+                }
+            }
+            else if (_opts.AdviseNoHugepage)
+            {
+                cfrs.Add(new ClientFileRangeSetting(chunkFR, ClientFileRangeProperty.PropertyNoHugepage));
+            }
+            return true;
+        });
+        return cfrs.Count == 0 ? null : [.. cfrs];
+    }
+
+    // The asynchronous page load of this file, or null (Go: asyncPageLoad).
+    private AsyncMemoryFileLoad? _asyncPageLoad;
+
+    internal void ClearAsyncPageLoad() => Volatile.Write(ref _asyncPageLoad, null);
+
+    internal void LockForLoad() => _mu.Lock();
+
+    internal void UnlockForLoad() => _mu.Unlock();
+
+    internal void IncRefLockedForLoad(FileRange fr) => IncRefLocked(fr);
+
+    // The iovec collection of Go's combine: appends the mappings of fr to
+    // iovecs, merging contiguous ones, until iovecs is full. Returns the
+    // bytes covered.
+    internal ulong CollectLoadIovecs(FileRange fr, Iovec[] iovecs, ref int count)
+    {
+        ChunkInfo[] chunks = ChunksLoad();
+        ulong n = 0;
+        ulong chunkStart = fr.Start & ~ChunkMask;
+        int i = (int)(fr.Start / ChunkSize);
+        while (chunkStart < fr.End)
+        {
+            FileRange cfr = fr.Intersect(new FileRange(chunkStart, chunkStart + ChunkSize));
+            nint bs = chunks[i].Mapping + (nint)(cfr.Start & ChunkMask);
+            ulong len = cfr.Length();
+            if (count > 0 && iovecs[count - 1].Base + (nint)iovecs[count - 1].Len == bs)
+            {
+                iovecs[count - 1].Len += len;
+                n += len;
+            }
+            else if (count < iovecs.Length)
+            {
+                iovecs[count++] = new Iovec { Base = bs, Len = len };
+                n += len;
+            }
+            chunkStart += ChunkSize;
+            i++;
+        }
+        return n;
     }
 
     // Go: importMetadataProto.

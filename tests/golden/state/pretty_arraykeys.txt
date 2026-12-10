@@ -1,0 +1,114 @@
+g0t1 = type statefixture.Root {
+	0: First,
+	1: A,
+	2: B,
+	3: Nodes,
+	4: Bytes,
+	5: Leaves,
+	6: Shared,
+	7: Alias,
+	8: Empty1,
+	9: Empty2,
+	10: Maps,
+	11: Maps2,
+	12: Iface,
+	13: W1,
+	14: X,
+}
+g0t2 = type statefixture.Extra {
+	0: P,
+	1: Arr,
+	2: Shapes,
+	3: ByName,
+	4: Grid,
+	5: Pods,
+	6: Ints,
+	7: U16,
+	8: Q,
+	9: Sq,
+	10: Keys,
+	11: TwoP,
+	12: Two,
+}
+g0t3 = type statefixture.Circle {
+	0: R,
+}
+g0t4 = type statefixture.Square {
+	0: Side,
+}
+g0t5 = type statefixture.Leaf {
+	0: Int,
+	1: I8,
+	2: I16,
+	3: I32,
+	4: I64,
+	5: U,
+	6: U8,
+	7: U16,
+	8: U32,
+	9: U64,
+	10: Uptr,
+	11: F32,
+	12: F64,
+	13: B,
+	14: S,
+	15: C128,
+}
+g0r1 = struct[g0t1=statefixture.Root]{
+	First: nil,
+	A: nil,
+	B: nil,
+	Nodes: nil,
+	Bytes: nil,
+	Leaves: nil,
+	Shared: nil,
+	Alias: nil,
+	Empty1: nil,
+	Empty2: nil,
+	Maps: nil,
+	Maps2: nil,
+	Iface: nil,
+	W1: nil,
+	X: g0r2,
+}
+g0r2 = struct[g0t2=statefixture.Extra]{
+	P: nil,
+	Arr: nil,
+	Shapes: nil,
+	ByName: nil,
+	Grid: [
+		... (2 zeros),
+	],
+	Pods: nil,
+	Ints: nil,
+	U16: nil,
+	Q: nil,
+	Sq: struct[g0t4=statefixture.Square]{
+		Side: nil,
+	},
+	Keys: g0r3,
+	TwoP: nil,
+	Two: [
+		... (2 zeros),
+	],
+}
+g0r3 = map{
+	[
+		0,
+		0,
+		0,
+		0,
+	]: 0,
+	[
+		255,
+		0,
+		0,
+		9,
+	]: 1099511627776,
+	[
+		1,
+		2,
+		3,
+		4,
+	]: 7,
+}

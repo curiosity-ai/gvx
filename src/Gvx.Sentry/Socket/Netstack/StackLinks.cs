@@ -111,7 +111,7 @@ internal sealed class VethLink : NestedEndpoint
 /// <summary>Drops frames for other hosts unless the link is a bridge port (Go: hostFilterEndpoint).</summary>
 internal sealed class HostFilterEndpoint : NestedEndpoint
 {
-    private int _bridged;
+    internal int _bridged;
 
     public HostFilterEndpoint(ILinkEndpoint child) => Init(child, this);
 

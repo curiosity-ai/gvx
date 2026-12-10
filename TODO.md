@@ -41,7 +41,8 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 5. **Remaining features** as needed: cgroup limit enforcement, GPU and TPU proxies, WireGuard netlink (done but for link save and restore).
 
 ## 4. Package Checklist
-Ported: 358 of 371 packages, 764441 of 911460 non-test Go lines (83.87%).
+
+Ported: 361 of 371 packages, 798828 of 911460 non-test Go lines (87.64%).
 
 ### Level 0
 
@@ -245,7 +246,7 @@ Ported: 358 of 371 packages, 764441 of 911460 non-test Go lines (83.87%).
 - [x] `pkg/sentry/platform/ptrace/stubfilter` (199 lines): `Gvx.Platform/Ptrace/Stubfilter.cs`
 - [x] `pkg/sentry/platform/systrap/stubfilter` (378 lines): `Gvx.Platform/Systrap/Stubfilter/`
 - [x] `pkg/shim/v1/proc` (2214 lines): `Gvx.Shim/V1/Proc/ (containerd console, fifo, mount, errdefs subset in Gvx.Shim/Containerd/)`
-- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs and its transport endpoints through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, resumable endpoints, ResetConfig and Restore); remaining: save/restore of virtual preserved NICs (the load of a saved nic and its network endpoints; the netwg golden records one) and neighbor entries`
+- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs and its transport endpoints through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, virtual preserved NICs rebuilt from their loaded links with their addresses, multicast memberships, and neighbor entries (TcpipNicStateLoad.cs, LinkChainState.cs; the netwg and netveth scenarios), resumable endpoints, ResetConfig and Restore); remaining: incomplete neighbor entries with waiting packets, scheduled multicast reports, and NDP prefixes of preserved NICs`
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [x] `runsc/cli` (584 lines): `Gvx.Runsc/Cli/`
@@ -297,7 +298,7 @@ Ported: 358 of 371 packages, 764441 of 911460 non-test Go lines (83.87%).
 - [x] `pkg/metric` (2776 lines): `Gvx.Metric/`
 - [ ] `pkg/ring0` (2175 lines): partial, `Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)`
 - [x] `pkg/sentry/control/controlapi` (788 lines): `Gvx.Control/Sentry/Control/Controlapi/`
-- [ ] `pkg/sentry/pgalloc` (18402 lines): partial, `Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings; SaveTo and LoadFrom, with pages files written and read synchronously); remaining: asynchronous page loading after restore`
+- [x] `pkg/sentry/pgalloc` (18402 lines): `Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings; SaveTo with pages files written synchronously, and LoadFrom with asynchronous page loading in AsyncPageLoad.cs)`
 - [x] `pkg/sentry/platform` (1269 lines): `Gvx.Sentry/Platform/`
 - [x] `pkg/sentry/state/stateipc` (2761 lines): `Gvx.Control/Sentry/State/Stateipc/`
 - [x] `pkg/shim/v1` (832 lines): `Gvx.Shim/V1/ (containerd pkg/shim framework and events publisher in Gvx.Shim/Containerd/)`
@@ -392,7 +393,7 @@ Ported: 358 of 371 packages, 764441 of 911460 non-test Go lines (83.87%).
 - [x] `pkg/sentry/fsimpl/ext4lite` (15207 lines): `Gvx.Sentry/Fsimpl/Ext4lite/ (engine, JBD2 journal and replay, fsckLite, compaction, hole punching, fallocate modes, VFS filesystem with mapped pages, Linux, macOS, and Windows storage backends, checkpoint save and restore)`
 - [x] `pkg/sentry/fsimpl/hostfs` (26730 lines): `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE, RENAME_EXCHANGE and RENAME_WHITEOUT; macOS backend: stat, flags, readdir, renameatx_np, statfs, case probe, volume trust, kqueue watcher backend; name codec wired into every host boundary); Windows handle backend: NtCreateFile opens, file ids and OpenFileById, POSIX rename and delete, reparse points, LockFileEx meta lock, punch, statfs, allocate, file size, open-handle registry, counted directory link counts, ReadDirectoryChangesW watcher backend with handle quiescing (IWatchBackend; the inotify script runs on every host through the hostfswatch host golden), exchange through a swap file; the exported path API of Workspace; save and restore through the state model with restore revalidation against the host workspace`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
-- [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model; async page loading not ported)`
+- [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model, with the map units and uncached internal mappings of async page loading)`
 - [x] `runsc/container` (4099 lines): `Gvx.Runsc/Container/`
 - [x] `runsc/gofer/net` (1071 lines): `Gvx.Runsc/Gofer/Net/ (proxy and passt modes)`
 
@@ -466,7 +467,7 @@ Ported: 358 of 371 packages, 764441 of 911460 non-test Go lines (83.87%).
 ### Level 24
 
 - [x] `pkg/sentry/fsimpl/host` (2371 lines): `Gvx.Sentry/Fsimpl/Host/ (save and restore of imported pipes, files, and host TTYs exposed through devpts external replicas, through the state model, including partly read pipe buffers and host file mappings, with host FDs remapped by restore key)`
-- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys with its conntrack files, per-link conf and neigh files, and bridge switches, task directories, and net directories through the state model; cgroup contents, the Seccomp and NoNewPrivs lines of status, Pid and NSpid of pidfd fdinfo, and the TTY fields of stat); remaining: save/restore of file descriptions other than kernfs ones`
+- [x] `pkg/sentry/fsimpl/proc` (13497 lines): `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys with its conntrack files, per-link conf and neigh files, and bridge switches, task directories, net directories, and the checkpoint, mem, status, and namespace file descriptions through the state model; cgroup contents, the Seccomp and NoNewPrivs lines of status, Pid and NSpid of pidfd fdinfo, and the TTY fields of stat)`
 - [x] `pkg/sentry/socket/netlink` (1947 lines): `Gvx.Sentry/Socket/Netlink/`
 - [x] `runsc/boot/filter` (162 lines): `Gvx.Runsc/Boot/Filter/`
 
@@ -483,7 +484,7 @@ Ported: 358 of 371 packages, 764441 of 911460 non-test Go lines (83.87%).
 
 ### Level 26
 
-- [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines): partial, `Gvx.Sentry/Socket/Netlink/Genetlink/Wireguard/ (constants, policies, the UAPI text and attribute codecs, the link kind over a Gvx.Wireguard device, the family operations, the chunked dump, the UDP bind over the creating stack, memory accounting, and the save lifecycle hooks); remaining: the stateify save and load of links (beforeSave, afterLoad, Restore), which the Go kernelsave scenario netwg already records (tests/golden/kernelsave/netwg.*; the state model generator needs array map keys for peerSet.seq)`
+- [x] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines): `Gvx.Sentry/Socket/Netlink/Genetlink/Wireguard/ (constants, policies, the UAPI text and attribute codecs, the link kind over a Gvx.Wireguard device, the family operations, the chunked dump, the UDP bind over the creating stack, memory accounting, the save lifecycle hooks, and the save and load of links in WireguardState.cs, pinned by the kernelsave scenario netwg)`
 - [x] `pkg/sentry/strace` (3595 lines): `Gvx.Sentry/Strace/`
 - [x] `runsc/specutils/seccomp` (455 lines): `Gvx.Runsc/Specutils/Seccomp/`
 
@@ -495,7 +496,7 @@ Ported: 358 of 371 packages, 764441 of 911460 non-test Go lines (83.87%).
 ### Level 28
 
 - [x] `pkg/rungvx` (12888 lines): `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine), restore, push`
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs, filesystem checkpoints and filestore restore in FSCheckpoint.cs, rootfs upper tar files); remaining: rootfs upper layer extraction, autosave, plugin networks, NAT blob, compat log`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs, filesystem checkpoints and filestore restore in FSCheckpoint.cs, rootfs upper tar files, rootfs upper layer extraction, autosave in Autosave.cs); remaining: plugin networks, NAT blob, compat log`
 
 ### Level 29
 

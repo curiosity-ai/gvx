@@ -813,7 +813,31 @@ public sealed class GraphDecoder
                     break;
                 }
             }
-            if (field is null || field.Type.Kind != GoKind.Struct)
+            if (field is null)
+            {
+                return null;
+            }
+            if (field.Type.Kind == GoKind.Array && field.Type.Elem is { Kind: GoKind.Struct, Size: > 0 } et)
+            {
+                // An array field of inline objects ([N]T in a struct, such as
+                // veth.endpoints): the element that holds the offset.
+                if (codec.Child(inst, new FieldName(ByteString.FromString(field.Name))) is not System.Array arr)
+                {
+                    return null;
+                }
+                ulong rel = off - field.Offset;
+                ulong i = rel / et.Size;
+                if (i >= (ulong)arr.Length || arr.GetValue((int)i) is not { } elem)
+                {
+                    return null;
+                }
+                inst = elem;
+                codec = StateRegistry.ByClrType(inst.GetType())?.RootCodec;
+                off = rel % et.Size;
+                t = et;
+                continue;
+            }
+            if (field.Type.Kind != GoKind.Struct)
             {
                 return null;
             }

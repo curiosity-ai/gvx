@@ -52,7 +52,7 @@ internal sealed class BindSession
 /// A conn.Bind over UDP endpoints of a network stack (Go: netBind). It keeps
 /// the port and the mark of the device, as struct wg_device does in Linux.
 /// </summary>
-internal sealed class NetBind : IBind
+internal sealed partial class NetBind : IBind
 {
     /// <summary>The retries to find one port free for both families (wg_socket_init).</summary>
     private const int PortRetries = 100;

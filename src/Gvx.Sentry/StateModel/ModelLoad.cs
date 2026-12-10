@@ -93,6 +93,7 @@ internal static class ModelLoad
             Sentry.Mm.MemoryManager mm => Mm.MemoryManager.Load(l, mm),
             Sentry.Mm.SpecialMappable sm => Mm.SpecialMappable.Load(l, sm),
             Sentry.Socket.Netstack.Packetmmap.Endpoint pe => global::Gvx.Sentry.Socket.Netstack.Packetmmap.Endpoint.Load(l, pe),
+            Sentry.Socket.Netlink.Genetlink.Wireguard.LinkEndpoint we => global::Gvx.Sentry.Socket.Netlink.Genetlink.Wireguard.LinkEndpoint.Load(l, we),
             Sentry.Blockdev.Registry r => Blockdev.Registry.Load(l, r),
             Sentry.Fsimpl.Nsfs.Inode i => Fsimpl.Nsfs.Inode.Load(l, i),
             Sentry.Fsimpl.Nsfs.Filesystem f => Fsimpl.Nsfs.NsfsFilesystem.Load(l, f),
@@ -146,7 +147,8 @@ internal static class ModelLoad
             MCg2.IoCtrl x => Cg2.IoCtrl.Load(l, x),
             MCg2.CpusetCpusEffective x => Cg2.CpusetCpusEffective.Load(l, x),
             MCg2.CpusetMemsEffective x => Cg2.CpusetMemsEffective.Load(l, x),
-            _ => global::Gvx.Sentry.Socket.Netstack.TcpipEndpointLoad.Iface(l, m)
+            _ => global::Gvx.Sentry.Socket.Netstack.LinkChainState.Load(l, m)
+                ?? global::Gvx.Sentry.Socket.Netstack.TcpipEndpointLoad.Iface(l, m)
                 ?? Cg2.CpuCtrl.SourceFromModel(l, m)
                 ?? Cg2.MemoryCtrl.SourceFromModel(l, m)
                 ?? Cg2.IoCtrl.SourceFromModel(l, m)

@@ -27,6 +27,10 @@ public sealed partial class MemoryFile
     public void SaveTo(IContext ctx, Stream w, SaveOpts? opts = null)
     {
         opts ??= new SaveOpts();
+        if (AwaitLoadAll() is var lerr && lerr != Errno.NOERRNO)
+        {
+            throw new IOException($"previous async page loading failed: {lerr.Message()}");
+        }
         _mu.Lock();
         try
         {

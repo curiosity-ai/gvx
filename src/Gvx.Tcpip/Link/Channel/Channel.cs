@@ -181,6 +181,51 @@ internal sealed class PacketQueue
         _notify = Array.FindAll(_notify, h => h != handle);
         _mu.Unlock();
     }
+
+    /// <summary>The capacity of the queue (Go: cap(q.c)).</summary>
+    internal int Capacity => _capacity;
+
+    /// <summary>
+    /// The queued packets, the notifications, and whether the queue is closed,
+    /// for a checkpoint (Go: saveC and the saved fields). The packets stay
+    /// queued unless the queue is closed, as saveC puts them back.
+    /// </summary>
+    internal (PacketBuffer[] Packets, NotificationHandle[] Notify, bool Closed) Save()
+    {
+        _mu.Lock();
+        try
+        {
+            lock (_cmu)
+            {
+                PacketBuffer[] pkts = [.. _c];
+                if (_closed)
+                {
+                    _c.Clear();
+                }
+                return (pkts, _notify, _closed);
+            }
+        }
+        finally
+        {
+            _mu.Unlock();
+        }
+    }
+
+    /// <summary>Queues the saved packets of a checkpoint and closes a closed queue (Go: loadC and afterLoad).</summary>
+    internal void Load(IEnumerable<PacketBuffer> packets, bool closed)
+    {
+        lock (_cmu)
+        {
+            foreach (PacketBuffer p in packets)
+            {
+                _c.Enqueue(p);
+            }
+        }
+        if (closed)
+        {
+            Close();
+        }
+    }
 }
 
 /// <summary>
@@ -343,6 +388,23 @@ public sealed class Endpoint : ILinkEndpoint, IGSOEndpoint
 
     public void SetOnCloseAction(Action? action)
     {
+    }
+
+    /// <summary>The packet queue, for checkpoints.</summary>
+    internal PacketQueue Queue => _q;
+
+    /// <summary>The dispatcher, the link address, and the MTU, for checkpoints.</summary>
+    internal (INetworkDispatcher? Dispatcher, LinkAddress LinkAddr, uint Mtu) SaveFields()
+    {
+        _mu.RLock();
+        try
+        {
+            return (_dispatcher, _linkAddr, _mtu);
+        }
+        finally
+        {
+            _mu.RUnlock();
+        }
     }
 }
 
