@@ -402,6 +402,10 @@ public sealed partial class RunscBootGoldenTests
         {
             return dev;
         }
+        if (FSRestoreCase(c) is { } fsr)
+        {
+            return fsr;
+        }
         // saveopts <annotations> <files> <gofer>
         string rest = c["saveopts ".Length..];
         int sp = rest.LastIndexOf(' ');

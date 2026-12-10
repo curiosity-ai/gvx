@@ -110,9 +110,6 @@ public sealed partial class Loader : ISaver
         }
     }
 
-    /// <summary>Filesystem checkpoints are not ported (Go: FSSave).</summary>
-    public Exception? FSSave() => new NotSupportedException("filesystem checkpoint is not ported");
-
     /// <summary>
     /// Returns the save options that the spec's annotations ask for (Go:
     /// saveOptsFromSpec). The options hold duplicates of fds, which the

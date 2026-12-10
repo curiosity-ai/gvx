@@ -307,6 +307,46 @@ func e2eCases() []e2eCase {
 			}
 		}
 	}
+	// Filesystem checkpoints: `sandboxprobe fsckp` changes the root file
+	// system (the upper layer of the rootfs overlay, a disk-backed tmpfs
+	// whose filestore is in the rootfs directory) and waits. `runsc
+	// fscheckpoint` saves it, and a second container (bundle2, a fresh copy
+	// of the rootfs) is created from the checkpoint with
+	// --fs-restore-image-path; `sandboxprobe fsckp-check` prints what it
+	// sees. The workload variant enables /proc/gvisor/fscheckpoint with the
+	// spec's annotations and starts the checkpoint itself. The split variant
+	// checkpoints the sandbox with --fs-checkpoint-paths and restores it
+	// with the filesystem checkpoint.
+	{
+		c := add("fscheckpoint-create", "systrap", "none", nil, "/sandboxprobe", "fsckp")
+		c.Spec2 = e2eSpec("/sandboxprobe", "fsckp-check")
+		c.Steps = []e2eStep{
+			{Args: []string{"create", "--bundle=$BUNDLE", "$NAME"}},
+			{Args: []string{"start", "$NAME"}},
+			{Args: []string{"__wait", "0", "written", "60"}},
+			{Args: []string{"fscheckpoint", "--leave-running", "--image-path=$BUNDLE-fs", "$NAME"}},
+			{Args: []string{"delete", "--force", "$NAME"}},
+			{Args: []string{"run", "--bundle=$BUNDLE2", "--fs-restore-image-path=$BUNDLE-fs", "r-$NAME"}},
+		}
+		c = add("fscheckpoint-workload", "systrap", "none", nil)
+		c.Spec = e2eAnnotate(e2eSpec("/sandboxprobe", "fsckp", "trigger"),
+			`"dev.gvisor.internal.fscheckpoint.enable":"true","dev.gvisor.internal.fscheckpoint.path":"$BUNDLE"`)
+		c.Spec2 = e2eSpec("/sandboxprobe", "fsckp-check")
+		c.Steps = []e2eStep{
+			{Args: []string{"run", "--bundle=$BUNDLE", "$NAME"}},
+			{Args: []string{"run", "--bundle=$BUNDLE2", "--fs-restore-image-path=$BUNDLE", "r-$NAME"}},
+		}
+		c = add("checkpoint-restore-fs", "systrap", "none", nil, "/sandboxprobe", "ckp", "fs")
+		c.Steps = []e2eStep{
+			{Args: []string{"create", "--bundle=$BUNDLE", "$NAME"}},
+			{Args: []string{"start", "$NAME"}},
+			{Args: []string{"__sleep", "2"}},
+			{Args: []string{"checkpoint", "--fs-checkpoint-paths=/", "--image-path=$BUNDLE-img", "$NAME"}},
+			{Args: []string{"delete", "$NAME"}},
+			{Args: []string{"__sleep", "2"}},
+			{Args: []string{"restore", "--bundle=$BUNDLE", "--image-path=$BUNDLE-img", "--fs-restore-image-path=$BUNDLE-img", "r-$NAME"}},
+		}
+	}
 	return cs
 }
 
@@ -505,12 +545,46 @@ func goldenSandboxE2E(dir string) error {
 	if pre.Exit != 0 {
 		return keep(fmt.Sprintf("runsc cannot start a sandbox here (exit %d): %s", pre.Exit, pre.Stderr))
 	}
+	// GVX_SANDBOXE2E_ONLY=a,b reruns only the named cases and keeps the
+	// committed lines of the others.
+	var only map[string]bool
+	committed := map[string][]byte{}
+	if v := os.Getenv("GVX_SANDBOXE2E_ONLY"); v != "" {
+		only = map[string]bool{}
+		for _, n := range strings.Split(v, ",") {
+			only[n] = true
+		}
+		b, err := os.ReadFile(filepath.Join("..", "tests", "golden", "sandboxe2e", "cases.jsonl"))
+		if err != nil {
+			return err
+		}
+		for _, line := range bytes.Split(b, []byte("\n")) {
+			var c struct{ Name string }
+			if len(line) == 0 {
+				continue
+			}
+			if err := json.Unmarshal(line, &c); err != nil {
+				return err
+			}
+			committed[c.Name] = line
+		}
+	}
 	out, err := os.Create(filepath.Join(dir, "cases.jsonl"))
 	if err != nil {
 		return err
 	}
 	w := bufio.NewWriter(out)
 	for _, c := range cases {
+		if only != nil && !only[c.Name] {
+			line, ok := committed[c.Name]
+			if !ok {
+				out.Close()
+				return fmt.Errorf("%s: no committed line to keep", c.Name)
+			}
+			w.Write(line)
+			w.WriteByte('\n')
+			continue
+		}
 		first := c
 		if err := e2eRun(&first, runsc, kit, tmp); err != nil {
 			out.Close()

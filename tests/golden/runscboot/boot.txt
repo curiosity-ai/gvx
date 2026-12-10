@@ -424,3 +424,43 @@ case ckp nvcollect {"linux":{}}
 nvcollect got=false minors=[] err=""
 case ckp nvcollect {"linux":{"devices":[{"path":"/dev/nvidia0","type":"c","major":195,"minor":0},{"path":"/dev/nvidia3","type":"c","major":195,"minor":3},{"path":"/dev/nvidiactl","type":"c","major":195,"minor":255},{"path":"/dev/nvidia9","type":"b","major":195,"minor":9},{"path":"/dev/x","type":"c","major":10,"minor":1},{"path":"/dev/nvidia247","type":"c","major":195,"minor":247},{"path":"/dev/nvidia248","type":"c","major":195,"minor":248}]}}
 nvcollect got=true minors=[0 3 247] err=""
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["c1","/",0,10,0],["c1","/tmp",10,30,8192]],"tmpfs":[["c1","/",0,100],["c1","/tmp",100,300]],"pm":30,"tar":300}],"ops":[["mf","c1","/","c1"],["tar","c1","/","c1"],["mf","c1","/tmp","c1"],["tar","c1","/tmp","c1"],["mf","c1","/x","c1"],["tar","c2","/","c2"],["done","c1",""],["done","c1",""],["wait","c1"],["wait","c3"]]}
+fsr mf n=10 first=0 off=0 pf=true | tar n=100 first=0 | mf n=20 first=10 off=8192 pf=true | tar n=200 first=100 | mf none | tar none | done | done | wait err="" | wait err="no filesystems restored for container c3"
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["","/",0,5,0]],"tmpfs":[["","/",0,7]],"pm":5,"tar":7}],"ops":[["mf","app","/","app"],["tar","app","/","app"],["done","app","boom"],["wait","app"]]}
+fsr mf n=5 first=0 off=0 pf=true | tar n=7 first=0 | done | wait err="boom"
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["a","/d",0,5,0],["b","/d",5,9,4096]],"pm":9,"tar":0}],"ops":[["mf","","/d","x"],["wait","x"],["mf","a","/d","a"],["mf","c","/d","c"]]}
+fsr mf err="ambiguous MemoryFile match for ResourceID /d (matches both ...)" | wait err="ambiguous MemoryFile match for ResourceID /d (matches both ...)" | mf n=5 first=0 off=0 pf=true | mf none
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["c","/",5,4,0],["c","/a",0,50,0],["c","/b",0,5,100]],"tmpfs":[["c","/",9,3],["c","/a",0,99]],"pm":10,"tar":10}],"ops":[["mf","c","/","c"],["wait","c"],["mf","c","/a","c2"],["mf","c","/b","c3"],["tar","c","/","c4"],["tar","c","/a","c5"],["wait","c5"]]}
+fsr mf err="MemoryFile \"c:/\" has invalid pages metadata range [5, 4) for file size 10" | wait err="MemoryFile \"c:/\" has invalid pages metadata range [5, 4) for file size 10" | mf err="MemoryFile \"c:/a\" has invalid pages metadata range [0, 50) for file size 10" | mf err="MemoryFile \"c:/b\" pages offset 100 is not page-aligned (page size 4096)" | tar err="tmpfs \"c:/\" has invalid tar range [9, 3) for multi-tar file size 10" | tar err="tmpfs \"c:/a\" has invalid tar range [0, 99) for multi-tar file size 10" | wait err="tmpfs \"c:/a\" has invalid tar range [0, 99) for multi-tar file size 10"
+case ckp fsr {"b":[{"v":2,"ps":4096,"e":"little","pm":0,"tar":0}],"ops":[["mf","c","/","c"],["tar","c","/","c"],["wait","c"]]}
+fsr mf err="bundle 0: unsupported filesystem checkpoint version: 2" | tar err="bundle 0: unsupported filesystem checkpoint version: 2" | wait err="bundle 0: unsupported filesystem checkpoint version: 2"
+case ckp fsr {"b":[{"v":1,"ps":8192,"e":"little","pm":0,"tar":0}],"ops":[["wait","c"]]}
+fsr wait err="bundle 0: filesystem checkpoint page size 8192 does not match current page size 4096"
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"big","pm":0,"tar":0}],"ops":[["wait","c"]]}
+fsr wait err="bundle 0: filesystem checkpoint endianness \"big\" does not match current endianness \"little\""
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["c","/",0,1,0],["c","/",1,2,0]],"pm":2,"tar":0}],"ops":[["wait","c"]]}
+fsr wait err="bundle 0: duplicate MemoryFile ResourceID \"c:/\" in filesystem checkpoint"
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["c","/",0,1,0]],"pm":2,"tar":0},{"v":1,"ps":4096,"e":"little","tmpfs":[["c","/",0,1]],"pm":0,"tar":2}],"ops":[["mf","c","/","c"]]}
+fsr mf err="bundle 1: ResourceID \"c:/\" appears in multiple filesystem checkpoint bundles"
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["c","/",0,1,0]],"tmpfs":[["c","/",0,2]],"pm":2,"tar":2},{"v":0,"ps":4096,"e":"little","mfs":[["c","/b",1,2,4096]],"tmpfs":[["c","/b",1,2]],"pm":2,"tar":2}],"ops":[["mf","c","/","c"],["tar","c","/","c"],["mf","c","/b","c"],["tar","c","/b","c"],["done","c",""],["done","c",""],["wait","c"]]}
+fsr mf n=1 first=0 off=0 pf=true | tar n=2 first=0 | mf n=1 first=1 off=4096 pf=true | tar n=1 first=1 | done | done | wait err=""
+case ckp fsropts 0
+fsropts n=0 err="got 0 files in -fs-restore-fds, want a positive multiple of 4"
+case ckp fsropts 3
+fsropts n=0 err="got 3 files in -fs-restore-fds, want a positive multiple of 4"
+case ckp fsropts 4
+fsropts n=1 err=""
+case ckp fsropts 8
+fsropts n=2 err=""
+case ckp fssaveopts null 4 false
+fssaveopts n=1 exit=false version=true paths=null
+case ckp fssaveopts null 3 false
+fssaveopts err="got 3 files, want 4"
+case ckp fssaveopts ["/a","c:/b"] 4 false
+fssaveopts n=1 exit=false version=true paths=[{"container_name":"","path":"/a"},{"container_name":"c","path":"/b"}]
+case ckp fssaveopts ["x=/a","y=/b"] 8 false
+fssaveopts n=2 exit=true version=true paths=[{"container_name":"","path":"/a"}];[{"container_name":"","path":"/b"}]
+case ckp fssaveopts ["x=/a","y=/b"] 4 false
+fssaveopts err="got 4 files, want 8"
+case ckp fssaveopts ["x=/a"] 1 true
+fssaveopts err="multi-bundle or prefixed filesystem checkpoint is not supported with checkpoint gofer"

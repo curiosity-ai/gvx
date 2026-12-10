@@ -28,6 +28,32 @@ public sealed partial class MemoryFile
     public void LoadFrom(IContext ctx, Stream r, LoadOpts? opts = null)
     {
         opts ??= new LoadOpts();
+        if (opts.DoneCallback is not { } done)
+        {
+            LoadFromImpl(r, opts);
+            return;
+        }
+        try
+        {
+            LoadFromImpl(r, opts);
+        }
+        catch (Exception e)
+        {
+            done(e);
+            throw;
+        }
+        done(null);
+    }
+
+    /// <summary>
+    /// Reports whether asynchronous page loading runs or failed (Go:
+    /// IsAsyncLoading). The port loads pages inside LoadFrom, so it is
+    /// always false.
+    /// </summary>
+    public bool IsAsyncLoading() => false;
+
+    private void LoadFromImpl(Stream r, LoadOpts opts)
+    {
         Span<byte> lengthBuf = stackalloc byte[8];
         if (!ReadFull(r, lengthBuf))
         {

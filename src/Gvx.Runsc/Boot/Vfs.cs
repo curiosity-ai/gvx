@@ -792,11 +792,40 @@ public sealed partial class Loader
             };
             if (filestoreFD is not null)
             {
-                tmpfsOpts.MemoryFile = CreatePrivateMemoryFile(filestoreFD, new Gvx.Sentry.Checkpoint.ResourceID(c.ContainerName, dst));
+                // Create the memory file of a disk-backed overlay.
+                var resourceID = new Gvx.Sentry.Checkpoint.ResourceID(c.ContainerName, dst);
+                Gvx.Sentry.Pgalloc.MemoryFile mf;
+                try
+                {
+                    (mf, _) = CreatePrivateMemoryFile(filestoreFD, resourceID, c.ContainerID, FsRestore);
+                }
+                catch (InvalidOperationException e)
+                {
+                    throw new InvalidOperationException($"failed to create memory file for overlay: {e.Message}", e);
+                }
+                tmpfsOpts.MemoryFile = mf;
+                Stream? sourceTar;
+                try
+                {
+                    sourceTar = FsRestore.TmpfsSourceTarOrNone(resourceID, c.ContainerID);
+                }
+                catch (InvalidOperationException e)
+                {
+                    mf.Destroy();
+                    throw new InvalidOperationException($"failed to get tar archive from filesystem checkpoint: {e.Message}", e);
+                }
+                if (sourceTar is not null)
+                {
+                    Log.Infof($"Loading filesystem checkpoint tree for {GoText.Quote(resourceID.ToString())}");
+                    tmpfsOpts.SourceTar = sourceTar;
+                    tmpfsOpts.SourceTarFSCheckpoint = true;
+                }
             }
+            // The rootfs upper tar file, if any, fills the upper tmpfs of the
+            // root's overlay.
             if (rootfsUpperTarFD is not null)
             {
-                throw new InvalidOperationException("rootfs upper tar files are not ported");
+                tmpfsOpts.SourceTar = new Gvx.Fd.FDStream(rootfsUpperTarFD);
             }
             upperOpts.GetFilesystemOptions.InternalData = tmpfsOpts;
             if (K.VFS().MountDisconnected(ctx, creds, "", TmpfsPkg.Name, upperOpts, out VfsMount? upper) is var uerr && uerr != Errno.NOERRNO)
@@ -1161,7 +1190,7 @@ public sealed partial class Loader
         MountOptions opts;
         try
         {
-            (fsName, opts) = GetMountNameAndOptions(spec, conf, submount, ProductName, c.ContainerName, c.ContainerID, RdmaSysfs);
+            (fsName, opts) = GetMountNameAndOptions(spec, conf, submount, ProductName, c.ContainerName, c.ContainerID, RdmaSysfs, FsRestore);
         }
         catch (InvalidOperationException e)
         {
@@ -1252,7 +1281,7 @@ public sealed partial class Loader
     /// The filesystem name and mount options of a mount (Go:
     /// getMountNameAndOptions). An empty name skips the mount.
     /// </summary>
-    internal static (string FsName, MountOptions Opts) GetMountNameAndOptions(Spec spec, Config conf, MountInfo m, string productName, string containerName, string containerID, Gvx.Rdma.Snapshot? rdmaSysfs = null)
+    internal static (string FsName, MountOptions Opts) GetMountNameAndOptions(Spec spec, Config conf, MountInfo m, string productName, string containerName, string containerID, Gvx.Rdma.Snapshot? rdmaSysfs = null, FsRestore? fsr = null)
     {
         _ = containerID;
         string fsName = m.Mount.Type;
@@ -1287,13 +1316,43 @@ public sealed partial class Loader
                 if (m.FilestoreFD is not null)
                 {
                     var resourceID = new Gvx.Sentry.Checkpoint.ResourceID(containerName, m.Mount.Destination);
-                    internalData = new Gvx.Sentry.Fsimpl.Tmpfs.FilesystemOpts
+                    Gvx.Sentry.Pgalloc.MemoryFile mf;
+                    try
                     {
-                        MemoryFile = CreatePrivateMemoryFile(m.FilestoreFD, resourceID),
+                        (mf, _) = CreatePrivateMemoryFile(m.FilestoreFD, resourceID, containerID, fsr);
+                    }
+                    catch (InvalidOperationException e)
+                    {
+                        throw new InvalidOperationException($"failed to create memory file for tmpfs: {e.Message}", e);
+                    }
+                    m.FilestoreFD = null;
+                    var tmpfsOpts = new Gvx.Sentry.Fsimpl.Tmpfs.FilesystemOpts
+                    {
+                        MemoryFile = mf,
                         // If a mount is being overlaid with tmpfs, it should not be limited by the default size limit.
                         DisableDefaultSizeLimit = true,
                         TarNanosecondTimestamps = conf.TarTimestampResolution == TarTimestampResolution.Nanoseconds,
                     };
+                    Stream? sourceTar;
+                    try
+                    {
+                        sourceTar = fsr.TmpfsSourceTarOrNone(resourceID, containerID);
+                    }
+                    catch (InvalidOperationException e)
+                    {
+                        if (!mf.IsAsyncLoading())
+                        {
+                            mf.Destroy();
+                        }
+                        throw new InvalidOperationException($"failed to get tar archive from filesystem checkpoint: {e.Message}", e);
+                    }
+                    if (sourceTar is not null)
+                    {
+                        Log.Infof($"Loading filesystem checkpoint tree for {GoText.Quote(resourceID.ToString())}");
+                        tmpfsOpts.SourceTar = sourceTar;
+                        tmpfsOpts.SourceTarFSCheckpoint = true;
+                    }
+                    internalData = tmpfsOpts;
                 }
                 break;
             case Sentryapi.Sentryapi.Bind:
@@ -1385,8 +1444,54 @@ public sealed partial class Loader
         return mountOpts;
     }
 
-    // Go: createPrivateMemoryFile, without filesystem checkpoint restore.
-    private static Gvx.Sentry.Pgalloc.MemoryFile CreatePrivateMemoryFile(HostFD file, Gvx.Sentry.Checkpoint.ResourceID resourceID)
+    // Go: createPrivateMemoryFile. Creates a private MemoryFile over file,
+    // which it takes, and loads it from the filesystem checkpoint when fsr
+    // holds one for resourceID. Returns whether it was loaded.
+    internal static (Gvx.Sentry.Pgalloc.MemoryFile Mf, bool Loaded) CreatePrivateMemoryFile(HostFD file, Gvx.Sentry.Checkpoint.ResourceID resourceID, string cid, FsRestore? fsr)
+    {
+        long fd = file.Release();
+        bool closeFile = true;
+        try
+        {
+            (Stream? pagesMetadataReader, Gvx.Sentry.Pgalloc.LoadOpts? loadOpts) = fsr.MemoryFileLoadArgsOrNone(resourceID, cid);
+            bool loaded = pagesMetadataReader is not null;
+            Gvx.Sentry.Pgalloc.MemoryFile mf;
+            try
+            {
+                mf = NewPrivateMemoryFile(fd, resourceID);
+            }
+            catch (InvalidOperationException e)
+            {
+                loadOpts?.DoneCallback?.Invoke(e);
+                throw;
+            }
+            closeFile = false;
+            if (loaded)
+            {
+                Log.Infof($"Loading filesystem checkpoint data for {GoText.Quote(resourceID.ToString())}");
+                try
+                {
+                    mf.LoadFrom(Gvx.Context.Background(), pagesMetadataReader!, loadOpts);
+                }
+                catch (Gvx.State.StateException e)
+                {
+                    mf.Destroy();
+                    throw new InvalidOperationException(e.Message, e);
+                }
+            }
+            return (mf, loaded);
+        }
+        finally
+        {
+            if (closeFile)
+            {
+                Gvx.Interop.Posix.Close((int)fd);
+            }
+        }
+    }
+
+    // The MemoryFile of createPrivateMemoryFile. The file takes fd on success.
+    private static Gvx.Sentry.Pgalloc.MemoryFile NewPrivateMemoryFile(long fd, Gvx.Sentry.Checkpoint.ResourceID resourceID)
     {
         var mfOpts = new Gvx.Sentry.Pgalloc.MemoryFileOpts
         {
@@ -1400,10 +1505,8 @@ public sealed partial class Loader
             DisableIMAWorkAround = true,
             ResourceID = resourceID,
         };
-        long fd = file.Release();
         if (Gvx.Sentry.Pgalloc.MemoryFile.NewMemoryFile(fd, mfOpts, out var mf) is var err && err != Errno.NOERRNO)
         {
-            Gvx.Interop.Posix.Close((int)fd);
             throw new InvalidOperationException(err.Message());
         }
         return mf!;
@@ -1775,7 +1878,7 @@ public sealed partial class Loader
         MountOptions opts;
         try
         {
-            (fsName, opts) = GetMountNameAndOptions(spec, conf, mntInfo, ProductName, c.ContainerName, c.ContainerID, RdmaSysfs);
+            (fsName, opts) = GetMountNameAndOptions(spec, conf, mntInfo, ProductName, c.ContainerName, c.ContainerID, RdmaSysfs, FsRestore);
         }
         finally
         {

@@ -311,6 +311,24 @@ public sealed class SandboxE2ETests
                 got[i] = (0, "", "");
                 continue;
             }
+            if (c.Steps[i].Args[0] == "__wait")
+            {
+                // Waits until the stdout of an earlier step holds a text:
+                // __wait STEP TEXT SECONDS.
+                File.WriteAllText(outFile, "");
+                File.WriteAllText(errFile, "");
+                string watched = Path.Combine(caseDir, $"step{c.Steps[i].Args[1]}.out");
+                int seconds = int.Parse(c.Steps[i].Args[3], System.Globalization.CultureInfo.InvariantCulture);
+                for (DateTime deadline = DateTime.UtcNow.AddSeconds(seconds); DateTime.UtcNow < deadline; Thread.Sleep(100))
+                {
+                    if (File.Exists(watched) && File.ReadAllText(watched).Contains(c.Steps[i].Args[2], StringComparison.Ordinal))
+                    {
+                        break;
+                    }
+                }
+                got[i] = (0, "", "");
+                continue;
+            }
             List<string> args = ["--root=" + root, "--platform=" + c.Platform, "--network=" + c.Network, .. c.Flags];
             if (Environment.GetEnvironmentVariable("GVX_SANDBOX_E2E_DEBUG") is { Length: > 0 })
             {

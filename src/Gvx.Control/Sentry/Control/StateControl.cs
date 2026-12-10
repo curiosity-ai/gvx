@@ -489,8 +489,8 @@ public static class StateControl
         throw new InvalidOperationException($"failed to find process associated with container {containerID}");
     }
 
-    // A Stream over a stateio.BufWriter, which it closes.
-    private sealed class BufWriterStream(BufWriter w) : Stream
+    /// <summary>A Stream over a stateio.BufWriter, which it closes.</summary>
+    public sealed class BufWriterStream(BufWriter w) : Stream
     {
         private bool _closed;
 

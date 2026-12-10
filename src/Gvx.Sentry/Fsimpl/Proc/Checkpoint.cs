@@ -1,10 +1,10 @@
 // Port of pkg/sentry/fsimpl/proc/checkpoint.go: the /proc/gvisor directory.
 //
 // /proc/gvisor/checkpoint waits for the kernel's next checkpoint generation
-// and its writes start a save through the kernel's Saver. The port saves no
-// open checkpoint file descriptions, and /proc/gvisor/fscheckpoint keeps the
-// behavior of a kernel without filesystem checkpoints: reads would block and
-// writes fail with ENXIO.
+// and its writes start a save through the kernel's Saver. Writes to
+// /proc/gvisor/fscheckpoint start a filesystem checkpoint through the
+// Saver, and its reads wait for the outcome. The port saves no open
+// checkpoint file descriptions.
 
 using System.Buffers;
 using Gvx.Abi;
@@ -104,6 +104,13 @@ internal sealed partial class CheckpointInode : KInode
     /// <inheritdoc/>
     public override Errno Open(IContext ctx, ResolvingPath rp, KDentry d, OpenOptions opts, out FileDescription? fd)
     {
+        if (!IsCheckpoint)
+        {
+            var ffd = new FSCheckpointFD(this, K!);
+            ffd.VFSFileDescription().Init(ffd, opts.Flags, rp.Credentials(), rp.Mount(), d.VFSDentry(), new FileDescriptionOptions { DenyPWrite = true, UseDentryMetadata = true });
+            fd = ffd.VFSFileDescription();
+            return Errno.NOERRNO;
+        }
         var cfd = new CheckpointFD(this);
         if (IsCheckpoint && K is not null)
         {
@@ -314,4 +321,178 @@ internal sealed partial class SpecEnvironData(KernelT k, string containerName) :
         }
         return Errno.NOERRNO;
     }
+}
+
+/// <summary>The file description of /proc/gvisor/fscheckpoint (Go fsCheckpointFile).</summary>
+internal sealed class FSCheckpointFD(CheckpointInode inode, KernelT k) : FileDescriptionImpl
+{
+    // Go: fsSaveUnstarted, fsSaveStarted, and fsSaveFinished.
+    private const int FsSaveUnstarted = 0;
+    private const int FsSaveStarted = 1;
+    private const int FsSaveFinished = 2;
+
+    private readonly FileDescription _vfsfd = new();
+    private readonly Queue _q = new();
+    private readonly System.Threading.Lock _mu = new();
+    private int _state;
+
+    // Immutable once _state is FsSaveFinished.
+    private string _result = "";
+    private long _off;
+
+    public FileDescription VFSFileDescription() => _vfsfd;
+
+    internal CheckpointInode Inode => inode;
+
+    /// <inheritdoc/>
+    public override void Release(IContext ctx)
+    {
+    }
+
+    /// <inheritdoc/>
+    public override Errno PRead(IContext ctx, IOSequence dst, long offset, ReadOptions opts, out long n)
+    {
+        n = 0;
+        if (Volatile.Read(ref _state) != FsSaveFinished)
+        {
+            return Errno.EWOULDBLOCK;
+        }
+        if (offset >= _result.Length)
+        {
+            return GoErr.EOF;
+        }
+        byte[] b = System.Text.Encoding.ASCII.GetBytes(_result[(int)offset..]);
+        Errno err = dst.CopyOut(ctx, b, out int c);
+        n = c;
+        return err;
+    }
+
+    /// <inheritdoc/>
+    public override Errno Read(IContext ctx, IOSequence dst, ReadOptions opts, out long n)
+    {
+        lock (_mu)
+        {
+            Errno err = PRead(ctx, dst, _off, opts, out n);
+            _off += n;
+            return err;
+        }
+    }
+
+    /// <summary>Starts a filesystem checkpoint when "1" is written (Go Write).</summary>
+    public override Errno Write(IContext ctx, IOSequence src, WriteOptions opts, out long n)
+    {
+        n = 0;
+        if (src.NumBytes > 2)
+        {
+            return Errno.EINVAL;
+        }
+        if (src.NumBytes == 0)
+        {
+            return Errno.NOERRNO;
+        }
+        Span<byte> buf = stackalloc byte[2];
+        Errno err = src.CopyIn(ctx, buf, out int c);
+        if (err != Errno.NOERRNO)
+        {
+            return err;
+        }
+        // Accept a new line at the end to allow `echo 1`.
+        ReadOnlySpan<byte> input = buf[..c];
+        if (!input.SequenceEqual("1"u8) && !input.SequenceEqual("1\n"u8))
+        {
+            return Errno.EINVAL;
+        }
+        if (Volatile.Read(ref _state) != FsSaveUnstarted || Interlocked.CompareExchange(ref _state, FsSaveStarted, FsSaveUnstarted) != FsSaveUnstarted)
+        {
+            return Errno.EBUSY;
+        }
+        if (k.Saver() is not { } saver)
+        {
+            _result = "error\n";
+            Volatile.Write(ref _state, FsSaveFinished);
+            // Consistent with runsc/boot.Loader.SaveAsync.
+            return Errno.ENXIO;
+        }
+        Log.Infof($"Filesystem checkpoint saving triggered by user");
+        var t = new Thread(() =>
+        {
+            if (saver.FSSave() is { } serr)
+            {
+                Log.Warningf($"Filesystem checkpoint saving failed: {serr.Message}");
+                _result = "error\n";
+            }
+            else
+            {
+                Log.Infof($"Filesystem checkpoint saving succeeded");
+                _result = "resume\n";
+            }
+            Volatile.Write(ref _state, FsSaveFinished);
+            _q.Notify(EventMask.ReadableEvents);
+        })
+        { IsBackground = true, Name = "fscheckpoint-save" };
+        t.Start();
+        n = c;
+        return Errno.NOERRNO;
+    }
+
+    /// <inheritdoc/>
+    public override Errno Seek(IContext ctx, long offset, int whence, out long result)
+    {
+        result = 0;
+        if (Volatile.Read(ref _state) != FsSaveFinished)
+        {
+            return Errno.EWOULDBLOCK;
+        }
+        lock (_mu)
+        {
+            switch (whence)
+            {
+                case Linux.SEEK_SET:
+                    break;
+                case Linux.SEEK_CUR:
+                    offset += _off;
+                    break;
+                case Linux.SEEK_END:
+                    offset += _result.Length;
+                    break;
+                default:
+                    return Errno.EINVAL;
+            }
+            if (offset < 0)
+            {
+                return Errno.EINVAL;
+            }
+            _off = offset;
+            result = offset;
+            return Errno.NOERRNO;
+        }
+    }
+
+    /// <summary>Unused: the description uses the dentry's metadata (Go DentryMetadataFileDescriptionImpl).</summary>
+    public override Errno Stat(IContext ctx, StatOptions opts, out Statx stat)
+    {
+        stat = default;
+        return DentryMetadataFileDescriptionImpl.Stat();
+    }
+
+    /// <summary>Unused: the description uses the dentry's metadata (Go DentryMetadataFileDescriptionImpl).</summary>
+    public override Errno SetStat(IContext ctx, SetStatOptions opts) => DentryMetadataFileDescriptionImpl.SetStat();
+
+    /// <inheritdoc/>
+    public override EventMask Readiness(EventMask mask) => Volatile.Read(ref _state) switch
+    {
+        FsSaveUnstarted => EventMask.WritableEvents,
+        FsSaveFinished => EventMask.ReadableEvents,
+        _ => 0,
+    };
+
+    /// <inheritdoc/>
+    public override Errno EventRegister(Entry e)
+    {
+        _q.EventRegister(e);
+        return Errno.NOERRNO;
+    }
+
+    /// <inheritdoc/>
+    public override void EventUnregister(Entry e) => _q.EventUnregister(e);
 }
