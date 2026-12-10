@@ -471,15 +471,28 @@ public sealed partial class Sandbox
                 {
                     st.SendEvent(notify.Token, "rpcfs.detached", new Dictionary<string, string> { ["target"] = e.Target, ["reason"] = "checkpoint" });
                 }
-                catch (Exception ex) when (ex is IOException or OperationCanceledException or Gvx.GvxControl.ProtoException or ObjectDisposedException)
+                catch (Exception ex) when (IsStreamSendError(ex))
                 {
                 }
-                st.CloseEvents();
+                try
+                {
+                    st.CloseEvents();
+                }
+                catch (Exception ex) when (IsStreamSendError(ex))
+                {
+                }
             }
             e.Handle?.DetachClient();
             e.Cancel?.Invoke();
         }
     }
+
+    // The errors a send on a control stream reports: Go ignores them in
+    // detachRPCMountsForStop. A stream whose peer already ended it throws
+    // the RunscException of ControlErrors.Wrap, so catching only
+    // ProtoException let it escape with the guest paused.
+    private static bool IsStreamSendError(Exception ex) =>
+        ex is Gvx.Runsc.RunscException or IOException or OperationCanceledException or ObjectDisposedException;
 
     // Go: guestNICCount.
     private int GuestNICCount()
