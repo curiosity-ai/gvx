@@ -1,7 +1,6 @@
 // Port of pkg/sentry/devices/nvproxy/version.go: the registry of supported
 // driver ABIs. The tables were converted mechanically from Go's Init. The
-// DriverABIInfo tables (getInfo, SupportedIoctls) are not ported; only
-// tools read them.
+// DriverABIInfo tables (getInfo, SupportedIoctls) are in AbiInfo.cs.
 
 using Gvx.Abi.Nvgpu;
 using Gvx.Sentry.Devices.Nvproxy.Nvconf;
