@@ -826,6 +826,13 @@ public sealed partial class Sandbox
                 }
             }
         }
+        foreach (SandboxServeMount sm in _serveMounts)
+        {
+            if (sm.HostPath.Length != 0)
+            {
+                list.Add(new HostMount { Path = sm.HostPath, ReadOnly = sm.Mount.ReadOnly, File = sm.SingleFile });
+            }
+        }
         return list;
     }
 
@@ -835,6 +842,13 @@ public sealed partial class Sandbox
         foreach (SandboxMount m in _mounts)
         {
             if (m.Workspace is not null || (m.Mount.Kind != MountKind.Tmpfs && m.Mount.Kind != MountKind.Overlay && m.Volume is null))
+            {
+                return true;
+            }
+        }
+        foreach (SandboxServeMount sm in _serveMounts)
+        {
+            if (sm.HostPath.Length != 0)
             {
                 return true;
             }

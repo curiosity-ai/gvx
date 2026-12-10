@@ -23,6 +23,7 @@ string memory = "";
 var layers = new List<string>();
 var mounts = new List<string>();
 var volumes = new List<string>();
+var serves = new List<string>();
 var tmpfs = new List<string>();
 var envs = new List<string>();
 var unixFwds = new List<string>();
@@ -115,6 +116,7 @@ while (i < args.Length)
         case "layer": layers.Add(value); break;
         case "mount": mounts.Add(value); break;
         case "volume": volumes.Add(value); break;
+        case "serve": serves.Add(value); break;
         case "tmpfs": tmpfs.Add(value); break;
         case "env": envs.Add(value); break;
         case "volume-dir": cfg.VolumeDir = value; break;
@@ -184,6 +186,18 @@ foreach ((List<string> specs, string stage, Func<string, Mount> parse) in new (L
         {
             Fail(stage, e.Message);
         }
+    }
+}
+
+foreach (string s in serves)
+{
+    try
+    {
+        (cfg.ServeMounts ??= []).Add(GvxSdk.ParseServeMount(s));
+    }
+    catch (GvxException e)
+    {
+        Fail("serve", e.Message);
     }
 }
 
