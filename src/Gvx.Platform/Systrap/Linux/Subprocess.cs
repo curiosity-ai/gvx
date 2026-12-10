@@ -22,11 +22,10 @@ using Gvx.Sentry.Pgalloc;
 using Gvx.Sentry.Platform.Systrap.Sysmsg;
 using Gvx.Sentry.Usage;
 using Amd64Context = Gvx.Sentry.Arch.Amd64.Context64;
+using Arm64Context = Gvx.Sentry.Arch.Arm64.Context64;
 using LinuxAbi = Gvx.Abi.Linux;
-using Registers = Gvx.Abi.Amd64.PtraceRegs;
 using SysmsgPkg = Gvx.Sentry.Platform.Systrap.Sysmsg.Sysmsg;
 using TaskContext = Gvx.IContext;
-using ThreadContext = Gvx.Sentry.Platform.Systrap.Sysmsg.ThreadContextAmd64;
 
 namespace Gvx.Sentry.Platform.Systrap;
 
@@ -213,7 +212,7 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
     private long _refCount;
 
     /// <summary>The registers that reset the segment registers of guest code (Go: sysmsgInitRegs).</summary>
-    public Registers SysmsgInitRegs;
+    public HostRegs SysmsgInitRegs;
 
     /// <summary>Protects context allocation (Go: mu).</summary>
     public readonly Lock Mu = new();
@@ -748,8 +747,8 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
         for (ulong i = 0; i < MaxGuestContexts; i++)
         {
             nint addr = ThreadContextAddr(i);
-            ref ThreadContext tc = ref HostMemory.Ref<ThreadContext>(addr);
-            if (tc.Tail.CompareAndSwapState(ContextState.None, ContextState.UnexpectedDeath))
+            ref ThreadContextTail tail = ref HostMemory.Ref<ThreadContextTail>(addr + SharedContext.TailOffset(LinuxArch.IsArm64));
+            if (tail.CompareAndSwapState(ContextState.None, ContextState.UnexpectedDeath))
             {
                 nint state = addr + (nint)Unsafe_StateOffset;
                 FutexHost.Wake(state, 1);
@@ -761,10 +760,10 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
 
     private static long StateOffset()
     {
-        var tc = new ThreadContext[1];
-        return System.Runtime.CompilerServices.Unsafe.ByteOffset(
-            ref System.Runtime.CompilerServices.Unsafe.As<ThreadContext, byte>(ref tc[0]),
-            ref System.Runtime.CompilerServices.Unsafe.As<ContextState, byte>(ref tc[0].Tail.State));
+        var t = new ThreadContextTail[1];
+        return SharedContext.TailOffset(LinuxArch.IsArm64) + System.Runtime.CompilerServices.Unsafe.ByteOffset(
+            ref System.Runtime.CompilerServices.Unsafe.As<ThreadContextTail, byte>(ref t[0]),
+            ref System.Runtime.CompilerServices.Unsafe.As<ContextState, byte>(ref t[0].State));
     }
 
     // Go: subprocess_destroy_xplat.go.
@@ -871,17 +870,13 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
     /// switchToApp). Returns true for a syscall; patch is true when the
     /// syscall instruction can become a function call.
     /// </summary>
-    public bool SwitchToApp(SystrapContext c, Amd64Context ac, out bool patch, out AccessType at, out ContextError? err)
+    public bool SwitchToApp(SystrapContext c, IArchContext ac, out bool patch, out AccessType at, out ContextError? err)
     {
         patch = false;
         at = AccessType.NoAccess;
         err = null;
-        ref Registers regs = ref ac.Regs;
-        ResetSysemuRegs(ref regs);
         SharedContext ctx = c.SharedContext!;
-        ref ThreadContext shared = ref ctx.Shared;
-        shared.Regs = regs;
-        RestoreArchSpecificState(ref shared, ac);
+        PushRegs(ctx, ac);
 
         // Check for interrupts, and make future ones signal the context.
         if (!c.InterruptForwarder.Enable())
@@ -925,10 +920,10 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
             }
 
             // Copy the register state locally.
-            regs = shared.Regs;
+            PullRegs(ctx, ac);
             c.NeedToPullFullState = true;
             // The signal came from the kernel or from this process.
-            c.SignalInfo = shared.Tail.SignalInfo;
+            c.SignalInfo = ctx.Tail.SignalInfo;
             if (ctxState == ContextState.SyscallCanBePatched)
             {
                 ctxState = ContextState.Syscall;
@@ -937,14 +932,23 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
             if (ctxState == ContextState.Syscall || ctxState == ContextState.SyscallTrap)
             {
                 c.FaultAccess.Reset();
-                if (MaybePatchSignalInfo(ref regs, ref c.SignalInfo))
+                if (!LinuxArch.IsArm64)
                 {
-                    patch = false;
-                    at = AccessType.ExecuteOnly;
-                    return false;
+                    ref Abi.Amd64.PtraceRegs regs = ref ((Amd64Context)ac).Regs;
+                    if (MaybePatchSignalInfo(ref regs, ref c.SignalInfo))
+                    {
+                        patch = false;
+                        at = AccessType.ExecuteOnly;
+                        return false;
+                    }
+                    // Ptrace puts -ENOSYS in rax on syscall-enter-stop.
+                    regs.Rax = regs.Orig_rax;
                 }
-                // Ptrace puts -ENOSYS in rax on syscall-enter-stop.
-                regs.Rax = regs.Orig_rax;
+                else
+                {
+                    // arm64 has no vsyscall emulation (Go: maybePatchSignalInfo).
+                    SystrapArm64.UpdateSyscallRegs(ref ((Arm64Context)ac).Regs, ctxState);
+                }
                 at = AccessType.NoAccess;
                 return true;
             }
@@ -957,8 +961,8 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
             patch = false;
             if (c.SignalInfo.Signo == LinuxAbi.SIGSEGV)
             {
-                at = SigErrorToAccessType(shared.Tail.SigError);
-                at = c.FaultAccess.Infer(at, ref shared.Tail.SigError, ac.IP(), in c.SignalInfo);
+                at = LinuxArch.SigErrorToAccessType(ctx.Tail.SigError);
+                at = c.FaultAccess.Infer(at, ref ctx.Tail.SigError, ac.IP(), in c.SignalInfo);
             }
             return false;
         }
@@ -993,22 +997,62 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
         return new ContextError(new InvalidOperationException("systrap unexpected death"), Errno.ECHILD);
     }
 
-    /// <summary>Copies the segment registers of the stub (Go: resetSysemuRegs).</summary>
-    private void ResetSysemuRegs(ref Registers regs)
+    /// <summary>
+    /// Copies the registers of the task into the shared context (Go: the
+    /// start of switchToApp, with resetSysemuRegs and restoreArchSpecificState).
+    /// </summary>
+    private void PushRegs(SharedContext ctx, IArchContext ac)
     {
-        regs.Cs = SysmsgInitRegs.Cs;
-        regs.Ss = SysmsgInitRegs.Ss;
-        regs.Ds = SysmsgInitRegs.Ds;
-        regs.Es = SysmsgInitRegs.Es;
-        regs.Fs = SysmsgInitRegs.Fs;
-        regs.Gs = SysmsgInitRegs.Gs;
+        if (LinuxArch.IsArm64)
+        {
+            var a = (Arm64Context)ac;
+            ctx.SharedArm64.Regs = a.Regs.PtraceRegs;
+            // Go: restoreArchSpecificState on arm64.
+            ctx.Tail.TLS = a.TLS();
+            return;
+        }
+        var x = (Amd64Context)ac;
+        ref Abi.Amd64.PtraceRegs regs = ref x.Regs;
+        ResetSysemuRegs(ref regs);
+        ref ThreadContextAmd64 shared = ref ctx.SharedAmd64;
+        shared.Regs = regs;
+        RestoreArchSpecificState(ref shared, x);
+    }
+
+    /// <summary>Copies the registers of the shared context into the task (Go: the end of switchToApp, with retrieveArchSpecificState).</summary>
+    private static void PullRegs(SharedContext ctx, IArchContext ac)
+    {
+        if (LinuxArch.IsArm64)
+        {
+            var a = (Arm64Context)ac;
+            a.Regs.PtraceRegs = ctx.SharedArm64.Regs;
+            ulong tls = ctx.Tail.TLS;
+            if (!a.SetTLS(tls))
+            {
+                throw new InvalidOperationException($"ac.SetTLS({tls}) failed");
+            }
+            return;
+        }
+        ((Amd64Context)ac).Regs = ctx.SharedAmd64.Regs;
+    }
+
+    /// <summary>Copies the segment registers of the stub (Go: resetSysemuRegs).</summary>
+    private void ResetSysemuRegs(ref Abi.Amd64.PtraceRegs regs)
+    {
+        ref readonly Abi.Amd64.PtraceRegs init = ref SysmsgInitRegs.Amd64R;
+        regs.Cs = init.Cs;
+        regs.Ss = init.Ss;
+        regs.Ds = init.Ds;
+        regs.Es = init.Es;
+        regs.Fs = init.Fs;
+        regs.Gs = init.Gs;
     }
 
     /// <summary>
     /// Sets GsUsedByApp, so the signal handler restores GS where the guest
     /// may use it (Go: restoreArchSpecificState).
     /// </summary>
-    private void RestoreArchSpecificState(ref ThreadContext tc, Amd64Context ac)
+    private void RestoreArchSpecificState(ref ThreadContextAmd64 tc, Amd64Context ac)
     {
         bool usertrapDisabled = Usertrap is null || Usertrap.Disabled();
         bool appUsesGS = ac.GS() != 0;
@@ -1030,7 +1074,7 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
     /// Makes a SIGSYS of vsyscall emulation look like a SIGSEGV at the RIP
     /// (Go: maybePatchSignalInfo).
     /// </summary>
-    private static bool MaybePatchSignalInfo(ref Registers regs, ref SignalInfo si)
+    private static bool MaybePatchSignalInfo(ref Abi.Amd64.PtraceRegs regs, ref SignalInfo si)
     {
         if (SystrapPlatform.DisableSyscallPatching ||
             si.Addr() < LinuxAbi.Amd64.VSyscallStartAddr ||
@@ -1046,8 +1090,8 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
         return true;
     }
 
-    /// <summary>The access of a fault from the page fault error code (Go: sigErrorToAccessType).</summary>
-    private static AccessType SigErrorToAccessType(ulong sigError)
+    /// <summary>The access of a fault from the page fault error code (Go: sigErrorToAccessType on amd64).</summary>
+    internal static AccessType SigErrorToAccessTypeAmd64(ulong sigError)
     {
         if ((sigError & LinuxAbi.Amd64.X86_PF_WRITE) != 0)
         {
@@ -1065,15 +1109,19 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
     }
 
     /// <summary>Copies the FP state from the shared slot (Go: saveFPState).</summary>
-    public static void SaveFPState(SharedContext ctx, Amd64Context ac)
+    public static void SaveFPState(SharedContext ctx, IArchContext ac)
     {
-        int len = (int)SystrapPlatform.ArchState.FpLen();
-        Span<byte> dst = ac.FloatingPointData().CapacityBytes[..len];
-        ((ReadOnlySpan<byte>)ctx.Shared.FPState)[..len].CopyTo(dst);
+        int len = (int)SystrapPlatform.FpLen;
+        Span<byte> dst = FPBytes(ac)[..len];
+        ((ReadOnlySpan<byte>)ctx.FPState)[..len].CopyTo(dst);
     }
 
+    /// <summary>The FP state buffer of a task context of the host architecture.</summary>
+    private static Span<byte> FPBytes(IArchContext ac) =>
+        LinuxArch.IsArm64 ? ((Arm64Context)ac).FloatingPointData().CapacityBytes : ((Amd64Context)ac).FloatingPointData().CapacityBytes;
+
     /// <summary>Copies the FP state into the shared slot when the Sentry changed it (Go: restoreFPState).</summary>
-    private static void RestoreFPState(SharedContext ctx, SystrapContext c, Amd64Context ac)
+    private static void RestoreFPState(SharedContext ctx, SystrapContext c, IArchContext ac)
     {
         if (!c.NeedRestoreFPState)
         {
@@ -1081,8 +1129,8 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
         }
         c.NeedRestoreFPState = false;
         ctx.SetFPStateChanged();
-        int len = (int)SystrapPlatform.ArchState.FpLen();
-        ((ReadOnlySpan<byte>)ac.FloatingPointData().CapacityBytes[..len]).CopyTo(ctx.Shared.FPState);
+        int len = (int)SystrapPlatform.FpLen;
+        ((ReadOnlySpan<byte>)FPBytes(ac)[..len]).CopyTo(ctx.FPState);
     }
 
     /// <summary>Waits until a stub thread hands the context back (Go: waitOnState).</summary>
@@ -1275,7 +1323,7 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
     }
 
     /// <summary>Copies the FP state of the context (Go: subprocess.PullFullState).</summary>
-    public void PullFullState(SystrapContext c, Amd64Context ac)
+    public void PullFullState(SystrapContext c, IArchContext ac)
     {
         SharedContext? sc = c.SharedContext;
         if (!SharedContext.IsActiveInSubprocess(sc, this))
@@ -1441,10 +1489,8 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
             }
 
             // Start the thread.
-            var tregs = default(Registers);
-            ResetSysemuRegs(ref tregs);
-            // The GS base is set only here and never changes.
-            tregs.Gs_base = msgSelf;
+            // The GS base on amd64 is set only here and never changes.
+            HostRegs tregs = LinuxArch.SysmsgThreadRegs(in SysmsgInitRegs, msgSelf);
             e = p.SetRegs(in tregs);
             if (e != Errno.NOERRNO)
             {
@@ -1570,7 +1616,7 @@ internal sealed partial class Subprocess : IAddressSpace, IHostBlockOwner
             }
             IncRef();
             sc = new SharedContext(this, (uint)id, ThreadContextAddr(id));
-            sc.Shared.Init(InvalidThreadID);
+            sc.InitShared(InvalidThreadID);
             sc.Sleeping = true;
             return Errno.NOERRNO;
         }

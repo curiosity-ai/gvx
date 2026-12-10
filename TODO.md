@@ -9,7 +9,7 @@ This file tracks the C# port of `.references/` (about 929,000 in-scope non-test 
 - [x] Go oracle module (`oracle/`) with golden-data writer and generated C# (`Errno.g.cs`).
 - [x] Differential test harness (`tests/Gvx.Tests`, `tests/golden`).
 - [x] Benchmark harness and Go comparison gate (`bench/`, `scripts/bench-compare.sh`).
-- [x] New C# CI workflow (`.github/workflows/dotnet.yml`): build, test, `gen.sh` cleanliness, benchmark smoke run on linux-x64, linux-arm64, win-x64, win-arm64, osx-arm64.
+- [x] New C# CI workflow (`.github/workflows/dotnet.yml`): build, test, `gen.sh` cleanliness, benchmark smoke run on linux-x64, linux-arm64, win-x64, win-arm64, osx-arm64. Removed: CI and CD run only in Azure DevOps (`.azure-devops/`).
 - [x] Code generator replacing `tools/gostateify` (`*_state_autogen.go`): a Roslyn source generator that emits checkpoint save and load code.
 - [x] Replace `go_marshal` (`*_abi_autogen_unsafe.go`): `oracle/abigen.go` emits blittable structs; `Marshaller` generics replace per-type methods.
 - [x] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist` as `List<T, TLinker>` (`Gvx.Base/Ilist/List.cs`), segment sets as `SegmentSet<TKey, TValue, TFunctions>` (`Gvx.Base/Segment/Set.cs`), and the reference counts of `refs` as `AtomicRefCount` (`Gvx.Base/Refs/Refs.cs`).
@@ -444,7 +444,7 @@ Ported: 366 of 371 packages, 824039 of 911460 non-test Go lines (90.41%).
 - [x] `pkg/sentry/devices/rdmaproxy/efaproxy` (74 lines): `Gvx.Sentry/Devices/Rdmaproxy/Efaproxy/`
 - [x] `pkg/sentry/devices/rdmaproxy/genericproxy` (51 lines): `Gvx.Sentry/Devices/Rdmaproxy/Genericproxy/`
 - [x] `pkg/sentry/devices/tpuproxy` (246 lines): `Gvx.Sentry/Devices/Tpuproxy/ (TPUv4 and TPUv5 registration, seccomp rules)`
-- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine with usertrap State, Windows host engine, pure logic); remaining: arm64 engine paths, Switch benchmark gate, engine runs on Windows CI`
+- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux engine for amd64 with usertrap State and for arm64, selected at run time, with the arm64 stub, trampoline page, register helpers, pointer authentication, and store emulation pinned by goldens; Windows host engine; pure logic); remaining: a run of the arm64 engine on a linux/arm64 runner (SystrapLinuxArm64GoldenTests.EngineArm64), Switch benchmark gate, engine runs on Windows CI`
 - [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
 - [x] `pkg/sentry/socket/netstack/packetmmap` (885 lines): `Gvx.Sentry/Socket/Netstack/Packetmmap/`
 - [x] `pkg/sentry/state` (398 lines): `Gvx.Control/Sentry/State/State.cs (SaveOpts.Save with pages files and filesystem bundles, save status, BeforeResume, and ValidateMetadata, which reaches the gofer's PrepareSave through Gvx.Sentry/Vfs/PrepareSaveOptions.cs)`

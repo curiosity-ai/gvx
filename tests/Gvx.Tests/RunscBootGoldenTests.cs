@@ -295,6 +295,7 @@ public sealed partial class RunscBootGoldenTests
     [Fact]
     public void BootMatchesGo()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "runsc/boot is linux-only in Go (loader.go, limits.go), and the limits read host rlimits");
         string[] lines = Golden.Lines("runscboot", "boot.txt");
         var got = new List<string>();
         var want = new List<string>();

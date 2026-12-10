@@ -105,6 +105,10 @@ public sealed class PreboundBind : IBind
         {
             return new ArgumentException($"netbackend: receive needs {bufs.Length} sizes and endpoints, got {sizes.Length} and {eps.Length}");
         }
+        if (!OperatingSystem.IsLinux())
+        {
+            return ReceiveManaged(s, bufs[0], sizes, eps, out n);
+        }
         while (true)
         {
             if (s.Closed)
@@ -147,6 +151,70 @@ public sealed class PreboundBind : IBind
             // addresses; unmap them so the endpoint equals the configured peer.
             StdNetEndpoint? last = s.LastFrom;
             AddrPort from = ToAddrPort(s.From);
+            if (last is null || last.AddrPort != from)
+            {
+                last = Gvx.Tcpip.Link.Wgtun.Wgtun.NewEndpoint(from);
+                s.LastFrom = last;
+            }
+            eps[0] = last;
+            return null;
+        }
+    }
+
+    // The receive path on macOS and Windows: Go's ReadFromUDPAddrPort through
+    // the .NET socket, whose sockaddr layouts and error codes are the host's.
+    private Exception? ReceiveManaged(Session s, Memory<byte> buf, Span<int> sizes, Span<WgEndpoint?> eps, out int n)
+    {
+        n = 0;
+        EndPoint anyEp = _sock.AddressFamily == SockFamily.InterNetworkV6 ? new IPEndPoint(IPAddress.IPv6Any, 0) : new IPEndPoint(IPAddress.Any, 0);
+        while (true)
+        {
+            if (s.Closed)
+            {
+                return Conn.ErrClosed;
+            }
+            int got;
+            EndPoint remote = anyEp;
+            try
+            {
+                got = _sock.ReceiveFrom(buf.Span, SocketFlags.None, ref remote);
+            }
+            catch (ObjectDisposedException)
+            {
+                return Conn.ErrClosed;
+            }
+            catch (SocketException e) when (e.SocketErrorCode is SocketError.TimedOut or SocketError.WouldBlock or SocketError.Interrupted)
+            {
+                continue;
+            }
+            catch (SocketException e) when (e.SocketErrorCode == SocketError.MessageSize)
+            {
+                // Windows reports a truncated datagram as an error; Go reads it truncated.
+                got = buf.Length;
+            }
+            catch (SocketException e) when (e.SocketErrorCode == SocketError.ConnectionReset)
+            {
+                // Windows reports an ICMP port unreachable for an earlier send on the next receive.
+                continue;
+            }
+            catch (SocketException e)
+            {
+                if (s.Closed || e.SocketErrorCode is SocketError.OperationAborted or SocketError.Shutdown or SocketError.NotSocket)
+                {
+                    return Conn.ErrClosed;
+                }
+                return new IOException(e.Message, e);
+            }
+            sizes[0] = got;
+            n = 1;
+            if (got == 0 || remote is not IPEndPoint ip)
+            {
+                return null;
+            }
+            IPAddress a = ip.Address.IsIPv4MappedToIPv6 ? ip.Address.MapToIPv4() : ip.Address;
+            byte[] ab = a.GetAddressBytes();
+            AddrPort from = new(ab.Length == 4 ? IpAddr.From4(ab) : IpAddr.From16(ab), (ushort)ip.Port);
+            StdNetEndpoint? last = s.LastFrom;
             if (last is null || last.AddrPort != from)
             {
                 last = Gvx.Tcpip.Link.Wgtun.Wgtun.NewEndpoint(from);
@@ -201,6 +269,10 @@ public sealed class PreboundBind : IBind
         {
             return Conn.ErrClosed;
         }
+        if (!OperatingSystem.IsLinux())
+        {
+            return SendManaged(bufs, dst);
+        }
         lock (_sendMu)
         {
             if (!ReferenceEquals(dst, _lastDst))
@@ -228,6 +300,37 @@ public sealed class PreboundBind : IBind
                 if (r < 0)
                 {
                     return new IOException(((Errno)(-r)).HostMessage());
+                }
+            }
+        }
+        return null;
+    }
+
+    // The send path on macOS and Windows: Go's WriteToUDPAddrPort through the .NET socket.
+    private Exception? SendManaged(ReadOnlySpan<ReadOnlyMemory<byte>> bufs, StdNetEndpoint dst)
+    {
+        AddrPort ap = dst.AddrPort;
+        IPAddress a = new(ap.Addr.Is4 ? ap.Addr.As4() : ap.Addr.As16());
+        if (_sock.AddressFamily == SockFamily.InterNetworkV6 && a.AddressFamily == SockFamily.InterNetwork)
+        {
+            a = a.MapToIPv6();
+        }
+        var to = new IPEndPoint(a, ap.Port);
+        lock (_sendMu)
+        {
+            foreach (ReadOnlyMemory<byte> buf in bufs)
+            {
+                try
+                {
+                    _sock.SendTo(buf.Span, SocketFlags.None, to);
+                }
+                catch (ObjectDisposedException)
+                {
+                    return Conn.ErrClosed;
+                }
+                catch (SocketException e)
+                {
+                    return new IOException(e.Message, e);
                 }
             }
         }

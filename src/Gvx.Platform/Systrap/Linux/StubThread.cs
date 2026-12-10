@@ -1,6 +1,7 @@
 // Port of the thread type of pkg/sentry/platform/systrap: subprocess.go
 // (attach, detach, wait, syscall, and friends), systrap_unsafe.go,
-// subprocess_amd64.go (the register helpers), subprocess_linux.go
+// subprocess_amd64.go and subprocess_arm64.go (the register helpers, through
+// LinuxArch), subprocess_linux.go
 // (createStub, forkStub, detachForked), and rseq_xplat.go.
 //
 // Go returns wrapped errors; the port returns Errno values and logs the Go
@@ -14,7 +15,7 @@ using Gvx.Interop;
 using Gvx.Sentry.Arch;
 using Gvx.Sentry.Platform.Ptrace;
 using LinuxAbi = Gvx.Abi.Linux;
-using Registers = Gvx.Abi.Amd64.PtraceRegs;
+using Amd64Regs = Gvx.Abi.Amd64.PtraceRegs;
 using SignalInfo = Gvx.Abi.SignalInfo;
 using StubfilterPkg = Gvx.Sentry.Platform.Systrap.Stubfilter.Stubfilter;
 
@@ -85,7 +86,7 @@ internal sealed class StubThread
     internal const int SIGSEGV = 11;
 
     /// <summary>The size of the syscall instruction (Go: initRegsRipAdjustment).</summary>
-    private const ulong InitRegsRipAdjustment = 2;
+    internal const ulong InitRegsRipAdjustment = 2;
 
     public int Tgid;
     public int Tid;
@@ -94,7 +95,7 @@ internal sealed class StubThread
     public ulong SysmsgStackID;
 
     /// <summary>The initial registers, used for injected system calls.</summary>
-    public Registers InitRegs;
+    public HostRegs InitRegs;
 
     private string? _logPrefix;
 
@@ -116,12 +117,12 @@ internal sealed class StubThread
     public void Warningf(string msg) => Log.Warningf($"{LogPrefix}{msg}");
 
     /// <summary>Gets the general purpose registers.</summary>
-    public Errno GetRegs(ref Registers regs) =>
-        HostErrno.FromResult(PtraceHost.GetRegSet(Tid, LinuxAbi.NT_PRSTATUS, MemoryMarshal.AsBytes(new Span<Registers>(ref regs))));
+    public Errno GetRegs(ref HostRegs regs) =>
+        HostErrno.FromResult(PtraceHost.GetRegSet(Tid, LinuxAbi.NT_PRSTATUS, regs.PrstatusBytes));
 
     /// <summary>Sets the general purpose registers.</summary>
-    public Errno SetRegs(in Registers regs) =>
-        HostErrno.FromResult(PtraceHost.SetRegSet(Tid, LinuxAbi.NT_PRSTATUS, MemoryMarshal.AsBytes(new ReadOnlySpan<Registers>(in regs))));
+    public Errno SetRegs(in HostRegs regs) =>
+        HostErrno.FromResult(PtraceHost.SetRegSet(Tid, LinuxAbi.NT_PRSTATUS, regs.PrstatusBytesR));
 
     /// <summary>Gets the information of the signal that caused the stop.</summary>
     public Errno GetSignalInfo(ref SignalInfo si) =>
@@ -170,8 +171,7 @@ internal sealed class StubThread
         {
             throw new InvalidOperationException($"ptrace get regs failed: {e.Message()}");
         }
-        InitRegs.Rip -= InitRegsRipAdjustment;
-        InitRegs.Rsp = 0;
+        LinuxArch.AdjustInitRegs(ref InitRegs);
     }
 
     /// <summary>Detaches from the thread, which enters group-stop (Go: detach).</summary>
@@ -187,12 +187,12 @@ internal sealed class StubThread
     /// <summary>Throws with message, the registers, and the stub address (Go: dumpAndPanic).</summary>
     public void DumpAndPanic(string message)
     {
-        var regs = default(Registers);
+        var regs = default(HostRegs);
         message += "\n";
         Errno e = GetRegs(ref regs);
         if (e == Errno.NOERRNO)
         {
-            message += Ptrace.Amd64.DumpRegs(in regs);
+            message += LinuxArch.DumpRegs(in regs);
         }
         else
         {
@@ -311,7 +311,7 @@ internal sealed class StubThread
     /// Runs one injected system call (Go: syscall). forkedPID is the pid of
     /// a process that the call created. A failed call returns its errno.
     /// </summary>
-    public Errno Syscall(ref Registers regs, out ulong rval, out ulong forkedPID)
+    public Errno Syscall(ref HostRegs regs, out ulong rval, out ulong forkedPID)
     {
         rval = 0;
         forkedPID = 0;
@@ -385,11 +385,11 @@ internal sealed class StubThread
             Log.Warningf($"ptrace get regs failed: {e.Message()}");
             return e;
         }
-        return SyscallReturnValue(in regs, out rval);
+        return LinuxArch.SyscallReturnValue(in regs, out rval);
     }
 
     /// <summary>Extracts the return value of a system call (Go: syscallReturnValue).</summary>
-    public static Errno SyscallReturnValue(in Registers regs, out ulong rval)
+    public static Errno SyscallReturnValue(in Amd64Regs regs, out ulong rval)
     {
         long r = (long)regs.Rax;
         if (r < 0)
@@ -402,9 +402,9 @@ internal sealed class StubThread
     }
 
     /// <summary>Sets up registers for a system call (Go: createSyscallRegs).</summary>
-    public static Registers CreateSyscallRegs(in Registers initRegs, ulong sysno, ReadOnlySpan<ulong> args)
+    public static Amd64Regs CreateSyscallRegs(in Amd64Regs initRegs, ulong sysno, ReadOnlySpan<ulong> args)
     {
-        Registers regs = initRegs;
+        Amd64Regs regs = initRegs;
         regs.Rax = sysno;
         regs.Rdi = args.Length >= 1 ? args[0] : 0;
         regs.Rsi = args.Length >= 2 ? args[1] : 0;
@@ -419,11 +419,11 @@ internal sealed class StubThread
     /// Runs an injected system call and restarts it while the kernel asks
     /// for a restart (Go: syscallIgnoreInterrupt).
     /// </summary>
-    public Errno SyscallIgnoreInterrupt(in Registers initRegs, ulong sysno, ReadOnlySpan<ulong> args, out ulong rval)
+    public Errno SyscallIgnoreInterrupt(in HostRegs initRegs, ulong sysno, ReadOnlySpan<ulong> args, out ulong rval)
     {
         while (true)
         {
-            Registers regs = CreateSyscallRegs(in initRegs, sysno, args);
+            HostRegs regs = LinuxArch.CreateSyscallRegs(in initRegs, sysno, args);
             Errno e = Syscall(ref regs, out rval, out _);
             switch (e)
             {
@@ -471,12 +471,12 @@ internal sealed class StubThread
     public Errno CreateStub(out StubThread? child)
     {
         child = null;
-        // Rbx tells the stub to clone a stub process.
-        Registers regs = InitRegs;
-        regs.Rbx = LinuxStub.NewStub;
+        // Rbx (x9 on arm64) tells the stub to clone a stub process.
+        HostRegs regs = InitRegs;
+        LinuxArch.InitChildProcessPPID(ref regs);
         // The child runs untraced after the detach in Syscall, sets up
         // PDEATHSIG, and stops itself with SIGSTOP.
-        Registers cloneRegs = CreateSyscallRegs(in regs, Nr.Clone, [LinuxAbi.CLONE_FILES | LinuxAbi.CLONE_PARENT | (ulong)LinuxAbi.SIGCHLD]);
+        HostRegs cloneRegs = LinuxArch.CreateSyscallRegs(in regs, Nr.Clone, [LinuxAbi.CLONE_FILES | LinuxAbi.CLONE_PARENT | (ulong)LinuxAbi.SIGCHLD]);
         Errno e = Syscall(ref cloneRegs, out _, out ulong childPID);
         if (e != Errno.NOERRNO)
         {
@@ -573,8 +573,45 @@ internal sealed class StubThread
         {
             return e;
         }
+        // On arm64, disable pointer authentication; future stub processes
+        // inherit it (Go: createStub).
+        e = t.DisablePointerAuth();
+        if (e != Errno.NOERRNO)
+        {
+            return e;
+        }
         thread = t;
         return Errno.NOERRNO;
+    }
+
+    private static bool s_pointerAuthWarned;
+
+    /// <summary>
+    /// Disables all pointer authentication address keys of the thread on
+    /// arm64 hosts that have them (Go: disablePointerAuth and
+    /// setEnabledPointerAuthKeys of systrap_arm64.go and
+    /// systrap_arm64_unsafe.go). Kernels before 5.13 refuse with EINVAL,
+    /// which is ignored after one warning.
+    /// </summary>
+    public Errno DisablePointerAuth()
+    {
+        if (!LinuxArch.IsArm64 || !Gvx.Cpuid.Arm64.Cpuid.HostFeatureSet().HasPointerAuth())
+        {
+            return Errno.NOERRNO;
+        }
+        Span<byte> keys = stackalloc byte[8];
+        keys.Clear();
+        Errno e = HostErrno.FromResult(PtraceHost.SetRegSet(Tid, LinuxAbi.NT_ARM_PAC_ENABLED_KEYS, keys));
+        if (e == Errno.EINVAL)
+        {
+            if (!s_pointerAuthWarned)
+            {
+                s_pointerAuthWarned = true;
+                Log.Warningf($"Unable to disable pointer authentication for application processes (is the host kernel 5.13 or greater?): {e.Message()}");
+            }
+            return Errno.NOERRNO;
+        }
+        return e;
     }
 
     /// <summary>Reaps the process pid, waiting for its exit when it is a child (Go: reapChild).</summary>

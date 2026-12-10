@@ -304,6 +304,7 @@ public class HostfsVolumeTests
     [Fact]
     public void VolumeScriptsMatchGo()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "the volume fixture models host volumes on top of the Linux backend, as the golden does");
         string[] want = Golden.Lines("hostfsshadow", "volume.txt");
         var got = new List<string>();
         VolumeState? s = null;
@@ -343,6 +344,7 @@ public class HostfsVolumeTests
     [Fact]
     public void NameTranslationDoesNotAllocate()
     {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "the volume fixture models host volumes on top of the Linux backend");
         string dir = Directory.CreateTempSubdirectory("hostfs-volalloc-").FullName;
         try
         {

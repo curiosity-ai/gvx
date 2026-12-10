@@ -1,6 +1,7 @@
 // Port of pkg/sentry/platform/systrap: subblock_xplat.go,
 // subblock_host_xplat.go (the block host), substore_xplat.go,
-// substore_xplat_other.go, and icache_xplat_amd64.go.
+// substore_xplat_other.go, icache_xplat_amd64.go, and the Linux use of
+// substore_xplat_arm64.go (StoreArm64.cs holds the emulator).
 //
 // A host with 16 KB pages cannot map a 4 KB guest page. The layer splits the
 // guest address space into host blocks of 16 KB, each with four guest pages.
@@ -8,9 +9,10 @@
 // on write access; any other block maps a composite page of the platform
 // memory file that the Sentry fills with copies of the guest pages. The stub
 // maps a composite page without write access, so a guest store faults and
-// the Sentry runs it (substore). The engine runs on amd64 hosts, whose pages
-// are 4 KB, so the layer runs there only when GVX_SYSTRAP_SUBBLOCKS=1 forces
-// it, and no store emulator exists (Go: substore_xplat_other.go).
+// the Sentry runs it (substore). On amd64 hosts, whose pages are 4 KB, the
+// layer runs only when GVX_SYSTRAP_SUBBLOCKS=1 forces it, and no store
+// emulator exists (Go: substore_xplat_other.go). On arm64 hosts the arm64
+// store emulator runs the store (Go: substore_xplat_arm64.go).
 
 using System.Buffers.Binary;
 using Gvx.Abi;
@@ -20,7 +22,8 @@ using Gvx.Safemem;
 using Gvx.Sentry.Memmap;
 using Gvx.Sentry.Pgalloc;
 using Gvx.Sentry.Usage;
-using Amd64Context = Gvx.Sentry.Arch.Amd64.Context64;
+using Gvx.Sentry.Arch;
+using Arm64Context = Gvx.Sentry.Arch.Arm64.Context64;
 using LinuxAbi = Gvx.Abi.Linux;
 using TaskContext = Gvx.IContext;
 
@@ -289,8 +292,9 @@ internal sealed class HostBlock
                 }
                 s.CopyTo(dst);
             }
-            // flushICache does nothing on amd64.
             changed = true;
+            // Does nothing on amd64.
+            SubBlockLayer.FlushICache(Comp.Buf, i * page, page);
         }
         return Errno.NOERRNO;
     }
@@ -390,11 +394,23 @@ internal sealed class SubBlockLayer
     /// <summary>The number of changes of the stub mappings.</summary>
     public ulong Changes => (ulong)Volatile.Read(ref _changes);
 
+    // Go: storeSeq.
+    private ulong _storeSeq;
+
     /// <summary>
     /// The number of stores that the Sentry ran (Go: storeSeq). Only the
-    /// arm64 store emulator counts stores, and amd64 hosts have none.
+    /// arm64 store emulator counts stores; on amd64 it stays zero.
     /// </summary>
-    public static ulong StoreSeq => 0;
+    public ulong StoreSeq => Volatile.Read(ref _storeSeq);
+
+    /// <summary>Makes the bytes [off, off+n) of b visible to instruction fetch (Go: flushICache).</summary>
+    internal static void FlushICache(Block b, int off, int n)
+    {
+        if (LinuxArch.IsArm64 && b.Array is null && n > 0)
+        {
+            LinuxStub.FlushICache(b.Addr + off, (ulong)n);
+        }
+    }
 
     /// <summary>Marks the read-only composite pages that hold a page of fr in f; takes no lock (Go: noteHostWrite).</summary>
     private void NoteHostWrite(IFile f, FileRange fr)
@@ -1201,7 +1217,7 @@ internal sealed class SubBlockLayer
     /// fixMissingPageFault). Returns true when the thread must run the
     /// instruction again.
     /// </summary>
-    public bool FixMissingPageFault(ref SignalInfo si, ref AccessType at, Amd64Context ac, ulong seen)
+    public bool FixMissingPageFault(ref SignalInfo si, ref AccessType at, IArchContext ac, ulong seen)
     {
         if (si.Signo == LinuxAbi.SIGSEGV)
         {
@@ -1366,10 +1382,10 @@ internal sealed class SubBlockLayer
 
     /// <summary>
     /// Runs the store that faulted in a composite page (Go: emulateStore).
-    /// No amd64 store emulator exists, so a store that the layer owns is
-    /// refused (Go: substore_xplat_other.go).
+    /// No amd64 store emulator exists, so there a store that the layer owns
+    /// is refused (Go: substore_xplat_other.go).
     /// </summary>
-    public StoreFaultResult EmulateStore(SystrapContext c, Amd64Context ac, out ulong blockedAt)
+    public StoreFaultResult EmulateStore(SystrapContext c, IArchContext ac, out ulong blockedAt)
     {
         blockedAt = 0;
         ref SignalInfo si = ref c.SignalInfo;
@@ -1377,7 +1393,7 @@ internal sealed class SubBlockLayer
         {
             return StoreFaultResult.Ignored;
         }
-        ulong faultAddr = HostArch.UntaggedUserAddr(new Addr(si.Addr())).Value;
+        ulong faultAddr = Untag(si.Addr());
         lock (_mu)
         {
             HostBlock? hb = PageLocked(faultAddr, out int i, out bool ok);
@@ -1386,7 +1402,7 @@ internal sealed class SubBlockLayer
                 return StoreFaultResult.Ignored;
             }
             ulong pc = ac.IP();
-            ulong uPC = HostArch.UntaggedUserAddr(new Addr(pc)).Value;
+            ulong uPC = Untag(pc);
             Span<byte> raw = stackalloc byte[4];
             if (!ReadLocked(uPC & ~3UL, raw) || (uPC & 3) != 0)
             {
@@ -1394,15 +1410,195 @@ internal sealed class SubBlockLayer
                 return StoreFaultResult.Refused;
             }
             uint insn = BinaryPrimitives.ReadUInt32LittleEndian(raw);
-            if (c.SharedContext is null)
+            SharedContext? sc = c.SharedContext;
+            if (sc is null)
             {
                 return StoreFaultResult.Refused;
             }
-            // Go: emulateGuestStore of substore_xplat_other.go runs no store,
-            // and no check of the emulator rejected a page.
-            LogRefusedLocked(pc, insn, "the emulator does not run the instruction");
-            return StoreFaultResult.Refused;
+            if (!LinuxArch.IsArm64)
+            {
+                // Go: emulateGuestStore of substore_xplat_other.go runs no
+                // store, and no check of the emulator rejected a page.
+                LogRefusedLocked(pc, insn, "the emulator does not run the instruction");
+                return StoreFaultResult.Refused;
+            }
+            if (!EmulateArm64Locked(c, (Arm64Context)ac, sc, insn, out ulong blocked, out bool isBlocked))
+            {
+                if (isBlocked)
+                {
+                    blockedAt = blocked;
+                    return StoreFaultResult.NeedsPage;
+                }
+                LogRefusedLocked(pc, insn, "the emulator does not run the instruction");
+                return StoreFaultResult.Refused;
+            }
+            ac.SetIP(pc + 4);
+            return StoreFaultResult.Emulated;
         }
+    }
+
+    /// <summary>
+    /// Runs insn through the arm64 store emulator on the registers of ac and
+    /// the FP state of the shared context (Go: the storeEnv of emulateStore).
+    /// blockedAt is the first page that a check rejected.
+    /// </summary>
+    private bool EmulateArm64Locked(SystrapContext c, Arm64Context ac, SharedContext sc, uint insn, out ulong blockedAt, out bool blocked)
+    {
+        ulong blockedAddr = 0;
+        bool isBlocked = false;
+        ref Gvx.Sentry.Arch.Arm64.Registers regs = ref ac.Regs;
+        ulong[] gprs = new ulong[31];
+        for (int k = 0; k < 31; k++)
+        {
+            gprs[k] = regs.Regs[k];
+        }
+        Span<byte> fpState = sc.FPState;
+        byte[] fp = fpState.ToArray();
+        var r = new StoreRegsArm64(gprs, regs.Sp, fp);
+        ulong seq = c.SubBlockSeq;
+        bool ok = StoreArm64.EmulateGuestStore(insn, r,
+            check: (addr, n) =>
+            {
+                addr = Untag(addr);
+                if (FirstUnwritableLocked(addr, n, out ulong at))
+                {
+                    if (!isBlocked)
+                    {
+                        blockedAddr = at;
+                        isBlocked = true;
+                    }
+                    return false;
+                }
+                // Load the Sentry mappings first, so that a write cannot fail.
+                for (ulong p = addr & ~(PageSize - 1); p < addr + (ulong)n; p += PageSize)
+                {
+                    HostBlock? hb = PageLocked(p, out int i, out _);
+                    if (hb!.Subs[i].Bytes(out _) != Errno.NOERRNO)
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            },
+            read: (addr, n) =>
+            {
+                byte[] b = new byte[n];
+                return ReadLocked(addr, b) ? b : [];
+            },
+            write: WriteLocked,
+            stale: (addr, n) => StaleLocked(addr, n, seq));
+        blockedAt = blockedAddr;
+        blocked = isBlocked;
+        if (!ok)
+        {
+            return false;
+        }
+        for (int k = 0; k < 31; k++)
+        {
+            regs.Regs[k] = gprs[k];
+        }
+        regs.Sp = r.Sp;
+        // Go hands the emulator the shared FP state itself.
+        fp.CopyTo(fpState);
+        return true;
+    }
+
+    /// <summary>Clears an architectural top-byte tag (Go: untagGuestAddr).</summary>
+    private static ulong Untag(ulong addr) => HostArch.UntaggedUserAddr(new Addr(addr)).Value;
+
+    /// <summary>
+    /// Reports whether some page of [addr, addr+n) is not writable for the
+    /// guest, and the lowest such address (Go: firstUnwritableLocked). An
+    /// empty or wrapping range reports addr.
+    /// </summary>
+    private bool FirstUnwritableLocked(ulong addr, int n, out ulong at)
+    {
+        addr = Untag(addr);
+        if (n <= 0 || addr + (ulong)n < addr)
+        {
+            at = addr;
+            return true;
+        }
+        for (ulong p = addr & ~(PageSize - 1); p < addr + (ulong)n; p += PageSize)
+        {
+            HostBlock? hb = PageLocked(p, out int i, out bool ok);
+            if (!ok || !hb!.Subs[i].At.Write)
+            {
+                at = Math.Max(addr, p);
+                return true;
+            }
+        }
+        at = 0;
+        return false;
+    }
+
+    /// <summary>
+    /// Stores data at addr in the file pages of the guest and in the
+    /// composite pages that copy them; the range is writable (Go: writeLocked).
+    /// </summary>
+    private void WriteLocked(ulong addr, byte[] data)
+    {
+        addr = Untag(addr);
+        ReadOnlySpan<byte> b = data;
+        while (b.Length > 0)
+        {
+            HostBlock hb = PageLocked(addr, out int i, out _)!;
+            if (hb.Subs[i].Bytes(out Block src) != Errno.NOERRNO)
+            {
+                // The check function ran Bytes before. Nothing else changes it.
+                throw new InvalidOperationException("systrap: a checked guest page lost its Sentry mapping");
+            }
+            int off = (int)(addr % PageSize);
+            int chunk = Math.Min(b.Length, (int)PageSize - off);
+            b[..chunk].CopyTo(src.ToSpan()[off..]);
+            hb.Wseq[i] = Interlocked.Increment(ref _storeSeq);
+            int compOff = (i * (int)PageSize) + off;
+            if (hb.HasComp)
+            {
+                b[..chunk].CopyTo(hb.Comp.Buf.ToSpan()[compOff..]);
+                hb.CompDirty |= (byte)(1 << i);
+            }
+            // The guest makes its I-cache maintenance on the page that it maps.
+            FlushICache(src, off, chunk);
+            if (hb.HasComp)
+            {
+                FlushICache(hb.Comp.Buf, compOff, chunk);
+            }
+            // Another composite page can hold the same page. NoteHostWrite
+            // of the memory file runs its observers without a lock.
+            ref SubPage sp = ref hb.Subs[i];
+            ulong pageOff = sp.Off + (ulong)off;
+            var fr = new FileRange(pageOff, pageOff + (ulong)chunk);
+            if (sp.F is MemoryFile mf)
+            {
+                mf.NoteHostWrite(fr);
+                if (!_observed.ContainsKey(sp.F))
+                {
+                    NoteHostWrite(sp.F, fr);
+                }
+            }
+            else
+            {
+                NoteHostWrite(sp.F!, fr);
+            }
+            addr += (ulong)chunk;
+            b = b[chunk..];
+        }
+    }
+
+    /// <summary>Reports whether the Sentry ran a store to a page of [addr, addr+n) after since (Go: staleLocked).</summary>
+    private bool StaleLocked(ulong addr, int n, ulong since)
+    {
+        addr = Untag(addr);
+        for (ulong p = addr & ~(PageSize - 1); p < addr + (ulong)n; p += PageSize)
+        {
+            HostBlock? hb = PageLocked(p, out int i, out bool ok);
+            if (ok && hb!.Wseq[i] > since)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void LogRefusedLocked(ulong pc, uint insn, string why)
@@ -1437,7 +1633,7 @@ internal sealed partial class Subprocess
     /// Emulates composite stores and rewrites missing-page faults; returns
     /// true when the caller must restart the switch (Go: resolveSubBlockFault).
     /// </summary>
-    public bool ResolveSubBlockFault(SystrapContext c, Amd64Context ac, ref SignalInfo si, ref AccessType at)
+    public bool ResolveSubBlockFault(SystrapContext c, IArchContext ac, ref SignalInfo si, ref AccessType at)
     {
         if (SubBlocks is null)
         {

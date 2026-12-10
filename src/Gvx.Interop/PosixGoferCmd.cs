@@ -1,6 +1,6 @@
 // Host calls for the runsc gofer command (runsc/cmd/gofer.go) that the other
 // Posix files do not cover: chroot, getgroups, and a process-wide setgroups.
-// Linux only.
+// Linux only, except getgroups, which goes through libc on macOS.
 //
 // Why unsafe: the calls take pointers to spans pinned by `fixed` for the
 // length of the call. Paths must be NUL-terminated. SetgroupsAllThreads goes
@@ -30,6 +30,12 @@ public static unsafe partial class Posix
     {
         fixed (uint* g = gids)
         {
+            if (!OperatingSystem.IsLinux())
+            {
+                // libc getgroups on macOS (Go: os.Getgroups); raw Linux numbers mean other calls there.
+                int r = getgroups((int)Math.Min(gids.Length, int.MaxValue), gids.IsEmpty ? null : g);
+                return r == -1 ? -Marshal.GetLastPInvokeError() : r;
+            }
             return (int)Ret(syscall_u(s_nrGetgroups, (ulong)gids.Length, gids.IsEmpty ? 0 : (ulong)g, 0, 0, 0, 0));
         }
     }
@@ -43,6 +49,9 @@ public static unsafe partial class Posix
             return r == -1 ? -Marshal.GetLastPInvokeError() : r;
         }
     }
+
+    [LibraryImport(Libc, EntryPoint = "getgroups", SetLastError = true)]
+    private static partial int getgroups(int size, uint* list);
 
     [LibraryImport(Libc, EntryPoint = "setgroups", SetLastError = true)]
     private static partial int setgroups(nuint size, uint* list);

@@ -194,7 +194,8 @@ public sealed class OciRefGoldenTests
                     string env = S(1);
                     try
                     {
-                        string d = LayerCache.DefaultCacheDirFor(S(0), _ => env, () => env == "" ? throw new OciException("no home") : "/home/u/.cache");
+                        // The oracle ran on Linux, so its filepath.Join is the Unix one.
+                        string d = LayerCache.DefaultCacheDirFor(S(0), _ => env, () => env == "" ? throw new OciException("no home") : "/home/u/.cache", parts => GoPath.Join(parts));
                         return Strs([d, ""]);
                     }
                     catch (OciException e)

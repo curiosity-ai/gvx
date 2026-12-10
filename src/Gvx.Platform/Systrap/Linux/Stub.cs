@@ -1,9 +1,10 @@
 // Port of pkg/sentry/platform/systrap: stub_unsafe.go (stubInit and the
 // seccomp rule copy), hostpage_xplat.go, stub_defs.go, the address space
 // globals of subprocess.go and systrap.go, sysmsgSigactions of
-// sysmsg_thread_unsafe.go, and cputicks of lib_amd64.s.
+// sysmsg_thread_unsafe.go, cputicks of lib_amd64.s, and cputicks, getCNTFRQ,
+// and initStubArchGlobals of the arm64 files (lib_arm64.s, systrap_arm64.go).
 //
-// The engine runs on linux/amd64 hosts. Go runs initStubProcess from its own
+// The engine runs on linux/amd64 and linux/arm64 hosts. Go runs initStubProcess from its own
 // text segment; the port copies the bytes of LinuxStubCode, which the tests
 // compare with Go's assembler output.
 
@@ -26,7 +27,7 @@ using X86 = Gvx.Cpuid.Amd64.Cpuid;
 namespace Gvx.Sentry.Platform.Systrap;
 
 /// <summary>Host system call numbers of linux/amd64 that the engine uses.</summary>
-internal static class Nr
+internal static class NrAmd64
 {
     public const long Read = 0;
     public const long Mmap = 9;
@@ -59,6 +60,54 @@ internal static class Nr
     public const long Seccomp = 317;
     public const long Rseq = 334;
     public const long Mseal = 462;
+}
+
+/// <summary>A system call number of the host; it converts to both integer types that host calls take.</summary>
+internal readonly record struct HostSysno(long Value)
+{
+    public static implicit operator HostSysno(long v) => new(v);
+
+    public static implicit operator long(HostSysno n) => n.Value;
+
+    public static implicit operator ulong(HostSysno n) => (ulong)n.Value;
+}
+
+/// <summary>Host system call numbers of the host architecture that the engine uses.</summary>
+internal static class Nr
+{
+    public static readonly HostSysno Read = LinuxArch.IsArm64 ? NrArm64.Read : NrAmd64.Read;
+    public static readonly HostSysno Mmap = LinuxArch.IsArm64 ? NrArm64.Mmap : NrAmd64.Mmap;
+    public static readonly HostSysno Mprotect = LinuxArch.IsArm64 ? NrArm64.Mprotect : NrAmd64.Mprotect;
+    public static readonly HostSysno Munmap = LinuxArch.IsArm64 ? NrArm64.Munmap : NrAmd64.Munmap;
+    public static readonly HostSysno RtSigaction = LinuxArch.IsArm64 ? NrArm64.RtSigaction : NrAmd64.RtSigaction;
+    public static readonly HostSysno RtSigprocmask = LinuxArch.IsArm64 ? NrArm64.RtSigprocmask : NrAmd64.RtSigprocmask;
+    public static readonly HostSysno Ioctl = LinuxArch.IsArm64 ? NrArm64.Ioctl : NrAmd64.Ioctl;
+    public static readonly HostSysno SchedYield = LinuxArch.IsArm64 ? NrArm64.SchedYield : NrAmd64.SchedYield;
+    // Not on arm64.
+    public static readonly HostSysno Nanosleep = LinuxArch.IsArm64 ? -1 : NrAmd64.Nanosleep;
+    public static readonly HostSysno Getpid = LinuxArch.IsArm64 ? NrArm64.Getpid : NrAmd64.Getpid;
+    public static readonly HostSysno Clone = LinuxArch.IsArm64 ? NrArm64.Clone : NrAmd64.Clone;
+    public static readonly HostSysno Exit = LinuxArch.IsArm64 ? NrArm64.Exit : NrAmd64.Exit;
+    public static readonly HostSysno Wait4 = LinuxArch.IsArm64 ? NrArm64.Wait4 : NrAmd64.Wait4;
+    public static readonly HostSysno Kill = LinuxArch.IsArm64 ? NrArm64.Kill : NrAmd64.Kill;
+    public static readonly HostSysno Ptrace = LinuxArch.IsArm64 ? NrArm64.Ptrace : NrAmd64.Ptrace;
+    public static readonly HostSysno Getppid = LinuxArch.IsArm64 ? NrArm64.Getppid : NrAmd64.Getppid;
+    public static readonly HostSysno Setsid = LinuxArch.IsArm64 ? NrArm64.Setsid : NrAmd64.Setsid;
+    public static readonly HostSysno Sigaltstack = LinuxArch.IsArm64 ? NrArm64.Sigaltstack : NrAmd64.Sigaltstack;
+    public static readonly HostSysno Getpriority = LinuxArch.IsArm64 ? NrArm64.Getpriority : NrAmd64.Getpriority;
+    public static readonly HostSysno Setpriority = LinuxArch.IsArm64 ? NrArm64.Setpriority : NrAmd64.Setpriority;
+    public static readonly HostSysno Prctl = LinuxArch.IsArm64 ? NrArm64.Prctl : NrAmd64.Prctl;
+    // Not on arm64.
+    public static readonly HostSysno ArchPrctl = LinuxArch.IsArm64 ? -1 : NrAmd64.ArchPrctl;
+    public static readonly HostSysno Gettid = LinuxArch.IsArm64 ? NrArm64.Gettid : NrAmd64.Gettid;
+    public static readonly HostSysno Futex = LinuxArch.IsArm64 ? NrArm64.Futex : NrAmd64.Futex;
+    public static readonly HostSysno ExitGroup = LinuxArch.IsArm64 ? NrArm64.ExitGroup : NrAmd64.ExitGroup;
+    public static readonly HostSysno Tgkill = LinuxArch.IsArm64 ? NrArm64.Tgkill : NrAmd64.Tgkill;
+    public static readonly HostSysno Waitid = LinuxArch.IsArm64 ? NrArm64.Waitid : NrAmd64.Waitid;
+    public static readonly HostSysno RtTgsigqueueinfo = LinuxArch.IsArm64 ? NrArm64.RtTgsigqueueinfo : NrAmd64.RtTgsigqueueinfo;
+    public static readonly HostSysno Seccomp = LinuxArch.IsArm64 ? NrArm64.Seccomp : NrAmd64.Seccomp;
+    public static readonly HostSysno Rseq = LinuxArch.IsArm64 ? NrArm64.Rseq : NrAmd64.Rseq;
+    public static readonly HostSysno Mseal = LinuxArch.IsArm64 ? NrArm64.Mseal : NrAmd64.Mseal;
 }
 
 /// <summary>The stub memory region and the address space layout (Go: the stub globals).</summary>
@@ -142,12 +191,38 @@ internal static class LinuxStub
     public static nint Trampoline;
 
     private static nint s_cputicks;
+    private static nint s_cntfrq;
+    private static nint s_flushICache;
+
+    /// <summary>
+    /// Makes [addr, addr+length) visible to instruction fetch through every
+    /// mapping of the same memory (Go: flushICache). Does nothing on amd64.
+    /// </summary>
+    public static void FlushICache(nint addr, ulong length)
+    {
+        if (s_flushICache != 0)
+        {
+            NativeCode.CallLeaf2(s_flushICache, (ulong)addr, length);
+        }
+    }
+
+    /// <summary>The frequency of the counter that Cputicks reads (Go: cputicksFreq).</summary>
+    public static ulong CputicksFreq()
+    {
+        if (!LinuxArch.IsArm64)
+        {
+            // The nominal TSC frequency (Go: nominalTSCFreq on amd64).
+            return 2UL * 1000 * 1000 * 1000;
+        }
+        MapTrampoline();
+        return SystrapArm64.CputicksFreq(NativeCode.CallLeaf(s_cntfrq));
+    }
 
     public static ulong HostPageRoundUp(ulong x) => (x + HostPageSize - 1) & ~(HostPageSize - 1);
 
     public static ulong HostPageRoundDown(ulong x) => x & ~(HostPageSize - 1);
 
-    /// <summary>Reads the TSC (Go: cputicks).</summary>
+    /// <summary>Reads the TSC, or the virtual counter on arm64 (Go: cputicks).</summary>
     public static long Cputicks() => NativeCode.CallLeaf(s_cputicks);
 
     /// <summary>A crypto-random 64-bit value (Go: rand.Uint64).</summary>
@@ -222,7 +297,7 @@ internal static class LinuxStub
     /// </summary>
     public static void Init(long maxChildThreads, bool disableSyscallPatching, ulong deepSleepTimeout)
     {
-        ReadOnlySpan<byte> procStub = LinuxStubCode.InitStubProcessAmd64;
+        ReadOnlySpan<byte> procStub = LinuxStubCode.InitStubProcess;
         ReadOnlySpan<byte> blob = SysmsgPkg.SighandlerBlob;
         SighandlerOffsets offsets = SysmsgPkg.Offsets;
 
@@ -338,7 +413,17 @@ internal static class LinuxStub
         BinaryPrimitives.WriteUInt64LittleEndian(target[(int)offsets.DeepSleepTimeout..], deepSleepTimeout);
         BinaryPrimitives.WriteUInt64LittleEndian(target[(int)offsets.ContextRegion..], ContextRegion);
         BinaryPrimitives.WriteUInt64LittleEndian(target[(int)offsets.StubStart..], Start);
-        HostMemory.Ref<ArchStateAmd64>((nint)(SysmsgStart + offsets.ArchState)).Init(X86.HostFeatureSet());
+        if (LinuxArch.IsArm64)
+        {
+            HostMemory.Ref<ArchStateArm64>((nint)(SysmsgStart + offsets.ArchState)).Init(Gvx.Cpuid.Arm64.Cpuid.HostFeatureSet());
+            // Go: initStubArchGlobals of systrap_arm64.go.
+            BinaryPrimitives.WriteUInt64LittleEndian(target[(int)offsets.PerThreadMemSize..], SysmsgPkg.PerThreadMemSize);
+            BinaryPrimitives.WriteUInt64LittleEndian(target[(int)offsets.PageSize..], (ulong)Environment.SystemPageSize);
+        }
+        else
+        {
+            HostMemory.Ref<ArchStateAmd64>((nint)(SysmsgStart + offsets.ArchState)).Init(X86.HostFeatureSet());
+        }
         BinaryPrimitives.WriteUInt64LittleEndian(target[(int)offsets.ContextQueueAddr..], ContextQueueRegion);
         BinaryPrimitives.WriteUInt64LittleEndian(target[(int)offsets.SpinningQueueAddr..], SpinningThreadQueueAddr);
         if (disableSyscallPatching)
@@ -366,27 +451,49 @@ internal static class LinuxStub
         Log.Debugf($"stubStart {Start:x} stubSysmsgStart {SysmsgStart:x} stubSysmsgStack {SysmsgStack:x}, stubContextQueue {ContextQueueRegion:x}, stubThreadContextRegion {ContextRegion:x}, mapLen {mapLen:x}");
     }
 
-    /// <summary>Maps the trampoline page with the sysmsg sigaction.</summary>
-    private static void InitTrampoline()
+    /// <summary>
+    /// Maps the trampoline page and its helpers, once. On arm64 the sleep
+    /// timeouts need CNTFRQ_EL0 before the stub exists.
+    /// </summary>
+    public static void MapTrampoline()
     {
+        if (Trampoline != 0)
+        {
+            return;
+        }
         long r = Posix.RawSyscall6(Nr.Mmap, 0, HostPageSize, LinuxAbi.PROT_WRITE | LinuxAbi.PROT_READ,
             (ulong)(LinuxAbi.MAP_PRIVATE | LinuxAbi.MAP_ANONYMOUS), 0, 0);
         if (r < 0)
         {
             throw new InvalidOperationException("mmap of the fork trampoline failed: " + HostErrno.FromResult(r).Message());
         }
-        Span<byte> page = Posix.SpanAt((nint)r, LinuxStubCode.TrampolineSize);
-        LinuxStubCode.ForkTrampolineAmd64.CopyTo(page);
-        // Go: sysmsgSigactions.
+        ReadOnlySpan<byte> code = LinuxStubCode.ForkTrampoline;
+        code.CopyTo(Posix.SpanAt((nint)r, code.Length));
+        Mprotect((ulong)r, HostPageSize, LinuxAbi.PROT_EXEC | LinuxAbi.PROT_READ);
+        s_cputicks = (nint)r + LinuxStubCode.HostCputicksOffset;
+        if (LinuxArch.IsArm64)
+        {
+            s_cntfrq = (nint)r + ForkTrampolineArm64.Cntfrq;
+            s_flushICache = (nint)r + ForkTrampolineArm64.FlushIcache;
+            // Go: dcZvaBlockSize of substore_xplat_arm64.go.
+            StoreArm64.DcZvaBlockSize = StoreArm64.ComputeDCZVABlockSize((ulong)NativeCode.CallLeaf((nint)r + ForkTrampolineArm64.Dczid));
+        }
+        Trampoline = (nint)r;
+    }
+
+    /// <summary>Fills the sysmsg sigaction of the trampoline page (Go: sysmsgSigactions).</summary>
+    private static void InitTrampoline()
+    {
+        MapTrampoline();
+        ulong page = (ulong)Trampoline;
+        Mprotect(page, HostPageSize, LinuxAbi.PROT_WRITE | LinuxAbi.PROT_READ);
         SighandlerOffsets offsets = SysmsgPkg.Offsets;
-        Span<byte> act = page[LinuxStubCode.SigactionOffset..];
+        Span<byte> act = Posix.SpanAt(Trampoline + LinuxStubCode.HostSigactionOffset, 32);
         BinaryPrimitives.WriteUInt64LittleEndian(act, SysmsgStart + offsets.Sighandler);
         BinaryPrimitives.WriteUInt64LittleEndian(act[8..], (ulong)(LinuxAbi.SA_ONSTACK | LinuxAbi.SA_RESTORER | LinuxAbi.SA_SIGINFO));
         BinaryPrimitives.WriteUInt64LittleEndian(act[16..], SysmsgStart + offsets.RestoreRt);
         BinaryPrimitives.WriteUInt64LittleEndian(act[24..], (1UL << ((int)LinuxAbi.SIGCHLD - 1)) | (1UL << ((int)LinuxAbi.SIGSYS - 1)));
-        Mprotect((ulong)r, HostPageSize, LinuxAbi.PROT_EXEC | LinuxAbi.PROT_READ);
-        Trampoline = (nint)r;
-        s_cputicks = (nint)r + LinuxStubCode.CputicksOffset;
+        Mprotect(page, HostPageSize, LinuxAbi.PROT_EXEC | LinuxAbi.PROT_READ);
     }
 
     /// <summary>Renders the stub filters into the stub region (Go: prepareSeccompRules).</summary>

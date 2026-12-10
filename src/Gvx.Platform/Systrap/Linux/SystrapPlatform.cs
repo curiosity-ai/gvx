@@ -1,7 +1,7 @@
 // Port of pkg/sentry/platform/systrap: systrap.go (the platform, its
 // context, New, and the registration), systrap_amd64.go, filters.go,
-// filters_amd64.go, and initSeccompNotify and initSysmsgThreadPriority of
-// subprocess.go. The engine runs on linux/amd64 hosts.
+// filters_amd64.go, filters_arm64.go, and initSeccompNotify and initSysmsgThreadPriority of
+// subprocess.go. The engine runs on linux/amd64 and linux/arm64 hosts.
 
 using System.Runtime.InteropServices;
 using Gvx.Abi;
@@ -63,7 +63,7 @@ internal sealed class SystrapContext : IContext, Interrupt.IReceiver
         {
             return null;
         }
-        ((Subprocess)addressSpace).PullFullState(this, (Amd64Context)ac);
+        ((Subprocess)addressSpace).PullFullState(this, ac);
         NeedToPullFullState = false;
         return null;
     }
@@ -79,7 +79,6 @@ internal sealed class SystrapContext : IContext, Interrupt.IReceiver
         info = null;
         at = AccessType.NoAccess;
         var s = (Subprocess)mm.AddressSpace()!;
-        var ac64 = (Amd64Context)ac;
         if (s.Dead)
         {
             return SystrapPlatform.ErrDeadSubprocessContext;
@@ -92,7 +91,7 @@ internal sealed class SystrapContext : IContext, Interrupt.IReceiver
         while (true)
         {
             s.BeforeSubBlockSwitch(ctx, this, mm);
-            bool isSyscall = s.SwitchToApp(this, ac64, out bool needPatch, out AccessType swAt, out ContextError? err);
+            bool isSyscall = s.SwitchToApp(this, ac, out bool needPatch, out AccessType swAt, out ContextError? err);
             if (err is not null)
             {
                 return err;
@@ -130,7 +129,7 @@ internal sealed class SystrapContext : IContext, Interrupt.IReceiver
             }
 
             SignalInfo si = SignalInfo;
-            if (s.ResolveSubBlockFault(this, ac64, ref si, ref swAt))
+            if (s.ResolveSubBlockFault(this, ac, ref si, ref swAt))
             {
                 continue;
             }
@@ -216,8 +215,14 @@ public sealed class SystrapPlatform : IPlatform, IHostBlockPlatform
     /// <summary>Whether syscall patching is off; once set it stays set (Go: disableSyscallPatching).</summary>
     internal static bool DisableSyscallPatching;
 
-    /// <summary>The architecture state of the host (Go: archState).</summary>
+    /// <summary>The architecture state of an amd64 host (Go: archState).</summary>
     internal static ArchStateAmd64 ArchState;
+
+    /// <summary>The architecture state of an arm64 host (Go: archState).</summary>
+    internal static ArchStateArm64 ArchStateA64;
+
+    /// <summary>The FP state length of the host (Go: archState.FpLen).</summary>
+    internal static long FpLen => LinuxArch.IsArm64 ? ArchStateA64.FpLen() : ArchState.FpLen();
 
     /// <summary>Whether the host has seccomp user notifications (Go: seccompNotifyIsSupported).</summary>
     internal static bool SeccompNotifyIsSupported;
@@ -241,7 +246,8 @@ public sealed class SystrapPlatform : IPlatform, IHostBlockPlatform
     /// Creates the trap table state of an address space (Go: usertrap.New).
     /// Tests can replace it.
     /// </summary>
-    public static Func<bool, IUsertrapState> UsertrapFactory { get; set; } = disabled => new UsertrapState(disabled);
+    public static Func<bool, IUsertrapState> UsertrapFactory { get; set; } =
+        disabled => LinuxArch.IsArm64 ? new UsertrapStateArm64() : new UsertrapState(disabled);
 
     /// <summary>A switch on a dead subprocess (Go: errDeadSubprocessContext).</summary>
     internal static readonly ContextError ErrDeadSubprocessContext = new(new InvalidOperationException("subprocess died"), Errno.ECHILD);
@@ -267,14 +273,16 @@ public sealed class SystrapPlatform : IPlatform, IHostBlockPlatform
 
     /// <summary>
     /// Returns a new platform (Go: New). The first call maps the stub and
-    /// creates the source process of the pool. Only linux/amd64 hosts are supported.
+    /// creates the source process of the pool. Only linux/amd64 and linux/arm64
+    /// hosts are supported.
     /// </summary>
     public static Exception? New(Options opts, out SystrapPlatform? platform)
     {
         platform = null;
-        if (!OperatingSystem.IsLinux() || RuntimeInformation.ProcessArchitecture != Architecture.X64)
+        if (!OperatingSystem.IsLinux() ||
+            (RuntimeInformation.ProcessArchitecture != Architecture.X64 && RuntimeInformation.ProcessArchitecture != Architecture.Arm64))
         {
-            throw new PlatformNotSupportedException("the systrap Linux engine runs on linux/amd64 hosts only");
+            throw new PlatformNotSupportedException("the systrap Linux engine runs on linux/amd64 and linux/arm64 hosts only");
         }
         Exception? err = SubBlockLayer.CheckHost();
         if (err is not null)
@@ -291,7 +299,14 @@ public sealed class SystrapPlatform : IPlatform, IHostBlockPlatform
             }
             if (MaxSysmsgThreads == 0)
             {
-                ArchState.Init(X86.HostFeatureSet());
+                if (LinuxArch.IsArm64)
+                {
+                    ArchStateA64.Init(Gvx.Cpuid.Arm64.Cpuid.HostFeatureSet());
+                }
+                else
+                {
+                    ArchState.Init(X86.HostFeatureSet());
+                }
                 MaxSysmsgThreads = Gvx.Gomaxprocs.Gomaxprocs.Base();
                 // The syscall thread is one more child.
                 MaxChildThreads = SysmsgBudget.SysmsgThreadLimitLinux(MaxSysmsgThreads) + 1;
@@ -307,6 +322,11 @@ public sealed class SystrapPlatform : IPlatform, IHostBlockPlatform
             if (!s_initialized)
             {
                 s_initialized = true;
+                if (LinuxArch.IsArm64)
+                {
+                    // Go: configureSystrapAddressSpace, before any Context64 exists.
+                    Gvx.Sentry.Arch.Arm64.Context64.ConfigureAddressSpace(Ptrace.TaskSize.Value);
+                }
                 FastPath.NeverEnable = opts.DisableFastPath || Math.Min(Environment.ProcessorCount, MaxSysmsgThreads) == 1;
                 Dispatcher.InitSleepTimeouts();
                 LinuxStub.Init(MaxChildThreads, DisableSyscallPatching, Dispatcher.DeepSleepTimeout);
@@ -503,9 +523,12 @@ public sealed class SystrapSeccomp : ISeccompInfo
 
     public string ConfigKey() => "systrap";
 
-    public SyscallRules SyscallFilters(Values? vars) => new SyscallRules(new Dictionary<ulong, ISyscallRule>
+    public SyscallRules SyscallFilters(Values? vars) => SyscallFiltersFor(LinuxArch.IsArm64, vars);
+
+    /// <summary>The platform filters of an architecture (Go: SyscallFilters with archSyscallFilters).</summary>
+    internal static SyscallRules SyscallFiltersFor(bool arm64, Values? vars) => new SyscallRules(new Dictionary<ulong, ISyscallRule>
     {
-        [Nr.Ptrace] = new Or(
+        [(ulong)(arm64 ? NrArm64.Ptrace : NrAmd64.Ptrace)] = new Or(
             new PerArg(new EqualTo(LinuxAbi.PTRACE_ATTACH)),
             new PerArg(new EqualTo(LinuxAbi.PTRACE_CONT), new AnyValue(), new EqualTo(0), new EqualTo(0)),
             new PerArg(new EqualTo(LinuxAbi.PTRACE_GETEVENTMSG)),
@@ -517,27 +540,30 @@ public sealed class SystrapSeccomp : ISeccompInfo
             new PerArg(new EqualTo(LinuxAbi.PTRACE_SETSIGMASK), new AnyValue(), new EqualTo(8)),
             new PerArg(new EqualTo(LinuxAbi.PTRACE_SYSEMU), new AnyValue(), new EqualTo(0), new EqualTo(0)),
             new PerArg(new EqualTo(LinuxAbi.PTRACE_DETACH))),
-        [Nr.Tgkill] = new MatchAll(),
-        [Nr.RtTgsigqueueinfo] = new PerArg(
+        [(ulong)(arm64 ? NrArm64.Tgkill : NrAmd64.Tgkill)] = new MatchAll(),
+        [(ulong)(arm64 ? NrArm64.RtTgsigqueueinfo : NrAmd64.RtTgsigqueueinfo)] = new PerArg(
             new EqualTo(vars?.GetUint64(SelfPIDVarName) ?? 0),
             new AnyValue(), // tid
             new EqualTo((ulong)LinuxAbi.SIGKILL)),
-        [Nr.Wait4] = new MatchAll(),
-        [Nr.Ioctl] = new Or(
+        [(ulong)(arm64 ? NrArm64.Wait4 : NrAmd64.Wait4)] = new MatchAll(),
+        [(ulong)(arm64 ? NrArm64.Ioctl : NrAmd64.Ioctl)] = new Or(
             new PerArg(new NonNegativeFD(), new EqualTo(LinuxAbi.SECCOMP_IOCTL_NOTIF_RECV)),
             new PerArg(new NonNegativeFD(), new EqualTo(LinuxAbi.SECCOMP_IOCTL_NOTIF_SEND)),
             new PerArg(new NonNegativeFD(), new EqualTo(LinuxAbi.SECCOMP_IOCTL_NOTIF_SET_FLAGS), new EqualTo(LinuxAbi.SECCOMP_USER_NOTIF_FD_SYNC_WAKE_UP))),
-        [Nr.Waitid] = new PerArg(
+        [(ulong)(arm64 ? NrArm64.Waitid : NrAmd64.Waitid)] = new PerArg(
             new EqualTo(LinuxAbi.P_PID),
             new AnyValue(),
             new AnyValue(),
             new EqualTo(LinuxAbi.WEXITED | LinuxAbi.WNOHANG | LinuxAbi.WNOWAIT)),
-        [Nr.Setpriority] = new PerArg(
+        [(ulong)(arm64 ? NrArm64.Setpriority : NrAmd64.Setpriority)] = new PerArg(
             new EqualTo(LinuxAbi.PRIO_PROCESS),
             new AnyValue(),
             new EqualTo(vars?.GetUint64(SysmsgThreadPriorityVarName) ?? 0)),
-    }).Merge(new SyscallRules());
+    }).Merge(arm64 ? SystrapArm64.ArchSyscallFilters() : new SyscallRules());
 
-    /// <summary>The hottest syscalls of the platform (Go: hottestSyscalls on amd64).</summary>
-    public ulong[]? HottestSyscalls() => [Nr.Futex, Nr.Nanosleep];
+    /// <summary>The hottest syscalls of the platform (Go: hottestSyscalls).</summary>
+    public ulong[]? HottestSyscalls() => HottestSyscallsFor(LinuxArch.IsArm64);
+
+    /// <summary>The hottest syscalls of an architecture (Go: hottestSyscalls).</summary>
+    internal static ulong[]? HottestSyscallsFor(bool arm64) => arm64 ? SystrapArm64.HottestSyscalls() : [NrAmd64.Futex, NrAmd64.Nanosleep];
 }
