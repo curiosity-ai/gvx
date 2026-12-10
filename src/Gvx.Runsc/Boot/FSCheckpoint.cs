@@ -3,10 +3,9 @@
 // filesystem checkpoints (fsRestore, memoryFileLoadArgs, tmpfsSourceTar,
 // and wait).
 //
-// Go reads the pages metadata and multi-tar files on goroutines and loads
-// pages asynchronously. The port reads both files on background threads
-// and loads pages synchronously inside MemoryFile.LoadFrom, which then runs
-// the load's DoneCallback.
+// As in Go, the pages metadata and multi-tar files are read on background
+// threads, and pages load asynchronously from each bundle's pages file; a
+// load's DoneCallback runs when its MemoryFile's pages are loaded.
 
 using Gvx.Errors;
 using Gvx.Interop;

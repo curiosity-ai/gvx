@@ -150,10 +150,12 @@ internal static class PmaExtensions
     }
 
     /// <summary>
-    /// Reports whether internal mappings must not be cached. Only async page
-    /// loading needs that, and it is not ported, so this is always false.
+    /// Reports whether internal mappings of pseg must not be cached, so that
+    /// each access waits only for the async page loading of the pages it
+    /// accesses rather than of the whole pma (Go: internalMappingsUncached).
     /// </summary>
-    public static bool InternalMappingsUncached(this PmaIterator pseg) => false;
+    public static bool InternalMappingsUncached(this PmaIterator pseg) =>
+        pseg.ValueRef.File is Gvx.Sentry.Pgalloc.MemoryFile mf && mf.IsAsyncLoading() && pseg.AddrRange().Length() > MemoryManager.AsyncLoadMapUnit;
 }
 
 /// <summary>File references to drop once no lock is held (Go: pendingFileDecRefs).</summary>

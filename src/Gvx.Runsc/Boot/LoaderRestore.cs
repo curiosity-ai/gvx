@@ -471,18 +471,38 @@ internal sealed class Restorer
             k.Kill(Linux.WaitStatusTerminationSignal(Linux.SIGKILL));
             Cm.L.StopIfKilled();
         }
-        try
+        // PostRestore may wait for an application hook. Observe page loading
+        // independently so its failures are reported at once.
+        var postRestore = System.Threading.Tasks.Task.Factory.StartNew<Exception?>(() =>
         {
-            StateControl.PostRestore(k);
-        }
-        catch (Exception e) when (e is InvalidOperationException or NotSupportedException or IOException)
+            try
+            {
+                StateControl.PostRestore(k);
+                return null;
+            }
+            catch (Exception e) when (e is InvalidOperationException or NotSupportedException or IOException)
+            {
+                return e;
+            }
+        }, TaskCreationOptions.LongRunning);
+        System.Threading.Tasks.Task<Exception?> pageLoad = AsyncMFLoader is { } mfl
+            ? System.Threading.Tasks.Task.Factory.StartNew(mfl.Wait, TaskCreationOptions.LongRunning)
+            : System.Threading.Tasks.Task.FromResult<Exception?>(null);
+        System.Threading.Tasks.Task.WaitAny(postRestore, pageLoad);
+        if (!postRestore.IsCompleted && pageLoad.Result is Exception early)
         {
-            Fail(new InvalidOperationException($"post restore work failed: {e.Message}", e));
+            Fail(new InvalidOperationException($"async MemoryFile loading failed: {early.Message}", early));
             return;
         }
-        // The saved count predates the checkpoint's completion.
+        if (postRestore.Result is { } perr)
+        {
+            Fail(new InvalidOperationException($"post restore work failed: {perr.Message}", perr));
+            return;
+        }
+        // The saved count predates the checkpoint's completion. Increment it
+        // only after post-restore work succeeds.
         k.IncCheckpointGenOnRestore();
-        if (AsyncMFLoader?.Wait() is { } lerr)
+        if (pageLoad.Result is { } lerr)
         {
             Fail(new InvalidOperationException($"async MemoryFile loading failed: {lerr.Message}", lerr));
             return;
@@ -657,7 +677,7 @@ internal sealed partial class ContainerManager
                 timer.Reached("created MemoryFile");
                 if (o.HavePagesFile)
                 {
-                    Restorer.AsyncMFLoader = new AsyncMFLoader(Gvx.Context.Background(), pagesMetadata!, pagesFile!, Restorer.MainMF);
+                    Restorer.AsyncMFLoader = new AsyncMFLoader(Gvx.Context.Background(), pagesMetadata!, pagesFile!, Restorer.MainMF, new Gvx.Sentry.Pgalloc.AsyncPagesFileLoadOpts { Throttled = o.Background });
                     pagesMetadata = null;
                     pagesFile = null;
                     timer.Reached("created async MF loader");

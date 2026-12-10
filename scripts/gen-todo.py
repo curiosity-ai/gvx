@@ -285,7 +285,7 @@ PORTED = {
     "pkg/sentry/platform/systrap/sysmsg": "Gvx.Platform/Systrap/Sysmsg/",
     "pkg/sentry/platform/systrap/stubfilter": "Gvx.Platform/Systrap/Stubfilter/",
     "pkg/sentry/platform/systrap/usertrap": "Gvx.Platform/Systrap/Usertrap.cs (encodings), Gvx.Platform/Systrap/Linux/UsertrapState.cs (State over kernel.Task)",
-    "pkg/sentry/mm": "Gvx.Sentry/Mm/ (save and restore through the state model; async page loading not ported)",
+    "pkg/sentry/mm": "Gvx.Sentry/Mm/ (save and restore through the state model, with the map units and uncached internal mappings of async page loading)",
     "pkg/sentry/socket/unix/transport": "Gvx.Sentry/Socket/Unix/Transport/",
     "pkg/sentry/fsimpl/tmpfs": "Gvx.Sentry/Fsimpl/Tmpfs/ (save and restore of regular files, directories, symbolic links, device files, and named pipes through the state model; the tar writer and reader (TarUpperLayer, SourceTar) and filesystem checkpoints (FSCheckpoint.cs))",
     "pkg/sentry/platform/ptrace": "Gvx.Platform/Ptrace/ (linux/amd64 engine; arm64 host pieces pending)",
@@ -366,6 +366,7 @@ PORTED = {
     "webhook": "tools/Gvx.Webhook.Cli/ (WebhookCli.Main)",
     "webhook/pkg/cli": "Gvx.Runsc/Webhook/Cli.cs (flags, in-cluster config, HTTPS server, ChooseHostInterface)",
     "webhook/pkg/injector": "Gvx.Runsc/Webhook/ (admission handler over the generated k8s.io type model, resource.Quantity, metav1.Time, jsonpatch, CreateConfiguration through the client-go subset)",
+    "pkg/sentry/pgalloc": "Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings; SaveTo with pages files written synchronously, and LoadFrom with asynchronous page loading in AsyncPageLoad.cs)",
 }
 PARTIAL = {
     "pkg/sentry/socket/netlink/genetlink/wireguard": "Gvx.Sentry/Socket/Netlink/Genetlink/Wireguard/ (constants, policies, the UAPI text and attribute codecs, the link kind over a Gvx.Wireguard device, the family operations, the chunked dump, the UDP bind over the creating stack, memory accounting, and the save lifecycle hooks); remaining: the stateify save and load of links (beforeSave, afterLoad, Restore)",
@@ -385,7 +386,6 @@ PARTIAL = {
     "pkg/sentry/platform/systrap": "Gvx.Platform/Systrap/ (Linux amd64 engine with usertrap State, Windows host engine, pure logic); remaining: arm64 engine paths, Switch benchmark gate, engine runs on Windows CI",
     "pkg/sentry/vfs": "Gvx.Sentry/Vfs/ (save and restore through the state model, with epoll, inotify, and file locks; Landlock without the unused CheckAccessFS walk); remaining: mount promises",
     "pkg/ring0": "Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)",
-    "pkg/sentry/pgalloc": "Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings; SaveTo and LoadFrom, with pages files written and read synchronously); remaining: asynchronous page loading after restore",
     "pkg/tcpip/stack": "Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs and its transport endpoints through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, resumable endpoints, ResetConfig and Restore); remaining: save/restore of virtual preserved NICs and neighbor entries",
 }
 

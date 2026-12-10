@@ -1,10 +1,11 @@
 // Port of the pages file paths of pkg/sentry/pgalloc/save_restore.go:
-// SaveOpts, LoadOpts, AsyncPagesFileSave, and AsyncPagesFileLoad.
+// SaveOpts, LoadOpts, and AsyncPagesFileSave. AsyncPagesFileLoad is in
+// AsyncPageLoad.cs.
 //
-// Go saves and loads pages on a background goroutine that overlaps the
-// kernel save and the restored kernel's start. The port writes and reads
-// the pages file synchronously, inside SaveTo and LoadFrom. The pages file
-// and the metadata stream hold the same bytes; see docs/port/divergences.md.
+// Go saves pages on a background goroutine that overlaps the kernel save.
+// The port writes the pages file synchronously, inside SaveTo. The pages
+// file and the metadata stream hold the same bytes; see
+// docs/port/divergences.md.
 
 using Gvx.Errors;
 using Gvx.Interop;
@@ -36,9 +37,9 @@ public sealed class LoadOpts
     public ulong PagesFileOffset { get; set; }
 
     /// <summary>
-    /// Called with LoadFrom's error, or null, when loading this file ends.
-    /// Loading is synchronous, so LoadFrom calls it before it returns,
-    /// whether or not it fails.
+    /// Called with the error, or null, when loading this file ends, whether
+    /// or not LoadFrom fails. With a pages file, reading continues after
+    /// LoadFrom returns, and the callback runs when it ends.
     /// </summary>
     public Action<Exception?>? DoneCallback { get; set; }
 }
@@ -140,117 +141,6 @@ public sealed class AsyncPagesFileSave
         if (cerr != Errno.NOERRNO)
         {
             Log.Warningf($"Async page saving: stateio.AsyncWriter.Close failed: {cerr.Message()}");
-        }
-        _doneCallback?.Invoke(_err);
-    }
-}
-
-/// <summary>Page loading state for one pages file (Go: AsyncPagesFileLoad).</summary>
-public sealed class AsyncPagesFileLoad
-{
-    private readonly IAsyncReader _ar;
-    private readonly ulong _maxReadBytes;
-    private readonly Action<Exception?>? _doneCallback;
-    private readonly List<Completion> _cs = [];
-    private Exception? _err;
-    private bool _done;
-
-    private AsyncPagesFileLoad(IAsyncReader ar, ulong maxReadBytes, Action<Exception?>? doneCallback)
-    {
-        _ar = ar;
-        _maxReadBytes = maxReadBytes;
-        _doneCallback = doneCallback;
-    }
-
-    /// <summary>
-    /// Starts page loading from ar (Go: StartAsyncPagesFileLoad), which it
-    /// owns even on failure. doneCallback receives the final error, or null,
-    /// once <see cref="MemoryFilesDone"/> runs.
-    /// </summary>
-    public static AsyncPagesFileLoad Start(IAsyncReader ar, Action<Exception?>? doneCallback)
-    {
-        ulong maxReadBytes = HostArch.PageRoundDown(ar.MaxReadBytes());
-        if (maxReadBytes == 0)
-        {
-            ar.Close();
-            throw new IOException($"stateio.AsyncReader.MaxReadBytes() ({ar.MaxReadBytes()}) must be at least one page");
-        }
-        return new AsyncPagesFileLoad(ar, maxReadBytes, doneCallback);
-    }
-
-    /// <summary>The first page loading error, or null.</summary>
-    public Exception? Err() => _err;
-
-    internal bool NeedRegisterDestinationFD() => _ar.NeedRegisterDestinationFD();
-
-    internal Errno RegisterDestinationFD(int fd, ulong size, out object? df) => _ar.RegisterDestinationFD(fd, size, null, out df);
-
-    // Reads fr.Length() bytes at off into mapping, which views fr of df.
-    internal void Read(object? df, FileRange fr, ulong off, nint mapping)
-    {
-        // Several MemoryFiles of a filesystem checkpoint may load from one
-        // pages file on different threads.
-        lock (_cs)
-        {
-            ReadLocked(df, fr, off, mapping);
-        }
-    }
-
-    private void ReadLocked(object? df, FileRange fr, ulong off, nint mapping)
-    {
-        if (_err is not null)
-        {
-            return;
-        }
-        for (ulong done = 0; done < fr.Length();)
-        {
-            ulong n = Math.Min(fr.Length() - done, _maxReadBytes);
-            var iov = new Iovec { Base = mapping + (nint)done, Len = n };
-            _ar.AddRead(0, (long)(off + done), df, new FileRange(fr.Start + done, fr.Start + done + n), iov);
-            _cs.Clear();
-            Errno err = _ar.Wait(_cs, 1);
-            if (err != Errno.NOERRNO)
-            {
-                _err = new IOException($"stateio.AsyncReader.Wait failed: {err.Message()}");
-                return;
-            }
-            foreach (Completion c in _cs)
-            {
-                if (c.Err != Errno.NOERRNO)
-                {
-                    _err = new IOException($"read for MemoryFile range {fr} failed: {c.Err.Message()}");
-                    return;
-                }
-                if (c.N != n)
-                {
-                    _err = new IOException($"read for MemoryFile range {fr} failed: {GoErr.UnexpectedEOF.Message()}");
-                    return;
-                }
-            }
-            done += n;
-        }
-    }
-
-    /// <summary>Allows full I/O parallelism (Go: Unthrottle). Loading is synchronous, so it does nothing.</summary>
-    public void Unthrottle()
-    {
-    }
-
-    /// <summary>
-    /// Ends loading after every MemoryFile's LoadFrom (Go: MemoryFilesDone):
-    /// closes the file and reports the result. Later calls have no effect.
-    /// </summary>
-    public void MemoryFilesDone()
-    {
-        if (_done)
-        {
-            return;
-        }
-        _done = true;
-        Errno cerr = _ar.Close();
-        if (cerr != Errno.NOERRNO)
-        {
-            Log.Warningf($"Async page loading: stateio.AsyncReader.Close failed: {cerr.Message()}");
         }
         _doneCallback?.Invoke(_err);
     }

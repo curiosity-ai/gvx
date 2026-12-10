@@ -1120,6 +1120,11 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
                 HaveWaste = true;
                 var v = new WasteVisitor(f);
                 f._memAcct.MutateFullRange(wasteFR, ref v);
+                // Cancel any pending async load of the waste pages.
+                if (Volatile.Read(ref f._asyncPageLoad) is { } apl)
+                {
+                    apl.Pf.CancelWasteLoad(apl, wasteFR);
+                }
             }
             return true;
         }
@@ -1411,6 +1416,10 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
         if (at.Execute)
         {
             return Errno.EACCES;
+        }
+        if (Volatile.Read(ref _asyncPageLoad) is { } amfl && amfl.AwaitLoad(fr) is var lerr && lerr != Errno.NOERRNO)
+        {
+            return lerr;
         }
         ChunkInfo[] chunks = ChunksLoad();
         ulong n = ((fr.End + ChunkMask) / ChunkSize) - (fr.Start / ChunkSize);
@@ -1992,6 +2001,11 @@ public sealed partial class MemoryFile : IFile, Gvx.Sentry.Platform.Hvcommon.ICh
 
     public Errno DataFD(FileRange fr, out long fd)
     {
+        if (Volatile.Read(ref _asyncPageLoad) is { } amfl && amfl.AwaitLoad(fr) is var lerr && lerr != Errno.NOERRNO)
+        {
+            fd = -1;
+            return lerr;
+        }
         fd = FD();
         return Errno.NOERRNO;
     }
