@@ -309,6 +309,7 @@ internal static class ModelDispatch
             ?? Devices.Tpuproxy.Vfio.VfioModels.VfsfdModel(s, impl)
             ?? Devices.Nvproxy.NvproxyModels.VfsfdModel(s, impl)
             ?? Fsimpl.Rpcfs.RpcfsModels.VfsfdModel(s, impl)
+            ?? Fsimpl.Proc.ProcModels.VfsfdModel(s, impl)
             ?? throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

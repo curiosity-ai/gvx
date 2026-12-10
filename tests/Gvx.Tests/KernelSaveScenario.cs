@@ -300,6 +300,25 @@ internal static class KernelSaveScenario
             "sock recvx 0 0 8192",
             "sock close 0",
         ],
+        "creds" =>
+        [
+            "sock pair 1 1 0", "sock setopt 1 1 16 01000000", "sock creds 0 0 1 0 0", "sock send 0 0 6162", "sock pair 1 2 0",
+            "sock creds 2 0 1 0 0", "sock setopt 3 1 16 01000000", "sock send 2 0 63", "sock pair 1 5 0", "sock creds 4 0 1 0 0",
+            "sock send 4 0 64", "sock socket 1 1 0", "sock setopt 6 1 16 01000000", "sock bind 6 un:@cl", "sock listen 6 2",
+            "sock socket 1 1 0", "sock connect 7 un:@cl", "sock send 7 0 65", "fork 1",
+        ],
+        "fifo" =>
+        [
+            "fs mount tmpfs", "fs open 0 / 0x10000", "fs mknod 0 f1 0o10644 0 0", "fs open 0 f1 0x800", "fs open 0 f1 0x801",
+            "sock fwrite 2 616263", "sock fread 1 1", "sock fwrite 2 6465", "fs mknod 0 f2 0o10600 0 0", "fs open 0 f2 0x800",
+            "fs open 0 f2 0x801", "sock fwrite 4 78", "close 1 4", "fs mknod 0 f3 0o10600 0 0", "fs open 0 f3 0x800",
+            "fs mknod 0 f4 0o10600 0 0", "fs open 0 f4 0x801", "fork 1",
+        ],
+        "procckptfds" =>
+        [
+            "fork 1", "fs mountprocckpt", "fs open 0 gvisor/checkpoint 0", "fs open 0 gvisor/fscheckpoint 0", "fs open 0 1/status 0",
+            "sock fread 2 5", "fs open 0 1/mem 0", "fs open 0 1/ns/net 0",
+        ],
         // KernelFSCheckpointGoldenTests (Go kernelFSCkptScript).
         "fsckpt" => ["fs pmount /", "fs open 0 a 0x42", "sock fwrite 0 68656c6c6f", "fs mkdir 0 d 0o750", "fs symlink 0 d/l ../a", "fs mknod 0 p 0o10640 0 0", "fs mknod 0 n 0o20600 1 3"],
         "empty" => [],
@@ -579,6 +598,21 @@ internal static class KernelSaveScenario
             "sock recvx 0 0 8192",
             "sock recvx 0 0 8192",
         ],
+        "creds" =>
+        [
+            "sock recv 1 0 16 64", "sock recv 1 0 16 64", "sock recv 3 0 16 64", "sock recv 3 0 16 64", "sock recv 5 0 16 64",
+            "sock setopt 5 1 16 01000000", "sock send 4 0 66", "sock recv 5 0 16 64", "sock accept 6 0", "sock recv 8 0 16 64",
+            "sock getopt 8 1 16 4", "sock peercred 8", "sock peercred 7", "sock send 0 0 67", "sock recv 1 0 16 64", "exit 2 0",
+            "wait 1 2 0x0",
+        ],
+        "fifo" =>
+        [
+            "sock ready 1", "sock ready 2", "sock fread 1 16", "sock fread 1 16", "sock ready 3", "sock fread 3 16",
+            "sock ready 4", "fs openat 0 f3 0x801", "sock ready 4", "sock fwrite 5 7a", "sock fread 4 16", "fs openat 0 f1 0x800",
+            "sock fwrite 2 7071", "sock fread 6 1", "sock fread 1 16", "close 1 2", "sock ready 1", "exit 2 0", "wait 1 2 0x0",
+            "sock ready 1", "fs stat 0 f1", "fs stat 0 f3",
+        ],
+        "procckptfds" => ["sock fread 0 16", "sock fread 1 16", "sock fread 2 8", "sock fread 3 8", "sock fread 4 8", "close 1 0"],
         _ => null,
     };
 

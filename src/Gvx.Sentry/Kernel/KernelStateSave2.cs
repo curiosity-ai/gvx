@@ -42,8 +42,8 @@ internal static class KernelSaveExtensions
     };
 
     /// <summary>The model of a restart block; the blocks live in syscalls/linux.</summary>
-    internal static object ToModel(this ISyscallRestartBlock b, ModelSaver s) =>
-        Syscalls.Linux.Linux.RestartBlockModel(b, s)
+    internal static object ToModel(this ISyscallRestartBlock b, ModelSaver s, Task owner) =>
+        Syscalls.Linux.Linux.RestartBlockModel(b, s, owner)
         ?? throw new StateException($"syscall restart block {b.GetType().Name} is not saved by the port");
 
     internal static object? ToModel(this ICgroup2 c, ModelSaver s) => s.Iface(c);
@@ -57,6 +57,31 @@ internal static class KernelSaveExtensions
         var m = new MLinux.SignalInfo { Signo = info.Signo, Errno = info.Errno, Code = info.Code };
         ((ReadOnlySpan<byte>)info.Fields).CopyTo(m.Fields);
         return m;
+    }
+}
+
+public sealed partial class Kernel
+{
+    /// <summary>
+    /// Saves the task or thread group whose CPU clock c is, so that its
+    /// model holds the model of c, which Go saves as a field of its owner.
+    /// The kernel is paused.
+    /// </summary>
+    internal void SaveCPUClockOwner(Ktime.SyntheticClock c, ModelSaver s)
+    {
+        foreach (Task t in Tasks!.Root.Tids.Keys)
+        {
+            if (ReferenceEquals(t.AppCPUClock, c) || ReferenceEquals(t.AppSysCPUClock, c))
+            {
+                t.ToModel(s);
+                return;
+            }
+            if (ReferenceEquals(t.Tg.AppCPUClock, c) || ReferenceEquals(t.Tg.AppSysCPUClock, c))
+            {
+                t.Tg.ToModel(s);
+                return;
+            }
+        }
     }
 }
 

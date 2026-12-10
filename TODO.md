@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 354 of 371 packages, 699256 of 911460 non-test Go lines (76.72%).
+Ported: 359 of 371 packages, 786986 of 911460 non-test Go lines (86.34%).
 
 ### Level 0
 
@@ -298,7 +298,7 @@ Ported: 354 of 371 packages, 699256 of 911460 non-test Go lines (76.72%).
 - [x] `pkg/metric` (2776 lines): `Gvx.Metric/`
 - [ ] `pkg/ring0` (2175 lines): partial, `Gvx.Platform/Ring0/ (host side; guest entry assembly not ported)`
 - [x] `pkg/sentry/control/controlapi` (788 lines): `Gvx.Control/Sentry/Control/Controlapi/`
-- [ ] `pkg/sentry/pgalloc` (18402 lines): partial, `Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings; SaveTo and LoadFrom, with pages files written and read synchronously); remaining: asynchronous page loading after restore`
+- [x] `pkg/sentry/pgalloc` (18402 lines): `Gvx.Sentry/Pgalloc/ (Linux memfd, macOS anonymous, and Windows VirtualAlloc and section backings; SaveTo with pages files written synchronously, and LoadFrom with asynchronous page loading in AsyncPageLoad.cs)`
 - [x] `pkg/sentry/platform` (1269 lines): `Gvx.Sentry/Platform/`
 - [x] `pkg/sentry/state/stateipc` (2761 lines): `Gvx.Control/Sentry/State/Stateipc/`
 - [x] `pkg/shim/v1` (832 lines): `Gvx.Shim/V1/ (containerd pkg/shim framework and events publisher in Gvx.Shim/Containerd/)`
@@ -344,7 +344,7 @@ Ported: 354 of 371 packages, 699256 of 911460 non-test Go lines (76.72%).
 
 - [x] `pkg/sentry/seccheck/sinks/null` (49 lines): `Gvx.Sentry/Seccheck/`
 - [x] `pkg/sentry/seccheck/sinks/remote` (298 lines): `Gvx.Sentry/Seccheck/`
-- [ ] `pkg/sentry/vfs` (19123 lines): partial, `Gvx.Sentry/Vfs/ (save and restore through the state model, with epoll, inotify, and file locks; Landlock without the unused CheckAccessFS walk); remaining: mount promises`
+- [x] `pkg/sentry/vfs` (19123 lines): `Gvx.Sentry/Vfs/ (save and restore through the state model, with epoll, inotify, and file locks; mount promises; Landlock without the unused CheckAccessFS walk)`
 - [x] `pkg/tcpip/adapters/gonet` (744 lines): `Gvx.Tcpip/Adapters/Gonet/`
 - [x] `pkg/tcpip/link/vxlan` (1721 lines): `Gvx.Tcpip/Link/Vxlan/`
 - [x] `shim/v1/cli` (37 lines): `Gvx.Shim/V1/Cli/`
@@ -393,7 +393,7 @@ Ported: 354 of 371 packages, 699256 of 911460 non-test Go lines (76.72%).
 - [x] `pkg/sentry/fsimpl/ext4lite` (15207 lines): `Gvx.Sentry/Fsimpl/Ext4lite/ (engine, JBD2 journal and replay, fsckLite, compaction, hole punching, fallocate modes, VFS filesystem with mapped pages, Linux, macOS, and Windows storage backends, checkpoint save and restore)`
 - [x] `pkg/sentry/fsimpl/hostfs` (26730 lines): `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE, RENAME_EXCHANGE and RENAME_WHITEOUT; macOS backend: stat, flags, readdir, renameatx_np, statfs, case probe, volume trust, kqueue watcher backend; name codec wired into every host boundary); Windows handle backend: NtCreateFile opens, file ids and OpenFileById, POSIX rename and delete, reparse points, LockFileEx meta lock, punch, statfs, allocate, file size, open-handle registry, counted directory link counts, ReadDirectoryChangesW watcher backend with handle quiescing (IWatchBackend; the inotify script runs on every host through the hostfswatch host golden), exchange through a swap file; the exported path API of Workspace; save and restore through the state model with restore revalidation against the host workspace`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
-- [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model; async page loading not ported)`
+- [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model, with the map units and uncached internal mappings of async page loading)`
 - [x] `runsc/container` (4099 lines): `Gvx.Runsc/Container/`
 - [x] `runsc/gofer/net` (1071 lines): `Gvx.Runsc/Gofer/Net/ (proxy and passt modes)`
 
@@ -410,7 +410,7 @@ Ported: 354 of 371 packages, 699256 of 911460 non-test Go lines (76.72%).
 
 ### Level 19
 
-- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status, filesystem checkpoints (FSSave) and split checkpoints); remaining: kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, and named pipes`
+- [x] `pkg/sentry/kernel` (35965 lines): `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings with keyctl as Go implements it, kcov, vsyscall emulation, seccomp without user notification (as Go), CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status, filesystem checkpoints (FSSave) and split checkpoints)`
 - [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/ (gofer process body in Gofer.cs and GoferHost.cs; symbolize gives the default build's no-coverage error); remaining: Forwardcmd metric-metadata`
 - [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
@@ -432,7 +432,7 @@ Ported: 354 of 371 packages, 699256 of 911460 non-test Go lines (76.72%).
 - [x] `pkg/sentry/kernel/fasync` (501 lines): `Gvx.Sentry/Kernel/Fasync/`
 - [x] `pkg/sentry/kernel/memevent` (119 lines): `Gvx.Sentry/Kernel/Memevent/`
 - [x] `pkg/sentry/platform/systrap/usertrap` (1315 lines): `Gvx.Platform/Systrap/Usertrap.cs (encodings), Gvx.Platform/Systrap/Linux/UsertrapState.cs (State over kernel.Task)`
-- [ ] `pkg/sentry/socket` (743 lines): partial, `Gvx.Sentry/Socket/; Unix sockets save and restore through the state model; remaining: netstack save/restore`
+- [x] `pkg/sentry/socket` (743 lines): `Gvx.Sentry/Socket/ (Unix sockets with SCM_RIGHTS and SCM_CREDENTIALS messages, bound, abstract, and listening sockets with pending connections, and netstack sockets with packet mmap rings save and restore through the state model)`
 - [x] `pkg/sentry/socket/netfilter` (10680 lines): `Gvx.Sentry/Socket/Netfilter/`
 - [x] `pkg/sentry/syscalls` (131 lines): `Gvx.Sentry/Syscalls/`
 - [x] `pkg/sentry/watchdog` (496 lines): `Gvx.Sentry/Watchdog/`
@@ -460,14 +460,14 @@ Ported: 354 of 371 packages, 699256 of 911460 non-test Go lines (76.72%).
 ### Level 23
 
 - [x] `pkg/sentry/devices/tundev` (284 lines): `Gvx.Sentry/Devices/Tundev/`
-- [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/ (extension topologies of ext_xplat.go, the RDMA tree of rdma.go; save and restore through the state model, link, disk, error, and bpffs inodes included; host and kcov inodes are not ported)`
+- [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/ (extension topologies of ext_xplat.go, the RDMA tree of rdma.go; save and restore through the state model, link, disk, error, and bpffs inodes included; the kcov file, which sysfs creates only when Coverage.KcovSupported, as in Go; host inodes are not ported)`
 - [x] `pkg/sentry/socket/unix` (1334 lines): `Gvx.Sentry/Socket/Unix/`
 - [x] `runsc/boot/filter/config` (1740 lines): `Gvx.Runsc/Boot/Filter/Config/`
 
 ### Level 24
 
 - [x] `pkg/sentry/fsimpl/host` (2371 lines): `Gvx.Sentry/Fsimpl/Host/ (save and restore of imported pipes, files, and host TTYs exposed through devpts external replicas, through the state model, including partly read pipe buffers and host file mappings, with host FDs remapped by restore key)`
-- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys with its conntrack files, per-link conf and neigh files, and bridge switches, task directories, and net directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of file descriptions other than kernfs ones`
+- [x] `pkg/sentry/fsimpl/proc` (13497 lines): `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys with its conntrack files, per-link conf and neigh files, and bridge switches, task directories, net directories, and the checkpoint, mem, status, and namespace file descriptions through the state model; cgroup contents, the Seccomp and NoNewPrivs lines of status, Pid and NSpid of pidfd fdinfo, and the TTY fields of stat)`
 - [x] `pkg/sentry/socket/netlink` (1947 lines): `Gvx.Sentry/Socket/Netlink/`
 - [x] `runsc/boot/filter` (162 lines): `Gvx.Runsc/Boot/Filter/`
 
@@ -496,7 +496,7 @@ Ported: 354 of 371 packages, 699256 of 911460 non-test Go lines (76.72%).
 ### Level 28
 
 - [x] `pkg/rungvx` (12888 lines): `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine), restore, push`
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs, filesystem checkpoints and filestore restore in FSCheckpoint.cs, rootfs upper tar files); remaining: rootfs upper layer extraction, autosave, plugin networks, NAT blob, compat log`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs, filesystem checkpoints and filestore restore in FSCheckpoint.cs, rootfs upper tar files, rootfs upper layer extraction, autosave in Autosave.cs); remaining: plugin networks, NAT blob, compat log`
 
 ### Level 29
 

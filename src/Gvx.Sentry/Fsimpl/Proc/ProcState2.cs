@@ -638,7 +638,7 @@ internal static partial class ProcModels
         CommData d => d.ToModel(s),
         MemInode i => i.ToModel(s),
         StatusInode i => i.ToModel(s),
-        CheckpointInode i => i.ToModel(s),
+        CheckpointInode i => i.AnyModel(s),
         NamespaceSymlink i => i.ToModel(s),
         CwdSymlink i => i.ToModel(s),
         ExeSymlink i => i.ToModel(s),
@@ -798,7 +798,7 @@ internal static partial class ProcModels
         NetUDPData f => Dyn<M.NetUDPData>(s, f, m => m.DynamicBytesFile, m => m.kernel = (MKernel.Kernel?)s.Kernel),
         NetTCPData f when f.SavedFamily == Abi.Linux.AF_INET6 => Dyn<M.NetTCP6Data>(s, f, m => m.DynamicBytesFile, m => m.kernel = (MKernel.Kernel?)s.Kernel),
         NetTCPData f => Dyn<M.NetTCPData>(s, f, m => m.DynamicBytesFile, m => m.kernel = (MKernel.Kernel?)s.Kernel),
-        _ => null,
+        _ => FdModel(s, live),
     };
 
     /// <summary>The live object of a procfs model, or null if m is not one.</summary>
@@ -894,6 +894,6 @@ internal static partial class ProcModels
         M.NetUDPData d => LoadDyn(l, d, _ => new NetUDPData(l.Kernel!), m => m.DynamicBytesFile),
         M.NetTCPData d => LoadDyn(l, d, _ => new NetTCPData(l.Kernel!, Abi.Linux.AF_INET), m => m.DynamicBytesFile),
         M.NetTCP6Data d => LoadDyn(l, d, _ => new NetTCPData(l.Kernel!, Abi.Linux.AF_INET6), m => m.DynamicBytesFile),
-        _ => null,
+        _ => FdLive(l, m),
     };
 }

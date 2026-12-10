@@ -1,8 +1,8 @@
 // Port of pkg/sentry/kernel/task_run.go, task_block.go, task_stop.go,
 // task_work.go, and the goroutine state accounting of task_sched.go.
 //
-// CPU bandwidth throttling, vsyscall emulation, and SIGSEGV locking of user
-// faults are not ported yet; their hooks keep Go's call sites.
+// CPU bandwidth throttling and SIGSEGV locking of user faults are not
+// ported yet; their hooks keep Go's call sites.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -125,6 +125,11 @@ internal sealed class RunApp : TaskRunState
                 if (ferr == Errno.NOERRNO)
                 {
                     return Instance;
+                }
+                // Is this a vsyscall that we need emulate?
+                if (at.Execute && t.SyscallTable()!.LookupEmulate(addr, out ulong vsysno))
+                {
+                    return t.DoVsyscall(addr, vsysno);
                 }
                 if (sig.Value == Linux.SIGSEGV && ferr == Errno.EPERM)
                 {

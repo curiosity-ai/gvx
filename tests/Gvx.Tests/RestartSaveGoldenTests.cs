@@ -33,6 +33,14 @@ internal sealed partial class SyscallsTestFixture
             "u64 6 0x10003100 7 0", "sys 6 230 7 0 0x10003100 0x10003200",
             "sleep 1000000000",
         ],
+        "restartcpu" =>
+        [
+            "sys 1 57", "sys 1 57", "sys 1 57",
+            "u64 2 0x10003100 5 0", "sys 2 230 2 0 0x10003100 0x10003200",
+            "u64 3 0x10003100 6 0", "sys 3 230 -38 0 0x10003100 0x10003200",
+            "u64 4 0x10003100 7 0", "sys 4 230 -19 0 0x10003100 0x10003200",
+            "sleep 1000000000",
+        ],
         _ => throw new ArgumentException(name),
     };
 
@@ -127,7 +135,7 @@ internal sealed partial class SyscallsTestFixture
 [Collection(StraceCollection.Name)]
 public sealed class RestartSaveGoldenTests
 {
-    public static readonly TheoryData<string> Scenarios = ["restart"];
+    public static readonly TheoryData<string> Scenarios = ["restart", "restartcpu"];
 
     private static bool Supported() => KernelSaveScenario.Supported();
 

@@ -1,5 +1,5 @@
-// Port of pkg/sentry/kernel/task_syscall.go and syscalls.go. External
-// hooks, runtime/trace regions, and vsyscall emulation are not ported yet.
+// Port of pkg/sentry/kernel/task_syscall.go and syscalls.go. Runtime/trace
+// regions are not ported; vsyscall emulation is in TaskVsyscall.cs.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -25,6 +25,10 @@ public sealed class SyscallControl(TaskRunState? next, bool ignoreReturn)
 
     // Resumes without touching the return register (Go: ctrlResume).
     internal static readonly SyscallControl CtrlResume = new(null, true);
+
+    // Checks for stops, then invokes the syscall again (Go:
+    // ctrlStopAndReinvokeSyscall); used by the external hook before a syscall.
+    internal static readonly SyscallControl CtrlStopAndReinvokeSyscall = new(RunSyscallReinvoke.Instance, true);
 }
 
 /// <summary>A syscall implementation (Go: SyscallFn).</summary>
@@ -56,7 +60,7 @@ public sealed class Syscall
 }
 
 /// <summary>The syscalls of an OS and architecture (Go: SyscallTable).</summary>
-public sealed class SyscallTable
+public sealed partial class SyscallTable
 {
     // Go: sentry.MaxSyscallNum.
     private const ulong MaxSyscallNum = SyscallFilter.MaxSyscallNum;
@@ -69,7 +73,7 @@ public sealed class SyscallTable
     public uint AuditNumber;
     public Dictionary<ulong, Syscall> Table = [];
 
-    /// <summary>Addresses whose execution emulates a syscall (vsyscall); not acted on yet.</summary>
+    /// <summary>Addresses whose execution emulates a syscall (vsyscall).</summary>
     public Dictionary<ulong, ulong> Emulate = [];
     public MissingFn? Missing;
 
@@ -78,6 +82,15 @@ public sealed class SyscallTable
 
     /// <summary>The strace and seccheck enable bits (Go: FeatureEnable).</summary>
     public readonly SyscallFlagsTable FeatureEnable = new();
+
+    /// <summary>Handles an external callback (Go: External).</summary>
+    public Action<Kernel>? External;
+
+    /// <summary>Gates External before a syscall runs; null allows it (Go: ExternalFilterBefore).</summary>
+    public Func<Task, ulong, SyscallArguments, bool>? ExternalFilterBefore;
+
+    /// <summary>Gates External after a syscall runs; null allows it (Go: ExternalFilterAfter).</summary>
+    public Func<Task, ulong, SyscallArguments, bool>? ExternalFilterAfter;
 
     private readonly SyscallFn?[] _lookup = new SyscallFn?[MaxSyscallNum + 1];
 
@@ -287,8 +300,28 @@ public sealed partial class Task
         return s.Missing!(this, sysno, args, out rval);
     }
 
-    // The part of Go's executeSyscall that runs when a strace or seccheck
-    // bit is set for sysno.
+    // Go: invokeExternal. Stops the task and runs the table's External hook
+    // on another thread, which ends the stop when the hook returns.
+    private void InvokeExternal()
+    {
+        BeginExternalStop();
+        var t = new Thread(() =>
+        {
+            try
+            {
+                SyscallTable()!.External!(Kernel());
+            }
+            finally
+            {
+                EndExternalStop();
+            }
+        })
+        { IsBackground = true, Name = "syscall-external" };
+        t.Start();
+    }
+
+    // The part of Go's executeSyscall that runs when a strace, seccheck, or
+    // external hook bit is set for sysno.
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private Errno ExecuteSyscallTraced(SyscallTable s, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl)
     {
@@ -301,15 +334,32 @@ public sealed partial class Task
         SeccheckSyscallEnter(s, fe, sysno, args);
 
         Errno err;
-        var fn = s.Lookup(sysno);
-        if (fn is not null)
+        if ((fe & SyscallFlags.ExternalBeforeEnable) != 0 && (s.ExternalFilterBefore is null || s.ExternalFilterBefore(this, sysno, args)))
         {
-            err = fn(this, sysno, args, out rval, out ctrl);
+            InvokeExternal();
+            // Check for stops, then invoke the syscall again.
+            rval = 0;
+            err = Errno.NOERRNO;
+            ctrl = SyscallControl.CtrlStopAndReinvokeSyscall;
         }
         else
         {
-            ctrl = null;
-            err = s.Missing!(this, sysno, args, out rval);
+            var fn = s.Lookup(sysno);
+            if (fn is not null)
+            {
+                err = fn(this, sysno, args, out rval, out ctrl);
+            }
+            else
+            {
+                ctrl = null;
+                err = s.Missing!(this, sysno, args, out rval);
+            }
+        }
+
+        if ((fe & SyscallFlags.ExternalAfterEnable) != 0 && (s.ExternalFilterAfter is null || s.ExternalFilterAfter(this, sysno, args)))
+        {
+            // The syscall is not invoked again.
+            InvokeExternal();
         }
 
         if ((fe & SyscallFlags.StraceEnableBits) != 0)

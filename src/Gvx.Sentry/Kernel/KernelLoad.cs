@@ -208,95 +208,176 @@ public sealed partial class Kernel
 
 /// <summary>
 /// Loads the MemoryFiles from separate pages metadata and pages files (Go:
-/// AsyncMFLoader). Go loads them on a background goroutine; the port loads
-/// the main MemoryFile when the loader is created and the private ones in
-/// KickoffPrivate.
+/// AsyncMFLoader). A background thread loads the main MemoryFile's
+/// metadata at once, then the private MemoryFiles' metadata after
+/// KickoffPrivate; the pages load asynchronously from the pages file.
 /// </summary>
 public sealed class AsyncMFLoader
 {
-    private readonly Stream _pagesMetadata;
-    private readonly Pgalloc.AsyncPagesFileLoad? _apfl;
-    private readonly Pgalloc.LoadOpts _opts = new();
+    private readonly ManualResetEventSlim _privateMFsReady = new();
+    private IContext? _privateCtx;
+    private Dictionary<Checkpoint.ResourceID, Pgalloc.MemoryFile>? _privateMFs;
+    private int _kickedOff;
+
+    // Errors are published by the completion of the matching event:
+    // _mainMFStart publishes _mainMetadataErr and _apfl, _metadata
+    // publishes _metadataErr, and _load publishes _loadErr.
+    private readonly ManualResetEventSlim _mainMFStart = new();
     private Exception? _mainMetadataErr;
+    private Pgalloc.AsyncPagesFileLoad? _apfl;
+    private readonly ManualResetEventSlim _metadata = new();
     private Exception? _metadataErr;
+    private readonly ManualResetEventSlim _load = new();
+    private int _loadPending = 1;
     private Exception? _loadErr;
-    private bool _kickedOff;
 
     /// <summary>
-    /// Creates the loader, which owns pagesMetadata and pagesFile, and loads
-    /// the main MemoryFile (Go: NewAsyncMFLoader).
+    /// Creates the loader, which owns pagesMetadata and pagesFile, and starts
+    /// the background thread that loads the main MemoryFile (Go:
+    /// NewAsyncMFLoader).
     /// </summary>
-    public AsyncMFLoader(IContext ctx, Stream pagesMetadata, IAsyncReader pagesFile, Pgalloc.MemoryFile mainMF)
+    public AsyncMFLoader(IContext ctx, Stream pagesMetadata, IAsyncReader pagesFile, Pgalloc.MemoryFile mainMF, Pgalloc.AsyncPagesFileLoadOpts pageLoadOpts = default)
     {
-        _pagesMetadata = pagesMetadata;
-        try
+        new Thread(() => Background(ctx, pagesMetadata, pagesFile, mainMF, pageLoadOpts)) { IsBackground = true, Name = "async-mf-loader" }.Start();
+    }
+
+    private void LoadDone()
+    {
+        if (Interlocked.Decrement(ref _loadPending) == 0)
         {
-            _apfl = Pgalloc.AsyncPagesFileLoad.Start(pagesFile, e => _loadErr = e);
-        }
-        catch (IOException e)
-        {
-            _mainMetadataErr = _metadataErr = e;
-            Log.Warningf($"Failed to start async page loading: {e.Message}");
-            Finish();
-            return;
-        }
-        _opts.PagesFile = _apfl;
-        Log.Infof($"Loading metadata for main MemoryFile");
-        try
-        {
-            mainMF.LoadFrom(ctx, pagesMetadata, _opts);
-        }
-        catch (Exception e) when (e is StateException or IOException)
-        {
-            _mainMetadataErr = _metadataErr = e;
-            Log.Warningf($"Failed to load main MemoryFile: {e.Message}");
-            Finish();
+            _load.Set();
         }
     }
 
-    /// <summary>Loads the private MemoryFiles of mfmap (Go: KickoffPrivate).</summary>
+    // Go: backgroundGoroutine.
+    private void Background(IContext ctx, Stream pagesMetadata, IAsyncReader pagesFile, Pgalloc.MemoryFile mainMF, Pgalloc.AsyncPagesFileLoadOpts pageLoadOpts)
+    {
+        bool metadataDone = false;
+        try
+        {
+            Interlocked.Increment(ref _loadPending);
+            try
+            {
+                _apfl = Pgalloc.AsyncPagesFileLoad.Start(pagesFile, e =>
+                {
+                    _loadErr = e;
+                    LoadDone();
+                }, pageLoadOpts);
+            }
+            catch (IOException e)
+            {
+                LoadDone();
+                _mainMetadataErr = _metadataErr = e;
+                _mainMFStart.Set();
+                Log.Warningf($"Failed to start async page loading: {e.Message}");
+                return;
+            }
+
+            // The same opts carry PagesFileOffset across LoadFrom calls.
+            var opts = new Pgalloc.LoadOpts { PagesFile = _apfl };
+            Log.Infof($"Loading metadata for main MemoryFile");
+            try
+            {
+                mainMF.LoadFrom(ctx, pagesMetadata, opts);
+            }
+            catch (Exception e) when (e is StateException or IOException)
+            {
+                _mainMetadataErr = _metadataErr = e;
+            }
+            _mainMFStart.Set();
+            if (_mainMetadataErr is not null)
+            {
+                Log.Warningf($"Failed to load main MemoryFile: {_mainMetadataErr.Message}");
+                return;
+            }
+            _privateMFsReady.Wait();
+            Log.Infof($"Loading metadata for {_privateMFs?.Count ?? 0} private MemoryFiles");
+            try
+            {
+                Kernel.LoadPrivateMemoryFiles(_privateCtx!, pagesMetadata, _privateMFs, opts);
+            }
+            catch (Exception e) when (e is StateException or IOException)
+            {
+                Log.Warningf($"Failed to load private MemoryFiles: {e.Message}");
+                _metadataErr = e;
+                return;
+            }
+
+            // Report metadata load completion.
+            Log.Infof($"All MemoryFile metadata has been loaded");
+            metadataDone = true;
+            _metadata.Set();
+            LoadDone();
+            _apfl.MemoryFilesDone();
+
+            // Wait for page loads to complete and report errors.
+            _load.Wait();
+            if (_loadErr is not null)
+            {
+                Log.Warningf($"Failed to load MemoryFile pages: {_loadErr.Message}");
+                return;
+            }
+            Log.Infof($"All MemoryFile pages have been loaded.");
+        }
+        finally
+        {
+            if (!metadataDone)
+            {
+                _metadata.Set();
+                LoadDone();
+                _apfl?.MemoryFilesDone();
+            }
+            try
+            {
+                pagesMetadata.Dispose();
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+
+    /// <summary>Hands the private MemoryFiles to the background thread (Go: KickoffPrivate).</summary>
     public void KickoffPrivate(IContext ctx, Dictionary<Checkpoint.ResourceID, Pgalloc.MemoryFile>? mfmap)
     {
-        if (_kickedOff || _mainMetadataErr is not null)
+        if (Interlocked.Exchange(ref _kickedOff, 1) != 0)
         {
             return;
         }
-        _kickedOff = true;
-        Log.Infof($"Loading metadata for {mfmap?.Count ?? 0} private MemoryFiles");
-        try
-        {
-            Kernel.LoadPrivateMemoryFiles(ctx, _pagesMetadata, mfmap, _opts);
-            Log.Infof($"All MemoryFile metadata has been loaded");
-        }
-        catch (Exception e) when (e is StateException or IOException)
-        {
-            _metadataErr = e;
-            Log.Warningf($"Failed to load private MemoryFiles: {e.Message}");
-        }
-        Finish();
+        _privateCtx = ctx;
+        _privateMFs = mfmap;
+        _privateMFsReady.Set();
     }
 
-    private void Finish()
+    /// <summary>Allows page loading to use full I/O parallelism (Go: Unthrottle).</summary>
+    public void Unthrottle()
     {
-        _apfl?.MemoryFilesDone();
-        try
-        {
-            _pagesMetadata.Dispose();
-        }
-        catch (IOException)
-        {
-        }
+        _mainMFStart.Wait();
+        _apfl?.Unthrottle();
     }
 
-    /// <summary>Allows full I/O parallelism (Go: Unthrottle).</summary>
-    public void Unthrottle() => _apfl?.Unthrottle();
+    /// <summary>Waits for the main MemoryFile to start loading; returns its error, or null (Go: WaitMainMFStart).</summary>
+    public Exception? WaitMainMFStart()
+    {
+        _mainMFStart.Wait();
+        return _mainMetadataErr;
+    }
 
-    /// <summary>The main MemoryFile load error, or null (Go: WaitMainMFStart).</summary>
-    public Exception? WaitMainMFStart() => _mainMetadataErr;
+    /// <summary>Waits for all MemoryFile metadata to load; returns the error, or null (Go: WaitMetadata).</summary>
+    public Exception? WaitMetadata()
+    {
+        _metadata.Wait();
+        return _metadataErr;
+    }
 
-    /// <summary>The metadata load error, or null (Go: WaitMetadata).</summary>
-    public Exception? WaitMetadata() => _metadataErr;
-
-    /// <summary>The first load error, or null (Go: Wait).</summary>
-    public Exception? Wait() => WaitMetadata() ?? _loadErr;
+    /// <summary>Waits for every MemoryFile to load fully; returns the first error, or null (Go: Wait).</summary>
+    public Exception? Wait()
+    {
+        if (WaitMetadata() is { } err)
+        {
+            return err;
+        }
+        _load.Wait();
+        return _loadErr;
+    }
 }

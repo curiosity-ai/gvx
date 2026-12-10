@@ -123,22 +123,26 @@ internal sealed partial class CheckpointInode : KInode
 }
 
 /// <summary>The file description of the checkpoint devices (Go checkpointFD).</summary>
-internal sealed class CheckpointFD(CheckpointInode inode) : FileDescriptionImpl
+internal sealed partial class CheckpointFD(CheckpointInode inode) : FileDescriptionImpl
 {
     private readonly FileDescription _vfsfd = new();
     private readonly Queue _waiters = new();
     private readonly System.Threading.Lock _mu = new();
     private KernelT? _k;
     private object? _key;
+    private uint _countToWaitFor;
     private string _result = "";
     private long _off;
 
     public FileDescription VFSFileDescription() => _vfsfd;
 
+    internal CheckpointInode Inode => inode;
+
     // Go: initKey. Waits for the checkpoint generation count.
     internal void InitKey(KernelT k, uint count)
     {
         _k = k;
+        _countToWaitFor = count;
         _key = k.CheckpointWait.Register(OnRestoreOrResume, count);
     }
 
@@ -324,7 +328,7 @@ internal sealed partial class SpecEnvironData(KernelT k, string containerName) :
 }
 
 /// <summary>The file description of /proc/gvisor/fscheckpoint (Go fsCheckpointFile).</summary>
-internal sealed class FSCheckpointFD(CheckpointInode inode, KernelT k) : FileDescriptionImpl
+internal sealed partial class FSCheckpointFD(CheckpointInode inode, KernelT k) : FileDescriptionImpl
 {
     // Go: fsSaveUnstarted, fsSaveStarted, and fsSaveFinished.
     private const int FsSaveUnstarted = 0;
