@@ -26,6 +26,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -338,6 +339,67 @@ func (hs *hostfsState) events(b []byte) string {
 	return strings.Join(out, "; ")
 }
 
+// hostgoldenPasses counts the completed passes of each poll backend. The
+// rewritten pollBackend.run calls hostgoldenPollPass after each pass.
+var hostgoldenPasses sync.Map // *pollBackend -> *atomic.Int64
+
+func hostgoldenPollPass(b *pollBackend) {
+	c, _ := hostgoldenPasses.LoadOrStore(b, new(atomic.Int64))
+	c.(*atomic.Int64).Add(1)
+}
+
+func pollPassCount(b *pollBackend) int64 {
+	if c, ok := hostgoldenPasses.Load(b); ok {
+		return c.(*atomic.Int64).Load()
+	}
+	return 0
+}
+
+type pollMark struct {
+	be     *pollBackend
+	passes int64
+}
+
+// liveBackend returns the current watch backend of ws.
+func liveBackend(ws *Workspace) watchBackend {
+	ws.watch.mu.Lock()
+	defer ws.watch.mu.Unlock()
+	return ws.watch.backend
+}
+
+// pollPasses returns the poll backends of the open workspaces with their
+// completed passes.
+func (hs *hostfsState) pollPasses() []pollMark {
+	var marks []pollMark
+	for _, ws := range hs.wss {
+		if be, ok := liveBackend(ws).(*pollBackend); ok {
+			marks = append(marks, pollMark{be, pollPassCount(be)})
+		}
+	}
+	return marks
+}
+
+// waitForPolls waits until each backend in marks completed two more passes,
+// so one whole pass began after every earlier host change. A backend that
+// stopped, or that a new one replaced, has no pass left.
+func (hs *hostfsState) waitForPolls(marks []pollMark) {
+	deadline := time.Now().Add(30 * time.Second)
+	for _, m := range marks {
+		for pollPassCount(m.be) < m.passes+2 && time.Now().Before(deadline) && hs.live(m.be) {
+			time.Sleep(5 * time.Millisecond)
+		}
+	}
+}
+
+func (hs *hostfsState) live(be *pollBackend) bool {
+	for _, ws := range hs.wss {
+		if liveBackend(ws) == watchBackend(be) {
+			return true
+		}
+	}
+	return false
+}
+
 func (hs *hostfsState) close() {
 	for _, ws := range hs.wss {
 		ws.Close()
@@ -401,8 +463,13 @@ func (hs *hostfsState) run(line string) (res string) {
 		return vtErr(err)
 	case "hevents":
 		// The poll backend scans every 200 ms. Three intervals let every
-		// pending scan run before the queue is read.
+		// pending scan run before the queue is read. A pass that a loaded
+		// host stretches delays the next one by three times its length, so
+		// the driver also waits until each poll backend completed two more
+		// passes (tests/Gvx.Tests/HostfsTestState.cs does the same).
+		polls := hs.pollPasses()
 		time.Sleep(700 * time.Millisecond)
+		hs.waitForPolls(polls)
 		fd, ok := st.fds[f[1]]
 		if !ok {
 			return "nofd"

@@ -22,7 +22,13 @@ func hostfsWatchStep(w *bufio.Writer) error {
 	defer os.RemoveAll(tmp)
 	out := filepath.Join(tmp, "out.txt")
 	files := []string{filepath.Join("hostfswatchshadow", "driver.go"), "golden_vfs_fs.go"}
-	if err := runModuleShadowFiles("pkg/sentry/fsimpl/hostfs", "hostfs", files, "z.gfire.dev/gvx/hostgoldenhostfswatch", out); err != nil {
+	// The driver counts the passes of each poll backend (hostgoldenPollPass),
+	// as the C# PollBackend.PassesForTest does, so hevents can wait for
+	// passes instead of trusting a fixed sleep on a loaded host.
+	rewrite := map[string]map[string]string{"watcher_poll.go": {
+		"\t\tb.hw.rescanEntries(list, stop)\n": "\t\tb.hw.rescanEntries(list, stop)\n\t\thostgoldenPollPass(b)\n",
+	}}
+	if err := runModuleShadowRewrite("pkg/sentry/fsimpl/hostfs", "hostfs", nil, rewrite, files, "z.gfire.dev/gvx/hostgoldenhostfswatch", out); err != nil {
 		return err
 	}
 	return copyFileTo(w, out)

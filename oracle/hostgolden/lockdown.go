@@ -60,6 +60,13 @@ func runModuleShadowFiles(src, pkg string, emitters []string, module, out string
 // runModuleShadowPick is runModuleShadowFiles that copies only the package
 // files named in pick when pick is not nil.
 func runModuleShadowPick(src, pkg string, pick map[string]bool, emitters []string, module, out string) error {
+	return runModuleShadowRewrite(src, pkg, pick, nil, emitters, module, out)
+}
+
+// runModuleShadowRewrite is runModuleShadowPick that also applies rewrite,
+// a map from a package file name to exact source edits (old text to new
+// text). Each old text must occur in the file exactly once.
+func runModuleShadowRewrite(src, pkg string, pick map[string]bool, rewrite map[string]map[string]string, emitters []string, module, out string) error {
 	od, err := oracleDir()
 	if err != nil {
 		return err
@@ -93,6 +100,7 @@ func runModuleShadowPick(src, pkg string, pick map[string]bool, emitters []strin
 	if err != nil {
 		return err
 	}
+	applied := map[string]bool{}
 	for _, e := range entries {
 		name := e.Name()
 		goFile := strings.HasSuffix(name, ".go") && !strings.HasSuffix(name, "_test.go")
@@ -114,8 +122,22 @@ func runModuleShadowPick(src, pkg string, pick map[string]bool, emitters []strin
 			}
 			b = []byte(strings.Replace(s, clause, "\npackage main\n", 1)[1:])
 		}
+		for from, to := range rewrite[name] {
+			if n := strings.Count(string(b), from); n != 1 {
+				return fmt.Errorf("%s: rewrite text occurs %d times: %q", name, n, from)
+			}
+			b = []byte(strings.Replace(string(b), from, to, 1))
+			applied[name+"\x00"+from] = true
+		}
 		if err := os.WriteFile(filepath.Join(tmp, name), b, 0o644); err != nil {
 			return err
+		}
+	}
+	for name, edits := range rewrite {
+		for from := range edits {
+			if !applied[name+"\x00"+from] {
+				return fmt.Errorf("%s: rewrite not applied (file not copied): %q", name, from)
+			}
 		}
 	}
 	for _, emitter := range emitters {
