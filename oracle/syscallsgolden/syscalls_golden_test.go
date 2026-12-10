@@ -119,6 +119,9 @@ type sysCtx struct {
 	waiting     bool
 	pending     *[7]uint64
 	awaitingRet bool
+	// fault, when set, makes the next Switch report a user fault instead of
+	// a syscall (kernfeat_golden_test.go).
+	fault *sysFault
 }
 
 func (*sysCtx) Release()                     {}
@@ -146,6 +149,12 @@ func (c *sysCtx) Switch(_ context.Context, _ platform.MemoryManager, ac *arch.Co
 		c.awaitingRet = false
 		c.ret <- uint64(ac.Return())
 	}
+	if fl := c.fault; fl != nil {
+		c.fault = nil
+		c.awaitingRet = true
+		c.mu.Unlock()
+		return fl.apply(ac)
+	}
 	if p := c.pending; p != nil {
 		c.pending = nil
 		c.awaitingRet = true
@@ -166,7 +175,7 @@ func (c *sysCtx) Switch(_ context.Context, _ platform.MemoryManager, ac *arch.Co
 func (c *sysCtx) idle() bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.waiting && len(c.intr) == 0 && c.pending == nil
+	return c.waiting && len(c.intr) == 0 && c.pending == nil && c.fault == nil
 }
 
 type sysAS struct {

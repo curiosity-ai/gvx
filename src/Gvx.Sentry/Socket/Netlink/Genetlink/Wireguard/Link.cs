@@ -194,7 +194,7 @@ public static partial class Wireguard
 /// hands them to wireguard-go. The link starts down and owns no socket;
 /// LinkUp opens the UDP endpoints and LinkDown closes them.
 /// </summary>
-internal sealed class LinkEndpoint : NestedEndpoint, ILinkStateListener, IPreservedEndpoint
+internal sealed partial class LinkEndpoint : NestedEndpoint, ILinkStateListener, IPreservedEndpoint, IRestoredEndpoint
 {
     public readonly ChannelEP Channel;
     public readonly string Name;
@@ -214,14 +214,15 @@ internal sealed class LinkEndpoint : NestedEndpoint, ILinkStateListener, IPreser
     public WgKey Public;
     public readonly PeerSet Peers = new();
     public DeviceInfo? SavedConfig;
-    public readonly MemoryLocked? Acct;
+    // Go sets acct again in afterLoad.
+    public MemoryLocked? Acct;
     public ulong Charged;
     private int _closeOnce;
     private bool _suspended;
     private ulong _hookID;
     public WgDevice? Dev;
 
-    public LinkEndpoint(ChannelEP ch, string name, WgtunDevice tun, NetBind bind, UserNamespace? userNS, MemoryLocked? acct, ulong charged)
+    public LinkEndpoint(ChannelEP ch, string name, WgtunDevice? tun, NetBind bind, UserNamespace? userNS, MemoryLocked? acct, ulong charged)
     {
         Init(ch, this);
         Channel = ch;

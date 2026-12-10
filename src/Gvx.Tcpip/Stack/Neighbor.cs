@@ -64,6 +64,9 @@ internal sealed class NeighborCacheEntry
     private readonly NUDState _nudState;
     internal RWMutex Mu;
 
+    /// <summary>The NUD state of the entry's cache, for checkpoints.</summary>
+    internal NUDState NudStateValue => _nudState;
+
     // Guarded by Mu.
     internal NeighborEntry Neigh;
     internal ResolutionToken? DoneToken;

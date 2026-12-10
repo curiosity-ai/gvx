@@ -380,6 +380,9 @@ func (e *Extra) StateFields() []string {
 		"U16",
 		"Q",
 		"Sq",
+		"Keys",
+		"TwoP",
+		"Two",
 	}
 }
 
@@ -398,6 +401,9 @@ func (e *Extra) StateSave(stateSinkObject state.Sink) {
 	stateSinkObject.Save(7, &e.U16)
 	stateSinkObject.Save(8, &e.Q)
 	stateSinkObject.Save(9, &e.Sq)
+	stateSinkObject.Save(10, &e.Keys)
+	stateSinkObject.Save(11, &e.TwoP)
+	stateSinkObject.Save(12, &e.Two)
 }
 
 func (e *Extra) afterLoad(context.Context) {}
@@ -414,6 +420,9 @@ func (e *Extra) StateLoad(ctx context.Context, stateSourceObject state.Source) {
 	stateSourceObject.Load(7, &e.U16)
 	stateSourceObject.Load(8, &e.Q)
 	stateSourceObject.Load(9, &e.Sq)
+	stateSourceObject.Load(10, &e.Keys)
+	stateSourceObject.Load(11, &e.TwoP)
+	stateSourceObject.Load(12, &e.Two)
 }
 
 func (w *Waiter) StateTypeName() string {

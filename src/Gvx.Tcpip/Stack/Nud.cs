@@ -163,7 +163,8 @@ public struct NUDConfigurations : IEquatable<NUDConfigurations>
 public sealed class NUDState
 {
     private readonly IClock _clock;
-    private readonly GoRand _rng;
+    // Go's Stack.Restore hands a restored state the stack's source.
+    private GoRand _rng;
     private RWMutex _mu;
 
     // Guarded by _mu.
@@ -179,6 +180,44 @@ public sealed class NUDState
         _clock = clock;
         _rng = rng;
         _config = c;
+    }
+
+    /// <summary>The clock of the state, for checkpoints.</summary>
+    internal IClock Clock() => _clock;
+
+    /// <summary>The saved fields of the state, for checkpoints.</summary>
+    internal (NUDConfigurations Config, Duration ReachableTime, MonotonicTime Expiration, Duration PrevBaseReachableTime, float PrevMinRandomFactor, float PrevMaxRandomFactor) SaveFields()
+    {
+        _mu.RLock();
+        try
+        {
+            return (_config, _reachableTime, _expiration, _prevBaseReachableTime, _prevMinRandomFactor, _prevMaxRandomFactor);
+        }
+        finally
+        {
+            _mu.RUnlock();
+        }
+    }
+
+    /// <summary>Sets the saved fields of a loaded state.</summary>
+    internal void LoadFields(NUDConfigurations config, Duration reachableTime, MonotonicTime expiration, Duration prevBase, float prevMin, float prevMax)
+    {
+        _mu.Lock();
+        _config = config;
+        _reachableTime = reachableTime;
+        _expiration = expiration;
+        _prevBaseReachableTime = prevBase;
+        _prevMinRandomFactor = prevMin;
+        _prevMaxRandomFactor = prevMax;
+        _mu.Unlock();
+    }
+
+    /// <summary>Gives a restored state the stack's random source (Go: Stack.Restore).</summary>
+    internal void SetRNG(GoRand rng)
+    {
+        _mu.Lock();
+        _rng = rng;
+        _mu.Unlock();
     }
 
     /// <summary>Creates a NUD state (NewNUDState).</summary>

@@ -185,6 +185,12 @@ public sealed partial class Extra
     public Square? Q;
     [Inline]
     public Square Sq = new();
+    [GoType("map[[4]uint8]uint64")]
+    public Dictionary<byte[], ulong>? Keys;
+    public Leaf? TwoP;
+    [InlineElements]
+    [GoArray(2)]
+    public Leaf[] Two = [new(), new()];
 }
 
 [Savable("statefixture.Waiter")]

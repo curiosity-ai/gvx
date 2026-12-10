@@ -762,7 +762,7 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
 
         if (args.Conf.TestOnlyAutosaveImagePath.Length != 0)
         {
-            throw new InvalidOperationException("autosave is not ported");
+            l.EnableAutosave(args.Conf.TestOnlyAutosaveResume, l._saveFDs);
         }
 
         // Create the control server using the provided FD. This must be done

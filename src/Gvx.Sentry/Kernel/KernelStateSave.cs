@@ -446,6 +446,7 @@ public sealed partial class Task
         m.rseqAddr = RseqAddr.Value;
         m.rseqSignature = RseqSignature;
         m.robustList = _robustList.Value;
+        m.kcov = _kcov?.ToModel(s);
         m.startTime = new MKtime.Time { ns = _startTime.Nanoseconds() };
         m.cgroups = S.Set(CgroupsField?.Keys, c => c.ToModel(s));
         m.cgroup2 = _cgroup2?.ToModel(s);

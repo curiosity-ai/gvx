@@ -266,9 +266,7 @@ internal static class KernelSaveScenario
             "sock socket 17 3 768", "sock setopt 0 263 10 01000000", "sock setopt 0 263 5 00100000010000000008000002000000", "host mmap 0 1 shared",
             "host mwrite 0x7ffbf7fcb000 0100000041424344", "host mwrite 0x7ffbf7fcb800 0000000058",
         ],
-        // Go saves and restores a guest wireguard link (wgnetlink_golden_test.go);
-        // the port cannot yet, so KernelSaveGoldenTests does not list netwg
-        // (TODO.md, genetlink/wireguard and tcpip/stack).
+        // A guest wireguard link saved while down (wgnetlink_golden_test.go).
         "netwg" =>
         [
             "sock socket 16 3 0",
@@ -285,6 +283,23 @@ internal static class KernelSaveScenario
             "sock close 1",
             "wg keep",
         ],
+        // A veth pair saved while down, with static neighbors on veth0 (vethsave_golden_test.go).
+        "netveth" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 16 1541 1 000000000000000000000000000000000a0003007665746830000000340012800900010076657468000000002400028020000180000000000000000000000000000000000a0003007665746831000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 2 0218000002000000080002000a080001080001000a080001",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 3 0218000003000000080002000a080002080001000a080002",
+            "sock recvx 0 0 8192",
+            "sock nl 0 28 1029 4 020000000200000080000000080001000a0800020a0002000200000000020000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 28 1029 5 020000000200000080000000080001000a0800090a0002000200000000090000",
+            "sock recvx 0 0 8192",
+            "sock close 0",
+        ],
         "creds" =>
         [
             "sock pair 1 1 0", "sock setopt 1 1 16 01000000", "sock creds 0 0 1 0 0", "sock send 0 0 6162", "sock pair 1 2 0",
@@ -298,6 +313,11 @@ internal static class KernelSaveScenario
             "sock fwrite 2 616263", "sock fread 1 1", "sock fwrite 2 6465", "fs mknod 0 f2 0o10600 0 0", "fs open 0 f2 0x800",
             "fs open 0 f2 0x801", "sock fwrite 4 78", "close 1 4", "fs mknod 0 f3 0o10600 0 0", "fs open 0 f3 0x800",
             "fs mknod 0 f4 0o10600 0 0", "fs open 0 f4 0x801", "fork 1",
+        ],
+        "procckptfds" =>
+        [
+            "fork 1", "fs mountprocckpt", "fs open 0 gvisor/checkpoint 0", "fs open 0 gvisor/fscheckpoint 0", "fs open 0 1/status 0",
+            "sock fread 2 5", "fs open 0 1/mem 0", "fs open 0 1/ns/net 0",
         ],
         // KernelFSCheckpointGoldenTests (Go kernelFSCkptScript).
         "fsckpt" => ["fs pmount /", "fs open 0 a 0x42", "sock fwrite 0 68656c6c6f", "fs mkdir 0 d 0o750", "fs symlink 0 d/l ../a", "fs mknod 0 p 0o10640 0 0", "fs mknod 0 n 0o20600 1 3"],
@@ -563,6 +583,21 @@ internal static class KernelSaveScenario
             "wg wgrecv 1",
             "wg keep",
         ],
+        "netveth" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 30 769 1 020000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 2 00000000020000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 3 00000000030000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 30 769 4 020000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+        ],
         "creds" =>
         [
             "sock recv 1 0 16 64", "sock recv 1 0 16 64", "sock recv 3 0 16 64", "sock recv 3 0 16 64", "sock recv 5 0 16 64",
@@ -577,6 +612,7 @@ internal static class KernelSaveScenario
             "sock fwrite 2 7071", "sock fread 6 1", "sock fread 1 16", "close 1 2", "sock ready 1", "exit 2 0", "wait 1 2 0x0",
             "sock ready 1", "fs stat 0 f1", "fs stat 0 f3",
         ],
+        "procckptfds" => ["sock fread 0 16", "sock fread 1 16", "sock fread 2 8", "sock fread 3 8", "sock fread 4 8", "close 1 0"],
         _ => null,
     };
 

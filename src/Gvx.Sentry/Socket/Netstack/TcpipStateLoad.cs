@@ -8,8 +8,8 @@
 // network arguments create the NICs again, and Stack.Restore restarts the
 // protocols, as in Go. A loaded stack therefore never keeps the loopback
 // NIC that Go saves among the preserved NICs: Go's ResetConfig drops it
-// before anything reads it. Virtual preserved NICs (tun, tap, bridges, veth)
-// are not restored yet.
+// before anything reads it. Virtual preserved NICs are rebuilt from their
+// loaded links (TcpipNicStateLoad.cs).
 
 using Gvx.Sentry.StateModel;
 using Gvx.State;
@@ -75,7 +75,7 @@ internal static partial class TcpipStatsModel
 }
 
 /// <summary>The load side of the netstack state model.</summary>
-public static class TcpipLoad
+public static partial class TcpipLoad
 {
     private static readonly AsyncLocal<Func<MonotonicTime, IClock>?> s_clockFactory = new();
 
@@ -316,12 +316,13 @@ public static class TcpipLoad
         LoadProtocols(l, st, m);
 
         // Go's ResetConfig drops every preserved NIC that is not virtual, and
-        // Kernel.LoadFrom calls it before anything reads them.
-        foreach (MS.Nic? n in (m.preservedNICs ?? []).Values)
+        // Kernel.LoadFrom calls it before anything reads them. Stack.Restore
+        // adds the virtual ones back to the stack.
+        foreach ((int id, MS.Nic? n) in m.preservedNICs ?? [])
         {
             if (n is not null && (!n.kind.IsEmpty || n.NetworkLinkEndpoint is not MLoop.Endpoint))
             {
-                throw new StateException("virtual network devices are not restored by the port");
+                st.PreservedNICs[(NICID)id] = Nic(l, st, n);
             }
         }
         if (m.preservedRoutes.Length != 0)

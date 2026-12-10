@@ -30,6 +30,14 @@ public partial struct EthtoolState
     public global::System.Collections.Generic.Dictionary<int, global::Gvx.Sentry.StateModel.Sentry.Socket.Netstack.LinkFeatures?>? links;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/socket/netstack.hostFilterEndpoint.</summary>
+[Savable("pkg/sentry/socket/netstack.hostFilterEndpoint")]
+public sealed partial class HostFilterEndpoint
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Link.Nested.Endpoint Endpoint;
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Bool bridged;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/socket/netstack.linkConfState.</summary>
 [Savable("pkg/sentry/socket/netstack.linkConfState")]
 public partial struct LinkConfState
@@ -86,4 +94,12 @@ public sealed partial class Sock
 public partial struct SysctlValues
 {
     public global::System.Collections.Generic.Dictionary<global::Gvx.ByteString, global::Gvx.ByteString>? values;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/socket/netstack.vethLink.</summary>
+[Savable("pkg/sentry/socket/netstack.vethLink")]
+public sealed partial class VethLink
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Link.Veth.Endpoint? Endpoint;
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Uint32 mtu;
 }

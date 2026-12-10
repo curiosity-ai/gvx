@@ -207,6 +207,19 @@ func kernelFsOp(f *kernelFixture, line string) {
 			}
 			kernelMounts[f] = append(kernelMounts[f], mnt)
 			out = strconv.Itoa(len(kernelMounts[f]) - 1)
+		case "mountprocckpt":
+			// A procfs mount whose /proc/gvisor holds both checkpoint
+			// files, as runsc mounts it with the checkpoint annotations.
+			kernelRegisterFS(f, proc.Name)
+			mnt, err := vfsObj.MountDisconnected(t, creds, "", proc.Name, &vfs.MountOptions{GetFilesystemOptions: vfs.GetFilesystemOptions{
+				InternalData: &proc.InternalData{SaveTriggerEnabled: true, FSCheckpointEnabled: true},
+			}})
+			if err != nil {
+				out = strconv.FormatInt(kernelErrno(err), 10)
+				return
+			}
+			kernelMounts[f] = append(kernelMounts[f], mnt)
+			out = strconv.Itoa(len(kernelMounts[f]) - 1)
 		case "pmount":
 			// As runsc's configureOverlay with a filestore: a tmpfs on a
 			// private MemoryFile named by the mount's path.

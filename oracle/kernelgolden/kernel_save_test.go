@@ -1638,6 +1638,27 @@ var kernelSaveScenarios = []kernelSaveCase{
 		"fs stat 0 f1",
 		"fs stat 0 f3",
 	}},
+	// procfs file descriptions that are not kernfs ones: the checkpoint
+	// files of /proc/gvisor (the checkpoint one waits for the next
+	// checkpoint again after the restore), a partly read /proc/[pid]/mem
+	// and /proc/[pid]/status, and a namespace file.
+	{"procckptfds", []string{
+		"fork 1",
+		"fs mountprocckpt",
+		"fs open 0 gvisor/checkpoint 0",
+		"fs open 0 gvisor/fscheckpoint 0",
+		"fs open 0 1/status 0",
+		"sock fread 2 5",
+		"fs open 0 1/mem 0",
+		"fs open 0 1/ns/net 0",
+	}, []string{
+		"sock fread 0 16",
+		"sock fread 1 16",
+		"sock fread 2 8",
+		"sock fread 3 8",
+		"sock fread 4 8",
+		"close 1 0",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a

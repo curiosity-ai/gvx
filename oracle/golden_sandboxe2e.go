@@ -356,6 +356,31 @@ func e2eCases() []e2eCase {
 			{Args: []string{"restore", "--bundle=$BUNDLE", "--image-path=$BUNDLE-img", "--fs-restore-image-path=$BUNDLE-img", "r-$NAME"}},
 		}
 	}
+	// Keyrings, seccomp without user notification, pidfd fdinfo, and the
+	// absent kcov file (sandboxprobe/kernfeat.go).
+	add("kernfeat", "systrap", "none", nil, "/sandboxprobe", "kernfeat")
+	add("ptrace-kernfeat", "ptrace", "none", nil, "/sandboxprobe", "kernfeat")
+	// Autosave: `sandboxprobe autosave` calls init_module, after which a
+	// sandbox created with --TESTONLY-autosave-image-path saves itself into
+	// that directory (here the bundle). With --TESTONLY-autosave-resume the
+	// save discards the state and the sandbox keeps running; without it the
+	// sandbox exits after the save, and a restore from the image continues
+	// after the call.
+	{
+		c := add("autosave-resume", "systrap", "none", nil, "/sandboxprobe", "autosave")
+		c.Steps = []e2eStep{
+			{Args: []string{"--TESTONLY-autosave-image-path=$BUNDLE", "--TESTONLY-autosave-resume", "run", "--bundle=$BUNDLE", "$NAME"}},
+		}
+		c = add("autosave-restore", "systrap", "none", nil, "/sandboxprobe", "autosave")
+		c.Steps = []e2eStep{
+			{Args: []string{"--TESTONLY-autosave-image-path=$BUNDLE", "create", "--bundle=$BUNDLE", "$NAME"}},
+			{Args: []string{"start", "$NAME"}},
+			{Args: []string{"wait", "$NAME"}},
+			{Args: []string{"delete", "$NAME"}},
+			{Args: []string{"__sleep", "2"}},
+			{Args: []string{"restore", "--bundle=$BUNDLE", "--image-path=$BUNDLE", "r-$NAME"}},
+		}
+	}
 	return cs
 }
 

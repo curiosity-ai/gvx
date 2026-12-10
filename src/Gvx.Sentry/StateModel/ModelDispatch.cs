@@ -80,6 +80,7 @@ internal static class ModelDispatch
             Mm.MemoryManager mm => mm.ToModel(s),
             Mm.SpecialMappable sm => sm.ToModel(s),
             global::Gvx.Sentry.Socket.Netstack.Packetmmap.Endpoint pe => pe.ToModel(s),
+            global::Gvx.Sentry.Socket.Netlink.Genetlink.Wireguard.LinkEndpoint we => we.ToModel(s),
             Blockdev.Registry r => r.ToModel(s),
             Fsimpl.Nsfs.Inode i => i.ToModel(s),
             Fsimpl.Nsfs.NsfsFilesystem f => f.ToModel(s),
@@ -146,6 +147,7 @@ internal static class ModelDispatch
             global::Gvx.Sentry.Socket.Netstack.RestoredStackCreator c => c.ToModel(s),
             _ => KernelPkg.Timekeeper.ClockModel(live, s)
                 ?? global::Gvx.Sentry.Socket.Netstack.TcpipSave.Iface(s, live)
+                ?? global::Gvx.Sentry.Socket.Netstack.LinkChainState.Iface(s, live)
                 ?? global::Gvx.Sentry.Socket.Netstack.TcpipEndpointSave.Iface(s, live)
                 ?? Cg2.CpuCtrl.SourceModel(s, live)
                 ?? Cg2.MemoryCtrl.SourceModel(s, live)
@@ -307,6 +309,7 @@ internal static class ModelDispatch
             ?? Devices.Tpuproxy.Vfio.VfioModels.VfsfdModel(s, impl)
             ?? Devices.Nvproxy.NvproxyModels.VfsfdModel(s, impl)
             ?? Fsimpl.Rpcfs.RpcfsModels.VfsfdModel(s, impl)
+            ?? Fsimpl.Proc.ProcModels.VfsfdModel(s, impl)
             ?? throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

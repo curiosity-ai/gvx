@@ -11,6 +11,9 @@ public sealed class Endpoint : Nested.Endpoint
 {
     private bool _networkMTU;
 
+    /// <summary>Whether the MTU is the network MTU (Go: networkMTU), for checkpoints.</summary>
+    internal bool NetworkMTU => _networkMTU;
+
     private Endpoint()
     {
     }

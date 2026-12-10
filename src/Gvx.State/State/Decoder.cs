@@ -395,7 +395,14 @@ internal sealed class Decoder
             if (i > 0)
             {
                 StateType? st = StateRegistry.ByClrType(obj.GetType());
-                if (st?.RootCodec is not ObjectCodec next)
+                ObjectCodec? next = st?.RootCodec as ObjectCodec;
+                if (next is null && obj is System.Array && path[i - 1] is Gvx.State.Wire.Index
+                    && obj.GetType().GetElementType() is { } et && StateRegistry.ByClrType(et)?.InlineArrayCodec is ObjectCodec ac)
+                {
+                    // An array field of inline objects ([N]T in a struct), indexed next.
+                    next = ac;
+                }
+                if (next is null)
                 {
                     State.Failf($"next component in child path is inside {obj.GetType().Name}, which has no fields");
                     return obj;

@@ -623,3 +623,16 @@ pkg/sentry/kernel/msgqueue.Message
 *pkg/sentry/fsimpl/hostfs.regularFD
 *pkg/sentry/fsimpl/hostfs.dirFD
 *pkg/sentry/socket/netstack/packetmmap.Endpoint
+*pkg/sentry/fsimpl/proc.checkpointFD
+*pkg/sentry/fsimpl/proc.fsCheckpointInode
+*pkg/sentry/fsimpl/proc.fsCheckpointFile
+*pkg/sentry/fsimpl/proc.memFD
+*pkg/sentry/fsimpl/proc.statusFD
+*pkg/sentry/fsimpl/proc.namespaceInode
+*pkg/sentry/fsimpl/proc.namespaceFD
+*pkg/sentry/socket/netlink/genetlink/wireguard.linkEndpoint
+*pkg/tcpip/link/veth.Endpoint
+*pkg/sentry/socket/netstack.hostFilterEndpoint
+*pkg/tcpip/link/packetsocket.Endpoint
+*pkg/tcpip/link/ethernet.Endpoint
+*pkg/sentry/socket/netstack.vethLink
