@@ -165,7 +165,7 @@ type Root struct {
 
 // Extra holds what the graph engine saves in its own ways: pointers into
 // a slice found before the slice, interfaces of a non-empty interface type,
-// raw ("pod") structs, and Go ints.
+// raw ("pod") structs, Go ints, and maps keyed by arrays.
 //
 // +stateify savable
 type Extra struct {
@@ -179,6 +179,7 @@ type Extra struct {
 	U16    []uint16
 	Q      *Square
 	Sq     Square
+	Keys   map[[4]uint8]uint64
 }
 
 // Waiter waits on another Waiter, so two of them form a dependency cycle.

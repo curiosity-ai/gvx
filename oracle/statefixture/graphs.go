@@ -150,6 +150,10 @@ func Graphs() []Graph {
 		r.First = &a.Inner
 		r.B = &Node{Name: "b", Next: a}
 	})
+	add("arraykeys", 400, func(r *Root) {
+		// Map keys that are arrays (wireguard's peerSet.seq).
+		r.X = &Extra{Keys: map[[4]uint8]uint64{{1, 2, 3, 4}: 7, {}: 0, {255, 0, 0, 9}: 1 << 40}}
+	})
 	return gs
 }
 

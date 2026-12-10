@@ -587,8 +587,23 @@ func (g *smGen) csType(t types.Type, attrs *[]string, top bool) (string, string,
 		return "global::Gvx.State.GoSlice<" + cs + ">", goType, nil
 	case *types.Map:
 		var inner []string
-		kcs, kgt, err := g.csType(u.Key(), &inner, false)
-		if err != nil {
+		var kcs, kgt string
+		var err error
+		if ka, ok := types.Unalias(u.Key()).Underlying().(*types.Array); ok {
+			// An array key (wireguard.peerSet.seq): a C# array that the map
+			// holds by reference, with its Go length in the map's [GoType].
+			ecs, egt, err := g.csType(ka.Elem(), &inner, false)
+			if err != nil {
+				return "", "", err
+			}
+			if len(inner) != 0 {
+				return "", "", fmt.Errorf("map key %s holds classes", u.Key())
+			}
+			if egt == "" {
+				egt = smGoName(ka.Elem())
+			}
+			kcs, kgt = ecs+"[]", fmt.Sprintf("[%d]%s", ka.Len(), egt)
+		} else if kcs, kgt, err = g.csType(u.Key(), &inner, false); err != nil {
 			return "", "", err
 		}
 		vcs, vgt, err := g.csType(u.Elem(), &inner, false)

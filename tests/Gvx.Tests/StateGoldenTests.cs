@@ -255,6 +255,11 @@ internal static class StateGraphs
             b.Next = a;
             g["spliced"] = new Root { First = a.Inner, B = b };
         }
+        {
+            // Map keys that are arrays (wireguard's peerSet.seq), in the order of Go's smallest stream.
+            var keys = new Dictionary<byte[], ulong> { [new byte[4]] = 0, [[255, 0, 0, 9]] = 1UL << 40, [[1, 2, 3, 4]] = 7 };
+            g["arraykeys"] = new Root { X = new Extra { Keys = keys } };
+        }
         return g;
     }
 
@@ -490,7 +495,8 @@ internal sealed class StateDump
                     ("Grid", () => Elems(x.Grid, c => Fields(("R", () => I(c.R))))),
                     ("Pods", () => Slice(x.Pods, c => Fields(("R", () => I(c.R))))),
                     ("Ints", () => Slice(x.Ints, I)), ("U16", () => Slice(x.U16, v => U(v))),
-                    ("Q", () => Class(x.Q)), ("Sq", () => Class(x.Sq)));
+                    ("Q", () => Class(x.Q)), ("Sq", () => Class(x.Sq)),
+                    ("Keys", () => Map(x.Keys, (d, k) => d.Elems(k, v => d.U(v)), (d, v) => d.U(v))));
                 break;
             case WaitNode w:
                 Fields(("Name", () => Str(w.Name)), ("Other", () => Class(w.Other)));
