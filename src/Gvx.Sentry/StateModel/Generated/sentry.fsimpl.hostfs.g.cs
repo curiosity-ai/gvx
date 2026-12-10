@@ -13,3 +13,202 @@ namespace Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs;
 public partial struct FilesystemType
 {
 }
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.POSIXAttr.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.POSIXAttr")]
+public partial struct POSIXAttr
+{
+    public uint Mode;
+    public uint UID;
+    public uint GID;
+    public global::Gvx.ByteString Symlink;
+    public global::System.Collections.Generic.Dictionary<global::Gvx.ByteString, global::Gvx.State.GoSlice<byte>>? Xattrs;
+    public long Atime;
+    public long Mtime;
+    public long Ctime;
+    public ulong Rdev;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.dentry.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.dentry")]
+public sealed partial class Dentry
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.Dentry vfsd = new();
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refs = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Filesystem? fs;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Dentry? parent;
+    public global::Gvx.ByteString name;
+    public global::Gvx.ByteString relPath;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Inode? inode;
+    public global::System.Collections.Generic.Dictionary<global::Gvx.ByteString, global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Dentry?>? children;
+    public bool dead;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.dirFD.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.dirFD")]
+public sealed partial class DirFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.FileDescription fileDescription = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DirectoryFileDescriptionDefaultImpl DirectoryFileDescriptionDefaultImpl;
+    public long savedCursorOff;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.entry.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.entry")]
+public partial struct Entry
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.POSIXAttr attr;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.HostInfo info;
+    public bool @virtual;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.RecKey key;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.fileData.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.fileData")]
+public partial struct FileData
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Inode? ino;
+    public long size;
+    public global::Gvx.Sentry.StateModel.Sentry.Memmap.MappingSet savedMappings;
+    [GoType("int")]
+    public long savedWritableMaps;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Dentry? src;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.fileDescription.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.fileDescription")]
+public sealed partial class FileDescription
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.LockFD LockFD;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Dentry? dentry;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.fileKey.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.fileKey")]
+public partial struct FileKey
+{
+    public ulong dev;
+    public ulong ino;
+    public ulong ino2;
+    public long btime;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.filesystem.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.filesystem")]
+public sealed partial class Filesystem
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.Filesystem vfsfs = new();
+    public bool ownsWS;
+    public uint devMinor;
+    public global::Gvx.Sentry.StateModel.Sentry.Checkpoint.ResourceID uniqueID;
+    public bool singleFile;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Dentry? root;
+    public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.HostID, global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Inode?>? inodes;
+    public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Inode, global::Gvx.State.GoEmpty>? liveInodes;
+    [GoType("int")]
+    public long dentryCount;
+    [GoType("int")]
+    public long pruneAt;
+    public global::System.Collections.Generic.Dictionary<global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.RegularFD, global::Gvx.State.GoEmpty>? openFDs;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.hostID.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.hostID")]
+public partial struct HostID
+{
+    public ulong dev;
+    public ulong ino;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.hostInfo.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.hostInfo")]
+public partial struct HostInfo
+{
+    public byte kind;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.HostID id;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.FileKey fid;
+    public bool fidOK;
+    public long size;
+    public long blocks;
+    public uint nlink;
+    public uint perm;
+    public uint uid;
+    public uint gid;
+    public global::Gvx.Sentry.StateModel.Time.Time atime;
+    public global::Gvx.Sentry.StateModel.Time.Time mtime;
+    public global::Gvx.Sentry.StateModel.Time.Time ctime;
+    public global::Gvx.Sentry.StateModel.Time.Time btime;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.inode.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.inode")]
+public sealed partial class Inode
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Filesystem? fs;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.HostID id;
+    public bool @virtual;
+    public byte kind;
+    public ulong ino;
+    [GoType("int")]
+    public long refs;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.Watches watches;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.LandlockFileSlot landlock;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Entry cur;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.FileData data;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.WriteCount writeCount = new();
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Bool unlinked;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.TmpFile? tmp;
+    public global::Gvx.ByteString savedRel;
+    public global::Gvx.ByteString savedTmpRel;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.SpecialState special;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.recKey.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.recKey")]
+public partial struct RecKey
+{
+    public byte kind;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.FileKey id;
+    public global::Gvx.ByteString path;
+    public global::Gvx.ByteString name;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.regularFD.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.regularFD")]
+public sealed partial class RegularFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.FileDescription fileDescription = new();
+    [GoType("int")]
+    public long hostFlags;
+    public global::Gvx.ByteString savedRel;
+    public long off;
+    public bool dirSynced;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.specialState.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.specialState")]
+public partial struct SpecialState
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Pipe.VFSPipe? pipe;
+    public object? ep;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/hostfs.tmpFile.</summary>
+[Savable("pkg/sentry/fsimpl/hostfs.tmpFile")]
+public sealed partial class TmpFile
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Hostfs.Dentry? parent;
+    public global::Gvx.ByteString leaf;
+    public bool linkable;
+}

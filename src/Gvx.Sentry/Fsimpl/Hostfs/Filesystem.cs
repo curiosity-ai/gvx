@@ -30,6 +30,12 @@ public sealed class InternalFilesystemOptions
 {
     /// <summary>The workspace of the mount; GetFilesystem fails without it.</summary>
     public Workspace? Workspace;
+
+    /// <summary>The key of the workspace in the restore workspace map (Go: UniqueID).</summary>
+    public Gvx.Sentry.Checkpoint.ResourceID UniqueID;
+
+    /// <summary>Has no effect; Go keeps it so the saved form stays stable (Go: RestoreMode).</summary>
+    public bool RestoreMode;
 }
 
 /// <summary>The hostfs filesystem type (Go: FilesystemType).</summary>
@@ -45,7 +51,7 @@ public sealed class FilesystemType : IFilesystemType
     {
         fs = null;
         root = null;
-        if (opts.InternalData is not InternalFilesystemOptions { Workspace: { } ws })
+        if (opts.InternalData is not InternalFilesystemOptions { Workspace: { } ws } iopts)
         {
             return Errno.EINVAL;
         }
@@ -59,7 +65,7 @@ public sealed class FilesystemType : IFilesystemType
         {
             return err;
         }
-        var hfs = new HostfsFilesystem(ws, devMinor);
+        var hfs = new HostfsFilesystem(ws, devMinor) { UniqueID = iopts.UniqueID, SingleFileMount = ws.SingleFile() };
         hfs.Vfsfs.Init(vfsObj, this, hfs);
         hfs.Mu.Lock();
         hfs.Root = hfs.NewDentryLocked(null, "", ".", hfs.InodeForLocked(rootEntry, ".", true));
@@ -73,7 +79,7 @@ public sealed class FilesystemType : IFilesystemType
 }
 
 /// <summary>The identity of a host file (Go: inode).</summary>
-internal sealed class Inode : ILandlockSlot
+internal sealed partial class Inode : ILandlockSlot
 {
     // The Landlock object of the file (Go: landlock).
     private LandlockFileSlot _landlock;
@@ -209,7 +215,10 @@ internal sealed class Inode : ILandlockSlot
         TmpNamed = false;
         if (t.Named)
         {
-            Fs.Ws.RemoveTmp(t);
+            if (!Fs.PreserveSavedTmp)
+            {
+                Fs.Ws.RemoveTmp(t);
+            }
             t.Parent!.DecRefLocked();
         }
     }
@@ -567,13 +576,17 @@ internal sealed class Inode : ILandlockSlot
     public void Destroy()
     {
         Fs.Ws.WatchForget(this);
+        if (!Fs.PreserveSavedTmp && SavedTmpRel.Length != 0 && (Tmp is null || !Tmp.Named))
+        {
+            Fs.Ws.RemoveEphemeral(SavedTmpRel);
+        }
         ReleaseTmp();
         Data.Release();
     }
 }
 
 /// <summary>A name in the dentry tree (Go: dentry).</summary>
-internal sealed class HostfsDentry : IDentryImpl
+internal sealed partial class HostfsDentry : IDentryImpl
 {
     public readonly VfsDentry Vfsd = new();
     private long _refs = 1;
@@ -703,9 +716,16 @@ internal sealed class HostfsDentry : IDentryImpl
     /// <summary>openHost: opens the host file for this name.</summary>
     public Errno OpenHost(int flags, out HostHandle? h)
     {
-        if (Inode.Unlinked && TmpOf() is { } t)
+        if (Inode.Unlinked)
         {
-            return Fs.Ws.OpenTmp(t, flags, out h);
+            if (TmpOf() is { } t)
+            {
+                return Fs.Ws.OpenTmp(t, flags, out h);
+            }
+            if (Inode.SavedTmpRel.Length != 0)
+            {
+                return Fs.Ws.OpenEphemeralHandle(Inode.SavedTmpRel, flags, out h);
+            }
         }
         if (Fs.Ws.SingleFile())
         {
@@ -1115,8 +1135,9 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
     private const ulong VirtualInoBit = 1UL << 63;
 
     public readonly VfsFilesystem Vfsfs = new();
-    public readonly Workspace Ws;
-    public readonly uint DevMinor;
+    /// <summary>The workspace; a restored filesystem gets it in CompleteRestore.</summary>
+    public Workspace Ws;
+    public uint DevMinor { get; private set; }
 
     // Protects the dentry tree, names, paths, the inode map, and pending.
     public RWMutex Mu;
@@ -1981,6 +2002,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
         {
             HostRoot.Ignore(Ws.SetAttr(rel, curPerm, null, null));
         }
+        ino.SavedTmpRel = "";
         t.Parent!.DecRefLocked();
         ino.SetUnlinked(false);
         ino.InvalidateMeta();

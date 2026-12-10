@@ -287,6 +287,7 @@ func kernelRestoreContext(f *kernelFixture, ctx context.Context) context.Context
 		ctx = kernelRestoreExtraContext(ctx)
 	}
 	ctx = kernelExt4RestoreContext(f, ctx)
+	ctx = kernelHostfsRestoreContext(f, ctx)
 	ctx = kernelPrivateRestoreContext(f, ctx)
 	imports := kernelHostImports[f]
 	if len(imports) == 0 && len(kernelGoferMounts[f]) == 0 {
