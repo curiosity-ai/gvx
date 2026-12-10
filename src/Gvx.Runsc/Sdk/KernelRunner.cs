@@ -117,6 +117,8 @@ public static partial class GvxSdk
         Gvx.Sentry.Socket.Unix.Unix.Register();
         Gvx.Sentry.Socket.Netstack.Netstack.Register();
         Gvx.Sentry.Socket.Netlink.Netlink.Register();
+        Gvx.Sentry.Socket.Netlink.Genetlink.Genetlink.Register();
+        Gvx.Sentry.Socket.Netlink.Genetlink.Wireguard.Wireguard.Register();
         Gvx.Sentry.Platform.Platforms.Register();
         Gvx.Sentry.Fsmetric.Register();
         RegisterSyscallHooks();

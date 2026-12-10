@@ -38,7 +38,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 2. **Whole-system validation.** Run the `internal/acceptprog` guest programs and real workloads under the Go and the C# `runsc` on the same bundles and compare their output. Cover ptrace and systrap. Real images: `scripts/container-e2e.sh` runs 30 cases in 10 pinned images (busybox, alpine, debian, python, node, golang with gcc, temurin, redis, postgres, nginx) under both runtimes (`docs/port/container-validation.md`); the checkpoint cases wait for whole-container checkpoint.
 3. **Whole-system performance.** Compare container start time, syscall, file, pipe, and network benchmarks between the two runtimes. Close the package-level gaps (netbackend link, stateipc wake, aio hand-off, misaligned copies, systrap Switch). Run the full `bench-compare.sh` gate on a quiet machine.
 4. **macOS and Windows** (`pkg/gvx`, `pkg/rungvx`, `internal/gvxshim`, `pkg/shim/v1/runsc`, the hostfs, ext4lite, and pgalloc host backends, booting through WHPX and HVF), in parallel with **checkpoint and restore** (kernel `SaveTo`/`LoadFrom`, file system, socket, and cgroup state).
-5. **Remaining features** as needed: cgroup limit enforcement, GPU and TPU proxies, WireGuard netlink.
+5. **Remaining features** as needed: cgroup limit enforcement, GPU and TPU proxies, WireGuard netlink (done but for link save and restore).
 
 ## 4. Package Checklist
 
@@ -484,7 +484,7 @@ Ported: 350 of 371 packages, 657267 of 911460 non-test Go lines (72.11%).
 
 ### Level 26
 
-- [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines): partial, `Gvx.Sentry/Socket/Netlink/Genetlink/Wireguard/ (constants, the attribute policies of policy.go, and the UAPI text and attribute codecs of config.go); remaining: the link kind, the family operations, the dump, and memory accounting (wireguard.go, netlink.go, dump.go, link.go, bind.go, memory.go, tun.go), which drive a wireguard-go device that is not ported`
+- [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines): partial, `Gvx.Sentry/Socket/Netlink/Genetlink/Wireguard/ (constants, policies, the UAPI text and attribute codecs, the link kind over a Gvx.Wireguard device, the family operations, the chunked dump, the UDP bind over the creating stack, memory accounting, and the save lifecycle hooks); remaining: the stateify save and load of links (beforeSave, afterLoad, Restore)`
 - [x] `pkg/sentry/strace` (3595 lines): `Gvx.Sentry/Strace/`
 - [x] `runsc/specutils/seccomp` (455 lines): `Gvx.Runsc/Specutils/Seccomp/`
 
