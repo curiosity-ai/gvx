@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 355 of 371 packages, 705240 of 911460 non-test Go lines (77.37%).
+Ported: 357 of 371 packages, 711724 of 911460 non-test Go lines (78.09%).
 
 ### Level 0
 
@@ -160,7 +160,7 @@ Ported: 355 of 371 packages, 705240 of 911460 non-test Go lines (77.37%).
 - [x] `pkg/syncevent` (652 lines): `Gvx.Base/Syncevent/`
 - [x] `pkg/tcpip/link/sharedmem/pipe` (502 lines): `Gvx.Tcpip/Link/Sharedmem/Pipe/`
 - [x] `pkg/timing` (990 lines): `Gvx.Sentry/Timing/`
-- [x] `pkg/xdp` (1099 lines): `Gvx.Host/Xdp/ (BPF loader is tools/xdp/cmd)`
+- [x] `pkg/xdp` (1099 lines): `Gvx.Host/Xdp/ (the eBPF loader subset that replaces github.com/cilium/ebpf is Gvx.Host/Xdp/Ebpf)`
 - [x] `webhook/pkg/injector` (266 lines): `Gvx.Runsc/Webhook/ (admission handler over the generated k8s.io type model, resource.Quantity, metav1.Time, jsonpatch, CreateConfiguration through the client-go subset)`
 
 ### Level 5
@@ -338,7 +338,7 @@ Ported: 355 of 371 packages, 705240 of 911460 non-test Go lines (77.37%).
 - [x] `pkg/tcpip/transport/udp` (2020 lines): `Gvx.Tcpip/Transport/Udp/`
 - [x] `runsc/checkpointgofer` (177 lines): `Gvx.Runsc/Checkpointgofer/Checkpointgofer.cs, tools/Gvx.CheckpointGofer.Cli/`
 - [x] `runsc/profile` (288 lines): `Gvx.Runsc/Profile/ (no pprof data)`
-- [ ] `tools/xdp/cmd` (730 lines)
+- [x] `tools/xdp/cmd` (730 lines): `Gvx.Runsc/Tools/Xdp/Cmd/ (the xdp_loader subcommands over the eBPF loader subset in Gvx.Host/Xdp/Ebpf, which replaces github.com/cilium/ebpf)`
 
 ### Level 14
 
@@ -385,7 +385,7 @@ Ported: 355 of 371 packages, 705240 of 911460 non-test Go lines (77.37%).
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
 - [x] `runsc/cmd/sandboxsetup` (1770 lines): `Gvx.Runsc/Cmd/Sandboxsetup/`
 - [x] `runsc/cmd/sentry/forwardcmd` (845 lines): `Gvx.Runsc/Cmd/Sentry/Forwardcmd/`
-- [ ] `runsc/sandbox` (5754 lines): partial, `Gvx.Runsc/Sandbox/ (netgofer proxy link, --reproduce-nat and --reproduce-nftables in SandboxNat.cs, RDMA netdevs, XDP as the default build compiles it from no_xdp.go); remaining: xdp.go of the xdp build tag (AF_XDP redirect and tunnel modes), which needs an eBPF ELF loader in place of cilium/ebpf`
+- [x] `runsc/sandbox` (5754 lines): `Gvx.Runsc/Sandbox/ (netgofer proxy link, --reproduce-nat and --reproduce-nftables in SandboxNat.cs, RDMA netdevs; xdp.go of the xdp build tag in SandboxXdp.cs behind Sandbox.XdpBuild, over the eBPF loader subset in Gvx.Host/Xdp/Ebpf; the default build compiles no_xdp.go)`
 
 ### Level 17
 

@@ -1,4 +1,4 @@
-// Port of runsc/sandbox/network.go, network_unsafe.go, and no_xdp.go: the
+// Port of runsc/sandbox/network.go, network_unsafe.go, and no_xdp.go (xdp.go is in SandboxXdp.cs): the
 // host side of the sandbox network setup. It scrapes the links, addresses,
 // routes, and neighbors of the container's network namespace, opens the
 // packet sockets the sentry uses, and sends them to the sandbox.
@@ -654,9 +654,25 @@ public sealed partial class Sandbox
             case XDPMode.NS:
                 break;
             case XDPMode.Redirect:
-                throw new RunscException($"failed to create XDP redirect interface: {NoXDPMsg}");
+                try
+                {
+                    CreateRedirectInterfacesAndRoutes(conn, conf, disableIPv6);
+                }
+                catch (RunscException e)
+                {
+                    throw new RunscException($"failed to create XDP redirect interface: {e.Message}", e);
+                }
+                return 0;
             case XDPMode.Tunnel:
-                throw new RunscException($"failed to create XDP tunnel: {NoXDPMsg}");
+                try
+                {
+                    CreateXDPTunnel(conn, nsPath, conf, disableIPv6);
+                }
+                catch (RunscException e)
+                {
+                    throw new RunscException($"failed to create XDP tunnel: {e.Message}", e);
+                }
+                return 0;
             default:
                 throw new RunscException($"unknown XDP mode: {conf.XDP.Mode}");
         }
@@ -760,9 +776,27 @@ public sealed partial class Sandbox
             }
 
             var files = new List<FileStream>();
-            if (args.XDPLinks is { Length: > 0 })
+            foreach (XDPLink link in args.XDPLinks ?? [])
             {
-                throw new RunscException($"failed to create XDP socket: {NoXDPMsg}");
+                HostInterface iface;
+                try
+                {
+                    iface = HostNet.InterfaceByName(link.Name);
+                }
+                catch (RunscException e)
+                {
+                    throw new RunscException($"getting interface by name {GoText.Quote(link.Name)}: {e.Message}", e);
+                }
+                try
+                {
+                    List<GoFile> xdpSockFDs = CreateSocketXDP(iface);
+                    files.AddRange(xdpSockFDs);
+                    toClose.AddRange(xdpSockFDs);
+                }
+                catch (RunscException e)
+                {
+                    throw new RunscException($"failed to create XDP socket: {e.Message}", e);
+                }
             }
 
             long primaryMTU = 0;

@@ -276,7 +276,7 @@ PORTED = {
     "internal/testelf": "none: fixtures come from oracle/testelfshadow",
     "pkg/hostlockdown": "Gvx.Host/Hostlockdown/ (Linux, Windows, macOS)",
     "internal/lockdownprobe": "Gvx.Host/Hostlockdown/Report.cs (report only)",
-    "pkg/xdp": "Gvx.Host/Xdp/ (BPF loader is tools/xdp/cmd)",
+    "pkg/xdp": "Gvx.Host/Xdp/ (the eBPF loader subset that replaces github.com/cilium/ebpf is Gvx.Host/Xdp/Ebpf)",
     "pkg/rdma": "Gvx.Host/Rdma/",
     "pkg/tcpip/link/xdp": "Gvx.Tcpip/Link/Xdp/",
     "pkg/tcpip/link/qdisc/tbf": "Gvx.Tcpip/Link/Qdisc/Tbf/",
@@ -369,6 +369,8 @@ PORTED = {
     "pkg/sentry/fsimpl/host": "Gvx.Sentry/Fsimpl/Host/ (save and restore of imported pipes, files, and host TTYs exposed through devpts external replicas, through the state model, including partly read pipe buffers and host file mappings, with host FDs remapped by restore key)",
     "pkg/sentry/socket/netstack": "Gvx.Sentry/Socket/Netstack/ (the stack, TCP, UDP, raw, and packet sockets save and restore, packet mmap rings included; restoredStackCreator)",
     "pkg/sentry/socket": "Gvx.Sentry/Socket/ (Unix sockets with SCM_RIGHTS and SCM_CREDENTIALS messages, bound, abstract, and listening sockets with pending connections, and netstack sockets with packet mmap rings save and restore through the state model)",
+    "runsc/sandbox": "Gvx.Runsc/Sandbox/ (netgofer proxy link, --reproduce-nat and --reproduce-nftables in SandboxNat.cs, RDMA netdevs; xdp.go of the xdp build tag in SandboxXdp.cs behind Sandbox.XdpBuild, over the eBPF loader subset in Gvx.Host/Xdp/Ebpf; the default build compiles no_xdp.go)",
+    "tools/xdp/cmd": "Gvx.Runsc/Tools/Xdp/Cmd/ (the xdp_loader subcommands over the eBPF loader subset in Gvx.Host/Xdp/Ebpf, which replaces github.com/cilium/ebpf)",
     "runsc/cmd": "Gvx.Runsc/Cmd/ (gofer process body in Gofer.cs and GoferHost.cs; symbolize gives the default build's no-coverage error; the Sentry's metric-metadata in Sentry/Forwardcmd/Forwardcmd.cs)",
 }
 PARTIAL = {
@@ -379,7 +381,6 @@ PARTIAL = {
     "pkg/sentry/control": "Gvx.Control/Sentry/Control/ (StateControl: Save, ConvertToStateSaveOpts, PostResume, PostRestore, the save/restore exec hooks); remaining: cuda-checkpoint (needs nvproxy), the TPU checkpoint hooks of tpu_control.go, external networking toggles (Profile writes no profile data)",
     "pkg/sentry/devices/nvproxy": "Gvx.Sentry/Devices/Nvproxy/ (frontend, UVM, UVM tools, and nvidia-caps devices, driver ABI tables, seccomp rules, device remapping, save and restore of files and driver objects through the state model); remaining: DriverABIInfo (tools only)",
     "pkg/sentry/fsimpl/proc": "Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys with its conntrack files, per-link conf and neigh files, and bridge switches, task directories, and net directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of file descriptions other than kernfs ones",
-    "runsc/sandbox": "Gvx.Runsc/Sandbox/ (netgofer proxy link, --reproduce-nat and --reproduce-nftables in SandboxNat.cs, RDMA netdevs, XDP as the default build compiles it from no_xdp.go); remaining: xdp.go of the xdp build tag (AF_XDP redirect and tunnel modes), which needs an eBPF ELF loader in place of cilium/ebpf",
     "pkg/sentry/kernel": "Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status, filesystem checkpoints (FSSave) and split checkpoints, saving and restoring syscall restart blocks (CPU clocks included), SCM_RIGHTS and SCM_CREDENTIALS messages, bound and listening Unix sockets, and named pipes); remaining: kcov, keyrings, seccomp user-notify, vsyscall",
     "internal/gvxshim": "Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service; Linux and macOS lifecycle, pinning, log, stop server, main; macOS LOCAL_PEERCRED and pthread_fchdir_np bind; Windows DACL and owner checks, NtCreateFile opens, file identities, LockFileEx locks, protected named pipes behind the IShimListener seam, WaitNamedPipeW absence check, pipe log sink, CancelSynchronousIo bounded I/O; Windows os.Root pinning (WinRoot), handle-relative rename, start path with a detached CreateProcessW child, delete path; start and delete flows pinned by the gvxshimwin host golden); remaining: a first pass of that host golden on a Windows runner",
     "pkg/sentry/platform/systrap": "Gvx.Platform/Systrap/ (Linux amd64 engine with usertrap State, Windows host engine, pure logic); remaining: arm64 engine paths, Switch benchmark gate, engine runs on Windows CI",

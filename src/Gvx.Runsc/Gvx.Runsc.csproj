@@ -20,6 +20,12 @@
     <!-- Go: runsc/sandbox/bpf embeds these prebuilt eBPF objects. -->
     <EmbeddedResource Include="..\..\.references\runsc\sandbox\bpf\af_xdp_ebpf.o" LogicalName="af_xdp_ebpf.o" />
     <EmbeddedResource Include="..\..\.references\runsc\sandbox\bpf\tunnel_veth_ebpf.o" LogicalName="tunnel_veth_ebpf.o" />
+    <!-- Go: tools/xdp/cmd embeds these prebuilt eBPF objects. -->
+    <EmbeddedResource Include="..\..\.references\tools\xdp\cmd\bpf\drop_ebpf.o" LogicalName="xdpcmd/drop_ebpf.o" />
+    <EmbeddedResource Include="..\..\.references\tools\xdp\cmd\bpf\pass_ebpf.o" LogicalName="xdpcmd/pass_ebpf.o" />
+    <EmbeddedResource Include="..\..\.references\tools\xdp\cmd\bpf\redirect_host_ebpf.o" LogicalName="xdpcmd/redirect_host_ebpf.o" />
+    <EmbeddedResource Include="..\..\.references\tools\xdp\cmd\bpf\tcpdump_ebpf.o" LogicalName="xdpcmd/tcpdump_ebpf.o" />
+    <EmbeddedResource Include="..\..\.references\tools\xdp\cmd\bpf\tunnel_host_ebpf.o" LogicalName="xdpcmd/tunnel_host_ebpf.o" />
     <!-- Go: pkg/rungvx embeds licenses/THIRD_PARTY_LICENSES.txt for `rungvx license`. -->
     <EmbeddedResource Include="..\..\.references\pkg\rungvx\licenses\THIRD_PARTY_LICENSES.txt" LogicalName="THIRD_PARTY_LICENSES.txt" />
   </ItemGroup>
