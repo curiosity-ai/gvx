@@ -246,7 +246,7 @@ Ported: 353 of 371 packages, 696768 of 911460 non-test Go lines (76.45%).
 - [x] `pkg/sentry/platform/ptrace/stubfilter` (199 lines): `Gvx.Platform/Ptrace/Stubfilter.cs`
 - [x] `pkg/sentry/platform/systrap/stubfilter` (378 lines): `Gvx.Platform/Systrap/Stubfilter/`
 - [x] `pkg/shim/v1/proc` (2214 lines): `Gvx.Shim/V1/Proc/ (containerd console, fifo, mount, errdefs subset in Gvx.Shim/Containerd/)`
-- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs and its transport endpoints through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, resumable endpoints, ResetConfig and Restore); remaining: save/restore of virtual preserved NICs and neighbor entries`
+- [ ] `pkg/tcpip/stack` (26632 lines): partial, `Gvx.Tcpip/Stack/ (save and restore of a stack with loopback NICs and its transport endpoints through Gvx.Sentry/Socket/Netstack/TcpipState*.cs, preserved NICs and routes, resumable endpoints, ResetConfig and Restore); remaining: save/restore of virtual preserved NICs (the load of a saved nic and its network endpoints; the netwg golden records one) and neighbor entries`
 - [x] `pkg/unet` (839 lines): `Gvx.Urpc/Unet/`
 - [x] `pkg/usermem` (849 lines): `Gvx.Memory/Usermem/`
 - [x] `runsc/cli` (584 lines): `Gvx.Runsc/Cli/`
@@ -484,7 +484,7 @@ Ported: 353 of 371 packages, 696768 of 911460 non-test Go lines (76.45%).
 
 ### Level 26
 
-- [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines): partial, `Gvx.Sentry/Socket/Netlink/Genetlink/Wireguard/ (constants, policies, the UAPI text and attribute codecs, the link kind over a Gvx.Wireguard device, the family operations, the chunked dump, the UDP bind over the creating stack, memory accounting, and the save lifecycle hooks); remaining: the stateify save and load of links (beforeSave, afterLoad, Restore)`
+- [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines): partial, `Gvx.Sentry/Socket/Netlink/Genetlink/Wireguard/ (constants, policies, the UAPI text and attribute codecs, the link kind over a Gvx.Wireguard device, the family operations, the chunked dump, the UDP bind over the creating stack, memory accounting, and the save lifecycle hooks); remaining: the stateify save and load of links (beforeSave, afterLoad, Restore), which the Go kernelsave scenario netwg already records (tests/golden/kernelsave/netwg.*; the state model generator needs array map keys for peerSet.seq)`
 - [x] `pkg/sentry/strace` (3595 lines): `Gvx.Sentry/Strace/`
 - [x] `runsc/specutils/seccomp` (455 lines): `Gvx.Runsc/Specutils/Seccomp/`
 

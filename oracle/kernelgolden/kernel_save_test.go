@@ -87,13 +87,16 @@ type kernelNopWriteCloser struct{ io.Writer }
 
 func (kernelNopWriteCloser) Close() error { return nil }
 
-// kernelSaveScenarios lists the scripts that run before each save.
-var kernelSaveScenarios = []struct {
+// kernelSaveCase is a script that runs before a save.
+type kernelSaveCase struct {
 	name   string
 	script []string
 	// restore runs on the restored kernel.
 	restore []string
-}{
+}
+
+// kernelSaveScenarios lists the scripts that run before each save.
+var kernelSaveScenarios = []kernelSaveCase{
 	{"init", nil, []string{
 		"fork 1",
 		"sigaction 1 17 h 0x0 0x0",
@@ -1584,6 +1587,9 @@ func TestGoldenKernelSave(t *testing.T) {
 		kernelShmLastID = 0
 		kernelBubble(t, func(t *testing.T) {
 			f, state := kernelSaveScenario(t, sc.script, kernelSaveNet[sc.name])
+			if kernelSaveHook != nil {
+				kernelSaveHook(f)
+			}
 			saved := state
 			state = kernelWriteState(t, dir, sc.name+".state", state)
 			kernelHostfsAfterSave(f, saved, state)
@@ -1593,6 +1599,9 @@ func TestGoldenKernelSave(t *testing.T) {
 			kernelDropDangling()
 			// Restore the committed stream, which the C# tests load too.
 			r := kernelRestore(t, f, state)
+			if kernelSaveHook != nil {
+				kernelSaveHook(r)
+			}
 			kernelWriteState(t, dir, sc.name+".reload.state", kernelSave(t, r))
 			var out bytes.Buffer
 			r.w = bufio.NewWriter(&out)
@@ -1756,6 +1765,9 @@ func kernelSaveScenario(t *testing.T, script []string, net bool) (*kernelFixture
 // operation of sock_golden_test.go on task 1; the first one maps the
 // fixture's scratch buffer.
 func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
+	if kernelSaveExtraOp != nil && kernelSaveExtraOp(f, sf, line) {
+		return
+	}
 	if rest, ok := strings.CutPrefix(line, "key "); ok {
 		kernelKeyOp(f, rest)
 		return
@@ -1821,11 +1833,26 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 		f.op(line)
 		return
 	}
+	kernelSaveSockFixture(f, sf).sockOp(rest)
+}
+
+// kernelSaveExtraOp, if set, runs the script lines that sibling files of
+// this test binary add (wgnetlink_golden_test.go: "wg" lines), and reports
+// whether it ran line.
+var kernelSaveExtraOp func(f *kernelFixture, sf **sockFixture, line string) bool
+
+// kernelSaveHook, if set, runs on each scenario's kernel after its save and
+// on the restored kernel before its save.
+var kernelSaveHook func(f *kernelFixture)
+
+// kernelSaveSockFixture returns the socket fixture of a kernelsave script,
+// which the first socket line creates with the scratch buffer.
+func kernelSaveSockFixture(f *kernelFixture, sf **sockFixture) *sockFixture {
 	if *sf == nil {
 		*sf = &sockFixture{kernelFixture: f, ports: make(map[uint16]int)}
 		(*sf).scratch = f.mmap(1)
 	}
-	(*sf).sockOp(rest)
+	return *sf
 }
 
 // kernelKlogOp runs one kernel log or reported memory operation: "emit
