@@ -1461,6 +1461,18 @@ var kernelSaveScenarios = []struct {
 		"fs openat 0 route_localnet 0",
 		"sock fread 2 16",
 	}},
+	// A host pipe buffer that a save drained and the application then
+	// partly read: the next save keeps the slice from the unread byte.
+	{"hostpart", []string{
+		"host setup",
+		"host pipe 8 686921",
+		"presave",
+		"sock fread 8 1",
+		"fork 1",
+	}, []string{
+		"sock fread 8 16",
+		"sock fread 8 16",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
@@ -1586,12 +1598,14 @@ func TestGoldenKernelSaveErrors(t *testing.T) {
 
 // kernelWriteState writes state to dir/name and returns what it wrote. It
 // keeps the committed stream when state encodes the same graphs: only map
-// order and object numbering differ.
+// order, object numbering, and process-global counters differ.
 func kernelWriteState(t *testing.T, dir, name string, state []byte) []byte {
 	old, err := os.ReadFile(filepath.Join("..", "..", "tests", "golden", "kernelsave", name))
-	var mask statecanon.Mask
+	mask := statecanon.Mask(kernelProcessGlobalsMask)
 	if strings.HasPrefix(name, "goferdirect.") {
-		mask = kernelGoferHostMask
+		mask = func(typ, field string) bool {
+			return kernelProcessGlobalsMask(typ, field) || kernelGoferHostMask(typ, field)
+		}
 	}
 	if err == nil && statecanon.SameGraphMasked(old, state, mask) {
 		state = old
@@ -1668,6 +1682,13 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 	}
 	if line == "settle" {
 		f.quiesce()
+		return
+	}
+	if line == "presave" {
+		// A save that the kernel resumes from; its output is dropped.
+		f.quiesce()
+		kernelSave(f.t, f)
+		f.k.BeforeResume(f.k.SupervisorContext())
 		return
 	}
 	if line == "pty open" {
@@ -1996,4 +2017,24 @@ func (kernelLoNetworkArgs) ConfigureNetwork(st inet.Stack) error {
 		kernelLoConfigure(ns.Stack)
 	}
 	return nil
+}
+
+// kernelProcessGlobalsMask names the saved fields whose values come from
+// process-global counters that earlier scenarios advance: the ID of a PID
+// namespace (kernel.lastPIDNSID), the tmpfs size limits derived from host
+// memory, and the host FD of a gofer connection. Which scenarios run before
+// a save, and in what order their kernels make PID namespaces, varies with
+// the host and the run, so a golden stream is kept while only these change.
+// tests/Gvx.Tests/KernelSaveGoldenTests.cs (ProcessGlobals) masks the same
+// fields.
+func kernelProcessGlobalsMask(typ, field string) bool {
+	switch typ {
+	case "pkg/sentry/kernel.PIDNamespace":
+		return field == "id"
+	case "pkg/sentry/fsimpl/tmpfs.filesystem":
+		return field == "maxSizeInPages" || field == "maxInodes"
+	case "pkg/sentry/fsimpl/gofer.filesystemOptions":
+		return field == "fd"
+	}
+	return false
 }

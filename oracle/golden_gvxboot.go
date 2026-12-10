@@ -176,6 +176,30 @@ func gvxBootCases() []gvxBootCase {
 			Then: [][]string{
 				{"-delay", "1500", "-tty", "-binary", probe, "-restore", "$KIT/ckt"},
 			}},
+		// An rpcfs mount that a control stream serves survives a checkpoint
+		// detached: the restored guest reads EIO until a new mount.serve
+		// reattaches the mount.
+		{Name: "checkpoint-rpcfs", Args: ctlArgs([]string{"-control", "$KIT/ckf.sock", "-checkpoint-dir", "$KIT/ckf", "-layer", "$KIT/rootfs.tar"},
+			`mount.serve {"target":"/mnt/rpc","label":"/host/rpc"}`,
+			`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/hello.txt"]}`, `rpcfs.log`,
+			`lifecycle.checkpoint {"dir":"$KIT/ckf"}`, `mount.list`,
+		)("/sandboxprobe", "child", "sleep", "30"),
+			Then: [][]string{
+				ctlArgs([]string{"-delay", "1500", "-control", "$KIT/ckf2.sock", "-layer", "$KIT/rootfs.tar", "-restore", "$KIT/ckf"},
+					`mount.list`,
+					`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","cat:/mnt/rpc/hello.txt"]}`,
+					`mount.serve {"target":"/mnt/rpc","label":"/host/rpc2"}`, `mount.list`,
+					`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/hello.txt"]}`, `rpcfs.log`,
+					`lifecycle.stop {"signal":"SIGKILL"}`,
+				)(),
+				// A ServeMount that names a host directory reattaches the
+				// mount through the local rpcfs client (rpcfs_local.go).
+				ctlArgs([]string{"-delay", "1500", "-control", "$KIT/ckf3.sock", "-layer", "$KIT/rootfs.tar", "-serve", "$KIT/hostdir:/mnt/rpc:ro", "-restore", "$KIT/ckf"},
+					`mount.list`,
+					`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/file.txt","mode:/mnt/rpc/file.txt","cat:/mnt/rpc/hello.txt","write:/mnt/rpc/x:y","statfs:/mnt/rpc"]}`,
+					`lifecycle.stop {"signal":"SIGKILL"}`,
+				)(),
+			}},
 		{Name: "control-dial", Args: ctlArgs([]string{"-control", "$KIT/ctl5.sock", "-binary", probe},
 			`net.dial {"guest_port":8080,"retry":true}`,
 		)("fs", "tcpecho:8080:1")},

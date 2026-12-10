@@ -1,6 +1,7 @@
 // Port of the rpcfs part of Restore in pkg/gvx/restore.go: the restore
-// configuration that reattaches ServeMounts with a caller client and records
-// every restored rpcfs mount in the control mount table.
+// configuration that reattaches ServeMounts (a caller client or the local
+// client over a host path) and records every restored rpcfs mount in the
+// control mount table.
 
 using Gvx.Sentry.Fsimpl.Rpcfs;
 
@@ -21,12 +22,13 @@ public sealed partial class Sandbox
         }
         var clients = new Dictionary<string, RestoreClient>(StringComparer.Ordinal);
         var serveByTarget = new Dictionary<string, ServeMount>(StringComparer.Ordinal);
-        foreach (ServeMount sm in _cfg.ServeMounts ?? [])
+        foreach (SandboxServeMount ssm in _serveMounts)
         {
+            ServeMount sm = ssm.Mount with { SingleFile = ssm.SingleFile, Client = ssm.Client };
             clients[sm.GuestPath] = new RestoreClient
             {
                 Client = sm.Client,
-                Label = sm.HostPath,
+                Label = sm.HostPath.Length != 0 ? sm.HostPath : ssm.HostPath,
                 ReadOnly = sm.ReadOnly,
                 SingleFile = sm.SingleFile,
             };

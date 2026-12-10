@@ -8,8 +8,8 @@
 // replaces invalid UTF-8 with U+FFFD the same way).
 //
 // The checkpoint quiescers and detachRPCMountsForStop are in Checkpoint.cs.
-// Not ported: the restore reconnection of a detached mount (rpcfs_local.go),
-// since rpcfs mounts are not saved yet.
+// The local client that reattaches a restored mount to a host path is in
+// RpcfsLocal.cs.
 
 using System.Text;
 using Gvx.Errors;
@@ -49,6 +49,21 @@ public sealed partial class Sandbox
 {
     private readonly Lock _rpcMountsMu = new();
     private readonly Dictionary<string, RpcMountEntry> _rpcMounts = [];
+
+    // A cancel function of a mount.serve stream. Go's context.CancelFunc may
+    // run any number of times; the serve handler disposes its source when
+    // it returns, and closeRPCMounts may cancel after detachRPCMountsForStop
+    // did.
+    private static Action CancelOf(CancellationTokenSource cts) => () =>
+    {
+        try
+        {
+            cts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    };
 
     // Go: closeRPCMounts.
     private void CloseRPCMounts()
@@ -235,7 +250,7 @@ public sealed partial class Sandbox
                 existing.Label = req.Label;
             }
             existing.Stream = stream;
-            existing.Cancel = serveCts.Cancel;
+            existing.Cancel = CancelOf(serveCts);
             existing.Client = rpcClient;
             Volatile.Write(ref existing.CheckpointClosing, 0);
         }
@@ -313,7 +328,7 @@ public sealed partial class Sandbox
             SingleFile = req.SingleFile,
             Handle = handle,
             Stream = stream,
-            Cancel = serveCts.Cancel,
+            Cancel = CancelOf(serveCts),
             Client = rpcClient,
         };
         lock (_rpcMountsMu)

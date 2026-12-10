@@ -1,0 +1,13 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:?]
+> fs openat 2 a 0x2
+= 4
+> fread 4 16
+= 2 6869
+> fs openat 3 b 0
+= 5
+> fread 5 16
+= 3 6a6b6c
+> fwrite 4 21
+= 1
+> fs stat 2 a
+= mode=0100000 nlink=1 uid=0 gid=0 ino=2 size=3 rdev=0:0 dev=0:10

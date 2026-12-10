@@ -19,7 +19,8 @@ package kernelgolden
 // <name>.restore.txt is the task dump of the checkpoint restored with an
 // AsyncMFLoader over the pages files, after the base's restore script.
 // The step keeps the committed files when a new run encodes the same
-// graphs (statecanon.SameGraph over the joined SaveTo layout).
+// graphs (statecanon.SameGraphMasked over the joined SaveTo layout, with
+// the process-global counters of kernelProcessGlobalsMask left out).
 
 import (
 	"bufio"
@@ -324,7 +325,7 @@ func kernelSaveOptsKeep(t *testing.T, name string, pages bool, key, joined []byt
 	if pages {
 		oldJoined = kernelJoinSplit(t, oldPayload, old[name+".pagesmeta"], old[name+".pages"])
 	}
-	if statecanon.SameGraph(oldJoined, joined) {
+	if statecanon.SameGraphMasked(oldJoined, joined, kernelProcessGlobalsMask) {
 		return old
 	}
 	return files

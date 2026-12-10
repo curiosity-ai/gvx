@@ -722,6 +722,8 @@ func (hs *hostfsState) run(line string) (res string) {
 		mopts.GetFilesystemOptions.InternalData = hostfs.InternalFilesystemOptions{Workspace: ws}
 		_, err = st.vfs.MountAt(ctx, st.creds, "none", st.vtPop(f[1], true, nil), "hostfs", mopts)
 		return fmt.Sprintf("mode=%s/%s ro=%t ignore=%t single=%t metadir=%t %s", ws.PermMode(), ws.SymlinkMode(), ws.ReadOnly(), ws.IgnoreMeta(), ws.SingleFile(), ws.MetaDir() != "", vtErr(err))
+	case "ws":
+		return hs.ws(f[1:])
 	case "end":
 		for _, fd := range st.fds {
 			fd.DecRef(ctx)
@@ -731,6 +733,102 @@ func (hs *hostfsState) run(line string) (res string) {
 		return "ok"
 	}
 	return st.run(line)
+}
+
+// ws drives the exported path API of the last opened Workspace, which the
+// local rpcfs client of pkg/gvx uses (rpcfs_local.go). Errors print as the
+// errno TranslateError gives. Directory sizes depend on the host file
+// system, so only non-directories print a size.
+func (hs *hostfsState) ws(f []string) string {
+	w := hs.wss[len(hs.wss)-1]
+	werr := func(err error) string { return vtErr(hostfs.TranslateError(err)) }
+	attrText := func(a hostfs.POSIXAttr, size int64) string {
+		t := fmt.Sprintf("mode=%o uid=%d gid=%d", a.Mode, a.UID, a.GID)
+		if a.Mode&linux.S_IFMT != linux.S_IFDIR {
+			t += fmt.Sprintf(" size=%d", size)
+		}
+		if a.Symlink != "" {
+			t += fmt.Sprintf(" link=%q", a.Symlink)
+		}
+		return t
+	}
+	tm := func(s string) *time.Time {
+		if s == "-" {
+			return nil
+		}
+		t := time.Unix(hostfsFixedTime+vtInt(s), 0)
+		return &t
+	}
+	switch f[0] {
+	case "stat":
+		a, size, err := w.Stat(f[1])
+		if err != nil {
+			return werr(err)
+		}
+		return "ok " + attrText(a, size)
+	case "readlink":
+		t, err := w.Readlink(f[1])
+		if err != nil {
+			return werr(err)
+		}
+		return strconv.Quote(t)
+	case "ls":
+		ch, err := w.ReadDirChildren(f[1])
+		if err != nil {
+			return werr(err)
+		}
+		var out []string
+		for _, c := range ch {
+			out = append(out, c.Name+"{"+attrText(c.Attr, c.Size)+"}")
+		}
+		return "ok " + strings.Join(out, " ")
+	case "entries":
+		ents, err := w.ListEntries()
+		if err != nil {
+			return werr(err)
+		}
+		return "ok " + strings.Join(ents, ",")
+	case "read":
+		b, err := w.ReadFile(f[1])
+		if err != nil {
+			return werr(err)
+		}
+		return strconv.Quote(string(b))
+	case "write":
+		return werr(w.WriteFile(f[1], []byte(f[2]), vtOct(f[3])))
+	case "open":
+		flags := 0
+		for _, fl := range strings.Split(f[2], ",") {
+			flags |= map[string]int{"rdonly": os.O_RDONLY, "wronly": os.O_WRONLY, "rdwr": os.O_RDWR, "creat": os.O_CREATE,
+				"excl": os.O_EXCL, "trunc": os.O_TRUNC, "append": os.O_APPEND}[fl]
+		}
+		file, err := w.OpenFile(f[1], flags, vtOct(f[3]))
+		if err != nil {
+			return werr(err)
+		}
+		return werr(file.Close())
+	case "mkdir":
+		return werr(w.Mkdir(f[1], vtOct(f[2])))
+	case "mkdirall":
+		return werr(w.MkdirAll(f[1], vtOct(f[2])))
+	case "chmod":
+		return werr(w.Chmod(f[1], vtOct(f[2])))
+	case "chown":
+		return werr(w.Chown(f[1], uint32(vtInt(f[2])), uint32(vtInt(f[3]))))
+	case "symlink":
+		return werr(w.Symlink(f[1], f[2]))
+	case "rename":
+		return werr(w.Rename(f[1], f[2]))
+	case "unlink":
+		return werr(w.Unlink(f[1]))
+	case "rmdir":
+		return werr(w.Rmdir(f[1]))
+	case "truncate":
+		return werr(w.Truncate(f[1], vtInt(f[2])))
+	case "chtimes":
+		return werr(w.Chtimes(f[1], tm(f[2]), tm(f[3])))
+	}
+	panic("unknown ws op " + f[0])
 }
 
 // hostfsScripts are the scenarios. Each starts with newvfs, tree, a mount,
@@ -1538,6 +1636,80 @@ readlink /h/sub/b.txt
 hstat /h/link-in
 rename /h/a.txt /h/a2.txt whiteout
 hostls
+end`,
+	// The exported path API of Workspace (workspace_lookup.go,
+	// workspace_open.go, workspace_mutate.go), over a mounted workspace.
+	`newvfs
+tree
+mkdir /h 755
+hostmount /h
+ws stat .
+ws stat a.txt
+ws stat /sub//b.txt
+ws stat ../a.txt
+ws stat nope
+ws stat link-in
+ws readlink link-in
+ws readlink sub/up
+ws readlink a.txt
+ws ls .
+ws ls sub
+ws ls a.txt
+ws entries
+ws read a.txt
+ws read sub
+ws read link-in
+ws write new.txt hello 640
+ws stat new.txt
+ws write new.txt replaced 600
+ws read new.txt
+ws stat new.txt
+ws open new.txt rdonly 0
+ws open new.txt wronly,append 0
+ws open new.txt creat,excl,rdwr 644
+ws open fresh.txt creat,rdwr 600
+ws stat fresh.txt
+ws open fresh.txt creat,trunc,wronly 600
+ws mkdir d 750
+ws mkdir d 750
+ws mkdirall d/e/f 700
+ws mkdirall a.txt/x 700
+ws stat d/e
+ws chmod a.txt 4600
+ws stat a.txt
+ws chown a.txt 12 34
+ws stat a.txt
+ws symlink ../a.txt d/up
+ws readlink d/up
+ws symlink /abs d/bad
+ws rename new.txt d/moved.txt
+ws read d/moved.txt
+ws rename d ../x
+ws unlink d/moved.txt
+ws unlink sub
+ws rmdir sub
+ws rmdir d/e/f
+ws truncate fresh.txt 5
+ws stat fresh.txt
+ws truncate sub 0
+ws chtimes a.txt 7 9
+hstat /h/a.txt
+ws chtimes a.txt - 11
+hstat /h/a.txt
+ws entries
+hstat /h/d/up nofollow
+hostls
+end`,
+	`newvfs
+tree
+mkdir /h 755
+hostmount /h ro
+ws read a.txt
+ws write a.txt x 644
+ws open a.txt wronly 0
+ws mkdirall q 755
+ws truncate a.txt 0
+ws unlink a.txt
 end`,
 }
 

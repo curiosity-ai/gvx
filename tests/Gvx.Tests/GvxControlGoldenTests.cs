@@ -400,4 +400,14 @@ public sealed class GvxControlGoldenTests
         });
         Assert.Equal(0, allocated);
     }
+
+    [Fact]
+    public void MarshalAnyStringMap()
+    {
+        // pkg/gvx sends map[string]string event data (rpcfs.detached);
+        // encoding/json sorts the keys. The port threw on the map, which
+        // left a checkpoint with a served rpcfs mount paused for good.
+        var data = new Dictionary<string, string> { ["target"] = "/mnt/rpc", ["reason"] = "checkpoint" };
+        Assert.Equal("""{"reason":"checkpoint","target":"/mnt/rpc"}""", Encoding.UTF8.GetString(ControlJson.MarshalAny(data)));
+    }
 }
