@@ -9,7 +9,9 @@ package main
 //   - sysno.txt holds the syscall numbers the filters name, for linux/amd64
 //     and linux/arm64, read from internal/xsys/unix with go/packages.
 //   - server.txt comes from goferfs_golden_test.go in a fresh go test
-//     process: the Go gofer server over a temporary tree.
+//     process: the Go gofer server over a temporary tree. It needs root,
+//     because the tree has other owners and device nodes; without root
+//     (a CI runner) the step keeps the committed server.txt.
 
 import (
 	"bufio"
@@ -39,6 +41,14 @@ func goldenGoferFs(dir string) error {
 	}
 	if err := goferfsSysnos(filepath.Join(dir, "sysno.txt")); err != nil {
 		return err
+	}
+	if os.Geteuid() != 0 {
+		fmt.Fprintln(os.Stderr, "goferfs: server.txt skipped, keeping the committed data: needs root")
+		data, err := os.ReadFile(filepath.Join("..", "tests", "golden", "goferfs", "server.txt"))
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(filepath.Join(dir, "server.txt"), data, 0o644)
 	}
 	abs, err := filepath.Abs(dir)
 	if err != nil {

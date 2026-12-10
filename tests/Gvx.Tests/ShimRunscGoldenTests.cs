@@ -143,6 +143,7 @@ public sealed class ShimRunscGoldenTests
         {
             return;
         }
+        Assert.SkipUnless(Gvx.Interop.Posix.Geteuid() == 0, "the golden data was recorded as root: the shim mounts and unmounts the rootfs");
         string script = File.ReadAllText(Golden.PathOf("shimrunsc", "fake-runsc.sh"));
         string work = Directory.CreateTempSubdirectory("gvx-shimrunsc-").FullName;
         var prevExit = Gvx.Shim.V1.Proc.Proc.ExitCh;

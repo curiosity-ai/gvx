@@ -17,6 +17,7 @@ public sealed class BwrapGoldenTests
     public void MatchesGo()
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "the golden runs on Linux");
+        Assert.SkipUnless(Gvx.Interop.Posix.Geteuid() == 0, "the golden data was recorded as root: the prepared directories belong to root");
         string[] lines = Golden.Lines("bwrap", "bwrap.txt");
         string tmp = Directory.CreateTempSubdirectory("gvx-bwrap-").FullName;
         // The oracle runs with a cleared environment: no SUDO_UID or SUDO_GID.

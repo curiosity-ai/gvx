@@ -8,10 +8,20 @@ package main
 // oracle/sandboxprocshadow), since the
 // oracle module does not carry those packages' dependencies.
 
-import "path/filepath"
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+)
 
 func init() {
 	registerGolden("runschostcontainer", func(dir string) error {
+		// Creating containers chowns and mounts as root; without root the
+		// shadow's containers are never made.
+		if os.Geteuid() != 0 {
+			fmt.Fprintln(os.Stderr, "runschostcontainer: skipped, keeping the committed data: needs root")
+			return copyDir(filepath.Join("..", "tests", "golden", "runschostcontainer"), dir)
+		}
 		if err := runschostShadow(runschostShadowSpec{
 			src:     "runsc/container",
 			pkg:     "container",
