@@ -145,6 +145,10 @@ public static unsafe partial class ForkExec
 
     static ForkExec()
     {
+        if (!ThisHost.IsLinux)
+        {
+            return;
+        }
         // Bind the P/Invoke stubs and compile the child routine now: the
         // child cannot run the binder or the JIT.
         _ = syscall_raw(s_x64 ? 39 : 172, 0, 0, 0, 0, 0, 0);
@@ -162,6 +166,11 @@ public static unsafe partial class ForkExec
     /// </summary>
     public static int Start(ForkExecArgs a)
     {
+        // Linux numbers only; the child cannot use the LinuxSys guard.
+        if (!ThisHost.IsLinux)
+        {
+            return -LinuxSys.Enosys;
+        }
         var strings = new List<byte[]>();
         byte[] Z(string s)
         {
@@ -364,6 +373,10 @@ public static unsafe partial class ForkExec
     /// <summary>execve(2): replaces the process image. Returns the negated errno on failure.</summary>
     public static long Execve(string path, IReadOnlyList<string> argv, IReadOnlyList<string> env)
     {
+        if (!ThisHost.IsLinux)
+        {
+            return -LinuxSys.Enosys;
+        }
         byte[] p = Encoding.UTF8.GetBytes(path + "\0");
         var handles = new List<nint>();
         try

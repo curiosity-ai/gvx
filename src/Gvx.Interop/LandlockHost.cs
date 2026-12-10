@@ -125,6 +125,10 @@ public static unsafe partial class LandlockHost
     /// </summary>
     public static int RestrictAll(int rulesetFd, int sig)
     {
+        if (!ThisHost.IsLinux)
+        {
+            return LinuxSys.Enosys;
+        }
         if (sig < __libc_current_sigrtmin() || sig > __libc_current_sigrtmax())
         {
             return Ebusy;
@@ -363,8 +367,9 @@ public static unsafe partial class LandlockHost
 
     private static int LastErrno() => Marshal.GetLastPInvokeError();
 
-    [LibraryImport("libc", SetLastError = true)]
-    private static partial long syscall(long nr, nint a1, nint a2, nint a3, nint a4, nint a5, nint a6);
+    // syscall(3) with Linux numbers, through the LinuxSys guard.
+    private static long syscall(long nr, nint a1, nint a2, nint a3, nint a4, nint a5, nint a6) =>
+        LinuxSys.Syscall(nr, (ulong)a1, (ulong)a2, (ulong)a3, (ulong)a4, (ulong)a5, (ulong)a6);
 
     [LibraryImport("libc", SetLastError = true)]
     private static partial int sigaction(int sig, byte* act, byte* oldact);
