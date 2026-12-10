@@ -906,7 +906,7 @@ internal sealed partial class HostfsDentry : IDentryImpl
             Inode.InvalidateMeta();
             return Errno.NOERRNO;
         }
-        Inode.SetAttrInMemory(mode, uid, gid, Workspace.WallNow());
+        Inode.SetAttrInMemory(mode, uid, gid, Fs.Ws.NowWall());
         return Errno.NOERRNO;
     }
 
@@ -916,7 +916,7 @@ internal sealed partial class HostfsDentry : IDentryImpl
         {
             return Errno.NOERRNO;
         }
-        long now = Workspace.WallNow();
+        long now = Fs.Ws.NowWall();
         long? at = null, mt = null;
         if ((stat.Mask & Linux.STATX_ATIME) != 0)
         {

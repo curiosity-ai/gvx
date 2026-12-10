@@ -31,6 +31,8 @@ internal static class HostfsModels
         HostfsDentry d => d.ToModel(s),
         RegularFD fd => fd.ToModel(s),
         DirFD fd => fd.ToModel(s),
+        // Go holds the filesystem type by value.
+        FilesystemType => s.IfaceByValue(live),
         _ => null,
     };
 

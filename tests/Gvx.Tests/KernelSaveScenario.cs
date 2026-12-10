@@ -251,6 +251,12 @@ internal static class KernelSaveScenario
             "fs mount proc", "fs open 0 sys/net/ipv4/conf/lo 0x10000", "fs open 0 sys/net/ipv4/conf/lo/route_localnet 0x2", "sock fwrite 1 31",
         ],
         "hostpart" => ["host setup", "host pipe 8 686921", "presave", "sock fread 8 1", "fork 1"],
+        "hostfs" =>
+        [
+            "hostfs mount", "fs open 0 hfile 0x2", "sock fwrite 0 414243", "fs open 0 hdir 0x10000", "fs open 0 hdir/inner 0", "sock fread 2 1",
+            "fs open 0 new.txt 0x42", "sock fwrite 3 6869", "fs symlink 0 sl hfile", "fs mkdir 0 newdir 0o755", "fs open 0 gone 0x42",
+            "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
+        ],
         // KernelFSCheckpointGoldenTests (Go kernelFSCkptScript).
         "fsckpt" => ["fs pmount /", "fs open 0 a 0x42", "sock fwrite 0 68656c6c6f", "fs mkdir 0 d 0o750", "fs symlink 0 d/l ../a", "fs mknod 0 p 0o10640 0 0", "fs mknod 0 n 0o20600 1 3"],
         "empty" => [],
@@ -481,6 +487,11 @@ internal static class KernelSaveScenario
         ],
         "procsysconf" => ["fs openat 0 route_localnet 0", "sock fread 2 16"],
         "hostpart" => ["sock fread 8 16", "sock fread 8 16"],
+        "hostfs" =>
+        [
+            "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs readlink 1 ../sl", "sock fwrite 3 21", "fs openat 1 ../new.txt 0",
+            "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../gone", "fs openat 1 inner 0", "sock fread 7 16", "fs openat 1 ../newdir 0x10000",
+        ],
         _ => null,
     };
 
@@ -526,6 +537,11 @@ internal static class KernelSaveScenario
         if (line.StartsWith("host ", StringComparison.Ordinal))
         {
             KernelSaveHost.Op(f, line[5..]);
+            return;
+        }
+        if (line.StartsWith("hostfs ", StringComparison.Ordinal))
+        {
+            KernelSaveHostfs.Op(f, line[7..]);
             return;
         }
         if (line.StartsWith("ext4 ", StringComparison.Ordinal))
@@ -801,7 +817,8 @@ internal static class KernelSaveScenario
         // The gofer trees as the scenario's save leaves them; built now,
         // before the restore starts.
         Func<IContext, IContext> gofer = KernelSaveGofer.RestoreContext(name, Script(name));
-        return ctx => gofer(KernelSaveHost.RestoreContext(Script(name), KernelSaveFs.PrivateRestoreContext(Script(name), KernelSaveExt4.RestoreContext(name, Script(name), ctx))));
+        Func<IContext, IContext> hostfs = KernelSaveHostfs.RestoreContext(name, Script(name));
+        return ctx => hostfs(gofer(KernelSaveHost.RestoreContext(Script(name), KernelSaveFs.PrivateRestoreContext(Script(name), KernelSaveExt4.RestoreContext(name, Script(name), ctx)))));
     }
 
     /// <summary>Builds the fixture of a scenario and runs its script; dispose the scope after use.</summary>
@@ -809,6 +826,7 @@ internal static class KernelSaveScenario
     {
         randomScope = Rand.UseLocalReader(new ZeroStream());
         s_keyNext = 0x100;
+        KernelSaveHostfs.PinStagedNames(name);
         KernelSaveIpc.Reset();
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
         // IPv4 ICMP errors need a nonzero header ID, which a random source of

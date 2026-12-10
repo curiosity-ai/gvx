@@ -59,6 +59,7 @@ public sealed partial class Workspace
     /// Names the staged unlinked files in tests, which pin the names Go's
     /// checkpoints hold (Go's names hold the process ID). Null in production.
     /// </summary>
+    [ThreadStatic]
     internal static Func<string>? UnlinkedTmpLeafForTest;
 
     // newUnlinkedTmpLeaf.
