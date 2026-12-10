@@ -152,6 +152,7 @@ Shadow builds fill the Go build cache (`/root/.cache/go-build`) by tens of gigab
 | Go `encoding/json` payloads | System.Text.Json contracts, then `Gvx.Urpc.GoJson.Transcode` | Gives Go's escaping and float layout. Prefer source-generated contexts on hot paths. |
 | Go `[][]byte` I/O vectors | `Span<Memory<byte>>` to receive, `ReadOnlySpan<ReadOnlyMemory<byte>>` to send | |
 | Host system calls | `Gvx.Interop.Posix` (result or negated errno), converted with `Gvx.Host.HostErrno.FromResult` | |
+| Raw `syscall(2)` with a Linux number | Call it through `Gvx.Interop.LinuxSys`, which returns ENOSYS off Linux; `LinuxSysGuardTests` lists every entry point | A Linux number runs another call on macOS (SIGILL), and Windows has no libc. |
 | Go slices mutated in place and shared (`seccomp.Or`) | Classes | Go arrays stay structs. Aliasing must match Go. |
 
 ### 3.1 Generated Code
@@ -196,7 +197,8 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.HostThread` | P/Invoke to `gettid`, `GetCurrentThreadId`, and `pthread_threadid_np` for host thread ids. |
 | `Gvx.Tcpip.Checksum.SumLittleEndian` | Uses `LoadUnsafe` and `Unsafe.ReadUnaligned`; bounds proven in its remarks. |
 | `Gvx.Bpf.Bpf.RunFast` | One length check per run covers fixed-offset loads; indirect loads are checked each time. Proof in its remarks. |
-| `Gvx.Interop.Posix` | LibraryImport wrappers for libc I/O, memory, epoll, socket, and directory calls over fixed spans. `SpanAt` views a raw mapping. `Raw*` calls use `[SuppressGCTransition]` and need non-blocking descriptors. `Syscall6` and `RawSyscall6` call `syscall(3)`. |
+| `Gvx.Interop.Posix` | LibraryImport wrappers for libc I/O, memory, epoll, socket, and directory calls over fixed spans. `SpanAt` views a raw mapping. `Raw*` calls use `[SuppressGCTransition]` and need non-blocking descriptors. `Syscall6` and `RawSyscall6` call `syscall(3)` with Linux numbers through `LinuxSys`. |
+| `Gvx.Interop.LinuxSys` | The only `syscall(3)` imports besides `ForkExec`; off Linux they fail with ENOSYS without making the call. |
 | `Gvx.Interop.Win32` | `ReadFile`, `WriteFile`, `CloseHandle`, `DuplicateHandle`, `CreateFileW` for Windows descriptor I/O; `FormatMessageW`; `CreateFileMappingW`, `MapViewOfFile3` (function pointer from `NativeLibrary`), `MapViewOfFile`, `VirtualProtect`, `UnmapViewOfFile`; processor group queries and `GetCurrentProcessorNumberEx`. |
 | `Gvx.Interop.UnixSocket` | libc socket calls with `msghdr` and `iovec` over pinned buffers, in Linux and Apple layouts, for fd passing. |
 | `Gvx.Interop.RseqHost` | P/Invoke to `pthread_self` and reads of the glibc exports `__rseq_offset`, `__rseq_size`, and `_thread_db_sizeof_pthread`. |

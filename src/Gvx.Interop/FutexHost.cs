@@ -7,6 +7,7 @@
 //
 // Why unsafe: WaitOnAddress takes the address of the compare value.
 
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
@@ -110,10 +111,11 @@ public static unsafe partial class FutexHost
         Thread.Yield();
     }
 
-    // syscall(2) is variadic; on x86-64 and arm64 Linux, integer arguments
-    // pass in the same registers as for a fixed signature.
-    [LibraryImport("libc", SetLastError = true)]
-    private static partial long syscall(long nr, nint a1, long a2, long a3, nint a4, long a5, long a6);
+    // syscall(3) with Linux numbers, through the LinuxSys guard: off Linux it
+    // returns -1 with ENOSYS as the last P/Invoke error.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static long syscall(long nr, nint a1, long a2, long a3, nint a4, long a5, long a6) =>
+        LinuxSys.Syscall(nr, (ulong)a1, (ulong)a2, (ulong)a3, (ulong)a4, (ulong)a5, (ulong)a6);
 
     [LibraryImport("api-ms-win-core-synch-l1-2-0", EntryPoint = "WaitOnAddress", SetLastError = true)]
     private static partial int WaitOnAddressNative(nint addr, uint* compare, nuint size, uint millis);

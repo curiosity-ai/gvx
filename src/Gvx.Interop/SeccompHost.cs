@@ -39,6 +39,10 @@ public static partial class SeccompHost
         {
             throw new ArgumentException("bytecode is shorter than len instructions", nameof(bytecode));
         }
+        if (!ThisHost.IsLinux)
+        {
+            return LinuxSys.Enosys;
+        }
         if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0)
         {
             return Marshal.GetLastPInvokeError();
@@ -59,8 +63,7 @@ public static partial class SeccompHost
     [LibraryImport("libc", SetLastError = true)]
     private static partial int prctl(int option, ulong arg2, ulong arg3, ulong arg4, ulong arg5);
 
-    // syscall(2) is variadic; on x86-64 and arm64 Linux, integer arguments
-    // pass in the same registers as for a fixed-argument call.
-    [LibraryImport("libc", SetLastError = true)]
-    private static partial long syscall(long number, ulong a1, ulong a2, nint a3);
+    // syscall(3) with a Linux number, through the LinuxSys guard.
+    private static long syscall(long number, ulong a1, ulong a2, nint a3) =>
+        LinuxSys.Syscall(number, a1, a2, (ulong)a3, 0, 0, 0);
 }
