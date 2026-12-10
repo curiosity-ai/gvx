@@ -391,7 +391,19 @@ internal sealed class FdInfoData(ProcFilesystem fs, KTask task, int fd) : Dynami
             buf.Write("\nmnt_id:\t"u8);
             ProcText.WriteUint(buf, mntID);
             ProcText.WriteByte(buf, (byte)'\n');
-            // Stage 1 has no pidfds, so there are no Pid and NSpid lines.
+
+            if (KTask.ObservedTIDsForPIDFD(file, task, out int[]? nspids) == Errno.NOERRNO)
+            {
+                buf.Write("Pid:\t"u8);
+                ProcText.WriteInt(buf, nspids![^1]);
+                buf.Write("\nNSpid:"u8);
+                for (int i = nspids.Length - 1; i >= 0; i--)
+                {
+                    ProcText.WriteByte(buf, (byte)'\t');
+                    ProcText.WriteInt(buf, nspids[i]);
+                }
+                ProcText.WriteByte(buf, (byte)'\n');
+            }
             return Errno.NOERRNO;
         }
         finally

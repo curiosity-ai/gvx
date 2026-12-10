@@ -1,5 +1,6 @@
 // Port of pkg/sentry/kernel/task_syscall.go and syscalls.go. External
-// hooks, runtime/trace regions, and vsyscall emulation are not ported yet.
+// hooks and runtime/trace regions are not ported; vsyscall emulation is in
+// TaskVsyscall.cs.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -56,7 +57,7 @@ public sealed class Syscall
 }
 
 /// <summary>The syscalls of an OS and architecture (Go: SyscallTable).</summary>
-public sealed class SyscallTable
+public sealed partial class SyscallTable
 {
     // Go: sentry.MaxSyscallNum.
     private const ulong MaxSyscallNum = SyscallFilter.MaxSyscallNum;
@@ -69,7 +70,7 @@ public sealed class SyscallTable
     public uint AuditNumber;
     public Dictionary<ulong, Syscall> Table = [];
 
-    /// <summary>Addresses whose execution emulates a syscall (vsyscall); not acted on yet.</summary>
+    /// <summary>Addresses whose execution emulates a syscall (vsyscall).</summary>
     public Dictionary<ulong, ulong> Emulate = [];
     public MissingFn? Missing;
 

@@ -37,6 +37,12 @@ internal static class TestSyscallRouter
             {
                 router.Table[n] = new Syscall { Name = "router", Fn = Route, PointCallback = RoutePoint };
             }
+            // The vsyscall addresses of the real table (Go: linux.AMD64.Emulate).
+            // kernelgolden's table has none, but its scripts never execute them.
+            foreach (var (addr, sysno) in Gvx.Sentry.Syscalls.Linux.Linux.AMD64.Emulate)
+            {
+                router.Emulate[addr] = sysno;
+            }
             SyscallTable.Register(router);
             s_registered = true;
         }

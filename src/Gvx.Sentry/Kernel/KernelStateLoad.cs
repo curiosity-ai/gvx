@@ -514,10 +514,7 @@ public sealed partial class Task
         RseqSignature = m.rseqSignature;
         _robustList = new Addr(m.robustList);
         _startTime = Ktime.Time.FromNanoseconds(m.startTime.ns);
-        if (m.kcov is not null)
-        {
-            throw new StateException("kcov is not restored by the port");
-        }
+        _kcov = Kcov.Load(l, m.kcov);
         if (m.cgroups is null)
         {
             CgroupsField = null;

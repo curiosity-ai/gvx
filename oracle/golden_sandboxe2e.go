@@ -356,6 +356,10 @@ func e2eCases() []e2eCase {
 			{Args: []string{"restore", "--bundle=$BUNDLE", "--image-path=$BUNDLE-img", "--fs-restore-image-path=$BUNDLE-img", "r-$NAME"}},
 		}
 	}
+	// Keyrings, seccomp without user notification, pidfd fdinfo, and the
+	// absent kcov file (sandboxprobe/kernfeat.go).
+	add("kernfeat", "systrap", "none", nil, "/sandboxprobe", "kernfeat")
+	add("ptrace-kernfeat", "ptrace", "none", nil, "/sandboxprobe", "kernfeat")
 	return cs
 }
 
