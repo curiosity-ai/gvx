@@ -46,11 +46,12 @@ public sealed class FutexDeferredWakeTests
         // Let the thread spin out and block on its futex.
         Thread.Sleep(20);
         Assert.Equal(Errno.NOERRNO, wake(m, t));
-        bool signalled = w.C.Pending || got == 0;
+        // The receiver can take the signal before it stores the result, so
+        // read the result only after the thread has finished. The receive
+        // waits 10 s, so 0 means the wake reached the blocked thread.
         Assert.True(thread.Join(10_000));
-        Assert.Equal(0, got);
         m.WaitComplete(w, t);
-        return signalled;
+        return Volatile.Read(ref got) == 0;
     }
 
     [Fact]
