@@ -159,6 +159,12 @@ public sealed class KernelSaveOptsGoldenTests
     }
 
     /// <summary>WaitForCheckpoint returns the error of the next checkpoint attempt.</summary>
+    /// <remarks>
+    /// WaitForCheckpoint reads the generation before it registers, as Go
+    /// does, and a waiter whose generation has already passed at
+    /// registration gets nil. So the attempt runs only once the waiter is
+    /// registered; an attempt in that window would make the result nil.
+    /// </remarks>
     [Fact]
     public void WaitForCheckpointReturnsAttemptError()
     {
@@ -167,10 +173,13 @@ public sealed class KernelSaveOptsGoldenTests
         Exception? got = null;
         var waiter = new Thread(() => got = k.WaitForCheckpoint());
         waiter.Start();
-        while (!waiter.Join(1))
+        while (k.CheckpointWait.WaiterCountForTest() == 0)
         {
-            k.OnCheckpointAttempt(err);
+            Assert.True(waiter.IsAlive, "WaitForCheckpoint returned before any checkpoint attempt");
+            Thread.Sleep(1);
         }
+        k.OnCheckpointAttempt(err);
+        Assert.True(waiter.Join(TimeSpan.FromSeconds(30)), "WaitForCheckpoint did not return after the attempt");
         Assert.Same(err, got);
     }
 

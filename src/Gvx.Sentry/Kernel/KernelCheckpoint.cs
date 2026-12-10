@@ -94,6 +94,16 @@ public sealed class CheckpointWaitable
         }
     }
 
+    // The number of registered waiters, so tests can order a checkpoint
+    // attempt after a registration.
+    internal int WaiterCountForTest()
+    {
+        lock (_mu)
+        {
+            return _waiters?.Count ?? 0;
+        }
+    }
+
     // Go: signal.
     internal void Signal(CheckpointGeneration gen, Exception? err)
     {
