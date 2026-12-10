@@ -71,17 +71,34 @@ internal sealed class Controller
         Srv.Register<Empty, string>("debug.Stacks", _ => Log.Stacks(true), () => SentryapiJson.Default.Empty, () => SentryapiJson.Default.String, () => new Empty());
         if (l.K.RootNetworkNamespace()?.Stack() is NetstackStack eps)
         {
-            var n = new Network { Stack = eps.TcpipStack, Kernel = l.K };
-            Srv.Register<CreateLinksAndRoutesArgs, Empty>(Sentryapi.Sentryapi.NetworkCreateLinksAndRoutes, a =>
-            {
-                n.CreateLinksAndRoutes(a);
-                return new Empty();
-            }, () => SentryapiJson.Default.CreateLinksAndRoutesArgs, () => SentryapiJson.Default.Empty, () => new CreateLinksAndRoutesArgs());
+            RegisterNetwork(new Network { Stack = eps.TcpipStack, Kernel = l.K });
+        }
+        if (l.K.RootNetworkNamespace()?.Stack() is Gvx.Sentry.Socket.Plugin.IPluginStack pluginStack)
+        {
+            RegisterNetwork(new Network { PluginStack = pluginStack });
         }
         if (l.Root.Conf.ProfileEnable)
         {
             Srv.Register(Gvx.Sentry.Control.Profile.NewProfile(l.K));
         }
+    }
+
+    /// <summary>
+    /// Registers the methods of a Network handler. Go's urpc registers every
+    /// exported method of the object, so both exist for either stack.
+    /// </summary>
+    private void RegisterNetwork(Network n)
+    {
+        Srv.Register<CreateLinksAndRoutesArgs, Empty>(Sentryapi.Sentryapi.NetworkCreateLinksAndRoutes, a =>
+        {
+            n.CreateLinksAndRoutes(a);
+            return new Empty();
+        }, () => SentryapiJson.Default.CreateLinksAndRoutesArgs, () => SentryapiJson.Default.Empty, () => new CreateLinksAndRoutesArgs());
+        Srv.Register<InitPluginStackArgs, Empty>(Sentryapi.Sentryapi.NetworkInitPluginStack, a =>
+        {
+            n.InitPluginStack(a);
+            return new Empty();
+        }, () => SentryapiJson.Default.InitPluginStackArgs, () => SentryapiJson.Default.Empty, () => new InitPluginStackArgs());
     }
 
     /// <summary>Re-registers the handlers, as after a restore (Go: refreshHandlers).</summary>

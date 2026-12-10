@@ -108,8 +108,9 @@ public static class Syscalls
 }
 
 /// <summary>
-/// Counts unimplemented syscalls by number (Go: IncrementUnimplementedSyscallCounter
-/// and Kernel.EmitUnimplementedEvent). The event channel message is not sent.
+/// Counts unimplemented syscalls by number (Go: IncrementUnimplementedSyscallCounter).
+/// <see cref="EmitEvent"/> also sends the kernel's UnimplementedSyscall event
+/// (Go: Kernel.EmitUnimplementedEvent).
 /// </summary>
 public static class UnimplementedCounter
 {
@@ -170,8 +171,8 @@ public static class UnimplementedCounter
         }
     }
 
-    /// <summary>Records an unimplemented syscall by t.</summary>
-    public static void EmitEvent(KTask t, ulong sysno) => Increment(sysno);
+    /// <summary>Records an unimplemented syscall by t and emits its event (Go: t.Kernel().EmitUnimplementedEvent).</summary>
+    public static void EmitEvent(KTask t, ulong sysno) => t.Kernel().EmitUnimplementedEvent(t, sysno);
 
     /// <summary>The count of sysno; numbers above the maximum share one slot.</summary>
     public static long Count(ulong sysno) => Volatile.Read(ref s_counts[Math.Min(sysno, MaxSyscallNum + 1)]);

@@ -409,6 +409,8 @@ func main() {
 	emitCheckpointCases()
 	emitDeviceRemapCases()
 	emitFSRestoreCases()
+	emitNATCases()
+	emitCompatCases()
 	if err := out.Flush(); err != nil {
 		panic(err)
 	}

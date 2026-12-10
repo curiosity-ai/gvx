@@ -18,7 +18,7 @@ public static partial class Netfilter
     private static readonly IPHeaderFilter s_emptyIPv4Filter = IPHeaderFilter.EmptyFilter4();
     private static readonly IPHeaderFilter s_emptyIPv6Filter = IPHeaderFilter.EmptyFilter6();
 
-    private static bool ConvertNetstackToBinary4(TcpipStack stk, in Array32<byte> tablename, out KernelIPTGetEntries? entries, out IPTGetinfo info)
+    internal static bool ConvertNetstackToBinary4(TcpipStack stk, in Array32<byte> tablename, out KernelIPTGetEntries? entries, out IPTGetinfo info)
     {
         if (!NameToID(CString(tablename), out TableID id))
         {

@@ -916,11 +916,11 @@ public sealed partial class Loader
                     return InetNamespace.NewRootNamespace(s, creator, userns);
                 }
             case NetworkType.Plugin:
-                // Go passes GetPluginStack() even when it is nil; without the
-                // network_plugins build no stack registers.
-                return InetNamespace.NewRootNamespace(
-                    Gvx.Sentry.Socket.Plugin.Plugin.GetPluginStack() ?? throw new InvalidOperationException("network=plugin: no plugin stack is registered (Go needs the network_plugins build)"),
-                    null, userns);
+                // Go passes GetPluginStack() even when it is nil: without the
+                // network_plugins build no stack registers, and the root
+                // namespace has no stack, so guest sockets of the inet
+                // families are not supported.
+                return InetNamespace.NewRootNamespace(Gvx.Sentry.Socket.Plugin.Plugin.GetPluginStack(), null, userns);
             default:
                 throw new InvalidOperationException($"invalid network configuration: {(long)conf.Network}");
         }
@@ -1720,7 +1720,7 @@ internal sealed partial class SandboxNetstackCreator(bool allowPacketEndpointWri
 
     // Go: newEmptySandboxNetworkStack. The stack's clock is the kernel's
     // Timekeeper (the host clock for creators without a kernel), and its
-    // tables are the default iptables tables of the stack.
+    // tables are netfilter's default Linux tables.
     public NetstackStack NewEmptySandboxNetworkStack()
     {
         var s = NetstackStack.NewStack(TcpipStack.New(new Gvx.Tcpip.Stack.Options
@@ -1732,6 +1732,9 @@ internal sealed partial class SandboxNetstackCreator(bool allowPacketEndpointWri
             // Enable raw sockets for users with sufficient privileges.
             RawFactory = new Gvx.Tcpip.Transport.Raw.EndpointFactory(),
             AllowPacketEndpointWrite = _allowPacketEndpointWrite,
+            // The guest reads the tables back through netfilter, which
+            // marshals only its own target types.
+            DefaultIPTables = Gvx.Sentry.Socket.Netfilter.Netfilter.DefaultLinuxTables,
         }), uid());
         if (Gvx.Tcpip.Nftables.Nft.IsNFTablesEnabled())
         {

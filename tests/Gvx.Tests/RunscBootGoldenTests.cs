@@ -356,6 +356,21 @@ public sealed partial class RunscBootGoldenTests
                 DumpStack(NewCreator().CreateStackImpl(up).TcpipStack, got);
                 i = SkipToNextCase(lines, i + 1);
             }
+            else if (line.StartsWith("case nat ", StringComparison.Ordinal))
+            {
+                NatCase(lines, i, got);
+                i = SkipToNextCase(lines, i + 3);
+            }
+            else if (line == "case compat")
+            {
+                i = CompatCase(lines, i, got);
+            }
+            else if (line == "case compatlog")
+            {
+                got.Add(line);
+                got.Add(CompatLogCase());
+                i = SkipToNextCase(lines, i + 1);
+            }
             else
             {
                 // The misc block runs to the first network case.

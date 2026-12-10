@@ -701,7 +701,14 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
         }
         args.StartupTimer.Reached("process args created");
 
-        Compat.InitCompatLogs(args.UserLogFD);
+        try
+        {
+            Compat.InitCompatLogs(args.UserLogFD);
+        }
+        catch (InvalidOperationException e)
+        {
+            throw new InvalidOperationException($"initializing compat logs: {e.Message}", e);
+        }
         args.StartupTimer.Reached("compat logs initialized");
 
         try

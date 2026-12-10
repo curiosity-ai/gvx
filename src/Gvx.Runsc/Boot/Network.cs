@@ -2,9 +2,10 @@
 // routes of the sandbox network stack from the CreateLinksAndRoutes
 // arguments, as the Network control handler.
 //
-// The NAT blob needs the netfilter socket package, which is not ported, so
-// it fails. No plugin stack is ported (pkg/sentry/socket/plugin/stack needs
-// cgo), so PluginStack stays null unless a test registers one.
+// The NAT blob replaces the nat table through Gvx.Sentry's netfilter
+// package. No plugin stack is ported (pkg/sentry/socket/plugin/stack needs
+// cgo and the network_plugins build tag), so PluginStack stays null unless a
+// test registers one, as in Go's default build.
 
 using System.Globalization;
 using Gvx.Runsc.Boot.Sentryapi;
@@ -287,12 +288,48 @@ public sealed class Network
         if (args.NATBlob)
         {
             Log.Infof($"Replacing NAT table");
-            throw new InvalidOperationException("failed to SetEntries: the netfilter socket package is not ported");
+            byte[] iptReplaceBlob = ReadAll(files[fdOffset]);
+            // Go passes the kernel's root user namespace; a zero kernel gives a
+            // nil one, which only owner matchers dereference.
+            var mapper = new Gvx.Sentry.Socket.Netfilter.UserNamespaceMapper(Kernel?.RootUserNamespace()!);
+            if (Gvx.Sentry.Socket.Netfilter.Netfilter.SetEntries(mapper, s, iptReplaceBlob, false) is { } serr)
+            {
+                throw new InvalidOperationException($"failed to SetEntries: {serr.Message}");
+            }
         }
 
         if (args.PauseExternalNetworking)
         {
             DisableAllNonLoopbackNICs(s);
+        }
+    }
+
+    /// <summary>Reads f from its offset to end of file (Go: io.ReadAll of an *os.File).</summary>
+    private static byte[] ReadAll(Microsoft.Win32.SafeHandles.SafeFileHandle f)
+    {
+        int fd = (int)f.DangerousGetHandle();
+        var buf = new byte[512];
+        int n = 0;
+        while (true)
+        {
+            if (n == buf.Length)
+            {
+                Array.Resize(ref buf, buf.Length * 2);
+            }
+            long r = Gvx.Interop.Posix.Read(fd, buf.AsSpan(n));
+            if (r == -(long)Errno.EINTR)
+            {
+                continue;
+            }
+            if (r < 0)
+            {
+                throw new InvalidOperationException($"failed to read iptables blob: read fd {fd}: {Gvx.Host.HostErrno.FromResult(r).HostMessage()}");
+            }
+            if (r == 0)
+            {
+                return buf[..n];
+            }
+            n += (int)r;
         }
     }
 

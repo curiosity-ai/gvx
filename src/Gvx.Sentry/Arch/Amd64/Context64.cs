@@ -49,6 +49,41 @@ public partial class State
     /// <summary>Returns an identical copy of the state.</summary>
     public State Fork() => new() { Regs = Regs, fpState = fpState.Fork() };
 
+    /// <summary>A protobuf of the system registers (Go <c>State.Proto</c>, arch_x86.go).</summary>
+    public Gvx.Sentry.Arch.Proto.Registers ToProto() => new()
+    {
+        Amd64 = new Gvx.Sentry.Arch.Proto.AMD64Registers
+        {
+            Rax = Regs.Rax,
+            Rbx = Regs.Rbx,
+            Rcx = Regs.Rcx,
+            Rdx = Regs.Rdx,
+            Rsi = Regs.Rsi,
+            Rdi = Regs.Rdi,
+            Rsp = Regs.Rsp,
+            Rbp = Regs.Rbp,
+            R8 = Regs.R8,
+            R9 = Regs.R9,
+            R10 = Regs.R10,
+            R11 = Regs.R11,
+            R12 = Regs.R12,
+            R13 = Regs.R13,
+            R14 = Regs.R14,
+            R15 = Regs.R15,
+            Rip = Regs.Rip,
+            Rflags = Regs.Eflags,
+            OrigRax = Regs.Orig_rax,
+            Cs = Regs.Cs,
+            Ds = Regs.Ds,
+            Es = Regs.Es,
+            Fs = Regs.Fs,
+            Gs = Regs.Gs,
+            Ss = Regs.Ss,
+            FsBase = Regs.Fs_base,
+            GsBase = Regs.Gs_base,
+        },
+    };
+
     /// <summary>Returns this state (Go <c>StateData</c>).</summary>
     public State StateData() => this;
 

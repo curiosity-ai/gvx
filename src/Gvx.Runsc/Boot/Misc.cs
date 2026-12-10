@@ -1,26 +1,10 @@
-// Ports of the small files of runsc/boot: strace.go, compat.go, seccheck.go,
-// and seccomp.go.
-//
-// strace.go lives in StraceBoot.cs. The compatibility log only logs that it
-// is off.
+// Ports of the small files of runsc/boot: seccheck.go and seccomp.go.
+// strace.go lives in StraceBoot.cs and compat.go in Compat.cs.
 
 using Gvx.Specs;
 using SeccheckPkg = Gvx.Sentry.Seccheck.Seccheck;
 
 namespace Gvx.Runsc.Boot;
-
-/// <summary>Go: compat.go.</summary>
-internal static class Compat
-{
-    /// <summary>
-    /// Sets up the unimplemented syscall log (Go: initCompatLogs). Not ported
-    /// yet; compat.go and compat_*.go can now use Gvx.Sentry.Strace's tables.
-    /// </summary>
-    public static void InitCompatLogs(int fd)
-    {
-        Log.Debugf($"Compatibility log is not ported; unimplemented syscalls are not reported (user log fd {fd})");
-    }
-}
 
 /// <summary>Go: seccheck.go.</summary>
 internal static class BootSeccheck

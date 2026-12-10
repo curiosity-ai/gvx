@@ -97,6 +97,49 @@ public class State
     /// <summary>Returns an identical copy of the state.</summary>
     public State Fork() => new() { Regs = Regs, fpState = fpState.Fork(), OrigR0 = OrigR0 };
 
+    /// <summary>A protobuf of the system registers (Go <c>State.Proto</c>, arch_aarch64.go).</summary>
+    public Gvx.Sentry.Arch.Proto.Registers ToProto() => new()
+    {
+        Arm64 = new Gvx.Sentry.Arch.Proto.ARM64Registers
+        {
+            R0 = Regs.Regs[0],
+            R1 = Regs.Regs[1],
+            R2 = Regs.Regs[2],
+            R3 = Regs.Regs[3],
+            R4 = Regs.Regs[4],
+            R5 = Regs.Regs[5],
+            R6 = Regs.Regs[6],
+            R7 = Regs.Regs[7],
+            R8 = Regs.Regs[8],
+            R9 = Regs.Regs[9],
+            R10 = Regs.Regs[10],
+            R11 = Regs.Regs[11],
+            R12 = Regs.Regs[12],
+            R13 = Regs.Regs[13],
+            R14 = Regs.Regs[14],
+            R15 = Regs.Regs[15],
+            R16 = Regs.Regs[16],
+            R17 = Regs.Regs[17],
+            R18 = Regs.Regs[18],
+            R19 = Regs.Regs[19],
+            R20 = Regs.Regs[20],
+            R21 = Regs.Regs[21],
+            R22 = Regs.Regs[22],
+            R23 = Regs.Regs[23],
+            R24 = Regs.Regs[24],
+            R25 = Regs.Regs[25],
+            R26 = Regs.Regs[26],
+            R27 = Regs.Regs[27],
+            R28 = Regs.Regs[28],
+            R29 = Regs.Regs[29],
+            R30 = Regs.Regs[30],
+            Sp = Regs.Sp,
+            Pc = Regs.Pc,
+            Pstate = Regs.Pstate,
+            Tls = Regs.TPIDR_EL0,
+        },
+    };
+
     /// <summary>Returns this state (Go <c>StateData</c>).</summary>
     public State StateData() => this;
 
