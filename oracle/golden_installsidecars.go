@@ -32,6 +32,11 @@ func init() { registerGolden("installsidecars", goldenInstallSidecars) }
 // isTmpName matches the download directory, which os.MkdirTemp names.
 var isTmpName = regexp.MustCompile(`\.runsc-sidecars\.[0-9]+`)
 
+// isCurlMsg matches curl's own error text, which changes between curl
+// releases ("Couldn't open file" became "Could not open file"). runsc only
+// passes it through, so the golden keeps the exit code and drops the text.
+var isCurlMsg = regexp.MustCompile(`curl: \(([0-9]+)\) [^\n]*`)
+
 // isCase is one run of runsc install.
 type isCase struct {
 	Name string `json:"name"`
@@ -248,6 +253,7 @@ func isRun(c *isCase, runsc string, tarballs map[string][]byte) error {
 		s = strings.ReplaceAll(s, runsc, "$EXE")
 		s = strings.ReplaceAll(s, caseDir, "$CASE")
 		s = isTmpName.ReplaceAllString(s, ".runsc-sidecars.X")
+		s = isCurlMsg.ReplaceAllString(s, "curl: ($1) $$CURLMSG")
 		return runsccmdLogTime.ReplaceAllString(s, "$$TIME ")
 	}
 	c.Stdout = norm(stdout.String())

@@ -51,7 +51,7 @@ func BenchmarkCgroupEnforce(b *testing.B) {
 	cgBenchWrite(b, t, root, "lim/cgroup.procs", "1")
 	const touchAddr = 0x20000000
 	if _, err := t.MemoryManager().MMap(t, memmap.MMapOpts{
-		Length:   256 * hostarch.PageSize,
+		Length:   uint64(256 * hostarch.PageSize),
 		Addr:     touchAddr,
 		Fixed:    true,
 		Private:  true,
@@ -60,7 +60,7 @@ func BenchmarkCgroupEnforce(b *testing.B) {
 	}); err != nil {
 		b.Fatal(err)
 	}
-	if _, err := t.MemoryManager().ZeroOut(t, touchAddr, 256*hostarch.PageSize, usermem.IOOpts{}); err != nil {
+	if _, err := t.MemoryManager().ZeroOut(t, touchAddr, int64(256*hostarch.PageSize), usermem.IOOpts{}); err != nil {
 		b.Fatal(err)
 	}
 	buf := make([]byte, 512)

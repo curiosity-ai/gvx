@@ -16,6 +16,7 @@ public class HostfsGoldenTests
     public void ScriptsMatchGo()
     {
         Assert.SkipUnless(OperatingSystem.IsLinux(), "the hostfs port is Linux only (docs/port/divergences.md)");
+        Assert.SkipUnless(Gvx.Interop.Posix.Geteuid() == 0, "the golden data was recorded as root: the scripts open files of mode 000 and chown");
         var mismatches = new List<string>();
         HostfsTestState? st = null;
         foreach (string line in Golden.Lines("hostfs", "scripts.txt"))

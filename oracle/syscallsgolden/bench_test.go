@@ -56,7 +56,7 @@ func syscallsBenchSetup(b *testing.B) *kernel.Task {
 		b.Fatal(err)
 	}
 	tk := kernel.NewTimekeeper()
-	fr, err := mf.Allocate(hostarch.PageSize, pgalloc.AllocOpts{Kind: usage.System})
+	fr, err := mf.Allocate(uint64(hostarch.PageSize), pgalloc.AllocOpts{Kind: usage.System})
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -119,7 +119,7 @@ func syscallsBenchSetup(b *testing.B) *kernel.Task {
 	}
 	t := tg.Leader()
 	if _, err := t.MemoryManager().MMap(t, memmap.MMapOpts{
-		Length:   scratchPages * hostarch.PageSize,
+		Length:   uint64(scratchPages * hostarch.PageSize),
 		Addr:     scratchAddr,
 		Fixed:    true,
 		Private:  true,
@@ -129,7 +129,7 @@ func syscallsBenchSetup(b *testing.B) *kernel.Task {
 		b.Fatal(err)
 	}
 	// Fault the scratch pages in.
-	if _, err := t.MemoryManager().ZeroOut(t, scratchAddr, scratchPages*hostarch.PageSize, usermem.IOOpts{}); err != nil {
+	if _, err := t.MemoryManager().ZeroOut(t, scratchAddr, int64(scratchPages*hostarch.PageSize), usermem.IOOpts{}); err != nil {
 		b.Fatal(err)
 	}
 	if _, err := t.MemoryManager().CopyOut(t, scratchAddr, []byte("/bench\x00"), usermem.IOOpts{}); err != nil {

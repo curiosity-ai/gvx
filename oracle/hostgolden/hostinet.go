@@ -35,6 +35,12 @@ func hostinetStep(w *bufio.Writer) error {
 		fmt.Fprintf(w, "skip hostinet runs on Linux only\n")
 		return nil
 	}
+	if runtime.GOARCH != "amd64" {
+		// The syscalls fixture loads an x86-64 ELF, which the sentry's
+		// loader rejects on other architectures.
+		fmt.Fprintf(w, "skip hostinet runs on linux/amd64 only: the syscalls fixture is x86-64 code\n")
+		return nil
+	}
 	var method []string
 	for _, m := range hostinetNetns() {
 		cmd := exec.Command(m[0], append(m[1:], "true")...)

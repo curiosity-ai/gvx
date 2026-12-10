@@ -1,0 +1,74 @@
+# Prints the machine the job landed on, then installs the .NET SDK that
+# global.json names and the Go toolchain that oracle/go.mod names.
+#
+# Every job prints its architecture first. The arm64 jobs run on pools that
+# the person registering the pipeline chooses (see docs/port/ci.md), so the
+# log has to show which machine actually ran the job.
+
+steps:
+- task: Bash@3
+  displayName: 'Show machine'
+  inputs:
+    targetType: 'inline'
+    script: |
+      echo "Agent.OS=$(Agent.OS) Agent.OSArchitecture=$(Agent.OSArchitecture)"
+      uname -a
+      echo "uname -m: $(uname -m)"
+      # Git Bash on Windows reports the emulation layer's machine; the
+      # processor variables name the real one.
+      if [ -n "${PROCESSOR_ARCHITECTURE:-}" ]; then
+        echo "PROCESSOR_ARCHITECTURE=$PROCESSOR_ARCHITECTURE PROCESSOR_IDENTIFIER=${PROCESSOR_IDENTIFIER:-}"
+      fi
+      if [ -r /proc/cpuinfo ]; then
+        grep -m1 'model name' /proc/cpuinfo || true
+        echo "cpus: $(nproc)"
+      fi
+      if command -v sysctl >/dev/null 2>&1 && [ "$(uname -s)" = Darwin ]; then
+        sysctl -n machdep.cpu.brand_string hw.ncpu || true
+      fi
+      id || true
+
+# UseDotNet@2 reads the SDK version from global.json (11.0.100 with
+# rollForward latestFeature). includePreviewVersions is required while .NET
+# 11 ships only previews and release candidates: without it the task finds no
+# 11.x SDK. The SDK goes under the agent's tool directory, so self-hosted
+# arm64 agents keep it between runs.
+- task: UseDotNet@2
+  displayName: 'Install .NET SDK from global.json'
+  inputs:
+    packageType: sdk
+    useGlobalJson: true
+    workingDirectory: '$(Build.SourcesDirectory)'
+    includePreviewVersions: true
+    installationPath: '$(Agent.ToolsDirectory)/dotnet'
+
+# The Go version comes from the go directive of oracle/go.mod, the module that
+# runs the oracle and the host goldens. GoTool@0 installs that exact release
+# for the agent's OS and architecture.
+- task: Bash@3
+  displayName: 'Read the Go version from oracle/go.mod'
+  inputs:
+    targetType: 'inline'
+    workingDirectory: '$(Build.SourcesDirectory)'
+    script: |
+      v=$(awk '$1 == "go" { print $2; exit }' oracle/go.mod)
+      if [ -z "$v" ]; then
+        echo "no go directive in oracle/go.mod" >&2
+        exit 1
+      fi
+      echo "Go $v"
+      echo "##vso[task.setvariable variable=GVX_GO_VERSION]$v"
+
+- task: GoTool@0
+  displayName: 'Install Go $(GVX_GO_VERSION)'
+  inputs:
+    version: '$(GVX_GO_VERSION)'
+
+- task: Bash@3
+  displayName: 'Show toolchains'
+  inputs:
+    targetType: 'inline'
+    script: |
+      dotnet --info
+      go version
+      go env GOOS GOARCH GOROOT

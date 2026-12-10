@@ -1,0 +1,92 @@
+# Logs which isolation features the machine offers, and never fails.
+#
+# The port runs guests on systrap (Linux: seccomp and ptrace), on the Windows
+# Hypervisor Platform (whpx), or on Hypervisor.framework (hvf, macOS on Apple
+# silicon). Microsoft-hosted agents are VMs, and whether they expose a
+# hypervisor to the guest is not documented. The disabled Go CI
+# (.github/workflows/ci.yml.disabled) found that GitHub's windows-latest
+# runner has the Windows Hypervisor Platform, while windows-11-arm and
+# macos-26 have none. Azure DevOps agents are unverified, so the probe result
+# decides: it sets GVX_HYPERVISOR to 1 when a hypervisor is usable, and the
+# Windows pipeline runs its whpx steps only then.
+#
+# Tests that need a hypervisor skip with a reason when there is none, so the
+# test results also show what the machine lacked.
+
+steps:
+- task: Bash@3
+  displayName: 'Probe isolation features (Linux)'
+  condition: eq(variables['Agent.OS'], 'Linux')
+  inputs:
+    targetType: 'inline'
+    script: |
+      echo "machine: $(uname -m), kernel $(uname -r)"
+      if [ -e /dev/kvm ]; then
+        ls -l /dev/kvm
+        if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then echo "kvm: /dev/kvm is usable by $(id -un)"; else echo "kvm: /dev/kvm exists, not accessible to $(id -un)"; fi
+      else
+        echo "kvm: no /dev/kvm"
+      fi
+      grep -E '^(Seccomp|Seccomp_filters|NoNewPrivs):' /proc/self/status || echo "seccomp: no status fields"
+      echo "ptrace_scope: $(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null || echo 'n/a (no Yama)')"
+      echo "unprivileged_userns_clone: $(cat /proc/sys/kernel/unprivileged_userns_clone 2>/dev/null || echo n/a)"
+      echo "apparmor_restrict_unprivileged_userns: $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || echo n/a)"
+      echo "max_user_namespaces: $(cat /proc/sys/user/max_user_namespaces 2>/dev/null || echo n/a)"
+      if unshare -r -n true 2>/dev/null; then echo "userns: unshare -r -n works"; else echo "userns: unshare -r -n fails"; fi
+      if sudo -n true 2>/dev/null; then echo "sudo: passwordless"; else echo "sudo: not available"; fi
+      for t in bwrap curl bzip2 unshare iptables-legacy iptables-nft cc; do
+        printf '%s: %s\n' "$t" "$(command -v "$t" || echo missing)"
+      done
+      grep -o -m1 -w -E 'xsave|avx512f|amx_tile|misalignsse' /proc/cpuinfo | sort -u | tr '\n' ' '; echo
+      if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+        echo "##vso[task.setvariable variable=GVX_HYPERVISOR]1"
+      else
+        echo "##vso[task.setvariable variable=GVX_HYPERVISOR]0"
+      fi
+
+- task: Bash@3
+  displayName: 'Probe isolation features (macOS)'
+  condition: eq(variables['Agent.OS'], 'Darwin')
+  inputs:
+    targetType: 'inline'
+    script: |
+      echo "machine: $(uname -m), $(sw_vers -productName) $(sw_vers -productVersion)"
+      hv=$(sysctl -n kern.hv_support 2>/dev/null || echo 0)
+      echo "kern.hv_support: $hv"
+      sysctl -n kern.hv_vmm_present 2>/dev/null | sed 's/^/kern.hv_vmm_present: /' || true
+      # The port's hvf backend is for Apple silicon only.
+      if [ "$hv" = 1 ] && [ "$(uname -m)" = arm64 ]; then
+        echo "##vso[task.setvariable variable=GVX_HYPERVISOR]1"
+      else
+        echo "##vso[task.setvariable variable=GVX_HYPERVISOR]0"
+      fi
+
+- task: PowerShell@2
+  displayName: 'Probe isolation features (Windows)'
+  condition: eq(variables['Agent.OS'], 'Windows_NT')
+  inputs:
+    targetType: 'inline'
+    pwsh: true
+    script: |
+      $ErrorActionPreference = 'Continue'
+      "machine: $env:PROCESSOR_ARCHITECTURE ($env:PROCESSOR_IDENTIFIER)"
+      [System.Environment]::OSVersion.VersionString
+      $feature = $null
+      try {
+        $feature = Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -ErrorAction Stop
+        $feature | Format-List FeatureName, State
+      } catch {
+        "Get-WindowsOptionalFeature failed: $($_.Exception.Message)"
+      }
+      $cs = Get-CimInstance Win32_ComputerSystem
+      $cs | Format-List Model, HypervisorPresent
+      $dll = Join-Path $env:SystemRoot 'System32\WinHvPlatform.dll'
+      "WinHvPlatform.dll present: $(Test-Path $dll)"
+      $ok = ($feature -ne $null -and "$($feature.State)" -eq 'Enabled') -and $cs.HypervisorPresent -and (Test-Path $dll)
+      if ($ok) {
+        "whpx: the Windows Hypervisor Platform looks usable"
+        Write-Host "##vso[task.setvariable variable=GVX_HYPERVISOR]1"
+      } else {
+        "whpx: the Windows Hypervisor Platform is not available; whpx steps will be skipped"
+        Write-Host "##vso[task.setvariable variable=GVX_HYPERVISOR]0"
+      }

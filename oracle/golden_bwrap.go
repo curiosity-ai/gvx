@@ -6,11 +6,21 @@ package main
 // (including the host directories --dir makes), and applies capability
 // operations.
 
-import "path/filepath"
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+)
 
 func init() { registerGolden("bwrap", goldenBwrap) }
 
 func goldenBwrap(dir string) error {
+	// prepareSandbox makes directories owned by the caller, and the specs
+	// follow its uid; the golden data was recorded as root.
+	if os.Geteuid() != 0 {
+		fmt.Fprintln(os.Stderr, "bwrap: skipped, keeping the committed data: needs root")
+		return copyDir(filepath.Join("..", "tests", "golden", "bwrap"), dir)
+	}
 	return runschostShadow(runschostShadowSpec{
 		src:     "runsc/cmd/alias/bwrap",
 		pkg:     "bwrap",

@@ -58,14 +58,19 @@ public sealed class ShimV1Tests
         }
     }
 
+    private static object? s_sink;
+
     [Fact]
     public void ConnectAllocatesOnlyTheReply()
     {
         WithRedirector((s, ctx, _) =>
         {
             var req = new ConnectRequest { Id = "c1" };
-            long direct = Alloc.Min(() => new ConnectResponse { ShimPid = 1, TaskPid = 0 });
-            long viaRedirector = Alloc.Min(() => s.Connect(ctx, req));
+            // The sink keeps the reply on the heap: in Release builds the JIT
+            // stack-allocates an object that does not escape, which would
+            // measure the direct construction as zero bytes.
+            long direct = Alloc.Min(() => s_sink = new ConnectResponse { ShimPid = 1, TaskPid = 0 });
+            long viaRedirector = Alloc.Min(() => s_sink = s.Connect(ctx, req));
             Assert.Equal(direct, viaRedirector);
         });
     }

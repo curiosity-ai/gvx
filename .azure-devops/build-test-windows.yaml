@@ -1,0 +1,123 @@
+trigger:
+- '*'
+
+pr:
+- '*'
+
+# Builds and tests the C# port on Windows, one job per machine:
+#
+#   windows_x64     Microsoft-hosted windows-2025 (x64)
+#   windows_arm64   a pool named by the windowsArm64Pool parameter
+#
+# Microsoft-hosted Azure DevOps pools have no arm64 Windows image. The
+# windows_arm64 job therefore runs on a pool that the person registering the
+# pipeline provides: a Managed DevOps Pool with a Windows 11 arm64 image, or
+# a self-hosted agent pool. Its name goes in the windowsArm64Pool parameter
+# (or its default below); while the parameter is empty, the job is left out
+# of the run. docs/port/ci.md describes how to set it up.
+#
+# Every step of the shared template runs under Git Bash (Bash@3), as on the
+# other OSes, except the hypervisor probe, which needs PowerShell.
+
+parameters:
+- name: windowsArm64Pool
+  displayName: 'Agent pool for win-arm64 (empty: skip the job)'
+  type: string
+  default: ''
+# runsc and its sidecars are Linux programs; on Windows the port ships the
+# rungvx CLI and the containerd shim, which serves Windows named pipes.
+- name: windowsTools
+  type: object
+  default:
+  - project: Gvx.Rungvx.Cli
+    exe: rungvx
+    smoke: version
+  - project: Gvx.Gvxshim.Cli
+    exe: containerd-shim-gvx-v2
+    smoke: -v
+
+# Guest runs on the Windows Hypervisor Platform (whpx). The probe step of the
+# template sets GVX_HYPERVISOR to 1 when the feature is enabled, the
+# hypervisor is present, and WinHvPlatform.dll exists. GitHub's windows-latest
+# runner had it (the disabled Go CI ran a guest there); Azure DevOps agents
+# are unverified, so these steps run only when the probe finds it.
+#
+# 1. WhpxEngineTests.WhpxRunsAGuest starts the C# whpx platform and runs a
+#    tiny guest to its exit syscall. It skips without a hypervisor; here
+#    -failSkips makes a skip fail the step, because the probe said whpx is
+#    usable. HypervisorHostGoldenTests compares the platform's start-up with
+#    Go's on the same host (the hostgolden "hypervisor" step).
+# 2. The rungvx smoke boots the Go CI's smoke guest
+#    (internal/testelf/cmd/mkelf) through the C# rungvx on whpx and expects
+#    it to print gvx-smoke-ok.
+#    TODO: the port's Sandbox.New boots on Linux systrap; whether the C#
+#    rungvx boots a guest on whpx has not been verified on a real Windows
+#    host. The step continues on error until a run shows it passing; then
+#    drop continueOnError so a regression fails the job.
+- name: whpxSteps
+  type: stepList
+  default:
+  - task: Bash@3
+    displayName: 'whpx: run a guest on the C# platform'
+    condition: and(succeededOrFailed(), eq(variables['GVX_HYPERVISOR'], '1'))
+    inputs:
+      targetType: 'inline'
+      workingDirectory: '$(Build.SourcesDirectory)'
+      script: |
+        dotnet tests/Gvx.Tests/bin/Release/net11.0/Gvx.Tests.dll -noAutoReporters -failSkips \
+          -method Gvx.Tests.WhpxEngineTests.WhpxRunsAGuest \
+          -method Gvx.Tests.HypervisorHostGoldenTests.MatchesHostGo \
+          -result-trx "$(Common.TestResultsDirectory)/gvx-whpx.trx"
+    env:
+      GVX_HOST_GOLDEN: '$(Agent.TempDirectory)/hostgolden'
+  - task: Bash@3
+    displayName: 'whpx: boot the smoke guest with the C# rungvx'
+    condition: and(succeededOrFailed(), eq(variables['GVX_HYPERVISOR'], '1'))
+    continueOnError: true
+    inputs:
+      targetType: 'inline'
+      workingDirectory: '$(Agent.TempDirectory)'
+      script: |
+        set -e
+        (cd "$(Build.SourcesDirectory)/.references" && go run ./internal/testelf/cmd/mkelf -o "$(Agent.TempDirectory)/smoke.elf")
+        dotnet publish "$(Build.SourcesDirectory)/tools/Gvx.Rungvx.Cli" -c Release -r win-x64 -o "$(Agent.TempDirectory)/rungvx-whpx"
+        "$(Agent.TempDirectory)/rungvx-whpx/rungvx.exe" run -platform=whpx -net=none -lockdown=false -bin=smoke.elf > smoke.out 2> smoke.err || { cat smoke.err; cat smoke.out; exit 1; }
+        cat smoke.out
+        grep -q gvx-smoke-ok smoke.out
+    env:
+      GVX_DEBUG_LOG: '1'
+  - task: PublishTestResults@2
+    displayName: 'Publish whpx test results'
+    condition: and(succeededOrFailed(), eq(variables['GVX_HYPERVISOR'], '1'))
+    inputs:
+      testResultsFormat: VSTest
+      testResultsFiles: 'gvx-whpx.trx'
+      searchFolder: '$(Common.TestResultsDirectory)'
+      testRunTitle: 'gvx whpx'
+      failTaskOnFailedTests: false
+
+jobs:
+
+- job: windows_x64
+  displayName: 'win-x64 build and test'
+  timeoutInMinutes: 180
+  pool:
+    vmImage: 'windows-2025'
+  steps:
+  - template: templates/build-test.yaml
+    parameters:
+      rid: win-x64
+      tools: ${{ parameters.windowsTools }}
+      afterTest: ${{ parameters.whpxSteps }}
+
+- ${{ if ne(parameters.windowsArm64Pool, '') }}:
+  - job: windows_arm64
+    displayName: 'win-arm64 build and test'
+    timeoutInMinutes: 240
+    pool:
+      name: ${{ parameters.windowsArm64Pool }}
+    steps:
+    - template: templates/build-test.yaml
+      parameters:
+        rid: win-arm64
+        tools: ${{ parameters.windowsTools }}

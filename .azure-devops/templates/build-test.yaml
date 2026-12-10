@@ -1,0 +1,140 @@
+# Builds and tests the port on one machine. Every build-test job of the three
+# OS pipelines runs these steps; the job only picks the pool and the runtime
+# identifier.
+#
+# The steps follow docs/port/ci.md:
+#
+#   1. Release build of gvx.slnx (warnings are errors, Directory.Build.props).
+#   2. Host goldens: oracle/hostgolden records Go behavior that depends on
+#      this machine's OS (host file systems, sockets, hypervisor start-up),
+#      which the C# tests with trait HostGolden compare against.
+#   3. The xUnit suite, with TRX results published to the run's Tests tab.
+#   4. A Native AOT publish of the tools for this runtime identifier, and a
+#      smoke run of each, because the tools ship self-contained with Native
+#      AOT (CLAUDE.md section 1) and the JIT test run does not cover that.
+#   5. One quick pass of every benchmark, which proves the twins still run.
+#
+# Root-only tests skip on these agents: they run as a normal user. The Linux
+# pipeline has a separate job for the root-only harnesses.
+
+parameters:
+# The .NET runtime identifier of this machine (linux-x64, win-arm64, ...).
+- name: rid
+  type: string
+# Tool projects to publish with Native AOT, with the arguments of a smoke run
+# that must exit 0. Paths are relative to tools/.
+- name: tools
+  type: object
+  default:
+  - project: Gvx.Rungvx.Cli
+    exe: rungvx
+    smoke: version
+# Steps that run after the tests, such as the Windows whpx smoke runs.
+- name: afterTest
+  type: stepList
+  default: []
+
+steps:
+- checkout: self
+  clean: true
+  fetchDepth: 1
+
+- template: setup-toolchains.yaml
+- template: probe-hypervisor.yaml
+
+- task: Bash@3
+  displayName: 'Build gvx.slnx (Release)'
+  inputs:
+    targetType: 'inline'
+    workingDirectory: '$(Build.SourcesDirectory)'
+    script: dotnet build gvx.slnx -c Release
+
+# hostgolden takes its output directory from GVX_HOST_GOLDEN. On Windows the
+# step runs under Git Bash, so the path stays quoted: unquoted, bash would
+# read the backslashes of D:\a\_temp as escapes.
+- task: Bash@3
+  displayName: 'Host goldens (oracle/hostgolden)'
+  inputs:
+    targetType: 'inline'
+    workingDirectory: '$(Build.SourcesDirectory)/oracle'
+    script: go run ./hostgolden "$GVX_HOST_GOLDEN"
+  env:
+    GVX_HOST_GOLDEN: '$(Agent.TempDirectory)/hostgolden'
+
+# The test project is an xUnit v3 executable, run here directly rather than
+# through `dotnet test`, so it can write TRX itself. -noAutoReporters turns
+# off xUnit's own Azure DevOps reporter, which would post a second copy of
+# the results through the REST API. -longRunning names tests that hang.
+- task: Bash@3
+  displayName: 'Test'
+  inputs:
+    targetType: 'inline'
+    workingDirectory: '$(Build.SourcesDirectory)'
+    script: |
+      mkdir -p "$(Common.TestResultsDirectory)"
+      dotnet tests/Gvx.Tests/bin/Release/net11.0/Gvx.Tests.dll \
+        -noAutoReporters -longRunning 300 \
+        -result-trx "$(Common.TestResultsDirectory)/gvx-tests-${{ parameters.rid }}.trx"
+  env:
+    GVX_HOST_GOLDEN: '$(Agent.TempDirectory)/hostgolden'
+
+- task: PublishTestResults@2
+  displayName: 'Publish test results'
+  condition: succeededOrFailed()
+  inputs:
+    testResultsFormat: VSTest
+    testResultsFiles: '*.trx'
+    searchFolder: '$(Common.TestResultsDirectory)'
+    testRunTitle: 'gvx ${{ parameters.rid }}'
+    buildPlatform: '${{ parameters.rid }}'
+    buildConfiguration: Release
+    # The Test step already fails the job on a failed test.
+    failTaskOnFailedTests: false
+
+- ${{ parameters.afterTest }}
+
+# Native AOT compiles for the machine it runs on, so each OS and architecture
+# publishes its own tools. The publish needs the platform linker: clang on
+# Linux, Xcode on macOS, and the Visual Studio C++ tools on Windows, which the
+# hosted images include.
+- ${{ each tool in parameters.tools }}:
+  - task: Bash@3
+    displayName: 'Publish ${{ tool.exe }} (Native AOT, ${{ parameters.rid }})'
+    condition: succeededOrFailed()
+    inputs:
+      targetType: 'inline'
+      workingDirectory: '$(Build.SourcesDirectory)'
+      script: |
+        dotnet publish "tools/${{ tool.project }}" -c Release -r ${{ parameters.rid }} \
+          -o "$(Build.ArtifactStagingDirectory)/tools-${{ parameters.rid }}"
+
+  # A tool without a flag that exits 0 (the webhook) gets no smoke run; its
+  # publish still proves that it compiles with Native AOT.
+  - ${{ if ne(tool.smoke, '') }}:
+    - task: Bash@3
+      displayName: 'Smoke run: ${{ tool.exe }} ${{ tool.smoke }}'
+      condition: succeededOrFailed()
+      inputs:
+        targetType: 'inline'
+        workingDirectory: '$(Build.ArtifactStagingDirectory)/tools-${{ parameters.rid }}'
+        script: |
+          exe=./${{ tool.exe }}
+          if [ -e "$exe.exe" ]; then exe="$exe.exe"; fi
+          "$exe" ${{ tool.smoke }}
+
+- task: PublishPipelineArtifact@1
+  displayName: 'Upload tools'
+  condition: succeededOrFailed()
+  inputs:
+    targetPath: '$(Build.ArtifactStagingDirectory)/tools-${{ parameters.rid }}'
+    artifact: 'tools-${{ parameters.rid }}'
+
+- task: Bash@3
+  displayName: 'Benchmark smoke run'
+  condition: succeededOrFailed()
+  inputs:
+    targetType: 'inline'
+    workingDirectory: '$(Build.SourcesDirectory)'
+    script: dotnet run -c Release --project bench/Gvx.Benchmarks -- --filter "*"
+  env:
+    GVX_BENCH_SMOKE: '1'

@@ -6,6 +6,7 @@ package main
 // fixture of lisafs_memfs_test.go.
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -15,6 +16,12 @@ import (
 func init() { registerGolden("goferclient", goldenGoferClient) }
 
 func goldenGoferClient(dir string) error {
+	// The directfs scripts stat host files, whose owners are the caller's;
+	// the golden data was recorded as root.
+	if os.Geteuid() != 0 {
+		fmt.Fprintln(os.Stderr, "goferclient: skipped, keeping the committed data: needs root")
+		return copyDir(filepath.Join("..", "tests", "golden", "goferclient"), dir)
+	}
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		return err

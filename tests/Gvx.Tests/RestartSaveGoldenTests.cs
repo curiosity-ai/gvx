@@ -133,8 +133,13 @@ internal sealed partial class SyscallsTestFixture
 }
 
 [Collection(StraceCollection.Name)]
-public sealed class RestartSaveGoldenTests
+public sealed class RestartSaveGoldenTests : IDisposable
 {
+    // The checkpoints hold the recording host's floating point state.
+    private readonly FpuHostPin _fpu = FpuHostPin.Recorded("restartsave");
+
+    public void Dispose() => _fpu.Dispose();
+
     public static readonly TheoryData<string> Scenarios = ["restart", "restartcpu"];
 
     private static bool Supported() => KernelSaveScenario.Supported();
