@@ -136,8 +136,23 @@ public sealed partial class Kernel
     /// <summary>The feature set (cpuid.FeatureSet with its saveFunction encoding).</summary>
     internal MCpuid.FeatureSet FeatureSetModel()
     {
+        StateModelArch.Check();
+#if GVX_ARM64
+        var f = FeatureSetArm64.SaveState();
+        return new MCpuid.FeatureSet
+        {
+            hwCap = new MCpuid.HwCap { hwCap1 = f.HwCap1, hwCap2 = f.HwCap2 },
+            cpuFreqMHz = f.CpuFreqMHz,
+            cpuImplHex = f.CpuImplHex,
+            cpuArchDec = f.CpuArchDec,
+            cpuVarHex = f.CpuVarHex,
+            cpuPartHex = f.CpuPartHex,
+            cpuRevDec = f.CpuRevDec,
+        };
+#else
         (byte[]? fn, ulong cap1, ulong cap2) = FeatureSetAmd64.SaveState();
         return new MCpuid.FeatureSet { Function = fn, hwCap = new MCpuid.HwCap { hwCap1 = cap1, hwCap2 = cap2 } };
+#endif
     }
 }
 
@@ -481,7 +496,11 @@ public sealed partial class TaskImage
     internal M.TaskImage ToModel(ModelSaver s) => new()
     {
         Name = S.S(Name),
-        Arch = (Arch as Arch.Amd64.Context64)?.ToModel(s),
+#if GVX_ARM64
+        Arch = (Arch as Arch.Arm64.Context64 ?? StateModelArch.Mismatch<Arch.Arm64.Context64>(Arch))?.ToModel(s),
+#else
+        Arch = (Arch as Arch.Amd64.Context64 ?? StateModelArch.Mismatch<Arch.Amd64.Context64>(Arch))?.ToModel(s),
+#endif
         MemoryManager = MemoryManager?.ToModel(s),
         fu = Fu?.ToModel(s),
         st = St is null ? default : new M.SyscallTableInfo { OS = (long)St.OS, Arch = St.Arch.Value },

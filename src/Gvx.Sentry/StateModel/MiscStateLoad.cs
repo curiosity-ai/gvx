@@ -8,6 +8,43 @@ using Gvx.State;
 using AuthNS = Gvx.Sentry.Kernel.Auth.UserNamespace;
 using L = Gvx.Sentry.StateModel.ModelLoader;
 
+// The model of arch.Context64 follows the GOARCH of the build (GVX_ARM64).
+#if GVX_ARM64
+namespace Gvx.Sentry.Arch.Arm64
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Arch;
+
+    public sealed partial class Context64
+    {
+        internal static Context64? Load(ModelLoader l, M.Context64? m) => l.Obj(m, _ => new Context64(), (c, m) =>
+        {
+            c.FromModel(m.State);
+            c.sigFPState.Clear();
+            for (int i = 0; i < m.sigFPState.Length; i++)
+            {
+                GoSlice<byte> s = m.sigFPState.Span[i];
+                c.sigFPState.Add(s.Array is null ? default : new Fpu.Arm64.State(s.Array, s.Length));
+            }
+        });
+    }
+
+    public partial class State
+    {
+        internal void FromModel(M.State m)
+        {
+            StateModel.Abi.Linux.PtraceRegs r = m.Regs.PtraceRegs;
+            var regs = new Registers { Sp = r.Sp, Pc = r.Pc, Pstate = r.Pstate, TPIDR_EL0 = m.Regs.TPIDR_EL0 };
+            for (int i = 0; i < 31; i++)
+            {
+                regs.Regs[i] = r.Regs[i];
+            }
+            Regs = regs;
+            fpState = m.fpState.Array is null ? default : new Fpu.Arm64.State(m.fpState.Array, m.fpState.Length);
+            OrigR0 = m.OrigR0;
+        }
+    }
+}
+#else
 namespace Gvx.Sentry.Arch.Amd64
 {
     using M = Gvx.Sentry.StateModel.Sentry.Arch;
@@ -38,6 +75,7 @@ namespace Gvx.Sentry.Arch.Amd64
         }
     }
 }
+#endif
 
 namespace Gvx.Sentry.Usage
 {

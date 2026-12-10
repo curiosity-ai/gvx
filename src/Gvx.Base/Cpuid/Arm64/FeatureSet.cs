@@ -218,6 +218,14 @@ public readonly partial struct FeatureSet
         return sb.ToString();
     }
 
+    /// <summary>The saved fields of the feature set, in Go's order (cpuid_arm64_state_autogen.go).</summary>
+    public (ulong HwCap1, ulong HwCap2, double CpuFreqMHz, ulong CpuImplHex, ulong CpuArchDec, ulong CpuVarHex, ulong CpuPartHex, ulong CpuRevDec) SaveState() =>
+        (HwCap.HwCap1, HwCap.HwCap2, CpuFreqMHzValue, CpuImplHex, CpuArchDec, CpuVarHex, CpuPartHex, CpuRevDec);
+
+    /// <summary>Restores a feature set saved by <see cref="SaveState"/>.</summary>
+    public static FeatureSet FromState(ulong hwCap1, ulong hwCap2, double cpuFreqMHz, ulong cpuImplHex, ulong cpuArchDec, ulong cpuVarHex, ulong cpuPartHex, ulong cpuRevDec) =>
+        new(new HwCap(hwCap1, hwCap2), cpuFreqMHz, cpuImplHex, cpuArchDec, cpuVarHex, cpuPartHex, cpuRevDec);
+
     /// <summary>The names of all features present in fs, in the order of AllFeatures.</summary>
     public string[] FeatureNames()
     {

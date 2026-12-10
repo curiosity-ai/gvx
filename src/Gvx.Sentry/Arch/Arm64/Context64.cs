@@ -71,7 +71,7 @@ public struct Registers
 }
 
 /// <summary>The architecture state of an aarch64 thread (Go <c>arch.State</c> on arm64).</summary>
-public class State
+public partial class State
 {
     /// <summary>The system registers.</summary>
     public Registers Regs;

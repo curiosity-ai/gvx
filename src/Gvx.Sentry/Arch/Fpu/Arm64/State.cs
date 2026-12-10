@@ -39,6 +39,9 @@ public readonly struct State
     /// <summary>The whole buffer, up to the Go slice capacity.</summary>
     public Span<byte> CapacityBytes => _buf;
 
+    /// <summary>The underlying buffer, for the state model.</summary>
+    internal byte[]? Buffer => _buf;
+
     /// <summary>Returns a reference to the first byte (Go <c>BytePointer</c>).</summary>
     public ref byte BytePointer() => ref _buf![0];
 

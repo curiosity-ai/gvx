@@ -11,5 +11,14 @@
     <PositionIndependentExecutable>false</PositionIndependentExecutable>
     <!-- Gvx.Specs uses NullabilityInfoContext to tell *T from T. -->
     <NullabilityInfoContextSupport>true</NullabilityInfoContextSupport>
+    <!-- The Sentry's state model follows the target architecture, as Go's
+         stateify code follows GOARCH (src/Gvx.Sentry/StateModel/StateModelArch.cs). -->
+    <GvxStateArch Condition="'$(GvxStateArch)' == '' and $(RuntimeIdentifier.EndsWith('-arm64'))">arm64</GvxStateArch>
   </PropertyGroup>
+
+  <ItemDefinitionGroup Condition="'$(GvxStateArch)' != ''">
+    <ProjectReference>
+      <AdditionalProperties>GvxStateArch=$(GvxStateArch)</AdditionalProperties>
+    </ProjectReference>
+  </ItemDefinitionGroup>
 </Project>

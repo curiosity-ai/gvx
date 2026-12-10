@@ -563,7 +563,11 @@ public sealed partial class TaskImage
         var img = new TaskImage
         {
             Name = L.Str(m.Name),
+#if GVX_ARM64
+            Arch = Gvx.Sentry.Arch.Arm64.Context64.Load(l, m.Arch),
+#else
             Arch = Gvx.Sentry.Arch.Amd64.Context64.Load(l, m.Arch),
+#endif
             MemoryManager = Mm.MemoryManager.Load(l, m.MemoryManager),
             Fu = Futex.Manager.Load(l, m.fu),
             NotDumpable = m.NotDumpable,

@@ -83,18 +83,50 @@ func genStateifyCS(outDir, listFile string) error {
 		paths = append(paths, p)
 	}
 	sort.Strings(paths)
+	// The model follows linux/amd64. Go saves a few types with other fields
+	// on linux/arm64 (the registers, the floating point state, and the
+	// CPUID feature set); those types get both forms, and the arm64 form
+	// compiles where GVX_ARM64 is defined (Gvx.Sentry.csproj defines it for
+	// the arm64 runtime identifiers), as Go selects them by GOARCH.
+	g, err := smBuild("amd64", roots, iface, paths)
+	if err != nil {
+		return err
+	}
+	ga, err := smBuild("arm64", roots, iface, paths)
+	if err != nil {
+		return err
+	}
+	armByName := map[string]*smType{}
+	for _, t := range ga.order {
+		armByName[t.pkg+"."+t.name] = t
+	}
+	for _, t := range g.order {
+		ta := armByName[t.pkg+"."+t.name]
+		if ta == nil || ta.cs != t.cs || ta.class != t.class || ta.nonStruct != t.nonStruct {
+			return fmt.Errorf("stateify-cs: %s.%s has no matching arm64 model type", t.pkg, t.name)
+		}
+		delete(armByName, t.pkg+"."+t.name)
+	}
+	for n := range armByName {
+		return fmt.Errorf("stateify-cs: %s has no amd64 model type", n)
+	}
+	return smWrite(outDir, g, ga)
+}
+
+// smBuild builds the model of the listed types for linux/goarch.
+func smBuild(goarch string, roots []string, iface map[string]bool, paths []string) (*smGen, error) {
 	cfg := &packages.Config{
 		Mode: packages.NeedTypes | packages.NeedName | packages.NeedTypesInfo | packages.NeedImports | packages.NeedDeps,
-		Env:  append(os.Environ(), "GOOS=linux", "GOARCH=amd64", "CGO_ENABLED=0"),
+		Env:  append(os.Environ(), "GOOS=linux", "GOARCH="+goarch, "CGO_ENABLED=0"),
 	}
 	pkgs, err := packages.Load(cfg, paths...)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	byPath := map[string]*types.Package{}
 	for _, p := range pkgs {
 		if len(p.Errors) > 0 {
-			return fmt.Errorf("load %s: %v", p.PkgPath, p.Errors)
+			return nil, fmt.Errorf("load %s: %v", p.PkgPath, p.Errors)
 		}
 		byPath[p.PkgPath] = p.Types
 	}
@@ -105,7 +137,7 @@ func genStateifyCS(outDir, listFile string) error {
 		p := byPath[stateModule+r[:i]]
 		obj := p.Scope().Lookup(r[i+1:])
 		if obj == nil {
-			return fmt.Errorf("no type %s", r)
+			return nil, fmt.Errorf("no type %s", r)
 		}
 		n := obj.Type().(*types.Named)
 		if iface[r] {
@@ -145,7 +177,7 @@ func genStateifyCS(outDir, listFile string) error {
 		}
 	}
 	if len(g.errs) > 0 {
-		return fmt.Errorf("stateify-cs:\n%s", strings.Join(g.errs, "\n"))
+		return nil, fmt.Errorf("stateify-cs:\n%s", strings.Join(g.errs, "\n"))
 	}
 	for _, t := range g.order {
 		t.class = g.pointed[t.named] || t.nonStruct
@@ -188,6 +220,16 @@ func genStateifyCS(outDir, listFile string) error {
 		}
 		used[t.pkg+"."+cs] = true
 		t.cs = cs
+	}
+	return g, nil
+}
+
+// smWrite writes the model of g, with the arm64 forms of ga where they
+// differ.
+func smWrite(outDir string, g, ga *smGen) error {
+	armByName := map[string]*smType{}
+	for _, t := range ga.order {
+		armByName[t.pkg+"."+t.name] = t
 	}
 	// Check that value types are not also pointed to where Go needs values.
 	var b bytes.Buffer
@@ -240,12 +282,25 @@ func genStateifyCS(outDir, listFile string) error {
 		b.WriteString("using Gvx.State;\n\n")
 		fmt.Fprintf(&b, "namespace %s;\n", smNamespace(p))
 		for _, t := range byPkg[p] {
-			if err := g.emitType(&b, t); err != nil {
+			var amd, arm bytes.Buffer
+			if err := g.emitType(&amd, t); err != nil {
 				return err
 			}
+			if err := ga.emitType(&arm, armByName[t.pkg+"."+t.name]); err != nil {
+				return err
+			}
+			if bytes.Equal(amd.Bytes(), arm.Bytes()) {
+				b.Write(amd.Bytes())
+				continue
+			}
+			b.WriteString("\n#if GVX_ARM64")
+			b.Write(arm.Bytes())
+			b.WriteString("#else")
+			b.Write(amd.Bytes())
+			b.WriteString("#endif\n")
 		}
-		if len(g.errs) > 0 {
-			return fmt.Errorf("stateify-cs:\n%s", strings.Join(g.errs, "\n"))
+		if len(g.errs) > 0 || len(ga.errs) > 0 {
+			return fmt.Errorf("stateify-cs:\n%s", strings.Join(append(g.errs, ga.errs...), "\n"))
 		}
 		name := strings.ReplaceAll(strings.TrimPrefix(p, "pkg/"), "/", ".")
 		if err := os.WriteFile(filepath.Join(outDir, name+".g.cs"), b.Bytes(), 0o644); err != nil {

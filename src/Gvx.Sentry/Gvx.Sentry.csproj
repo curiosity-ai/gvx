@@ -18,6 +18,16 @@
     <ProjectReference Include="..\Gvx.Host\Gvx.Host.csproj" />
   </ItemGroup>
 
+  <!-- Go saves the registers, the floating point state, and the CPUID feature
+       set with other fields on arm64. The state model follows the GOARCH of
+       the build, as Go's does: GvxStateArch=arm64 (tools/Directory.Build.props
+       sets it for the arm64 runtime identifiers) selects the arm64 forms.
+       StateModelArch refuses a save or a restore on a host of the other
+       architecture. -->
+  <PropertyGroup Condition="'$(GvxStateArch)' == 'arm64'">
+    <DefineConstants>$(DefineConstants);GVX_ARM64</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- pkg/gvx saves its stdio devices through the state model (Sdk/StdioState.cs). -->
     <InternalsVisibleTo Include="Gvx.Runsc" />

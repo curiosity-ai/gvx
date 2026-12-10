@@ -37,6 +37,22 @@ public partial struct KernelTermios
     }
 }
 
+#if GVX_ARM64
+/// <summary>The saved fields of Go pkg/abi/linux.PtraceRegs.</summary>
+[Savable("pkg/abi/linux.PtraceRegs")]
+public partial struct PtraceRegs
+{
+    [GoArray(31)]
+    public ulong[] Regs = new ulong[31];
+    public ulong Sp;
+    public ulong Pc;
+    public ulong Pstate;
+
+    public PtraceRegs()
+    {
+    }
+}
+#else
 /// <summary>The saved fields of Go pkg/abi/linux.PtraceRegs.</summary>
 [Savable("pkg/abi/linux.PtraceRegs")]
 public partial struct PtraceRegs
@@ -69,6 +85,7 @@ public partial struct PtraceRegs
     public ulong Fs;
     public ulong Gs;
 }
+#endif
 
 /// <summary>The saved fields of Go pkg/abi/linux.SigAction.</summary>
 [Savable("pkg/abi/linux.SigAction")]

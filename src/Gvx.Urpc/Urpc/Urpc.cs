@@ -921,6 +921,9 @@ public sealed class Server
                 }
                 catch (Exception e)
                 {
+                    // The client sees only the message; the debug log keeps
+                    // the stack, which Go's panics print.
+                    Log.Debugf($"urpc: {method}: {e}");
                     resultErr = e.Message;
                     return Send(client, b, resultErr, null);
                 }

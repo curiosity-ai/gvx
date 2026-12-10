@@ -8,6 +8,20 @@ using Gvx.State;
 
 namespace Gvx.Sentry.StateModel.Cpuid;
 
+#if GVX_ARM64
+/// <summary>The saved fields of Go pkg/cpuid.FeatureSet.</summary>
+[Savable("pkg/cpuid.FeatureSet")]
+public sealed partial class FeatureSet
+{
+    public global::Gvx.Sentry.StateModel.Cpuid.HwCap hwCap;
+    public double cpuFreqMHz;
+    public ulong cpuImplHex;
+    public ulong cpuArchDec;
+    public ulong cpuVarHex;
+    public ulong cpuPartHex;
+    public ulong cpuRevDec;
+}
+#else
 /// <summary>The saved fields of Go pkg/cpuid.FeatureSet.</summary>
 [Savable("pkg/cpuid.FeatureSet")]
 public sealed partial class FeatureSet
@@ -15,6 +29,7 @@ public sealed partial class FeatureSet
     public global::Gvx.State.GoSlice<byte> Function;
     public global::Gvx.Sentry.StateModel.Cpuid.HwCap hwCap;
 }
+#endif
 
 /// <summary>The saved fields of Go pkg/cpuid.hwCap.</summary>
 [Savable("pkg/cpuid.hwCap")]

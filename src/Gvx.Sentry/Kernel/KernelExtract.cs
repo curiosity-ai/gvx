@@ -25,9 +25,15 @@ public sealed partial class Kernel
         long loadStart = Environment.TickCount64;
 
         // Load the pre-saved CPUID feature set.
+        StateModelArch.Check();
         var fsModel = new StateModel.Cpuid.FeatureSet();
         StateT.Load(r, fsModel);
+#if GVX_ARM64
+        FeatureSetArm64 = Gvx.Cpuid.Arm64.FeatureSet.FromState(fsModel.hwCap.hwCap1, fsModel.hwCap.hwCap2, fsModel.cpuFreqMHz,
+            fsModel.cpuImplHex, fsModel.cpuArchDec, fsModel.cpuVarHex, fsModel.cpuPartHex, fsModel.cpuRevDec);
+#else
         FeatureSetAmd64 = Gvx.Cpuid.Amd64.FeatureSet.FromState(fsModel.Function.Span, fsModel.hwCap.hwCap1, fsModel.hwCap.hwCap2);
+#endif
 
         var km = new StateModel.Sentry.Kernel.Kernel();
         StateT.Load(r, km);

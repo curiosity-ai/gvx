@@ -34,14 +34,25 @@ public sealed partial class Kernel
         // Load the saved CPUID feature set, and check it before the kernel,
         // so that a CPUID mismatch error has priority over floating point
         // state restore errors.
+        StateModelArch.Check();
         var fsModel = new StateModel.Cpuid.FeatureSet();
         StateT.Load(r, fsModel);
+#if GVX_ARM64
+        var fs = Gvx.Cpuid.Arm64.FeatureSet.FromState(fsModel.hwCap.hwCap1, fsModel.hwCap.hwCap2, fsModel.cpuFreqMHz,
+            fsModel.cpuImplHex, fsModel.cpuArchDec, fsModel.cpuVarHex, fsModel.cpuPartHex, fsModel.cpuRevDec);
+        if (fs.CheckHostCompatible() is { } incompatible)
+        {
+            throw incompatible;
+        }
+        FeatureSetArm64 = fs;
+#else
         var fs = Gvx.Cpuid.Amd64.FeatureSet.FromState(fsModel.Function.Span, fsModel.hwCap.hwCap1, fsModel.hwCap.hwCap2);
         if (fs.CheckHostCompatible() is { } incompatible)
         {
             throw incompatible;
         }
         FeatureSetAmd64 = fs;
+#endif
 
         var km = new StateModel.Sentry.Kernel.Kernel();
         StateT.Load(r, km);

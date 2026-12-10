@@ -10,6 +10,8 @@
 #   scripts/arm64-vm.sh tests ARGS...    run the test binary in the guest (xUnit runner arguments, such as -class)
 #   scripts/arm64-vm.sh e2e [CASE,...]   record the sandbox cases with the Go runsc in the guest, then
 #                                        run the C# runsc on them (SandboxE2ETests)
+#   scripts/arm64-vm.sh containers [CASE...]  run container harness cases in arm64 images under
+#                                        the Go and the C# runsc, the Go run as the reference
 #   scripts/arm64-vm.sh ssh [ARGS...]    open a root shell (or run ARGS) in the guest
 #   scripts/arm64-vm.sh run CMD...       run a shell command in the guest
 #   scripts/arm64-vm.sh push SRC DST     copy a host file or directory to a guest path (rsync)
@@ -210,6 +212,19 @@ e2e() {
       unshare -m --propagation private ./Gvx.Tests -noColor -trait Category=Sandbox"
 }
 
+# containers unpacks the arm64 images of tests/containers/images-arm64.txt
+# in the guest and runs container harness cases (default: the busybox and
+# alpine ones) under the Go and the C# runsc; the Go run of each case is the
+# reference of the C# run (CT_REFERENCE=go).
+containers() {
+  local cases="${*:-busybox busybox-lisafs alpine stress stress-overlay-none stress-overlay-none-lisafs cgroup-ckp}"
+  guest "set -e
+    cd $src/oracle
+    GVX_CONTAINER_ARCH=arm64 /opt/a64-kit/record-arm64 container-images /var/tmp/a64-images busybox alpine
+    GVX_CONTAINER_ARCH=arm64 CT_REFERENCE=go unshare -m --propagation private \
+      /opt/a64-kit/record-arm64 containere2e-run /opt/a64-kit/kit /var/tmp/a64-images go,cs $cases"
+}
+
 case "${1:-}" in
   setup) setup ;;
   start) start ;;
@@ -217,6 +232,7 @@ case "${1:-}" in
   kit) kit ;;
   tests) shift; tests "$@" ;;
   e2e) shift; e2e "$@" ;;
+  containers) shift; containers "$@" ;;
   ssh) shift; exec ssh "${sshopts[@]}" -t root@127.0.0.1 "$@" ;;
   run) shift; guest "$*" ;;
   push) to_guest "$2" "$3" ;;
@@ -230,5 +246,5 @@ case "${1:-}" in
     rm -f "$dir/qemu.pid"
     ;;
   status) if running; then echo "running (pid $(cat "$dir/qemu.pid"), ssh port $port)"; else echo stopped; fi ;;
-  *) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

@@ -417,16 +417,31 @@ internal sealed partial class CpuInfoData : DynamicInodeSetAttr
     // for a restored sandbox.
     private readonly double _freqMHz;
 
-    public CpuInfoData(KernelT k) => _freqMHz = k.FeatureSetAmd64.CPUFreqMHz();
+    // Go k.FeatureSet() is the feature set of the host architecture.
+    public CpuInfoData(KernelT k) => _freqMHz = Gvx.Sentry.Arch.Arch.Host == Gvx.Sentry.Arch.Arch.ARM64
+        ? k.FeatureSetArm64.CPUFreqMHz()
+        : k.FeatureSetAmd64.CPUFreqMHz();
 
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
         KernelT k = KernelT.KernelFromContext(ctx)!;
-        var features = k.FeatureSetAmd64;
-        for (ulong i = 0, max = k.ApplicationCores(); i < max; i++)
+        ulong max = k.ApplicationCores();
+        if (Gvx.Sentry.Arch.Arch.Host == Gvx.Sentry.Arch.Arch.ARM64)
         {
-            features.WriteCPUInfoTo(i, max, _freqMHz, buf);
+            var features = k.FeatureSetArm64;
+            for (ulong i = 0; i < max; i++)
+            {
+                features.WriteCPUInfoTo(i, max, _freqMHz, buf);
+            }
+        }
+        else
+        {
+            var features = k.FeatureSetAmd64;
+            for (ulong i = 0; i < max; i++)
+            {
+                features.WriteCPUInfoTo(i, max, _freqMHz, buf);
+            }
         }
         return Errno.NOERRNO;
     }

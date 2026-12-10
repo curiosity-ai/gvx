@@ -7,6 +7,57 @@ using Gvx.Sentry.StateModel;
 using Gvx.State;
 using S = Gvx.Sentry.StateModel.ModelSaver;
 
+// The model of arch.Context64 follows the GOARCH of the build: GVX_ARM64
+// selects the arm64 form (Gvx.Sentry.csproj, docs/port/arm64-vm.md).
+#if GVX_ARM64
+namespace Gvx.Sentry.Arch.Arm64
+{
+    using M = Gvx.Sentry.StateModel.Sentry.Arch;
+
+    public sealed partial class Context64
+    {
+        internal M.Context64 ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out M.Context64 m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.Context64());
+            m.State = StateModel();
+            if (sigFPState.Count > 0)
+            {
+                var sig = new GoSlice<byte>[sigFPState.Count];
+                for (int i = 0; i < sig.Length; i++)
+                {
+                    sig[i] = new GoSlice<byte>(sigFPState[i].Buffer, sigFPState[i].Length);
+                }
+                m.sigFPState = new GoSlice<GoSlice<byte>>(sig, sig.Length);
+            }
+            return m;
+        }
+    }
+
+    public partial class State
+    {
+        internal M.State StateModel()
+        {
+            var regs = new StateModel.Abi.Linux.PtraceRegs { Sp = Regs.Sp, Pc = Regs.Pc, Pstate = Regs.Pstate };
+            for (int i = 0; i < 31; i++)
+            {
+                regs.Regs[i] = Regs.Regs[i];
+            }
+            // The tasks are stopped while the model is encoded, so it shares
+            // the buffer (Go's encoder reads the slice in place).
+            return new M.State
+            {
+                Regs = new M.Registers { PtraceRegs = regs, TPIDR_EL0 = Regs.TPIDR_EL0 },
+                fpState = new GoSlice<byte>(fpState.Buffer, fpState.Length),
+                OrigR0 = OrigR0,
+            };
+        }
+    }
+}
+#else
 namespace Gvx.Sentry.Arch.Amd64
 {
     using M = Gvx.Sentry.StateModel.Sentry.Arch;
@@ -43,6 +94,7 @@ namespace Gvx.Sentry.Arch.Amd64
         }
     }
 }
+#endif
 
 namespace Gvx.Sentry.Usage
 {

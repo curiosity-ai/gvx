@@ -17,12 +17,22 @@ public partial struct AuxEntry
     public ulong Value;
 }
 
+#if GVX_ARM64
+/// <summary>The saved fields of Go pkg/sentry/arch.Context64.</summary>
+[Savable("pkg/sentry/arch.Context64")]
+public sealed partial class Context64
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Arch.State State;
+    public global::Gvx.State.GoSlice<global::Gvx.State.GoSlice<byte>> sigFPState;
+}
+#else
 /// <summary>The saved fields of Go pkg/sentry/arch.Context64.</summary>
 [Savable("pkg/sentry/arch.Context64")]
 public sealed partial class Context64
 {
     public global::Gvx.Sentry.StateModel.Sentry.Arch.State State;
 }
+#endif
 
 /// <summary>The saved fields of Go pkg/sentry/arch.MmapLayout.</summary>
 [Savable("pkg/sentry/arch.MmapLayout")]
@@ -41,13 +51,33 @@ public partial struct MmapLayout
     public ulong MaxStackRand;
 }
 
+#if GVX_ARM64
+/// <summary>The saved fields of Go pkg/sentry/arch.Registers.</summary>
+[Savable("pkg/sentry/arch.Registers")]
+public partial struct Registers
+{
+    public global::Gvx.Sentry.StateModel.Abi.Linux.PtraceRegs PtraceRegs;
+    public ulong TPIDR_EL0;
+}
+#else
 /// <summary>The saved fields of Go pkg/sentry/arch.Registers.</summary>
 [Savable("pkg/sentry/arch.Registers")]
 public partial struct Registers
 {
     public global::Gvx.Sentry.StateModel.Abi.Linux.PtraceRegs PtraceRegs;
 }
+#endif
 
+#if GVX_ARM64
+/// <summary>The saved fields of Go pkg/sentry/arch.State.</summary>
+[Savable("pkg/sentry/arch.State")]
+public partial struct State
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Arch.Registers Regs;
+    public global::Gvx.State.GoSlice<byte> fpState;
+    public ulong OrigR0;
+}
+#else
 /// <summary>The saved fields of Go pkg/sentry/arch.State.</summary>
 [Savable("pkg/sentry/arch.State")]
 public partial struct State
@@ -55,3 +85,4 @@ public partial struct State
     public global::Gvx.Sentry.StateModel.Sentry.Arch.Registers Regs;
     public global::Gvx.State.GoSlice<byte> fpState;
 }
+#endif
