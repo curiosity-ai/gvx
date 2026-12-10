@@ -39,6 +39,25 @@ public sealed class Notification
         }
     }
 
+    /// <summary>
+    /// Sends a signal like Notify, but leaves the wakeup of the first
+    /// registered receiver to the caller, which runs it after releasing a
+    /// lock that the receiver takes next. The signal is visible at once, so
+    /// a receiver that polls sees it before the wakeup.
+    /// </summary>
+    public DeferredWake NotifyDeferred()
+    {
+        if (Interlocked.Exchange(ref _pending, 1) == 0)
+        {
+            if (Volatile.Read(ref _extraCount) != 0)
+            {
+                WakeExtra();
+            }
+            return new DeferredWake(Volatile.Read(ref _waiter));
+        }
+        return default;
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     private void WakeExtra()
     {
@@ -182,4 +201,21 @@ public sealed class Notification
             }
         }
     }
+}
+
+/// <summary>
+/// The wakeup that <see cref="Notification.NotifyDeferred"/> left to its
+/// caller. A late wakeup is harmless: receivers recheck their signals.
+/// </summary>
+public readonly struct DeferredWake
+{
+    private readonly Parker? _p;
+
+    internal DeferredWake(Parker? p) => _p = p;
+
+    /// <summary>Reports whether there is no receiver to wake.</summary>
+    public bool IsEmpty => _p is null;
+
+    /// <summary>Wakes the receiver.</summary>
+    public void Wake() => _p?.Unpark();
 }

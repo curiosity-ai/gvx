@@ -195,9 +195,68 @@ internal sealed class Bucket
     internal void WakeWaiterLocked(Waiter w)
     {
         Waiters.Remove(w);
-        w.C.Notify();
+        // Go sends on w.C here, which only readies the goroutine. Here the
+        // signal is set now and the host wakeup waits until Unlock, so the
+        // woken thread does not run into the bucket lock the waker holds.
+        DeferredWake d = w.C.NotifyDeferred();
         // The waiter may free its key once it sees the null bucket, so this is last.
         w.StoreBucket(null);
+        if (!d.IsEmpty)
+        {
+            DeferWake(d);
+        }
+    }
+
+    // Wakeups of waiters that the calling thread dequeued while it held
+    // bucket locks; Unlock runs them once the thread holds none.
+    [ThreadStatic]
+    private static DeferredWake[]? t_wakes;
+
+    [ThreadStatic]
+    private static int t_nwakes;
+
+    [ThreadStatic]
+    private static int t_locked;
+
+    private static void DeferWake(DeferredWake d)
+    {
+        DeferredWake[] a = t_wakes ??= new DeferredWake[8];
+        if (t_nwakes == a.Length)
+        {
+            Array.Resize(ref t_wakes, a.Length * 2);
+            a = t_wakes;
+        }
+        a[t_nwakes++] = d;
+    }
+
+    /// <summary>Locks the bucket.</summary>
+    internal void Lock()
+    {
+        Mu.Enter();
+        t_locked++;
+    }
+
+    /// <summary>Unlocks the bucket, then wakes the waiters it dequeued if the thread holds no other bucket.</summary>
+    internal void Unlock()
+    {
+        Mu.Exit();
+        if (--t_locked == 0 && t_nwakes != 0)
+        {
+            FlushWakes();
+        }
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void FlushWakes()
+    {
+        DeferredWake[] a = t_wakes!;
+        int n = t_nwakes;
+        t_nwakes = 0;
+        for (int i = 0; i < n; i++)
+        {
+            a[i].Wake();
+            a[i] = default;
+        }
     }
 
     internal Errno RequeueLocked(ITarget t, Bucket to, in Key key, in Key nkey, long n)
@@ -358,7 +417,7 @@ public sealed partial class Manager
     private Bucket LockBucket(in Key k)
     {
         Bucket b = BucketFor(k);
-        b.Mu.Enter();
+        b.Lock();
         return b;
     }
 
@@ -374,19 +433,19 @@ public sealed partial class Manager
             b2 = _privateBuckets[i2];
             if (i1 < i2)
             {
-                b1.Mu.Enter();
-                b2.Mu.Enter();
+                b1.Lock();
+                b2.Lock();
                 (lockedFirst, lockedSecond) = (b1, b2);
             }
             else if (i2 < i1)
             {
-                b2.Mu.Enter();
-                b1.Mu.Enter();
+                b2.Lock();
+                b1.Lock();
                 (lockedFirst, lockedSecond) = (b2, b1);
             }
             else
             {
-                b1.Mu.Enter();
+                b1.Lock();
                 (lockedFirst, lockedSecond) = (b1, null);
             }
             return;
@@ -397,25 +456,25 @@ public sealed partial class Manager
         if (k1.Kind != KeyKind.KindSharedMappable)
         {
             b1 = LockBucket(k1);
-            b2.Mu.Enter();
+            b2.Lock();
             (lockedFirst, lockedSecond) = (b1, b2);
             return;
         }
         if (k2.Kind != KeyKind.KindSharedMappable)
         {
             b2 = LockBucket(k2);
-            b1.Mu.Enter();
+            b1.Lock();
             (lockedFirst, lockedSecond) = (b2, b1);
             return;
         }
-        b1.Mu.Enter();
+        b1.Lock();
         (lockedFirst, lockedSecond) = (b1, null);
     }
 
     private static void UnlockBuckets(Bucket lockedFirst, Bucket? lockedSecond)
     {
-        lockedSecond?.Mu.Exit();
-        lockedFirst.Mu.Exit();
+        lockedSecond?.Unlock();
+        lockedFirst.Unlock();
     }
 
     /// <summary>Wakes up to n waiters on addr whose bitmask overlaps bitmask.</summary>
@@ -429,7 +488,7 @@ public sealed partial class Manager
         }
         Bucket b = LockBucket(k);
         err = b.WakeLocked(k, bitmask, n, out woken);
-        b.Mu.Exit();
+        b.Unlock();
         k.Release(t);
         return err;
     }
@@ -566,13 +625,13 @@ public sealed partial class Manager
         // The value must be checked under the bucket lock to avoid lost wakeups.
         if (Check(t, addr, val) is var cerr && cerr != Errno.NOERRNO)
         {
-            b.Mu.Exit();
+            b.Unlock();
             w.KeyV.Release(t);
             return cerr;
         }
         b.Waiters.PushBack(w);
         w.StoreBucket(b);
-        b.Mu.Exit();
+        b.Unlock();
         return Errno.NOERRNO;
     }
 
@@ -586,16 +645,16 @@ public sealed partial class Manager
             {
                 break;
             }
-            b.Mu.Enter();
+            b.Lock();
             // A requeue may have moved w; retry with the new bucket.
             if (b != w.LoadBucket())
             {
-                b.Mu.Exit();
+                b.Unlock();
                 continue;
             }
             b.Waiters.Remove(w);
             w.StoreBucket(null);
-            b.Mu.Exit();
+            b.Unlock();
             break;
         }
         w.KeyV.Release(t);
@@ -618,7 +677,7 @@ public sealed partial class Manager
         if (err != Errno.NOERRNO)
         {
             w.KeyV.Release(t);
-            b.Mu.Exit();
+            b.Unlock();
             success = false;
             return err;
         }
@@ -627,7 +686,7 @@ public sealed partial class Manager
             // w was not queued.
             w.KeyV.Release(t);
         }
-        b.Mu.Exit();
+        b.Unlock();
         return Errno.NOERRNO;
     }
 
@@ -698,7 +757,7 @@ public sealed partial class Manager
         Bucket b = LockBucket(k);
         err = UnlockPILocked(t, addr, tid, b, k);
         k.Release(t);
-        b.Mu.Exit();
+        b.Unlock();
         return err;
     }
 

@@ -294,7 +294,12 @@ public sealed partial class Endpoint : DefaultSocketOptionsHandler, IEndpoint, I
         }
         Processor processor = Protocol.Dispatcher.SelectProcessor(ID);
         Mu.Unlock();
-        processor.QueueEndpoint(this);
+        // The port processes the queue on this thread when it can, instead
+        // of waking the processor thread (Dispatcher.ProcessOnRelease).
+        if (!Protocol.Dispatcher.ProcessOnRelease(this, ID))
+        {
+            processor.QueueEndpoint(this);
+        }
     }
 
     /// <summary>Stops all work on the endpoint (StopWork).</summary>

@@ -242,6 +242,7 @@ public sealed class ProxyE2ETests
                 echo "== py"; python3 -c 'import urllib.request as u; print(u.urlopen("https://127.0.0.2:18443/inject/py").read().decode())'
                 echo "== other"; curl -sS -m 10 http://127.0.0.2:7070/ >/dev/null 2>&1; echo "exit $?"
                 echo "== env"; env | grep -c px-e2e-secret
+                exit 0
                 """;
             string spec = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object>
             {

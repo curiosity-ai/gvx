@@ -5,6 +5,7 @@ package main
 
 import (
 	"os"
+	"sync/atomic"
 	"testing"
 
 	gctx "z.gfire.dev/gvx/pkg/context"
@@ -83,4 +84,92 @@ func BenchmarkFutex(b *testing.B) {
 			m.WaitComplete(w, t)
 		}
 	})
+	// Two goroutines hand a token back and forth through futex words, as
+	// two tasks do with FUTEX_WAIT and FUTEX_WAKE. One op is 1024 round
+	// trips; a waiter also selects on an interrupt channel, as Task.Block.
+	b.Run("PingPong", func(b *testing.B) {
+		pt := &fxPingTarget{Context: gctx.Background()}
+		m := futex.NewManager()
+		stop := make(chan struct{})
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			w := futex.NewWaiter()
+			for {
+				if !fxPingWait(pt, m, w, 1, stop) {
+					return
+				}
+				fxPingWake(pt, m, 0)
+			}
+		}()
+		w := futex.NewWaiter()
+		never := make(chan struct{})
+		for b.Loop() {
+			for i := 0; i < 1024; i++ {
+				fxPingWake(pt, m, 1)
+				fxPingWait(pt, m, w, 0, never)
+			}
+		}
+		close(stop)
+		fxPingWake(pt, m, 1)
+		<-done
+	})
+}
+
+// fxPingTarget holds two futex words, at 0x1000 and 0x2000, that both
+// goroutines of the ping-pong benchmark use.
+type fxPingTarget struct {
+	gctx.Context
+	words [2]atomic.Uint32
+}
+
+func (t *fxPingTarget) word(addr hostarch.Addr) *atomic.Uint32 { return &t.words[addr/0x1000-1] }
+
+func (t *fxPingTarget) SwapUint32(addr hostarch.Addr, v uint32) (uint32, error) {
+	return t.word(addr).Swap(v), nil
+}
+
+func (t *fxPingTarget) CompareAndSwapUint32(addr hostarch.Addr, old, v uint32) (uint32, error) {
+	w := t.word(addr)
+	for {
+		prev := w.Load()
+		if prev != old || w.CompareAndSwap(old, v) {
+			return prev, nil
+		}
+	}
+}
+
+func (t *fxPingTarget) LoadUint32(addr hostarch.Addr) (uint32, error) {
+	return t.word(addr).Load(), nil
+}
+
+func (t *fxPingTarget) GetSharedKey(addr hostarch.Addr) (futex.Key, error) {
+	return futex.Key{Kind: futex.KindSharedPrivate, Offset: uint64(addr)}, nil
+}
+
+// fxPingWake sets word i and wakes its waiter.
+func fxPingWake(t *fxPingTarget, m *futex.Manager, i int) {
+	addr := hostarch.Addr(0x1000 * (i + 1))
+	t.word(addr).Store(1)
+	m.Wake(t, addr, true, ^uint32(0), 1)
+}
+
+// fxPingWait waits until word i is set and clears it. It returns false
+// when stop fires first.
+func fxPingWait(t *fxPingTarget, m *futex.Manager, w *futex.Waiter, i int, stop chan struct{}) bool {
+	addr := hostarch.Addr(0x1000 * (i + 1))
+	for t.word(addr).Load() == 0 {
+		if err := m.WaitPrepare(w, t, addr, true, 0, ^uint32(0)); err != nil {
+			continue
+		}
+		select {
+		case <-w.C:
+		case <-stop:
+			m.WaitComplete(w, t)
+			return false
+		}
+		m.WaitComplete(w, t)
+	}
+	t.word(addr).Store(0)
+	return true
 }
