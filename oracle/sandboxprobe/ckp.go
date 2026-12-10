@@ -1,6 +1,6 @@
 package main
 
-// The checkpoint probe: `sandboxprobe ckp [tcp] [fs]` builds state that a
+// The checkpoint probe: `sandboxprobe ckp [tcp|ipc] [fs]` builds state that a
 // checkpoint must keep (a heap pattern, a tmpfs file, an open descriptor
 // with an offset, and with "tcp" a loopback TCP connection with data in
 // flight), prints "before", and waits for a restore. It detects the restore
@@ -32,6 +32,10 @@ func ckpProbe(args []string) {
 	// With "fs" last, the probe also changes the root file system, which
 	// a split filesystem checkpoint saves.
 	withFS := len(args) > 0 && args[len(args)-1] == "fs"
+	// "ipc" adds IPC state (ckpipc.go): descriptors passed over Unix
+	// sockets, credentials, a named pipe, pending connections, and a child
+	// asleep in nanosleep.
+	withIPC := len(args) > 0 && args[0] == "ipc"
 	// "bind:DIR" adds files of a host bind mount: a file open with an
 	// offset, and an unlinked file held open, which the save stages.
 	var bindDir string
@@ -95,6 +99,10 @@ func ckpProbe(args []string) {
 			os.Exit(1)
 		}
 	}
+	var ipc *ckpIPC
+	if withIPC {
+		ipc = ckpIPCBefore()
+	}
 	fmt.Println("before")
 	os.Stdout.Sync()
 
@@ -116,6 +124,9 @@ func ckpProbe(args []string) {
 	}
 	if bindDir != "" {
 		ckpBindAfter(bindDir, bindF, goneF, bindHead)
+	}
+	if withIPC {
+		ckpIPCAfter(ipc)
 	}
 	if withTCP {
 		buf := make([]byte, len("sent-before-checkpoint"))

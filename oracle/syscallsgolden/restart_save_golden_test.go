@@ -95,6 +95,38 @@ var rsScenarios = []struct {
 		"sleep 1000000000",
 		"tasks",
 	}},
+	// Relative clock_nanosleep on CPU clocks, which the fixture's sleeping
+	// tasks never advance: task 2 on its own process clock, task 3 on the
+	// process clock of task 4 (a later task), and task 4 on the user
+	// thread clock of task 2. The restored tasks restart their sleeps and
+	// sleep on until SIGKILL ends them.
+	{"restartcpu", []string{
+		"sys 1 57",
+		"sys 1 57",
+		"sys 1 57",
+		"u64 2 0x10003100 5 0",
+		"sys 2 230 2 0 0x10003100 0x10003200",
+		"u64 3 0x10003100 6 0",
+		"sys 3 230 -38 0 0x10003100 0x10003200",
+		"u64 4 0x10003100 7 0",
+		"sys 4 230 -19 0 0x10003100 0x10003200",
+		"sleep 1000000000",
+	}, []string{
+		"regs 2",
+		"regs 3",
+		"regs 4",
+		"peek 3 0x10003200 16",
+		"sys 2 219",
+		"sys 3 219",
+		"sys 4 219",
+		"sleep 10000000000",
+		"sys 1 62 3 9",
+		"sleep 1000000",
+		"sys 1 62 2 9",
+		"sys 1 62 4 9",
+		"sleep 1000000",
+		"tasks",
+	}},
 }
 
 // rsFeatureSet is the feature set of kernelgolden's procfs goldens.

@@ -1,0 +1,30 @@
+> tasks
+t 1 tg=1 pp=0 x=TaskExitNone es=0x0
+t 2 tg=2 pp=1 x=TaskExitNone es=0x0
+t 3 tg=3 pp=1 x=TaskExitNone es=0x0
+t 4 tg=4 pp=1 x=TaskExitNone es=0x0
+> regs 2
+rax=0xdb orig_rax=0xe6 rip=0x3ffffe
+> regs 3
+rax=0xdb orig_rax=0xe6 rip=0x3ffffe
+> regs 4
+rax=0xdb orig_rax=0xe6 rip=0x3ffffe
+> peek 3 0x10003200 16
+06000000000000000000000000000000
+> sys 2 219
+> sys 3 219
+> sys 4 219
+> sleep 10000000000
+> sys 1 62 3 9
+= 1 0
+> sleep 1000000
+> sys 1 62 2 9
+= 1 0
+> sys 1 62 4 9
+= 1 0
+> sleep 1000000
+> tasks
+t 1 tg=1 pp=0 x=TaskExitNone es=0x0
+t 2 tg=2 pp=1 x=TaskExitZombie es=0x9
+t 3 tg=3 pp=1 x=TaskExitZombie es=0x9
+t 4 tg=4 pp=1 x=TaskExitZombie es=0x9

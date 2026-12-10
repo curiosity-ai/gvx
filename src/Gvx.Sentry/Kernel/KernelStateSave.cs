@@ -399,7 +399,7 @@ public sealed partial class Task
         m.trapNotifyPending = TrapNotifyPending;
         m.stop = Stop?.ToModel(s);
         m.exitStatus = ExitStatusField.Value;
-        m.syscallRestartBlock = _syscallRestartBlock?.ToModel(s);
+        m.syscallRestartBlock = _syscallRestartBlock?.ToModel(s, this);
         m.k = K.ToModel(s);
         m.containerID = S.S(_containerID);
         m.image = Image.ToModel(s);

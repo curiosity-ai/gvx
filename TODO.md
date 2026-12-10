@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 351 of 371 packages, 683997 of 911460 non-test Go lines (75.04%).
+Ported: 352 of 371 packages, 684740 of 911460 non-test Go lines (75.13%).
 
 ### Level 0
 
@@ -410,7 +410,7 @@ Ported: 351 of 371 packages, 683997 of 911460 non-test Go lines (75.04%).
 
 ### Level 19
 
-- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status, filesystem checkpoints (FSSave) and split checkpoints); remaining: kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, and named pipes`
+- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status, filesystem checkpoints (FSSave) and split checkpoints, saving and restoring syscall restart blocks (CPU clocks included), SCM_RIGHTS and SCM_CREDENTIALS messages, bound and listening Unix sockets, and named pipes); remaining: kcov, keyrings, seccomp user-notify, vsyscall`
 - [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/ (gofer process body in Gofer.cs and GoferHost.cs; symbolize gives the default build's no-coverage error); remaining: Forwardcmd metric-metadata`
 - [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
@@ -432,7 +432,7 @@ Ported: 351 of 371 packages, 683997 of 911460 non-test Go lines (75.04%).
 - [x] `pkg/sentry/kernel/fasync` (501 lines): `Gvx.Sentry/Kernel/Fasync/`
 - [x] `pkg/sentry/kernel/memevent` (119 lines): `Gvx.Sentry/Kernel/Memevent/`
 - [x] `pkg/sentry/platform/systrap/usertrap` (1315 lines): `Gvx.Platform/Systrap/Usertrap.cs (encodings), Gvx.Platform/Systrap/Linux/UsertrapState.cs (State over kernel.Task)`
-- [ ] `pkg/sentry/socket` (743 lines): partial, `Gvx.Sentry/Socket/; Unix sockets save and restore through the state model; remaining: netstack save/restore`
+- [x] `pkg/sentry/socket` (743 lines): `Gvx.Sentry/Socket/ (Unix sockets with SCM_RIGHTS and SCM_CREDENTIALS messages, bound, abstract, and listening sockets with pending connections, and netstack sockets save and restore through the state model; packet mmap rings are tracked in socket/netstack)`
 - [x] `pkg/sentry/socket/netfilter` (10680 lines): `Gvx.Sentry/Socket/Netfilter/`
 - [x] `pkg/sentry/syscalls` (131 lines): `Gvx.Sentry/Syscalls/`
 - [x] `pkg/sentry/watchdog` (496 lines): `Gvx.Sentry/Watchdog/`

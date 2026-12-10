@@ -99,12 +99,18 @@ namespace Gvx.Sentry.Kernel.Pipe
         internal static VFSPipeFD? Load(ModelLoader l, M.VFSPipeFD? m) => l.Obj(m, m =>
         {
             // The pipe is inline in its VFSPipe, which the pipefs inode of
-            // the file's kernfs dentry holds.
+            // the file's kernfs dentry holds, or the tmpfs named pipe of the
+            // file's tmpfs dentry.
             if (!l.TryGet(m.pipe!, out Pipe pipe))
             {
-                if (m.vfsfd.vd.dentry?.impl is StateModel.Sentry.Fsimpl.Kernfs.Dentry kd)
+                switch (m.vfsfd.vd.dentry?.impl)
                 {
-                    ModelLoad.Iface(l, kd.inode);
+                    case StateModel.Sentry.Fsimpl.Kernfs.Dentry kd:
+                        ModelLoad.Iface(l, kd.inode);
+                        break;
+                    case StateModel.Sentry.Fsimpl.Tmpfs.Dentry td when td.inode is { } ti:
+                        ModelLoad.Iface(l, ti.impl);
+                        break;
                 }
                 pipe = l.Inline<Pipe>(m.pipe!);
             }
