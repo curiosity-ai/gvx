@@ -1,4 +1,4 @@
-// Port of pkg/sentry/kernel/task_exit.go. Seccheck points, kcov, and
+// Port of pkg/sentry/kernel/task_exit.go. Seccheck points and
 // ptrace (tracers and tracees) are not ported yet; with
 // no tracer, Go's ptrace branches reduce to the paths below.
 
@@ -34,6 +34,9 @@ internal sealed class RunExitMain : TaskRunState
         }
 
         bool lastExiter = t.ExitThreadGroup();
+
+        t.ResetKcov();
+
         if (t.ClearTID.Value != 0)
         {
             bool signaled;
