@@ -155,7 +155,7 @@ internal static class TcpipSave
             instance = new MT.JobInstance
             {
                 deadline = Mono(i.Deadline),
-                done = i.Timer is null ? null : new GoBox<bool> { Value = i.Done },
+                done = i.HasDone ? new GoBox<bool> { Value = i.Done } : null,
             },
         });
     }

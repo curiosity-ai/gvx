@@ -261,6 +261,12 @@ internal static class TcpipEndpointLoad
     {
         Options(l, e._ops, m.ops);
         Net(l, e.Net, m.net);
+        // An IPPROTO_RAW endpoint keeps no queue of its own; Go saves the
+        // network endpoint's.
+        if (m.waiterQueue is null && m.net.waiterQueue is { } nq)
+        {
+            e.Net._waiterQueue = TransportState.LoadWaiterQueue(l, nq);
+        }
         Stats(l, e._stats, m.stats);
         lock (e._rcvMu)
         {

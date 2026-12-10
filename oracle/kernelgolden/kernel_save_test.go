@@ -83,6 +83,19 @@ func (kernelOnesReader) Read(p []byte) (int, error) {
 // nil is the global random source.
 var kernelLoSecureRNG io.Reader
 
+// kernelLoNetProtos, when set, replaces the network protocols of the stacks
+// kernelLoNetNS builds; kernelSaveNetProtos sets it per scenario.
+var kernelLoNetProtos []stack.NetworkProtocolFactory
+
+// kernelSaveNetProtos names the scenarios whose stacks have other network
+// protocol options.
+var kernelSaveNetProtos = map[string][]stack.NetworkProtocolFactory{}
+
+// kernelSaveOnesRNG names the scenarios whose saved stacks draw from a
+// secure random source of 0x01 bytes, as neterrq's does: the IPv4 packets
+// the stack makes need nonzero header IDs.
+var kernelSaveOnesRNG = map[string]bool{}
+
 type kernelNopWriteCloser struct{ io.Writer }
 
 func (kernelNopWriteCloser) Close() error { return nil }
@@ -1690,7 +1703,8 @@ func TestGoldenKernelSave(t *testing.T) {
 		// IPv4 ICMP errors need a nonzero header ID (ipv4 getID), which a
 		// random source of zeros never gives.
 		kernelLoSecureRNG = nil
-		if sc.name == "neterrq" {
+		kernelLoNetProtos = kernelSaveNetProtos[sc.name]
+		if sc.name == "neterrq" || kernelSaveOnesRNG[sc.name] {
 			kernelLoSecureRNG = kernelOnesReader{}
 		}
 		kernelUseHostinet = kernelSaveHostinet[sc.name]
@@ -2181,8 +2195,12 @@ func kernelSortSlots(oc reflect.Value) {
 // protocols and options of runsc's sandbox stack and only a loopback NIC:
 // lo (NIC 1) with 127.0.0.1/8 and ::1/128.
 func kernelLoNetNS(userNS *auth.UserNamespace) *inet.Namespace {
+	protos := []stack.NetworkProtocolFactory{ipv4.NewProtocol, ipv6.NewProtocol, arp.NewProtocol}
+	if kernelLoNetProtos != nil {
+		protos = kernelLoNetProtos
+	}
 	s := stack.New(stack.Options{
-		NetworkProtocols:   []stack.NetworkProtocolFactory{ipv4.NewProtocol, ipv6.NewProtocol, arp.NewProtocol},
+		NetworkProtocols:   protos,
 		TransportProtocols: []stack.TransportProtocolFactory{tcp.NewProtocol, udp.NewProtocol, icmp.NewProtocol4, icmp.NewProtocol6},
 		HandleLocal:        true,
 		RawFactory:         raw.EndpointFactory{},

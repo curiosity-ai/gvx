@@ -261,7 +261,9 @@ internal sealed class SlaacPrefixState
 internal sealed class RtrSolicitTimer
 {
     internal readonly StrongBox<bool> Done = new(false);
-    internal ITimer Timer = null!;
+
+    // Null on a timer a checkpoint loaded (Go: timer is not saved).
+    internal ITimer? Timer;
 }
 
 /// <summary>The per-interface NDP state (ipv6.ndpState).</summary>
@@ -1156,7 +1158,7 @@ internal sealed class NdpState : IDADProtocol
     // startSolicitingRouters starts soliciting routers (RFC 4861 section 6.3.7).
     internal void StartSolicitingRouters()
     {
-        if (_rtrSolicitTimer is not null)
+        if (_rtrSolicitTimer is { Timer: not null })
         {
             return;
         }
@@ -1238,7 +1240,7 @@ internal sealed class NdpState : IDADProtocol
                         StopSolicitingRouters();
                         return;
                     }
-                    _rtrSolicitTimer!.Timer.Reset(Configs.RtrSolicitationInterval);
+                    _rtrSolicitTimer!.Timer!.Reset(Configs.RtrSolicitationInterval);
                 }
             }
             finally
@@ -1246,6 +1248,23 @@ internal sealed class NdpState : IDADProtocol
                 pkt.DecRef();
             }
         });
+    }
+
+    /// <summary>
+    /// Starts router solicitation again on a restored endpoint whose
+    /// solicitation was in progress at the checkpoint (Go: the end of
+    /// ndpState.restore). The caller holds the endpoint's Mu.
+    /// </summary>
+    internal void RestoreRouterSolicitation()
+    {
+        if (_rtrSolicitTimer is { } t && !t.Done.Value)
+        {
+            _rtrSolicitTimer = null;
+            if (_ep.Enabled())
+            {
+                StartSolicitingRouters();
+            }
+        }
     }
 
     // forwardingChanged starts or stops router solicitation after a change
@@ -1269,11 +1288,11 @@ internal sealed class NdpState : IDADProtocol
 
     internal void StopSolicitingRouters()
     {
-        if (_rtrSolicitTimer is not { } t)
+        if (_rtrSolicitTimer is not { Timer: { } timer } t)
         {
             return;
         }
-        t.Timer.Stop();
+        timer.Stop();
         t.Done.Value = true;
         _rtrSolicitTimer = null;
     }

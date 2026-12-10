@@ -337,6 +337,51 @@ internal static class KernelSaveScenario
             "sleep 2500",
             "sock close 0",
         ],
+        // Router solicitation of a veth pair (mcastsave_golden_test.go).
+        "netrs" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 16 1541 1 000000000000000000000000000000000a0003007665746830000000340012800900010076657468000000002400028020000180000000000000000000000000000000000a0003007665746831000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 2 0218000002000000080002000a0a0001080001000a0a0001",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 3 0218000003000000080002000a0a0002080001000a0a0002",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 4 00000000020000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 5 00000000030000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 6 00000000030000000000000001000000",
+            "sock recvx 0 0 8192",
+            "sleep 1500000100",
+            "sock close 0",
+        ],
+        // IGMPv1 timers and a scheduled IGMP report of a veth pair (mcastsave_golden_test.go).
+        "netmcast" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 16 1541 1 000000000000000000000000000000000a0003007665746830000000340012800900010076657468000000002400028020000180000000000000000000000000000000000a0003007665746831000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 2 0218000002000000080002000a090001080001000a090001",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 3 0218000003000000080002000a090002080001000a090002",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 4 00000000020000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 5 00000000030000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sleep 10000000100",
+            "sock socket 2 2 0",
+            "sock setopt 1 0 35 ef0102030a09000102000000",
+            "sleep 1300",
+            "sock socket 2 3 255",
+            "sock setopt 2 1 25 766574683100",
+            "sock send 2 0 4600002012340000010228980a090002e0000001940400001100eeff00000000 in:224.0.0.1:0",
+            "sleep 10000001500",
+            "sock close 0",
+        ],
         // A veth pair saved while down, with static neighbors on veth0 (vethsave_golden_test.go).
         "netveth" =>
         [
@@ -674,6 +719,24 @@ internal static class KernelSaveScenario
             "sock recv 2 0 64",
             "sock recv 2 0 64",
             "sock recv 2 0 64",
+        ],
+        "netrs" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 26 769 1 0a0000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+        ],
+        "netmcast" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 26 769 1 0a0000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
         ],
         "netveth" =>
         [
@@ -1080,8 +1143,8 @@ internal static class KernelSaveScenario
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
         // IPv4 ICMP errors need a nonzero header ID, which a random source of
         // zeros never gives (Go kernelLoSecureRNG).
-        Stream? secureRNG = name == "neterrq" ? new ZeroStream(1) : null;
-        Func<Gvx.Sentry.Kernel.Auth.UserNamespace, Gvx.Sentry.Inet.Namespace>? netns = KernelSaveNet.HasNet(name) ? userNS => KernelSaveNet.LoNetNS(userNS, f.Sched!, secureRNG) : null;
+        Stream? secureRNG = name is "neterrq" or "netmcast" or "netrs" ? new ZeroStream(1) : null;
+        Func<Gvx.Sentry.Kernel.Auth.UserNamespace, Gvx.Sentry.Inet.Namespace>? netns = KernelSaveNet.HasNet(name) ? userNS => KernelSaveNet.LoNetNS(userNS, f.Sched!, secureRNG, KernelSaveNet.Protocols(name)) : null;
         if (name == "hostinet")
         {
             netns = KernelSaveNet.HostinetNetNS;
