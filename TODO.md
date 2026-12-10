@@ -444,7 +444,7 @@ Ported: 365 of 371 packages, 823641 of 911460 non-test Go lines (90.37%).
 - [x] `pkg/sentry/devices/rdmaproxy/efaproxy` (74 lines): `Gvx.Sentry/Devices/Rdmaproxy/Efaproxy/`
 - [x] `pkg/sentry/devices/rdmaproxy/genericproxy` (51 lines): `Gvx.Sentry/Devices/Rdmaproxy/Genericproxy/`
 - [x] `pkg/sentry/devices/tpuproxy` (246 lines): `Gvx.Sentry/Devices/Tpuproxy/ (TPUv4 and TPUv5 registration, seccomp rules)`
-- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine with usertrap State, Windows host engine, pure logic); remaining: arm64 engine paths, Switch benchmark gate, engine runs on Windows CI`
+- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux engine for amd64 with usertrap State and for arm64, selected at run time, with the arm64 stub, trampoline page, register helpers, pointer authentication, and store emulation pinned by goldens; Windows host engine; pure logic); remaining: a run of the arm64 engine on a linux/arm64 runner (SystrapLinuxArm64GoldenTests.EngineArm64), Switch benchmark gate, engine runs on Windows CI`
 - [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
 - [x] `pkg/sentry/socket/netstack/packetmmap` (885 lines): `Gvx.Sentry/Socket/Netstack/Packetmmap/`
 - [ ] `pkg/sentry/state` (398 lines): partial, `Gvx.Control/Sentry/State/State.cs (SaveOpts.Save with pages files and filesystem bundles, save status, and BeforeResume); remaining: SaveOpts.ValidateMetadata does not reach the filesystems (Go passes vfs.PrepareSaveOptions to PrepareSave, where the gofer refreshes the metadata of regular files whose cached metadata is not authoritative)`

@@ -256,7 +256,17 @@ internal sealed class FastPath
         // Thread.Sleep has millisecond granularity; nanosleep keeps Go's period.
         s_sleepTs[0] = ns / 1_000_000_000;
         s_sleepTs[1] = ns % 1_000_000_000;
-        Gvx.Interop.Posix.Syscall6(Nr.Nanosleep, (ulong)Marshal.UnsafeAddrOfPinnedArrayElement(s_sleepTs, 0), 0, 0, 0, 0, 0);
+        ulong ts = (ulong)Marshal.UnsafeAddrOfPinnedArrayElement(s_sleepTs, 0);
+        if (LinuxArch.IsArm64)
+        {
+            // arm64 has no nanosleep; Linux nanosleep is a relative
+            // clock_nanosleep on CLOCK_MONOTONIC.
+            Gvx.Interop.Posix.Syscall6(NrArm64.ClockNanosleep, 1, 0, ts, 0, 0, 0);
+        }
+        else
+        {
+            Gvx.Interop.Posix.Syscall6(NrAmd64.Nanosleep, ts, 0, 0, 0, 0, 0);
+        }
     }
 
     private static int GetBackoff(int recentFailures) => 1 << recentFailures;

@@ -12,7 +12,6 @@ using Gvx.Sentry.Platform.Systrap.Sysmsg;
 using Gvx.Syncevent;
 using EventWaiter = Gvx.Syncevent.Waiter;
 using SysmsgPkg = Gvx.Sentry.Platform.Systrap.Sysmsg.Sysmsg;
-using ThreadContext = Gvx.Sentry.Platform.Systrap.Sysmsg.ThreadContextAmd64;
 
 namespace Gvx.Sentry.Platform.Systrap;
 
@@ -74,13 +73,50 @@ internal sealed class SharedContext
         SharedAddr = sharedAddr;
     }
 
-    /// <summary>The shared ThreadContext.</summary>
-    public ref ThreadContext Shared => ref HostMemory.Ref<ThreadContext>(SharedAddr);
+    /// <summary>The shared ThreadContext of an amd64 host.</summary>
+    public ref ThreadContextAmd64 SharedAmd64 => ref HostMemory.Ref<ThreadContextAmd64>(SharedAddr);
+
+    /// <summary>The shared ThreadContext of an arm64 host.</summary>
+    public ref ThreadContextArm64 SharedArm64 => ref HostMemory.Ref<ThreadContextArm64>(SharedAddr);
+
+    /// <summary>The fields after the registers of the shared ThreadContext.</summary>
+    public ref ThreadContextTail Tail => ref HostMemory.Ref<ThreadContextTail>(SharedAddr + s_tailOffset);
+
+    /// <summary>The FP state of the shared ThreadContext; it starts both layouts.</summary>
+    public Span<byte> FPState => SharedAmd64.FPState;
+
+    /// <summary>Initializes the shared ThreadContext (Go: ThreadContext.Init).</summary>
+    public void InitShared(uint initialThreadID)
+    {
+        if (LinuxArch.IsArm64)
+        {
+            SharedArm64.Init(initialThreadID);
+        }
+        else
+        {
+            SharedAmd64.Init(initialThreadID);
+        }
+    }
+
+    /// <summary>The offset of the tail in the ThreadContext of the host.</summary>
+    private static readonly nint s_tailOffset = TailOffset(LinuxArch.IsArm64);
+
+    /// <summary>The offset of the tail in the ThreadContext of an architecture.</summary>
+    internal static nint TailOffset(bool arm64)
+    {
+        if (arm64)
+        {
+            var a = new ThreadContextArm64[1];
+            return Unsafe.ByteOffset(ref Unsafe.As<ThreadContextArm64, byte>(ref a[0]), ref Unsafe.As<ThreadContextTail, byte>(ref a[0].Tail));
+        }
+        var tc = new ThreadContextAmd64[1];
+        return Unsafe.ByteOffset(ref Unsafe.As<ThreadContextAmd64, byte>(ref tc[0]), ref Unsafe.As<ThreadContextTail, byte>(ref tc[0].Tail));
+    }
 
     private static nint StateOffset()
     {
-        var tc = new ThreadContext[1];
-        return Unsafe.ByteOffset(ref Unsafe.As<ThreadContext, byte>(ref tc[0]), ref Unsafe.As<ContextState, byte>(ref tc[0].Tail.State));
+        var t = new ThreadContextTail[1];
+        return TailOffset(LinuxArch.IsArm64) + Unsafe.ByteOffset(ref Unsafe.As<ThreadContextTail, byte>(ref t[0]), ref Unsafe.As<ContextState, byte>(ref t[0].State));
     }
 
     public override string ToString() => ContextID.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -117,9 +153,9 @@ internal sealed class SharedContext
                 return SystrapErr.DeadSubprocess;
             }
             // Mark the context, so the next executor does not start it.
-            Interlocked.Exchange(ref Shared.Tail.Interrupt, 1);
+            Interlocked.Exchange(ref Tail.Interrupt, 1);
             // Read ThreadID once: the guest can write shared memory.
-            uint threadID = Volatile.Read(ref Shared.Tail.ThreadID);
+            uint threadID = Volatile.Read(ref Tail.ThreadID);
             if (threadID == Subprocess.InvalidThreadID)
             {
                 return SystrapErr.NoStubThread;
@@ -169,31 +205,31 @@ internal sealed class SharedContext
         }
     }
 
-    public ContextState State() => Shared.Tail.GetState();
+    public ContextState State() => Tail.GetState();
 
-    public void SetState(ContextState state) => Shared.Tail.SetState(state);
+    public void SetState(ContextState state) => Tail.SetState(state);
 
-    public void SetInterrupt() => Volatile.Write(ref Shared.Tail.Interrupt, 1);
+    public void SetInterrupt() => Volatile.Write(ref Tail.Interrupt, 1);
 
-    public void ClearInterrupt() => Volatile.Write(ref Shared.Tail.Interrupt, 0);
+    public void ClearInterrupt() => Volatile.Write(ref Tail.Interrupt, 0);
 
-    public void SetFPStateChanged() => Volatile.Write(ref Shared.FPStateChanged, 1);
+    public void SetFPStateChanged() => Volatile.Write(ref SharedAmd64.FPStateChanged, 1) /* the same offset in both layouts */;
 
-    public uint ThreadID() => Volatile.Read(ref Shared.Tail.ThreadID);
+    public uint ThreadID() => Volatile.Read(ref Tail.ThreadID);
 
     /// <summary>Turns on the polling mode of the Sentry; call it before queueing (Go: enableSentryFastPath).</summary>
-    public void EnableSentryFastPath() => Volatile.Write(ref Shared.Tail.SentryFastPath, 1);
+    public void EnableSentryFastPath() => Volatile.Write(ref Tail.SentryFastPath, 1);
 
     /// <summary>Turns off the polling mode of the Sentry (Go: disableSentryFastPath).</summary>
-    public void DisableSentryFastPath() => Volatile.Write(ref Shared.Tail.SentryFastPath, 0);
+    public void DisableSentryFastPath() => Volatile.Write(ref Tail.SentryFastPath, 0);
 
     /// <summary>Whether a stub thread picked the context up (Go: isAcked).</summary>
-    public bool IsAcked() => Volatile.Read(ref Shared.Tail.AckedTime) != 0;
+    public bool IsAcked() => Volatile.Read(ref Tail.AckedTime) != 0;
 
     /// <summary>The ticks between queueing and the pickup by a stub thread (Go: getAckedTimeDiff).</summary>
     private ulong GetAckedTimeDiff()
     {
-        ulong ackedAt = Volatile.Read(ref Shared.Tail.AckedTime);
+        ulong ackedAt = Volatile.Read(ref Tail.AckedTime);
         if (ackedAt < (ulong)StartWaitingTS)
         {
             Log.Infof($"likely memory tampering detected: found a condition where ackedAt ({ackedAt}) < startWaitingTS ({(ulong)StartWaitingTS})");
@@ -205,7 +241,7 @@ internal sealed class SharedContext
     /// <summary>The ticks since a stub thread changed the state (Go: getStateChangedTimeDiff).</summary>
     private ulong GetStateChangedTimeDiff()
     {
-        ulong changedAt = Volatile.Read(ref Shared.Tail.StateChangedTime);
+        ulong changedAt = Volatile.Read(ref Tail.StateChangedTime);
         ulong now = (ulong)LinuxStub.Cputicks();
         if (now < changedAt)
         {
@@ -217,8 +253,8 @@ internal sealed class SharedContext
 
     public void ResetLatencyMeasures()
     {
-        Volatile.Write(ref Shared.Tail.AckedTime, 0);
-        Volatile.Write(ref Shared.Tail.StateChangedTime, 0);
+        Volatile.Write(ref Tail.AckedTime, 0);
+        Volatile.Write(ref Tail.StateChangedTime, 0);
     }
 
     /// <summary>Records the latencies of both switches (Go: recordLatency).</summary>
@@ -448,8 +484,8 @@ internal static class Dispatcher
     /// <summary>Converts the timeouts into cputicks units (Go: initSleepTimeouts).</summary>
     public static void InitSleepTimeouts()
     {
-        // The nominal TSC frequency (Go: nominalTSCFreq on amd64).
-        const ulong freq = 2UL * 1000 * 1000 * 1000;
+        // cputicksFreq is never zero.
+        ulong freq = LinuxStub.CputicksFreq();
         const ulong nsPerSec = 1000000000;
         DeepSleepTimeout = Math.Max(1, freq * DeepSleepTimeoutNS / nsPerSec);
         HandshakeTimeout = Math.Max(1, freq * HandshakeTimeoutNS / nsPerSec);

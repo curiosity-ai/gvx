@@ -1,6 +1,7 @@
 // Port of pkg/sentry/platform/systrap: syscall_thread.go,
 // syscall_thread_defs.go, syscall_thread_amd64.go,
-// syscall_thread_amd64_xplat.go, syscall_thread_unsafe.go, and
+// syscall_thread_amd64_xplat.go, syscall_thread_arm64.go,
+// syscall_thread_noarch_xplat.go, syscall_thread_unsafe.go, and
 // seccomp_notify_xplat.go.
 //
 // The syscall thread of a stub process runs system calls for the Sentry,
@@ -16,7 +17,6 @@ using Gvx.Sentry.Memmap;
 using Gvx.Sentry.Pgalloc;
 using Gvx.Sentry.Usage;
 using LinuxAbi = Gvx.Abi.Linux;
-using Registers = Gvx.Abi.Amd64.PtraceRegs;
 using SysmsgPkg = Gvx.Sentry.Platform.Systrap.Sysmsg.Sysmsg;
 
 namespace Gvx.Sentry.Platform.Systrap;
@@ -293,6 +293,12 @@ internal sealed class SyscallThread
     /// </summary>
     private Errno SetStubGSBase()
     {
+        if (LinuxArch.IsArm64)
+        {
+            // Go: setStubGSBase of syscall_thread_noarch_xplat.go. Only a
+            // Sentry on amd64 patches the syscall instructions of the stub.
+            return Errno.NOERRNO;
+        }
         Errno e = Thread.SyscallIgnoreInterrupt(in Thread.InitRegs, Nr.ArchPrctl, [LinuxAbi.ARCH_SET_GS, StubAddr], out _);
         if (e != Errno.NOERRNO)
         {
@@ -300,7 +306,7 @@ internal sealed class SyscallThread
             return e;
         }
         // Later ptrace register writes must keep the GS base.
-        Thread.InitRegs.Gs_base = StubAddr;
+        Thread.InitRegs.Amd64.Gs_base = StubAddr;
         return Errno.NOERRNO;
     }
 
@@ -321,7 +327,7 @@ internal sealed class SyscallThread
         return e;
     }
 
-    /// <summary>Starts the request loop of the thread and detaches (Go: detach on amd64).</summary>
+    /// <summary>Starts the request loop of the thread and detaches (Go: detach).</summary>
     public void Detach()
     {
         StubThread p = Thread;
@@ -331,13 +337,7 @@ internal sealed class SyscallThread
         {
             throw new InvalidOperationException($"unable to setmask: {e.Message()}");
         }
-        Registers regs = p.InitRegs;
-        regs.Rsp = 0;
-        regs.R12 = StubAddr;
-        regs.R13 = (ulong)(SentryMessage.State + 1);
-        regs.Rbx = Volatile.Read(ref SeccompNotify) >= 0 ? LinuxStub.RunSeccompLoop : LinuxStub.RunSyscallLoop;
-        // Skip the syscall instruction.
-        regs.Rip += 2;
+        HostRegs regs = LinuxArch.DetachRegs(in p.InitRegs, StubAddr, SentryMessage.State, Volatile.Read(ref SeccompNotify) >= 0);
         e = p.SetRegs(in regs);
         if (e != Errno.NOERRNO)
         {

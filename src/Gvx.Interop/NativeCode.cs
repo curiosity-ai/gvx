@@ -15,4 +15,10 @@ public static unsafe class NativeCode
     /// skips the GC transition, so it costs about as much as the code itself.
     /// </summary>
     public static long CallLeaf(nint entry) => ((delegate* unmanaged[SuppressGCTransition]<long>)entry)();
+
+    /// <summary>
+    /// Calls the function at entry with two 64-bit arguments, as CallLeaf
+    /// does; it returns nothing (flushICache of the arm64 systrap engine).
+    /// </summary>
+    public static void CallLeaf2(nint entry, ulong a, ulong b) => ((delegate* unmanaged[SuppressGCTransition]<ulong, ulong, void>)entry)(a, b);
 }
