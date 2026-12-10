@@ -125,6 +125,18 @@ internal static class TcpipEndpointLoad
         }
     }
 
+    /// <summary>The route information of a model (Go: stack.RouteInfo).</summary>
+    internal static RouteInfo RouteInfoOf(in MS.RouteInfo m) => new()
+    {
+        RemoteAddress = TcpipLoad.Addr(m.routeInfo.RemoteAddress),
+        LocalAddress = TcpipLoad.Addr(m.routeInfo.LocalAddress),
+        LocalLinkAddress = new LinkAddress(m.routeInfo.LocalLinkAddress.Span),
+        NextHop = TcpipLoad.Addr(m.routeInfo.NextHop),
+        NetProto = (NetworkProtocolNumber)m.routeInfo.NetProto,
+        Loop = (PacketLooping)m.routeInfo.Loop,
+        RemoteLinkAddress = new LinkAddress(m.RemoteLinkAddress.Span),
+    };
+
     /// <summary>The live packet buffer of a model.</summary>
     internal static PacketBuffer? Packet(ModelLoader l, MS.PacketBuffer? m)
     {
@@ -136,9 +148,9 @@ internal static class TcpipEndpointLoad
         {
             return live;
         }
-        if (m.tuple is not null || m.Owner is not null)
+        if (m.tuple is not null)
         {
-            throw new StateException("packets with conntrack tuples or owners are not restored by the port");
+            throw new StateException("packets with conntrack tuples are not restored by the port");
         }
         if (m.packetBufferRefs.refCount.value != 1)
         {
@@ -156,16 +168,7 @@ internal static class TcpipEndpointLoad
         p.NetworkProtocolNumber = (NetworkProtocolNumber)m.NetworkProtocolNumber;
         p.TransportProtocolNumber = (TransportProtocolNumber)m.TransportProtocolNumber;
         p.Hash = m.Hash;
-        p.EgressRoute = new RouteInfo
-        {
-            RemoteAddress = TcpipLoad.Addr(m.EgressRoute.routeInfo.RemoteAddress),
-            LocalAddress = TcpipLoad.Addr(m.EgressRoute.routeInfo.LocalAddress),
-            LocalLinkAddress = new LinkAddress(m.EgressRoute.routeInfo.LocalLinkAddress.Span),
-            NextHop = TcpipLoad.Addr(m.EgressRoute.routeInfo.NextHop),
-            NetProto = (NetworkProtocolNumber)m.EgressRoute.routeInfo.NetProto,
-            Loop = (PacketLooping)m.EgressRoute.routeInfo.Loop,
-            RemoteLinkAddress = new LinkAddress(m.EgressRoute.RemoteLinkAddress.Span),
-        };
+        p.EgressRoute = RouteInfoOf(m.EgressRoute);
         p.GSOOptions = new GSO
         {
             Type = (GSOType)m.GSOOptions.Type,
@@ -189,6 +192,7 @@ internal static class TcpipEndpointLoad
             IsForwardedPacket = m.NetworkPacketInfo.IsForwardedPacket,
         };
         p.Mark = m.Mark;
+        p.Owner = (IPacketOwner?)ModelLoad.Iface(l, m.Owner);
         return p;
     }
 

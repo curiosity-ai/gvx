@@ -143,6 +143,21 @@ internal static class TcpipEndpointSave
         }
     }
 
+    /// <summary>The model of a packet's route information (Go: stack.RouteInfo).</summary>
+    internal static MS.RouteInfo RouteInfoModel(RouteInfo r) => new()
+    {
+        routeInfo = new MS.RouteInfo_
+        {
+            RemoteAddress = TcpipSave.Addr(r.RemoteAddress),
+            LocalAddress = TcpipSave.Addr(r.LocalAddress),
+            LocalLinkAddress = r.LocalLinkAddress.Length == 0 ? default : new ByteString(r.LocalLinkAddress.AsSpan().ToArray()),
+            NextHop = TcpipSave.Addr(r.NextHop),
+            NetProto = (uint)r.NetProto,
+            Loop = (byte)r.Loop,
+        },
+        RemoteLinkAddress = r.RemoteLinkAddress.Length == 0 ? default : new ByteString(r.RemoteLinkAddress.AsSpan().ToArray()),
+    };
+
     /// <summary>The model of a packet buffer.</summary>
     internal static MS.PacketBuffer? Packet(ModelSaver s, PacketBuffer? p)
     {
@@ -158,11 +173,8 @@ internal static class TcpipEndpointSave
         {
             throw new StateException("packets with conntrack tuples are not saved by the port");
         }
-        if (p.Owner is not null)
-        {
-            throw new StateException("packets with owners are not saved by the port");
-        }
         m = s.Add(p, new MS.PacketBuffer());
+        m.Owner = s.Iface(p.Owner);
         m.packetBufferRefs = new MS.PacketBufferRefs { refCount = S.I64(p._refs.ReadRefs()) };
         byte[] data = p._buf.Flatten() ?? [];
         m.buf = new StateModel.Buffer.Buffer { data = data.Length == 0 ? null : data, size = p._buf.Size };
@@ -176,20 +188,7 @@ internal static class TcpipEndpointSave
         m.NetworkProtocolNumber = (uint)p.NetworkProtocolNumber;
         m.TransportProtocolNumber = (uint)p.TransportProtocolNumber;
         m.Hash = p.Hash;
-        RouteInfo r = p.EgressRoute;
-        m.EgressRoute = new MS.RouteInfo
-        {
-            routeInfo = new MS.RouteInfo_
-            {
-                RemoteAddress = TcpipSave.Addr(r.RemoteAddress),
-                LocalAddress = TcpipSave.Addr(r.LocalAddress),
-                LocalLinkAddress = r.LocalLinkAddress.Length == 0 ? default : new ByteString(r.LocalLinkAddress.AsSpan().ToArray()),
-                NextHop = TcpipSave.Addr(r.NextHop),
-                NetProto = (uint)r.NetProto,
-                Loop = (byte)r.Loop,
-            },
-            RemoteLinkAddress = r.RemoteLinkAddress.Length == 0 ? default : new ByteString(r.RemoteLinkAddress.AsSpan().ToArray()),
-        };
+        m.EgressRoute = RouteInfoModel(p.EgressRoute);
         GSO g = p.GSOOptions;
         m.GSOOptions = new MS.GSO { Type = (long)g.Type, NeedsCsum = g.NeedsCsum, CsumOffset = g.CsumOffset, MSS = g.MSS, L3HdrLen = g.L3HdrLen, MaxSize = g.MaxSize };
         m.snatDone = p.SnatDone;

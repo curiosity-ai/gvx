@@ -466,6 +466,12 @@ internal sealed partial class KernelTestFixture
                         break;
                 }
             }
+            // Go's synctest.Wait also waits for the goroutines that deliver
+            // veth packets.
+            if (Gvx.Tcpip.Link.Veth.VethPair.InFlight != 0)
+            {
+                ok = false;
+            }
             stable = ok ? stable + 1 : 0;
         }
     }

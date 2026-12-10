@@ -158,14 +158,21 @@ public static partial class TcpipLoad
         }
         MS.NeighborEntry nm = m.mu.neigh;
         var state = (NeighborState)nm.State;
-        if (state == NeighborState.Incomplete)
-        {
-            throw new StateException("incomplete neighbor entries are not restored by the port");
-        }
         live = l.Add(m, new NeighborCacheEntry(c, new NeighborEntry(Addr(nm.Addr), new LinkAddress(nm.LinkAddr.Span), state, Mono(nm.UpdatedAt)), c.State));
         live.IsRouter = m.mu.isRouter;
         live.LocalAddr = Addr(m.mu.localAddr);
         live.Timer = m.mu.timer.done is { } d ? new NudTimer { Done = d.Value } : null;
+        // The packets that wait for the resolution; Stack.Restore queues
+        // them on the NIC again.
+        if (m.mu.pendingPackets.Length != 0)
+        {
+            live.PendingPackets = [];
+            foreach (MS.PendingPacket pp in m.mu.pendingPackets.Span)
+            {
+                live.PendingPackets.Add((TcpipEndpointLoad.RouteInfoOf(pp.routeInfo),
+                    TcpipEndpointLoad.Packet(l, pp.pkt) ?? throw new StateException("a nil packet waits for a neighbor")));
+            }
+        }
         return live;
     }
 
@@ -261,6 +268,7 @@ public static partial class TcpipLoad
                     a._primary.Add(AddressState(l, a, s));
                 }
             }
+            a.PrimaryCap = m.primary.Array is null ? 0 : m.primary.Capacity;
         }
         finally
         {

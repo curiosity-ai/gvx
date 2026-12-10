@@ -290,6 +290,53 @@ internal static class KernelSaveScenario
             "sock close 1",
             "wg keep",
         ],
+        // Dynamic neighbor entries of a veth pair, one Incomplete with waiting datagrams (neighsave_golden_test.go).
+        "netneigh" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 16 1541 1 000000000000000000000000000000000a0003007665746830000000340012800900010076657468000000002400028020000180000000000000000000000000000000000a0003007665746831000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 2 0218000002000000080002000a080001080001000a080001",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 3 0218000003000000080002000a080002080001000a080002",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 4 0218000003000000080002000a080003080001000a080003",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 5 0218000003000000080002000a080004080001000a080004",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 6 0218000003000000080002000a080005080001000a080005",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 7 00000000020000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 8 00000000030000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock socket 2 2 0",
+            "sock setopt 1 1 25 766574683000",
+            "sock socket 2 2 0",
+            "sock bind 2 in:0.0.0.0:9",
+            "sleep 10000000100",
+            "sock send 1 0 6e656967682002 in:10.8.0.2:9",
+            "sleep 1100",
+            "sock send 1 0 6e656967682004 in:10.8.0.4:9",
+            "sleep 1300",
+            "sock send 1 0 6e656967682005 in:10.8.0.5:9",
+            "sleep 46000000300",
+            "sock send 1 0 6e656967682004 in:10.8.0.4:9",
+            "sleep 1500",
+            "sock nl 0 21 5 9 0218000003000000080002000a080004080001000a080004",
+            "sock recvx 0 0 8192",
+            "sleep 5500000700",
+            "sock send 1 0 6e656967682003 in:10.8.0.3:9",
+            "sleep 1900",
+            "sock send 1 0 6e656967682009 in:10.8.0.9:9",
+            "sleep 2100",
+            "sock send 1 0 6e656967682009 in:10.8.0.9:9",
+            "sleep 2300",
+            "sock send 1 0 6e656967682005 in:10.8.0.5:9",
+            "sleep 2500",
+            "sock close 0",
+        ],
         // A veth pair saved while down, with static neighbors on veth0 (vethsave_golden_test.go).
         "netveth" =>
         [
@@ -591,6 +638,43 @@ internal static class KernelSaveScenario
             "wg wgrecv 1",
             "wg keep",
         ],
+        // Dumps the neighbors as the restored timers run (neighsave_golden_test.go).
+        "netneigh" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 30 769 1 020000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sleep 2700",
+            "sock nl 0 20 1029 2 0218000003000000080002000a080009080001000a080009",
+            "sock recvx 0 0 8192",
+            "sleep 1500001700",
+            "sock nl 0 30 769 3 020000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sleep 2500001900",
+            "sock nl 0 30 769 4 020000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sleep 3000002100",
+            "sock nl 0 30 769 5 020000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+        ],
         "netveth" =>
         [
             "sock socket 16 3 0",
@@ -710,6 +794,12 @@ internal static class KernelSaveScenario
         }
         if (!line.StartsWith("sock ", StringComparison.Ordinal))
         {
+            if (line.StartsWith("sleep ", StringComparison.Ordinal))
+            {
+                // The bubble's clock advances only once every goroutine is
+                // idle, such as one that delivers veth packets.
+                f.Quiesce();
+            }
             f.Op(line);
             return;
         }

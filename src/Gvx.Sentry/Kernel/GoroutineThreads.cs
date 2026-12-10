@@ -14,7 +14,12 @@ internal static class GoroutineThreads
     private static readonly Lock s_mu = new();
     private static readonly Stack<Worker> s_idle = new();
 
-    /// <summary>Runs body on an idle pooled thread, or on a new one.</summary>
+    /// <summary>
+    /// Runs body on an idle pooled thread, or on a new one. body runs in the
+    /// caller's execution context, as a new thread's would, not in the one of
+    /// the code that first started the pooled thread, so async locals (such
+    /// as a test's random source) follow the caller.
+    /// </summary>
     public static void Go(System.Action body, string name)
     {
         Worker? w;
@@ -30,17 +35,19 @@ internal static class GoroutineThreads
             th.Start();
             return;
         }
-        w.Start(body);
+        w.Start(body, ExecutionContext.Capture());
     }
 
     private sealed class Worker
     {
         private readonly SemaphoreSlim _wake = new(0);
         public System.Action? Body;
+        private ExecutionContext? _context;
 
-        public void Start(System.Action body)
+        public void Start(System.Action body, ExecutionContext? context)
         {
             Body = body;
+            _context = context;
             _wake.Release();
         }
 
@@ -49,8 +56,17 @@ internal static class GoroutineThreads
             while (true)
             {
                 System.Action body = Body!;
+                ExecutionContext? context = _context;
                 Body = null;
-                body();
+                _context = null;
+                if (context is null)
+                {
+                    body();
+                }
+                else
+                {
+                    ExecutionContext.Run(context, static b => ((System.Action)b!)(), body);
+                }
                 lock (s_mu)
                 {
                     s_idle.Push(this);
