@@ -57,6 +57,8 @@ go run . gorand-cs "$root/src/Gvx.Base/MathRand/RngCooked.g.cs"
 go run . rungvx-cs "$root/src/Gvx.Runsc/Rungvx/Generated/CompletionScripts.g.cs"
 # The custom metrics of netstack.Metrics (oracle/netstackmetricgolden).
 go run . netstack-metrics-cs "$root/src/Gvx.Sentry/Socket/Netstack/Generated/NetstackMetrics.g.cs"
+# The DriverABIInfo tables of nvproxy (oracle/nvabiinfo).
+go run ./nvabiinfo cs "$root/src/Gvx.Sentry/Devices/Nvproxy/Generated/AbiInfo.g.cs"
 # The C# state model of Sentry checkpoints (oracle/stateifycs.go).
 go run . stateify-cs "$root/src/Gvx.Sentry/StateModel/Generated" "$root/oracle/stateify_types.txt"
 (cd "$root" && python3 scripts/tcpip-stats-cs.py src/Gvx.Sentry/Socket/Netstack/TcpipStatsModel.cs)

@@ -1,10 +1,7 @@
 // Port of pkg/sentry/control/state.go: ConvertToStateSaveOpts, Save,
-// PostResume, PostRestore, SaveRestoreExec, and ConfigureSaveRestoreExec,
-// with the guard of state_cuda.go. The cuda-checkpoint hook needs nvproxy,
-// which is not ported; a save that would run it throws
-// NotSupportedException. The TPU hooks of tpu_control.go are not ported: a
-// save or resume that would drive libtpu threads throws
-// NotSupportedException, and other kernels find no TPU tasks, as in Go.
+// PostResume, PostRestore, SaveRestoreExec, and ConfigureSaveRestoreExec.
+// The cuda-checkpoint hooks are in StateCuda.cs and the TPU hooks in
+// TpuControl.cs.
 
 using Gvx.Abi;
 using Gvx.Errors;
@@ -17,6 +14,7 @@ using Gvx.Sentry.State.Stateio;
 using Gvx.Sentry.State.Stateipc;
 using Gvx.Sentry.Vfs;
 using Gvx.Time;
+using Gvx.Timing;
 using CheckpointFilesPkg = Gvx.Sentry.State.CheckpointFiles;
 using FdcollectorAgent = Gvx.Sentry.Fdcollector.Agent;
 using KernelT = Gvx.Sentry.Kernel.Kernel;
@@ -39,7 +37,7 @@ public static class SaveRestoreExecMode
 }
 
 /// <summary>The save and restore control functions of state.go.</summary>
-public static class StateControl
+public static partial class StateControl
 {
     /// <summary>Returned when an RPC's file payload does not hold exactly one file (Go: ErrInvalidFiles).</summary>
     public const string ErrInvalidFiles = "exactly one file must be provided";
@@ -245,13 +243,9 @@ public static class StateControl
     }
 
     // Go: preSave.
-    private static void PreSave(KernelT k, State.SaveOpts o, SaveRestoreExecOpts execOpts)
+    internal static void PreSave(KernelT k, State.SaveOpts o, SaveRestoreExecOpts execOpts)
     {
-        // Go: preSaveTPU.
-        if (HasTPUTasks(k))
-        {
-            throw Metrics.Unported("TPU checkpoint", "tpu_control");
-        }
+        PreSaveTPU(k);
         if (execOpts.Argv != "")
         {
             string[] argv = execOpts.Argv.Split(' ');
@@ -272,44 +266,50 @@ public static class StateControl
                 throw new InvalidOperationException($"failed to exec save/restore binary: {e.Message}", e);
             }
         }
-        PreSaveCuda(o);
-    }
-
-    // Go: preSaveCuda. cuda-checkpoint needs nvproxy.
-    private static void PreSaveCuda(State.SaveOpts o)
-    {
-        if (o.CudaCheckpointPath != "")
-        {
-            throw Metrics.Unported("cuda-checkpoint", "nvproxy");
-        }
+        PreSaveCuda(k, o);
     }
 
     /// <summary>
-    /// Runs after the kernel resumes from a save (Go: PostResume): it runs
-    /// the save/restore binary in resume mode. Precondition: the kernel runs.
+    /// Runs after the kernel resumes from a save (Go: PostResume): it undoes
+    /// the save hooks in reverse order, cuda-checkpoint, the save/restore
+    /// binary in resume mode, then the TPU hooks. Precondition: the kernel
+    /// runs.
     /// </summary>
-    public static void PostResume(KernelT k) => PostResumeOrRestore(k, SaveRestoreExecMode.Resume);
+    public static void PostResume(KernelT k, Timeline? timeline = null)
+    {
+        if (SkipPostHooks(k))
+        {
+            return;
+        }
+        PostResumeCuda(k, timeline);
+        RunSaveRestoreExecAfter(k, SaveRestoreExecMode.Resume);
+        PostResumeTPU(k);
+    }
 
     /// <summary>
-    /// Runs after the kernel is restored (Go: PostRestore): it runs the
-    /// save/restore binary in restore mode. Precondition: the kernel runs.
+    /// Runs after the kernel is restored (Go: PostRestore): cuda-checkpoint,
+    /// the save/restore binary in restore mode, then the TPU hooks.
+    /// Precondition: the kernel runs.
     /// </summary>
-    public static void PostRestore(KernelT k) => PostResumeOrRestore(k, SaveRestoreExecMode.Restore);
-
-    private static void PostResumeOrRestore(KernelT k, string mode)
+    public static void PostRestore(KernelT k, Timeline? timeline = null)
     {
-        if (k.IsPaused())
+        if (SkipPostHooks(k))
         {
-            // The kernel is still paused (Docker pauses before it
-            // checkpoints). The final resume runs the hooks.
             return;
         }
-        if (k.TaskSet()!.IsExiting())
-        {
-            // The kernel was saved without resuming.
-            return;
-        }
-        // The cuda-checkpoint hook pops no state: the port never stores it.
+        PostRestoreCuda(k, timeline);
+        RunSaveRestoreExecAfter(k, SaveRestoreExecMode.Restore);
+        PostRestoreTPU(k);
+    }
+
+    private static bool SkipPostHooks(KernelT k) =>
+        // The kernel is still paused (Docker pauses before it checkpoints;
+        // the final resume runs the hooks), or it was saved without
+        // resuming.
+        k.IsPaused() || k.TaskSet()!.IsExiting();
+
+    private static void RunSaveRestoreExecAfter(KernelT k, string mode)
+    {
         try
         {
             SaveRestoreExec(k, mode);
@@ -318,53 +318,6 @@ public static class StateControl
         {
             throw new InvalidOperationException($"failed to wait for save/restore binary: {e.Message}", e);
         }
-        // Go: postResumeTPU. The port never stores TPU tasks in the
-        // checkpoint state, so it looks for them as Go does without it.
-        if (HasTPUTasks(k))
-        {
-            throw Metrics.Unported("TPU restore", "tpu_control");
-        }
-    }
-
-    // Reports whether Go's findTPUTasks could find a task: a thread named
-    // with the libtpu prefix in a thread group whose leader holds a VFIO
-    // file. Go also parses the name; a name that does not parse counts here,
-    // so the guard errs toward refusing.
-    private static bool HasTPUTasks(KernelT k)
-    {
-        bool found = false;
-        var sctx = k.SupervisorContext();
-        k.TaskSet()!.ForEachThreadGroup((tg, leader) =>
-        {
-            if (found || leader is null)
-            {
-                return;
-            }
-            bool hasTPU = false;
-            leader.WithMuLocked(t => t.FDTable()?.ForEach(sctx, (_, file, _) =>
-            {
-                if (Gvx.Sentry.Devices.Tpuproxy.Vfio.Vfio.IsVFIOFD(file.Impl()))
-                {
-                    hasTPU = true;
-                    return false;
-                }
-                return true;
-            }));
-            if (!hasTPU)
-            {
-                return;
-            }
-            tg.ForEachTaskLocked(t =>
-            {
-                if (t.Name().StartsWith("libtpu", StringComparison.Ordinal))
-                {
-                    found = true;
-                    return false;
-                }
-                return true;
-            });
-        });
-        return found;
     }
 
     /// <summary>

@@ -300,7 +300,7 @@ public sealed class Network
 
         if (args.PauseExternalNetworking)
         {
-            DisableAllNonLoopbackNICs(s);
+            s.DisableAllNonLoopbackNICs();
         }
     }
 
@@ -344,18 +344,6 @@ public sealed class Network
             throw new InvalidOperationException($"invalid interface name {GoText.Quote(gw.Name)} for default route");
         }
         routes.Add(ToTcpipRoute(gw.Route, nicID));
-    }
-
-    // Go: Stack.DisableAllNonLoopbackNICs.
-    private static void DisableAllNonLoopbackNICs(TcpipStack s)
-    {
-        foreach (var (id, info) in s.NICInfo())
-        {
-            if (!info.Flags.Loopback)
-            {
-                s.DisableNIC(id);
-            }
-        }
     }
 
     private static ILinkEndpoint WrapSniffer(CreateLinksAndRoutesArgs args, Microsoft.Win32.SafeHandles.SafeFileHandle[] files, ref int fdOffset, ILinkEndpoint linkEP)

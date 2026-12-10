@@ -42,8 +42,8 @@ public sealed partial class Stack
     /// <summary>The routes kept across save and restore (Go: preservedRoutes).</summary>
     internal List<TcpipRoute>? PreservedRoutes;
 
-    // Go: externalNetworkingDisabled and allowConnectedOnSave, which the port
-    // keeps for checkpoints only.
+    // Go: externalNetworkingDisabled (set by DisableAllNonLoopbackNICs) and
+    // allowConnectedOnSave.
     internal bool ExternalNetworkingDisabled;
     internal bool AllowConnectedOnSave;
 

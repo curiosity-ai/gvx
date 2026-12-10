@@ -556,6 +556,20 @@ public sealed partial class ThreadGroup
         }
     }
 
+    /// <summary>Calls f on each task of tg until it returns false, under the TaskSet read lock (Go: ForEachTask).</summary>
+    public void ForEachTask(Func<Task, bool> f)
+    {
+        Pidns.Owner.Mu.RLock();
+        try
+        {
+            ForEachTaskLocked(f);
+        }
+        finally
+        {
+            Pidns.Owner.Mu.RUnlock();
+        }
+    }
+
     /// <summary>Calls f on each task of tg until it returns false; the TaskSet lock is held (Go: ForEachTaskLocked).</summary>
     public void ForEachTaskLocked(Func<Task, bool> f)
     {
