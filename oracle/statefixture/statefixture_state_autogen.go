@@ -448,6 +448,43 @@ func (w *Waiter) StateAfterLoad(ctx context.Context) {
 	w.afterLoad(ctx)
 }
 
+func (o *Offsets) StateTypeName() string {
+	return "statefixture.Offsets"
+}
+
+func (o *Offsets) StateFields() []string {
+	return []string{
+		"A",
+		"B",
+		"C",
+		"Bytes",
+		"Metas",
+	}
+}
+
+func (o *Offsets) beforeSave() {}
+
+// +checklocksignore
+func (o *Offsets) StateSave(stateSinkObject state.Sink) {
+	o.beforeSave()
+	stateSinkObject.Save(0, &o.A)
+	stateSinkObject.Save(1, &o.B)
+	stateSinkObject.Save(2, &o.C)
+	stateSinkObject.Save(3, &o.Bytes)
+	stateSinkObject.Save(4, &o.Metas)
+}
+
+func (o *Offsets) afterLoad(context.Context) {}
+
+// +checklocksignore
+func (o *Offsets) StateLoad(ctx context.Context, stateSourceObject state.Source) {
+	stateSourceObject.Load(0, &o.A)
+	stateSourceObject.Load(1, &o.B)
+	stateSourceObject.Load(2, &o.C)
+	stateSourceObject.Load(3, &o.Bytes)
+	stateSourceObject.Load(4, &o.Metas)
+}
+
 func init() {
 	state.RegisterStruct((*Leaf)(nil))
 	state.RegisterNoHooks((*Meta)(nil))
@@ -459,4 +496,5 @@ func init() {
 	state.RegisterNoHooks((*Root)(nil))
 	state.RegisterNoHooks((*Extra)(nil))
 	state.RegisterStruct((*Waiter)(nil))
+	state.RegisterNoHooks((*Offsets)(nil))
 }

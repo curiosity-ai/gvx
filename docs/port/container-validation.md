@@ -55,6 +55,7 @@ Every case runs `/bin/sh -c SCRIPT` (bash for debian) with the image's environme
 | `stress` | busybox | 2000 small files, rename, link, and unlink, fsync, a 64 MiB sequential write and copy with `conv=fsync`, random 4 KiB writes and reads, a 1 GiB sparse file, then an awk memory hog killed under `memory.max` (in-sandbox cgroup v2). |
 | `limits` | python | A fork storm under `pids.max` of 40 (39 forks succeed, 61 fail with EAGAIN) and a 128 MiB hog under `memory.max` of 64 MiB (killed with SIGKILL, counted in `memory.events`). Python forks because a busybox shell exits when a fork fails. |
 | `python-ckp`, `redis-ckp`, `postgres-ckp` | python, redis, postgres | Checkpoint and restore: the workload builds state (a dict, a thread, sqlite, a socket pair with data in flight; a populated redis; a postgres table), prints `before`, and waits until it detects the restore; then it checks the state. The steps are `create`, `start`, wait for `before`, `checkpoint`, `delete`, `restore`. |
+| `cgroup-ckp` | busybox | Checkpoint and restore with `--in-sandbox-cgroup=v2`: a child cgroup of the in-sandbox cgroup2 mount with `pids.max`, `memory.max`, and a member process survives the restore; then the workload reads its limits, makes and removes a grandchild, kills the member, and removes the cgroup. |
 
 The matrix: `busybox`, `debian`, `python`, and `postgres` also run with `--directfs=false` (`-lisafs`), on ptrace (`-ptrace`), and both (`-ptrace-lisafs`). `stress` also runs with `--overlay2=none` (writes reach the gofer) with and without directfs.
 

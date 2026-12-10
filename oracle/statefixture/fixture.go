@@ -192,3 +192,15 @@ type Waiter struct {
 func (w *Waiter) afterLoad(ctx context.Context) {
 	logHook(ctx, "waiter:"+w.Name)
 }
+
+// Offsets holds slices that may start inside their backing arrays and
+// end before them, as s[i:j] gives.
+//
+// +stateify savable
+type Offsets struct {
+	A     []int64
+	B     []int64
+	C     []int64
+	Bytes []byte
+	Metas []Meta
+}

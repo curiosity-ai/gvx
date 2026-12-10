@@ -1461,6 +1461,18 @@ var kernelSaveScenarios = []struct {
 		"fs openat 0 route_localnet 0",
 		"sock fread 2 16",
 	}},
+	// A host pipe buffer that a save drained and the application then
+	// partly read: the next save keeps the slice from the unread byte.
+	{"hostpart", []string{
+		"host setup",
+		"host pipe 8 686921",
+		"presave",
+		"sock fread 8 1",
+		"fork 1",
+	}, []string{
+		"sock fread 8 16",
+		"sock fread 8 16",
+	}},
 	// A host directory bound through a hostfs workspace: the goferdirect
 	// scenario's files and fds. PrepareSave stages the open unlinked file
 	// in the workspace; the restore reopens every file in a workspace
@@ -1711,6 +1723,13 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 	}
 	if line == "settle" {
 		f.quiesce()
+		return
+	}
+	if line == "presave" {
+		// A save that the kernel resumes from; its output is dropped.
+		f.quiesce()
+		kernelSave(f.t, f)
+		f.k.BeforeResume(f.k.SupervisorContext())
 		return
 	}
 	if line == "pty open" {

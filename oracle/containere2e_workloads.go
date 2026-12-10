@@ -751,6 +751,32 @@ redis-cli get k2
 redis-cli shutdown nosave || true
 `
 
+// ctCgroupCkpScript keeps a child cgroup of the in-sandbox cgroup2 mount,
+// with pids and memory limits and a member process, across a checkpoint.
+const ctCgroupCkpScript = `set -e
+cg=/sys/fs/cgroup
+echo +pids +memory > $cg/cgroup.subtree_control
+mkdir $cg/work
+echo 64 > $cg/work/pids.max
+echo 33554432 > $cg/work/memory.max
+sh -c 'echo $$ > /sys/fs/cgroup/work/cgroup.procs; exec sleep 1000' &
+kid=$!
+for i in $(seq 100); do [ -s $cg/work/cgroup.procs ] && break; sleep 0.05; done
+echo before
+/.e2e/sandboxprobe ckp-wait
+echo "subtree $(cat $cg/cgroup.subtree_control)"
+echo "pids.max $(cat $cg/work/pids.max) memory.max $(cat $cg/work/memory.max)"
+echo "procs $(wc -l < $cg/work/cgroup.procs) pids.current $(cat $cg/work/pids.current)"
+mkdir $cg/work/sub
+echo "sub controllers $(cat $cg/work/sub/cgroup.controllers)"
+rmdir $cg/work/sub
+kill $kid
+wait $kid || true
+echo "after kill $(wc -l < $cg/work/cgroup.procs)"
+rmdir $cg/work
+echo done
+`
+
 // ctPostgresCkpScript keeps a postgres server with a table across a
 // checkpoint.
 const ctPostgresCkpScript = `set -e
