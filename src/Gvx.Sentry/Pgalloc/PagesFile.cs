@@ -34,6 +34,13 @@ public sealed class LoadOpts
 
     /// <summary>The pages file offset of the next file's pages; LoadFrom advances it.</summary>
     public ulong PagesFileOffset { get; set; }
+
+    /// <summary>
+    /// Called with LoadFrom's error, or null, when loading this file ends.
+    /// Loading is synchronous, so LoadFrom calls it before it returns,
+    /// whether or not it fails.
+    /// </summary>
+    public Action<Exception?>? DoneCallback { get; set; }
 }
 
 /// <summary>Page saving state for one pages file (Go: AsyncPagesFileSave).</summary>
@@ -180,6 +187,16 @@ public sealed class AsyncPagesFileLoad
 
     // Reads fr.Length() bytes at off into mapping, which views fr of df.
     internal void Read(object? df, FileRange fr, ulong off, nint mapping)
+    {
+        // Several MemoryFiles of a filesystem checkpoint may load from one
+        // pages file on different threads.
+        lock (_cs)
+        {
+            ReadLocked(df, fr, off, mapping);
+        }
+    }
+
+    private void ReadLocked(object? df, FileRange fr, ulong off, nint mapping)
     {
         if (_err is not null)
         {

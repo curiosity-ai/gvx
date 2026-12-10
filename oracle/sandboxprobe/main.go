@@ -96,6 +96,14 @@ func main() {
 		ckpWait()
 		return
 	}
+	if len(args) >= 1 && args[0] == "fsckp" {
+		fsckpProbe(args[1:])
+		return
+	}
+	if len(args) == 1 && args[0] == "fsckp-check" {
+		fsckpCheck()
+		return
+	}
 	if len(args) >= 1 && args[0] == "ckp" {
 		ckpProbe(args[1:])
 		return

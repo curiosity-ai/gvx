@@ -143,15 +143,15 @@ internal sealed partial class ContainerManager(Loader l)
         Reg<WaitPIDArgs, uint>(Sentryapi.Sentryapi.ContMgrWaitPID, WaitPID, () => j.WaitPIDArgs, () => j.UInt32, () => new WaitPIDArgs());
         Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitCheckpoint, _ => E(WaitCheckpoint), () => j.Empty, () => j.Empty, () => new Empty());
         Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitRestore, _ => E(L.WaitRestore), () => j.Empty, () => j.Empty, () => new Empty());
-        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitFSCheckpoint, _ => throw new InvalidOperationException("filesystem checkpoint is not ported"), () => j.Empty, () => j.Empty, () => new Empty());
-        Reg<WaitFSRestoreArgs, Empty>(Sentryapi.Sentryapi.ContMgrWaitFSRestore, _ => new Empty(), () => j.WaitFSRestoreArgs, () => j.Empty, () => new WaitFSRestoreArgs());
+        Reg<Empty, Empty>(Sentryapi.Sentryapi.ContMgrWaitFSCheckpoint, _ => E(WaitFSCheckpoint), () => j.Empty, () => j.Empty, () => new Empty());
+        Reg<WaitFSRestoreArgs, Empty>(Sentryapi.Sentryapi.ContMgrWaitFSRestore, a => E(() => WaitFSRestore(a)), () => j.WaitFSRestoreArgs, () => j.Empty, () => new WaitFSRestoreArgs());
         Reg<SignalArgs, Empty>(Sentryapi.Sentryapi.ContMgrSignal, a => E(() => Signal(a)), () => j.SignalArgs, () => j.Empty, () => new SignalArgs());
         Reg<CreateTraceSessionArgs, Empty>(Sentryapi.Sentryapi.ContMgrCreateTraceSession, a => E(() => CreateTraceSession(a)), () => j.CreateTraceSessionArgs, () => j.Empty, () => new CreateTraceSessionArgs());
         Reg<string, Empty>(Sentryapi.Sentryapi.ContMgrDeleteTraceSession, name => E(() => DeleteTraceSession(name)), () => j.String, () => j.Empty, () => "");
         Reg<DrainDentryCacheArgs, Empty>(Sentryapi.Sentryapi.ContMgrDrainDentryCache, a => E(() => DrainDentryCache(a)), () => j.DrainDentryCacheArgs, () => j.Empty, () => new DrainDentryCacheArgs());
         Reg<MountArgs, Empty>(Sentryapi.Sentryapi.ContMgrMount, a => E(() => Mount(a)), () => j.MountArgs, () => j.Empty, () => new MountArgs());
         Reg<string, long>(Sentryapi.Sentryapi.ContMgrContainerRuntimeState, cid => (long)ContainerRuntimeState(cid), () => j.String, () => j.Int64, () => "");
-        Reg<FSSaveArgs, Empty>(Sentryapi.Sentryapi.ContMgrFSSave, _ => throw new InvalidOperationException("filesystem checkpoint is not ported"), () => j.FSSaveArgs, () => j.Empty, () => new FSSaveArgs());
+        Reg<FSSaveArgs, Empty>(Sentryapi.Sentryapi.ContMgrFSSave, a => E(() => FSSave(a)), () => j.FSSaveArgs, () => j.Empty, () => new FSSaveArgs());
         Reg<Empty, Savings>(Sentryapi.Sentryapi.ContMgrGetSavings, _ => GetSavings(), () => j.Empty, () => j.Savings, () => new Empty());
         Reg<CreateLinksAndRoutesArgs, Empty>(Sentryapi.Sentryapi.ContMgrSetNetworkArgs, a => E(() => SetNetworkArgs(a)), () => j.CreateLinksAndRoutesArgs, () => j.Empty, () => new CreateLinksAndRoutesArgs());
         Reg<Empty, CreateLinksAndRoutesArgs>(Sentryapi.Sentryapi.ContMgrGetNetworkConfig, _ => GetNetworkConfig(), () => j.Empty, () => j.CreateLinksAndRoutesArgs, () => new Empty());
@@ -278,6 +278,10 @@ internal sealed partial class ContainerManager(Loader l)
         }
         if (args.IsRootfsUpperTarFilePresent)
         {
+            if (L.FsRestore is not null)
+            {
+                throw new InvalidOperationException("rootfs upper tar file is mutually exclusive with filesystem checkpoint restore");
+            }
             expectedFDs++;
         }
         var goferFiles = args.Files ?? [];
@@ -383,6 +387,62 @@ internal sealed partial class ContainerManager(Loader l)
     {
         L.K.Unpause();
         StateControl.PostResume(L.K);
+    }
+
+    /// <summary>Waits for the next filesystem checkpoint and throws its error (Go: WaitFSCheckpoint).</summary>
+    public void WaitFSCheckpoint()
+    {
+        Log.Debugf($"containerManager.WaitFSCheckpoint");
+        Exception? err = L.K.WaitForFSSave();
+        Log.Debugf($"containerManager.WaitFSCheckpoint done, err = {(err is null ? "<nil>" : err.Message)}");
+        if (err is not null)
+        {
+            throw err as InvalidOperationException ?? new InvalidOperationException(err.Message, err);
+        }
+    }
+
+    /// <summary>Waits for the container's filesystems to be restored (Go: WaitFSRestore).</summary>
+    public void WaitFSRestore(WaitFSRestoreArgs args)
+    {
+        Log.Debugf($"containerManager.WaitFSRestore");
+        Exception? err = null;
+        try
+        {
+            L.FsRestore.WaitOrFail(args.CID);
+        }
+        catch (InvalidOperationException e)
+        {
+            err = e;
+        }
+        Log.Debugf($"containerManager.WaitFSRestore done, err = {(err is null ? "<nil>" : err.Message)}");
+        if (err is not null)
+        {
+            throw err;
+        }
+    }
+
+    /// <summary>Saves a filesystem checkpoint (Go: FSSave).</summary>
+    public void FSSave(FSSaveArgs args)
+    {
+        Log.Debugf($"containerManager.FSSave");
+        Gvx.Sentry.Kernel.FSSaveOpts kopts;
+        try
+        {
+            kopts = Loader.ConvertToKernelFSSaveOpts(args);
+        }
+        catch (InvalidOperationException e)
+        {
+            L.K.SignalAllFSSaveWaiters(e);
+            throw;
+        }
+        try
+        {
+            L.K.FSSave(L.K.SupervisorContext(), kopts);
+        }
+        catch (Exception e) when (e is IOException or Gvx.State.StateException or NotSupportedException)
+        {
+            throw new InvalidOperationException(e.Message, e);
+        }
     }
 
     /// <summary>Waits for the kernel to be checkpointed and throws its error (Go: WaitCheckpoint).</summary>

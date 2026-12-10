@@ -238,6 +238,7 @@ internal sealed class Restorer
             var fdmap = new Dictionary<ResourceID, int>();
             var mfmap = new Dictionary<ResourceID, MemoryFile>();
             var sharedMfs = new HashSet<string>(StringComparer.Ordinal);
+            var fsCheckpointedMfs = new HashSet<ResourceID>();
             bool cleanFDs = true;
             try
             {
@@ -250,7 +251,7 @@ internal sealed class Restorer
                     }
                     try
                     {
-                        l.ConfigureRestore(cont, fdmap, mfmap, sharedMfs);
+                        l.ConfigureRestore(cont, fdmap, mfmap, sharedMfs, fsCheckpointedMfs);
                     }
                     catch (Exception e) when (e is InvalidOperationException or NotSupportedException)
                     {
@@ -293,6 +294,10 @@ internal sealed class Restorer
             ctx = Gvx.Context.WithValue(ctx, Gvx.Sentry.Vfs.Vfs.CtxRestoreFilesystemFDMap, (IReadOnlyDictionary<ResourceID, int>)fdmap);
             ctx = Gvx.Sentry.Pgalloc.MemoryFile.WithMemoryFileMap(ctx, mfmap);
             ctx = Gvx.Context.WithValue(ctx, Gvx.Devutil.Devutil.ContextID.CtxDevGoferClientProvider, new KernelDevGoferProvider(l.K));
+            if (l.FsRestore is not null)
+            {
+                ctx = KernelT.WithFSRestore(ctx, fsCheckpointedMfs);
+            }
             AsyncMFLoader?.KickoffPrivate(ctx, mfmap);
             ctx = l.PrepareNvproxyRestoreContextLocked(ctx, Metadata);
             ctx = l.PrepareTPURestoreContextLocked(ctx, Metadata);
@@ -622,9 +627,15 @@ internal sealed partial class ContainerManager
             try
             {
                 L.LifecycleCPUs.HoldForRestore();
-                if (o.SplitFSRestore)
+                // A sandbox created with filesystem restore files must do a
+                // split filesystem restore, and only such a sandbox can.
+                if ((L.FsRestore is not null) != o.SplitFSRestore)
                 {
-                    throw new InvalidOperationException("split filesystem restore requested, but sandbox was created without filesystem restore files");
+                    if (o.SplitFSRestore)
+                    {
+                        throw new InvalidOperationException("split filesystem restore requested, but sandbox was created without filesystem restore files");
+                    }
+                    throw new InvalidOperationException("filesystem restore files were donated during sandbox creation, but split filesystem restore was not requested");
                 }
                 if ((o.Files?.Length ?? 0) == 0)
                 {
@@ -1077,7 +1088,7 @@ public sealed partial class Loader
     /// Adds the restore descriptors of a container's gofer mounts to fdmap
     /// (Go: containerMounter.configureRestore). Callers hold Mu.
     /// </summary>
-    internal void ConfigureRestore(ContainerInfo cont, Dictionary<ResourceID, int> fdmap, Dictionary<ResourceID, MemoryFile> mfmap, HashSet<string> sharedMfs)
+    internal void ConfigureRestore(ContainerInfo cont, Dictionary<ResourceID, int> fdmap, Dictionary<ResourceID, MemoryFile> mfmap, HashSet<string> sharedMfs, HashSet<ResourceID> fsCheckpointedMfs)
     {
         ContainerMounter c = NewContainerMounter(cont);
         // The rootfs always takes a gofer descriptor.
@@ -1085,8 +1096,21 @@ public sealed partial class Loader
         fdmap[rootKey] = c.GoferFDs.Remove();
         if (c.GoferMountConfs[0].IsFilestorePresent())
         {
-            // Go also loads a filesystem checkpoint here; the port has none.
-            mfmap[rootKey] = CreatePrivateMemoryFile(c.GoferFilestoreFDs.RemoveAsFD(), rootKey);
+            MemoryFile mf;
+            bool loaded;
+            try
+            {
+                (mf, loaded) = CreatePrivateMemoryFile(c.GoferFilestoreFDs.RemoveAsFD(), rootKey, c.ContainerID, FsRestore);
+            }
+            catch (InvalidOperationException e)
+            {
+                throw new InvalidOperationException($"failed to create private memory file for mount rootfs: {e.Message}", e);
+            }
+            mfmap[rootKey] = mf;
+            if (loaded)
+            {
+                fsCheckpointedMfs.Add(rootKey);
+            }
         }
         // PrepareMounts takes the remaining descriptors for submounts.
         List<MountInfo> mounts = PrepareMounts(c, c.Conf);
@@ -1114,7 +1138,21 @@ public sealed partial class Loader
             {
                 HostFD filestore = submount.FilestoreFD;
                 submount.FilestoreFD = null;
-                mfmap[key] = CreatePrivateMemoryFile(filestore, key);
+                MemoryFile mf;
+                bool loaded;
+                try
+                {
+                    (mf, loaded) = CreatePrivateMemoryFile(filestore, key, c.ContainerID, FsRestore);
+                }
+                catch (InvalidOperationException e)
+                {
+                    throw new InvalidOperationException($"failed to create private memory file for mount {GoText.Quote(submount.Mount.Destination)}: {e.Message}", e);
+                }
+                mfmap[key] = mf;
+                if (loaded)
+                {
+                    fsCheckpointedMfs.Add(key);
+                }
             }
         }
     }

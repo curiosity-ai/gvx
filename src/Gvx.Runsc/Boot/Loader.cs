@@ -456,9 +456,23 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
         }
         args.StartupTimer.Reached("GOMAXPROCS set");
 
+        l.FsSaveFDs = args.FSSaveFDs.Length == 0 ? null : [.. args.FSSaveFDs];
+        l.FsSaveCheckpointGofer = args.FSSaveCheckpointGofer;
+
+        // Start filesystem checkpoint restore as soon as possible to
+        // maximize parallel loading.
         if (args.FSRestoreFDs.Length != 0)
         {
-            throw new InvalidOperationException("failed to set up filesystem checkpoint restore: filesystem checkpoint restore is not ported");
+            List<FsRestoreOpts> fsrOpts;
+            try
+            {
+                fsrOpts = MakeFSRestoreOpts(args, numCPU);
+            }
+            catch (InvalidOperationException e)
+            {
+                throw new InvalidOperationException($"failed to set up filesystem checkpoint restore: {e.Message}", e);
+            }
+            l.FsRestore = FsRestore.Start(fsrOpts);
         }
 
         string containerName = l.RegisterContainer(args.Spec, args.ID);
@@ -532,6 +546,10 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
 
         if (args.RootfsUpperTarFD >= 0)
         {
+            if (l.FsRestore is not null)
+            {
+                throw new InvalidOperationException("rootfs upper tar file is mutually exclusive with filesystem checkpoint restore");
+            }
             l.Root.RootfsUpperTarFD = HostFD.New(args.RootfsUpperTarFD);
         }
 
@@ -1096,6 +1114,10 @@ public sealed partial class Loader : Gvx.Sentry.Inet.INetworkArgs
                 Cgroup2Mount = null;
             }
         }
+        // Wake up all filesystem checkpoint waiters before the controller
+        // stops, since its stop waits for every pending RPC.
+        K.SignalAllFSSaveWaiters(new InvalidOperationException("Loader destroyed"));
+
         // Stop the control server. This indirectly stops long-running control operations.
         _ctrl.Stop();
         // Release all kernel resources. Kernel.Release is not ported; killing
