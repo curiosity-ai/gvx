@@ -919,10 +919,14 @@ public sealed partial class Sandbox
             GetFilesystemOptions = new GetFilesystemOptions
             {
                 Data = "",
-                InternalData = new Gvx.Sentry.Fsimpl.Hostfs.InternalFilesystemOptions { Workspace = m.Workspace },
+                InternalData = new Gvx.Sentry.Fsimpl.Hostfs.InternalFilesystemOptions { Workspace = m.Workspace, UniqueID = HostfsUniqueID(m.Mount.GuestPath) },
             },
         });
     }
+
+    // The unique ID of a hostfs mount, the key of its workspace in a
+    // restore (Go: checkpoint.ResourceID{cmp.Or(cfg.Name, "gvx-default"), path}).
+    internal Gvx.Sentry.Checkpoint.ResourceID HostfsUniqueID(string path) => new(_cfg.Name.Length == 0 ? "gvx-default" : _cfg.Name, path);
 
     // Go: mountOverlayUserMount. The lower is a read-only host directory or
     // ext4lite volume; the upper is a tmpfs or a persistent ext4lite volume.
@@ -936,7 +940,7 @@ public sealed partial class Sandbox
             {
                 InternalMount = true,
                 Data = "",
-                InternalData = new Gvx.Sentry.Fsimpl.Hostfs.InternalFilesystemOptions { Workspace = m.Workspace },
+                InternalData = new Gvx.Sentry.Fsimpl.Hostfs.InternalFilesystemOptions { Workspace = m.Workspace, UniqueID = HostfsUniqueID(GvxSdk.OverlayLowerUniqueID(m.Mount.GuestPath)) },
             }, out Filesystem? lowerFS, out Dentry? lowerRootDentry);
             if (err != Errno.NOERRNO)
             {

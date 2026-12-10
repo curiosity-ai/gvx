@@ -1473,6 +1473,39 @@ var kernelSaveScenarios = []struct {
 		"sock fread 8 16",
 		"sock fread 8 16",
 	}},
+	// A host directory bound through a hostfs workspace: the goferdirect
+	// scenario's files and fds. PrepareSave stages the open unlinked file
+	// in the workspace; the restore reopens every file in a workspace
+	// opened in restore mode, and reattaches the staged file.
+	{"hostfs", []string{
+		"hostfs mount",
+		"fs open 0 hfile 0x2",
+		"sock fwrite 0 414243",
+		"fs open 0 hdir 0x10000",
+		"fs open 0 hdir/inner 0",
+		"sock fread 2 1",
+		"fs open 0 new.txt 0x42",
+		"sock fwrite 3 6869",
+		"fs symlink 0 sl hfile",
+		"fs mkdir 0 newdir 0o755",
+		"fs open 0 gone 0x42",
+		"sock fwrite 4 64656164",
+		"fs open 0 gone 0",
+		"fs unlink 0 gone",
+	}, []string{
+		"sock fread 0 32",
+		"sock fread 2 16",
+		"sock fread 5 16",
+		"fs readlink 1 ../sl",
+		"sock fwrite 3 21",
+		"fs openat 1 ../new.txt 0",
+		"sock fread 6 16",
+		"sock fwrite 4 21",
+		"fs stat 1 ../gone",
+		"fs openat 1 inner 0",
+		"sock fread 7 16",
+		"fs openat 1 ../newdir 0x10000",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
@@ -1512,7 +1545,9 @@ func TestGoldenKernelSave(t *testing.T) {
 		kernelShmLastID = 0
 		kernelBubble(t, func(t *testing.T) {
 			f, state := kernelSaveScenario(t, sc.script, kernelSaveNet[sc.name])
+			saved := state
 			state = kernelWriteState(t, dir, sc.name+".state", state)
+			kernelHostfsAfterSave(f, saved, state)
 			kernelExt4WriteImages(f, dir, sc.name)
 			// A restore runs in a fresh process, but tcpip keeps dangling
 			// endpoints, which kernels save, in a process-wide set.
@@ -1535,6 +1570,7 @@ func TestGoldenKernelSave(t *testing.T) {
 				t.Fatal(err)
 			}
 			kernelGoferShutdown()
+			kernelHostfsShutdown()
 			kernelDropDangling()
 		})
 	}
@@ -1605,6 +1641,11 @@ func kernelWriteState(t *testing.T, dir, name string, state []byte) []byte {
 	if strings.HasPrefix(name, "goferdirect.") {
 		mask = func(typ, field string) bool {
 			return kernelProcessGlobalsMask(typ, field) || kernelGoferHostMask(typ, field)
+		}
+	}
+	if strings.HasPrefix(name, "hostfs.") {
+		mask = func(typ, field string) bool {
+			return kernelProcessGlobalsMask(typ, field) || kernelHostfsHostMask(typ, field)
 		}
 	}
 	if err == nil && statecanon.SameGraphMasked(old, state, mask) {
@@ -1713,6 +1754,10 @@ func kernelSaveOp(f *kernelFixture, sf **sockFixture, line string) {
 	}
 	if rest, ok := strings.CutPrefix(line, "gofer "); ok {
 		kernelGoferOp(f, rest)
+		return
+	}
+	if rest, ok := strings.CutPrefix(line, "hostfs "); ok {
+		kernelHostfsOp(f, rest)
 		return
 	}
 	if rest, ok := strings.CutPrefix(line, "ipc "); ok {

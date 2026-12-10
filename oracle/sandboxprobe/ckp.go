@@ -13,6 +13,8 @@ import (
 	"io"
 	"net"
 	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"golang.org/x/sys/unix"
@@ -27,9 +29,20 @@ func ckpClockGap() int64 {
 
 func ckpProbe(args []string) {
 	withTCP := len(args) > 0 && args[0] == "tcp"
-	// With "fs", the probe also changes the root file system, which a
-	// split filesystem checkpoint saves.
+	// With "fs" last, the probe also changes the root file system, which
+	// a split filesystem checkpoint saves.
 	withFS := len(args) > 0 && args[len(args)-1] == "fs"
+	// "bind:DIR" adds files of a host bind mount: a file open with an
+	// offset, and an unlinked file held open, which the save stages.
+	var bindDir string
+	if len(args) > 0 && strings.HasPrefix(args[0], "bind:") {
+		bindDir = strings.TrimPrefix(args[0], "bind:")
+	}
+	var bindF, goneF *os.File
+	bindHead := make([]byte, 5)
+	if bindDir != "" {
+		bindF, goneF = ckpBindBefore(bindDir, bindHead)
+	}
 	if withFS {
 		fsckpWrite()
 	}
@@ -101,6 +114,9 @@ func ckpProbe(args []string) {
 	if withFS {
 		fsckpCheck()
 	}
+	if bindDir != "" {
+		ckpBindAfter(bindDir, bindF, goneF, bindHead)
+	}
 	if withTCP {
 		buf := make([]byte, len("sent-before-checkpoint"))
 		_, err := io.ReadFull(peer, buf)
@@ -115,6 +131,53 @@ func ckpProbe(args []string) {
 		n, err := peer.Read(buf)
 		fmt.Printf("tcp eof %d %v\n", n, err)
 	}
+}
+
+// ckpBindBefore writes DIR/ckp.txt and opens it with an offset, and opens
+// DIR/ckp-gone.txt and unlinks it.
+func ckpBindBefore(dir string, head []byte) (*os.File, *os.File) {
+	fail := func(what string, err error) {
+		fmt.Println("FAIL bind", what+":", err)
+		os.Exit(1)
+	}
+	p := filepath.Join(dir, "ckp.txt")
+	if err := os.WriteFile(p, []byte("bind-before-checkpoint"), 0o644); err != nil {
+		fail("write", err)
+	}
+	f, err := os.Open(p)
+	if err != nil {
+		fail("open", err)
+	}
+	if _, err := io.ReadFull(f, head); err != nil {
+		fail("read", err)
+	}
+	g := filepath.Join(dir, "ckp-gone.txt")
+	if err := os.WriteFile(g, []byte("unlinked-data"), 0o644); err != nil {
+		fail("write gone", err)
+	}
+	gf, err := os.Open(g)
+	if err != nil {
+		fail("open gone", err)
+	}
+	if err := os.Remove(g); err != nil {
+		fail("unlink", err)
+	}
+	return f, gf
+}
+
+// ckpBindAfter reads the rest of both files after the restore, and writes
+// and reads the bound file again.
+func ckpBindAfter(dir string, f, gf *os.File, head []byte) {
+	rest, err := io.ReadAll(f)
+	fmt.Printf("bind fd %q %q %v\n", head, rest, err)
+	gone, err := io.ReadAll(gf)
+	fmt.Printf("bind unlinked %q %v\n", gone, err)
+	_, err = os.Stat(filepath.Join(dir, "ckp-gone.txt"))
+	fmt.Printf("bind gone %v\n", os.IsNotExist(err))
+	p := filepath.Join(dir, "ckp.txt")
+	err = os.WriteFile(p, []byte("bind-after-restore"), 0o644)
+	b, rerr := os.ReadFile(p)
+	fmt.Printf("bind write %v %q %v\n", err, b, rerr)
 }
 
 // ckpWait waits until the sandbox has been restored, prints "restored", and

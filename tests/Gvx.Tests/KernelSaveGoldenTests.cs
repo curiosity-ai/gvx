@@ -11,7 +11,7 @@ namespace Gvx.Tests;
 [Collection(KernelFixtureCollection.Name)]
 public sealed class KernelSaveGoldenTests
 {
-    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds", "gofer", "goferdirect", "whiteout", "overlay", "overlaymf", "eventfd", "hosttty", "procnet", "neterrq", "hostinet", "signalfd", "procsys", "memdev", "sysvshm", "cgroup2", "cgroup2ctl", "cgroup2klog", "sysvsem", "procconf", "sysdev", "acl", "procsysconf", "hostpart"];
+    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds", "gofer", "goferdirect", "whiteout", "overlay", "overlaymf", "eventfd", "hosttty", "procnet", "neterrq", "hostinet", "signalfd", "procsys", "memdev", "sysvshm", "cgroup2", "cgroup2ctl", "cgroup2klog", "sysvsem", "procconf", "sysdev", "acl", "procsysconf", "hostpart", "hostfs"];
 
     /// <summary>
     /// The state model holds every field Go saves: a Go checkpoint loads into
@@ -277,7 +277,24 @@ public sealed class KernelSaveGoldenTests
     /// FDs of the inodes and their mappable files.
     /// </summary>
     internal static Func<string, string, string, string?> MaskOf(string name) =>
-        name == "goferdirect" ? static (t, f, text) => ProcessGlobals(t, f, text) ?? GoferHost(t, f) : ProcessGlobals;
+        name switch
+        {
+            "goferdirect" => static (t, f, text) => ProcessGlobals(t, f, text) ?? GoferHost(t, f),
+            "hostfs" => static (t, f, text) => ProcessGlobals(t, f, text) ?? HostfsHost(t, f),
+            _ => ProcessGlobals,
+        };
+
+    // The fields of a hostfs mount that the host gives (Go
+    // kernelHostfsHostMask): the identity, inode number, times, blocks, and
+    // link count of each host file, the record keys that name identities,
+    // and the names of staged unlinked files, which hold the process ID.
+    private static string? HostfsHost(string type, string field) => (type, field) switch
+    {
+        ("pkg/sentry/fsimpl/hostfs.hostID" or "pkg/sentry/fsimpl/hostfs.fileKey", _) => "*",
+        ("pkg/sentry/fsimpl/hostfs.hostInfo", "atime" or "mtime" or "ctime" or "btime" or "blocks" or "nlink") => "*",
+        ("pkg/sentry/fsimpl/hostfs.inode", "ino" or "savedTmpRel") => "*",
+        _ => null,
+    };
 
     private static string? GoferHost(string type, string field) => (type, field) switch
     {
