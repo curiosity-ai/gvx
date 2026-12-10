@@ -24,6 +24,7 @@ import (
 	"golang.org/x/sys/unix"
 
 	"z.gfire.dev/gvx/pkg/sentry/devices/nvproxy/nvconf"
+	"z.gfire.dev/gvx/pkg/sentry/vfs"
 )
 
 var (
@@ -44,6 +45,16 @@ func ForEachDriverForTest(f func(nvconf.DriverVersion)) {
 func DriverInfoForTest(v nvconf.DriverVersion) (bool, Checksums) {
 	e := abis[v]
 	return e.supported, e.checksums
+}
+
+// FrontendCachedEventsForTest returns the events that fdnotifier cached on a
+// frontend file, and whether fd is one.
+func FrontendCachedEventsForTest(fd *vfs.FileDescription) (uint64, bool) {
+	ffd, ok := fd.Impl().(*frontendFD)
+	if !ok {
+		return 0, false
+	}
+	return ffd.cachedEvents.Load(), true
 }
 
 func handlerName(fn any) string {

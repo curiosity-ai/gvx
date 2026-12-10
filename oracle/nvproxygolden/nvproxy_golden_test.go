@@ -1062,6 +1062,27 @@ func nvSaveScript() []string {
 	return l
 }
 
+// nvWaitCachedEvents waits until fdnotifier has cached the readiness of
+// every frontend file of task 1, which its goroutine delivers outside the
+// bubble: the scripted host's eventfds are writable, so each file caches
+// EventOut once. Without the wait, a save races the delivery.
+func nvWaitCachedEvents(f *kernelFixture) {
+	ctx := f.k.SupervisorContext()
+	for {
+		ready := true
+		f.task(1).FDTable().ForEach(ctx, func(_ int32, file *vfs.FileDescription, _ kernel.FDFlags) bool {
+			if ev, ok := nvproxy.FrontendCachedEventsForTest(file); ok && ev == 0 {
+				ready = false
+			}
+			return true
+		})
+		if ready {
+			return
+		}
+		runtime.Gosched()
+	}
+}
+
 // nvHostMask names the saved host fd numbers of nvproxy files, which the
 // scripted host's eventfds give, and the sentry addresses of captured
 // allocation parameters.
@@ -1148,6 +1169,7 @@ func TestGoldenNvproxySave(t *testing.T) {
 			s.op(t, line)
 		}
 		f.quiesce()
+		nvWaitCachedEvents(f)
 		fmt.Fprintf(w, "> save\n")
 		state := kernelSave(t, f)
 		hostLines(true)
