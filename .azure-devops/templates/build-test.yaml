@@ -1,5 +1,5 @@
-# Builds and tests the port on one machine. Every build-test job of the three
-# OS pipelines runs these steps; the job only picks the pool and the runtime
+# Builds and tests the port on one machine. Every build-test job of the pipeline's
+# OS stages runs these steps; the job only picks the pool and the runtime
 # identifier.
 #
 # The steps follow docs/port/ci.md:

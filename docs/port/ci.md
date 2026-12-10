@@ -1,27 +1,28 @@
 # Continuous Integration
 
-CI and CD for the port run only in Azure DevOps. The pipelines live in
-`.azure-devops/`, one file per host OS, with one job per architecture.
+CI and CD for the port run only in Azure DevOps. One pipeline,
+`.azure-devops/build-test.yaml`, has a stage per host OS and a job per
+machine. The stages and jobs run in parallel, each on its own agent.
 GitHub Actions workflows are not used: the files in `.github/workflows/` are
 the original Go CI, disabled and kept only as a reference.
 
 > [!NOTE]
-> These pipelines have not run yet. Their YAML parses, and every script,
+> This pipeline has not run yet. Their YAML parses, and every script,
 > project, and path they name exists in the repository, but nothing here has
 > been checked on an Azure DevOps agent. The first runs will show what the
 > agents offer (see "Hypervisors" below).
 
-## Pipelines
+## Stages and jobs
 
-| File | Job | Machine |
+| Stage | Job | Machine |
 | :--- | :--- | :--- |
-| `build-test-linux.yaml` | `linux_x64` | Microsoft-hosted `ubuntu-24.04` (x64) |
+| `linux` | `linux_x64` | Microsoft-hosted `ubuntu-24.04` (x64) |
 | | `linux_arm64` | the pool named by the `linuxArm64Pool` parameter |
 | | `oracle` | Microsoft-hosted `ubuntu-24.04`: `go vet`, host golden cross builds, `scripts/gen.sh`, and a clean `git diff` |
 | | `linux_x64_root` | Microsoft-hosted `ubuntu-24.04`: the root-only harnesses under `sudo` |
-| `build-test-windows.yaml` | `windows_x64` | Microsoft-hosted `windows-2025` (x64), plus the whpx steps |
+| `windows` | `windows_x64` | Microsoft-hosted `windows-2025` (x64), plus the whpx steps |
 | | `windows_arm64` | the pool named by the `windowsArm64Pool` parameter |
-| `build-test-macos.yaml` | `macos_x64` | Microsoft-hosted `macOS-15` (Intel) |
+| `macos` | `macos_x64` | Microsoft-hosted `macOS-15` (Intel) |
 | | `macos_arm64` | the hosted image named by `macosArm64VmImage`, or the pool named by `macosArm64Pool` |
 
 The templates in `.azure-devops/templates/` hold the shared steps:
@@ -51,9 +52,9 @@ The agents run as a normal user. Tests whose golden data was recorded as root
 skip there with a reason. Golden steps that need root keep the committed
 data, so the `oracle` job still checks everything else.
 
-## Register the pipelines
+## Register the pipeline
 
-Do this once per pipeline file, three times in all.
+Do this once.
 
 1. In the Azure DevOps project, open **Pipelines**, then **New pipeline**.
 2. Under "Where is your code?", choose **GitHub** and authorize the Azure
@@ -61,12 +62,13 @@ Do this once per pipeline file, three times in all.
    service connection).
 3. Select the repository.
 4. Under "Configure your pipeline", choose **Existing Azure Pipelines YAML
-   file**, pick the branch, and pick the path, for example
-   `/.azure-devops/build-test-linux.yaml`.
-5. Choose **Save** (or **Run**). Rename the pipeline to match the file, for
-   example `gvx build-test linux`.
+   file**, pick the branch, and pick the path
+   `/.azure-devops/build-test.yaml`.
+5. Choose **Save** (or **Run**). Rename the pipeline, for example
+   `gvx build-test`.
 
-Each file triggers on pushes to every branch and on pull requests.
+The pipeline triggers on pushes to every branch and on pull requests. A
+failed job can be rerun alone with **Rerun failed jobs**.
 
 ## arm64 machines
 
