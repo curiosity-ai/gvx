@@ -19,10 +19,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
+	"unsafe"
 
 	"golang.org/x/sys/unix"
 	"z.gfire.dev/gvx/pkg/abi/linux"
@@ -70,6 +74,79 @@ type hostfsSpace struct {
 
 func (s *hostfsSpace) Invalidate(ar hostarch.AddrRange, opts memmap.InvalidateOpts) {
 	s.hs.inval = append(s.hs.inval, fmt.Sprintf("%s:%x-%x", s.name, ar.Start, ar.End))
+}
+
+// hostfsScanMark is the last scan of a watched directory: a scan pass
+// commits a new snapshot map, so the map's address changes on every pass.
+type hostfsScanMark struct {
+	entry reflect.Value // *watchEntry
+	snap  uintptr
+	seen  int
+}
+
+// hostfsField returns the field name of v, which may be unexported.
+func hostfsField(v reflect.Value, name string) reflect.Value {
+	f := v.FieldByName(name)
+	return reflect.NewAt(f.Type(), unsafe.Pointer(f.UnsafeAddr())).Elem()
+}
+
+// hostfsSnap returns the address of the snapshot map of the watch entry e,
+// read under the entry's scan lock, and whether the entry is dead.
+func hostfsSnap(e reflect.Value) (uintptr, bool) {
+	ev := e.Elem()
+	mu := hostfsField(ev, "scanMu").Addr().Interface().(*sync.Mutex)
+	mu.Lock()
+	defer mu.Unlock()
+	dead := hostfsField(ev, "dead").Addr().Interface().(*atomic.Bool).Load()
+	return hostfsField(ev, "snap").Pointer(), dead
+}
+
+// scanMarks returns the watched directories of the open workspaces with
+// their last scans.
+func (hs *hostfsState) scanMarks() []hostfsScanMark {
+	var marks []hostfsScanMark
+	for _, ws := range hs.wss {
+		hw := hostfsField(reflect.ValueOf(ws).Elem(), "watch")
+		mu := hostfsField(hw, "mu").Addr().Interface().(*sync.Mutex)
+		mu.Lock()
+		var entries []reflect.Value
+		it := hostfsField(hw, "entries").MapRange()
+		for it.Next() {
+			entries = append(entries, it.Value())
+		}
+		mu.Unlock()
+		for _, e := range entries {
+			if !hostfsField(e.Elem(), "isDir").Bool() {
+				continue
+			}
+			if snap, dead := hostfsSnap(e); !dead {
+				marks = append(marks, hostfsScanMark{entry: e, snap: snap})
+			}
+		}
+	}
+	return marks
+}
+
+// waitForScans waits until each directory in marks was scanned twice more,
+// so one whole scan began after every earlier host change. An entry that
+// died, or whose scans fail, stops counting; the wait ends after 5 s.
+func (hs *hostfsState) waitForScans(marks []hostfsScanMark) {
+	deadline := time.Now().Add(5 * time.Second)
+	for i := range marks {
+		m := &marks[i]
+		for m.seen < 2 && time.Now().Before(deadline) {
+			snap, dead := hostfsSnap(m.entry)
+			if dead {
+				break
+			}
+			if snap != m.snap {
+				m.snap = snap
+				m.seen++
+				continue
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+	}
 }
 
 // hostfsTreeFile describes one entry of the fixed host tree.
@@ -456,8 +533,14 @@ func (hs *hostfsState) run(line string) (res string) {
 		return vtErr(os.Rename(filepath.Join(hs.base, "ws", f[1]), filepath.Join(hs.base, "ws", f[2])))
 	case "hevents":
 		// The poll backend scans every 200 ms. Three intervals let every
-		// pending scan run before the queue is read.
+		// pending scan run before the queue is read. A pass that a loaded
+		// host stretches delays the next one by three times its length, so
+		// the driver also waits until each watched directory was scanned
+		// twice more (tests/Gvx.Tests/HostfsTestState.cs waits for two more
+		// passes of each poll backend).
+		marks := hs.scanMarks()
 		time.Sleep(700 * time.Millisecond)
+		hs.waitForScans(marks)
 		buf := make([]byte, 4096)
 		n, err := hs.fd(f[1]).Read(ctx, usermem.BytesIOSequence(buf), vfs.ReadOptions{})
 		if err != nil {
