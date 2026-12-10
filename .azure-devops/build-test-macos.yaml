@@ -1,0 +1,71 @@
+trigger:
+- '*'
+
+pr:
+- '*'
+
+# Builds and tests the C# port on macOS, one job per machine:
+#
+#   macos_x64     Microsoft-hosted macOS-15 (Intel x64)
+#   macos_arm64   Apple silicon: a hosted image named by macosArm64VmImage, or
+#                 a pool named by macosArm64Pool
+#
+# The Microsoft-hosted macOS images of Azure DevOps have been Intel x64
+# machines; an Apple silicon image may be offered as a preview under another
+# name. The macos_arm64 job therefore takes either a hosted image name
+# (macosArm64VmImage) or the name of a self-hosted or Managed DevOps Pool with
+# Apple silicon agents (macosArm64Pool). While both are empty, the job is left
+# out of the run. docs/port/ci.md describes how to set it up. The probe step
+# shows which machine the job got (uname -m) and whether Hypervisor.framework
+# is available (kern.hv_support); the port's hvf backend needs Apple silicon,
+# and hosted VMs usually do not expose a hypervisor, so the hvf tests skip
+# with a reason there.
+
+parameters:
+- name: macosArm64VmImage
+  displayName: 'Hosted image for macOS arm64 (empty: use macosArm64Pool)'
+  type: string
+  default: ''
+- name: macosArm64Pool
+  displayName: 'Agent pool for macOS arm64 (empty with no image: skip the job)'
+  type: string
+  default: ''
+# runsc and its sidecars are Linux programs; on macOS the port ships the
+# rungvx CLI and the containerd shim.
+- name: macosTools
+  type: object
+  default:
+  - project: Gvx.Rungvx.Cli
+    exe: rungvx
+    smoke: version
+  - project: Gvx.Gvxshim.Cli
+    exe: containerd-shim-gvx-v2
+    smoke: -v
+
+jobs:
+
+- job: macos_x64
+  displayName: 'osx-x64 build and test'
+  timeoutInMinutes: 180
+  pool:
+    vmImage: 'macOS-15'
+  steps:
+  - template: templates/build-test.yaml
+    parameters:
+      rid: osx-x64
+      tools: ${{ parameters.macosTools }}
+
+- ${{ if or(ne(parameters.macosArm64VmImage, ''), ne(parameters.macosArm64Pool, '')) }}:
+  - job: macos_arm64
+    displayName: 'osx-arm64 build and test'
+    timeoutInMinutes: 240
+    pool:
+      ${{ if ne(parameters.macosArm64VmImage, '') }}:
+        vmImage: ${{ parameters.macosArm64VmImage }}
+      ${{ else }}:
+        name: ${{ parameters.macosArm64Pool }}
+    steps:
+    - template: templates/build-test.yaml
+      parameters:
+        rid: osx-arm64
+        tools: ${{ parameters.macosTools }}
