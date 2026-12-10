@@ -42,6 +42,23 @@ public sealed partial class CgroupsData
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.DynamicBytesFileSetAttr dynamicBytesFileSetAttr = new();
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.checkpointFD.</summary>
+[Savable("pkg/sentry/fsimpl/proc.checkpointFD")]
+public sealed partial class CheckpointFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.NoLockFD NoLockFD;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Kernel? k;
+    public object? inode;
+    public uint countToWaitFor;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue waiters = new();
+    public global::Gvx.ByteString result;
+    public long off;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.checkpointInode.</summary>
 [Savable("pkg/sentry/fsimpl/proc.checkpointInode")]
 public sealed partial class CheckpointInode
@@ -350,6 +367,42 @@ public sealed partial class FilesystemsData
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.fsCheckpointFile.</summary>
+[Savable("pkg/sentry/fsimpl/proc.fsCheckpointFile")]
+public sealed partial class FsCheckpointFile
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DentryMetadataFileDescriptionImpl DentryMetadataFileDescriptionImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.NoLockFD NoLockFD;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Kernel? k;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.FsCheckpointInode? inode;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Waiter.Queue q = new();
+    public global::Gvx.ByteString resultSaved;
+    public long off;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.fsCheckpointInode.</summary>
+[Savable("pkg/sentry/fsimpl/proc.fsCheckpointInode")]
+public sealed partial class FsCheckpointInode
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoStatFS InodeNoStatFS;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoopRefCount InodeNoopRefCount;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotDirectory InodeNotDirectory;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotSymlink InodeNotSymlink;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeWatches InodeWatches;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeFSOwned InodeFSOwned;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Kernel? k;
+    public uint rdevMajor;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.hostnameData.</summary>
 [Savable("pkg/sentry/fsimpl/proc.hostnameData")]
 public sealed partial class HostnameData
@@ -493,6 +546,19 @@ public sealed partial class MaxUserNamespacesData
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.memFD.</summary>
+[Savable("pkg/sentry/fsimpl/proc.memFD")]
+public sealed partial class MemFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.LockFD LockFD;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.MemInode? inode;
+    public global::Gvx.Sentry.StateModel.Sentry.Mm.MemoryManager? mm;
+    public long offset;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.memInode.</summary>
 [Savable("pkg/sentry/fsimpl/proc.memInode")]
 public sealed partial class MemInode
@@ -557,6 +623,34 @@ public sealed partial class MountsData
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.Filesystem? fs;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? task;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.namespaceFD.</summary>
+[Savable("pkg/sentry/fsimpl/proc.namespaceFD")]
+public sealed partial class NamespaceFD
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.LockFD LockFD;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.NamespaceInode? inode;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.namespaceInode.</summary>
+[Savable("pkg/sentry/fsimpl/proc.namespaceInode")]
+public sealed partial class NamespaceInode
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.ImplStatFS implStatFS;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeAttrs InodeAttrs = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNoopRefCount InodeNoopRefCount;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotAnonymous InodeNotAnonymous;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotDirectory InodeNotDirectory;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeNotSymlink InodeNotSymlink;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeWatches InodeWatches;
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.InodeFSOwned InodeFSOwned;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileLocks locks = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.namespaceSymlink.</summary>
@@ -818,6 +912,29 @@ public sealed partial class StatmData
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? task;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.statusFD.</summary>
+[Savable("pkg/sentry/fsimpl/proc.statusFD")]
+public sealed partial class StatusFD
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.StatusFDLowerBase statusFDLowerBase;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DynamicBytesFileDescriptionImpl DynamicBytesFileDescriptionImpl = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.LockFD LockFD;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Proc.StatusInode? inode;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Task? task;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.PIDNamespace? pidns;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.UserNamespace? userns;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.statusFDLowerBase.</summary>
+[Savable("pkg/sentry/fsimpl/proc.statusFDLowerBase")]
+public partial struct StatusFDLowerBase
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/proc.statusInode.</summary>

@@ -269,6 +269,28 @@ internal static class KernelSaveFs
                     output = (st.Mounts.Count - 1).ToString(CultureInfo.InvariantCulture);
                     break;
                 }
+                case "mountprocckpt":
+                {
+                    // A procfs mount whose /proc/gvisor holds both checkpoint
+                    // files, as runsc mounts it with the checkpoint annotations.
+                    Register(f, st, Gvx.Sentry.Fsimpl.Proc.Proc.Name);
+                    var opts = new MountOptions
+                    {
+                        GetFilesystemOptions = new GetFilesystemOptions
+                        {
+                            InternalData = new Gvx.Sentry.Fsimpl.Proc.InternalData { SaveTriggerEnabled = true, FSCheckpointEnabled = true },
+                        },
+                    };
+                    Errors.Errno err = vfsObj.MountDisconnected(t, creds, "", Gvx.Sentry.Fsimpl.Proc.Proc.Name, opts, out Mount? mnt);
+                    if (err != Errors.Errno.NOERRNO)
+                    {
+                        output = Errno(err);
+                        return;
+                    }
+                    st.Mounts.Add(mnt!);
+                    output = (st.Mounts.Count - 1).ToString(CultureInfo.InvariantCulture);
+                    break;
+                }
                 case "pmount":
                 {
                     // As runsc's configureOverlay with a filestore: a tmpfs on

@@ -622,3 +622,10 @@ pkg/sentry/kernel/msgqueue.Message
 *pkg/sentry/fsimpl/hostfs.dentry
 *pkg/sentry/fsimpl/hostfs.regularFD
 *pkg/sentry/fsimpl/hostfs.dirFD
+*pkg/sentry/fsimpl/proc.checkpointFD
+*pkg/sentry/fsimpl/proc.fsCheckpointInode
+*pkg/sentry/fsimpl/proc.fsCheckpointFile
+*pkg/sentry/fsimpl/proc.memFD
+*pkg/sentry/fsimpl/proc.statusFD
+*pkg/sentry/fsimpl/proc.namespaceInode
+*pkg/sentry/fsimpl/proc.namespaceFD
