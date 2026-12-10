@@ -18,6 +18,7 @@ package kernelgolden
 //	fs mknodat <dirfd> <path> <mode> <maj> <min>  create a device file relative to a directory fd
 //	fs overlay <upper> <lower>...             mount an overlay of mounts' roots; print its index
 //	fs pmount <path>                          mount a tmpfs on a private MemoryFile; print its index
+//	fs ckptmount <path>                       mount the tmpfs of c1:<path> from a filesystem checkpoint
 
 import (
 	"encoding/hex"
@@ -128,11 +129,30 @@ func kernelPrivateRestoreContext(f *kernelFixture, ctx context.Context) context.
 		return ctx
 	}
 	mfmap := make(map[checkpoint.ResourceID]*pgalloc.MemoryFile)
+	var fsr map[checkpoint.ResourceID]struct{}
 	for _, p := range paths {
 		mf := kernelNewPrivateMF(f, p)
 		mfmap[mf.ResourceID()] = mf
+		if kernelFSCkptSplit {
+			// A split restore loads the MemoryFiles of the filesystem
+			// checkpoint first, as runsc's createPrivateMemoryFile does.
+			if fsr == nil {
+				fsr = make(map[checkpoint.ResourceID]struct{})
+			}
+			ok, err := kernelFSCkptLoadMF(ctx, mf, p)
+			if err != nil {
+				f.t.Fatalf("loading %s: %v", p, err)
+			}
+			if ok {
+				fsr[mf.ResourceID()] = struct{}{}
+			}
+		}
 	}
-	return context.WithValue(ctx, pgalloc.CtxMemoryFileMap, mfmap)
+	ctx = context.WithValue(ctx, pgalloc.CtxMemoryFileMap, mfmap)
+	if fsr != nil {
+		ctx = kernel.WithFSRestore(ctx, fsr)
+	}
+	return ctx
 }
 
 // kernelFsOp runs one "fs" operation.
@@ -202,6 +222,15 @@ func kernelFsOp(f *kernelFixture, line string) {
 			if err != nil {
 				out = strconv.FormatInt(kernelErrno(err), 10)
 				return
+			}
+			kernelMounts[f] = append(kernelMounts[f], mnt)
+			out = strconv.Itoa(len(kernelMounts[f]) - 1)
+		case "ckptmount":
+			// A tmpfs restored from a filesystem checkpoint
+			// (kernel_savezfsckpt_test.go).
+			mnt, err := kernelFSCkptMount(f, t, creds, fs[1])
+			if err != nil {
+				f.t.Fatalf("ckptmount: %v", err)
 			}
 			kernelMounts[f] = append(kernelMounts[f], mnt)
 			out = strconv.Itoa(len(kernelMounts[f]) - 1)

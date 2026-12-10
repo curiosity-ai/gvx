@@ -196,3 +196,13 @@ public sealed partial class WaitNode
 
     public void AfterLoad(object? context) => Hooks.Log(context, "waiter:" + Encoding.Latin1.GetString(Name.Span));
 }
+
+[Savable("statefixture.Offsets")]
+public sealed partial class Offsets
+{
+    public GoSlice<long> A;
+    public GoSlice<long> B;
+    public GoSlice<long> C;
+    public GoSlice<byte> Bytes;
+    public GoSlice<Meta> Metas;
+}

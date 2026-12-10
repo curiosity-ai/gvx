@@ -432,6 +432,17 @@ public static class SpecJson
                 w.Write("}"u8);
                 return;
             }
+            case Dictionary<string, string> ms:
+            {
+                // A Go map[string]string: keys sort as Go's encoding/json sorts them.
+                var m = new Dictionary<string, object?>(ms.Count, ms.Comparer);
+                foreach ((string key, string value) in ms)
+                {
+                    m[key] = value;
+                }
+                WriteAny(w, m);
+                return;
+            }
             default:
                 throw new InvalidOperationException($"cannot marshal {v.GetType()}");
         }

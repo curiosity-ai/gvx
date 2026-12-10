@@ -3,8 +3,7 @@
 // plus enginefault.go and the event hub of control_server.go.
 //
 // Linux only. Checkpoint.cs and Restore.cs hold checkpoints and restore.
-// ServeMounts with the local rpcfs client is not ported; a Config that needs
-// it fails with GvxUnportedException. The control server is in
+// Restore opens ServeMounts (RpcfsLocal.cs). The control server is in
 // Control*.cs.
 
 using System.Threading.Channels;
@@ -787,6 +786,7 @@ public sealed partial class Sandbox : IDisposable
     {
         // The shared Linux systrap platform lives for the process, as in Go.
         _plat = null;
+        CloseServeMounts();
 
         if (CloseMounts() is { } merr)
         {

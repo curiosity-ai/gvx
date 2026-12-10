@@ -665,7 +665,7 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            long now = WallNow();
+            long now = NowWall();
             POSIXAttr cur = e.Attr;
             if (e.Virtual)
             {
@@ -717,6 +717,12 @@ public sealed partial class Workspace
 
     /// <summary>time.Now().UnixNano().</summary>
     internal static long WallNow() => (DateTime.UtcNow.Ticks - DateTime.UnixEpoch.Ticks) * 100;
+
+    /// <summary>The wall clock of guest-visible times; tests pin it to Go's synctest bubble.</summary>
+    internal Func<long>? WallClockForTest;
+
+    /// <summary>time.Now().UnixNano() of the workspace's guest-visible times.</summary>
+    internal long NowWall() => WallClockForTest is { } c ? c() : WallNow();
 
     private Errno PropagateLinkAttrLocked(string skip, HostID id, POSIXAttr attr)
     {
@@ -809,7 +815,7 @@ public sealed partial class Workspace
             {
                 return err;
             }
-            long now = WallNow();
+            long now = NowWall();
             PutRec(key, new POSIXAttr { Mode = Linux.S_IFLNK | 0x1FF, UID = uid, GID = gid, Symlink = target, Atime = now, Mtime = now, Ctime = now }, rel);
             TouchDirLocked(SplitParent(rel).Parent, now);
             return Errno.NOERRNO;
@@ -1383,7 +1389,7 @@ public sealed partial class Workspace
         DropAltTree(newRel);
         MoveAltTree(oldRel, newRel);
         DropAlt(oldParent, oldName);
-        long now = WallNow();
+        long now = NowWall();
         MoveRecordLocked(src, dst, dstExists, oldRel, newRel, now);
         TouchDirLocked(oldParent, now);
         if (!dstExists || dst.Virtual)
@@ -1553,7 +1559,7 @@ public sealed partial class Workspace
                         DropAlt(oldParent, oldName);
                         SetAlt(newParent, newName, dstLeaf);
                         quiesced?.Finish(true, newRel);
-                        MoveRecordLocked(src, dst, dstExists, oldRel, newRel, WallNow());
+                        MoveRecordLocked(src, dst, dstExists, oldRel, newRel, NowWall());
                         if (demotedRecs is { Count: > 0 })
                         {
                             demoted = FinalizeDemotedLocked(demotedRecs);
@@ -1776,7 +1782,7 @@ public sealed partial class Workspace
         {
             return Errno.NOERRNO;
         }
-        long now = WallNow();
+        long now = NowWall();
         var list = new List<DemotedRecord>(cands.Count);
         long needBytes = extraMetaBytes;
         foreach (HostSymlinkCandidate c in cands)
@@ -1958,7 +1964,7 @@ public sealed partial class Workspace
             }
             try
             {
-                long now = WallNow();
+                long now = NowWall();
                 RecKey newKey = DirKeyOf(newPin!, newParent).WithName(newName);
                 POSIXAttr vAttr = BuildVirtualSymlinkAttr(src.Attr, src.Info, now);
                 long needBytes = extraMetaBytes;
@@ -2106,7 +2112,7 @@ public sealed partial class Workspace
             Handles?.Detach(newRel);
         }
         Handles?.MoveFile(oldRel, newRel);
-        MoveRecordLocked(src, dst, dstExists, oldRel, newRel, WallNow());
+        MoveRecordLocked(src, dst, dstExists, oldRel, newRel, NowWall());
     }
 
     private Errno ValidateRenameDestinationLocked(string newRel, string dstPath, in Entry src, in Entry dst, bool dstExists, out bool noop)
@@ -2412,12 +2418,13 @@ public sealed partial class Workspace
             }
             return Errno.NOERRNO;
         }
-        TouchDirLocked(SplitParent(rel).Parent, WallNow());
+        TouchDirLocked(SplitParent(rel).Parent, NowWall());
         Meta.Del(e.Key);
         return Errno.NOERRNO;
     }
 
-    internal Errno Rmdir(string rel)
+    /// <summary>rmdir: removes the directory at the clean path rel.</summary>
+    internal Errno RmdirRel(string rel)
     {
         WatchNoteRel(rel);
         Mu.Lock();
@@ -2501,7 +2508,7 @@ public sealed partial class Workspace
     }
 
     /// <summary>chtimes: virtual links keep their times in the record.</summary>
-    internal Errno Chtimes(string rel, long? atime, long? mtime)
+    internal Errno ChtimesRel(string rel, long? atime, long? mtime)
     {
         Mu.Lock();
         try
@@ -2521,7 +2528,7 @@ public sealed partial class Workspace
                 POSIXAttr m = e.Attr;
                 m.Atime = atime ?? m.Atime;
                 m.Mtime = mtime ?? m.Mtime;
-                m.Ctime = WallNow();
+                m.Ctime = NowWall();
                 PutRec(e.Key, m, rel);
                 return Errno.NOERRNO;
             }
@@ -2701,7 +2708,7 @@ public sealed partial class Workspace
     {
         if (t.Rel.Length == 0)
         {
-            t.Ino.SetXattrs(next, WallNow());
+            t.Ino.SetXattrs(next, NowWall());
             return Errno.NOERRNO;
         }
         Errno err = LookupLocked(t.Rel, out Entry e);
@@ -2714,7 +2721,7 @@ public sealed partial class Workspace
         {
             return TranslateHostError(err);
         }
-        long now = WallNow();
+        long now = NowWall();
         POSIXAttr attr = e.Attr;
         attr.Xattrs = next;
         attr.Ctime = now;

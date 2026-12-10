@@ -55,6 +55,7 @@ func main() {
 		layers       listFlag
 		mounts       listFlag
 		volumes      listFlag
+		serves       listFlag
 		tmpfs        listFlag
 		envs         listFlag
 		unixFwds     listFlag
@@ -70,6 +71,7 @@ func main() {
 	flag.Var(&layers, "layer", "OCI layer tar file (repeatable)")
 	flag.Var(&mounts, "mount", "mount spec (repeatable)")
 	flag.Var(&volumes, "volume", "volume spec (repeatable)")
+	flag.Var(&serves, "serve", "HOST_PATH:GUEST_PATH[:ro|rw] serve mount that -restore reattaches (Config.ServeMounts; repeatable)")
 	flag.Var(&tmpfs, "tmpfs", "tmpfs spec (repeatable)")
 	flag.Var(&envs, "env", "KEY=VALUE (repeatable)")
 	flag.Var(&unixFwds, "unix-forward", "GUEST_PATH=HOST_SOCKET[,uid=N][,gid=N][,mode=0600] (repeatable)")
@@ -142,6 +144,13 @@ func main() {
 			fail("volume", err)
 		}
 		cfg.Mounts = append(cfg.Mounts, m)
+	}
+	for _, s := range serves {
+		sm, err := gvx.ParseServeMount(s)
+		if err != nil {
+			fail("serve", err)
+		}
+		cfg.ServeMounts = append(cfg.ServeMounts, sm)
 	}
 	if *wgPeer != "" {
 		path, stop, err := startWGPeer(*wgPeer)

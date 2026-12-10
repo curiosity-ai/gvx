@@ -66,11 +66,10 @@ public sealed class SaveOpts
     public bool ValidateMetadata { get; set; }
 
     /// <summary>
-    /// Options for a file system checkpoint that splits pages from the full
-    /// checkpoint (Go: *kernel.FSSaveOpts). The kernel type is not ported;
-    /// Close disposes the value when it is disposable.
+    /// Filesystem checkpoint bundles that a split checkpoint saves beside
+    /// the Sentry checkpoint (Go: *kernel.FSSaveOpts).
     /// </summary>
-    public object? FSSaveOpts { get; set; }
+    public Gvx.Sentry.Kernel.FSSaveOpts? FSSaveOpts { get; set; }
 
     /// <summary>When set, overrides the process-wide state engine for this save.</summary>
     public bool? GraphEngine { get; set; }
@@ -98,7 +97,7 @@ public sealed class SaveOpts
             }
             PagesFile = null;
         }
-        if (FSSaveOpts is IDisposable d)
+        if (FSSaveOpts is { } d)
         {
             Try(d.Dispose, errs);
         }
@@ -232,8 +231,8 @@ public static class State
 
     /// <summary>
     /// Saves the kernel into the state file (Go: k.SaveTo); tests replace it.
-    /// The default runs Kernel.SaveTo with the options' pages files and
-    /// engine; filesystem bundles are not ported.
+    /// The default runs Kernel.SaveTo with the options' pages files, engine,
+    /// and filesystem bundles.
     /// </summary>
     public static Func<KernelSaveArgs, Exception?> SaveKernel { get; set; } = DefaultSaveKernel;
 
@@ -241,20 +240,10 @@ public static class State
     {
         Stream? pagesMetadata = a.Opts.PagesMetadata;
         IAsyncWriter? pagesFile = a.Opts.PagesFile;
-        if (a.Opts.FSSaveOpts is not null)
-        {
-            CloseQuietly(a.Writer);
-            if (pagesMetadata is not null)
-            {
-                CloseQuietly(pagesMetadata);
-            }
-            pagesFile?.Close();
-            return new NotSupportedException("kernel.SaveTo with filesystem bundles is not ported");
-        }
         try
         {
             // Kernel.SaveTo owns and closes the files even when it throws.
-            a.Kernel.SaveTo(a.Kernel.SupervisorContext(), a.Writer, pagesMetadata, pagesFile, a.Opts.AppMFExcludeCommittedZeroPages, a.Opts.Resume, a.Opts.GraphEngine);
+            a.Kernel.SaveTo(a.Kernel.SupervisorContext(), a.Writer, pagesMetadata, pagesFile, a.Opts.AppMFExcludeCommittedZeroPages, a.Opts.Resume, a.Opts.GraphEngine, a.Opts.FSSaveOpts);
             return null;
         }
         catch (Exception e) when (e is Gvx.State.StateException or IOException or InvalidOperationException or NotSupportedException)

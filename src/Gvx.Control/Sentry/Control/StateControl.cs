@@ -98,6 +98,7 @@ public static class StateControl
         {
             wantFiles += 2;
         }
+        int fsFilesStart = wantFiles;
         // Each filesystem checkpoint bundle comprises 4 files: manifest,
         // multi-tar archive, pages metadata, and pages file.
         wantFiles += 4 * bundles;
@@ -119,7 +120,18 @@ public static class StateControl
         }
         if (bundles > 0)
         {
-            throw Metrics.Unported("split filesystem checkpoints", "kernel.FSSave");
+            var fsOpts = new Gvx.Sentry.Kernel.FSSaveOpts { RunscVersion = o.RunscVersion };
+            saveOpts.FSSaveOpts = fsOpts;
+            for (int i = 0; i < bundles; i++)
+            {
+                int offset = fsFilesStart + (4 * i);
+                var bundle = new Gvx.Sentry.Kernel.FSSaveBundle { Paths = [.. o.SplitFSCheckpointPaths![i].Paths] };
+                fsOpts.Bundles.Add(bundle);
+                bundle.ManifestFile = new BufioWriteCloser(new FDStream(ReleaseFD(o, offset)));
+                bundle.MultiTarFile = new BufioWriteCloser(new FDStream(ReleaseFD(o, offset + 1)));
+                bundle.PagesMetadataFile = new BufioWriteCloser(new FDStream(ReleaseFD(o, offset + 2)));
+                bundle.PagesFile = PagesFile.NewFDWriterDefault((int)DupFD(o, offset + 3));
+            }
         }
     }
 

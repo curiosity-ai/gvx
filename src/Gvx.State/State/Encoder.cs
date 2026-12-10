@@ -378,9 +378,70 @@ internal sealed class Encoder
         r.Root = oes.Id;
     }
 
+    // Slices that start inside their backing array: the array and its
+    // copy from the slice offset, which stands for Go's arrayFromSlice.
+    private Dictionary<object, (int Offset, System.Array View)>? _views;
+
+    /// <summary>
+    /// Records the array of a slice that starts at element offset of arr
+    /// (resolve of arrayFromSlice). Go saves the elements from the offset as
+    /// an array of their own. It cannot save two slices of one backing array
+    /// that start at different elements: traverse finds no path from the
+    /// larger array to the smaller.
+    /// </summary>
+    internal void ResolveSliceView<T>(T[] arr, int offset, GoType elem, ObjectCodec codec, Ref r)
+    {
+        _views ??= new(ReferenceEqualityComparer.Instance);
+        if (_views.TryGetValue(arr, out (int Offset, System.Array View) v))
+        {
+            if (v.Offset != offset)
+            {
+                FailOverlap(arr.Length, Math.Min(v.Offset, offset), Math.Max(v.Offset, offset), elem);
+            }
+            Resolve(v.View, codec, r);
+            return;
+        }
+        if (_allocs.ContainsKey(arr))
+        {
+            FailOverlap(arr.Length, 0, offset, elem);
+        }
+        T[] view = arr.AsSpan(offset).ToArray();
+        _views[arr] = (offset, view);
+        Resolve(view, codec, r);
+    }
+
+    /// <summary>
+    /// Clears the elements of arr after a slice of length elements from
+    /// offset, and the same elements of its saved copy (arrayFromSlice).
+    /// </summary>
+    internal void ClearSpare<T>(T[] arr, int offset, int length)
+    {
+        arr.AsSpan(offset + length).Clear();
+        if (_views is not null && _views.TryGetValue(arr, out (int Offset, System.Array View) v) && v.Offset <= offset + length)
+        {
+            ((T[])v.View).AsSpan(offset + length - v.Offset).Clear();
+        }
+    }
+
+    private static void FailOverlap(int length, int outer, int inner, GoType elem)
+    {
+        // The addresses are those of the elements in a notional heap; tests
+        // normalize them, as Go's differ in every run.
+        const ulong Base = 0xc000100000;
+        ulong esz = Math.Max(elem.Size, 1);
+        GoType root = GoType.ArrayOf((ulong)(length - outer), elem);
+        GoType target = GoType.ArrayOf((ulong)(length - inner), elem);
+        State.Failf($"traverse failed for root type {root} @{Base + ((ulong)outer * esz):x} and target type {target} @{Base + ((ulong)inner * esz):x}");
+    }
+
     /// <summary>Records the object a pointer or slice refers to (resolve).</summary>
     internal void Resolve(object obj, ObjectCodec codec, Ref r)
     {
+        if (_views is not null && _views.TryGetValue(obj, out (int Offset, System.Array View) whole) && whole.Offset != 0)
+        {
+            // The whole backing array of a slice saved from an offset.
+            FailOverlap(whole.View.Length + whole.Offset, 0, whole.Offset, codec.ElemGoType!);
+        }
         (object alloc, Step[] path) = Locate(obj);
         if (path.Length == 0 && codec.IsZeroSized(obj))
         {

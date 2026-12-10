@@ -801,3 +801,75 @@ hstat /h/link-in => ok mask=fff ino=i1 mode=100640 nlink=1 uid=0 gid=0 size=3 rd
 rename /h/a.txt /h/a2.txt whiteout => err=95
 hostls => . dir 755; a.txt file 755 size=10 sha=a8076d3d28d2; big.bin file 600 size=200000 sha=ff41b7e9cc39; empty dir 755; exec.sh file 644 size=12 sha=a948904f2f0f; hostfifo fifo; link-abs link "/etc/passwd"; link-in file 640 size=3 sha=62cb81b5904a; link-out link "../outside"; sub dir 755; sub/b.txt link "a.txt"; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/up link "../a.txt"; ~gvx~tmp.stale file 600 size=5 sha=a03f2386ae06
 end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+ws stat . => ok mode=40755 uid=0 gid=0
+ws stat a.txt => ok mode=100644 uid=0 gid=0 size=12
+ws stat /sub//b.txt => ok mode=100640 uid=0 gid=0 size=3
+ws stat ../a.txt => err=13
+ws stat nope => err=2
+ws stat link-in => ok mode=120777 uid=0 gid=0 size=5 link="a.txt"
+ws readlink link-in => "a.txt"
+ws readlink sub/up => "../a.txt"
+ws readlink a.txt => err=22
+ws ls . => ok a.txt{mode=100644 uid=0 gid=0 size=12} big.bin{mode=100600 uid=0 gid=0 size=200000} empty{mode=40755 uid=0 gid=0} exec.sh{mode=100755 uid=0 gid=0 size=10} link-in{mode=120777 uid=0 gid=0 size=5 link="a.txt"} sub{mode=40755 uid=0 gid=0}
+ws ls sub => ok b.txt{mode=100640 uid=0 gid=0 size=3} deep{mode=40700 uid=0 gid=0} up{mode=120777 uid=0 gid=0 size=8 link="../a.txt"}
+ws ls a.txt => err=20
+ws entries => ok a.txt,big.bin,empty,exec.sh,link-in,sub,sub/b.txt,sub/deep,sub/deep/c.txt,sub/up
+ws read a.txt => "hello world\n"
+ws read sub => err=21
+ws read link-in => err=13
+ws write new.txt hello 640 => ok
+ws stat new.txt => ok mode=100640 uid=0 gid=0 size=5
+ws write new.txt replaced 600 => ok
+ws read new.txt => "replaced"
+ws stat new.txt => ok mode=100600 uid=0 gid=0 size=8
+ws open new.txt rdonly 0 => ok
+ws open new.txt wronly,append 0 => err=22
+ws open new.txt creat,excl,rdwr 644 => err=17
+ws open fresh.txt creat,rdwr 600 => ok
+ws stat fresh.txt => ok mode=100600 uid=0 gid=0 size=0
+ws open fresh.txt creat,trunc,wronly 600 => ok
+ws mkdir d 750 => ok
+ws mkdir d 750 => err=17
+ws mkdirall d/e/f 700 => ok
+ws mkdirall a.txt/x 700 => err=20
+ws stat d/e => ok mode=40700 uid=0 gid=0
+ws chmod a.txt 4600 => ok
+ws stat a.txt => ok mode=104600 uid=0 gid=0 size=12
+ws chown a.txt 12 34 => ok
+ws stat a.txt => ok mode=104600 uid=12 gid=34 size=12
+ws symlink ../a.txt d/up => ok
+ws readlink d/up => "../a.txt"
+ws symlink /abs d/bad => ok
+ws rename new.txt d/moved.txt => ok
+ws read d/moved.txt => "replaced"
+ws rename d ../x => err=13
+ws unlink d/moved.txt => ok
+ws unlink sub => err=21
+ws rmdir sub => err=39
+ws rmdir d/e/f => ok
+ws truncate fresh.txt 5 => ok
+ws stat fresh.txt => ok mode=100600 uid=0 gid=0 size=5
+ws truncate sub 0 => err=21
+ws chtimes a.txt 7 9 => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=104600 nlink=1 uid=12 gid=34 size=12 rdev=0:0 mtime=9 ctime=new btime=new blksize=4096
+ws chtimes a.txt - 11 => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=104600 nlink=1 uid=12 gid=34 size=12 rdev=0:0 mtime=9 ctime=new btime=new blksize=4096
+ws entries => ok a.txt,big.bin,d,d/bad,d/e,d/up,empty,exec.sh,fresh.txt,link-in,sub,sub/b.txt,sub/deep,sub/deep/c.txt,sub/up
+hstat /h/d/up nofollow => ok mask=fff ino=i2 mode=120777 nlink=1 uid=0 gid=0 size=8 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f; big.bin file 600 size=200000 sha=ff41b7e9cc39; d dir 700; d/e dir 700; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; fresh.txt file 600 size=5 sha=8855508aade1; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; sub dir 755; sub/b.txt file 640 size=3 sha=62cb81b5904a; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/up link "../a.txt"
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h ro => ok
+ws read a.txt => "hello world\n"
+ws write a.txt x 644 => err=30
+ws open a.txt wronly 0 => err=30
+ws mkdirall q 755 => err=30
+ws truncate a.txt 0 => err=30
+ws unlink a.txt => err=30
+end => ok

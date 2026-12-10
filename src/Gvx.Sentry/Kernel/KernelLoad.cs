@@ -111,13 +111,33 @@ public sealed partial class Kernel
         }
     }
 
-    // Go: loadPrivateMemoryFiles, without split filesystem checkpoints:
-    // reads the owners, then loads each private MemoryFile of mfmap in
-    // their order. The same opts carry the pages file offset across loads.
+    // The key of the filesystem-checkpointed MemoryFile IDs in a context
+    // (Go: CtxFSRestore).
+    private static readonly object s_ctxFSRestore = new();
+
+    /// <summary>
+    /// Returns ctx with the IDs of the private MemoryFiles that a split
+    /// filesystem checkpoint restores (Go: WithFSRestore).
+    /// </summary>
+    public static IContext WithFSRestore(IContext ctx, HashSet<Checkpoint.ResourceID> mfs) => Context.WithValue(ctx, s_ctxFSRestore, mfs);
+
+    /// <summary>The IDs WithFSRestore stored, or null (Go: FSCheckpointedMemoryFilesFromContext).</summary>
+    public static HashSet<Checkpoint.ResourceID>? FSCheckpointedMemoryFilesFromContext(IContext? ctx) =>
+        ctx?.Value(s_ctxFSRestore) as HashSet<Checkpoint.ResourceID>;
+
+    // Go: loadPrivateMemoryFiles: reads the owners, then loads each private
+    // MemoryFile of mfmap in their order. The same opts carry the pages file
+    // offset across loads. With a split filesystem restore, the MemoryFiles
+    // of filesystem checkpoints are already loaded.
     internal static void LoadPrivateMemoryFiles(IContext ctx, Stream r, Dictionary<Checkpoint.ResourceID, Pgalloc.MemoryFile>? mfmap, Pgalloc.LoadOpts opts)
     {
         var meta = new StateModel.Sentry.Kernel.PrivateMemoryFileMetadata();
         StateT.Load(r, meta);
+        if (FSCheckpointedMemoryFilesFromContext(ctx) is { } fsCheckpointed)
+        {
+            LoadSplitPrivateMemoryFiles(ctx, r, mfmap, fsCheckpointed, meta, opts);
+            return;
+        }
         int configured = mfmap?.Count ?? 0;
         if (configured != meta.owners.Length)
         {
@@ -137,6 +157,50 @@ public sealed partial class Kernel
             catch (StateException e)
             {
                 throw new StateException($"failed to load MemoryFile fsID {GoText.Quote(id.ToString())}: {e.Message}");
+            }
+        }
+    }
+}
+
+public sealed partial class Kernel
+{
+    // Go: the split branch of loadPrivateMemoryFiles.
+    private static void LoadSplitPrivateMemoryFiles(IContext ctx, Stream r, Dictionary<Checkpoint.ResourceID, Pgalloc.MemoryFile>? mfmap, HashSet<Checkpoint.ResourceID> fsCheckpointed, StateModel.Sentry.Kernel.PrivateMemoryFileMetadata meta, Pgalloc.LoadOpts opts)
+    {
+        var owners = new List<Checkpoint.ResourceID>();
+        foreach (StateModel.Sentry.Checkpoint.ResourceID owner in meta.owners.Span)
+        {
+            owners.Add(new Checkpoint.ResourceID(ModelLoader.Str(owner.ContainerName), ModelLoader.Str(owner.Path)));
+        }
+        if (mfmap is not null)
+        {
+            foreach (Checkpoint.ResourceID id in mfmap.Keys)
+            {
+                bool inFS = fsCheckpointed.Contains(id);
+                bool inSentry = owners.Contains(id);
+                if (!inFS && !inSentry)
+                {
+                    throw new StateException($"private memory file {GoText.Quote(id.ToString())} was neither in FS checkpoint nor in Sentry checkpoint");
+                }
+                if (inFS && inSentry)
+                {
+                    throw new StateException($"private memory file {GoText.Quote(id.ToString())} was present in both FS checkpoint and Sentry checkpoint");
+                }
+            }
+        }
+        foreach (Checkpoint.ResourceID id in owners)
+        {
+            if (mfmap is null || !mfmap.TryGetValue(id, out Pgalloc.MemoryFile? mf))
+            {
+                throw new StateException($"saved private memory file for {GoText.Quote(id.ToString())} was not configured on restore");
+            }
+            try
+            {
+                mf.LoadFrom(ctx, r, opts);
+            }
+            catch (StateException e)
+            {
+                throw new StateException($"failed to load MemoryFile fsID {GoText.Quote(id.ToString())} from Sentry state: {e.Message}");
             }
         }
     }

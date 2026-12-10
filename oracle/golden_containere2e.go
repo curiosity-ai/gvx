@@ -237,6 +237,12 @@ func ctCases(images string) ([]ctCase, error) {
 		c.Probe = true
 		c.Steps = append([]e2eStep{}, ckpSteps...)
 	}
+	// A child cgroup with limits across a checkpoint, in the in-sandbox
+	// cgroup v2 mount.
+	c = add("cgroup-ckp", "busybox", ctCgroupCkpScript, cg)
+	c.Flags = []string{"--in-sandbox-cgroup=v2"}
+	c.Probe = true
+	c.Steps = append([]e2eStep{}, ckpSteps...)
 	return cs, err
 }
 

@@ -1,6 +1,7 @@
 // Port of the tar writer of pkg/sentry/fsimpl/tmpfs/tar.go (TarUpperLayer,
 // tarWrite, writeToTar, createTarHeader, the default writer callbacks, and
-// aclToPAXRecord). The tar reader (tarRead) is not ported.
+// aclToPAXRecord). The tar reader is in TarRead.cs; the filesystem
+// checkpoint callbacks are in FSCheckpoint.cs.
 
 using System.Text;
 using Gvx.Abi;
@@ -23,7 +24,10 @@ internal sealed partial class Filesystem : ITarSerializer
     }
 
     /// <summary>Writes the filesystem as a tar archive to dst (Go: tarWrite with the default callbacks).</summary>
-    internal void TarWrite(IContext ctx, Stream dst)
+    internal void TarWrite(IContext ctx, Stream dst) => TarWrite(ctx, dst, TarDefaultWriterCallbacks.Instance);
+
+    /// <summary>Writes the filesystem as a tar archive to dst (Go: tarWrite).</summary>
+    internal void TarWrite(IContext ctx, Stream dst, ITarWriterCallbacks cb)
     {
         var tw = new GoTarWriter(dst);
         Mu.RLock();
@@ -31,7 +35,7 @@ internal sealed partial class Filesystem : ITarSerializer
         {
             try
             {
-                Root.WriteToTar(ctx, tw, ".", []);
+                Root.WriteToTar(ctx, tw, ".", [], cb);
             }
             catch (IOException e)
             {
@@ -112,7 +116,7 @@ internal sealed partial class Dentry
     /// Directories are walked in ChildMap order. Filesystem.Mu must be held
     /// for reading.
     /// </summary>
-    internal void WriteToTar(IContext ctx, GoTarWriter tw, string baseDir, Dictionary<ulong, string> inoToPath)
+    internal void WriteToTar(IContext ctx, GoTarWriter tw, string baseDir, Dictionary<ulong, string> inoToPath, ITarWriterCallbacks cb)
     {
         string path = baseDir;
         if (Name.Length != 0)
@@ -132,7 +136,7 @@ internal sealed partial class Dentry
             GoTarHeader? header;
             try
             {
-                header = CreateTarHeader(path, inoToPath);
+                header = CreateTarHeader(path, inoToPath, cb);
             }
             catch (IOException e)
             {
@@ -161,14 +165,14 @@ internal sealed partial class Dentry
                     {
                         foreach (Dentry child in m.Values)
                         {
-                            child.WriteToTar(ctx, tw, path, inoToPath);
+                            child.WriteToTar(ctx, tw, path, inoToPath, cb);
                         }
                     }
                     break;
                 case RegularFile rf:
                     try
                     {
-                        RegularFileWrite(rf, tw);
+                        cb.RegularFileWrite(ctx, rf, tw);
                     }
                     catch (IOException e)
                     {
@@ -188,7 +192,7 @@ internal sealed partial class Dentry
 
     // Go: tarDefaultWriterCallbacks.regularFileWrite. io.Copy reads 32 KiB
     // at a time.
-    private static void RegularFileWrite(RegularFile rf, GoTarWriter tw)
+    internal static void RegularFileWrite(RegularFile rf, GoTarWriter tw)
     {
         byte[] buf = System.Buffers.ArrayPool<byte>.Shared.Rent(32 * 1024);
         RegularFileReadWriter rw = RegularFileReadWriter.Get(rf, 0, 0);
@@ -231,7 +235,7 @@ internal sealed partial class Dentry
         Inode is DeviceFile dev && ReferenceEquals(Inode.Fs.OvlWhiteout, dev);
 
     // Go: dentry.createTarHeader. Returns null for entries the archive skips.
-    private GoTarHeader? CreateTarHeader(string path, Dictionary<ulong, string> inoToPath)
+    private GoTarHeader? CreateTarHeader(string path, Dictionary<ulong, string> inoToPath, ITarWriterCallbacks cb)
     {
         if (IsSelfFilestoreWhiteout())
         {
@@ -265,7 +269,7 @@ internal sealed partial class Dentry
                 break;
             case RegularFile rf:
                 header.Typeflag = GoTarHeader.TypeReg;
-                header.Size = (long)rf.Size;
+                header.Size = cb.RegularFileSize(rf);
                 break;
             case Symlink sl:
                 header.Typeflag = GoTarHeader.TypeSymlink;
@@ -336,4 +340,27 @@ internal sealed partial class Dentry
     // serializes them; base64 without padding avoids '=' in the record.
     private static string AclToPAXRecord(PosixACL acl) =>
         Convert.ToBase64String(acl.Serialize(UserNamespace.NewRootUserNamespace())).TrimEnd('=');
+}
+
+/// <summary>
+/// Writes regular files to a tar archive (Go tarWriterCallbacks). Callers
+/// hold the file's Inode.Mu across both calls.
+/// </summary>
+internal interface ITarWriterCallbacks
+{
+    /// <summary>The size of rf as written to the archive.</summary>
+    long RegularFileSize(RegularFile rf);
+
+    /// <summary>Writes the contents of rf to tw.</summary>
+    void RegularFileWrite(IContext ctx, RegularFile rf, GoTarWriter tw);
+}
+
+/// <summary>Writes regular file contents to the archive (Go tarDefaultWriterCallbacks).</summary>
+internal sealed class TarDefaultWriterCallbacks : ITarWriterCallbacks
+{
+    public static readonly TarDefaultWriterCallbacks Instance = new();
+
+    public long RegularFileSize(RegularFile rf) => (long)rf.Size;
+
+    public void RegularFileWrite(IContext ctx, RegularFile rf, GoTarWriter tw) => Dentry.RegularFileWrite(rf, tw);
 }

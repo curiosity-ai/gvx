@@ -46,6 +46,11 @@ internal static class KernelSaveFs
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Ext4lite.FilesystemType(),
                     new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
                 break;
+            case Gvx.Sentry.Fsimpl.Hostfs.Workspace.Name:
+                // By value, as pkg/gvx's boot code registers it.
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Hostfs.FilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserList = true });
+                break;
             case Gvx.Sentry.Fsimpl.Cgroupfs.Cgroupfs.Name:
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Cgroupfs.FilesystemType(),
                     new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
@@ -85,6 +90,61 @@ internal static class KernelSaveFs
         return st.Mounts.Count - 1;
     }
 
+    /// <summary>The files of the bundle that "fs ckptmount" restores (Go kernelFSCkptBundle).</summary>
+    internal static (byte[] Manifest, byte[] MultiTar, byte[] PagesMeta, byte[] Pages) FSCkptBundle;
+
+    /// <summary>Makes PrivateRestoreContext load the MemoryFiles FSCkptBundle holds (Go kernelFSCkptSplit).</summary>
+    internal static bool FSCkptSplit;
+
+    // Go: kernelFSCkptLoadMF. Loads mf with the MemoryFile of c1:path from
+    // FSCkptBundle, if the bundle holds one.
+    private static bool FSCkptLoadMF(IContext ctx, Gvx.Sentry.Pgalloc.MemoryFile mf, string path)
+    {
+        Gvx.Sentry.Fscheckpoint.Proto.Manifest pb = Gvx.Sentry.Fscheckpoint.Proto.Manifest.Parser.ParseFrom(FSCkptBundle.Manifest);
+        Gvx.Sentry.Fscheckpoint.Proto.MemoryFile? mmf = pb.MemoryFiles.LastOrDefault(m => m.ResourceId.Path == path);
+        if (mmf is null)
+        {
+            return false;
+        }
+        var apfl = Gvx.Sentry.Pgalloc.AsyncPagesFileLoad.Start(new Gvx.Sentry.State.Stateio.IOReader(new Gvx.Secio.BytesReaderAt(FSCkptBundle.Pages), 1 << 20, 16, 4), null);
+        byte[] meta = FSCkptBundle.PagesMeta[(int)mmf.PagesMetadataStart..(int)mmf.PagesMetadataEnd];
+        mf.LoadFrom(ctx, new MemoryStream(meta), new Gvx.Sentry.Pgalloc.LoadOpts { PagesFile = apfl, PagesFileOffset = mmf.PagesStart });
+        apfl.MemoryFilesDone();
+        return true;
+    }
+
+    // Go: kernelFSCkptMount. As runsc's configureOverlay for a filestore
+    // overlay restored from a filesystem checkpoint.
+    private static Mount FSCkptMount(IContext ctx, Gvx.Sentry.Kernel.Auth.Credentials creds, VirtualFilesystem vfsObj, string path)
+    {
+        Gvx.Sentry.Fscheckpoint.Proto.Manifest pb = Gvx.Sentry.Fscheckpoint.Proto.Manifest.Parser.ParseFrom(FSCkptBundle.Manifest);
+        Gvx.Sentry.Fscheckpoint.Proto.Tmpfs mt = pb.Tmpfs.Single(x => x.ResourceId.Path == path);
+        Gvx.Sentry.Pgalloc.MemoryFile mf = NewPrivateMF(path);
+        FSCkptLoadMF(ctx, mf, path);
+        byte[] tar = FSCkptBundle.MultiTar[(int)mt.TarStart..(int)mt.TarEnd];
+        var opts = new MountOptions
+        {
+            GetFilesystemOptions = new GetFilesystemOptions
+            {
+                InternalMount = true,
+                InternalData = new Gvx.Sentry.Fsimpl.Tmpfs.FilesystemOpts
+                {
+                    RootFileType = (ushort)Gvx.Abi.Linux.S_IFDIR,
+                    DisableDefaultSizeLimit = true,
+                    MemoryFile = mf,
+                    SourceTar = new MemoryStream(tar),
+                    SourceTarFSCheckpoint = true,
+                },
+            },
+        };
+        Errors.Errno err = vfsObj.MountDisconnected(ctx, creds, "", "tmpfs", opts, out Mount? mnt);
+        if (err != Errors.Errno.NOERRNO)
+        {
+            throw new InvalidOperationException($"ckptmount: {err}");
+        }
+        return mnt!;
+    }
+
     /// <summary>
     /// A private MemoryFile on a new memfd, with the options of runsc's
     /// createPrivateMemoryFile and the resource ID of a filestore of
@@ -116,15 +176,32 @@ internal static class KernelSaveFs
     public static IContext PrivateRestoreContext(string[]? script, IContext ctx)
     {
         var mfmap = new Dictionary<Gvx.Sentry.Checkpoint.ResourceID, Gvx.Sentry.Pgalloc.MemoryFile>();
+        HashSet<Gvx.Sentry.Checkpoint.ResourceID>? fsr = null;
         foreach (string line in script ?? [])
         {
             if (line.StartsWith("fs pmount ", StringComparison.Ordinal))
             {
-                Gvx.Sentry.Pgalloc.MemoryFile mf = NewPrivateMF(line["fs pmount ".Length..]);
+                string path = line["fs pmount ".Length..];
+                Gvx.Sentry.Pgalloc.MemoryFile mf = NewPrivateMF(path);
                 mfmap[mf.ResourceID()] = mf;
+                if (FSCkptSplit)
+                {
+                    // A split restore loads the MemoryFiles of the filesystem
+                    // checkpoint first, as runsc's createPrivateMemoryFile does.
+                    fsr ??= [];
+                    if (FSCkptLoadMF(ctx, mf, path))
+                    {
+                        fsr.Add(mf.ResourceID());
+                    }
+                }
             }
         }
-        return mfmap.Count == 0 ? ctx : Gvx.Sentry.Pgalloc.MemoryFile.WithMemoryFileMap(ctx, mfmap);
+        if (mfmap.Count == 0)
+        {
+            return ctx;
+        }
+        ctx = Gvx.Sentry.Pgalloc.MemoryFile.WithMemoryFileMap(ctx, mfmap);
+        return fsr is null ? ctx : Gvx.Sentry.Kernel.Kernel.WithFSRestore(ctx, fsr);
     }
 
     private static long N(string s) => s.StartsWith("0o", StringComparison.Ordinal)
@@ -170,6 +247,14 @@ internal static class KernelSaveFs
                     Gvx.Sentry.Devices.Memdev.Memdev.Register(vfsObj);
                     output = "0";
                     break;
+                case "ckptmount":
+                {
+                    // A tmpfs restored from a filesystem checkpoint
+                    // (KernelFSCheckpointGoldenTests).
+                    st.Mounts.Add(FSCkptMount(t, creds, vfsObj, fs[1]));
+                    output = (st.Mounts.Count - 1).ToString(CultureInfo.InvariantCulture);
+                    break;
+                }
                 case "mount":
                 {
                     Register(f, st, fs[1]);

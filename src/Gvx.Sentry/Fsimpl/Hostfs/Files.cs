@@ -250,7 +250,7 @@ internal sealed class HostHandle
 }
 
 /// <summary>The mapped-page cache of a regular file (Go: fileData).</summary>
-internal sealed class FileData : Cache, ICacheBackend
+internal sealed partial class FileData : Cache, ICacheBackend
 {
     private readonly Inode _ino;
     private long _size;
@@ -565,11 +565,12 @@ internal sealed class FileData : Cache, ICacheBackend
 }
 
 /// <summary>A regular file description (Go: regularFD).</summary>
-internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
+internal sealed partial class RegularFD : FileDescriptionImpl, IFallocateModeServer
 {
     public readonly FileDescription Vfsfd = new();
     private readonly HostfsDentry _d;
-    private readonly HostHandle? _h;
+    // Set again by CompleteRestore (Go: h).
+    private HostHandle? _h;
     private readonly int _hostFlags;
     private readonly HostLock _mu = new();
     private long _off;
@@ -661,6 +662,7 @@ internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
             h?.DecRef();
             return err;
         }
+        d.Fs.TrackRegularFD(fd);
         if (created is null && (opts.Flags & Linux.O_TRUNC) != 0)
         {
             err = mnt.CheckBeginWrite();
@@ -733,6 +735,7 @@ internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
 
     public override void Release(IContext ctx)
     {
+        _d.Fs.UntrackRegularFD(fd: this);
         _h?.DecRef();
         Interlocked.Exchange(ref _lazyH, null)?.DecRef();
     }
@@ -1124,6 +1127,7 @@ internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
             return TranslateHostError(err);
         }
         bool writable = Vfsfd.IsWritable() && Vfsfd.IsReadable();
+        _d.Inode.Data.SetSource(_d);
         err = _d.Inode.Data.AttachHandle(h!, writable);
         if (err != Errno.NOERRNO)
         {
@@ -1281,7 +1285,7 @@ internal sealed class RegularFD : FileDescriptionImpl, IFallocateModeServer
 }
 
 /// <summary>A directory file description (Go: dirFD).</summary>
-internal sealed class DirFD : DirectoryFileDescriptionImpl
+internal sealed partial class DirFD : DirectoryFileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
     private readonly HostfsDentry _d;

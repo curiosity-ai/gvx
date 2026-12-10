@@ -188,6 +188,98 @@ internal sealed class HostfsTestState
 
     private static string Quote(ReadOnlySpan<byte> b) => GoText.Quote(b);
 
+    // The exported path API of the last opened Workspace (Go: hostfsState.ws
+    // in oracle/golden_hostfs.go). Errors print as TranslateError's errno.
+    private string Ws(string[] f)
+    {
+        Workspace w = _wss[^1];
+        static string WErr(Errno e) => VtState.Err(HostfsErrors.TranslateError(e));
+        static string AttrText(in POSIXAttr a, long size)
+        {
+            var sb = new StringBuilder();
+            sb.Append(CultureInfo.InvariantCulture, $"mode={Convert.ToString(a.Mode, 8)} uid={a.UID} gid={a.GID}");
+            if ((a.Mode & Linux.S_IFMT) != Linux.S_IFDIR)
+            {
+                sb.Append(CultureInfo.InvariantCulture, $" size={size}");
+            }
+            if (!string.IsNullOrEmpty(a.Symlink))
+            {
+                sb.Append(" link=").Append(GoText.Quote(Encoding.Latin1.GetBytes(a.Symlink)));
+            }
+            return sb.ToString();
+        }
+        static long? Tm(string s) => s == "-" ? null : (FixedTime + VtState.Int(s)) * 1_000_000_000L;
+        static uint Oct(string s) => Convert.ToUInt32(s, 8);
+        Errno err;
+        switch (f[1])
+        {
+            case "stat":
+                err = w.Stat(f[2], out POSIXAttr attr, out long size);
+                return err != Errno.NOERRNO ? WErr(err) : "ok " + AttrText(attr, size);
+            case "readlink":
+                err = w.Readlink(f[2], out string target);
+                return err != Errno.NOERRNO ? WErr(err) : GoText.Quote(Encoding.Latin1.GetBytes(target));
+            case "ls":
+            {
+                err = w.ReadDirChildren(f[2], out List<DirChild> ch);
+                if (err != Errno.NOERRNO)
+                {
+                    return WErr(err);
+                }
+                return "ok " + string.Join(" ", ch.Select(c => c.Name + "{" + AttrText(c.Attr, c.Size) + "}"));
+            }
+            case "entries":
+                err = w.ListEntries(out List<string> ents);
+                return err != Errno.NOERRNO ? WErr(err) : "ok " + string.Join(",", ents);
+            case "read":
+                err = w.ReadFile(f[2], out byte[] data);
+                return err != Errno.NOERRNO ? WErr(err) : Quote(data);
+            case "write":
+                return WErr(w.WriteFile(f[2], Encoding.Latin1.GetBytes(f[3]), Oct(f[4])));
+            case "open":
+            {
+                int flags = 0;
+                foreach (string fl in f[3].Split(','))
+                {
+                    flags |= fl switch
+                    {
+                        "rdonly" => Workspace.OpenReadOnly,
+                        "wronly" => Workspace.OpenWriteOnly,
+                        "rdwr" => Workspace.OpenReadWrite,
+                        "creat" => Workspace.OpenCreate,
+                        "excl" => Workspace.OpenExclusive,
+                        "trunc" => Workspace.OpenTruncate,
+                        "append" => 0x400, // os.O_APPEND on Linux
+                        _ => 0,
+                    };
+                }
+                err = w.OpenFile(f[2], flags, Oct(f[4]), out int fd);
+                return err != Errno.NOERRNO ? WErr(err) : WErr(Workspace.CloseFile(fd));
+            }
+            case "mkdir":
+                return WErr(w.Mkdir(f[2], Oct(f[3])));
+            case "mkdirall":
+                return WErr(w.MkdirAll(f[2], Oct(f[3])));
+            case "chmod":
+                return WErr(w.Chmod(f[2], Oct(f[3])));
+            case "chown":
+                return WErr(w.Chown(f[2], (uint)VtState.Int(f[3]), (uint)VtState.Int(f[4])));
+            case "symlink":
+                return WErr(w.Symlink(f[2], f[3]));
+            case "rename":
+                return WErr(w.Rename(f[2], f[3]));
+            case "unlink":
+                return WErr(w.Unlink(f[2]));
+            case "rmdir":
+                return WErr(w.Rmdir(f[2]));
+            case "truncate":
+                return WErr(w.Truncate(f[2], VtState.Int(f[3])));
+            case "chtimes":
+                return WErr(w.Chtimes(f[2], Tm(f[3]), Tm(f[4])));
+        }
+        throw new InvalidOperationException("unknown ws op " + f[1]);
+    }
+
     private string HostLs()
     {
         string root = Path.Combine(_base, "ws");
@@ -538,6 +630,9 @@ internal sealed class HostfsTestState
             case "hostrm":
                 File.Delete(Path.Combine(_base, "ws", f[1]));
                 res = "ok";
+                return true;
+            case "ws":
+                res = Ws(f);
                 return true;
             case "end":
             {

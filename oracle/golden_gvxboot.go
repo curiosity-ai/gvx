@@ -31,6 +31,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -177,6 +178,30 @@ func gvxBootCases() []gvxBootCase {
 			Then: [][]string{
 				{"-delay", "1500", "-tty", "-binary", probe, "-restore", "$KIT/ckt"},
 			}},
+		// An rpcfs mount that a control stream serves survives a checkpoint
+		// detached: the restored guest reads EIO until a new mount.serve
+		// reattaches the mount.
+		{Name: "checkpoint-rpcfs", Args: ctlArgs([]string{"-control", "$KIT/ckf.sock", "-checkpoint-dir", "$KIT/ckf", "-layer", "$KIT/rootfs.tar"},
+			`mount.serve {"target":"/mnt/rpc","label":"/host/rpc"}`,
+			`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/hello.txt"]}`, `rpcfs.log`,
+			`lifecycle.checkpoint {"dir":"$KIT/ckf"}`, `mount.list`,
+		)("/sandboxprobe", "child", "sleep", "30"),
+			Then: [][]string{
+				ctlArgs([]string{"-delay", "1500", "-control", "$KIT/ckf2.sock", "-layer", "$KIT/rootfs.tar", "-restore", "$KIT/ckf"},
+					`mount.list`,
+					`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","cat:/mnt/rpc/hello.txt"]}`,
+					`mount.serve {"target":"/mnt/rpc","label":"/host/rpc2"}`, `mount.list`,
+					`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/hello.txt"]}`, `rpcfs.log`,
+					`lifecycle.stop {"signal":"SIGKILL"}`,
+				)(),
+				// A ServeMount that names a host directory reattaches the
+				// mount through the local rpcfs client (rpcfs_local.go).
+				ctlArgs([]string{"-delay", "1500", "-control", "$KIT/ckf3.sock", "-layer", "$KIT/rootfs.tar", "-serve", "$KIT/hostdir:/mnt/rpc:ro", "-restore", "$KIT/ckf"},
+					`mount.list`,
+					`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/file.txt","mode:/mnt/rpc/file.txt","cat:/mnt/rpc/hello.txt","write:/mnt/rpc/x:y","statfs:/mnt/rpc"]}`,
+					`lifecycle.stop {"signal":"SIGKILL"}`,
+				)(),
+			}},
 		{Name: "control-dial", Args: ctlArgs([]string{"-control", "$KIT/ctl5.sock", "-binary", probe},
 			`net.dial {"guest_port":8080,"retry":true}`,
 		)("fs", "tcpecho:8080:1")},
@@ -187,9 +212,15 @@ func gvxBootCases() []gvxBootCase {
 				{"-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "fs", "tcpdial:10.0.2.2@7:hello wireguard", "udpdial:10.0.2.2@7:udp over wg",
 					"httpget:10.0.2.2@80:/", "httpget:10.0.2.2@80:/bytes?n=300000"},
 			}},
-		// A wireguard link that the guest creates and configures itself
-		// (pkg/sentry/socket/netlink/genetlink/wireguard), against a
-		// host-side wireguard-go peer that the guest reaches through NAT.
+		// A writable host bind survives a checkpoint: the restore reopens
+		// the open file at its offset in a workspace opened in restore
+		// mode, and the open unlinked file from the copy the save staged.
+		{Name: "checkpoint-bind", Args: ctlArgs([]string{"-control", "$KIT/ckb.sock", "-checkpoint-dir", "$KIT/ckb", "-binary", probe, "-mount", "type=bind,src=$KIT/bindrw,dst=/host"},
+			`sleep 2000`, `lifecycle.checkpoint {"dir":"$KIT/ckb"}`,
+		)("ckp", "bind:/host"),
+			Then: [][]string{
+				{"-delay", "1500", "-binary", probe, "-mount", "type=bind,src=$KIT/bindrw,dst=/host", "-restore", "$KIT/ckb"},
+			}},
 		// The network mode "wg" under the host lockdown. The guest output is
 		// complete, then the driver dies with SIGSYS (exit 159) when it stops
 		// its wgpeer child: the lockdown filter of pkg/gvx applies to the whole
@@ -197,6 +228,9 @@ func gvxBootCases() []gvxBootCase {
 		// does not allow. The C# driver dies at the same point, when the .NET
 		// socket engine thread that reads the child's stderr calls epoll_wait.
 		{Name: "wg-lockdown", Args: []string{"-lockdown", "-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "fs", "tcpdial:10.0.2.2@7:locked", "udpdial:10.0.2.2@7:locked udp"}},
+		// A wireguard link that the guest creates and configures itself
+		// (pkg/sentry/socket/netlink/genetlink/wireguard), against a
+		// host-side wireguard-go peer that the guest reaches through NAT.
 		{Name: "wg-guest-link", Args: []string{"-network", "nat", "-wg-host-peer", "$KIT/wgpeer", "-binary", probe, "--", "wglink", "$WGPORT", "$WGPUB"}},
 	}
 }
@@ -251,27 +285,29 @@ func goldenGvxBoot(dir string) error {
 		return err
 	}
 	w := bufio.NewWriter(out)
-	// GVX_GVXBOOT_ONLY=a,b reruns only the named cases and keeps the
-	// committed lines of the others.
-	only := map[string]bool{}
-	committed := map[string]string{}
-	if v := os.Getenv("GVX_GVXBOOT_ONLY"); v != "" {
-		for _, n := range strings.Split(v, ",") {
-			only[n] = true
+	// GVX_GVXBOOT_ONLY names cases to run (comma-separated) during
+	// development; the others keep their committed lines.
+	only := os.Getenv("GVX_GVXBOOT_ONLY")
+	committed := map[string][]byte{}
+	if only != "" {
+		data, err := os.ReadFile(filepath.Join("..", "tests", "golden", "gvxboot", "cases.jsonl"))
+		if err != nil {
+			out.Close()
+			return err
 		}
-		if b, err := os.ReadFile(filepath.Join("..", "tests", "golden", "gvxboot", "cases.jsonl")); err == nil {
-			for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
-				var c gvxBootCase
-				if json.Unmarshal([]byte(line), &c) == nil {
-					committed[c.Name] = line
-				}
+		for _, line := range bytes.Split(data, []byte("\n")) {
+			var c gvxBootCase
+			if len(line) > 0 && json.Unmarshal(line, &c) == nil {
+				committed[c.Name] = line
 			}
 		}
 	}
 	for _, c := range cases {
-		if line, ok := committed[c.Name]; ok && !only[c.Name] {
-			w.WriteString(line)
-			w.WriteByte('\n')
+		if only != "" && !slices.Contains(strings.Split(only, ","), c.Name) {
+			if line, ok := committed[c.Name]; ok {
+				w.Write(line)
+				w.WriteByte('\n')
+			}
 			continue
 		}
 		first, second := c, c
@@ -463,5 +499,9 @@ func buildGvxBootKit(kit string) error {
 	if err := os.WriteFile(filepath.Join(kit, "hostdir", "file.txt"), []byte("host file\n"), 0o644); err != nil {
 		return err
 	}
-	return os.Chmod(filepath.Join(kit, "hostdir", "file.txt"), 0o644)
+	if err := os.Chmod(filepath.Join(kit, "hostdir", "file.txt"), 0o644); err != nil {
+		return err
+	}
+	// A writable host directory for the bind of checkpoint-bind.
+	return os.MkdirAll(filepath.Join(kit, "bindrw"), 0o755)
 }

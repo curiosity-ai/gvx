@@ -167,6 +167,7 @@ internal static class ModelLoad
                 ?? Devices.Tpuproxy.Vfio.VfioModels.Live(l, m)
                 ?? Devices.Nvproxy.NvproxyModels.Live(l, m)
                 ?? Fsimpl.Rpcfs.RpcfsModels.Live(l, m)
+                ?? Fsimpl.Hostfs.HostfsModels.Live(l, m)
                 ?? throw new StateException($"{m.GetType().FullName} is not restored by the port"),
         };
     }

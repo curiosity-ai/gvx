@@ -734,8 +734,40 @@ public sealed class GraphEncoder
             }
             return;
         }
-        // C# arrays never overlap, so only single values are absorbed into arrays.
+        ulong esz = p.Ti.Size;
+        if (o.IsArray && ReferenceEquals(o.Ti, p.Ti) && off % esz == 0)
+        {
+            // The absorbed array's queued and encoded elements are elements
+            // of parent; its queued elements are still encoded as its own.
+            var rs = new List<ElemRange>();
+            CoveredList(ref o, rs);
+            MarkCovered(parent, rs, off / esz);
+            return;
+        }
         CheckInterior(parent, off, o.Ti, count);
+    }
+
+    /// <summary>Marks elements of the live array obj as covered, without queueing them (markCovered).</summary>
+    private void MarkCovered(int obj, List<ElemRange> rs, ulong shift)
+    {
+        var all = new List<ElemRange>();
+        CoveredList(ref Obj(obj), all);
+        foreach (ElemRange r in rs)
+        {
+            all.Add(new ElemRange(r.Start + shift, r.End + shift));
+        }
+        all.Sort(static (a, b) => a.Start.CompareTo(b.Start));
+        var merged = new List<ElemRange>();
+        foreach (ElemRange r in all)
+        {
+            if (merged.Count > 0 && r.Start <= merged[^1].End)
+            {
+                merged[^1] = new ElemRange(merged[^1].Start, Math.Max(merged[^1].End, r.End));
+                continue;
+            }
+            merged.Add(r);
+        }
+        SetCovered(ref Obj(obj), merged);
     }
 
     private bool ContainsRange(int obj, ulong addr, ulong end, GoType ti, ulong count)
@@ -840,12 +872,16 @@ public sealed class GraphEncoder
 
     private static string Hex(ulong v) => "0x" + v.ToString("x", System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>sliceTarget: the target of a whole C# array used as a slice of elem.</summary>
-    internal int SliceTarget(object arr, GoType elem, ulong length, ObjectCodec codec)
+    /// <summary>
+    /// sliceTarget: the target of a slice of elem over a C# array, from
+    /// element offset to the end of the array, of which the first length
+    /// elements are in the slice.
+    /// </summary>
+    internal int SliceTarget(object arr, GoType elem, ulong offset, ulong length, ObjectCodec codec)
     {
-        ulong capacity = length;
-        ulong data = AddrOfArray(arr, elem);
         ulong esz = elem.Size;
+        ulong capacity = (ulong)((System.Array)arr).Length - offset;
+        ulong data = AddrOfArray(arr, elem) + offset * esz;
         ulong end = data + capacity * esz;
         int tid = Lookup(data, elem);
         if (tid >= 0 && Target(tid).Obj >= 0)
@@ -872,8 +908,9 @@ public sealed class GraphEncoder
             }
             return tid;
         }
-        // mergeArray: C# arrays never partially overlap, so the new array
-        // object contains every object in its range.
+        // mergeArray: slices of C# arrays end at the end of their array and
+        // never partially overlap, so the new array object contains every
+        // object in its range.
         foreach (int c in ov)
         {
             ref EncObject co = ref Obj(c);
@@ -950,24 +987,27 @@ public sealed class GraphEncoder
     }
 
     /// <summary>Encodes a slice over a whole C# array (encodeSlice).</summary>
-    internal void EncodeSlice<T>(T[]? arr, GoType elem, ArrayObjectCodec<T> codec) => EncodeSlice(arr, arr is null ? 0 : (ulong)arr.Length, elem, codec);
+    internal void EncodeSlice<T>(T[]? arr, GoType elem, ArrayObjectCodec<T> codec) => EncodeSlice(arr, 0, arr is null ? 0 : (ulong)arr.Length, elem, codec);
 
-    /// <summary>Encodes a slice of the first len elements of a C# array, whose length is the capacity.</summary>
-    internal void EncodeSlice<T>(T[]? arr, ulong len, GoType elem, ArrayObjectCodec<T> codec)
+    /// <summary>
+    /// Encodes a slice of len elements of a C# array from element offset;
+    /// the capacity runs to the end of the array.
+    /// </summary>
+    internal void EncodeSlice<T>(T[]? arr, ulong offset, ulong len, GoType elem, ArrayObjectCodec<T> codec)
     {
         if (arr is null)
         {
             Out.Byte(0);
             return;
         }
-        ulong cap = (ulong)arr.Length;
+        ulong cap = (ulong)arr.Length - offset;
         Out.Uvarint(len + 1);
         Out.Uvarint(cap - len);
         if (elem.Size == 0)
         {
             if (!elem.Pod && len > 0)
             {
-                codec.EncodeElems(this, arr, 0, len);
+                codec.EncodeElems(this, arr, offset, len);
             }
             return;
         }
@@ -975,7 +1015,7 @@ public sealed class GraphEncoder
         {
             return;
         }
-        int tid = SliceTarget(arr, elem, cap, codec);
+        int tid = SliceTarget(arr, elem, offset, len, codec);
         Refs.Add(tid);
         Out.Uvarint((ulong)tid);
     }
@@ -1073,7 +1113,10 @@ public sealed class GraphEncoder
                 ObjectCodec codec = o.Codec;
                 ulong esz = o.Ti.Size;
                 GatherSplices(w.Obj, o.Addr + w.R.Start * esz, o.Addr + w.R.End * esz);
-                codec.EncodeElems(this, arr, w.R.Start, w.R.End - w.R.Start);
+                // An array object may start inside its C# array (a slice
+                // from an offset).
+                ulong first = (o.Addr - AddrOfArray(arr, o.Ti)) / esz;
+                codec.EncodeElems(this, arr, first + w.R.Start, w.R.End - w.R.Start);
                 _splices.Clear();
                 AddChunk(ref Obj(w.Obj), new Chunk { R = w.R, Seg = NewSegment(start, refStart) });
                 continue;
@@ -1096,9 +1139,32 @@ public sealed class GraphEncoder
         }
     }
 
-    private void ArrayChunks(int obj, List<Chunk> into)
+    private void ArrayChunks(int obj, List<Chunk> into) => ArrayChunks(obj, 0, into);
+
+    /// <summary>The chunks of array obj and of the arrays it absorbed, shifted by shift elements (arrayChunks).</summary>
+    private void ArrayChunks(int obj, ulong shift, List<Chunk> into)
     {
+        int start = into.Count;
         ChunkList(ref Obj(obj), into);
+        for (int i = start; i < into.Count; i++)
+        {
+            Chunk ch = into[i];
+            ch.R = new ElemRange(ch.R.Start + shift, ch.R.End + shift);
+            into[i] = ch;
+        }
+        if (Obj(obj).X?.Children is not { } children)
+        {
+            return;
+        }
+        foreach (int c in children)
+        {
+            ref EncObject co = ref Obj(c);
+            ref EncObject o = ref Obj(obj);
+            if (co.IsArray && ReferenceEquals(co.Ti, o.Ti) && co.ParentOff % o.Ti.Size == 0)
+            {
+                ArrayChunks(c, shift + (co.ParentOff / o.Ti.Size), into);
+            }
+        }
     }
 
     private Segment NewSegment(int start, int refStart)

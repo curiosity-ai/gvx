@@ -3,11 +3,10 @@
 // of erofs_restore.go (the EROFS descriptor map), and runRestoredKernel and
 // activateRestoredStdio of kernel_runner.go and boot_stdio.go.
 //
-// The restore loads the kernel that a C# Checkpoint saved. Mounts whose
-// filesystems the port does not save (hostfs binds and hostfs volumes) fail
-// at save time. rpcfs mounts restore detached, or attached to the client of
-// a ServeMount; ServeMounts that name only a host path are not ported
-// (docs/port/divergences.md).
+// The restore loads the kernel that a C# Checkpoint saved. Hostfs binds and
+// hostfs volumes reopen their workspaces in restore mode (wsMap). rpcfs mounts restore detached, or attached to the client of
+// a ServeMount: its Client, or a local client over its host path
+// (RpcfsLocal.cs).
 
 using Gvx.Errors;
 using Gvx.Netbackend;
@@ -205,13 +204,6 @@ public sealed partial class Sandbox
                 throw GvxErrors.Errorf($"{GvxErrors.ErrCheckpointManifest.Message}: root volume mismatch: bundle has {B(manifest.RootVolume)}, config has {B(cfg.RootVolume.Length != 0)}", GvxErrors.ErrCheckpointManifest);
             }
             restoreBackingRO = GvxSdk.PrepareRestoreConfigMounts(cfg, manifest, HostEnv.Current);
-            // Go: openServeMountsForRestore opens a HostPath through the
-            // local rpcfs client (rpcfs_local.go), which needs the path API
-            // of hostfs.Workspace that the port lacks.
-            if (cfg.ServeMounts?.Exists(static sm => sm.Client is null) == true)
-            {
-                throw new GvxUnportedException("Restore with ServeMounts that name a host path (the local rpcfs client)");
-            }
             GvxSdk.ApplyHostMemoryDefaults();
         }
         catch
@@ -279,6 +271,7 @@ public sealed partial class Sandbox
 
             sb._openForRestore = true;
             sb.OpenMounts();
+            sb.OpenServeMountsForRestore();
             sb.ValidateCheckpointManifest(manifest);
             sb.InitNetstack();
 
@@ -319,6 +312,11 @@ public sealed partial class Sandbox
             loadCtx = Gvx.Context.WithValue(loadCtx, VfsPkg.CtxRestoreFilesystemFDMap, (IReadOnlyDictionary<ResourceID, int>)fdMap);
             var mfMap = new Dictionary<ResourceID, MemoryFile>();
             loadCtx = MemoryFile.WithMemoryFileMap(loadCtx, mfMap);
+            Dictionary<ResourceID, Gvx.Sentry.Fsimpl.Hostfs.Workspace> wsMap = sb.RestoreWorkspaceMap();
+            if (wsMap.Count > 0)
+            {
+                loadCtx = Gvx.Sentry.Fsimpl.Hostfs.Workspace.WithRestoreWorkspaces(loadCtx, wsMap);
+            }
             Dictionary<string, Ext4Volume> volMap = sb.RestoreVolumeMap();
             if (volMap.Count > 0)
             {
@@ -449,6 +447,23 @@ public sealed partial class Sandbox
         return fdMap;
     }
 
+    // The hostfs workspaces by the unique IDs their filesystems saved (the
+    // wsMap of Go's Restore).
+    private Dictionary<ResourceID, Gvx.Sentry.Fsimpl.Hostfs.Workspace> RestoreWorkspaceMap()
+    {
+        var wsMap = new Dictionary<ResourceID, Gvx.Sentry.Fsimpl.Hostfs.Workspace>();
+        foreach (SandboxMount sm in _mounts)
+        {
+            if (sm.Workspace is null)
+            {
+                continue;
+            }
+            string path = sm.Mount.Kind == MountKind.Overlay ? GvxSdk.OverlayLowerUniqueID(sm.Mount.GuestPath) : sm.Mount.GuestPath;
+            wsMap[HostfsUniqueID(path)] = sm.Workspace;
+        }
+        return wsMap;
+    }
+
     // The ext4lite volumes by the unique IDs their filesystems saved (the
     // volMap of Go's Restore).
     private Dictionary<string, Ext4Volume> RestoreVolumeMap()
@@ -518,7 +533,7 @@ public sealed partial class Sandbox
             throw Err($"root volume mismatch: bundle has {B(m.RootVolume)}, config has {B(hasRootVol)}");
         }
         List<PreparedMountInfo> prepared = PreparedMountInfos();
-        GvxSdk.ValidateManifestMounts(m.Mounts, prepared, _cfg.ServeMounts ?? []);
+        GvxSdk.ValidateManifestMounts(m.Mounts, prepared, EffectiveServeMounts());
         lock (_mu)
         {
             // validateManifestMounts marks dynamic mounts and adds the
