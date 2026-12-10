@@ -257,6 +257,15 @@ internal static class KernelSaveScenario
             "fs open 0 new.txt 0x42", "sock fwrite 3 6869", "fs symlink 0 sl hfile", "fs mkdir 0 newdir 0o755", "fs open 0 gone 0x42",
             "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
         ],
+        "hostmmap" =>
+        [
+            "host setup", "host file 6 6162636465", "host mmap 6 1 shared", "host mmap 6 1 private", "host mwrite 0x7ffbf7fda000 7a7a", "fork 1",
+        ],
+        "netring" =>
+        [
+            "sock socket 17 3 768", "sock setopt 0 263 10 01000000", "sock setopt 0 263 5 00100000010000000008000002000000", "host mmap 0 1 shared",
+            "host mwrite 0x7ffbf7fcb000 0100000041424344", "host mwrite 0x7ffbf7fcb800 0000000058",
+        ],
         // KernelFSCheckpointGoldenTests (Go kernelFSCkptScript).
         "fsckpt" => ["fs pmount /", "fs open 0 a 0x42", "sock fwrite 0 68656c6c6f", "fs mkdir 0 d 0o750", "fs symlink 0 d/l ../a", "fs mknod 0 p 0o10640 0 0", "fs mknod 0 n 0o20600 1 3"],
         "empty" => [],
@@ -491,6 +500,15 @@ internal static class KernelSaveScenario
         [
             "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs readlink 1 ../sl", "sock fwrite 3 21", "fs openat 1 ../new.txt 0",
             "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../gone", "fs openat 1 inner 0", "sock fread 7 16", "fs openat 1 ../newdir 0x10000",
+        ],
+        "hostmmap" =>
+        [
+            "host mread 0x7ffbf7fdb000 5", "host mread 0x7ffbf7fda000 5", "host mwrite 0x7ffbf7fdb000 5959", "host mread 0x7ffbf7fdb000 5", "sock fread 6 16",
+        ],
+        "netring" =>
+        [
+            "host mread 0x7ffbf7fcb000 8", "host mread 0x7ffbf7fcb800 5", "host mwrite 0x7ffbf7fcb000 00000000", "host mread 0x7ffbf7fcb000 8",
+            "sock getopt 0 263 6 8", "sock close 0",
         ],
         _ => null,
     };

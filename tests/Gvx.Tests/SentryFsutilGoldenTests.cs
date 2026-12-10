@@ -162,7 +162,8 @@ public sealed class SentryFsutilGoldenTests
         }
         finally
         {
-            UsagePkg.MemoryAccounting = saved;
+            // Never null: kernelsave scenarios account host file pmas on other threads.
+            UsagePkg.MemoryAccounting = saved ?? MemoryLocked.NewMemoryLocked();
         }
     }
 
@@ -516,7 +517,8 @@ public sealed class SentryFsutilGoldenTests
         }
         finally
         {
-            UsagePkg.MemoryAccounting = saved;
+            // Never null: kernelsave scenarios account host file pmas on other threads.
+            UsagePkg.MemoryAccounting = saved ?? MemoryLocked.NewMemoryLocked();
         }
     }
 
@@ -653,7 +655,8 @@ public sealed class SentryFsutilGoldenTests
         }
         finally
         {
-            UsagePkg.MemoryAccounting = saved;
+            // Never null: kernelsave scenarios account host file pmas on other threads.
+            UsagePkg.MemoryAccounting = saved ?? MemoryLocked.NewMemoryLocked();
         }
     }
 
@@ -689,7 +692,8 @@ public sealed class SentryFsutilGoldenTests
         finally
         {
             Posix.Close(memfd);
-            UsagePkg.MemoryAccounting = saved;
+            // Never null: kernelsave scenarios account host file pmas on other threads.
+            UsagePkg.MemoryAccounting = saved ?? MemoryLocked.NewMemoryLocked();
         }
     }
 }

@@ -12,7 +12,7 @@ using TcpipTpacketReq = Gvx.Tcpip.TpacketReq;
 namespace Gvx.Sentry.Socket.Netstack.Packetmmap;
 
 /// <summary>A ring of PACKET_MMAP frames (Go: ringBuffer).</summary>
-internal sealed class RingBuffer
+internal sealed partial class RingBuffer
 {
     private readonly System.Threading.Lock _mu = new();
     private uint _framesPerBlock;

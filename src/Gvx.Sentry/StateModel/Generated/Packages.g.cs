@@ -67,6 +67,7 @@ using Gvx.State;
 [assembly: GoPackage("pkg/sentry/socket/hostinet", "z.gfire.dev/gvx/pkg/sentry/socket/hostinet")]
 [assembly: GoPackage("pkg/sentry/socket/netlink/port", "z.gfire.dev/gvx/pkg/sentry/socket/netlink/port")]
 [assembly: GoPackage("pkg/sentry/socket/netstack", "z.gfire.dev/gvx/pkg/sentry/socket/netstack")]
+[assembly: GoPackage("pkg/sentry/socket/netstack/packetmmap", "z.gfire.dev/gvx/pkg/sentry/socket/netstack/packetmmap")]
 [assembly: GoPackage("pkg/sentry/socket/unix", "z.gfire.dev/gvx/pkg/sentry/socket/unix")]
 [assembly: GoPackage("pkg/sentry/socket/unix/transport", "z.gfire.dev/gvx/pkg/sentry/socket/unix/transport")]
 [assembly: GoPackage("pkg/sentry/syscalls/linux", "z.gfire.dev/gvx/pkg/sentry/syscalls/linux")]

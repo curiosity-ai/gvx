@@ -1506,11 +1506,50 @@ var kernelSaveScenarios = []struct {
 		"sock fread 7 16",
 		"fs openat 1 ../newdir 0x10000",
 	}},
+	// Shared and private mappings of an imported host file. The write to
+	// the private mapping breaks copy-on-write into the MemoryFile before
+	// the save, so no pma of the host file remains (Go cannot save one);
+	// the save keeps the vmas, the inode's mappings, and the page counts of
+	// its fsutil.MmapCachedFile. The restore maps the new host file.
+	{"hostmmap", []string{
+		"host setup",
+		"host file 6 6162636465",
+		"host mmap 6 1 shared",
+		"host mmap 6 1 private",
+		"host mwrite 0x7ffbf7fda000 7a7a",
+		"fork 1",
+	}, []string{
+		"host mread 0x7ffbf7fdb000 5",
+		"host mread 0x7ffbf7fda000 5",
+		"host mwrite 0x7ffbf7fdb000 5959",
+		"host mread 0x7ffbf7fdb000 5",
+		"sock fread 6 16",
+	}},
+	// A packet socket with a TPACKET_V2 receive ring (PACKET_RX_RING) that
+	// task 1 maps. The fixture's loopback NIC hands no packets to packet
+	// sockets, so task 1 writes the frames itself. The restore reads them
+	// through the mapping and closes the socket, which releases the ring's
+	// MemoryFile range.
+	{"netring", []string{
+		"sock socket 17 3 768",
+		"sock setopt 0 263 10 01000000",
+		"sock setopt 0 263 5 00100000010000000008000002000000",
+		"host mmap 0 1 shared",
+		"host mwrite 0x7ffbf7fcb000 0100000041424344",
+		"host mwrite 0x7ffbf7fcb800 0000000058",
+	}, []string{
+		"host mread 0x7ffbf7fcb000 8",
+		"host mread 0x7ffbf7fcb800 5",
+		"host mwrite 0x7ffbf7fcb000 00000000",
+		"host mread 0x7ffbf7fcb000 8",
+		"sock getopt 0 263 6 8",
+		"sock close 0",
+	}},
 }
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
 // netstack (kernelLoNetNS); the others have none.
-var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true, "procconf": true, "sysdev": true, "procsysconf": true}
+var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true, "procconf": true, "sysdev": true, "procsysconf": true, "netring": true}
 
 func TestGoldenKernelSave(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")
