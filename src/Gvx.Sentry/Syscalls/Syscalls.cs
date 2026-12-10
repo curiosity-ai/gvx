@@ -3,6 +3,7 @@
 
 using Gvx.Abi;
 using Gvx.Errors;
+using Gvx.Metric;
 using Gvx.Sentry.Arch;
 using Gvx.Sentry.Kernel;
 using KTask = Gvx.Sentry.Kernel.Task;
@@ -115,6 +116,45 @@ public static class UnimplementedCounter
     private const ulong MaxSyscallNum = 2000;
     private static readonly long[] s_counts = new long[MaxSyscallNum + 2];
 
+    /// <summary>The /unimplemented_syscalls metric and its field values (Go: unimplementedSyscallCounter).</summary>
+    private sealed class Metric
+    {
+        public readonly FieldValue[] Numbers;
+        public readonly Uint64Metric Counter;
+
+        public Metric(MetricSet set)
+        {
+            // Go: the allowed values are "0" to "2000", then "-1" for numbers out of range.
+            Numbers = new FieldValue[MaxSyscallNum + 2];
+            for (ulong i = 0; i <= MaxSyscallNum; i++)
+            {
+                Numbers[i] = new FieldValue(i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+            Numbers[^1] = new FieldValue("-1");
+            var md = new Uint64Metadata
+            {
+                Cumulative = true,
+                Sync = true,
+                Description = "Number of times the application tried to call an unimplemented syscall, broken down by syscall number",
+                Fields = [Field.New("sysno", Numbers)],
+            };
+            if (set.NewUint64Metric("/unimplemented_syscalls", md, out Uint64Metric? m) is { } err)
+            {
+                throw new InvalidOperationException($"Unable to create metric \"/unimplemented_syscalls\": {err.Message}");
+            }
+            Counter = m!;
+        }
+    }
+
+    private static readonly Lazy<Metric> s_metric = new(() => new Metric(MetricSet.Default));
+
+    /// <summary>
+    /// Creates the /unimplemented_syscalls metric in <see cref="MetricSet.Default"/>,
+    /// as Go's RegisterSyscallTable does for the first table. Boot code calls it
+    /// before metric initialization.
+    /// </summary>
+    public static void Register() => _ = s_metric.Value;
+
     /// <summary>Increments the count of sysno.</summary>
     public static void Increment(ulong sysno)
     {
@@ -123,6 +163,11 @@ public static class UnimplementedCounter
             sysno = MaxSyscallNum + 1;
         }
         Interlocked.Increment(ref s_counts[sysno]);
+        if (s_metric.IsValueCreated)
+        {
+            Metric m = s_metric.Value;
+            m.Counter.Increment(m.Numbers[(int)sysno]);
+        }
     }
 
     /// <summary>Records an unimplemented syscall by t.</summary>

@@ -140,8 +140,11 @@ public static class BootRegistry
             Gvx.Sentry.Strace.Strace.Register();
             // Go creates these metrics in package init, before the Sentry
             // calls metric.Initialize; none may be created after it.
+            // The Go Sentry binary does not link pkg/sentry/kernel/memevent,
+            // so its /memory_events metrics are not registered.
             Gvx.Sentry.Fsmetric.Register();
-            Gvx.Sentry.Kernel.Memevent.MemoryEvents.Register();
+            Gvx.Sentry.Syscalls.UnimplementedCounter.Register();
+            Gvx.Sentry.Seccheck.Seccheck.RegisterMetrics();
             SandboxNetstackCreator.RegisterStateModel();
             s_done = true;
         }

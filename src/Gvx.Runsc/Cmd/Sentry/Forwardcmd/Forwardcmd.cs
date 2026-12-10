@@ -11,6 +11,8 @@ using PrettyPkg = Gvx.State.Pretty.Pretty;
 using StateException = Gvx.State.StateException;
 using VerifiableStream = Gvx.Compressio.VerifiableStream;
 using RunscUtil = Gvx.Runsc.Cmd.Util.Util;
+using MetricPkg = Gvx.Metric.Metric;
+using MetricRegistration = Gvx.Metric.Proto.MetricRegistration;
 using SentryapiPkg = Gvx.Runsc.Boot.Sentryapi.Sentryapi;
 using StatefilePkg = Gvx.State.Statefile.Statefile;
 
@@ -31,8 +33,22 @@ public class MetricMetadata : ISubCommand
 
     public (string Id, OciSpec? Spec) FetchSpec(Config conf, FlagSet f) => ("", null);
 
-    public virtual ExitStatus Execute(FlagSet f, params object?[] args) =>
-        throw CmdFuncs.Unported("metric-metadata: metric.Initialize and the Sentry metric registrations (pkg/metric, runsc/boot)");
+    public virtual ExitStatus Execute(FlagSet f, params object?[] args)
+    {
+        // Go creates the Sentry's metrics in package init.
+        Gvx.Runsc.Boot.BootRegistry.Register();
+        if (MetricPkg.Initialize() is { } err)
+        {
+            RunscUtil.Fatalf($"Cannot initialize metrics: {err.Message}");
+        }
+        if (MetricPkg.GetMetricRegistration(out MetricRegistration? registration) is { } rerr)
+        {
+            RunscUtil.Fatalf($"Cannot get metric registration data: {rerr.Message}");
+        }
+        // Go: fmt.Println(prototext.MarshalOptions{Multiline: true, EmitASCII: true}.Format(registration)).
+        GoProcess.Stdout.Write(Gvx.Proto.ProtoText.Marshal(registration!, "  ", emitAscii: true) + "\n");
+        return ExitStatus.ExitSuccess;
+    }
 }
 
 /// <summary>Implements the "statefile" command (Go: forwardcmd.Statefile).</summary>

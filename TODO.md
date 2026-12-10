@@ -42,7 +42,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 354 of 371 packages, 697511 of 911460 non-test Go lines (76.53%).
+Ported: 355 of 371 packages, 705240 of 911460 non-test Go lines (77.37%).
 
 ### Level 0
 
@@ -411,7 +411,7 @@ Ported: 354 of 371 packages, 697511 of 911460 non-test Go lines (76.53%).
 ### Level 19
 
 - [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status, filesystem checkpoints (FSSave) and split checkpoints, saving and restoring syscall restart blocks (CPU clocks included), SCM_RIGHTS and SCM_CREDENTIALS messages, bound and listening Unix sockets, and named pipes); remaining: kcov, keyrings, seccomp user-notify, vsyscall`
-- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/ (gofer process body in Gofer.cs and GoferHost.cs; symbolize gives the default build's no-coverage error); remaining: Forwardcmd metric-metadata`
+- [x] `runsc/cmd` (7729 lines): `Gvx.Runsc/Cmd/ (gofer process body in Gofer.cs and GoferHost.cs; symbolize gives the default build's no-coverage error; the Sentry's metric-metadata in Sentry/Forwardcmd/Forwardcmd.cs)`
 - [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
 ### Level 20

@@ -1,8 +1,8 @@
-// Port of the single-line forms of google.golang.org/protobuf's
-// encoding/prototext and encoding/protojson encoders (encode.go in each, and
-// internal/encoding/text and internal/encoding/json).
+// Port of google.golang.org/protobuf's encoding/prototext encoder (single
+// and multi-line) and the single-line encoding/protojson encoder (encode.go
+// in each, and internal/encoding/text and internal/encoding/json).
 //
-// Go inserts a random extra space into single-line output, fixed per binary
+// Go inserts a random extra space into the output, fixed per binary
 // (internal/detrand). These encoders emit the canonical form, which is what
 // Go produces when detrand is disabled.
 
@@ -17,7 +17,7 @@ namespace Gvx.Proto;
 // Gvx.Base also declares Gvx.ByteString; this file means the protobuf one.
 using ByteString = Google.Protobuf.ByteString;
 
-/// <summary>Go prototext.Marshal (single line, no unknown fields).</summary>
+/// <summary>Go prototext.Marshal (no unknown fields).</summary>
 public static class ProtoText
 {
     /// <summary>
@@ -25,35 +25,103 @@ public static class ProtoText
     /// order, map entries in key order. google.protobuf.Any is printed as its
     /// two fields, since no global type registry exists in C#.
     /// </summary>
-    public static string Marshal(IMessage m)
+    public static string Marshal(IMessage m) => Marshal(m, "", emitAscii: false);
+
+    /// <summary>
+    /// Go: prototext.MarshalOptions{Indent: indent, EmitASCII: emitAscii}.Marshal.
+    /// A non-empty indent gives the multi-line form, which ends with a newline.
+    /// prototext.MarshalOptions{Multiline: true} uses an indent of two spaces.
+    /// </summary>
+    public static string Marshal(IMessage m, string indent, bool emitAscii)
     {
-        var w = new TextWriter();
+        var w = new TextWriter(indent, emitAscii);
         w.Message(m);
+        if (indent.Length > 0 && w.Out.WrittenCount > 0)
+        {
+            w.Out.Write("\n"u8);
+        }
         return Encoding.UTF8.GetString(w.Out.WrittenSpan);
     }
 
-    private sealed class TextWriter
+    /// <summary>Port of internal/encoding/text.Encoder, without detrand.</summary>
+    private sealed class TextWriter(string indent, bool outputAscii)
     {
+        // Go: encType.
+        private const int TypeName = 1;
+        private const int TypeScalar = 2;
+        private const int TypeMessageOpen = 4;
+        private const int TypeMessageClose = 8;
+
         public readonly ArrayBufferWriter<byte> Out = new(64);
-        private bool _needSpace;
+        private int _lastType;
+        private int _depth;
 
         private void Raw(string s) => Encoding.UTF8.GetBytes(s, Out);
 
-        private void Name(string name)
+        /// <summary>Go: Encoder.prepareNext.</summary>
+        private void PrepareNext(int next)
         {
-            if (_needSpace)
+            int last = _lastType;
+            _lastType = next;
+            if (indent.Length == 0)
+            {
+                if ((last & (TypeScalar | TypeMessageClose)) != 0 && next == TypeName)
+                {
+                    Out.Write(" "u8);
+                }
+                return;
+            }
+            if (last == TypeName)
             {
                 Out.Write(" "u8);
             }
+            else if (last == TypeMessageOpen && next != TypeMessageClose)
+            {
+                _depth++;
+                NewLine();
+            }
+            else if ((last & (TypeScalar | TypeMessageClose)) != 0)
+            {
+                if (next == TypeMessageClose)
+                {
+                    _depth--;
+                }
+                NewLine();
+            }
+        }
+
+        private void NewLine()
+        {
+            Out.Write("\n"u8);
+            for (int i = 0; i < _depth; i++)
+            {
+                Raw(indent);
+            }
+        }
+
+        private void Name(string name)
+        {
+            PrepareNext(TypeName);
             Raw(name);
             Out.Write(":"u8);
-            _needSpace = false;
         }
 
         private void Scalar(string s)
         {
+            PrepareNext(TypeScalar);
             Raw(s);
-            _needSpace = true;
+        }
+
+        private void StartMessage()
+        {
+            PrepareNext(TypeMessageOpen);
+            Out.Write("{"u8);
+        }
+
+        private void EndMessage()
+        {
+            PrepareNext(TypeMessageClose);
+            Out.Write("}"u8);
         }
 
         public void Message(IMessage m)
@@ -73,14 +141,12 @@ public static class ProtoText
                     foreach (var e in entries)
                     {
                         Name(name);
-                        Out.Write("{"u8);
-                        _needSpace = false;
+                        StartMessage();
                         Name("key");
                         Singular(e.Key, kf);
                         Name("value");
                         Singular(e.Value, vf);
-                        Out.Write("}"u8);
-                        _needSpace = true;
+                        EndMessage();
                     }
                 }
                 else if (fd.IsRepeated)
@@ -129,14 +195,12 @@ public static class ProtoText
                     Scalar(fd.EnumType.FindValueByNumber(n)?.Name ?? n.ToString(System.Globalization.CultureInfo.InvariantCulture));
                     break;
                 case FieldType.Message or FieldType.Group:
-                    Out.Write("{"u8);
-                    _needSpace = false;
+                    StartMessage();
                     if (v is IMessage sub)
                     {
                         Message(sub);
                     }
-                    Out.Write("}"u8);
-                    _needSpace = true;
+                    EndMessage();
                     break;
                 default:
                     throw new NotSupportedException($"{fd.FullName} has unknown kind {fd.FieldType}");
@@ -146,9 +210,10 @@ public static class ProtoText
         private static string TextFloat(double v, int bits) =>
             double.IsNaN(v) ? "nan" : double.IsPositiveInfinity(v) ? "inf" : double.IsNegativeInfinity(v) ? "-inf" : GoText.FormatFloat(v, 'g', bits);
 
-        /// <summary>Go: internal/encoding/text appendString with outputASCII false.</summary>
+        /// <summary>Go: internal/encoding/text appendString.</summary>
         private void AppendString(ReadOnlySpan<byte> s)
         {
+            PrepareNext(TypeScalar);
             Out.Write("\""u8);
             while (!s.IsEmpty)
             {
@@ -185,9 +250,9 @@ public static class ProtoText
                             break;
                     }
                 }
-                else if (r >= 0x80 && r <= 0x9f)
+                else if (r >= 0x80 && (outputAscii || r <= 0x9f))
                 {
-                    Escape(r, 'u');
+                    Escape(r, r <= 0xFFFF ? 'u' : 'U');
                 }
                 else
                 {
@@ -196,14 +261,13 @@ public static class ProtoText
                 s = s[n..];
             }
             Out.Write("\""u8);
-            _needSpace = true;
         }
 
-        /// <summary>Writes \x with at least two hex digits, or \u with at least four.</summary>
+        /// <summary>Writes \x with at least two hex digits, \u with at least four, or \U with at least eight.</summary>
         private void Escape(int r, char kind)
         {
             string hex = r.ToString("x", System.Globalization.CultureInfo.InvariantCulture);
-            int width = kind == 'x' ? 2 : 4;
+            int width = kind switch { 'x' => 2, 'u' => 4, _ => 8 };
             Raw("\\" + kind + hex.PadLeft(width, '0'));
         }
     }

@@ -83,6 +83,20 @@ public static partial class Seccheck
     private static readonly Lock SessionsMu = new();
     private static readonly Dictionary<string, State> Sessions = [];
 
+    // Go: sessionCounter, created in package init.
+    private static readonly Lazy<Gvx.Metric.Uint64Metric> s_sessionCounter = new(() =>
+        Gvx.Metric.Metric.MustCreateNewUint64Metric("/trace/sessions_created", new Gvx.Metric.Uint64Metadata
+        {
+            Cumulative = true,
+            Description = "Counts the number of trace sessions created.",
+        }));
+
+    /// <summary>
+    /// Creates the /trace/sessions_created metric in the default metric set,
+    /// as Go's package init does. Boot code calls it before metric initialization.
+    /// </summary>
+    public static void RegisterMetrics() => _ = s_sessionCounter.Value;
+
     /// <summary>
     /// Converts a JSON float64 to Go int as Go on amd64 does, on every host.
     /// Out of range values and NaN give CVTTSD2SQ's "integer indefinite"
@@ -188,7 +202,10 @@ public static partial class Seccheck
                 state.SetupExecveHashCache(capacity, reqs);
             }
             Sessions[conf.Name] = state;
-            // Go also increments the /trace/sessions_created metric here.
+            if (s_sessionCounter.IsValueCreated)
+            {
+                s_sessionCounter.Value.Increment();
+            }
             return null;
         }
     }

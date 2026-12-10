@@ -325,7 +325,71 @@ func goldenRunscCmd(dir string) error {
 		out.Close()
 		return err
 	}
-	return out.Close()
+	if err := out.Close(); err != nil {
+		return err
+	}
+	return runsccmdMetricMetadata(dir, bin)
+}
+
+// runsccmdDetrand matches the extra space that prototext inserts after a
+// field name in some builds (internal/detrand).
+var runsccmdDetrand = regexp.MustCompile(`(?m)^( *[A-Za-z_][A-Za-z0-9_]*:)  `)
+
+// runsccmdMetricMetadata records "gvisor_sentry metric-metadata": the
+// registration of every metric the Sentry binary creates. Go prints the
+// metrics in map order, so the top-level metrics blocks are sorted; each
+// block keeps its lines. The C# port runs the command in a child process,
+// because metric.Initialize can run once per process.
+func runsccmdMetricMetadata(dir, bin string) error {
+	cmd := exec.Command(filepath.Join(bin, "gvisor_sentry"), "metric-metadata")
+	cmd.Env = []string{"PATH=/usr/sbin:/usr/bin:/sbin:/bin", "TZ=UTC"}
+	cmd.WaitDelay = time.Minute
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	b, err := cmd.Output()
+	if err != nil {
+		return fmt.Errorf("metric-metadata: %v: %s", err, stderr.String())
+	}
+	return os.WriteFile(filepath.Join(dir, "metric-metadata.txt"), []byte(runsccmdSortMetricBlocks(runsccmdDetrand.ReplaceAllString(string(b), "$1 "))), 0o644)
+}
+
+// runsccmdSortMetricBlocks sorts the consecutive top-level "metrics: {"
+// blocks of a multi-line prototext MetricRegistration. A block runs from its
+// opening line to the next line at column zero.
+func runsccmdSortMetricBlocks(s string) string {
+	lines := strings.SplitAfter(s, "\n")
+	var out []string
+	var blocks []string
+	cur := ""
+	flush := func() {
+		if cur != "" {
+			blocks = append(blocks, cur)
+			cur = ""
+		}
+	}
+	for _, l := range lines {
+		top := l != "" && l[0] != ' '
+		switch {
+		case top && strings.HasPrefix(l, "metrics: {"):
+			flush()
+			cur = l
+		case cur != "" && !top:
+			cur += l
+		case cur != "" && l == "}\n":
+			cur += l
+			flush()
+		default:
+			flush()
+			sort.Strings(blocks)
+			out = append(out, blocks...)
+			blocks = nil
+			out = append(out, l)
+		}
+	}
+	flush()
+	sort.Strings(blocks)
+	out = append(out, blocks...)
+	return strings.Join(out, "")
 }
 
 // runsccmdBuild builds runsc and the Sentry binary in a nested module, which
