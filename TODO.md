@@ -12,7 +12,7 @@ This file tracks the C# port of `.references/` (about 929,000 in-scope non-test 
 - [x] New C# CI workflow (`.github/workflows/dotnet.yml`): build, test, `gen.sh` cleanliness, benchmark smoke run on linux-x64, linux-arm64, win-x64, win-arm64, osx-arm64.
 - [x] Code generator replacing `tools/gostateify` (`*_state_autogen.go`): a Roslyn source generator that emits checkpoint save and load code.
 - [x] Replace `go_marshal` (`*_abi_autogen_unsafe.go`): `oracle/abigen.go` emits blittable structs; `Marshaller` generics replace per-type methods.
-- [ ] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist`, `segment` sets, `refs`.
+- [x] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist` as `List<T, TLinker>` (`Gvx.Base/Ilist/List.cs`), segment sets as `SegmentSet<TKey, TValue, TFunctions>` (`Gvx.Base/Segment/Set.cs`), and the reference counts of `refs` as `AtomicRefCount` (`Gvx.Base/Refs/Refs.cs`).
 - [x] Native AOT publishing for `rungvx` with trimming warnings as errors (`tools/Gvx.Rungvx.Cli`, `IlcTreatWarningsAsErrors`). `rungvx --version` takes 12 to 15 ms, against 26 to 29 ms in Go; `--help` 15 ms against 23 ms (`scripts/rungvx-e2e.sh bench`).
 - [x] Native AOT publishing for `runsc` and `gvisor_sentry` (`tools/Directory.Build.props`: non-PIE, no dehydration). `runsc --version` takes 3.5 ms, as Go does.
 - [x] Source-generate the `Gvx.Specs` type model (`SpecGenerator` in `Gvx.State.Generators`). Reading the spec cost 5 ms per process under Native AOT, against 0.7 ms in Go; the timeline step now takes 0.3 ms.
@@ -42,17 +42,11 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 
 ## 4. Package Checklist
 
-Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
+Ported: 350 of 371 packages, 657267 of 911460 non-test Go lines (72.11%).
 
 ### Level 0
 
-- [ ] `e2e` (72 lines)
-- [ ] `internal/benchreport` (421 lines)
-- [ ] `internal/hvtest` (121 lines)
-- [ ] `internal/pjdfsreport` (284 lines)
-- [ ] `internal/testdns` (149 lines)
 - [x] `internal/testelf` (1022 lines): `none: fixtures come from oracle/testelfshadow`
-- [ ] `internal/testimage` (322 lines)
 - [x] `internal/weakmap` (184 lines): `Gvx.Base/Weakmap/WeakMap.cs`
 - [x] `internal/xsys/unix` (53978 lines): `replaced by targeted P/Invoke in Gvx.Interop.Posix (add calls as ports need them)`
 - [x] `pkg/abi` (172 lines): `Gvx.Abi/Flag.cs, Gvx.Abi/OS.cs`
@@ -100,12 +94,10 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - [x] `runsc/sandbox/bpf` (37 lines): `Gvx.Runsc/`
 - [x] `runsc/version` (34 lines): `Gvx.Runsc/`
 - [x] `sandboxexec/proto/sandbox_options_go_proto` (833 lines): `Gvx.Proto/Generated/ (protoc from embedded descriptors)`
-- [ ] `tools/snapshotimage` (1050 lines)
 
 ### Level 1
 
 - [ ] `internal/gvxshim` (4007 lines): partial, `Gvx.Runsc/Gvxshim/ (host-independent core), Gvx.Shim/Gvxshim/ (ttRPC service; Linux and macOS lifecycle, pinning, log, stop server, main; macOS LOCAL_PEERCRED and pthread_fchdir_np bind; Windows DACL and owner checks, NtCreateFile opens, file identities, LockFileEx locks, protected named pipes behind the IShimListener seam, WaitNamedPipeW absence check, pipe log sink, CancelSynchronousIo bounded I/O; Windows os.Root pinning (WinRoot), handle-relative rename, start path with a detached CreateProcessW child, delete path; start and delete flows pinned by the gvxshimwin host golden); remaining: a first pass of that host golden on a Windows runner`
-- [ ] `internal/testelf/cmd/mkelf` (47 lines)
 - [x] `pkg/errors` (43 lines): `Gvx.Base/Errors/LinuxErr.cs (Errno replaces errors.Error)`
 - [x] `pkg/fdchannel` (199 lines): `Gvx.Host/Fdchannel/`
 - [x] `pkg/fspath` (299 lines): `Gvx.Base/Fspath/`
@@ -169,7 +161,7 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - [x] `pkg/tcpip/link/sharedmem/pipe` (502 lines): `Gvx.Tcpip/Link/Sharedmem/Pipe/`
 - [x] `pkg/timing` (990 lines): `Gvx.Sentry/Timing/`
 - [x] `pkg/xdp` (1099 lines): `Gvx.Host/Xdp/ (BPF loader is tools/xdp/cmd)`
-- [ ] `webhook/pkg/injector` (266 lines)
+- [x] `webhook/pkg/injector` (266 lines): `Gvx.Runsc/Webhook/ (admission handler over the generated k8s.io type model, resource.Quantity, metav1.Time, jsonpatch, CreateConfiguration through the client-go subset)`
 
 ### Level 5
 
@@ -183,14 +175,14 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - [x] `pkg/sentry/uniqueid` (63 lines): `Gvx.Sentry/UniqueId/`
 - [x] `pkg/tcpip/link/sharedmem/queue` (390 lines): `Gvx.Tcpip/Link/Sharedmem/Queue/`
 - [x] `runsc/starttime` (136 lines): `Gvx.Sentry/Starttime/`
-- [ ] `webhook/pkg/cli` (122 lines)
+- [x] `webhook/pkg/cli` (122 lines): `Gvx.Runsc/Webhook/Cli.cs (flags, in-cluster config, HTTPS server, ChooseHostInterface)`
 
 ### Level 6
 
 - [x] `pkg/abi/linux` (38348 lines): `Gvx.Abi/Generated and Gvx.Abi/Linux.*.cs (TaskSize host probing moves to the platform layer)`
 - [x] `pkg/buffer` (1779 lines): `Gvx.Buffer/`
 - [x] `runsc/config` (3011 lines): `Gvx.Runsc/Config/`
-- [ ] `webhook` (26 lines)
+- [x] `webhook` (26 lines): `tools/Gvx.Webhook.Cli/ (WebhookCli.Main)`
 
 ### Level 7
 
@@ -219,7 +211,7 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 
 ### Level 8
 
-- [x] `pkg/oci` (8802 lines): `Gvx.Oci/ (compile path, references, registry client, credentials, layer cache, image store, prune; archive save, load, and push pending)`
+- [x] `pkg/oci` (8802 lines): `Gvx.Oci/ (compile path, references, registry client, credentials, layer cache, image store, prune, archive save and load, push)`
 - [x] `pkg/safecopy` (675 lines): `Gvx.Memory/Safecopy/ (fault recovery not portable)`
 - [x] `pkg/seccomp` (3387 lines): `Gvx.Sentry/Seccomp/ (SetFilterInChild not ported)`
 - [x] `pkg/tcpip/faketime` (456 lines): `Gvx.Tcpip/Faketime/`
@@ -266,7 +258,7 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - [x] `pkg/eventchannel` (419 lines): `Gvx.Metric/Eventchannel/`
 - [x] `pkg/gvx/shm` (751 lines): `Gvx.Runsc/Shm/ (Linux, Darwin, Windows)`
 - [x] `pkg/ipset` (3644 lines): `Gvx.Sentry/Ipset/`
-- [ ] `pkg/lisafs` (14013 lines): partial, `Gvx.Gofer/Lisafs/ (sample_message.go and stateify of refs and lists not ported)`
+- [x] `pkg/lisafs` (14013 lines): `Gvx.Gofer/Lisafs/ (sample_message.go has no caller but its generated marshalling; the stateify of the server's refs and lists is unused, since the gofer server is never saved)`
 - [x] `pkg/sentry/arch` (4458 lines): `Gvx.Sentry/Arch/ (registers proto conversion pending)`
 - [x] `pkg/sentry/kernel/futex` (1427 lines): `Gvx.Sentry/Kernel/Futex/`
 - [x] `pkg/sentry/platform/hvcommon` (2323 lines): `Gvx.Platform/Hvcommon/`
@@ -359,7 +351,7 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 
 ### Level 15
 
-- [ ] `pkg/netbackend` (9880 lines): partial, `Gvx.Netbackend/ (NAT forwarder and DNS relay, port, dynamic, and control forwarders, NAT policy, specs, resolver config, dial answers, WireGuard config, packet link, bandwidth shaper); remaining: WireGuard data path (needs wireguard-go)`
+- [x] `pkg/netbackend` (9880 lines): `Gvx.Netbackend/ (NAT forwarder and DNS relay, port, dynamic, and control forwarders, NAT policy, specs, resolver config, dial answers, WireGuard endpoint over Gvx.Wireguard, packet link, bandwidth shaper)`
 - [x] `pkg/sentry/blockdev` (1132 lines): `Gvx.Sentry/Blockdev/`
 - [x] `pkg/sentry/fdcollector` (116 lines): `Gvx.Sentry/Fdcollector/`
 - [x] `pkg/sentry/fsimpl/ebpffd` (119 lines): `Gvx.Sentry/Fsimpl/Ebpffd/`
@@ -368,7 +360,7 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - [x] `pkg/sentry/fsimpl/fsutilx` (489 lines): `Gvx.Sentry/Fsimpl/Fsutilx/`
 - [x] `pkg/sentry/fsimpl/kernfs` (6326 lines): `Gvx.Sentry/Fsimpl/Kernfs/ (save and restore of dentries, ordered children, static symlinks, generic directory FDs, and dynamic bytes FDs through the state model)`
 - [x] `pkg/sentry/fsimpl/mountfd` (125 lines): `Gvx.Sentry/Fsimpl/Mountfd/`
-- [ ] `pkg/sentry/fsimpl/rpcfs` (2742 lines): partial, `Gvx.Sentry/Fsimpl/Rpcfs/ (filesystem, file descriptions, watch reconciler, lifecycle Handle, quiesce, attach and detach, CompleteRestore); remaining: the checkpoint state model of its stateify types`
+- [x] `pkg/sentry/fsimpl/rpcfs` (2742 lines): `Gvx.Sentry/Fsimpl/Rpcfs/ (filesystem, file descriptions, watch reconciler, lifecycle Handle, quiesce, attach and detach, CompleteRestore, save and restore through the state model)`
 - [x] `pkg/sentry/fsimpl/timerfd` (213 lines): `Gvx.Sentry/Fsimpl/Timerfd/`
 - [x] `pkg/sentry/kernel/ipc` (521 lines): `Gvx.Sentry/Kernel/Ipc/`
 - [x] `pkg/sentry/kernel/mq` (957 lines): `Gvx.Sentry/Kernel/Mq/`
@@ -381,25 +373,25 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 ### Level 16
 
 - [x] `pkg/sentry/fsimpl/chunkcache` (1000 lines): `Gvx.Sentry/Fsimpl/Chunkcache/`
-- [x] `pkg/sentry/fsimpl/erofs` (3195 lines): `Gvx.Sentry/Fsimpl/Erofs/ (checkpoint pending)`
+- [x] `pkg/sentry/fsimpl/erofs` (3195 lines): `Gvx.Sentry/Fsimpl/Erofs/ (save and restore through the state model)`
 - [x] `pkg/sentry/fsimpl/mqfs` (917 lines): `Gvx.Sentry/Fsimpl/Mqfs/`
 - [x] `pkg/sentry/fsimpl/nsfs` (567 lines): `Gvx.Sentry/Fsimpl/Nsfs/`
 - [x] `pkg/sentry/fsimpl/overlay` (7705 lines): `Gvx.Sentry/Fsimpl/Overlay/ (tar, save and restore through the state model, Landlock slots not ported)`
 - [x] `pkg/sentry/fsimpl/pipefs` (337 lines): `Gvx.Sentry/Fsimpl/Pipefs/`
 - [x] `pkg/sentry/fsimpl/sockfs` (237 lines): `Gvx.Sentry/Fsimpl/Sockfs/`
 - [x] `pkg/sentry/fsimpl/tmpfs` (6897 lines): `Gvx.Sentry/Fsimpl/Tmpfs/ (save and restore of regular files, directories, symbolic links, device files, and named pipes through the state model; tar and fscheckpoint deferred)`
-- [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/`
-- [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/`
+- [x] `pkg/sentry/kernel/msgqueue` (1096 lines): `Gvx.Sentry/Kernel/Msgqueue/ (save and restore through the state model)`
+- [x] `pkg/sentry/kernel/semaphore` (1200 lines): `Gvx.Sentry/Kernel/Semaphore/ (save and restore through the state model)`
 - [x] `pkg/sentry/kernel/shm` (1083 lines): `Gvx.Sentry/Kernel/Shm/`
 - [x] `runsc/cmd/sandboxsetup` (1770 lines): `Gvx.Runsc/Cmd/Sandboxsetup/`
 - [x] `runsc/cmd/sentry/forwardcmd` (845 lines): `Gvx.Runsc/Cmd/Sentry/Forwardcmd/`
-- [ ] `runsc/sandbox` (5754 lines): partial, `Gvx.Runsc/Sandbox/ (netgofer proxy link); remaining: XDP, RDMA netdevs, --reproduce-nat`
+- [ ] `runsc/sandbox` (5754 lines): partial, `Gvx.Runsc/Sandbox/ (netgofer proxy link, --reproduce-nat and --reproduce-nftables in SandboxNat.cs, RDMA netdevs, XDP as the default build compiles it from no_xdp.go); remaining: xdp.go of the xdp build tag (AF_XDP redirect and tunnel modes), which needs an eBPF ELF loader in place of cilium/ebpf`
 
 ### Level 17
 
 - [x] `pkg/sentry/fsimpl/dev` (267 lines): `Gvx.Sentry/Fsimpl/Dev/`
 - [x] `pkg/sentry/fsimpl/ext4lite` (15207 lines): `Gvx.Sentry/Fsimpl/Ext4lite/ (engine, JBD2 journal and replay, fsckLite, compaction, hole punching, fallocate modes, VFS filesystem with mapped pages, Linux, macOS, and Windows storage backends, checkpoint save and restore)`
-- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE; macOS backend: stat, flags, readdir, renameatx_np, statfs, case probe, volume trust, kqueue watcher backend; name codec wired into every host boundary); Windows handle backend: NtCreateFile opens, file ids and OpenFileById, POSIX rename and delete, reparse points, LockFileEx meta lock, punch, statfs, allocate, file size, open-handle registry, counted directory link counts, ReadDirectoryChangesW watcher backend with handle quiescing (IWatchBackend; the inotify script runs on every host through the hostfswatch host golden); remaining: RENAME_EXCHANGE/WHITEOUT, save/restore`
+- [ ] `pkg/sentry/fsimpl/hostfs` (26730 lines): partial, `Gvx.Sentry/Fsimpl/Hostfs/ (Linux: all modes, journal, lock, orphans, watcher, O_TMPFILE, RENAME_EXCHANGE and RENAME_WHITEOUT; macOS backend: stat, flags, readdir, renameatx_np, statfs, case probe, volume trust, kqueue watcher backend; name codec wired into every host boundary); Windows handle backend: NtCreateFile opens, file ids and OpenFileById, POSIX rename and delete, reparse points, LockFileEx meta lock, punch, statfs, allocate, file size, open-handle registry, counted directory link counts, ReadDirectoryChangesW watcher backend with handle quiescing (IWatchBackend; the inotify script runs on every host through the hostfswatch host golden), exchange through a swap file; remaining: save/restore`
 - [x] `pkg/sentry/inet` (2165 lines): `Gvx.Sentry/Inet/`
 - [x] `pkg/sentry/mm` (13929 lines): `Gvx.Sentry/Mm/ (save and restore through the state model; async page loading not ported)`
 - [x] `runsc/container` (4099 lines): `Gvx.Runsc/Container/`
@@ -418,19 +410,19 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 
 ### Level 19
 
-- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status); remaining: kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, named pipes, and TTYs`
-- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/; remaining: gofer process body (lisafs server and root setup), Forwardcmd metric-metadata and coverage symbolization`
+- [ ] `pkg/sentry/kernel` (35965 lines): partial, `Gvx.Sentry/Kernel/ (tasks, namespaces, signals, exit/wait, clone, exec, FD tables, timekeeper, timers, seccomp, rseq, pidfd, setns/unshare, identity, ptrace, TTY hooks, usertrap, session keyrings, CPU meters and cpu.max budgets, SaveTo and LoadFrom through the state model in Gvx.Sentry/StateModel/ with pages files and AsyncMFLoader, checkpoint generations and save status); remaining: kcov, keyrings, seccomp user-notify, vsyscall, saving and restoring restart blocks, netstack sockets, SCM_RIGHTS messages, bound Unix sockets, and named pipes`
+- [ ] `runsc/cmd` (7729 lines): partial, `Gvx.Runsc/Cmd/ (gofer process body in Gofer.cs and GoferHost.cs; symbolize gives the default build's no-coverage error); remaining: Forwardcmd metric-metadata`
 - [x] `runsc/metricserver` (1581 lines): `Gvx.Runsc/Metricserver/ (profile endpoints answer 501)`
 
 ### Level 20
 
 - [x] `pkg/sentry/devices/memdev` (957 lines): `Gvx.Sentry/Devices/Memdev/ (with /dev/kmsg)`
-- [ ] `pkg/sentry/devices/nvproxy` (8470 lines): partial, `Gvx.Sentry/Devices/Nvproxy/ (frontend, UVM, UVM tools, and nvidia-caps devices, driver ABI tables, seccomp rules, device remapping); remaining: checkpoint and restore of driver objects, DriverABIInfo (tools only)`
+- [ ] `pkg/sentry/devices/nvproxy` (8470 lines): partial, `Gvx.Sentry/Devices/Nvproxy/ (frontend, UVM, UVM tools, and nvidia-caps devices, driver ABI tables, seccomp rules, device remapping, save and restore of files and driver objects through the state model); remaining: DriverABIInfo (tools only)`
 - [x] `pkg/sentry/devices/rdmaproxy` (1978 lines): `Gvx.Sentry/Devices/Rdmaproxy/ (uverbs devices, RDMA_VERBS_IOCTL translation, page mirroring, event FDs, driver registry, seccomp rules)`
-- [ ] `pkg/sentry/devices/tpuproxy/accel` (2994 lines): partial, `Gvx.Sentry/Devices/Tpuproxy/Accel/ (gasket device files, buffer pinning, interrupts, mmap); remaining: checkpoint and restore of open files`
-- [ ] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines): partial, `Gvx.Sentry/Devices/Tpuproxy/Vfio/ (container, TPU group, and PCI device files, DMA pinning, mmap, device remapping types); remaining: checkpoint and restore of open files`
+- [x] `pkg/sentry/devices/tpuproxy/accel` (2994 lines): `Gvx.Sentry/Devices/Tpuproxy/Accel/ (gasket device files, buffer pinning, interrupts, mmap; like Go, a kernel with accel devices does not save)`
+- [x] `pkg/sentry/devices/tpuproxy/vfio` (4089 lines): `Gvx.Sentry/Devices/Tpuproxy/Vfio/ (container, TPU group, and PCI device files, DMA pinning, mmap, device remapping, save and restore through the state model)`
 - [x] `pkg/sentry/devices/ttydev` (95 lines): `Gvx.Sentry/Devices/Ttydev/`
-- [ ] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): partial, `Gvx.Sentry/Fsimpl/Cgroup2fs/ (save and restore through the state model; memory.max enforcer and cpu.max budgets); remaining: the kernel log, reported memory, and task CPU meters of the saved root state, and pausing the enforcer before a save`
+- [x] `pkg/sentry/fsimpl/cgroup2fs` (9008 lines): `Gvx.Sentry/Fsimpl/Cgroup2fs/ (memory.max enforcer and cpu.max budgets; save and restore through the state model, with child cgroups, controller control files, event files, open control files, and the root state of memory.stat)`
 - [x] `pkg/sentry/fsimpl/cgroupfs` (4358 lines): `Gvx.Sentry/Fsimpl/Cgroupfs/ (Go stores the v1 memory and cpu limits without enforcing them; save and restore through the state model)`
 - [x] `pkg/sentry/fsimpl/devpts` (3641 lines): `Gvx.Sentry/Fsimpl/Devpts/`
 - [x] `pkg/sentry/fsimpl/fuse` (6024 lines): `Gvx.Sentry/Fsimpl/Fuse/`
@@ -439,7 +431,7 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - [x] `pkg/sentry/fsimpl/user` (564 lines): `Gvx.Sentry/Fsimpl/User/`
 - [x] `pkg/sentry/kernel/fasync` (501 lines): `Gvx.Sentry/Kernel/Fasync/`
 - [x] `pkg/sentry/kernel/memevent` (119 lines): `Gvx.Sentry/Kernel/Memevent/`
-- [x] `pkg/sentry/platform/systrap/usertrap` (1315 lines): `Gvx.Platform/Systrap/Usertrap.cs (State waits on kernel.Task)`
+- [x] `pkg/sentry/platform/systrap/usertrap` (1315 lines): `Gvx.Platform/Systrap/Usertrap.cs (encodings), Gvx.Platform/Systrap/Linux/UsertrapState.cs (State over kernel.Task)`
 - [ ] `pkg/sentry/socket` (743 lines): partial, `Gvx.Sentry/Socket/; Unix sockets save and restore through the state model; remaining: netstack save/restore`
 - [x] `pkg/sentry/socket/netfilter` (10680 lines): `Gvx.Sentry/Socket/Netfilter/`
 - [x] `pkg/sentry/syscalls` (131 lines): `Gvx.Sentry/Syscalls/`
@@ -453,30 +445,29 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - [x] `pkg/sentry/devices/rdmaproxy/efaproxy` (74 lines): `Gvx.Sentry/Devices/Rdmaproxy/Efaproxy/`
 - [x] `pkg/sentry/devices/rdmaproxy/genericproxy` (51 lines): `Gvx.Sentry/Devices/Rdmaproxy/Genericproxy/`
 - [x] `pkg/sentry/devices/tpuproxy` (246 lines): `Gvx.Sentry/Devices/Tpuproxy/ (TPUv4 and TPUv5 registration, seccomp rules)`
-- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine, Windows host engine, pure logic); remaining: arm64 engine paths, usertrap State (needs kernel.Task), Switch benchmark gate, engine runs on Windows CI`
+- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine with usertrap State, Windows host engine, pure logic); remaining: arm64 engine paths, Switch benchmark gate, engine runs on Windows CI`
 - [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
 - [x] `pkg/sentry/socket/netstack/packetmmap` (885 lines): `Gvx.Sentry/Socket/Netstack/Packetmmap/`
 - [ ] `pkg/sentry/state` (398 lines): partial, `Gvx.Control/Sentry/State/State.cs (SaveOpts.Save with pages files, save status, and BeforeResume); remaining: filesystem bundles (kernel.FSSave)`
-- [ ] `runsc` (68 lines)
+- [x] `runsc` (68 lines): `tools/Gvx.Runsc.Cli/ (Maincli.Main after Coretagprime.Prime)`
 
 ### Level 22
 
-- [ ] `internal/systraptest` (145 lines)
 - [x] `pkg/sentry/platform/platforms` (99 lines): `Gvx.Platform/Platforms.cs (call Platforms.Register())`
-- [ ] `pkg/sentry/socket/hostinet` (2975 lines): partial, `Gvx.Sentry/Socket/Hostinet/ (host sockets, their I/O and ioctls, the host inet.Stack); remaining: save/restore`
+- [x] `pkg/sentry/socket/hostinet` (2975 lines): `Gvx.Sentry/Socket/Hostinet/ (save and restore with listening sockets re-created by Stack.Restore)`
 - [ ] `pkg/sentry/socket/netstack` (10400 lines): partial, `Gvx.Sentry/Socket/Netstack/ (the stack, TCP, UDP, raw, and packet sockets save and restore; restoredStackCreator); remaining: save/restore of packet mmap rings`
 
 ### Level 23
 
 - [x] `pkg/sentry/devices/tundev` (284 lines): `Gvx.Sentry/Devices/Tundev/`
-- [ ] `pkg/sentry/fsimpl/sys` (4691 lines): partial, `Gvx.Sentry/Fsimpl/Sys/ (extension topologies of ext_xplat.go; save and restore through the state model; disk, net link, host, error, kcov, and bpffs inodes not saved yet); remaining: the RDMA tree (rdma.go)`
+- [x] `pkg/sentry/fsimpl/sys` (4691 lines): `Gvx.Sentry/Fsimpl/Sys/ (extension topologies of ext_xplat.go, the RDMA tree of rdma.go; save and restore through the state model, link, disk, error, and bpffs inodes included; host and kcov inodes are not ported)`
 - [x] `pkg/sentry/socket/unix` (1334 lines): `Gvx.Sentry/Socket/Unix/`
 - [x] `runsc/boot/filter/config` (1740 lines): `Gvx.Runsc/Boot/Filter/Config/`
 
 ### Level 24
 
-- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/ (save and restore of imported pipes and files through the state model, with host FDs remapped by restore key); remaining: save/restore of host TTYs, host file mappings, and partly read pipe buffers`
-- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys with its conntrack files, and task directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of net directories and file descriptions other than kernfs ones`
+- [ ] `pkg/sentry/fsimpl/host` (2371 lines): partial, `Gvx.Sentry/Fsimpl/Host/ (save and restore of imported pipes, files, and host TTYs exposed through devpts external replicas, through the state model, with host FDs remapped by restore key); remaining: save/restore of host file mappings and partly read pipe buffers`
+- [ ] `pkg/sentry/fsimpl/proc` (13497 lines): partial, `Gvx.Sentry/Fsimpl/Proc/ (save and restore of the static tree, /proc/sys with its conntrack files, per-link conf and neigh files, and bridge switches, task directories, and net directories through the state model); remaining: cgroup contents (needs cgroup2fs), seccomp and pidfd and TTY fields (kernel stage 2), save/restore of file descriptions other than kernfs ones`
 - [x] `pkg/sentry/socket/netlink` (1947 lines): `Gvx.Sentry/Socket/Netlink/`
 - [x] `runsc/boot/filter` (162 lines): `Gvx.Runsc/Boot/Filter/`
 
@@ -489,25 +480,23 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - [x] `pkg/sentry/socket/netlink/rdma` (322 lines): `Gvx.Sentry/Socket/Netlink/Rdma/`
 - [x] `pkg/sentry/socket/netlink/route` (2214 lines): `Gvx.Sentry/Socket/Netlink/Route/`
 - [x] `pkg/sentry/socket/netlink/uevent` (101 lines): `Gvx.Sentry/Socket/Netlink/Uevent/`
-- [ ] `pkg/sentry/syscalls/linux` (18338 lines): partial, `Gvx.Sentry/Syscalls/Linux/; remaining: sysinfo`
+- [x] `pkg/sentry/syscalls/linux` (18338 lines): `Gvx.Sentry/Syscalls/Linux/ (sysinfo is the gvx table's sysinfoXplat in SysCapMisc.cs)`
 
 ### Level 26
 
-- [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines)
+- [ ] `pkg/sentry/socket/netlink/genetlink/wireguard` (2488 lines): partial, `Gvx.Sentry/Socket/Netlink/Genetlink/Wireguard/ (constants, the attribute policies of policy.go, and the UAPI text and attribute codecs of config.go); remaining: the link kind, the family operations, the dump, and memory accounting (wireguard.go, netlink.go, dump.go, link.go, bind.go, memory.go, tun.go), which drive a wireguard-go device that is not ported`
 - [x] `pkg/sentry/strace` (3595 lines): `Gvx.Sentry/Strace/`
 - [x] `runsc/specutils/seccomp` (455 lines): `Gvx.Runsc/Specutils/Seccomp/`
 
 ### Level 27
 
-- [ ] `pkg/gvx` (24901 lines): partial, `Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files, the Windows and macOS terminal, the Windows volume directory junction, the macOS and Windows volume store stat, the macOS ephemeral staging file, the extension SPI and runner with helper processes on Linux, macOS, and Windows, rpcfs mounts through mount.serve with the stream rpcfs client, hostfs bind attachment by directory descriptor); remaining: checkpoint and restore (with the checkpoint control methods and the local rpcfs client of ServeMounts), the macOS Seatbelt file extensions of bind attachment, WireGuard mode`
+- [ ] `pkg/gvx` (24901 lines): partial, `Gvx.Runsc/Sdk/ (Config normalization and every parser, mount validation, CPU profiles, user resolution, command composition, ELF checks, backend selection and hints, checkpoint manifest and restore checks, layer preparation and pull policy, Sandbox New/Run/Close on Linux systrap, kernel runner and memory guard, boot VFS and image volumes, stdio and TTY, none/NAT/link networking and port forwards, hostfs mount opening, keyctl and reboot hooks, Linux host lockdown filter, the named volume store, ext4lite volumes (named, image, read-only shared, ephemeral, root, overlay lower and upper), system information, boot-time Unix forwards and guest socket port forwards, the control server and its handlers with the control-protocol Unix forwards, WHPX, HVF, and Windows systrap platform opening, the Windows lockdown bridges, Windows and macOS host RAM, Windows volume sizes and ephemeral files, the Windows and macOS terminal, the Windows volume directory junction, the macOS and Windows volume store stat, the macOS ephemeral staging file, the extension SPI and runner with helper processes on Linux, macOS, and Windows, rpcfs mounts through mount.serve with the stream rpcfs client, hostfs bind attachment by directory descriptor); Checkpoint and CheckpointStream with the checkpoint control methods, Restore of bundles that the port saved, with terminals, rpcfs mounts, and ServeMounts with a client (no hostfs); remaining: the hang of a checkpoint that detaches a served rpcfs mount, ServeMounts that name a host path (the local rpcfs client), the macOS Seatbelt file extensions of bind attachment`
 - [ ] `pkg/sentry/control` (3372 lines): partial, `Gvx.Control/Sentry/Control/ (StateControl: Save, ConvertToStateSaveOpts, PostResume, PostRestore, the save/restore exec hooks); remaining: cuda-checkpoint (needs nvproxy), the TPU checkpoint hooks of tpu_control.go, split filesystem checkpoints, external networking toggles (Profile writes no profile data)`
 
 ### Level 28
 
-- [ ] `internal/lockdownprobe/cmd/lockdownprobe` (429 lines)
-- [ ] `pkg/gvx/exttest` (222 lines)
-- [ ] `pkg/rungvx` (12888 lines): partial, `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine); remaining: push (OCI push is not ported), and running restore (gvx.Restore is not ported)`
-- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints, host networking, and rootfs upper layer extraction, fscheckpoint, autosave, nvproxy and tpuproxy checkpoints, the sysfs RDMA tree, plugin networks, NAT blob, compat log`
+- [x] `pkg/rungvx` (12888 lines): `Gvx.Runsc/Rungvx/ (every command: run, exec, images, image group, load, save, pull, login, tag, rmi, inspect, cp, export, mount with the rpcfs server and its watcher, net-policy, port, volume, system, control commands, checkpoint, completion, license, version, flag parsing, env files, the --format template engine), restore, push`
+- [ ] `runsc/boot` (10600 lines): partial, `Gvx.Runsc/Boot/ (loader, controller, network, mounts, boot command, checkpoint and restore in LoaderSave.cs and LoaderRestore.cs); remaining: restore of filestores from filesystem checkpoints and rootfs upper layer extraction, fscheckpoint, autosave, plugin networks, NAT blob, compat log`
 
 ### Level 29
 
@@ -520,10 +509,11 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 
 ### Level 31
 
-- [ ] `runsc/cmd/sentry` (57 lines)
+- [x] `runsc/cmd/sentry` (57 lines): `tools/Gvx.Sentry.Cli/ (Sentrycli.Main with Gvisorbinaries.GvisorSentry)`
 
 ### Out of scope
 
+- `e2e` (72 lines): test-only: helpers of the Go e2e suite, which scripts/*-e2e.sh replaces by running both binaries
 - `internal/acceptprog` (1573 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/brkgrow` (71 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/checkpointprobe` (1334 lines): guest test program, run inside sandboxes
@@ -544,6 +534,11 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - `internal/acceptprog/statprobe` (226 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/svcprobe` (238 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/warmhttp` (82 lines): guest test program, run inside sandboxes
+- `internal/benchreport` (421 lines): test-only: CI tool that parses Go e2e benchmark logs; scripts/bench-compare.sh writes the C# report
+- `internal/hvtest` (121 lines): test-only: hypervisor probe for skipping Go e2e tests
+- `internal/pjdfsreport` (284 lines): test-only: CI tool that compares pjdfstest runs of the Go e2e suite
+- `internal/testdns` (149 lines): test-only: loopback DNS server for the Go hostdns tests of pkg/gvx and pkg/rungvx
+- `internal/testimage` (322 lines): test-only: OCI tarball server for Go e2e tests; OciRegistryFixture.cs is the C# fixture
 - `pkg/sentry/socket/plugin/cgo` (731 lines): cgo bindings to a third-party C network stack (network_plugins build tag)
 - `tools/checklocks` (3383 lines): Go lock-annotation checker
 - `tools/gostateify/stateify` (2565 lines): replaced by Gvx.State.Generators
@@ -551,12 +546,14 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - `tools/gvisorlint/checklinkname` (634 lines): Go linter
 - `tools/licenses` (1885 lines): Go build tool
 - `tools/slimlink` (618 lines): Go linker tool
+- `tools/snapshotimage` (1050 lines): test-only: builds the Docker context of a pre-warmed image for the Go e2e suite
 - `internal/acceptprog/compatprobe` (1654 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/forkprobe` (325 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/fsfeatures` (383 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/regprobe` (279 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/sigframeprobe` (557 lines): guest test program, run inside sandboxes
 - `internal/acceptprog/voltree` (189 lines): guest test program, run inside sandboxes
+- `internal/testelf/cmd/mkelf` (47 lines): test-only: writes the tiny guest ELF that the Go CI boots
 - `tools/checklocks/cmd/checklocks` (23 lines): Go lock-annotation checker
 - `tools/gostateify` (65 lines): replaced by Gvx.State.Generators
 - `tools/gvisorlint` (235 lines): Go linter
@@ -567,3 +564,6 @@ Ported: 335 of 382 packages, 575110 of 914722 non-test Go lines (62.87%).
 - `pkg/sentry/platform/slimvm` (3125 lines): guest entry runs the Go runtime in guest ring 0, which .NET cannot do; removed by decision
 - `pkg/sentry/platform/kvm` (8858 lines): guest entry runs the Go runtime in guest ring 0, which .NET cannot do; removed by decision
 - `pkg/sentry/socket/plugin/stack` (1479 lines): links only with network_plugins, which needs cgo (plugin/cgo)
+- `internal/systraptest` (145 lines): test-only: systrap probe for skipping Go e2e tests
+- `internal/lockdownprobe/cmd/lockdownprobe` (429 lines): test-only: escape probe of the Go e2e suite; the report it prints is Gvx.Host/Hostlockdown/Report.cs
+- `pkg/gvx/exttest` (222 lines): test-only: helpers that ext/ GPU tests import; the ext/ GPU extension is not ported

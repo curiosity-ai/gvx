@@ -40,6 +40,7 @@ public sealed partial class Kernel
     /// </summary>
     public void SetReportedMemory(ulong total)
     {
+        EnsureExtState();
         lock (_procfsMu)
         {
             _hasReportedMemory = total != 0;

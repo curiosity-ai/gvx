@@ -98,11 +98,11 @@ internal sealed partial class RootInode
             {
                 m.replicas[idx] = ri.ToModel(s);
             }
-            if (Externals.Count != 0)
-            {
-                throw new StateException("devpts external replicas are not saved by the port");
-            }
             m.externals = [];
+            foreach ((uint idx, ExternalReplica er) in Externals)
+            {
+                m.externals[idx] = er.ToModel(s);
+            }
             m.nextIdx = _nextIdx;
         }
         return m;
@@ -128,9 +128,9 @@ internal sealed partial class RootInode
         i.WatchesFromModel(l, m.InodeWatches);
         i.ChildrenFromModel(l, m.OrderedChildren);
         i.Master = MasterInode.Load(l, m.master);
-        if (m.externals is { Count: > 0 })
+        foreach ((uint idx, M.ExternalReplica? er) in m.externals ?? [])
         {
-            throw new StateException("devpts external replicas are not restored by the port");
+            i.Externals[idx] = ExternalReplica.Load(l, er)!;
         }
         foreach ((uint idx, M.ReplicaInode? ri) in m.replicas ?? [])
         {
@@ -340,7 +340,7 @@ internal sealed partial class LineDiscipline
         }
     }
 
-    private static StateModel.Abi.Linux.KernelTermios TermiosModel(in KernelTermios t) => new()
+    internal static StateModel.Abi.Linux.KernelTermios TermiosModel(in KernelTermios t) => new()
     {
         InputFlags = t.InputFlags,
         OutputFlags = t.OutputFlags,
@@ -352,7 +352,7 @@ internal sealed partial class LineDiscipline
         OutputSpeed = t.OutputSpeed,
     };
 
-    private static KernelTermios TermiosFromModel(StateModel.Abi.Linux.KernelTermios m)
+    internal static KernelTermios TermiosFromModel(StateModel.Abi.Linux.KernelTermios m)
     {
         var t = new KernelTermios
         {

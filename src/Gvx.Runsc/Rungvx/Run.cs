@@ -29,6 +29,10 @@ internal sealed class SandboxFlagValues
     public Uint64Value NetTXBPS = new();
     public Uint64Value NetRXBPS = new();
     public StringValue NatPolicyFile = new();
+    public StringValue HttpPolicyFile = new();
+    public StringValue HttpCAOut = new();
+    public BoolValue HttpInstallCA = new();
+    public StringValue HttpUpstreamCA = new();
     public BoolValue Privileged = new();
     public BoolValue NetRaw = new();
     public BoolValue PacketWrite = new();
@@ -138,6 +142,7 @@ public static partial class Rungvx
         fs.BoolVar(f.IsolateLAN, "isolate-lan", false, "Block RFC1918 and loopback LAN destinations in NAT mode");
         (f.NetTXBPS, f.NetRXBPS) = RegisterNetworkBandwidthFlags(fs);
         fs.StringVar(f.NatPolicyFile, "nat-policy-file", "", "Read host NAT firewall policy (.json, .yaml, or .yml)");
+        RungvxHttpProxy.RegisterFlags(f, fs);
         fs.BoolVar(f.Privileged, "privileged", true, "Turn on --net-raw, --allow-packet-socket-write, and --allow-suid; --privileged=false turns them off");
         fs.BoolVar(f.NetRaw, "net-raw", true, "Allow raw sockets and iptables in the guest (default from --privileged)");
         fs.BoolVar(f.PacketWrite, "allow-packet-socket-write", true, "Allow writes on AF_PACKET sockets; needs --net-raw (default from --privileged)");
@@ -524,6 +529,7 @@ public static partial class Rungvx
             ControlProtocol.ValidateDisableList(cfg.ControlDisable);
             return 0;
         });
+        RungvxHttpProxy.Apply(f, fs, cfg);
         return (cfg, backend == PlatformType.Auto);
     }
 
@@ -735,6 +741,10 @@ public static partial class Rungvx
                 rc.Cfg.ControlListener?.Close();
                 Fprintf(stderr, $"rungvx run: init sandbox: {e.Message}\n");
                 return GvxErrors.Is(e, GvxErrors.ErrInvalidConfig) ? 2 : 1;
+            }
+            finally
+            {
+                rc.Cfg.HttpProxy?.CAOut?.Dispose();
             }
             try
             {

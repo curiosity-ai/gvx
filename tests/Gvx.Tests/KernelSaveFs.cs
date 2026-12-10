@@ -50,6 +50,15 @@ internal static class KernelSaveFs
                 f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Cgroupfs.FilesystemType(),
                     new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
                 break;
+            case Gvx.Sentry.Fsimpl.Sys.BPFFilesystemType.BPFName:
+                // By value, as pkg/gvx's boot code registers it.
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Sys.BPFFilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
+            case Gvx.Sentry.Fsimpl.Cgroup2fs.Cgroup2fs.Name:
+                f.K.VFS().MustRegisterFilesystemType(name, new Gvx.Sentry.Fsimpl.Cgroup2fs.FilesystemType(),
+                    new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true });
+                break;
             case "tmpfs":
                 // The fixture registers tmpfs.
                 break;
@@ -156,6 +165,11 @@ internal static class KernelSaveFs
             }
             switch (fs[0])
             {
+                case "memdev":
+                    // Register the memory devices (/dev/null and friends).
+                    Gvx.Sentry.Devices.Memdev.Memdev.Register(vfsObj);
+                    output = "0";
+                    break;
                 case "mount":
                 {
                     Register(f, st, fs[1]);
@@ -363,6 +377,36 @@ internal static class KernelSaveFs
                     }
                     break;
                 }
+                case "setxattr":
+                {
+                    PathOperation pop = At(1, out FileDescription file, out VirtualDentry root);
+                    try
+                    {
+                        Errors.Errno err = vfsObj.SetXattrAt(t, creds, ref pop, new SetXattrOptions { Name = fs[3], Value = Convert.FromHexString(fs[4]) });
+                        output = err != Errors.Errno.NOERRNO ? Errno(err) : "0";
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                        file.DecRef(t);
+                    }
+                    break;
+                }
+                case "getxattr":
+                {
+                    PathOperation pop = At(1, out FileDescription file, out VirtualDentry root);
+                    try
+                    {
+                        Errors.Errno err = vfsObj.GetXattrAt(t, creds, ref pop, new GetXattrOptions { Name = fs[3], Size = 4096 }, out ByteString v);
+                        output = err != Errors.Errno.NOERRNO ? Errno(err) : Convert.ToHexStringLower(v.Span);
+                    }
+                    finally
+                    {
+                        root.DecRef(t);
+                        file.DecRef(t);
+                    }
+                    break;
+                }
                 case "readlink":
                 {
                     PathOperation pop = At(1, out FileDescription file, out VirtualDentry root);
@@ -378,6 +422,21 @@ internal static class KernelSaveFs
                     }
                     break;
                 }
+                case "disk":
+                {
+                    // Adds a disk to the kernel's block device registry (Go "fs disk").
+                    if (!Gvx.Sentry.Blockdev.Blockdev.Of(vfsObj).TryAdd(new Gvx.Sentry.Blockdev.Options { SectorsCount = (ulong)N(fs[1]), ReadOnly = N(fs[2]) != 0 }, out Gvx.Sentry.Blockdev.Device? d))
+                    {
+                        throw new InvalidOperationException("blockdev Add failed");
+                    }
+                    output = d!.Name;
+                    break;
+                }
+                case "renumber":
+                    // Go renumbers children it creates in map order; the port
+                    // already creates them in the listed order.
+                    output = "0";
+                    break;
                 case "getdents":
                 {
                     FileDescription file = t.GetFile((int)N(fs[1])) ?? throw new InvalidOperationException($"no fd {fs[1]} in {line}");

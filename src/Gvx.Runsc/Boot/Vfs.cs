@@ -3,7 +3,7 @@
 // getMountNameAndOptions), and the rootfs, submount, /tmp, cgroup, shared,
 // and overlay mounts of each container.
 //
-// The sysfs RDMA tree and filesystem checkpoints are not
+// Filesystem checkpoints are not
 // ported; specs that need them fail with a clear error.
 
 using System.Globalization;
@@ -328,6 +328,7 @@ public sealed partial class Loader
                 throw new InvalidOperationException($"failed to create device files: {e.Message}", e);
             }
             info.StartupTimeline.Reached("device files created");
+            InstallHttpProxyTrust(rootCtx, rootCreds, info, mnsRoot, procArgs);
 
             var mkdirOpts = new MkdirOptions { Mode = new FileMode(0x1ED) }; // 0755
             if (K.VFS().MkdirAllAt(ctx, procArgs.WorkingDirectory, mnsRoot, rootCreds, ref mkdirOpts, true) is var merr && merr != Errno.NOERRNO)
@@ -1160,7 +1161,7 @@ public sealed partial class Loader
         MountOptions opts;
         try
         {
-            (fsName, opts) = GetMountNameAndOptions(spec, conf, submount, ProductName, c.ContainerName, c.ContainerID);
+            (fsName, opts) = GetMountNameAndOptions(spec, conf, submount, ProductName, c.ContainerName, c.ContainerID, RdmaSysfs);
         }
         catch (InvalidOperationException e)
         {
@@ -1251,7 +1252,7 @@ public sealed partial class Loader
     /// The filesystem name and mount options of a mount (Go:
     /// getMountNameAndOptions). An empty name skips the mount.
     /// </summary>
-    internal static (string FsName, MountOptions Opts) GetMountNameAndOptions(Spec spec, Config conf, MountInfo m, string productName, string containerName, string containerID)
+    internal static (string FsName, MountOptions Opts) GetMountNameAndOptions(Spec spec, Config conf, MountInfo m, string productName, string containerName, string containerID, Gvx.Rdma.Snapshot? rdmaSysfs = null)
     {
         _ = containerID;
         string fsName = m.Mount.Type;
@@ -1273,7 +1274,7 @@ public sealed partial class Loader
                 break;
             case SysPkg.Name:
                 {
-                    var sysData = new Gvx.Sentry.Fsimpl.Sys.InternalData { EnableTPUProxyPaths = SpecUtil.TPUProxyEnabled(spec, conf) };
+                    var sysData = new Gvx.Sentry.Fsimpl.Sys.InternalData { EnableTPUProxyPaths = SpecUtil.TPUProxyEnabled(spec, conf), RDMASysfs = rdmaSysfs };
                     if (productName.Length > 0)
                     {
                         sysData.ProductName = productName;
@@ -1774,7 +1775,7 @@ public sealed partial class Loader
         MountOptions opts;
         try
         {
-            (fsName, opts) = GetMountNameAndOptions(spec, conf, mntInfo, ProductName, c.ContainerName, c.ContainerID);
+            (fsName, opts) = GetMountNameAndOptions(spec, conf, mntInfo, ProductName, c.ContainerName, c.ContainerID, RdmaSysfs);
         }
         finally
         {
@@ -1987,25 +1988,7 @@ public sealed partial class Loader
         {
             throw new InvalidOperationException($"failed to get names of dirents from dev gofer: {err.Message()}");
         }
-        var minors = new List<uint>();
-        foreach (string name in names)
-        {
-            var ms = System.Text.RegularExpressions.Regex.Match(name, @"^nvidia(\d+)$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
-            if (!ms.Success || !ms.Groups[1].Value.All(char.IsAsciiDigit))
-            {
-                continue;
-            }
-            if (!ulong.TryParse(ms.Groups[1].Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out ulong minor) || minor > uint.MaxValue)
-            {
-                throw new InvalidOperationException($"invalid nvidia device name {GoText.Quote(name)}: strconv.ParseUint: parsing {GoText.Quote(ms.Groups[1].Value)}: value out of range");
-            }
-            if (minor > Gvx.Abi.Nvgpu.Nvgpu.NV_MINOR_DEVICE_NUMBER_REGULAR_MAX)
-            {
-                throw new InvalidOperationException($"invalid nvidia regular minor device number {minor}");
-            }
-            minors.Add((uint)minor);
-        }
-        return minors;
+        return NvidiaRegularDeviceMinors(names);
     }
 
     // Go: createDeviceFile.

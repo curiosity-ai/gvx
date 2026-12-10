@@ -2,8 +2,7 @@
 // resolver at 10.0.2.3:53. It answers internal names itself, resolves A and
 // AAAA queries through the LookupHost hook, and forwards other queries to
 // the host DNS servers over UDP or TCP. The WireGuard endpoint's relay
-// (serveUDPDNS and serveTCPDNSListener on WireGuardEndpoint, dialStackDNS)
-// is not ported with wireguard-go.
+// (serveUDPDNS, serveTCPDNSListener, dialStackDNS) is in WireGuardEndpoint.cs.
 
 using System.Buffers.Binary;
 using System.Security.Cryptography;

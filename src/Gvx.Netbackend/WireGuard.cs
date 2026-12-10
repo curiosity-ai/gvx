@@ -1,10 +1,8 @@
 // Port of the configuration half of pkg/netbackend/wireguard_endpoint.go:
-// WireGuardConfig, ParseWireGuardINI, validateWireGuardConfig (with an
-// RFC 7748 X25519 for crypto/ecdh's checks), resolveWireGuardPeerEndpoint,
+// WireGuardConfig, ParseWireGuardINI, validateWireGuardConfig (with the
+// Gvx.Wireguard X25519 for crypto/ecdh's checks), resolveWireGuardPeerEndpoint,
 // wireGuardIPCConfig, and the DNS server list parsers of dns_relay.go.
-//
-// The data path (wireguard-go's device, the pre-bound bind, and the DNS
-// relay on the wg stack) is not ported: wireguard-go has no C# port yet.
+// The data path is in WireGuardEndpoint.cs.
 
 using System.Globalization;
 using System.Numerics;
@@ -37,6 +35,12 @@ public sealed class WireGuardConfig
     public Func<GoContext, string, IReadOnlyList<IpAddr>>? LookupHost;
     public StackOptions Stack = new();
     public TuningValues Tuning;
+
+    /// <summary>Receives device errors (Go: Logger at error level); null discards them.</summary>
+    public Action<string>? Logger;
+
+    /// <summary>Receives verbose device messages (Go: Logger at debug level); null discards them.</summary>
+    public Action<string>? DebugLogger;
 
     /// <summary>A copy with independent lists and keys.</summary>
     public WireGuardConfig Clone()
@@ -367,12 +371,15 @@ public static class WireGuard
         {
             return new GoError("netbackend: WireGuard PeerPublicKey is not set");
         }
-        byte[] shared = X25519.ScalarMult(cfg.PrivateKey, cfg.PeerPublicKey);
+        byte[] shared = new byte[32];
+        Gvx.Wireguard.Crypto.X25519.ScalarMult(shared, cfg.PrivateKey, cfg.PeerPublicKey);
         if (IsZero(shared))
         {
             return new GoError("netbackend: WireGuard PeerPublicKey is not a valid curve point: crypto/ecdh: bad X25519 remote ECDH input: low order point");
         }
-        if (X25519.PublicKey(cfg.PrivateKey).AsSpan().SequenceEqual(cfg.PeerPublicKey))
+        byte[] pub = new byte[32];
+        Gvx.Wireguard.Crypto.X25519.ScalarBaseMult(pub, cfg.PrivateKey);
+        if (pub.AsSpan().SequenceEqual(cfg.PeerPublicKey))
         {
             return new GoError("netbackend: WireGuard PeerPublicKey equals the public key of PrivateKey");
         }
@@ -581,72 +588,5 @@ public static class WireGuard
         GoError? err = ParseDNSServers(raw, skipInvalid, out GoNetip.AddrPort[] parsed);
         servers = err is null ? parsed.Select(a => a.ToString()).ToArray() : [];
         return err;
-    }
-}
-
-/// <summary>RFC 7748 X25519 over BigInteger, for the configuration checks of crypto/ecdh.</summary>
-internal static class X25519
-{
-    private static readonly BigInteger P = BigInteger.Pow(2, 255) - 19;
-    private static readonly BigInteger A24 = 121665;
-
-    public static byte[] PublicKey(byte[] scalar)
-    {
-        byte[] nine = new byte[32];
-        nine[0] = 9;
-        return ScalarMult(scalar, nine);
-    }
-
-    public static byte[] ScalarMult(byte[] scalar, byte[] point)
-    {
-        byte[] k = (byte[])scalar.Clone();
-        k[0] &= 248;
-        k[31] &= 127;
-        k[31] |= 64;
-        byte[] u = (byte[])point.Clone();
-        u[31] &= 127;
-        BigInteger kk = new(k, isUnsigned: true, isBigEndian: false);
-        BigInteger x1 = new BigInteger(u, isUnsigned: true, isBigEndian: false) % P;
-        BigInteger x2 = 1, z2 = 0, x3 = x1, z3 = 1;
-        int swap = 0;
-        for (int t = 254; t >= 0; t--)
-        {
-            int kt = (int)((kk >> t) & 1);
-            swap ^= kt;
-            if (swap != 0)
-            {
-                (x2, x3) = (x3, x2);
-                (z2, z3) = (z3, z2);
-            }
-            swap = kt;
-            BigInteger a = (x2 + z2) % P;
-            BigInteger aa = a * a % P;
-            BigInteger b = Mod(x2 - z2);
-            BigInteger bb = b * b % P;
-            BigInteger e = Mod(aa - bb);
-            BigInteger c = (x3 + z3) % P;
-            BigInteger d = Mod(x3 - z3);
-            BigInteger da = d * a % P;
-            BigInteger cb = c * b % P;
-            x3 = BigInteger.Pow((da + cb) % P, 2) % P;
-            z3 = x1 * BigInteger.Pow(Mod(da - cb), 2) % P;
-            x2 = aa * bb % P;
-            z2 = e * ((aa + (A24 * e)) % P) % P;
-        }
-        if (swap != 0)
-        {
-            (x2, x3) = (x3, x2);
-            (z2, z3) = (z3, z2);
-        }
-        BigInteger r = x2 * BigInteger.ModPow(z2, P - 2, P) % P;
-        byte[] outBytes = new byte[32];
-        r.TryWriteBytes(outBytes, out _, isUnsigned: true, isBigEndian: false);
-        return outBytes;
-    }
-
-    private static BigInteger Mod(BigInteger v)
-    {
-        v %= P;
-        return v.Sign < 0 ? v + P : v;
     }
 }

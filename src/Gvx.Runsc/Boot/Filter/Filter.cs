@@ -10,7 +10,6 @@ using Gvx.Seccomp.PrecompiledSeccomp;
 using BpfInstruction = Gvx.Bpf.Instruction;
 using FilterConfig = Gvx.Runsc.Boot.Filter.Config.Config;
 using PcsProgram = Gvx.Seccomp.PrecompiledSeccomp.Program;
-using SeccompProgram = Gvx.Seccomp.Program;
 using TimingTimer = Gvx.Timing.Timer;
 
 namespace Gvx.Runsc.Boot.Filter;
@@ -90,18 +89,8 @@ public static class Filter
         }
         var (rules, denyRules) = FilterConfig.Rules(opt);
         // The .NET runtime's own calls; Go's runtime needs none beyond the rules.
-        rules.Merge(DotnetFilters.Rules());
+        var program = DotnetFilters.Program(rules, denyRules, seccompOpts);
         timer.Reached("seccomp rules computed");
-        var program = new SeccompProgram
-        {
-            RuleSets =
-            [
-                new RuleSet { Rules = denyRules },
-                new RuleSet { Rules = rules, Action = SeccompAction.Allow },
-                DotnetFilters.ErrnoRuleSet(),
-            ],
-            Options = seccompOpts,
-        };
         program.Install();
     }
 

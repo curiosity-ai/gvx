@@ -1,0 +1,68 @@
+== no-certs
+exit: 2
+stdout:
+stderr:
+panic: unable to create certificates: open caKey.pem: no such file or directory
+== not-in-cluster
+exit: 1
+stdout:
+stderr:
+I Starting gvisor-injection-admission-webhook
+
+W create in cluster config: unable to load in-cluster configuration, KUBERNETES_SERVICE_HOST and KUBERNETES_SERVICE_PORT must be defined
+== host-only
+exit: 1
+stdout:
+stderr:
+I Starting gvisor-injection-admission-webhook
+
+W create in cluster config: unable to load in-cluster configuration, KUBERNETES_SERVICE_HOST and KUBERNETES_SERVICE_PORT must be defined
+== no-token
+exit: 1
+stdout:
+stderr:
+I Starting gvisor-injection-admission-webhook
+
+W create in cluster config: open /var/run/secrets/kubernetes.io/serviceaccount/token: no such file or directory
+== bad-port
+exit: 2
+stdout:
+stderr:
+invalid value "abc" for flag -port: parse error
+Usage of webhook:
+  -address string
+    	The ip address the admission webhook serves on. If unspecified, a public address is selected automatically.
+  -pod-namespace-labels label1,label2
+    	A comma-separated namespace label selector, the admission webhook will only take effect on pods in selected namespaces, e.g. label1,label2.
+  -port int
+    	The port the admission webhook serves on.
+== unknown-flag
+exit: 2
+stdout:
+stderr:
+flag provided but not defined: -nope
+Usage of webhook:
+  -address string
+    	The ip address the admission webhook serves on. If unspecified, a public address is selected automatically.
+  -pod-namespace-labels label1,label2
+    	A comma-separated namespace label selector, the admission webhook will only take effect on pods in selected namespaces, e.g. label1,label2.
+  -port int
+    	The port the admission webhook serves on.
+== help
+exit: 0
+stdout:
+stderr:
+Usage of webhook:
+  -address string
+    	The ip address the admission webhook serves on. If unspecified, a public address is selected automatically.
+  -pod-namespace-labels label1,label2
+    	A comma-separated namespace label selector, the admission webhook will only take effect on pods in selected namespaces, e.g. label1,label2.
+  -port int
+    	The port the admission webhook serves on.
+== extra-args
+exit: 1
+stdout:
+stderr:
+I Starting gvisor-injection-admission-webhook
+
+W create in cluster config: unable to load in-cluster configuration, KUBERNETES_SERVICE_HOST and KUBERNETES_SERVICE_PORT must be defined

@@ -38,6 +38,12 @@ public sealed class Flag(string name, string usage, Flag.IValue value, string de
         Exception? Set(string s);
     }
 
+    /// <summary>
+    /// Leaves the flag out of PrintDefaults. Only C#-only extensions set it
+    /// (docs/port/divergences.md), so usage text stays Go's.
+    /// </summary>
+    public bool Hidden { get; set; }
+
     /// <summary>A value that exposes its contents (Go <c>flag.Getter</c>).</summary>
     public interface IGetter : IValue
     {
@@ -514,6 +520,10 @@ public sealed class FlagSet
     {
         VisitAll(flag =>
         {
+            if (flag.Hidden)
+            {
+                return;
+            }
             var b = new StringBuilder();
             b.Append("  -").Append(flag.Name);
             (string name, string usage) = Flag.UnquoteUsage(flag);

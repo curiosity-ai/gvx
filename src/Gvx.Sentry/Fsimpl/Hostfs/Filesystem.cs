@@ -2516,11 +2516,10 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
             {
                 return err;
             }
-            const uint known = Linux.RENAME_NOREPLACE | Linux.RENAME_EXCHANGE | Linux.RENAME_WHITEOUT;
-            if ((opts.Flags & ~known) != 0 ||
-                ((opts.Flags & Linux.RENAME_EXCHANGE) != 0 && (opts.Flags & (Linux.RENAME_NOREPLACE | Linux.RENAME_WHITEOUT)) != 0))
+            err = Workspace.CheckRenameFlags(opts.Flags);
+            if (err != Errno.NOERRNO)
             {
-                return Errno.EINVAL;
+                return err;
             }
             if ((opts.Flags & Linux.RENAME_WHITEOUT) != 0)
             {
@@ -2551,19 +2550,18 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
             }
             try
             {
-                if ((opts.Flags & (Linux.RENAME_EXCHANGE | Linux.RENAME_WHITEOUT)) != 0)
-                {
-                    // rename_flags.go exchange and whiteout are not ported.
-                    return Errno.EINVAL;
-                }
                 var oldParent = (HostfsDentry)oldParentVD.Dentry.Impl();
                 string oldName = NameOf(oldNameBytes.Span);
+                if ((opts.Flags & Linux.RENAME_EXCHANGE) != 0)
+                {
+                    return ExchangeAt(ctx, rp, newParent!, newName, oldParent, oldName, opts);
+                }
                 err = ResolveRenameTargetsLocked(rp, oldParent, oldName, newParent!, newName, opts, out HostfsDentry? renamed, out HostfsDentry? replaced, out bool noop);
                 if (err != Errno.NOERRNO || noop)
                 {
                     return err;
                 }
-                return ExecuteRenameAtLocked(ctx, rp, oldParent, oldName, newParent!, newName, renamed!, replaced);
+                return ExecuteRenameAtLocked(ctx, rp, oldParent, oldName, newParent!, newName, renamed!, replaced, opts);
             }
             finally
             {
@@ -2661,7 +2659,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
         return newParent.Dead ? Errno.ENOENT : Errno.NOERRNO;
     }
 
-    private Errno ExecuteRenameAtLocked(IContext ctx, ResolvingPath rp, HostfsDentry oldParent, string oldName, HostfsDentry newParent, string newName, HostfsDentry renamed, HostfsDentry? replaced)
+    private Errno ExecuteRenameAtLocked(IContext ctx, ResolvingPath rp, HostfsDentry oldParent, string oldName, HostfsDentry newParent, string newName, HostfsDentry renamed, HostfsDentry? replaced, in RenameOptions opts)
     {
         string oldRel = Workspace.JoinRelPath(oldParent.RelPath, oldName);
         string newRel = Workspace.JoinRelPath(newParent.RelPath, newName);
@@ -2676,7 +2674,9 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
             }
             vfsObj.RenameBegin(ref handle);
             uint replacedLinks = replaced is not null ? SpecialLinksLocked(replaced) : 0;
-            err = Ws.Rename(oldRel, newRel, out List<DemotedSymlink>? demoted);
+            bool whiteout = (opts.Flags & Linux.RENAME_WHITEOUT) != 0;
+            List<DemotedSymlink>? demoted;
+            err = whiteout ? Ws.RenameWhiteout(oldRel, newRel, out demoted) : Ws.Rename(oldRel, newRel, out demoted);
             if (err != Errno.NOERRNO)
             {
                 ApplyDemotedSymlinksLocked(demoted);
@@ -2688,7 +2688,14 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
             renamed.Inode.InvalidateMeta();
             oldParent.Inode.InvalidateMeta();
             newParent.Inode.InvalidateMeta();
-            oldParent.Inode.NegAdd(oldName, now);
+            if (whiteout)
+            {
+                oldParent.Inode.NegDel(oldName);
+            }
+            else
+            {
+                oldParent.Inode.NegAdd(oldName, now);
+            }
             newParent.Inode.NegDel(newName);
             if (replaced is not null)
             {

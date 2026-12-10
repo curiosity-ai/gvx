@@ -141,10 +141,7 @@ public sealed partial class Kernel
             }
         }
         SetContainerEnvsForLoad(envs);
-        if (m.additionalCheckpointState is { Count: > 0 })
-        {
-            throw new StateException("additional checkpoint state is not restored by the port");
-        }
+        AdditionalCheckpointStateFromModel(l, m.additionalCheckpointState);
         SetCheckpointGenForLoad(new CheckpointGeneration(m.checkpointGen.Count, m.checkpointGen.Restore));
         if (m.SaveRestoreExecConfig is { } sre)
         {
@@ -413,6 +410,8 @@ public sealed partial class Task
 
     private void Fill(ModelLoader l, M.Task m)
     {
+        // The signal queue links the entries of signalfds.
+        Vfs.VfsObjectModels.LoadQueue(l, m.signalQueue, SignalQueue);
         Tg = ThreadGroupT.Load(l, m.taskNode.tg)!;
         ParentField = Load(l, m.taskNode.parent);
         if (m.taskNode.children is not null)

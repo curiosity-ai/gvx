@@ -40,10 +40,6 @@ internal sealed partial class HostInode
         {
             return m;
         }
-        if (Tty is not null)
-        {
-            throw new StateException("host TTYs are not saved by the port");
-        }
         // Go: beforeSave.
         BeforeSave();
         m = s.Add(this, new M.Inode());
@@ -77,15 +73,25 @@ internal sealed partial class HostInode
                 m.buf = new GoSlice<byte>((byte[])_buf.Clone(), _bufEnd);
             }
         }
+        m.tty = Tty?.ToModel(s);
+        lock (TermiosMu)
+        {
+            m.termios = Devpts.LineDiscipline.TermiosModel(Termios);
+        }
+        lock (_ttyNodeMu)
+        {
+            m.ttyNode = _ttyNode switch
+            {
+                null => null,
+                Devpts.ExternalReplica er => er.ToModel(s),
+                _ => throw new StateException($"TTY node {_ttyNode.GetType().FullName} is not saved by the port"),
+            };
+        }
         return m;
     }
 
     internal static HostInode? Load(ModelLoader l, M.Inode? m) => l.Obj(m, m =>
     {
-        if (m.tty is not null || m.ttyNode is not null)
-        {
-            throw new StateException("host TTYs are not restored by the port");
-        }
         var i = new HostInode
         {
             HostFD = -1,
@@ -116,6 +122,14 @@ internal sealed partial class HostInode
             i._bufOff = 0;
             i._bufEnd = m.buf.Length;
         }
+        i.Tty = Kernel.TTY.Load(l, m.tty);
+        i.Termios = Devpts.LineDiscipline.TermiosFromModel(m.termios);
+        i._ttyNode = m.ttyNode switch
+        {
+            null => null,
+            StateModel.Sentry.Fsimpl.Devpts.ExternalReplica er => Devpts.ExternalReplica.Load(l, er),
+            _ => throw new StateException($"TTY node {m.ttyNode.GetType().FullName} is not restored by the port"),
+        };
         // Go: afterLoad, with the host FDs of the restore.
         l.AfterLoad(() =>
         {
@@ -159,6 +173,12 @@ public partial class HostFileDescription
             return m;
         }
         m = s.Add(this, new M.FileDescription());
+        FillModel(s, m);
+        return m;
+    }
+
+    private protected void FillModel(ModelSaver s, M.FileDescription m)
+    {
         Vfsfd.FillModel(s, m.vfsfd);
         m.LockFD = new MV.LockFD { locks = Locks()?.ToModel(s) };
         m.inode = Inode.ToModel(s);
@@ -166,20 +186,47 @@ public partial class HostFileDescription
         {
             m.offset = _offset;
         }
-        return m;
     }
 
     internal static HostFileDescription? Load(ModelLoader l, M.FileDescription? m) => l.Obj(m, m =>
     {
         var fd = new HostFileDescription(HostInode.Load(l, m.inode)!);
-        fd.InitLocks(Vfs.FileLocks.Load(l, m.LockFD.locks)!);
-        l.Add(m.vfsfd, fd.Vfsfd);
+        fd.AddFromModel(l, m);
         return fd;
-    }, (fd, m) =>
+    }, (fd, m) => fd.FillFromModel(l, m));
+
+    private protected void AddFromModel(ModelLoader l, M.FileDescription m)
     {
-        fd.Vfsfd.FromModel(l, m.vfsfd);
-        fd._offset = m.offset;
-    });
+        InitLocks(Vfs.FileLocks.Load(l, m.LockFD.locks)!);
+        l.Add(m.vfsfd, Vfsfd);
+    }
+
+    private protected void FillFromModel(ModelLoader l, M.FileDescription m)
+    {
+        Vfsfd.FromModel(l, m.vfsfd);
+        _offset = m.offset;
+    }
+}
+
+public sealed partial class TTYFileDescription
+{
+    internal M.TTYFileDescription ToTtyModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.TTYFileDescription m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.TTYFileDescription());
+        FillModel(s, m.fileDescription);
+        return m;
+    }
+
+    internal static TTYFileDescription? Load(ModelLoader l, M.TTYFileDescription? m) => l.Obj(m, m =>
+    {
+        var fd = new TTYFileDescription(HostInode.Load(l, m.fileDescription.inode)!);
+        fd.AddFromModel(l, m.fileDescription);
+        return fd;
+    }, (fd, m) => fd.FillFromModel(l, m.fileDescription));
 }
 
 /// <summary>Interface dispatch of the host file models.</summary>
@@ -189,6 +236,7 @@ internal static class HostModels
     {
         HostFilesystem f => f.ToModel(s),
         HostInode i => i.ToModel(s),
+        TTYFileDescription fd => fd.ToTtyModel(s),
         HostFileDescription fd => fd.ToModel(s),
         FilesystemType => s.IfaceByValue(live),
         _ => null,
@@ -199,6 +247,7 @@ internal static class HostModels
         M.Filesystem f => HostFilesystem.Load(l, f),
         M.Inode i => HostInode.Load(l, i),
         M.FileDescription fd => HostFileDescription.Load(l, fd),
+        M.TTYFileDescription fd => TTYFileDescription.Load(l, fd),
         _ => null,
     };
 }

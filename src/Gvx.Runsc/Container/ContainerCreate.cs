@@ -354,6 +354,11 @@ public sealed partial class Container
                 FileStream specFile;
                 try
                 {
+                    if (!args.NoRootContainer)
+                    {
+                        // C#-only HTTP egress proxy (docs/port/http-proxy.md); a no-op without it.
+                        Gvx.Runsc.Gofer.Net.RunscHttpProxy.PrepareSandbox(spec);
+                    }
                     specFile = SU.CopySpec(spec);
                 }
                 catch (Exception e) when (e is IOException or RunscException)

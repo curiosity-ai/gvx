@@ -75,6 +75,9 @@ public struct Inode
 
     public readonly ulong Nid() => _nid;
 
+    /// <summary>The fields of the decoded inode that a checkpoint saves (Go: the stateify fields of Inode).</summary>
+    public readonly InodeFields Fields() => new(_dataOff, _idataOff, _blocks, _format, _chunkFormat, _mode, _nid, _size, _mtime, _mtimeNsec, _uid, _gid, _nlink, _xattrOff, _xattrIsize, _rdev);
+
     public readonly ulong Size() => _size;
 
     public readonly uint Nlink() => _nlink;
@@ -647,3 +650,6 @@ public struct Inode
         }
     }
 }
+
+/// <summary>The saved fields of a decoded inode, in Go field order (Go: the stateify fields of erofs.Inode).</summary>
+public readonly record struct InodeFields(ulong DataOff, ulong IdataOff, ulong Blocks, ushort Format, ushort ChunkFormat, ushort Mode, ulong Nid, ulong Size, ulong Mtime, uint MtimeNsec, uint Uid, uint Gid, uint Nlink, ulong XattrOff, uint XattrIsize, uint Rdev);

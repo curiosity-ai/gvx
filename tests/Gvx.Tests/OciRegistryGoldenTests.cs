@@ -445,6 +445,36 @@ public sealed class OciRegistryGoldenTests
                         o.AddRange(Layout());
                         break;
                     }
+                case "push":
+                    {
+                        Image img = SelectOne(op);
+                        try
+                        {
+                            Reference target = Reference.Parse(Str(op, "target"));
+                            PushResult res;
+                            try
+                            {
+                                res = _cache.PushImage(img, target, new PushOptions
+                                {
+                                    Client = _fx,
+                                    BaseURL = Str(op, "baseURL"),
+                                    Progress = ev => _fx.Log.Add($"event {ev.Kind} {ev.Digest} {ev.Size} {ev.Status}"),
+                                });
+                            }
+                            finally
+                            {
+                                o.AddRange(TakeLog());
+                            }
+                            o.Add($"ok digest={res.Digest} config={res.ConfigDigest} pushed={res.PushedBlobs} mounted={res.MountedBlobs} skipped={res.SkippedBlobs} bytes={res.UploadedBytes}");
+                        }
+                        catch (OciException e)
+                        {
+                            o.Add("err " + Norm(e.Message) + $" [digest={B(OciErrors.Is(e, OciErrors.ErrDigestMismatch))} ref={B(OciErrors.Is(e, OciErrors.ErrInvalidReference))} nosource={B(OciErrors.Is(e, OciErrors.ErrNoRegistrySource))}]");
+                        }
+                        o.AddRange(_fx.PushedLines());
+                        o.AddRange(Layout());
+                        break;
+                    }
                 case "lookup":
                     {
                         (Credentials c, bool found) = new CredentialStore().Lookup(Str(op, "server"));

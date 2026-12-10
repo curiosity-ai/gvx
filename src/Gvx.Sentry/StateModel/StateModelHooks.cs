@@ -13,6 +13,9 @@ public static class StateModelHooks
     /// <summary>Returns the live object of a model of another assembly, or null if it has none.</summary>
     public static Func<ModelLoader, object, object?>? ExternalLive { get; set; }
 
+    /// <summary>Returns the vfsfd model of a file description implementation of another assembly, or null.</summary>
+    public static Func<ModelSaver, Vfs.FileDescriptionImpl, Sentry.Vfs.FileDescription?>? ExternalFileDescription { get; set; }
+
     /// <summary>The model of a live object that a Go interface holds by pointer.</summary>
     public static object? Iface(ModelSaver s, object? live) => s.Iface(live);
 

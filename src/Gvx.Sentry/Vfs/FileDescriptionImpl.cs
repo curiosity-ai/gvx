@@ -267,6 +267,13 @@ public interface IDynamicBytesSource
     Errno Generate(IContext ctx, System.Buffers.ArrayBufferWriter<byte> buf);
 }
 
+/// <summary>
+/// Marks a source whose Go Generate writes each line with its own Write or
+/// Fprintf call. A checkpoint holds the capacity of Go's buffer, which
+/// follows the sizes of the writes.
+/// </summary>
+public interface IGoLineWrites;
+
 /// <summary>A dynamic source that can be polled for changes (Go PollableDynamicBytesSource).</summary>
 public interface IPollableDynamicBytesSource : IDynamicBytesSource
 {

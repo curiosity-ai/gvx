@@ -8,6 +8,7 @@ package main
 //
 // Besides the RPC methods, the script knows these steps:
 //
+//	sleep MS        waits MS milliseconds.
 //	events.wait N   waits for N events of the sandbox.events stream that
 //	                an earlier -ctl opened, and prints them.
 //
@@ -108,6 +109,11 @@ func (s *ctlScript) run(ctx context.Context) string {
 
 func (s *ctlScript) step(ctx context.Context, c *control.Client, method string, params json.RawMessage) {
 	switch method {
+	case "sleep":
+		var ms int
+		fmt.Sscan(string(params), &ms)
+		time.Sleep(time.Duration(ms) * time.Millisecond)
+		return
 	case "events.wait":
 		var n int
 		fmt.Sscan(string(params), &n)

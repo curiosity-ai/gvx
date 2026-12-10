@@ -74,6 +74,12 @@ public sealed class NATConfig
 
     /// <summary>Optional guest stack features.</summary>
     public StackOptions Stack = new();
+
+    /// <summary>
+    /// The C#-only egress proxy (docs/port/http-proxy.md); null keeps Go's
+    /// behavior. It may combine with Policy and Bandwidth.
+    /// </summary>
+    public IEgressProxy? EgressProxy;
 }
 
 /// <summary>A shared pause flag (the *atomic.Bool of NATForwarder.paused).</summary>
@@ -339,6 +345,10 @@ public sealed partial class NatForwarder
         if (cfg.Policy is not null && (cfg.StreamInterceptor is not null || cfg.LookupHost is not null))
         {
             return new GoError("netbackend: NAT policy requires built-in stream and DNS relays");
+        }
+        if (cfg.EgressProxy is not null && cfg.StreamInterceptor is not null)
+        {
+            return new GoError("netbackend: the egress proxy and a stream interceptor are mutually exclusive");
         }
         GoError? err = Netbackend.NewLoopbackStack(cfg.Stack, out NetStack? s);
         if (err is not null)
@@ -631,6 +641,10 @@ public sealed partial class NatForwarder
             HandleTCPDNS(r, flow);
             return;
         }
+        if (Cfg.EgressProxy is not null && HandleEgressProxyTCP(r, dstIP, id.LocalPort, flow))
+        {
+            return;
+        }
         GoError? err = ResolveOutboundTargetCore(6, dstIP, id.LocalPort, out AddrPort target);
         if (err is not null)
         {
@@ -889,6 +903,11 @@ public sealed partial class NatForwarder
         }
         NATPolicyFlow flow = NatEgressFlow(id, 17, dstIP);
         // Intercept UDP DNS queries to the virtual DNS relay (10.0.2.3:53).
+        if (Cfg.EgressProxy is { } egress && !(dstIP.Unmap() == NatVirtualDNSIP && id.LocalPort == DnsRelay.DefaultDNSPort) && !egress.AllowsUdp(dstIP, id.LocalPort))
+        {
+            Debug("netbackend: drop guest UDP flow: egress proxy policy", "port", id.LocalPort);
+            return true;
+        }
         if (dstIP.Unmap() == NatVirtualDNSIP && id.LocalPort == DnsRelay.DefaultDNSPort)
         {
             if (!Cfg.Policy.Track(Ctx, [flow], out GoContext dctx, out Action? drelease))

@@ -1,0 +1,17 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:?]
+> name 0
+= in:127.0.0.1:e0
+> accept 0 0
+= -11
+> getopt 0 1 15 4
+= 01000000
+> ready 1
+= 0x2018
+> recv 1 0 16
+= -104
+> ready 2
+= 0x2018
+> vfs wait 3 4
+= 0x18:8
+> close 1
+= 0

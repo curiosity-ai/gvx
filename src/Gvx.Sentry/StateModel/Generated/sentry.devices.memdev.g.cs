@@ -14,6 +14,17 @@ public partial struct FullDevice
 {
 }
 
+/// <summary>The saved fields of Go pkg/sentry/devices/memdev.fullFD.</summary>
+[Savable("pkg/sentry/devices/memdev.fullFD")]
+public sealed partial class FullFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DentryMetadataFileDescriptionImpl DentryMetadataFileDescriptionImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.NoLockFD NoLockFD;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/devices/memdev.kmsgDevice.</summary>
 [Savable("pkg/sentry/devices/memdev.kmsgDevice")]
 public partial struct KmsgDevice
@@ -26,14 +37,49 @@ public partial struct NullDevice
 {
 }
 
+/// <summary>The saved fields of Go pkg/sentry/devices/memdev.nullFD.</summary>
+[Savable("pkg/sentry/devices/memdev.nullFD")]
+public sealed partial class NullFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DentryMetadataFileDescriptionImpl DentryMetadataFileDescriptionImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.NoLockFD NoLockFD;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/devices/memdev.randomDevice.</summary>
 [Savable("pkg/sentry/devices/memdev.randomDevice")]
 public partial struct RandomDevice
 {
 }
 
+/// <summary>The saved fields of Go pkg/sentry/devices/memdev.randomFD.</summary>
+[Savable("pkg/sentry/devices/memdev.randomFD")]
+public sealed partial class RandomFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DentryMetadataFileDescriptionImpl DentryMetadataFileDescriptionImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.NoLockFD NoLockFD;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 off = new();
+}
+
 /// <summary>The saved fields of Go pkg/sentry/devices/memdev.zeroDevice.</summary>
 [Savable("pkg/sentry/devices/memdev.zeroDevice")]
 public partial struct ZeroDevice
 {
+}
+
+/// <summary>The saved fields of Go pkg/sentry/devices/memdev.zeroFD.</summary>
+[Savable("pkg/sentry/devices/memdev.zeroFD")]
+public sealed partial class ZeroFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescription vfsfd = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.FileDescriptionDefaultImpl FileDescriptionDefaultImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.DentryMetadataFileDescriptionImpl DentryMetadataFileDescriptionImpl;
+    public global::Gvx.Sentry.StateModel.Sentry.Vfs.NoLockFD NoLockFD;
 }

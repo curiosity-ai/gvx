@@ -998,7 +998,7 @@ internal sealed partial class RpcfsFilesystem : IFilesystemImpl, IMountSourcePro
 }
 
 /// <summary>A cached name in the rpcfs tree (Go: dentry).</summary>
-internal sealed class RpcfsDentry : IDentryImpl, IInotifyWatchAdmitter, ILandlockSlot
+internal sealed partial class RpcfsDentry : IDentryImpl, IInotifyWatchAdmitter, ILandlockSlot
 {
     public readonly VfsDentry Vfsd = new();
     private long _refs;

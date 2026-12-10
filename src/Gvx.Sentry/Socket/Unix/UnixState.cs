@@ -91,7 +91,7 @@ namespace Gvx.Sentry.Socket.Unix.Transport
             ReceiveOriginalDstAddress = o.receiveOriginalDstAddress.value,
             Ipv4RecvErrEnabled = o.ipv4RecvErrEnabled.value,
             Ipv6RecvErrEnabled = o.ipv6RecvErrEnabled.value,
-            ErrQueue = [],
+            ErrQueue = SockErrorModels.QueueFromModel(o.errQueue),
             BindToDevice = o.bindToDevice.value,
             SendBufferSize = o.sendBufferSize.value,
             ReceiveBufferSize = o.receiveBufferSize.value,
@@ -103,10 +103,7 @@ namespace Gvx.Sentry.Socket.Unix.Transport
 
         internal static void Fill(MTcpip.SocketOptions m, in Tcpip.SocketOptionsState st, object handler)
         {
-            if (st.ErrQueue.Length != 0)
-            {
-                throw new StateException("socket error queues are not saved by the port");
-            }
+            m.errQueue = SockErrorModels.QueueModel(st.ErrQueue);
             m.handler = handler;
             m.broadcastEnabled = S.U32(st.BroadcastEnabled);
             m.passCredEnabled = S.U32(st.PassCredEnabled);
@@ -159,23 +156,14 @@ namespace Gvx.Sentry.Socket.Unix.Transport
         /// The model of a tcpip.Error. Go's errors are pointers to empty
         /// structs; the port's are singletons.
         /// </summary>
-        internal static object? ErrorModel(Tcpip.Error? err) => err switch
-        {
-            null => null,
-            Tcpip.ErrConnectionReset => s_connectionReset,
-            _ => throw new StateException($"socket error {err.GetType().Name} is not saved by the port"),
-        };
-
-        // Go's pointers to empty structs share one address: one model each.
-        private static readonly MTcpip.ErrConnectionReset s_connectionReset = new();
+        internal static object? ErrorModel(Tcpip.Error? err) => err is null
+            ? null
+            : TcpipErrorModels.Model(err) ?? throw new StateException($"socket error {err.GetType().Name} is not saved by the port");
 
         /// <summary>The live tcpip.Error of a model.</summary>
-        internal static Tcpip.Error? ErrorFromModel(object? m) => m switch
-        {
-            null => null,
-            MTcpip.ErrConnectionReset => Tcpip.ErrConnectionReset.Instance,
-            _ => throw new StateException($"socket error {m.GetType().Name} is not restored by the port"),
-        };
+        internal static Tcpip.Error? ErrorFromModel(object? m) => m is null
+            ? null
+            : TcpipErrorModels.Live(m) ?? throw new StateException($"socket error {m.GetType().Name} is not restored by the port");
 
         /// <summary>The live waiter queue of a model that Go points to, shared by every pointer to it.</summary>
         internal static WaiterQueue LoadWaiterQueue(ModelLoader l, StateModel.Waiter.Queue? m)
@@ -372,10 +360,6 @@ namespace Gvx.Sentry.Socket.Unix.Transport
             SendShutdown = m.sendShutdown;
             _lastError = TransportState.ErrorFromModel(m.lastError);
             MTcpip.SocketOptions o = m.ops;
-            if (o.errQueue.head is not null)
-            {
-                throw new StateException("socket error queues are not restored by the port");
-            }
             _ops.LoadState(SocketOptionsModel.State(o));
             InitHandler();
         }

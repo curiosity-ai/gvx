@@ -65,6 +65,7 @@ public sealed class RungvxE2ETests
         string Norm(string s) => s.Replace(kit, "$KIT", StringComparison.Ordinal);
         var failures = new List<string>();
         Process? bg = null;
+        Process? registry = null;
         Task<string>? bgOut = null, bgErr = null;
         try
         {
@@ -74,6 +75,26 @@ public sealed class RungvxE2ETests
                 string stdout = "", stderr = "";
                 switch (want.Args[0])
                 {
+                    case "@registry":
+                    {
+                        // The kit's Go registry (oracle/rungvxregistry) serves the push steps.
+                        registry = Process.Start(new ProcessStartInfo(Path.Combine(kit, "registry"), want.Args[1]) { UseShellExecute = false })!;
+                        string[] hp = want.Args[1].Split(':');
+                        long deadline = Environment.TickCount64 + 30_000;
+                        while (true)
+                        {
+                            try
+                            {
+                                using var c = new System.Net.Sockets.TcpClient(hp[0], int.Parse(hp[1], System.Globalization.CultureInfo.InvariantCulture));
+                                break;
+                            }
+                            catch (System.Net.Sockets.SocketException) when (Environment.TickCount64 < deadline)
+                            {
+                                Thread.Sleep(20);
+                            }
+                        }
+                        break;
+                    }
                     case "@reset":
                     {
                         string d = Path.Combine(kit, want.Args[1]);
@@ -84,6 +105,9 @@ public sealed class RungvxE2ETests
                         Directory.CreateDirectory(d);
                         break;
                     }
+                    case "@sleep":
+                        Thread.Sleep(int.Parse(want.Args[1], System.Globalization.CultureInfo.InvariantCulture));
+                        break;
                     case "@cat":
                         try
                         {
@@ -150,6 +174,12 @@ public sealed class RungvxE2ETests
                 bg.Kill(entireProcessTree: true);
                 bg.WaitForExit();
             }
+            if (registry is { HasExited: false })
+            {
+                registry.Kill();
+                registry.WaitForExit();
+            }
+            registry?.Dispose();
         }
         return failures;
     }

@@ -62,16 +62,18 @@ public static partial class GvxSdk
     internal static void RegisterKernelVFS(VirtualFilesystem vfsObj, InetNamespace? rootNetNS)
     {
         var user = new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true };
-        vfsObj.MustRegisterFilesystemType("erofs", new Gvx.Sentry.Fsimpl.Erofs.FilesystemType(), default);
-        vfsObj.MustRegisterFilesystemType("overlay", new Gvx.Sentry.Fsimpl.Overlay.FilesystemType(), user);
+        vfsObj.MustRegisterFilesystemType("erofs", new Gvx.Sentry.Fsimpl.Erofs.FilesystemType(), new RegisterFilesystemTypeOptions { GoByPointer = false });
+        vfsObj.MustRegisterFilesystemType("overlay", new Gvx.Sentry.Fsimpl.Overlay.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true, GoByPointer = false });
         vfsObj.MustRegisterFilesystemType("tmpfs", new Gvx.Sentry.Fsimpl.Tmpfs.FilesystemType(), user);
-        vfsObj.MustRegisterFilesystemType("proc", new Gvx.Sentry.Fsimpl.Proc.FilesystemType(), user);
-        vfsObj.MustRegisterFilesystemType("sysfs", new Gvx.Sentry.Fsimpl.Sys.FilesystemType(), user);
+        // Go registers proc and sysfs by value, and mqfs by pointer.
+        var userByValue = new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true, GoByPointer = false };
+        vfsObj.MustRegisterFilesystemType("proc", new Gvx.Sentry.Fsimpl.Proc.FilesystemType(), userByValue);
+        vfsObj.MustRegisterFilesystemType("sysfs", new Gvx.Sentry.Fsimpl.Sys.FilesystemType(), userByValue);
         vfsObj.MustRegisterFilesystemType(Gvx.Sentry.Fsimpl.Sys.BPFFilesystemType.BPFName, new Gvx.Sentry.Fsimpl.Sys.BPFFilesystemType(), user);
         vfsObj.MustRegisterFilesystemType("devtmpfs", new Gvx.Sentry.Fsimpl.Dev.FilesystemType(), user);
         vfsObj.MustRegisterFilesystemType("devpts", new Gvx.Sentry.Fsimpl.Devpts.FilesystemType(), user);
         vfsObj.MustRegisterFilesystemType("cgroup2", new Gvx.Sentry.Fsimpl.Cgroup2fs.FilesystemType(), user);
-        vfsObj.MustRegisterFilesystemType(MqfsPkg.Name, new Gvx.Sentry.Fsimpl.Mqfs.FilesystemType(), user);
+        vfsObj.MustRegisterFilesystemType(MqfsPkg.Name, new Gvx.Sentry.Fsimpl.Mqfs.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserMount = true, AllowUserList = true, GoByPointer = true });
         vfsObj.MustRegisterFilesystemType(FusePkg.Name, new Gvx.Sentry.Fsimpl.Fuse.FilesystemType(), user);
         vfsObj.MustRegisterFilesystemType(HostfsWorkspace.Name, new Gvx.Sentry.Fsimpl.Hostfs.FilesystemType(), new RegisterFilesystemTypeOptions { AllowUserList = true });
         vfsObj.MustRegisterFilesystemType(Ext4Pkg.Name, new Gvx.Sentry.Fsimpl.Ext4lite.FilesystemType(), user);
@@ -749,6 +751,7 @@ public sealed partial class Sandbox
         PopulateDefaultEtcFiles(sctx, vfsObj, creds, root, _guestResolvConf);
         WriteGuestHostFiles(sctx, vfsObj, creds, root);
         InstallHostCACerts(sctx, vfsObj, creds, root);
+        InstallProxyTrust(sctx, vfsObj, creds, root);
         MountImageVolumes(sctx, vfsObj, creds, root);
 
         var sharedRO = new Dictionary<Ext4Volume, SharedExt4FS>(ReferenceEqualityComparer.Instance);

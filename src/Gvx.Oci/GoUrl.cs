@@ -784,6 +784,9 @@ public sealed class GoValues
     /// <summary>Values.Get.</summary>
     public string Get(string key) => _m.TryGetValue(key, out List<string>? vs) && vs.Count > 0 ? vs[0] : "";
 
+    /// <summary>Values.Has.</summary>
+    public bool Has(string key) => _m.ContainsKey(key);
+
     /// <summary>Values.Set.</summary>
     public void Set(string key, string value) => _m[key] = [value];
 

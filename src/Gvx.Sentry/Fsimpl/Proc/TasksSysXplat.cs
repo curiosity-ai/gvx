@@ -248,7 +248,7 @@ internal static class SysXplat
         var acceptRA = new StrongBoxInt32(1);
         return new Dictionary<string, KInode>
         {
-            ["accept_ra"] = fs.NewInode(ctx, root, 0x1A4, new AtomicInt32File(acceptRA.Load, acceptRA.Store, 0, 2)),
+            ["accept_ra"] = fs.NewInode(ctx, root, 0x1A4, new AtomicInt32File(acceptRA.Load, acceptRA.Store, 0, 2, acceptRA)),
         };
     }
 
@@ -280,7 +280,7 @@ internal static class SysXplat
 /// first adds the subdirectories of new links and removes those of deleted
 /// links.
 /// </summary>
-internal sealed class NetConfDir : LazySysDir
+internal sealed partial class NetConfDir : LazySysDir
 {
     private readonly IStack _stack;
 
@@ -346,7 +346,7 @@ internal sealed class NetConfDir : LazySysDir
 /// drops its cached dentry when the link no longer exists, or when a new
 /// link took the name of the old one.
 /// </summary>
-internal sealed class NetLinkDir : LazySysDir
+internal sealed partial class NetLinkDir : LazySysDir
 {
     private readonly IStack _stack;
 
@@ -375,6 +375,10 @@ internal sealed class NetLinkDir : LazySysDir
 /// </summary>
 internal sealed class RouteLocalnetLinkData(IStack stack, int id) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+
+    internal int SavedId => id;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -424,6 +428,8 @@ internal sealed class RouteLocalnetLinkData(IStack stack, int id) : DynamicInode
 /// </summary>
 internal sealed class BoolSysctlFile(StrongBoxInt32 val) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal StrongBoxInt32 SavedVal => val;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -453,6 +459,10 @@ internal sealed class BoolSysctlFile(StrongBoxInt32 val) : DynamicInode, IWritab
 /// </summary>
 internal sealed class NsBridgeNetfilter(IStack stack, NetworkProtocolNumber protocol) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+
+    internal NetworkProtocolNumber SavedProtocol => protocol;
+
     private Errno BridgeStack(IContext ctx, out IBridgeNetfilterStack? s)
     {
         s = SysNode.SysctlStack(ctx, stack) as IBridgeNetfilterStack;
@@ -495,6 +505,14 @@ internal sealed class NsBridgeNetfilter(IStack stack, NetworkProtocolNumber prot
 /// <summary>A per-link integer of conf or neigh (Go linkConfFile).</summary>
 internal sealed class LinkConfFile(IStack stack, int id, string dir, ConfInt conf) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+
+    internal int SavedId => id;
+
+    internal string SavedDir => dir;
+
+    internal ConfInt SavedConf => conf;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -542,6 +560,10 @@ internal sealed class LinkConfFile(IStack stack, int id, string dir, ConfInt con
 /// <summary>conf/[link]/forwarding (Go linkForwarding).</summary>
 internal sealed class LinkForwarding(IStack stack, int id) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+
+    internal int SavedId => id;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {
@@ -588,6 +610,10 @@ internal sealed class LinkForwarding(IStack stack, int id) : DynamicInode, IWrit
 /// <summary>conf/{all,default}/rp_filter (Go nsRPFilter).</summary>
 internal sealed class NsRPFilter(IStack? stack, bool isDefault) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack? SavedStack => stack;
+
+    internal bool SavedIsDefault => isDefault;
+
     private Errno RpStack(IContext ctx, out IRPFilterStack? s)
     {
         s = SysNode.SysctlStack(ctx, stack) as IRPFilterStack;
@@ -637,6 +663,10 @@ internal sealed class NsRPFilter(IStack? stack, bool isDefault) : DynamicInode, 
 /// <summary>conf/[link]/rp_filter (Go linkRPFilter).</summary>
 internal sealed class LinkRPFilter(IStack stack, int id) : DynamicInode, IWritableDynamicBytesSource
 {
+    internal IStack SavedStack => stack;
+
+    internal int SavedId => id;
+
     /// <inheritdoc/>
     public override Errno Generate(IContext ctx, ArrayBufferWriter<byte> buf)
     {

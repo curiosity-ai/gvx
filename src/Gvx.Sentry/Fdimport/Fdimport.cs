@@ -187,7 +187,7 @@ public static class Fdimport
                 {
                     throw new VfsException($"adding console to {DevptsPath}: {err.Message()}", err);
                 }
-                ttyFile.SetTTYNode(new ExternalReplicaNode(node!));
+                ttyFile.SetTTYNode(node);
                 bool done = false;
                 try
                 {
@@ -277,8 +277,4 @@ public static class Fdimport
     }
 
     // Adapts an ExternalReplica to host.TTYNode; Go passes the node itself.
-    private sealed class ExternalReplicaNode(ExternalReplica node) : ITTYNode
-    {
-        public void Remove(IContext ctx) => node.Remove(ctx);
-    }
 }

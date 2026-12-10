@@ -49,6 +49,69 @@ public sealed partial class Endpoint
     public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv4.IgmpState igmp = new();
 }
 
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv4.icmpv4DestinationHostUnknownSockError.</summary>
+[Savable("pkg/tcpip/network/ipv4.icmpv4DestinationHostUnknownSockError")]
+public sealed partial class Icmpv4DestinationHostUnknownSockError
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv4.Icmpv4DestinationUnreachableSockError icmpv4DestinationUnreachableSockError;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv4.icmpv4DestinationHostUnreachableSockError.</summary>
+[Savable("pkg/tcpip/network/ipv4.icmpv4DestinationHostUnreachableSockError")]
+public sealed partial class Icmpv4DestinationHostUnreachableSockError
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv4.Icmpv4DestinationUnreachableSockError icmpv4DestinationUnreachableSockError;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv4.icmpv4DestinationNetUnreachableSockError.</summary>
+[Savable("pkg/tcpip/network/ipv4.icmpv4DestinationNetUnreachableSockError")]
+public sealed partial class Icmpv4DestinationNetUnreachableSockError
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv4.Icmpv4DestinationUnreachableSockError icmpv4DestinationUnreachableSockError;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv4.icmpv4DestinationPortUnreachableSockError.</summary>
+[Savable("pkg/tcpip/network/ipv4.icmpv4DestinationPortUnreachableSockError")]
+public sealed partial class Icmpv4DestinationPortUnreachableSockError
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv4.Icmpv4DestinationUnreachableSockError icmpv4DestinationUnreachableSockError;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv4.icmpv4DestinationProtoUnreachableSockError.</summary>
+[Savable("pkg/tcpip/network/ipv4.icmpv4DestinationProtoUnreachableSockError")]
+public sealed partial class Icmpv4DestinationProtoUnreachableSockError
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv4.Icmpv4DestinationUnreachableSockError icmpv4DestinationUnreachableSockError;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv4.icmpv4DestinationUnreachableSockError.</summary>
+[Savable("pkg/tcpip/network/ipv4.icmpv4DestinationUnreachableSockError")]
+public partial struct Icmpv4DestinationUnreachableSockError
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv4.icmpv4FragmentationNeededSockError.</summary>
+[Savable("pkg/tcpip/network/ipv4.icmpv4FragmentationNeededSockError")]
+public sealed partial class Icmpv4FragmentationNeededSockError
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv4.Icmpv4DestinationUnreachableSockError icmpv4DestinationUnreachableSockError;
+    public uint mtu;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv4.icmpv4SourceHostIsolatedSockError.</summary>
+[Savable("pkg/tcpip/network/ipv4.icmpv4SourceHostIsolatedSockError")]
+public sealed partial class Icmpv4SourceHostIsolatedSockError
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv4.Icmpv4DestinationUnreachableSockError icmpv4DestinationUnreachableSockError;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv4.icmpv4SourceRouteFailedSockError.</summary>
+[Savable("pkg/tcpip/network/ipv4.icmpv4SourceRouteFailedSockError")]
+public sealed partial class Icmpv4SourceRouteFailedSockError
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv4.Icmpv4DestinationUnreachableSockError icmpv4DestinationUnreachableSockError;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip/network/ipv4.igmpState.</summary>
 [Savable("pkg/tcpip/network/ipv4.igmpState")]
 public sealed partial class IgmpState
@@ -58,6 +121,13 @@ public sealed partial class IgmpState
     [GoType("int")]
     public long mode;
     public global::Gvx.Sentry.StateModel.Tcpip.Job? igmpV1Job;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv4.martianLoopbackState.</summary>
+[Savable("pkg/tcpip/network/ipv4.martianLoopbackState")]
+public sealed partial class MartianLoopbackState
+{
+    public global::System.Collections.Generic.Dictionary<int, bool>? enabled;
 }
 
 /// <summary>The saved fields of Go pkg/tcpip/network/ipv4.multiCounterICMPv4PacketStats.</summary>

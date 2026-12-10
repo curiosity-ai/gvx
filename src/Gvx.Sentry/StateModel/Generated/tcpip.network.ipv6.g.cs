@@ -107,6 +107,40 @@ public sealed partial class EndpointMu
     public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv6.MldState mld = new();
 }
 
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv6.icmpv6DestinationAddressUnreachableSockError.</summary>
+[Savable("pkg/tcpip/network/ipv6.icmpv6DestinationAddressUnreachableSockError")]
+public sealed partial class Icmpv6DestinationAddressUnreachableSockError
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv6.Icmpv6DestinationUnreachableSockError icmpv6DestinationUnreachableSockError;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv6.icmpv6DestinationNetworkUnreachableSockError.</summary>
+[Savable("pkg/tcpip/network/ipv6.icmpv6DestinationNetworkUnreachableSockError")]
+public sealed partial class Icmpv6DestinationNetworkUnreachableSockError
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv6.Icmpv6DestinationUnreachableSockError icmpv6DestinationUnreachableSockError;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv6.icmpv6DestinationPortUnreachableSockError.</summary>
+[Savable("pkg/tcpip/network/ipv6.icmpv6DestinationPortUnreachableSockError")]
+public sealed partial class Icmpv6DestinationPortUnreachableSockError
+{
+    public global::Gvx.Sentry.StateModel.Tcpip.Network.Ipv6.Icmpv6DestinationUnreachableSockError icmpv6DestinationUnreachableSockError;
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv6.icmpv6DestinationUnreachableSockError.</summary>
+[Savable("pkg/tcpip/network/ipv6.icmpv6DestinationUnreachableSockError")]
+public partial struct Icmpv6DestinationUnreachableSockError
+{
+}
+
+/// <summary>The saved fields of Go pkg/tcpip/network/ipv6.icmpv6PacketTooBigSockError.</summary>
+[Savable("pkg/tcpip/network/ipv6.icmpv6PacketTooBigSockError")]
+public sealed partial class Icmpv6PacketTooBigSockError
+{
+    public uint mtu;
+}
+
 /// <summary>The saved fields of Go pkg/tcpip/network/ipv6.mldState.</summary>
 [Savable("pkg/tcpip/network/ipv6.mldState")]
 public sealed partial class MldState

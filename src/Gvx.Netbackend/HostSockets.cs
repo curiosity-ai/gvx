@@ -330,7 +330,17 @@ public static class HostSockets
         {
             return new NetError($"listen {network} {address}: address {ep.Address}: non-IPv{(network == "udp4" ? 4 : 6)} address");
         }
-        var s = new Socket(ep.AddressFamily, SocketType.Dgram, ProtocolType.Udp);
+        Socket s;
+        try
+        {
+            s = new Socket(ep.AddressFamily, SocketType.Dgram, ProtocolType.Udp);
+        }
+        catch (SocketException e) when (e.SocketErrorCode == SocketError.AddressFamilyNotSupported && network == "udp" && ep.Address.Equals(IPAddress.IPv6Any))
+        {
+            // Go's wildcard listen falls back to IPv4 on a host without IPv6.
+            ep = new IPEndPoint(IPAddress.Any, ep.Port);
+            s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+        }
         try
         {
             if (ep.AddressFamily == AddressFamily.InterNetworkV6 && ep.Address.Equals(IPAddress.IPv6Any) && network == "udp")

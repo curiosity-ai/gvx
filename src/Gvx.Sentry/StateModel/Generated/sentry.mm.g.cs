@@ -23,7 +23,8 @@ public sealed partial class MemoryManager
 {
     public object? p;
     public global::Gvx.Sentry.StateModel.Sentry.Arch.MmapLayout layout;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 users;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 users = new();
     public global::Gvx.Sentry.StateModel.Sentry.Mm.VmaSet vmas;
     public global::Gvx.Sentry.StateModel.Hostarch.AddrRange brk;
     public ulong usageAS;
@@ -36,7 +37,8 @@ public sealed partial class MemoryManager
     public ulong maxRSS;
     public bool hasPinned;
     public bool syscallPatchingDisabled;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 dumpability;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 dumpability = new();
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.UserNamespace? userNS;
     public global::Gvx.Sentry.StateModel.Hostarch.AddrRange argv;
     public global::Gvx.Sentry.StateModel.Hostarch.AddrRange envv;

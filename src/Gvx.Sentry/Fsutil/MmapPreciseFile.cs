@@ -371,6 +371,25 @@ public sealed class MmapPreciseFile : IMmapFile
     // Test views of the unexported state.
     internal SegmentSet<ulong, ulong, PreciseRefsSetFunctions> RefsForTest() => _refs;
 
+    /// <summary>The saved fields other than the reference set, for checkpoints.</summary>
+    internal (long Fd, MemoryType MemType, bool AddrMustEqualFileOffset, bool MappableReleased) SavedState
+    {
+        get
+        {
+            lock (_refsMu)
+            {
+                return (_fd, _memType, _addrMustEqualFileOffset, _mappableReleased);
+            }
+        }
+        set
+        {
+            lock (_refsMu)
+            {
+                (_fd, _memType, _addrMustEqualFileOffset, _mappableReleased) = value;
+            }
+        }
+    }
+
     internal bool MappableReleasedForTest() => _mappableReleased;
 
     [MethodImpl(MethodImplOptions.NoInlining)]

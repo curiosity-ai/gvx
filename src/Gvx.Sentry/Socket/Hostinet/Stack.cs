@@ -25,7 +25,7 @@ using TcpipStats = Gvx.Tcpip.Stats;
 namespace Gvx.Sentry.Socket.Hostinet;
 
 /// <summary>The inet.Stack of the host network (Go: hostinet.Stack).</summary>
-public sealed class Stack : IStack
+public sealed partial class Stack : IStack
 {
     private static readonly TCPBufferSize s_defaultRecvBufSize = new() { Min = 4096, Default = 87380, Max = 6291456 };
     private static readonly TCPBufferSize s_defaultSendBufSize = new() { Min = 4096, Default = 16384, Max = 4194304 };
@@ -537,10 +537,8 @@ public sealed class Stack : IStack
     {
     }
 
-    /// <summary>Re-creates listeners after restore. Save and restore are not ported, so there are none.</summary>
-    public void Restore()
-    {
-    }
+    /// <summary>Re-creates the host sockets of restored listening sockets (Go: Restore).</summary>
+    public void Restore() => Socket.RestoreListeners();
 
     public void ResetConfig()
     {

@@ -4,6 +4,7 @@
     <ProjectReference Include="..\Gvx.Buffer\Gvx.Buffer.csproj" />
     <ProjectReference Include="..\Gvx.Interop\Gvx.Interop.csproj" />
     <ProjectReference Include="..\Gvx.Host\Gvx.Host.csproj" />
+    <ProjectReference Include="..\Gvx.Wireguard\Gvx.Wireguard.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Gvx.Sentry converts the netstack to the checkpoint state model (Socket/Netstack/TcpipState*.cs). -->

@@ -50,6 +50,8 @@ go run . errno-cs "$root/src/Gvx.Base/Errors/Errno.g.cs"
 go run . cpuid-cs "$root/src/Gvx.Base/Cpuid/Generated"
 go run . x86asm-cs "$root/src/Gvx.Platform/X86asm/Generated"
 go run . hostfs-fold-cs "$root/src/Gvx.Sentry/Fsimpl/Hostfs/Generated/FoldTable.g.cs"
+# The Kubernetes type model of the admission webhook (oracle/webhookgen.go).
+go run . webhook-types-cs "$root/src/Gvx.Runsc/Webhook/Generated/K8sTypes.g.cs"
 go run . gorand-cs "$root/src/Gvx.Base/MathRand/RngCooked.g.cs"
 # The completion scripts of pkg/rungvx (oracle/rungvxgen.go).
 go run . rungvx-cs "$root/src/Gvx.Runsc/Rungvx/Generated/CompletionScripts.g.cs"

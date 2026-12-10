@@ -49,7 +49,7 @@ public static class Signalfd
 /// As in Go, reads dequeue from the task that created the fd, not the
 /// reading task.
 /// </remarks>
-public sealed class SignalFileDescription : FileDescriptionImpl, IEventListener
+public sealed partial class SignalFileDescription : FileDescriptionImpl, IEventListener
 {
     /// <summary>The file description.</summary>
     public readonly FileDescription Vfsfd = new();

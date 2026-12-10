@@ -36,8 +36,8 @@ public sealed partial class Cgroup2Filesystem
     /// <summary>
     /// The root's cross-platform state (Go cgroupRootXplatState): the CPU
     /// budgets of the tree and the measured CPU time of each task that ran
-    /// (Go: memoryStat.beforeSave and Kernel.SaveTaskCPUMeters). The kernel
-    /// log and reported memory keep Go's initial values.
+    /// (Go: memoryStat.beforeSave and Kernel.SaveTaskCPUMeters), the kernel
+    /// log ring, the reported memory, and the enforcer's time limits.
     /// </summary>
     internal M.CgroupRootXplatState RootXplatModel(ModelSaver s)
     {
@@ -54,7 +54,19 @@ public sealed partial class Cgroup2Filesystem
                 m.cpuBandwidths[cc.ToModel(s)] = node.ToModel(s);
             }
         }
-        if (Kernel.Kernel.KernelFromContext(s.Ctx)?.TaskSet()?.Root is { } root)
+        Kernel.Kernel? k = SaveKernel() ?? Kernel.Kernel.KernelFromContext(s.Ctx);
+        if (k is not null)
+        {
+            m.klog = k.LookupKernelLog()?.ToModel(s);
+            m.klogBufLen = k.KernelLogBufLen();
+            if (k.ReportedMemory(out ulong total))
+            {
+                m.reportedMemory = total;
+            }
+        }
+        MemoryEnforcerOptions opts = MemEnforcer.Opts;
+        m.enforcerOpts = new M.MemoryEnforcerOptions { PollInterval = opts.PollInterval, IdlePollInterval = opts.IdlePollInterval, ScanRatio = opts.ScanRatio };
+        if (k?.TaskSet()?.Root is { } root)
         {
             foreach (Kernel.Task t in root.TasksList())
             {
@@ -70,6 +82,29 @@ public sealed partial class Cgroup2Filesystem
     }
 
     private readonly object _rootXplatKey = new();
+}
+
+public sealed partial class Cgroup2Filesystem : Vfs.IFilesystemImplPrepareSave, Vfs.IFilesystemImplBeforeResume
+{
+    /// <summary>Records the Kernel and quiesces the memory.max enforcer (Go: PrepareSave).</summary>
+    public void PrepareSave(IContext ctx)
+    {
+        if (Kernel.Kernel.KernelFromContext(ctx) is { } k)
+        {
+            SetSaveKernel(k);
+        }
+        MemEnforcer.Pause();
+    }
+
+    /// <summary>Allows the enforcer again and restarts it when a cgroup has a limit (Go: BeforeResume).</summary>
+    public void BeforeResume(IContext ctx)
+    {
+        MemEnforcer.Unpause();
+        if ((Kernel.Kernel.KernelFromContext(ctx) ?? SaveKernel()) is { } k && LimitedMemory().Count > 0)
+        {
+            ArmMemoryEnforcer(k);
+        }
+    }
 }
 
 public sealed partial class CgroupNode
@@ -116,7 +151,99 @@ public sealed partial class CgroupNode
 
 public sealed partial class EventFile
 {
-    internal M.EventFile ToModel(ModelSaver s) => throw new StateException("cgroup event files are not saved by the port");
+    internal M.EventFile ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.EventFile m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.EventFile());
+        DynamicBytesFileModel(s, m.DynamicBytesFile);
+        m.c = _c.ToModel(s);
+        m.notifyQueue = Kernel.KernelModelExtensions.ToModel(NotifyQueue, s);
+        m.eventSeq = S.U64(EventSeq.Load());
+        return m;
+    }
+}
+
+internal sealed partial class EventFD
+{
+    internal new M.EventFD ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.EventFD m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.EventFD());
+        FillDynamicBytesFDModel(s, m.DynamicBytesFD);
+        m.ep = SavedEp.ToModel(s);
+        m.lastEventSeq = S.U64(_lastEventSeq.Load());
+        m.data = s.Iface(SavedData);
+        return m;
+    }
+}
+
+internal sealed partial class InterfaceFD
+{
+    internal new M.InterfaceFD ToModel(ModelSaver s)
+    {
+        if (s.TryGet(this, out M.InterfaceFD m))
+        {
+            return m;
+        }
+        m = s.Add(this, new M.InterfaceFD());
+        FillDynamicBytesFDModel(s, m.DynamicBytesFD);
+        m.ns = Ns?.ToModel(s);
+        return m;
+    }
+}
+
+internal sealed partial class CgroupType
+{
+    internal M.CgroupType ToModel(ModelSaver s) =>
+        s.TryGet(this, out M.CgroupType m) ? m : Fill(s.Add(this, new M.CgroupType()), s);
+
+    private M.CgroupType Fill(M.CgroupType m, ModelSaver s)
+    {
+        m.c = SavedC.ToModel(s);
+        return m;
+    }
+}
+
+internal sealed partial class CgroupKill
+{
+    internal M.CgroupKill ToModel(ModelSaver s) =>
+        s.TryGet(this, out M.CgroupKill m) ? m : Fill(s.Add(this, new M.CgroupKill()), s);
+
+    private M.CgroupKill Fill(M.CgroupKill m, ModelSaver s)
+    {
+        m.c = SavedC.ToModel(s);
+        return m;
+    }
+}
+
+internal sealed partial class CgroupFreeze
+{
+    internal M.CgroupFreeze ToModel(ModelSaver s) =>
+        s.TryGet(this, out M.CgroupFreeze m) ? m : Fill(s.Add(this, new M.CgroupFreeze()), s);
+
+    private M.CgroupFreeze Fill(M.CgroupFreeze m, ModelSaver s)
+    {
+        m.c = SavedC.ToModel(s);
+        return m;
+    }
+}
+
+internal sealed partial class CgroupEvents
+{
+    internal M.CgroupEvents ToModel(ModelSaver s) =>
+        s.TryGet(this, out M.CgroupEvents m) ? m : Fill(s.Add(this, new M.CgroupEvents()), s);
+
+    private M.CgroupEvents Fill(M.CgroupEvents m, ModelSaver s)
+    {
+        m.c = SavedC.ToModel(s);
+        return m;
+    }
 }
 
 internal sealed partial class CgroupInterfaceFile
@@ -260,6 +387,44 @@ internal sealed partial class Pids
         m.eventsLocalFile = _eventsLocalFile?.ToModel(s);
         return m;
     }
+
+    private sealed partial class PidsEvents
+    {
+        internal object ToModel(ModelSaver s)
+        {
+            if (SavedLocal)
+            {
+                return s.TryGet(this, out M.PidsEventsLocal l) ? l : s.Add(this, new M.PidsEventsLocal { p = SavedP.ToModel(s) });
+            }
+            return s.TryGet(this, out M.PidsEvents m) ? m : s.Add(this, new M.PidsEvents { p = SavedP.ToModel(s) });
+        }
+    }
+
+    private sealed partial class PidsValue
+    {
+        internal object ToModel(ModelSaver s)
+        {
+            if (SavedKind == Kind.Peak)
+            {
+                return s.TryGet(this, out M.PidsPeak pk) ? pk : s.Add(this, new M.PidsPeak { p = SavedP.ToModel(s) });
+            }
+            return s.TryGet(this, out M.PidsCurrent m) ? m : s.Add(this, new M.PidsCurrent { p = SavedP.ToModel(s) });
+        }
+    }
+
+    private sealed partial class PidsMax
+    {
+        internal M.PidsMax ToModel(ModelSaver s) =>
+            s.TryGet(this, out M.PidsMax m) ? m : s.Add(this, new M.PidsMax { p = SavedP.ToModel(s) });
+    }
+
+    internal static object? SourceModel(ModelSaver s, object src) => src switch
+    {
+        PidsEvents e => e.ToModel(s),
+        PidsValue v => v.ToModel(s),
+        PidsMax x => x.ToModel(s),
+        _ => null,
+    };
 }
 
 internal sealed partial class CpuCtrl
@@ -300,7 +465,48 @@ internal sealed partial class CpuCtrl
         }
     }
 
-    internal static object? SourceModel(ModelSaver s, object src) => src is CpuStat c ? c.ToModel(s) : null;
+    private sealed partial class CpuMax
+    {
+        internal M.CpuMax ToModel(ModelSaver s) =>
+            s.TryGet(this, out M.CpuMax m) ? m : s.Add(this, new M.CpuMax { cc = SavedCc.ToModel(s) });
+    }
+
+    private sealed partial class CpuWeight
+    {
+        internal M.CpuWeight ToModel(ModelSaver s) =>
+            s.TryGet(this, out M.CpuWeight m) ? m : s.Add(this, new M.CpuWeight { cc = SavedCc.ToModel(s) });
+    }
+
+    private sealed partial class CpuMaxBurst
+    {
+        internal M.CpuMaxBurst ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out M.CpuMaxBurst m))
+            {
+                return m;
+            }
+            m = s.Add(this, new M.CpuMaxBurst());
+            m.cc = SavedCc.ToModel(s);
+            m.burstUSec = S.I64(_burstUSec.Load());
+            return m;
+        }
+    }
+
+    private sealed partial class CpuIdle
+    {
+        internal M.CpuIdle ToModel(ModelSaver s) =>
+            s.TryGet(this, out M.CpuIdle m) ? m : s.Add(this, new M.CpuIdle { idle = S.B(_idle.Load()) });
+    }
+
+    internal static object? SourceModel(ModelSaver s, object src) => src switch
+    {
+        CpuStat c => c.ToModel(s),
+        CpuMax x => x.ToModel(s),
+        CpuWeight x => x.ToModel(s),
+        CpuMaxBurst x => x.ToModel(s),
+        CpuIdle x => x.ToModel(s),
+        _ => null,
+    };
 }
 
 internal sealed partial class MemoryCtrl
@@ -324,10 +530,6 @@ internal sealed partial class MemoryCtrl
 
     private M.OomState OomModel(ModelSaver s)
     {
-        if (EventsFile is not null || LocalEventsFile is not null)
-        {
-            throw new StateException("cgroup event files are not saved by the port");
-        }
         Dictionary<StateModel.Sentry.Kernel.ThreadGroup, GoEmpty>? pending = null;
         if (OomPending is not null)
         {
@@ -340,6 +542,8 @@ internal sealed partial class MemoryCtrl
         return new M.OomState
         {
             pending = pending,
+            eventsFile = EventsFile?.ToModel(s),
+            localEventsFile = LocalEventsFile?.ToModel(s),
             gate = new M.OomGate { disarmed = Gate.Disarmed, overChecks = Gate.OverChecks },
             hitMax = S.U64(_hitMax.Load()),
             oom = S.U64(_oom.Load()),
@@ -363,12 +567,95 @@ internal sealed partial class MemoryCtrl
             m = s.Add(this, new M.MemoryStat());
             m.m = SavedM.ToModel(s);
             m.oom = SavedM.OomModel(s);
-            m.root = SavedM._c.Fs.RootXplatModel(s);
+            // Go: memoryStat.beforeSave keeps the root state on the root cgroup only.
+            m.root = SavedM.Parent is null ? SavedM._c.Fs.RootXplatModel(s) : null;
             return m;
         }
     }
 
-    internal static object? SourceModel(ModelSaver s, object src) => src is MemoryStat ms ? ms.ToModel(s) : null;
+    private sealed partial class MemoryEvents
+    {
+        internal object ToModel(ModelSaver s)
+        {
+            if (SavedLocal)
+            {
+                return s.TryGet(this, out M.MemoryEventsLocal l) ? l : s.Add(this, new M.MemoryEventsLocal { m = SavedM.ToModel(s) });
+            }
+            return s.TryGet(this, out M.MemoryEvents m) ? m : s.Add(this, new M.MemoryEvents { m = SavedM.ToModel(s) });
+        }
+    }
+
+    private sealed partial class MemoryCurrent
+    {
+        internal M.MemoryCurrent ToModel(ModelSaver s) =>
+            s.TryGet(this, out M.MemoryCurrent m) ? m : s.Add(this, new M.MemoryCurrent { m = SavedM.ToModel(s) });
+    }
+
+    private sealed partial class MemoryLimit
+    {
+        internal object ToModel(ModelSaver s)
+        {
+            if (SavedKind == Kind.High)
+            {
+                return s.TryGet(this, out M.MemoryHigh h) ? h : s.Add(this, new M.MemoryHigh { m = SavedM.ToModel(s) });
+            }
+            return s.TryGet(this, out M.MemoryMax m) ? m : s.Add(this, new M.MemoryMax { m = SavedM.ToModel(s) });
+        }
+    }
+
+    private sealed partial class MemoryOOMGroup
+    {
+        internal M.MemoryOOMGroup ToModel(ModelSaver s) =>
+            s.TryGet(this, out M.MemoryOOMGroup m) ? m : s.Add(this, new M.MemoryOOMGroup { m = SavedM.ToModel(s) });
+    }
+
+    private sealed partial class LimitValue
+    {
+        internal object ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out object m))
+            {
+                return m;
+            }
+            StateModel.Atomicbitops.Int64 bytes = S.I64(_bytes.Load());
+            return SavedKind switch
+            {
+                Kind.Min => s.Add(this, new M.MemoryMin { bytes = bytes }),
+                Kind.Low => s.Add(this, new M.MemoryLow { bytes = bytes }),
+                Kind.SwapMax => s.Add(this, new M.MemorySwapMax { bytes = bytes }),
+                _ => s.Add(this, new M.MemorySwapHigh { bytes = bytes }),
+            };
+        }
+    }
+
+    private sealed partial class Fixed
+    {
+        internal object ToModel(ModelSaver s)
+        {
+            if (s.TryGet(this, out object m))
+            {
+                return m;
+            }
+            return SavedKind switch
+            {
+                Kind.SwapCurrent => s.Add(this, new M.MemorySwapCurrent()),
+                Kind.SwapPeak => s.Add(this, new M.MemorySwapPeak()),
+                _ => s.Add(this, new M.MemorySwapEvents()),
+            };
+        }
+    }
+
+    internal static object? SourceModel(ModelSaver s, object src) => src switch
+    {
+        MemoryStat ms => ms.ToModel(s),
+        MemoryEvents x => x.ToModel(s),
+        MemoryCurrent x => x.ToModel(s),
+        MemoryLimit x => x.ToModel(s),
+        MemoryOOMGroup x => x.ToModel(s),
+        LimitValue x => x.ToModel(s),
+        Fixed x => x.ToModel(s),
+        _ => null,
+    };
 }
 
 internal sealed partial class CpusetCtrl
@@ -397,6 +684,20 @@ internal sealed partial class CpusetCtrl
         (uint ones, ulong[] blocks, int len) = v.SaveState();
         return new StateModel.Bitmap.Bitmap { numOnes = ones, bitBlock = new GoSlice<ulong>(blocks, len) };
     }
+
+    private sealed partial class CpusetList
+    {
+        internal object ToModel(ModelSaver s)
+        {
+            if (SavedCpus)
+            {
+                return s.TryGet(this, out M.CpusetCpus c) ? c : s.Add(this, new M.CpusetCpus { cs = SavedCs.ToModel(s) });
+            }
+            return s.TryGet(this, out M.CpusetMems m) ? m : s.Add(this, new M.CpusetMems { cs = SavedCs.ToModel(s) });
+        }
+    }
+
+    internal static object? SourceModel(ModelSaver s, object src) => src is CpusetList x ? x.ToModel(s) : null;
 }
 
 internal sealed partial class CpusetCpusEffective
@@ -439,10 +740,6 @@ internal sealed partial class IoCtrl
         m.c = Cgroup.ToModel(s);
         m.parent = _parent?.ToModel(s);
         m.detached = S.B(_detached.Load());
-        if (_maxRules is { Count: > 0 })
-        {
-            throw new StateException("cgroup io limits are not saved by the port");
-        }
         if (_stats is not null)
         {
             m.stats = [];
@@ -459,7 +756,27 @@ internal sealed partial class IoCtrl
         {
             m.weights = new Dictionary<ulong, ulong>(_weights);
         }
+        if (_maxRules is not null)
+        {
+            m.maxRules = [];
+            foreach ((ulong key, MaxRule r) in _maxRules)
+            {
+                m.maxRules[key] = new M.IoMaxRule { rbps = r.Rbps, wbps = r.Wbps, riops = r.Riops, wiops = r.Wiops };
+            }
+        }
         return m;
+    }
+
+    private sealed partial class IoWeight
+    {
+        internal M.IoWeight ToModel(ModelSaver s) =>
+            s.TryGet(this, out M.IoWeight m) ? m : s.Add(this, new M.IoWeight { io = SavedIo.ToModel(s) });
+    }
+
+    private sealed partial class IoMax
+    {
+        internal M.IoMax ToModel(ModelSaver s) =>
+            s.TryGet(this, out M.IoMax m) ? m : s.Add(this, new M.IoMax { io = SavedIo.ToModel(s) });
     }
 
     private sealed partial class IoStat
@@ -476,5 +793,11 @@ internal sealed partial class IoCtrl
         }
     }
 
-    internal static object? SourceModel(ModelSaver s, object src) => src is IoStat io ? io.ToModel(s) : null;
+    internal static object? SourceModel(ModelSaver s, object src) => src switch
+    {
+        IoStat io => io.ToModel(s),
+        IoWeight x => x.ToModel(s),
+        IoMax x => x.ToModel(s),
+        _ => null,
+    };
 }

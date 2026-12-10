@@ -215,7 +215,11 @@ internal sealed class Restorer
         }
         if (network == NetworkType.Host)
         {
-            throw new NotSupportedException("restoring a sandbox with host networking is not ported");
+            // Read before the seccomp filters go in; ConfigureNetwork hands
+            // them to the restored host stack.
+            l.HostinetPortRange = Gvx.Sentry.Socket.Hostinet.Stack.ReadPortRange();
+            l.HostinetNetDevFile = Loader.OpenHostProcFile("/proc/net/dev");
+            l.HostinetNetSNMPFile = Loader.OpenHostProcFile("/proc/net/snmp");
         }
         if (l.PinRing.FinalizeRing() is { } perr)
         {
@@ -287,10 +291,11 @@ internal sealed class Restorer
 
             IContext ctx = l.K.SupervisorContext();
             ctx = Gvx.Context.WithValue(ctx, Gvx.Sentry.Vfs.Vfs.CtxRestoreFilesystemFDMap, (IReadOnlyDictionary<ResourceID, int>)fdmap);
-            // Go also stores the kernel as the dev gofer client provider;
-            // the port's kernel holds opaque dev gofer handles.
             ctx = Gvx.Sentry.Pgalloc.MemoryFile.WithMemoryFileMap(ctx, mfmap);
+            ctx = Gvx.Context.WithValue(ctx, Gvx.Devutil.Devutil.ContextID.CtxDevGoferClientProvider, new KernelDevGoferProvider(l.K));
             AsyncMFLoader?.KickoffPrivate(ctx, mfmap);
+            ctx = l.PrepareNvproxyRestoreContextLocked(ctx, Metadata);
+            ctx = l.PrepareTPURestoreContextLocked(ctx, Metadata);
 
             // Load the state.
             Timer?.Reached("loading kernel");
@@ -399,6 +404,7 @@ internal sealed class Restorer
                 }
             }
             l.K.SetSaver(l);
+            l.CreateNvproxyDeviceFilesAfterRestore(ctx);
 
             // Refresh the control server with the new kernel.
             l.RefreshControlHandlers();

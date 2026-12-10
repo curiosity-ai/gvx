@@ -1519,9 +1519,9 @@ internal sealed partial class Endpoint :
 
     // ---- martian_xplat.go ----
 
-    private const string MartianLoopbackExtKey = "ipv4/route_localnet";
+    internal const string MartianLoopbackExtKey = "ipv4/route_localnet";
 
-    private sealed class MartianLoopbackState
+    internal sealed class MartianLoopbackState
     {
         internal readonly Lock Mu = new();
         internal readonly Dictionary<NICID, bool> Enabled = [];

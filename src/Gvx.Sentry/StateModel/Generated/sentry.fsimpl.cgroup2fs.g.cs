@@ -83,12 +83,33 @@ public sealed partial class CgroupControllers
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cgroupEvents.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cgroupEvents")]
+public sealed partial class CgroupEvents
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cgroupFreeze.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cgroupFreeze")]
+public sealed partial class CgroupFreeze
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cgroupInterfaceFile.</summary>
 [Savable("pkg/sentry/fsimpl/cgroup2fs.cgroupInterfaceFile")]
 public sealed partial class CgroupInterfaceFile
 {
     [Inline]
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cgroupKill.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cgroupKill")]
+public sealed partial class CgroupKill
+{
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
 }
 
@@ -159,6 +180,13 @@ public sealed partial class CgroupSubtreeControl
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cgroupType.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cgroupType")]
+public sealed partial class CgroupType
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cgroup? c;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cpu.</summary>
 [Savable("pkg/sentry/fsimpl/cgroup2fs.cpu")]
 public sealed partial class Cpu
@@ -176,9 +204,39 @@ public sealed partial class Cpu
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 periodUSec = new();
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cpuIdle.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cpuIdle")]
+public sealed partial class CpuIdle
+{
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Bool idle;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cpuMax.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cpuMax")]
+public sealed partial class CpuMax
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cpu? cc;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cpuMaxBurst.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cpuMaxBurst")]
+public sealed partial class CpuMaxBurst
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cpu? cc;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 burstUSec = new();
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cpuStat.</summary>
 [Savable("pkg/sentry/fsimpl/cgroup2fs.cpuStat")]
 public sealed partial class CpuStat
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cpu? cc;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cpuWeight.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cpuWeight")]
+public sealed partial class CpuWeight
 {
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cpu? cc;
 }
@@ -194,9 +252,23 @@ public sealed partial class Cpuset
     public global::Gvx.Sentry.StateModel.Bitmap.Bitmap? mems;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cpusetCpus.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cpusetCpus")]
+public sealed partial class CpusetCpus
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cpuset? cs;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cpusetCpusEffective.</summary>
 [Savable("pkg/sentry/fsimpl/cgroup2fs.cpusetCpusEffective")]
 public sealed partial class CpusetCpusEffective
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cpuset? cs;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.cpusetMems.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.cpusetMems")]
+public sealed partial class CpusetMems
 {
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cpuset? cs;
 }
@@ -206,6 +278,17 @@ public sealed partial class CpusetCpusEffective
 public sealed partial class CpusetMemsEffective
 {
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Cpuset? cs;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.eventFD.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.eventFD")]
+public sealed partial class EventFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFD DynamicBytesFD = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.EventFile? ep;
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Uint64 lastEventSeq;
+    public object? data;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.eventFile.</summary>
@@ -241,6 +324,15 @@ public partial struct ImplStatFS
 {
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.interfaceFD.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.interfaceFD")]
+public sealed partial class InterfaceFD
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFD DynamicBytesFD = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.CgroupNamespace? ns;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.ioCtrl.</summary>
 [Savable("pkg/sentry/fsimpl/cgroup2fs.ioCtrl")]
 public sealed partial class IoCtrl
@@ -266,6 +358,13 @@ public sealed partial class IoDevStats
     public ulong dios;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.ioMax.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.ioMax")]
+public sealed partial class IoMax
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.IoCtrl? io;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.ioMaxRule.</summary>
 [Savable("pkg/sentry/fsimpl/cgroup2fs.ioMaxRule")]
 public partial struct IoMaxRule
@@ -279,6 +378,13 @@ public partial struct IoMaxRule
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.ioStat.</summary>
 [Savable("pkg/sentry/fsimpl/cgroup2fs.ioStat")]
 public sealed partial class IoStat
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.IoCtrl? io;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.ioWeight.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.ioWeight")]
+public sealed partial class IoWeight
 {
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.IoCtrl? io;
 }
@@ -298,6 +404,64 @@ public sealed partial class Memory
     public global::Gvx.Sentry.StateModel.Atomicbitops.Bool oomGroup;
 }
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memoryCurrent.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memoryCurrent")]
+public sealed partial class MemoryCurrent
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Memory? m;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memoryEvents.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memoryEvents")]
+public sealed partial class MemoryEvents
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Memory? m;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memoryEventsLocal.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memoryEventsLocal")]
+public sealed partial class MemoryEventsLocal
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Memory? m;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memoryHigh.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memoryHigh")]
+public sealed partial class MemoryHigh
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Memory? m;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memoryLow.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memoryLow")]
+public sealed partial class MemoryLow
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 bytes = new();
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memoryMax.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memoryMax")]
+public sealed partial class MemoryMax
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Memory? m;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memoryMin.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memoryMin")]
+public sealed partial class MemoryMin
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 bytes = new();
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memoryOOMGroup.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memoryOOMGroup")]
+public sealed partial class MemoryOOMGroup
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Memory? m;
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memoryStat.</summary>
 [Savable("pkg/sentry/fsimpl/cgroup2fs.memoryStat")]
 public sealed partial class MemoryStat
@@ -305,6 +469,40 @@ public sealed partial class MemoryStat
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Memory? m;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.OomState oom;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.CgroupRootXplatState? root;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memorySwapCurrent.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memorySwapCurrent")]
+public sealed partial class MemorySwapCurrent
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memorySwapEvents.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memorySwapEvents")]
+public sealed partial class MemorySwapEvents
+{
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memorySwapHigh.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memorySwapHigh")]
+public sealed partial class MemorySwapHigh
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 bytes = new();
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memorySwapMax.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memorySwapMax")]
+public sealed partial class MemorySwapMax
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 bytes = new();
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.memorySwapPeak.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.memorySwapPeak")]
+public sealed partial class MemorySwapPeak
+{
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.oomGate.</summary>
@@ -348,4 +546,39 @@ public sealed partial class Pids
     public global::Gvx.Sentry.StateModel.Atomicbitops.Uint64 hierMaxHits;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.EventFile? eventsFile;
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.EventFile? eventsLocalFile;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.pidsCurrent.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.pidsCurrent")]
+public sealed partial class PidsCurrent
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Pids? p;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.pidsEvents.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.pidsEvents")]
+public sealed partial class PidsEvents
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Pids? p;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.pidsEventsLocal.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.pidsEventsLocal")]
+public sealed partial class PidsEventsLocal
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Pids? p;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.pidsMax.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.pidsMax")]
+public sealed partial class PidsMax
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Pids? p;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/cgroup2fs.pidsPeak.</summary>
+[Savable("pkg/sentry/fsimpl/cgroup2fs.pidsPeak")]
+public sealed partial class PidsPeak
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Cgroup2fs.Pids? p;
 }

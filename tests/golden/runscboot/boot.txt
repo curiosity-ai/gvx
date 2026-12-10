@@ -352,3 +352,75 @@ case ckp saveopts {"dev.gvisor.internal.checkpoint.save-restore-exec-argv":"/bin
 saveopts files=1 {"key":null,"metadata":{"compression":"none"},"app_mf_exclude_committed_zero_pages":false,"have_pages_file":false,"Resume":false,"ExecOpts":{"Argv":"/bin/hook","Timeout":90000000000,"ContainerID":""},"use_checkpoint_gofer":false,"cuda_checkpoint_path":"","cuda_checkpoint_sequential":false,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
 case ckp saveopts {"dev.gvisor.internal.checkpoint.save-restore-exec-argv":"/bin/hook","dev.gvisor.internal.checkpoint.save-restore-exec-timeout":"soon"} 1 false
 saveopts err="failed to parse save-restore-exec-timeout: time: invalid duration \"soon\""
+case ckp nvjson null
+nvjson n=0 [] null
+case ckp nvjson []
+nvjson n=0 [] []
+case ckp nvjson [{"minor":0,"pci_vendor_id":4318,"pci_device_id":8737,"gpu_id":256,"device_instance":0,"subdevice_instance":0,"uuid":"GPU-1"},{"minor":3,"pci_vendor_id":65535,"pci_device_id":1,"gpu_id":4294967295,"device_instance":7,"subdevice_instance":2,"uuid":"GPU-<a&b>é "}]
+nvjson n=2 [0/4318/8737/256/0/0/"GPU-1" 3/65535/1/4294967295/7/2/"GPU-<a&b>é\u2028"] [{"minor":0,"pci_vendor_id":4318,"pci_device_id":8737,"gpu_id":256,"device_instance":0,"subdevice_instance":0,"uuid":"GPU-1"},{"minor":3,"pci_vendor_id":65535,"pci_device_id":1,"gpu_id":4294967295,"device_instance":7,"subdevice_instance":2,"uuid":"GPU-\u003ca\u0026b\u003eé\u2028"}]
+case ckp nvjson [{"MINOR":5,"Uuid":"x","extra":[1,{"a":2}],"gpu_id":null},null]
+nvjson n=2 [5/0/0/0/0/0/"x" 0/0/0/0/0/0/""] [{"minor":5,"pci_vendor_id":0,"pci_device_id":0,"gpu_id":0,"device_instance":0,"subdevice_instance":0,"uuid":"x"},{"minor":0,"pci_vendor_id":0,"pci_device_id":0,"gpu_id":0,"device_instance":0,"subdevice_instance":0,"uuid":""}]
+case ckp nvjson {"minor":1}
+nvjson err="json: cannot unmarshal object into Go value of type []nvproxy.DeviceRemapID"
+case ckp nvjson [1]
+nvjson err="json: cannot unmarshal number into .0 of type nvproxy.DeviceRemapID"
+case ckp nvjson ["s"]
+nvjson err="json: cannot unmarshal string into .0 of type nvproxy.DeviceRemapID"
+case ckp nvjson [{"minor":-1}]
+nvjson err="json: cannot unmarshal number -1 into Go struct field .0.minor of type uint32"
+case ckp nvjson [{"minor":4294967296}]
+nvjson err="json: cannot unmarshal number 4294967296 into Go struct field .0.minor of type uint32"
+case ckp nvjson [{"pci_vendor_id":65536}]
+nvjson err="json: cannot unmarshal number 65536 into Go struct field .0.pci_vendor_id of type uint16"
+case ckp nvjson [{"pci_device_id":1.5}]
+nvjson err="json: cannot unmarshal number 1.5 into Go struct field .0.pci_device_id of type uint16"
+case ckp nvjson [{"uuid":7}]
+nvjson err="json: cannot unmarshal number into Go struct field .0.uuid of type string"
+case ckp nvjson [{"minor":"1"}]
+nvjson err="json: cannot unmarshal string into Go struct field .0.minor of type uint32"
+case ckp nvjson [{"device_instance":true}]
+nvjson err="json: cannot unmarshal bool into Go struct field .0.device_instance of type uint32"
+case ckp nvjson [{"subdevice_instance":[]}]
+nvjson err="json: cannot unmarshal array into Go struct field .0.subdevice_instance of type uint32"
+case ckp nvjson [{"gpu_id":{}}]
+nvjson err="json: cannot unmarshal object into Go struct field .0.gpu_id of type uint32"
+case ckp nvjson [{"minor":1},{"MINOR":"x"}]
+nvjson err="json: cannot unmarshal string into Go struct field .1.MINOR of type uint32"
+case ckp nvjson [{},{},"s"]
+nvjson err="json: cannot unmarshal string into .2 of type nvproxy.DeviceRemapID"
+case ckp nvjson [{"Minor":1e2}]
+nvjson err="json: cannot unmarshal number 1e2 into Go struct field .0.Minor of type uint32"
+case ckp tpujson null
+tpujson n=0 [] null
+case ckp tpujson []
+tpujson n=0 [] []
+case ckp tpujson [{"bdf":"0000:00:04.0","group_num":4},{"BDF":"<0000:00:05.0>","GROUP_NUM":5}]
+tpujson n=2 ["0000:00:04.0"/4 "<0000:00:05.0>"/5] [{"bdf":"0000:00:04.0","group_num":4},{"bdf":"\u003c0000:00:05.0\u003e","group_num":5}]
+case ckp tpujson [null,{"bdf":"x"}]
+tpujson n=2 [""/0 "x"/0] [{"bdf":"","group_num":0},{"bdf":"x","group_num":0}]
+case ckp tpujson [{"group_num":-3}]
+tpujson err="json: cannot unmarshal number -3 into Go struct field .0.group_num of type uint32"
+case ckp tpujson [{"bdf":1}]
+tpujson err="json: cannot unmarshal number into Go struct field .0.bdf of type string"
+case ckp tpujson [{"group_num":"2"}]
+tpujson err="json: cannot unmarshal string into Go struct field .0.group_num of type uint32"
+case ckp tpujson "x"
+tpujson err="json: cannot unmarshal string into Go value of type []vfio.TPUDeviceRemapID"
+case ckp tpuremap [] | []
+tpuremap bdf=map[] group=map[] groupbybdf=map[]
+case ckp tpuremap [{"bdf":"a","group_num":1}] | []
+tpuremap err="can't remap 1 saved TPU devices to 0 restored TPU devices"
+case ckp tpuremap [{"bdf":"a","group_num":1},{"bdf":"b","group_num":1}] | [{"bdf":"x","group_num":7},{"bdf":"y","group_num":7},{"bdf":"z","group_num":8}]
+tpuremap bdf=map[a:x b:y] group=map[1:7] groupbybdf=map[x:7 y:7]
+case ckp tpuremap [{"bdf":"a","group_num":1},{"bdf":"b","group_num":1}] | [{"bdf":"x","group_num":7},{"bdf":"y","group_num":8}]
+tpuremap err="old group 1 was split into multiple new groups (7 and 8)"
+case ckp tpuremap [{"bdf":"a","group_num":1},{"bdf":"b","group_num":2}] | [{"bdf":"x","group_num":7},{"bdf":"y","group_num":7}]
+tpuremap err="multiple old groups (1 and 2) were merged into new group 7"
+case ckp tpuremap [{"bdf":"a","group_num":1},{"bdf":"b","group_num":2}] | [{"bdf":"b","group_num":2},{"bdf":"a","group_num":1}]
+tpuremap bdf=map[a:b b:a] group=map[1:2 2:1] groupbybdf=map[a:1 b:2]
+case ckp nvcollect {}
+nvcollect got=false minors=[] err=""
+case ckp nvcollect {"linux":{}}
+nvcollect got=false minors=[] err=""
+case ckp nvcollect {"linux":{"devices":[{"path":"/dev/nvidia0","type":"c","major":195,"minor":0},{"path":"/dev/nvidia3","type":"c","major":195,"minor":3},{"path":"/dev/nvidiactl","type":"c","major":195,"minor":255},{"path":"/dev/nvidia9","type":"b","major":195,"minor":9},{"path":"/dev/x","type":"c","major":10,"minor":1},{"path":"/dev/nvidia247","type":"c","major":195,"minor":247},{"path":"/dev/nvidia248","type":"c","major":195,"minor":248}]}}
+nvcollect got=true minors=[0 3 247] err=""

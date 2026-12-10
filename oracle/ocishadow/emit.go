@@ -319,10 +319,14 @@ type fixture struct {
 	tags      map[string]string
 	flags     map[string]string
 	log       []string
+	// pushed holds the blobs and manifests that pushes stored, per
+	// repository; uploads numbers the upload sessions.
+	pushed  map[string]map[string]bool
+	uploads int
 }
 
 func newFixture() *fixture {
-	return &fixture{manifests: map[string][]byte{}, blobs: map[string][]byte{}, tags: map[string]string{}, flags: map[string]string{}}
+	return &fixture{manifests: map[string][]byte{}, blobs: map[string][]byte{}, tags: map[string]string{}, flags: map[string]string{}, pushed: map[string]map[string]bool{}}
 }
 
 func q(s string) string { return fmt.Sprintf("%q", s) }
@@ -338,9 +342,15 @@ func (f *fixture) RoundTrip(req *http.Request) (*http.Response, error) {
 		accept = "M"
 	}
 	ua := strings.ReplaceAll(req.Header.Get("User-Agent"), runtime.GOOS+"/"+runtime.GOARCH, "$OS/$ARCH")
+	logBody := string(body)
+	if req.Method == http.MethodPut {
+		// Uploaded blobs are binary: log their length and digest.
+		sum := sha256.Sum256(body)
+		logBody = fmt.Sprintf("%d bytes sha256:%s", len(body), hex.EncodeToString(sum[:]))
+	}
 	f.log = append(f.log, fmt.Sprintf("> %s %s accept=%s auth=%s ctype=%s referer=%s ua=%s body=%s",
 		req.Method, req.URL.String(), q(accept), q(req.Header.Get("Authorization")), q(req.Header.Get("Content-Type")),
-		q(req.Header.Get("Referer")), q(ua), q(string(body))))
+		q(req.Header.Get("Referer")), q(ua), q(logBody)))
 	rec := httptest.NewRecorder()
 	f.serve(rec, req, body)
 	resp := rec.Result()
@@ -396,6 +406,9 @@ func (f *fixture) serve(w http.ResponseWriter, req *http.Request, body []byte) {
 	}
 	if req.URL.Path == "/v2/" {
 		w.WriteHeader(http.StatusOK)
+		return
+	}
+	if f.servePush(w, req, body) {
 		return
 	}
 	rest, ok := strings.CutPrefix(req.URL.Path, "/v2/"+fixtureRepo+"/")
@@ -459,6 +472,144 @@ func (f *fixture) serve(w http.ResponseWriter, req *http.Request, body []byte) {
 	default:
 		notFound(w)
 	}
+}
+
+// flagStatus returns the status that flag k names, or 0.
+func (f *fixture) flagStatus(k string) int {
+	var n int
+	if s := f.flag(k); s != "" {
+		fmt.Sscan(s, &n)
+	}
+	return n
+}
+
+// hasBlob reports whether repository repo holds blob d. The pull fixture
+// repository holds every blob of f.blobs.
+func (f *fixture) hasBlob(repo, d string) bool {
+	if repo == fixtureRepo {
+		if _, ok := f.blobs[d]; ok {
+			return true
+		}
+	}
+	return f.pushed[repo][d]
+}
+
+func (f *fixture) store(repo, d string) {
+	if f.pushed[repo] == nil {
+		f.pushed[repo] = map[string]bool{}
+	}
+	f.pushed[repo][d] = true
+}
+
+// servePush answers the push endpoints: blob upload sessions with optional
+// cross-repository mounts, blob HEAD requests outside the pull repository,
+// and manifest PUTs. It reports whether it answered.
+func (f *fixture) servePush(w http.ResponseWriter, req *http.Request, body []byte) bool {
+	p := strings.TrimPrefix(req.URL.Path, "/v2/")
+	var repo, kind, ref string
+	if i := strings.Index(p, "/blobs/uploads/"); i > 0 {
+		repo, kind = p[:i], "uploads"
+	} else if i := strings.Index(p, "/blobs/"); i > 0 {
+		repo, kind, ref = p[:i], "blobs", p[i+len("/blobs/"):]
+	} else if i := strings.Index(p, "/manifests/"); i > 0 {
+		repo, kind, ref = p[:i], "manifests", p[i+len("/manifests/"):]
+	} else {
+		return false
+	}
+	location := func() string {
+		f.uploads++
+		loc := fmt.Sprintf("/v2/%s/blobs/uploads/u%d", repo, f.uploads)
+		if f.flag("absLocation") != "" {
+			loc = "http://" + registryHost + loc
+		}
+		if f.flag("locationQuery") != "" {
+			loc += "?_state=s%2F1"
+		}
+		if l := f.flag("location"); l != "" {
+			loc = l
+		}
+		return loc
+	}
+	switch {
+	case kind == "uploads" && req.Method == http.MethodPost:
+		qv := req.URL.Query()
+		if qv.Has("mount") {
+			if n := f.flagStatus("mountStatus"); n != 0 {
+				if n == http.StatusAccepted {
+					w.Header().Set("Location", location())
+				}
+				w.WriteHeader(n)
+				return true
+			}
+			if d := qv.Get("mount"); f.hasBlob(qv.Get("from"), d) {
+				f.store(repo, d)
+				w.Header().Set("Location", "/v2/"+repo+"/blobs/"+d)
+				w.WriteHeader(http.StatusCreated)
+				return true
+			}
+		}
+		if n := f.flagStatus("uploadStatus"); n != 0 {
+			w.WriteHeader(n)
+			return true
+		}
+		if f.flag("noLocation") == "" {
+			w.Header().Set("Location", location())
+		}
+		w.WriteHeader(http.StatusAccepted)
+		return true
+	case kind == "uploads" && req.Method == http.MethodPut:
+		if n := f.flagStatus("putStatus"); n != 0 {
+			w.WriteHeader(n)
+			return true
+		}
+		d := req.URL.Query().Get("digest")
+		sum := sha256.Sum256(body)
+		if d != "sha256:"+hex.EncodeToString(sum[:]) {
+			w.WriteHeader(http.StatusBadRequest)
+			return true
+		}
+		f.store(repo, d)
+		if g := f.flag("putDigest"); g != "" {
+			d = g
+		}
+		w.Header().Set("Docker-Content-Digest", d)
+		w.WriteHeader(http.StatusCreated)
+		return true
+	case kind == "blobs" && req.Method == http.MethodHead && repo != fixtureRepo:
+		if f.hasBlob(repo, ref) {
+			w.WriteHeader(http.StatusOK)
+		} else {
+			w.WriteHeader(http.StatusNotFound)
+		}
+		return true
+	case kind == "manifests" && req.Method == http.MethodPut:
+		if n := f.flagStatus("manifestPutStatus"); n != 0 {
+			w.WriteHeader(n)
+			return true
+		}
+		sum := sha256.Sum256(body)
+		d := "sha256:" + hex.EncodeToString(sum[:])
+		f.store(repo, "manifest "+ref+" "+d+" "+req.Header.Get("Content-Type"))
+		if g := f.flag("manifestDigest"); g != "" {
+			d = g
+		}
+		w.Header().Set("Docker-Content-Digest", d)
+		w.WriteHeader(http.StatusCreated)
+		return true
+	}
+	return false
+}
+
+// pushedLines lists the blobs and manifests that pushes stored, sorted.
+func (f *fixture) pushedLines() []string {
+	var out []string
+	for repo, m := range f.pushed {
+		for d := range m {
+			out = append(out, "stored "+repo+" "+d)
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 func (f *fixture) serveToken(w http.ResponseWriter, req *http.Request, body []byte) {
@@ -854,6 +1005,29 @@ func (r *runner) storeOp(op map[string]any) {
 	case "lookup":
 		c, found, err := CredentialStore{}.Lookup(nilCtx(), str("server"))
 		out = append(out, fmt.Sprintf("%q %q %q %v %s", c.Username, c.Password, c.IdentityToken, found, errText(err)))
+	case "push":
+		sel, err := r.cache.Select(str("query"), str("arch"))
+		must(err)
+		ref, err := ParseReference(str("target"))
+		if err == nil {
+			var res PushResult
+			res, err = r.cache.PushImage(nilCtx(), sel.Images[0], ref, PushOptions{
+				Client:  r.client(),
+				BaseURL: str("baseURL"),
+				Progress: func(ev PushEvent) {
+					r.fx.log = append(r.fx.log, fmt.Sprintf("event %s %s %d %s", ev.Kind, ev.Digest, ev.Size, ev.Status))
+				},
+			})
+			out = append(out, r.takeLog()...)
+			if err == nil {
+				out = append(out, fmt.Sprintf("ok digest=%s config=%s pushed=%d mounted=%d skipped=%d bytes=%d", res.Digest, res.ConfigDigest, res.PushedBlobs, res.MountedBlobs, res.SkippedBlobs, res.UploadedBytes))
+			}
+		}
+		if err != nil {
+			out = append(out, "err "+errText(err)+fmt.Sprintf(" [digest=%v ref=%v nosource=%v]", errors.Is(err, ErrDigestMismatch), errors.Is(err, ErrInvalidReference), errors.Is(err, ErrNoRegistrySource)))
+		}
+		out = append(out, r.fx.pushedLines()...)
+		out = append(out, r.layout()...)
 	default:
 		panic("unknown op " + name)
 	}
@@ -1046,4 +1220,70 @@ func emitScenarios() {
 	r.storeOp(map[string]any{"op": "logout", "server": "localhost:5000"})
 	r.storeOp(map[string]any{"op": "login", "server": "bad host", "user": "a", "pass": "b"})
 	r.storeOp(map[string]any{"op": "login", "server": "localhost:5000"})
+
+	// Pushes: mounts from the source repository, kept blobs, the source
+	// registry fallback, and upload failures.
+	push := func(target string, extra ...string) map[string]any {
+		op := map[string]any{"op": "push", "query": "localhost:5000/app:v1", "arch": "amd64", "target": target, "baseURL": "http://" + registryHost}
+		for i := 0; i+1 < len(extra); i += 2 {
+			op[extra[i]] = extra[i+1]
+		}
+		return op
+	}
+	r.reset("push", CacheOptions{BlockSize: 4096, KeepBlobs: true})
+	r.putImage(amd)
+	r.tag("v1", amd.manifest)
+	r.pull("v1", "amd64", false)
+	r.storeOp(push("localhost:5000/dest:v1"))
+	r.storeOp(push("localhost:5000/dest:v1"))
+	r.storeOp(push("localhost:5000/app:v2"))
+	r.set("mountStatus", "403")
+	r.storeOp(push("localhost:5000/kept:v1"))
+	r.set("mountStatus", "202")
+	r.set("locationQuery", "1")
+	r.storeOp(push("localhost:5000/kept2:latest"))
+	r.set("mountStatus", "500")
+	r.storeOp(push("localhost:5000/m500:v1"))
+	r.set("mountStatus", "404")
+	r.set("locationQuery", "")
+	r.set("absLocation", "1")
+	r.storeOp(push("localhost:5000/abs:v1"))
+	r.set("absLocation", "")
+	r.set("putStatus", "500")
+	r.storeOp(push("localhost:5000/put500:v1"))
+	r.set("putStatus", "")
+	r.set("putDigest", "sha256:"+strings.Repeat("0", 64))
+	r.storeOp(push("localhost:5000/putdig:v1"))
+	r.set("putDigest", "")
+	r.set("noLocation", "1")
+	r.storeOp(push("localhost:5000/noloc:v1"))
+	r.set("noLocation", "")
+	r.set("location", "ftp://elsewhere/x")
+	r.storeOp(push("localhost:5000/ftploc:v1"))
+	r.set("location", "")
+	r.set("uploadStatus", "500")
+	r.storeOp(push("localhost:5000/up500:v1"))
+	r.set("uploadStatus", "")
+	r.set("manifestPutStatus", "400")
+	r.storeOp(push("localhost:5000/man400:v1"))
+	r.set("manifestPutStatus", "")
+	r.set("manifestDigest", "sha256:"+strings.Repeat("1", 64))
+	r.storeOp(push("localhost:5000/mandig:v1"))
+	r.set("manifestDigest", "")
+	r.storeOp(push("localhost:5000/dest@" + amd.manifest))
+	r.storeOp(push("localhost:5000/dest@sha256:" + strings.Repeat("2", 64)))
+	r.storeOp(push("localhost:5000/nobase:v1", "baseURL", ""))
+	r.storeOp(push("other.example:5000/elsewhere:v1", "baseURL", "http://localhost:5000/"))
+
+	// Without kept blobs the layers come from the source registry.
+	r.reset("pushsource", bs)
+	r.putImage(amd)
+	r.tag("v1", amd.manifest)
+	r.pull("v1", "amd64", false)
+	r.set("mountStatus", "404")
+	r.storeOp(push("localhost:5000/dest:v1"))
+	r.set("tamper:"+amd.blobs[1], "not the layer")
+	r.storeOp(push("localhost:5000/dest2:v1"))
+	r.set("tamper:"+amd.blobs[1], "")
+	r.storeOp(push("localhost:5000/app:v3"))
 }

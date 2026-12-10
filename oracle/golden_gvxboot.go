@@ -156,9 +156,36 @@ func gvxBootCases() []gvxBootCase {
 			`mount.unserve /mnt/rpc`, `mount.list`, `rpcfs.log`, `events.wait 9`,
 			`lifecycle.stop {"signal":"SIGKILL"}`,
 		)("/sandboxprobe", "child", "sleep", "30")},
+		// The checkpoint probe builds state, prints "before", and waits; the
+		// script checkpoints it into a bundle, which stops the guest. Each
+		// further boot restores the bundle in a new process: with the binary
+		// as the layer source, from the layer cache alone, and locked down.
+		{Name: "checkpoint-restore", Args: ctlArgs([]string{"-control", "$KIT/ckr.sock", "-checkpoint-dir", "$KIT/ckr", "-binary", probe},
+			`system.ping`, `sleep 2000`, `lifecycle.checkpoint {"dir":"/elsewhere"}`, `lifecycle.checkpoint {"dir":"$KIT/ckr"}`,
+		)("ckp"),
+			Then: [][]string{
+				{"-delay", "1500", "-binary", probe, "-restore", "$KIT/ckr"},
+				{"-restore", "$KIT/ckr"},
+				{"-lockdown", "-binary", probe, "-restore", "$KIT/ckr"},
+			}},
+		// A guest console survives a checkpoint: the restored terminal
+		// writes the probe's later output to the new process.
+		{Name: "checkpoint-tty", Args: ctlArgs([]string{"-tty", "-control", "$KIT/ckt.sock", "-checkpoint-dir", "$KIT/ckt", "-binary", probe},
+			`system.ping`, `sleep 2000`, `lifecycle.checkpoint {"dir":"$KIT/ckt"}`,
+		)("ckp"),
+			Then: [][]string{
+				{"-delay", "1500", "-tty", "-binary", probe, "-restore", "$KIT/ckt"},
+			}},
 		{Name: "control-dial", Args: ctlArgs([]string{"-control", "$KIT/ctl5.sock", "-binary", probe},
 			`net.dial {"guest_port":8080,"retry":true}`,
 		)("fs", "tcpecho:8080:1")},
+		// The network mode "wg" against a host-side wireguard-go peer with the
+		// Go netstack (oracle/wgpeer): TCP and UDP echo and HTTP over the tunnel.
+		{Name: "wg-tunnel", Args: []string{"-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "netif"},
+			Then: [][]string{
+				{"-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "fs", "tcpdial:10.0.2.2@7:hello wireguard", "udpdial:10.0.2.2@7:udp over wg",
+					"httpget:10.0.2.2@80:/", "httpget:10.0.2.2@80:/bytes?n=300000"},
+			}},
 	}
 }
 
@@ -341,6 +368,10 @@ func buildGvxBootKit(kit string) error {
 	}
 	probe := filepath.Join(kit, "sandboxprobe")
 	if err := goBuild(probe, "./sandboxprobe"); err != nil {
+		return err
+	}
+	// The host-side peer of the "wg" cases.
+	if err := goBuild(filepath.Join(kit, "wgpeer"), "./wgpeer"); err != nil {
 		return err
 	}
 	if err := os.Chmod(probe, 0o755); err != nil {

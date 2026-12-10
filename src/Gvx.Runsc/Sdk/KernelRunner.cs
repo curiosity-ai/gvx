@@ -98,6 +98,10 @@ public static partial class GvxSdk
 
     private static bool InitRuntimeGlobalsOnce()
     {
+        // Go installs the safecopy signal handlers in init. Installing them
+        // here, before host lockdown and the Sentry filter, keeps the mprotect
+        // of the code page out of the filtered process.
+        Gvx.Interop.SafecopyHost.EnsureInstalled();
         if (Environment.GetEnvironmentVariable("GVX_DEBUG_LOG") is { Length: > 0 } || Environment.GetEnvironmentVariable("GVX_STRACE") is { Length: > 0 })
         {
             s_runtimeLogMux.SetBase(new LogWriter(Console.OpenStandardError()));
@@ -542,7 +546,7 @@ public sealed partial class Sandbox
         {
             Filename = execPath,
             Argv = [.. argv],
-            Envv = [.. GvxSdk.FinalizeEnv(_cfg.Envv ?? [], user.Home, Hostname(), tty is not null)],
+            Envv = [.. GvxSdk.FinalizeEnv(ApplyProxyEnv(_cfg.Envv ?? []), user.Home, Hostname(), tty is not null)],
             WorkingDirectory = InitialWorkingDir(),
             Credentials = procCreds,
             FDTable = fdTable,
@@ -787,6 +791,10 @@ public sealed partial class Sandbox
     // Go: collectKernelExitStatus.
     private (int, Exception?) CollectKernelExitStatus(CancellationToken ct, KernelT k, ThreadGroup tg, bool memoryExceeded)
     {
+        if (Volatile.Read(ref _checkpointStopped) != 0)
+        {
+            return (0, null);
+        }
         if (ct.IsCancellationRequested)
         {
             return (1, new OperationCanceledException(ct));

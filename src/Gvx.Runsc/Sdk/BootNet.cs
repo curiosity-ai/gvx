@@ -3,9 +3,8 @@
 // forwarder, and the netfilter log), plus guestNetnsCreator of
 // state_bridge.go.
 //
-// The WireGuard mode is not ported (wireguard-go is not ported), and the
-// control listener of the NAT policy is absent because the control server is
-// not ported.
+// The control listener of the NAT policy is absent because the control
+// server is not ported.
 
 using Gvx.Errors;
 using Gvx.Netbackend;
@@ -61,7 +60,9 @@ public sealed partial class Sandbox
                 InitNATStack();
                 return;
             case NetworkMode.WireGuard:
-                throw new GvxUnportedException("the WireGuard network mode");
+                InitWireGuardStack();
+                InitPortForwarder();
+                return;
             case NetworkMode.Link:
                 InitPacketLinkStack();
                 InitPortForwarder();
@@ -94,6 +95,7 @@ public sealed partial class Sandbox
             Tuning = _cfg.Tuning,
             Bandwidth = _bandwidth,
             Policy = _natPolicy,
+            EgressProxy = EgressProxy(),
         };
         // The Linux lockdown allows host dials through the default dialer;
         // hostlockdown.DialContext adds nothing on Linux.
@@ -105,6 +107,62 @@ public sealed partial class Sandbox
         _natForwarder = fwd;
         _guestResolvConf = fwd!.GuestResolvConf();
         InitPortForwarder();
+    }
+
+    /// <summary>
+    /// Initializes the L3 WireGuard tunnel stack and pre-binds its UDP socket
+    /// before the lockdown (Go: initWireGuardStack).
+    /// </summary>
+    private void InitWireGuardStack()
+    {
+        WireGuardConfig? wgCfg = _cfg.WireGuardConfig;
+        if (wgCfg is null)
+        {
+            byte[] raw;
+            try
+            {
+                raw = Gvx.Runsc.GoOs.ReadFile(_cfg.WireGuardConfigPath);
+            }
+            catch (IOException e)
+            {
+                throw new GvxException($"gvx: read WireGuard config {GoText.Quote(_cfg.WireGuardConfigPath)}: {e.Message}", new GvxException(e.Message));
+            }
+            if (WireGuard.ParseWireGuardINI(System.Text.Encoding.UTF8.GetString(raw), out WireGuardConfig parsed) is { } perr)
+            {
+                throw GvxErrors.Of(perr);
+            }
+            wgCfg = parsed;
+        }
+        ushort peerPort = GvxSdk.WireGuardPeerPort(wgCfg.PeerEndpoint);
+        if (peerPort == 0 && !_cfg.DisableHostLockdown)
+        {
+            throw GvxErrors.Errorf($"gvx: invalid configuration: network mode \"wg\" with host lockdown needs a peer Endpoint to pin the outbound UDP port; set the Endpoint or DisableHostLockdown", GvxErrors.ErrInvalidConfig);
+        }
+        WireGuardConfig wgConfig = wgCfg.Clone();
+        if (_cfg.HostDNSServers is { Count: > 0 } hosts)
+        {
+            wgConfig.HostDNSServers = [.. hosts];
+        }
+        wgConfig.Stack = StackOptions();
+        wgConfig.Tuning = _cfg.Tuning;
+        if (WireGuardEndpoint.NewWireGuardEndpoint(wgConfig, out WireGuardEndpoint? wgEP) is { } err)
+        {
+            throw GvxErrors.Of(err);
+        }
+        if (wgEP!.PreBindUDP() is { } berr)
+        {
+            wgEP.Close();
+            throw GvxErrors.Of(berr);
+        }
+        if (wgEP.Start(out NetStack? st) is { } serr)
+        {
+            wgEP.Close();
+            throw GvxErrors.Of(serr);
+        }
+        _wgEndpoint = wgEP;
+        _wgPeerPort = peerPort;
+        _netStack = st;
+        _guestResolvConf = wgEP.GuestResolvConf();
     }
 
     /// <summary>
@@ -249,10 +307,17 @@ public sealed partial class Sandbox
 }
 
 /// <summary>Creates the loopback stack of a network namespace that the guest unshares (Go: guestNetnsCreator).</summary>
-internal sealed class GuestNetnsCreator(KernelT? k, StackOptions opts) : Gvx.Sentry.Inet.INetworkStackCreator
+internal sealed partial class GuestNetnsCreator(KernelT? k, StackOptions opts) : Gvx.Sentry.Inet.INetworkStackCreator
 {
     private readonly bool _rawSockets = opts.RawSockets;
     private readonly bool _packetSocketWrite = opts.PacketSocketWrite;
+
+    // The saved fields (Go: k, rawSockets, packetSocketWrite).
+    internal KernelT? Kernel => k;
+
+    internal bool RawSockets => _rawSockets;
+
+    internal bool PacketSocketWrite => _packetSocketWrite;
 
     private StackOptions Options()
     {

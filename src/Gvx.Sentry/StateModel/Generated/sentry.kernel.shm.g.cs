@@ -15,5 +15,35 @@ public sealed partial class Registry
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.UserNamespace? userNS;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Ipc.Registry? reg;
     public ulong totalPages;
-    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 rmidForced;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int32 rmidForced = new();
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel/shm.Shm.</summary>
+[Savable("pkg/sentry/kernel/shm.Shm")]
+public sealed partial class Shm
+{
+    public global::Gvx.Sentry.StateModel.Sentry.Memmap.MappableNoHugepages MappableNoHugepages;
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Shm.ShmRefs ShmRefs = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Shm.Registry? registry;
+    public uint devID;
+    public ulong size;
+    public ulong effectiveSize;
+    public global::Gvx.Sentry.StateModel.Sentry.Memmap.FileRange fr;
+    public global::Gvx.Sentry.StateModel.Sentry.Kernel.Ipc.Object? obj;
+    public global::Gvx.Sentry.StateModel.Sentry.Ktime.Time attachTime;
+    public global::Gvx.Sentry.StateModel.Sentry.Ktime.Time detachTime;
+    public global::Gvx.Sentry.StateModel.Sentry.Ktime.Time changeTime;
+    public int creatorPID;
+    public int lastAttachDetachPID;
+    public bool pendingDestruction;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/kernel/shm.ShmRefs.</summary>
+[Savable("pkg/sentry/kernel/shm.ShmRefs")]
+public sealed partial class ShmRefs
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
 }

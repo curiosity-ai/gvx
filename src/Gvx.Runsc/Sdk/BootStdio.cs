@@ -2,7 +2,7 @@
 // descriptions, and setupKernelStdio), stdio_device.go, stdin_pump.go, the
 // stdio types of state_bridge.go. HostTty.cs ports the tty_GOOS.go files.
 //
-// Checkpoint save and restore of these types is not ported.
+// StdioState.cs saves and restores these types; terminals are not saved.
 
 using System.Buffers.Binary;
 using System.Text;
@@ -34,7 +34,7 @@ internal enum StdioStreamKind : byte
 }
 
 /// <summary>A guest console or host terminal (Go: ttyState). It implements kernel.TTYOperations.</summary>
-internal sealed class TtyState : ITTYOperations, ISaveQuiescer
+internal sealed partial class TtyState : ITTYOperations, ISaveQuiescer
 {
     // Lock order: _deliveryMu before Mu, then Wq.
     private readonly Lock _deliveryMu = new();
@@ -44,7 +44,7 @@ internal sealed class TtyState : ITTYOperations, ISaveQuiescer
     internal Winsize Winsize;
     private int _fgPgrp;
     private int _session;
-    private readonly bool _rawHost;
+    private bool _rawHost;
     private readonly List<byte> _lineBuf = [];
     private readonly List<byte> _readBuf = [];
     private bool _pendingEOF;
@@ -52,10 +52,10 @@ internal sealed class TtyState : ITTYOperations, ISaveQuiescer
     private Exception? _hostErr;
     private bool _stopped;
     private bool _pumpStarted;
-    private readonly Stream? _in;
-    private readonly Stream? _out;
+    private Stream? _in;
+    private Stream? _out;
     internal readonly Lock OutMu = new();
-    internal readonly TTY KTTY;
+    internal TTY KTTY;
     internal readonly WaiterQueue Wq = new();
 
     // Go: newTTYState.
@@ -954,12 +954,12 @@ internal sealed class TtyState : ITTYOperations, ISaveQuiescer
 /// Reads a host stream on a helper thread so guest reads stay interruptible
 /// (Go: stdinPump). At most one host read runs at a time.
 /// </summary>
-internal sealed class StdinPump : ISaveQuiescer
+internal sealed partial class StdinPump : ISaveQuiescer
 {
     // Go: maxStdinChunk.
     private const int MaxStdinChunk = 64 * 1024;
 
-    private readonly Stream? _r;
+    private Stream? _r;
     internal readonly WaiterQueue Wq = new();
     private readonly Lock _deliveryMu = new();
     private readonly Lock _mu = new();
@@ -1166,7 +1166,7 @@ internal sealed class StdinPump : ISaveQuiescer
 }
 
 /// <summary>A guest standard stream device (Go: stdioDevice).</summary>
-internal sealed class StdioDevice(StdioStreamKind stream, bool sharedOutErr, Stream? reader, Stream? writer, TtyState? tty, StdinPump? pump, Lock? mu) : IDevice
+internal sealed partial class StdioDevice(StdioStreamKind stream, bool sharedOutErr, Stream? reader, Stream? writer, TtyState? tty, StdinPump? pump, Lock? mu) : IDevice
 {
     public readonly StdioStreamKind Stream = stream;
     public readonly bool SharedOutErr = sharedOutErr;
@@ -1191,7 +1191,7 @@ internal sealed class StdioDevice(StdioStreamKind stream, bool sharedOutErr, Str
 }
 
 /// <summary>An open guest standard stream (Go: stdioFD).</summary>
-internal sealed class StdioFD(StdioStreamKind stream, bool sharedOutErr, StdioDevice? dev, Stream? reader, Stream? writer, TtyState? tty, StdinPump? pump, Lock mu) : FileDescriptionImpl
+internal sealed partial class StdioFD(StdioStreamKind stream, bool sharedOutErr, StdioDevice? dev, Stream? reader, Stream? writer, TtyState? tty, StdinPump? pump, Lock mu) : FileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
     private readonly Stream? _reader = reader;

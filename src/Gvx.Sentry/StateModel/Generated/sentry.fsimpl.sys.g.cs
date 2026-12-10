@@ -8,6 +8,12 @@ using Gvx.State;
 
 namespace Gvx.Sentry.StateModel.Sentry.Fsimpl.Sys;
 
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.BPFFilesystemType.</summary>
+[Savable("pkg/sentry/fsimpl/sys.BPFFilesystemType")]
+public sealed partial class BPFFilesystemType
+{
+}
+
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.FilesystemType.</summary>
 [Savable("pkg/sentry/fsimpl/sys.FilesystemType")]
 public sealed partial class FilesystemType
@@ -24,6 +30,23 @@ public sealed partial class BlockListDir
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.Credentials? creds;
     [GoType("int")]
     public long key;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.bpfDir.</summary>
+[Savable("pkg/sentry/fsimpl/sys.bpfDir")]
+public sealed partial class BpfDir
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Sys.Dir dir = new();
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Sys.BpfFilesystem? fs;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.bpfFilesystem.</summary>
+[Savable("pkg/sentry/fsimpl/sys.bpfFilesystem")]
+public sealed partial class BpfFilesystem
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Sys.Filesystem filesystem = new();
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.bpfMountDir.</summary>
@@ -80,6 +103,38 @@ public sealed partial class DirRefs
 {
     [Inline]
     public global::Gvx.Sentry.StateModel.Atomicbitops.Int64 refCount = new();
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.diskDir.</summary>
+[Savable("pkg/sentry/fsimpl/sys.diskDir")]
+public sealed partial class DiskDir
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Sys.Dir dir = new();
+    public global::Gvx.ByteString diskName;
+    public uint major;
+    public uint minor;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.diskFile.</summary>
+[Savable("pkg/sentry/fsimpl/sys.diskFile")]
+public sealed partial class DiskFile
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    [GoType("int")]
+    public long kind;
+    public global::Gvx.ByteString diskName;
+    public global::Gvx.ByteString constant;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.errorFile.</summary>
+[Savable("pkg/sentry/fsimpl/sys.errorFile")]
+public sealed partial class ErrorFile
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public int errno;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.filesystem.</summary>
@@ -142,6 +197,28 @@ public sealed partial class NetClassDir
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Sys.Dir dir = new();
     public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Sys.Filesystem? fs;
     public global::Gvx.Sentry.StateModel.Sentry.Kernel.Auth.Credentials? creds;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.netLinkDir.</summary>
+[Savable("pkg/sentry/fsimpl/sys.netLinkDir")]
+public sealed partial class NetLinkDir
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Sys.Dir dir = new();
+    public global::Gvx.ByteString link;
+}
+
+/// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.netLinkFile.</summary>
+[Savable("pkg/sentry/fsimpl/sys.netLinkFile")]
+public sealed partial class NetLinkFile
+{
+    [Inline]
+    public global::Gvx.Sentry.StateModel.Sentry.Fsimpl.Kernfs.DynamicBytesFile DynamicBytesFile = new();
+    public global::Gvx.ByteString link;
+    [GoType("int")]
+    public long kind;
+    [GoType("int")]
+    public long statIndex;
 }
 
 /// <summary>The saved fields of Go pkg/sentry/fsimpl/sys.staticFile.</summary>

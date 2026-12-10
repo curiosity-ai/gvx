@@ -65,6 +65,7 @@ internal static class ModelDispatch
             Fsimpl.Devpts.RootInode i => i.ToModel(s),
             Fsimpl.Devpts.MasterInode i => i.ToModel(s),
             Fsimpl.Devpts.ReplicaInode i => i.ToModel(s),
+            Fsimpl.Devpts.ExternalReplica i => i.ToModel(s),
             Fsimpl.Devpts.MasterFileDescription fd => fd.ToModel(s),
             Fsimpl.Devpts.ReplicaFileDescription fd => fd.ToModel(s),
             Fsimpl.Devpts.Terminal t => t.ToModel(s),
@@ -89,8 +90,12 @@ internal static class ModelDispatch
             Fsimpl.Sockfs.SockfsFilesystem f => f.ToModel(s),
             Kernfs.Dentry d => d.ToModel(s),
             Kernfs.GenericDirectoryFD fd => fd.ToModel(s),
+            Cg2.EventFD fd => fd.ToModel(s),
+            Cg2.InterfaceFD fd => fd.ToModel(s),
             Kernfs.PollableDynamicBytesFD fd => fd.ToModel(s),
             Kernfs.DynamicBytesFD fd => fd.ToModel(s),
+            Fsimpl.Proc.NetConfDir d => d.ToNetModel(s),
+            Fsimpl.Proc.NetLinkDir d => d.ToNetModel(s),
             Fsimpl.Proc.LazySysDir d => d.ToModel(s),
             Kernfs.StaticDirectory d => d.ToModel(s),
             Fsimpl.Proc.NamespaceSymlink i => i.ToModel(s),
@@ -106,12 +111,19 @@ internal static class ModelDispatch
             Tmpfs.NamedPipe f => f.ToModel(s),
             Fsimpl.Devtmpfs.FilesystemType t => t.ToModel(s),
             Fsimpl.Dev.FilesystemType => s.IfaceByValue(live),
+            // An EROFS filesystem holds a pointer to its type.
+            Fsimpl.Erofs.FilesystemType t => s.FsTypePointer(t),
             Tmpfs.RegularFileFD fd => fd.ToModel(s),
             Tmpfs.DirectoryFD fd => fd.ToModel(s),
             Cg2.FilesystemType t => t.ToModel(s),
             Cg2.Cgroup2Filesystem f => f.ToModel(s),
             Cg2.CgroupNode c => c.ToModel(s),
             Cg2.CgroupInterfaceFile f => f.ToModel(s),
+            Cg2.EventFile f => f.ToModel(s),
+            Cg2.CgroupType x => x.ToModel(s),
+            Cg2.CgroupKill x => x.ToModel(s),
+            Cg2.CgroupFreeze x => x.ToModel(s),
+            Cg2.CgroupEvents x => x.ToModel(s),
             Cg2.CgroupSourceReadOnly x => x.ToModel(s),
             Cg2.CgroupSourceWritable x => x.ToModel(s),
             Cg2.CgroupProcs x => x.ToModel(s),
@@ -137,14 +149,24 @@ internal static class ModelDispatch
                 ?? Cg2.CpuCtrl.SourceModel(s, live)
                 ?? Cg2.MemoryCtrl.SourceModel(s, live)
                 ?? Cg2.IoCtrl.SourceModel(s, live)
+                ?? Cg2.Pids.SourceModel(s, live)
+                ?? Cg2.CpusetCtrl.SourceModel(s, live)
                 ?? Fsimpl.Sys.SysModels.Model(s, live)
                 ?? Fsimpl.Proc.ProcModels.Model(s, live)
                 ?? Fsimpl.Host.HostModels.Model(s, live)
+                ?? global::Gvx.Sentry.Socket.Hostinet.HostinetModels.Model(s, live)
+                ?? (live is Fsimpl.Signalfd.SignalFileDescription sfd ? sfd.ToModel(s) : null)
+                ?? Devices.Memdev.MemdevModels.Model(s, live)
+                ?? global::Gvx.Sentry.Kernel.Shm.IpcModels.Model(s, live)
                 ?? Fsimpl.Ext4lite.Ext4Models.Model(s, live)
+                ?? Fsimpl.Erofs.ErofsModels.Model(s, live)
                 ?? Fsimpl.Gofer.GoferModels.Model(s, live)
                 ?? Fsimpl.Overlay.OverlayModels.Model(s, live)
                 ?? StateModelHooks.ExternalModel?.Invoke(s, live)
                 ?? Fsimpl.Cgroupfs.CgroupfsModels.Model(s, live)
+                ?? Devices.Tpuproxy.Vfio.VfioModels.Model(s, live)
+                ?? Devices.Nvproxy.NvproxyModels.Model(s, live)
+                ?? Fsimpl.Rpcfs.RpcfsModels.Model(s, live)
                 ?? throw new StateException($"{live.GetType().FullName} is not saved by the port"),
         };
     }
@@ -174,7 +196,14 @@ internal static class ModelDispatch
             Fsimpl.Mqfs.FilesystemType => new StateModel.Sentry.Fsimpl.Mqfs.FilesystemType(),
             Fsimpl.Dev.FilesystemType => new StateModel.Sentry.Fsimpl.Dev.FilesystemType(),
             Fsimpl.Host.FilesystemType => new StateModel.Sentry.Fsimpl.Host.FilesystemType(),
+            global::Gvx.Waiter.NoopListener => new StateModel.Waiter.NoopListener(),
             Fsimpl.Ext4lite.FilesystemType => new StateModel.Sentry.Fsimpl.Ext4lite.FilesystemType(),
+            Fsimpl.Erofs.FilesystemType => new StateModel.Sentry.Fsimpl.Erofs.FilesystemType(),
+            Fsimpl.Overlay.FilesystemType => new StateModel.Sentry.Fsimpl.Overlay.FilesystemType(),
+            Fsimpl.Proc.FilesystemType => new StateModel.Sentry.Fsimpl.Proc.FilesystemType(),
+            Fsimpl.Sys.FilesystemType => new StateModel.Sentry.Fsimpl.Sys.FilesystemType(),
+            Fsimpl.Sys.BPFFilesystemType => new StateModel.Sentry.Fsimpl.Sys.BPFFilesystemType(),
+            Fsimpl.Hostfs.FilesystemType => new StateModel.Sentry.Fsimpl.Hostfs.FilesystemType(),
             Devices.Memdev.NullDevice => new StateModel.Sentry.Devices.Memdev.NullDevice(),
             Devices.Memdev.ZeroDevice => new StateModel.Sentry.Devices.Memdev.ZeroDevice(),
             Devices.Memdev.FullDevice => new StateModel.Sentry.Devices.Memdev.FullDevice(),
@@ -183,6 +212,7 @@ internal static class ModelDispatch
             Devices.Ttydev.TtyDevice => new StateModel.Sentry.Devices.Ttydev.TtyDevice(),
             Devices.Tundev.TunDevice => new StateModel.Sentry.Devices.Tundev.TunDevice(),
             Fsimpl.Fuse.FuseDevice => new StateModel.Sentry.Fsimpl.Fuse.FuseDevice(),
+            Fsimpl.Rpcfs.FilesystemType => new StateModel.Sentry.Fsimpl.Rpcfs.FilesystemType(),
             null => null,
             _ => throw new StateException($"{live.GetType().FullName} held by value is not saved by the port"),
         };
@@ -197,8 +227,10 @@ internal static class ModelDispatch
         Vfs.AnonFilesystem a => a.ToModel(s).vfsfs,
         Kernfs.Filesystem k => s.KernfsFilesystemModel(k).vfsfs,
         Fsimpl.Ext4lite.Ext4Filesystem e => e.ToModel(s).vfsfs,
+        Fsimpl.Erofs.Filesystem e => e.ToModel(s).vfsfs,
         Fsimpl.Gofer.Filesystem g => g.ToModel(s).vfsfs,
         Fsimpl.Overlay.Filesystem o => o.ToModel(s).vfsfs,
+        Fsimpl.Rpcfs.RpcfsFilesystem r => r.ToModel(s).vfsfs,
         _ => throw new StateException($"filesystem {impl.GetType().FullName} is not saved by the port"),
     };
 
@@ -225,8 +257,10 @@ internal static class ModelDispatch
         Kernfs.Dentry k => k.ToModel(s).vfsd,
         Vfs.AnonDentry a => a.ToModel(s).vfsd,
         Fsimpl.Ext4lite.Ext4Dentry e => e.ToModel(s).vfsd,
+        Fsimpl.Erofs.Dentry e => e.ToModel(s).vfsd,
         Fsimpl.Gofer.Dentry g => g.ToModel(s).vfsd,
         Fsimpl.Overlay.Dentry o => o.ToModel(s).vfsd,
+        Fsimpl.Rpcfs.RpcfsDentry r => r.ToModel(s).vfsd,
         _ => throw new StateException($"dentry {impl.GetType().FullName} is not saved by the port"),
     };
 
@@ -242,11 +276,18 @@ internal static class ModelDispatch
         Fsimpl.Devpts.MasterFileDescription f => f.ToModel(s).vfsfd,
         Fsimpl.Devpts.ReplicaFileDescription f => f.ToModel(s).vfsfd,
         Kernfs.GenericDirectoryFD f => f.ToModel(s).vfsfd,
+        Cg2.EventFD f => f.ToModel(s).DynamicBytesFD.vfsfd,
+        Cg2.InterfaceFD f => f.ToModel(s).DynamicBytesFD.vfsfd,
         Kernfs.PollableDynamicBytesFD f => f.ToModel(s).DynamicBytesFD.vfsfd,
         Kernfs.DynamicBytesFD f => f.ToModel(s).vfsfd,
+        Fsimpl.Host.TTYFileDescription f => f.ToTtyModel(s).fileDescription.vfsfd,
+        global::Gvx.Sentry.Socket.Hostinet.Socket h => h.ToModel(s).vfsfd,
+        Fsimpl.Signalfd.SignalFileDescription f => f.ToModel(s).vfsfd,
         Fsimpl.Host.HostFileDescription f => f.ToModel(s).vfsfd,
         Fsimpl.Ext4lite.RegularFD f => f.ToModel(s).fileDescription.vfsfd,
         Fsimpl.Ext4lite.DirFD f => f.ToModel(s).fileDescription.vfsfd,
+        Fsimpl.Erofs.RegularFileFD f => f.ToModel(s).fileDescription.vfsfd,
+        Fsimpl.Erofs.DirectoryFD f => f.ToModel(s).fileDescription.vfsfd,
         Fsimpl.Gofer.RegularFileFD f => f.ToModel(s).fileDescription.vfsfd,
         Fsimpl.Gofer.DirectoryFD f => f.ToModel(s).fileDescription.vfsfd,
         Fsimpl.Gofer.SpecialFileFD f => f.ToModel(s).fileDescription.vfsfd,
@@ -255,6 +296,11 @@ internal static class ModelDispatch
         Vfs.OPathFD o => o.ToModel(s).vfsfd,
         Fsimpl.Eventfd.EventFileDescription e => e.ToModel(s).vfsfd,
         _ => Fsimpl.Overlay.OverlayModels.FileDescriptionModel(s, impl)
+            ?? Devices.Memdev.MemdevModels.VfsfdModel(s, impl)
+            ?? StateModelHooks.ExternalFileDescription?.Invoke(s, impl)
+            ?? Devices.Tpuproxy.Vfio.VfioModels.VfsfdModel(s, impl)
+            ?? Devices.Nvproxy.NvproxyModels.VfsfdModel(s, impl)
+            ?? Fsimpl.Rpcfs.RpcfsModels.VfsfdModel(s, impl)
             ?? throw new StateException($"file description {impl.GetType().FullName} is not saved by the port"),
     };
 }

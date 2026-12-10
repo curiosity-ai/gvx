@@ -845,7 +845,7 @@ internal sealed partial class Inode : IMappable, ILandlockSlot
 /// reference, so a parent can be cached only once all its children are
 /// destroyed. Refs == -1 means destroyed.
 /// </remarks>
-internal sealed class Dentry : IDentryImpl, ICheckedObject
+internal sealed partial class Dentry : IDentryImpl, ICheckedObject
 {
     public readonly VfsDentry Vfsd = new();
 
@@ -1171,13 +1171,25 @@ internal abstract class ErofsFD : FileDescriptionImpl
 {
     public readonly FileDescription Vfsfd = new();
 
-    protected ErofsFD(Dentry d)
+    // A restored description passes null and binds its dentry in
+    // BindRestored once its vfsfd is loaded.
+    protected ErofsFD(Dentry? d)
     {
-        D = d;
-        InitLocks(d.Inode.Locks);
+        if (d is not null)
+        {
+            D = d;
+            InitLocks(d.Inode.Locks);
+        }
     }
 
-    public Dentry D { get; }
+    public Dentry D { get; private set; } = null!;
+
+    // Go finds the dentry through the description's.
+    internal void BindRestored()
+    {
+        D = (Dentry)Vfsfd.Dentry().Impl();
+        InitLocks(D.Inode.Locks);
+    }
 
     public Inode Inode => D.Inode;
 
