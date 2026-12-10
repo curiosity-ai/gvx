@@ -618,3 +618,7 @@ pkg/sentry/kernel/msgqueue.Message
 *pkg/sentry/fsimpl/rpcfs.dirFD
 *pkg/tcpip/network/ipv4.martianLoopbackState
 *pkg/tcpip.TCPKeepaliveDefaultsOption
+*pkg/sentry/fsimpl/hostfs.filesystem
+*pkg/sentry/fsimpl/hostfs.dentry
+*pkg/sentry/fsimpl/hostfs.regularFD
+*pkg/sentry/fsimpl/hostfs.dirFD

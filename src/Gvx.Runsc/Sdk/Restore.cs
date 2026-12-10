@@ -3,9 +3,8 @@
 // of erofs_restore.go (the EROFS descriptor map), and runRestoredKernel and
 // activateRestoredStdio of kernel_runner.go and boot_stdio.go.
 //
-// The restore loads the kernel that a C# Checkpoint saved. Mounts whose
-// filesystems the port does not save (hostfs binds and hostfs volumes) fail
-// at save time. rpcfs mounts restore detached, or attached to the client of
+// The restore loads the kernel that a C# Checkpoint saved. Hostfs binds and
+// hostfs volumes reopen their workspaces in restore mode (wsMap). rpcfs mounts restore detached, or attached to the client of
 // a ServeMount: its Client, or a local client over its host path
 // (RpcfsLocal.cs).
 
@@ -313,6 +312,11 @@ public sealed partial class Sandbox
             loadCtx = Gvx.Context.WithValue(loadCtx, VfsPkg.CtxRestoreFilesystemFDMap, (IReadOnlyDictionary<ResourceID, int>)fdMap);
             var mfMap = new Dictionary<ResourceID, MemoryFile>();
             loadCtx = MemoryFile.WithMemoryFileMap(loadCtx, mfMap);
+            Dictionary<ResourceID, Gvx.Sentry.Fsimpl.Hostfs.Workspace> wsMap = sb.RestoreWorkspaceMap();
+            if (wsMap.Count > 0)
+            {
+                loadCtx = Gvx.Sentry.Fsimpl.Hostfs.Workspace.WithRestoreWorkspaces(loadCtx, wsMap);
+            }
             Dictionary<string, Ext4Volume> volMap = sb.RestoreVolumeMap();
             if (volMap.Count > 0)
             {
@@ -441,6 +445,23 @@ public sealed partial class Sandbox
             fdMap[id] = dupFD;
         }
         return fdMap;
+    }
+
+    // The hostfs workspaces by the unique IDs their filesystems saved (the
+    // wsMap of Go's Restore).
+    private Dictionary<ResourceID, Gvx.Sentry.Fsimpl.Hostfs.Workspace> RestoreWorkspaceMap()
+    {
+        var wsMap = new Dictionary<ResourceID, Gvx.Sentry.Fsimpl.Hostfs.Workspace>();
+        foreach (SandboxMount sm in _mounts)
+        {
+            if (sm.Workspace is null)
+            {
+                continue;
+            }
+            string path = sm.Mount.Kind == MountKind.Overlay ? GvxSdk.OverlayLowerUniqueID(sm.Mount.GuestPath) : sm.Mount.GuestPath;
+            wsMap[HostfsUniqueID(path)] = sm.Workspace;
+        }
+        return wsMap;
     }
 
     // The ext4lite volumes by the unique IDs their filesystems saved (the

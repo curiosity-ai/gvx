@@ -1,0 +1,25 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:?]
+> fread 0 32
+= 5 7464617461
+> fread 2 16
+= 1 6e
+> fread 5 16
+= 4 64656164
+> fs readlink 1 ../sl
+= "hfile"
+> fwrite 3 21
+= 1
+> fs openat 1 ../new.txt 0
+= 6
+> fread 6 16
+= 3 686921
+> fwrite 4 21
+= 1
+> fs stat 1 ../gone
+= -2
+> fs openat 1 inner 0
+= 7
+> fread 7 16
+= 2 696e
+> fs openat 1 ../newdir 0x10000
+= 8
