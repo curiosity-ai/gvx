@@ -4,7 +4,7 @@
 // stream rpcfs client) is in ControlRpcfs.cs.
 // A bind of a directory descriptor opens a hostfs workspace over it
 // (Workspace.TryOpenWorkspaceFromDirFD); under macOS Seatbelt lockdown it
-// answers UNSUPPORTED, because sandbox file extensions are not ported.
+// first consumes the sandbox file extension of the request's sandbox_token.
 
 using Gvx.Errors;
 using Gvx.GvxControl;
@@ -262,10 +262,31 @@ public sealed partial class Sandbox
                             {
                                 throw ControlErrors.New(ErrorCode.InvalidArgument, "bind attach requires exactly one SCM_RIGHTS directory file descriptor");
                             }
+                            long extHandle = -1;
+                            bool hasExt = false;
                             if (HostFiles.Goos == "darwin" && locked)
                             {
-                                // Seatbelt file extensions are not ported (hostlockdown on macOS).
-                                throw ControlErrors.New(ErrorCode.Unsupported, "gvx: hostfs bind attachment under macOS Seatbelt lockdown is not ported to C#");
+                                if (req.SandboxToken.Length == 0)
+                                {
+                                    throw ControlErrors.New(ErrorCode.InvalidArgument, "bind attach under macOS Seatbelt lockdown requires sandbox_token");
+                                }
+                                try
+                                {
+                                    extHandle = Gvx.Hostlockdown.Hostlockdown.ConsumeFileExtension(req.SandboxToken);
+                                }
+                                catch (Gvx.Hostlockdown.LockdownException e)
+                                {
+                                    throw ControlErrors.New(ErrorCode.LockdownDenied, $"consume sandbox file extension: {e.Message}");
+                                }
+                                hasExt = true;
+                            }
+                            void ReleaseExt()
+                            {
+                                if (hasExt)
+                                {
+                                    ReleaseSandboxExt(extHandle);
+                                    hasExt = false;
+                                }
                             }
                             int dirFD = fds[0];
                             fds = null; // TryOpenWorkspaceFromDirFD owns it now.
@@ -277,6 +298,7 @@ public sealed partial class Sandbox
                             string? werr = HostfsWorkspace.TryOpenWorkspaceFromDirFD(dirFD, label, req.SingleFileName, req.ReadOnly, out HostfsWorkspace? aws);
                             if (werr is not null)
                             {
+                                ReleaseExt();
                                 throw ControlErrors.New(ErrorCode.InvalidArgument, $"open attached hostfs bind {GoText.Quote(label)}: {werr}");
                             }
                             if (mf is not null)
@@ -301,18 +323,23 @@ public sealed partial class Sandbox
                                     {
                                         InternalMount = true,
                                         Data = "",
-                                        InternalData = new Gvx.Sentry.Fsimpl.Hostfs.InternalFilesystemOptions { Workspace = aws },
+                                        InternalData = new Gvx.Sentry.Fsimpl.Hostfs.InternalFilesystemOptions { Workspace = aws, UniqueID = HostfsUniqueID(target) },
                                     },
                                 }, $"mount hostfs at {GoText.Quote(target)}");
                             }
                             catch
                             {
                                 _ = aws.Close();
+                                ReleaseExt();
                                 throw;
                             }
                             lock (_mu)
                             {
                                 _workspaces.Add(aws);
+                                if (hasExt)
+                                {
+                                    _sandboxExtHandles.Add(extHandle);
+                                }
                             }
                             AddDynamicMount(new SandboxMount(new Mount { Kind = MountKind.Bind, HostPath = label, GuestPath = target, ReadOnly = req.ReadOnly })
                             {
@@ -321,6 +348,8 @@ public sealed partial class Sandbox
                                 BackingReadOnly = aws.ReadOnly(),
                                 Dynamic = true,
                                 Workspace = aws,
+                                HasSandboxExt = hasExt,
+                                SandboxExtHandle = extHandle,
                             });
                             EmitEvent("mount", "add", new Dictionary<string, string> { ["type"] = "hostfs", ["target"] = target });
                             stream.Reply(new MountInfo { Target = target, Type = "hostfs", Source = label, ReadOnly = req.ReadOnly, Mutable = !req.ReadOnly });
@@ -385,7 +414,7 @@ public sealed partial class Sandbox
                                 {
                                     InternalMount = true,
                                     Data = "",
-                                    InternalData = new Gvx.Sentry.Fsimpl.Hostfs.InternalFilesystemOptions { Workspace = ws },
+                                    InternalData = new Gvx.Sentry.Fsimpl.Hostfs.InternalFilesystemOptions { Workspace = ws, UniqueID = HostfsUniqueID(target) },
                                 },
                             }, $"mount hostfs at {GoText.Quote(target)}");
                         }
@@ -609,6 +638,8 @@ public sealed partial class Sandbox
 
                 Ext4Volume? closeVol = null;
                 HostfsWorkspace? closeWS = null;
+                long releaseExtHandle = -1;
+                bool hasReleaseExt = false;
                 lock (_mu)
                 {
                     var kept = new List<SandboxMount>(_mounts.Count);
@@ -628,6 +659,12 @@ public sealed partial class Sandbox
                                     closeWS = m.Workspace;
                                     _workspaces.RemoveAll(w => ReferenceEquals(w, closeWS));
                                 }
+                                if (m.HasSandboxExt)
+                                {
+                                    releaseExtHandle = m.SandboxExtHandle;
+                                    hasReleaseExt = true;
+                                    _sandboxExtHandles.Remove(releaseExtHandle);
+                                }
                             }
                             continue;
                         }
@@ -637,6 +674,10 @@ public sealed partial class Sandbox
                 }
                 _ = closeVol?.Close();
                 _ = closeWS?.Close();
+                if (hasReleaseExt)
+                {
+                    ReleaseSandboxExt(releaseExtHandle);
+                }
                 RemoveRPCMount(target);
 
                 EmitEvent("mount", "remove", new Dictionary<string, string> { ["target"] = target });

@@ -31,6 +31,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -210,6 +211,15 @@ func gvxBootCases() []gvxBootCase {
 				{"-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "fs", "tcpdial:10.0.2.2@7:hello wireguard", "udpdial:10.0.2.2@7:udp over wg",
 					"httpget:10.0.2.2@80:/", "httpget:10.0.2.2@80:/bytes?n=300000"},
 			}},
+		// A writable host bind survives a checkpoint: the restore reopens
+		// the open file at its offset in a workspace opened in restore
+		// mode, and the open unlinked file from the copy the save staged.
+		{Name: "checkpoint-bind", Args: ctlArgs([]string{"-control", "$KIT/ckb.sock", "-checkpoint-dir", "$KIT/ckb", "-binary", probe, "-mount", "type=bind,src=$KIT/bindrw,dst=/host"},
+			`sleep 2000`, `lifecycle.checkpoint {"dir":"$KIT/ckb"}`,
+		)("ckp", "bind:/host"),
+			Then: [][]string{
+				{"-delay", "1500", "-binary", probe, "-mount", "type=bind,src=$KIT/bindrw,dst=/host", "-restore", "$KIT/ckb"},
+			}},
 	}
 }
 
@@ -263,7 +273,31 @@ func goldenGvxBoot(dir string) error {
 		return err
 	}
 	w := bufio.NewWriter(out)
+	// GVX_GVXBOOT_ONLY names cases to run (comma-separated) during
+	// development; the others keep their committed lines.
+	only := os.Getenv("GVX_GVXBOOT_ONLY")
+	committed := map[string][]byte{}
+	if only != "" {
+		data, err := os.ReadFile(filepath.Join("..", "tests", "golden", "gvxboot", "cases.jsonl"))
+		if err != nil {
+			out.Close()
+			return err
+		}
+		for _, line := range bytes.Split(data, []byte("\n")) {
+			var c gvxBootCase
+			if len(line) > 0 && json.Unmarshal(line, &c) == nil {
+				committed[c.Name] = line
+			}
+		}
+	}
 	for _, c := range cases {
+		if only != "" && !slices.Contains(strings.Split(only, ","), c.Name) {
+			if line, ok := committed[c.Name]; ok {
+				w.Write(line)
+				w.WriteByte('\n')
+			}
+			continue
+		}
 		first, second := c, c
 		if err := gvxBootRun(&first, driver, kit); err != nil {
 			out.Close()
@@ -448,5 +482,9 @@ func buildGvxBootKit(kit string) error {
 	if err := os.WriteFile(filepath.Join(kit, "hostdir", "file.txt"), []byte("host file\n"), 0o644); err != nil {
 		return err
 	}
-	return os.Chmod(filepath.Join(kit, "hostdir", "file.txt"), 0o644)
+	if err := os.Chmod(filepath.Join(kit, "hostdir", "file.txt"), 0o644); err != nil {
+		return err
+	}
+	// A writable host directory for the bind of checkpoint-bind.
+	return os.MkdirAll(filepath.Join(kit, "bindrw"), 0o755)
 }

@@ -37,6 +37,12 @@ internal sealed class SandboxMount(Mount m)
     public Ext4Volume? Volume;
     public Ext4Volume? UpperVolume;
     public bool Dynamic;
+
+    /// <summary>The mount holds a consumed macOS Seatbelt file extension (Go: hasSandboxExt).</summary>
+    public bool HasSandboxExt;
+
+    /// <summary>The handle of that extension (Go: sandboxExtHandle).</summary>
+    public long SandboxExtHandle = -1;
 }
 
 /// <summary>A size-capped ext4lite volume and its guest path (Go: cappedVolumeBinding).</summary>
@@ -449,6 +455,7 @@ public sealed partial class Sandbox
                         IgnoreMeta = true,
                         SymlinkMode = effSymlinkMode,
                         PermMode = effPermMode,
+                        RestoreMode = _openForRestore,
                     }, $"gvx: open overlay lower {m.GuestPath} from {GoText.Quote(hostPath)}");
                     shared[key] = ws;
                     _workspaces.Add(ws);
@@ -559,6 +566,7 @@ public sealed partial class Sandbox
                         MetaDir = metaDir,
                         SymlinkMode = isFile ? "" : effSymlinkMode,
                         PermMode = isFile ? "" : effPermMode,
+                        RestoreMode = _openForRestore,
                     }, $"gvx: open mount {m.GuestPath} from {GoText.Quote(hostPath)}");
                     shared[key] = ws;
                     _workspaces.Add(ws);
@@ -857,6 +865,21 @@ public sealed partial class Sandbox
     }
 
     /// <summary>Closes every hostfs workspace and every ext4lite volume once (Go: closeMounts).</summary>
+    // The macOS Seatbelt file extensions that dynamic binds consumed (Go: sandboxExtHandles).
+    private readonly List<long> _sandboxExtHandles = [];
+
+    // Revokes a consumed extension; a failure has no caller to report to.
+    private static void ReleaseSandboxExt(long handle)
+    {
+        try
+        {
+            Gvx.Hostlockdown.Hostlockdown.ReleaseFileExtension(handle);
+        }
+        catch (Gvx.Hostlockdown.LockdownException)
+        {
+        }
+    }
+
     internal Exception? CloseMounts()
     {
         var errs = new List<Exception>();
@@ -868,6 +891,18 @@ public sealed partial class Sandbox
                 errs.Add(new LinuxErrorException(err));
             }
         }
+        foreach (long h in _sandboxExtHandles)
+        {
+            try
+            {
+                Gvx.Hostlockdown.Hostlockdown.ReleaseFileExtension(h);
+            }
+            catch (Gvx.Hostlockdown.LockdownException e)
+            {
+                errs.Add(e);
+            }
+        }
+        _sandboxExtHandles.Clear();
         foreach (Ext4Volume vol in _volumes)
         {
             Ext4Error? err = vol.Close();
