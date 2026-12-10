@@ -32,6 +32,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -186,6 +187,17 @@ func gvxBootCases() []gvxBootCase {
 				{"-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "fs", "tcpdial:10.0.2.2@7:hello wireguard", "udpdial:10.0.2.2@7:udp over wg",
 					"httpget:10.0.2.2@80:/", "httpget:10.0.2.2@80:/bytes?n=300000"},
 			}},
+		// A wireguard link that the guest creates and configures itself
+		// (pkg/sentry/socket/netlink/genetlink/wireguard), against a
+		// host-side wireguard-go peer that the guest reaches through NAT.
+		// The network mode "wg" under the host lockdown. The guest output is
+		// complete, then the driver dies with SIGSYS (exit 159) when it stops
+		// its wgpeer child: the lockdown filter of pkg/gvx applies to the whole
+		// driver process, and Go's os/exec Wait calls waitid, which the filter
+		// does not allow. The C# driver dies at the same point, when the .NET
+		// socket engine thread that reads the child's stderr calls epoll_wait.
+		{Name: "wg-lockdown", Args: []string{"-lockdown", "-wg-peer", "$KIT/wgpeer", "-binary", probe, "--", "fs", "tcpdial:10.0.2.2@7:locked", "udpdial:10.0.2.2@7:locked udp"}},
+		{Name: "wg-guest-link", Args: []string{"-network", "nat", "-wg-host-peer", "$KIT/wgpeer", "-binary", probe, "--", "wglink", "$WGPORT", "$WGPUB"}},
 	}
 }
 
@@ -239,7 +251,29 @@ func goldenGvxBoot(dir string) error {
 		return err
 	}
 	w := bufio.NewWriter(out)
+	// GVX_GVXBOOT_ONLY=a,b reruns only the named cases and keeps the
+	// committed lines of the others.
+	only := map[string]bool{}
+	committed := map[string]string{}
+	if v := os.Getenv("GVX_GVXBOOT_ONLY"); v != "" {
+		for _, n := range strings.Split(v, ",") {
+			only[n] = true
+		}
+		if b, err := os.ReadFile(filepath.Join("..", "tests", "golden", "gvxboot", "cases.jsonl")); err == nil {
+			for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+				var c gvxBootCase
+				if json.Unmarshal([]byte(line), &c) == nil {
+					committed[c.Name] = line
+				}
+			}
+		}
+	}
 	for _, c := range cases {
+		if line, ok := committed[c.Name]; ok && !only[c.Name] {
+			w.WriteString(line)
+			w.WriteByte('\n')
+			continue
+		}
 		first, second := c, c
 		if err := gvxBootRun(&first, driver, kit); err != nil {
 			out.Close()
@@ -323,6 +357,11 @@ func gvxBootRunOnce(runArgs []string, stdinText, driver, kit string) (int, strin
 	var ee *exec.ExitError
 	if errors.As(err, &ee) {
 		exit = ee.ExitCode()
+		// A driver that a signal kills records 128 plus the signal, as a
+		// shell and .NET's Process.ExitCode report it.
+		if ws, ok := ee.Sys().(syscall.WaitStatus); ok && ws.Signaled() {
+			exit = 128 + int(ws.Signal())
+		}
 	} else if err != nil {
 		return 0, "", "", err
 	}

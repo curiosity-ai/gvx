@@ -31,6 +31,7 @@ var publishUnix = new List<string>();
 var hostDials = new List<string>();
 string controlSock = "";
 string wgPeer = "";
+string wgHostPeer = "";
 string restoreDir = "";
 int delayMS = 0;
 Gvx.GvxControl.NetConn? ctlConn = null;
@@ -128,6 +129,7 @@ while (i < args.Length)
         case "delay": delayMS = int.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
         case "control": controlSock = value; break;
         case "wg-peer": wgPeer = value; break;
+        case "wg-host-peer": wgHostPeer = value; break;
         case "ctl": ctlCalls.Add(value); break;
         case "ext": (cfg.Extensions ??= []).Add(ExtRecorder.Parse(value)); break;
         default: Fail("flags", $"flag provided but not defined: -{name}"); break;
@@ -197,6 +199,17 @@ if (wgPeer.Length != 0)
     catch (Exception e) when (e is InvalidOperationException or IOException or System.ComponentModel.Win32Exception)
     {
         Fail("wg-peer", e.Message);
+    }
+}
+if (wgHostPeer.Length != 0)
+{
+    try
+    {
+        cfg.Argv = WgPeer.StartHost(wgHostPeer, cfg.Argv ?? []);
+    }
+    catch (Exception e) when (e is InvalidOperationException or IOException or System.ComponentModel.Win32Exception)
+    {
+        Fail("wg-host-peer", e.Message);
     }
 }
 

@@ -23,8 +23,9 @@ internal static class WgPeer
         return k;
     }
 
-    /// <summary>Starts the peer; returns the INI path, or throws with the reason.</summary>
-    public static string Start(string peerBin)
+    // startWGProc: starts the peer with the tunnel address and allowed
+    // prefixes; returns its port and hex public key.
+    private static (string Port, string Pub) StartProc(string peerBin, string address, string allowed)
     {
         byte[] sandboxPriv = Key(0x21);
         byte[] sandboxPub = new byte[32];
@@ -36,7 +37,7 @@ internal static class WgPeer
             RedirectStandardError = true,
             UseShellExecute = false,
         };
-        foreach (string a in new[] { "-private", Convert.ToHexStringLower(Key(0x42)), "-peer-public", Convert.ToHexStringLower(sandboxPub), "-address", "10.0.2.2/24", "-allowed", "10.0.2.15/32" })
+        foreach (string a in new[] { "-private", Convert.ToHexStringLower(Key(0x42)), "-peer-public", Convert.ToHexStringLower(sandboxPub), "-address", address, "-allowed", allowed })
         {
             psi.ArgumentList.Add(a);
         }
@@ -61,12 +62,30 @@ internal static class WgPeer
         {
             throw new InvalidOperationException($"wgpeer: bad ready line {line}");
         }
+        return (port, pub);
+    }
+
+    /// <summary>Starts the peer; returns the INI path, or throws with the reason.</summary>
+    public static string Start(string peerBin)
+    {
+        (string port, string pub) = StartProc(peerBin, "10.0.2.2/24", "10.0.2.15/32");
+        byte[] sandboxPriv = Key(0x21);
         string dir = Directory.CreateTempSubdirectory("gvxboot-wg-").FullName;
         s_dir = dir;
         string ini = $"[Interface]\nPrivateKey = {Convert.ToBase64String(sandboxPriv)}\nAddress = 10.0.2.15/24\n\n[Peer]\nPublicKey = {Convert.ToBase64String(Convert.FromHexString(pub))}\nEndpoint = 127.0.0.1:{port}\nAllowedIPs = 10.0.2.0/24\n";
         string path = Path.Combine(dir, "wg0.conf");
         File.WriteAllText(path, ini);
         return path;
+    }
+
+    /// <summary>
+    /// Starts the peer of -wg-host-peer (tunnel address 10.0.3.2) and returns
+    /// argv with $WGPORT and $WGPUB replaced (Go: startWGHostPeer).
+    /// </summary>
+    public static List<string> StartHost(string peerBin, IReadOnlyList<string> argv)
+    {
+        (string port, string pub) = StartProc(peerBin, "10.0.3.2/24", "10.0.3.1/32");
+        return [.. argv.Select(a => a.Replace("$WGPORT", port, StringComparison.Ordinal).Replace("$WGPUB", pub, StringComparison.Ordinal))];
     }
 
     /// <summary>Stops the peer and removes the INI file; a no-op without a peer.</summary>
