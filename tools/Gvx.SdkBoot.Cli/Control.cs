@@ -98,6 +98,43 @@ internal sealed partial class CtlScript(NetConn conn, List<string> calls)
         }
     }
 
+    // init.wait: waits until the guest init has more than one thread, so its
+    // Go runtime has read /proc/self/mountinfo (schedinit runs before
+    // runtime.main starts sysmon) before a later mount.serve.
+    private void InitWait(CancellationToken ctx, ControlClient c)
+    {
+        long deadline = Environment.TickCount64 + 30_000;
+        while (true)
+        {
+            try
+            {
+                byte[]? resp = CallRaw(ctx, c, Method.ProcList, null);
+                using var doc = System.Text.Json.JsonDocument.Parse(resp ?? "{}"u8.ToArray());
+                if (doc.RootElement.TryGetProperty("processes", out var procs) && procs.ValueKind == System.Text.Json.JsonValueKind.Array)
+                {
+                    foreach (var p in procs.EnumerateArray())
+                    {
+                        if (p.TryGetProperty("pid", out var pid) && pid.GetInt32() == 1 &&
+                            p.TryGetProperty("threads", out var threads) && threads.GetInt64() > 1)
+                        {
+                            _out.Append("ctl init.wait: ok\n");
+                            return;
+                        }
+                    }
+                }
+            }
+            catch (RunscException)
+            {
+            }
+            if (Environment.TickCount64 > deadline)
+            {
+                _out.Append("ctl init.wait: timeout\n");
+                return;
+            }
+            Thread.Sleep(10);
+        }
+    }
+
     private void Step(CancellationToken ctx, ControlClient c, string method, byte[]? @params)
     {
         switch (method)
@@ -130,6 +167,9 @@ internal sealed partial class CtlScript(NetConn conn, List<string> calls)
                     }
                     return;
                 }
+            case "init.wait":
+                InitWait(ctx, c);
+                return;
             case Method.Events:
                 try
                 {

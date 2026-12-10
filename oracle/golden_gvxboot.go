@@ -141,8 +141,11 @@ func gvxBootCases() []gvxBootCase {
 		// repeats the request and makes the request log differ between runs.
 		// Go lists rpcfs mounts in map order, so mount.list runs while at most
 		// one is served.
+		// Every Go process stats each mount root when its runtime reads
+		// /proc/self/mountinfo at startup, so the script waits until the init
+		// runtime has started (init.wait) before it serves a mount.
 		{Name: "control-rpcfs", Args: ctlArgs([]string{"-control", "$KIT/ctl4.sock", "-layer", "$KIT/rootfs.tar"},
-			`sandbox.events {"filters":["type=mount"]}`,
+			`init.wait`, `sandbox.events {"filters":["type=mount"]}`,
 			`mount.serve {"target":"/mnt/rpc","label":"/host/rpc"}`, `mount.serve {"target":"/mnt/rpc"}`, `mount.serve {"target":"rel"}`, `mount.list`,
 			`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/hello.txt","cat:/mnt/rpc/link","mode:/mnt/rpc/sub/a.txt","statfs:/mnt/rpc"]}`, `rpcfs.log`,
 			`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","write:/mnt/rpc/new.txt:written by guest","append:/mnt/rpc/new.txt: more","cat:/mnt/rpc/new.txt","mkdir:/mnt/rpc/d","rm:/mnt/rpc/sub/a.txt","ls:/mnt/rpc/sub","rm:/mnt/rpc/d","cat:/mnt/rpc/nope"]}`, `rpcfs.log`,
@@ -180,9 +183,9 @@ func gvxBootCases() []gvxBootCase {
 			}},
 		// An rpcfs mount that a control stream serves survives a checkpoint
 		// detached: the restored guest reads EIO until a new mount.serve
-		// reattaches the mount.
+		// reattaches the mount. As in control-rpcfs, init.wait comes first.
 		{Name: "checkpoint-rpcfs", Args: ctlArgs([]string{"-control", "$KIT/ckf.sock", "-checkpoint-dir", "$KIT/ckf", "-layer", "$KIT/rootfs.tar"},
-			`mount.serve {"target":"/mnt/rpc","label":"/host/rpc"}`,
+			`init.wait`, `mount.serve {"target":"/mnt/rpc","label":"/host/rpc"}`,
 			`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/hello.txt"]}`, `rpcfs.log`,
 			`lifecycle.checkpoint {"dir":"$KIT/ckf"}`, `mount.list`,
 		)("/sandboxprobe", "child", "sleep", "30"),

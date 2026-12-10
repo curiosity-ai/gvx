@@ -11,6 +11,12 @@ package main
 //	sleep MS        waits MS milliseconds.
 //	events.wait N   waits for N events of the sandbox.events stream that
 //	                an earlier -ctl opened, and prints them.
+//	init.wait       waits until the guest init has more than one thread.
+//	                The Go runtime reads /proc/self/mountinfo in schedinit,
+//	                before runtime.main starts sysmon on a second thread, and
+//	                mountinfo stats the root of every mount. Scripts that log
+//	                rpcfs requests wait here before mount.serve, so a loaded
+//	                host cannot start the init runtime after the mount.
 //
 // exec.start relays the stdout and stderr channels and the exit event; with
 // "stdin":true it sends "exec stdin\n" first. fs.export prints the stat
@@ -132,6 +138,24 @@ func (s *ctlScript) step(ctx context.Context, c *control.Client, method string, 
 			s.printf("  event %s\n", e)
 		}
 		return
+	case "init.wait":
+		deadline := time.Now().Add(30 * time.Second)
+		for {
+			var list control.ProcListResponse
+			if c.Call(ctx, control.MethodProcList, nil, &list) == nil {
+				for _, p := range list.Processes {
+					if p.PID == 1 && p.Threads > 1 {
+						s.printf("ctl init.wait: ok\n")
+						return
+					}
+				}
+			}
+			if time.Now().After(deadline) {
+				s.printf("ctl init.wait: timeout\n")
+				return
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
 	case control.MethodEvents:
 		st, err := c.OpenStream(ctx, method, params)
 		if err == nil {
