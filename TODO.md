@@ -9,7 +9,7 @@ This file tracks the C# port of `.references/` (about 929,000 in-scope non-test 
 - [x] Go oracle module (`oracle/`) with golden-data writer and generated C# (`Errno.g.cs`).
 - [x] Differential test harness (`tests/Gvx.Tests`, `tests/golden`).
 - [x] Benchmark harness and Go comparison gate (`bench/`, `scripts/bench-compare.sh`).
-- [x] New C# CI workflow (`.github/workflows/dotnet.yml`): build, test, `gen.sh` cleanliness, benchmark smoke run on linux-x64, linux-arm64, win-x64, win-arm64, osx-arm64.
+- [x] New C# CI workflow (`.github/workflows/dotnet.yml`): build, test, `gen.sh` cleanliness, benchmark smoke run on linux-x64, linux-arm64, win-x64, win-arm64, osx-arm64. Removed: CI and CD run only in Azure DevOps (`.azure-devops/`).
 - [x] Code generator replacing `tools/gostateify` (`*_state_autogen.go`): a Roslyn source generator that emits checkpoint save and load code.
 - [x] Replace `go_marshal` (`*_abi_autogen_unsafe.go`): `oracle/abigen.go` emits blittable structs; `Marshaller` generics replace per-type methods.
 - [x] Port the Go template generics (`*_list.go`, `*_set.go`, `*_refs.go` instantiations) as C# generics: `ilist` as `List<T, TLinker>` (`Gvx.Base/Ilist/List.cs`), segment sets as `SegmentSet<TKey, TValue, TFunctions>` (`Gvx.Base/Segment/Set.cs`), and the reference counts of `refs` as `AtomicRefCount` (`Gvx.Base/Refs/Refs.cs`).
