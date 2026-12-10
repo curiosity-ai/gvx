@@ -621,7 +621,9 @@ internal sealed class HostfsTestState
             case "hevents":
             {
                 // The poll backend scans every 200 ms; three intervals let every pending scan run.
+                List<(PollBackend Be, long Passes)> polls = PollPasses();
                 Thread.Sleep(700);
+                WaitForPolls(polls);
                 byte[] buf = new byte[4096];
                 Errno err = Fd(f[1]).Read(ctx, IOSequence.OfBytes(buf), default, out long n);
                 res = err != Errno.NOERRNO ? Err(err) : Events(buf.AsSpan(0, (int)n));
@@ -651,14 +653,62 @@ internal sealed class HostfsTestState
 
     private static readonly string[] s_portTree = ["a.txt=hello world\n", "sub/", "sub/b.txt=bee", "empty/"];
 
+    // The poll backends of the open workspaces with their completed passes.
+    private List<(PollBackend Be, long Passes)> PollPasses()
+    {
+        var list = new List<(PollBackend, long)>();
+        foreach (Workspace ws in _wss)
+        {
+            if (Volatile.Read(ref ws.Watch.Backend) is PollBackend be)
+            {
+                list.Add((be, be.PassesForTest));
+            }
+        }
+        return list;
+    }
+
+    // Waits until each poll backend in polls has completed two more passes,
+    // so one whole pass began after every earlier host change. A pass that a
+    // loaded host stretches (a GC pause, a descheduled thread) delays the
+    // next one by three times its length, past the fixed sleep of hevents.
+    // A backend that stopped, or that a new one replaced, has no pass left.
+    private void WaitForPolls(List<(PollBackend Be, long Passes)> polls)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        foreach ((PollBackend be, long passes) in polls)
+        {
+            while (be.PassesForTest < passes + 2 && DateTime.UtcNow < deadline && _wss.Any(ws => ReferenceEquals(Volatile.Read(ref ws.Watch.Backend), be)))
+            {
+                Thread.Sleep(5);
+            }
+        }
+    }
+
     // os.WriteFile(p, data, 0o644).
     private static void WritePortable(string p, byte[] data)
     {
+        if (File.Exists(p))
+        {
+            RewriteExisting(p, data);
+            return;
+        }
         File.WriteAllBytes(p, data);
         if (!OperatingSystem.IsWindows())
         {
             File.SetUnixFileMode(p, (UnixFileMode)0x1A4);
         }
+    }
+
+    // os.WriteFile(p, data, perm) on an existing file: one open with O_TRUNC
+    // and one write. Go applies perm only when it creates the file, so this
+    // must not chmod: a chmod changes the ctime, and a watcher scan that runs
+    // between the write and the chmod reports an IN_ATTRIB after the
+    // IN_MODIFY, which the Go run never records. File.WriteAllBytes is not
+    // used either, because it adds a preallocation call.
+    private static void RewriteExisting(string p, byte[] data)
+    {
+        using var fs = new FileStream(p, new FileStreamOptions { Mode = System.IO.FileMode.Truncate, Access = System.IO.FileAccess.Write, Share = System.IO.FileShare.ReadWrite | System.IO.FileShare.Delete, BufferSize = 0 });
+        fs.Write(data);
     }
 
     [SupportedOSPlatform("linux")]
@@ -723,12 +773,12 @@ internal sealed class HostfsTestState
                 // Go run did not record. A new file is therefore written under
                 // a hidden internal name and renamed into place, so a scan
                 // sees it only complete. An existing file is rewritten in
-                // place, as Go does, so its identity stays.
+                // place, as Go does, so its identity stays, and without a
+                // chmod (RewriteExisting).
                 string p = Path.Combine(_base, "ws", f[1]);
                 if (File.Exists(p))
                 {
-                    File.WriteAllBytes(p, L1(f[2]));
-                    File.SetUnixFileMode(p, (UnixFileMode)0x1A4);
+                    RewriteExisting(p, L1(f[2]));
                     return "ok";
                 }
                 string tmp = Path.Combine(Path.GetDirectoryName(p)!, "~gvx~tmp.replay-create");

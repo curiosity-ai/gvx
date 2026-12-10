@@ -1216,9 +1216,16 @@ internal sealed class PollBackend(HostWatcher hw) : IWatchBackend
                 e.Rescan();
             }
             long pass = (long)System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalNanoseconds;
+            Interlocked.Increment(ref _passes);
             wait = Math.Max(interval, PollDutyFactor * pass);
         }
     }
+
+    // The number of completed scan passes. Tests wait on it, because a long
+    // pass stretches the wait before the next one beyond a fixed sleep.
+    private long _passes;
+
+    internal long PassesForTest => Interlocked.Read(ref _passes);
 
     public void Close()
     {
