@@ -116,7 +116,10 @@ internal static class HostFilepath
     private static bool TryEvalSymlinksWindows(string path, out string real, out string? err)
     {
         real = "";
-        err = null;
+        if (!TryWalkWindows(path, out err))
+        {
+            return false;
+        }
         try
         {
             using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, FileOptions.None);
@@ -141,6 +144,68 @@ internal static class HostFilepath
             err = "CreateFile " + path + ": " + e.Message;
             return false;
         }
+    }
+
+    // The errors of Go's walkSymlinks on Windows: os.Lstat of each prefix
+    // fails with GetFileAttributesEx for a missing name, and a name below a
+    // file fails with ENOTDIR.
+    private static bool TryWalkWindows(string path, out string? err)
+    {
+        err = null;
+        int volLen = GoPathWindows.VolumeNameLen(path);
+        string dest = path[..volLen];
+        int start = volLen;
+        while (start < path.Length)
+        {
+            while (start < path.Length && GoPathWindows.IsPathSeparator(path[start]))
+            {
+                start++;
+            }
+            int end = start;
+            while (end < path.Length && !GoPathWindows.IsPathSeparator(path[end]))
+            {
+                end++;
+            }
+            if (end == start)
+            {
+                break;
+            }
+            string comp = path[start..end];
+            start = end;
+            if (comp is "." or "..")
+            {
+                // The caller passes absolute clean paths; leave the rest to the final-path query.
+                return true;
+            }
+            // Go: dest = vol + `\` + comp for the first name of an absolute path.
+            dest = dest.Length > volLen || volLen < path.Length && GoPathWindows.IsPathSeparator(path[volLen]) ? dest + "\\" + comp : dest + comp;
+            FileAttributes attrs;
+            try
+            {
+                attrs = File.GetAttributes(dest);
+            }
+            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+            {
+                err = "GetFileAttributesEx " + dest + ": " + Win32.ErrorText(e is FileNotFoundException ? 2u : 3u);
+                return false;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                // Other failures surface from the final-path query.
+                return true;
+            }
+            if ((attrs & FileAttributes.ReparsePoint) != 0)
+            {
+                // A link: the final-path query resolves it.
+                return true;
+            }
+            if ((attrs & FileAttributes.Directory) == 0 && end < path.Length)
+            {
+                err = "not a directory";
+                return false;
+            }
+        }
+        return true;
     }
 
     private static string FinalPath(nint handle)

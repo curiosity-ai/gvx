@@ -258,6 +258,12 @@ internal static class TestPki
         sreq.CertificateExtensions.Add(san.Build());
         sreq.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid("1.3.6.1.5.5.7.3.1")], false));
         X509Certificate2 server = sreq.Create(root, DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(29), [1, 2, 3, 4]).CopyWithPrivateKey(key);
+        if (OperatingSystem.IsWindows())
+        {
+            // SChannel serves only a key that a key storage provider holds, as ProxyCertificates does.
+            using X509Certificate2 ephemeral = server;
+            server = X509CertificateLoader.LoadPkcs12(ephemeral.Export(X509ContentType.Pkcs12), null, X509KeyStorageFlags.Exportable);
+        }
         return (root, server);
     });
 }

@@ -6,13 +6,22 @@ namespace Gvx.Runsc;
 internal static class GoArgv
 {
     /// <summary>
-    /// Returns argv[0] from /proc/self/cmdline followed by args. The .NET
+    /// Returns argv[0] from /proc/self/cmdline (macOS: _NSGetArgv) followed by args. The .NET
     /// app host reports its managed assembly path as argument zero, but runsc
     /// re-executes itself and prints argv[0], so it needs the original.
     /// </summary>
     public static string[] Read(string[] args)
     {
         string argv0 = Environment.ProcessPath ?? "runsc";
+        if (OperatingSystem.IsMacOS())
+        {
+            // No /proc on macOS: the C runtime keeps the original argv.
+            return [Gvx.Interop.Posix.DarwinArgv0() ?? argv0, .. args];
+        }
+        if (!OperatingSystem.IsLinux())
+        {
+            return [argv0, .. args];
+        }
         try
         {
             byte[] cmdline = File.ReadAllBytes("/proc/self/cmdline");

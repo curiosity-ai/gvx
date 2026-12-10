@@ -214,7 +214,16 @@ public sealed class NetbackendFwdGoldenTests
                     hp = "*";
                 }
             }
-            return $"{r.Proto} {r.HostIP}:{hp} {r.GuestIP}:{r.GuestPort} hs={GoText.Quote(r.HostSocket.Replace(Dir, "$D", StringComparison.Ordinal))} gs={GoText.Quote(r.GuestSocket)}";
+            return $"{r.Proto} {r.HostIP}:{hp} {r.GuestIP}:{r.GuestPort} hs={GoText.Quote(HostSocketText(r.HostSocket))} gs={GoText.Quote(r.GuestSocket)}";
+        }
+
+        // The host socket relative to the scenario directory. The golden was
+        // joined with Linux filepath ("$D/a.sock"); Path.Combine joins with
+        // the host separator, which Go's filepath.Join does too.
+        private string HostSocketText(string hs)
+        {
+            string s = hs.Replace(Dir, "$D", StringComparison.Ordinal);
+            return Path.DirectorySeparatorChar == '/' ? s : s.Replace("$D" + Path.DirectorySeparatorChar, "$D/", StringComparison.Ordinal);
         }
 
         public (bool Unix, EndPoint Ep) HostAddr(PortForwardRule r)

@@ -27,7 +27,7 @@ internal sealed class MemTrustFS(bool canCreate = true) : ITrustFS
     public void Add(string path, byte[] data)
     {
         Files[path] = data;
-        for (string d = Path.GetDirectoryName(path)!; d.Length > 1; d = Path.GetDirectoryName(d)!)
+        for (string d = GoPath.Dir(path); d.Length > 1; d = GoPath.Dir(d))
         {
             Dirs.Add(d);
         }
