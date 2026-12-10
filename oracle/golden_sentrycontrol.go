@@ -31,8 +31,9 @@ func goldenSentryControl(dir string) error {
 	if err != nil {
 		return err
 	}
-	// kernel_save_test.go uses the socket and procfs fixtures too.
-	srcs = append(srcs, "kernelgolden/sock_golden_test.go", "kernelgolden/procfs_golden_test.go", "controlgolden/control_golden_test.go")
+	// kernel_save_test.go uses the socket and procfs fixtures too, and
+	// kernel_savegofer_test.go the lisafs memfs fixture.
+	srcs = append(srcs, "kernelgolden/sock_golden_test.go", "kernelgolden/procfs_golden_test.go", "kernelgolden/lisafs_memfs_copy_test.go", "controlgolden/control_golden_test.go")
 	for _, src := range srcs {
 		b, err := os.ReadFile(src)
 		if err != nil {
