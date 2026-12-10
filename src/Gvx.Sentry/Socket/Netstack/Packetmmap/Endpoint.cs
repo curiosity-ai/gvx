@@ -19,7 +19,7 @@ using TpacketStats = Gvx.Tcpip.TpacketStats;
 namespace Gvx.Sentry.Socket.Netstack.Packetmmap;
 
 /// <summary>A PACKET_MMAP endpoint (Go: packetmmap.Endpoint).</summary>
-public sealed class Endpoint : IPacketMMapEndpoint, IMappable
+public sealed partial class Endpoint : IPacketMMapEndpoint, IMappable
 {
     private const uint RxRingBufferMode = 1;
     private const uint TxRingBufferMode = 2;

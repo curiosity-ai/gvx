@@ -16,6 +16,11 @@ package kernelgolden
 //	host ttyin <hex>            write hex to the pty master and wait until
 //	                            the replica is readable
 //	host ttyout <n>             read n bytes from the pty master
+//	host mmap <app> <pages> <shared|private>
+//	                            map app fd read-write in task 1 and print
+//	                            the address
+//	host mread <addr> <n>       read n bytes of task 1's memory at addr
+//	host mwrite <addr> <hex>    write hex to task 1's memory at addr
 //
 // The console's host pty is in raw mode, so its bytes pass unchanged. A
 // restore gives the console a new host pty.
@@ -38,6 +43,7 @@ import (
 	"z.gfire.dev/gvx/pkg/fd"
 	"z.gfire.dev/gvx/pkg/fdnotifier"
 	"z.gfire.dev/gvx/pkg/fspath"
+	"z.gfire.dev/gvx/pkg/hostarch"
 	"z.gfire.dev/gvx/pkg/sentry/arch"
 	"z.gfire.dev/gvx/pkg/sentry/checkpoint"
 	"z.gfire.dev/gvx/pkg/sentry/fdimport"
@@ -45,6 +51,8 @@ import (
 	"z.gfire.dev/gvx/pkg/sentry/fsimpl/host"
 	"z.gfire.dev/gvx/pkg/sentry/kernel"
 	"z.gfire.dev/gvx/pkg/sentry/kernel/auth"
+	"z.gfire.dev/gvx/pkg/sentry/memmap"
+	"z.gfire.dev/gvx/pkg/sentry/usage"
 	"z.gfire.dev/gvx/pkg/sentry/vfs"
 	"z.gfire.dev/gvx/pkg/waiter"
 )
@@ -271,6 +279,68 @@ func kernelHostOp(f *kernelFixture, line string) {
 			got += r
 		}
 		fmt.Fprintf(f.w, "= %s\n", hex.EncodeToString(b))
+	case "mmap":
+		// A pma of a host file accounts its pages in the global memory
+		// accounting, which runsc sets up at boot.
+		if usage.MemoryAccounting == nil {
+			usage.MemoryAccounting = usage.NewMemoryLocked()
+		}
+		app, _ := strconv.Atoi(fs[1])
+		pages, _ := strconv.Atoi(fs[2])
+		var out string
+		f.run(1, func(t *kernel.Task) {
+			file := t.GetFile(int32(app))
+			if file == nil {
+				f.t.Fatalf("no fd %d", app)
+			}
+			defer file.DecRef(t)
+			opts := memmap.MMapOpts{
+				Length:   uint64(pages) * hostarch.PageSize,
+				Private:  fs[3] == "private",
+				Perms:    hostarch.ReadWrite,
+				MaxPerms: hostarch.AnyAccess,
+			}
+			if err := file.ConfigureMMap(t, &opts); err != nil {
+				out = strconv.FormatInt(kernelErrno(err), 10)
+				return
+			}
+			addr, err := t.MemoryManager().MMap(t, opts)
+			if err != nil {
+				out = strconv.FormatInt(kernelErrno(err), 10)
+				return
+			}
+			out = fmt.Sprintf("%#x", addr)
+		})
+		fmt.Fprintf(f.w, "= %s\n", out)
+	case "mread", "mwrite":
+		addr, err := strconv.ParseUint(fs[1], 0, 64)
+		if err != nil {
+			f.t.Fatalf("bad line %q", line)
+		}
+		var out string
+		f.run(1, func(t *kernel.Task) {
+			if fs[0] == "mread" {
+				n, _ := strconv.Atoi(fs[2])
+				b := make([]byte, n)
+				if _, err := t.CopyInBytes(hostarch.Addr(addr), b); err != nil {
+					out = strconv.FormatInt(kernelErrno(err), 10)
+					return
+				}
+				out = hex.EncodeToString(b)
+				return
+			}
+			data, err := hex.DecodeString(fs[2])
+			if err != nil {
+				f.t.Fatalf("bad line %q", line)
+			}
+			n, err := t.CopyOutBytes(hostarch.Addr(addr), data)
+			if err != nil {
+				out = strconv.FormatInt(kernelErrno(err), 10)
+				return
+			}
+			out = strconv.Itoa(n)
+		})
+		fmt.Fprintf(f.w, "= %s\n", out)
 	default:
 		f.t.Fatalf("unknown host op %q", line)
 	}

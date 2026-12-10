@@ -622,3 +622,4 @@ pkg/sentry/kernel/msgqueue.Message
 *pkg/sentry/fsimpl/hostfs.dentry
 *pkg/sentry/fsimpl/hostfs.regularFD
 *pkg/sentry/fsimpl/hostfs.dirFD
+*pkg/sentry/socket/netstack/packetmmap.Endpoint

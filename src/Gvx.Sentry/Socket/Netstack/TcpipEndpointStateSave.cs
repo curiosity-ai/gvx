@@ -396,10 +396,12 @@ internal static class TcpipEndpointSave
         e._packetMmapMu.RLock();
         try
         {
-            if (e._packetMMapEp is not null)
+            m.packetMMapEp = e._packetMMapEp switch
             {
-                throw new StateException("packet mmap rings are not saved by the port");
-            }
+                null => null,
+                Packetmmap.Endpoint pe => pe.ToModel(s),
+                _ => throw new StateException($"packet mmap endpoint {e._packetMMapEp.GetType().FullName} is not saved by the port"),
+            };
             m.packetMMapVersion = e._packetMMapVersion;
             m.packetMMapReserve = e._packetMMapReserve;
         }
