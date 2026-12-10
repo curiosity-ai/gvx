@@ -29,7 +29,8 @@ internal sealed partial class KernelTestFixture
     /// </summary>
     public static KernelTestFixture Restore(Stream r, KernelTestFixture? from, Func<IContext, IContext>? context, Func<MemoryFile, AsyncMFLoader>? makeLoader)
     {
-        var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
+        // Go restores in the bubble that saved, whose clock goes on.
+        var f = new KernelTestFixture { Sched = new KernelFakeScheduler(from?.Sched?.Now ?? 0) };
         if (from is not null)
         {
             f._alt = from._alt;

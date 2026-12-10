@@ -20,18 +20,47 @@ namespace Gvx.Tests;
 internal static class KernelSaveNet
 {
     /// <summary>The scenarios whose root network namespace holds a netstack (Go kernelSaveNet).</summary>
-    public static bool HasNet(string name) => name is "netlo" or "netudp" or "nettcp" or "procnet" or "neterrq" or "procsys" or "procconf" or "sysdev" or "procsysconf" or "netring" or "netwg" or "netveth";
+    public static bool HasNet(string name) => name is "netlo" or "netudp" or "nettcp" or "procnet" or "neterrq" or "procsys" or "procconf" or "sysdev" or "procsysconf" or "netring" or "netwg" or "netveth" or "netneigh" or "netmcast" or "netrs";
+
+    /// <summary>
+    /// The network protocols of a scenario whose stack has other options than
+    /// runsc's, or null (Go kernelSaveNetProtos): netmcast and netrs enable
+    /// IGMP, MLD, router solicitation, and the handling of router
+    /// advertisements (Go mcastProtos).
+    /// </summary>
+    public static NetworkProtocolFactory[]? Protocols(string name) => name switch
+    {
+        "netmcast" or "netrs" =>
+        [
+            Gvx.Tcpip.Network.Ipv4.Ipv4.NewProtocolWithOptions(new Gvx.Tcpip.Network.Ipv4.Options { IGMP = new Gvx.Tcpip.Network.Ipv4.IGMPOptions { Enabled = true } }),
+            Gvx.Tcpip.Network.Ipv6.Ipv6.NewProtocolWithOptions(new Gvx.Tcpip.Network.Ipv6.Options
+            {
+                MLD = new Gvx.Tcpip.Network.Ipv6.MLDOptions { Enabled = true },
+                NDPConfigs = new Gvx.Tcpip.Network.Ipv6.NDPConfigurations
+                {
+                    MaxRtrSolicitations = 3,
+                    RtrSolicitationInterval = new Gvx.Time.Duration(4_000_000_000),
+                    MaxRtrSolicitationDelay = new Gvx.Time.Duration(1_000_000_000),
+                    HandleRAs = Gvx.Tcpip.Network.Ipv6.HandleRAsConfiguration.HandlingRAsEnabledWhenForwardingDisabled,
+                    DiscoverDefaultRouters = true,
+                    DiscoverOnLinkPrefixes = true,
+                },
+            }),
+            Gvx.Tcpip.Network.Arp.Arp.NewProtocol,
+        ],
+        _ => null,
+    };
 
     /// <summary>
     /// A root network namespace whose netstack has runsc's protocols and
     /// options and only a loopback NIC (Go kernelLoNetNS).
     /// </summary>
-    public static InetNamespace LoNetNS(UserNamespace userNS, KernelFakeScheduler sched, Stream? secureRNG = null)
+    public static InetNamespace LoNetNS(UserNamespace userNS, KernelFakeScheduler sched, Stream? secureRNG = null, NetworkProtocolFactory[]? protocols = null)
     {
         SockTestFixture.RegisterProviders();
         TcpipStack s = TcpipStack.New(new Options
         {
-            NetworkProtocols = [Gvx.Tcpip.Network.Ipv4.Ipv4.NewProtocol, Gvx.Tcpip.Network.Ipv6.Ipv6.NewProtocol, Gvx.Tcpip.Network.Arp.Arp.NewProtocol],
+            NetworkProtocols = protocols ?? [Gvx.Tcpip.Network.Ipv4.Ipv4.NewProtocol, Gvx.Tcpip.Network.Ipv6.Ipv6.NewProtocol, Gvx.Tcpip.Network.Arp.Arp.NewProtocol],
             TransportProtocols =
             [
                 Gvx.Tcpip.Transport.Tcp.Tcp.NewProtocolWithProcessors(Gvx.Tcpip.Transport.Tcp.Tcp.CcReno, null, 1),

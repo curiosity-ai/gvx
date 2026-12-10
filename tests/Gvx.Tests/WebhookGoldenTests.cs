@@ -348,7 +348,13 @@ public sealed partial class WebhookGoldenTests
         record.Append(parts[0]).Append(' ').Append(parts[1]).Append('\n');
         foreach (string k in new[] { "Accept", "Authorization", "Content-Type", "User-Agent" })
         {
-            record.Append(k).Append(": ").Append(headers.GetValueOrDefault(k, "")).Append('\n');
+            string v = headers.GetValueOrDefault(k, "");
+            if (k == "User-Agent")
+            {
+                // client-go names GOOS/GOARCH; the oracle ran on linux/amd64.
+                v = v.Replace($"({HostGoosGoarch()})", "(linux/amd64)", StringComparison.Ordinal);
+            }
+            record.Append(k).Append(": ").Append(v).Append('\n');
         }
         record.Append("Body: ").Append(Convert.ToBase64String(reqBody)).Append('\n');
         record.Append("Reply: ").Append(reply.Status).Append(" \"").Append(reply.CType).Append("\" \"").Append(reply.Retry).Append("\" ")
@@ -438,6 +444,10 @@ public sealed partial class WebhookGoldenTests
     [GeneratedRegex(@"(?m)^([DIW])\d{4} \d\d:\d\d:\d\d\.\d{6} +\d+ [^\]]*\] ")]
     private static partial Regex LogPrefix();
 
+    private static string HostGoosGoarch() =>
+        (OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "darwin" : "linux") + "/" +
+        (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "amd64");
+
     private static string Binary()
     {
         string dir = AppContext.BaseDirectory.TrimEnd('/');
@@ -450,6 +460,7 @@ public sealed partial class WebhookGoldenTests
     [Fact]
     public async Task CliStartup()
     {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "sets argv[0] with bash exec -a");
         string tmp = Directory.CreateTempSubdirectory("wh-cli-").FullName;
         try
         {

@@ -2,7 +2,9 @@
 // Linux (os.ReadFile, os.OpenFile, os.Stat, os.Lstat, os.Mkdir,
 // os.MkdirAll, os.Readlink, unix.Rmdir), with Go's error text: an
 // *os.PathError prints "op path: errno text", where the errno text is Go's
-// syscall.Errno string.
+// syscall.Errno string. On macOS the calls go through libSystem with
+// Darwin flags and struct stat; on Windows the file calls that pkg/gvx and
+// the webhook reach use .NET files, with Go's Windows error text.
 
 using System.Buffers;
 using System.Runtime.InteropServices;
@@ -48,7 +50,7 @@ public class RunscException(string message, Exception? inner = null) : Exception
 }
 
 /// <summary>An *os.PathError.</summary>
-public sealed class GoPathError(string op, string path, Errno err) : IOException($"{op} {path}: {err.HostMessage()}")
+public sealed class GoPathError(string op, string path, Errno err, string? errText = null) : IOException($"{op} {path}: {errText ?? err.HostMessage()}")
 {
     public string Op { get; } = op;
 
@@ -105,6 +107,13 @@ public static class GoOs
 {
     private static readonly int s_modeOffset = RuntimeInformation.ProcessArchitecture == Architecture.X64 ? 24 : 16;
 
+    private static readonly bool s_darwin = OperatingSystem.IsMacOS();
+
+    private static readonly bool s_windows = OperatingSystem.IsWindows();
+
+    // Darwin's AT_FDCWD, AT_SYMLINK_NOFOLLOW, and AT_REMOVEDIR.
+    private const int DarwinAtFdcwd = -2, DarwinAtSymlinkNofollow = 0x20, DarwinAtRemovedir = 0x80;
+
     /// <summary>os.IsNotExist.</summary>
     public static bool IsNotExist(Exception? e) => RunscException.ErrnoOf(e) == Errno.ENOENT;
 
@@ -124,13 +133,118 @@ public static class GoOs
 
     private static Errno Err(long r) => HostErrno.FromResult(r);
 
+    /// <summary>Linux open flags in the host's encoding (Darwin's on macOS).</summary>
+    private static int HostOpenFlags(int flags)
+    {
+        if (!s_darwin)
+        {
+            return flags;
+        }
+        int f = flags & 3;
+        f |= (flags & LinuxAbi.O_CREAT) != 0 ? 0x200 : 0;
+        f |= (flags & LinuxAbi.O_TRUNC) != 0 ? 0x400 : 0;
+        f |= (flags & LinuxAbi.O_EXCL) != 0 ? 0x800 : 0;
+        f |= (flags & LinuxAbi.O_APPEND) != 0 ? 0x8 : 0;
+        f |= (flags & LinuxAbi.O_NONBLOCK) != 0 ? 0x4 : 0;
+        f |= (flags & LinuxAbi.O_NOFOLLOW) != 0 ? 0x100 : 0;
+        f |= (flags & LinuxAbi.O_DIRECTORY) != 0 ? 0x100000 : 0;
+        f |= (flags & LinuxAbi.O_CLOEXEC) != 0 ? 0x1000000 : 0;
+        return f;
+    }
+
+    /// <summary>
+    /// The PathError that Go's Windows os package returns for a .NET file
+    /// exception: the Win32 code as an errno, with FormatMessage text.
+    /// </summary>
+    private static GoPathError WinPathError(string op, string path, Exception e)
+    {
+        uint code = e switch
+        {
+            _ when ((uint)e.HResult & 0xFFFF0000) == 0x80070000 => (uint)e.HResult & 0xFFFF,
+            FileNotFoundException => 2,
+            DirectoryNotFoundException => 3,
+            UnauthorizedAccessException => 5,
+            _ => 0,
+        };
+        if (code == 0)
+        {
+            return new GoPathError(op, path, Errno.EIO, e.Message);
+        }
+        return new GoPathError(op, path, HostErrno.FromWindows((int)code), Win32.ErrorText(code));
+    }
+
+    // os.OpenFile on Windows. The result is the file's handle value, which
+    // callers wrap in a SafeFileHandle as they wrap a descriptor on Unix;
+    // Windows handle values fit in 32 bits.
+    private static int WinOpen(string path, int flags)
+    {
+        int acc = flags & 3;
+        FileAccess access = acc == LinuxAbi.O_WRONLY ? FileAccess.Write : acc == LinuxAbi.O_RDWR ? FileAccess.ReadWrite : FileAccess.Read;
+        bool creat = (flags & LinuxAbi.O_CREAT) != 0;
+        bool excl = (flags & LinuxAbi.O_EXCL) != 0;
+        bool trunc = (flags & LinuxAbi.O_TRUNC) != 0;
+        FileMode mode = creat && excl ? FileMode.CreateNew : creat && trunc ? FileMode.Create : creat ? FileMode.OpenOrCreate : trunc ? FileMode.Truncate : FileMode.Open;
+        Microsoft.Win32.SafeHandles.SafeFileHandle h;
+        try
+        {
+            h = File.OpenHandle(path, mode, access, FileShare.ReadWrite | FileShare.Delete);
+        }
+        catch (Exception e) when (IsFileException(e))
+        {
+            throw WinPathError("open", path, e);
+        }
+        int fd = (int)h.DangerousGetHandle();
+        h.SetHandleAsInvalid();
+        return fd;
+    }
+
+    private static bool IsFileException(Exception e) => e is IOException or UnauthorizedAccessException;
+
+    // os.Stat and os.Lstat on Windows, as far as GoFileInfo goes.
+    private static Errno WinStat(string path, bool follow, out GoFileInfo info, out GoPathError? err)
+    {
+        info = default;
+        err = null;
+        try
+        {
+            FileSystemInfo fi = new FileInfo(path);
+            if (!fi.Exists)
+            {
+                fi = new DirectoryInfo(path);
+            }
+            if (!fi.Exists)
+            {
+                err = new GoPathError("CreateFile", path, Errno.ENOENT, Win32.ErrorText(2));
+                return Errno.ENOENT;
+            }
+            if (!follow && fi.LinkTarget is not null)
+            {
+                info = new GoFileInfo(0xa000 | 0x1b6, 0);
+                return Errno.NOERRNO;
+            }
+            bool dir = (fi.Attributes & FileAttributes.Directory) != 0;
+            uint perm = (fi.Attributes & FileAttributes.ReadOnly) != 0 ? 0x124u : 0x1b6u;
+            info = new GoFileInfo(dir ? 0x4000 | perm | 0x49 : 0x8000 | perm, 0);
+            return Errno.NOERRNO;
+        }
+        catch (Exception e) when (IsFileException(e))
+        {
+            err = WinPathError("CreateFile", path, e);
+            return err.Err;
+        }
+    }
+
     /// <summary>os.OpenFile: returns the descriptor or throws a PathError with op "open".</summary>
     public static int Open(string path, int flags, uint perm)
     {
+        if (s_windows)
+        {
+            return WinOpen(path, flags);
+        }
         byte[] p = CString(path);
         while (true)
         {
-            int fd = Posix.Open(p, flags | LinuxAbi.O_CLOEXEC, perm);
+            int fd = Posix.Open(p, HostOpenFlags(flags | LinuxAbi.O_CLOEXEC), perm);
             if (fd >= 0)
             {
                 return fd;
@@ -146,6 +260,17 @@ public static class GoOs
     /// <summary>os.ReadFile.</summary>
     public static byte[] ReadFile(string path)
     {
+        if (s_windows)
+        {
+            try
+            {
+                return File.ReadAllBytes(path);
+            }
+            catch (Exception e) when (IsFileException(e))
+            {
+                throw WinPathError("open", path, e);
+            }
+        }
         int fd = Open(path, 0, 0);
         try
         {
@@ -261,6 +386,30 @@ public static class GoOs
     /// <summary>os.WriteFile: creates or truncates path and writes data.</summary>
     public static void WriteFile(string path, ReadOnlySpan<byte> data, uint perm)
     {
+        if (s_windows)
+        {
+            FileStream f;
+            try
+            {
+                f = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete, bufferSize: 0);
+            }
+            catch (Exception e) when (IsFileException(e))
+            {
+                throw WinPathError("open", path, e);
+            }
+            using (f)
+            {
+                try
+                {
+                    f.Write(data);
+                }
+                catch (Exception e) when (IsFileException(e))
+                {
+                    throw WinPathError("write", path, e);
+                }
+            }
+            return;
+        }
         // Go: O_WRONLY | O_CREATE | O_TRUNC.
         int fd = Open(path, LinuxAbi.O_WRONLY | LinuxAbi.O_CREAT | LinuxAbi.O_TRUNC, perm);
         try
@@ -276,6 +425,14 @@ public static class GoOs
     /// <summary>os.Stat (follow is true) or os.Lstat. Throws a PathError with op "stat" or "lstat".</summary>
     public static GoFileInfo Stat(string path, bool follow = true)
     {
+        if (s_windows || s_darwin)
+        {
+            if (TryStatHost(path, follow, out GoFileInfo hi, out GoPathError? herr) != Errno.NOERRNO)
+            {
+                throw herr!;
+            }
+            return hi;
+        }
         Span<byte> st = stackalloc byte[256];
         int r = Posix.Fstatat(LinuxAbi.AT_FDCWD, CString(path), st, follow ? 0 : LinuxAbi.AT_SYMLINK_NOFOLLOW);
         if (r < 0)
@@ -288,16 +445,62 @@ public static class GoOs
     /// <summary>os.Stat that reports the errno instead of throwing.</summary>
     public static Errno TryStat(string path, out GoFileInfo info, bool follow = true)
     {
+        if (s_windows || s_darwin)
+        {
+            return TryStatHost(path, follow, out info, out _);
+        }
         Span<byte> st = stackalloc byte[256];
         int r = Posix.Fstatat(LinuxAbi.AT_FDCWD, CString(path), st, follow ? 0 : LinuxAbi.AT_SYMLINK_NOFOLLOW);
         info = r < 0 ? default : new GoFileInfo(MemoryMarshal.Read<uint>(st[s_modeOffset..]), MemoryMarshal.Read<ulong>(st[8..]));
         return Err(r);
     }
 
+    // os.Stat and os.Lstat on macOS (struct stat with 64-bit inodes:
+    // st_mode is a uint16 at 4, st_ino a uint64 at 8) and on Windows.
+    private static Errno TryStatHost(string path, bool follow, out GoFileInfo info, out GoPathError? err)
+    {
+        if (s_windows)
+        {
+            return WinStat(path, follow, out info, out err);
+        }
+        Span<byte> st = stackalloc byte[DarwinFs.StatSize];
+        int r = DarwinFs.Fstatat(DarwinAtFdcwd, CString(path), st, follow ? 0 : DarwinAtSymlinkNofollow);
+        if (r < 0)
+        {
+            info = default;
+            err = new GoPathError(follow ? "stat" : "lstat", path, Err(r));
+            return err.Err;
+        }
+        info = new GoFileInfo(MemoryMarshal.Read<ushort>(st[4..]), MemoryMarshal.Read<ulong>(st[8..]));
+        err = null;
+        return Errno.NOERRNO;
+    }
+
     /// <summary>os.Mkdir.</summary>
     public static void Mkdir(string path, uint perm)
     {
-        int r = Posix.Mkdirat(LinuxAbi.AT_FDCWD, CString(path), perm & 0x1ff);
+        if (s_windows)
+        {
+            if (TryStat(path, out _, follow: false) == Errno.NOERRNO)
+            {
+                throw new GoPathError("mkdir", path, Errno.EEXIST, Win32.ErrorText(183));
+            }
+            string? parent = Path.GetDirectoryName(Path.GetFullPath(path));
+            if (parent is not null && !Directory.Exists(parent))
+            {
+                throw new GoPathError("mkdir", path, Errno.ENOENT, Win32.ErrorText(3));
+            }
+            try
+            {
+                Directory.CreateDirectory(path);
+            }
+            catch (Exception e) when (IsFileException(e))
+            {
+                throw WinPathError("mkdir", path, e);
+            }
+            return;
+        }
+        int r = s_darwin ? DarwinFs.Mkdirat(DarwinAtFdcwd, CString(path), perm & 0x1ff) : Posix.Mkdirat(LinuxAbi.AT_FDCWD, CString(path), perm & 0x1ff);
         if (r < 0)
         {
             throw new GoPathError("mkdir", path, Err(r));
@@ -316,13 +519,18 @@ public static class GoOs
             throw new GoPathError("mkdir", path, Errno.ENOTDIR);
         }
         int i = path.Length - 1;
-        while (i >= 0 && path[i] == '/')
+        while (i >= 0 && IsSep(path[i]))
         {
             i--;
         }
-        while (i >= 0 && path[i] != '/')
+        while (i >= 0 && !IsSep(path[i]))
         {
             i--;
+        }
+        if (s_windows && i > 0 && i <= VolumeLength(path))
+        {
+            // Go stops at the volume name.
+            i = 0;
         }
         if (i < 0)
         {
@@ -346,8 +554,29 @@ public static class GoOs
         }
     }
 
+    private static bool IsSep(char c) => c == '/' || (s_windows && c == '\\');
+
+    private static int VolumeLength(string path) => path.Length >= 2 && path[1] == ':' ? 2 : 0;
+
     /// <summary>unix.Rmdir: returns the bare errno.</summary>
-    public static Errno Rmdir(string path) => Err(Posix.Unlinkat(LinuxAbi.AT_FDCWD, CString(path), LinuxAbi.AT_REMOVEDIR));
+    public static Errno Rmdir(string path)
+    {
+        if (s_windows)
+        {
+            try
+            {
+                Directory.Delete(path);
+                return Errno.NOERRNO;
+            }
+            catch (Exception e) when (IsFileException(e))
+            {
+                return WinPathError("rmdir", path, e).Err;
+            }
+        }
+        return Err(s_darwin
+            ? DarwinFs.Unlinkat(DarwinAtFdcwd, CString(path), DarwinAtRemovedir)
+            : Posix.Unlinkat(LinuxAbi.AT_FDCWD, CString(path), LinuxAbi.AT_REMOVEDIR));
+    }
 
     /// <summary>filepath.EvalSymlinks on Unix, with Go's errors (a port of walkSymlinks).</summary>
     public static string EvalSymlinks(string path)
@@ -462,6 +691,19 @@ public static class GoOs
     /// <summary>os.Readlink.</summary>
     public static string Readlink(string path)
     {
+        if (s_windows)
+        {
+            string? target;
+            try
+            {
+                target = new FileInfo(path).LinkTarget ?? new DirectoryInfo(path).LinkTarget;
+            }
+            catch (Exception e) when (IsFileException(e))
+            {
+                throw WinPathError("readlink", path, e);
+            }
+            return target ?? throw new GoPathError("readlink", path, Errno.EINVAL, Win32.ErrorText(4390));
+        }
         byte[] p = CString(path);
         for (int size = 128; ; size *= 2)
         {

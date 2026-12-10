@@ -18,6 +18,16 @@ internal readonly record struct VethPacket(Endpoint E, NetworkProtocolNumber Pro
 /// <summary>The state the two ends share (veth.veth).</summary>
 internal sealed class VethPair
 {
+    // The packets of every pair that are queued or being delivered. Go's
+    // synctest.Wait waits for the delivering goroutine; tests that replay a
+    // bubble wait until this is zero.
+    private static long s_inFlight;
+
+    /// <summary>The packets of all pairs that are queued or being delivered.</summary>
+    internal static long InFlight => Interlocked.Read(ref s_inFlight);
+
+    internal static void AddInFlight(long n) => Interlocked.Add(ref s_inFlight, n);
+
     internal RWMutex Mu;
     internal bool Closed;
     internal BlockingCollection<VethPacket>? BacklogQueue;
@@ -48,8 +58,15 @@ internal sealed class VethPair
         {
             foreach (VethPacket p in q.GetConsumingEnumerable())
             {
-                p.E.InjectInbound(p.Protocol, p.Pkt);
-                p.Pkt.DecRef();
+                try
+                {
+                    p.E.InjectInbound(p.Protocol, p.Pkt);
+                    p.Pkt.DecRef();
+                }
+                finally
+                {
+                    AddInFlight(-1);
+                }
             }
         })
         { IsBackground = true, Name = "veth" };
@@ -212,8 +229,10 @@ public sealed class Endpoint : ILinkEndpoint, IGSOEndpoint
                 Gvx.Buffer payload = pkt.ToBuffer();
                 PacketBuffer newPkt = PacketBuffer.NewPacketBuffer(new PacketBufferOptions { Payload = payload.DeepClone() });
                 payload.Release();
+                VethPair.AddInFlight(1);
                 if (!_veth.BacklogQueue!.TryAdd(new VethPacket(_peer, pkt.NetworkProtocolNumber, newPkt)))
                 {
+                    VethPair.AddInFlight(-1);
                     newPkt.DecRef();
                     return ErrNoBufferSpace.Instance;
                 }

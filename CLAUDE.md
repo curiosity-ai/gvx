@@ -212,7 +212,7 @@ The `unsafe` keyword is allowed only in `Gvx.Interop`. `System.Runtime.CompilerS
 | `Gvx.Interop.PtraceHost` | ptrace register sets through iovecs over pinned spans, `PTRACE_GETSIGINFO`, `PTRACE_GETEVENTMSG`, raw ptrace and tgkill, and `ForkStub`, which calls the machine-code fork trampoline through an unmanaged function pointer. |
 | `Gvx.Sentry.Platform.Ptrace.Stub.Init` | Copies `StubCode` machine code into a fresh mapping through `Posix.SpanAt`, then makes it executable. No `unsafe` keyword. |
 | `Gvx.Interop.PosixHostfs` | LibraryImport wrappers for statx, linkat, symlinkat, readlinkat, flistxattr, fremovexattr, fchmod, fchmodat2, fchownat, and fsync over fixed spans. |
-| `Gvx.Interop.Posix` (`PosixDarwin.cs`) | macOS `sysctlbyname` (uint32 and uint64 reads), `pthread_cpu_number_np`, `task_self_trap`, and `mach_vm_remap`. |
+| `Gvx.Interop.Posix` (`PosixDarwin.cs`) | macOS `sysctlbyname` (uint32 and uint64 reads), `pthread_cpu_number_np`, `task_self_trap`, `mach_vm_remap`, and `_NSGetArgv` (argv[0]). |
 | `Gvx.Interop.LandlockHost` | mmap and mprotect of a machine-code signal handler; libc `sigaction`, `sigfillset`, and `__libc_current_sigrtmin`/`max`; `syscall` for gettid, tgkill, futex, getdents64, lseek, and landlock_restrict_self over a raw 16-byte state block. |
 | `Gvx.Interop.Win32Lockdown` | advapi32 token, ACL, and privilege calls; kernel32 thread, TLS, job object, mitigation policy, and file-identity calls; ntdll `NtGetNextThread`, `NtCreateFile`, `NtSetInformationFile`, `RtlNtStatusToDosError`; ws2_32 `WSAStartup`, `WSASocketW`, `closesocket`. |
 | `Gvx.Interop.DarwinSandbox` | libSystem `sandbox_init_with_parameters`, `sandbox_free_error`, `sandbox_extension_issue_file`/`consume`/`release`, and `free`. |

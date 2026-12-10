@@ -392,9 +392,9 @@ internal sealed partial class Endpoint :
     }
 
     /// <summary>
-    /// Restarts the endpoint of a restored NIC (Restore): DAD, MLD, and the
-    /// DAD of tentative addresses. The NDP route, prefix, and SLAAC jobs and
-    /// router solicitation are not restarted by the port.
+    /// Restarts the endpoint of a restored NIC (Restore): DAD, MLD, router
+    /// solicitation, and the DAD of tentative addresses. The port saves no
+    /// NDP route, prefix, or SLAAC job.
     /// </summary>
     public void Restore()
     {
@@ -406,6 +406,7 @@ internal sealed partial class Endpoint :
             }
             _mld.Restore();
             _ndp.Dad.Restore(Mu, Proto.Stack.SecureRNG().Reader);
+            _ndp.RestoreRouterSolicitation();
             if (Enabled())
             {
                 _addressableEndpointState.ForEachEndpoint(addressEndpoint =>

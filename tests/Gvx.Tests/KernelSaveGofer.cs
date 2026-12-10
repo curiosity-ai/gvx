@@ -94,11 +94,49 @@ internal static class KernelSaveGofer
         return fd;
     }
 
+    // The fixtures whose saves validate metadata ("savevalidate", Go
+    // kernelGoferValidate).
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<KernelTestFixture, object> s_validate = new();
+
+    /// <summary>The filesystem save options of f's saves (Go: kernelSave's vfs.PrepareSaveOptions).</summary>
+    public static PrepareSaveOptions SaveOptions(KernelTestFixture f) => new() { ValidateMetadata = s_validate.TryGetValue(f, out _) };
+
+    // Replaces the data of a file of a memfs tree on the server side, which
+    // ticks its mtime and ctime (Go kernelGoferTouch).
+    private static void Touch(KernelTestFixture f, string args)
+    {
+        string[] a = args.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var fs = (MemFS)s_trees.GetOrCreateValue(f)[int.Parse(a[0], System.Globalization.CultureInfo.InvariantCulture)];
+        byte[] data = Convert.FromHexString(a[2]);
+        lock (fs.Mu)
+        {
+            MemInode i = fs.Root;
+            foreach (string p in a[1].Split('/'))
+            {
+                i = i.Children![ByteString.FromString(p)];
+            }
+            i.Data = data;
+            long t = fs.Tick();
+            i.Mtime = t;
+            i.Ctime = t;
+        }
+    }
+
     /// <summary>Runs one gofer operation and prints it and its result.</summary>
     public static void Op(KernelTestFixture f, string line)
     {
         f.Out.Add("> gofer " + line);
-        if (line is not ("mount" or "dmount"))
+        if (line.StartsWith("touch ", StringComparison.Ordinal))
+        {
+            Touch(f, line[6..]);
+            return;
+        }
+        if (line == "savevalidate")
+        {
+            s_validate.AddOrUpdate(f, true);
+            return;
+        }
+        if (line is not ("mount" or "dmount" or "rmount"))
         {
             throw new InvalidOperationException($"unknown gofer op {line}");
         }
@@ -107,9 +145,13 @@ internal static class KernelSaveGofer
         int n = trees.Count;
         object tree;
         string data = "";
-        if (line == "mount")
+        if (line is "mount" or "rmount")
         {
             tree = MemFS.NewServerFS();
+            if (line == "rmount")
+            {
+                data = ",cache=remote_revalidating";
+            }
         }
         else
         {

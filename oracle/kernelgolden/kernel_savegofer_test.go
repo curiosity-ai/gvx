@@ -11,6 +11,14 @@ package kernelgolden
 //	              real gofer server (runsc/gofer/fs), which donates the
 //	              mount point's host FD, and mount the client on it in
 //	              directfs mode with virtual inode numbers; print as mount
+//	gofer rmount  mount as "mount" does, with cache=remote_revalidating, so
+//	              the client's cached metadata is not authoritative
+//	gofer touch <n> <path> <hex>
+//	              replace the data of a file of the n-th mount's memfs tree
+//	              on the server side, which ticks its mtime and ctime
+//	gofer savevalidate
+//	              save the fixture with vfs.PrepareSaveOptions.
+//	              ValidateMetadata (kernelGoferValidate)
 //
 // The memfs fixture is lisafs_memfs_copy_test.go, which scripts/gen.sh
 // copies from oracle/lisafs_memfs_test.go; its C# twin is
@@ -26,8 +34,10 @@ package kernelgolden
 // tests/Gvx.Tests/KernelSaveGofer.cs is the C# twin.
 
 import (
+	"encoding/hex"
 	"fmt"
 	"strconv"
+	"strings"
 	"sync"
 
 	"os"
@@ -170,10 +180,48 @@ func kernelGoferConnect(f *kernelFixture, srv kernelGoferSrv, to int) int {
 	return kernelHostPin(f, <-kernelGoferFDs, to)
 }
 
+// kernelGoferValidate names the fixtures whose saves validate metadata.
+var kernelGoferValidate = map[*kernelFixture]bool{}
+
+// kernelGoferTouch replaces the data of a file of a memfs tree, as a change
+// on the host behind the gofer would.
+func kernelGoferTouch(f *kernelFixture, args string) {
+	a := strings.Fields(args)
+	if len(a) != 3 {
+		f.t.Fatalf("gofer touch %q", args)
+	}
+	n, err := strconv.Atoi(a[0])
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	data, err := hex.DecodeString(a[2])
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	m := kernelGoferMounts[f][n].srv.mem
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	i := m.root
+	for _, p := range strings.Split(a[1], "/") {
+		i = i.children[p]
+	}
+	i.data = data
+	t := m.tick()
+	i.mtime, i.ctime = t, t
+}
+
 // kernelGoferOp runs one "gofer" operation.
 func kernelGoferOp(f *kernelFixture, line string) {
 	fmt.Fprintf(f.w, "> gofer %s\n", line)
-	if line != "mount" && line != "dmount" {
+	if rest, ok := strings.CutPrefix(line, "touch "); ok {
+		kernelGoferTouch(f, rest)
+		return
+	}
+	if line == "savevalidate" {
+		kernelGoferValidate[f] = true
+		return
+	}
+	if line != "mount" && line != "dmount" && line != "rmount" {
 		f.t.Fatalf("unknown gofer op %q", line)
 	}
 	vfsObj := f.k.VFS()
@@ -187,8 +235,11 @@ func kernelGoferOp(f *kernelFixture, line string) {
 	n := len(kernelGoferMounts[f])
 	m := kernelGoferMount{uniqueID: checkpoint.ResourceID{Path: fmt.Sprintf("/gofer%d", n)}}
 	data := ""
-	if line == "mount" {
+	if line == "mount" || line == "rmount" {
 		m.srv.mem = newMemServerFS()
+		if line == "rmount" {
+			data = ",cache=remote_revalidating"
+		}
 	} else {
 		m.srv.host = kernelGoferHostTree(f, f.t.TempDir())
 		if fsgofer.ProcSelfFD() < 0 {

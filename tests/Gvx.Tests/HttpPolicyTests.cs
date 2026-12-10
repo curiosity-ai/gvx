@@ -233,7 +233,7 @@ public sealed class HttpPolicyTests
             string file = Path.Combine(dir, "token");
             File.WriteAllText(file, "file-secret\n");
             string json = $$$"""
-            {"secrets":{"a":{"env":"PX_TEST_A"},"b":{"file":"{{{file}}}"}},
+            {"secrets":{"a":{"env":"PX_TEST_A"},"b":{"file":{{{System.Text.Json.JsonSerializer.Serialize(file)}}}}},
              "rules":[{"name":"inj","action":"allow","scheme":"https","host":"api.example",
                        "set_headers":[{"name":"Authorization","secret":"a","prefix":"Bearer "}],
                        "add_headers":[{"name":"X-Key","secret":"b"}],

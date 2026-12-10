@@ -20,12 +20,12 @@ public sealed partial class Kernel
     /// memory files. graphEngine chooses the graph engine; the wire engine's
     /// streams load into Go and into the port alike. resume tells the root
     /// network stack whether the sandbox resumes after the save (Go: the
-    /// stack drops its NIC configuration when it does not). The caller keeps
-    /// stateFile.
+    /// stack drops its NIC configuration when it does not). vfsOpts go to
+    /// the filesystems' save preparation. The caller keeps stateFile.
     /// </summary>
     /// <remarks>Precondition: the kernel is paused (Pause).</remarks>
-    public void SaveTo(IContext ctx, Stream stateFile, bool graphEngine = true, bool resume = true) =>
-        SaveCore(ctx, stateFile, ownsStateFile: false, null, null, false, resume, graphEngine);
+    public void SaveTo(IContext ctx, Stream stateFile, bool graphEngine = true, bool resume = true, Vfs.PrepareSaveOptions vfsOpts = default) =>
+        SaveCore(ctx, stateFile, ownsStateFile: false, null, null, false, resume, graphEngine, vfsOpts: vfsOpts);
 
     /// <summary>
     /// Saves the kernel (Go: SaveTo). It owns stateFile, pagesMetadata, and
@@ -35,11 +35,12 @@ public sealed partial class Kernel
     /// stateFile. graphEngine, when set, overrides the process-wide engine.
     /// With fsOpts, the private MemoryFiles of the tmpfs filesystems that its
     /// bundles name go to filesystem checkpoints instead (a split checkpoint);
-    /// it owns fsOpts too.
+    /// it owns fsOpts too. vfsOpts go to the filesystems' save preparation
+    /// (Go: vfsOpts).
     /// </summary>
     /// <remarks>Precondition: the kernel is paused (Pause).</remarks>
-    public void SaveTo(IContext ctx, Stream stateFile, Stream? pagesMetadata, IAsyncWriter? pagesFile, bool appMFExcludeCommittedZeroPages, bool resume, bool? graphEngine, FSSaveOpts? fsOpts = null) =>
-        SaveCore(ctx, stateFile, ownsStateFile: true, pagesMetadata, pagesFile, appMFExcludeCommittedZeroPages, resume, graphEngine ?? StateT.GraphEngineEnabled, fsOpts);
+    public void SaveTo(IContext ctx, Stream stateFile, Stream? pagesMetadata, IAsyncWriter? pagesFile, bool appMFExcludeCommittedZeroPages, bool resume, bool? graphEngine, FSSaveOpts? fsOpts = null, Vfs.PrepareSaveOptions vfsOpts = default) =>
+        SaveCore(ctx, stateFile, ownsStateFile: true, pagesMetadata, pagesFile, appMFExcludeCommittedZeroPages, resume, graphEngine ?? StateT.GraphEngineEnabled, fsOpts, vfsOpts);
 
     // The pages files a save owns until it closes or hands them on.
     private sealed class PagesFiles
@@ -59,7 +60,7 @@ public sealed partial class Kernel
         }
     }
 
-    private void SaveCore(IContext ctx, Stream stateFile, bool ownsStateFile, Stream? pagesMetadata, IAsyncWriter? pagesFile, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine, FSSaveOpts? fsOpts = null)
+    private void SaveCore(IContext ctx, Stream stateFile, bool ownsStateFile, Stream? pagesMetadata, IAsyncWriter? pagesFile, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine, FSSaveOpts? fsOpts = null, Vfs.PrepareSaveOptions vfsOpts = default)
     {
         var pages = new PagesFiles { Metadata = pagesMetadata, File = pagesFile };
         // The bypass is part of the saved task state, so it is armed before
@@ -70,7 +71,7 @@ public sealed partial class Kernel
         {
             QuiescePausedAnd(ctx, () =>
             {
-                SaveToLocked(ctx, stateFile, pages, appMFExcludeCommittedZeroPages, resume, graphEngine, fsOpts);
+                SaveToLocked(ctx, stateFile, pages, appMFExcludeCommittedZeroPages, resume, graphEngine, fsOpts, vfsOpts);
                 if (stateFileOpen)
                 {
                     stateFileOpen = false;
@@ -136,7 +137,7 @@ public sealed partial class Kernel
     }
 
     // Go: saveToLocked.
-    private void SaveToLocked(IContext ctx, Stream stateFile, PagesFiles pages, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine, FSSaveOpts? fsOpts)
+    private void SaveToLocked(IContext ctx, Stream stateFile, PagesFiles pages, bool appMFExcludeCommittedZeroPages, bool resume, bool graphEngine, FSSaveOpts? fsOpts, Vfs.PrepareSaveOptions vfsOpts)
     {
         // Discard unsavable mappings, such as those of host file descriptors.
         Errors.Errno ierr = InvalidateUnsavableMappings(ctx);
@@ -147,7 +148,7 @@ public sealed partial class Kernel
         // Capture all private memory files: filesystems on them register
         // them in the map as they prepare.
         var mfsToSave = new Dictionary<Checkpoint.ResourceID, MemoryFileT>();
-        VFS().PrepareSave(MemoryFileT.WithMemoryFileMap(ctx, mfsToSave));
+        VFS().PrepareSave(Vfs.PrepareSaveOptions.WithContext(MemoryFileT.WithMemoryFileMap(ctx, mfsToSave), vfsOpts));
         Dictionary<Checkpoint.ResourceID, MemoryFileT> mfsToSaveActual = mfsToSave;
         List<FSCheckpointMatchContext>? matchCtxs = null;
         if (fsOpts is not null)

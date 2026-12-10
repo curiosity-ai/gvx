@@ -85,7 +85,7 @@ internal sealed partial class Filesystem : IFilesystemImplPrepareSave, IFilesyst
         {
             throw Fail(err.Message());
         }
-        Root.PrepareSaveRecursive(ctx);
+        Root.PrepareSaveRecursive(ctx, Vfs.PrepareSaveOptions.FromContext(ctx));
     }
 
     /// <summary>Drops the state only a save needs (Go: BeforeResume).</summary>
@@ -609,9 +609,18 @@ internal sealed partial class Dentry
     }
 
     // Go dentry.prepareSaveRecursive.
-    internal void PrepareSaveRecursive(IContext ctx)
+    internal void PrepareSaveRecursive(IContext ctx, Vfs.PrepareSaveOptions opts)
     {
         Inode i = Inode;
+        if (opts.ValidateMetadata && i.IsRegularFile() && !i.CachedMetadataAuthoritative())
+        {
+            // Get updated metadata in case restore validates it.
+            Errno err = i.UpdateMetadata(ctx);
+            if (err != Errno.NOERRNO)
+            {
+                throw new StateException(err.Message());
+            }
+        }
         if (i.IsReadHandleOk() || i.IsWriteHandleOk())
         {
             Fs.SavedDentryRW![this] = (i.IsReadHandleOk(), i.IsWriteHandleOk());
@@ -633,7 +642,7 @@ internal sealed partial class Dentry
                     NegativeChildren--;
                     continue;
                 }
-                child.PrepareSaveRecursive(ctx);
+                child.PrepareSaveRecursive(ctx, opts);
             }
         }
     }
