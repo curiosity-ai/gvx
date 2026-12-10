@@ -159,8 +159,7 @@ func (c *sysCtx) Switch(_ context.Context, _ platform.MemoryManager, ac *arch.Co
 		c.pending = nil
 		c.awaitingRet = true
 		c.mu.Unlock()
-		r := &ac.StateData().Regs
-		r.Rax, r.Orig_rax, r.Rdi, r.Rsi, r.Rdx, r.R10, r.R8, r.R9 = p[0], p[0], p[1], p[2], p[3], p[4], p[5], p[6]
+		sysSetCall(&ac.StateData().Regs, p)
 		return nil, hostarch.NoAccess, nil
 	}
 	c.waiting = true
@@ -415,7 +414,7 @@ func newSysFixtureOpts(t *testing.T, w *bufio.Writer, bubble bool) *sysFixture {
 		t.Fatalf("PrepareVDSO: %v", err)
 	}
 	tk := kernel.NewTimekeeper()
-	paramsRange, err := mf.Allocate(hostarch.PageSize, pgalloc.AllocOpts{Kind: usage.System})
+	paramsRange, err := mf.Allocate(uint64(hostarch.PageSize), pgalloc.AllocOpts{Kind: usage.System})
 	if err != nil {
 		t.Fatalf("Allocate: %v", err)
 	}
@@ -502,7 +501,7 @@ func newSysFixtureOpts(t *testing.T, w *bufio.Writer, bubble bool) *sysFixture {
 	f.run(1, func(t *kernel.Task) {
 		mm := t.MemoryManager()
 		stack, err := mm.MMap(t, memmap.MMapOpts{
-			Length:   16 * hostarch.PageSize,
+			Length:   uint64(16 * hostarch.PageSize),
 			Private:  true,
 			Perms:    hostarch.ReadWrite,
 			MaxPerms: hostarch.AnyAccess,
@@ -510,9 +509,9 @@ func newSysFixtureOpts(t *testing.T, w *bufio.Writer, bubble bool) *sysFixture {
 		if err != nil {
 			f.t.Fatalf("MMap: %v", err)
 		}
-		t.Arch().SetStack(uintptr(stack + 16*hostarch.PageSize))
+		t.Arch().SetStack(uintptr(stack) + 16*hostarch.PageSize)
 		if _, err := mm.MMap(t, memmap.MMapOpts{
-			Length:   scratchPages * hostarch.PageSize,
+			Length:   uint64(scratchPages * hostarch.PageSize),
 			Addr:     scratchAddr,
 			Fixed:    true,
 			Private:  true,
