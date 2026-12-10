@@ -243,7 +243,8 @@ public static class State
         try
         {
             // Kernel.SaveTo owns and closes the files even when it throws.
-            a.Kernel.SaveTo(a.Kernel.SupervisorContext(), a.Writer, pagesMetadata, pagesFile, a.Opts.AppMFExcludeCommittedZeroPages, a.Opts.Resume, a.Opts.GraphEngine, a.Opts.FSSaveOpts);
+            a.Kernel.SaveTo(a.Kernel.SupervisorContext(), a.Writer, pagesMetadata, pagesFile, a.Opts.AppMFExcludeCommittedZeroPages, a.Opts.Resume, a.Opts.GraphEngine, a.Opts.FSSaveOpts,
+                new Gvx.Sentry.Vfs.PrepareSaveOptions { ValidateMetadata = a.Opts.ValidateMetadata });
             return null;
         }
         catch (Exception e) when (e is Gvx.State.StateException or IOException or InvalidOperationException or NotSupportedException)

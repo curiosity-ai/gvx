@@ -2109,7 +2109,7 @@ func kernelSave(t *testing.T, f *kernelFixture) []byte {
 	kernelSortCgroupSlots(f.k)
 	var b bytes.Buffer
 	graph := false
-	if err := f.k.SaveTo(f.k.SupervisorContext(), kernelNopWriteCloser{&b}, nil, nil, false, true, nil, vfs.PrepareSaveOptions{}, &graph); err != nil {
+	if err := f.k.SaveTo(f.k.SupervisorContext(), kernelNopWriteCloser{&b}, nil, nil, false, true, nil, vfs.PrepareSaveOptions{ValidateMetadata: kernelGoferValidate[f]}, &graph); err != nil {
 		t.Fatalf("SaveTo: %v", err)
 	}
 	return b.Bytes()

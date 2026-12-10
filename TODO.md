@@ -41,7 +41,7 @@ Agreed with the owner: Linux first, then macOS and Windows. Android is out of sc
 5. **Remaining features** as needed: cgroup limit enforcement, GPU and TPU proxies, WireGuard netlink (done but for link save and restore).
 
 ## 4. Package Checklist
-Ported: 365 of 371 packages, 823641 of 911460 non-test Go lines (90.37%).
+Ported: 366 of 371 packages, 824039 of 911460 non-test Go lines (90.41%).
 
 ### Level 0
 
@@ -447,7 +447,7 @@ Ported: 365 of 371 packages, 823641 of 911460 non-test Go lines (90.37%).
 - [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux amd64 engine with usertrap State, Windows host engine, pure logic); remaining: arm64 engine paths, Switch benchmark gate, engine runs on Windows CI`
 - [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
 - [x] `pkg/sentry/socket/netstack/packetmmap` (885 lines): `Gvx.Sentry/Socket/Netstack/Packetmmap/`
-- [ ] `pkg/sentry/state` (398 lines): partial, `Gvx.Control/Sentry/State/State.cs (SaveOpts.Save with pages files and filesystem bundles, save status, and BeforeResume); remaining: SaveOpts.ValidateMetadata does not reach the filesystems (Go passes vfs.PrepareSaveOptions to PrepareSave, where the gofer refreshes the metadata of regular files whose cached metadata is not authoritative)`
+- [x] `pkg/sentry/state` (398 lines): `Gvx.Control/Sentry/State/State.cs (SaveOpts.Save with pages files and filesystem bundles, save status, BeforeResume, and ValidateMetadata, which reaches the gofer's PrepareSave through Gvx.Sentry/Vfs/PrepareSaveOptions.cs)`
 - [x] `runsc` (68 lines): `tools/Gvx.Runsc.Cli/ (Maincli.Main after Coretagprime.Prime)`
 
 ### Level 22

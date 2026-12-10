@@ -119,6 +119,13 @@ internal static class KernelSaveScenario
             "sock fread 2 4", "fs open 0 new.txt 0x42", "sock fwrite 3 6869", "fs symlink 0 sl file", "fs mkdir 0 newdir 0o755",
             "fs open 0 gone 0x42", "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
         ],
+        // A remote revalidating gofer mount whose files the server changes
+        // before a save that validates metadata (kernel_savevalidate_test.go).
+        "gofervalidate" =>
+        [
+            "gofer rmount", "fs open 0 dir 0x10000", "fs open 0 file 0", "fs open 0 dir/f2 0", "fs stat 0 f2", "fs stat 0 ../file",
+            "gofer touch 0 file 7a7a7a", "gofer touch 0 dir/f2 6e6577206c6f6e67657220646174612121", "gofer savevalidate",
+        ],
         "goferdirect" =>
         [
             "gofer dmount", "fs open 0 hfile 0x2", "sock fwrite 0 414243", "fs open 0 hdir 0x10000", "fs open 0 hdir/inner 0", "sock fread 2 1",
@@ -428,6 +435,7 @@ internal static class KernelSaveScenario
             "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs getdents 1", "fs stat 1 f2", "fs readlink 1 ../sl", "sock fwrite 3 21",
             "fs openat 1 ../new.txt 0", "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../newdir", "fs stat 1 ../gone",
         ],
+        "gofervalidate" => ["sock fread 1 32", "sock fread 2 32", "fs stat 0 f2", "fs stat 0 ../file"],
         "goferdirect" =>
         [
             "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs stat 1 inner", "fs readlink 1 ../sl", "sock fwrite 3 21",
@@ -1006,7 +1014,7 @@ internal static class KernelSaveScenario
         {
             var w = new MemoryStream();
             KernelSaveExt4.FreezeDiskClocks(f);
-            f.K.SaveTo(f.K.SupervisorContext(), w, graphEngine);
+            f.K.SaveTo(f.K.SupervisorContext(), w, graphEngine, vfsOpts: KernelSaveGofer.SaveOptions(f));
             return w.ToArray();
         }
         finally
