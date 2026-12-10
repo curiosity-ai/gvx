@@ -27,7 +27,7 @@ public class Endpoint : ILinkEndpoint, IGSOEndpoint, INetworkDispatcher
         _embedder = embedder;
     }
 
-    private INetworkDispatcher? Dispatcher()
+    internal INetworkDispatcher? Dispatcher()
     {
         _mu.RLock();
         INetworkDispatcher? d = _dispatcher;

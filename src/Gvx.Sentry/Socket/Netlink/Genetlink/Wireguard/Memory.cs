@@ -68,7 +68,7 @@ public static partial class Wireguard
 /// The public keys of the peers of a device in the order of their creation
 /// (Go: peerSet). A dump follows that order.
 /// </summary>
-internal sealed class PeerSet
+internal sealed partial class PeerSet
 {
     private ulong _next;
     private readonly Dictionary<WgKey, ulong> _seq = [];

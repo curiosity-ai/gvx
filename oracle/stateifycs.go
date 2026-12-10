@@ -407,6 +407,14 @@ func (g *smGen) emitType(b *bytes.Buffer, t *smType) error {
 			init = fmt.Sprintf(" = new %s[%d];", strings.TrimSuffix(elem, "?"), at.Len())
 			if strings.HasSuffix(elem, "?") {
 				init = fmt.Sprintf(" = new %s?[%d];", strings.TrimSuffix(elem, "?"), at.Len())
+			} else if containsAttr(attrs, "InlineElements") {
+				// Inline objects exist before the decoder reaches the
+				// array, so pointers into it (veth's endpoints) find them.
+				news := make([]string, at.Len())
+				for i := range news {
+					news[i] = "new()"
+				}
+				init = " = [" + strings.Join(news, ", ") + "];"
 			}
 		} else if strings.Contains(strings.Join(attrs, ","), "Inline]") || containsAttr(attrs, "Inline") {
 			init = " = new();"

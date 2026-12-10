@@ -154,6 +154,14 @@ func Graphs() []Graph {
 		// Map keys that are arrays (wireguard's peerSet.seq).
 		r.X = &Extra{Keys: map[[4]uint8]uint64{{1, 2, 3, 4}: 7, {}: 0, {255, 0, 0, 9}: 1 << 40}}
 	})
+	add("inlinearray", 1, func(r *Root) {
+		// A pointer into an array field of objects, saved before the array
+		// (veth's endpoints).
+		x := &Extra{}
+		x.Two[1].S = "t1"
+		x.TwoP = &x.Two[1]
+		r.X = x
+	})
 	return gs
 }
 

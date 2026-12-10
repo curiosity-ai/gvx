@@ -688,7 +688,8 @@ public readonly struct LinkAddress : IEquatable<LinkAddress>
     public static LinkAddress GetRandMacAddr()
     {
         Span<byte> mac = stackalloc byte[6];
-        RandomNumberGenerator.Fill(mac);
+        // Go reads pkg/rand, whose source tests replace.
+        Gvx.Rand.Read(mac);
         mac[0] &= unchecked((byte)~0x1);
         mac[0] |= 0x2;
         return new LinkAddress(mac);

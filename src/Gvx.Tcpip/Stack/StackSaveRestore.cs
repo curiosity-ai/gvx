@@ -5,8 +5,8 @@
 // route_xplat.go). Gvx.Sentry converts the stack to the checkpoint state
 // model (Socket/Netstack/TcpipStateSave.cs).
 //
-// The neighbor entries of preserved NICs are not saved or restored yet:
-// Restore rejects a preserved NIC that has link address resolvers.
+// The neighbor entries of preserved NICs are saved and restored, except
+// incomplete ones, whose waiting packets the port does not save.
 
 using Gvx.MathRand;
 using TcpipRoute = Gvx.Tcpip.Route;
@@ -227,11 +227,27 @@ public sealed partial class Stack
             {
                 _routeMu.RUnlock();
             }
+            // Go moves the packets that wait for a resolution into their
+            // entries; the port saves no entry that waits for one.
             foreach (Nic nic in PreservedNICs.Values)
             {
-                if (nic.LinkAddrResolvers.Count != 0)
+                foreach (LinkResolver r in nic.LinkAddrResolvers.Values)
                 {
-                    throw new NotSupportedException("the neighbor entries of preserved NICs are not saved by the port");
+                    r.Neigh.Mu.RLock();
+                    try
+                    {
+                        foreach (NeighborCacheEntry e in r.Neigh.Cache.Values)
+                        {
+                            if (e.Neigh.State == NeighborState.Incomplete)
+                            {
+                                throw new NotSupportedException("incomplete neighbor entries of preserved NICs are not saved by the port");
+                            }
+                        }
+                    }
+                    finally
+                    {
+                        r.Neigh.Mu.RUnlock();
+                    }
                 }
             }
             if (!_removeConf)
@@ -271,6 +287,26 @@ public sealed partial class Stack
         ProtocolsStarted = false;
     }
 
+    /// <summary>
+    /// Runs f, which builds a loaded object, with a throwaway insecure random
+    /// source: Go decodes loaded NICs and draws nothing, so the stack's source
+    /// must give later NICs the values Go's gives them. Restore hands the
+    /// stack's source to the loaded endpoints again.
+    /// </summary>
+    internal T WithoutRandomDraws<T>(Func<T> f)
+    {
+        GoRand rng = _insecureRNG;
+        _insecureRNG = new GoRand(new GoSource(0));
+        try
+        {
+            return f();
+        }
+        finally
+        {
+            _insecureRNG = rng;
+        }
+    }
+
     /// <summary>Resets the stack's NICs and ID generator (ResetConfig).</summary>
     public void ResetConfig()
     {
@@ -306,6 +342,8 @@ public sealed partial class Stack
                 }
                 _nics[id] = nic;
                 NicsChanged();
+                NICID closedID = id;
+                nic.Link.SetOnCloseAction(() => RemoveNIC(closedID));
                 nic.ClearPacketEndpoints();
                 foreach (INetworkEndpoint ep in nic.NetworkEndpoints.Values)
                 {
@@ -317,11 +355,40 @@ public sealed partial class Stack
             }
             preservedRoutes = PreservedRoutes;
             PreservedRoutes = null;
+            // Go: the neighbor caches get the stack's random source, and the
+            // entries whose state runs a timer start it again.
             foreach (Nic nic in _nics.Values)
             {
-                if (nic.LinkAddrResolvers.Count != 0 && PreservedNICs.ContainsValue(nic))
+                foreach (LinkResolver r in nic.LinkAddrResolvers.Values)
                 {
-                    throw new NotSupportedException("the neighbor entries of preserved NICs are not restored by the port");
+                    r.Neigh.State.SetRNG(_insecureRNG);
+                    r.Neigh.Mu.Lock();
+                    try
+                    {
+                        foreach (NeighborCacheEntry e in r.Neigh.Cache.Values)
+                        {
+                            e.Mu.Lock();
+                            try
+                            {
+                                switch (e.Neigh.State)
+                                {
+                                    case NeighborState.Reachable or NeighborState.Delay or NeighborState.Probe:
+                                        e.SetStateLocked(e.Neigh.State);
+                                        break;
+                                    case NeighborState.Incomplete:
+                                        throw new NotSupportedException("incomplete neighbor entries of preserved NICs are not restored by the port");
+                                }
+                            }
+                            finally
+                            {
+                                e.Mu.Unlock();
+                            }
+                        }
+                    }
+                    finally
+                    {
+                        r.Neigh.Mu.Unlock();
+                    }
                 }
             }
         }
@@ -382,6 +449,7 @@ public sealed partial class Stack
             {
                 _nics[id] = n;
                 NicsChanged();
+                n.Link.SetOnCloseAction(() => RemoveNIC(id));
             }
             return false;
         }
@@ -393,6 +461,10 @@ public sealed partial class Stack
         if (n.IsLoopback())
         {
             _loopbackNIC = n;
+        }
+        else if (ExternalNetworkingDisabled)
+        {
+            n.Disable();
         }
         while (_nicIDGen < (int)id)
         {

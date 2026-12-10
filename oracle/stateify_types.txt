@@ -624,3 +624,8 @@ pkg/sentry/kernel/msgqueue.Message
 *pkg/sentry/fsimpl/hostfs.dirFD
 *pkg/sentry/socket/netstack/packetmmap.Endpoint
 *pkg/sentry/socket/netlink/genetlink/wireguard.linkEndpoint
+*pkg/tcpip/link/veth.Endpoint
+*pkg/sentry/socket/netstack.hostFilterEndpoint
+*pkg/tcpip/link/packetsocket.Endpoint
+*pkg/tcpip/link/ethernet.Endpoint
+*pkg/sentry/socket/netstack.vethLink

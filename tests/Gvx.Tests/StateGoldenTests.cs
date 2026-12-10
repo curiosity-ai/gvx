@@ -260,6 +260,13 @@ internal static class StateGraphs
             var keys = new Dictionary<byte[], ulong> { [new byte[4]] = 0, [[255, 0, 0, 9]] = 1UL << 40, [[1, 2, 3, 4]] = 7 };
             g["arraykeys"] = new Root { X = new Extra { Keys = keys } };
         }
+        {
+            // A pointer into an array field of objects (veth's endpoints).
+            var x = new Extra();
+            x.Two[1].S = ByteString.FromString("t1");
+            x.TwoP = x.Two[1];
+            g["inlinearray"] = new Root { X = x };
+        }
         return g;
     }
 
@@ -496,7 +503,8 @@ internal sealed class StateDump
                     ("Pods", () => Slice(x.Pods, c => Fields(("R", () => I(c.R))))),
                     ("Ints", () => Slice(x.Ints, I)), ("U16", () => Slice(x.U16, v => U(v))),
                     ("Q", () => Class(x.Q)), ("Sq", () => Class(x.Sq)),
-                    ("Keys", () => Map(x.Keys, (d, k) => d.Elems(k, v => d.U(v)), (d, v) => d.U(v))));
+                    ("Keys", () => Map(x.Keys, (d, k) => d.Elems(k, v => d.U(v)), (d, v) => d.U(v))),
+                    ("TwoP", () => Class(x.TwoP)), ("Two", () => Elems(x.Two, Class)));
                 break;
             case WaitNode w:
                 Fields(("Name", () => Str(w.Name)), ("Other", () => Class(w.Other)));

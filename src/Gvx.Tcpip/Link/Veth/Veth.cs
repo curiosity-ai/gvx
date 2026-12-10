@@ -91,6 +91,36 @@ public sealed class Endpoint : ILinkEndpoint, IGSOEndpoint
         return (a, b);
     }
 
+    /// <summary>The peer, the pair, the dispatcher, and the link address, for checkpoints.</summary>
+    internal (Endpoint Peer, VethPair Veth, INetworkDispatcher? Dispatcher, LinkAddress LinkAddr) SaveFields()
+    {
+        _mu.RLock();
+        try
+        {
+            return (_peer, _veth, _dispatcher, _linkAddr);
+        }
+        finally
+        {
+            _mu.RUnlock();
+        }
+    }
+
+    /// <summary>
+    /// A loaded pair without its backlog, which Restore starts (Go: the
+    /// stateify load of veth and its endpoints).
+    /// </summary>
+    internal static (Endpoint, Endpoint) LoadPair(uint mtu, bool closed, LinkAddress a, LinkAddress b)
+    {
+        var veth = new VethPair { Mtu = mtu, Closed = closed };
+        var ea = new Endpoint(veth, a);
+        var eb = new Endpoint(veth, b);
+        ea._peer = eb;
+        eb._peer = ea;
+        veth.Endpoints[0] = ea;
+        veth.Endpoints[1] = eb;
+        return (ea, eb);
+    }
+
     internal Action? TakeOnCloseAction()
     {
         _mu.Lock();

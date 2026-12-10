@@ -27,6 +27,8 @@ g0t2 = type statefixture.Extra {
 	8: Q,
 	9: Sq,
 	10: Keys,
+	11: TwoP,
+	12: Two,
 }
 g0t3 = type statefixture.Leaf {
 	0: Int,
@@ -88,6 +90,10 @@ g0r2 = struct[g0t2=statefixture.Extra]{
 		Side: 9,
 	},
 	Keys: nil,
+	TwoP: nil,
+	Two: [
+		... (2 zeros),
+	],
 }
 g0r3 = [
 	struct[g0t3=statefixture.Leaf]{

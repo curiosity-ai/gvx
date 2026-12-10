@@ -216,7 +216,22 @@ internal static class TcpipSave
             }
             if (st.PreservedRoutes is { } routes)
             {
-                m.preservedRoutes = routes.Select(r => Route(r)).ToArray();
+                // Go's beforeSave appends the routes one at a time; the saved
+                // backing array has append's capacity (a Route is 152 bytes).
+                long cap = 0;
+                for (int i = 0; i < routes.Count; i++)
+                {
+                    if (i == cap)
+                    {
+                        cap = GoSliceGrowth.Cap(cap, i + 1, 152, false);
+                    }
+                }
+                var arr = new MT.Route[cap];
+                for (int i = 0; i < routes.Count; i++)
+                {
+                    arr[i] = Route(routes[i]);
+                }
+                m.preservedRoutes = new GoSlice<MT.Route>(arr, routes.Count);
             }
             m.cleanupEndpoints = [];
             lock (st._cleanupEndpointsMu)
@@ -493,11 +508,11 @@ internal static class TcpipSave
         {
             m.networkEndpoints[(uint)p] = s.Iface(ep);
         }
-        if (n.LinkAddrResolvers.Count != 0)
-        {
-            throw new StateException("NIC link address resolvers are not saved by the port");
-        }
         m.linkAddrResolvers = [];
+        foreach ((NetworkProtocolNumber p, LinkResolver r) in n.LinkAddrResolvers)
+        {
+            m.linkAddrResolvers[(uint)p] = LinkResolverModel(s, r, m);
+        }
         m.duplicateAddressDetectors = [];
         foreach ((NetworkProtocolNumber p, IDuplicateAddressDetector d) in n._duplicateAddressDetectors)
         {
@@ -525,6 +540,109 @@ internal static class TcpipSave
         m.Primary = n.Primary is null ? null : Nic(s, n.Primary);
         m.experimentIPOptionEnabled = n._experimentIPOptionEnabled;
         m.allowExternalIPv4LoopbackTraffic = n._allowExternalIPv4LoopbackTraffic;
+        return m;
+    }
+
+    // ---- Neighbors ----
+
+    private static MS.LinkResolver LinkResolverModel(ModelSaver s, LinkResolver r, MS.Nic nic)
+    {
+        if (s.TryGet(r, out MS.LinkResolver m))
+        {
+            return m;
+        }
+        m = s.Add(r, new MS.LinkResolver());
+        m.resolver = s.Iface(r.Resolver);
+        NeighborCache c = r.Neigh;
+        MS.NeighborCache mc = s.Add(c, m.neigh);
+        mc.nic = nic;
+        mc.state = NudStateModel(s, c.State);
+        mc.linkRes = s.Iface(c.LinkRes);
+        c.Mu.RLock();
+        try
+        {
+            mc.mu.cache = [];
+            foreach ((Address a, NeighborCacheEntry e) in c.Cache)
+            {
+                mc.mu.cache[Addr(a)] = NeighborEntryModel(s, e, mc);
+            }
+            mc.mu.dynamic = new MS.DynamicCacheEntry
+            {
+                lru = new MS.NeighborEntryList
+                {
+                    head = c.Lru.Front() is { } h ? NeighborEntryModel(s, h, mc) : null,
+                    tail = c.Lru.Back() is { } t ? NeighborEntryModel(s, t, mc) : null,
+                },
+                count = c.DynamicCount,
+            };
+        }
+        finally
+        {
+            c.Mu.RUnlock();
+        }
+        return m;
+    }
+
+    private static MS.NUDState NudStateModel(ModelSaver s, NUDState st)
+    {
+        if (s.TryGet(st, out MS.NUDState m))
+        {
+            return m;
+        }
+        var f = st.SaveFields();
+        return s.Add(st, new MS.NUDState
+        {
+            clock = s.Iface(st.Clock()),
+            mu = new MS.NudStateMu
+            {
+                config = Nud(f.Config),
+                reachableTime = f.ReachableTime.Nanoseconds(),
+                expiration = Mono(f.Expiration),
+                prevBaseReachableTime = f.PrevBaseReachableTime.Nanoseconds(),
+                prevMinRandomFactor = f.PrevMinRandomFactor,
+                prevMaxRandomFactor = f.PrevMaxRandomFactor,
+            },
+        });
+    }
+
+    // The model of a neighbor entry; the caller holds the cache's lock.
+    private static MS.NeighborEntry_ NeighborEntryModel(ModelSaver s, NeighborCacheEntry e, MS.NeighborCache cache)
+    {
+        if (s.TryGet(e, out MS.NeighborEntry_ m))
+        {
+            return m;
+        }
+        m = s.Add(e, new MS.NeighborEntry_ { cache = cache, nudState = NudStateModel(s, e.NudStateValue) });
+        e.Mu.RLock();
+        try
+        {
+            if (e.Neigh.State == NeighborState.Incomplete)
+            {
+                throw new StateException("incomplete neighbor entries are not saved by the port");
+            }
+            m.mu = new MS.NeighborEntryMu
+            {
+                neigh = new MS.NeighborEntry
+                {
+                    Addr = Addr(e.Neigh.Addr),
+                    LinkAddr = e.Neigh.LinkAddr.Length == 0 ? default : new ByteString(e.Neigh.LinkAddr.AsSpan().ToArray()),
+                    State = (byte)e.Neigh.State,
+                    UpdatedAt = Mono(e.Neigh.UpdatedAt),
+                },
+                isRouter = e.IsRouter,
+                timer = new MS.Timer { done = e.Timer is { } t ? new GoBox<bool> { Value = t.Done } : null },
+                localAddr = Addr(e.LocalAddr),
+            };
+        }
+        finally
+        {
+            e.Mu.RUnlock();
+        }
+        m.neighborEntryEntry = new MS.NeighborEntryEntry
+        {
+            next = e.Links.Next is { } nx ? NeighborEntryModel(s, nx, cache) : null,
+            prev = e.Links.Prev is { } pv ? NeighborEntryModel(s, pv, cache) : null,
+        };
         return m;
     }
 
