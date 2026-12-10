@@ -1450,6 +1450,17 @@ var kernelSaveScenarios = []struct {
 		"fs getxattr 1 lf system.posix_acl_access",
 		"fs stat 1 lf",
 	}},
+	// A per-link sysctl that lives in the netstack's extension state:
+	// conf/lo/route_localnet (ipv4 martian_xplat.go).
+	{"procsysconf", []string{
+		"fs mount proc",
+		"fs open 0 sys/net/ipv4/conf/lo 0x10000",
+		"fs open 0 sys/net/ipv4/conf/lo/route_localnet 0x2",
+		"sock fwrite 1 31",
+	}, []string{
+		"fs openat 0 route_localnet 0",
+		"sock fread 2 16",
+	}},
 	// A host pipe buffer that a save drained and the application then
 	// partly read: the next save keeps the slice from the unread byte.
 	{"hostpart", []string{
@@ -1466,7 +1477,7 @@ var kernelSaveScenarios = []struct {
 
 // kernelSaveNet names the scenarios whose root network namespace holds a
 // netstack (kernelLoNetNS); the others have none.
-var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true, "procconf": true, "sysdev": true}
+var kernelSaveNet = map[string]bool{"netlo": true, "netudp": true, "nettcp": true, "procnet": true, "neterrq": true, "procsys": true, "procconf": true, "sysdev": true, "procsysconf": true}
 
 func TestGoldenKernelSave(t *testing.T) {
 	dir := os.Getenv("GVX_GOLDEN_KERNELSAVE")

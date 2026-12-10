@@ -626,6 +626,10 @@ public sealed partial class Sandbox
         {
             out_.Add((pl.QuiesceForSave, () => pl.ResumeAfterSave() is { } e ? new GvxException(e.Message) : null));
         }
+        if (_wgEndpoint is { } wg)
+        {
+            out_.Add((wg.QuiesceForSave, () => wg.ResumeAfterSave() is { } e ? new GvxException(e.Message) : null));
+        }
         return out_;
     }
 
@@ -653,6 +657,7 @@ public sealed partial class Sandbox
     internal void CheckpointCore(CancellationToken ct, CheckpointOptions opts, Action<byte[], byte[], byte[], byte[]>? stream)
     {
         GvxStateModel.Register();
+        CheckHttpProxyCheckpoint();
         CheckEphemeralCheckpointGuard();
         CheckExtensionCheckpointGuard();
         CheckpointBundleFiles? files;

@@ -62,6 +62,7 @@ public static class Cli
             help.Register(cmd);
         }
         Config.RegisterFlags(commandLine);
+        Gvx.Runsc.Gofer.Net.RunscHttpProxy.RegisterFlags(commandLine);
         if (commandLine.Lookup(VersionFlagName) is null)
         {
             commandLine.Bool(VersionFlagName, false, "show version and exit.");
@@ -91,6 +92,7 @@ public static class Cli
         try
         {
             conf = Config.NewFromFlags(commandLine);
+            Gvx.Runsc.Gofer.Net.RunscHttpProxy.Configure(conf);
         }
         catch (Exception e) when (e is RunscException or ConfigException)
         {

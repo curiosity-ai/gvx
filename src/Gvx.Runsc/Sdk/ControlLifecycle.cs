@@ -36,6 +36,10 @@ public sealed partial class Sandbox
         {
             out_.Add((pl.QuiesceForSave, () => _ = pl.ResumeAfterSave()));
         }
+        if (_wgEndpoint is { } wg)
+        {
+            out_.Add((wg.QuiesceForSave, () => _ = wg.ResumeAfterSave()));
+        }
         return out_;
     }
 

@@ -9,6 +9,7 @@
     <ProjectReference Include="..\Gvx.Buffer\Gvx.Buffer.csproj" />
     <ProjectReference Include="..\Gvx.Interop\Gvx.Interop.csproj" />
     <ProjectReference Include="..\Gvx.Tcpip\Gvx.Tcpip.csproj" />
+    <ProjectReference Include="..\Gvx.Wireguard\Gvx.Wireguard.csproj" />
     <ProjectReference Include="..\Gvx.Sentry\Gvx.Sentry.csproj" />
   </ItemGroup>
 

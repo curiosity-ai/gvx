@@ -30,6 +30,7 @@ var hostEchos = new List<string>();
 var publishUnix = new List<string>();
 var hostDials = new List<string>();
 string controlSock = "";
+string wgPeer = "";
 string restoreDir = "";
 int delayMS = 0;
 Gvx.GvxControl.NetConn? ctlConn = null;
@@ -42,6 +43,7 @@ void Fail(string stage, string message)
     ExtRecorder.Print(stderr);
     stderr.Write(Encoding.UTF8.GetBytes($"gvxbootdriver: {stage}: {message}\n"));
     stderr.Flush();
+    WgPeer.Stop();
     Environment.Exit(125);
 }
 
@@ -69,7 +71,7 @@ while (i < args.Length)
         name = name[..eq];
     }
     i++;
-    bool isBool = name is "lockdown" or "readonly-root" or "stdin" or "reset-volume-dir";
+    bool isBool = name is "lockdown" or "readonly-root" or "stdin" or "reset-volume-dir" or "tty";
     if (isBool)
     {
         bool b = value is null || value == "true";
@@ -83,6 +85,9 @@ while (i < args.Length)
                 break;
             case "reset-volume-dir":
                 resetVolumeDir = b;
+                break;
+            case "tty":
+                cfg.TTY = b;
                 break;
             default:
                 stdin = b;
@@ -122,6 +127,7 @@ while (i < args.Length)
         case "restore": restoreDir = value; break;
         case "delay": delayMS = int.Parse(value, System.Globalization.CultureInfo.InvariantCulture); break;
         case "control": controlSock = value; break;
+        case "wg-peer": wgPeer = value; break;
         case "ctl": ctlCalls.Add(value); break;
         case "ext": (cfg.Extensions ??= []).Add(ExtRecorder.Parse(value)); break;
         default: Fail("flags", $"flag provided but not defined: -{name}"); break;
@@ -178,6 +184,19 @@ foreach ((List<string> specs, string stage, Func<string, Mount> parse) in new (L
         {
             Fail(stage, e.Message);
         }
+    }
+}
+
+if (wgPeer.Length != 0)
+{
+    try
+    {
+        cfg.WireGuardConfigPath = WgPeer.Start(wgPeer);
+        cfg.NetworkMode = NetworkMode.WireGuard;
+    }
+    catch (Exception e) when (e is InvalidOperationException or IOException or System.ComponentModel.Win32Exception)
+    {
+        Fail("wg-peer", e.Message);
     }
 }
 
@@ -298,6 +317,7 @@ if (Environment.GetEnvironmentVariable("GVXBOOT_ALLOC_REPORT") == "1")
     stderr.Write(Encoding.UTF8.GetBytes($"gvxbootdriver: allocated {GC.GetTotalAllocatedBytes(true)} bytes\n"));
 }
 stderr.Flush();
+WgPeer.Stop();
 Environment.Exit(code);
 return code;
 

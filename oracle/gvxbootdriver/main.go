@@ -45,6 +45,7 @@ func main() {
 		memory       = flag.String("memory", "", "memory limit")
 		readOnlyRoot = flag.Bool("readonly-root", false, "read-only root")
 		stdin        = flag.Bool("stdin", false, "pass the driver stdin to the guest")
+		tty          = flag.Bool("tty", false, "give the guest a console (Config.TTY)")
 		volumeDir    = flag.String("volume-dir", "", "directory of named volumes (Config.VolumeDir)")
 		resetVolDir  = flag.Bool("reset-volume-dir", false, "remove -volume-dir before booting")
 		rootVolume   = flag.String("root-volume", "", "persistent root volume (Config.RootVolume)")
@@ -61,6 +62,7 @@ func main() {
 		publishUnix  listFlag
 		hostDials    listFlag
 		controlSock  = flag.String("control", "", "serve the control protocol on this Unix socket (Config.ControlListener)")
+		wgPeer       = flag.String("wg-peer", "", "network mode wg against the oracle/wgpeer binary at this path, started with fixed keys (see wg.go)")
 		ctlCalls     listFlag
 		exts         listFlag
 	)
@@ -94,6 +96,7 @@ func main() {
 		RootVolume:          *rootVolume,
 		CheckpointDir:       *ckptDir,
 	}
+	cfg.TTY = *tty
 	if *stdin {
 		cfg.Stdin = os.Stdin
 	}
@@ -103,6 +106,7 @@ func main() {
 	fail := func(stage string, err error) {
 		printExtEvents()
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: %s: %v\n", stage, err)
+		wgStop()
 		os.Exit(125)
 	}
 	if *resetVolDir && *volumeDir != "" {
@@ -137,6 +141,15 @@ func main() {
 			fail("volume", err)
 		}
 		cfg.Mounts = append(cfg.Mounts, m)
+	}
+	if *wgPeer != "" {
+		path, stop, err := startWGPeer(*wgPeer)
+		if err != nil {
+			fail("wg-peer", err)
+		}
+		wgStop = stop
+		cfg.NetworkMode = gvx.NetModeWireGuard
+		cfg.WireGuardConfigPath = path
 	}
 	for _, s := range unixFwds {
 		uf, err := gvx.ParseUnixForward(s)
@@ -233,6 +246,7 @@ func main() {
 		runtime.ReadMemStats(&ms)
 		fmt.Fprintf(os.Stderr, "gvxbootdriver: allocated %d bytes in %d objects\n", ms.TotalAlloc, ms.Mallocs)
 	}
+	wgStop()
 	os.Exit(code)
 }
 

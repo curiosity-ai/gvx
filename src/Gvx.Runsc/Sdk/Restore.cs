@@ -4,8 +4,9 @@
 // activateRestoredStdio of kernel_runner.go and boot_stdio.go.
 //
 // The restore loads the kernel that a C# Checkpoint saved. Mounts whose
-// filesystems the port does not save (hostfs binds and hostfs volumes,
-// rpcfs) fail at save time; ServeMounts are not ported
+// filesystems the port does not save (hostfs binds and hostfs volumes) fail
+// at save time. rpcfs mounts restore detached, or attached to the client of
+// a ServeMount; ServeMounts that name only a host path are not ported
 // (docs/port/divergences.md).
 
 using Gvx.Errors;
@@ -102,6 +103,17 @@ public sealed partial class Sandbox
                     _netStack.Close();
                 }
                 break;
+            case NetworkMode.WireGuard:
+                if (_wgEndpoint is null)
+                {
+                    throw new GvxException("gvx: WireGuard endpoint is nil during restore");
+                }
+                if (_wgEndpoint.AttachRestoredStack(restored) is { } werr)
+                {
+                    throw new GvxException($"gvx: attach restored WireGuard stack: {werr.Message}");
+                }
+                Rebind();
+                break;
             case NetworkMode.Link:
                 if (_packetLink is null)
                 {
@@ -151,6 +163,11 @@ public sealed partial class Sandbox
             {
                 throw GvxErrors.Errorf($"{GvxErrors.ErrInvalidConfig.Message}: RestoreOptions.Dir is empty", GvxErrors.ErrInvalidConfig);
             }
+            if (cfg.HttpProxy is not null)
+            {
+                // C#-only: checkpoints never run with the proxy, so no bundle carries its state.
+                throw GvxErrors.Errorf($"{GvxErrors.ErrInvalidConfig.Message}: the HTTP egress proxy cannot apply to Restore", GvxErrors.ErrInvalidConfig);
+            }
             string profile = GvxSdk.ParseCPUProfile(cfg.CPUProfile);
             if (profile != CPUProfile.Host)
             {
@@ -188,9 +205,12 @@ public sealed partial class Sandbox
                 throw GvxErrors.Errorf($"{GvxErrors.ErrCheckpointManifest.Message}: root volume mismatch: bundle has {B(manifest.RootVolume)}, config has {B(cfg.RootVolume.Length != 0)}", GvxErrors.ErrCheckpointManifest);
             }
             restoreBackingRO = GvxSdk.PrepareRestoreConfigMounts(cfg, manifest, HostEnv.Current);
-            if (cfg.ServeMounts is { Count: > 0 })
+            // Go: openServeMountsForRestore opens a HostPath through the
+            // local rpcfs client (rpcfs_local.go), which needs the path API
+            // of hostfs.Workspace that the port lacks.
+            if (cfg.ServeMounts?.Exists(static sm => sm.Client is null) == true)
             {
-                throw new GvxUnportedException("Restore with ServeMounts");
+                throw new GvxUnportedException("Restore with ServeMounts that name a host path (the local rpcfs client)");
             }
             GvxSdk.ApplyHostMemoryDefaults();
         }
@@ -304,9 +324,15 @@ public sealed partial class Sandbox
             {
                 loadCtx = Gvx.Context.WithValue(loadCtx, Gvx.Sentry.Fsimpl.Ext4lite.Ext4lite.CtxRestoreVolumeMap, volMap);
             }
+            loadCtx = sb.WithRpcfsRestoreConfig(loadCtx, manifest);
             var collector = new RestoreStdioCollector();
             loadCtx = Gvx.Context.WithValue(loadCtx, RestoreContext.Collector, collector);
-            loadCtx = Gvx.Context.WithValue(loadCtx, RestoreContext.Stdio, new RestoreStdio(cfg.Stdin, cfg.Stdout, cfg.Stderr, null));
+            bool rawHost = false;
+            if (cfg.TTY || GvxSdk.IsHostTerminal(cfg.Stdin))
+            {
+                rawHost = GvxSdk.IsHostTerminal(cfg.Stdin) || GvxSdk.IsHostTerminal(cfg.Stdout);
+            }
+            loadCtx = Gvx.Context.WithValue(loadCtx, RestoreContext.Stdio, new RestoreStdio(cfg.Stdin, cfg.Stdout, cfg.Stderr, rawHost));
 
 
             var asyncMFLoader = new AsyncMFLoader(loadCtx, new BufioReadCloser(pagesMetaFile), new IOReader(new FileReaderAt(pagesFile), 4 << 20, 1024, 4), mf);
@@ -567,7 +593,7 @@ public sealed partial class Sandbox
                 {
                     return (1, new GvxException("gvx: restored kernel has no global init process"));
                 }
-                cleanupStdio = ActivateRestoredStdio(collector);
+                cleanupStdio = ActivateRestoredStdio(tg, collector);
                 ApplyInitialKernelLimits(k);
                 if (_cfg.UnixForwards is { Count: > 0 })
                 {
@@ -605,19 +631,48 @@ public sealed partial class Sandbox
         }
     }
 
-    // Go: activateRestoredStdio without terminals. Starts the host readers of
-    // the restored stdin pumps and registers them for checkpoint quiescing.
-    private Action ActivateRestoredStdio(RestoreStdioCollector? collector)
+    // Go: activateRestoredStdio. Puts the host terminal in raw mode, starts
+    // the host readers of the restored terminals and stdin pumps, and
+    // registers them for checkpoint quiescing.
+    private Action ActivateRestoredStdio(ThreadGroup tg, RestoreStdioCollector? collector)
     {
+        List<TtyState> ttys = [];
         List<StdinPump> pumps = [];
         if (collector is not null)
         {
             lock (collector.Mu)
             {
+                ttys.AddRange(collector.Ttys);
                 pumps.AddRange(collector.Pumps);
             }
         }
+        if (tg.TTY()?.Operations is TtyState ts && !ttys.Contains(ts))
+        {
+            ttys.Add(ts);
+        }
         var cleanups = new List<Action>();
+        if (_cfg.TTY || GvxSdk.IsHostTerminal(_cfg.Stdin))
+        {
+            (Action restoreTerm, _) = GvxSdk.EnterHostRawMode(_cfg.Stdin, _cfg.Stdout);
+            cleanups.Add(restoreTerm);
+            if (ttys.Count > 0)
+            {
+                List<TtyState> resized = ttys;
+                cleanups.Add(GvxSdk.WatchHostWinch(_cfg.Stdin, _cfg.Stdout, (r, c) =>
+                {
+                    foreach (TtyState t in resized)
+                    {
+                        t.DeliverWinsize(new Gvx.Abi.Winsize { Row = r, Col = c });
+                    }
+                }));
+            }
+        }
+        foreach (TtyState t in ttys)
+        {
+            t.EnsurePumpStarted();
+            cleanups.Add(AddStdioQuiescer(t));
+            cleanups.Add(t.Stop);
+        }
         foreach (StdinPump p in pumps)
         {
             p.ActivateRestored();

@@ -447,6 +447,62 @@ internal sealed class Dispatcher
         return true;
     }
 
+    [ThreadStatic]
+    private static bool t_releasing;
+
+    /// <summary>
+    /// Processes the segments that queued while a user held ep, on the
+    /// releasing thread; UnlockUser calls it after it unlocks ep. Inside a
+    /// loopback delivery the endpoint joins the delivery's deferred work.
+    /// Returns false when the caller must hand ep to its processor: the
+    /// dispatcher is paused or closed, the endpoint is closing, or the
+    /// thread is already processing a released endpoint.
+    /// </summary>
+    /// <remarks>
+    /// Go wakes the processor goroutine, which costs a few hundred
+    /// nanoseconds; a processor here is a thread, and its wakeup costs a
+    /// host context switch. The segments go through the same
+    /// ProcessEndpoint, in queue order; the endpoint reaches its processor
+    /// when a TryLock fails or segments remain.
+    /// </remarks>
+    internal bool ProcessOnRelease(Endpoint ep, TransportEndpointID id)
+    {
+        if (InlineDelivery.Active)
+        {
+            return DeferToDelivery(ep, id);
+        }
+        // A closing endpoint's segments go to a new endpoint or draw a
+        // reset; that stays on the processor.
+        TcpState state = ep.EndpointState();
+        if (t_releasing || state == TcpState.StateError || state == TcpState.StateClose)
+        {
+            return false;
+        }
+        lock (_mu)
+        {
+            if (_paused || _closed)
+            {
+                return false;
+            }
+        }
+        t_releasing = true;
+        // Processing may send on loopback; the peer's segments then run at
+        // the end of that delivery, as with any other loopback send.
+        try
+        {
+            bool acquired = ProcessEndpoint(ep);
+            if ((!acquired || !ep.SegmentQueue.Empty()) && !ep.IsOwnedByUser())
+            {
+                SelectProcessor(id).QueueEndpoint(ep);
+            }
+        }
+        finally
+        {
+            t_releasing = false;
+        }
+        return true;
+    }
+
     private sealed class InlineWork(Dispatcher d) : IInlineWork
     {
         public void RunDeferred()

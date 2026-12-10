@@ -3,8 +3,8 @@
 // plus enginefault.go and the event hub of control_server.go.
 //
 // Linux only. Checkpoint.cs and Restore.cs hold checkpoints and restore.
-// ServeMounts and the WireGuard mode are not ported; a Config that needs
-// them fails with GvxUnportedException. The control server is in
+// ServeMounts with the local rpcfs client is not ported; a Config that needs
+// it fails with GvxUnportedException. The control server is in
 // Control*.cs.
 
 using System.Threading.Channels;
@@ -88,6 +88,8 @@ public sealed partial class Sandbox : IDisposable
     private List<SandboxMount> _mounts = [];
     private NetStack? _netStack;
     private NatForwarder? _natForwarder;
+    private WireGuardEndpoint? _wgEndpoint;
+    private ushort _wgPeerPort;
     private PortForwarder? _portForwarder;
     private BandwidthShaper? _bandwidth;
     private NATPolicy? _natPolicy;
@@ -213,6 +215,7 @@ public sealed partial class Sandbox : IDisposable
 
             sb.InitOCILayers(ct);
             sb.OpenMounts();
+            sb.InitHttpProxy();
             sb.InitNetstack();
 
             sb._memFile = GvxSdk.CreateKernelMemoryFile(0, sb._platName == "systrap");
@@ -477,6 +480,7 @@ public sealed partial class Sandbox : IDisposable
             AllowLoopbackBind = allowLoopback,
             AllowedBindAddrs = allowedBindAddrs,
             DynamicListeners = dynamicListeners,
+            OutboundUDPPorts = _cfg.NetworkMode == NetworkMode.WireGuard && _wgPeerPort != 0 ? [_wgPeerPort] : null,
         };
     }
 
@@ -731,6 +735,7 @@ public sealed partial class Sandbox : IDisposable
     private void CloseNetworking(List<Exception> errs)
     {
         _natPolicy?.Close();
+        _proxyCA?.Dispose();
         BandwidthShaper? bw = _bandwidth;
         PortForwarder? pf = _portForwarder;
         _portForwarder = null;
@@ -747,6 +752,16 @@ public sealed partial class Sandbox : IDisposable
                 errs.Add(GvxErrors.Of(nerr));
             }
             _natForwarder = null;
+        }
+
+        if (_wgEndpoint is not null)
+        {
+            if (_wgEndpoint.Close() is { } werr)
+            {
+                errs.Add(GvxErrors.Of(werr));
+            }
+            _wgEndpoint = null;
+            _netStack = null;
         }
 
         if (_packetLink is not null)

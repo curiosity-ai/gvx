@@ -266,7 +266,8 @@ public sealed class NetbackendInternalGoldenTests
                 case "validate" when f[1] == "equal":
                 {
                     WireGuardConfig c = Mk();
-                    c.PeerPublicKey = X25519.PublicKey(c.PrivateKey);
+                    c.PeerPublicKey = new byte[32];
+                    Gvx.Wireguard.Crypto.X25519.ScalarBaseMult(c.PeerPublicKey, c.PrivateKey);
                     got = $"validate equal {Convert.ToHexStringLower(c.PeerPublicKey)} -> {E(WireGuard.ValidateWireGuardConfig(c))}";
                     break;
                 }

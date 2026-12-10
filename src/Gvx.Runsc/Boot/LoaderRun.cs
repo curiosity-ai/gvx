@@ -893,7 +893,7 @@ public sealed partial class Loader
     }
 
     // Go: newRootNetworkNamespace.
-    internal static InetNamespace NewRootNetworkNamespace(Config conf, UserNamespace userns, Gvx.Sentry.Kernel.Kernel k)
+    internal static InetNamespace NewRootNetworkNamespace(Config conf, UserNamespace userns, Gvx.Sentry.Kernel.Kernel k, Gvx.Sentry.Kernel.Timekeeper? tk = null)
     {
         switch (conf.Network)
         {
@@ -906,12 +906,12 @@ public sealed partial class Loader
                     }
                     // A child network namespace cannot share the host stack.
                     // Children get the loopback-only netstack of network=none.
-                    var creator = new SandboxNetstackCreator(conf, k);
+                    var creator = new SandboxNetstackCreator(conf, k) { Clock = tk?.TcpipClock() };
                     return InetNamespace.NewRootNamespace(HostinetStack.NewStack(), creator, userns);
                 }
             case NetworkType.None or NetworkType.Sandbox:
                 {
-                    var creator = new SandboxNetstackCreator(conf, k);
+                    var creator = new SandboxNetstackCreator(conf, k) { Clock = tk?.TcpipClock() };
                     NetstackStack s = creator.NewEmptySandboxNetworkStack();
                     return InetNamespace.NewRootNamespace(s, creator, userns);
                 }
@@ -1698,6 +1698,10 @@ internal sealed partial class SandboxNetstackCreator(bool allowPacketEndpointWri
     private readonly bool _allowLiveTCPMigration = allowLiveTCPMigration;
     private readonly TCPDelayedACK _tcpDelayedACK = tcpDelayedACK;
 
+    // Go's clock: the Timekeeper the loader created, before the kernel
+    // holds it. Null takes the kernel's Timekeeper, or the host clock.
+    internal Gvx.Tcpip.IClock? Clock;
+
     // The kernel, which is Go's clock (through its Timekeeper) and uid
     // provider; null in tests that give only uid.
     private readonly Gvx.Sentry.Kernel.Kernel? _k = k;
@@ -1714,12 +1718,14 @@ internal sealed partial class SandboxNetstackCreator(bool allowPacketEndpointWri
     {
     }
 
-    // Go: newEmptySandboxNetworkStack. The stack uses the host clock rather
-    // than the Timekeeper, and the default iptables tables of the stack.
+    // Go: newEmptySandboxNetworkStack. The stack's clock is the kernel's
+    // Timekeeper (the host clock for creators without a kernel), and its
+    // tables are the default iptables tables of the stack.
     public NetstackStack NewEmptySandboxNetworkStack()
     {
         var s = NetstackStack.NewStack(TcpipStack.New(new Gvx.Tcpip.Stack.Options
         {
+            Clock = Clock ?? _k?.Timekeeper()?.TcpipClock(),
             NetworkProtocols = [Gvx.Tcpip.Network.Ipv4.Ipv4.NewProtocol, Gvx.Tcpip.Network.Ipv6.Ipv6.NewProtocol, Gvx.Tcpip.Network.Arp.Arp.NewProtocol],
             TransportProtocols = [Gvx.Tcpip.Transport.Tcp.Tcp.NewProtocol, Gvx.Tcpip.Transport.Udp.Udp.NewProtocol, Gvx.Tcpip.Transport.Icmp.Icmp.NewProtocol4, Gvx.Tcpip.Transport.Icmp.Icmp.NewProtocol6],
             HandleLocal = true,

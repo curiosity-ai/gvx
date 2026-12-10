@@ -398,6 +398,10 @@ public sealed partial class RunscBootGoldenTests
             }
             return $"hostfs {Gvx.Runsc.Boot.Filter.Config.HostFSAccessExtensions.String(acc)} err={Q(err)}";
         }
+        if (DeviceRemapCase(c) is { } dev)
+        {
+            return dev;
+        }
         // saveopts <annotations> <files> <gofer>
         string rest = c["saveopts ".Length..];
         int sp = rest.LastIndexOf(' ');
@@ -431,6 +435,70 @@ public sealed partial class RunscBootGoldenTests
                 f.Close();
             }
         }
+    }
+
+    // The device remap cases of oracle/bootshadow/emit_devremap.go.
+    private static string? DeviceRemapCase(string c)
+    {
+        static string Map<TK, TV>(Dictionary<TK, TV> m, IComparer<TK> cmp) where TK : notnull =>
+            "map[" + string.Join(' ', m.OrderBy(kv => kv.Key, cmp).Select(kv => $"{kv.Key}:{kv.Value}")) + "]";
+        if (c.StartsWith("nvjson ", StringComparison.Ordinal))
+        {
+            try
+            {
+                List<Gvx.Sentry.Devices.Nvproxy.DeviceRemapID>? ids = Loader.UnmarshalNvproxyDeviceRemapIDs(c[7..]);
+                string parts = string.Join(' ', (ids ?? []).Select(id => $"{id.Minor}/{id.PCIVendorID}/{id.PCIDeviceID}/{id.GPUID}/{id.DeviceInstance}/{id.SubDeviceInstance}/{Q(id.UUID)}"));
+                return $"nvjson n={ids?.Count ?? 0} [{parts}] {Loader.MarshalNvproxyDeviceRemapIDs(ids)}";
+            }
+            catch (InvalidOperationException e)
+            {
+                return $"nvjson err={Q(e.Message)}";
+            }
+        }
+        if (c.StartsWith("tpujson ", StringComparison.Ordinal))
+        {
+            try
+            {
+                List<Gvx.Sentry.Devices.Tpuproxy.Vfio.TPUDeviceRemapID>? ids = Loader.UnmarshalTPUDeviceRemapIDs(c[8..]);
+                string parts = string.Join(' ', (ids ?? []).Select(id => $"{Q(id.BDF)}/{id.GroupNum}"));
+                return $"tpujson n={ids?.Count ?? 0} [{parts}] {Loader.MarshalTPUDeviceRemapIDs(ids)}";
+            }
+            catch (InvalidOperationException e)
+            {
+                return $"tpujson err={Q(e.Message)}";
+            }
+        }
+        if (c.StartsWith("tpuremap ", StringComparison.Ordinal))
+        {
+            string[] halves = c[9..].Split(" | ");
+            var oldIDs = Loader.UnmarshalTPUDeviceRemapIDs(halves[0]) ?? [];
+            var newIDs = Loader.UnmarshalTPUDeviceRemapIDs(halves[1]) ?? [];
+            try
+            {
+                var dr = Loader.MakeTPUDeviceRemapping(oldIDs, newIDs);
+                return $"tpuremap bdf={Map(dr.NewBDFByOldBDF, StringComparer.Ordinal)} group={Map(dr.NewGroupByOldGroup, Comparer<uint>.Default)} groupbybdf={Map(dr.NewGroupByNewBDF, StringComparer.Ordinal)}";
+            }
+            catch (InvalidOperationException e)
+            {
+                return $"tpuremap err={Q(e.Message)}";
+            }
+        }
+        if (c.StartsWith("nvcollect ", StringComparison.Ordinal))
+        {
+            var minors = new Dictionary<uint, Gvx.Devutil.GoferClient?>();
+            string err = "";
+            bool got = false;
+            try
+            {
+                got = Loader.CollectContainerNvidiaRegularDevices(Gvx.Context.Background(), ParseSpec(c[10..]), NewConf("[]"), null, minors);
+            }
+            catch (InvalidOperationException e)
+            {
+                err = e.Message;
+            }
+            return $"nvcollect got={B(got)} minors=[{string.Join(' ', minors.Keys.Order())}] err={Q(err)}";
+        }
+        return null;
     }
 
     private static int SkipToNextCase(string[] lines, int i)

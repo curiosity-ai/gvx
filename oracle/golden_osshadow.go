@@ -55,6 +55,9 @@ type osShadow struct {
 	// (imports aside), so a step can lift a few functions out of a large
 	// package file. Each kept name must exist.
 	keep []string
+	// srcRoot, when set, is the absolute directory that src is relative to
+	// instead of .references, such as a module in the module cache.
+	srcRoot string
 }
 
 func runOSShadow(sh osShadow, out string) error {
@@ -80,7 +83,11 @@ func runOSShadow(sh osShadow, out string) error {
 		}
 	}
 	for _, name := range sh.files {
-		b, err := os.ReadFile(filepath.Join(oracleDir, "..", ".references", sh.src, name))
+		srcDir := filepath.Join(oracleDir, "..", ".references", sh.src)
+		if sh.srcRoot != "" {
+			srcDir = filepath.Join(sh.srcRoot, sh.src)
+		}
+		b, err := os.ReadFile(filepath.Join(srcDir, name))
 		if err != nil {
 			return err
 		}

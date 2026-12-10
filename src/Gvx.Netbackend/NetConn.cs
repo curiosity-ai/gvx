@@ -606,6 +606,16 @@ public static class HostDialer
         {
             ep = new IPEndPoint(ep.Address.MapToIPv4(), ep.Port);
         }
+        if (OperatingSystem.IsLinux())
+        {
+            // Raw system calls as Go's runtime makes them: the host lockdown's
+            // seccomp program kills or refuses the calls of a .NET Socket.
+            byte[] ab = ep.Address.GetAddressBytes();
+            Gvx.Tcpip.Address a = ab.Length == 4 ? Gvx.Tcpip.Address.AddrFrom4(ab) : Gvx.Tcpip.Address.AddrFrom16(ab);
+            long timeout = ctx.Deadline(out DateTime d) ? Math.Max(1, (d.ToUniversalTime() - DateTime.UtcNow).Ticks * 100) : 0;
+            (conn, GoError? rerr) = HostRawConn.Dial(network, address, a, (ushort)ep.Port, timeout, 15 * Gvx.Time.Duration.SecondNs, ctx.Done);
+            return rerr;
+        }
         var s = new Socket(ep.AddressFamily, stream ? SocketType.Stream : SocketType.Dgram, stream ? ProtocolType.Tcp : ProtocolType.Udp);
         try
         {
