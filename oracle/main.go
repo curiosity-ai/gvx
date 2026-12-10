@@ -13,6 +13,7 @@
 //	go run . gorand-cs <out.cs>     Generate the seeding table of Go's math/rand source.
 //	go run . stateify-cs <dir> <types> Generate the Sentry checkpoint state model.
 //	go run . sandboxe2e-kit <dir>   Build the Go runsc and the probes for the sandbox harness.
+//	go run . sandboxe2e-recorder <out> Build the sandbox case recorder for GVX_E2E_GOARCH (arm64 VM).
 //	go run . gvxboot-kit <dir>      Build the pkg/gvx driver and the probe for the gvx boot harness.
 //	go run . rungvx-kit <dir>       Build the Go rungvx, the probe, and an image archive for the rungvx harness.
 //	go run . rungvx-cs <out.cs>     Generate the rungvx completion scripts.
@@ -61,6 +62,8 @@ func main() {
 		err = genNetstackMetricsCS(os.Args[2])
 	case "sandboxe2e-kit":
 		err = genSandboxE2EKit(os.Args[2])
+	case "sandboxe2e-recorder":
+		err = genSandboxE2ERecorder(os.Args[2])
 	case "container-images":
 		err = genContainerImages(os.Args[2], os.Args[3:])
 	case "containere2e-run":

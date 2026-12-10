@@ -44,6 +44,24 @@ type ctImage struct {
 const ctAccept = "application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json," +
 	"application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json"
 
+// ctArch is the architecture of the images: GVX_CONTAINER_ARCH, or amd64.
+// The arm64 VM (scripts/arm64-vm.sh) unpacks the arm64 images.
+func ctArch() string {
+	if a := os.Getenv("GVX_CONTAINER_ARCH"); a != "" {
+		return a
+	}
+	return "amd64"
+}
+
+// ctImageList is the image list of ctArch: images.txt for amd64, and
+// images-ARCH.txt, whose last field is the manifest of ARCH, otherwise.
+func ctImageList() string {
+	if a := ctArch(); a != "amd64" {
+		return "images-" + a + ".txt"
+	}
+	return "images.txt"
+}
+
 // ctReadImages parses images.txt: name registry repository tag
 // index-digest linux/amd64-manifest-digest, one image per line.
 func ctReadImages(list string) ([]ctImage, error) {
@@ -211,7 +229,7 @@ func genContainerImages(cache string, names []string) error {
 	if err != nil {
 		return err
 	}
-	imgs, err := ctReadImages(filepath.Join("..", "tests", "containers", "images.txt"))
+	imgs, err := ctReadImages(filepath.Join("..", "tests", "containers", ctImageList()))
 	if err != nil {
 		return err
 	}
@@ -247,7 +265,7 @@ func ctPrepare(r *ctRegistry, cache string, img ctImage) error {
 		fmt.Fprintf(os.Stderr, "container-images: %s is ready\n", img.Name)
 		return nil
 	}
-	// The index must name the pinned manifest for linux/amd64.
+	// The index must name the pinned manifest for linux/ctArch.
 	ip, err := r.blob(cache, img, "manifests", img.Index)
 	if err != nil {
 		return err
@@ -258,12 +276,12 @@ func ctPrepare(r *ctRegistry, cache string, img ctImage) error {
 	}
 	found := false
 	for _, m := range idx.Manifests {
-		if m.Digest == img.Manifest && m.Platform.OS == "linux" && m.Platform.Architecture == "amd64" {
+		if m.Digest == img.Manifest && m.Platform.OS == "linux" && m.Platform.Architecture == ctArch() {
 			found = true
 		}
 	}
 	if !found {
-		return fmt.Errorf("index %s does not name %s for linux/amd64", img.Index, img.Manifest)
+		return fmt.Errorf("index %s does not name %s for linux/%s", img.Index, img.Manifest, ctArch())
 	}
 	mp, err := r.blob(cache, img, "manifests", img.Manifest)
 	if err != nil {

@@ -870,7 +870,7 @@ public sealed class Cleanup
             {
                 throw s_canceled;
             }
-            GoFile file = GoOs.OpenFile(path, 0x40 | 0x2 | 0x20000 /* O_CREAT|O_RDWR|O_NOFOLLOW */, 0x180 /* 0600 */);
+            GoFile file = GoOs.OpenFile(path, 0x40 | 0x2 | Gvx.Abi.Linux.O_NOFOLLOW /* O_CREAT|O_RDWR|O_NOFOLLOW */, 0x180 /* 0600 */);
             try
             {
                 while (true)

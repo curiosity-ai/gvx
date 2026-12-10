@@ -426,6 +426,11 @@ func runsccmdBuild(tmp, bin string) error {
 		cmd.Dir = modDir
 		// The C# port has no cgo; match config.CgoEnabled.
 		cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "CGO_ENABLED=0")
+		// A cross kit of the sandbox harness (GVX_E2E_GOARCH) builds for
+		// its architecture.
+		if a := os.Getenv("GVX_E2E_GOARCH"); a != "" {
+			cmd.Env = append(cmd.Env, "GOOS=linux", "GOARCH="+a)
+		}
 		var stderr bytes.Buffer
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = &stderr

@@ -20,6 +20,18 @@ public sealed class HostlockdownLinuxTests
 {
     private const string ChildEnv = "GVX_HOSTLOCKDOWN_CHILD";
 
+    [Fact]
+    public void LandlockTaskDirectoryFlagsFollowTheArchitecture()
+    {
+        // The amd64 O_DIRECTORY is O_DIRECT on arm64, where opening
+        // /proc/self/task with it fails with EINVAL; every lockdown failed
+        // there before (docs/port/arm64-vm.md).
+        Assert.Equal(Gvx.Abi.Linux.Amd64.O_DIRECTORY | Gvx.Abi.Linux.O_CLOEXEC, LandlockHost.OpenDirFlags(true));
+        Assert.Equal(Gvx.Abi.Linux.Arm64.O_DIRECTORY | Gvx.Abi.Linux.O_CLOEXEC, LandlockHost.OpenDirFlags(false));
+        Assert.Equal(Gvx.Abi.Linux.O_DIRECTORY | Gvx.Abi.Linux.O_CLOEXEC,
+            LandlockHost.OpenDirFlags(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64));
+    }
+
     private static (int Exit, string Output) RunChild(string mode, params (string Key, string Value)[] env)
     {
         string dll = typeof(HostlockdownLinuxTests).Assembly.Location;

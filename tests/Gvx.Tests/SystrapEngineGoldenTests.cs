@@ -17,6 +17,7 @@ using Gvx.Sentry.Platform.Systrap;
 using Amd64Context = Gvx.Sentry.Arch.Amd64.Context64;
 using Amd64Regs = Gvx.Abi.Amd64.PtraceRegs;
 using ArchKind = Gvx.Sentry.Arch.Arch;
+using LinuxAbi = Gvx.Abi.Linux;
 using PlatformContext = Gvx.Sentry.Platform.IContext;
 using Plat = Gvx.Sentry.Platform.Platform;
 using SeccompProgram = Gvx.Seccomp.Program;
@@ -141,14 +142,18 @@ public sealed class SystrapEngineGoldenTests
         var vars = new Values();
         vars.SetUint64(SystrapSeccomp.SysmsgThreadPriorityVarName, 1);
         vars.SetUint64(SystrapSeccomp.SelfPIDVarName, 4242);
+        // The golden is linux/amd64: build the amd64 rules on every host, as
+        // SystrapLinuxArm64GoldenTests builds the arm64 ones.
+        ulong[] hot = SystrapSeccomp.HottestSyscallsFor(false)!;
         var prog = new SeccompProgram
         {
-            RuleSets = [new RuleSet { Rules = info.SyscallFilters(vars), Action = SeccompAction.Allow }],
+            RuleSets = [new RuleSet { Rules = SystrapSeccomp.SyscallFiltersFor(false, vars), Action = SeccompAction.Allow }],
             Options = new ProgramOptions
             {
                 DefaultAction = SeccompAction.Trap,
                 BadArchAction = SeccompAction.KillProcess,
-                HotSyscalls = info.HottestSyscalls()!,
+                HotSyscalls = hot,
+                AuditArch = LinuxAbi.AUDIT_ARCH_X86_64,
             },
         };
         Bpf.Instruction[] insns = prog.Build(out _);
@@ -156,7 +161,7 @@ public sealed class SystrapEngineGoldenTests
         string[] got =
         [
             $"key {info.ConfigKey()}",
-            $"hot [{string.Join(" ", info.HottestSyscalls()!)}]",
+            $"hot [{string.Join(" ", hot)}]",
             $"build {insns.Length} {body}",
         ];
         Assert.Equal(lines, got);

@@ -702,6 +702,24 @@ func copyDir(src, dst string) error {
 	return nil
 }
 
+// e2eGoArch is the GOARCH of the kit: GVX_E2E_GOARCH, or amd64. A kit for
+// another architecture runs in a VM of it (scripts/arm64-vm.sh).
+func e2eGoArch() string {
+	if a := os.Getenv("GVX_E2E_GOARCH"); a != "" {
+		return a
+	}
+	return "amd64"
+}
+
+// e2eCC is the C compiler of the kit: GVX_E2E_CC, or cc. A cross kit names
+// a cross compiler, such as aarch64-linux-gnu-gcc.
+func e2eCC() string {
+	if c := os.Getenv("GVX_E2E_CC"); c != "" {
+		return c
+	}
+	return "cc"
+}
+
 // buildSandboxE2EKit builds the Go runsc, its sidecars, and the probes into
 // kit. Every binary is static, so a bundle's rootfs needs nothing else.
 func buildSandboxE2EKit(kit string) error {
@@ -743,7 +761,7 @@ func buildSandboxE2EKit(kit string) error {
 		cmd := exec.Command("go", "build", "-trimpath", "-buildvcs=false", "-o", out, pkg)
 		cmd.WaitDelay = time.Minute
 		cmd.Dir = dir
-		cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "CGO_ENABLED=0", "GOOS=linux", "GOARCH=amd64")
+		cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "CGO_ENABLED=0", "GOOS=linux", "GOARCH="+e2eGoArch())
 		var stderr bytes.Buffer
 		cmd.Stderr = &stderr
 		if err := runNested(cmd); err != nil {
@@ -764,7 +782,7 @@ func buildSandboxE2EKit(kit string) error {
 		return err
 	}
 	cc := func(out string, args ...string) error {
-		cmd := exec.Command("cc", append(args, "-o", out)...)
+		cmd := exec.Command(e2eCC(), append(args, "-o", out)...)
 		cmd.WaitDelay = time.Minute
 		var stderr bytes.Buffer
 		cmd.Stderr = &stderr

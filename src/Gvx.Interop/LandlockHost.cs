@@ -42,6 +42,11 @@ public static unsafe partial class LandlockHost
     private static readonly long s_nrGetdents64 = s_x64 ? 217 : 61;
     private static readonly long s_nrLseek = s_x64 ? 8 : 62;
     private const long NrLandlockRestrictSelf = 446;
+    // O_DIRECTORY | O_CLOEXEC; O_DIRECTORY is 0x4000 on arm64, where 0x10000
+    // is O_DIRECT, which /proc rejects with EINVAL.
+    private static readonly int s_openDirFlags = OpenDirFlags(s_x64);
+
+    internal static int OpenDirFlags(bool x64) => (x64 ? 0x10000 : 0x4000) | 0x80000;
 
     // The handler, assembled from this source with llvm-mc. The state block
     // sits one page after the code: +0 ruleset fd, +4 target tid, +8 done
@@ -141,7 +146,7 @@ public static unsafe partial class LandlockHost
             int dir;
             fixed (byte* p = "/proc/self/task\0"u8)
             {
-                dir = open(p, 0x10000 | 0x80000, 0); // O_DIRECTORY | O_CLOEXEC
+                dir = open(p, s_openDirFlags, 0);
             }
             if (dir < 0)
             {

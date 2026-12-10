@@ -1,0 +1,6 @@
+# The linux/arm64 images of the container harness, for the arm64 VM
+# (scripts/arm64-vm.sh, docs/port/arm64-vm.md). Fields as in images.txt,
+# with the linux/arm64 manifest digest last. The index digests are the
+# pinned ones of images.txt. GVX_CONTAINER_ARCH=arm64 selects this list.
+busybox mirror.gcr.io library/busybox 1.37.0 sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec sha256:d82c2ab94640ded77cf76514ce6a84870761105058a4a9e51b05a8a79be97a6c
+alpine mirror.gcr.io library/alpine 3.21 sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab sha256:e77b401c86e6d0651b12ca45dea812bdf6ffca3b6e16662b7c116180e56ec9f7

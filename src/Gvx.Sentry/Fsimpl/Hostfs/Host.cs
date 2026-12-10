@@ -244,7 +244,8 @@ internal partial class HostRoot
     internal static readonly int O_CLOEXEC = s_darwin ? DarwinLayout.O_CLOEXEC : 0x80000;
     internal static readonly int O_DIRECTORY = s_darwin ? DarwinLayout.O_DIRECTORY : s_x64 ? 0x10000 : 0x4000;
     internal static readonly int O_NOFOLLOW = s_darwin ? DarwinLayout.O_NOFOLLOW : s_x64 ? 0x20000 : 0x8000;
-    private static readonly long O_LARGEFILE = s_x64 ? 0 : 0x20000;
+    // unix.O_LARGEFILE, which x/sys/unix defines as 0 on amd64 and arm64.
+    private const long O_LARGEFILE = 0;
 
     /// <summary>AT_FDCWD of the host.</summary>
     internal static readonly int AT_FDCWD = HostSys.AtFdcwd;

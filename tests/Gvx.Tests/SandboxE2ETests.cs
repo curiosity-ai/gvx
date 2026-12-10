@@ -52,11 +52,20 @@ public sealed class SandboxE2ETests
         string Stdout,
         string Stderr);
 
+    // GVX_SANDBOX_E2E_GOLDEN names a directory with sandboxe2e/cases.jsonl
+    // and bwrape2e/cases.jsonl recorded by the Go runsc on another
+    // architecture (oracle sandboxe2e-recorder, docs/port/arm64-vm.md). The
+    // committed goldens are linux/amd64.
+    private static string[] CaseLines(string step) =>
+        Environment.GetEnvironmentVariable("GVX_SANDBOX_E2E_GOLDEN") is { Length: > 0 } dir
+            ? File.ReadAllLines(Path.Combine(dir, step, "cases.jsonl"))
+            : Golden.Lines(step, "cases.jsonl");
+
     private static IEnumerable<Case> Cases()
     {
         // bwrape2e holds the cases of runsc's bubblewrap personality
         // (oracle/golden_bwrape2e.go).
-        foreach (string line in Golden.Lines("sandboxe2e", "cases.jsonl").Concat(Golden.Lines("bwrape2e", "cases.jsonl")))
+        foreach (string line in CaseLines("sandboxe2e").Concat(CaseLines("bwrape2e")))
         {
             using JsonDocument doc = JsonDocument.Parse(line);
             JsonElement e = doc.RootElement;

@@ -697,6 +697,13 @@ func genContainerE2ERun(kit, images, runtime string, names []string) error {
 				if err != nil {
 					return fmt.Errorf("%s (%s): %w", want.Name, rt, err)
 				}
+				// CT_REFERENCE=RUNTIME makes that runtime's run the
+				// reference of the later runtimes of the case: the arm64 VM
+				// compares the C# runsc with the Go runsc there, because
+				// the golden data is linux/amd64.
+				if os.Getenv("CT_REFERENCE") == rt {
+					want = got
+				}
 				if show {
 					fmt.Printf("=== %s %s exit %d\n--- stdout\n%s--- stderr\n%s", got.Name, rt, got.Exit, got.Stdout, got.Stderr)
 					for j, step := range got.Steps {

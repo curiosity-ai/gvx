@@ -56,8 +56,9 @@ public static partial class Hostlockdown
     private static ReadOnlySpan<byte> ProbeExecPath => "/gvx-lockdown-probe/does-not-exist\0"u8;
 
     private const int ORdonly = 0;
-    private const int ODirectory = 0x10000;
-    private const int ONofollow = 0x20000;
+    // O_DIRECTORY and O_NOFOLLOW differ between amd64 and arm64.
+    private static readonly int ODirectory = Gvx.Abi.Linux.O_DIRECTORY;
+    private static readonly int ONofollow = Gvx.Abi.Linux.O_NOFOLLOW;
     private const int OCloexec = 0x80000;
     private const int OPath = 0x200000;
     private const int AtFdcwd = -100;

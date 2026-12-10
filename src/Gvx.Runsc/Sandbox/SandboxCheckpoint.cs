@@ -81,7 +81,7 @@ public sealed partial class Sandbox
     private const string CheckpointGCSOptsFileName = "gcs_opts.json";
 
     private const int RESOLVE_BENEATH = 0x08;
-    private const int O_DIRECT = 0x4000;
+    private static readonly int O_DIRECT = LinuxAbi.O_DIRECT;
 
     /// <summary>Sends the restore call for a container in the sandbox.</summary>
     public void Restore(Config conf, Spec spec, string cid, string imagePath, DirectIO directIO, bool background, CreateLinksAndRoutesArgs? networkArgs)

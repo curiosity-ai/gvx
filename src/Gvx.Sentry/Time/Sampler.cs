@@ -1,6 +1,8 @@
-// Port of pkg/sentry/time/sampler.go and sampler_amd64.go.
+// Port of pkg/sentry/time/sampler.go, sampler_amd64.go, and sampler_arm64.go.
 
+using System.Runtime.InteropServices;
 using Gvx.Errors;
+using Gvx.Interop;
 
 namespace Gvx.Sentry.Time;
 
@@ -30,11 +32,35 @@ internal sealed class Sampler(ClockID clockID, IReferenceClocks clocks)
     /// <summary>The most samples kept.</summary>
     internal const int MaxSamples = 10;
 
-    /// <summary>The default estimated sample overhead in cycles (Go defaultOverheadCycles on amd64).</summary>
-    internal const long DefaultOverheadCycles = 1 * 1000;
+    /// <summary>
+    /// The default estimated sample overhead in cycles (Go
+    /// defaultOverheadCycles): 1000 TSC cycles on amd64, and the same time in
+    /// counter ticks on arm64 (Go getDefaultArchOverheadCycles), whose
+    /// counter runs at CNTFRQ_EL0, usually 1 to 50 MHz.
+    /// </summary>
+    internal static readonly long DefaultOverheadCycles = DefaultOverheadCyclesFor(
+        RuntimeInformation.ProcessArchitecture == Architecture.Arm64,
+        OperatingSystem.IsLinux() ? CycleCounter.Frequency() : 0);
 
     /// <summary>The largest allowed sample overhead in cycles.</summary>
-    internal const long MaxOverheadCycles = 100 * DefaultOverheadCycles;
+    internal static readonly long MaxOverheadCycles = 100 * DefaultOverheadCycles;
+
+    /// <summary>
+    /// Go defaultOverheadCycles for an architecture and counter frequency. A
+    /// frequency of 0 (unknown) keeps the amd64 value.
+    /// </summary>
+    internal static long DefaultOverheadCyclesFor(bool arm64, ulong cntfrq)
+    {
+        if (!arm64 || cntfrq == 0)
+        {
+            return 1 * 1000;
+        }
+        // Go: frqRatio := 1000000000 / float64(cntfrq);
+        // overheadCycles := (1 * 1000) / frqRatio; TSCValue(overheadCycles).
+        double frqRatio = 1000000000 / (double)cntfrq;
+        double overheadCycles = 1 * 1000 / frqRatio;
+        return (long)overheadCycles;
+    }
 
     /// <summary>The error Go reports as errOverheadTooHigh.</summary>
     internal const Errno ErrOverheadTooHigh = (Errno)(GoErr.Base + 0x7101);
