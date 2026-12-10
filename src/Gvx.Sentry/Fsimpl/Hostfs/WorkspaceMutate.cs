@@ -2417,7 +2417,8 @@ public sealed partial class Workspace
         return Errno.NOERRNO;
     }
 
-    internal Errno Rmdir(string rel)
+    /// <summary>rmdir: removes the directory at the clean path rel.</summary>
+    internal Errno RmdirRel(string rel)
     {
         WatchNoteRel(rel);
         Mu.Lock();
@@ -2501,7 +2502,7 @@ public sealed partial class Workspace
     }
 
     /// <summary>chtimes: virtual links keep their times in the record.</summary>
-    internal Errno Chtimes(string rel, long? atime, long? mtime)
+    internal Errno ChtimesRel(string rel, long? atime, long? mtime)
     {
         Mu.Lock();
         try

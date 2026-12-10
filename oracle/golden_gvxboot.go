@@ -192,6 +192,13 @@ func gvxBootCases() []gvxBootCase {
 					`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/hello.txt"]}`, `rpcfs.log`,
 					`lifecycle.stop {"signal":"SIGKILL"}`,
 				)(),
+				// A ServeMount that names a host directory reattaches the
+				// mount through the local rpcfs client (rpcfs_local.go).
+				ctlArgs([]string{"-delay", "1500", "-control", "$KIT/ckf3.sock", "-layer", "$KIT/rootfs.tar", "-serve", "$KIT/hostdir:/mnt/rpc:ro", "-restore", "$KIT/ckf"},
+					`mount.list`,
+					`exec.start {"env":["GODEBUG=asyncpreemptoff=1"],"argv":["/sandboxprobe","fs","ls:/mnt/rpc","cat:/mnt/rpc/file.txt","mode:/mnt/rpc/file.txt","cat:/mnt/rpc/hello.txt","write:/mnt/rpc/x:y","statfs:/mnt/rpc"]}`,
+					`lifecycle.stop {"signal":"SIGKILL"}`,
+				)(),
 			}},
 		{Name: "control-dial", Args: ctlArgs([]string{"-control", "$KIT/ctl5.sock", "-binary", probe},
 			`net.dial {"guest_port":8080,"retry":true}`,

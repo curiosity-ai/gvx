@@ -911,7 +911,7 @@ internal sealed class HostfsDentry : IDentryImpl
             return Errno.ENOENT;
         }
         Inode.GuestBegin();
-        Errno err = Fs.Ws.Chtimes(Path(), at, mt);
+        Errno err = Fs.Ws.ChtimesRel(Path(), at, mt);
         Inode.GuestEndPath(Path());
         return err != Errno.NOERRNO ? TranslateHostError(err) : Errno.NOERRNO;
     }
@@ -2850,7 +2850,7 @@ internal sealed partial class HostfsFilesystem : IFilesystemImpl
                     {
                         return err;
                     }
-                    err = Ws.Rmdir(child.RelPath);
+                    err = Ws.RmdirRel(child.RelPath);
                     if (err != Errno.NOERRNO)
                     {
                         vfsObj.AbortDeleteDentry(child.Vfsd);
