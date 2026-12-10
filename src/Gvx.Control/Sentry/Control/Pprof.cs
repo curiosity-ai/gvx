@@ -1,9 +1,11 @@
 // Port of pkg/sentry/control/pprof.go. The calls keep Go's control flow:
 // no output file returns at once, each profile kind runs under its own
 // lock for its duration or until Stop, and the output file closes at the
-// end. The .NET runtime has no pprof writer or Go execution tracer, so the
-// output receives no data (see docs/port/divergences.md), as in
-// runsc/profile.
+// end. The .NET runtime has no pprof writer or Go execution tracer: the CPU,
+// heap, block, and mutex profiles are pprof files with Go's sample types and
+// one sample of .NET runtime totals (PprofWriter), the goroutine profile is
+// the calling thread's stack, and the trace receives no data (see
+// docs/port/divergences.md).
 
 using Gvx.Errors;
 using Gvx.Sentry.Control.Controlapi;
@@ -57,7 +59,19 @@ public sealed class Profile : Gvx.Urpc.IStopper
         using SafeFileHandle output = o.Files[0];
         lock (_cpuMu)
         {
+            long start = PprofWriter.NowNanos();
+            long cpu0 = PprofWriter.ProcessCpuNanos();
             Wait(o.Duration);
+            long cpu = PprofWriter.ProcessCpuNanos() - cpu0;
+            // Go samples at 100 Hz.
+            const long period = 10_000_000;
+            PprofWriter.WriteTo(output, PprofWriter.Encode(
+                [new("samples", "count"), new("cpu", "nanoseconds")],
+                [cpu / period, cpu],
+                new("cpu", "nanoseconds"),
+                period,
+                start,
+                PprofWriter.NowNanos() - start));
         }
     }
 
@@ -72,6 +86,15 @@ public sealed class Profile : Gvx.Urpc.IStopper
         Wait(o.Delay);
         // Get up-to-date statistics.
         GC.Collect();
+        GCMemoryInfo info = GC.GetGCMemoryInfo();
+        // Go's heap profile types, with runtime.MemProfileRate as the period.
+        PprofWriter.WriteTo(output, PprofWriter.Encode(
+            [new("alloc_objects", "count"), new("alloc_space", "bytes"), new("inuse_objects", "count"), new("inuse_space", "bytes")],
+            [0, GC.GetTotalAllocatedBytes(), 0, info.HeapSizeBytes],
+            new("space", "bytes"),
+            512 * 1024,
+            PprofWriter.NowNanos(),
+            0));
     }
 
     /// <summary>Dumps the stacks of all goroutines (Go: Goroutine).</summary>
@@ -82,6 +105,10 @@ public sealed class Profile : Gvx.Urpc.IStopper
             return; // Allowed.
         }
         using SafeFileHandle output = o.Files[0];
+        // Go writes every goroutine's stack (debug=2); .NET can walk only the
+        // calling thread's.
+        PprofWriter.WriteTo(output, System.Text.Encoding.UTF8.GetBytes(
+            $"goroutine {Environment.CurrentManagedThreadId} [running]:\n{Environment.StackTrace}\n\nthreads: {PprofWriter.ThreadCount()}\n"));
     }
 
     /// <summary>Collects a blocking profile for the duration (Go: Block).</summary>
@@ -96,7 +123,18 @@ public sealed class Profile : Gvx.Urpc.IStopper
         {
             // Go sets the rate (DefaultBlockProfileRate unless given) for the
             // collection and clears it after.
+            long start = PprofWriter.NowNanos();
+            long c0 = System.Threading.Monitor.LockContentionCount;
             Wait(o.Duration);
+            // Lock contentions stand in for Go's blocking events; .NET does
+            // not measure their delay.
+            PprofWriter.WriteTo(output, PprofWriter.Encode(
+                [new("contentions", "count"), new("delay", "nanoseconds")],
+                [System.Threading.Monitor.LockContentionCount - c0, 0],
+                new("contentions", "count"),
+                o.Rate != 0 ? o.Rate : Gvx.Sentry.Control.Controlapi.Controlapi.DefaultBlockProfileRate,
+                start,
+                PprofWriter.NowNanos() - start));
         }
     }
 
@@ -112,7 +150,18 @@ public sealed class Profile : Gvx.Urpc.IStopper
         {
             // Go sets the fraction (DefaultMutexProfileRate unless given) for
             // the collection and clears it after.
+            long start = PprofWriter.NowNanos();
+            long c0 = System.Threading.Monitor.LockContentionCount;
             Wait(o.Duration);
+            // Lock contentions stand in for Go's blocking events; .NET does
+            // not measure their delay.
+            PprofWriter.WriteTo(output, PprofWriter.Encode(
+                [new("contentions", "count"), new("delay", "nanoseconds")],
+                [System.Threading.Monitor.LockContentionCount - c0, 0],
+                new("contentions", "count"),
+                o.Fraction != 0 ? o.Fraction : Gvx.Sentry.Control.Controlapi.Controlapi.DefaultMutexProfileRate,
+                start,
+                PprofWriter.NowNanos() - start));
         }
     }
 
