@@ -47,6 +47,9 @@ internal sealed class SockTestFixture
     private bool _tunRegistered;
     private readonly Dictionary<ushort, int> _ports = [];
 
+    /// <summary>The ID of the wireguard family, for the netlink type WG.</summary>
+    public ushort WgFamily;
+
     public SockTestFixture()
     {
         K = new KernelTestFixture();
@@ -587,7 +590,7 @@ internal sealed class SockTestFixture
                         byte[] body = fs.Length > 5 ? Convert.FromHexString(fs[5]) : [];
                         data = new byte[16 + body.Length];
                         BinaryPrimitives.WriteUInt32LittleEndian(data, (uint)data.Length);
-                        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(4), (ushort)n(2));
+                        BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(4), fs[2] == "WG" ? WgFamily : (ushort)n(2));
                         BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(6), (ushort)n(3));
                         BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(8), (uint)n(4));
                         body.CopyTo(data, 16);

@@ -116,6 +116,10 @@ func main() {
 		fsOps(args[1:])
 		return
 	}
+	if len(args) >= 1 && args[0] == "wglink" {
+		wglink(args[1:])
+		return
+	}
 	if len(args) >= 1 && args[0] == "stat" {
 		statPaths(args[1:])
 		return

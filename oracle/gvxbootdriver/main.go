@@ -64,6 +64,7 @@ func main() {
 		hostDials    listFlag
 		controlSock  = flag.String("control", "", "serve the control protocol on this Unix socket (Config.ControlListener)")
 		wgPeer       = flag.String("wg-peer", "", "network mode wg against the oracle/wgpeer binary at this path, started with fixed keys (see wg.go)")
+		wgHostPeer   = flag.String("wg-host-peer", "", "start the oracle/wgpeer binary at this path for a guest wireguard link; $WGPORT and $WGPUB in the guest command name it (see wg.go)")
 		ctlCalls     listFlag
 		exts         listFlag
 	)
@@ -159,6 +160,13 @@ func main() {
 		wgStop = stop
 		cfg.NetworkMode = gvx.NetModeWireGuard
 		cfg.WireGuardConfigPath = path
+	}
+	if *wgHostPeer != "" {
+		stop, err := startWGHostPeer(*wgHostPeer, cfg.Argv)
+		if err != nil {
+			fail("wg-host-peer", err)
+		}
+		wgStop = stop
 	}
 	for _, s := range unixFwds {
 		uf, err := gvx.ParseUnixForward(s)

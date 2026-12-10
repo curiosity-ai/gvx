@@ -251,6 +251,14 @@ public static partial class GvxSdk
                 }
             }
         }
+        else if (cfg.NetworkMode == NetworkMode.WireGuard)
+        {
+            // The pre-bound UDP socket of the WireGuard device sends and
+            // receives datagrams. Seccomp cannot read the peer address, so
+            // the filter cannot pin the peer port.
+            rules.Add(Nr(44, 206), new MatchAll());
+            rules.Add(Nr(45, 207), new MatchAll());
+        }
         if (cfg.UnixForwards is { Count: > 0 })
         {
             // Boot-time Unix forward helpers start before the lockdown and are

@@ -110,6 +110,8 @@ type sockFixture struct {
 	ports   map[uint16]int
 	// tunRegistered is set once /dev/net/tun is registered.
 	tunRegistered bool
+	// wgFamily is the ID of the wireguard family, for the type WG.
+	wgFamily uint16
 }
 
 // port formats a port; ports the script never names print as e<n>, where
@@ -415,7 +417,13 @@ func (f *sockFixture) sockOp(line string) {
 				}
 				data = make([]byte, 16, 16+len(body))
 				binary.LittleEndian.PutUint32(data, uint32(16+len(body)))
-				binary.LittleEndian.PutUint16(data[4:], uint16(n(2)))
+				// The type WG names the wireguard family, whose ID
+				// depends on the registration order of the process.
+				if fs[2] == "WG" {
+					binary.LittleEndian.PutUint16(data[4:], f.wgFamily)
+				} else {
+					binary.LittleEndian.PutUint16(data[4:], uint16(n(2)))
+				}
 				binary.LittleEndian.PutUint16(data[6:], uint16(n(3)))
 				binary.LittleEndian.PutUint32(data[8:], uint32(n(4)))
 				data = append(data, body...)

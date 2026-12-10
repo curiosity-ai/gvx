@@ -175,7 +175,10 @@ public sealed partial class Stack
                 {
                     throw new InvalidOperationException("NICID overflow");
                 }
-                if (!_nics.ContainsKey(id))
+                // Go skips only the IDs of preserved NICs; an ID that a NIC
+                // created with an explicit ID holds is returned, and its
+                // creation fails with ErrDuplicateNICID.
+                if (!PreservedNICs.ContainsKey(id))
                 {
                     return id;
                 }

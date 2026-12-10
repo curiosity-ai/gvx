@@ -1,9 +1,8 @@
-// Port of the device-independent parts of
-// pkg/sentry/socket/netlink/genetlink/wireguard: the constants of
-// wireguard.go, the attribute policies of policy.go, and the UAPI text and
-// attribute codecs of config.go. The link kind, the family's operations, the
-// dump, and the memory accounting drive a wireguard-go device, which the port
-// does not have (docs/port/divergences.md).
+// Port of pkg/sentry/socket/netlink/genetlink/wireguard: the constants of
+// wireguard.go and the attribute policies of policy.go. Config.cs ports
+// config.go, Link.cs the link kind (link.go, tun.go, and the registration of
+// wireguard.go), Netlink.cs netlink.go, Dump.cs dump.go, Bind.cs bind.go,
+// and Memory.cs memory.go. The device is Gvx.Wireguard's wireguard-go port.
 
 using System.Buffers.Binary;
 using System.Text;

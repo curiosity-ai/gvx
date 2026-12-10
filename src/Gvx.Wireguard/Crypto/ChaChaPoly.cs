@@ -5,9 +5,12 @@
 //
 // The keystream runs two blocks at a time in Vector256 rows when the
 // hardware accelerates them, one block in Vector128 rows otherwise, and
-// scalar code as the last resort. Poly1305 uses Go's 64-bit limbs with
-// Math.BigMul. Every path runs in constant time; the tag check uses
-// CryptographicOperations.FixedTimeEquals.
+// scalar code as the last resort; with AVX2, inputs of 448 bytes or more
+// take eight blocks per step (ChaChaAvx2.cs), and the first step yields the
+// Poly1305 key block with the first data blocks. Poly1305 uses Go's 64-bit
+// limbs with Math.BigMul, and a four-lane radix-2^26 AVX2 path for inputs of
+// 256 bytes or more (Poly1305Avx2.cs). Every path runs in constant time; the
+// tag check XORs the two tags as one vector and tests the difference.
 
 using System.Buffers.Binary;
 using System.Numerics;
@@ -47,14 +50,56 @@ public static partial class ChaChaPoly
         }
         Span<uint> state = stackalloc uint[16];
         Init(state, key, nonce);
-        Span<byte> polyKey = stackalloc byte[64];
-        polyKey.Clear();
-        XorStream(state, polyKey, polyKey);
-        state[12] = 1;
-        XorStream(state, plaintext, dst[..plaintext.Length]);
-        Tag(polyKey, ad, dst[..plaintext.Length], dst.Slice(plaintext.Length, TagSize));
-        CryptographicOperations.ZeroMemory(polyKey);
+        Span<byte> ks = plaintext.Length >= FirstEightMin ? stackalloc byte[512] : stackalloc byte[128];
+        int first = FirstBlocks(state, ks, plaintext.Length);
+        XorFirst(ks, plaintext[..first], dst[..first]);
+        XorStream(state, plaintext[first..], dst[first..plaintext.Length]);
+        Tag(ks[..32], ad, dst[..plaintext.Length], dst.Slice(plaintext.Length, TagSize));
+        ks.Clear();
         state.Clear();
+    }
+
+    // The data length from which the first step computes eight blocks.
+    private const int FirstEightMin = 448;
+
+    // Writes the Poly1305 key block (counter 0) to ks[..64] and, on the
+    // vector paths, the first data blocks after it, in one step: eight
+    // blocks when ks has room for them, two otherwise. Returns the data
+    // bytes that ks covers; the state's counter then names the next block.
+    private static int FirstBlocks(Span<uint> state, Span<byte> ks, int length)
+    {
+        ks.Clear();
+        if (!ForceScalarForTest)
+        {
+            if (ks.Length == 512 && System.Runtime.Intrinsics.X86.Avx2.IsSupported)
+            {
+                Xor512(state, ks, ks);
+                return Math.Min(length, 448);
+            }
+            if (Vector256.IsHardwareAccelerated)
+            {
+                Xor256(state, ks[..128], ks[..128]);
+                return Math.Min(length, 64);
+            }
+        }
+        XorStream(state, ks[..64], ks[..64]);
+        state[12] = 1;
+        return 0;
+    }
+
+    // dst = src ^ ks[64..], for the first data blocks.
+    private static void XorFirst(ReadOnlySpan<byte> ks, ReadOnlySpan<byte> src, Span<byte> dst)
+    {
+        ks = ks[64..];
+        int i = 0;
+        for (; i + 32 <= src.Length; i += 32)
+        {
+            (Vector256.Create(src.Slice(i, 32)) ^ Vector256.Create(ks.Slice(i, 32))).CopyTo(dst.Slice(i, 32));
+        }
+        for (; i < src.Length; i++)
+        {
+            dst[i] = (byte)(src[i] ^ ks[i]);
+        }
     }
 
     /// <summary>
@@ -75,21 +120,24 @@ public static partial class ChaChaPoly
         int n = ciphertext.Length - TagSize;
         Span<uint> state = stackalloc uint[16];
         Init(state, key, nonce);
-        Span<byte> polyKey = stackalloc byte[64];
-        polyKey.Clear();
-        XorStream(state, polyKey, polyKey);
+        Span<byte> ks = n >= FirstEightMin ? stackalloc byte[512] : stackalloc byte[128];
+        int first = FirstBlocks(state, ks, n);
         Span<byte> tag = stackalloc byte[TagSize];
-        Tag(polyKey, ad, ciphertext[..n], tag);
-        CryptographicOperations.ZeroMemory(polyKey);
-        bool ok = CryptographicOperations.FixedTimeEquals(tag, ciphertext[n..]);
+        Tag(ks[..32], ad, ciphertext[..n], tag);
+        bool ok = TagsEqual(tag, ciphertext.Slice(n, TagSize));
         if (ok)
         {
-            state[12] = 1;
-            XorStream(state, ciphertext[..n], dst[..n]);
+            XorFirst(ks, ciphertext[..first], dst[..first]);
+            XorStream(state, ciphertext[first..n], dst[first..n]);
         }
+        ks.Clear();
         state.Clear();
         return ok;
     }
+
+    // One 16-byte XOR and a test of the whole difference: constant time.
+    private static bool TagsEqual(ReadOnlySpan<byte> a, ReadOnlySpan<byte> b) =>
+        (Vector128.Create(a) ^ Vector128.Create(b)) == Vector128<byte>.Zero;
 
     /// <summary>XChaCha20-Poly1305 Seal with a 24-byte nonce (NewX).</summary>
     public static void SealX(ReadOnlySpan<byte> key, ReadOnlySpan<byte> nonce, ReadOnlySpan<byte> plaintext, ReadOnlySpan<byte> ad, Span<byte> dst)
@@ -295,30 +343,63 @@ public static partial class ChaChaPoly
         while (src.Length - off >= 128)
         {
             Vector256<uint> a = a0, b = b0, c = c0, d = d0;
-            for (int i = 0; i < 10; i++)
+            if (System.Runtime.Intrinsics.X86.Avx2.IsSupported)
             {
-                a += b;
-                d = Rot(d ^ a, 16);
-                c += d;
-                b = Rot(b ^ c, 12);
-                a += b;
-                d = Rot(d ^ a, 8);
-                c += d;
-                b = Rot(b ^ c, 7);
-                b = Vector256.Shuffle(b, Vector256.Create(1u, 2, 3, 0, 5, 6, 7, 4));
-                c = Vector256.Shuffle(c, Vector256.Create(2u, 3, 0, 1, 6, 7, 4, 5));
-                d = Vector256.Shuffle(d, Vector256.Create(3u, 0, 1, 2, 7, 4, 5, 6));
-                a += b;
-                d = Rot(d ^ a, 16);
-                c += d;
-                b = Rot(b ^ c, 12);
-                a += b;
-                d = Rot(d ^ a, 8);
-                c += d;
-                b = Rot(b ^ c, 7);
-                b = Vector256.Shuffle(b, Vector256.Create(3u, 0, 1, 2, 7, 4, 5, 6));
-                c = Vector256.Shuffle(c, Vector256.Create(2u, 3, 0, 1, 6, 7, 4, 5));
-                d = Vector256.Shuffle(d, Vector256.Create(1u, 2, 3, 0, 5, 6, 7, 4));
+                // vpshufd rotates the rows within each block, and the
+                // rotations by 16 and 8 are byte shuffles.
+                for (int i = 0; i < 10; i++)
+                {
+                    a += b;
+                    d = R16(d ^ a);
+                    c += d;
+                    b = R12(b ^ c);
+                    a += b;
+                    d = R8(d ^ a);
+                    c += d;
+                    b = R7(b ^ c);
+                    b = System.Runtime.Intrinsics.X86.Avx2.Shuffle(b, 0x39);
+                    c = System.Runtime.Intrinsics.X86.Avx2.Shuffle(c, 0x4E);
+                    d = System.Runtime.Intrinsics.X86.Avx2.Shuffle(d, 0x93);
+                    a += b;
+                    d = R16(d ^ a);
+                    c += d;
+                    b = R12(b ^ c);
+                    a += b;
+                    d = R8(d ^ a);
+                    c += d;
+                    b = R7(b ^ c);
+                    b = System.Runtime.Intrinsics.X86.Avx2.Shuffle(b, 0x93);
+                    c = System.Runtime.Intrinsics.X86.Avx2.Shuffle(c, 0x4E);
+                    d = System.Runtime.Intrinsics.X86.Avx2.Shuffle(d, 0x39);
+                }
+            }
+            else
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    a += b;
+                    d = Rot(d ^ a, 16);
+                    c += d;
+                    b = Rot(b ^ c, 12);
+                    a += b;
+                    d = Rot(d ^ a, 8);
+                    c += d;
+                    b = Rot(b ^ c, 7);
+                    b = Vector256.Shuffle(b, Vector256.Create(1u, 2, 3, 0, 5, 6, 7, 4));
+                    c = Vector256.Shuffle(c, Vector256.Create(2u, 3, 0, 1, 6, 7, 4, 5));
+                    d = Vector256.Shuffle(d, Vector256.Create(3u, 0, 1, 2, 7, 4, 5, 6));
+                    a += b;
+                    d = Rot(d ^ a, 16);
+                    c += d;
+                    b = Rot(b ^ c, 12);
+                    a += b;
+                    d = Rot(d ^ a, 8);
+                    c += d;
+                    b = Rot(b ^ c, 7);
+                    b = Vector256.Shuffle(b, Vector256.Create(3u, 0, 1, 2, 7, 4, 5, 6));
+                    c = Vector256.Shuffle(c, Vector256.Create(2u, 3, 0, 1, 6, 7, 4, 5));
+                    d = Vector256.Shuffle(d, Vector256.Create(1u, 2, 3, 0, 5, 6, 7, 4));
+                }
             }
             a += a0;
             b += b0;
@@ -415,7 +496,7 @@ public static partial class ChaChaPoly
 
     // Poly1305 with Go's 64-bit limbs (sum_generic.go). Callers feed whole
     // 16-byte blocks except for the last Update before Final.
-    private struct Poly1305
+    private partial struct Poly1305
     {
         private ulong _h0, _h1, _h2;
         private ulong _r0, _r1;
@@ -443,6 +524,10 @@ public static partial class ChaChaPoly
 
         public void Update(ReadOnlySpan<byte> msg)
         {
+            if (msg.Length >= Avx2Threshold && System.Runtime.Intrinsics.X86.Avx2.IsSupported && !ForceScalarForTest)
+            {
+                msg = msg[UpdateAvx2(msg)..];
+            }
             ulong h0 = _h0, h1 = _h1, h2 = _h2;
             ulong r0 = _r0, r1 = _r1;
             while (msg.Length > 0)
@@ -469,42 +554,49 @@ public static partial class ChaChaPoly
                 h0 = Add(h0, m0, 0, out ulong c);
                 h1 = Add(h1, m1, c, out c);
                 h2 += c + hibit;
-
-                ulong h0r0hi = Math.BigMul(h0, r0, out ulong h0r0lo);
-                ulong h1r0hi = Math.BigMul(h1, r0, out ulong h1r0lo);
-                ulong h2r0lo = h2 * r0;
-                ulong h0r1hi = Math.BigMul(h0, r1, out ulong h0r1lo);
-                ulong h1r1hi = Math.BigMul(h1, r1, out ulong h1r1lo);
-                ulong h2r1lo = h2 * r1;
-
-                // m1 = h1r0 + h0r1 and m2 = h2r0 + h1r1 cannot overflow 128 bits.
-                ulong m1lo = Add(h1r0lo, h0r1lo, 0, out c);
-                ulong m1hi = h1r0hi + h0r1hi + c;
-                ulong m2lo = Add(h2r0lo, h1r1lo, 0, out c);
-                ulong m2hi = h1r1hi + c;
-                ulong m3lo = h2r1lo;
-
-                ulong t0 = h0r0lo;
-                ulong t1 = Add(m1lo, h0r0hi, 0, out c);
-                ulong t2 = Add(m2lo, m1hi, c, out c);
-                ulong t3 = m3lo + m2hi + c;
-
-                h0 = t0;
-                h1 = t1;
-                h2 = t2 & 3;
-                ulong cclo = t2 & ~3UL, cchi = t3;
-                h0 = Add(h0, cclo, 0, out c);
-                h1 = Add(h1, cchi, c, out c);
-                h2 += c;
-                cclo = (cclo >> 2) | (cchi << 62);
-                cchi >>= 2;
-                h0 = Add(h0, cclo, 0, out c);
-                h1 = Add(h1, cchi, c, out c);
-                h2 += c;
+                MulR(ref h0, ref h1, ref h2, r0, r1);
             }
             _h0 = h0;
             _h1 = h1;
             _h2 = h2;
+        }
+
+        // h = h * r, partially reduced modulo 2^130 - 5 (Go: the multiply
+        // and reduction of updateGeneric).
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void MulR(ref ulong h0, ref ulong h1, ref ulong h2, ulong r0, ulong r1)
+        {
+            ulong h0r0hi = Math.BigMul(h0, r0, out ulong h0r0lo);
+            ulong h1r0hi = Math.BigMul(h1, r0, out ulong h1r0lo);
+            ulong h2r0lo = h2 * r0;
+            ulong h0r1hi = Math.BigMul(h0, r1, out ulong h0r1lo);
+            ulong h1r1hi = Math.BigMul(h1, r1, out ulong h1r1lo);
+            ulong h2r1lo = h2 * r1;
+
+            // m1 = h1r0 + h0r1 and m2 = h2r0 + h1r1 cannot overflow 128 bits.
+            ulong m1lo = Add(h1r0lo, h0r1lo, 0, out ulong c);
+            ulong m1hi = h1r0hi + h0r1hi + c;
+            ulong m2lo = Add(h2r0lo, h1r1lo, 0, out c);
+            ulong m2hi = h1r1hi + c;
+            ulong m3lo = h2r1lo;
+
+            ulong t0 = h0r0lo;
+            ulong t1 = Add(m1lo, h0r0hi, 0, out c);
+            ulong t2 = Add(m2lo, m1hi, c, out c);
+            ulong t3 = m3lo + m2hi + c;
+
+            h0 = t0;
+            h1 = t1;
+            h2 = t2 & 3;
+            ulong cclo = t2 & ~3UL, cchi = t3;
+            h0 = Add(h0, cclo, 0, out c);
+            h1 = Add(h1, cchi, c, out c);
+            h2 += c;
+            cclo = (cclo >> 2) | (cchi << 62);
+            cchi >>= 2;
+            h0 = Add(h0, cclo, 0, out c);
+            h1 = Add(h1, cchi, c, out c);
+            h2 += c;
         }
 
         public void Final(Span<byte> tag)

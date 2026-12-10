@@ -48,15 +48,15 @@ public sealed class PreboundBind : IBind
     // The send path caches the socket address of the last destination.
     private readonly Lock _sendMu = new();
     private StdNetEndpoint? _lastDst;
-    private SocketAddress? _lastDstAddr;
+    private byte[]? _lastDstAddr;
 
     private sealed class Session
     {
         public volatile bool Closed;
-        public readonly SocketAddress From;
+        // The sender's struct sockaddr_in or sockaddr_in6, as recvfrom(2)
+        // writes it.
+        public readonly byte[] From = new byte[28];
         public StdNetEndpoint? LastFrom;
-
-        public Session(SockFamily family) => From = new SocketAddress(family, family == SockFamily.InterNetworkV6 ? 28 : 16);
     }
 
     /// <summary>Wraps a bound UDP socket (newPreboundBind).</summary>
@@ -84,8 +84,13 @@ public sealed class PreboundBind : IBind
             {
                 return new InvalidOperationException($"netbackend: WireGuard socket local address is {_sock.LocalEndPoint?.GetType().Name ?? "nil"}, want *net.UDPAddr");
             }
+            // The receive and send calls are recvfrom(2) and sendto(2) on the
+            // descriptor, the calls that Go's net package makes and that the
+            // host lockdown allows for this mode. SO_RCVTIMEO bounds a
+            // blocking receive, so Close takes effect within ReadPollMs.
+            _sock.Blocking = true;
             _sock.ReceiveTimeout = ReadPollMs;
-            var s = new Session(_sock.AddressFamily);
+            var s = new Session();
             _session = s;
             fns = [(ReadOnlySpan<Memory<byte>> bufs, Span<int> sizes, Span<WgEndpoint?> eps, out int n) => Receive(s, bufs, sizes, eps, out n)];
             actualPort = (ushort)local.Port;
@@ -106,32 +111,32 @@ public sealed class PreboundBind : IBind
             {
                 return Conn.ErrClosed;
             }
-            int got;
+            int fd;
             try
             {
-                got = _sock.ReceiveFrom(bufs[0].Span, SocketFlags.None, s.From);
-            }
-            catch (SocketException e) when (e.SocketErrorCode is SocketError.TimedOut or SocketError.WouldBlock or SocketError.Interrupted)
-            {
-                continue;
-            }
-            catch (SocketException e) when (e.SocketErrorCode == SocketError.MessageSize)
-            {
-                // A datagram larger than the buffer; Go reads it truncated.
-                got = bufs[0].Length;
+                fd = (int)_sock.SafeHandle.DangerousGetHandle();
             }
             catch (ObjectDisposedException)
             {
                 return Conn.ErrClosed;
             }
-            catch (SocketException e)
+            // A datagram larger than the buffer is read truncated, as in Go.
+            long r = Gvx.Interop.Posix.Recvfrom(fd, bufs[0].Span, 0, s.From, out _);
+            if (r < 0)
             {
-                if (s.Closed)
+                long errno = -r;
+                if (errno is 4 or 11)
+                {
+                    // EINTR, or EAGAIN when SO_RCVTIMEO expires.
+                    continue;
+                }
+                if (s.Closed || errno == 9)
                 {
                     return Conn.ErrClosed;
                 }
-                return e;
+                return new IOException(((Errno)errno).HostMessage());
             }
+            int got = (int)r;
             sizes[0] = got;
             n = 1;
             if (got == 0)
@@ -152,11 +157,10 @@ public sealed class PreboundBind : IBind
         }
     }
 
-    private static AddrPort ToAddrPort(SocketAddress sa)
+    private static AddrPort ToAddrPort(ReadOnlySpan<byte> b)
     {
-        Span<byte> b = sa.Buffer.Span;
         ushort port = (ushort)((b[2] << 8) | b[3]);
-        if (sa.Family == SockFamily.InterNetwork)
+        if ((b[0] | (b[1] << 8)) == 2)
         {
             return new AddrPort(IpAddr.From4(b.Slice(4, 4)), port);
         }
@@ -204,33 +208,56 @@ public sealed class PreboundBind : IBind
                 _lastDstAddr = ToSocketAddress(dst.AddrPort);
                 _lastDst = dst;
             }
+            int fd;
             try
             {
-                foreach (ReadOnlyMemory<byte> buf in bufs)
-                {
-                    _sock.SendTo(buf.Span, SocketFlags.None, _lastDstAddr!);
-                }
-            }
-            catch (SocketException e)
-            {
-                return e;
+                fd = (int)_sock.SafeHandle.DangerousGetHandle();
             }
             catch (ObjectDisposedException)
             {
                 return Conn.ErrClosed;
             }
+            foreach (ReadOnlyMemory<byte> buf in bufs)
+            {
+                long r;
+                do
+                {
+                    r = Gvx.Interop.Posix.Sendto(fd, buf.Span, 0, _lastDstAddr);
+                }
+                while (r == -4);
+                if (r < 0)
+                {
+                    return new IOException(((Errno)(-r)).HostMessage());
+                }
+            }
         }
         return null;
     }
 
-    private SocketAddress ToSocketAddress(AddrPort ap)
+    // A struct sockaddr_in or sockaddr_in6 for sendto(2); an IPv4 address
+    // on an IPv6 socket is mapped.
+    private byte[] ToSocketAddress(AddrPort ap)
     {
-        IPAddress a = new(ap.Addr.Is4 ? ap.Addr.As4() : ap.Addr.As16());
-        if (_sock.AddressFamily == SockFamily.InterNetworkV6 && a.AddressFamily == SockFamily.InterNetwork)
+        bool v6 = _sock.AddressFamily == SockFamily.InterNetworkV6;
+        byte[] b = new byte[v6 ? 28 : 16];
+        b[0] = (byte)(v6 ? 10 : 2);
+        b[2] = (byte)(ap.Port >> 8);
+        b[3] = (byte)ap.Port;
+        if (!v6)
         {
-            a = a.MapToIPv6();
+            ap.Addr.As4().CopyTo(b, 4);
         }
-        return new IPEndPoint(a, ap.Port).Serialize();
+        else if (ap.Addr.Is4)
+        {
+            b[18] = 0xff;
+            b[19] = 0xff;
+            ap.Addr.As4().CopyTo(b, 20);
+        }
+        else
+        {
+            ap.Addr.As16().CopyTo(b, 8);
+        }
+        return b;
     }
 
     /// <inheritdoc/>
