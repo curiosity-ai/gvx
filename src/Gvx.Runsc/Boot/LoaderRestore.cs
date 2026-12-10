@@ -64,6 +64,15 @@ internal sealed class Restorer
     /// <summary>The platform device file, if any.</summary>
     public HostFD? DeviceFile;
 
+    /// <summary>
+    /// When set, the restore only extracts the upper layer of the rootfs to
+    /// RootFsOutputTar (Go: extractRootFsMode). As in Go, nothing sets it yet.
+    /// </summary>
+    public bool ExtractRootFsMode;
+
+    /// <summary>The file that receives the rootfs upper layer tar archive (Go: rootFsOutputTar).</summary>
+    public Microsoft.Win32.SafeHandles.SafeFileHandle? RootFsOutputTar;
+
     public ContainerManager Cm = null!;
 
     /// <summary>The container specs of the checkpoint, by name.</summary>
@@ -304,6 +313,19 @@ internal sealed class Restorer
 
             // Load the state.
             Timer?.Reached("loading kernel");
+            if (ExtractRootFsMode)
+            {
+                try
+                {
+                    l.K.ExtractRootfsUpperLayer(ctx, StateFile!, AsyncMFLoader, clocks, RootFsOutputTar!);
+                }
+                catch (Exception e) when (e is Gvx.State.StateException or InvalidOperationException or IOException)
+                {
+                    throw new InvalidOperationException($"failed to extract rootfs upper layer: {e.Message}", e);
+                }
+                Timer?.Reached("rootfs upper layer extracted");
+                return;
+            }
             try
             {
                 l.K.LoadFrom(ctx, StateFile!, AsyncMFLoader, clocks, null, l);

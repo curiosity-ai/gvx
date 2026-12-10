@@ -108,6 +108,10 @@ func main() {
 		ckpProbe(args[1:])
 		return
 	}
+	if len(args) == 1 && args[0] == "autosave" {
+		autosaveProbe()
+		return
+	}
 	if len(args) >= 1 && args[0] == "sysbench" {
 		sysbench(args[1:])
 		return
