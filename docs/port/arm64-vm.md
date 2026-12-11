@@ -48,7 +48,20 @@ The arm64-only tests ran first: `SystrapLinuxArm64GoldenTests` (including `Engin
 
 The targeted classes (`Systrap*`, `Ptrace*`, `Ring0*`, `Pagetables*`, `*Fpu*`, `Sigframe*`, `Safecopy*`, `Futex*`, `Kernel*`, `Arch*`, `Cpuid*`, `Vdso*`, `Seccomp*`, `Host*`): 569 tests, 523 passed, 37 skipped, 9 failed before the fixes below. The skips are amd64 goldens, the linux/amd64-only ptrace engine and safecopy handler, and host goldens without `GVX_HOST_GOLDEN`.
 
-FULL_SUITE_RESULTS
+A full-suite run (every class except `SandboxE2ETests`) went through most of the suite before a host container restart cut it off, so it has no total. Its failures, by cause:
+
+| Tests | Cause | Status |
+| :--- | :--- | :--- |
+| `HostlockdownLinuxTests` (5 tests) | The tests opened directories with the amd64 `O_DIRECTORY`, which is `O_DIRECT` on arm64. | Fixed in the tests; they pass in the guest. |
+| `MemeventTests`, `GvxSdkBootGoldenTests`, `SentryTimeGoldenTests.Trace` | amd64-only: a fixture of amd64 guest binaries, amd64 system call numbers, and the amd64 sample overhead. | Skipped off amd64, as the other amd64 goldens are. |
+| `WebhookGoldenTests.ClientRequests`, `RunscContainerGoldenTests`, `RunscSandboxRpcGoldenTests` | The goldens hold `runtime.GOARCH` in a user agent, or amd64 open flags. | The tests translate to the host's values; they pass in the guest. |
+| `FutexDeferredWakeTests.UnlockPIWakesBlockedThread` | A race in the test under TCG. | Fixed on the port branch. |
+| `GvxshimProcGoldenTests`, `ShimV1GoldenTests` | A shim exits with SIGSEGV or SIGABRT: a static lambda cache (`<>c.<>9`) reads as null in `ShimErrors.Join`, and the runtime's handling of the resulting fault faults again until the stack overflows. It happens in about 1 of 15 standalone runs and in most runs inside the test. | Not resolved. A plain .NET program's null dereferences are handled correctly in the guest; the cause may be the runtime under TCG. Needs a run on real arm64 hardware. |
+| `HostfsGoldenTests`, `HostfsShadowTests.JournalMatchesGo` | Not every run: a record of a missing file survives in the metadata table. The hostfs identity probe depends on the file system's inode reuse and timestamp granularity, which differ between the guest's ext4 and the host's. | Not confirmed against a Go run in the guest. |
+| `SandboxNatGoldenTests` | The guest kernel supports `NETLINK_RDMA`, so `rdmaNetdevs` returns an empty set, not nil, as Go's does there; the golden comes from a host without it. | Host dependent. |
+| `SentrycmdGoldenTests.RealChrootInMountNamespace` | The chroot does not contain `/tmp/a64-src`, where the test binary lives in the guest. | Harness path only. |
+| `MetricserverGoldenTests` | The metric server did not start within 30 s under TCG. | Not confirmed. |
+| `GoferClientGoldenTests` | `translate` returns ranges of 0x3000 where the golden has 0x4000. | Not investigated. |
 
 ### Sandbox harness
 
@@ -61,9 +74,13 @@ FULL_SUITE_RESULTS
 
 The checkpoint cases pass, including the `-cross` variants, where the C# runsc restores images that the Go runsc saved on arm64.
 
-CONTAINER_RESULTS
+### Containers
 
-HOSTGOLDEN_RESULTS
+`scripts/arm64-vm.sh containers` unpacked the arm64 busybox and alpine images (`tests/containers/images-arm64.txt`, pinned by digest) with the Go unpacker and ran the 7 cases that use them under both runtimes on systrap: `busybox`, `busybox-lisafs`, `alpine`, `stress`, `stress-overlay-none`, `stress-overlay-none-lisafs`, and the checkpoint case `cgroup-ckp`. The C# runsc matches the Go runsc on all 7.
+
+### Host Goldens
+
+`oracle/hostgolden` cross-builds for arm64 and started in the guest, but its run was cut off when the host's memory cgroup killed the VM, and it was not repeated. The `HostGolden` tests are unverified on arm64.
 
 ## Bugs Found and Fixed
 
@@ -76,7 +93,7 @@ HOSTGOLDEN_RESULTS
 | `/proc/cpuinfo` used the amd64 feature set on every host. | Reading it crashed the Sentry with a null reference (`compatprobe`). | The host architecture's feature set, as Go's `k.FeatureSet()`. | `compatprobe` in the VM |
 | The state model was linux/amd64 only. | Checkpoints saved no task contexts, every restore failed with a null reference, and Go's arm64 images did not load. | `stateify-cs` emits the arm64 forms of the types Go saves differently (registers, FPU state, CPUID feature set) under `GVX_ARM64`, set by `GvxStateArch=arm64` for arm64 runtime identifiers; `StateModelArch` refuses a save or restore on the other architecture. | `StateModelArchTests`; the checkpoint cases in the VM |
 | `SystrapEngineGoldenTests.Filters` built the host's rules against an amd64 golden. | A null reference on arm64. | Build the amd64 rules on every host, as the arm64 test builds the arm64 ones. | itself |
-| Tests used amd64 open flags or amd64-only goldens (`HostlockdownLinuxTests`, `DevutilGoldenTests`, `MemeventTests`, `WebhookGoldenTests`, `RunscContainerGoldenTests`). | False failures on arm64. | Host flags, a skip for the amd64 guest fixture, and the host architecture in client-go's user agent. | themselves |
+| Tests used amd64 open flags or amd64-only goldens (`HostlockdownLinuxTests`, `DevutilGoldenTests`, `MemeventTests`, `WebhookGoldenTests`, `RunscContainerGoldenTests`, `RunscSandboxRpcGoldenTests`, `SentryTimeGoldenTests`, `GvxSdkBootGoldenTests`). | False failures on arm64. | Host flags, a skip for the amd64 guest fixture, and the host architecture in client-go's user agent. | themselves |
 
 ## Not Covered
 
